@@ -578,6 +578,8 @@ lifetime; only its output varies with `GameState`. Never clone or re-parse.
 
 ## 19. What's deferred, and why
 
+The list of composition patterns an effect list cannot express, with what the loader does with each, is `unsupported-patterns.md`; this section is the older, shorter list of design deferrals.
+
 - **`affectedBy` / `relatedTo`** — need `ResolutionContext` action-tracking that does not exist yet.
 - **Full cardinality algebra** (`atLeast`, `atMost`, `range`) — `exactly`, `all`, `playerChoice`, `distribute` cover the current pool; add more when a card needs it.
 - **`controller` on queries** — no control-change effects in Pocket.
@@ -596,18 +598,18 @@ Implemented and covered by tests (see `src/PocketEngine.Tests`; `--list` shows e
   responses, `required` legality shared by `GenerateLegalActions` and `PerformAction`) and the loader.
 - **Authorable in card JSON**: string shorthands, `{ref, of}`, and the canonical `{type}` / `{query, selection}`
   object forms (parsed by `EffectTargetConverter` into `EffectTarget.Spec`; malformed specs fail the *load*).
-  `AttachEnergy` accepts `distribution: "each" | "playerChoice"` + `pool`.
+  `AttachEnergy` accepts `distribution: "each" | "playerChoice"` + `pool`; `MoveEnergy` accepts `distribution: "playerChoice"` + `pool` only (Lunala; `each` is refused, U12).
 - **Load-time validation** (`CardDatabase.LoadSet` -> `EffectListValidator`): dangling/duplicate ids, unknown
   keywords/zones/entities/checks, chooser/mode/bounds rules, distribution rules. A bad card is rejected with its
   key and effect path.
 - **Behaviour deliberately unchanged**: `Search`/`SearchRandom`/`ArrangeDeckTop` keep their pre-schema pausing and
   RNG use (migrating them changes seeded logs; §12.4). They still raise fully-formed `PendingChoice`s.
 - **One choice per primitive**: an effect needing two dependent choices must be authored as two effects linked by
-  `id`/`ref` (§11.3); `EnergyDiscard` throws `NotSupportedException` rather than looping if it is not.
+  `id`/`ref` (§11.3). The known cases (`EnergyDiscard`, `AttachEnergy` from the discard pile, `MoveEnergy`) are refused when the card loads (U03-U05 in `unsupported-patterns.md`); the runtime throws `NotSupportedException` as a backstop.
 
 The Energy Discard Pile is modeled (`PlayerState.EnergyDiscard`; the `energyDiscard` zone yields `energy:discard:<player>:<type>`
 candidates), as are discard-pile recovery (`AttachEnergy.source: "discardPile"`) and `VariableDamage.per: { ref, of: "count" }`.
-Still not modeled: `AttachEnergy.distinctTypes` and `MoveEnergy.distribution`.
+`MoveEnergy.distribution: "playerChoice"` is modeled (Lunala), and an `id` on a distributed `AttachEnergy` or `MoveEnergy` records the Pokémon that received the Energy. Still not modeled: "attach N *different* types of Energy" (Professor Sada; U13, wanted by a real card, to be built) and card tags such as Ancient (U14). Everything an effect list cannot express is in `unsupported-patterns.md`.
 
 
 ---

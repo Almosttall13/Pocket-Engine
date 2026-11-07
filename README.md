@@ -92,7 +92,7 @@ schemas/card.schema.json  JSON Schema (draft 2020-12) for a card set file; gener
 docs/                    the rules (Game-Rules.md) and the contracts: architecture.md, effect-contract.md, refusal-contract.md, save-format.md,
                          continuations.md, hardening.md, targeting-schema.md (and targeting-migration.md), authoring-cards-and-effects.md,
                          agents-and-replay.md (the action boundary, `TryPerformAction`, the action JSON format, recording and replay, agents), card-pool-survey.md, reviewing-cards.md (the review ledger and the `ReviewCards` tool), information-and-board-effects.md, and one schema per effect family (damage-modifier-schema.md,
-                         energy-manipulation-schema.md, coin-flip-schema.md, denial-schema.md, reaction-schema.md). DocsTests checks the facts
+                         energy-manipulation-schema.md, coin-flip-schema.md, denial-schema.md, reaction-schema.md, unsupported-patterns.md: what an effect list cannot express). DocsTests checks the facts
                          these pages repeat from the code (the pause table, the save version, the parts table)
 
 src/

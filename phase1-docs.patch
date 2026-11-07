@@ -1,0 +1,146 @@
+diff
+--- a/README.md	2026-11-06 06:10:57.422803848 -0600
++++ b/README.md	2026-11-06 06:26:56.830897754 -0600
+@@ -92,7 +92,7 @@
+ docs/                    the rules (Game-Rules.md) and the contracts: architecture.md, effect-contract.md, refusal-contract.md, save-format.md,
+                          continuations.md, hardening.md, targeting-schema.md (and targeting-migration.md), authoring-cards-and-effects.md,
+                          agents-and-replay.md (the action boundary, `TryPerformAction`, the action JSON format, recording and replay, agents), card-pool-survey.md, reviewing-cards.md (the review ledger and the `ReviewCards` tool), information-and-board-effects.md, and one schema per effect family (damage-modifier-schema.md,
+-                         energy-manipulation-schema.md, coin-flip-schema.md, denial-schema.md, reaction-schema.md). DocsTests checks the facts
++                         energy-manipulation-schema.md, coin-flip-schema.md, denial-schema.md, reaction-schema.md, unsupported-patterns.md: what an effect list cannot express). DocsTests checks the facts
+                          these pages repeat from the code (the pause table, the save version, the parts table)
+ 
+ src/
+diff
+--- a/docs/energy-manipulation-schema.md	2026-11-06 06:12:39.979667674 -0600
++++ b/docs/energy-manipulation-schema.md	2026-11-06 06:26:56.830392902 -0600
+@@ -119,12 +119,16 @@
+   "destination": "<selector>",
+   "energyType": "<type>" | "all",
+   "amount": <int> | "all",
+-  "distribution": "each" | "playerChoice",
++  "distribution": "playerChoice",
++  "pool": <int> | "all",
+   "condition": [ ]
+ }
+ ```
+-(`distribution` and `condition` are both optional; `distribution` only
+-matters when `destination` has multiple candidates.)
++(`distribution`, `pool` and `condition` are all optional; `distribution` only
++matters when `destination` has multiple candidates, and `MoveEnergy` supports
++`"playerChoice"` only: `"each"` is refused at load because moved Energy is
++conserved, so "every destination gets N" has no answer when the source runs
++out. `pool` is the number to divide, and `pool` goes with a `distribution`.)
+  
+ - Single energy: `amount: 1`.
+ - All of a type: `energyType: "fire", amount: "all"`.
+@@ -149,10 +153,7 @@
+  
+ ## 3. Energy recovery
+  
+-`AttachEnergy` with `source: "discardPile"`. Two new pieces of vocabulary:
+-`energyType: "any"` (player picks which type, subject to what's actually
+-in the discard pile) and `distinctTypes: true` (for "attach 3 *different*
+-types" cards).
++`AttachEnergy` with `source: "discardPile"`. `energyType: "any"` is for "the player picks which type, subject to what's actually in the discard pile"; it cannot be combined with a *chosen* recipient (refused at load, U04). The draft of this page also proposed `distinctTypes: true` for "attach 3 *different* types" cards; **that field does not exist** and is refused at load (U13). A real card needs it (Professor Sada), so it is to be built, probably under another name (`distinctTypes` already means a player measure); see `unsupported-patterns.md`.
+  
+ **Attach to a specific target** (Electivire-style):
+ ```json
+@@ -163,24 +164,15 @@
+  
+ **Attach to a Pokémon of a type**: `target: "chooseOwn", "filter": { "type": "psychic" }`.
+  
+-**Attach to a category** (Ultra Beast, Ancient, etc.) — extends `filter`
+-with a new key:
+-```json
+-{ "target": "chooseOwn", "filter": { "category": "ancient" } }
+-```
+-`category` joins `cardType`, `stage`, `type` as a valid `filter` key
+-wherever `filter` is accepted (also usable in `condition` checks).
++**Attach to a category** (Ultra Beast, Ancient, etc.) — **not available.** The
++draft proposed a `category` filter key; the engine has no concept of a card
++tag (the dataset's `special_tags`: `ancient`, `ultra_beasts`, `future`), and
++an unknown `filter` key on `AttachEnergy` currently loads and then faults when
++the card is played (open defect U14 in `unsupported-patterns.md`).
+  
+-**Attach different types** (3 distinct energy types from discard):
++**Attach different types** (3 distinct energy types from discard): **not supported yet** (U13). The draft form below is kept only so the intent is clear; it is refused at load:
+ ```json
+-{
+-  "type": "AttachEnergy",
+-  "target": "self",
+-  "energyType": "any",
+-  "amount": 3,
+-  "distinctTypes": true,
+-  "source": "discardPile"
+-}
++{ "type": "AttachEnergy", "target": "self", "energyType": "any", "amount": 3, "distinctTypes": true, "source": "discardPile" }
+ ```
+  
+ ---
+@@ -388,6 +380,5 @@
+ | Flip 3 coins, discard that many Energy, +30 each (Camerupt) | `FlipCoins` (`id`) -> `EnergyDiscard` (`amount: {ref}`, `id`) -> `VariableDamage` (`per: {ref, of: "count"}`) |
+ | Each Grass Energy provides 2 (Serperior) | passive ability, `EnergyMultiplier`, `binding`, `energyType`, `multiplier`, `filter` |
+ 
+-Limits: a single primitive may contain at most one player choice (`MoveEnergy` with both a chosen source and a chosen destination,
+-or `AttachEnergy` from the pile with a chosen recipient *and* chosen Energy, throws `NotSupported` - split into two ids); a Trainer
++Limits: a single primitive may contain at most one player choice (`MoveEnergy` with a chosen destination and unnamed Energy, or `AttachEnergy` from the pile with a chosen recipient *and* unnamed Energy, or `EnergyDiscard` of unnamed Energy from a chosen Pokémon, is refused when the card loads - U03-U05; any other double choice throws `NotSupported` while playing - split into two ids); a Trainer
+ that would move/attach nothing is still playable; `energyAttachedBeyondCost` ignores `EnergyMultiplier`.
+diff
+--- a/docs/targeting-migration.md	2026-11-06 06:10:57.538888216 -0600
++++ b/docs/targeting-migration.md	2026-11-06 06:26:56.829843914 -0600
+@@ -1,5 +1,7 @@
+ # Targeting schema (Revision 2) - what changed in the engine
+ 
++> **Historical.** This page records revision 2 as it was made; its numbers (tests, cards) are those of that revision and are not kept up to date. For what is implemented now see `docs/targeting-schema.md` section 20, and for what cannot be written see `docs/unsupported-patterns.md`.
++
+ Implements `docs/targeting-schema.md` against the real project. `dotnet run --project src/PocketEngine.Tests` runs
+ **128 tests**: the original 37 (one assertion updated, see 2.1) plus 91 under `[targeting/...]`.
+ 
+@@ -70,9 +72,10 @@
+ 
+ ## 5. Not done
+ 
+-`energyDiscard` zone (no Energy Discard Pile in `PlayerState`, so it evaluates empty), `AttachEnergy.distinctTypes` and
+-discard-pile recovery, `MoveEnergy.distribution`, `VariableDamage.per: {ref, of: "count"}`. Each needs state or schema
+-fields that do not exist yet. `docs/targeting-schema.md` section 20 tracks this.
++At revision 2: the `energyDiscard` zone (no Energy Discard Pile in `PlayerState`, so it evaluated empty), `AttachEnergy.distinctTypes` and
++discard-pile recovery, `MoveEnergy.distribution`, `VariableDamage.per: {ref, of: "count"}`. Each needed state or schema fields that did not exist yet.
++
++**Since then:** the Energy Discard Pile, discard-pile recovery, `VariableDamage.per: {ref, of: "count"}` and `MoveEnergy.distribution: "playerChoice"` are built. "Attach N different types" (`distinctTypes` in the original draft; Professor Sada) is not, and is tracked as U13 in `docs/unsupported-patterns.md`.
+ 
+ ## 6. Where things live
+ 
+diff
+--- a/docs/targeting-schema.md	2026-11-06 06:10:57.536380653 -0600
++++ b/docs/targeting-schema.md	2026-11-06 06:26:56.828476711 -0600
+@@ -578,6 +578,8 @@
+ 
+ ## 19. What's deferred, and why
+ 
++The list of composition patterns an effect list cannot express, with what the loader does with each, is `unsupported-patterns.md`; this section is the older, shorter list of design deferrals.
++
+ - **`affectedBy` / `relatedTo`** — need `ResolutionContext` action-tracking that does not exist yet.
+ - **Full cardinality algebra** (`atLeast`, `atMost`, `range`) — `exactly`, `all`, `playerChoice`, `distribute` cover the current pool; add more when a card needs it.
+ - **`controller` on queries** — no control-change effects in Pocket.
+@@ -596,18 +598,18 @@
+   responses, `required` legality shared by `GenerateLegalActions` and `PerformAction`) and the loader.
+ - **Authorable in card JSON**: string shorthands, `{ref, of}`, and the canonical `{type}` / `{query, selection}`
+   object forms (parsed by `EffectTargetConverter` into `EffectTarget.Spec`; malformed specs fail the *load*).
+-  `AttachEnergy` accepts `distribution: "each" | "playerChoice"` + `pool`.
++  `AttachEnergy` accepts `distribution: "each" | "playerChoice"` + `pool`; `MoveEnergy` accepts `distribution: "playerChoice"` + `pool` only (Lunala; `each` is refused, U12).
+ - **Load-time validation** (`CardDatabase.LoadSet` -> `EffectListValidator`): dangling/duplicate ids, unknown
+   keywords/zones/entities/checks, chooser/mode/bounds rules, distribution rules. A bad card is rejected with its
+   key and effect path.
+ - **Behaviour deliberately unchanged**: `Search`/`SearchRandom`/`ArrangeDeckTop` keep their pre-schema pausing and
+   RNG use (migrating them changes seeded logs; §12.4). They still raise fully-formed `PendingChoice`s.
+ - **One choice per primitive**: an effect needing two dependent choices must be authored as two effects linked by
+-  `id`/`ref` (§11.3); `EnergyDiscard` throws `NotSupportedException` rather than looping if it is not.
++  `id`/`ref` (§11.3). The known cases (`EnergyDiscard`, `AttachEnergy` from the discard pile, `MoveEnergy`) are refused when the card loads (U03-U05 in `unsupported-patterns.md`); the runtime throws `NotSupportedException` as a backstop.
+ 
+ The Energy Discard Pile is modeled (`PlayerState.EnergyDiscard`; the `energyDiscard` zone yields `energy:discard:<player>:<type>`
+ candidates), as are discard-pile recovery (`AttachEnergy.source: "discardPile"`) and `VariableDamage.per: { ref, of: "count" }`.
+-Still not modeled: `AttachEnergy.distinctTypes` and `MoveEnergy.distribution`.
++`MoveEnergy.distribution: "playerChoice"` is modeled (Lunala), and an `id` on a distributed `AttachEnergy` or `MoveEnergy` records the Pokémon that received the Energy. Still not modeled: "attach N *different* types of Energy" (Professor Sada; U13, wanted by a real card, to be built) and card tags such as Ancient (U14). Everything an effect list cannot express is in `unsupported-patterns.md`.
+ 
+ 
+ ---

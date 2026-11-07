@@ -119,12 +119,16 @@ steal-style effect; there's no separate mechanism needed for that.
   "destination": "<selector>",
   "energyType": "<type>" | "all",
   "amount": <int> | "all",
-  "distribution": "each" | "playerChoice",
+  "distribution": "playerChoice",
+  "pool": <int> | "all",
   "condition": [ ]
 }
 ```
-(`distribution` and `condition` are both optional; `distribution` only
-matters when `destination` has multiple candidates.)
+(`distribution`, `pool` and `condition` are all optional; `distribution` only
+matters when `destination` has multiple candidates, and `MoveEnergy` supports
+`"playerChoice"` only: `"each"` is refused at load because moved Energy is
+conserved, so "every destination gets N" has no answer when the source runs
+out. `pool` is the number to divide, and `pool` goes with a `distribution`.)
  
 - Single energy: `amount: 1`.
 - All of a type: `energyType: "fire", amount: "all"`.
@@ -149,10 +153,7 @@ matters when `destination` has multiple candidates.)
  
 ## 3. Energy recovery
  
-`AttachEnergy` with `source: "discardPile"`. Two new pieces of vocabulary:
-`energyType: "any"` (player picks which type, subject to what's actually
-in the discard pile) and `distinctTypes: true` (for "attach 3 *different*
-types" cards).
+`AttachEnergy` with `source: "discardPile"`. `energyType: "any"` is for "the player picks which type, subject to what's actually in the discard pile"; it cannot be combined with a *chosen* recipient (refused at load, U04). The draft of this page also proposed `distinctTypes: true` for "attach 3 *different* types" cards; **that field does not exist** and is refused at load (U13). A real card needs it (Professor Sada), so it is to be built, probably under another name (`distinctTypes` already means a player measure); see `unsupported-patterns.md`.
  
 **Attach to a specific target** (Electivire-style):
 ```json
@@ -163,24 +164,15 @@ types" cards).
  
 **Attach to a Pokémon of a type**: `target: "chooseOwn", "filter": { "type": "psychic" }`.
  
-**Attach to a category** (Ultra Beast, Ancient, etc.) — extends `filter`
-with a new key:
-```json
-{ "target": "chooseOwn", "filter": { "category": "ancient" } }
-```
-`category` joins `cardType`, `stage`, `type` as a valid `filter` key
-wherever `filter` is accepted (also usable in `condition` checks).
+**Attach to a category** (Ultra Beast, Ancient, etc.) — **not available.** The
+draft proposed a `category` filter key; the engine has no concept of a card
+tag (the dataset's `special_tags`: `ancient`, `ultra_beasts`, `future`), and
+an unknown `filter` key on `AttachEnergy` currently loads and then faults when
+the card is played (open defect U14 in `unsupported-patterns.md`).
  
-**Attach different types** (3 distinct energy types from discard):
+**Attach different types** (3 distinct energy types from discard): **not supported yet** (U13). The draft form below is kept only so the intent is clear; it is refused at load:
 ```json
-{
-  "type": "AttachEnergy",
-  "target": "self",
-  "energyType": "any",
-  "amount": 3,
-  "distinctTypes": true,
-  "source": "discardPile"
-}
+{ "type": "AttachEnergy", "target": "self", "energyType": "any", "amount": 3, "distinctTypes": true, "source": "discardPile" }
 ```
  
 ---
@@ -388,6 +380,5 @@ are available.
 | Flip 3 coins, discard that many Energy, +30 each (Camerupt) | `FlipCoins` (`id`) -> `EnergyDiscard` (`amount: {ref}`, `id`) -> `VariableDamage` (`per: {ref, of: "count"}`) |
 | Each Grass Energy provides 2 (Serperior) | passive ability, `EnergyMultiplier`, `binding`, `energyType`, `multiplier`, `filter` |
 
-Limits: a single primitive may contain at most one player choice (`MoveEnergy` with both a chosen source and a chosen destination,
-or `AttachEnergy` from the pile with a chosen recipient *and* chosen Energy, throws `NotSupported` - split into two ids); a Trainer
+Limits: a single primitive may contain at most one player choice (`MoveEnergy` with a chosen destination and unnamed Energy, or `AttachEnergy` from the pile with a chosen recipient *and* unnamed Energy, or `EnergyDiscard` of unnamed Energy from a chosen Pokémon, is refused when the card loads - U03-U05; any other double choice throws `NotSupported` while playing - split into two ids); a Trainer
 that would move/attach nothing is still playable; `energyAttachedBeyondCost` ignores `EnergyMultiplier`.

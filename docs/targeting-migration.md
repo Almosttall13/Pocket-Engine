@@ -1,5 +1,7 @@
 # Targeting schema (Revision 2) - what changed in the engine
 
+> **Historical.** This page records revision 2 as it was made; its numbers (tests, cards) are those of that revision and are not kept up to date. For what is implemented now see `docs/targeting-schema.md` section 20, and for what cannot be written see `docs/unsupported-patterns.md`.
+
 Implements `docs/targeting-schema.md` against the real project. `dotnet run --project src/PocketEngine.Tests` runs
 **128 tests**: the original 37 (one assertion updated, see 2.1) plus 91 under `[targeting/...]`.
 
@@ -70,9 +72,10 @@ byte-identical to the originals. It is a reference form and a test fixture - `da
 
 ## 5. Not done
 
-`energyDiscard` zone (no Energy Discard Pile in `PlayerState`, so it evaluates empty), `AttachEnergy.distinctTypes` and
-discard-pile recovery, `MoveEnergy.distribution`, `VariableDamage.per: {ref, of: "count"}`. Each needs state or schema
-fields that do not exist yet. `docs/targeting-schema.md` section 20 tracks this.
+At revision 2: the `energyDiscard` zone (no Energy Discard Pile in `PlayerState`, so it evaluated empty), `AttachEnergy.distinctTypes` and
+discard-pile recovery, `MoveEnergy.distribution`, `VariableDamage.per: {ref, of: "count"}`. Each needed state or schema fields that did not exist yet.
+
+**Since then:** the Energy Discard Pile, discard-pile recovery, `VariableDamage.per: {ref, of: "count"}` and `MoveEnergy.distribution: "playerChoice"` are built. "Attach N different types" (`distinctTypes` in the original draft; Professor Sada) is not, and is tracked as U13 in `docs/unsupported-patterns.md`.
 
 ## 6. Where things live
 
