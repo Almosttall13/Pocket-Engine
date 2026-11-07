@@ -97,7 +97,12 @@ they like:
 `distribution` is omitted for the default single-recipient case. `"each"`
 means the flat `amount` goes to every filtered candidate. `"playerChoice"`
 switches from `amount` to `pool` (a total to be divided across candidates
-however the controller wants).
+however the controller wants). A `playerChoice` effect does not read
+`amount`, so a number there is refused at load; write it as `pool`. (The
+keyword `"all"` is accepted, as `MoveEnergy` cards write it, and means "all of
+it".) Under `playerChoice`, both `AttachEnergy` and `MoveEnergy` record the
+Pokémon that received the Energy under the effect's `id`, so a later effect can
+read it (`{"ref": id, "of": "target"}`) as well as the number moved (`of: count`).
  
 ---
  

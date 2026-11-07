@@ -382,6 +382,9 @@ internal static class EnergyEffects
             }
             if (here > 0) { moved += here; ctx.Events.Emit(new EnergyMoved(PlayerId: ctx.ActingPlayerId, DestinationInstanceId: destination.InstanceId, EnergyType: type, Count: here)); }
         }
+        // The primitive declares Targets | Count, so a reference to the receiving Pokemon must read something (as AttachEnergyDistributed does); the runner adds the Count.
+        if (effect.Id != null)
+            ctx.Results[effect.Id] = new ResolvedResult { Targets = outcome.Targets, Origin = new ResultOrigin(destSpec.Query.Entity, destSpec.Query.Zone.Locations, destSpec.Query.Owner, ctx.ActingPlayerId) };
         return EffectResult.ForCount(moved);
     }
 

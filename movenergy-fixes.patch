@@ -1,0 +1,43 @@
+diff
+--- a/docs/energy-manipulation-schema.md	2026-11-05 19:46:12.000000000 -0600
++++ b/docs/energy-manipulation-schema.md	2026-11-06 06:12:39.979667674 -0600
+@@ -97,7 +97,12 @@
+ `distribution` is omitted for the default single-recipient case. `"each"`
+ means the flat `amount` goes to every filtered candidate. `"playerChoice"`
+ switches from `amount` to `pool` (a total to be divided across candidates
+-however the controller wants).
++however the controller wants). A `playerChoice` effect does not read
++`amount`, so a number there is refused at load; write it as `pool`. (The
++keyword `"all"` is accepted, as `MoveEnergy` cards write it, and means "all of
++it".) Under `playerChoice`, both `AttachEnergy` and `MoveEnergy` record the
++Pokémon that received the Energy under the effect's `id`, so a later effect can
++read it (`{"ref": id, "of": "target"}`) as well as the number moved (`of: count`).
+  
+ ---
+  
+diff
+--- a/src/PocketEngine/Effects/EffectListValidator.cs	2026-11-05 19:46:12.000000000 -0600
++++ b/src/PocketEngine/Effects/EffectListValidator.cs	2026-11-06 06:12:22.823666654 -0600
+@@ -355,6 +355,9 @@
+                 if (e.Distribution is { } _dist && !Enum.IsDefined(_dist)) errors.Add($"{path}: unknown distribution '{e.Distribution?.Camel()}' (expected 'each' or 'playerChoice')");
+                 if (e.Distribution == Distribution.PlayerChoice && !(primitive?.ValidatesOwnPool ?? false) && (e.Pool is null || (!e.Pool.IsComputed && e.Pool.AsInt(-1) < 0))) errors.Add($"{path}: distribution 'playerChoice' needs a non-negative `pool`");
+                 if (e.Distribution == Distribution.Each && e.Pool != null) errors.Add($"{path}: `pool` only applies to distribution 'playerChoice'");
++                // 'playerChoice' divides `pool`; it never reads `amount` (the keyword "all" is the one form shipped cards write, for "all of it"), so any other `amount` would be accepted and silently ignored.
++                if (e.Distribution == Distribution.PlayerChoice && e.Amount != null && !e.Amount.IsKeyword("all"))
++                    errors.Add($"{path}: distribution 'playerChoice' divides `pool` and does not read `amount`; remove `amount` and write the number to divide as `pool`");
+                 if (e.Target != null && (e.Target.IsRef || EffectTargets.TryFor(e.Target, "benchSelf") is not QueryTarget))
+                     errors.Add($"{path}.target: a distribution needs a target that selects several Pokemon, not a single reference");
+             }
+diff
+--- a/src/PocketEngine/Effects/EnergyEffects.cs	2026-11-05 19:46:12.000000000 -0600
++++ b/src/PocketEngine/Effects/EnergyEffects.cs	2026-11-06 06:12:19.967666484 -0600
+@@ -382,6 +382,9 @@
+             }
+             if (here > 0) { moved += here; ctx.Events.Emit(new EnergyMoved(PlayerId: ctx.ActingPlayerId, DestinationInstanceId: destination.InstanceId, EnergyType: type, Count: here)); }
+         }
++        // The primitive declares Targets | Count, so a reference to the receiving Pokemon must read something (as AttachEnergyDistributed does); the runner adds the Count.
++        if (effect.Id != null)
++            ctx.Results[effect.Id] = new ResolvedResult { Targets = outcome.Targets, Origin = new ResultOrigin(destSpec.Query.Entity, destSpec.Query.Zone.Locations, destSpec.Query.Owner, ctx.ActingPlayerId) };
+         return EffectResult.ForCount(moved);
+     }
+ 

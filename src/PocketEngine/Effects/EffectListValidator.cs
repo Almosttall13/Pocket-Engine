@@ -355,6 +355,9 @@ public static class EffectListValidator
                 if (e.Distribution is { } _dist && !Enum.IsDefined(_dist)) errors.Add($"{path}: unknown distribution '{e.Distribution?.Camel()}' (expected 'each' or 'playerChoice')");
                 if (e.Distribution == Distribution.PlayerChoice && !(primitive?.ValidatesOwnPool ?? false) && (e.Pool is null || (!e.Pool.IsComputed && e.Pool.AsInt(-1) < 0))) errors.Add($"{path}: distribution 'playerChoice' needs a non-negative `pool`");
                 if (e.Distribution == Distribution.Each && e.Pool != null) errors.Add($"{path}: `pool` only applies to distribution 'playerChoice'");
+                // 'playerChoice' divides `pool`; it never reads `amount` (the keyword "all" is the one form shipped cards write, for "all of it"), so any other `amount` would be accepted and silently ignored.
+                if (e.Distribution == Distribution.PlayerChoice && e.Amount != null && !e.Amount.IsKeyword("all"))
+                    errors.Add($"{path}: distribution 'playerChoice' divides `pool` and does not read `amount`; remove `amount` and write the number to divide as `pool`");
                 if (e.Target != null && (e.Target.IsRef || EffectTargets.TryFor(e.Target, "benchSelf") is not QueryTarget))
                     errors.Add($"{path}.target: a distribution needs a target that selects several Pokemon, not a single reference");
             }
