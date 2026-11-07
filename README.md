@@ -243,21 +243,32 @@ Nested choices remain outside the current continuation scope.
 
 Status: in progress. The **targeting** portion is implemented - a single pipeline for how effects say what they act
 on (candidate generation, selection, choices, result references, hidden information, load-time validation); see
-`docs/targeting-schema.md` (section 20 lists what is done and what is not yet modeled). The remaining focus is below.
+`docs/targeting-schema.md`. The remaining work is closing the composition contract: what an effect list may and may not
+express, proved by tests rather than by prose.
 
-The focus is broader composition of:
+**Scope.** Milestone 3 delivers composable effect resolution within the existing pause/resume boundary: effects, conditions,
+targets, choices, intermediate results, references between results, and sequential and conditional execution. Nested
+continuation (a player choice inside a coin-flip branch, a `Reaction`'s `then`, or one remembered across turns) is **not** part
+of this milestone; it is a separate concern and is recorded as unsupported.
 
-- effects
-- conditions
-- targets
-- choices
-- intermediate results
-- references between results
-- sequential and conditional effect execution
+**Exit criteria.** Milestone 3 is complete when all of these hold:
 
-The goal is to make increasingly complex card behavior expressible declaratively while preserving the existing pause/resume boundary.
+1. **Release gate is green.** `tools/ci.sh` passes on Linux and Windows with `# fail 0`; a nightly sweep (5,000 games, fresh seed) passes; the wider hidden-information sweep (`POCKET_NI_GAMES=150 POCKET_NI_STRIDE=1`) passes.
+2. **Parity is preserved.** `golden/event-log.txt` and `golden/refusal-log.txt` are byte-identical to the baseline taken before this work. Any new golden is a separate file whose diff a person reviewed.
+3. **Every unsupported composition pattern is registered.** The unsupported-patterns register lists each pattern with an ID, why it is unsupported, and the load-time error that refuses it (or, for a runtime backstop, why a load-time check is not possible). No row lacks either a load-time answer or a proving test.
+4. **Composition coverage is mechanical.** The composition matrix test passes: every producer, read site and situation is tested, rejected at load (naming a register row), or marked not applicable with a reason; a new primitive without cells fails the build.
+5. **Result references behave the same across pauses, save/load, and stale or skipped producers**, and the resulting semantics (empty / 0 / false, never a fault) are written in the authoring guide.
+6. **The two Energy distribution implementations (`AttachEnergy`, `MoveEnergy`) agree, or differ on purpose** and say so in `docs/energy-manipulation-schema.md`.
+7. **No accepted-but-ignored fields on composition primitives.** `AttachEnergy`, `MoveEnergy`, `EnergyDiscard`, `FlipCoins`, `Switch`, `Search`, `SearchRandom` and `VariableDamage` are covered by the field audit (`EffectFields`).
+8. **Docs match the code.** `DocsTests` passes, and no schema page states something the register or the code contradicts.
+9. **The authoring guide carries the final composition contract.**
+10. **This section is updated to "Completed"** in its own final commit.
 
-Nested continuation is a separate concern and does not need to be coupled to the initial scope of this milestone.
+Not required for this milestone: the unified effect-descriptor refactor, further reduction of duplicated primitive metadata,
+and nested continuation.
+
+Decisions already made: `AttachEnergy.distinctTypes` is unsupported unless a real card needs it; `MoveEnergy` supports
+`distribution: "playerChoice"` only.
 
 ## Architectural boundary
 
