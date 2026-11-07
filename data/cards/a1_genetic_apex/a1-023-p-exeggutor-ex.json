@@ -1,0 +1,56 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-023",
+      "name": "Exeggutor ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Exeggcute",
+        "hp": 160,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "tropical-swing",
+            "name": {
+              "en": "Tropical Swing",
+              "es": ""
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 40,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 40 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

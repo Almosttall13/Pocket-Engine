@@ -1,0 +1,56 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-026",
+      "name": "Pinsir",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "double-horn",
+            "name": {
+              "en": "Double Horn",
+              "es": "Cornada Doble"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 2
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 50,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. This attack does 50 damage for each heads.",
+              "es": "Lanza 2 monedas. Este ataque hace 50 puntos de daño por cada cara."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

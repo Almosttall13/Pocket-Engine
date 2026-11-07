@@ -1,0 +1,34 @@
+name: ci
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 3 * * *"   # nightly: a fresh seed range every day
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30   # a normal run takes a few minutes; a hung game or a stuck restore must not hold a runner for the 6-hour default
+    defaults:
+      run:
+        shell: bash   # Git Bash on Windows: tools/ci.sh is one script for both
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - name: Build, test, invariant sweep
+        timeout-minutes: 25
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            export POCKET_SMOKE_GAMES=5000
+            export POCKET_SMOKE_SEED=$(( $(date +%s) / 86400 * 10000 ))
+          fi
+          tools/ci.sh
+      - name: Upload test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: test-output-${{ matrix.os }}, path: test-output.txt }

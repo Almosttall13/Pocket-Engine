@@ -1,0 +1,62 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-119",
+      "name": "Tyranitar",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Pupitar",
+        "hp": 160,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "buster-tail",
+            "name": {
+              "en": "Buster Tail",
+              "es": ""
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "darkness",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "energy-plunder",
+            "name": {
+              "en": "Energy Plunder",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "MoveEnergy",
+                "source": "allSelf",
+                "destination": "self",
+                "energyType": "darkness",
+                "amount": "all"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may move all Darkness Energy from each of your Pokémon to this Pokémon.",
+              "es": ""
+            },
+            "usage": "onceEachTurn"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-004",
+      "name": "Pokédex",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "LookAtDeck",
+            "target": "self",
+            "count": 3
+          }
+        ],
+        "text": {
+          "en": "Look at the top 3 cards of your deck.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

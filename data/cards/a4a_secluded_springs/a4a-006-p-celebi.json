@@ -1,0 +1,56 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-006",
+      "name": "Celebi",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "temporal-leaves",
+            "name": {
+              "en": "Temporal Leaves",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "Devolve",
+                "target": "activeOpponent",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "stage",
+                    "value": [
+                      "stage1",
+                      "stage2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent’s Active Pokémon is an evolved Pokémon, devolve it by putting the highest Stage Evolution card on it into your opponent’s hand.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

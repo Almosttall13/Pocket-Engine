@@ -1,0 +1,39 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-015",
+      "name": "Parasect",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Paras",
+        "hp": 120,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "slash",
+            "name": {
+              "en": "Slash",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-060",
+      "name": "Poliwhirl",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Poliwag",
+        "hp": 90,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "knuckle-punch",
+            "name": {
+              "en": "Knuckle Punch",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

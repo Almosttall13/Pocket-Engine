@@ -1,0 +1,65 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-031",
+      "name": "Mismagius",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Misdreavus",
+        "hp": 90,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "stored-power",
+            "name": {
+              "en": "Stored Power",
+              "es": ""
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "MoveEnergy",
+                "source": "self",
+                "destination": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": "Choose 1 of your Benched Pokémon"
+                  }
+                },
+                "energyType": "psychic",
+                "amount": "all"
+              }
+            ],
+            "text": {
+              "en": "Move all Psychic Energy from this Pokémon to 1 of your Benched Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

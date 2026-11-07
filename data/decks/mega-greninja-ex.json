@@ -1,0 +1,74 @@
+{
+  "deckId": "mega-greninja-ex",
+  "displayName": "Mega Greninja ex",
+  "energyTypes": [
+    "water"
+  ],
+  "cards": [
+    {
+      "set": "C1",
+      "name": "Froakie",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "name": "Frogadier",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "name": "Greninja",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "name": "Mega Greninja ex",
+      "count": 2
+    },
+    {
+      "set": "A4a",
+      "name": "Suicune ex",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "name": "Rare Candy",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "name": "X-Speed",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "name": "Giant Cape",
+      "count": 1
+    },
+    {
+      "set": "B1",
+      "name": "May",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "name": "Serena's Choice",
+      "count": 1
+    }
+  ]
+}

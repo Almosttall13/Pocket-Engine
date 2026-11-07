@@ -1,0 +1,59 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-112",
+      "name": "Absol",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "unseen-claw",
+            "name": {
+              "en": "Unseen Claw",
+              "es": ""
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "status",
+                    "value": "any"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent’s Active Pokémon is affected by a Special Condition, this attack does 60 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

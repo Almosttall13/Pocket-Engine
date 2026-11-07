@@ -1,0 +1,48 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-196",
+      "name": "Meowth",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "pay-day",
+            "name": {
+              "en": "Pay Day",
+              "es": "Día de Pago"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "Draw",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Draw a card.",
+              "es": "Roba una carta."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

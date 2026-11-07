@@ -1,0 +1,60 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-022",
+      "name": "Exeggutor",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Exeggcute",
+        "hp": 130,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "stomp",
+            "name": {
+              "en": "Stomp",
+              "es": ""
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flip",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30,
+                "per": {
+                  "ref": "flip",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 30 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

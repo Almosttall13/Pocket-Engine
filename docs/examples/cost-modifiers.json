@@ -1,0 +1,642 @@
+{
+  "setId": "example-cost-modifiers",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "CM-1",
+      "name": "Heavy Hitter",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "big",
+            "name": {
+              "en": "Big Swing"
+            },
+            "cost": [
+              "fire",
+              "colorless",
+              "colorless"
+            ],
+            "effects": [],
+            "text": {
+              "en": "Big Swing"
+            },
+            "damage": 70
+          },
+          {
+            "id": "small",
+            "name": {
+              "en": "Small Swing"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "effects": [],
+            "text": {
+              "en": "Small Swing"
+            },
+            "damage": 10
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "CM-2",
+      "name": "Cherubi Tool",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "bite",
+            "name": {
+              "en": "Leaf Bite"
+            },
+            "cost": [
+              "grass",
+              "colorless"
+            ],
+            "effects": [],
+            "text": {
+              "en": "Leaf Bite"
+            },
+            "damage": 20
+          }
+        ],
+        "abilities": [
+          {
+            "id": "p",
+            "name": {
+              "en": "Tool Savvy"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "CostModifier",
+                "costType": "attack",
+                "amount": -1,
+                "energyType": "grass",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "toolAttached"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokemon has a Pokemon Tool attached, attacks used by this Pokemon cost 1 less [G] Energy."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CM-3",
+      "name": "Goomy Gum",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "dragon"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "p",
+            "name": {
+              "en": "Sticky Aura"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "CostModifier",
+                "costType": "attack",
+                "amount": 1,
+                "energyType": "colorless",
+                "binding": "opponent",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  }
+                ],
+                "appliesWhen": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "As long as this Pokemon is in the Active Spot, attacks used by your opponent's Active Pokemon cost 1 [C] more."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CM-4",
+      "name": "Iron Valiant",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "p",
+            "name": {
+              "en": "Future Rush"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "CostModifier",
+                "costType": "attack",
+                "amount": -1,
+                "energyType": "colorless",
+                "binding": "team",
+                "appliesWhen": [
+                  {
+                    "subject": "self",
+                    "check": "name",
+                    "value": [
+                      "Future Runner",
+                      "Iron Valiant"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Attacks used by your Future Pokemon cost 1 less [C] Energy."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CM-5",
+      "name": "Future Runner",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "dash",
+            "name": {
+              "en": "Dash"
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "effects": [],
+            "text": {
+              "en": "Dash"
+            },
+            "damage": 30
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "CM-6",
+      "name": "Boltund Spark",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "charge",
+            "name": {
+              "en": "Charge"
+            },
+            "cost": [
+              "lightning",
+              "colorless",
+              "colorless"
+            ],
+            "effects": [],
+            "text": {
+              "en": "If this Pokemon has damage on it, this attack can be used for 1 [L] Energy."
+            },
+            "damage": 60,
+            "alternateCosts": [
+              {
+                "cost": [
+                  "lightning"
+                ],
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "damage",
+                    "operator": ">",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "CM-7",
+      "name": "Veluza Slice",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "slice",
+            "name": {
+              "en": "Slice"
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "effects": [],
+            "text": {
+              "en": "If you have no cards in your deck, this attack can be used for 1 [W] Energy."
+            },
+            "damage": 50,
+            "alternateCosts": [
+              {
+                "cost": [
+                  "water"
+                ],
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "deckSize",
+                    "operator": "==",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "CM-8",
+      "name": "Oranguru Slow",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "slow",
+            "name": {
+              "en": "Slow Down"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "CostModifier",
+                "costType": "attack",
+                "target": "activeOpponent",
+                "amount": 1,
+                "energyType": "colorless",
+                "duration": "opponentNextTurn"
+              },
+              {
+                "type": "CostModifier",
+                "costType": "retreat",
+                "target": "activeOpponent",
+                "amount": 1,
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, attacks used by the Defending Pokemon cost 1 [C] more, and its Retreat Cost is 1 more."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "CM-9",
+      "name": "Beldum Pair",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "metal"
+        ],
+        "weakness": "water",
+        "retreatCost": 3,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "p",
+            "name": {
+              "en": "Twin Float"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "CostModifier",
+                "amount": -2,
+                "condition": [
+                  {
+                    "subject": "benchSelf",
+                    "check": "name",
+                    "value": "Beldum Pair",
+                    "quantifier": "any"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If you have another Beldum in play, this Pokemon's Retreat Cost is 2 less."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CM-10",
+      "name": "Shaymin Breeze",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "p",
+            "name": {
+              "en": "Sky Wind"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "CostModifier",
+                "amount": -1,
+                "binding": "team",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "bench"
+                  }
+                ],
+                "appliesWhen": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  },
+                  {
+                    "subject": "self",
+                    "check": "stage",
+                    "value": "basic"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "As long as this Pokemon is on your Bench, your Active Basic Pokemon's Retreat Cost is 1 less."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CM-11",
+      "name": "Lucario Boost",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "p",
+            "name": {
+              "en": "Fighting Spirit"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "amount": 20,
+                "direction": "outgoing",
+                "binding": "team",
+                "appliesWhen": [
+                  {
+                    "subject": "self",
+                    "check": "type",
+                    "value": "fighting"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Attacks used by your Fighting Pokemon do +20 damage to your opponent's Active Pokemon."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CM-12",
+      "name": "Fighter Pup",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "hit",
+            "name": {
+              "en": "Hit"
+            },
+            "cost": [],
+            "effects": [],
+            "text": {
+              "en": "Hit"
+            },
+            "damage": 10
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "CM-13",
+      "name": "Water Pup",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "hit",
+            "name": {
+              "en": "Hit"
+            },
+            "cost": [],
+            "effects": [],
+            "text": {
+              "en": "Hit"
+            },
+            "damage": 10
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "CM-22",
+      "name": "Light Cape",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "HpModifier",
+            "amount": 10
+          }
+        ],
+        "text": {
+          "en": "+10 HP."
+        }
+      }
+    },
+    {
+      "id": "CM-20",
+      "name": "Barry Rush",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "CostModifier",
+            "costType": "attack",
+            "amount": -2,
+            "energyType": "colorless",
+            "binding": "team",
+            "duration": "thisTurn",
+            "appliesWhen": [
+              {
+                "subject": "self",
+                "check": "name",
+                "value": [
+                  "Heavy Hitter",
+                  "Future Runner"
+                ]
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "During this turn, attacks used by your Heavy Hitter and Future Runner cost 2 less [C] Energy."
+        }
+      }
+    },
+    {
+      "id": "CM-21",
+      "name": "Leaf Run",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "CostModifier",
+            "costType": "retreat",
+            "target": "activeSelf",
+            "amount": -2,
+            "duration": "thisTurn"
+          }
+        ],
+        "text": {
+          "en": "During this turn, the Retreat Cost of your Active Pokemon is 2 less."
+        }
+      }
+    }
+  ]
+}

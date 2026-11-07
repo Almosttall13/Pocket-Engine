@@ -1,0 +1,61 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-056",
+      "name": "Mega Mewtwo X ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 180,
+        "types": [
+          "psychic",
+          "fighting"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "dual-impact",
+            "name": {
+              "en": "Dual Impact",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "psychic",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "stadiumInPlay"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If a Stadium is in play, this attack does 40 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-020",
+      "name": "Leafeon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 90,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "leafy-cyclone",
+            "name": {
+              "en": "Leafy Cyclone",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "colorless"
+            ],
+            "damage": 90,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": {
+                  "type": "self"
+                },
+                "duration": "yourNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon can’t attack.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

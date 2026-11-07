@@ -1,0 +1,83 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-019",
+      "name": "Vaporeon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 120,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "wave-splash",
+            "name": {
+              "en": "Wave Splash",
+              "es": "Chapoteo Ondulante"
+            },
+            "cost": [
+              "water",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "wash-out",
+            "name": {
+              "en": "Wash Out",
+              "es": "Chapuzón"
+            },
+            "effects": [
+              {
+                "type": "MoveEnergy",
+                "source": "benchSelf",
+                "destination": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "type",
+                        "value": "water"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "energyType": "water",
+                "amount": 1,
+                "filter": {
+                  "type": "water"
+                }
+              }
+            ],
+            "text": {
+              "en": "As often as you like during your turn, you may move a [W] Energy from 1 of your Benched [W] Pokémon to your Active [W] Pokémon.",
+              "es": "Todas las veces que quieras durante tu turno, puedes mover 1 Energía tipo Agua de 1 de tus Pokémon tipo Agua en Banca a tu Pokémon Activo."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

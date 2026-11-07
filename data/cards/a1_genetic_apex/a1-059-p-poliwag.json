@@ -1,0 +1,40 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-059",
+      "name": "Poliwag",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "razor-fin",
+            "name": {
+              "en": "Razor Fin",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

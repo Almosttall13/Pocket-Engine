@@ -1,0 +1,54 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-192",
+      "name": "Fearow",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Spearow",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "drill-run",
+            "name": {
+              "en": "Drill Run",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "EnergyDiscard",
+                    "target": "activeOpponent",
+                    "energyType": "random",
+                    "amount": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, discard a random Energy from your opponent’s Active Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

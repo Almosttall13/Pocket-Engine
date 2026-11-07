@@ -1,0 +1,45 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-001",
+      "name": "Potion",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "Heal",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "prompt": "Choose one of your own Pokemon"
+              }
+            },
+            "amount": 20
+          }
+        ],
+        "text": {
+          "en": "Heal 20 damage from 1 of your Pokémon.",
+          "es": "Cura 20 puntos de daño a 1 de tus Pokémon."
+        }
+      }
+    }
+  ]
+}

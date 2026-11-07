@@ -1,0 +1,63 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-082",
+      "name": "Omastar",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Omanyte",
+        "hp": 140,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "ancient-whirlpool",
+            "name": {
+              "en": "Ancient Whirlpool",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent’s next turn, the Defending Pokémon can’t attack.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

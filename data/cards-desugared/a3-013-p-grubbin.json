@@ -1,0 +1,37 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-013",
+      "name": "Grubbin",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "gnaw",
+            "name": {
+              "en": "Gnaw",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

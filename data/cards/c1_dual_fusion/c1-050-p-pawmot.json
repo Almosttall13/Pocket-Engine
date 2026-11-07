@@ -1,0 +1,65 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-050",
+      "name": "Pawmot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Pawmo",
+        "hp": 120,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "mach-bolt",
+            "name": {
+              "en": "Mach Bolt",
+              "es": ""
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "electrocreation",
+            "name": {
+              "en": "Electrocreation"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": "activeSelf",
+                "energyType": "lightning",
+                "amount": 1,
+                "source": "energyZone",
+                "condition": [
+                  {
+                    "subject": "activeSelf",
+                    "check": "type",
+                    "value": "lightning"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may take a [L] Energy from your Energy Zone and attach it to the [L] Pokémon in the Active Spot.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

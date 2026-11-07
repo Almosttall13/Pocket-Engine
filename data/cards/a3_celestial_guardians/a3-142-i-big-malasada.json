@@ -1,0 +1,48 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-142",
+      "name": "Big Malasada",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "Heal",
+            "id": "active",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "active"
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                }
+              }
+            },
+            "amount": 10
+          },
+          {
+            "type": "RemoveStatus",
+            "target": {
+              "type": "resultReference",
+              "ref": "active"
+            },
+            "pick": "random"
+          }
+        ],
+        "text": {
+          "en": "Heal 10 damage and remove a random Special Condition from your Active Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

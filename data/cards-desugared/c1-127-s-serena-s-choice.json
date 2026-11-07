@@ -1,0 +1,30 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "LookAtDeck",
+            "target": {
+              "type": "self"
+            },
+            "count": 3,
+            "take": 1,
+            "destination": "hand",
+            "remainder": "shuffle"
+          }
+        ],
+        "text": {
+          "en": "Look at the top 3 cards of your deck and put 1 of them into your hand. Shuffle back into your deck.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

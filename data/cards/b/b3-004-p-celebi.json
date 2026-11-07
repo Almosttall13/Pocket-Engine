@@ -1,0 +1,57 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-004",
+      "name": "Celebi",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "smack",
+            "name": {
+              "en": "Smack",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "time-recall",
+            "name": {
+              "en": "Time Recall",
+              "es": ""
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "PreviousEvolutionAttacks",
+                "binding": "team"
+              }
+            ],
+            "text": {
+              "en": "Each of your evolved Pokémon can use any attack from its previous Evolutions. (You still need the necessary Energy to use each attack.)",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

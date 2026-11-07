@@ -1,0 +1,53 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-065",
+      "name": "Togekiss",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Togetic",
+        "hp": 140,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "overdrive-smash",
+            "name": {
+              "en": "Overdrive Smash",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "duration": "yourNextTurn",
+                "attackId": "overdrive-smash"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon’s Overdrive Smash attack does +60 damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-198",
+      "name": "Farfetch'd",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "leek-slap",
+            "name": {
+              "en": "Leek Slap",
+              "es": "Bofetada de Puerro"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

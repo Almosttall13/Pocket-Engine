@@ -1,0 +1,56 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-111",
+      "name": "Heliolisk",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Helioptile",
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "quick-attack",
+            "name": {
+              "en": "Quick Attack",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 40,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 40 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

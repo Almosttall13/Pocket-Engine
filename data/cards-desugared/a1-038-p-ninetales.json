@@ -1,0 +1,50 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-038",
+      "name": "Ninetales",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Vulpix",
+        "hp": 90,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "flamethrower",
+            "name": {
+              "en": "Flamethrower",
+              "es": ""
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 90,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "fire",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a [R] Energy from this Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

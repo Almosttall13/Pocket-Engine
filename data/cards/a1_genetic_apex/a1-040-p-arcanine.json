@@ -1,0 +1,50 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-040",
+      "name": "Arcanine",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Growlithe",
+        "hp": 130,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "heat-tackle",
+            "name": {
+              "en": "Heat Tackle",
+              "es": ""
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 20 damage to itself.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

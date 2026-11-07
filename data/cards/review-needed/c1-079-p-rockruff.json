@@ -1,0 +1,37 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-079",
+      "name": "Rockruff",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "paw-shake-punch",
+            "name": {
+              "en": "Paw Shake Punch",
+              "es": ""
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

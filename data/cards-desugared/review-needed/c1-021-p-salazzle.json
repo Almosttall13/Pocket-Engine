@@ -1,0 +1,38 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-021",
+      "name": "Salazzle",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Salandit",
+        "hp": 90,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "heat-blast",
+            "name": {
+              "en": "Heat Blast",
+              "es": ""
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

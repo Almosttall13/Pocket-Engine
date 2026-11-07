@@ -1,0 +1,61 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-074",
+      "name": "Paldean Clodsire",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Paldean Wooper",
+        "hp": 130,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "earthquake",
+            "name": {
+              "en": "Earthquake",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 20,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack also does 20 damage to each of your Benched Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

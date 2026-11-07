@@ -1,0 +1,54 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-070",
+      "name": "Pokémon Center Lady",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Heal",
+            "id": "chosen",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "prompt": "Choose one of your own Pokemon"
+              }
+            },
+            "amount": 30
+          },
+          {
+            "type": "RemoveStatus",
+            "target": {
+              "type": "resultReference",
+              "ref": "chosen"
+            },
+            "status": "all"
+          }
+        ],
+        "text": {
+          "en": "Heal 30 damage from 1 of your Pokémon, and it recovers from all Special Conditions.",
+          "es": "Cura 30 puntos de daño a 1 de tus Pokémon, y este se recupera de todas las Condiciones Especiales."
+        }
+      }
+    }
+  ]
+}

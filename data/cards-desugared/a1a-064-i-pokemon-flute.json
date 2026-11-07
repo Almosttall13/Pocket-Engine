@@ -1,0 +1,52 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-064",
+      "name": "Pokémon Flute",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "PutOnBench",
+            "target": {
+              "query": {
+                "entity": "card",
+                "zone": {
+                  "location": "discard"
+                },
+                "owner": "opponent",
+                "filters": [
+                  {
+                    "check": "cardType",
+                    "value": "pokemon"
+                  },
+                  {
+                    "check": "stage",
+                    "value": "basic"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true,
+                "prompt": "Choose a Basic Pokémon from your opponent's discard pile"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Put a Basic Pokémon from your opponent's discard pile onto their Bench.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

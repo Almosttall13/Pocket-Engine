@@ -1,0 +1,38 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-058",
+      "name": "Golduck",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Psyduck",
+        "hp": 90,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "aqua-edge",
+            "name": {
+              "en": "Aqua Edge",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

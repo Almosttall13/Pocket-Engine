@@ -1,0 +1,69 @@
+{
+  "deckId": "mega-mewtwo-x-ex",
+  "displayName": "Mega Mewtwo X ex",
+  "energyTypes": [
+    "psychic"
+  ],
+  "cards": [
+    {
+      "set": "C1",
+      "name": "Deoxys",
+      "count": 2
+    },
+    {
+      "set": "B3B",
+      "name": "Flutter Mane",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "name": "Mega Mewtwo X ex",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "name": "Mew ex",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "B3",
+      "name": "Arena of Antiquity",
+      "count": 1
+    },
+    {
+      "set": "A1a",
+      "name": "Budding Expeditioner",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "name": "Eviolite",
+      "count": 2
+    },
+    {
+      "set": "B2",
+      "name": "Peculiar Plaza",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "name": "Sabrina",
+      "count": 2
+    }
+  ]
+}

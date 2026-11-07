@@ -1,0 +1,37 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-155",
+      "name": "Hitmonchan",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "jab",
+            "name": {
+              "en": "Jab",
+              "es": ""
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-020",
+      "name": "Victreebel",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Weepinbell",
+        "hp": 140,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "vine-whip",
+            "name": {
+              "en": "Vine Whip",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "fragrance-trap",
+            "name": {
+              "en": "Fragrance Trap",
+              "es": ""
+            },
+            "usage": "onceEachTurn",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": [
+                  "active"
+                ]
+              }
+            ],
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "chooser": "controller",
+                "destination": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent",
+                    "filters": [
+                      {
+                        "check": "stage",
+                        "value": "basic"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "required": true,
+                    "prompt": "Choose 1 of your opponent's Benched Basic Pokémon"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon is in the Active Spot, once during your turn, you may switch in 1 of your opponent's Benched Basic Pokémon to the Active Spot.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

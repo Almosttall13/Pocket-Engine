@@ -1,0 +1,64 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-078",
+      "name": "Gyarados",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Magikarp",
+        "hp": 150,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "hyper-beam",
+            "name": {
+              "en": "Hyper Beam",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water",
+              "water",
+              "water"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "energyType": "random",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a random Energy from your opponent’s Active Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-073",
+      "name": "Seaking",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Goldeen",
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "horn-hazard",
+            "name": {
+              "en": "Horn Hazard",
+              "es": ""
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onTails": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "outgoing",
+                    "target": {
+                      "type": "self"
+                    },
+                    "duration": "instant"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If tails, this attack does nothing.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

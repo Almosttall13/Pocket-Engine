@@ -1,0 +1,70 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-178",
+      "name": "Mawile",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "crunch",
+            "name": {
+              "en": "Crunch",
+              "es": ""
+            },
+            "cost": [
+              "metal"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "EnergyDiscard",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        }
+                      }
+                    },
+                    "energyType": "random",
+                    "amount": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, discard a random Energy from your opponent’s Active Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

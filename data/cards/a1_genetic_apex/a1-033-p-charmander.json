@@ -1,0 +1,49 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-033",
+      "name": "Charmander",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "ember",
+            "name": {
+              "en": "Ember",
+              "es": "Ascuas"
+            },
+            "cost": [
+              "fire"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "fire",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a Fire Energy from this Pokémon.",
+              "es": "Descarta 1 Energía Fuego de este Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

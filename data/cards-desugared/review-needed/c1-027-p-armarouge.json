@@ -1,0 +1,51 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-027",
+      "name": "Armarouge",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Charcadet",
+        "hp": 120,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "boundless-power",
+            "name": {
+              "en": "Boundless Power",
+              "es": ""
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "fire"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": {
+                  "type": "self"
+                },
+                "duration": "yourNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon can't attack.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

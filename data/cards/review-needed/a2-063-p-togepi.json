@@ -1,0 +1,40 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-063",
+      "name": "Togepi",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "pound",
+            "name": {
+              "en": "Pound",
+              "es": ""
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "deckId": "mega-tyranitar-ex",
+  "displayName": "Mega Tyranitar ex",
+  "energyTypes": [
+    "darkness"
+  ],
+  "cards": [
+    {
+      "set": "C1",
+      "name": "Larvitar",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "name": "Pupitar",
+      "count": 2
+    },
+    {
+      "set": "A4",
+      "name": "Tyranitar",
+      "count": 1
+    },
+    {
+      "set": "B4",
+      "name": "Wynaut",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "name": "Mega Tyranitar ex",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "A3",
+      "name": "Lillie",
+      "count": 1
+    },
+    {
+      "set": "A4a",
+      "name": "Memory Light",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "name": "Serena's Choice",
+      "count": 2
+    },
+    {
+      "set": "B4",
+      "name": "Wally",
+      "count": 1
+    }
+  ]
+}

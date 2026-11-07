@@ -1,0 +1,83 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-177",
+      "name": "Weezing",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Koffing",
+        "hp": 110,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "tackle",
+            "name": {
+              "en": "Tackle",
+              "es": ""
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "gas-leak",
+            "name": {
+              "en": "Gas Leak",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "poisoned"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, if this Pokémon is in the Active Spot, you may make your opponent’s Active Pokémon Poisoned.",
+              "es": ""
+            },
+            "usage": "onceEachTurn",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": [
+                  "active"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

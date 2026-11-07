@@ -1,0 +1,41 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "CostModifier",
+            "costType": "retreat",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "active"
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                }
+              }
+            },
+            "amount": -1,
+            "duration": "thisTurn"
+          }
+        ],
+        "text": {
+          "en": "During this turn, the Retreat Cost of your Active Pokémon is 1 less.",
+          "es": "Durante este turno, el Coste de Retirada de tu Pokémon Activo es de 1 menos."
+        }
+      }
+    }
+  ]
+}

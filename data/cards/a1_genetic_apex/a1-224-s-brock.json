@@ -1,0 +1,57 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-224",
+      "name": "Brock",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "AttachEnergy",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": [
+                      "Golem",
+                      "Onix"
+                    ]
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true,
+                "prompt": "Choose Golem or Onix"
+              }
+            },
+            "energyType": "fighting",
+            "amount": 1,
+            "source": "energyZone"
+          }
+        ],
+        "text": {
+          "en": "Take a [F] Energy from your Energy Zone and attach it to Golem or Onix.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

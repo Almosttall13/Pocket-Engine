@@ -1,0 +1,55 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-059",
+      "name": "Azumarill",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Marill",
+        "hp": 120,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "rabbit-jumping",
+            "name": {
+              "en": "Rabbit Jumping",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 2
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 60,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. This attack does 60 damage for each heads.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

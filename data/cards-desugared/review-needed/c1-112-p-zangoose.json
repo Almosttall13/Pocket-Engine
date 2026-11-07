@@ -1,0 +1,59 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-112",
+      "name": "Zangoose",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "claw-slash",
+            "name": {
+              "en": "Claw Slash",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "immunity",
+            "name": {
+              "en": "Immunity"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "specialCondition",
+                "target": {
+                  "type": "self"
+                },
+                "duration": "permanent"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon can't be affected by any Special Conditions.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

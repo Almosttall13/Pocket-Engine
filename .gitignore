@@ -1,0 +1,21 @@
+# .NET build artifacts
+bin/
+obj/
+.vs/
+TestResults/
+
+# IDE files
+*.user
+*.suo
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# Build/test output
+test-output.txt

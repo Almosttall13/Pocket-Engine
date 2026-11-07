@@ -1,0 +1,57 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-168",
+      "name": "Nidoqueen",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Nidorina",
+        "hp": 140,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "lovestrike",
+            "name": {
+              "en": "Lovestrike",
+              "es": ""
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "per": {
+                  "subject": "player",
+                  "count": "benchSize",
+                  "filter": {
+                    "name": "Nidoking"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 50 more damage for each of your Benched Nidoking.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

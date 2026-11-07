@@ -1,0 +1,63 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-066",
+      "name": "Oricorio",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "zzzap",
+            "name": {
+              "en": "Zzzap",
+              "es": ""
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "safeguard",
+            "name": {
+              "en": "Safeguard",
+              "es": ""
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamagePrevention",
+                "direction": "incoming",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "isEx"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Prevent all damage done to this Pokémon by attacks from your opponent's Pokémon ex.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

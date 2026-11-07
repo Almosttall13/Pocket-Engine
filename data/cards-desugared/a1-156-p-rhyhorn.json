@@ -1,0 +1,39 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-156",
+      "name": "Rhyhorn",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "tackle",
+            "name": {
+              "en": "Tackle",
+              "es": "Placaje"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

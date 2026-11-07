@@ -1,0 +1,50 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-042",
+      "name": "Mega Greninja ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Frogadier",
+        "hp": 200,
+        "types": [
+          "water",
+          "darkness"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "splash-of-darkness",
+            "name": {
+              "en": "Splash of Darkness",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "retreat",
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, the Defending Pokémon can't retreat.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      }
+    }
+  ]
+}

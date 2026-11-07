@@ -1,0 +1,48 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-029",
+      "name": "Galvantula",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Joltik",
+        "hp": 80,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "electroweb",
+            "name": {
+              "en": "Electroweb",
+              "es": ""
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "retreat",
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent’s next turn, the Defending Pokémon can’t retreat.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

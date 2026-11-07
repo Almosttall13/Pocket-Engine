@@ -1,0 +1,60 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-091",
+      "name": "Bruxish",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "second-strike",
+            "name": {
+              "en": "Second Strike",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "damage",
+                    "operator": ">",
+                    "value": 0
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent’s Active Pokémon has damage on it, this attack does 60 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

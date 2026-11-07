@@ -1,0 +1,53 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-031",
+      "name": "Skiddo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "surprise-attack",
+            "name": {
+              "en": "Surprise Attack",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onTails": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "outgoing",
+                    "target": "self",
+                    "duration": "instant"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If tails, this attack does nothing.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

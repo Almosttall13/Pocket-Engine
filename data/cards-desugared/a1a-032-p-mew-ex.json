@@ -1,0 +1,59 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-032",
+      "name": "Mew ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 130,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "psyshot",
+            "name": {
+              "en": "Psyshot",
+              "es": ""
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          },
+          {
+            "id": "genome-hacking",
+            "name": {
+              "en": "Genome Hacking",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "CopyAttack"
+              }
+            ],
+            "text": {
+              "en": "Choose 1 of your opponent's Active Pokémon's attacks and use it as this attack.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

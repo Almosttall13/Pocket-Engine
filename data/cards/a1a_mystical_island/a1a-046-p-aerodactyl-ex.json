@@ -1,0 +1,62 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-046",
+      "name": "Aerodactyl ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Old Amber",
+        "hp": 140,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "land-crush",
+            "name": {
+              "en": "Land Crush",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "primeval-law",
+            "name": {
+              "en": "Primeval Law",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "evolve",
+                "target": "allOpponent",
+                "scope": {
+                  "position": "active"
+                }
+              }
+            ],
+            "text": {
+              "en": "Your opponent can't play any Pokémon from their hand to evolve their Active Pokémon.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

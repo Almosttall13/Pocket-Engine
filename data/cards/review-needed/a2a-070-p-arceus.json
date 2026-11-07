@@ -1,0 +1,50 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-070",
+      "name": "Arceus",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "power-blast",
+            "name": {
+              "en": "Power Blast",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "self",
+                "energyType": "random",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a random Energy from this Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

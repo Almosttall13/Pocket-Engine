@@ -1,0 +1,53 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-213",
+      "name": "Cinccino",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Minccino",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "do-the-wave",
+            "name": {
+              "en": "Do the Wave",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30,
+                "per": {
+                  "subject": "player",
+                  "count": "benchSize"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 damage for each of your Benched Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

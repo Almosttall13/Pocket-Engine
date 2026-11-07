@@ -1,0 +1,51 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-149",
+      "name": "Golem",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Graveler",
+        "hp": 160,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "double-edge",
+            "name": {
+              "en": "Double-Edge",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 150,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 50 damage to itself.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

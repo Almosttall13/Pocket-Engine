@@ -1,0 +1,68 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-100",
+      "name": "Mega Dragonite ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Dragonair",
+        "hp": 240,
+        "types": [
+          "dragon"
+        ],
+        "weakness": null,
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "draconic-meteor",
+            "name": {
+              "en": "Draconic Meteor",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "lightning",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 250,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "random"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "1 of your opponent's Pokémon is chosen at random. Do 250 damage to it.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-081",
+      "name": "Gastly",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "severe-gas",
+            "name": {
+              "en": "Severe Gas",
+              "es": ""
+            },
+            "cost": [
+              "darkness"
+            ],
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "poisoned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

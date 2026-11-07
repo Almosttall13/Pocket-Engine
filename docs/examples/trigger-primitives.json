@@ -1,0 +1,561 @@
+{
+  "setId": "example-trigger-primitives",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "TP-1",
+      "name": "Seedling",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "go",
+            "name": {
+              "en": "Go"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "EvolveFromDeck",
+                "target": "self"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may put a random card from your deck that evolves from this Pokemon onto this Pokemon to evolve it."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "TP-2",
+      "name": "Sapling",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 90,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [],
+        "evolvesFrom": "Seedling"
+      }
+    },
+    {
+      "id": "TP-3",
+      "name": "Treeling",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "hp": 140,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [],
+        "evolvesFrom": "Sapling"
+      }
+    },
+    {
+      "id": "TP-4",
+      "name": "Fire Cub",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 60,
+        "types": [
+          "fire"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "TP-5",
+      "name": "Fire Pup",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 90,
+        "types": [
+          "fire"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [],
+        "evolvesFrom": "Fire Cub"
+      }
+    },
+    {
+      "id": "TP-6",
+      "name": "Growth Tonic",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "EvolveFromDeck",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "type",
+                    "value": "grass"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "prompt": "Choose 1 of your Grass Pokemon in play"
+              }
+            },
+            "filter": {
+              "type": "grass"
+            }
+          }
+        ],
+        "text": {
+          "en": "Choose 1 of your Grass Pokemon in play. Put a random Grass Pokemon from your deck that evolves from that Pokemon onto that Pokemon to evolve it."
+        }
+      }
+    },
+    {
+      "id": "TP-7",
+      "name": "Rat Scout",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "TP-8",
+      "name": "Rat Boss",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "go",
+            "name": {
+              "en": "Go"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "MoveEnergy",
+                "source": "activeOpponent",
+                "destination": "self",
+                "energyType": "random",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "When you play this Pokemon from your hand to evolve 1 of your Pokemon, you may move a random Energy from your opponent's Active Pokemon to this Pokemon."
+            },
+            "trigger": "onEvolve"
+          }
+        ],
+        "evolvesFrom": "Rat Scout"
+      }
+    },
+    {
+      "id": "TP-9",
+      "name": "Crab Scout",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 60,
+        "types": [
+          "water"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "TP-10",
+      "name": "Crab Boss",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "go",
+            "name": {
+              "en": "Go"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "activeOpponent",
+                "energyType": "random",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "When you play this Pokemon from your hand to evolve 1 of your Pokemon, you may discard a random Energy from your opponent's Active Pokemon."
+            },
+            "trigger": "onEvolve"
+          }
+        ],
+        "evolvesFrom": "Crab Scout"
+      }
+    },
+    {
+      "id": "TP-11",
+      "name": "Cat Scout",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "TP-12",
+      "name": "Cat Medic",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "go",
+            "name": {
+              "en": "Go"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "Search",
+                "source": "discard",
+                "filter": {
+                  "cardType": "supporter"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "When you play this Pokemon from your hand to evolve 1 of your Pokemon, you may put a Supporter card from your discard pile into your hand."
+            },
+            "trigger": "onEvolve"
+          }
+        ],
+        "evolvesFrom": "Cat Scout"
+      }
+    },
+    {
+      "id": "TP-13",
+      "name": "Cat Smith",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "go",
+            "name": {
+              "en": "Go"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "source": "discard",
+                "filter": {
+                  "cardType": "tool"
+                },
+                "count": 2,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "When you play this Pokemon from your hand to evolve 1 of your Pokemon, you may put 2 random Pokemon Tool cards from your discard pile into your hand."
+            },
+            "trigger": "onEvolve"
+          }
+        ],
+        "evolvesFrom": "Cat Scout"
+      }
+    },
+    {
+      "id": "TP-14",
+      "name": "Tea Scout",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "TP-15",
+      "name": "Tea Pot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 90,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "go",
+            "name": {
+              "en": "Go"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "ShuffleHandIntoDeck",
+                "target": "allOpponent"
+              },
+              {
+                "type": "Draw",
+                "target": "allOpponent",
+                "per": {
+                  "subject": "opponent",
+                  "count": "pointsNeeded"
+                }
+              }
+            ],
+            "text": {
+              "en": "When you play this Pokemon from your hand to evolve 1 of your Pokemon, you may have your opponent shuffle their hand into their deck. For each remaining point that your opponent needs to win, they draw a card."
+            },
+            "trigger": "onEvolve"
+          }
+        ],
+        "evolvesFrom": "Tea Scout"
+      }
+    },
+    {
+      "id": "TP-16",
+      "name": "Peek Scout",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "TP-17",
+      "name": "Peek Ghost",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 90,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "go",
+            "name": {
+              "en": "Go"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "RevealHand",
+                "target": "allOpponent"
+              }
+            ],
+            "text": {
+              "en": "When you play this Pokemon from your hand to evolve 1 of your Pokemon, you may have your opponent reveal their hand."
+            },
+            "trigger": "onEvolve"
+          }
+        ],
+        "evolvesFrom": "Peek Scout"
+      }
+    },
+    {
+      "id": "TP-18",
+      "name": "Peek Fang",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 90,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "go",
+            "name": {
+              "en": "Go"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "RevealHand",
+                "target": "allOpponent"
+              },
+              {
+                "type": "Discard",
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": "hand"
+                    },
+                    "owner": "opponent",
+                    "filters": [
+                      {
+                        "check": "cardType",
+                        "value": "supporter"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": "Choose a Supporter to discard"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "When you play this Pokemon from your hand to evolve 1 of your Pokemon, you may have your opponent reveal their hand. Choose a Supporter card you find there and discard it."
+            },
+            "trigger": "onEvolve"
+          }
+        ],
+        "evolvesFrom": "Peek Scout"
+      }
+    },
+    {
+      "id": "TP-19",
+      "name": "Helper",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Draw",
+            "amount": 1
+          }
+        ],
+        "text": {
+          "en": "Draw a card."
+        }
+      }
+    },
+    {
+      "id": "TP-20",
+      "name": "Rusty Cape",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "HpModifier",
+            "amount": 10
+          }
+        ],
+        "text": {
+          "en": "+10 HP."
+        }
+      }
+    }
+  ]
+}

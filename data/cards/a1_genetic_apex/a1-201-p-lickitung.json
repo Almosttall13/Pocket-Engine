@@ -1,0 +1,56 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-201",
+      "name": "Lickitung",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "continuous-lick",
+            "name": {
+              "en": "Continuous Lick",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": "untilTails"
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 60,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin until you get tails. This attack does 60 damage for each heads.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

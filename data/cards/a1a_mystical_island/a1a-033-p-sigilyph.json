@@ -1,0 +1,46 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-033",
+      "name": "Sigilyph",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spike-draw",
+            "name": {
+              "en": "Spike Draw",
+              "es": ""
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "Draw",
+                "target": "self",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Draw a card.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

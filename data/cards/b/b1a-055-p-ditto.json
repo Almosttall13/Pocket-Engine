@@ -1,0 +1,45 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-055",
+      "name": "Ditto",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "copy-a-friend",
+            "name": {
+              "en": "Copy a Friend",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "CopyAttack",
+                "copyFrom": "ownBench",
+                "onUnpayable": "nothing"
+              }
+            ],
+            "text": {
+              "en": "Choose 1 of your Benched Pokémon's attacks, except any Pokémon ex, and use it as this attack. If this Pokémon doesn't have the necessary Energy to use that attack, this attack does nothing.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-110",
+      "name": "Porygon-Z",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Porygon2",
+        "hp": 130,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "overdrive-smash",
+            "name": {
+              "en": "Overdrive Smash",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "duration": "yourNextTurn",
+                "attackId": "overdrive-smash"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon's Overdrive Smash attack does +50 damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

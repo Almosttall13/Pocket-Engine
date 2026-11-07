@@ -1,0 +1,98 @@
+{
+  "setId": "example",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "EX-1",
+      "name": "Field Medic",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "id": "patient",
+            "type": "Heal",
+            "amount": 30,
+            "target": {
+              "query": { "entity": "pokemon", "zone": { "location": "bench" }, "owner": "self" },
+              "selection": { "cardinality": { "mode": "exactly", "value": 1 }, "selectionMode": "choose", "chooser": "controller" }
+            }
+          },
+          {
+            "type": "Draw",
+            "amount": 1,
+            "condition": [
+              { "check": "selected", "ref": "patient" },
+              { "subject": { "ref": "patient" }, "check": "damage", "operator": "==", "value": 0 }
+            ]
+          }
+        ],
+        "text": { "en": "Choose 1 of your Benched Pokémon. Heal 30 damage from it. If it has no damage on it afterwards, draw a card." }
+      }
+    },
+    {
+      "id": "EX-2",
+      "name": "Energy Courier",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "id": "donor",
+            "type": "Heal",
+            "amount": 0,
+            "target": {
+              "query": { "entity": "pokemon", "zone": { "location": "bench" }, "owner": "self" },
+              "selection": { "cardinality": { "mode": "exactly", "value": 1 }, "selectionMode": "choose", "chooser": "controller" }
+            }
+          },
+          {
+            "id": "moved",
+            "type": "MoveEnergy",
+            "source": { "ref": "donor", "of": "target" },
+            "destination": "activeSelf",
+            "energyType": "all",
+            "amount": "all"
+          },
+          {
+            "type": "Heal",
+            "amount": 20,
+            "target": "activeSelf",
+            "condition": [ { "check": "resultCount", "ref": "moved", "operator": ">=", "value": 1 } ]
+          }
+        ],
+        "text": { "en": "Choose 1 of your Benched Pokémon. Move all Energy from it to your Active Pokémon. If you moved any Energy, heal 20 damage from your Active Pokémon." }
+      }
+    },
+    {
+      "id": "EX-3",
+      "name": "Lucky Charm",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          { "id": "flips", "type": "FlipCoins", "coins": 2 },
+          {
+            "type": "Heal",
+            "amount": 30,
+            "target": "activeSelf",
+            "condition": [ { "check": "triggered", "ref": "flips" } ]
+          },
+          {
+            "type": "Draw",
+            "amount": 1,
+            "condition": [
+              {
+                "anyOf": [
+                  { "check": "triggered", "ref": "flips", "value": false },
+                  { "subject": "activeSelf", "check": "damage", "operator": "==", "value": 0 }
+                ]
+              }
+            ]
+          }
+        ],
+        "text": { "en": "Flip 2 coins. If either of them is heads, heal 30 damage from your Active Pokémon. If both are tails, or your Active Pokémon has no damage on it afterwards, draw a card." }
+      }
+    }
+  ]
+}

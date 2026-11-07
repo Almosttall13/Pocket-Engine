@@ -1,0 +1,59 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-013",
+      "name": "Budew",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 30,
+        "types": [
+          "grass"
+        ],
+        "weakness": null,
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "prickly-powder",
+            "name": {
+              "en": "Prickly Powder",
+              "es": ""
+            },
+            "cost": [],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "abilities",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "duration": "untilLeavesActive"
+              }
+            ],
+            "text": {
+              "en": "The Defending Pokémon loses all Abilities. This effect lasts until the Defending Pokémon leaves the Active Spot.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

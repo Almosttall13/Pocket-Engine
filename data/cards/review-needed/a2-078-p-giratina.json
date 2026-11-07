@@ -1,0 +1,69 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-078",
+      "name": "Giratina",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "spooky-shot",
+            "name": {
+              "en": "Spooky Shot",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "psychic",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "levitate",
+            "name": {
+              "en": "Levitate",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "CostModifier",
+                "amount": "all",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttached",
+                    "operator": ">=",
+                    "value": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has any Energy attached, it has no Retreat Cost.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

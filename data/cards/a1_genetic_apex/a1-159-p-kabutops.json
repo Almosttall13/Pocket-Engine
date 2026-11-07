@@ -1,0 +1,51 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-159",
+      "name": "Kabutops",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Kabuto",
+        "hp": 140,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "leech-life",
+            "name": {
+              "en": "Leech Life",
+              "es": ""
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": {
+                  "type": "self"
+                },
+                "amount": {
+                  "ref": "attackDamage",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Heal from this Pokémon the same amount of damage you did to your opponent’s Active Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

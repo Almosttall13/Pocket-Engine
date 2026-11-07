@@ -1,0 +1,49 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-030",
+      "name": "Misdreavus",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "lead",
+            "name": {
+              "en": "Lead",
+              "es": ""
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "supporter"
+                },
+                "destination": "hand",
+                "count": 1
+              }
+            ],
+            "text": {
+              "en": "Put a random Supporter card from your deck into your hand.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

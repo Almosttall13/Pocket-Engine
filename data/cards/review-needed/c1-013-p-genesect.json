@@ -1,0 +1,48 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-013",
+      "name": "Genesect",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "signal-beam",
+            "name": {
+              "en": "Signal Beam",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "confused"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Confused.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

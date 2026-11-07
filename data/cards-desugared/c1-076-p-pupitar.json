@@ -1,0 +1,49 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-076",
+      "name": "Pupitar",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Larvitar",
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "amass",
+            "name": {
+              "en": "Amass",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "fighting",
+                "amount": 2,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take 2 [F] Energy from your Energy Zone and attach it to this Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

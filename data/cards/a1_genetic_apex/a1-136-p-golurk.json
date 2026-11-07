@@ -1,0 +1,57 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-136",
+      "name": "Golurk",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Golett",
+        "hp": 140,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "double-lariat",
+            "name": {
+              "en": "Double Lariat",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "psychic",
+              "colorless",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 2
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 100,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. This attack does 100 damage for each heads.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

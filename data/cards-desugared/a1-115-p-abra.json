@@ -1,0 +1,49 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-115",
+      "name": "Abra",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "teleport",
+            "name": {
+              "en": "Teleport",
+              "es": "Teletransporte"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "type": "self"
+                },
+                "chooser": "controller",
+                "destination": "bench"
+              }
+            ],
+            "text": {
+              "en": "Switch this Pokémon with 1 of your Benched Pokémon.",
+              "es": "Cambia este Pokémon por 1 de tus Pokémon en Banca."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

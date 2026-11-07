@@ -1,0 +1,67 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-185",
+      "name": "Dragonite",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Dragonair",
+        "hp": 160,
+        "types": [
+          "dragon"
+        ],
+        "weakness": null,
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "draco-meteor",
+            "name": {
+              "en": "Draco Meteor",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "lightning",
+              "colorless",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 50,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 4
+                    },
+                    "selectionMode": "random",
+                    "withReplacement": true
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "1 of your opponent's Pokémon is chosen at random 4 times. For each time a Pokémon was chosen, do 50 damage to it.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-097",
+      "name": "Kubfu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "training",
+            "name": {
+              "en": "Training",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "colorless",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take a Colorless Energy from your Energy Zone and attach it to this Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

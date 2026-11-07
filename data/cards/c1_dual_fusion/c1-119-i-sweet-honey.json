@@ -1,0 +1,56 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-119",
+      "name": "Sweet Honey",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "FlipCoins",
+            "coins": "untilTails",
+            "id": "f",
+            "mode": "each",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller"
+              }
+            },
+            "onHeads": [
+              {
+                "type": "Heal",
+                "target": {
+                  "type": "resultReference",
+                  "ref": "f"
+                },
+                "amount": 20
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Choose 1 of your Pokémon, and then flip a coin until you get tails. For each heads, heal 20 damage from that Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

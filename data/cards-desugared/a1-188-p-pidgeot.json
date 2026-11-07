@@ -1,0 +1,72 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-188",
+      "name": "Pidgeot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Pidgeotto",
+        "hp": 130,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "wing-attack",
+            "name": {
+              "en": "Wing Attack",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "drive-off",
+            "name": {
+              "en": "Drive Off",
+              "es": ""
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "Switch",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "chooser": "opponent"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,546 @@
+{
+  "setId": "example-interception",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "KI-1",
+      "name": "Striker",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "hit",
+            "name": {
+              "en": "hit"
+            },
+            "cost": [],
+            "damage": 60,
+            "effects": [],
+            "text": {
+              "en": "Does 60 damage."
+            }
+          },
+          {
+            "id": "nuke",
+            "name": {
+              "en": "nuke"
+            },
+            "cost": [],
+            "damage": 300,
+            "effects": [],
+            "text": {
+              "en": "Does 300 damage."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "KI-2",
+      "name": "Shell Bulwark",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "p",
+            "name": {
+              "en": "Guard"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damageIncoming",
+                "then": [
+                  {
+                    "type": "FlipCoins",
+                    "coins": 1,
+                    "onHeads": [
+                      {
+                        "type": "ReduceDamage",
+                        "amount": 100
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If any damage is done to this Pokemon by attacks, flip a coin. If heads, this Pokemon takes -100 damage from that attack."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "KI-3",
+      "name": "Halo Wyrm",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "p",
+            "name": {
+              "en": "Guard"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damageIncoming",
+                "then": [
+                  {
+                    "type": "FlipCoins",
+                    "coins": 1,
+                    "onHeads": [
+                      {
+                        "type": "ReduceDamage",
+                        "amount": "all"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If any damage is done to this Pokemon by attacks, flip a coin. If heads, prevent that damage."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "KI-4",
+      "name": "Veil Mimic",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "p",
+            "name": {
+              "en": "Guard"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damageIncoming",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "notYetDamagedByAttack"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "ReduceDamage",
+                    "amount": "all"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "When this Pokemon is first damaged by an attack after coming into play, prevent that damage."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "KI-5",
+      "name": "Guts Bruiser",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "p",
+            "name": {
+              "en": "Guard"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "wouldBeKnockedOut",
+                "then": [
+                  {
+                    "type": "FlipCoins",
+                    "coins": 1,
+                    "onHeads": [
+                      {
+                        "type": "SurviveKnockout",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokemon would be Knocked Out by damage from an attack, flip a coin. If heads, this Pokemon is not Knocked Out, and its remaining HP becomes 10."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "KI-6",
+      "name": "Fade Ghost",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "p",
+            "name": {
+              "en": "Guard"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "knockedOut",
+                "then": [
+                  {
+                    "type": "FlipCoins",
+                    "coins": 1,
+                    "onHeads": [
+                      {
+                        "type": "KnockoutPoints",
+                        "amount": "all"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "When this Pokemon is Knocked Out, flip a coin. If heads, your opponent can't get any points for it."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "KI-7",
+      "name": "Fang Drake",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "hit",
+            "name": {
+              "en": "hit"
+            },
+            "cost": [],
+            "damage": 60,
+            "effects": [],
+            "text": {
+              "en": "Does 60 damage."
+            }
+          },
+          {
+            "id": "nuke",
+            "name": {
+              "en": "nuke"
+            },
+            "cost": [],
+            "damage": 300,
+            "effects": [],
+            "text": {
+              "en": "Does 300 damage."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "p",
+            "name": {
+              "en": "Guard"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "knockedOutOpponent",
+                "then": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "incoming",
+                    "target": "self",
+                    "duration": "opponentNextTurn"
+                  },
+                  {
+                    "type": "EffectPrevention",
+                    "direction": "incoming",
+                    "target": "self",
+                    "duration": "opponentNextTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Pokemon is Knocked Out by damage from this Pokemon's attacks, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokemon."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "KI-8",
+      "name": "Lucky Glove",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "Reaction",
+            "on": "knockedOutOpponent",
+            "then": [
+              {
+                "type": "Draw",
+                "amount": 1
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Whenever your opponent's Pokemon is Knocked Out by damage from an attack used by the Pokemon this card is attached to, draw a card."
+        }
+      }
+    },
+    {
+      "id": "KI-9",
+      "name": "Axe Drake",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "hit",
+            "name": {
+              "en": "hit"
+            },
+            "cost": [],
+            "damage": 60,
+            "effects": [],
+            "text": {
+              "en": "Does 60 damage."
+            }
+          },
+          {
+            "id": "nuke",
+            "name": {
+              "en": "nuke"
+            },
+            "cost": [],
+            "damage": 300,
+            "effects": [],
+            "text": {
+              "en": "Does 300 damage."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "KI-10",
+      "name": "Rival Coach",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Reaction",
+            "on": "knockedOutOpponent",
+            "duration": "thisTurn",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": [
+                      "Axe Drake"
+                    ]
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            },
+            "condition": [
+              {
+                "subject": "event",
+                "check": "eventSourceZone",
+                "value": "active"
+              }
+            ],
+            "then": [
+              {
+                "type": "KnockoutPoints",
+                "amount": 1
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "During this turn, if your opponent's Active Pokemon is Knocked Out by damage from an attack used by your Axe Drake, you get 1 more point."
+        }
+      }
+    },
+    {
+      "id": "KI-11",
+      "name": "Sumo Wrestler",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "KI-12",
+      "name": "Crab Wrestler",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "KI-13",
+      "name": "Rally Call",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Reaction",
+            "on": "wouldBeKnockedOut",
+            "duration": "opponentNextTurn",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": [
+                      "Sumo Wrestler",
+                      "Crab Wrestler"
+                    ]
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            },
+            "then": [
+              {
+                "type": "SurviveKnockout",
+                "amount": 10
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "During your opponent's next turn, if your Sumo Wrestler or Crab Wrestler would be Knocked Out by damage from an attack, it is not Knocked Out and its remaining HP becomes 10."
+        }
+      }
+    }
+  ]
+}

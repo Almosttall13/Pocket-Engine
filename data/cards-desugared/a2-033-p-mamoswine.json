@@ -1,0 +1,74 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-033",
+      "name": "Mamoswine",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Piloswine",
+        "hp": 160,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "frosty-flattening",
+            "name": {
+              "en": "Frosty Flattening",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "thick-fat",
+            "name": {
+              "en": "Thick Fat",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": -30,
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "type",
+                    "value": [
+                      "fire",
+                      "water"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "This Pokémon takes −30 damage from attacks from Fire or Water Pokémon.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

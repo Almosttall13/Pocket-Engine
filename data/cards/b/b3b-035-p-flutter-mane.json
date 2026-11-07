@@ -1,0 +1,55 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-035",
+      "name": "Flutter Mane",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "hexing-flight",
+            "name": {
+              "en": "Hexing Flight",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "colorless"
+            ],
+            "damage": 90,
+            "effects": [
+              {
+                "type": "DamagePrevention",
+                "direction": "outgoing",
+                "target": "self",
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "movedToActiveThisTurn",
+                    "negate": true
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon didn't move from the Bench to the Active Spot this turn, this attack does nothing.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

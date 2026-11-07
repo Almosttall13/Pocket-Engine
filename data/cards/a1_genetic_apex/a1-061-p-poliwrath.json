@@ -1,0 +1,80 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-061",
+      "name": "Poliwrath",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Poliwhirl",
+        "hp": 150,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "mega-punch",
+            "name": {
+              "en": "Mega Punch",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "counterattack",
+            "name": {
+              "en": "Counterattack",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damaged",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "ref": "attacker",
+                      "of": "target"
+                    },
+                    "amount": 20
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": [
+                      "active"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent’s Pokémon, do 20 damage to the Attacking Pokémon.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

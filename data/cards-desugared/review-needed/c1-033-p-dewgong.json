@@ -1,0 +1,74 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-033",
+      "name": "Dewgong",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Seel",
+        "hp": 120,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "dual-blizzard",
+            "name": {
+              "en": "Dual Blizzard",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water",
+              "water"
+            ],
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "water",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 2
+              },
+              {
+                "type": "Damage",
+                "amount": 60,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 2
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Discard 2 [W] Energy from this Pokémon, and this attack does 60 damage to 2 of your opponent's Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

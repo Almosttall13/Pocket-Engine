@@ -1,0 +1,64 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-006",
+      "name": "Serperior",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Servine",
+        "hp": 110,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "solar-beam",
+            "name": {
+              "en": "Solar Beam",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "jungle-totem",
+            "name": {
+              "en": "Jungle Totem",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "EnergyMultiplier",
+                "binding": "team",
+                "energyType": "grass",
+                "multiplier": 2,
+                "filter": {
+                  "type": "grass"
+                }
+              }
+            ],
+            "text": {
+              "en": "Each Grass Energy attached to your Grass Pokémon counts as two Grass Energy. This effect doesn’t stack.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

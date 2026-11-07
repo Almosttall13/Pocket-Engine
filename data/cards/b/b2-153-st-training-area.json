@@ -1,0 +1,33 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-153",
+      "name": "Training Area",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "amount": 10,
+            "direction": "outgoing",
+            "binding": "global",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "stage",
+                "value": "stage1"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Attacks used by Stage 1 Pokémon in play (both yours and your opponent's) do +10 damage to the opponent's Active Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

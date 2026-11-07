@@ -1,0 +1,59 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-209",
+      "name": "Porygon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sharpen",
+            "name": {
+              "en": "Sharpen",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "data-scan",
+            "name": {
+              "en": "Data Scan",
+              "es": ""
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "LookAtDeck",
+                "target": {
+                  "type": "self"
+                },
+                "count": 1
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may look at the top card of your deck.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

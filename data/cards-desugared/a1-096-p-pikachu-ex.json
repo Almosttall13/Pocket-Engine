@@ -1,0 +1,56 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-096",
+      "name": "Pikachu ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "circle-circuit",
+            "name": {
+              "en": "Circle Circuit",
+              "es": ""
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30,
+                "per": {
+                  "subject": "player",
+                  "count": "benchSize",
+                  "filter": {
+                    "type": "lightning"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 damage for each of your Benched [L] Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-174",
+      "name": "Grimer",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "poison-gas",
+            "name": {
+              "en": "Poison Gas",
+              "es": ""
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "poisoned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent’s Active Pokémon is now Poisoned.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

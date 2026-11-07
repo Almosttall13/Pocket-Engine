@@ -1,0 +1,47 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-057",
+      "name": "Psyduck",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "headache",
+            "name": {
+              "en": "Headache",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "supporter",
+                "target": "allOpponent",
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "Your opponent can’t use any Supporter cards from their hand during their next turn.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

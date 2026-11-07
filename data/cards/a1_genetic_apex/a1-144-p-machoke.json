@@ -1,0 +1,38 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-144",
+      "name": "Machoke",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Machop",
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "strength",
+            "name": {
+              "en": "Strength",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

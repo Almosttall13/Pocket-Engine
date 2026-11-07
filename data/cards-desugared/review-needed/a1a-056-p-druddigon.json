@@ -1,0 +1,78 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-056",
+      "name": "Druddigon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "dragon"
+        ],
+        "weakness": null,
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "dragon-claw",
+            "name": {
+              "en": "Dragon Claw",
+              "es": ""
+            },
+            "cost": [
+              "fire",
+              "water",
+              "colorless"
+            ],
+            "damage": 90,
+            "effects": [],
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "rough-skin",
+            "name": {
+              "en": "Rough Skin",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damaged",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "attacker"
+                    },
+                    "amount": 20
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent’s Pokémon, do 20 damage to the Attacking Pokémon.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-067",
+      "name": "Cloyster",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Shellder",
+        "hp": 120,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "surf",
+            "name": {
+              "en": "Surf",
+              "es": "Surf"
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "shell-armor",
+            "name": {
+              "en": "Shell Armor",
+              "es": "Caparazón"
+            },
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": "self",
+                "amount": -10,
+                "duration": "permanent"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon takes -10 damage from attacks.",
+              "es": "Los ataques hacen -10 puntos de daño a este Pokémon."
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

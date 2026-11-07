@@ -1,0 +1,38 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-122",
+      "name": "Gabite",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Gible",
+        "hp": 90,
+        "types": [
+          "dragon"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "slash",
+            "name": {
+              "en": "Slash",
+              "es": "Arañazo"
+            },
+            "cost": [
+              "water",
+              "fighting"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

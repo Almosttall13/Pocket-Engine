@@ -1,0 +1,52 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-210",
+      "name": "Aerodactyl",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Old Amber",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "primal-wingbeat",
+            "name": {
+              "en": "Primal Wingbeat",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "ReturnPokemon",
+                    "target": "activeOpponent",
+                    "destination": "deck"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, your opponent shuffles their Active Pokémon back into their deck.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-152",
+      "name": "Squirt Bottle",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "EnergyDiscard",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "active"
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                }
+              }
+            },
+            "energyType": "fire",
+            "amount": 1
+          }
+        ],
+        "text": {
+          "en": "Discard a Fire Energy from your opponent’s Active Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

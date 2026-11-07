@@ -1,0 +1,414 @@
+{
+  "setId": "example-stadiums",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "SD-1",
+      "name": "Leafling",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "SD-2",
+      "name": "Flamelet",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "fire"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "SD-3",
+      "name": "Leaflet Two",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "SD-4",
+      "name": "Wavelet",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "SD-10",
+      "name": "Hiking Trail",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "At the end of each player's turn, that player draws cards until they have 3 cards in their hand."
+        },
+        "endOfTurn": [
+          {
+            "type": "Draw",
+            "target": "self",
+            "amount": {
+              "op": "difference",
+              "args": [
+                3,
+                {
+                  "subject": "player",
+                  "count": "handSize"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SD-11",
+      "name": "Soothing Shore",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "At the end of each player's turn, that player heals 20 damage from each of their Pokemon that has any [W] Energy attached."
+        },
+        "endOfTurn": [
+          {
+            "type": "Heal",
+            "amount": 20,
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "energyAttached",
+                    "operator": ">=",
+                    "value": 1,
+                    "energyType": "water"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SD-12",
+      "name": "Arcade",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "Once during each player's turn, that player may flip 3 coins. If all of them are heads, that player draws cards until they have 7 cards in their hand."
+        },
+        "ability": {
+          "id": "arcade",
+          "name": {
+            "en": "arcade"
+          },
+          "effects": [
+            {
+              "type": "FlipCoins",
+              "coins": 3,
+              "mode": "all",
+              "onHeads": [
+                {
+                  "type": "Draw",
+                  "target": "self",
+                  "amount": {
+                    "op": "difference",
+                    "args": [
+                      7,
+                      {
+                        "subject": "player",
+                        "count": "handSize"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "text": {
+            "en": "flip 3"
+          }
+        }
+      }
+    },
+    {
+      "id": "SD-13",
+      "name": "Area Zero",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "Once during each player's turn, that player may shuffle a Basic Pokemon from their hand into their deck. If they do, they draw a card."
+        },
+        "ability": {
+          "id": "zero",
+          "name": {
+            "en": "zero"
+          },
+          "effects": [
+            {
+              "id": "s",
+              "type": "ShuffleIntoDeck",
+              "target": {
+                "query": {
+                  "entity": "card",
+                  "zone": {
+                    "location": "hand"
+                  },
+                  "owner": "self",
+                  "filters": [
+                    {
+                      "check": "cardType",
+                      "value": "pokemon"
+                    },
+                    {
+                      "check": "stage",
+                      "value": "basic"
+                    }
+                  ]
+                },
+                "selection": {
+                  "cardinality": {
+                    "mode": "exactly",
+                    "value": 1
+                  },
+                  "selectionMode": "choose",
+                  "chooser": "controller",
+                  "required": true
+                }
+              }
+            },
+            {
+              "type": "Draw",
+              "target": "self",
+              "amount": 1,
+              "condition": [
+                {
+                  "check": "resultCount",
+                  "ref": "s",
+                  "operator": ">=",
+                  "value": 1
+                }
+              ]
+            }
+          ],
+          "text": {
+            "en": "shuffle"
+          }
+        }
+      }
+    },
+    {
+      "id": "SD-14",
+      "name": "Fragrant Forest",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "Once during each player's turn, that player may put a random Basic [G] Pokemon from their deck into their hand."
+        },
+        "ability": {
+          "id": "forest",
+          "name": {
+            "en": "forest"
+          },
+          "effects": [
+            {
+              "type": "SearchRandom",
+              "filter": {
+                "cardType": "pokemon",
+                "stage": "basic",
+                "type": "grass"
+              },
+              "count": 1,
+              "destination": "hand"
+            }
+          ],
+          "text": {
+            "en": "random grass"
+          }
+        }
+      }
+    },
+    {
+      "id": "SD-15",
+      "name": "Mesagoza",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "Once during each player's turn, that player may flip a coin. If heads, that player puts a random Pokemon from their deck into their hand."
+        },
+        "ability": {
+          "id": "mesagoza",
+          "name": {
+            "en": "mesagoza"
+          },
+          "effects": [
+            {
+              "type": "FlipCoins",
+              "coins": 1,
+              "onHeads": [
+                {
+                  "type": "SearchRandom",
+                  "filter": {
+                    "cardType": "pokemon"
+                  },
+                  "count": 1,
+                  "destination": "hand"
+                }
+              ]
+            }
+          ],
+          "text": {
+            "en": "coin"
+          }
+        }
+      }
+    },
+    {
+      "id": "SD-16",
+      "name": "Rainbow Cave",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "Once during each player's turn, that player may discard the Energy that has been generated in their Energy Zone. If they do, the next Energy is produced."
+        },
+        "ability": {
+          "id": "cave",
+          "name": {
+            "en": "cave"
+          },
+          "effects": [
+            {
+              "type": "RerollNextEnergy"
+            }
+          ],
+          "text": {
+            "en": "reroll"
+          }
+        }
+      }
+    },
+    {
+      "id": "SD-17",
+      "name": "Kid's Room",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "Once during each player's turn, that player may choose a card in their hand and switch it with a random Pokemon Tool card in their deck."
+        },
+        "ability": {
+          "id": "kids",
+          "name": {
+            "en": "kids"
+          },
+          "effects": [
+            {
+              "type": "SearchRandom",
+              "filter": {
+                "cardType": "tool"
+              },
+              "count": 1,
+              "destination": "hand"
+            },
+            {
+              "type": "ShuffleIntoDeck",
+              "target": {
+                "query": {
+                  "entity": "card",
+                  "zone": {
+                    "location": "hand"
+                  },
+                  "owner": "self",
+                  "filters": []
+                },
+                "selection": {
+                  "cardinality": {
+                    "mode": "exactly",
+                    "value": 1
+                  },
+                  "selectionMode": "choose",
+                  "chooser": "controller",
+                  "required": true
+                }
+              }
+            }
+          ],
+          "text": {
+            "en": "swap"
+          }
+        }
+      }
+    },
+    {
+      "id": "SD-20",
+      "name": "Plain Tool",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [],
+        "text": {
+          "en": "A Tool"
+        }
+      }
+    }
+  ]
+}

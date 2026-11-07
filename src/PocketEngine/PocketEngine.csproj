@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>PocketEngine</RootNamespace>
+    <AssemblyName>PocketEngine</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The test project exercises internal rules classes (Legality, ActionGenerator) directly. -->
+    <InternalsVisibleTo Include="PocketEngine.Tests" />
+  </ItemGroup>
+
+</Project>

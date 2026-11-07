@@ -1,0 +1,37 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-123",
+      "name": "Eviolite",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "incoming",
+            "binding": "instance",
+            "target": {
+              "type": "self"
+            },
+            "amount": -20,
+            "duration": "permanent",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "stage",
+                "value": "basic"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "The Basic Pokémon this card is attached to takes -20 damage from attacks from your opponent's Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

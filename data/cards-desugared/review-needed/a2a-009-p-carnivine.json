@@ -1,0 +1,71 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-009",
+      "name": "Carnivine",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "vine-whip",
+            "name": {
+              "en": "Vine Whip",
+              "es": ""
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "power-link",
+            "name": {
+              "en": "Power Link",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "amount": 30,
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "pokemonInPlay",
+                    "value": [
+                      "Arceus",
+                      "Arceus ex"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If you have Arceus or Arceus ex in play, attacks used by this Pokémon do +30 damage to your opponent’s Active Pokémon.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

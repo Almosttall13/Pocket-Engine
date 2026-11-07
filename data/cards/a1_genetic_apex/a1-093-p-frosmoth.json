@@ -1,0 +1,47 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-093",
+      "name": "Frosmoth",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Snom",
+        "hp": 90,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "powder-snow",
+            "name": {
+              "en": "Powder Snow",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "asleep"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Asleep.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

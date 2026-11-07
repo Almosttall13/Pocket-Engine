@@ -1,0 +1,194 @@
+using System.Reflection;
+using PocketEngine.Model;
+
+namespace PocketEngine.Events;
+
+/// <summary>Marks a payload field that is left OUT of the event when it is null (a field only some emitters of an event have). Every other field is always present, null or not.</summary>
+[AttributeUsage(AttributeTargets.Property)]
+public sealed class OmitWhenNullAttribute : Attribute { }
+
+/// <summary>
+/// One event the engine emits, as a typed record: its class name IS the event name ("TurnStarted"), its properties ARE the payload, in the order they are declared.
+/// <see cref="ToPayload"/> turns a record into the loose payload dictionary that clients, logs and replays read: key = the property name in camelCase, value as is
+/// (enums as their snake_case name), a null left out only when the property is <see cref="OmitWhenNullAttribute"/>. So an emitter cannot misspell a key or
+/// forget a field, and a consumer can match on the type (<c>evt.Data is DamageApplied d</c>) - while the wire format stays what it always was.
+/// </summary>
+public abstract record GameEventData
+{
+    /// <summary>The event's name: the record's class name.</summary>
+    public string EventType() => GetType().Name;
+
+    private static readonly Dictionary<Type, (string Key, PropertyInfo Property, bool OmitWhenNull)[]> Shapes = new();
+
+    public Dictionary<string, object?> ToPayload()
+    {
+        var type = GetType();
+        (string Key, PropertyInfo Property, bool OmitWhenNull)[] shape;
+        lock (Shapes)
+        {
+            if (!Shapes.TryGetValue(type, out shape!))
+                Shapes[type] = shape = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                    .Where(p => p.DeclaringType != typeof(GameEventData))
+                    .OrderBy(p => p.MetadataToken) // declaration order
+                    .Select(p => (char.ToLowerInvariant(p.Name[0]) + p.Name[1..], p, p.GetCustomAttribute<OmitWhenNullAttribute>() != null))
+                    .ToArray();
+        }
+        var payload = new Dictionary<string, object?>(shape.Length);
+        foreach (var (key, property, omit) in shape)
+        {
+            var value = property.GetValue(this);
+            if (value == null && omit) continue;
+            payload[key] = value is Enum e ? EnumWire.NameOf(e) : value;
+        }
+        return payload;
+    }
+}
+
+// ---- setup and turn flow
+public sealed record GameStarted(string GameId, List<string> Players, string FirstPlayer, [property: OmitWhenNull] bool? Scenario = null) : GameEventData;
+public sealed record Mulligan(string PlayerId, int Attempt) : GameEventData;
+/// <summary>A player has placed their opening board. The placement is SECRET until both are in: the opponent sees only that it happened and how many are on the bench; BoardRevealed shows it.</summary>
+public sealed record SetupPlacement(string PlayerId, string ActiveInstanceId, IReadOnlyList<string> BenchInstanceIds, int BenchCount = 0,
+    [property: OmitWhenNull] string? Audience = null, [property: OmitWhenNull] List<string>? Redact = null) : GameEventData
+{
+    public static SetupPlacement Of(string playerId, string active, IReadOnlyList<string> bench) =>
+        new(playerId, active, bench, bench.Count, playerId, new List<string> { "activeInstanceId", "benchInstanceIds" });
+}
+/// <summary>Both boards are placed and now face up: each player's Active and Bench, as {playerId, activeInstanceId, benchInstanceIds}.</summary>
+public sealed record BoardRevealed([property: OmitWhenNull] List<Dictionary<string, object?>>? Placements = null) : GameEventData;
+public sealed record TurnStarted(string PlayerId, int TurnNumber, string? EnergyGenerated, [property: OmitWhenNull] List<string>? ExtraEnergyGenerated = null) : GameEventData;
+public sealed record PhaseChanged(string PlayerId, TurnPhase Phase) : GameEventData;
+public sealed record TurnEnded(string PlayerId) : GameEventData;
+public sealed record GameEnded(string? WinnerId, WinReason Reason) : GameEventData;
+public sealed record PointAwarded(string PlayerId, int Points) : GameEventData;
+
+// ---- cards moving
+/// <summary>A card was drawn. Which card is known to the drawer only: everyone else sees THAT a card was drawn (see EventRedaction).</summary>
+public sealed record CardDrawn(string PlayerId, string InstanceId,
+    [property: OmitWhenNull] string? Audience = null, [property: OmitWhenNull] List<string>? Redact = null) : GameEventData
+{
+    public static CardDrawn Of(string playerId, string instanceId) => new(playerId, instanceId, playerId, new List<string> { "instanceId" });
+}
+public sealed record DrawFailedEmptyDeck(string PlayerId) : GameEventData;
+/// <summary>A card was made from outside the game and put in a hand (Honey Gather's Sweet Honey), marked with `Tag` ("rental"). Which card is known to its owner only; everyone sees THAT one was made.</summary>
+public sealed record CardCreated(string PlayerId, string InstanceId, string DefinitionKey, string Tag,
+    [property: OmitWhenNull] string? Audience = null, [property: OmitWhenNull] List<string>? Redact = null) : GameEventData
+{
+    public static CardCreated Of(string playerId, string instanceId, string definitionKey, string tag) => new(playerId, instanceId, definitionKey, tag, playerId, new List<string> { "instanceId", "definitionKey" });
+}
+/// <summary>A draw found the hand full (`hand.maxSize`) and, under `drawAtLimit: "stop"`, drew nothing.</summary>
+public sealed record DrawBlockedHandFull(string PlayerId, int Limit) : GameEventData;
+/// <summary>A draw found the hand full and, under `drawAtLimit: "discard"`, the drawn card went to the discard pile instead.</summary>
+public sealed record DrawDiscardedHandFull(string PlayerId, string InstanceId, string DefinitionKey, int Limit) : GameEventData;
+public sealed record DeckShuffled(string PlayerId) : GameEventData;
+/// <summary>A deck search finished. What was found is the searcher's to know; everyone sees how many (see EventRedaction).</summary>
+public sealed record SearchResolved(string PlayerId, object? Found, int Count = 0,
+    [property: OmitWhenNull] string? Audience = null, [property: OmitWhenNull] List<string>? Redact = null) : GameEventData
+{
+    public static SearchResolved Of(string playerId, IReadOnlyList<string> found) =>
+        new(playerId, found, found.Count, playerId, new List<string> { "found" });
+}
+/// <summary>A player's hand was shown (Hand Scope, Psy Report). Which cards were in it is for the viewer it was shown to (`audience`); everyone else sees only how many (see EventRedaction). The owner already knows their own hand from their view of the game.</summary>
+public sealed record HandRevealed(string PlayerId, string ViewerId, object? Cards, int Count,
+    [property: OmitWhenNull] string? Audience = null, [property: OmitWhenNull] List<string>? Redact = null) : GameEventData
+{
+    public static HandRevealed Of(string ownerId, string viewerId, IReadOnlyList<Dictionary<string, string>> cards) =>
+        new(ownerId, viewerId, cards, cards.Count, viewerId, new List<string> { "cards" });
+}
+/// <summary>Cards in a player's hand were shown to EVERYONE (Honey Rush reveals every Sweet Honey in hand). Public: not redacted.</summary>
+public sealed record CardsRevealed(string PlayerId, object? Cards, int Count) : GameEventData
+{
+    public static CardsRevealed Of(string ownerId, IReadOnlyList<Dictionary<string, string>> cards) => new(ownerId, cards, cards.Count);
+}
+/// <summary>The top cards of a deck were looked at (Pokedex, Data Scan, Mythical Slab). `toHand` / `toBottom` count what was then moved. Which cards is for the player who looked.</summary>
+public sealed record DeckLooked(string PlayerId, string ViewerId, object? Cards, int Count, int ToHand = 0, int ToBottom = 0,
+    [property: OmitWhenNull] string? Audience = null, [property: OmitWhenNull] List<string>? Redact = null) : GameEventData
+{
+    public static DeckLooked Of(string ownerId, string viewerId, IReadOnlyList<Dictionary<string, string>> cards, int toHand, int toBottom) =>
+        new(ownerId, viewerId, cards, cards.Count, toHand, toBottom, viewerId, new List<string> { "cards" });
+}
+/// <summary>A player's whole hand was shuffled into their deck (Red Card, Mars, Mimic).</summary>
+public sealed record HandShuffledIntoDeck(string PlayerId, int Count) : GameEventData;
+/// <summary>A Pokemon left the board without being Knocked Out: its cards went to the hand or were shuffled into the deck.</summary>
+public sealed record PokemonReturned(string PlayerId, string InstanceId, string Destination, IReadOnlyList<string> CardIds) : GameEventData;
+/// <summary>A Pokemon's top evolution card was put into its owner's hand and it went back one stage (Celebi's Temporal Leaves).</summary>
+public sealed record PokemonDevolved(string PlayerId, string InstanceId, string RemovedInstanceId, string RemovedDefinitionKey, string NewDefinitionKey) : GameEventData;
+/// <summary>All the damage on one Pokemon was moved to another (Dusknoir's Shadow Void).</summary>
+public sealed record DamageMoved(string PlayerId, string FromInstanceId, string ToInstanceId, int Amount) : GameEventData;
+/// <summary>Cards went from a hand or discard pile into their owner's deck. When the effect shows them (`public: true`: Prank Spinner, Krookodile, Amoonguss) `cards` lists them for everyone. When a card left a hand
+/// face down (May, Area Zero) only its owner is told which (see EventRedaction): everyone else sees how many.</summary>
+public sealed record CardsShuffledIntoDeck(string PlayerId, int Count, object? Cards,
+    [property: OmitWhenNull] string? Audience = null, [property: OmitWhenNull] List<string>? Redact = null) : GameEventData;
+public sealed record CardsDiscarded(string? PlayerId, int Count) : GameEventData;
+public sealed record TrainerPlayed(string PlayerId, string DefinitionKey, TrainerKind Kind) : GameEventData;
+/// <summary>A player used the Stadium in play's ability (Arcade, Area Zero, ...).</summary>
+public sealed record StadiumAbilityUsed(string PlayerId, string InstanceId, string AbilityId) : GameEventData;
+/// <summary>The Stadium in play's own trigger ran (Hiking Trail, Soothing Shore at the end of a turn).</summary>
+public sealed record StadiumTriggered(string PlayerId, string InstanceId, string Event) : GameEventData;
+public sealed record StadiumDiscarded(string PlayerId, string InstanceId, string DefinitionKey, string ReplacedBy) : GameEventData;
+public sealed record ToolAttached(string PlayerId, string InstanceId, string DefinitionKey) : GameEventData;
+
+// ---- the board
+public sealed record PokemonPlayed(string PlayerId, string InstanceId, string DefinitionKey, [property: OmitWhenNull] bool? FromEffect = null, [property: OmitWhenNull] bool? FromTrainer = null) : GameEventData;
+public sealed record PokemonEvolved(string PlayerId, string InstanceId, string PreviousDefinitionKey, string NewDefinitionKey, [property: OmitWhenNull] bool? FromEffect = null) : GameEventData;
+/// <summary>A Pokemon evolved, so every effect that was on it ended (CardInstance.EndEffects): `count` of them. Effects on other Pokemon are untouched. Only emitted when there was at least one.</summary>
+public sealed record EffectsEnded(string PlayerId, string InstanceId, int Count) : GameEventData;
+public sealed record RetreatDeclared(string PlayerId, string NewActiveInstanceId) : GameEventData;
+public sealed record ActivePromoted(string PlayerId, string InstanceId) : GameEventData;
+/// <summary>`definitionKey` is what the Pokemon WAS (its top card): once it is in the discard pile an evolved Pokemon is separate cards again, and its id names the Basic at the bottom.</summary>
+public sealed record PokemonKnockedOut(string PlayerId, string InstanceId, string DefinitionKey) : GameEventData;
+/// <summary>As <see cref="PokemonKnockedOut"/>: `definitionKey` is the Pokemon's top card.</summary>
+public sealed record PokemonDiscarded(string PlayerId, string InstanceId, string DefinitionKey) : GameEventData;
+
+// ---- energy
+public sealed record EnergyAttached(string PlayerId, string InstanceId, string? EnergyType, string? Source) : GameEventData;
+public sealed record EnergyDiscarded(string PlayerId, string InstanceId, string? EnergyType, int Count) : GameEventData;
+public sealed record EnergyMoved(string PlayerId, string DestinationInstanceId, string? EnergyType, int Count) : GameEventData;
+
+// ---- attacks, damage, conditions
+public sealed record AbilityUsed(string PlayerId, string InstanceId, string AbilityId) : GameEventData;
+public sealed record AttackDeclared(string PlayerId, string AttackId, string AttackerInstanceId, [property: OmitWhenNull] string? FromCardKey = null) : GameEventData;
+/// <summary>An attack was chosen to be used as the attack being resolved (Mew ex's Genome Hacking): the card it is printed on and its id.</summary>
+public sealed record AttackCopied(string PlayerId, string AttackerInstanceId, string FromCardKey, string AttackId) : GameEventData;
+public sealed record AttackFailedConfusion(string PlayerId) : GameEventData;
+public sealed record AttackFailedDenial(string PlayerId) : GameEventData;
+public sealed record AttackGateCheck(string PlayerId, object? Gate, bool Succeeded) : GameEventData;
+public sealed record ConfusionCheck(string PlayerId, bool Succeeded) : GameEventData;
+public sealed record CoinsFlipped(string PlayerId, int Coins, int Heads, object? Results, [property: OmitWhenNull] bool? UntilTails = null) : GameEventData;
+public sealed record DamageApplied(string PlayerId, string InstanceId, int Amount, string? SourceInstanceId) : GameEventData;
+/// <summary>A Reaction changed the damage an attack was about to do (Bastiodon's -100, Togekiss's coin flip, Mimikyu ex's Disguise). DamageApplied follows with `After`, unless that is 0.</summary>
+public sealed record DamageIntercepted(string PlayerId, string InstanceId, int Before, int After) : GameEventData;
+/// <summary>A Pokemon that would have been Knocked Out stays in play (Conkeldurr's Guts, Hala): it is left with `RemainingHp`.</summary>
+public sealed record KnockoutAvoided(string PlayerId, string InstanceId, int RemainingHp) : GameEventData;
+/// <summary>A Reaction changed what a Knockout is worth (Dusknoir: nothing; Iris: one more). `PlayerId` owns the Knocked Out Pokemon.</summary>
+public sealed record KnockoutPointsChanged(string PlayerId, string InstanceId, int Before, int After) : GameEventData;
+/// <summary>An Energy attached to a Pokemon became another type (Smeargle).</summary>
+public sealed record EnergyTypeChanged(string PlayerId, string InstanceId, string From, string To) : GameEventData;
+/// <summary>The Energy Zone threw away the Energy it had generated and made another (Rainbow Cave).</summary>
+public sealed record EnergyZoneRerolled(string PlayerId, string Discarded, string? EnergyType) : GameEventData;
+/// <summary>The type of the next Energy a player's Zone will generate was set (Porygon-Z). `PlayerId` is the player whose Zone it is.</summary>
+public sealed record NextEnergyChanged(string PlayerId, string EnergyType) : GameEventData;
+/// <summary>A card's effect is being used as the effect of another card or Ability (Penny, Smeargle). `FromPlayerId` owns the Supporter; `Zone` is where it was ("deck" | "hand").</summary>
+public sealed record NextCoinForced(string PlayerId) : GameEventData;
+public sealed record CoinsRerolled(string PlayerId, string HolderInstanceId) : GameEventData;
+public sealed record SupporterCopied(string PlayerId, string FromPlayerId, string DefinitionKey, string Zone) : GameEventData;
+public sealed record DamageHealed(string PlayerId, string InstanceId, int Amount) : GameEventData;
+public sealed record StatusApplied(string PlayerId, string InstanceId, string? Status) : GameEventData;
+public sealed record StatusCleared(string PlayerId, string InstanceId, string Status) : GameEventData;
+public sealed record StatusRemoved(string PlayerId, string InstanceId, object? Status) : GameEventData;
+
+// ---- denials, reactions, prevention
+public sealed record ActionDenied(string Kind, string PlayerId, string InstanceId) : GameEventData;
+public sealed record DenialApplied(string Kind, string PlayerId, [property: OmitWhenNull] string? InstanceId = null) : GameEventData;
+public sealed record EffectPrevented(string PlayerId, string InstanceId, string? SourceInstanceId) : GameEventData;
+public sealed record ReactionTriggered(string PlayerId, string InstanceId, string Event, string? SourceInstanceId) : GameEventData;
+
+// ---- choices. `Audience`/`Redact` mark hidden information: see EventRedaction.
+public sealed record ChoicePending(string PlayerId, string ContextId, string Kind, object? Options, object? Candidates, string? Prompt, string? Visibility,
+    [property: OmitWhenNull] string? Audience = null, [property: OmitWhenNull] List<string>? Redact = null) : GameEventData;
+/// <summary>
+/// A selection was made. When it was made from hidden cards, `Audience` lists EVERY player entitled to see what was on offer and what was taken (the chooser, and the owner of
+/// a hand being chosen from), and `Redact` hides `selected` and `candidateCount` from everyone else: how many candidates there were says how many matching cards a hand or deck holds.
+/// </summary>
+public sealed record TargetsSelected(string? ContextId, string? EffectId, string Mode, string Resolution, string? Chooser, int CandidateCount, object? Selected,
+    [property: OmitWhenNull] IReadOnlyList<string>? Audience = null, [property: OmitWhenNull] List<string>? Redact = null) : GameEventData;

@@ -1,0 +1,60 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-078",
+      "name": "Whiscash",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Barboach",
+        "hp": 120,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "power-press",
+            "name": {
+              "en": "Power Press",
+              "es": ""
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttachedBeyondCost",
+                    "energyType": "fighting",
+                    "operator": ">=",
+                    "value": 3
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has at least 3 extra [F] Energy attached, this attack does 60 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

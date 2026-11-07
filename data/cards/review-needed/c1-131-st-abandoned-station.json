@@ -1,0 +1,38 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-131",
+      "name": "Abandoned Station",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "ability": {
+          "id": "abandoned-station",
+          "name": {
+            "en": "Abandoned Station"
+          },
+          "effects": [
+            {
+              "type": "FlipCoins",
+              "coins": 1,
+              "onHeads": [
+                {
+                  "type": "Draw",
+                  "target": "self",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        },
+        "text": {
+          "en": "Once during each player's turn, that player may use this effect. Flip a coin. If heads, draw a card.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

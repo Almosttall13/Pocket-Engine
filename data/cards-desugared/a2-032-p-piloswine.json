@@ -1,0 +1,73 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-032",
+      "name": "Piloswine",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Swinub",
+        "hp": 110,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "hammer-in",
+            "name": {
+              "en": "Hammer-In",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "thick-fat",
+            "name": {
+              "en": "Thick Fat",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": -20,
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "type",
+                    "value": [
+                      "fire",
+                      "water"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "This Pokémon takes −20 damage from attacks from Fire or Water Pokémon.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

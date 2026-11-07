@@ -1,0 +1,56 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PocketEngine", "src\PocketEngine\PocketEngine.csproj", "{A1000000-0000-0000-0000-000000000001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PocketEngine.Cli", "src\PocketEngine.Cli\PocketEngine.Cli.csproj", "{A1000000-0000-0000-0000-000000000002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PocketEngine.Tests", "src\PocketEngine.Tests\PocketEngine.Tests.csproj", "{A1000000-0000-0000-0000-000000000003}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{EB2CFFA2-81A1-4CD6-8344-DE184CF26720}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DesugarCards", "tools\DesugarCards\DesugarCards.csproj", "{FE32C543-AB0F-4C74-9ADD-E500FEEAEE67}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ReviewCards", "tools\ReviewCards\ReviewCards.csproj", "{92C482EE-00B5-433B-BA5E-AE9B1A5E2309}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mutate", "tools\Mutate\Mutate.csproj", "{8EAC89F6-4BB1-4C88-9133-59EB95F7437B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A1000000-0000-0000-0000-000000000001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1000000-0000-0000-0000-000000000001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1000000-0000-0000-0000-000000000001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1000000-0000-0000-0000-000000000001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1000000-0000-0000-0000-000000000002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1000000-0000-0000-0000-000000000002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1000000-0000-0000-0000-000000000002}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1000000-0000-0000-0000-000000000002}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1000000-0000-0000-0000-000000000003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1000000-0000-0000-0000-000000000003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1000000-0000-0000-0000-000000000003}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1000000-0000-0000-0000-000000000003}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FE32C543-AB0F-4C74-9ADD-E500FEEAEE67}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FE32C543-AB0F-4C74-9ADD-E500FEEAEE67}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FE32C543-AB0F-4C74-9ADD-E500FEEAEE67}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FE32C543-AB0F-4C74-9ADD-E500FEEAEE67}.Release|Any CPU.Build.0 = Release|Any CPU
+		{92C482EE-00B5-433B-BA5E-AE9B1A5E2309}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{92C482EE-00B5-433B-BA5E-AE9B1A5E2309}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{92C482EE-00B5-433B-BA5E-AE9B1A5E2309}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{92C482EE-00B5-433B-BA5E-AE9B1A5E2309}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8EAC89F6-4BB1-4C88-9133-59EB95F7437B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8EAC89F6-4BB1-4C88-9133-59EB95F7437B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8EAC89F6-4BB1-4C88-9133-59EB95F7437B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8EAC89F6-4BB1-4C88-9133-59EB95F7437B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{FE32C543-AB0F-4C74-9ADD-E500FEEAEE67} = {EB2CFFA2-81A1-4CD6-8344-DE184CF26720}
+		{92C482EE-00B5-433B-BA5E-AE9B1A5E2309} = {EB2CFFA2-81A1-4CD6-8344-DE184CF26720}
+		{8EAC89F6-4BB1-4C88-9133-59EB95F7437B} = {EB2CFFA2-81A1-4CD6-8344-DE184CF26720}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,66 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-154",
+      "name": "Hitmonlee",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "stretch-kick",
+            "name": {
+              "en": "Stretch Kick",
+              "es": "Patada Amplia"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": {
+                      "en": "Choose one of your opponent's Benched Pokémon.",
+                      "es": "Elige uno de los Pokémon de la banca de tu rival."
+                    }
+                  }
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 damage to 1 of your opponent's Benched Pokémon.",
+              "es": "Este ataque hace 30 puntos de daño a 1 de los Pokémon en Banca de tu rival."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-018",
+      "name": "Charizard",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Charmeleon",
+        "hp": 150,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "fire-wing",
+            "name": {
+              "en": "Fire Wing",
+              "es": ""
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "colorless"
+            ],
+            "damage": 90,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "flame-aura",
+            "name": {
+              "en": "Flame Aura"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "energyAttachedFromZone",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": "activeOpponent",
+                    "amount": 30
+                  }
+                ],
+                "condition": [
+                  {
+                    "check": "eventEnergyType",
+                    "value": "fire"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Whenever you attach a [R] Energy from your Energy Zone to this Pokémon, do 30 damage to your opponent's Active Pokémon.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

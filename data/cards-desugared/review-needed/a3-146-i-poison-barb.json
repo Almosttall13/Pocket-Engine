@@ -1,0 +1,41 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-146",
+      "name": "Poison Barb",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "Reaction",
+            "on": "damaged",
+            "then": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "type": "resultReference",
+                  "ref": "attacker"
+                },
+                "status": "poisoned"
+              }
+            ],
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": "active"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "If the Pokémon this card is attached to is your Active Pokémon and is damaged by an attack from your opponent’s Pokémon, the Attacking Pokémon is now Poisoned.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

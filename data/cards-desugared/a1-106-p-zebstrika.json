@@ -1,0 +1,66 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-106",
+      "name": "Zebstrika",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Blitzle",
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "thunder-spear",
+            "name": {
+              "en": "Thunder Spear",
+              "es": "Lanza de Trueno"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": "Choose one of your opponent's Pokemon"
+                  }
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 damage to 1 of your opponent's Pokémon.",
+              "es": "Este ataque hace 30 puntos de daño a 1 de los Pokémon de tu rival."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

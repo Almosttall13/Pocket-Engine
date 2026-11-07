@@ -1,0 +1,158 @@
+using System.Text.Json.Serialization;
+using PocketEngine.Effects;
+using PocketEngine.Model;
+using PocketEngine.Targeting;
+
+namespace PocketEngine.Continuations;
+
+/// <summary>
+/// One unit of work that is waiting for something else to finish - "what the engine will do next". Continuations are PLAIN DATA (ids, indexes, flags):
+/// no closures, no references to live cards. What each one does is decided by RulesEngine (RulesEngine.Continuations.cs), so a paused game's pending work
+/// can be inspected, compared, and serialized (see <see cref="ContinuationJson"/>).
+/// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "frame")]
+[JsonDerivedType(typeof(EffectsFrame), "effects")]
+[JsonDerivedType(typeof(PromotionFrame), "promotion")]
+[JsonDerivedType(typeof(PromotionRequestFrame), "promotionRequest")]
+[JsonDerivedType(typeof(KnockoutFrame), "knockout")]
+[JsonDerivedType(typeof(TurnEndFrame), "turnEnd")]
+[JsonDerivedType(typeof(StartTurnFrame), "startTurn")]
+[JsonDerivedType(typeof(TriggerOfferFrame), "triggerOffer")]
+public abstract record Continuation;
+
+/// <summary>Which effect list of which card an <see cref="EffectsFrame"/> is running. A reference, not a copy, so the frame stays small and serializable.</summary>
+public enum EffectListKind
+{
+    /// <summary>`Trainer.Effects` of the card with DefinitionKey.</summary>
+    Trainer,
+    /// <summary>The single synthesized AttachTool effect every Pokemon Tool plays as.</summary>
+    ToolAttach,
+    /// <summary>`Effects` of ability `Id` on the card with DefinitionKey.</summary>
+    Ability,
+    /// <summary>The effects of attack `Id` that run before its damage is computed (AttackPlan.BeforeDamage).</summary>
+    AttackBeforeDamage,
+    /// <summary>The effects of attack `Id` that run after its damage has been dealt (AttackPlan.AfterDamage).</summary>
+    AttackAfterDamage,
+    /// <summary>`Trainer.Ability.Effects` of the Stadium with DefinitionKey.</summary>
+    StadiumAbility,
+}
+
+public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, string? Id = null)
+{
+    private static readonly IReadOnlyList<EffectData> ToolAttachEffects = new[]
+    {
+        new EffectData { Type = "AttachTool", Target = new EffectTarget { Spec = CardEffects.OwnPokemonWithoutTool() } },
+    };
+
+    public IReadOnlyList<EffectData> Resolve(CardDatabase db) => Kind switch
+    {
+        EffectListKind.Trainer => db.Get(DefinitionKey).Trainer!.Effects,
+        EffectListKind.ToolAttach => ToolAttachEffects,
+        EffectListKind.Ability => db.Get(DefinitionKey).InPlayPokemon!.Abilities.First(a => a.Id == Id).Effects,
+        EffectListKind.StadiumAbility => db.Get(DefinitionKey).Trainer!.Ability!.Effects,
+        EffectListKind.AttackBeforeDamage => Plan(db).BeforeDamage,
+        EffectListKind.AttackAfterDamage => Plan(db).AfterDamage,
+        _ => throw new InvalidOperationException($"Unknown effect list kind {Kind}"),
+    };
+
+    /// <summary>The attack this list belongs to (attack kinds only).</summary>
+    public AttackDefinition Attack(CardDatabase db) => db.Get(DefinitionKey).InPlayPokemon!.Attacks.First(a => a.Id == Id);
+
+    /// <summary>The attack's effects split around its damage - rebuilt from the card, deterministically (attack kinds only).</summary>
+    public AttackPlan Plan(CardDatabase db) => AttackPlan.Build(db.Registries, Attack(db).Effects);
+}
+
+/// <summary>What to do once an effect list has run to completion.</summary>
+public enum FollowUpKind
+{
+    None,
+    /// <summary>A played Trainer card goes to its owner's discard pile (not Stadiums, Tools or Fossils).</summary>
+    DiscardTrainerCard,
+    /// <summary>Record that a once-each-turn ability has been used.</summary>
+    MarkAbilityUsed,
+    /// <summary>Record that the acting player has used the Stadium's ability this turn.</summary>
+    MarkStadiumUsed,
+    /// <summary>The attack's own damage step: base damage + bonuses, then the after-damage effects.</summary>
+    AttackDealDamage,
+    /// <summary>The attack is over: end the turn (unless the game has been won).</summary>
+    AttackEndTurn,
+}
+
+public sealed record FollowUp(FollowUpKind Kind, string? CardInstanceId = null, string? DefinitionKey = null, string? AbilityId = null)
+{
+    public static readonly FollowUp None = new(FollowUpKind.None);
+}
+
+/// <summary>
+/// The part of a <see cref="ResolutionContext"/> that is DATA: everything except the engine services (state, card database, event bus, RNG), which are
+/// re-attached when the frame runs. The shared mutable cells of a live context (consumed-choice flag, weakness, outcome, voided-damage flag) are copied in
+/// and out, so a frame never aliases a context that is still running.
+/// </summary>
+public sealed record ResolutionSnapshot
+{
+    public required string ActingPlayerId { get; init; }
+    public string? SourceInstanceId { get; init; }
+    public EffectOrigin? DeclaredOrigin { get; init; }
+    public Actions.ChoiceData Choice { get; init; } = Actions.ChoiceData.Empty;
+    public bool ChoiceConsumed { get; init; }
+    public List<string>? CurrentAttackCost { get; init; }
+    public string? CurrentAttackId { get; init; }
+    public WeaknessBonus? AttackWeakness { get; init; }
+    public bool OutgoingDamageVoided { get; init; }
+    public Dictionary<string, ResolvedResult> Results { get; init; } = new();
+    public AttackOutcome Outcome { get; init; } = new();
+
+    public static ResolutionSnapshot Of(ResolutionContext ctx) => new()
+    {
+        ActingPlayerId = ctx.ActingPlayerId,
+        SourceInstanceId = ctx.SourceInstanceId,
+        DeclaredOrigin = ctx.DeclaredOrigin,
+        Choice = ctx.Choice,
+        ChoiceConsumed = ctx.ChoiceConsumed.Value,
+        CurrentAttackCost = ctx.CurrentAttackCost?.ToList(),
+        CurrentAttackId = ctx.CurrentAttackId,
+        AttackWeakness = CopyOf(ctx.AttackWeakness),
+        OutgoingDamageVoided = ctx.OutgoingDamageVoided.Value,
+        Results = new Dictionary<string, ResolvedResult>(ctx.Results),
+        Outcome = CopyOf(ctx.Outcome),
+    };
+
+    /// <summary>A copy that shares no list or dictionary with this one.</summary>
+    public ResolutionSnapshot Copy() => this with
+    {
+        CurrentAttackCost = CurrentAttackCost?.ToList(), AttackWeakness = CopyOf(AttackWeakness), Results = new Dictionary<string, ResolvedResult>(Results), Outcome = CopyOf(Outcome),
+    };
+
+    internal static WeaknessBonus? CopyOf(WeaknessBonus? w) =>
+        w == null ? null : new WeaknessBonus { TargetInstanceId = w.TargetInstanceId, Amount = w.Amount, Consumed = w.Consumed };
+
+    internal static AttackOutcome CopyOf(AttackOutcome o) => new()
+    {
+        PinnedDefenderId = o.PinnedDefenderId, PinnedDefenderOwnerId = o.PinnedDefenderOwnerId, DamageDealtYet = o.DamageDealtYet,
+        DamageDealt = o.DamageDealt, DefenderInstanceId = o.DefenderInstanceId, DefenderKnockedOut = o.DefenderKnockedOut,
+        CopiedFromKey = o.CopiedFromKey, CopiedAttackId = o.CopiedAttackId, CopiedCardKey = o.CopiedCardKey, PendingCoins = o.PendingCoins?.ToList(),
+    };
+}
+
+/// <summary>Run an effect list from `StartIndex` (the effect that paused is re-run: every pausing primitive resolves its choice before changing anything).</summary>
+public sealed record EffectsFrame(EffectListRef List, int StartIndex, FollowUp FollowUp, ResolutionSnapshot Context) : Continuation;
+
+/// <summary>Waiting on the player who must choose a new Active Pokemon after a knockout; the answer is applied by this frame.</summary>
+public sealed record PromotionFrame(string PlayerId, string ContextId, int CandidateCount) : Continuation;
+
+/// <summary>A promotion that was needed while another choice was outstanding; it is raised when its turn comes.</summary>
+public sealed record PromotionRequestFrame(string PlayerId) : Continuation;
+
+/// <summary>The knockout of a Pokemon that has to wait for an earlier pending choice to be answered.</summary>
+public sealed record KnockoutFrame(string PlayerId, string InstanceId, string? KilledByInstanceId = null) : Continuation;
+
+/// <summary>Everything that happens at the end of `PlayerId`'s turn: the Pokemon Checkup, then end-of-turn reactions, then the next turn starts.</summary>
+public sealed record TurnEndFrame(string PlayerId) : Continuation;
+
+public sealed record StartTurnFrame(string PlayerId) : Continuation;
+
+/// <summary>
+/// A triggered ability's moment has come (a Pokemon was played from hand to evolve, or onto the Bench): offer it to its controller. Run without an answer, it checks that the ability can
+/// still be used and, if so, raises the yes/no choice and waits as the receiver; run with the answer, it starts the ability's effects on "yes" and does nothing on "no".
+/// </summary>
+public sealed record TriggerOfferFrame(string PlayerId, string InstanceId, string AbilityId) : Continuation;

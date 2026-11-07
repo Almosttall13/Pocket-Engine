@@ -1,0 +1,61 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-074",
+      "name": "Wynaut",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 30,
+        "types": [
+          "psychic"
+        ],
+        "weakness": null,
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "stompy-jammer",
+            "name": {
+              "en": "Stompy Jammer",
+              "es": ""
+            },
+            "cost": [],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "CostModifier",
+                "costType": "attack",
+                "amount": 1,
+                "energyType": "colorless",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, attacks used by the Defending Pokémon cost 1 [C] more.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

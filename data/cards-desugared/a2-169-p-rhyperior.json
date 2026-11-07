@@ -1,0 +1,64 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-169",
+      "name": "Rhyperior",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Rhydon",
+        "hp": 160,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "mountain-swing",
+            "name": {
+              "en": "Mountain Swing",
+              "es": "Embestida Montaña"
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting",
+              "colorless"
+            ],
+            "damage": 150,
+            "effects": [
+              {
+                "id": "mountain-swing-discard",
+                "type": "Discard",
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": "deck"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 3
+                    },
+                    "selectionMode": "top"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Discard the top 3 cards of your deck.",
+              "es": "Descarta las 3 primeras cartas de tu baraja."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

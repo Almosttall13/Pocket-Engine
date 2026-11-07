@@ -1,0 +1,55 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-111",
+      "name": "Skarmory",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "metal"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "metal-arms",
+            "name": {
+              "en": "Metal Arms",
+              "es": ""
+            },
+            "cost": [
+              "metal"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 30,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "toolAttached"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has a Pokémon Tool attached, this attack does 30 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

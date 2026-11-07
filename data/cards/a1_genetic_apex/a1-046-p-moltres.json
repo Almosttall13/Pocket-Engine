@@ -1,0 +1,50 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-046",
+      "name": "Moltres",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "fire"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sky-attack",
+            "name": {
+              "en": "Sky Attack",
+              "es": "Ataque Aéreo"
+            },
+            "cost": [
+              "fire",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onTails": [
+                  { "type": "DamagePrevention", "direction": "outgoing", "target": "self", "duration": "instant" }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If tails, this attack does nothing.",
+              "es": "Lanza 1 moneda. Si sale cruz, este ataque no hace nada."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

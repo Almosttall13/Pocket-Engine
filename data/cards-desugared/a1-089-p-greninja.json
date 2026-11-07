@@ -1,0 +1,78 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-089",
+      "name": "Greninja",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Frogadier",
+        "hp": 120,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "mist-slash",
+            "name": {
+              "en": "Mist Slash",
+              "es": "Golpe Niebla"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "water-shuriken",
+            "name": {
+              "en": "Water Shuriken",
+              "es": "Shuriken de Agua"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": "Choose one of your opponent's Pokemon"
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may do 20 damage to 1 of your opponent's Pokémon.",
+              "es": "Una vez durante tu turno, puedes hacer 20 puntos de daño a 1 de los Pokémon de tu rival."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

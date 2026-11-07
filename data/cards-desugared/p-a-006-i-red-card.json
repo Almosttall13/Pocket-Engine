@@ -1,0 +1,61 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-006",
+      "name": "Red Card",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "ShuffleHandIntoDeck",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            }
+          },
+          {
+            "type": "Draw",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            },
+            "amount": 3
+          }
+        ],
+        "text": {
+          "en": "Your opponent shuffles their hand into their deck and draws 3 cards.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

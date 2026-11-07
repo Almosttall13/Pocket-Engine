@@ -1,0 +1,59 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-140",
+      "name": "Dugtrio",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Diglett",
+        "hp": 70,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "dig",
+            "name": {
+              "en": "Dig",
+              "es": "Excavar"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "incoming",
+                    "target": "self",
+                    "duration": "opponentNextTurn"
+                  },
+                  {
+                    "type": "EffectPrevention",
+                    "direction": "incoming",
+                    "target": "self",
+                    "duration": "opponentNextTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon.",
+              "es": "Lanza 1 moneda. Si sale cara, durante el próximo turno de tu rival, evita todo el daño y todos los efectos de los ataques infligidos a este Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

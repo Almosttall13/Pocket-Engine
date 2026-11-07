@@ -1,0 +1,54 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-068",
+      "name": "Dugtrio",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Diglett",
+        "hp": 90,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "triple-smash",
+            "name": {
+              "en": "Triple Smash",
+              "es": ""
+            },
+            "cost": [
+              "fighting"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 3
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 30,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. This attack does 30 damage for each heads.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-022",
+      "name": "Golisopod",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Wimpod",
+        "hp": 120,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "first-impression",
+            "name": {
+              "en": "First Impression",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "grass"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "movedToActiveThisTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon moved from your Bench to the Active Spot this turn, this attack does 60 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

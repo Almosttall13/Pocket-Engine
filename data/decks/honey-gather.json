@@ -1,0 +1,64 @@
+{
+  "deckId": "honey-gather",
+  "displayName": "Honey Gather",
+  "energyTypes": [
+    "grass"
+  ],
+  "cards": [
+    {
+      "set": "C1",
+      "name": "Cutiefly",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "name": "Ribombee",
+      "count": 2
+    },
+    {
+      "set": "B1a",
+      "name": "Ditto",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "name": "Combee",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "name": "Vespiquen",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "name": "Poké Ball",
+      "count": 1
+    },
+    {
+      "set": "B1a",
+      "name": "Quick-Grow Extract",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "name": "Sweet Honey",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "name": "Serena's Choice",
+      "count": 2
+    },
+    {
+      "set": "B3",
+      "name": "Fragrant Forest",
+      "count": 2
+    }
+  ]
+}

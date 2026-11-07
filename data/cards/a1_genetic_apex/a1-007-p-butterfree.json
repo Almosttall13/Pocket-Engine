@@ -1,0 +1,75 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-007",
+      "name": "Butterfree",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Metapod",
+        "hp": 120,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "gust",
+            "name": {
+              "en": "Gust",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "powder-heal",
+            "name": {
+              "en": "Powder Heal",
+              "es": ""
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "Heal",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may heal 20 damage from each of your Pokémon.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

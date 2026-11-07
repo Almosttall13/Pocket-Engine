@@ -1,0 +1,1245 @@
+{
+  "setId": "example-dual",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "DF-1",
+      "name": "Dual Duelist",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "water",
+          "darkness"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "strike",
+            "name": {
+              "en": "Strike"
+            },
+            "cost": [],
+            "damage": 20,
+            "effects": [],
+            "text": {
+              "en": "Strike"
+            }
+          },
+          {
+            "id": "dark-boost",
+            "name": {
+              "en": "Dark Boost"
+            },
+            "cost": [],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 30,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "type",
+                    "value": "darkness"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Dark Boost"
+            }
+          },
+          {
+            "id": "water-boost",
+            "name": {
+              "en": "Water Boost"
+            },
+            "cost": [],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "type",
+                    "value": "water"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Water Boost"
+            }
+          },
+          {
+            "id": "fire-boost",
+            "name": {
+              "en": "Fire Boost"
+            },
+            "cost": [],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 100,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "type",
+                    "value": "fire"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Fire Boost"
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "DF-2",
+      "name": "Weak To Darkness",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "DF-3",
+      "name": "Weak To Water",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "DF-4",
+      "name": "Weak To Fire",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "DF-5",
+      "name": "Mono Water",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "water"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "splash",
+            "name": {
+              "en": "Splash"
+            },
+            "cost": [],
+            "damage": 20,
+            "effects": [],
+            "text": {
+              "en": "Splash"
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "DF-6",
+      "name": "Stadium Striker",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "psychic",
+          "fighting"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "any-stadium",
+            "name": {
+              "en": "Dual Impact"
+            },
+            "cost": [],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "stadiumInPlay"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Dual Impact"
+            }
+          },
+          {
+            "id": "own-stadium",
+            "name": {
+              "en": "Own Impact"
+            },
+            "cost": [],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "stadiumInPlay",
+                    "value": "own"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Own Impact"
+            }
+          },
+          {
+            "id": "no-stadium",
+            "name": {
+              "en": "Empty Impact"
+            },
+            "cost": [],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "stadiumInPlay",
+                    "value": false
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Empty Impact"
+            }
+          },
+          {
+            "id": "opp-stadium",
+            "name": {
+              "en": "Foe Impact"
+            },
+            "cost": [],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "opponent",
+                    "check": "stadiumInPlay",
+                    "value": "own"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Foe Impact"
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "DF-7",
+      "name": "Fire Friend",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "fire"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "DF-8",
+      "name": "Grass Friend",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "grass"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "DF-9",
+      "name": "Type Counter",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "water",
+          "darkness"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "count",
+            "name": {
+              "en": "Type Count"
+            },
+            "cost": [],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 10,
+                "per": {
+                  "subject": "player",
+                  "count": "distinctTypes"
+                }
+              }
+            ],
+            "text": {
+              "en": "Type Count"
+            }
+          },
+          {
+            "id": "star",
+            "name": {
+              "en": "Rising Star"
+            },
+            "cost": [],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "distinctTypes",
+                    "operator": ">=",
+                    "value": 3
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Rising Star"
+            }
+          },
+          {
+            "id": "foe-count",
+            "name": {
+              "en": "Foe Count"
+            },
+            "cost": [],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 10,
+                "per": {
+                  "subject": "opponent",
+                  "count": "distinctTypes"
+                }
+              }
+            ],
+            "text": {
+              "en": "Foe Count"
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "DF-10",
+      "name": "Plain Stadium",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "Plain Stadium"
+        }
+      }
+    },
+    {
+      "id": "DF-11",
+      "name": "Immune Mon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 200,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "imm",
+            "name": {
+              "en": "Immunity"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "specialCondition",
+                "target": "self",
+                "duration": "permanent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "DF-12",
+      "name": "Sleepless Mon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 200,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "imm",
+            "name": {
+              "en": "Immunity"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "specialCondition",
+                "statuses": [
+                  "asleep"
+                ],
+                "target": "self",
+                "duration": "permanent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "DF-13",
+      "name": "Plain Target",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 200,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "DF-14",
+      "name": "Status Caster",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 200,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sleep",
+            "name": {
+              "en": "Sleep"
+            },
+            "cost": [],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "status": "asleep",
+                "target": "activeOpponent"
+              }
+            ],
+            "text": {
+              "en": "Sleep"
+            }
+          },
+          {
+            "id": "para",
+            "name": {
+              "en": "Paralyze"
+            },
+            "cost": [],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "status": "paralyzed",
+                "target": "activeOpponent"
+              }
+            ],
+            "text": {
+              "en": "Paralyze"
+            }
+          },
+          {
+            "id": "poison",
+            "name": {
+              "en": "Poison"
+            },
+            "cost": [],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "status": "poisoned",
+                "target": "activeOpponent"
+              }
+            ],
+            "text": {
+              "en": "Poison"
+            }
+          },
+          {
+            "id": "rand",
+            "name": {
+              "en": "Random Asleep Poison"
+            },
+            "cost": [],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "pick": "random",
+                "statuses": [
+                  "asleep",
+                  "poisoned"
+                ],
+                "target": "activeOpponent"
+              }
+            ],
+            "text": {
+              "en": "Random Asleep Poison"
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "DF-15",
+      "name": "Honey Rusher",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 200,
+        "types": [
+          "grass"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "rush",
+            "name": {
+              "en": "Honey Rush"
+            },
+            "cost": [],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "RevealHand",
+                "public": true,
+                "filter": {
+                  "name": "Sweet Honey"
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 50,
+                "per": {
+                  "subject": "player",
+                  "count": "handCount:Sweet Honey"
+                }
+              }
+            ],
+            "text": {
+              "en": "Reveal all Sweet Honey in your hand. This attack does 50 damage for each Sweet Honey revealed."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DF-16",
+      "name": "Sweet Honey",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [],
+        "text": {
+          "en": "Sweet Honey"
+        }
+      }
+    },
+    {
+      "id": "DF-17",
+      "name": "Rabbit Hopper",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 200,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "jump",
+            "name": {
+              "en": "Rabbit Jumping"
+            },
+            "cost": [],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "perHeads": [
+                  {
+                    "type": "Damage",
+                    "target": "activeOpponent",
+                    "amount": 10
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Rabbit Jumping"
+            }
+          },
+          {
+            "id": "other",
+            "name": {
+              "en": "Other Hop"
+            },
+            "cost": [],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "perHeads": [
+                  {
+                    "type": "Damage",
+                    "target": "activeOpponent",
+                    "amount": 10
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Other Hop"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DF-18",
+      "name": "Jumping Coach",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 200,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "coach",
+            "name": {
+              "en": "Jumping Coach"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "CoinModifier",
+                "attack": "Rabbit Jumping",
+                "amount": 3,
+                "binding": "team"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "DF-19",
+      "name": "Lullaby Singer",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 200,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "lullaby",
+            "name": {
+              "en": "Soothing Lullaby"
+            },
+            "cost": [],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "status": "asleep",
+                "recoveryCoins": 2,
+                "target": "activeOpponent"
+              }
+            ],
+            "text": {
+              "en": "Soothing Lullaby"
+            }
+          },
+          {
+            "id": "nap",
+            "name": {
+              "en": "Plain Nap"
+            },
+            "cost": [],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "status": "asleep",
+                "target": "activeOpponent"
+              }
+            ],
+            "text": {
+              "en": "Plain Nap"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DF-20",
+      "name": "Card Drawer",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 200,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "draw3",
+            "name": {
+              "en": "Draw Three"
+            },
+            "cost": [],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "Draw",
+                "target": "self",
+                "amount": 3
+              }
+            ],
+            "text": {
+              "en": "Draw Three"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DF-21",
+      "name": "Honey Maker",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 200,
+        "types": [
+          "grass"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "honey-gather",
+            "name": {
+              "en": "Honey Gather"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "CreateCard",
+                "card": "Sweet Honey",
+                "tag": "rental",
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may use this Ability. Put a Sweet Honey rental card into your hand."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DF-22",
+      "name": "Hand Shuffler",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "ShuffleHandIntoDeck",
+            "target": "self"
+          }
+        ],
+        "text": {
+          "en": "Shuffle your hand into your deck."
+        }
+      }
+    },
+    {
+      "id": "DF-23",
+      "name": "Mart Guy",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "filter": {
+              "name": [
+                "Super Potion",
+                "Max Repel",
+                "Full Heal"
+              ]
+            },
+            "count": 2,
+            "destination": "hand"
+          }
+        ],
+        "text": {
+          "en": "Put 2 random cards from among Super Potion, Max Repel and Full Heal from your deck into your hand."
+        }
+      }
+    },
+    {
+      "id": "DF-24",
+      "name": "Super Potion",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [],
+        "text": {
+          "en": "Super Potion"
+        }
+      }
+    },
+    {
+      "id": "DF-25",
+      "name": "Max Repel",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [],
+        "text": {
+          "en": "Max Repel"
+        }
+      }
+    },
+    {
+      "id": "DF-26",
+      "name": "Full Heal",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [],
+        "text": {
+          "en": "Full Heal"
+        }
+      }
+    },
+    {
+      "id": "DF-27",
+      "name": "Kit",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "abilities": [],
+        "attacks": []
+      }
+    },
+    {
+      "id": "DF-28",
+      "name": "Kit Fire",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "abilities": [],
+        "attacks": [],
+        "evolvesFrom": "Kit"
+      }
+    },
+    {
+      "id": "DF-29",
+      "name": "Kit Water",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "abilities": [],
+        "attacks": [],
+        "evolvesFrom": "Kit"
+      }
+    },
+    {
+      "id": "DF-30",
+      "name": "Pup",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "abilities": [],
+        "attacks": []
+      }
+    },
+    {
+      "id": "DF-31",
+      "name": "Pup Evo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "abilities": [],
+        "attacks": [],
+        "evolvesFrom": "Pup"
+      }
+    },
+    {
+      "id": "DF-32",
+      "name": "Kit Seeker",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "signs",
+            "name": {
+              "en": "Signs of Evolution"
+            },
+            "cost": [],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "pokemon",
+                  "evolvesFrom": "Kit"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Put a random card that evolves from Kit from your deck into your hand."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DF-33",
+      "name": "Choosy Researcher",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "LookAtDeck",
+            "target": "self",
+            "count": 3,
+            "take": 1,
+            "destination": "hand",
+            "remainder": "shuffle"
+          }
+        ],
+        "text": {
+          "en": "Look at the top 3 cards of your deck and put 1 of them into your hand. Shuffle the other cards back into your deck."
+        }
+      }
+    },
+    {
+      "id": "DF-34",
+      "name": "Typed Counter",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 200,
+        "types": [
+          "psychic"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "psy",
+            "name": {
+              "en": "Psychic Count"
+            },
+            "cost": [],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 20,
+                "per": {
+                  "subject": "self",
+                  "count": "energyAttached",
+                  "filter": {
+                    "type": "psychic"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Psychic Count"
+            }
+          },
+          {
+            "id": "multi",
+            "name": {
+              "en": "Two Types"
+            },
+            "cost": [],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 20,
+                "per": {
+                  "subject": "self",
+                  "count": "energyAttached",
+                  "filter": {
+                    "type": [
+                      "psychic",
+                      "fire"
+                    ]
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Two Types"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DF-35",
+      "name": "Moon Mover",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 200,
+        "types": [
+          "psychic"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "moon",
+            "name": {
+              "en": "Wings of the Moon"
+            },
+            "cost": [],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "MoveEnergy",
+                "source": "activeSelf",
+                "destination": "benchSelf",
+                "energyType": "all",
+                "amount": "all",
+                "distribution": "playerChoice"
+              }
+            ],
+            "text": {
+              "en": "Move all Energy from this Pokemon to your Benched Pokemon in any way you like."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

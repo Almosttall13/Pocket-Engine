@@ -1,0 +1,72 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-030",
+      "name": "Lilligant",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Petilil",
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "leaf-supply",
+            "name": {
+              "en": "Leaf Supply",
+              "es": "Aprovisionamiento Hoja"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "type",
+                        "value": "grass"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": "Choose one of your Benched Pokemon (grass-type)"
+                  }
+                },
+                "energyType": "grass",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take a Plant Energy from your Energy Zone and attach it to 1 of your Benched Plant Pokémon.",
+              "es": "Une 1 Energía tipo Planta de tu área de Energía a 1 de tus Pokémon tipo Planta en Banca."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

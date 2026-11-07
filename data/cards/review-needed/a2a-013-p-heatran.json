@@ -1,0 +1,87 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-013",
+      "name": "Heatran",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "ragin-mad-strike",
+            "name": {
+              "en": "Ragin' Mad Strike",
+              "es": ""
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "damage",
+                    "operator": ">",
+                    "value": 0
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has damage on it, this attack does 40 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "speed-link",
+            "name": {
+              "en": "Speed Link",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "CostModifier",
+                "amount": "all",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "pokemonInPlay",
+                    "value": [
+                      "Arceus",
+                      "Arceus ex"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If you have Arceus or Arceus ex in play, this Pokémon has no Retreat Cost.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

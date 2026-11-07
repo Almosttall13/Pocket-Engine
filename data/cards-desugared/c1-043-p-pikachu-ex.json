@@ -1,0 +1,65 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-043",
+      "name": "Pikachu ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "pika-punch",
+            "name": {
+              "en": "Pika Punch",
+              "es": ""
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          },
+          {
+            "id": "thundertail",
+            "name": {
+              "en": "Thundertail",
+              "es": ""
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "lightning",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "text": {
+              "en": "Discard 2 [L] Energy from this Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

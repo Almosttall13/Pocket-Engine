@@ -1,0 +1,59 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-118",
+      "name": "Bewear ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Stufful",
+        "hp": 160,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "hyper-lariat",
+            "name": {
+              "en": "Hyper Lariat",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 2,
+                "mode": "all"
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 100,
+                "per": {
+                  "ref": "flips",
+                  "of": "triggered"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. If both of them are heads, this attack does 100 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

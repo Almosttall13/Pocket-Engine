@@ -1,0 +1,64 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-085",
+      "name": "Mega Tyranitar ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Pupitar",
+        "hp": 240,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "crushing-rampage",
+            "name": {
+              "en": "Crushing Rampage",
+              "es": ""
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 180,
+            "effects": [
+              {
+                "type": "Discard",
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": "deck"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 2
+                    },
+                    "selectionMode": "top"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Discard the top 2 cards of your deck.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      }
+    }
+  ]
+}

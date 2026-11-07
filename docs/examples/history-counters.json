@@ -1,0 +1,441 @@
+{
+  "setId": "example-history",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "HC-1",
+      "name": "Kingly Blade",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "blade",
+            "name": {
+              "en": "Kingly Blade"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 40,
+                "per": {
+                  "subject": "player",
+                  "count": "knockedOutCount"
+                }
+              }
+            ],
+            "text": {
+              "en": "Kingly Blade"
+            },
+            "damage": 20
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "HC-2",
+      "name": "Point Fang",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "fang",
+            "name": {
+              "en": "Point Fang"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 50,
+                "per": {
+                  "subject": "opponent",
+                  "count": "pointsGainedLastTurn"
+                }
+              }
+            ],
+            "text": {
+              "en": "Point Fang"
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "HC-3",
+      "name": "Sweet Tower",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "tower",
+            "name": {
+              "en": "Sweet Tower"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 40,
+                "per": {
+                  "subject": "player",
+                  "count": "attackUses:Sweets Relay"
+                }
+              }
+            ],
+            "text": {
+              "en": "Sweet Tower"
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "HC-4",
+      "name": "Sweets Cherubi",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "relay",
+            "name": {
+              "en": "Sweets Relay"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 20,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "usedAttackLastTurn",
+                    "value": [
+                      "Sweets Relay"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Sweets Relay"
+            },
+            "damage": 10
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "HC-5",
+      "name": "Zarude Dark",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "rage",
+            "name": {
+              "en": "Revenge Rage"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 80,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "knockedOutLastTurn",
+                    "value": [
+                      "darkness"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Revenge Rage"
+            },
+            "damage": 30
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "HC-6",
+      "name": "Wobbly Wobbler",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "counter",
+            "name": {
+              "en": "Counter"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "damagedByAttackLastTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Counter"
+            },
+            "damage": 10
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "HC-7",
+      "name": "Poliwag Pup",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "water"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "HC-8",
+      "name": "Poliwhirl Cub",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "hp": 500,
+        "types": [
+          "water"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "splash",
+            "name": {
+              "en": "Splash"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 20,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "evolvedThisTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Splash"
+            },
+            "damage": 10
+          }
+        ],
+        "abilities": [],
+        "evolvesFrom": "Poliwag Pup"
+      }
+    },
+    {
+      "id": "HC-9",
+      "name": "Politoed King",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "hp": 500,
+        "types": [
+          "water"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "croak",
+            "name": {
+              "en": "Croak"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "evolvedThisTurn",
+                    "value": [
+                      "Poliwhirl Cub"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Croak"
+            },
+            "damage": 10
+          }
+        ],
+        "abilities": [],
+        "evolvesFrom": "Poliwhirl Cub"
+      }
+    },
+    {
+      "id": "HC-10",
+      "name": "Iron Bundle",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "water"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "rush",
+            "name": {
+              "en": "Frozen Rush"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 20,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "firstAttackSincePlayed"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Frozen Rush"
+            },
+            "damage": 10
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "HC-11",
+      "name": "Plain Target",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 500,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "poke",
+            "name": {
+              "en": "Poke"
+            },
+            "cost": [],
+            "effects": [],
+            "text": {
+              "en": "Poke"
+            },
+            "damage": 10
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

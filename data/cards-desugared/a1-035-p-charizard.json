@@ -1,0 +1,52 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-035",
+      "name": "Charizard",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Charmeleon",
+        "hp": 150,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "fire-spin",
+            "name": {
+              "en": "Fire Spin",
+              "es": "Giro de Fuego"
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 150,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "energyType": "fire",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 2
+              }
+            ],
+            "text": {
+              "en": "Discard 2 Fire Energy from this Pokémon.",
+              "es": "Descarta 2 Energía Fuego de este Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

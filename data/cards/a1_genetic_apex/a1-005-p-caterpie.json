@@ -1,0 +1,49 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-005",
+      "name": "Caterpie",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "find-a-friend",
+            "name": {
+              "en": "Find a Friend",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "pokemon",
+                  "type": "grass"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Put 1 random [G] Pokémon from your deck into your hand.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

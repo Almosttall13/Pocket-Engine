@@ -1,0 +1,64 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-220",
+      "name": "Misty",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "FlipCoins",
+            "coins": "untilTails",
+            "id": "flip",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "type",
+                    "value": "water"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "prompt": "Choose one of your own Pokemon (water-type)"
+              }
+            },
+            "onHeads": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "type": "resultReference",
+                  "ref": "flip"
+                },
+                "energyType": "water",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Choose 1 of your Water Pokémon, and flip a coin until you get tails. For each heads, take a Water Energy from your Energy Zone and attach it to that Pokémon.",
+          "es": "Elige 1 de tus Pokémon Agua, y luego lanza 1 moneda hasta que salga cruz. Por cada cara, une 1 Energía Agua de tu área de Energía a ese Pokémon."
+        }
+      }
+    }
+  ]
+}

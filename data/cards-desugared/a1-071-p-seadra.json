@@ -1,0 +1,68 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-071",
+      "name": "Seadra",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Horsea",
+        "hp": 70,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "water-arrow",
+            "name": {
+              "en": "Water Arrow",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water",
+              "water"
+            ],
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "required": true,
+                    "prompt": "Choose one of your opponent's Pokémon"
+                  }
+                },
+                "amount": 50
+              }
+            ],
+            "text": {
+              "en": "This attack does 50 damage to 1 of your opponent's Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

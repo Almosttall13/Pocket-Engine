@@ -1,0 +1,30 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-067",
+      "name": "Blue",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "incoming",
+            "binding": "team",
+            "target": {
+              "type": "self"
+            },
+            "amount": -10,
+            "duration": "opponentNextTurn"
+          }
+        ],
+        "text": {
+          "en": "During your opponent's next turn, all of your Pokémon take -10 damage from attacks from your opponent's Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

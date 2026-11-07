@@ -1,0 +1,55 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-128",
+      "name": "Rika",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "AttachEnergy",
+            "energyType": "fighting",
+            "amount": 2,
+            "source": "energyZone",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": [
+                      "Whiscash",
+                      "Paldean Clodsire"
+                    ]
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Produce 2 [ F ] Energy from your Energy Zone, and attach it to 1 of your Whiscash or Paldean Clodsire.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

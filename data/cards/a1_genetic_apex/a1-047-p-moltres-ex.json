@@ -1,0 +1,75 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-047",
+      "name": "Moltres ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "fire"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "inferno-dance",
+            "name": {
+              "en": "Inferno Dance",
+              "es": ""
+            },
+            "cost": [
+              "fire"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 3
+              },
+              {
+                "type": "AttachEnergy",
+                "target": "benchSelf",
+                "filter": {
+                  "type": "fire"
+                },
+                "energyType": "fire",
+                "source": "energyZone",
+                "distribution": "playerChoice",
+                "pool": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. Take an amount of [R] Energy from your Energy Zone equal to the number of heads and attach it to your Benched [R] Pokémon in any way you like.",
+              "es": ""
+            }
+          },
+          {
+            "id": "heat-blast",
+            "name": {
+              "en": "Heat Blast",
+              "es": ""
+            },
+            "cost": [
+              "fire",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

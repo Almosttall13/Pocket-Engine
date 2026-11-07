@@ -1,0 +1,74 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-080",
+      "name": "Lycanroc ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Rockruff",
+        "hp": 150,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "slashing-claw",
+            "name": {
+              "en": "Slashing Claw",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "reflexive-retaliation",
+            "name": {
+              "en": "Reflexive Retaliation"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damaged",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "attacker"
+                    },
+                    "amount": 30
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, do 30 damage to the Attacking Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

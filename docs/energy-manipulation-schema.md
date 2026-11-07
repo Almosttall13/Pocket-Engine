@@ -1,0 +1,388 @@
+# Energy Manipulation Effect Schema
+ 
+Organized around eight functional categories. Most of them reuse three
+core effect types — `AttachEnergy`, `MoveEnergy`, `EnergyDiscard` — plus
+`DamageModifier` / `VariableDamage` / `FlipCoins` from the damage schema.
+Only two genuinely new effect types are needed: `EnergyMultiplier` and
+`CostModifier`. A general `id`/`ref` mechanism at the bottom replaces the
+one-off `$chosen` idea from the previous draft so it works for counts,
+not just targets.
+ 
+---
+ 
+## 1. Energy generation / acceleration
+ 
+All of this is `AttachEnergy` with `source: "energyZone"`. The subtypes
+differ only in `target` shape and two optional fields, `filter` and
+`distribution`.
+ 
+**Fixed, self** — attach to the Pokémon using the attack/ability itself:
+```json
+{ "type": "AttachEnergy", "target": "self", "energyType": "fire", "amount": 1, "source": "energyZone" }
+```
+ 
+**Fixed, specific target** (e.g. Onix-style — names a Pokémon regardless
+of position):
+```json
+{
+  "type": "AttachEnergy",
+  "target": { "selector": "namedOwn", "name": "Dragonite" },
+  "energyType": "dragon",
+  "amount": 2,
+  "source": "energyZone"
+}
+```
+`target` is normally a plain string selector (`"self"`, `"activeSelf"`,
+`"benchSelf"`, etc.). It becomes an object only when a plain string can't
+express the selection — naming a specific species is the main case.
+ 
+**Fixed, support** (attaches to whoever is in the Active spot, but only
+if they match a type — no player choice involved, unlike "variable/random"
+below):
+```json
+{
+  "type": "AttachEnergy",
+  "target": "activeSelf",
+  "energyType": "lightning",
+  "amount": 1,
+  "source": "energyZone",
+  "condition": [ { "subject": "activeSelf", "check": "type", "value": "lightning" } ]
+}
+```
+Note `condition` here, not `filter` — `activeSelf` is a single fixed
+slot that either qualifies or the effect fizzles. `filter` (below) is for
+narrowing a *choice among several candidates*.
+ 
+**Variable/random** (Misty — choose a Pokémon of a type once, then flip
+until tails, attaching per heads):
+```json
+{
+  "type": "FlipCoins",
+  "coins": "untilTails",
+  "id": "flip",
+  "target": "chooseOwnWater",
+  "onHeads": [
+    { "type": "AttachEnergy", "target": { "ref": "flip", "of": "target" }, "energyType": "water", "amount": 1, "source": "energyZone" }
+  ]
+}
+```
+(See the `id`/`ref` section at the bottom — this replaces the earlier
+`"$chosen"` shorthand with the general mechanism.)
+ 
+**Multi-target, "each"** — attach to every qualifying Benched Pokémon:
+```json
+{
+  "type": "AttachEnergy",
+  "target": "benchSelf",
+  "filter": { "type": "grass" },
+  "energyType": "grass",
+  "amount": 1,
+  "distribution": "each",
+  "source": "energyZone"
+}
+```
+ 
+**Multi-target, player-distributed** — a pool the player splits however
+they like:
+```json
+{
+  "type": "AttachEnergy",
+  "target": "benchSelf",
+  "energyType": "grass",
+  "distribution": "playerChoice",
+  "pool": 2,
+  "source": "energyZone"
+}
+```
+`distribution` is omitted for the default single-recipient case. `"each"`
+means the flat `amount` goes to every filtered candidate. `"playerChoice"`
+switches from `amount` to `pool` (a total to be divided across candidates
+however the controller wants).
+ 
+---
+ 
+## 2. Energy movement / redistribution
+ 
+All `MoveEnergy`. Source and destination can be any board selector on
+**either side** — nothing stops `source: "activeOpponent"` for a
+steal-style effect; there's no separate mechanism needed for that.
+ 
+```json
+{
+  "type": "MoveEnergy",
+  "source": "<selector>",
+  "destination": "<selector>",
+  "energyType": "<type>" | "all",
+  "amount": <int> | "all",
+  "distribution": "each" | "playerChoice",
+  "condition": [ ]
+}
+```
+(`distribution` and `condition` are both optional; `distribution` only
+matters when `destination` has multiple candidates.)
+ 
+- Single energy: `amount: 1`.
+- All of a type: `energyType: "fire", amount: "all"`.
+- All energy off one Pokémon regardless of type: `energyType: "all", amount: "all"`, `source` resolves to one Pokémon.
+- Bench → Active / Active → Bench: set `source`/`destination` accordingly.
+- Many → one (Lt. Surge): `source: "benchSelf"`, `destination: "activeSelf"`.
+- One → many: `source: "activeSelf"`, `destination: "benchSelf"`, `distribution: "playerChoice"`.
+- Opponent's Active → your Active: `source: "activeOpponent"`, `destination: "activeSelf"`.
+**Lt. Surge** (unchanged from before):
+```json
+{
+  "type": "MoveEnergy",
+  "source": "benchSelf",
+  "destination": "activeSelf",
+  "energyType": "lightning",
+  "amount": "all",
+  "condition": [ { "subject": "activeSelf", "check": "name", "value": ["Pikachu", "Raichu"] } ]
+}
+```
+ 
+---
+ 
+## 3. Energy recovery
+ 
+`AttachEnergy` with `source: "discardPile"`. Two new pieces of vocabulary:
+`energyType: "any"` (player picks which type, subject to what's actually
+in the discard pile) and `distinctTypes: true` (for "attach 3 *different*
+types" cards).
+ 
+**Attach to a specific target** (Electivire-style):
+```json
+{ "type": "AttachEnergy", "target": { "selector": "namedOwn", "name": "Electivire" }, "energyType": "lightning", "amount": 1, "source": "discardPile" }
+```
+ 
+**Attach to Active / self**: `target: "activeSelf"` or `target: "self"`.
+ 
+**Attach to a Pokémon of a type**: `target: "chooseOwn", "filter": { "type": "psychic" }`.
+ 
+**Attach to a category** (Ultra Beast, Ancient, etc.) — extends `filter`
+with a new key:
+```json
+{ "target": "chooseOwn", "filter": { "category": "ancient" } }
+```
+`category` joins `cardType`, `stage`, `type` as a valid `filter` key
+wherever `filter` is accepted (also usable in `condition` checks).
+ 
+**Attach different types** (3 distinct energy types from discard):
+```json
+{
+  "type": "AttachEnergy",
+  "target": "self",
+  "energyType": "any",
+  "amount": 3,
+  "distinctTypes": true,
+  "source": "discardPile"
+}
+```
+ 
+---
+ 
+## 4. Energy denial
+ 
+`EnergyDiscard` targeting the opponent, with a new sentinel:
+`energyType: "random"` — the engine picks one *attached* energy at
+random regardless of type, as distinct from `"all"` (every energy, no
+randomness involved).
+ 
+**Random from opponent's Active**:
+```json
+{ "type": "EnergyDiscard", "target": "activeOpponent", "energyType": "random", "amount": 1 }
+```
+ 
+**Random from anywhere on the opponent's board**:
+```json
+{ "type": "EnergyDiscard", "target": "allOpponent", "energyType": "random", "amount": 1 }
+```
+ 
+---
+ 
+## 5. Energy sacrifice
+ 
+Discarding your own Energy as a cost, optionally scaling a benefit by
+how many were discarded. Plain discard is just `EnergyDiscard` as
+already documented. The "discard N, gain a benefit per N" pattern needs
+the effect to expose *how many* were actually discarded (the player may
+choose the number), which is where `id`/`ref` come in:
+ 
+```json
+{
+  "effects": [
+    {
+      "id": "sacrifice",
+      "type": "EnergyDiscard",
+      "target": "self",
+      "energyType": "any",
+      "amount": "playerChoice"
+    },
+    {
+      "type": "VariableDamage",
+      "direction": "outgoing",
+      "target": "self",
+      "amount": 20,
+      "per": { "ref": "sacrifice", "of": "count" }
+    }
+  ]
+}
+```
+`amount: "playerChoice"` is new for `EnergyDiscard` — the controller
+picks any number from zero up to what's attached. The `VariableDamage`
+effect then reads back how many were actually discarded via `ref`
+instead of a live board count, since by the time it resolves the energy
+is already gone.
+ 
+For "draw a card for each discarded" instead of damage, same pattern
+with a `Draw` effect's `amount` sourced from `ref` instead of a literal
+number.
+ 
+---
+ 
+## 6. Energy multiplication
+ 
+New effect type — this is a continuous passive, not an instant action.
+It changes how attached energy is *counted* everywhere else in the
+engine: paying attack costs, `energyAttached`/`energyAttachedBeyondCost`
+conditions, and `per`-based scaling.
+ 
+```json
+{
+  "type": "EnergyMultiplier",
+  "binding": "team",
+  "target": "allSelf",
+  "energyType": "grass",
+  "multiplier": 2,
+  "duration": "permanent",
+  "condition": [ { "subject": "self", "check": "type", "value": "grass" } ]
+}
+```
+("Every Grass Energy attached to your Grass Pokémon provides 2 Grass
+Energy.")
+ 
+**Engine note, flagging since this is more invasive than most effects**:
+whatever function currently counts attached energy for cost-payment and
+for `condition`/`per` checks needs to consult active `EnergyMultiplier`
+effects rather than doing a raw `len()` of attachments. Worth isolating
+that into one shared "effective energy count" function now, before more
+cards depend on the naive count.
+ 
+---
+ 
+## 7. Energy-cost modification
+ 
+New effect type, generalizing the `RetreatCost` type from round 2 (X-Speed)
+so attack costs and retreat costs share one shape instead of drifting into
+two:
+ 
+```json
+{
+  "type": "CostModifier",
+  "costType": "retreat",
+  "target": "<selector>",
+  "amount": -1,
+  "duration": "<duration>",
+  "attackId": "<attack id>",
+  "condition": [ ]
+}
+```
+(`attackId` and `condition` are optional — omit `attackId` to affect all
+of this Pokémon's attacks; `condition` for extra gating.)
+ 
+- Costs less for a specific Pokémon: `target` resolves to that instance, no condition needed.
+- Costs less if a specific Pokémon is present: `condition: [{ "subject": "board", "check": "pokemonInPlay", "value": "Machamp" }]`.
+- Costs less if a tool is attached: `condition: [{ "subject": "self", "check": "toolAttached" }]`.
+**Recommend migrating X-Speed** to this shape for consistency (not
+changing it now since it's not part of this batch, but flagging so the
+old `RetreatCost` type doesn't linger as a second pattern):
+```json
+{ "type": "CostModifier", "costType": "retreat", "target": "activeSelf", "amount": -1, "duration": "thisTurn" }
+```
+ 
+`amount` reduces total cost by N regardless of energy type (colorless-
+equivalent reduction). A type-specific reduction (e.g. "the first Water
+Energy in this attack's cost is free") isn't modeled yet — add an
+`energyType` filter to `amount` only once a concrete card needs it,
+rather than guessing the shape now.
+ 
+---
+ 
+## 8. Energy-counting effects
+ 
+No new effect type — this category is `VariableDamage`'s `per` field
+(deterministic scaling, already used by Alakazam) and `FlipCoins` with a
+computed coin count (stochastic scaling).
+ 
+**Damage scaling off either player's Active** — already generic:
+```json
+{ "type": "VariableDamage", "direction": "outgoing", "target": "self", "amount": 30, "per": { "subject": "activeOpponent", "count": "energyAttached" } }
+```
+Swap `"subject": "activeOpponent"` for `"subject": "self"` to scale off
+your own Pokémon's energy instead — no schema change needed, `subject`
+was already generic.
+ 
+**Coin flip per attached Energy, damage per heads** — `coins` gains an
+object form for computed counts, alongside the plain integer and
+`"untilTails"` forms:
+```json
+{
+  "type": "FlipCoins",
+  "coins": { "per": { "subject": "self", "count": "energyAttached" } },
+  "onHeads": [
+    { "type": "DamageModifier", "direction": "outgoing", "binding": "instance", "target": "self", "amount": 20, "duration": "instant" }
+  ]
+}
+```
+Repeated `onHeads` firings accumulate additively — each successful flip
+applies its listed effects once, so N heads means the `DamageModifier`
+fires N times and its `+20` sums naturally. No separate "damage per
+heads" field needed; this falls out of treating each heads as one
+resolution of `onHeads`, same as Misty's repeated attaches.
+ 
+---
+ 
+## Cross-cutting: `id` / `ref`, replacing `$chosen`
+ 
+Any effect may carry `"id": "<name>"` to expose its resolved output for
+later reference. Anywhere a field expects a target or a count, it may
+instead be `{ "ref": "<name>", "of": "target" | "count" }` to pull that
+value from a previously-resolved effect in the same effect list (or an
+enclosing `FlipCoins`/loop).
+ 
+This replaces the `"$chosen"` shorthand from the last draft — same idea,
+but general enough to also carry counts (needed for energy sacrifice
+scaling in §5), not just targets. Two effects reference each other by
+name instead of the engine needing a special-cased "the thing the parent
+picked" pointer.
+ 
+## Cross-cutting: `filter` vs `condition`, restated
+ 
+- `filter` narrows a **selection among multiple candidates** (search,
+  `chooseOwn`, `benchSelf` with several qualifying Pokémon).
+- `condition` gates whether an effect **targeting a single fixed slot**
+  applies at all (`activeSelf`, `self`) or adds an extra requirement on
+  top of a resolved target.
+Both accept the same key vocabulary (`type`, `stage`, `category`,
+`toolAttached`, `isEx`, `name`, energy-count checks, etc.) — the
+distinction is structural (choosing vs. gating), not about which checks
+are available.
+
+---
+
+## Implemented (review-needed batch)
+
+| Card text | Authoring |
+|---|---|
+| Discard a random Energy from the Defending Pokémon (Gyarados) | `EnergyDiscard`, target `activeOpponent`, `chooser: "random"`, `amount: 1` |
+| Flip a coin. If heads, discard an Energy (Mawile, Fearow) | `FlipCoins` with `onHeads: [EnergyDiscard ...]` |
+| Discard an Energy from this Pokémon (Yanmega, Magnezone) | `EnergyDiscard`, target `self`, optional `energyType` |
+| Move an Energy from Bench to Active (Dawn, Elemental Switch) | `MoveEnergy`, `source: "benchSelf"`, `destination: "activeSelf"`; `energyTypes: [...]` restricts types |
+| Move all Darkness Energy from Bench to this Pokémon (Tyranitar) | `MoveEnergy`, `source: "allSelf"`, `destination: "self"`, `amount: "all"` |
+| Move Energy from this Pokémon to a Benched Pokémon (Swanna, Mismagius) | `MoveEnergy`, `source: "self"`, `destination` = a canonical bench query (the player picks) |
+| Attach Energy from your Energy Discard Pile (Volkner, Flame Patch) | `AttachEnergy`, `source: "discardPile"`, recipient in `target` |
+| Flip 3 coins, discard that many Energy, +30 each (Camerupt) | `FlipCoins` (`id`) -> `EnergyDiscard` (`amount: {ref}`, `id`) -> `VariableDamage` (`per: {ref, of: "count"}`) |
+| Each Grass Energy provides 2 (Serperior) | passive ability, `EnergyMultiplier`, `binding`, `energyType`, `multiplier`, `filter` |
+
+Limits: a single primitive may contain at most one player choice (`MoveEnergy` with both a chosen source and a chosen destination,
+or `AttachEnergy` from the pile with a chosen recipient *and* chosen Energy, throws `NotSupported` - split into two ids); a Trainer
+that would move/attach nothing is still playable; `energyAttachedBeyondCost` ignores `EnergyMultiplier`.

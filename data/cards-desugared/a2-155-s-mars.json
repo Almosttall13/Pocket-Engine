@@ -1,0 +1,64 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-155",
+      "name": "Mars",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "ShuffleHandIntoDeck",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            }
+          },
+          {
+            "type": "Draw",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            },
+            "per": {
+              "subject": "opponent",
+              "count": "pointsNeeded"
+            }
+          }
+        ],
+        "text": {
+          "en": "Your opponent shuffles their hand into their deck and draws a card for each of their remaining points needed to win.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

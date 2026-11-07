@@ -1,0 +1,41 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-125",
+      "name": "Lorelei",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "outgoing",
+            "binding": "team",
+            "target": {
+              "type": "self"
+            },
+            "amount": 30,
+            "duration": "thisTurn",
+            "appliesWhen": [
+              {
+                "subject": "self",
+                "check": "name",
+                "value": [
+                  "Dewgong",
+                  "Cloyster",
+                  "Lapras"
+                ]
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "During this turn, attacks used by your Dewgong, Cloyster, or Lapras do +30 damage to your opponent's Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

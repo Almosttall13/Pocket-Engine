@@ -1,0 +1,49 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-049",
+      "name": "Koffing",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "division",
+            "name": {
+              "en": "Division",
+              "es": ""
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "name": "Koffing"
+                },
+                "destination": "bench",
+                "count": 1
+              }
+            ],
+            "text": {
+              "en": "Put 1 random Koffing from your deck onto your Bench.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

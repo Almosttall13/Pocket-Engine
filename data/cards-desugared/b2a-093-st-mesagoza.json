@@ -1,0 +1,48 @@
+{
+  "setId": "B2A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2A-093",
+      "name": "Mesagoza",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "Once during each player's turn, that player may flip a coin. If heads, that player puts a random Pokémon from their deck into their hand.",
+          "es": ""
+        },
+        "ability": {
+          "id": "mesagoza",
+          "name": {
+            "en": "mesagoza"
+          },
+          "effects": [
+            {
+              "type": "FlipCoins",
+              "target": {
+                "type": "self"
+              },
+              "coins": 1,
+              "onHeads": [
+                {
+                  "type": "SearchRandom",
+                  "filter": {
+                    "cardType": "pokemon"
+                  },
+                  "count": 1,
+                  "destination": "hand"
+                }
+              ]
+            }
+          ],
+          "text": {
+            "en": "Once during each player's turn, that player may flip a coin. If heads, that player puts a random Pokémon from their deck into their hand.",
+            "es": ""
+          }
+        }
+      }
+    }
+  ]
+}

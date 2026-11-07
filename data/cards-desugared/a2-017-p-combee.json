@@ -1,0 +1,50 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-017",
+      "name": "Combee",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "call-for-family",
+            "name": {
+              "en": "Call for Family",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "pokemon",
+                  "stage": "basic"
+                },
+                "destination": "bench",
+                "count": 1
+              }
+            ],
+            "text": {
+              "en": "Put 1 random Basic Pokémon from your deck onto your Bench.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

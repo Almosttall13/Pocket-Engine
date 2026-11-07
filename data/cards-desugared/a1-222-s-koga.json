@@ -1,0 +1,52 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-222",
+      "name": "Koga",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "ReturnPokemon",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "active"
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": [
+                      "Muk",
+                      "Weezing"
+                    ]
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true,
+                "prompt": "Choose your Muk or Weezing in the Active Spot"
+              }
+            },
+            "destination": "hand"
+          }
+        ],
+        "text": {
+          "en": "Put your Muk or Weezing in the Active Spot into your hand.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

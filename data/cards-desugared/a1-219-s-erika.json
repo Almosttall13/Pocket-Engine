@@ -1,0 +1,48 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-219",
+      "name": "Erika",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Heal",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "prompt": "Choose one of your own Pokemon"
+              }
+            },
+            "filter": {
+              "type": "grass"
+            },
+            "amount": 50
+          }
+        ],
+        "text": {
+          "en": "Heal 50 damage from 1 of your Grass Pokémon.",
+          "es": "Cura 50 puntos de daño a 1 de tus Pokémon Planta."
+        }
+      }
+    }
+  ]
+}

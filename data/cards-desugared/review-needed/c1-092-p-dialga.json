@@ -1,0 +1,62 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-092",
+      "name": "Dialga",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "roar-of-time",
+            "name": {
+              "en": "Roar of Time",
+              "es": ""
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "Discard",
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": "deck"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "top"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Discard the top card of your opponent's deck.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

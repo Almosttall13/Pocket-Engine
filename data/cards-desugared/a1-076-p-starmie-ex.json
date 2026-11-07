@@ -1,0 +1,39 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-076",
+      "name": "Starmie ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Staryu",
+        "hp": 130,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 0,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "hydro-splash",
+            "name": {
+              "en": "Hydro Splash",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": 90,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

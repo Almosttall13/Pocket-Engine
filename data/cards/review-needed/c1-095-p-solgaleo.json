@@ -1,0 +1,52 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-095",
+      "name": "Solgaleo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Cosmoem",
+        "hp": 160,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "claws-of-the-sunne",
+            "name": {
+              "en": "Claws of the Sunne",
+              "es": ""
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "metal"
+            ],
+            "damage": 90,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 30,
+                "per": {
+                  "subject": "player",
+                  "count": "points"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 more damage for each point you have gotten.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

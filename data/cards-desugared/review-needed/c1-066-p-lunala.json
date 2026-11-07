@@ -1,0 +1,50 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-066",
+      "name": "Lunala",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Cosmoem",
+        "hp": 150,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "wings-of-the-moone",
+            "name": {
+              "en": "Wings of the Moone",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 110,
+            "effects": [
+              {
+                "type": "MoveEnergy",
+                "source": "activeSelf",
+                "destination": "benchSelf",
+                "energyType": "all",
+                "amount": "all",
+                "distribution": "playerChoice"
+              }
+            ],
+            "text": {
+              "en": "Move all Energy from this Pokémon to your Benched Pokémon in any way you like.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

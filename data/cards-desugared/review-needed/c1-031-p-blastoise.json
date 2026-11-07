@@ -1,0 +1,62 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-031",
+      "name": "Blastoise",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Wartortle",
+        "hp": 150,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "surf",
+            "name": {
+              "en": "Surf",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water",
+              "water"
+            ],
+            "damage": 100,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "aqua-charge",
+            "name": {
+              "en": "Aqua Charge"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "water",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may take a [W] Energy from your Energy Zone and attach it to this Pokémon.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

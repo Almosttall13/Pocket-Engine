@@ -1,0 +1,52 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-072",
+      "name": "Arcade",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "Once during each player's turn, that player may flip 3 coins. If all of them are heads, that player draws cards until they have 7 cards in their hand.",
+          "es": ""
+        },
+        "ability": {
+          "id": "arcade",
+          "name": {
+            "en": "arcade"
+          },
+          "effects": [
+            {
+              "type": "FlipCoins",
+              "coins": 3,
+              "mode": "all",
+              "onHeads": [
+                {
+                  "type": "Draw",
+                  "target": "self",
+                  "amount": {
+                    "op": "difference",
+                    "args": [
+                      7,
+                      {
+                        "subject": "player",
+                        "count": "handSize"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "text": {
+            "en": "Once during each player's turn, that player may flip 3 coins. If all of them are heads, that player draws cards until they have 7 cards in their hand.",
+            "es": ""
+          }
+        }
+      }
+    }
+  ]
+}

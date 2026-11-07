@@ -1,0 +1,57 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-008",
+      "name": "Vespiquen",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Combee",
+        "hp": 80,
+        "types": [
+          "grass"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "honey-rush",
+            "name": {
+              "en": "Honey Rush",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "effects": [
+              {
+                "type": "RevealHand",
+                "public": true,
+                "filter": {
+                  "name": "Sweet Honey"
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 50,
+                "per": {
+                  "subject": "player",
+                  "count": "handCount:Sweet Honey"
+                }
+              }
+            ],
+            "text": {
+              "en": "Reveal all of the Sweet Honey in your hand, and this attack does 50 damage for each card you revealed in this way.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

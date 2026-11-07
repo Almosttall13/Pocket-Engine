@@ -1,0 +1,45 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-109",
+      "name": "Chingling",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 30,
+        "types": [
+          "psychic"
+        ],
+        "weakness": null,
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "jingly-noise",
+            "name": {
+              "en": "Jingly Noise",
+              "es": ""
+            },
+            "cost": [],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "item",
+                "target": "allOpponent",
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, they can't play any Item cards from their hand.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-015",
+      "name": "Ribombee",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Cutiefly",
+        "hp": 70,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "bug-buzz",
+            "name": {
+              "en": "Bug Buzz",
+              "es": ""
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "honey-gather",
+            "name": {
+              "en": "Honey Gather"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "CreateCard",
+                "card": "Sweet Honey",
+                "tag": "rental",
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may use this Ability. Put a rental card into your hand.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

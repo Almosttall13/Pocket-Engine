@@ -1,0 +1,57 @@
+{
+  "setId": "example-triggers",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "TR-1", "name": "Chorus Pup", "cardType": "pokemon",
+      "pokemon": { "stage": "basic", "hp": 60, "types": ["water"], "weakness": "lightning", "retreatCost": 1, "attacks": [], "abilities": [] }
+    },
+    {
+      "id": "TR-2", "name": "Chorus Hound", "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1", "evolvesFrom": "Chorus Pup", "hp": 110, "types": ["water"], "weakness": "lightning", "retreatCost": 2, "attacks": [],
+        "abilities": [
+          {
+            "id": "soothing-song", "name": { "en": "Soothing Song" }, "usage": "onceEachTurn", "trigger": "onEvolve",
+            "effects": [
+              { "type": "Heal", "amount": 60, "filter": { "type": "water" },
+                "target": { "query": { "entity": "pokemon", "zone": { "location": ["active", "bench"] }, "owner": "self" },
+                            "selection": { "cardinality": { "mode": "exactly", "value": 1 }, "selectionMode": "choose", "chooser": "controller", "prompt": "Choose one of your Water Pokemon" } } }
+            ],
+            "text": { "en": "Once during your turn, when you play this Pokemon from your hand to evolve 1 of your Pokemon, you may heal 60 damage from 1 of your Water Pokemon." }
+          }
+        ]
+      }
+    },
+    {
+      "id": "TR-3", "name": "Gale Roamer", "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic", "hp": 120, "types": ["colorless"], "weakness": "lightning", "retreatCost": 2, "attacks": [],
+        "abilities": [
+          {
+            "id": "gust-in", "name": { "en": "Gust In" }, "usage": "onceEachTurn", "trigger": "onBench",
+            "effects": [ { "type": "Switch", "target": "activeOpponent", "chooser": "opponent" } ],
+            "text": { "en": "Once during your turn, when you put this Pokemon from your hand onto your Bench, you may switch out your opponent's Active Pokemon to the Bench. (Your opponent chooses the new Active Pokemon.)" }
+          }
+        ]
+      }
+    },
+    {
+      "id": "TR-4", "name": "Night Nurse", "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic", "hp": 90, "types": ["psychic"], "weakness": "darkness", "retreatCost": 1, "attacks": [],
+        "abilities": [
+          {
+            "id": "night-care", "name": { "en": "Night Care" }, "usage": "passive",
+            "effects": [
+              { "type": "Reaction", "on": "endOfTurn",
+                "condition": [ { "subject": "self", "check": "zone", "value": "active" }, { "subject": "event", "check": "eventTurn", "value": "own" } ],
+                "then": [ { "type": "Heal", "amount": 20, "target": { "ref": "holder", "of": "target" } } ] }
+            ],
+            "text": { "en": "At the end of your turn, if this Pokemon is in the Active Spot, heal 20 damage from it." }
+          }
+        ]
+      }
+    }
+  ]
+}

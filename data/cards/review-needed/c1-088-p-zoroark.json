@@ -1,0 +1,44 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-088",
+      "name": "Zoroark",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Zorua",
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "foul-play",
+            "name": {
+              "en": "Foul Play",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "CopyAttack"
+              }
+            ],
+            "text": {
+              "en": "Choose 1 of your opponent's Active Pokémon's attacks and use it as this attack.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-120",
+      "name": "Super Potion",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "Heal",
+            "id": "h",
+            "amount": 40,
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "energyAttached",
+                    "operator": ">",
+                    "value": 0
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller"
+              }
+            }
+          },
+          {
+            "type": "EnergyDiscard",
+            "target": {
+              "type": "resultReference",
+              "ref": "h"
+            },
+            "energyType": "random",
+            "amount": 1,
+            "condition": [
+              {
+                "check": "resultCount",
+                "ref": "h",
+                "operator": ">=",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Heal 40 damage from 1 of your Pokémon that has any Energy attached. If you healed any damage in this way, discard a random Energy from that Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

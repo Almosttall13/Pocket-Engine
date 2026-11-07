@@ -1,0 +1,66 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-007",
+      "name": "Pheromosa",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "jump-blues",
+            "name": {
+              "en": "Jump Blues",
+              "es": "Jump Blues"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": {
+                      "en": "Choose one of your opponent's Benched Pokémon.",
+                      "es": "Elige uno de los Pokémon de la banca de tu rival."
+                    }
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This attack also does 20 damage to 1 of your opponent's Benched Pokémon.",
+              "es": "Este ataque también hace 20 puntos de daño a 1 de los Pokémon en Banca de tu rival."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

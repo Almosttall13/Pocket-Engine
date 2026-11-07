@@ -1,0 +1,64 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-097",
+      "name": "Alolan Muk",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Alolan Grimer",
+        "hp": 110,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "sludge-bomb",
+            "name": {
+              "en": "Sludge Bomb",
+              "es": ""
+            },
+            "cost": [
+              "darkness",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "power-of-alchemy",
+            "name": {
+              "en": "Power of Alchemy",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "abilities",
+                "binding": "global",
+                "scope": {
+                  "filter": {
+                    "stage": "basic"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Basic Pokémon in play <i>(both yours and your opponent’s)</i> have no Abilities.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

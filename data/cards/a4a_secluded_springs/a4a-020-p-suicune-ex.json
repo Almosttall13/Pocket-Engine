@@ -1,0 +1,92 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-020",
+      "name": "Suicune ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "crystal-waltz",
+            "name": {
+              "en": "Crystal Waltz",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 20,
+                "per": {
+                  "subject": "player",
+                  "count": "benchSize"
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 20,
+                "per": {
+                  "subject": "opponent",
+                  "count": "benchSize"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 damage for each Benched Pokémon (both yours and your opponent's).",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "legendary-pulse",
+            "name": {
+              "en": "Legendary Pulse"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "endOfTurn",
+                "then": [
+                  {
+                    "type": "Draw",
+                    "target": "self",
+                    "amount": 1
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "At the end of your turn, if this Pokémon is in the Active Spot, draw a card.",
+              "es": ""
+            }
+          }
+        ],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

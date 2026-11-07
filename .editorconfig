@@ -1,0 +1,23 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs,csx}]
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml,props,csproj}]
+indent_style = space
+indent_size = 2
+
+# Code style is a suggestion in the editor and never a build failure; correctness analyzers (nullability, CA warnings at the default level) do fail the build.
+[*.cs]
+dotnet_analyzer_diagnostic.category-Style.severity = suggestion
+
+# Roslyn's UseCollectionInitializer analyzer (IDE0028) throws InvalidOperationException on some SDK builds (error AD0001), and warnings are errors here. It is a style
+# suggestion only, so it is switched off rather than allowed to fail the build.
+dotnet_diagnostic.IDE0028.severity = none

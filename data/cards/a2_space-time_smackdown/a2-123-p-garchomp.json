@@ -1,0 +1,74 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-123",
+      "name": "Garchomp",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Gabite",
+        "hp": 140,
+        "types": [
+          "dragon"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "dragon-claw",
+            "name": {
+              "en": "Dragon Claw",
+              "es": "Arañazo"
+            },
+            "cost": [
+              "water",
+              "fighting"
+            ],
+            "damage": 100,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "reckless-shearing",
+            "name": {
+              "en": "Reckless Shearing",
+              "es": ""
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "Discard",
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": { "location": "hand" },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": { "mode": "exactly", "value": 1 },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "required": true
+                  }
+                }
+              },
+              {
+                "type": "Draw",
+                "target": "self",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "You must discard a card from your hand in order to use this Ability. Once during your turn, you may draw a card.",
+              "es": "Debes descartar 1 carta de tu mano para poder usar esta habilidad. Una vez durante tu turno, puedes robar una carta."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

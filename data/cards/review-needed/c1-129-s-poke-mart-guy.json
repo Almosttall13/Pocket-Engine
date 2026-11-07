@@ -1,0 +1,32 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-129",
+      "name": "Poké Mart Guy",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "filter": {
+              "name": [
+                "Super Potion",
+                "Max Repel",
+                "Full Heal"
+              ]
+            },
+            "count": 2,
+            "destination": "hand"
+          }
+        ],
+        "text": {
+          "en": "Put 2 random cards from among Super Potion, Max Repel, and Full Heal from your deck into your hand.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

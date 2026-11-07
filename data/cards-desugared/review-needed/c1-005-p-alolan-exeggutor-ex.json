@@ -1,0 +1,64 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-005",
+      "name": "Alolan Exeggutor ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Exeggcute",
+        "hp": 180,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "long-neck-hammering",
+            "name": {
+              "en": "Long-Neck Hammering",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "grass"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 50,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "random"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "1 of your opponent's Benched Pokémon is chosen at random. This attack also does 50 damage to it.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Everything is LF on every platform. Generated and pinned data is compared byte for byte (data/cards-desugared by tests and tools/ci.sh, the goldens by the
+# tests), and a CRLF shell script does not run - a Windows checkout with core.autocrlf=true would rewrite all of them.
+* text=auto eol=lf
+
+*.cs   text eol=lf
+*.csproj text eol=lf
+*.props text eol=lf
+*.sln  text eol=lf
+*.json text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+*.yml  text eol=lf
+*.sh   text eol=lf
+
+*.zip  binary
+*.png  binary

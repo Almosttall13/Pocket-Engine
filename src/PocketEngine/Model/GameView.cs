@@ -1,0 +1,138 @@
+using PocketEngine.Actions;
+using PocketEngine.Targeting;
+
+namespace PocketEngine.Model;
+
+// A READ-ONLY, point-in-time picture of a game, built for one viewer. This is what the engine shows the outside world: the live GameState is never handed out
+// (it is mutable, and anything holding it could change the game without going through PerformAction, its faults and its invariants). A view is a snapshot - later
+// moves do not change it - and it contains only what its viewer may know: a player's own hand, but only the SIZE of the opponent's; no deck contents or order for
+// anyone; an opening board stays hidden from the opponent until both players have placed it. Ask for one with RulesEngine.ViewFor.
+
+/// <summary>A card as it can be seen: what it is, who owns it, and what is on it. Cards face down (an opponent's hand, a deck) are never shown as one of these.</summary>
+public sealed record CardView(
+    string InstanceId, string DefinitionKey, string OwnerId, int Damage,
+    IReadOnlyList<EnergyType> AttachedEnergy, IReadOnlyList<string> AttachedTools, IReadOnlyList<StatusCondition> StatusConditions,
+    IReadOnlyList<string> Under);
+
+/// <summary>One player as a viewer sees them. <see cref="Hand"/> is the cards themselves for the player's own view and empty for anyone else's (see <see cref="HandCount"/>); <see cref="Deck"/> is empty in every player's view - only the whole-table view (viewer null) lists it.</summary>
+public sealed record PlayerView(
+    string PlayerId, IReadOnlyList<EnergyType> EnergyTypes, int Points,
+    CardView? Active, IReadOnlyList<CardView> Bench,
+    IReadOnlyList<CardView> Hand, int HandCount, int DeckCount,
+    IReadOnlyList<CardView> Discard, IReadOnlyList<EnergyType> EnergyDiscard,
+    EnergyType? NextEnergy, bool SetupReady,
+    IReadOnlyList<CardView> Deck)
+{
+    /// <summary>The card with this id wherever the viewer can see it: the board, the hand (their own), the discard pile, and - in the whole-table view only - the deck.</summary>
+    public CardView? Find(string? instanceId) => instanceId == null ? null
+        : AllBoardPokemon().Concat(Hand).Concat(Discard).Concat(Deck).FirstOrDefault(c => c.InstanceId == instanceId);
+
+    /// <summary>The Active Pokemon, then the Bench.</summary>
+    public IReadOnlyList<CardView> AllBoardPokemon() => Active == null ? Bench : new[] { Active }.Concat(Bench).ToList();
+}
+
+/// <summary>
+/// The question the game is waiting on. <see cref="Options"/> and <see cref="Candidates"/> are null to a viewer who may not see them (deck contents offered to the chooser alone).
+/// To such a viewer the bounds are hidden too (<see cref="MinCount"/> and <see cref="MaxCount"/> read 0, <see cref="Cardinality"/> is null): they are clamped to how many cards matched,
+/// so they would say how many Basics a hand or deck holds. <see cref="CardKeys"/> names the offered cards (instance id -> card key) for a viewer who may see them, because a card in a
+/// deck, or in a hand that is not the viewer's, is not in the viewer's <see cref="GameView"/> to look up.
+/// <see cref="Candidates"/> and <see cref="Cardinality"/> are the canonical form of a "select" / "distribute" choice (targeting-schema §14.1): everything a client needs to build a
+/// valid answer, including how many units of an Energy candidate there are. Both are null for the legacy kinds, which are answered from <see cref="Options"/>.
+/// </summary>
+public sealed record PendingChoiceView(string PlayerId, string ContextId, ChoiceKind Kind, string? Prompt, IReadOnlyList<string>? Options, int MinCount, int MaxCount,
+    IReadOnlyList<Candidate>? Candidates = null, Cardinality? Cardinality = null, IReadOnlyDictionary<string, string>? CardKeys = null);
+
+/// <summary>The Stadium in play as it can be seen (a copy: changing a view never changes the game). <see cref="AbilityUsedOnTurn"/> is the turn each player last used its ability, if they have.</summary>
+public sealed record StadiumView(string InstanceId, string OwnerId, string DefinitionKey, IReadOnlyDictionary<string, int> AbilityUsedOnTurn);
+
+/// <summary>The game as `ViewerId` sees it (null: every player's cards are shown - for the host, tests and replays; never hand that view to a player).</summary>
+public sealed record GameView(
+    string GameId, string? ViewerId, GameStatus Status, TurnPhase? Phase, int TurnNumber, string? ActivePlayerId,
+    string? WinnerId, WinReason? WinReason, IReadOnlyList<string> TurnOrder, StadiumView? Stadium,
+    IReadOnlyDictionary<string, PlayerView> Players, PendingChoiceView? PendingChoice)
+{
+    public bool IsDraw => Status == GameStatus.Finished && WinnerId == null;
+    public PlayerView Player(string playerId) => Players[playerId];
+    public PlayerView OpponentOf(string playerId) => Players.Values.First(p => p.PlayerId != playerId);
+
+    /// <summary>The view of `state` for `viewerId` (null: the whole table).</summary>
+    internal static GameView Of(GameState state, string? viewerId)
+    {
+        // Until every player has placed an opening board, each has placed theirs face down.
+        bool boardsHidden = state.Status == GameStatus.Setup;
+        var players = state.Players.Values.ToDictionary(p => p.PlayerId, p =>
+        {
+            bool self = viewerId == null || viewerId == p.PlayerId;
+            bool hideBoard = boardsHidden && !self;
+            return new PlayerView(
+                p.PlayerId, p.EnergyTypes.Select(Energy).ToList(), p.Points,
+                hideBoard ? null : CardOf(p.Active), hideBoard ? Array.Empty<CardView>() : p.Bench.Select(CardOf).ToList()!,
+                self ? p.Hand.Select(CardOf).ToList()! : Array.Empty<CardView>(), p.Hand.Count, p.Deck.Count,
+                p.Discard.Select(CardOf).ToList()!, p.EnergyDiscard.Select(Energy).ToList(), p.NextEnergy == null ? null : Energy(p.NextEnergy), p.SetupReady,
+                viewerId == null ? p.Deck.Select(CardOf).ToList()! : Array.Empty<CardView>());
+        });
+        var pc = state.PendingChoice;
+        bool hiddenFromViewer = pc != null && pc.Visibility == "chooserOnly" && viewerId != null && viewerId != pc.PlayerId;
+        var pending = pc == null ? null : new PendingChoiceView(
+            pc.PlayerId, pc.ContextId, ChoiceKinds.Parse(pc.Kind), pc.Prompt,
+            hiddenFromViewer ? null : pc.Options.ToList(), hiddenFromViewer ? 0 : pc.MinCount, hiddenFromViewer ? 0 : pc.MaxCount,
+            hiddenFromViewer || pc.Candidates.Count == 0 ? null : pc.Candidates.ToList(), hiddenFromViewer ? null : pc.Cardinality,
+            hiddenFromViewer ? null : OfferedCards(state, pc));
+        return new GameView(state.GameId, viewerId, state.Status, state.Phase, state.TurnNumber, state.ActivePlayerId, state.WinnerId, state.WinReason,
+            state.TurnOrder.ToList(), StadiumOf(state.StadiumInPlay), players, pending);
+    }
+
+    /// <summary>The key of every card a choice offers that is a card in some zone (deck, hand, discard or board): what lets the chooser name cards that are not in their own view.</summary>
+    private static IReadOnlyDictionary<string, string>? OfferedCards(GameState state, PocketEngine.Actions.PendingChoice pc)
+    {
+        var ids = new HashSet<string>(pc.Options);
+        foreach (var c in pc.Candidates)
+            if (PocketEngine.Targeting.CandidateIds.TryCard(c.Id, out var cardId) || PocketEngine.Targeting.CandidateIds.TryPokemon(c.Id, out cardId)) ids.Add(cardId);
+        if (ids.Count == 0) return null;
+        var keys = new Dictionary<string, string>();
+        foreach (var p in state.Players.Values)
+            foreach (var card in p.Hand.Concat(p.Deck).Concat(p.Discard).Concat(p.AllBoardPokemon()))
+                if (ids.Contains(card.InstanceId)) keys[card.InstanceId] = card.DefinitionKey;
+        return keys.Count == 0 ? null : keys;
+    }
+
+    private static StadiumView? StadiumOf(StadiumInPlay? s) => s == null ? null : new StadiumView(s.InstanceId, s.OwnerId, s.DefinitionKey,
+        s.AbilityUsedOnTurn is { } used ? new Dictionary<string, int>(used) : new Dictionary<string, int>());
+
+    private static CardView? CardOf(CardInstance? c) => c == null ? null : new CardView(
+        c.InstanceId, c.DefinitionKey, c.OwnerId, c.Damage, c.AttachedEnergy.Select(Energy).ToList(), c.AttachedTools.Select(t => t.DefinitionKey).ToList(), c.StatusConditions.ToList(), c.Under.Select(u => u.DefinitionKey).ToList());
+
+    private static EnergyType Energy(string type) => EnergyTypes.Parse(type);
+}
+
+/// <summary>
+/// What a pending choice asks, as a type a client can switch on (the engine keeps it as the word written on the choice: "select", "distribute", ...). A kind the engine can raise
+/// that is missing here fails loudly in <see cref="ChoiceKinds.Parse"/> - and in a test that reads every kind out of the source - instead of reaching a UI as an unknown string.
+/// </summary>
+public enum ChoiceKind
+{
+    /// <summary>Pick a sub-multiset of <see cref="PendingChoiceView.Candidates"/> (targets, cards from a search, Energy to discard).</summary>
+    Select,
+    /// <summary>Divide units of Energy among <see cref="PendingChoiceView.Candidates"/>.</summary>
+    Distribute,
+    /// <summary>Pick card instance(s) from <see cref="PendingChoiceView.Options"/>.</summary>
+    Instance,
+    /// <summary>Pick an Energy type from <see cref="PendingChoiceView.Options"/> (read each with <see cref="EnergyTypes.Parse"/>).</summary>
+    EnergyType,
+    /// <summary>Put <see cref="PendingChoiceView.Options"/> in an order.</summary>
+    Order,
+    /// <summary>A yes / no question: the options are "yes" and "no" (a triggered ability's offer).</summary>
+    Confirm,
+    /// <summary>Pick which attack to use or copy; the options are attack ids.</summary>
+    Attack,
+}
+
+public static class ChoiceKinds
+{
+    /// <summary>The wire word of each kind, as the engine writes it on a <see cref="PocketEngine.Actions.PendingChoice"/>.</summary>
+    public static string Wire(this ChoiceKind kind) => kind == ChoiceKind.EnergyType ? "energyType" : kind.Camel();
+
+    public static ChoiceKind Parse(string kind) =>
+        Enum.GetValues<ChoiceKind>().Cast<ChoiceKind?>().FirstOrDefault(k => k!.Value.Wire() == kind)
+        ?? throw new InvalidOperationException($"The engine raised a choice of kind '{kind}', which GameView does not know: add it to ChoiceKind");
+}

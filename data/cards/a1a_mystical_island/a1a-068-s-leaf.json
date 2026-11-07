@@ -1,0 +1,41 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-068",
+      "name": "Leaf",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "CostModifier",
+            "costType": "retreat",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "active"
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                }
+              }
+            },
+            "amount": -2,
+            "duration": "thisTurn"
+          }
+        ],
+        "text": {
+          "en": "During this turn, the Retreat Cost of your Active Pokémon is 2 less.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

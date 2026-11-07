@@ -1,0 +1,76 @@
+{
+  "setId": "B3A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3A-074",
+      "name": "Area Zero",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "Once during each player's turn, that player may shuffle a Basic Pokémon from their hand into their deck. If they do, they draw a card.",
+          "es": ""
+        },
+        "ability": {
+          "id": "zero",
+          "name": {
+            "en": "zero"
+          },
+          "effects": [
+            {
+              "id": "s",
+              "type": "ShuffleIntoDeck",
+              "target": {
+                "query": {
+                  "entity": "card",
+                  "zone": {
+                    "location": "hand"
+                  },
+                  "owner": "self",
+                  "filters": [
+                    {
+                      "check": "cardType",
+                      "value": "pokemon"
+                    },
+                    {
+                      "check": "stage",
+                      "value": "basic"
+                    }
+                  ]
+                },
+                "selection": {
+                  "cardinality": {
+                    "mode": "exactly",
+                    "value": 1
+                  },
+                  "selectionMode": "choose",
+                  "chooser": "controller",
+                  "required": true
+                }
+              }
+            },
+            {
+              "type": "Draw",
+              "target": "self",
+              "amount": 1,
+              "condition": [
+                {
+                  "check": "resultCount",
+                  "ref": "s",
+                  "operator": ">=",
+                  "value": 1
+                }
+              ]
+            }
+          ],
+          "text": {
+            "en": "Once during each player's turn, that player may shuffle a Basic Pokémon from their hand into their deck. If they do, they draw a card.",
+            "es": ""
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-182",
+      "name": "Melmetal",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Meltan",
+        "hp": 130,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "heavy-impact",
+            "name": {
+              "en": "Heavy Impact",
+              "es": "Impacto Pesado"
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "metal",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "hard-coat",
+            "name": {
+              "en": "Hard Coat",
+              "es": "Capa Resistente"
+            },
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": "self",
+                "amount": -20,
+                "duration": "permanent"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon takes -20 damage from attacks.",
+              "es": "Los ataques hacen -20 puntos de daño a este Pokémon."
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

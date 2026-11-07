@@ -1,0 +1,440 @@
+using PocketEngine.Model;
+using PocketEngine.Targeting;
+
+namespace PocketEngine.Effects;
+
+/// <summary>
+/// The built-in effect primitives, each registered with the answers the engine needs to ask about it (see EffectPrimitive).
+/// This table is the ONLY place a primitive's name is tied to its behaviour, its attack timing, its passive support and its
+/// load-time validation - RulesEngine, the loader and Modifiers all ask the registry rather than switching on type names.
+/// </summary>
+internal static class BuiltInPrimitives
+{
+    private static EffectPrimitive Plain(string type, Func<ResolutionContext, EffectData, EffectResult> execute,
+        Action<EffectData, string, List<string>>? validate = null, bool mayPause = false, Func<EffectData, bool>? asks = null, ResultKinds? produces = null,
+        string[]? answersEvents = null, CopyKind copies = CopyKind.None, Func<EffectData, string?>? dependentChoices = null, Func<ResolutionContext, EffectData, bool>? canResolve = null) =>
+        new() { CanResolve = canResolve, Type = type, Execute = execute, Validate = validate, MayPause = mayPause, AsksPlayer = asks, Produces = produces, AnswersEvents = answersEvents, Copies = copies, DependentChoices = dependentChoices };
+
+    /// <summary>
+    /// A deck search moves the cards it finds to `destination` ("hand" or "bench"); a destination it does not know would take the card out of the deck and put it
+    /// nowhere. Its `filter` keys are the ones in <see cref="FilterVocabulary"/>, with values from the same vocabularies as a query filter: an unknown key would be ignored, which
+    /// reads as "any card", so it is refused here.
+    /// </summary>
+    private static void ValidateSearch(EffectData e, string path, List<string> errors)
+    {
+        if (e.Source is not (null or "deck" or "discard")) errors.Add($"{path}: {e.Type} reads its `source` from 'deck' (the default) or 'discard' (got '{e.Source}')");
+        var dest = e.Destination;
+        if (dest == null || dest.IsRef || dest.Spec != null || dest.Keyword is not ("hand" or "bench"))
+            errors.Add($"{path}: {e.Type} needs `destination` 'hand' or 'bench' (got {(dest == null ? "none" : dest.IsRef || dest.Spec != null ? "a target object" : $"'{dest.Keyword}'")})");
+        errors.AddRange(FilterVocabulary.Problems(e.Filter, path));
+    }
+
+    /// <summary>LookAtDeck: `count` is at least 1; sorting what is seen needs a `filter` and `destination: "hand"`; `remainder` is "bottom", "shuffle" or omitted.</summary>
+    private static void ValidateLookAtDeck(EffectData e, string path, List<string> errors)
+    {
+        if (e.Count is < 1) errors.Add($"{path}: LookAtDeck needs a `count` of at least 1");
+        if (e.Take != null)
+        {
+            if (e.Take < 1) errors.Add($"{path}: LookAtDeck `take` is at least 1");
+            if (e.Destination?.Keyword != "hand") errors.Add($"{path}: a LookAtDeck with `take` puts the cards into `destination` 'hand'");
+            if (e.Filter is { Count: > 0 }) errors.Add($"{path}: `take` (the player chooses) and `filter` (the engine sorts) cannot be combined");
+            return;
+        }
+        if (e.Remainder == DeckRemainder.Shuffle) errors.Add($"{path}: `remainder: \"shuffle\"` goes with `take`");
+        bool sorts = e.Filter is { Count: > 0 };
+        if (sorts && e.Destination?.Keyword != "hand") errors.Add($"{path}: a LookAtDeck with a `filter` moves the matches to `destination` 'hand'");
+        if (!sorts && (e.Destination != null || e.Remainder != null)) errors.Add($"{path}: `destination` / `remainder` only apply to a LookAtDeck with a `filter`");
+        errors.AddRange(FilterVocabulary.Problems(e.Filter, path, new[] { "cardType", "stage", "type", "name" }));
+    }
+
+    public static IEnumerable<EffectPrimitive> All(Registries reg)
+    {
+        yield return Plain("Damage", DamageEffects.Damage, (e, path, errors) =>
+        {
+            if (e.Amount?.Number == null) errors.Add($"{path}: Damage needs a numeric `amount`");
+        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
+        yield return Plain("Heal", DamageEffects.Heal, (e, path, errors) =>
+        {
+            // Without an amount a Heal loads and heals nothing (the runtime reads it as 0), which is never what a card means. (`amount: 0` is how a selection-only step is written.)
+            if (e.Amount == null || (e.Amount.Number == null && !e.Amount.IsComputed)) errors.Add($"{path}: Heal needs an `amount`: a number, a reference to an earlier result ({{\"ref\": id, \"of\": \"count\"}}), a measure or an arithmetic expression");
+        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count); // Count: the damage actually healed (0 when there was none to heal)
+        yield return Plain("ApplyStatus", DamageEffects.ApplyStatus, (e, path, errors) =>
+        {
+            if (e.Pick is not (null or "random")) errors.Add($"{path}: ApplyStatus `pick` can only be \"random\" (got '{e.Pick}')");
+            else if (e.Pick == "random") { if (e.Status != null) errors.Add($"{path}: `status` names the condition; with `pick: \"random\"` list the ones to choose from in `statuses` (or leave it out for all five)"); }
+            else if (e.Status is null) errors.Add($"{path}: ApplyStatus needs a `status` (or `pick: \"random\"` with an optional list of `statuses`)");
+            if (e.Pick != "random" && e.Statuses != null) errors.Add($"{path}: `statuses` only applies with `pick: \"random\"`");
+            if (e.RecoveryCoins != null && (e.Status != StatusCondition.Asleep || e.RecoveryCoins is < 2 or > 10)) errors.Add($"{path}: `recoveryCoins` (2 to 10) only goes with `status: \"asleep\"`; one coin is the default");
+        }, mayPause: true, produces: ResultKinds.Targets);
+        yield return Plain("RemoveStatus", DamageEffects.RemoveStatus, (e, path, errors) =>
+        {
+            if (e.Pick is not (null or "random")) errors.Add($"{path}: RemoveStatus `pick` can only be \"random\" (got '{e.Pick}')");
+            else if (e.Pick == "random" && e.Status != null) errors.Add($"{path}: `pick: \"random\"` removes one of the conditions the Pokemon has; leave `status` out (it names the one condition to remove)");
+        }, mayPause: true, produces: ResultKinds.Targets);
+        yield return Plain("Draw", CardEffects.Draw, (e, path, errors) =>
+        {
+            // Without either, a Draw loads and draws nothing (the runtime reads the missing amount as 0).
+            if (e.Amount == null && e.Per == null) errors.Add($"{path}: Draw needs an `amount` (a number, a reference or an arithmetic expression) or a `per` to scale");
+            else if (e.Amount?.Keyword != null) errors.Add($"{path}: Draw's `amount` is a number, not the word '{e.Amount.Keyword}'");
+        }, produces: ResultKinds.Count);
+        yield return Plain("Search", CardEffects.Search, ValidateSearch, mayPause: true, asks: _ => true, produces: ResultKinds.Count);
+        yield return Plain("SearchRandom", CardEffects.SearchRandom, ValidateSearch, produces: ResultKinds.Count);
+        yield return new EffectPrimitive
+        {
+            Type = "AttachEnergy", Produces = ResultKinds.Targets | ResultKinds.Count, Execute = EnergyEffects.AttachEnergy,
+            Validate = (e, path, errors) =>
+            {
+                // Without an `energyType` there is nothing to attach (the runtime quietly does nothing). A type, or a keyword: "any" lets whoever plays the card name the type.
+                if (e.EnergyType == null) errors.Add($"{path}: AttachEnergy needs an `energyType` (an Energy type such as \"fire\", or \"any\")");
+            }, MayPause = true, AsksPlayer = PauseAnalysis.AttachEnergyAsks, CanResolve = EnergyEffects.AttachEnergyCanResolve, DependentChoices = PauseAnalysis.AttachEnergyDependentChoices,
+        };
+        yield return Plain("EnergyDiscard", EnergyEffects.EnergyDiscard, (e, path, errors) =>
+        {
+            // Left out, the runtime does not discard "nothing": it selects ALL the Energy attached. A card that discards some Energy says which kind (`"any"` / `"all"` when it truly means any).
+            if (EffectToolkit.NamesNoEnergy(e)) errors.Add($"{path}: EnergyDiscard needs an `energyType` (a type such as \"fire\", or \"any\" / \"all\" / \"random\") or a list of `energyTypes`");
+        }, mayPause: true, asks: PauseAnalysis.EnergyDiscardAsks, produces: ResultKinds.Targets | ResultKinds.Count, dependentChoices: PauseAnalysis.EnergyDiscardDependentChoices);
+        yield return new EffectPrimitive
+        {
+            Type = "CoinModifier", Produces = ResultKinds.None,
+            Execute = (_, e) => throw new InvalidOperationException("CoinModifier is passive-only and is never executed"),
+            PassiveOnly = true,
+            PassiveChannel = _ => ModifierChannel.CoinCount,
+            Validate = (e, path, errors) =>
+            {
+                if (string.IsNullOrWhiteSpace(e.Attack)) errors.Add($"{path}: CoinModifier needs `attack`, the English name of the attack whose coins it adds to");
+                if (e.Amount?.Number is not { } n || n < 1 || n != Math.Floor(n)) errors.Add($"{path}: CoinModifier needs `amount`, a whole number of extra coins (1 or more)");
+            },
+        };
+        yield return new EffectPrimitive
+        {
+            Type = "CreateCard", Execute = CardEffects.CreateCard, CanResolve = CardEffects.CreateCardCanResolve, Produces = ResultKinds.Count,
+            Validate = (e, path, errors) =>
+            {
+                if (string.IsNullOrWhiteSpace(e.Card)) errors.Add($"{path}: CreateCard needs `card`, the name of the card to make");
+                if (e.Tag != CardTag.Rental) errors.Add($"{path}: CreateCard needs `tag`: \"rental\" (a card made from outside the game is a rental card)");
+                if (e.Destination != null && e.Destination.Keyword != "hand") errors.Add($"{path}: CreateCard puts the card into the hand; `destination` can only be \"hand\"");
+                if (EffectTargets.SideOf(e.Target, "self") != "self") errors.Add($"{path}: CreateCard makes the card for the player who plays it; `target` can only be \"self\"");
+            },
+        };
+        yield return Plain("ChangeEnergyType", EnergyEffects.ChangeEnergyType, mayPause: true, asks: e => PauseAnalysis.Chooses(e.Target, "activeOpponent"), produces: ResultKinds.Targets | ResultKinds.Count);
+        yield return Plain("ForceNextCoin", FlowEffects.ForceNextCoin, produces: ResultKinds.None);
+        yield return new EffectPrimitive
+        {
+            Type = "CoinReroll", Produces = ResultKinds.None,
+            // Read live by FlowEffects.FlipCoins whenever its owner flips coins; there is nothing to "run".
+            Execute = (_, e) => throw new InvalidOperationException("CoinReroll is passive-only and is never executed"),
+            PassiveOnly = true,
+            PassiveChannel = _ => ModifierChannel.CoinReroll,
+            Validate = (e, path, errors) =>
+            {
+                if (e.Source is not ("attack" or "trainer")) errors.Add($"{path}: CoinReroll needs `source`: 'attack' (the coins of an attack - Victini) or 'trainer' (the coins of a Trainer card - Gholdengo)");
+                if (e.EnergyTypes != null && e.Source != "attack") errors.Add($"{path}: `energyTypes` (the type of the Pokemon whose attack it is) only goes with source 'attack'");
+                if (e.Binding is { } b && !Enum.IsDefined(b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}'");
+            },
+        };
+        yield return new EffectPrimitive { Type = "RerollNextEnergy", Execute = EnergyEffects.RerollNextEnergy, CanResolve = EnergyEffects.RerollNextEnergyCanResolve, Produces = ResultKinds.None };
+        yield return Plain("ChangeNextEnergy", EnergyEffects.ChangeNextEnergy, produces: ResultKinds.None);
+        yield return Plain("CopySupporter", CardEffects.CopySupporter, (e, path, errors) =>
+        {
+            if (e.Source is not ("opponentDeck" or "opponentHand")) errors.Add($"{path}: CopySupporter needs `source`: 'opponentDeck' (Penny) or 'opponentHand' (Smeargle)");
+        }, produces: ResultKinds.None, copies: CopyKind.Supporter);
+        yield return Plain("ShuffleIntoDeck", CardEffects.ShuffleIntoDeck, (e, path, errors) =>
+        {
+            if (e.Target?.Spec == null) errors.Add($"{path}: ShuffleIntoDeck needs a canonical `target` ({{\"query\": ..., \"selection\": ...}}) selecting cards in a hand or discard pile, as Discard does");
+        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
+        yield return Plain("Discard", CardEffects.Discard, (e, path, errors) =>
+        {
+            // The runtime reads the canonical form only: a bare keyword or a reference would throw when the card is played.
+            if (e.Target?.Spec == null) errors.Add($"{path}: Discard needs a canonical `target` ({{\"type\": \"self\"}} or {{\"query\": ..., \"selection\": ...}}, targeting-schema section 5), not a keyword or a reference");
+        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
+        yield return new EffectPrimitive { Type = "MoveEnergy", ValidatesOwnPool = true, Produces = ResultKinds.Targets | ResultKinds.Count, SourceMayBeReference = true, Execute = EnergyEffects.MoveEnergy, MayPause = true, AsksPlayer = PauseAnalysis.MoveEnergyAsks, DependentChoices = PauseAnalysis.MoveEnergyDependentChoices, Validate = ValidateMoveEnergy, CanResolve = EnergyEffects.MoveEnergyCanResolve };
+        yield return Plain("AttachTool", CardEffects.AttachTool, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
+        yield return new EffectPrimitive
+        {
+            Type = "HpModifier", Produces = ResultKinds.None,
+            // Read live whenever a Pokemon's HP is needed; there is nothing to "run" (Giant Cape).
+            Execute = (_, e) => throw new InvalidOperationException("HpModifier is passive-only and is never executed"),
+            PassiveOnly = true,
+            PassiveChannel = _ => ModifierChannel.MaxHp,
+            Validate = (e, path, errors) =>
+            {
+                if (e.Amount?.Number == null) errors.Add($"{path}: HpModifier needs a numeric `amount` (+20 for Giant Cape)");
+                if (e.Binding is { } _b && !Enum.IsDefined(_b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}'");
+            },
+        };
+        yield return new EffectPrimitive
+        {
+            Type = "Reaction", Produces = ResultKinds.Targets, IsReaction = true,
+            Execute = StandingEffects.Reaction,
+            MayPause = true,
+            OwnsCondition = true,
+            // Standing (passive ability / Tool): read when its event happens. Timed (inside an attack): a grant that needs a duration.
+            PassiveChannel = _ => ModifierChannel.Reaction,
+            RequiresDuration = true,
+            Validate = ValidateReaction,
+        };
+        yield return new EffectPrimitive
+        {
+            Type = "EnergyMultiplier", Produces = ResultKinds.None,
+            // Read live by EnergyAccounting whenever a cost is paid; there is nothing to "run".
+            Execute = (_, e) => throw new InvalidOperationException("EnergyMultiplier is passive-only and is never executed"),
+            PassiveOnly = true,
+            PassiveChannel = _ => ModifierChannel.EnergyMultiplier,
+            Validate = (e, path, errors) =>
+            {
+                if (e.Multiplier is null or < 1) errors.Add($"{path}: EnergyMultiplier needs a `multiplier` of at least 1");
+                if (e.EnergyType is not { IsType: true }) errors.Add($"{path}: EnergyMultiplier needs the `energyType` it multiplies");
+                if (e.Binding is { } _b && !Enum.IsDefined(_b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}'");
+            },
+        };
+        yield return Plain("ReduceDamage", InterceptEffects.ReduceDamage, InterceptEffects.ValidateReduceDamage, produces: ResultKinds.None, answersEvents: InterceptEffects.ReduceDamageEvents);
+        yield return Plain("SurviveKnockout", InterceptEffects.SurviveKnockout, InterceptEffects.ValidateSurviveKnockout, produces: ResultKinds.None, answersEvents: InterceptEffects.SurviveKnockoutEvents);
+        yield return Plain("KnockoutPoints", InterceptEffects.KnockoutPoints, InterceptEffects.ValidateKnockoutPoints, produces: ResultKinds.None, answersEvents: InterceptEffects.KnockoutPointsEvents);
+        yield return Plain("Switch", FlowEffects.Switch, mayPause: true, asks: _ => true, produces: ResultKinds.Targets);
+        // A reveal is settled before any damage is dealt: Honey Rush shows its Sweet Honey first, even when its damage then knocks the Defending Pokemon out.
+        yield return new() { Type = "RevealHand", Execute = InformationEffects.RevealHand, Produces = ResultKinds.None, PhaseOf = _ => AttackPhase.PreDamage, Validate = (e, path, errors) => errors.AddRange(FilterVocabulary.Problems(e.Filter, path)) };
+        yield return Plain("LookAtDeck", InformationEffects.LookAtDeck, ValidateLookAtDeck, mayPause: true, asks: e => e.Take != null, produces: ResultKinds.None);
+        yield return Plain("ShuffleHandIntoDeck", InformationEffects.ShuffleHandIntoDeck, produces: ResultKinds.None);
+        yield return Plain("ReturnPokemon", PokemonEffects.ReturnPokemon, (e, path, errors) =>
+        {
+            if (e.Destination is not { IsRef: false, Spec: null, Keyword: "hand" or "deck" }) errors.Add($"{path}: ReturnPokemon needs `destination` 'hand' or 'deck'");
+        }, mayPause: true, produces: ResultKinds.Targets, canResolve: PokemonEffects.ReturnPokemonCanResolve);
+        yield return new EffectPrimitive
+        {
+            Type = "EvolveFromDeck", Produces = ResultKinds.Targets | ResultKinds.Count, Execute = PokemonEffects.EvolveFromDeck, MayPause = true,
+            AsksPlayer = e => PauseAnalysis.Chooses(e.Target), CanResolve = PokemonEffects.EvolveFromDeckCanResolve,
+            Validate = (e, path, errors) =>
+            {
+                if (EffectTargets.SideOf(e.Target, "self") == "opponent") errors.Add($"{path}: EvolveFromDeck evolves one of your own Pokemon; `target` cannot be on the opponent's side");
+                errors.AddRange(FilterVocabulary.Problems(e.Filter, path, new[] { "type", "name", "stage" }));
+            },
+        };
+        yield return new EffectPrimitive
+        {
+            Type = "EvolveFromHand", Produces = ResultKinds.Targets | ResultKinds.Count, Execute = PokemonEffects.EvolveFromHand, MayPause = true,
+            AsksPlayer = e => PauseAnalysis.Chooses(e.Target), CanResolve = PokemonEffects.EvolveFromHandCanResolve,
+            Validate = (e, path, errors) =>
+            {
+                if (EffectTargets.SideOf(e.Target, "self") == "opponent") errors.Add($"{path}: EvolveFromHand evolves one of your own Pokemon; `target` cannot be on the opponent's side");
+                if (e.Filter != null) errors.Add($"{path}: EvolveFromHand has no `filter`: put the conditions on the Pokemon in the `target` query (the `evolutionInHand` check)");
+            },
+        };
+        yield return Plain("Devolve", PokemonEffects.Devolve, mayPause: true, produces: ResultKinds.Targets);
+        yield return new EffectPrimitive
+        {
+            Type = "CopyAttack", Produces = ResultKinds.None, Execute = AttackEffects.CopyAttack, MayPause = true, Copies = CopyKind.Attack,
+            // Choosing among the attacks on offer is a decision; only "opponentHandAndDeck" picks at random and asks nobody.
+            AsksPlayer = e => e.CopyFrom != CopySource.OpponentHandAndDeck,
+            // Which attack is used decides everything about the attack (its damage included), so it is settled before any damage is computed.
+            PhaseOf = _ => AttackPhase.PreDamage,
+            Validate = (e, path, errors) =>
+            {
+                if (e.Target != null) errors.Add($"{path}: CopyAttack has no `target` - `copyFrom` says whose attacks it copies");
+                if (e.CopyFrom == CopySource.OpponentHandAndDeck && e.OnUnpayable != null) errors.Add($"{path}: `onUnpayable` is for choosing an attack; 'opponentHandAndDeck' picks at random, then uses it if it can be paid (or whatever `requireCost` says)");
+                if (e.OnUnpayable != null && e.RequireCost != null) errors.Add($"{path}: CopyAttack `onUnpayable` and `requireCost` both decide what an unpayable attack does: use one");
+            },
+        };
+        yield return new EffectPrimitive
+        {
+            Type = "PreviousEvolutionAttacks", Produces = ResultKinds.None,
+            // Read live by Legality.UsableAttacks whenever the attacks a Pokemon may declare are listed; there is nothing to "run".
+            Execute = (_, e) => throw new InvalidOperationException("PreviousEvolutionAttacks is passive-only and is never executed"),
+            PassiveOnly = true,
+            PassiveChannel = _ => ModifierChannel.AttackGrant,
+            Validate = (e, path, errors) => { if (e.Binding is { } b && !Enum.IsDefined(b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}'"); },
+        };
+        yield return Plain("MoveDamage", PokemonEffects.MoveDamage, (e, path, errors) =>
+        {
+            if (e.Target == null) errors.Add($"{path}: MoveDamage needs a `target` (the Pokemon the damage comes from)");
+            // Chosen whether written as a canonical object or as a keyword such as "chooseOwn".
+            if (PauseAnalysis.Chooses(e.Destination)) errors.Add($"{path}.destination: the Pokemon that receives the damage is fixed ('self' or a ref), not chosen - a second choice in one effect cannot be resumed");
+        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
+        yield return new EffectPrimitive
+        {
+            Type = "PutOnBench", Produces = ResultKinds.Targets | ResultKinds.Count, Execute = CardEffects.PutOnBench, MayPause = true, CanResolve = PokemonEffects.PutOnBenchCanResolve,
+            Validate = (e, path, errors) => { if (e.Target?.Spec is not QueryTarget { Query.Entity: "card" }) errors.Add($"{path}: PutOnBench needs a canonical `target`: a `card` query (e.g. over a discard pile)"); },
+        };
+        yield return Plain("ArrangeDeckTop", CardEffects.ArrangeDeckTop, mayPause: true, asks: _ => true, produces: ResultKinds.Count);
+
+        yield return new EffectPrimitive
+        {
+            Type = "DamageModifier", Produces = ResultKinds.Targets,
+            CarriesAppliesWhen = e => e.Duration is not (null or Duration.Instant),
+            Execute = StandingEffects.DamageModifier,
+            MayPause = true,
+            OwnsCondition = true,
+            // An `instant` modifier inside an attack is part of THAT attack's damage total (Blastoise); a timed one is a tag for later attacks.
+            PhaseOf = e => e.Duration == Duration.Instant ? AttackPhase.DamageBonus : AttackPhase.Immediate,
+            DamageBonus = (ctx, e, cost) => StandingEffects.ComputeInstantDamageModifierBonus(ctx, e, cost),
+            PassiveChannel = e => e.Direction == Direction.Incoming ? ModifierChannel.IncomingDamage : ModifierChannel.OutgoingDamage,
+            Validate = (e, path, errors) =>
+            {
+                if (e.Direction is { } _d && !Enum.IsDefined(_d)) errors.Add($"{path}: unknown direction '{e.Direction?.Camel()}' (expected 'incoming' or 'outgoing')");
+                if (e.Binding is { } _b && !Enum.IsDefined(_b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}' (expected 'instance', 'team' or 'global')");
+                if (!Durations.IsKnown(e.Duration)) errors.Add($"{path}: unknown duration '{e.Duration?.Camel()}'");
+                if (e.AttackId != null && e.Direction == Direction.Incoming) errors.Add($"{path}: `attackId` only restricts OUTGOING damage (it names the attack of the Pokemon that carries the modifier)");
+            },
+        };
+
+        yield return new EffectPrimitive
+        {
+            Type = "DamagePrevention", Produces = ResultKinds.Targets,
+            Execute = StandingEffects.DamagePrevention,
+            MayPause = true,
+            // "Outgoing" voids the attack's own damage and must be known before any damage is computed (Moltres).
+            PhaseOf = e => e.Direction == Direction.Outgoing ? AttackPhase.PreDamage : AttackPhase.Immediate,
+            PassiveChannel = e => e.Direction is null or Direction.Incoming ? ModifierChannel.DamageImmunity : null,
+            Validate = (e, path, errors) => ValidatePrevention(e, path, errors, allowOutgoing: true),
+        };
+
+        yield return new EffectPrimitive
+        {
+            Type = "EffectPrevention", Produces = ResultKinds.Targets,
+            Execute = StandingEffects.EffectPrevention,
+            MayPause = true,
+            PassiveChannel = e => e.Direction is null or Direction.Incoming ? ModifierChannel.EffectImmunity : null,
+            Validate = (e, path, errors) => ValidatePrevention(e, path, errors, allowOutgoing: false),
+        };
+
+        yield return new EffectPrimitive
+        {
+            Type = "VariableDamage", Produces = ResultKinds.Targets,
+            Execute = DamageEffects.VariableDamage,
+            PhaseOf = _ => AttackPhase.DamageBonus,
+            DamageBonus = (ctx, e, _) => DamageEffects.ComputeVariableDamageBonus(ctx, e),
+        };
+
+        yield return new EffectPrimitive
+        {
+            Type = "FlipCoins", Produces = ResultKinds.Targets | ResultKinds.Count | ResultKinds.Verdict,
+            Execute = FlowEffects.FlipCoins,
+            MayPause = true,
+            Validate = (e, path, errors) =>
+            {
+                // Left out, `coins` quietly meant one coin. How many coins a flip makes is part of what the card says, so it is written down: a number, a reference to an
+                // earlier result, or "untilTails".
+                if (e.Coins == null) errors.Add($"{path}: FlipCoins needs `coins`: a number, a reference to an earlier result, or \"untilTails\"");
+                else if (e.Coins.Keyword != null && !e.Coins.IsKeyword("untilTails")) errors.Add($"{path}.coins: unknown keyword '{e.Coins.Keyword}' (the only one is \"untilTails\")");
+                else if (e.Coins.Number is { } written && written > EffectToolkit.MaxCoinFlips) errors.Add($"{path}.coins: at most {EffectToolkit.MaxCoinFlips} coins can be flipped at once (got {written})");
+            },
+            // A container's phase is that of what it contains: a coin flip that can void the attack must resolve before damage does.
+            PhaseOf = e => reg.Effects.AnyNested(AttackPhase.PreDamage, e.PerHeads, e.OnHeads, e.OnTails) ? AttackPhase.PreDamage : AttackPhase.Immediate,
+        };
+
+        yield return new EffectPrimitive
+        {
+            Type = "Denial", Produces = ResultKinds.Targets,
+            Execute = StandingEffects.Denial,
+            MayPause = true,
+            PassiveChannel = _ => ModifierChannel.Denial,
+            PassiveTargetError = PassiveDenialTargetError(reg),
+            RequiresDuration = true,
+            Validate = ValidateDenial(reg),
+        };
+
+        var costModifier = new EffectPrimitive
+        {
+            Type = "CostModifier", Produces = ResultKinds.Targets,
+            CarriesAppliesWhen = e => e.CostType == CostKind.Attack && e.Duration is not (null or Duration.Instant),
+            Execute = StandingEffects.CostModifier,
+            MayPause = true,
+            // Passive: "this Pokemon has no Retreat Cost" (Giratina, Wimpod, Heatran) = amount "all". Only the retreat cost has a standing form.
+            PassiveChannel = e => e.CostType == CostKind.Attack ? ModifierChannel.AttackCost : ModifierChannel.RetreatCost,
+            // The desugarer writes CostModifier's default target (activeSelf) explicitly; for a standing effect it still means "the holder".
+            PassiveTargetError = e => e.Target == null || e.Target.Keyword is "self" or "activeSelf" || e.Target.Spec is SelfTarget
+                ? null : "a passive cost modifier acts on its own Pokemon, so `target` must be omitted or 'self'",
+            Validate = (e, path, errors) =>
+            {
+                if (!Durations.IsKnown(e.Duration)) errors.Add($"{path}: unknown duration '{e.Duration?.Camel()}'");
+                if (e.Amount?.Number == null && !(e.Amount?.IsKeyword("all") ?? false)) errors.Add($"{path}: CostModifier needs a numeric `amount` (negative lowers the cost) or \"all\" (no cost at all)");
+                if (e.CostType == CostKind.Attack)
+                {
+                    // "cost 1 less [G]" / "cost 1 [C] more": the Energy type it changes. A keyword (all / any / random) names no type, so the change would never apply.
+                    if (e.EnergyType is { } et && et.TypeName == null) errors.Add($"{path}: an attack-cost CostModifier names one Energy type in `energyType` (or none, for colorless), not '{et}'");
+                }
+                else
+                {
+                    if (e.EnergyType != null) errors.Add($"{path}: `energyType` only goes with `costType: \"attack\"` (a retreat cost is a number of Energy, whatever the types)");
+                    if (e.AttackId != null) errors.Add($"{path}: `attackId` only goes with `costType: \"attack\"`");
+                }
+                if (e.Binding is { } _b && !Enum.IsDefined(_b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}'");
+            },
+        };
+        yield return costModifier;
+        yield return Plain("RetreatCost", StandingEffects.CostModifier, mayPause: true, produces: ResultKinds.Targets); // deprecated alias from an earlier card batch
+    }
+
+    /// <summary>MoveEnergy: some Energy type must be named, `source` / `destination` must be selectors the engine knows, and `destination` is required.</summary>
+    private static void ValidateMoveEnergy(EffectData e, string path, List<string> errors)
+    {
+        if (e.EnergyType == null && e.EnergyTypes is not { Count: > 0 }) errors.Add($"{path}: MoveEnergy needs `energyType` (or `energyTypes`); use \"all\" for any type");
+        if (e.Destination == null) errors.Add($"{path}: MoveEnergy needs a `destination` (the Pokemon that receives the Energy)");
+        else if (e.Destination.Keyword != null && !TargetSpecs.TryFromKeyword(e.Destination.Keyword, out _))
+            errors.Add($"{path}.destination: unknown target keyword '{e.Destination.Keyword}'");
+        if (e.Distribution != null)
+        {
+            if (e.Distribution != Distribution.PlayerChoice) errors.Add($"{path}: MoveEnergy's only `distribution` is \"playerChoice\" (the controller divides the Energy among the destination Pokemon)");
+            if (e.EnergyType is not ({ IsType: true } or { IsAll: true }) || e.EnergyTypes != null) errors.Add($"{path}: a MoveEnergy with a `distribution` names one Energy type, or \"all\" for every type (each type is divided separately)");
+            if (e.EnergyType is { IsAll: true } && e.Id != null) errors.Add($"{path}: a MoveEnergy that moves \"all\" Energy in any way is stored as one effect per Energy type, so it cannot have an `id`; write the type you want to refer to");
+            if (e.Pool != null && !(e.Pool.IsKeyword("all") || e.Pool.Number is >= 1)) errors.Add($"{path}: `pool` is \"all\" or a number of 1 or more");
+            if (e.Destination == null || e.Destination.Keyword == null || !TargetSpecs.TryFromKeyword(e.Destination.Keyword, out var dspec) || dspec is not QueryTarget) errors.Add($"{path}: a MoveEnergy with a `distribution` needs a `destination` keyword that selects several Pokemon (e.g. \"benchSelf\")");
+        }
+        else if (e.Pool != null) errors.Add($"{path}: `pool` only goes with a `distribution` on MoveEnergy");
+        if (e.Source == null) errors.Add($"{path}: MoveEnergy needs a `source` selector (e.g. \"benchSelf\", \"self\")");
+        else if (!KeywordOrRef.IsRef(e.Source) && !TargetSpecs.TryFromKeyword(e.Source, out _)) errors.Add($"{path}.source: unknown selector '{e.Source}'");
+    }
+
+    private static void ValidateReaction(EffectData e, string path, List<string> errors)
+    {
+        if (e.On is not { } on || !Enum.IsDefined(on)) errors.Add($"{path}: Reaction needs `on` - one of {string.Join(", ", ReactionEvents.Names)}");
+        if (e.Then is not { Count: > 0 }) errors.Add($"{path}: Reaction needs a non-empty `then` list of effects to run");
+        if (!Durations.IsKnown(e.Duration)) errors.Add($"{path}: unknown duration '{e.Duration?.Camel()}'");
+        if (e.Duration == Duration.Instant) errors.Add($"{path}: 'instant' has no meaning for a Reaction; omit `duration` for a standing one or use 'opponentNextTurn', 'yourNextTurn', 'thisTurn' or 'permanent'");
+        if (e.Binding is { } _b && !Enum.IsDefined(_b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}'");
+    }
+
+    private static Action<EffectData, string, List<string>> ValidateDenial(Registries reg) => (e, path, errors) =>
+    {
+        if (string.IsNullOrEmpty(e.Deny)) { errors.Add($"{path}: Denial needs `deny` (one of: {string.Join(", ", reg.Denials.Names)})"); return; }
+        if (!reg.Denials.TryGet(e.Deny, out var kind))
+        {
+            errors.Add($"{path}: unknown denial kind '{e.Deny}' (known: {string.Join(", ", reg.Denials.Names)})");
+            return;
+        }
+        if (!Durations.IsKnownForDenial(e.Duration)) errors.Add($"{path}: unknown duration '{e.Duration?.Camel()}'");
+        if (e.Duration == Duration.Instant) errors.Add($"{path}: 'instant' has no meaning for a denial; use 'thisTurn', 'opponentNextTurn', 'yourNextTurn', 'untilLeavesActive' or 'permanent'");
+        if (e.Duration == Duration.UntilLeavesActive && kind.Subject != DenialSubject.Pokemon)
+            errors.Add($"{path}: 'untilLeavesActive' only makes sense for a Pokemon-bound denial; '{kind.Name}' binds a player");
+        if (e.AttackId != null && e.Deny != DenialKinds.Attack) errors.Add($"{path}: `attackId` only applies to an `attack` denial (\"this Pokemon can't use Big Beat\")");
+        if (e.Statuses != null && e.Deny != DenialKinds.SpecialCondition) errors.Add($"{path}: `statuses` only applies to a `specialCondition` denial (\"can't be Asleep\")");
+        if (e.Pick is not (null or "random")) errors.Add($"{path}: Denial `pick` can only be \"random\" (got '{e.Pick}')");
+        else if (e.Pick == "random" && (e.Deny != DenialKinds.Attack || e.AttackId != null)) errors.Add($"{path}: `pick: \"random\"` chooses which of the target's attacks is denied, so it needs `deny: \"attack\"` and no `attackId`");
+        if (e.Gate is { } _g && !Enum.IsDefined(_g)) errors.Add($"{path}: unknown gate '{e.Gate?.Camel()}' (only 'coinFlip' exists)");
+        if (e.Gate != null && !kind.AllowsCoinGate) errors.Add($"{path}: '{kind.Name}' cannot be gated by a coin flip (the engine only flips at the moment of an attack)");
+        if (e.Scope?.Position is not (null or "active" or "bench")) errors.Add($"{path}: unknown scope position '{e.Scope?.Position}' (expected 'active' or 'bench')");
+        if (e.Binding is { } _b && !Enum.IsDefined(_b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}'");
+    };
+
+    /// <summary>A passive denial's `target`: omitted/"self" for a Pokemon-bound kind; for a player-bound kind, the side it binds ("allOpponent" for Aerodactyl).</summary>
+    private static Func<EffectData, string?> PassiveDenialTargetError(Registries reg) => e =>
+    {
+        if (!reg.Denials.TryGet(e.Deny ?? "", out var kind)) return null; // reported by ValidateDenial
+        bool selfOnly = e.Target == null || e.Target.Keyword == "self" || e.Target.Spec is SelfTarget;
+        if (kind.Subject == DenialSubject.Pokemon)
+            return selfOnly ? null : $"a passive '{kind.Name}' denial binds its own Pokemon (reach it further with `binding` and `scope`), so `target` must be omitted or 'self'";
+        if (e.Target == null) return $"'{kind.Name}' binds a player: say which with `target` ('allOpponent' for your opponent, 'self' for you)";
+        return EffectTargets.TryFor(e.Target, "self") is QueryTarget { Selection.SelectionMode: null } || selfOnly
+            ? null
+            : "a player-bound denial names a side with a fixed keyword such as 'allOpponent'; it cannot ask anyone to choose";
+    };
+
+    /// <summary>Shared by DamagePrevention and EffectPrevention: `instant` means nothing for a prevention, and the old default silently turned it into "this turn".</summary>
+    private static void ValidatePrevention(EffectData e, string path, List<string> errors, bool allowOutgoing)
+    {
+        bool ok = e.Direction is null or Direction.Incoming || (allowOutgoing && e.Direction == Direction.Outgoing);
+        if (!ok) errors.Add($"{path}: unknown direction '{e.Direction?.Camel()}' (expected {(allowOutgoing ? "'incoming' or 'outgoing'" : "'incoming'")}); durations like 'opponentNextTurn' belong in `duration`");
+        if (!Durations.IsKnown(e.Duration)) errors.Add($"{path}: unknown duration '{e.Duration?.Camel()}'");
+        if (e.Direction != Direction.Outgoing && e.Duration == Duration.Instant)
+            errors.Add($"{path}: 'instant' has no meaning for a prevention (it would silently become 'thisTurn'); use 'thisTurn', 'opponentNextTurn' or 'permanent'");
+    }
+}

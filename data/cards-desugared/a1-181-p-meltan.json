@@ -1,0 +1,50 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-181",
+      "name": "Meltan",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "amass",
+            "name": {
+              "en": "Amass",
+              "es": "Amasar"
+            },
+            "cost": [
+              "metal"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "metal",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take a Metal Energy from your Energy Zone and attach it to this Pokémon.",
+              "es": "Une 1 Energía de metal de tu Área de Energía a este Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

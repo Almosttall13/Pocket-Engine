@@ -1,0 +1,75 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-104",
+      "name": "Zapdos ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 130,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "knockoutPoints": 2,
+        "attacks": [
+          {
+            "id": "peck",
+            "name": {
+              "en": "Peck",
+              "es": ""
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          },
+          {
+            "id": "thundering-hurricane",
+            "name": {
+              "en": "Thundering Hurricane",
+              "es": ""
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "lightning"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 4
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 4 coins. This attack does 50 damage for each heads.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

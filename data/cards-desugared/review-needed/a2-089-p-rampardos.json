@@ -1,0 +1,54 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-089",
+      "name": "Rampardos",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Cranidos",
+        "hp": 150,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "head-smash",
+            "name": {
+              "en": "Head Smash",
+              "es": ""
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "condition": [
+                  {
+                    "subject": "attack",
+                    "check": "defenderKnockedOut"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent’s Pokémon is Knocked Out by damage from this attack, this Pokémon also does 50 damage to itself.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

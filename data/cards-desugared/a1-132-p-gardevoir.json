@@ -1,0 +1,82 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-132",
+      "name": "Gardevoir",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Kirlia",
+        "hp": 110,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "psyshot",
+            "name": {
+              "en": "Psyshot",
+              "es": "Disparo Psi"
+            },
+            "cost": [
+              "psychic",
+              "psychic",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "psy-shadow",
+            "name": {
+              "en": "Psy Shadow",
+              "es": "Psicosombra"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "energyType": "psychic",
+                "amount": 1,
+                "source": "energyZone",
+                "condition": [
+                  {
+                    "subject": "activeSelf",
+                    "check": "type",
+                    "value": "psychic"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may take a Psychic Energy from your Energy Zone and attach it to the Psychic Pokemon in the Active Spot.",
+              "es": "Una vez durante tu turno, puedes unir 1 Energía Psíquica de tu área de Energía al Pokémon Psíquico en el Puesto Activo."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

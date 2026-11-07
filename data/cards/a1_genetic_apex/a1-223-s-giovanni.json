@@ -1,0 +1,30 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-223",
+      "name": "Giovanni",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "outgoing",
+            "binding": "team",
+            "target": {
+              "type": "self"
+            },
+            "amount": 10,
+            "duration": "thisTurn"
+          }
+        ],
+        "text": {
+          "en": "During this turn, attacks used by your Pokémon do +10 damage to your opponent's Active Pokémon.",
+          "es": "Durante este turno, los ataques de tus Pokémon hacen +10 puntos de daño al Pokémon Activo de tu rival."
+        }
+      }
+    }
+  ]
+}

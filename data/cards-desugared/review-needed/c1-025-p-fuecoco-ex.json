@@ -1,0 +1,74 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-025",
+      "name": "Fuecoco ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 130,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "bite",
+            "name": {
+              "en": "Bite",
+              "es": ""
+            },
+            "cost": [
+              "fire"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          },
+          {
+            "id": "feisty-flames",
+            "name": {
+              "en": "Feisty Flames",
+              "es": ""
+            },
+            "cost": [
+              "fire",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 70,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "damage",
+                    "operator": ">",
+                    "value": 0
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has damage on it, this attack does 70 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

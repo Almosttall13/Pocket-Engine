@@ -1,0 +1,60 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-034",
+      "name": "Regice",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "frost-smash",
+            "name": {
+              "en": "Frost Smash",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "crystal-body",
+            "name": {
+              "en": "Crystal Body",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "EffectPrevention",
+                "direction": "incoming",
+                "target": {
+                  "type": "self"
+                }
+              }
+            ],
+            "text": {
+              "en": "Prevent all effects of attacks used by your opponent’s Pokémon done to this Pokémon.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

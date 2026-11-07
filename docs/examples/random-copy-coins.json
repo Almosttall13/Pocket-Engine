@@ -1,0 +1,745 @@
+{
+  "setId": "example-random-copy-coins",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "RC-1",
+      "name": "Twin Claw",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "slash",
+            "name": {
+              "en": "Slash"
+            },
+            "cost": [],
+            "effects": [],
+            "text": {
+              "en": "Slash"
+            },
+            "damage": 20
+          },
+          {
+            "id": "bash",
+            "name": {
+              "en": "Bash"
+            },
+            "cost": [],
+            "effects": [],
+            "text": {
+              "en": "Bash"
+            },
+            "damage": 40
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "RC-2",
+      "name": "Quagsire Lock",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "lock",
+            "name": {
+              "en": "Random Lock"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn",
+                "pick": "random"
+              }
+            ],
+            "text": {
+              "en": "1 of your opponent's Active Pokemon's attacks is chosen at random. During your opponent's next turn, that Pokemon can't use that attack."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "RC-3",
+      "name": "Dustox Sting",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sting",
+            "name": {
+              "en": "Chaotic Sting"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "pick": "random",
+                "statuses": [
+                  "burned",
+                  "confused",
+                  "poisoned"
+                ],
+                "target": "activeOpponent"
+              }
+            ],
+            "text": {
+              "en": "1 Special Condition from among Burned, Confused and Poisoned is chosen at random and is now affecting the Defending Pokemon."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "RC-4",
+      "name": "Muk Sludge",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sludge",
+            "name": {
+              "en": "Random Condition"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "pick": "random",
+                "target": "activeOpponent"
+              }
+            ],
+            "text": {
+              "en": "1 Special Condition that is not already affecting the Defending Pokemon is chosen at random."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "RC-5",
+      "name": "Smeargle Palette",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "palette",
+            "name": {
+              "en": "Palette"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "ChangeEnergyType",
+                "target": "activeOpponent"
+              }
+            ],
+            "text": {
+              "en": "Change the type of a random Energy attached to your opponent's Active Pokemon to a random type."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "sketch",
+            "name": {
+              "en": "Sketch"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "CopySupporter",
+                "source": "opponentHand"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may choose a random Supporter in your opponent's hand. Use its effect as the effect of this Ability."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "RC-6",
+      "name": "Porygon Glitch",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "glitch",
+            "name": {
+              "en": "Glitch"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "ChangeNextEnergy",
+                "energyTypes": [
+                  "fire",
+                  "water"
+                ]
+              }
+            ],
+            "text": {
+              "en": "Change the type of the next Energy that will be generated for your opponent to a random one of Fire or Water."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "RC-7",
+      "name": "Mew Copy",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "copy",
+            "name": {
+              "en": "Genome Roulette"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "CopyAttack",
+                "copyFrom": "opponentHandAndDeck"
+              }
+            ],
+            "text": {
+              "en": "Choose 1 of the attacks of the Pokemon in your opponent's hand and deck at random and use it as this attack."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "RC-8",
+      "name": "Victini Star",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "star",
+            "name": {
+              "en": "Victory Star"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "CoinReroll",
+                "source": "attack",
+                "energyTypes": [
+                  "fire"
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, after you flip coins for the effect of an attack of your Fire Pokemon, you may ignore the results and flip again."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "RC-9",
+      "name": "Gholdengo Coin",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "metal"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [],
+        "abilities": [
+          {
+            "id": "lux",
+            "name": {
+              "en": "Luxury Coin"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "CoinReroll",
+                "source": "trainer"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, after you flip coins for the effect of a Trainer card, you may ignore the results and flip again."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "RC-10",
+      "name": "Fire Flipper",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "flip",
+            "name": {
+              "en": "Flare Flip"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 3,
+                "perHeads": [
+                  {
+                    "type": "Damage",
+                    "amount": 10,
+                    "target": "activeOpponent"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. This attack does 10 damage for each heads."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "RC-11",
+      "name": "Water Flipper",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "flip",
+            "name": {
+              "en": "Splash Flip"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 3,
+                "perHeads": [
+                  {
+                    "type": "Damage",
+                    "amount": 10,
+                    "target": "activeOpponent"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. This attack does 10 damage for each heads."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "RC-12",
+      "name": "Fire Strike",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "strike",
+            "name": {
+              "en": "Strike"
+            },
+            "cost": [
+              "fire"
+            ],
+            "effects": [],
+            "text": {
+              "en": "Strike"
+            },
+            "damage": 30
+          },
+          {
+            "id": "blast",
+            "name": {
+              "en": "Blast"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "effects": [],
+            "text": {
+              "en": "Blast"
+            },
+            "damage": 90
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "RC-13",
+      "name": "Cramp Cat",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "cramp",
+            "name": {
+              "en": "Cramp"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "attackId": "bash",
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, the Defending Pokemon can't use Bash."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "RC-14",
+      "name": "Mew Free",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "copy",
+            "name": {
+              "en": "Free Roulette"
+            },
+            "cost": [],
+            "effects": [
+              {
+                "type": "CopyAttack",
+                "copyFrom": "opponentHandAndDeck",
+                "requireCost": false
+              }
+            ],
+            "text": {
+              "en": "Use a random attack from your opponent's hand and deck as this attack, without paying its cost."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "RC-20",
+      "name": "Prank Spinner",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "ShuffleIntoDeck",
+            "public": true,
+            "target": {
+              "query": {
+                "entity": "card",
+                "zone": {
+                  "location": "hand"
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "random"
+              }
+            }
+          },
+          {
+            "type": "ShuffleIntoDeck",
+            "public": true,
+            "target": {
+              "query": {
+                "entity": "card",
+                "zone": {
+                  "location": "hand"
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "random"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Reveal a random card from each player's hand and shuffle it into its owner's deck."
+        }
+      }
+    },
+    {
+      "id": "RC-21",
+      "name": "Krooky Toss",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "FlipCoins",
+            "coins": 3,
+            "perHeads": [
+              {
+                "type": "ShuffleIntoDeck",
+                "public": true,
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": "hand"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "random"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Flip 3 coins. For each heads, a random card from your opponent's hand is shuffled into their deck."
+        }
+      }
+    },
+    {
+      "id": "RC-22",
+      "name": "Penny Lane",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "CopySupporter",
+            "source": "opponentDeck"
+          }
+        ],
+        "text": {
+          "en": "Look at a random Supporter in your opponent's deck that isn't Penny Lane, shuffle their deck, and use its effect as the effect of this card."
+        }
+      }
+    },
+    {
+      "id": "RC-23",
+      "name": "Mend",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Heal",
+            "amount": 30,
+            "target": "activeSelf"
+          }
+        ],
+        "text": {
+          "en": "Heal 30 damage from your Active Pokemon."
+        }
+      }
+    },
+    {
+      "id": "RC-24",
+      "name": "Triage",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Heal",
+            "amount": 30,
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "prompt": "Choose 1 of your Pokemon"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Heal 30 damage from 1 of your Pokemon."
+        }
+      }
+    },
+    {
+      "id": "RC-25",
+      "name": "Will Power",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "ForceNextCoin"
+          }
+        ],
+        "text": {
+          "en": "During this turn, the next time you flip a coin, the first coin is heads."
+        }
+      }
+    },
+    {
+      "id": "RC-26",
+      "name": "Lucky Toss",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "FlipCoins",
+            "coins": 2,
+            "perHeads": [
+              {
+                "type": "Draw",
+                "amount": 1,
+                "target": "self"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Flip 2 coins. Draw a card for each heads."
+        }
+      }
+    }
+  ]
+}

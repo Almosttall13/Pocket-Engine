@@ -1,0 +1,52 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-062",
+      "name": "Chatot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "mimic",
+            "name": {
+              "en": "Mimic",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "ShuffleHandIntoDeck",
+                "target": "self"
+              },
+              {
+                "type": "Draw",
+                "target": "self",
+                "per": {
+                  "subject": "opponent",
+                  "count": "handSize"
+                }
+              }
+            ],
+            "text": {
+              "en": "Shuffle your hand into your deck. Draw a card for each card in your opponent's hand.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

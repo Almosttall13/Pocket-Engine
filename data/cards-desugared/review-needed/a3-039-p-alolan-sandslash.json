@@ -1,0 +1,59 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-039",
+      "name": "Alolan Sandslash",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Alolan Sandshrew",
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spike-armor",
+            "name": {
+              "en": "Spike Armor",
+              "es": ""
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damaged",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "attacker"
+                    },
+                    "amount": 40
+                  }
+                ],
+                "duration": "opponentNextTurn",
+                "target": {
+                  "type": "self"
+                }
+              }
+            ],
+            "text": {
+              "en": "During your opponent’s next turn, if this Pokémon is damaged by an attack, do 40 damage to the Attacking Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

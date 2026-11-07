@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>PocketEngine.Cli</RootNamespace>
+    <AssemblyName>PocketEngine.Cli</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PocketEngine\PocketEngine.csproj" />
+  </ItemGroup>
+
+</Project>

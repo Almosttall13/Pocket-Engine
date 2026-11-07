@@ -1,0 +1,40 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-064",
+      "name": "Togetic",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Togepi",
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "fairy-wind",
+            "name": {
+              "en": "Fairy Wind",
+              "es": ""
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

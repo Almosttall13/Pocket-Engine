@@ -1,0 +1,90 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-072",
+      "name": "Dusknoir",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Dusclops",
+        "hp": 130,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "devour-soul",
+            "name": {
+              "en": "Devour Soul",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "shadow-void",
+            "name": {
+              "en": "Shadow Void",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "MoveDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "damage",
+                        "operator": ">",
+                        "value": 0
+                      },
+                      {
+                        "check": "isSource",
+                        "negate": true
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "required": true,
+                    "prompt": "Choose 1 of your damaged Pokémon"
+                  }
+                },
+                "destination": "self"
+              }
+            ],
+            "text": {
+              "en": "As often as you like during your turn, you may choose 1 of your Pokémon that has damage on it, and move all of its damage to this Pokémon.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

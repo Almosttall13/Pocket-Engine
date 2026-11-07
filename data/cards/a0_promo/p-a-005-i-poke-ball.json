@@ -1,0 +1,45 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "target": {
+              "query": {
+                "entity": "card",
+                "zone": {
+                  "location": "deck"
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "random"
+              }
+            },
+            "filter": {
+              "cardType": "pokemon",
+              "stage": "basic"
+            },
+            "count": 1,
+            "destination": "hand"
+          }
+        ],
+        "text": {
+          "en": "Put a random Basic Pokémon from your deck into your hand.",
+          "es": "Pon 1 Pokémon Básico aleatorio de tu baraja en tu mano."
+        }
+      }
+    }
+  ]
+}

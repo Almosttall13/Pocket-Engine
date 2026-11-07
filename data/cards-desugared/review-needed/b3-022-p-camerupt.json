@@ -1,0 +1,74 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-022",
+      "name": "Camerupt",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Numel",
+        "hp": 130,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "eruption",
+            "name": {
+              "en": "Eruption",
+              "es": ""
+            },
+            "cost": [
+              "fire",
+              "fire",
+              "fire"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 3
+              },
+              {
+                "type": "EnergyDiscard",
+                "id": "discarded",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "fire",
+                "amount": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30,
+                "per": {
+                  "ref": "discarded",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. For each heads, discard a Fire Energy from this Pokémon. This attack does 30 more damage for each Fire Energy you discarded in this way.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

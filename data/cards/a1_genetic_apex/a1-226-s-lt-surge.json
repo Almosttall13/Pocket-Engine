@@ -1,0 +1,38 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-226",
+      "name": "Lt. Surge",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "MoveEnergy",
+            "source": "benchSelf",
+            "destination": "activeSelf",
+            "energyType": "lightning",
+            "amount": "all",
+            "condition": [
+              {
+                "subject": "activeSelf",
+                "check": "name",
+                "value": [
+                  "Raichu",
+                  "Electrode",
+                  "Electabuzz"
+                ]
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Move all [L] Energy from your Benched Pokémon to your Raichu, Electrode, or Electabuzz in the Active Spot.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

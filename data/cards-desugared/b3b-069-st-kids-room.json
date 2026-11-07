@@ -1,0 +1,61 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-069",
+      "name": "Kid's Room",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "Once during each player's turn, that player may choose a card in their hand and switch it with a random Pokémon Tool card in their deck.",
+          "es": ""
+        },
+        "ability": {
+          "id": "kids",
+          "name": {
+            "en": "kids"
+          },
+          "effects": [
+            {
+              "type": "SearchRandom",
+              "filter": {
+                "cardType": "tool"
+              },
+              "count": 1,
+              "destination": "hand"
+            },
+            {
+              "type": "ShuffleIntoDeck",
+              "target": {
+                "query": {
+                  "entity": "card",
+                  "zone": {
+                    "location": "hand"
+                  },
+                  "owner": "self",
+                  "filters": []
+                },
+                "selection": {
+                  "cardinality": {
+                    "mode": "exactly",
+                    "value": 1
+                  },
+                  "selectionMode": "choose",
+                  "chooser": "controller",
+                  "required": true
+                }
+              }
+            }
+          ],
+          "text": {
+            "en": "Once during each player's turn, that player may choose a card in their hand and switch it with a random Pokémon Tool card in their deck.",
+            "es": ""
+          }
+        }
+      }
+    }
+  ]
+}

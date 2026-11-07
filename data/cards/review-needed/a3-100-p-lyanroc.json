@@ -1,0 +1,61 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-100",
+      "name": "Lycanroc",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Rockruff",
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "blood-fang",
+            "name": {
+              "en": "Blood Fang",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "remainingHp",
+                    "operator": ">",
+                    "value": {
+                      "subject": "self",
+                      "count": "remainingHp"
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent’s Active Pokémon has more remaining HP than this Pokémon, this attack does 50 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-122",
+      "name": "Full Heal",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "RemoveStatus",
+            "target": "activeSelf",
+            "status": "all"
+          }
+        ],
+        "text": {
+          "en": "Your Active Pokémon recovers from all Special Conditions.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

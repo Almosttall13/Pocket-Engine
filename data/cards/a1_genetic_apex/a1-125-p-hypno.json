@@ -1,0 +1,82 @@
+{
+  "setId": "A1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1-125",
+      "name": "Hypno",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Drowzee",
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "psypunch",
+            "name": {
+              "en": "Psypunch",
+              "es": "Psicopuño"
+            },
+            "cost": [
+              "psychic",
+              "psychic",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "sleep-pendulum",
+            "name": {
+              "en": "Sleep Pendulum",
+              "es": "Péndulo de sueño"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "ApplyStatus",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        }
+                      }
+                    },
+                    "status": "asleep"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may flip a coin. If heads, your opponent's Active Pokémon is now Asleep.",
+              "es": "Una vez durante tu turno, puedes lanzar 1 moneda. Si sale cara, el Pokémon Activo de tu rival pasa a estar Dormido."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

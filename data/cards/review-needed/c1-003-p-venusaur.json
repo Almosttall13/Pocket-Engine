@@ -1,0 +1,59 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-003",
+      "name": "Venusaur",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Ivysaur",
+        "hp": 150,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "solar-beam",
+            "name": {
+              "en": "Solar Beam",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 90,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "sunny-heal",
+            "name": {
+              "en": "Sunny Heal"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "Heal",
+                "target": "activeSelf",
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may heal 30 damage from your Active Pokémon.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

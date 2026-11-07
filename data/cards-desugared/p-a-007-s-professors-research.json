@@ -1,0 +1,27 @@
+{
+  "setId": "P-A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Draw",
+            "target": {
+              "type": "self"
+            },
+            "amount": 2
+          }
+        ],
+        "text": {
+          "en": "Draw 2 cards.",
+          "es": "Roba 2 cartas."
+        }
+      }
+    }
+  ]
+}
