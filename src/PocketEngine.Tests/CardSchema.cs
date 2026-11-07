@@ -160,7 +160,7 @@ public static class CardSchema
         return root;
     }
 
-    public static string Render(JsonNode node) => node.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + "\n";
+    public static string Render(JsonNode node) => node.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).ReplaceLineEndings("\n") + "\n"; // ToJsonString indents with Environment.NewLine (CRLF on Windows)
 }
 
 /// <summary>A small JSON Schema validator: exactly the keywords schemas/card.schema.json uses (type, enum, properties, required, additionalProperties, items, minItems, minLength, minimum, pattern, oneOf, local $ref). Returns the errors.</summary>

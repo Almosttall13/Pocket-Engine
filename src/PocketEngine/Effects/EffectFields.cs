@@ -73,7 +73,7 @@ public static class EffectFields
             sb.AppendLine(Declared.TryGetValue(type, out var f)
                 ? $"| `{type}` | {(f.Length == 0 ? "none" : string.Join(", ", f.Select(x => $"`{x}`")))} |"
                 : $"| `{type}` | not audited yet: any field loads, so check its section of this guide |");
-        return sb.ToString();
+        return sb.ToString().ReplaceLineEndings("\n"); // AppendLine writes CRLF on Windows; the docs and the check are LF
     }
 
     public static string TakenBy(string type) => Declared.TryGetValue(type, out var allowed) && allowed.Length > 0 ? string.Join(", ", allowed.Select(a => $"`{a}`")) : "no fields beyond `id` and `condition`";

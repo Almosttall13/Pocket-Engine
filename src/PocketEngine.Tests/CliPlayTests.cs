@@ -30,7 +30,7 @@ internal sealed class ScriptedPlayer : TextReader
 
     public ScriptedPlayer(StringWriter output, int seed) { _out = output; _rnd = new Random(seed); }
 
-    private static readonly Regex Numbered = new(@"^\s+(\d+)\) (.*)$", RegexOptions.Multiline);
+    private static readonly Regex Numbered = new(@"^\s+(\d+)\) (.*?)\r?$", RegexOptions.Multiline); // \r?: the CLI writes CRLF on Windows, and "." would swallow the \r into the label
 
     public override string? ReadLine()
     {
@@ -132,7 +132,7 @@ public static class CliPlayTests
     /// <summary>One whole game, played by <see cref="ScriptedPlayer"/> through the real PlayCommand. Returns what the person saw.</summary>
     internal static (int ExitCode, string Transcript, Dictionary<string, int> Prompts) PlayScripted(string deck, string opponent, long seed, int scriptSeed)
     {
-        var output = new StringWriter();
+        var output = new StringWriter { NewLine = "\r\n" }; // CRLF on purpose: that is what Windows writes, and the script must read it (this failed on the Windows runner)
         var player = new ScriptedPlayer(output, scriptSeed);
         int code = PlayCommand.Run(new[] { "--deck", deck, "--opponent", opponent, "--seed", seed.ToString(), "--no-color" }, World.RepoRoot(), player, output);
         return (code, output.ToString(), player.PromptsSeen);
@@ -211,7 +211,7 @@ public static class CliPlayTests
                     var mine = WriteRandomDeck(dir, rnd, $"rand-{i}-a", i < 20 ? forced[i % 2] : null);
                     var theirs = WriteRandomDeck(dir, rnd, $"rand-{i}-b");
                     if (Environment.GetEnvironmentVariable("POCKET_CLI_ONLY") is { } only && only != i.ToString()) continue;
-                    var output = new StringWriter();
+                    var output = new StringWriter { NewLine = "\r\n" }; // CRLF on purpose: that is what Windows writes, and the script must read it (this failed on the Windows runner)
                     var player = new ScriptedPlayer(output, 500 + i);
                     // A game that does not end in 60 seconds is a hang: say where it was instead of waiting for ever.
                     var run = Task.Run(() => PlayCommand.Run(new[] { "--deck", mine, "--opponent", theirs, "--seed", (9000 + i).ToString(), "--no-color" }, World.RepoRoot(), player, output));
