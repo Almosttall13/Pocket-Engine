@@ -136,14 +136,14 @@ Everything else on an effect is specific to its `type` — `amount` for
 
 ## 3a. Which fields each primitive takes
 
-An effect is one flexible record, so the loader cannot tell from its shape that `Draw` has no `energyType`. `EffectFields` (in `src/PocketEngine/Effects/EffectFields.cs`) lists the fields each audited primitive reads, and **the loader refuses any other field on those primitives**, naming the ones they do take. A primitive marked "not audited yet" is not checked, so a field it ignores loads and does nothing. When you make a primitive read a new field, add it to its row in the same change. The table is generated (`POCKET_UPDATE_DOCS=1` rewrites it).
+An effect is one flexible record, so the loader cannot tell from its shape that `Draw` has no `energyType`. `EffectFields` (in `src/PocketEngine/Effects/EffectFields.cs`) lists the fields each audited primitive reads, and **the loader refuses any other field on those primitives**, naming the ones they do take. A primitive marked "not audited yet" is not checked, so a field it ignores loads and does nothing; the only ones left are passive-only (they never run, and a reference in a passive is refused at load, U11 in `unsupported-patterns.md`). When you make a primitive read a new field, add it to its row in the same change. The table is generated (`POCKET_UPDATE_DOCS=1` rewrites it).
 
 <!-- field-table:begin (generated from EffectFields.cs; POCKET_UPDATE_DOCS=1 rewrites it) -->
 | Primitive | Fields it reads (besides `type`, `id`, `condition`) |
 |---|---|
 | `ApplyStatus` | `target`, `status`, `statuses`, `pick`, `recoveryCoins`, `chance` |
 | `ArrangeDeckTop` | `count` |
-| `AttachEnergy` | not audited yet: any field loads, so check its section of this guide |
+| `AttachEnergy` | `amount`, `target`, `energyType`, `source`, `filter`, `distribution`, `pool` |
 | `AttachTool` | `target` |
 | `ChangeEnergyType` | `target` |
 | `ChangeNextEnergy` | `target`, `energyTypes` |
@@ -151,44 +151,44 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `CoinReroll` | not audited yet: any field loads, so check its section of this guide |
 | `CopyAttack` | `copyFrom`, `onUnpayable`, `requireCost` |
 | `CopySupporter` | `source` |
-| `CostModifier` | not audited yet: any field loads, so check its section of this guide |
+| `CostModifier` | `amount`, `appliesWhen`, `attackId`, `binding`, `costType`, `duration`, `energyType`, `target` |
 | `CreateCard` | `card`, `tag`, `destination`, `target` |
 | `Damage` | `amount`, `target`, `chance` |
-| `DamageModifier` | not audited yet: any field loads, so check its section of this guide |
-| `DamagePrevention` | not audited yet: any field loads, so check its section of this guide |
-| `Denial` | not audited yet: any field loads, so check its section of this guide |
+| `DamageModifier` | `amount`, `appliesWhen`, `attackId`, `binding`, `direction`, `duration`, `target` |
+| `DamagePrevention` | `direction`, `duration`, `target` |
+| `Denial` | `attackId`, `binding`, `deny`, `duration`, `gate`, `pick`, `scope`, `statuses`, `target` |
 | `Devolve` | `target` |
-| `Discard` | not audited yet: any field loads, so check its section of this guide |
+| `Discard` | `target`, `filter` |
 | `Draw` | `amount`, `per`, `target` |
-| `EffectPrevention` | not audited yet: any field loads, so check its section of this guide |
-| `EnergyDiscard` | not audited yet: any field loads, so check its section of this guide |
+| `EffectPrevention` | `direction`, `duration`, `target` |
+| `EnergyDiscard` | `target`, `energyType`, `amount` |
 | `EnergyMultiplier` | not audited yet: any field loads, so check its section of this guide |
-| `EvolveFromDeck` | not audited yet: any field loads, so check its section of this guide |
+| `EvolveFromDeck` | `target`, `filter` |
 | `EvolveFromHand` | `target`, `skipStage` |
-| `FlipCoins` | not audited yet: any field loads, so check its section of this guide |
+| `FlipCoins` | `coins`, `mode`, `onHeads`, `onTails`, `perHeads`, `target` |
 | `ForceNextCoin` | none |
 | `Heal` | `amount`, `target`, `filter`, `chance` |
 | `HpModifier` | not audited yet: any field loads, so check its section of this guide |
 | `KnockoutPoints` | `amount` |
-| `LookAtDeck` | not audited yet: any field loads, so check its section of this guide |
+| `LookAtDeck` | `target`, `count`, `take`, `destination`, `remainder`, `filter` |
 | `MoveDamage` | `target`, `destination` |
-| `MoveEnergy` | not audited yet: any field loads, so check its section of this guide |
+| `MoveEnergy` | `amount`, `source`, `destination`, `energyType`, `energyTypes`, `filter`, `distribution`, `pool` |
 | `PreviousEvolutionAttacks` | not audited yet: any field loads, so check its section of this guide |
 | `PutOnBench` | `target` |
-| `Reaction` | not audited yet: any field loads, so check its section of this guide |
+| `Reaction` | `binding`, `duration`, `on`, `target`, `then` |
 | `ReduceDamage` | `amount` |
 | `RemoveStatus` | `target`, `status`, `pick` |
 | `RerollNextEnergy` | none |
-| `RetreatCost` | not audited yet: any field loads, so check its section of this guide |
+| `RetreatCost` | `amount`, `appliesWhen`, `attackId`, `binding`, `costType`, `duration`, `energyType`, `target` |
 | `ReturnPokemon` | `target`, `destination` |
 | `RevealHand` | `target`, `filter`, `public` |
-| `Search` | not audited yet: any field loads, so check its section of this guide |
-| `SearchRandom` | not audited yet: any field loads, so check its section of this guide |
+| `Search` | `count`, `destination`, `filter`, `source`, `target` |
+| `SearchRandom` | `count`, `destination`, `filter`, `source`, `target` |
 | `ShuffleHandIntoDeck` | `target` |
 | `ShuffleIntoDeck` | `target`, `public` |
 | `SurviveKnockout` | `amount` |
-| `Switch` | not audited yet: any field loads, so check its section of this guide |
-| `VariableDamage` | not audited yet: any field loads, so check its section of this guide |
+| `Switch` | `target`, `destination`, `chooser` |
+| `VariableDamage` | `amount`, `per`, `target`, `direction` |
 <!-- field-table:end -->
 
 Some field names mean different things on different primitives. These are the ones that catch people out:
@@ -376,6 +376,8 @@ backbone of a lot of two-step card text:
 *"Heal 30 damage from 1 of your Pokémon, and it recovers from all Special
 Conditions."* The player picks once; `RemoveStatus` reuses that pick.
 
+*The full contract, with what is refused, is in §6a; this section is the how-to.*
+
 **Scope**: an `id` is visible to later effects in the same list, and to
 effects nested inside it (a `FlipCoins`'s `onHeads` can reference the
 `FlipCoins` effect's *own* `id`, since the target is pinned before any
@@ -433,6 +435,20 @@ decided before it runs):
 still works). A card with a reference source is always playable; if the chosen
 Pokémon holds nothing, the effect simply moves nothing.
 
+### 6.1a Reading a result that was skipped, is stale, or is out of scope
+
+The composition contract in one table. Every row is run by `CompositionMatrixTests` (the grid of reads against situations is in `composition-matrix.md`) or by `CompositionInteractionTests`; none of it is a guess.
+
+| Situation | What a read sees |
+|---|---|
+| The producer was **skipped by its own `condition`** | `ran` is false; `selected` is false; a `target`, `destination`, `source` or `subject` read is an empty set (the effect does nothing; a `subject` condition is false **even with `quantifier: "none"`**); a number read (`amount`, `coins`, `pool`, `per`, `value`, `resultCount`) is **0**; `triggered` is false. Nothing is asked and nothing faults. |
+| The Pokémon it selected has since been **Knocked Out or left the zone** | a selection read is empty (the effect does nothing; it does **not** fall through onto the Pokémon that replaced it); `selected` is false; a `subject` condition is false. `ran` stays **true** (it asks whether the effect ran, not whether its Pokémon is still there). Numbers and verdicts do not go stale. |
+| The list **pauses** (a choice, a promotion after a Knockout, a division of Energy) | results survive the pause, and a save and load at the pause; the effects after it read exactly what they would have read without it. A list that Knocks Out the opponent's Active, waits for the promotion, and then reads the id sees `ran` true and the Knocked Out Pokémon as nothing. |
+| The producer is **inside a branch** (`onHeads`, `onTails`, `perHeads`) | its `id` is visible only to later effects **of the same branch**; reading it after the branch is refused at load (U07). Produce it before the flip, and link with `id`/`ref`, if the outside needs it. |
+| The reader is **inside a branch** | it reads normally. A reader that can ask a player to choose (a MoveEnergy with a reference `source`, a divided AttachEnergy, anything in the pause table) is refused there at load (U01), whether or not it would have needed to ask. |
+| **Two Pokémon of one list are Knocked Out** (both Actives) | the player whose turn it is promotes first, then the opponent; the rest of the list runs after both have promoted. With one Benched Pokémon the promotion needs no question. |
+| **The game is decided** in the middle of a list | the rest of the list still runs, including a later effect that asks a question; the result is settled when the list is finished (U20). |
+
 ### 6.2 "Not" and "or"
 
 Entries of a `condition` array are ANDed. Two optional fields cover the rest:
@@ -475,6 +491,22 @@ the engine:
   **or** the Active has no damage afterwards (`triggered`, `anyOf`).
 
 ---
+
+## 6a. The composition contract
+
+This is the whole contract for effects that depend on one another, in one place. §6 and §8 are the how-to; this section is what the engine promises and what it refuses. Each rule is run by a test (named in brackets); everything refused is a row of `unsupported-patterns.md`, and what every kind of read sees in every situation is the grid in `composition-matrix.md`.
+
+1. **What an `id` exposes.** An effect that carries an `id` leaves up to three results: the **Pokémon it selected** (`Targets`), a **number** (`Count`: damage dealt, cards drawn, Energy moved) and a **verdict** (`Verdict`: a coin flip came up heads). Which primitive leaves which is the table in §6.1. [`ResultContractTests`]
+2. **Who can see it.** Later effects of the same list, and effects nested under the producer (a `FlipCoins` branch sees the `FlipCoins`'s own `id`). Not an `id` defined later (U08), not the same `id` twice (U09), not an `id` produced inside a branch read after it (U07), not an enclosing list's `id` from a `Reaction`'s `then` (U17). [`UnsupportedPatternsTests`, matrix column "producer inside a branch"]
+3. **Which read needs which result.** A *Pokémon* read (`target`, `destination`, a `MoveEnergy` `source`, a condition `subject`, a query's `selectedBy`) needs `Targets`. A *number* read (`amount`, `coins`, `pool`, `per`, a condition `value`, `resultCount`) needs `Count`. `triggered` needs a verdict; `ran` and `selected` accept any. `Damage` takes only a written number (U10): scale damage with `VariableDamage` and `per`. [`CompositionMatrixTests`]
+4. **One decision per effect.** A primitive asks a player at most one thing. "Choose a Pokémon, then choose which Energy" is two effects linked by `id`/`ref`; the known two-stage shapes are refused when the card loads (U03, U04, U05, U25), and every other primitive was audited for it (U06). [`UnsupportedPatternsTests`]
+5. **Where a decision may appear.** Not inside a `FlipCoins` branch or a `Reaction`'s `then` (U01, U02): choose before the flip and link with `id`/`ref`. Not remembered across turns or repeated once per item (U21, nested continuation, out of scope). A reader that *can* ask is refused inside a branch even if it would not have needed to. [`UnsupportedPatternsTests`, matrix]
+6. **A condition is decided before its effect runs**, so it can read any earlier `id` but never its own (U26). The same holds for `appliesWhen` and a `Reaction`'s own `condition`, and for anything read later than the list (a passive ability, a Stadium's standing effect): no results exist there, so a reference is refused at load (U11). [`UnsupportedPatternsTests`]
+7. **A skipped or stale result reads as empty, 0 or false, never as an error.** A producer skipped by its own `condition`: `ran` and `selected` and `triggered` are false, a Pokémon read is empty (the effect does nothing; a `subject` is false even with `quantifier: "none"`), a number read is 0. A producer whose Pokémon has since been Knocked Out or left play: the read is empty, it does **not** fall through onto the replacement, and `ran` stays true. [§6.1a, `CompositionMatrixTests`, `CompositionInteractionTests`]
+8. **Results survive a pause and a save and load.** A list that pauses (a choice, a promotion after a Knockout, a division of Energy) continues with the same results, and a game saved at the pause and loaded again continues identically. Nothing random is drawn before a decision (a `chance` is rolled after it), so answering never re-rolls. [`CompositionMatrixTests` (save/load column), `PauseContractTests`, `ContinuationMatrixTests`]
+9. **A list always finishes.** Knocking out the last Pokémon does not stop the list: later effects still run, including one that asks a question, and the game is decided when the list is done (U20). [`CompositionInteractionTests`]
+10. **Fields are audited.** For every primitive in `EffectFields`, a field it does not read is refused at load, not ignored; a `filter` that is read as Pokémon checks accepts only keys that are Pokémon checks (U14); a divided Energy effect reads `pool`, not `amount` (U19). A primitive that produces a result and has no row there fails the build. [`FieldAuditTests`]
+11. **Everything else is refused, by name.** If it is not in `unsupported-patterns.md` and not accepted by the tests above, it is a defect to report, not a restriction to work around.
 
 ## 7. Effect catalog (quick reference)
 
@@ -920,6 +952,8 @@ The engine remembers a few facts so cards can ask about them. Turns are numbered
 A check or measure that names an attack needs the name; the loader refuses `attackUses:` and `usedAttackLastTurn` without one. Example cards: `docs/examples/history-counters.json`.
 
 ## 8. Six things that trip people up
+
+*What the engine promises about results, pauses and refusals is §6a; the items below are the mistakes people make anyway.*
 
 **1. Don't mix a canonical `target` with legacy shorthand fields.**
 For effects that still HAVE a shorthand (`AttachEnergy`, `EnergyDiscard`,

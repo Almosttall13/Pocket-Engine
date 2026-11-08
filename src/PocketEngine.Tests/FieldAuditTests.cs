@@ -43,6 +43,18 @@ public static class FieldAuditTests
             }
         });
 
+        yield return ("Fields: every primitive that produces a result (so can be composed through id/ref) has a field row: none is left \"not audited yet\"", () =>
+        {
+            var unaudited = new CardDatabase().Registries.Effects.All.Where(p => p.Produces != ResultKinds.None && !EffectFields.Declared.ContainsKey(p.Type)).Select(p => p.Type).OrderBy(t => t).ToList();
+            Check.True(unaudited.Count == 0, "primitives that produce a result but have no row in EffectFields.Declared: " + string.Join(", ", unaudited));
+        });
+
+        yield return ("Fields: a primitive with no row is passive-only, so it never runs and cannot read a result (register U11 refuses a reference there)", () =>
+        {
+            var loose = new CardDatabase().Registries.Effects.All.Where(p => !EffectFields.Declared.ContainsKey(p.Type) && !p.PassiveOnly).Select(p => p.Type).OrderBy(t => t).ToList();
+            Check.True(loose.Count == 0, "primitives that run, can read a result, and have no row in EffectFields.Declared: " + string.Join(", ", loose));
+        });
+
         yield return ("Fields: every field the real cards set on an audited primitive is in its row (data is not refused by the new rule)", () =>
         {
             int checkedEffects = 0;

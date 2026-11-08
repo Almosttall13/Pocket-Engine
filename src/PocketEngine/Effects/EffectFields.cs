@@ -34,6 +34,7 @@ public static class EffectFields
         ["ChangeNextEnergy"] = new[] { "target", "energyTypes" },
         ["ShuffleHandIntoDeck"] = new[] { "target" },
         ["ShuffleIntoDeck"] = new[] { "target", "public" },
+        ["LookAtDeck"] = new[] { "target", "count", "take", "destination", "remainder", "filter" },
         ["CreateCard"] = new[] { "card", "tag", "destination", "target" },
         ["CopyAttack"] = new[] { "copyFrom", "onUnpayable", "requireCost" },
         ["CopySupporter"] = new[] { "source" },
@@ -46,6 +47,25 @@ public static class EffectFields
         ["MoveDamage"] = new[] { "target", "destination" },
         ["AttachTool"] = new[] { "target" },
         ["ChangeEnergyType"] = new[] { "target" },
+        // Added in Milestone 3 (plan step 3.1): the primitives that produce or read results and are most often composed. Each row is what the code reads plus what real card data sets.
+        ["AttachEnergy"] = new[] { "amount", "target", "energyType", "source", "filter", "distribution", "pool" },
+        ["MoveEnergy"] = new[] { "amount", "source", "destination", "energyType", "energyTypes", "filter", "distribution", "pool" },
+        ["EnergyDiscard"] = new[] { "target", "energyType", "amount" },
+        ["FlipCoins"] = new[] { "coins", "mode", "onHeads", "onTails", "perHeads", "target" },
+        ["Switch"] = new[] { "target", "destination", "chooser" },
+        ["Search"] = new[] { "count", "destination", "filter", "source", "target" },
+        ["SearchRandom"] = new[] { "count", "destination", "filter", "source", "target" },
+        ["VariableDamage"] = new[] { "amount", "per", "target", "direction" },
+        ["Discard"] = new[] { "target", "filter" },
+        ["EvolveFromDeck"] = new[] { "target", "filter" },
+        // The standing effects (they produce the Pokemon they stand on, so an id can name it). `binding` is the passive-ability binding; `appliesWhen` the passive's own condition.
+        ["CostModifier"] = new[] { "amount", "appliesWhen", "attackId", "binding", "costType", "duration", "energyType", "target" },
+        ["RetreatCost"] = new[] { "amount", "appliesWhen", "attackId", "binding", "costType", "duration", "energyType", "target" },
+        ["DamageModifier"] = new[] { "amount", "appliesWhen", "attackId", "binding", "direction", "duration", "target" },
+        ["DamagePrevention"] = new[] { "direction", "duration", "target" },
+        ["EffectPrevention"] = new[] { "direction", "duration", "target" },
+        ["Denial"] = new[] { "attackId", "binding", "deny", "duration", "gate", "pick", "scope", "statuses", "target" },
+        ["Reaction"] = new[] { "binding", "duration", "on", "target", "then" },
     };
 
     private static readonly (string Json, PropertyInfo Property)[] Properties = typeof(EffectData).GetProperties(BindingFlags.Public | BindingFlags.Instance)

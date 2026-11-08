@@ -13,7 +13,7 @@ public static class UnsupportedPatternsTests
 {
     private const string Bench1 = """{ "query": { "entity": "pokemon", "zone": { "location": "bench" }, "owner": "self" }, "selection": { "cardinality": { "mode": "exactly", "value": 1 }, "selectionMode": "choose", "chooser": "controller" } }""";
 
-    private sealed record Row(string Id, string Name, string Effects, string Fragment);
+    private sealed record Row(string Id, string Name, string Effects, string Fragment, string Kind = "item");
 
     private static readonly Row[] Refused =
     {
@@ -28,9 +28,19 @@ public static class UnsupportedPatternsTests
         new("U10", "Damage with a referenced amount", """{ "type": "Draw", "id": "x", "amount": 1, "target": "self" }, { "type": "Damage", "amount": { "ref": "x", "of": "count" }, "target": "activeOpponent" }""", "Damage needs a numeric"),
         new("U12", "MoveEnergy distribution each", """{ "type": "MoveEnergy", "source": "activeSelf", "destination": "benchSelf", "energyType": "fire", "amount": 1, "distribution": "each" }""", "only `distribution`"),
         new("U13", "AttachEnergy distinctTypes", """{ "type": "AttachEnergy", "target": "benchSelf", "energyType": "fire", "amount": 2, "source": "discardPile", "distinctTypes": true }""", "distinctTypes"),
+        new("U14", "AttachEnergy filter with a key that is not a Pokemon check (category)", """{ "type": "AttachEnergy", "target": "benchSelf", "energyType": "fire", "amount": 1, "source": "discardPile", "filter": { "category": "ancient" } }""", "unknown key 'category'"),
+        new("U14", "MoveEnergy filter with a key that is not a Pokemon check (category)", """{ "type": "MoveEnergy", "source": "benchSelf", "destination": "activeSelf", "energyType": "fire", "amount": 1, "filter": { "category": "ancient" } }""", "unknown key 'category'"),
+        new("U11", "a passive ability's effect reading an earlier id in its condition", """{ "type": "DamageModifier", "id": "x", "amount": 10, "direction": "outgoing", "binding": "instance" }, { "type": "DamageModifier", "amount": 10, "direction": "outgoing", "binding": "instance", "condition": [ { "check": "ran", "ref": "x" } ] }""", "cannot be used here", "passive"),
+        new("U11", "a passive ability's appliesWhen reading an earlier id", """{ "type": "DamageModifier", "id": "x", "amount": 10, "direction": "outgoing", "binding": "instance" }, { "type": "DamageModifier", "amount": 10, "direction": "outgoing", "binding": "instance", "appliesWhen": [ { "check": "ran", "ref": "x" } ] }""", "cannot be used here", "passive"),
+        new("U11", "a Stadium's standing effect reading an earlier id in its condition", """{ "type": "DamageModifier", "id": "x", "amount": 10, "direction": "outgoing", "binding": "global" }, { "type": "DamageModifier", "amount": 10, "direction": "outgoing", "binding": "global", "condition": [ { "check": "ran", "ref": "x" } ] }""", "cannot be used here", "stadium"),
+        new("U11", "a Reaction's own condition reading an earlier id", """{ "type": "FlipCoins", "id": "f", "coins": 1 }, { "type": "Reaction", "on": "damaged", "duration": "permanent", "condition": [ { "check": "triggered", "ref": "f" } ], "then": [ { "type": "Damage", "amount": 10, "target": "activeOpponent" } ] }""", "cannot be used here"),
+        new("U24", "Switch whose replacement query reads the other player's Bench", $$"""{ "type": "Switch", "target": "activeOpponent", "destination": {{Bench1}} }""", "whose Active is switched"),
+        new("U25", "MoveDamage to a chosen destination", $$"""{ "type": "MoveDamage", "target": {{Bench1}}, "destination": {{Bench1}} }""", "is fixed ('self' or a ref), not chosen"),
+        new("U26", "an effect's own condition reading its own id", """{ "type": "Heal", "id": "p", "amount": 10, "target": "activeSelf", "condition": [ { "check": "ran", "ref": "p" } ] }""", "not defined earlier in scope"),
         new("U15", "CopySupporter not last", """{ "type": "CopySupporter", "source": "opponentDeck" }, { "type": "Draw", "amount": 1, "target": "self" }""", "LAST effect"),
         new("U16", "a condition subject reference to an unknown id", """{ "type": "Heal", "amount": 10, "target": "activeSelf", "condition": [ { "subject": { "ref": "nope" }, "check": "damage", "operator": ">", "value": 0 } ] }""", "not defined earlier in scope"),
         new("U17", "a Reaction's then reading an id of the enclosing list", $$"""{ "type": "Heal", "id": "p", "amount": 0, "target": {{Bench1}} }, { "type": "Reaction", "on": "damaged", "duration": "opponentNextTurn", "then": [ { "type": "Damage", "amount": 10, "target": { "ref": "p", "of": "target" } } ] }""", "not defined earlier in scope"),
+        new("U23", "AttachEnergy distribution with source discardPile", """{ "type": "AttachEnergy", "target": "benchSelf", "energyType": "fire", "source": "discardPile", "distribution": "playerChoice", "pool": 2 }""", "does not take it out of the Energy Discard Pile"),
         new("U19", "MoveEnergy playerChoice with a numeric amount", """{ "type": "MoveEnergy", "source": "activeSelf", "destination": "benchSelf", "energyType": "fire", "amount": 1, "distribution": "playerChoice" }""", "does not read `amount`"),
         new("U19", "AttachEnergy playerChoice with a numeric amount", """{ "type": "AttachEnergy", "target": "benchSelf", "energyType": "fire", "source": "energyZone", "amount": 2, "distribution": "playerChoice", "pool": 2 }""", "does not read `amount`"),
     };
@@ -38,21 +48,20 @@ public static class UnsupportedPatternsTests
     /// <summary>Register rows that are not refused at load, each with why there is no row above. (U14 is an open defect: it is on the page so it is not forgotten, and has no test until it is fixed.)</summary>
     private static readonly Dictionary<string, string> NotLoadChecked = new()
     {
-        ["U06"] = "runtime backstop (NotSupportedException); the known cases U03-U05 are checked above",
-        ["U11"] = "load behaviour not yet probed (targeting-schema section 21 documents it)",
-        ["U14"] = "OPEN DEFECT: the loader accepts an unknown legacy filter key and the engine faults when the card is played; fix, then move to the table above",
+        ["U06"] = "runtime backstop (NotSupportedException); audited in Milestone 3 (plan step 3.2): the known cases U03-U05 and U25 are refused above, and no other primitive found needs two dependent choices",
         ["U20"] = "a rule about timing, not a refusal; to be pinned by a play test (plan step 2.2)",
         ["U21"] = "not modeled: nothing can be written",
         ["U22"] = "runtime limit (energyAttachedBeyondCost ignores EnergyMultiplier)",
     };
 
-    private static string Card(string effects) => $$"""
-        { "setId": "q", "setVersion": 1, "cards": [ { "id": "PROBE", "name": "Probe", "cardType": "trainer", "trainer": { "kind": "item", "effects": [ {{effects}} ], "text": {} } } ] }
-        """;
+    /// <summary>The card the effects are written on: an Item (the default), a Stadium, or a Pokemon with a passive ability (where results never exist).</summary>
+    private static string Card(string effects, string kind = "item") => kind == "passive"
+        ? $$"""{ "setId": "q", "setVersion": 1, "cards": [ { "id": "PROBE", "name": "Probe", "cardType": "pokemon", "pokemon": { "stage": "basic", "hp": 60, "types": ["fire"], "weakness": "water", "retreatCost": 1, "attacks": [], "abilities": [ { "id": "a", "name": { "en": "A", "es": "" }, "effects": [ {{effects}} ], "text": {}, "usage": "passive" } ] } } ] }"""
+        : $$"""{ "setId": "q", "setVersion": 1, "cards": [ { "id": "PROBE", "name": "Probe", "cardType": "trainer", "trainer": { "kind": "{{kind}}", "effects": [ {{effects}} ], "text": {} } } ] }""";
 
-    private static string? Rejection(string effects)
+    private static string? Rejection(string effects, string kind = "item")
     {
-        var path = Path.GetTempFileName(); File.WriteAllText(path, Card(effects));
+        var path = Path.GetTempFileName(); File.WriteAllText(path, Card(effects, kind));
         try { new CardDatabase().LoadSetFile(path); return null; } catch (Exception ex) { return ex.Message.Replace("\n", " | "); } finally { File.Delete(path); }
     }
 
@@ -61,10 +70,25 @@ public static class UnsupportedPatternsTests
         foreach (var row in Refused)
             Test($"unsupported {row.Id}: {row.Name} is refused at load", () =>
             {
-                var message = Rejection(row.Effects);
+                var message = Rejection(row.Effects, row.Kind);
                 Assert.True(message != null, $"{row.Id} was accepted: it is listed as \"Refused at load\" in docs/unsupported-patterns.md");
                 Assert.True(message!.Contains(row.Fragment), $"{row.Id}: expected the message to contain '{row.Fragment}', got: {message}");
             });
+
+        Test("unsupported U14: a filter key that IS a Pokemon check still loads on AttachEnergy and MoveEnergy (the refusal is for unknown keys only)", () =>
+        {
+            var attach = Rejection("""{ "type": "AttachEnergy", "target": "benchSelf", "energyType": "fire", "amount": 1, "source": "discardPile", "filter": { "type": "fire" } }""");
+            var move = Rejection("""{ "type": "MoveEnergy", "source": "benchSelf", "destination": "activeSelf", "energyType": "fire", "amount": 1, "filter": { "type": "fire" } }""");
+            Assert.True(attach == null, "AttachEnergy with filter type was refused: " + attach);
+            Assert.True(move == null, "MoveEnergy with filter type was refused: " + move);
+        });
+
+        Test("unsupported U24: a Switch whose replacement query reads the SAME player's Bench as its target still loads (Cyrus-style and the plain forms)", () =>
+        {
+            Assert.True(Rejection($$"""{ "type": "Switch", "target": "activeSelf", "destination": {{Bench1}} }""") == null, "own side, own Bench");
+            Assert.True(Rejection("""{ "type": "Switch", "target": "activeOpponent", "destination": { "query": { "entity": "pokemon", "zone": { "location": "bench" }, "owner": "opponent" }, "selection": { "cardinality": { "mode": "exactly", "value": 1 }, "selectionMode": "choose", "chooser": "controller" } } }""") == null, "opponent's side, opponent's Bench");
+            Assert.True(Rejection("""{ "type": "Switch", "target": "activeOpponent", "chooser": "opponent" }""") == null, "no authored replacement");
+        });
 
         Test("unsupported: every ID on docs/unsupported-patterns.md is tested or explained here, and every ID here is on the page", () =>
         {

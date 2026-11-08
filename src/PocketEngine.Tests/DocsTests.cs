@@ -28,6 +28,10 @@ public static class DocsTests
         return rows;
     }
 
+    /// <summary>True when line `i`, or one of the three lines before it, names a register row ("U13") or the register page.</summary>
+    private static bool NearRegisterRow(string[] lines, int i) =>
+        Enumerable.Range(Math.Max(0, i - 3), Math.Min(i, 3) + 1).Any(j => Regex.IsMatch(lines[j], @"\bU\d\d\b") || lines[j].Contains("unsupported-patterns.md"));
+
     public static IEnumerable<(string, Action)> All()
     {
         yield return ("Docs: the pause table in effect-contract.md is the one PauseDocs generates, and every primitive is in a row that agrees with its MayPause", () =>
@@ -78,6 +82,64 @@ public static class DocsTests
                 if (Environment.GetEnvironmentVariable("POCKET_UPDATE_DOCS") == "1") File.WriteAllText(path, text[..bodyStart] + generated + text[to..]);
                 else Check.True(false, "the field table in docs/authoring-cards-and-effects.md is stale; run the tests with POCKET_UPDATE_DOCS=1 to rewrite it");
             }
+        });
+
+        yield return ("Docs: every `distribution` value a page shows is one the loader accepts", () =>
+        {
+            var allowed = Enum.GetNames<Distribution>().Select(n => char.ToLowerInvariant(n[0]) + n[1..]).ToHashSet();
+            var bad = new List<string>();
+            foreach (var file in Directory.GetFiles(Path.Combine(World.RepoRoot(), "docs"), "*.md").Append(Path.Combine(World.RepoRoot(), "README.md")))
+                foreach (var (line, i) in File.ReadAllLines(file).Select((l, i) => (l, i)))
+                    foreach (Match m in Regex.Matches(line, "\"distribution\": ?\"([A-Za-z]+)\""))
+                        if (!allowed.Contains(m.Groups[1].Value) && !NearRegisterRow(File.ReadAllLines(file), i)) bad.Add($"{Path.GetFileName(file)}:{i + 1}: distribution \"{m.Groups[1].Value}\"");
+            Check.True(bad.Count == 0, "a page shows a distribution the loader does not accept, and does not point to a register row (U..) beside it:\n  " + string.Join("\n  ", bad));
+        });
+
+        yield return ("Docs: a one-line JSON effect example uses only fields its primitive reads, or sits beside a register row that says it is refused", () =>
+        {
+            var bad = new List<string>();
+            int examples = 0;
+            foreach (var file in Directory.GetFiles(Path.Combine(World.RepoRoot(), "docs"), "*.md"))
+            {
+                var lines = File.ReadAllLines(file);
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    var t = lines[i].Trim();
+                    if (!t.StartsWith("{ \"type\":") || !t.EndsWith("}")) continue;
+                    System.Text.Json.JsonDocument doc;
+                    try { doc = System.Text.Json.JsonDocument.Parse(t); } catch (System.Text.Json.JsonException) { continue; }
+                    using (doc)
+                    {
+                        var type = doc.RootElement.GetProperty("type").GetString()!;
+                        if (!EffectFields.Declared.TryGetValue(type, out var row)) continue;
+                        examples++;
+                        foreach (var key in doc.RootElement.EnumerateObject().Select(p => p.Name))
+                            if (!row.Contains(key) && !EffectFields.Common.Contains(key) && !NearRegisterRow(lines, i)) bad.Add($"{Path.GetFileName(file)}:{i + 1}: {type} shows `{key}`, which it does not read");
+                    }
+                }
+            }
+            Check.True(examples > 20, $"the check found the examples it is meant to read ({examples})");
+            Check.True(bad.Count == 0, "examples with fields the primitive does not read (an F2-style error):\n  " + string.Join("\n  ", bad));
+        });
+
+        yield return ("Docs: \"not modeled\" and \"not audited yet\" appear only beside a register row, in the register itself, or in the generated field table", () =>
+        {
+            string[] phrases = { "not modeled", "not modelled", "not yet modeled", "not audited yet", "not supported yet" };
+            var bad = new List<string>();
+            foreach (var file in Directory.GetFiles(Path.Combine(World.RepoRoot(), "docs"), "*.md").Append(Path.Combine(World.RepoRoot(), "README.md")))
+            {
+                if (Path.GetFileName(file) == "unsupported-patterns.md") continue;
+                var lines = File.ReadAllLines(file);
+                bool generated = false;
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    if (lines[i].Contains("<!-- field-table:begin")) generated = true;
+                    if (lines[i].Contains("<!-- field-table:end")) generated = false;
+                    if (generated || !phrases.Any(p => lines[i].Contains(p, StringComparison.OrdinalIgnoreCase))) continue;
+                    if (!NearRegisterRow(lines, i)) bad.Add($"{Path.GetFileName(file)}:{i + 1}: {lines[i].Trim()[..Math.Min(110, lines[i].Trim().Length)]}");
+                }
+            }
+            Check.True(bad.Count == 0, "a page says something is not modeled / not supported without a register row (U..) or unsupported-patterns.md beside it:\n  " + string.Join("\n  ", bad));
         });
 
         yield return ("Docs: save-format.md states the save version the code writes", () =>

@@ -238,6 +238,24 @@ public static class EffectListValidator
     private static AttackPhase PhaseOrImmediate(Registries reg, EffectData e) => reg.Effects.TryGet(e.Type, out _) ? reg.Effects.PhaseOf(e) : AttackPhase.Immediate;
 
     /// <param name="noPause">Null at the top of an effect list, where an effect may ask a player something. Inside a FlipCoins branch or a Reaction's `then` the engine cannot pause, and this says why: any effect there that can ask is an error.</param>
+    /// <summary>
+    /// A legacy `filter` that is read as Pokemon checks: every key must be a check the predicate registry knows about a Pokemon, and its value must be one that check accepts. (Unchecked, a key such as `category`
+    /// loaded fine and ended the game in an EngineFault when the card was played: register U14.)
+    /// </summary>
+    private static void ValidatePokemonFilter(Registries reg, IReadOnlyDictionary<string, string> filter, string path, List<string> errors)
+    {
+        foreach (var (key, value) in filter)
+        {
+            if (!PredicateChecks.IsKnown(reg, key))
+            {
+                var known = reg.Predicates.Names.Where(n => PredicateChecks.IsKnown(reg, n));
+                errors.Add($"{path}.filter: unknown key '{key}': a filter here checks the Pokemon, so it can only use {string.Join(", ", known)} (a card tag such as Ancient is not modeled yet; see docs/unsupported-patterns.md U13/U14)");
+                continue;
+            }
+            if (reg.Predicates.TryGet(key, out var check)) check.Validate?.Invoke(Predicate.Any(key, value), path + ".filter", errors);
+        }
+    }
+
     private static void Walk(Registries reg, IEnumerable<EffectData> effects, Dictionary<string, ResultProduct> visible, ISet<string> allIds, string where, List<string> errors, bool passive, bool inAttack, bool inReaction, string? noPause, string? reactionOn = null)
     {
         int i = 0;
@@ -257,6 +275,7 @@ public static class EffectListValidator
                 var unread = EffectFields.Unread(e);
                 if (unread.Count > 0) errors.Add($"{path}: {e.Type} does not read {string.Join(", ", unread.Select(f => $"`{f}`"))} (it takes {EffectFields.TakenBy(e.Type)}); the field would be ignored");
                 primitive.Validate?.Invoke(e, path, errors);
+                if (primitive.FilterIsPokemonChecks && e.Filter is { Count: > 0 } pokemonFilter) ValidatePokemonFilter(reg, pokemonFilter, path, errors);
                 if (primitive.Copies == CopyKind.Supporter)
                 {
                     if (inAttack) errors.Add($"{path}: CopySupporter copies a card's effect for a Trainer card or an Ability, not an attack");

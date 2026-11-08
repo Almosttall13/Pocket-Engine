@@ -167,10 +167,10 @@ out. `pool` is the number to divide, and `pool` goes with a `distribution`.)
 **Attach to a category** (Ultra Beast, Ancient, etc.) — **not available.** The
 draft proposed a `category` filter key; the engine has no concept of a card
 tag (the dataset's `special_tags`: `ancient`, `ultra_beasts`, `future`), and
-an unknown `filter` key on `AttachEnergy` currently loads and then faults when
-the card is played (open defect U14 in `unsupported-patterns.md`).
+an unknown `filter` key on `AttachEnergy`, `MoveEnergy` or `EnergyMultiplier` is
+refused when the card set loads (U14 in `unsupported-patterns.md`; it used to load and fault when the card was played).
  
-**Attach different types** (3 distinct energy types from discard): **not supported yet** (U13). The draft form below is kept only so the intent is clear; it is refused at load:
+**Attach different types** (3 distinct energy types from discard): **not supported yet** (U13). Professor Sada needs it; it is to be built after Milestone 3, together with the card tags it also needs (decision in `claude/m3-closure-plan.md` section 5b). The draft form below is kept only so the intent is clear; it is refused at load:
 ```json
 { "type": "AttachEnergy", "target": "self", "energyType": "any", "amount": 3, "distinctTypes": true, "source": "discardPile" }
 ```
@@ -338,6 +338,23 @@ resolution of `onHeads`, same as Misty's repeated attaches.
  
 ---
  
+## AttachEnergy and MoveEnergy, side by side (`distribution: "playerChoice"`)
+
+The two divided forms share a shape (a `pool` of units, one `distribute` choice among the Pokemon the target query matches) and a result (`id` reads the receiving Pokemon; `of: count` reads how many units). They differ in the following ways, each of which is pinned by `EnergyDistributionParityTests`:
+
+| | `AttachEnergy` | `MoveEnergy` |
+|---|---|---|
+| Where the Energy comes from | the Energy Zone: **new** Energy, so the board gains it. `source: "discardPile"` is refused at load (U23) | the source Pokemon: **moved**, so the board's total is unchanged |
+| What `pool` means | the number to divide, taken as written; may be a reference to an earlier result, so `0` is allowed and quietly does nothing (no question, no events) | a number of 1 or more, or `"all"`; clamped to the Energy that can be moved |
+| `amount` | refused with a `distribution` unless `"all"` (U19) | refused with a `distribution` unless `"all"` (U19) |
+| `each` | supported (every matching Pokemon gets `amount`) | refused (U12) |
+| Energy type | one named type, or `"any"` (the player names it) | one named type; `"all"` is expanded by the loader into one effect per type (Lunala) |
+| Events | one `EnergyAttached` per unit (a "whenever you attach" reaction sees each) | one `EnergyMoved` per receiving Pokemon, carrying `count` |
+| A single candidate | no question: it goes to that Pokemon | no question |
+| Protection from effects (`EffectImmunity`) | a protected *recipient* is skipped after the choice | protected *sources* are left out before the choice, and reported after it |
+
+The last row only matters for a Pokemon on the **other** side of the table (protection from an attack's effects never applies to your own Pokemon), and no card attaches or moves Energy there, so the two orders are not observable with a real card. It is recorded here so that a card that does will be written with that in mind.
+
 ## Cross-cutting: `id` / `ref`, replacing `$chosen`
  
 Any effect may carry `"id": "<name>"` to expose its resolved output for

@@ -605,11 +605,11 @@ Implemented and covered by tests (see `src/PocketEngine.Tests`; `--list` shows e
 - **Behaviour deliberately unchanged**: `Search`/`SearchRandom`/`ArrangeDeckTop` keep their pre-schema pausing and
   RNG use (migrating them changes seeded logs; §12.4). They still raise fully-formed `PendingChoice`s.
 - **One choice per primitive**: an effect needing two dependent choices must be authored as two effects linked by
-  `id`/`ref` (§11.3). The known cases (`EnergyDiscard`, `AttachEnergy` from the discard pile, `MoveEnergy`) are refused when the card loads (U03-U05 in `unsupported-patterns.md`); the runtime throws `NotSupportedException` as a backstop.
+  `id`/`ref` (§11.3). The known cases (`EnergyDiscard`, `AttachEnergy` from the discard pile, `MoveEnergy`, `MoveDamage` to a chosen destination) are refused when the card loads (U03-U05 and U25 in `unsupported-patterns.md`); the other primitives were audited for it in Milestone 3 (U06) and the runtime throws `NotSupportedException` as a backstop for any registered from outside.
 
 The Energy Discard Pile is modeled (`PlayerState.EnergyDiscard`; the `energyDiscard` zone yields `energy:discard:<player>:<type>`
 candidates), as are discard-pile recovery (`AttachEnergy.source: "discardPile"`) and `VariableDamage.per: { ref, of: "count" }`.
-`MoveEnergy.distribution: "playerChoice"` is modeled (Lunala), and an `id` on a distributed `AttachEnergy` or `MoveEnergy` records the Pokémon that received the Energy. Still not modeled: "attach N *different* types of Energy" (Professor Sada; U13, wanted by a real card, to be built) and card tags such as Ancient (U14). Everything an effect list cannot express is in `unsupported-patterns.md`.
+`MoveEnergy.distribution: "playerChoice"` is modeled (Lunala), and an `id` on a distributed `AttachEnergy` or `MoveEnergy` records the Pokémon that received the Energy. Still not modeled: "attach N *different* types of Energy" (Professor Sada; U13, wanted by a real card, to be built after Milestone 3) and card tags such as Ancient (an unknown `filter` key is refused at load, U14). What a read of an earlier result sees in every situation is `composition-matrix.md`. Everything an effect list cannot express is in `unsupported-patterns.md`.
 
 
 ---

@@ -131,6 +131,12 @@ public sealed class EffectPrimitive
     public bool SourceMayBeReference { get; init; }
 
     /// <summary>
+    /// True if this primitive reads its legacy `filter` map as checks about a Pokemon (AttachEnergy's recipients, MoveEnergy's sources, EnergyMultiplier's holders): each key becomes a Pokemon predicate when the effect runs.
+    /// The loader checks every key against the predicate registry, so a key it does not know (`"category"`) is refused at load instead of faulting the game when the card is played.
+    /// </summary>
+    public bool FilterIsPokemonChecks { get; init; }
+
+    /// <summary>
     /// What this primitive copies from another card, if it does ("use that attack as this attack", "use the effect of that Supporter"). Copying effects are never themselves on offer
     /// to be copied: a chain of copies has no end. <see cref="CopyKind.None"/> for every other primitive.
     /// </summary>
@@ -205,6 +211,9 @@ public sealed class EffectRegistry
             Primitives[primitive.Type] = primitive;
         }
     }
+
+    /// <summary>Every registered primitive (for audits: which ones produce results, which are described by EffectFields).</summary>
+    public IEnumerable<EffectPrimitive> All => Primitives.Values;
 
     public bool TryGet(string type, out EffectPrimitive primitive)
     {

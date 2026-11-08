@@ -81,11 +81,14 @@ internal static class BuiltInPrimitives
         yield return Plain("SearchRandom", CardEffects.SearchRandom, ValidateSearch, produces: ResultKinds.Count);
         yield return new EffectPrimitive
         {
-            Type = "AttachEnergy", Produces = ResultKinds.Targets | ResultKinds.Count, Execute = EnergyEffects.AttachEnergy,
+            Type = "AttachEnergy", FilterIsPokemonChecks = true, Produces = ResultKinds.Targets | ResultKinds.Count, Execute = EnergyEffects.AttachEnergy,
             Validate = (e, path, errors) =>
             {
                 // Without an `energyType` there is nothing to attach (the runtime quietly does nothing). A type, or a keyword: "any" lets whoever plays the card name the type.
                 if (e.EnergyType == null) errors.Add($"{path}: AttachEnergy needs an `energyType` (an Energy type such as \"fire\", or \"any\")");
+                // The divided form makes new Energy (from the Energy Zone); it never takes any out of the discard pile, so with `source: "discardPile"` the pile would stay full and the Energy would be created from nothing.
+                if (e.Distribution != null && e.Source == "discardPile")
+                    errors.Add($"{path}: a `distribution` attaches new Energy and does not take it out of the Energy Discard Pile (the pile would keep it): use `source: \"energyZone\"`, or drop the `distribution` to attach from the pile to one Pokemon");
             }, MayPause = true, AsksPlayer = PauseAnalysis.AttachEnergyAsks, CanResolve = EnergyEffects.AttachEnergyCanResolve, DependentChoices = PauseAnalysis.AttachEnergyDependentChoices,
         };
         yield return Plain("EnergyDiscard", EnergyEffects.EnergyDiscard, (e, path, errors) =>
@@ -147,7 +150,7 @@ internal static class BuiltInPrimitives
             // The runtime reads the canonical form only: a bare keyword or a reference would throw when the card is played.
             if (e.Target?.Spec == null) errors.Add($"{path}: Discard needs a canonical `target` ({{\"type\": \"self\"}} or {{\"query\": ..., \"selection\": ...}}, targeting-schema section 5), not a keyword or a reference");
         }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
-        yield return new EffectPrimitive { Type = "MoveEnergy", ValidatesOwnPool = true, Produces = ResultKinds.Targets | ResultKinds.Count, SourceMayBeReference = true, Execute = EnergyEffects.MoveEnergy, MayPause = true, AsksPlayer = PauseAnalysis.MoveEnergyAsks, DependentChoices = PauseAnalysis.MoveEnergyDependentChoices, Validate = ValidateMoveEnergy, CanResolve = EnergyEffects.MoveEnergyCanResolve };
+        yield return new EffectPrimitive { Type = "MoveEnergy", FilterIsPokemonChecks = true, ValidatesOwnPool = true, Produces = ResultKinds.Targets | ResultKinds.Count, SourceMayBeReference = true, Execute = EnergyEffects.MoveEnergy, MayPause = true, AsksPlayer = PauseAnalysis.MoveEnergyAsks, DependentChoices = PauseAnalysis.MoveEnergyDependentChoices, Validate = ValidateMoveEnergy, CanResolve = EnergyEffects.MoveEnergyCanResolve };
         yield return Plain("AttachTool", CardEffects.AttachTool, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
         yield return new EffectPrimitive
         {
@@ -175,7 +178,7 @@ internal static class BuiltInPrimitives
         };
         yield return new EffectPrimitive
         {
-            Type = "EnergyMultiplier", Produces = ResultKinds.None,
+            Type = "EnergyMultiplier", FilterIsPokemonChecks = true, Produces = ResultKinds.None,
             // Read live by EnergyAccounting whenever a cost is paid; there is nothing to "run".
             Execute = (_, e) => throw new InvalidOperationException("EnergyMultiplier is passive-only and is never executed"),
             PassiveOnly = true,
@@ -190,7 +193,17 @@ internal static class BuiltInPrimitives
         yield return Plain("ReduceDamage", InterceptEffects.ReduceDamage, InterceptEffects.ValidateReduceDamage, produces: ResultKinds.None, answersEvents: InterceptEffects.ReduceDamageEvents);
         yield return Plain("SurviveKnockout", InterceptEffects.SurviveKnockout, InterceptEffects.ValidateSurviveKnockout, produces: ResultKinds.None, answersEvents: InterceptEffects.SurviveKnockoutEvents);
         yield return Plain("KnockoutPoints", InterceptEffects.KnockoutPoints, InterceptEffects.ValidateKnockoutPoints, produces: ResultKinds.None, answersEvents: InterceptEffects.KnockoutPointsEvents);
-        yield return Plain("Switch", FlowEffects.Switch, mayPause: true, asks: _ => true, produces: ResultKinds.Targets);
+        yield return Plain("Switch", FlowEffects.Switch, (e, path, errors) =>
+        {
+            // `target` names whose Active is switched out; the replacement comes from THAT player's Bench. A `destination` query that reads the other player's Bench loaded fine and ended in an
+            // EngineFault when the card was played ("the target is not on the Bench"): found by the Milestone 3 probes (register U24).
+            if (e.Destination?.Spec is QueryTarget { Query.Owner: "self" or "opponent" } replacement)
+            {
+                var side = EffectTargets.SideOf(e.Target, "self");
+                if (replacement.Query.Owner != side)
+                    errors.Add($"{path}.destination: the replacement comes from the Bench of the player whose Active is switched ({side}), but this query reads the {replacement.Query.Owner}'s Bench: set its `owner` to \"{side}\"");
+            }
+        }, mayPause: true, asks: _ => true, produces: ResultKinds.Targets);
         // A reveal is settled before any damage is dealt: Honey Rush shows its Sweet Honey first, even when its damage then knocks the Defending Pokemon out.
         yield return new() { Type = "RevealHand", Execute = InformationEffects.RevealHand, Produces = ResultKinds.None, PhaseOf = _ => AttackPhase.PreDamage, Validate = (e, path, errors) => errors.AddRange(FilterVocabulary.Problems(e.Filter, path)) };
         yield return Plain("LookAtDeck", InformationEffects.LookAtDeck, ValidateLookAtDeck, mayPause: true, asks: e => e.Take != null, produces: ResultKinds.None);

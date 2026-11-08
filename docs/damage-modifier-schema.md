@@ -249,7 +249,7 @@ the same list may reference its resolved target via
 way) or, in principle, a count via `{"ref": "<name>", "of": "count"}`
 (the energy-sacrifice pattern: discard N as a cost, then scale a
 `VariableDamage` by how many). `DamageModifier` doesn't use `ref` itself
-(its `target` is always its own selector) — and as of this round,
-`VariableDamage.per` doesn't actually accept a `ref` yet either, only
-`{subject, count}` (see `targeting-schema.md` §20's implementation-status
-list); the sacrifice pattern is documented but not yet wired end to end.
+(its `target` is always its own selector). `VariableDamage.per` does accept
+`{ "ref": "<name>", "of": "count" }` (and `{subject, count}`), so the sacrifice
+pattern works end to end; what a read of it sees when the producer was
+skipped is in `composition-matrix.md` (the `per` row).

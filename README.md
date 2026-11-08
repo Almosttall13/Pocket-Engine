@@ -92,7 +92,7 @@ schemas/card.schema.json  JSON Schema (draft 2020-12) for a card set file; gener
 docs/                    the rules (Game-Rules.md) and the contracts: architecture.md, effect-contract.md, refusal-contract.md, save-format.md,
                          continuations.md, hardening.md, targeting-schema.md (and targeting-migration.md), authoring-cards-and-effects.md,
                          agents-and-replay.md (the action boundary, `TryPerformAction`, the action JSON format, recording and replay, agents), card-pool-survey.md, reviewing-cards.md (the review ledger and the `ReviewCards` tool), information-and-board-effects.md, and one schema per effect family (damage-modifier-schema.md,
-                         energy-manipulation-schema.md, coin-flip-schema.md, denial-schema.md, reaction-schema.md, unsupported-patterns.md: what an effect list cannot express). DocsTests checks the facts
+                         energy-manipulation-schema.md, coin-flip-schema.md, denial-schema.md, reaction-schema.md, unsupported-patterns.md: what an effect list cannot express, composition-matrix.md: what every read of an earlier result sees, generated and run by CompositionMatrixTests, effect-descriptor-direction.md: how per-primitive facts are kept and where they should converge). DocsTests checks the facts
                          these pages repeat from the code (the pause table, the save version, the parts table)
 
 src/
@@ -267,8 +267,9 @@ of this milestone; it is a separate concern and is recorded as unsupported.
 Not required for this milestone: the unified effect-descriptor refactor, further reduction of duplicated primitive metadata,
 and nested continuation.
 
-Decisions already made: `AttachEnergy.distinctTypes` is unsupported unless a real card needs it; `MoveEnergy` supports
-`distribution: "playerChoice"` only.
+Decisions already made: `MoveEnergy` supports `distribution: "playerChoice"` only; nested continuation is out of scope.
+"Attach N different types of Energy" (Professor Sada) is wanted by a real card and is tracked in the register as U13; it is a known gap that is
+built after this milestone closes, once the hazard it exposed (U14) is refused at load.
 
 ## Architectural boundary
 
