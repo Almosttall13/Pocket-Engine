@@ -1,0 +1,35 @@
+diff --git a/tools/survey/survey.py b/tools/survey/survey.py
+--- a/tools/survey/survey.py
++++ b/tools/survey/survey.py
+@@ -9,9 +9,11 @@
+ Unshipped texts are put in the FIRST gap whose pattern matches (GAPS below; edit it when a gap closes). Texts no pattern matches are
+ "unclassified": they are listed, not counted as unsupported. "Not shipped" means "not in the repo", never "unsupported".
+ """
+-import argparse, collections, glob, json, os, re, sys, urllib.request
++import argparse, collections, glob, hashlib, json, os, re, sys, urllib.request
+ 
+ URL = "https://raw.githubusercontent.com/chase-mew/pokemon-tcg-pocket-cards/main/data/v5/cards.gameplay.no-image.json"
++# Round 3 pin (2026-11-08): the survey's numbers are for this exact file. A different hash prints a warning (the data may have changed; re-read the counts).
++PINNED_SHA256 = "9979040f62d16cdc4e0cf435fea31f39e7c809136c86f16b86e60cf2ee8fbc54"
+ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ 
+ # (gap, pattern) - first match wins. Order: the gaps the engine still has, then families it now covers (kept so the report can say how many
+@@ -113,10 +115,14 @@
+ 
+ def load(path):
+     if path:
+-        return json.load(open(path, encoding="utf-8"))
+-    with urllib.request.urlopen(URL, timeout=120) as r:
+-        return json.load(r)
+-
++        raw = open(path, "rb").read()
++    else:
++        with urllib.request.urlopen(URL, timeout=120) as r:
++            raw = r.read()
++    got = hashlib.sha256(raw).hexdigest()
++    if got != PINNED_SHA256:
++        print(f"note: the dataset is not the pinned file (sha256 {got[:12]}..., pinned {PINNED_SHA256[:12]}...); counts may differ from the plan", file=sys.stderr)
++    return json.loads(raw.decode("utf-8"))
+ 
+ def main():
+     ap = argparse.ArgumentParser()
