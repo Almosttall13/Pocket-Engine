@@ -164,13 +164,10 @@ out. `pool` is the number to divide, and `pool` goes with a `distribution`.)
  
 **Attach to a Pokémon of a type**: `target: "chooseOwn", "filter": { "type": "psychic" }`.
  
-**Attach to a category** (Ultra Beast, Ancient, etc.) — **not available.** The
-draft proposed a `category` filter key; the engine has no concept of a card
-tag (the dataset's `special_tags`: `ancient`, `ultra_beasts`, `future`), and
-an unknown `filter` key on `AttachEnergy`, `MoveEnergy` or `EnergyMultiplier` is
-refused when the card set loads (U14 in `unsupported-patterns.md`; it used to load and fault when the card was played).
- 
-**Attach different types** (3 distinct energy types from discard): **not supported yet** (U13). Professor Sada needs it; it is to be built after Milestone 3, together with the card tags it also needs (decision in `claude/m3-closure-plan.md` section 5b). The draft form below is kept only so the intent is clear; it is refused at load:
+**Attach to a category** (Ultra Beast, Ancient, etc.): `"filter": { "tag": "ancient" }` (a list means any), or the `tag` check in a query. A card carries its tags in a `tags` list (`data/vocabulary/tags.json`: `ancient`, `future`, `ultra_beasts`, `dual_type`; see "Card tags" in `authoring-cards-and-effects.md`). The draft's `category` key does not exist: an unknown `filter` key on `AttachEnergy`, `MoveEnergy` or `EnergyMultiplier` is
+refused when the card set loads (U14 in `unsupported-patterns.md`; it used to load and fault when the card was played), and so is a tag outside the vocabulary.
+
+**Attach different types** (3 distinct energy types from discard): **not supported yet** (U13). Professor Sada needs it; it is to be built after Milestone 3 (decision in `claude/m3-closure-plan.md` section 5b; the card tags it needs are built, Set Coverage Round 3 gap G1). The draft form below is kept only so the intent is clear; it is refused at load:
 ```json
 { "type": "AttachEnergy", "target": "self", "energyType": "any", "amount": 3, "distinctTypes": true, "source": "discardPile" }
 ```

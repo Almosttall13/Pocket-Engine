@@ -29,9 +29,10 @@ public sealed class CardDatabase
 
     public CardDatabase(Registries? registries = null) => Registries = registries ?? new Registries();
 
-    public static CardDatabase FromFiles(IEnumerable<string> paths)
+    public static CardDatabase FromFiles(IEnumerable<string> paths, TagVocabulary? tags = null)
     {
         var db = new CardDatabase();
+        if (tags != null) db.Registries.Tags = tags;
         foreach (var path in paths) db.LoadSetFile(path);
         db.ValidateEvolutionLinks(); // a whole database is loaded from here, so every evolution's base must be in it
         return db;
@@ -136,12 +137,12 @@ public sealed class CardDatabase
     /// </summary>
     private void ValidateTargeting(CardDefinition card)
     {
-        if (card.Trainer != null) ValidateTrainer(card);
+        if (card.Trainer != null) { ValidateTrainer(card); ValidatePlayAsPokemon(card); } // a Fossil's Pokemon side is checked like any Pokemon (it was never reached before: the Pokemon-only return below came first)
         if (card.Pokemon == null) return;
         foreach (var attack in card.Pokemon.Attacks) { EffectListValidator.ValidateOrThrow(Registries, $"{card.Key}/{attack.Id}", attack.Effects, inAttack: true); ValidateAlternateCosts(card.Key, attack); }
         foreach (var ability in card.Pokemon.Abilities) ValidateAbility($"{card.Key}/{ability.Id}", ability);
         ValidatePokemonStrings(card.Key, card.Pokemon);
-        ValidatePlayAsPokemon(card);
+        ValidateTags(card.Key, card.Pokemon);
     }
 
     /// <summary>
@@ -178,6 +179,19 @@ public sealed class CardDatabase
     /// (a free attack), never `[null]` or `[""]`. A blank string would load and then quietly never match anything: a "free" attack that
     /// still cannot be paid, or a weakness no type triggers. Checked for every Pokemon, including a Trainer's `playAsPokemon`.
     /// </summary>
+    /// <summary>A tag must be one of the vocabulary's names and listed once: a misspelt tag would load and then never match, so it is refused here with the allowed names.</summary>
+    private void ValidateTags(string key, PokemonDefinition mon)
+    {
+        if (mon.Tags == null) return;
+        var errors = new List<string>();
+        var vocabulary = Registries.Tags;
+        if (mon.Tags.Count == 0) errors.Add($"{key}: `tags` is empty; omit it for a card with no tags");
+        foreach (var tag in mon.Tags)
+            if (!vocabulary.IsKnown(tag)) errors.Add($"{key}: unknown tag '{tag}' (the tags in data/vocabulary/tags.json are: {string.Join(", ", vocabulary.Names)}; add it there to prototype a new one)");
+        foreach (var dup in mon.Tags.GroupBy(t => t).Where(g => g.Count() > 1)) errors.Add($"{key}: tag '{dup.Key}' is listed twice");
+        if (errors.Count > 0) throw new InvalidDataException("Card has invalid tags:\n  " + string.Join("\n  ", errors));
+    }
+
     private static void ValidatePokemonStrings(string key, PokemonDefinition mon)
     {
         var errors = new List<string>();
@@ -222,6 +236,7 @@ public sealed class CardDatabase
         if (card.Trainer!.Kind != TrainerKind.Item) throw new InvalidDataException($"Card '{card.Key}': only an item can be played as a Pokemon (kind is '{card.Trainer.Kind.Wire()}')");
         if (mon.Hp <= 0) throw new InvalidDataException($"Card '{card.Key}': playAsPokemon needs a positive `hp`");
         ValidatePokemonStrings(card.Key, mon);
+        ValidateTags(card.Key, mon);
         foreach (var attack in mon.Attacks) { EffectListValidator.ValidateOrThrow(Registries, $"{card.Key}/{attack.Id}", attack.Effects, inAttack: true); ValidateAlternateCosts(card.Key, attack); }
         foreach (var ability in mon.Abilities) ValidateAbility($"{card.Key}/{ability.Id}", ability);
     }
@@ -240,7 +255,15 @@ public sealed class CardDatabase
     public static CardDatabase FromDirectory(string directory, Unreleased include = Unreleased.None) =>
         FromFiles(Directory.GetFiles(directory, "*.json", SearchOption.AllDirectories)
             .Where(p => IsIncluded(Path.GetRelativePath(directory, p), include))
-            .OrderBy(p => p, StringComparer.Ordinal));
+            .OrderBy(p => p, StringComparer.Ordinal), SiblingTagVocabulary(directory));
+
+    /// <summary>data/cards -> data/vocabulary/tags.json: the vocabulary that sits next to a directory of cards, so a new tag is a data change. Null when there is none (the embedded default is used).</summary>
+    private static TagVocabulary? SiblingTagVocabulary(string cardsDirectory)
+    {
+        var parent = Directory.GetParent(Path.GetFullPath(cardsDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))?.FullName;
+        var file = parent == null ? null : Path.Combine(parent, "vocabulary", "tags.json");
+        return file != null && File.Exists(file) ? TagVocabulary.FromFile(file) : null;
+    }
 
     private static bool IsIncluded(string relativePath, Unreleased include)
     {

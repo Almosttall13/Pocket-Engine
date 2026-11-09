@@ -13,6 +13,7 @@
         "types": [
           "grass"
         ],
+        "tags": [ "ultra_beasts" ],
         "weakness": "fire",
         "retreatCost": 1,
         "attacks": [

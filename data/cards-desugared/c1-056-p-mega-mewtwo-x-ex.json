@@ -14,6 +14,9 @@
           "psychic",
           "fighting"
         ],
+        "tags": [
+          "dual_type"
+        ],
         "weakness": "darkness",
         "retreatCost": 2,
         "attacks": [

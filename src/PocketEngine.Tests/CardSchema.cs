@@ -54,6 +54,7 @@ public static class CardSchema
             ["additionalProperties"] = false,
         };
         effect["properties"]!["type"] = new JsonObject { ["type"] = "string", ["enum"] = effectTypes };
+        var tagNames = new JsonArray(TagVocabulary.Default.Names.Select(t => (JsonNode)JsonValue.Create(t)!).ToArray());
         var condition = new JsonObject { ["type"] = "object", ["properties"] = PropertiesOf(typeof(EffectCondition)), ["additionalProperties"] = false };
 
         var root = J("""
@@ -96,6 +97,7 @@ public static class CardSchema
                 "evolvesFrom": { "type": ["string", "null"] },
                 "hp": { "type": "integer", "minimum": 1 },
                 "types": { "type": "array", "items": { "type": "string" } },
+                "tags": { "type": "array", "minItems": 1, "items": { "type": "string" } },
                 "weakness": { "type": ["string", "null"] },
                 "retreatCost": { "type": "integer", "minimum": 0 },
                 "knockoutPoints": { "type": "integer", "minimum": 1 },
@@ -157,6 +159,7 @@ public static class CardSchema
         """);
         root["$defs"]!["effect"] = effect;
         root["$defs"]!["condition"] = condition;
+        root["$defs"]!["pokemon"]!["properties"]!["tags"]!["items"] = new JsonObject { ["enum"] = tagNames }; // data/vocabulary/tags.json: a tag outside it is refused at load, so the schema says so
         return root;
     }
 

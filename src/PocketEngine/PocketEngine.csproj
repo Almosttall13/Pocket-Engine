@@ -7,6 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The tag vocabulary is data (data/vocabulary/tags.json); the build embeds it as the default for cards loaded one file at a time. -->
+    <EmbeddedResource Include="..\..\data\vocabulary\tags.json" LogicalName="PocketEngine.tags.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The test project exercises internal rules classes (Legality, ActionGenerator) directly. -->
     <InternalsVisibleTo Include="PocketEngine.Tests" />
   </ItemGroup>

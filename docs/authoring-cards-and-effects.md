@@ -310,7 +310,7 @@ to special-case "what if there's only one."
 ## 5. `filter` vs `condition` — the distinction that matters
 
 These two get confused constantly because they use the *same* predicate
-vocabulary (`type`, `stage`, `category`, `isEx`, `toolAttached`, energy
+vocabulary (`type`, `stage`, `category`, `isEx`, `tag`, `toolAttached`, energy
 counts, etc.) — the difference is **structural**, not about which checks
 are available:
 
@@ -841,6 +841,19 @@ the Pokémon's own attack effects, or anything already applied. Use `opponentNex
 `instant` is rejected for a prevention (it used to silently become `thisTurn`), and so is a duration written in
 `direction`. Every effect that acts on a Pokémon gets this for free by resolving its target the standard way -
 see `docs/effect-contract.md`.
+
+### Card tags (`tags`) and the `tag` check
+
+Some cards belong to a group that other cards talk about: "your Ancient Pokémon", "an Ultra Beast", "a Future Pokémon". A Pokémon card says which groups it is in with a `tags` list on its `pokemon` block (or on a Fossil's `playAsPokemon`):
+
+```json
+"pokemon": { "stage": "basic", "hp": 70, "types": ["grass"], "tags": ["ultra_beasts"], "weakness": "fire", ... }
+```
+
+* **A tag has no rules of its own.** It means something only because an effect reads it, with the `tag` check, which works like any Pokémon check (§5): as a `condition` (`{ "subject": "self", "check": "tag", "value": "ancient" }`, also in `appliesWhen`), or as a query filter (`"filters": [ { "check": "tag", "value": ["future"] } ]`). A list means any of them.
+* **The tags are a closed list kept as data**, in `data/vocabulary/tags.json` (`ancient`, `future`, `ultra_beasts`, `dual_type`: the public dataset's `special_tags` names). A tag that is not in the list is refused when the card loads, and so is a `tag` check that names one, with the allowed names in the message; so is an empty list or a repeated tag.
+* **To prototype a card with a new tag, add the tag to that file.** No code change is needed. Cards loaded from `data/cards` read the file next to them; a card file loaded on its own (a test) uses the copy embedded in the build, so a prototype in a test needs the build to be redone once.
+* **Tag a card the way the dataset does.** `ReviewCards check` compares a card's `tags` with the dataset's `special_tags` (the reference copy keeps them), and a test does the same for every card in `data/cards`. A missing tag is an error because an effect that reads it would not see the card. An untagged card has no `tags` member at all.
 
 ### Fossils (Trainers played as Pokémon)
 

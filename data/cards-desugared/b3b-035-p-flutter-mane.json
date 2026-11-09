@@ -13,6 +13,9 @@
         "types": [
           "psychic"
         ],
+        "tags": [
+          "ancient"
+        ],
         "weakness": "metal",
         "retreatCost": 1,
         "attacks": [

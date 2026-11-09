@@ -50,6 +50,10 @@ public static class Checks
             var weak = S(reference["weakness"]); weak = weak == null || weak == "none" ? null : weak.ToLowerInvariant();
             Same("weakness", S(mon["weakness"]), weak);
             Same("retreatCost", (int?)mon["retreatCost"] ?? 0, (int?)reference["retreat"] ?? 0);
+            // Card tags: the dataset's `special_tags` (ancient, future, ultra_beasts, dual_type) must be the card file's `tags`, in any order. A missing tag is an error: an effect that reads it would not see this card.
+            var refTags = (reference["special_tags"] as JsonArray)?.Select(S).Where(t => t != null).Select(t => t!).OrderBy(t => t, StringComparer.Ordinal).ToList() ?? new();
+            var cardTags = (mon["tags"] as JsonArray)?.Select(S).Where(t => t != null).Select(t => t!).OrderBy(t => t, StringComparer.Ordinal).ToList() ?? new();
+            if (!cardTags.SequenceEqual(refTags)) Error("tags", $"the card file says [{string.Join(", ", cardTags)}], the reference says [{string.Join(", ", refTags)}]");
             Same("knockoutPoints", (int?)mon["knockoutPoints"] ?? 1, (int?)reference["points"] ?? 1);
 
             var attacks = (mon["attacks"] as JsonArray)?.ToList() ?? new();

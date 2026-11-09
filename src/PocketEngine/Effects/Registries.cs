@@ -12,6 +12,9 @@ public sealed class Registries
     public PredicateRegistry Predicates { get; }
     public EffectRegistry Effects { get; }
 
+    /// <summary>The card tags a Pokemon may carry (data/vocabulary/tags.json). Replaced by <see cref="CardDatabase.FromDirectory"/> when a vocabulary file sits next to the cards.</summary>
+    public TagVocabulary Tags { get; set; } = TagVocabulary.Default;
+
     public Registries()
     {
         Denials = new DenialRegistry();

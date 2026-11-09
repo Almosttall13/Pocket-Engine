@@ -1630,10 +1630,9 @@
       "by": "DJP"
     },
     "A3a-007": {
-      "hash": "511fffd4c53d1393",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "f64fb3b9bc9d3db1",
+      "reviewed": "2026-11-09",
+      "by": "DJP"
     },
     "A4-119": {
       "hash": "9e87f139558332b7",
@@ -1761,8 +1760,8 @@
       "note": "released before the ledger existed"
     },
     "B3B-035": {
-      "hash": "f0951b74649fe3b8",
-      "reviewed": "2026-11-02",
+      "hash": "5f1433283eb7d0dc",
+      "reviewed": "2026-11-09",
       "by": "DJP"
     },
     "B3B-069": {
@@ -1835,8 +1834,8 @@
       "by": "DJP"
     },
     "C1-042": {
-      "hash": "c94dac972f78bcae",
-      "reviewed": "2026-11-02",
+      "hash": "778b198e5b6e21f3",
+      "reviewed": "2026-11-09",
       "by": "DJP"
     },
     "C1-043": {
@@ -1865,8 +1864,8 @@
       "by": "DJP"
     },
     "C1-056": {
-      "hash": "d6798c31a8dd1259",
-      "reviewed": "2026-11-02",
+      "hash": "9888aa01bf5c9952",
+      "reviewed": "2026-11-09",
       "by": "DJP"
     },
     "C1-057": {

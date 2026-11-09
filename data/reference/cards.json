@@ -6805,6 +6805,14 @@
       "subtype": "Item",
       "card_text": "Heal 10 damage and remove a random Special Condition from your Active Pokémon."
     },
+    "a3-144": {
+      "id": "a3-144",
+      "name": "Rare Candy",
+      "set_code": "a3",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Choose 1 of your Basic Pokémon in play. If you have a Stage 2 card in your hand that evolves from that Pokémon, put that card onto the Basic Pokémon to evolve it, skipping the Stage 1. You can't use this card during your first turn or on a Basic Pokémon that was put into play this turn."
+    },
     "a3-146": {
       "id": "a3-146",
       "name": "Poison Barb",
@@ -6812,6 +6820,14 @@
       "type": "Trainer",
       "subtype": "Tool",
       "card_text": "If the Pokémon this card is attached to is your Active Pokémon and is damaged by an attack from your opponent's Pokémon, the Attacking Pokémon is now Poisoned."
+    },
+    "a3-155": {
+      "id": "a3-155",
+      "name": "Lillie",
+      "set_code": "a3",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Heal 60 damage from 1 of your Stage 2 Pokemon."
     },
     "a3a-007": {
       "id": "a3a-007",
@@ -6826,6 +6842,9 @@
       "points": 1,
       "ex": false,
       "mega": false,
+      "special_tags": [
+        "ultra_beasts"
+      ],
       "attacks": [
         {
           "name": "Jump Blues",
@@ -6990,6 +7009,32 @@
         }
       ]
     },
+    "a4a-020": {
+      "id": "a4a-020",
+      "name": "Suicune ex",
+      "set_code": "a4a",
+      "type": "Pokémon",
+      "subtype": "Water",
+      "stage": "Basic",
+      "health": 140,
+      "retreat": 2,
+      "weakness": "Lightning",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "ability": {
+        "name": "Legendary Pulse",
+        "effect": "At the end of your turn, if this Pokémon is in the Active Spot, draw a card."
+      },
+      "attacks": [
+        {
+          "name": "Crystal Waltz",
+          "cost": "WW",
+          "damage": 20,
+          "effect": "This attack does 20 damage for each Benched Pokémon (both yours and your opponent's)."
+        }
+      ]
+    },
     "a4a-068": {
       "id": "a4a-068",
       "name": "Memory Light",
@@ -7027,6 +7072,22 @@
       "type": "Trainer",
       "subtype": "Item",
       "card_text": "Attach a [ R ] Energy from your discard pile to your Active [ R ] Pokémon."
+    },
+    "b1-223": {
+      "id": "b1-223",
+      "name": "May",
+      "set_code": "b1",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Put 2 random Pokémon from your deck into your hand. For each Pokémon you put into your hand in this way, choose a Pokémon to shuffle from your hand into your deck."
+    },
+    "b1-226": {
+      "id": "b1-226",
+      "name": "Lisia",
+      "set_code": "b1",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Put 2 random Basic Pokémon with 50 HP or less from your deck into your hand."
     },
     "b1a-030": {
       "id": "b1a-030",
@@ -7072,6 +7133,36 @@
           "effect": "Move all [P] Energy from this Pokémon to 1 of your Benched Pokémon."
         }
       ]
+    },
+    "b1a-055": {
+      "id": "b1a-055",
+      "name": "Ditto",
+      "set_code": "b1a",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Copy a Friend",
+          "cost": "C",
+          "damage": null,
+          "effect": "Choose 1 of your Benched Pokémon's attacks, except any Pokémon ex, and use it as this attack. If this Pokémon doesn't have the necessary Energy to use that attack, this attack does nothing."
+        }
+      ]
+    },
+    "b1a-067": {
+      "id": "b1a-067",
+      "name": "Quick-Grow Extract",
+      "set_code": "b1a",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Choose 1 of your [ G ] Pokémon in play. Put a random [ G ] Pokémon from your deck that evolves from that Pokémon onto that Pokémon to evolve it. You can't use this card during your first turn or on a Pokémon that was put into play this turn."
     },
     "b2-029": {
       "id": "b2-029",
@@ -7330,6 +7421,14 @@
       "subtype": "Stadium",
       "card_text": "Once during each player's turn, that player may put a random Basic [ G ] Pokémon from their deck into their hand."
     },
+    "b3-154": {
+      "id": "b3-154",
+      "name": "Arena of Antiquity",
+      "set_code": "b3",
+      "type": "Trainer",
+      "subtype": "Stadium",
+      "card_text": "Attacks used by each [ F ] Pokémon in play (both yours and your opponent's) do +20 damage to the opponent's Active Pokémon ex."
+    },
     "b3a-074": {
       "id": "b3a-074",
       "name": "Area Zero",
@@ -7338,6 +7437,31 @@
       "subtype": "Stadium",
       "card_text": "Once during each player's turn, that player may shuffle a Basic Pokémon from their hand into their deck. If they do, they draw a card."
     },
+    "b3b-035": {
+      "id": "b3b-035",
+      "name": "Flutter Mane",
+      "set_code": "b3b",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 80,
+      "retreat": 1,
+      "weakness": "Metal",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ancient"
+      ],
+      "attacks": [
+        {
+          "name": "Hexing Flight",
+          "cost": "PC",
+          "damage": 90,
+          "effect": "If this Pokémon didn't move from the Bench to the Active Spot this turn, this attack does nothing."
+        }
+      ]
+    },
     "b3b-069": {
       "id": "b3b-069",
       "name": "Kid's Room",
@@ -7345,6 +7469,36 @@
       "type": "Trainer",
       "subtype": "Stadium",
       "card_text": "Once during each player's turn, that player may choose a card in their hand and switch it with a random Pokémon Tool card in their deck."
+    },
+    "b4-074": {
+      "id": "b4-074",
+      "name": "Wynaut",
+      "set_code": "b4",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 30,
+      "retreat": 0,
+      "weakness": "none",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Stompy Jammer",
+          "cost": "0",
+          "damage": 10,
+          "effect": "During your opponent's next turn, attacks used by the Defending Pokémon cost 1 [C] more."
+        }
+      ]
+    },
+    "b4-153": {
+      "id": "b4-153",
+      "name": "Wally",
+      "set_code": "b4",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Take a [ C ] Energy from your Energy Zone and attach it to 1 of your Stage 2 Pokémon."
     },
     "b4-154": {
       "id": "b4-154",
@@ -8336,6 +8490,9 @@
       "points": 3,
       "ex": true,
       "mega": true,
+      "special_tags": [
+        "dual_type"
+      ],
       "attacks": [
         {
           "name": "Splash of Darkness",
@@ -8661,6 +8818,9 @@
       "points": 3,
       "ex": true,
       "mega": true,
+      "special_tags": [
+        "dual_type"
+      ],
       "attacks": [
         {
           "name": "Dual Impact",

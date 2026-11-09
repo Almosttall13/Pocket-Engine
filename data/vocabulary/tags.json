@@ -1,0 +1,9 @@
+{
+  "note": "The card tags a Pokemon card may carry in its `tags` list, and what each means. A card with a tag not listed here is refused at load. To prototype a card with a new tag, add it here: no code change is needed (a build embeds this file as the default; when a directory of cards is loaded from data/cards, the file next to it, data/vocabulary/tags.json, is read instead). The names are the public dataset's `special_tags` values, so the review tool can compare them.",
+  "tags": [
+    { "name": "ancient",      "text": "An Ancient Pokemon (Great Tusk, Roaring Moon, ...)." },
+    { "name": "future",       "text": "A Future Pokemon (Iron Treads, Iron Valiant, ...)." },
+    { "name": "ultra_beasts", "text": "An Ultra Beast (Nihilego, Celesteela, ...). The dataset's own plural is kept." },
+    { "name": "dual_type",    "text": "A Pokemon with two types (Mega ex of Dual Fusion)." }
+  ]
+}

@@ -66,7 +66,7 @@ declared unsupported; **D2** `MoveEnergy` supports `distribution: "playerChoice"
 The full public dataset (3,377 prints, 921 unique effect texts) has one text that needs it: **Professor Sada** (b3a-072), "Attach 3 different types of Energy from your
 discard pile to your Ancient Pokémon in any way you like." Building it is more than one field, and the parts should be built in this order:
 
-1. **Card tags.** The dataset marks cards with `special_tags` (`ancient` 17 prints, `ultra_beasts` 36, `future` 17); the engine has no concept of a card tag, so "your Ancient Pokémon" cannot be written. The same tag serves the Ancient Booster Energy Capsule (+40 HP) and the Ultra Beast cards (Lusamine). Until it exists, a `category` filter is refused at load (U14, fixed).
+1. **Card tags: built (Set Coverage - Round 3, G1).** The dataset marks cards with `special_tags` (`ancient` 17 prints, `ultra_beasts` 36, `future` 17, `dual_type` 2). A Pokémon card now carries `tags` from `data/vocabulary/tags.json`, and the `tag` check reads them (a condition or a query filter), so "your Ancient Pokémon" can be written; see "Card tags" in `authoring-cards-and-effects.md`. A `category` filter is still refused at load (U14).
 2. **A pool with one Energy per type.** The player chooses which types (when the pile holds more than three) and then which Pokémon gets each Energy. That is two dependent choices, so it is either one new kind of choice or a loader expansion into several effects like Lunala's (`ExpandMoveAllEnergy`), and the pause table needs a row for it.
 3. **A name other than `distinctTypes`**, which already means a player measure (Rising Star).
 

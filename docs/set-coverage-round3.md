@@ -22,11 +22,13 @@ This page says what the engine can and cannot write today for the 143 prints of 
 
 ## The gaps
 
+*Status 2026-11-08: G1 (card tags) is built. The probes for Celesteela, Beast Wall, Beastite, Iron Valiant, both Booster Energy Capsules and Professor Turo now load; Lusamine waits for G8, Sada for G2. The dataset does carry `special_tags` (only on tagged prints, which the first read of its fields missed).*
+
 Sizes are a first guess from the refusal message and the code area it would touch: **S** under half a day, **M** about a day, **L** several days. Every gap that is built also gets the full contract (load check, field row, pause entry, result kind, matrix cells, register row, authoring guide).
 
 | # | Gap | Cards blocked | What the loader says | Size |
 |---|---|---|---|---|
-| G1 | **Card tags** (`ancient`, `ultra beast`, `future`): a `tag` condition check and a `tag` filter key | **9**: Celesteela, Beast Wall, Beastite, Lusamine, Iron Valiant, Ancient Booster Energy Capsule, Future Booster Energy Capsule, Professor Sada, Professor Turo | `unknown condition check 'tag'`, `unknown filter check 'tag'` | M |
+| G1 | **Card tags** (`ancient`, `future`, `ultra_beasts`, `dual_type`): a `tag` condition check and a `tag` filter key. **Built 2026-11-08** (probes now load; Sada still needs G2) | **9**: Celesteela, Beast Wall, Beastite, Lusamine, Iron Valiant, Ancient Booster Energy Capsule, Future Booster Energy Capsule, Professor Sada, Professor Turo | `unknown condition check 'tag'`, `unknown filter check 'tag'` | M |
 | G2 | **Sada**: "3 different types of Energy from the discard pile, in any way you like" | 1 (Sada; also needs G1) | `distinctTypes` is not a field (U13) | **L** (see below) |
 | G3 | **Knock Out** an opponent's Pokemon as an effect | 2: Bewear, Raging Bolt | `unknown effect type 'KnockOut'` | M (it must go through the normal Knock Out flow: points, promotion, reactions) |
 | G4 | **More Denial kinds**: healing (global, passive), Tool cards, Stadium cards | 2: Claydol (healing); Flutter Mane ex (Tool, Stadium; its Item and Supporter parts already load) | `unknown denial kind 'healing'`, `'tool'`, `'stadium'` | S to M |

@@ -317,6 +317,10 @@ public sealed class PokemonDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? KnockoutPoints { get; init; }
 
+    /// <summary>Card tags from data/vocabulary/tags.json ("ancient", "future", "ultra_beasts", "dual_type"); read by the `tag` check. Omitted for nearly every card, and then not part of the card's content hash.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? Tags { get; init; }
+
     /// <summary>False for a Pokemon that can never retreat regardless of Energy (a Fossil: "This card can't retreat"). Enforced by Retreat and legal-action generation.</summary>
     public bool CanRetreat { get; init; } = true;
     public List<AttackDefinition> Attacks { get; init; } = new();

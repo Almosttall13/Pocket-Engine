@@ -25,7 +25,7 @@ public static class Reference
     public static JsonObject Trim(JsonNode card)
     {
         var o = new JsonObject();
-        foreach (var key in new[] { "id", "name", "set_code", "type", "subtype", "subtype_2", "stage", "evolves_from", "health", "retreat", "weakness", "points", "ex", "mega", "card_text" })
+        foreach (var key in new[] { "id", "name", "set_code", "type", "subtype", "subtype_2", "stage", "evolves_from", "health", "retreat", "weakness", "points", "ex", "mega", "card_text", "special_tags" })
             if (card[key] is { } v) o[key] = v.DeepClone();
         if (card["ability"] is JsonObject ab && ab["exists"]?.GetValue<bool>() == true)
             o["ability"] = new JsonObject { ["name"] = ab["name"]?.DeepClone(), ["effect"] = ab["effect"]?.DeepClone() };

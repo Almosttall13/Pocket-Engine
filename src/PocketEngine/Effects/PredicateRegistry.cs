@@ -188,6 +188,13 @@ internal static class BuiltInChecks
         yield return Mon("evolvesFrom", (e, p, s) => PokemonOf(s)?.EvolvesFrom is { } from && Strings(p.Value).Contains(from), RequiresValue); // "a card that evolves from Eevee"
         // "with N HP or less" (Lisia): the Pokemon card's printed HP. The value is a number, or the number as a string (it comes from a search `filter`).
         yield return Mon("hpAtMost", (e, p, s) => PokemonOf(s) is { } mon && (p.Value.ValueKind == JsonValueKind.Number ? p.Value.GetInt32() : int.TryParse(p.Value.GetString(), out var n) ? n : -1) is var limit && limit >= 0 && mon.Hp <= limit, RequiresValue);
+        // "is an Ancient / Future / Ultra Beast Pokemon" (Professor Sada, Celesteela, the Booster Energy Capsules): the card's `tags` (data/vocabulary/tags.json). A list means any of them. A misspelt tag is refused at load, with the allowed names.
+        yield return Mon("tag", (e, p, s) => PokemonOf(s)?.Tags is { } tags && Strings(p.Value).Any(tags.Contains), (p, path, errors) =>
+        {
+            RequiresValue(p, path, errors);
+            foreach (var v in Strings(p.Value))
+                if (!reg.Tags.IsKnown(v)) errors.Add($"{path}: `{p.Check}` has unknown tag '{v}' (the tags in data/vocabulary/tags.json are: {string.Join(", ", reg.Tags.Names)})");
+        });
         yield return Mon("stage", (e, p, s) => PokemonOf(s)?.Stage is { } st && Strings(p.Value).Contains(st.Wire()), OneOf(new[] { "basic", "stage1", "stage2" }));
         yield return Mon("cardType", (e, p, s) => s.Def != null && ((s.Def.CardType is { } ct && Strings(p.Value).Contains(ct.Wire())) || (s.Def.Trainer?.Kind is { } k && Strings(p.Value).Contains(k.Wire()))), OneOf(new[] { "pokemon", "trainer", "item", "supporter", "stadium", "tool" }));
         yield return Mon("remainingHp", (e, p, s) =>
