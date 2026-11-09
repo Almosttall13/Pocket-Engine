@@ -297,6 +297,18 @@ internal static class BuiltInChecks
                 errors.Add($"{path}: `stadiumInPlay` takes no `value` (any Stadium), \"own\" (a Stadium that side played) or false (no Stadium in play)");
             if (p.Operator != null) errors.Add($"{path}: `stadiumInPlay` takes no `operator`");
         });
+        // "if you played a Supporter card from your hand during this turn" (Silvally): omit `value`/true = played one, false = did not. The counter is only reset when that
+        // player's next turn starts, so it is stale during the opponent's turn: the check is only true on the side's own turn.
+        yield return Side("supporterPlayedThisTurn", (e, p, s) =>
+        {
+            bool played = e.Player != null && e.Ctx != null && e.Ctx.State.ActivePlayerId == e.Player.PlayerId && e.Player.SupportersPlayedThisTurn > 0;
+            return played == (p.Value.ValueKind != JsonValueKind.False);
+        }, (p, path, errors) =>
+        {
+            if (p.Value.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Null or JsonValueKind.True or JsonValueKind.False))
+                errors.Add($"{path}: `supporterPlayedThisTurn` is a yes/no check: omit `value` (a Supporter was played this turn) or write \"value\": false (none was)");
+            if (p.Operator != null) errors.Add($"{path}: `supporterPlayedThisTurn` takes no `operator`");
+        });
         // "if you have Arceus or Arceus ex in play": value = Pokemon names; true if the side has at least one of them on the board.
         yield return Side("pokemonInPlay", (e, p, s) =>
             e.Player != null && e.Ctx != null && e.Player.AllBoardPokemon().Any(i => Strings(p.Value).Contains(e.Ctx.CardDB.Get(i.DefinitionKey).Name)), RequiresValue);

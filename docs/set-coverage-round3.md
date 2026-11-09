@@ -22,7 +22,7 @@ This page says what the engine can and cannot write today for the 143 prints of 
 
 ## The gaps
 
-*Status 2026-11-08: G1 (card tags) is built. The probes for Celesteela, Beast Wall, Beastite, Iron Valiant, both Booster Energy Capsules and Professor Turo now load; Lusamine waits for G8, Sada for G2. The dataset does carry `special_tags` (only on tagged prints, which the first read of its fields missed).*
+*Status 2026-11-09: G6 (`supporterPlayedThisTurn`, Silvally) is built too; its probe loads. Status 2026-11-08: G1 (card tags) is built. The probes for Celesteela, Beast Wall, Beastite, Iron Valiant, both Booster Energy Capsules and Professor Turo now load; Lusamine waits for G8, Sada for G2. The dataset does carry `special_tags` (only on tagged prints, which the first read of its fields missed).*
 
 Sizes are a first guess from the refusal message and the code area it would touch: **S** under half a day, **M** about a day, **L** several days. Every gap that is built also gets the full contract (load check, field row, pause entry, result kind, matrix cells, register row, authoring guide).
 
@@ -33,7 +33,7 @@ Sizes are a first guess from the refusal message and the code area it would touc
 | G3 | **Knock Out** an opponent's Pokemon as an effect | 2: Bewear, Raging Bolt | `unknown effect type 'KnockOut'` | M (it must go through the normal Knock Out flow: points, promotion, reactions) |
 | G4 | **More Denial kinds**: healing (global, passive), Tool cards, Stadium cards | 2: Claydol (healing); Flutter Mane ex (Tool, Stadium; its Item and Supporter parts already load) | `unknown denial kind 'healing'`, `'tool'`, `'stadium'` | S to M |
 | G5 | **Poison damage amount** changed by an ability (+10) | 1: Nihilego | `DamageModifier does not read 'source'` | M |
-| G6 | **"You played a Supporter this turn"** as a condition on the player (`playedThisTurn` is about a Pokemon) | 1: Silvally | `playedThisTurn is about a Pokemon` | S |
+| G6 | **"You played a Supporter this turn"** as a condition on the player (`playedThisTurn` is about a Pokemon). **Built 2026-11-09** as `supporterPlayedThisTurn` | 1: Silvally | `playedThisTurn is about a Pokemon` | S |
 | G7 | **Reveal the Supporters in the opponent's deck** | 1: Looker | `unknown effect type 'RevealDeck'` | S to M (new hidden-information event: the non-interference sweep must cover it) |
 | G8 | **Random Energy from the discard pile to a chosen Pokemon** | 1: Lusamine (also G1) | "AttachEnergy from the Energy Discard Pile chooses a Pokemon and then may need to choose which Energy" (U04) | S to M |
 | G9 | **A choice inside a Reaction's `then`**, plus "1 Energy each to 2 chosen Pokemon" | 1: Electrical Cord | `MoveEnergy` `distribution` and a choice in a Reaction (U02, U12) | **L, and a stop sign** (nested continuation) |

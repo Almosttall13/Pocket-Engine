@@ -956,6 +956,7 @@ The engine remembers a few facts so cards can ask about them. Turns are numbered
 | "+40 for each of your Pokémon Knocked Out" (Kingambit) | `VariableDamage` with `per: {subject: "player", count: "knockedOutCount"}` |
 | "+50 for each point your opponent got last turn" (Hisuian Basculegion) | `per: {subject: "opponent", count: "pointsGainedLastTurn"}` |
 | "+N for each time you used Sweets Relay" (Alcremie) | `per: {subject: "player", count: "attackUses:Sweets Relay"}`; the name is required, and is the key (not the attack id) because one attack is printed on several cards |
+| "if you played a Supporter card from your hand during this turn" (Silvally) | condition `{subject: "player", check: "supporterPlayedThisTurn"}`; `"value": false` for "if you did not". True only on that player's own turn (the counter is not reset until their next turn starts, so it is stale on the opponent's turn and the check ignores it); takes no `operator` |
 | "if you used Sweets Relay last turn" | condition `{subject: "player", check: "usedAttackLastTurn", value: ["Sweets Relay"]}` |
 | "if one of your [D] Pokémon was Knocked Out last turn" (Zarude) | `{subject: "player", check: "knockedOutLastTurn", value: ["darkness"]}`; no `value` means any Pokémon |
 | "if this Pokémon was damaged by an attack last turn" (Wobbuffet) | `{subject: "self", check: "damagedByAttackLastTurn"}`; only damage taken in the Active Spot counts |
