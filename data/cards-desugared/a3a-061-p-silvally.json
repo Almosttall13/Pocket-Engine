@@ -1,0 +1,58 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-061",
+      "name": "Silvally",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Type: Null",
+        "hp": 110,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "brave-buddies",
+            "name": {
+              "en": "Brave Buddies",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 50,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "supporterPlayedThisTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If you played a Supporter card from your hand during this turn, this attack does 50 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -62,7 +62,7 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     /// A read-only snapshot of the game as `viewerId` may see it (see <see cref="GameView"/>): their own hand but not the opponent's, no deck contents, an opening board
     /// hidden until both are placed. Pass null for the whole table - for the host, tests and replays, never for a player. Cheap enough to ask for after every action.
     /// </summary>
-    public GameView ViewFor(string? viewerId) { RequireGame(); return GameView.Of(State, viewerId); }
+    public GameView ViewFor(string? viewerId) { RequireGame(); return GameView.Of(State, viewerId, MaxHpOf); }
 
     /// <summary>True once <see cref="StartGame"/> or <see cref="Load"/> has given the engine a game.</summary>
     public bool HasGame => _ctx.State != null;
@@ -409,7 +409,7 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     {
         Action = action,
         // The acting player's own view of the result and of what it produced: what a server may send back to the submitter as-is. Everyone else's view is ViewFor / GetLogFor.
-        ResultingState = GameView.Of(State, action.PlayerId),
+        ResultingState = GameView.Of(State, action.PlayerId, MaxHpOf),
         Events = _events.GetLogSince(eventsBefore).Select(e => e.ProjectFor(action.PlayerId)).ToList(),
         IsPaused = State.PendingChoice != null,
     };

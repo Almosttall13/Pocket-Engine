@@ -1,0 +1,57 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-055",
+      "name": "Raging Bolt",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 130,
+        "types": [
+          "dragon"
+        ],
+        "tags": [
+          "ancient"
+        ],
+        "weakness": null,
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "baneful-boom",
+            "name": {
+              "en": "Baneful Boom",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water",
+              "lightning",
+              "lightning",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "self",
+                "energyType": "all",
+                "amount": "all"
+              },
+              {
+                "type": "KnockOut",
+                "target": "activeOpponent"
+              }
+            ],
+            "text": {
+              "en": "Discard all Energy from this Pokémon. Knock Out your opponent's Active Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

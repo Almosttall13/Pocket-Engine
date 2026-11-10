@@ -23,6 +23,7 @@ public static class NonInterferenceTests
     private static readonly Dictionary<string, string> Intended = new()
     {
         ["event seen by the actor: HandRevealed"] = "the point of Hand Scope / Psy Report: the acting player is shown the opponent's hand",
+        ["event seen by the actor: DeckRevealed"] = "the point of Looker: both players are shown which Supporters are in the opponent's deck",
         ["event seen by the opponent: PokemonPlayed"] = "a Pokemon an effect puts onto the Bench from a hidden zone (a random Basic from the deck) enters the open: which card it was is public from then on",
     };
 

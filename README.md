@@ -17,6 +17,8 @@ Run the test suite: `dotnet run --project src/PocketEngine.Tests`
 
 Play a game yourself against the AI: `dotnet run --project src/PocketEngine.Cli -- play` (see "Playing against the AI" below).
 
+Open the Windows desktop client with `dotnet run --project src/PocketEngine.Client`. Choose two decks and start a match against the heuristic opponent. Select a card to inspect it and use the legal action list to play. The desktop project requires the .NET 8 Windows Desktop targeting pack and is built separately from the cross-platform solution.
+
 The CLI uses randomized seeds by default and prints the seed used for each run. Pass `--seed <n>` to reproduce a deterministic run.
 
 ## A note on NuGet
@@ -110,6 +112,7 @@ src/
     Util/                IRandomProvider, Rng
   PocketEngine.Cli/      console demo: plays full games with GameDriver and prints the event log
   PocketEngine.App/      local session host library for human and AI seats
+  PocketEngine.Client/   Windows desktop client for the local session host
   PocketEngine.Tests/    the hand-rolled runner (TestRunner.cs: --filter / --skip / --list / --times), fixtures (Fixtures.cs, TestData.cs, GoldenFiles.cs).
                          A test file is a static class named `...Tests` with `All()` returning `(name, body)` pairs (or `RegisterAll()`); the runner finds every
                          such class by reflection, shows its tests as `[group] name` (the group is the class name in kebab case), and fails if a `...Tests` class offers none

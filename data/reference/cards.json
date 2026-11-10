@@ -6854,6 +6854,213 @@
         }
       ]
     },
+    "a3a-030": {
+      "id": "a3a-030",
+      "name": "Baltoy",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Spinning Attack",
+          "cost": "CC",
+          "damage": 30,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-031": {
+      "id": "a3a-031",
+      "name": "Claydol",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Stage 1",
+      "evolves_from": "Baltoy",
+      "health": 100,
+      "retreat": 2,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Heal Block",
+        "effect": "Pokémon (both yours and your opponent's) can't be healed."
+      },
+      "attacks": [
+        {
+          "name": "Power Beam",
+          "cost": "CCC",
+          "damage": 50,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-042": {
+      "id": "a3a-042",
+      "name": "Nihilego",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Darkness",
+      "stage": "Basic",
+      "health": 70,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ultra_beasts"
+      ],
+      "ability": {
+        "name": "More Poison",
+        "effect": "Your opponent's Active Pokémon takes +10 damage from being Poisoned."
+      },
+      "attacks": [
+        {
+          "name": "New Wave",
+          "cost": "DC",
+          "damage": 30,
+          "effect": "Your opponent's Active Pokémon is now Poisoned."
+        }
+      ]
+    },
+    "a3a-058": {
+      "id": "a3a-058",
+      "name": "Bewear",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Stage 1",
+      "evolves_from": "Stufful",
+      "health": 120,
+      "retreat": 3,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Superpowered Hug",
+          "cost": "CCC",
+          "damage": null,
+          "effect": "Flip 2 coins. If both of them are heads, your opponent's Active Pokémon is Knocked Out."
+        }
+      ]
+    },
+    "a3a-060": {
+      "id": "a3a-060",
+      "name": "Type: Null",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Basic",
+      "health": 80,
+      "retreat": 2,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Quick Blow",
+          "cost": "C",
+          "damage": 20,
+          "effect": "Flip a coin. If heads, this attack does 20 more damage."
+        }
+      ]
+    },
+    "a3a-061": {
+      "id": "a3a-061",
+      "name": "Silvally",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Stage 1",
+      "evolves_from": "Type: Null",
+      "health": 110,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Brave Buddies",
+          "cost": "CC",
+          "damage": 50,
+          "effect": "If you played a Supporter card from your hand during this turn, this attack does 50 more damage."
+        }
+      ]
+    },
+    "a3a-062": {
+      "id": "a3a-062",
+      "name": "Celesteela",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Basic",
+      "health": 120,
+      "retreat": 4,
+      "weakness": "Lightning",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ultra_beasts"
+      ],
+      "ability": {
+        "name": "Ultra Thrusters",
+        "effect": "Once during your turn, you may switch your Active Ultra Beast with 1 of your Benched Ultra Beasts."
+      },
+      "attacks": [
+        {
+          "name": "Moombahton",
+          "cost": "CCC",
+          "damage": 100,
+          "effect": "Flip a coin. If tails, this attack does nothing."
+        }
+      ]
+    },
+    "a3a-063": {
+      "id": "a3a-063",
+      "name": "Beast Wall",
+      "set_code": "a3a",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "You can use this card only if your opponent hasn't gotten any points. During your opponent's next turn, all of your Ultra Beasts take −20 damage from attacks from your opponent's Pokémon."
+    },
+    "a3a-066": {
+      "id": "a3a-066",
+      "name": "Beastite",
+      "set_code": "a3a",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "Attacks used by the Ultra Beast this card is attached to do +10 damage to your opponent's Active Pokémon for each point you have gotten."
+    },
+    "a3a-068": {
+      "id": "a3a-068",
+      "name": "Looker",
+      "set_code": "a3a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Your opponent reveals all of the Supporter cards in their deck."
+    },
+    "a3a-069": {
+      "id": "a3a-069",
+      "name": "Lusamine",
+      "set_code": "a3a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "You can use this card only if your opponent has gotten at least 1 point. Choose 1 of your Ultra Beasts. Attach 2 random Energy from your discard pile to that Pokémon."
+    },
     "a4-062": {
       "id": "a4-062",
       "name": "Ducklett",
@@ -7428,6 +7635,131 @@
       "type": "Trainer",
       "subtype": "Stadium",
       "card_text": "Attacks used by each [ F ] Pokémon in play (both yours and your opponent's) do +20 damage to the opponent's Active Pokémon ex."
+    },
+    "b3a-026": {
+      "id": "b3a-026",
+      "name": "Flutter Mane ex",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 130,
+      "retreat": 1,
+      "weakness": "Metal",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "special_tags": [
+        "ancient"
+      ],
+      "attacks": [
+        {
+          "name": "Spellbinding Start",
+          "cost": "PP",
+          "damage": 70,
+          "effect": "If this is the first time this Pokémon has used an attack after coming into play, during your opponent's next turn, they can't use any Trainer cards from their hand."
+        }
+      ]
+    },
+    "b3a-027": {
+      "id": "b3a-027",
+      "name": "Iron Valiant",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 100,
+      "retreat": 2,
+      "weakness": "Metal",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "future"
+      ],
+      "ability": {
+        "name": "Future System",
+        "effect": "Attacks used by your Future Pokémon cost 1 less [C] Energy."
+      },
+      "attacks": [
+        {
+          "name": "Slicing Blade",
+          "cost": "PP",
+          "damage": 50,
+          "effect": null
+        }
+      ]
+    },
+    "b3a-055": {
+      "id": "b3a-055",
+      "name": "Raging Bolt",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Dragon",
+      "stage": "Basic",
+      "health": 130,
+      "retreat": 3,
+      "weakness": "none",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ancient"
+      ],
+      "attacks": [
+        {
+          "name": "Baneful Boom",
+          "cost": "WWLLC",
+          "damage": null,
+          "effect": "Discard all Energy from this Pokémon. Knock Out your opponent's Active Pokémon."
+        }
+      ]
+    },
+    "b3a-068": {
+      "id": "b3a-068",
+      "name": "Terapagos ex",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Basic",
+      "health": 150,
+      "retreat": 2,
+      "weakness": "Fighting",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Prism Impact",
+          "cost": "CCC",
+          "damage": 80,
+          "effect": "This attack does 20 more damage for each type of Energy attached to this Pokémon."
+        }
+      ]
+    },
+    "b3a-069": {
+      "id": "b3a-069",
+      "name": "Ancient Booster Energy Capsule",
+      "set_code": "b3a",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "The Ancient Pokémon this card is attached to gets +40 HP."
+    },
+    "b3a-070": {
+      "id": "b3a-070",
+      "name": "Future Booster Energy Capsule",
+      "set_code": "b3a",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "Attacks used by the Future Pokémon this card is attached to do +20 damage to your opponent's Active Pokémon."
+    },
+    "b3a-073": {
+      "id": "b3a-073",
+      "name": "Professor Turo",
+      "set_code": "b3a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Shuffle 1 of your Future Pokémon in play into your deck."
     },
     "b3a-074": {
       "id": "b3a-074",

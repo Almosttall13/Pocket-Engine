@@ -1,0 +1,50 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-073",
+      "name": "Professor Turo",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "ReturnPokemon",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "tag",
+                    "value": "future"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller"
+              }
+            },
+            "destination": "deck"
+          }
+        ],
+        "text": {
+          "en": "Shuffle 1 of your Future Pokémon in play into your deck.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

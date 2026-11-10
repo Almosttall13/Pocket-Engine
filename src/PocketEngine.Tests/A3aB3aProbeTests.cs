@@ -141,8 +141,8 @@ public static class A3aB3aProbeTests
             Trainer("supporter", """{ "type": "SearchRandom", "filter": { "cardType": "pokemon", "stage": "stage2" }, "count": 1, "destination": "hand" }"""), null),
         new("B50", "Professor Sada", "Attach 3 different types of Energy from your discard pile to your Ancient Pokemon in any way you like. (U13: tag + distinct types)",
             Trainer("supporter", $$"""{ "type": "AttachEnergy", "target": {{Pick("pokemon", "[\"active\", \"bench\"]", "self", """{ "check": "tag", "value": "ancient" }""", 3)}}, "energyType": "any", "amount": 3, "distinctTypes": true, "source": "discardPile" }"""), "*"),
-        new("B51", "Professor Turo", "Shuffle 1 of your Future Pokemon in play into your deck. (G1: card tags, built)",
-            Trainer("supporter", $$"""{ "type": "ShuffleIntoDeck", "target": {{Pick("pokemon", "[\"active\", \"bench\"]", "self", """{ "check": "tag", "value": "future" }""")}} }"""), null),
+        new("B51", "Professor Turo", "Shuffle 1 of your Future Pokemon in play into your deck. (G1: card tags; G12: ReturnPokemon to the deck)",
+            Trainer("supporter", $$"""{ "type": "ReturnPokemon", "destination": "deck", "target": {{Pick("pokemon", "[\"active\", \"bench\"]", "self", """{ "check": "tag", "value": "future" }""")}} }"""), null),
     };
 
     private static string? TryLoad(string cardJson)

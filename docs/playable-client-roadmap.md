@@ -48,7 +48,7 @@ The UI should render legal actions provided by the engine and submit `PlayerActi
 
 1. Call `ReadSeatAsync(playerId)` for the starting snapshot. Keep the returned `NextEventSequence` as that seat's cursor and pass it on the next read.
 2. Call `AdvanceAsync()` to complete one AI decision or expose a human request. The setup phase uses the same cycle, one opening placement per step.
-3. Read the seat update again. Only the human who needs to answer receives the request and its session-scoped ID. Setup requests carry the opening hand in their view and have an empty legal-action list, as specified by `ExternalAgent`.
+3. Read the seat update again. Only the human who needs to answer receives the request and its session-scoped ID. Setup requests carry the opening hand and an empty legal-action list. The host also supplies opening candidates accepted by engine admission and the ruleset's Bench limit.
 4. Call `SubmitAsync(playerId, requestId, action)`. Use an explicit `EndTurnAction` to end the turn. A stale or wrong-seat response is rejected. The engine checks legality before the waiting agent is released, so the client can show a refusal and retry the same request.
 5. Read the resulting snapshots and projected events, then advance again. Stop when the view reports a finished match. Dispose the session asynchronously to release a pending request and its agent subscriptions.
 
@@ -62,6 +62,14 @@ The host serializes these calls. Reads occur at decision boundaries, and AI work
 - Include discard and game-end views. Keep artwork and animation minimal in this integration milestone.
 
 **Exit:** A player can complete a turn through the UI, and the UI can reconstruct its displayed state from a fresh `GameView`.
+
+#### Phase 2 desktop client
+
+`PocketEngine.Client` is a WinForms application for Windows. It uses the .NET 8 Windows Desktop targeting pack and adds no NuGet dependencies. Build or run it directly so the cross-platform solution can still build without that pack.
+
+Run `dotnet run --project src/PocketEngine.Client` from the checkout. The initial UI serves one human seat against the heuristic opponent using the shipped decks and `pocket-v2`. Card and board details come from the current `GameView` and visible card definitions. Effective HP and standing-effect summaries are projected by the engine. The UI lists the exact action objects from the decision request and submits the selected object through the session host.
+
+For a pending choice, this UI can submit answers the engine already enumerates for agents. The list may omit valid combinations for larger choices. Phase 3 adds controls that build answers from the full choice data.
 
 ### 3. Implement generic pending-decision handling
 

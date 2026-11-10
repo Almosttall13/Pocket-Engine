@@ -12,7 +12,14 @@ namespace PocketEngine.Model;
 public sealed record CardView(
     string InstanceId, string DefinitionKey, string OwnerId, int Damage,
     IReadOnlyList<EnergyType> AttachedEnergy, IReadOnlyList<string> AttachedTools, IReadOnlyList<StatusCondition> StatusConditions,
-    IReadOnlyList<string> Under);
+    IReadOnlyList<string> Under)
+{
+    public int? MaxHp { get; init; }
+    public IReadOnlyList<StandingEffectView> StandingEffects { get; init; } = Array.Empty<StandingEffectView>();
+}
+
+/// <summary>A public summary of an effect in force or scheduled for a later turn.</summary>
+public sealed record StandingEffectView(string Name, int? Amount, int? Turn, bool Conditional = false, string? Detail = null);
 
 /// <summary>One player as a viewer sees them. <see cref="Hand"/> is the cards themselves for the player's own view and empty for anyone else's (see <see cref="HandCount"/>); <see cref="Deck"/> is empty in every player's view - only the whole-table view (viewer null) lists it.</summary>
 public sealed record PlayerView(
@@ -23,6 +30,8 @@ public sealed record PlayerView(
     EnergyType? NextEnergy, bool SetupReady,
     IReadOnlyList<CardView> Deck)
 {
+    public IReadOnlyList<EnergyType> QueuedEnergy { get; init; } = Array.Empty<EnergyType>();
+    public IReadOnlyList<StandingEffectView> StandingEffects { get; init; } = Array.Empty<StandingEffectView>();
     /// <summary>The card with this id wherever the viewer can see it: the board, the hand (their own), the discard pile, and - in the whole-table view only - the deck.</summary>
     public CardView? Find(string? instanceId) => instanceId == null ? null
         : AllBoardPokemon().Concat(Hand).Concat(Discard).Concat(Deck).FirstOrDefault(c => c.InstanceId == instanceId);
@@ -56,7 +65,7 @@ public sealed record GameView(
     public PlayerView OpponentOf(string playerId) => Players.Values.First(p => p.PlayerId != playerId);
 
     /// <summary>The view of `state` for `viewerId` (null: the whole table).</summary>
-    internal static GameView Of(GameState state, string? viewerId)
+    internal static GameView Of(GameState state, string? viewerId, Func<CardInstance, int>? maxHp = null)
     {
         // Until every player has placed an opening board, each has placed theirs face down.
         bool boardsHidden = state.Status == GameStatus.Setup;
@@ -66,10 +75,22 @@ public sealed record GameView(
             bool hideBoard = boardsHidden && !self;
             return new PlayerView(
                 p.PlayerId, p.EnergyTypes.Select(Energy).ToList(), p.Points,
-                hideBoard ? null : CardOf(p.Active), hideBoard ? Array.Empty<CardView>() : p.Bench.Select(CardOf).ToList()!,
+                hideBoard || p.Active == null ? null : BoardCard(p.Active), hideBoard ? Array.Empty<CardView>() : p.Bench.Select(BoardCard).ToList(),
                 self ? p.Hand.Select(CardOf).ToList()! : Array.Empty<CardView>(), p.Hand.Count, p.Deck.Count,
                 p.Discard.Select(CardOf).ToList()!, p.EnergyDiscard.Select(Energy).ToList(), p.NextEnergy == null ? null : Energy(p.NextEnergy), p.SetupReady,
-                viewerId == null ? p.Deck.Select(CardOf).ToList()! : Array.Empty<CardView>());
+                viewerId == null ? p.Deck.Select(CardOf).ToList()! : Array.Empty<CardView>())
+            {
+                QueuedEnergy = p.QueuedEnergy.Select(Energy).ToArray(),
+                StandingEffects = Modifiers("Team attack damage", p.TeamOutgoingDamageModifiers, state.TurnNumber)
+                    .Concat(Modifiers("Team damage taken", p.TeamIncomingDamageModifiers, state.TurnNumber))
+                    .Concat(Modifiers("Team attack cost", p.TeamAttackCostModifiers, state.TurnNumber))
+                    .Concat(Denials(p.Denials, state.TurnNumber))
+                    .Concat(p.NextCoinHeadsTurn is int turn && turn >= state.TurnNumber
+                        ? new[] { new StandingEffectView("Next flip starts with heads", null, turn) } : Array.Empty<StandingEffectView>())
+                    .Concat(p.NextEnergyOverride is { } next
+                        ? new[] { new StandingEffectView("Next Energy generation", null, null, Detail: next) } : Array.Empty<StandingEffectView>())
+                    .ToArray(),
+            };
         });
         var pc = state.PendingChoice;
         bool hiddenFromViewer = pc != null && pc.Visibility == "chooserOnly" && viewerId != null && viewerId != pc.PlayerId;
@@ -80,7 +101,33 @@ public sealed record GameView(
             hiddenFromViewer ? null : OfferedCards(state, pc));
         return new GameView(state.GameId, viewerId, state.Status, state.Phase, state.TurnNumber, state.ActivePlayerId, state.WinnerId, state.WinReason,
             state.TurnOrder.ToList(), StadiumOf(state.StadiumInPlay), players, pending);
+
+        CardView BoardCard(CardInstance card) => CardOf(card)! with
+        {
+            MaxHp = maxHp?.Invoke(card),
+            StandingEffects = Modifiers("Attack damage", card.OutgoingDamageModifiers, state.TurnNumber)
+                .Concat(Modifiers("Damage taken", card.IncomingDamageModifiers, state.TurnNumber))
+                .Concat(Modifiers("Attack cost", card.AttackCostModifiers, state.TurnNumber))
+                .Concat(Modifiers("Retreat cost", card.RetreatCostModifiers, state.TurnNumber))
+                .Concat(Modifiers("Attack damage protection", card.IncomingDamageImmunities, state.TurnNumber, showAmount: false))
+                .Concat(Modifiers("Attack effect protection", card.IncomingEffectImmunities, state.TurnNumber, showAmount: false))
+                .Concat(Denials(card.Denials, state.TurnNumber))
+                .Concat(card.Reactions.Where(r => !r.Lifetime.IsExpired(state.TurnNumber))
+                    .Select(r => new StandingEffectView("Reaction", null, EffectTurn(r.Lifetime))))
+                .ToArray(),
+        };
     }
+
+    private static int? EffectTurn(ModifierTag tag) => tag.Permanent ? null : tag.ValidAtTurnNumber;
+
+    private static IEnumerable<StandingEffectView> Modifiers(string name, IEnumerable<ModifierTag> tags, int turn, bool showAmount = true) =>
+        tags.Where(t => !t.IsExpired(turn)).Select(t => new StandingEffectView(name, showAmount ? t.Amount : null,
+            EffectTurn(t), t.AppliesWhen is { Count: > 0 } || t.AttackId != null, t.EnergyType));
+
+    private static IEnumerable<StandingEffectView> Denials(IEnumerable<DenialTag> tags, int turn) =>
+        tags.Where(t => !t.Lifetime.IsExpired(turn)).Select(t => new StandingEffectView(
+            t.Gate == null ? "Restriction" : "Coin flip required", null, EffectTurn(t.Lifetime),
+            t.Filters is { Count: > 0 } || t.AttackId != null || t.Position != null || t.Statuses != null, t.Kind));
 
     /// <summary>The key of every card a choice offers that is a card in some zone (deck, hand, discard or board): what lets the chooser name cards that are not in their own view.</summary>
     private static IReadOnlyDictionary<string, string>? OfferedCards(GameState state, PocketEngine.Actions.PendingChoice pc)

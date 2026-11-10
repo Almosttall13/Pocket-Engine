@@ -1,0 +1,71 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-042",
+      "name": "Nihilego",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "darkness"
+        ],
+        "tags": [
+          "ultra_beasts"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "new-wave",
+            "name": {
+              "en": "New Wave",
+              "es": ""
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "poisoned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "more-poison",
+            "name": {
+              "en": "More Poison",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "StatusDamageModifier",
+                "binding": "opponent",
+                "status": "poisoned",
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon takes +10 damage from being Poisoned.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

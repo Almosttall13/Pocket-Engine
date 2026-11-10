@@ -1,0 +1,110 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-062",
+      "name": "Celesteela",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "colorless"
+        ],
+        "tags": [
+          "ultra_beasts"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "moombahton",
+            "name": {
+              "en": "Moombahton",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onTails": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "outgoing",
+                    "target": "self",
+                    "duration": "instant"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If tails, this attack does nothing.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "ultra-thrusters",
+            "name": {
+              "en": "Ultra Thrusters",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Switch",
+                "target": "activeSelf",
+                "chooser": "controller",
+                "destination": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "tag",
+                        "value": "ultra_beasts"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "condition": [
+                  {
+                    "subject": "activeSelf",
+                    "check": "tag",
+                    "value": "ultra_beasts"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may switch your Active Ultra Beast with 1 of your Benched Ultra Beasts.",
+              "es": ""
+            },
+            "usage": "onceEachTurn"
+          }
+        ]
+      }
+    }
+  ]
+}
