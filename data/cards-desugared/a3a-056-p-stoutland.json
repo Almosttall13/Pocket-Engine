@@ -1,0 +1,72 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-056",
+      "name": "Stoutland",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Herdier",
+        "hp": 140,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "sharp-fang",
+            "name": {
+              "en": "Sharp Fang",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "guard-dog-visage",
+            "name": {
+              "en": "Guard Dog Visage",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "CostModifier",
+                "costType": "attack",
+                "binding": "opponent",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 1,
+                "duration": "permanent",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "As long as this Pokémon is in the Active Spot, attacks used by your opponent's Active Pokémon cost 1 [C] more.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

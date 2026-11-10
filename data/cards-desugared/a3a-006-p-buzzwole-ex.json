@@ -1,0 +1,72 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-006",
+      "name": "Buzzwole ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "grass"
+        ],
+        "tags": [
+          "ultra_beasts"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "punch",
+            "name": {
+              "en": "Punch",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 30,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          },
+          {
+            "id": "big-beat",
+            "name": {
+              "en": "Big Beat",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": {
+                  "type": "self"
+                },
+                "duration": "yourNextTurn",
+                "attackId": "big-beat"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon can't use Big Beat.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

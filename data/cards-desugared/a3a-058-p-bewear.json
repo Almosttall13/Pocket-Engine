@@ -1,0 +1,70 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-058",
+      "name": "Bewear",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Stufful",
+        "hp": 120,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "superpowered-hug",
+            "name": {
+              "en": "Superpowered Hug",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 2,
+                "mode": "all",
+                "onHeads": [
+                  {
+                    "type": "KnockOut",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. If both of them are heads, your opponent's Active Pokémon is Knocked Out.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

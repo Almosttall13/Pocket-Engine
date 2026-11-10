@@ -1,0 +1,158 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-026",
+      "name": "Flutter Mane ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 130,
+        "types": [
+          "psychic"
+        ],
+        "tags": [
+          "ancient"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spellbinding-start",
+            "name": {
+              "en": "Spellbinding Start",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "item",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "duration": "opponentNextTurn",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "firstAttackSincePlayed"
+                  }
+                ]
+              },
+              {
+                "type": "Denial",
+                "deny": "supporter",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "duration": "opponentNextTurn",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "firstAttackSincePlayed"
+                  }
+                ]
+              },
+              {
+                "type": "Denial",
+                "deny": "tool",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "duration": "opponentNextTurn",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "firstAttackSincePlayed"
+                  }
+                ]
+              },
+              {
+                "type": "Denial",
+                "deny": "stadium",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "duration": "opponentNextTurn",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "firstAttackSincePlayed"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this is the first time this Pokémon has used an attack after coming into play, during your opponent's next turn, they can't use any Trainer cards from their hand.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

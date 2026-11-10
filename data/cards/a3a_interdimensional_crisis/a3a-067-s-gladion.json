@@ -1,0 +1,31 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-067",
+      "name": "Gladion",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "filter": {
+              "name": [
+                "Type: Null",
+                "Silvally"
+              ]
+            },
+            "count": 1,
+            "destination": "hand"
+          }
+        ],
+        "text": {
+          "en": "Put 1 random Type: Null or Silvally from your deck into your hand.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

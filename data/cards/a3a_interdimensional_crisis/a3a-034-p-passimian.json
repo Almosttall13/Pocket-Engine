@@ -1,0 +1,57 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-034",
+      "name": "Passimian",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "let-s-throw",
+            "name": {
+              "en": "Let’s Throw",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "bench"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If Passimian is on your Bench, this attack does 40 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-027",
+      "name": "Iron Valiant",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "tags": [
+          "future"
+        ],
+        "weakness": "metal",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "slicing-blade",
+            "name": {
+              "en": "Slicing Blade",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 50,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "future-system",
+            "name": {
+              "en": "Future System",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "CostModifier",
+                "costType": "attack",
+                "binding": "team",
+                "target": {
+                  "type": "self"
+                },
+                "amount": -1,
+                "duration": "permanent",
+                "appliesWhen": [
+                  {
+                    "subject": "self",
+                    "check": "tag",
+                    "value": "future"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Attacks used by your Future Pokémon cost 1 less [C] Energy.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

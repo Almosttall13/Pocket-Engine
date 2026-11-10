@@ -1,0 +1,61 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-031",
+      "name": "Claydol",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Baltoy",
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "power-beam",
+            "name": {
+              "en": "Power Beam",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "heal-block",
+            "name": {
+              "en": "Heal Block",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "healing",
+                "binding": "global"
+              }
+            ],
+            "text": {
+              "en": "Pokémon (both yours and your opponent's) can't be healed.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

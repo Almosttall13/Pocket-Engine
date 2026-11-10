@@ -12,7 +12,9 @@ public enum SeatController { Human, Heuristic, Mcts }
 
 public sealed record LocalSeat(PlayerSetup Setup, SeatController Controller);
 
-public sealed record LocalDecision(long Id, DecisionRequest Request);
+public sealed record OpeningPlacement(IReadOnlyList<CardView> Candidates, int BenchLimit);
+
+public sealed record LocalDecision(long Id, DecisionRequest Request, OpeningPlacement? Opening = null);
 
 /// <summary>A seat's snapshot and events starting at the caller's cursor. Decision is present only for the human being asked.</summary>
 public sealed record SeatUpdate(GameView View, IReadOnlyList<GameEvent> Events, int NextEventSequence, LocalDecision? Decision);
@@ -23,6 +25,7 @@ public sealed class LocalGameSession : IAsyncDisposable
     private readonly RulesEngine _engine;
     private readonly EventBus _events = new();
     private readonly GameDriver _driver;
+    private readonly int _benchLimit;
     private readonly HashSet<string> _seatIds;
     private readonly List<Determinizer> _determinizers = new();
     private readonly SemaphoreSlim _commands = new(1);
@@ -38,6 +41,7 @@ public sealed class LocalGameSession : IAsyncDisposable
     {
         LocalSeat[] seats = [first, second];
         _seatIds = seats.Select(seat => seat.Setup.PlayerId).ToHashSet(StringComparer.Ordinal);
+        _benchLimit = ruleset.Board.BenchSize;
         _engine = new RulesEngine(ruleset, cards, _events, new Rng(seed)) { RecordActions = true };
         var agentRng = GameDriver.AgentRng(seed);
         var agents = seats.Select(seat => seat.Controller switch
@@ -82,7 +86,14 @@ public sealed class LocalGameSession : IAsyncDisposable
             if (await Task.WhenAny(_step, requested.Task).ConfigureAwait(false) == requested.Task)
             {
                 var (agent, request) = await requested.Task.ConfigureAwait(false);
-                _waiting = (agent, new LocalDecision(++_requestId, request));
+                OpeningPlacement? opening = null;
+                if (request.Kind == DecisionKind.Setup)
+                {
+                    var candidates = request.View.Player(agent.PlayerId).Hand.Where(card => _engine.WouldAdmit(
+                        new SetupPlacementAction(agent.PlayerId, card.InstanceId, Array.Empty<string>()), out _)).ToArray();
+                    opening = new OpeningPlacement(candidates, _benchLimit);
+                }
+                _waiting = (agent, new LocalDecision(++_requestId, request, opening));
             }
             else
             {

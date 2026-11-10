@@ -1357,6 +1357,16 @@
       "by": "baseline",
       "note": "released before the ledger existed"
     },
+    "A1a-004": {
+      "hash": "56057661696ae716",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A1a-005": {
+      "hash": "aab2f5e07c0d4e30",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
     "A1a-019": {
       "hash": "0af7d95a7e0b173e",
       "reviewed": "2026-10-27",
@@ -1629,9 +1639,129 @@
       "reviewed": "2026-11-02",
       "by": "DJP"
     },
+    "A3a-006": {
+      "hash": "883b4b80cd13526a",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
     "A3a-007": {
       "hash": "f64fb3b9bc9d3db1",
       "reviewed": "2026-11-09",
+      "by": "DJP"
+    },
+    "A3a-013": {
+      "hash": "85dc0daaeb0ad769",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-014": {
+      "hash": "5aa510c8c3f35c2e",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-015": {
+      "hash": "d3d80f634569bca8",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-026": {
+      "hash": "e401c10f1cd1277d",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-027": {
+      "hash": "5fbad87fb1262766",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-030": {
+      "hash": "6b5dccea55b3241e",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-031": {
+      "hash": "74864c81d74789ba",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-034": {
+      "hash": "617d762fc047ba18",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-042": {
+      "hash": "6a70add3f3730354",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-054": {
+      "hash": "0a6c9e75975da971",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-055": {
+      "hash": "0aa0a19962294507",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-056": {
+      "hash": "2b940280a1dfbbc4",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-057": {
+      "hash": "5f8d6b7af895e895",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-058": {
+      "hash": "cdfd7b8b53cf3e5f",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-060": {
+      "hash": "ce57d154a500261c",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-061": {
+      "hash": "1db83750195e2bb2",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-062": {
+      "hash": "8403c61c942044ff",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-063": {
+      "hash": "00f1da0ed07b2b2d",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-064": {
+      "hash": "dc2359acac17d101",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-066": {
+      "hash": "408951538b6753af",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-067": {
+      "hash": "6ff156a888122bd3",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-068": {
+      "hash": "cee206d5ab955065",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-069": {
+      "hash": "dd1513c66f8584ec",
+      "reviewed": "2026-11-10",
       "by": "DJP"
     },
     "A4-119": {
@@ -1769,6 +1899,46 @@
       "reviewed": "2026-10-27",
       "by": "baseline",
       "note": "released before the ledger existed"
+    },
+    "B3a-026": {
+      "hash": "62d98ad19405533a",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "B3a-027": {
+      "hash": "86b384162211e044",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "B3a-055": {
+      "hash": "4ea28f8d9abe36ce",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "B3a-068": {
+      "hash": "61307ae1c186facc",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "B3a-069": {
+      "hash": "f9678df490617b2e",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "B3a-070": {
+      "hash": "ddc183def7e7aeda",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "B3a-071": {
+      "hash": "b5b20482e239556e",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "B3a-073": {
+      "hash": "aea18805b188be11",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
     },
     "B4-074": {
       "hash": "e895885c03a2dacf",

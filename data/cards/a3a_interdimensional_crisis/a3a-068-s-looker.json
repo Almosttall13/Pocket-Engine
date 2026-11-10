@@ -1,0 +1,28 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-068",
+      "name": "Looker",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "RevealDeck",
+            "target": "allOpponent",
+            "filter": {
+              "cardType": "supporter"
+            },
+            "public": true
+          }
+        ],
+        "text": {
+          "en": "Your opponent reveals all of the Supporter cards in their deck.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,340 @@
+using PocketEngine.Actions;
+using PocketEngine.App;
+using PocketEngine.Engine;
+using PocketEngine.Model;
+
+namespace PocketEngine.Client;
+
+internal sealed class MatchForm : Form
+{
+    private const string Human = "Player";
+    private const string Opponent = "Opponent";
+
+    private readonly CardDatabase _cards;
+    private readonly Ruleset _ruleset;
+    private readonly MatchText _text;
+    private readonly ComboBox _playerDeck = DeckPicker();
+    private readonly ComboBox _opponentDeck = DeckPicker();
+    private readonly Button _start = new() { Text = "New match", AutoSize = true };
+    private readonly Label _turn = new() { AutoSize = true, Padding = new Padding(0, 5, 0, 5) };
+    private readonly Label _message = new() { AutoSize = true, Padding = new Padding(0, 5, 0, 5) };
+    private readonly ListBox _opponentBoard = CardList();
+    private readonly ListBox _playerBoard = CardList();
+    private readonly ListBox _hand = CardList();
+    private readonly ListBox _actions = CardList();
+    private readonly Button _submit = new() { Text = "Submit action", AutoSize = true, Enabled = false };
+    private readonly CheckBox _filter = new() { Text = "Only actions for selected hand card", AutoSize = true };
+    private readonly Label _prompt = new() { AutoSize = true, MaximumSize = new Size(290, 0) };
+    private readonly TextBox _inspect = new()
+    {
+        Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical,
+    };
+    private readonly Panel _openingPanel = new() { Dock = DockStyle.Fill, Visible = false };
+    private readonly ComboBox _openingActive = DeckPicker();
+    private readonly CheckedListBox _openingBench = new() { Dock = DockStyle.Fill, CheckOnClick = true };
+    private LocalGameSession? _session;
+    private SeatUpdate? _update;
+    private bool _busy;
+    private bool _closing;
+    private bool _rendering;
+    private long _seed;
+
+    private sealed record CardRow(string Label, string? Key = null, CardView? Card = null)
+    {
+        public override string ToString() => Label;
+    }
+
+    private sealed record ActionRow(string Label, PlayerAction Action)
+    {
+        public override string ToString() => Label;
+    }
+
+    public MatchForm(CardDatabase cards, Ruleset ruleset, IReadOnlyList<DeckList> decks)
+    {
+        _cards = cards;
+        _ruleset = ruleset;
+        _text = new MatchText(cards);
+        Text = "Pocket Engine";
+        ClientSize = new Size(1210, 780);
+        MinimumSize = new Size(980, 640);
+        StartPosition = FormStartPosition.CenterScreen;
+        _playerDeck.DisplayMember = _opponentDeck.DisplayMember = nameof(DeckList.DisplayName);
+        _playerDeck.Items.AddRange(decks.ToArray());
+        _opponentDeck.Items.AddRange(decks.ToArray());
+        _playerDeck.SelectedIndex = 0;
+        _opponentDeck.SelectedIndex = Math.Min(1, decks.Count - 1);
+
+        Controls.Add(BuildLayout());
+        _start.Click += async (_, _) => await WithBusyAsync(StartMatchAsync);
+        _submit.Click += async (_, _) => await WithBusyAsync(SubmitAsync);
+        _actions.DoubleClick += async (_, _) => await WithBusyAsync(SubmitAsync);
+        _actions.SelectedIndexChanged += (_, _) => UpdateSubmit();
+        _filter.CheckedChanged += (_, _) => RenderActions();
+        _openingActive.SelectedIndexChanged += (_, _) => UpdateSubmit();
+        foreach (var list in new[] { _opponentBoard, _playerBoard, _hand })
+            list.SelectedIndexChanged += (_, _) =>
+            {
+                if (_rendering) return;
+                if (list.SelectedItem is CardRow { Key: { } key } row) _inspect.Text = _text.Describe(key, row.Card);
+                if (list == _hand && _filter.Checked) RenderActions();
+            };
+        FormClosing += OnClosing;
+        _message.Text = "Choose two decks, then start a match against the heuristic opponent.";
+    }
+
+    private Control BuildLayout()
+    {
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = false };
+        toolbar.Controls.AddRange([Caption("Your deck"), _playerDeck, Caption("Opponent deck"), _opponentDeck, _start]);
+
+        var content = Grid(3);
+        foreach (int width in new[] { 35, 35, 30 }) content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width));
+        content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var boards = Grid(1);
+        boards.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        boards.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        boards.Controls.Add(Section("Opponent board and discard", _opponentBoard), 0, 0);
+        boards.Controls.Add(Section("Your board and discard", _playerBoard), 0, 1);
+        content.Controls.Add(boards, 0, 0);
+
+        var cards = Grid(1);
+        cards.RowStyles.Add(new RowStyle(SizeType.Percent, 38));
+        cards.RowStyles.Add(new RowStyle(SizeType.Percent, 62));
+        cards.Controls.Add(Section("Your hand", _hand), 0, 0);
+        cards.Controls.Add(Section("Card details", _inspect), 0, 1);
+        content.Controls.Add(cards, 1, 0);
+
+        var opening = Grid(1);
+        opening.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        opening.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        opening.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        opening.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        _openingActive.Dock = DockStyle.Top;
+        opening.Controls.Add(Caption("Active Pokémon"), 0, 0);
+        opening.Controls.Add(_openingActive, 0, 1);
+        opening.Controls.Add(Caption("Bench Pokémon"), 0, 2);
+        opening.Controls.Add(_openingBench, 0, 3);
+        _openingPanel.Controls.Add(opening);
+
+        var actionBody = new Panel { Dock = DockStyle.Fill };
+        actionBody.Controls.Add(_actions);
+        actionBody.Controls.Add(_openingPanel);
+        var controls = Grid(1);
+        controls.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        controls.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        controls.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        controls.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        controls.Controls.Add(_prompt, 0, 0);
+        controls.Controls.Add(_filter, 0, 1);
+        controls.Controls.Add(actionBody, 0, 2);
+        controls.Controls.Add(_submit, 0, 3);
+        content.Controls.Add(Section("Decisions and legal actions", controls), 2, 0);
+
+        var root = Grid(1);
+        root.Padding = new Padding(10);
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.Controls.Add(toolbar, 0, 0);
+        root.Controls.Add(_turn, 0, 1);
+        root.Controls.Add(content, 0, 2);
+        root.Controls.Add(_message, 0, 3);
+        return root;
+    }
+
+    private async Task StartMatchAsync()
+    {
+        if (_session != null) await _session.DisposeAsync();
+        _session = null;
+        _update = null;
+        _message.Text = "";
+        Render();
+        _seed = Random.Shared.NextInt64();
+        var player = (DeckList)_playerDeck.SelectedItem!;
+        var opponent = (DeckList)_opponentDeck.SelectedItem!;
+        _session = await Task.Run(() => new LocalGameSession(_ruleset, _cards, $"local-{_seed}", _seed,
+            Seat(player, Human, SeatController.Human), Seat(opponent, Opponent, SeatController.Heuristic)));
+        await ReachDecisionAsync();
+    }
+
+    private LocalSeat Seat(DeckList deck, string id, SeatController controller) =>
+        new(new PlayerSetup(id, deck.EnergyTypes, deck.Resolve(_cards)), controller);
+
+    private async Task ReachDecisionAsync()
+    {
+        var session = _session!;
+        do
+        {
+            await session.AdvanceAsync();
+            _update = await session.ReadSeatAsync(Human, _update?.NextEventSequence ?? 0);
+            Render();
+        } while (_update.Decision == null && _update.View.Status != GameStatus.Finished);
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_update?.Decision is not { } decision) return;
+        PlayerAction? action;
+        if (decision.Opening != null)
+        {
+            if (_openingActive.SelectedItem is not CardRow { Card: { } active }) return;
+            var bench = _openingBench.CheckedItems.Cast<CardRow>().Select(row => row.Card!.InstanceId).ToArray();
+            action = new SetupPlacementAction(Human, active.InstanceId, bench);
+        }
+        else action = (_actions.SelectedItem as ActionRow)?.Action;
+        if (action == null) return;
+        string? refusal = await _session!.SubmitAsync(Human, decision.Id, action);
+        if (refusal != null)
+        {
+            _message.Text = refusal;
+            return;
+        }
+        _message.Text = "";
+        await ReachDecisionAsync();
+    }
+
+    private void Render()
+    {
+        _rendering = true;
+        try
+        {
+            _playerBoard.Items.Clear();
+            _opponentBoard.Items.Clear();
+            _hand.Items.Clear();
+            _inspect.Clear();
+            _openingPanel.Visible = _update?.Decision?.Opening != null;
+            _actions.Visible = !_openingPanel.Visible;
+            _filter.Visible = _update?.Decision?.Request.Kind == PocketEngine.Ai.DecisionKind.Action;
+            _submit.Text = _openingPanel.Visible ? "Place Pokémon" : "Submit action";
+            if (_update is not { View: var view })
+            {
+                _turn.Text = "";
+                _prompt.Text = "";
+                RenderActions();
+                return;
+            }
+            _turn.Text = view.Status switch
+            {
+                GameStatus.Setup => $"Opening placement  •  First turn: {view.TurnOrder[0]}  •  Seed {_seed}",
+                GameStatus.Finished => $"{(view.IsDraw ? "Draw" : $"{view.WinnerId} wins")}  •  {view.WinReason}  •  Turn {view.TurnNumber}  •  Seed {_seed}",
+                _ => $"Turn {view.TurnNumber}  •  {view.ActivePlayerId}  •  {view.Phase}  •  Seed {_seed}",
+            };
+            RenderBoard(_opponentBoard, view, view.Player(Opponent));
+            RenderBoard(_playerBoard, view, view.Player(Human));
+            foreach (var card in view.Player(Human).Hand) _hand.Items.Add(new CardRow(_text.Name(card.DefinitionKey), card.DefinitionKey, card));
+
+            _prompt.Text = view.Status == GameStatus.Finished ? "Match finished"
+                : _update.Decision == null ? "Opponent is playing…"
+                : _update.Decision.Opening is { } placement ? $"Choose your Active and up to {placement.BenchLimit} on the Bench."
+                : view.PendingChoice is { } choice ? choice.Prompt ?? $"Choose an answer ({choice.Kind})."
+                : "Select an action to play.";
+            if (_update.Decision?.Opening is { } opening)
+            {
+                _openingActive.Items.Clear();
+                _openingBench.Items.Clear();
+                var options = opening.Candidates.Select(card => new CardRow(_text.Name(card.DefinitionKey), card.DefinitionKey, card)).ToArray();
+                _openingActive.Items.AddRange(options);
+                _openingBench.Items.AddRange(options);
+                if (options.Length > 0) _openingActive.SelectedIndex = 0;
+            }
+            RenderActions();
+            if (view.PendingChoice != null && _update.Decision != null && _actions.Items.Count == 0)
+                _prompt.Text += "\r\nThis choice needs the Phase 3 decision controls.";
+        }
+        finally { _rendering = false; }
+    }
+
+    private void RenderBoard(ListBox list, GameView view, PlayerView player)
+    {
+        list.Items.Add(new CardRow($"{player.PlayerId}  •  {player.Points} points"));
+        list.Items.Add(new CardRow($"Hand {player.HandCount}  •  Deck {player.DeckCount}"));
+        list.Items.Add(new CardRow($"Energy Zone: {player.NextEnergy?.ToString() ?? "—"}  •  Queue: {MatchText.Join(player.QueuedEnergy)}"));
+        foreach (var effect in player.StandingEffects) list.Items.Add(new CardRow(MatchText.Effect(effect)));
+        if (view.Stadium is { } stadium && player.PlayerId == view.ViewerId)
+        {
+            list.Items.Add(new CardRow($"Stadium: {_text.Name(stadium.DefinitionKey)} ({stadium.OwnerId})", stadium.DefinitionKey));
+            var used = stadium.AbilityUsedOnTurn.Where(entry => entry.Value == view.TurnNumber).Select(entry => entry.Key).ToArray();
+            if (used.Length > 0) list.Items.Add(new CardRow($"    Ability used this turn: {MatchText.Join(used)}", stadium.DefinitionKey));
+        }
+        if (view.Status == GameStatus.Setup && player.PlayerId != view.ViewerId)
+            list.Items.Add(new CardRow(player.SetupReady ? "Opening board is face down" : "Waiting for opening placement"));
+        else
+        {
+            AddBoardCard("Active", player.Active);
+            for (int i = 0; i < _ruleset.Board.BenchSize; i++)
+                AddBoardCard($"Bench {i + 1}", player.Bench.ElementAtOrDefault(i));
+        }
+        list.Items.Add(new CardRow($"Energy discard: {MatchText.Join(player.EnergyDiscard)}"));
+        list.Items.Add(new CardRow($"Card discard ({player.Discard.Count})"));
+        foreach (var card in player.Discard) list.Items.Add(new CardRow($"    {_text.Name(card.DefinitionKey)}", card.DefinitionKey, card));
+
+        void AddBoardCard(string slot, CardView? card)
+        {
+            if (card == null) { list.Items.Add(new CardRow($"{slot}: —")); return; }
+            string hp = card.MaxHp is int max ? $"  •  HP {Math.Max(0, max - card.Damage)}/{max}" : "";
+            list.Items.Add(new CardRow($"{slot}: {_text.Name(card.DefinitionKey)}{hp}", card.DefinitionKey, card));
+            list.Items.Add(new CardRow($"    Damage {card.Damage}  •  Energy {MatchText.Join(card.AttachedEnergy)}", card.DefinitionKey, card));
+            if (card.StatusConditions.Count > 0 || card.AttachedTools.Count > 0)
+                list.Items.Add(new CardRow($"    Status {MatchText.Join(card.StatusConditions)}  •  Tools {MatchText.Join(card.AttachedTools.Select(_text.Name))}", card.DefinitionKey, card));
+            foreach (var effect in card.StandingEffects)
+                list.Items.Add(new CardRow($"    {MatchText.Effect(effect)}", card.DefinitionKey, card));
+        }
+    }
+
+    private void RenderActions()
+    {
+        _actions.Items.Clear();
+        if (_update?.Decision is { } decision)
+        {
+            string? selected = (_hand.SelectedItem as CardRow)?.Card?.InstanceId;
+            foreach (var action in decision.Request.Legal)
+            {
+                if (_filter.Visible && _filter.Checked && selected != null && !MatchText.UsesCard(action, selected)) continue;
+                _actions.Items.Add(new ActionRow(_text.Action(_update.View, action), action));
+            }
+            if (_actions.Items.Count > 0) _actions.SelectedIndex = 0;
+        }
+        UpdateSubmit();
+    }
+
+    private async Task WithBusyAsync(Func<Task> work)
+    {
+        if (_busy || _closing) return;
+        _busy = true;
+        _start.Enabled = false;
+        UpdateSubmit();
+        try { await work(); }
+        catch (Exception error) { _message.Text = error.Message; }
+        finally
+        {
+            _busy = false;
+            _start.Enabled = true;
+            UpdateSubmit();
+        }
+    }
+
+    private void UpdateSubmit() => _submit.Enabled = !_busy && !_closing && _update?.Decision != null
+        && (_update.Decision.Opening != null ? _openingActive.SelectedItem != null : _actions.SelectedItem != null);
+
+    private async void OnClosing(object? sender, FormClosingEventArgs e)
+    {
+        if (_busy) { e.Cancel = true; return; }
+        if (_closing || _session == null) return;
+        e.Cancel = true;
+        _closing = true;
+        try { await _session.DisposeAsync(); }
+        finally { BeginInvoke(Close); }
+    }
+
+    private static ComboBox DeckPicker() => new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 235 };
+    private static ListBox CardList() => new() { Dock = DockStyle.Fill, HorizontalScrollbar = true, IntegralHeight = false };
+    private static Label Caption(string title) => new() { Text = title, AutoSize = true, Padding = new Padding(0, 5, 0, 0) };
+    private static TableLayoutPanel Grid(int columns) => new() { Dock = DockStyle.Fill, ColumnCount = columns };
+    private static GroupBox Section(string title, Control content)
+    {
+        var box = new GroupBox { Text = title, Dock = DockStyle.Fill, Padding = new Padding(8) };
+        box.Controls.Add(content);
+        return box;
+    }
+}

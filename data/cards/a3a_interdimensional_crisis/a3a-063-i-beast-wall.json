@@ -1,0 +1,43 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-063",
+      "name": "Beast Wall",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "incoming",
+            "binding": "team",
+            "target": "self",
+            "amount": -20,
+            "duration": "opponentNextTurn",
+            "appliesWhen": [
+              {
+                "subject": "self",
+                "check": "tag",
+                "value": "ultra_beasts"
+              }
+            ],
+            "condition": [
+              {
+                "subject": "opponent",
+                "check": "points",
+                "operator": "==",
+                "value": 0
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "You can use this card only if your opponent hasn't gotten any points. During your opponent's next turn, all of your Ultra Beasts take −20 damage from attacks from your opponent's Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

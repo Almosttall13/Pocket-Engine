@@ -1,0 +1,63 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-027",
+      "name": "Shiinotic",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Morelull",
+        "hp": 90,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "gentle-slap",
+            "name": {
+              "en": "Gentle Slap",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "illuminate",
+            "name": {
+              "en": "Illuminate",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "pokemon"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may put a random Pokémon from your deck into your hand.",
+              "es": ""
+            },
+            "usage": "onceEachTurn"
+          }
+        ]
+      }
+    }
+  ]
+}
