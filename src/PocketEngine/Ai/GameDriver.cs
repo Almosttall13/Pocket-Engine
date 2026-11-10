@@ -79,8 +79,19 @@ public sealed class GameDriver
     /// <summary>As <see cref="Setup"/>, waiting for agents that need to.</summary>
     public async ValueTask SetupAsync(CancellationToken cancellation = default)
     {
+        while (await SetupStepAsync(cancellation).ConfigureAwait(false)) { }
+    }
+
+    /// <summary>Asks the next player who still needs to place their opening Pokémon. Returns false when both are ready.</summary>
+    public async ValueTask<bool> SetupStepAsync(CancellationToken cancellation = default)
+    {
         foreach (var (id, agent) in _agents)
-            if (!Engine.State.Player(id).SetupReady) Engine.PerformAction(await agent.DecideSetupAsync(Engine.ViewFor(id), cancellation).ConfigureAwait(false));
+        {
+            if (Engine.State.Player(id).SetupReady) continue;
+            Engine.PerformAction(await agent.DecideSetupAsync(Engine.ViewFor(id), cancellation).ConfigureAwait(false));
+            return true;
+        }
+        return false;
     }
 
     private IAsyncAgent AgentFor(string playerId) =>

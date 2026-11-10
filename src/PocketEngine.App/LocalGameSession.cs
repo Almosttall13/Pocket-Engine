@@ -1,0 +1,176 @@
+using PocketEngine.Actions;
+using PocketEngine.Ai;
+using PocketEngine.Ai.Mcts;
+using PocketEngine.Engine;
+using PocketEngine.Events;
+using PocketEngine.Model;
+using PocketEngine.Util;
+
+namespace PocketEngine.App;
+
+public enum SeatController { Human, Heuristic, Mcts }
+
+public sealed record LocalSeat(PlayerSetup Setup, SeatController Controller);
+
+public sealed record LocalDecision(long Id, DecisionRequest Request);
+
+/// <summary>A seat's snapshot and events starting at the caller's cursor. Decision is present only for the human being asked.</summary>
+public sealed record SeatUpdate(GameView View, IReadOnlyList<GameEvent> Events, int NextEventSequence, LocalDecision? Decision);
+
+/// <summary>Owns one local match. Callers read updates between steps and answer only through the waiting human seat.</summary>
+public sealed class LocalGameSession : IAsyncDisposable
+{
+    private readonly RulesEngine _engine;
+    private readonly EventBus _events = new();
+    private readonly GameDriver _driver;
+    private readonly HashSet<string> _seatIds;
+    private readonly List<Determinizer> _determinizers = new();
+    private readonly SemaphoreSlim _commands = new(1);
+    private readonly CancellationTokenSource _closing = new();
+    private TaskCompletionSource<(ExternalAgent, DecisionRequest)>? _requestSignal;
+    private Task? _step;
+    private (ExternalAgent Agent, LocalDecision Decision)? _waiting;
+    private long _requestId;
+    private bool _disposed;
+
+    public LocalGameSession(Ruleset ruleset, CardDatabase cards, string gameId, long seed,
+        LocalSeat first, LocalSeat second, MctsOptions? searchOptions = null)
+    {
+        LocalSeat[] seats = [first, second];
+        _seatIds = seats.Select(seat => seat.Setup.PlayerId).ToHashSet(StringComparer.Ordinal);
+        _engine = new RulesEngine(ruleset, cards, _events, new Rng(seed)) { RecordActions = true };
+        var agentRng = GameDriver.AgentRng(seed);
+        var agents = seats.Select(seat => seat.Controller switch
+        {
+            SeatController.Human => CreateHumanAgent(seat.Setup.PlayerId),
+            SeatController.Heuristic => new HeuristicAgent(seat.Setup.PlayerId, cards, agentRng).AsAsync(),
+            SeatController.Mcts => CreateSearchAgent(seat.Setup.PlayerId, cards, searchOptions).AsAsync(),
+            _ => throw new ArgumentOutOfRangeException(nameof(seat.Controller)),
+        }).ToArray();
+        _engine.StartGame(gameId, seats.Select(seat => seat.Setup).ToList(), seed);
+        _driver = GameDriver.WithAsyncAgents(_engine, agents);
+    }
+
+    private MctsAgent CreateSearchAgent(string playerId, CardDatabase cards, MctsOptions? options)
+    {
+        var determinizer = new Determinizer(_engine, playerId);
+        _determinizers.Add(determinizer);
+        return new MctsAgent(playerId, cards, determinizer, options);
+    }
+
+    /// <summary>Performs one AI decision or opens a human request. No-op while awaiting a response or after the game finishes.</summary>
+    public async Task AdvanceAsync()
+    {
+        await _commands.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (_waiting != null) return;
+            GameStatus status = _engine.ViewFor(_seatIds.First()).Status;
+            if (status == GameStatus.Finished) return;
+
+            var requested = new TaskCompletionSource<(ExternalAgent, DecisionRequest)>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _requestSignal = requested;
+            _step = Task.Run(async () =>
+            {
+                if (status == GameStatus.Setup)
+                    await _driver.SetupStepAsync(_closing.Token).ConfigureAwait(false);
+                else
+                    await _driver.StepAsync(cancellation: _closing.Token).ConfigureAwait(false);
+            });
+
+            if (await Task.WhenAny(_step, requested.Task).ConfigureAwait(false) == requested.Task)
+            {
+                var (agent, request) = await requested.Task.ConfigureAwait(false);
+                _waiting = (agent, new LocalDecision(++_requestId, request));
+            }
+            else
+            {
+                await FinishStepAsync().ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            _requestSignal = null;
+            _commands.Release();
+        }
+    }
+
+    private ExternalAgent CreateHumanAgent(string playerId)
+    {
+        var agent = new ExternalAgent(playerId);
+        agent.Requested += request => _requestSignal!.SetResult((agent, request));
+        return agent;
+    }
+
+    /// <summary>Returns a refusal message for an invalid response, or null once the driver has applied it.</summary>
+    public async Task<string?> SubmitAsync(string playerId, long requestId, PlayerAction action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        await _commands.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (_waiting is not { } waiting || waiting.Agent.PlayerId != playerId || waiting.Decision.Id != requestId)
+                return "This decision is no longer available for this seat.";
+            if (action.PlayerId != playerId) return "The response belongs to a different seat.";
+            if (!_engine.WouldAdmit(action, out var refusal)) return refusal;
+
+            if (!waiting.Agent.Respond(action))
+                throw new InvalidOperationException("The driver stopped waiting for this decision.");
+            _waiting = null;
+            await FinishStepAsync().ConfigureAwait(false);
+            return null;
+        }
+        finally { _commands.Release(); }
+    }
+
+    /// <summary>Reads a fresh view and projected events for a known seat. Pass zero on the first read.</summary>
+    public async Task<SeatUpdate> ReadSeatAsync(string playerId, int eventSequence = 0)
+    {
+        await _commands.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            if (!_seatIds.Contains(playerId)) throw new ArgumentException("Unknown seat.", nameof(playerId));
+            if (eventSequence < 0 || eventSequence > _events.Count)
+                throw new ArgumentOutOfRangeException(nameof(eventSequence));
+            var events = _events.GetLogSince(eventSequence).Select(e => e.ProjectFor(playerId)).ToArray();
+            var decision = _waiting is { } waiting && waiting.Agent.PlayerId == playerId ? waiting.Decision : null;
+            return new SeatUpdate(_engine.ViewFor(playerId), events, _events.Count, decision);
+        }
+        finally { _commands.Release(); }
+    }
+
+    private async Task FinishStepAsync()
+    {
+        var step = _step!;
+        _step = null;
+        await step.ConfigureAwait(false);
+    }
+
+    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
+
+    public async ValueTask DisposeAsync()
+    {
+        await _commands.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (_disposed) return;
+            _disposed = true;
+            _closing.Cancel();
+            try
+            {
+                if (_step != null) await FinishStepAsync().ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (_closing.IsCancellationRequested) { }
+            finally
+            {
+                _waiting = null;
+                foreach (var determinizer in _determinizers) determinizer.Dispose();
+                _closing.Dispose();
+            }
+        }
+        finally { _commands.Release(); }
+    }
+}

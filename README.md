@@ -91,7 +91,7 @@ data/
 schemas/card.schema.json  JSON Schema (draft 2020-12) for a card set file; generated from the registry and the effect classes (POCKET_UPDATE_SCHEMA=1), checked against every card file by CardSchemaTests
 docs/                    the rules (Game-Rules.md) and the contracts: architecture.md, effect-contract.md, refusal-contract.md, save-format.md,
                          continuations.md, hardening.md, targeting-schema.md (and targeting-migration.md), authoring-cards-and-effects.md,
-                         agents-and-replay.md (the action boundary, `TryPerformAction`, the action JSON format, recording and replay, agents), card-pool-survey.md, reviewing-cards.md (the review ledger and the `ReviewCards` tool), information-and-board-effects.md, and one schema per effect family (damage-modifier-schema.md,
+                         agents-and-replay.md (the action boundary, `TryPerformAction`, the action JSON format, recording and replay, agents), playable-client-roadmap.md (the proposed local client and host milestone), card-pool-survey.md, reviewing-cards.md (the review ledger and the `ReviewCards` tool), information-and-board-effects.md, and one schema per effect family (damage-modifier-schema.md,
                          energy-manipulation-schema.md, coin-flip-schema.md, denial-schema.md, reaction-schema.md, unsupported-patterns.md: what an effect list cannot express, composition-matrix.md: what every read of an earlier result sees, generated and run by CompositionMatrixTests, effect-descriptor-direction.md: how per-primitive facts are kept and where they should converge, set-coverage-round3.md: what the engine can and cannot write for the A3a and B3a cards, gap by gap). DocsTests checks the facts
                          these pages repeat from the code (the pause table, the save version, the parts table)
 
@@ -109,6 +109,7 @@ src/
     Targeting/           target specs, parser, validator, writer, desugarer
     Util/                IRandomProvider, Rng
   PocketEngine.Cli/      console demo: plays full games with GameDriver and prints the event log
+  PocketEngine.App/      local session host library for human and AI seats
   PocketEngine.Tests/    the hand-rolled runner (TestRunner.cs: --filter / --skip / --list / --times), fixtures (Fixtures.cs, TestData.cs, GoldenFiles.cs).
                          A test file is a static class named `...Tests` with `All()` returning `(name, body)` pairs (or `RegisterAll()`); the runner finds every
                          such class by reflection, shows its tests as `[group] name` (the group is the class name in kebab case), and fails if a `...Tests` class offers none
