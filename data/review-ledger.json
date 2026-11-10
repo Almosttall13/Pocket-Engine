@@ -1639,9 +1639,39 @@
       "reviewed": "2026-11-02",
       "by": "DJP"
     },
+    "A3a-006": {
+      "hash": "883b4b80cd13526a",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
     "A3a-007": {
       "hash": "f64fb3b9bc9d3db1",
       "reviewed": "2026-11-09",
+      "by": "DJP"
+    },
+    "A3a-013": {
+      "hash": "85dc0daaeb0ad769",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-014": {
+      "hash": "5aa510c8c3f35c2e",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-015": {
+      "hash": "d3d80f634569bca8",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-026": {
+      "hash": "e401c10f1cd1277d",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-027": {
+      "hash": "5fbad87fb1262766",
+      "reviewed": "2026-11-10",
       "by": "DJP"
     },
     "A3a-030": {
@@ -1654,8 +1684,33 @@
       "reviewed": "2026-11-10",
       "by": "DJP"
     },
+    "A3a-034": {
+      "hash": "617d762fc047ba18",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
     "A3a-042": {
       "hash": "6a70add3f3730354",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-054": {
+      "hash": "0a6c9e75975da971",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-055": {
+      "hash": "0aa0a19962294507",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-056": {
+      "hash": "2b940280a1dfbbc4",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-057": {
+      "hash": "5f8d6b7af895e895",
       "reviewed": "2026-11-10",
       "by": "DJP"
     },
@@ -1684,8 +1739,18 @@
       "reviewed": "2026-11-10",
       "by": "DJP"
     },
+    "A3a-064": {
+      "hash": "dc2359acac17d101",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
     "A3a-066": {
       "hash": "408951538b6753af",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-067": {
+      "hash": "6ff156a888122bd3",
       "reviewed": "2026-11-10",
       "by": "DJP"
     },
@@ -1862,6 +1927,11 @@
     },
     "B3a-070": {
       "hash": "ddc183def7e7aeda",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "B3a-071": {
+      "hash": "b5b20482e239556e",
       "reviewed": "2026-11-10",
       "by": "DJP"
     },

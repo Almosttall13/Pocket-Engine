@@ -6829,6 +6829,37 @@
       "subtype": "Supporter",
       "card_text": "Heal 60 damage from 1 of your Stage 2 Pokemon."
     },
+    "a3a-006": {
+      "id": "a3a-006",
+      "name": "Buzzwole ex",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Grass",
+      "stage": "Basic",
+      "health": 140,
+      "retreat": 2,
+      "weakness": "Fire",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "special_tags": [
+        "ultra_beasts"
+      ],
+      "attacks": [
+        {
+          "name": "Punch",
+          "cost": "CC",
+          "damage": 30,
+          "effect": null
+        },
+        {
+          "name": "Big Beat",
+          "cost": "GGC",
+          "damage": 120,
+          "effect": "During your next turn, this Pokémon can't use Big Beat."
+        }
+      ]
+    },
     "a3a-007": {
       "id": "a3a-007",
       "name": "Pheromosa",
@@ -6851,6 +6882,127 @@
           "cost": "G",
           "damage": 20,
           "effect": "This attack also does 20 damage to 1 of your opponent's Benched Pokémon."
+        }
+      ]
+    },
+    "a3a-013": {
+      "id": "a3a-013",
+      "name": "Shinx",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Bite",
+          "cost": "L",
+          "damage": 20,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-014": {
+      "id": "a3a-014",
+      "name": "Luxio",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Stage 1",
+      "evolves_from": "Shinx",
+      "health": 80,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Head Bolt",
+          "cost": "LL",
+          "damage": 50,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-015": {
+      "id": "a3a-015",
+      "name": "Luxray",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Stage 2",
+      "evolves_from": "Luxio",
+      "health": 130,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Intimidating Fang",
+        "effect": "As long as this Pokémon is in the Active Spot, attacks used by your opponent's Active Pokémon do −20 damage."
+      },
+      "attacks": [
+        {
+          "name": "Electric Ball",
+          "cost": "LLC",
+          "damage": 90,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-026": {
+      "id": "a3a-026",
+      "name": "Morelull",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 50,
+      "retreat": 1,
+      "weakness": "Metal",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Hook",
+          "cost": "P",
+          "damage": 20,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-027": {
+      "id": "a3a-027",
+      "name": "Shiinotic",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Stage 1",
+      "evolves_from": "Morelull",
+      "health": 90,
+      "retreat": 2,
+      "weakness": "Metal",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Illuminate",
+        "effect": "Once during your turn, you may put a random Pokémon from your deck into your hand."
+      },
+      "attacks": [
+        {
+          "name": "Gentle Slap",
+          "cost": "CC",
+          "damage": 40,
+          "effect": null
         }
       ]
     },
@@ -6903,6 +7055,28 @@
         }
       ]
     },
+    "a3a-034": {
+      "id": "a3a-034",
+      "name": "Passimian",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 100,
+      "retreat": 1,
+      "weakness": "Psychic",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Let’s Throw",
+          "cost": "FF",
+          "damage": 40,
+          "effect": "If Passimian is on your Bench, this attack does 40 more damage."
+        }
+      ]
+    },
     "a3a-042": {
       "id": "a3a-042",
       "name": "Nihilego",
@@ -6929,6 +7103,78 @@
           "cost": "DC",
           "damage": 30,
           "effect": "Your opponent's Active Pokémon is now Poisoned."
+        }
+      ]
+    },
+    "a3a-054": {
+      "id": "a3a-054",
+      "name": "Lillipup",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Tackle",
+          "cost": "C",
+          "damage": 20,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-055": {
+      "id": "a3a-055",
+      "name": "Herdier",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Stage 1",
+      "evolves_from": "Lillipup",
+      "health": 80,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Bite",
+          "cost": "C",
+          "damage": 30,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-056": {
+      "id": "a3a-056",
+      "name": "Stoutland",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Stage 2",
+      "evolves_from": "Herdier",
+      "health": 140,
+      "retreat": 2,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Guard Dog Visage",
+        "effect": "As long as this Pokémon is in the Active Spot, attacks used by your opponent's Active Pokémon cost 1 [C] more."
+      },
+      "attacks": [
+        {
+          "name": "Sharp Fang",
+          "cost": "CC",
+          "damage": 70,
+          "effect": null
         }
       ]
     },
@@ -7037,6 +7283,14 @@
       "subtype": "Item",
       "card_text": "You can use this card only if your opponent hasn't gotten any points. During your opponent's next turn, all of your Ultra Beasts take −20 damage from attacks from your opponent's Pokémon."
     },
+    "a3a-064": {
+      "id": "a3a-064",
+      "name": "Repel",
+      "set_code": "a3a",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Switch out your opponent's Active Basic Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)"
+    },
     "a3a-066": {
       "id": "a3a-066",
       "name": "Beastite",
@@ -7044,6 +7298,14 @@
       "type": "Trainer",
       "subtype": "Tool",
       "card_text": "Attacks used by the Ultra Beast this card is attached to do +10 damage to your opponent's Active Pokémon for each point you have gotten."
+    },
+    "a3a-067": {
+      "id": "a3a-067",
+      "name": "Gladion",
+      "set_code": "a3a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Put 1 random Type: Null or Silvally from your deck into your hand."
     },
     "a3a-068": {
       "id": "a3a-068",
@@ -7752,6 +8014,14 @@
       "type": "Trainer",
       "subtype": "Tool",
       "card_text": "Attacks used by the Future Pokémon this card is attached to do +20 damage to your opponent's Active Pokémon."
+    },
+    "b3a-071": {
+      "id": "b3a-071",
+      "name": "Juliana",
+      "set_code": "b3a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Put a random Stage 2 Pokémon from your deck into your hand."
     },
     "b3a-073": {
       "id": "b3a-073",

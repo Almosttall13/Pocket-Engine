@@ -35,6 +35,20 @@ public static class Round3PromotedCardTests
         ("B3a:B3a-069", "Ancient Booster Energy Capsule", true),
         ("B3a:B3a-070", "Future Booster Energy Capsule", true),
         ("B3a:B3a-073", "Professor Turo", true),
+        // batch 3: the Lightning / Colorless lines, Buzzwole ex, and the three search and switch Trainers
+        ("A3a:A3a-006", "Buzzwole ex", false),
+        ("A3a:A3a-013", "Shinx", false),
+        ("A3a:A3a-014", "Luxio", false),
+        ("A3a:A3a-015", "Luxray", false),
+        ("A3a:A3a-026", "Morelull", false),
+        ("A3a:A3a-027", "Shiinotic", false),
+        ("A3a:A3a-034", "Passimian", false),
+        ("A3a:A3a-054", "Lillipup", false),
+        ("A3a:A3a-055", "Herdier", false),
+        ("A3a:A3a-056", "Stoutland", false),
+        ("A3a:A3a-064", "Repel", true),
+        ("A3a:A3a-067", "Gladion", true),
+        ("B3a:B3a-071", "Juliana", true),
     };
 
     private static World Table() => NewWorld(db => db.Add(World.Mon("Dummy", "colorless", 2000)));

@@ -1,0 +1,29 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-071",
+      "name": "Juliana",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "filter": {
+              "cardType": "pokemon",
+              "stage": "stage2"
+            },
+            "count": 1,
+            "destination": "hand"
+          }
+        ],
+        "text": {
+          "en": "Put a random Stage 2 Pokémon from your deck into your hand.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}
