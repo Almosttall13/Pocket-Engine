@@ -6829,6 +6829,74 @@
       "subtype": "Supporter",
       "card_text": "Heal 60 damage from 1 of your Stage 2 Pokemon."
     },
+    "a3a-003": {
+      "id": "a3a-003",
+      "name": "Rowlet",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Grass",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Fury Attack",
+          "cost": "G",
+          "damage": 10,
+          "effect": "Flip 3 coins. This attack does 10 damage for each heads."
+        }
+      ]
+    },
+    "a3a-004": {
+      "id": "a3a-004",
+      "name": "Dartrix",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Grass",
+      "stage": "Stage 1",
+      "evolves_from": "Rowlet",
+      "health": 80,
+      "retreat": 1,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Skill Dive",
+          "cost": "G",
+          "damage": null,
+          "effect": "This attack does 20 damage to 1 of your opponent's Pokémon."
+        }
+      ]
+    },
+    "a3a-005": {
+      "id": "a3a-005",
+      "name": "Decidueye",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Grass",
+      "stage": "Stage 2",
+      "evolves_from": "Dartrix",
+      "health": 130,
+      "retreat": 2,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Sniping Arrow",
+          "cost": "GG",
+          "damage": null,
+          "effect": "This attack does 70 damage to 1 of your opponent's Pokémon."
+        }
+      ]
+    },
     "a3a-006": {
       "id": "a3a-006",
       "name": "Buzzwole ex",
@@ -6882,6 +6950,51 @@
           "cost": "G",
           "damage": 20,
           "effect": "This attack also does 20 damage to 1 of your opponent's Benched Pokémon."
+        }
+      ]
+    },
+    "a3a-011": {
+      "id": "a3a-011",
+      "name": "Carvanha",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Water",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Lightning",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Bite",
+          "cost": "W",
+          "damage": 20,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-012": {
+      "id": "a3a-012",
+      "name": "Sharpedo",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Water",
+      "stage": "Stage 1",
+      "evolves_from": "Carvanha",
+      "health": 90,
+      "retreat": 1,
+      "weakness": "Lightning",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Crunch",
+          "cost": "WC",
+          "damage": 50,
+          "effect": "Flip a coin. If heads, discard a random Energy from your opponent's Active Pokémon."
         }
       ]
     },
@@ -6957,6 +7070,76 @@
         }
       ]
     },
+    "a3a-016": {
+      "id": "a3a-016",
+      "name": "Blitzle",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Rear Kick",
+          "cost": "LL",
+          "damage": 40,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-017": {
+      "id": "a3a-017",
+      "name": "Zebstrika",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Stage 1",
+      "evolves_from": "Blitzle",
+      "health": 90,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Head Bolt",
+          "cost": "LL",
+          "damage": 70,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-020": {
+      "id": "a3a-020",
+      "name": "Xurkitree",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Basic",
+      "health": 100,
+      "retreat": 2,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ultra_beasts"
+      ],
+      "attacks": [
+        {
+          "name": "Electronica",
+          "cost": "LCC",
+          "damage": 60,
+          "effect": "Your opponent's Active Pokémon is now Confused."
+        }
+      ]
+    },
     "a3a-026": {
       "id": "a3a-026",
       "name": "Morelull",
@@ -7002,6 +7185,51 @@
           "name": "Gentle Slap",
           "cost": "CC",
           "damage": 40,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-028": {
+      "id": "a3a-028",
+      "name": "Meditite",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Psychic",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Trip Over",
+          "cost": "F",
+          "damage": 10,
+          "effect": "Flip a coin. If heads, this attack does 20 more damage."
+        }
+      ]
+    },
+    "a3a-029": {
+      "id": "a3a-029",
+      "name": "Medicham",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Stage 1",
+      "evolves_from": "Meditite",
+      "health": 90,
+      "retreat": 2,
+      "weakness": "Psychic",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "High Jump Kick",
+          "cost": "F",
+          "damage": 50,
           "effect": null
         }
       ]
@@ -7077,6 +7305,51 @@
         }
       ]
     },
+    "a3a-035": {
+      "id": "a3a-035",
+      "name": "Sandygast",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 80,
+      "retreat": 2,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Sandy Shot",
+          "cost": "FC",
+          "damage": 30,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-036": {
+      "id": "a3a-036",
+      "name": "Palossand",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Stage 1",
+      "evolves_from": "Sandygast",
+      "health": 130,
+      "retreat": 3,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Sand Tomb",
+          "cost": "FCCC",
+          "damage": 90,
+          "effect": "During your opponent's next turn, the Defending Pokémon can't retreat."
+        }
+      ]
+    },
     "a3a-042": {
       "id": "a3a-042",
       "name": "Nihilego",
@@ -7103,6 +7376,195 @@
           "cost": "DC",
           "damage": 30,
           "effect": "Your opponent's Active Pokémon is now Poisoned."
+        }
+      ]
+    },
+    "a3a-044": {
+      "id": "a3a-044",
+      "name": "Poipole",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Darkness",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ultra_beasts"
+      ],
+      "attacks": [
+        {
+          "name": "2-Step",
+          "cost": "D",
+          "damage": 20,
+          "effect": "Flip 2 coins. This attack does 20 damage for each heads."
+        }
+      ]
+    },
+    "a3a-045": {
+      "id": "a3a-045",
+      "name": "Naganadel",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Darkness",
+      "stage": "Stage 1",
+      "evolves_from": "Poipole",
+      "health": 100,
+      "retreat": 2,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ultra_beasts"
+      ],
+      "attacks": [
+        {
+          "name": "Electro House",
+          "cost": "D",
+          "damage": 40,
+          "effect": "Your opponent's Active Pokémon is now Poisoned."
+        }
+      ]
+    },
+    "a3a-046": {
+      "id": "a3a-046",
+      "name": "Alolan Diglett",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Happened to Headbutt",
+          "cost": "M",
+          "damage": 40,
+          "effect": "Flip a coin. If tails, this attack does nothing."
+        }
+      ]
+    },
+    "a3a-047": {
+      "id": "a3a-047",
+      "name": "Alolan Dugtrio ex",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Stage 1",
+      "evolves_from": "Alolan Diglett",
+      "health": 130,
+      "retreat": 1,
+      "weakness": "Fire",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Triplet Headbutt",
+          "cost": "MC",
+          "damage": 60,
+          "effect": "Flip 3 coins. This attack does 60 damage for each heads."
+        }
+      ]
+    },
+    "a3a-048": {
+      "id": "a3a-048",
+      "name": "Aron",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Basic",
+      "health": 70,
+      "retreat": 2,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Headbutt",
+          "cost": "MC",
+          "damage": 40,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-049": {
+      "id": "a3a-049",
+      "name": "Lairon",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Stage 1",
+      "evolves_from": "Aron",
+      "health": 100,
+      "retreat": 3,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Lunge Out",
+          "cost": "MMC",
+          "damage": 60,
+          "effect": null
+        }
+      ]
+    },
+    "a3a-050": {
+      "id": "a3a-050",
+      "name": "Aggron",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Stage 2",
+      "evolves_from": "Lairon",
+      "health": 160,
+      "retreat": 4,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Giga Impact",
+          "cost": "MMCC",
+          "damage": 150,
+          "effect": "During your next turn, this Pokémon can't attack."
+        }
+      ]
+    },
+    "a3a-053": {
+      "id": "a3a-053",
+      "name": "Stakataka",
+      "set_code": "a3a",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Basic",
+      "health": 110,
+      "retreat": 3,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ultra_beasts"
+      ],
+      "attacks": [
+        {
+          "name": "Brass Rock",
+          "cost": "MC",
+          "damage": 40,
+          "effect": "During your opponent's next turn, this Pokémon takes −20 damage from attacks."
         }
       ]
     },

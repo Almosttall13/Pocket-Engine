@@ -1,0 +1,40 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-035",
+      "name": "Sandygast",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "sandy-shot",
+            "name": {
+              "en": "Sandy Shot",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "colorless"
+            ],
+            "damage": 30,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

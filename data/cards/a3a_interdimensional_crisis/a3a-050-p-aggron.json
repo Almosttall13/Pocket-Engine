@@ -1,0 +1,51 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-050",
+      "name": "Aggron",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Lairon",
+        "hp": 160,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "giga-impact",
+            "name": {
+              "en": "Giga Impact",
+              "es": ""
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 150,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": "self",
+                "duration": "yourNextTurn",
+                "attackId": "giga-impact"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon can't attack.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

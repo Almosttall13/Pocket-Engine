@@ -1,0 +1,41 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-049",
+      "name": "Lairon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Aron",
+        "hp": 100,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "lunge-out",
+            "name": {
+              "en": "Lunge Out",
+              "es": ""
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "colorless"
+            ],
+            "damage": 60,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}
