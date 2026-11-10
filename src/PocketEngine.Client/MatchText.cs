@@ -75,7 +75,6 @@ internal sealed class MatchText(CardDatabase cards)
             AttackAction a => $"Attack with {Attack(a)}",
             UseAbilityAction a => $"Use {Ability(a)} · {Card(a.SourceInstanceId)}",
             EndTurnAction => "End turn",
-            SubmitChoiceAction a => Choice(view, a.Response),
             _ => action.GetType().Name,
         };
     }
@@ -88,29 +87,21 @@ internal sealed class MatchText(CardDatabase cards)
         _ => false,
     };
 
-    private string Choice(GameView view, ChoiceResponse response)
-    {
-        var units = response.Allocations ?? response.Selected;
-        if (units != null)
-            return units.Count == 0 ? "Choose none" : Join(units.Select(unit =>
-                $"{CandidateName(view, unit.Id)} × {unit.Count}"));
-        if (response.EnergyType is { } energy) return energy;
-        return response.GetInstanceIds().Count == 0 ? "Choose none"
-            : string.Join(view.PendingChoice?.Kind == ChoiceKind.Order ? " → " : ", ", response.GetInstanceIds().Select(id => VisibleName(view, id)));
-    }
-
-    private string CandidateName(GameView view, string id)
+    public string CandidateName(GameView view, string id)
     {
         if (CandidateIds.TryDiscardEnergy(id, out var player, out var discarded))
             return $"{discarded} Energy from {player}'s discard";
         if (CandidateIds.TryAttachedEnergy(id, out var holder, out var attached))
             return $"{attached} Energy on {VisibleName(view, holder)}";
         if (CandidateIds.TryTool(id, out var host))
-            return $"Tool on {VisibleName(view, host)}";
+        {
+            string tool = view.PendingChoice?.CardKeys is { } keys && keys.TryGetValue(id, out var key) ? Name(key) : "Tool";
+            return $"{tool} on {VisibleName(view, host)}";
+        }
         return VisibleName(view, CandidateIds.ToRaw(id));
     }
 
-    private string VisibleName(GameView view, string id)
+    public string VisibleName(GameView view, string id)
     {
         if (view.Stadium is { } stadium && stadium.InstanceId == id) return Name(stadium.DefinitionKey);
         foreach (var player in view.Players.Values)

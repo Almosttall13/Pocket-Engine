@@ -43,7 +43,7 @@ public sealed record PlayerView(
 /// <summary>
 /// The question the game is waiting on. <see cref="Options"/> and <see cref="Candidates"/> are null to a viewer who may not see them (deck contents offered to the chooser alone).
 /// To such a viewer the bounds are hidden too (<see cref="MinCount"/> and <see cref="MaxCount"/> read 0, <see cref="Cardinality"/> is null): they are clamped to how many cards matched,
-/// so they would say how many Basics a hand or deck holds. <see cref="CardKeys"/> names the offered cards (instance id -> card key) for a viewer who may see them, because a card in a
+/// so they would say how many Basics a hand or deck holds. <see cref="CardKeys"/> names the offered cards by instance id (or canonical candidate id for attached Tools) for a viewer who may see them, because a card in a
 /// deck, or in a hand that is not the viewer's, is not in the viewer's <see cref="GameView"/> to look up.
 /// <see cref="Candidates"/> and <see cref="Cardinality"/> are the canonical form of a "select" / "distribute" choice (targeting-schema §14.1): everything a client needs to build a
 /// valid answer, including how many units of an Energy candidate there are. Both are null for the legacy kinds, which are answered from <see cref="Options"/>.
@@ -140,6 +140,13 @@ public sealed record GameView(
         foreach (var p in state.Players.Values)
             foreach (var card in p.Hand.Concat(p.Deck).Concat(p.Discard).Concat(p.AllBoardPokemon()))
                 if (ids.Contains(card.InstanceId)) keys[card.InstanceId] = card.DefinitionKey;
+        foreach (var candidate in pc.Candidates)
+        {
+            if (!CandidateIds.TryToolCard(candidate.Id, out var hostId, out var toolId)) continue;
+            var host = state.Players.Values.SelectMany(p => p.AllBoardPokemon()).FirstOrDefault(card => card.InstanceId == hostId);
+            var tool = host?.AttachedTools.FirstOrDefault(card => toolId == null || card.InstanceId == toolId);
+            if (tool != null) keys[candidate.Id] = tool.DefinitionKey;
+        }
         return keys.Count == 0 ? null : keys;
     }
 
