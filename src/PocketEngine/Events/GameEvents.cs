@@ -100,6 +100,11 @@ public sealed record CardsRevealed(string PlayerId, object? Cards, int Count) : 
 {
     public static CardsRevealed Of(string ownerId, IReadOnlyList<Dictionary<string, string>> cards) => new(ownerId, cards, cards.Count);
 }
+/// <summary>Cards in a player's DECK were shown to EVERYONE (Looker: the opponent reveals the Supporters in their deck). Public: not redacted. The order of the deck is not shown, only which cards are in it.</summary>
+public sealed record DeckRevealed(string PlayerId, object? Cards, int Count) : GameEventData
+{
+    public static DeckRevealed Of(string ownerId, IReadOnlyList<Dictionary<string, string>> cards) => new(ownerId, cards, cards.Count);
+}
 /// <summary>The top cards of a deck were looked at (Pokedex, Data Scan, Mythical Slab). `toHand` / `toBottom` count what was then moved. Which cards is for the player who looked.</summary>
 public sealed record DeckLooked(string PlayerId, string ViewerId, object? Cards, int Count, int ToHand = 0, int ToBottom = 0,
     [property: OmitWhenNull] string? Audience = null, [property: OmitWhenNull] List<string>? Redact = null) : GameEventData

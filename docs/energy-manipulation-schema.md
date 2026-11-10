@@ -153,7 +153,7 @@ out. `pool` is the number to divide, and `pool` goes with a `distribution`.)
  
 ## 3. Energy recovery
  
-`AttachEnergy` with `source: "discardPile"`. `energyType: "any"` is for "the player picks which type, subject to what's actually in the discard pile"; it cannot be combined with a *chosen* recipient (refused at load, U04). The draft of this page also proposed `distinctTypes: true` for "attach 3 *different* types" cards; **that field does not exist** and is refused at load (U13). A real card needs it (Professor Sada), so it is to be built, probably under another name (`distinctTypes` already means a player measure); see `unsupported-patterns.md`.
+`AttachEnergy` with `source: "discardPile"`. `energyType: "any"` is for "the player picks which type, subject to what's actually in the discard pile"; it cannot be combined with a *chosen* recipient (refused at load, U04). The draft of this page also proposed `distinctTypes: true` for "attach 3 *different* types" cards; **that field does not exist** and is refused at load (U13). A real card needs it (Professor Sada), so it is to be built, probably under another name (`distinctTypes` already means a player measure); see `unsupported-patterns.md`. `energyType: "random"` with a chosen Pokémon ("choose 1 of your Ultra Beasts; attach 2 random Energy from your discard pile to it", Lusamine) asks only for the Pokémon; the engine draws the Energy (seeded, replay-stable), so it is one decision and loads. A pile with fewer Energy than `amount` attaches what there is.
  
 **Attach to a specific target** (Electivire-style):
 ```json

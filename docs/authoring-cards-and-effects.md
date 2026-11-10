@@ -169,6 +169,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `ForceNextCoin` | none |
 | `Heal` | `amount`, `target`, `filter`, `chance` |
 | `HpModifier` | not audited yet: any field loads, so check its section of this guide |
+| `KnockOut` | `target` |
 | `KnockoutPoints` | `amount` |
 | `LookAtDeck` | `target`, `count`, `take`, `destination`, `remainder`, `filter` |
 | `MoveDamage` | `target`, `destination` |
@@ -181,11 +182,13 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `RerollNextEnergy` | none |
 | `RetreatCost` | `amount`, `appliesWhen`, `attackId`, `binding`, `costType`, `duration`, `energyType`, `target` |
 | `ReturnPokemon` | `target`, `destination` |
+| `RevealDeck` | `target`, `filter`, `public` |
 | `RevealHand` | `target`, `filter`, `public` |
 | `Search` | `count`, `destination`, `filter`, `source`, `target` |
 | `SearchRandom` | `count`, `destination`, `filter`, `source`, `target` |
 | `ShuffleHandIntoDeck` | `target` |
 | `ShuffleIntoDeck` | `target`, `public` |
+| `StatusDamageModifier` | `amount`, `binding`, `status` |
 | `SurviveKnockout` | `amount` |
 | `Switch` | `target`, `destination`, `chooser` |
 | `VariableDamage` | `amount`, `per`, `target`, `direction` |
@@ -916,6 +919,7 @@ Everything here is in `examples/random-copy-coins.json` and played by `RandomAnd
 | "Put 2 random cards from among Super Potion, Max Repel and Full Heal from your deck into your hand" (Poké Mart Guy) | `SearchRandom` with `filter: { "name": ["Super Potion", "Max Repel", "Full Heal"] }`, `count: 2`, `destination: "hand"`. Any `filter` value may be a list; a card matching any of them qualifies (stored joined with `\|`, written back as a list) |
 | "Put a random card that evolves from Eevee from your deck into your hand" (Eevee) | `SearchRandom` with `filter: { "cardType": "pokemon", "evolvesFrom": "Eevee" }` |
 | "Look at the top 3 cards of your deck and put 1 of them into your hand. Shuffle the other cards back into your deck" (Serena's Choice) | `LookAtDeck` with `count: 3`, `take: 1`, `destination: "hand"`, `remainder: "shuffle"` (or `"bottom"`, or omit it to leave them on top). The player chooses, so it can pause; with no more cards than may be taken there is nothing to ask. Not combinable with `filter` |
+| "20 more damage for each type of Energy attached to this Pokémon" (Terapagos ex) | `VariableDamage` with `per: { "subject": "self", "count": "energyTypesAttached" }`; counts different types, so three Fire Energy is 1 |
 | "20 more damage for each [P] Energy attached to this Pokémon" (Espeon) | `VariableDamage` with `per: { "subject": "self", "count": "energyAttached", "filter": { "type": "psychic" } }` (a list of types counts any of them) |
 | "Move all Energy from this Pokémon to your Benched Pokémon in any way you like" (Lunala) | `MoveEnergy` with `source: "activeSelf"`, `destination: "benchSelf"`, `energyType: "all"`, `amount: "all"`, `distribution: "playerChoice"` (optionally `pool: "all"`). The loader stores it as one effect per Energy type, each asking once how to divide that type among the Bench; types the Pokémon has none of ask nothing. It cannot have an `id` |
 | "Reveal all Sweet Honey in your hand. 50 damage for each Sweet Honey revealed" (Vespiquen, Honey Rush) | `RevealHand` with `public: true`, `filter: { "name": "Sweet Honey" }` (both players are shown the cards, as a `CardsRevealed` event), then `VariableDamage` with `per: { "subject": "player", "count": "handCount:Sweet Honey" }` |

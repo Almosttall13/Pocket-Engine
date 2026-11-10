@@ -419,11 +419,11 @@ public static class DenialTests
             Check.Eq(0, a.Denials.Count); Check.Eq(1, b.Denials.Count);
         });
 
-        yield return ("contract: a brand-new denial kind needs only a registry entry - the engine already enforces Trainer kinds by name", () =>
+        yield return ("contract: a Trainer kind (here Stadium) needs only its registry entry - the engine enforces Trainer kinds by name", () =>
         {
             var w = NewWorld(db =>
             {
-                db.Registries.Denials.Register(new DenialKind("stadium", DenialSubject.Player)); // this database only: no other game sees it
+                // `stadium` was this test's example of "a new kind is only a registry entry"; since G4 it is built in, and the engine still enforces it by name alone
                 db.Add(TrainerOf("Arena", "stadium"));
                 db.Add(Mon("Jammer", "fire", 100, new() { Hit("jam", 0, Den("stadium", "allOpponent", Duration.OpponentNextTurn)) }));
             });

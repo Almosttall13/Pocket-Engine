@@ -15,7 +15,7 @@ Abilities, can't evolve, can't take Energy from the Energy Zone, can't play Supp
 
 A *kind* is a name, who it binds, and whether a coin gate is allowed (`DenialKinds`). Adding a kind is **two small steps and no new
 primitive**: register it, then ask `Denials.Check` / `Denials.CheckPlayer` where the action is performed and where legal actions are
-generated. (Trainer kinds are enforced by name already: registering `stadium` is enough to be able to deny Stadiums.)
+generated. (Trainer kinds are enforced by name already: `supporter`, `item`, `tool` and `stadium` are all registered, and a Stadium or Tool is refused by the same one check.)
 
 ### Relationship to Prevention
 
@@ -32,7 +32,7 @@ generated. (Trainer kinds are enforced by name already: registering `stadium` is
 ```json
 {
   "type": "Denial",
-  "deny": "attack" | "retreat" | "abilities" | "evolve" | "attachEnergyFromZone" | "supporter" | "item",
+  "deny": "attack" | "retreat" | "abilities" | "evolve" | "attachEnergyFromZone" | "supporter" | "item" | "tool" | "stadium" | "healing" | "specialCondition",
   "target": "<selector>",
   "duration": "opponentNextTurn" | "yourNextTurn" | "thisTurn" | "permanent" | "untilLeavesActive",
   "scope": { "position": "active" | "bench", "filter": { "stage": "basic" } },   // optional
@@ -42,9 +42,9 @@ generated. (Trainer kinds are enforced by name already: registering `stadium` is
 }
 ```
 
-- **Pokémon-bound kinds** (`attack`, `retreat`, `abilities`): `target` is an ordinary Pokémon target. The tag lives on that Pokémon
+- **Pokémon-bound kinds** (`attack`, `retreat`, `abilities`, `healing`, `specialCondition`): `target` is an ordinary Pokémon target. The tag lives on that Pokémon
   (`CardInstance.Denials`), so it follows the *Pokémon*, not the slot.
-- **Player-bound kinds** (`evolve`, `attachEnergyFromZone`, `supporter`, `item`): `target` names a **side** with the keywords Draw and
+- **Player-bound kinds** (`evolve`, `attachEnergyFromZone`, `supporter`, `item`, `tool`, `stadium`): `target` names a **side** with the keywords Draw and
   team modifiers already use - `allOpponent` is your opponent. The tag lives on the player (`PlayerState.Denials`).
 - `scope` narrows *which Pokémon the denial concerns* (Aerodactyl: their **Active**; Ninetales: Energy to their **Active**). It is meaningless
   on a tag already attached to one Pokémon, and the loader says so.
@@ -68,6 +68,8 @@ generated. (Trainer kinds are enforced by name already: registering `stadium` is
 | Alolan Ninetales | `Denial attachEnergyFromZone`, `allOpponent`, `scope.position: active`, `opponentNextTurn` |
 | **Passive:** Aerodactyl | `usage: passive` → `Denial evolve`, `target: allOpponent`, `scope.position: active` |
 | **Passive:** Alolan Muk | `usage: passive` → `Denial abilities`, `binding: global`, `scope.filter.stage: basic` |
+| Flutter Mane ex | four `Denial`s, `item`, `supporter`, `tool`, `stadium`, each `allOpponent`, `opponentNextTurn` (the text lists all four Trainer kinds) |
+| **Passive:** Claydol | `usage: passive` → `Denial healing`, `binding: global` (no `target`): no Pokémon on either side can be healed while it is in play. Blocks `Heal` (single and multi-target); moving damage is not healing and is unaffected |
 | Regice | `usage: passive` → `EffectPrevention` (existing) |
 | Piloswine / Mamoswine | `usage: passive` → `DamageModifier` incoming `-20` / `-30`, `condition: activeOpponent type fire/water` (existing) |
 

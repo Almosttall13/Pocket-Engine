@@ -63,11 +63,14 @@ internal static class EnergyEffects
         var pile = ctx.State.Player(ctx.ActingPlayerId).EnergyDiscard;
         var filters = EnergyFilters(effect);
         var query = new TargetQuery { Entity = "energy", Zone = new ZoneSpec(new[] { Zones.EnergyDiscard }), Owner = "self", Filters = filters };
-        var spec = new QueryTarget(query, new SelectionSpec
-        {
-            Cardinality = new ExactlyCardinality(Math.Max(0, IntOf(ctx, effect.Amount, 1))),
-            SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller, Prompt = "Choose Energy from your Energy Discard Pile",
-        });
+        // `energyType: "random"` ("attach 2 random Energy from your discard pile", Lusamine): the engine draws them (seeded, replay-stable), so only the Pokemon is a decision.
+        var spec = new QueryTarget(query, effect.EnergyType is { IsRandom: true }
+            ? new SelectionSpec { Cardinality = new ExactlyCardinality(Math.Max(0, IntOf(ctx, effect.Amount, 1))), SelectionMode = SelectionModes.Random }
+            : new SelectionSpec
+            {
+                Cardinality = new ExactlyCardinality(Math.Max(0, IntOf(ctx, effect.Amount, 1))),
+                SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller, Prompt = "Choose Energy from your Energy Discard Pile",
+            });
         var env = EnvOf(ctx);
         var candidates = TargetSelector.Evaluate(query, env);
         if (!SelectSecondStage(ctx, spec, candidates, env, recipient.Stage, "AttachEnergy from the Energy Discard Pile", "which Pokemon, then which Energy",

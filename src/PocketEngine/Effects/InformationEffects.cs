@@ -30,6 +30,18 @@ internal static class InformationEffects
     }
 
     /// <summary>
+    /// Shows the cards of a deck that match `filter` (the keys Search reads) to BOTH players ("your opponent reveals all of the Supporter cards in their deck", Looker). Only
+    /// which cards are in the deck is shown, never their order, and the deck is not shuffled or changed. Always public. Count produced: how many cards were shown.
+    /// </summary>
+    public static EffectResult RevealDeck(ResolutionContext ctx, EffectData effect)
+    {
+        var owner = ResolvePlayerTarget(ctx, effect.Target, "allOpponent");
+        var shown = owner.Deck.Where(c => CardEffects.MatchesFilter(ctx.CardDB.Get(c.DefinitionKey), effect.Filter)).OrderBy(c => c.InstanceId, StringComparer.Ordinal).ToList(); // sorted: the deck's order stays hidden
+        ctx.Events.Emit(DeckRevealed.Of(owner.PlayerId, Describe(shown)));
+        return EffectResult.ForCount(shown.Count);
+    }
+
+    /// <summary>
     /// Looks at the top `count` cards of a deck (the controller's own by default; "allOpponent" for the other). With a `filter` (the same keys Search reads) and a
     /// `destination` of "hand", the matching cards among those looked at go to the hand ("If that card is a Psychic Pokemon, put it into your hand"); `remainder: "bottom"`
     /// puts the others on the bottom of the deck in the order they were seen, otherwise they stay where they were. Without a filter it only looks.

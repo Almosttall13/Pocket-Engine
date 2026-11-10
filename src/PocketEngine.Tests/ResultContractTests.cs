@@ -34,6 +34,7 @@ public static class ResultContractTests
     private static readonly Row[] Rows =
     {
         new("Damage", "a named target", (_, _) => E("Damage", "activeOpponent", amount: 10)),
+        new("KnockOut", "a named target", (_, _) => E("KnockOut", "activeOpponent")),
         new("Heal", "a named target", (_, _) => E("Heal", "activeSelf", amount: 10)),
         new("ApplyStatus", "a named target", (_, _) => E("ApplyStatus", "activeOpponent", status: "poisoned")),
         new("RemoveStatus", "a named target", (_, _) => E("RemoveStatus", "activeSelf"), (_, me) => me.StatusConditions.Add(StatusCondition.Poisoned)),

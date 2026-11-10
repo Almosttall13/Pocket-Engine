@@ -36,6 +36,8 @@ public enum ModifierChannel
     CoinCount,
     /// <summary>Numeric, per Energy type: what an attack of the Pokemon costs more or less of (Abomasnow, Goomy, Iron Valiant). Read through <see cref="Modifiers.AttackCostChanges"/>; each effect names the type it changes (default colorless).</summary>
     AttackCost,
+    /// <summary>Numeric, per Special Condition: added to the damage Poison or Burn deals at the Pokemon Checkup (Nihilego's More Poison: +10). Passive only - nothing is stored. Read through <see cref="Modifiers.StatusDamageBonus"/>.</summary>
+    StatusDamage,
 }
 
 /// <summary>Which durations an effect accepts (docs/damage-modifier-schema.md). The values themselves are the <see cref="Duration"/> enum, parsed at load.</summary>
@@ -123,6 +125,13 @@ public static class Modifiers
                 changes.Add((EnergyChoiceName(e), EffectToolkit.ModifierAmount(ctx, e)));
         return changes;
     }
+
+    /// <summary>
+    /// What the passive effects in play add to the damage `status` (Poisoned or Burned) deals to `subject` at the Checkup, on top of the ruleset's amount: every `StatusDamageModifier` of
+    /// that status whose binding reaches the Pokemon. Zero when there is none, so the damage is the ruleset's own.
+    /// </summary>
+    public static int StatusDamageBonus(ResolutionContext ctx, CardInstance subject, StatusCondition status) =>
+        Passives(ctx, subject, ModifierChannel.StatusDamage).Where(e => e.Status == status).Sum(e => EffectToolkit.ModifierAmount(ctx, e));
 
     /// <summary>The Energy type a cost effect names: its `energyType`, "colorless" when it names none.</summary>
     internal static string EnergyChoiceName(EffectData e) => e.EnergyType is { IsAny: false } t && t.TypeName != null ? t.TypeName : "colorless";

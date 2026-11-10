@@ -77,8 +77,8 @@ public static class PauseAnalysis
     /// <summary>AttachEnergy from the Energy Discard Pile: choosing the Pokemon and then maybe which Energy.</summary>
     public static string? AttachEnergyDependentChoices(EffectData e)
     {
-        if (e.Source == "discardPile" && e.Distribution == null && (Chooses(e.Target) || PicksAtRandom(e.Target)) && !NamesOneEnergyType(e))
-            return $"AttachEnergy from the Energy Discard Pile chooses a Pokemon and then may need to choose which Energy ({Split}; or name the Energy type so only the Pokemon is a decision)";
+        if (e.Source == "discardPile" && e.Distribution == null && (Chooses(e.Target) || PicksAtRandom(e.Target)) && !NamesOneEnergyType(e) && e.EnergyType is not { IsRandom: true })
+            return $"AttachEnergy from the Energy Discard Pile chooses a Pokemon and then may need to choose which Energy ({Split}; or name the Energy type, or write `energyType: \"random\"`, so only the Pokemon is a decision)";
         return null;
     }
 

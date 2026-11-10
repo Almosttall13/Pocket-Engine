@@ -26,11 +26,12 @@ internal static class PauseDocs
         new(new (string, string?)[] { ("ChangeEnergyType", null) }, true, "which of the opponent's Active Pokémon's Energy to change, when it is chosen"),
         new(new (string, string?)[] { ("ShuffleIntoDeck", null) }, true, "which cards (a hand or discard-pile query) go back into the deck"),
         new(new (string, string?)[] { ("ReturnPokemon", null) }, true, "which Pokémon returns to the hand or deck (a `choose...` target)"),
+        new(new (string, string?)[] { ("KnockOut", null) }, true, "which Pokémon is Knocked Out (a `choose...` target)"),
         new(new (string, string?)[] { ("Devolve", null) }, true, "which Pokémon devolves (a `choose...` target)"),
         new(new (string, string?)[] { ("CopyAttack", null) }, true, "which attack to use as this attack (`copyFrom: \"opponentHandAndDeck\"` picks at random and asks nobody)"),
         new(new (string, string?)[] { ("MoveDamage", null) }, true, "which Pokémon the damage comes from; the receiving Pokémon is fixed (a chosen one is rejected at load)"),
         new(new (string, string?)[] { ("PutOnBench", null) }, true, "which card (a `card` query, e.g. over a discard pile) goes onto the Bench"),
-        new(new (string, string?)[] { ("Draw", null), ("SearchRandom", null), ("VariableDamage", null), ("HpModifier", null), ("EnergyMultiplier", null), ("CopySupporter", null), ("ForceNextCoin", null), ("CoinReroll", null), ("CoinModifier", null), ("CreateCard", null), ("RerollNextEnergy", null), ("ChangeNextEnergy", null), ("PreviousEvolutionAttacks", null), ("RevealHand", null), ("ShuffleHandIntoDeck", null), ("ReduceDamage", null), ("SurviveKnockout", null), ("KnockoutPoints", null) }, false, "-"),
+        new(new (string, string?)[] { ("Draw", null), ("SearchRandom", null), ("RevealDeck", null), ("VariableDamage", null), ("HpModifier", null), ("StatusDamageModifier", null), ("EnergyMultiplier", null), ("CopySupporter", null), ("ForceNextCoin", null), ("CoinReroll", null), ("CoinModifier", null), ("CreateCard", null), ("RerollNextEnergy", null), ("ChangeNextEnergy", null), ("PreviousEvolutionAttacks", null), ("RevealHand", null), ("ShuffleHandIntoDeck", null), ("ReduceDamage", null), ("SurviveKnockout", null), ("KnockoutPoints", null) }, false, "-"),
     };
 
     /// <summary>The markdown table, header first.</summary>

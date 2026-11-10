@@ -89,11 +89,12 @@ primitive has no row in `PauseDocs.cs` (or has one that disagrees with its `MayP
 | `ChangeEnergyType` | yes | which of the opponent's Active Pokémon's Energy to change, when it is chosen |
 | `ShuffleIntoDeck` | yes | which cards (a hand or discard-pile query) go back into the deck |
 | `ReturnPokemon` | yes | which Pokémon returns to the hand or deck (a `choose...` target) |
+| `KnockOut` | yes | which Pokémon is Knocked Out (a `choose...` target) |
 | `Devolve` | yes | which Pokémon devolves (a `choose...` target) |
 | `CopyAttack` | yes | which attack to use as this attack (`copyFrom: "opponentHandAndDeck"` picks at random and asks nobody) |
 | `MoveDamage` | yes | which Pokémon the damage comes from; the receiving Pokémon is fixed (a chosen one is rejected at load) |
 | `PutOnBench` | yes | which card (a `card` query, e.g. over a discard pile) goes onto the Bench |
-| `Draw`, `SearchRandom`, `VariableDamage`, `HpModifier`, `EnergyMultiplier`, `CopySupporter`, `ForceNextCoin`, `CoinReroll`, `CoinModifier`, `CreateCard`, `RerollNextEnergy`, `ChangeNextEnergy`, `PreviousEvolutionAttacks`, `RevealHand`, `ShuffleHandIntoDeck`, `ReduceDamage`, `SurviveKnockout`, `KnockoutPoints` | no | - |
+| `Draw`, `SearchRandom`, `RevealDeck`, `VariableDamage`, `HpModifier`, `StatusDamageModifier`, `EnergyMultiplier`, `CopySupporter`, `ForceNextCoin`, `CoinReroll`, `CoinModifier`, `CreateCard`, `RerollNextEnergy`, `ChangeNextEnergy`, `PreviousEvolutionAttacks`, `RevealHand`, `ShuffleHandIntoDeck`, `ReduceDamage`, `SurviveKnockout`, `KnockoutPoints` | no | - |
 <!-- pause-table:end -->
 
 ## Registering

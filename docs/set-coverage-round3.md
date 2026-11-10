@@ -22,7 +22,7 @@ This page says what the engine can and cannot write today for the 143 prints of 
 
 ## The gaps
 
-*Status 2026-11-09: G6 (`supporterPlayedThisTurn`, Silvally) is built too; its probe loads. Status 2026-11-08: G1 (card tags) is built. The probes for Celesteela, Beast Wall, Beastite, Iron Valiant, both Booster Energy Capsules and Professor Turo now load; Lusamine waits for G8, Sada for G2. The dataset does carry `special_tags` (only on tagged prints, which the first read of its fields missed).*
+*Status 2026-11-09: G5 (`StatusDamageModifier`, Nihilego) is built, which completes the approved build list. G3 (`KnockOut`, Bewear and Raging Bolt) is built. G7 (`RevealDeck`, Looker) is built. G8 (random Energy from the discard pile; Lusamine) is built. G4 (denial kinds `healing`, `tool`, `stadium`; Claydol, Flutter Mane ex) is built. G11 (`energyTypesAttached`, Terapagos ex) is built too. G6 (`supporterPlayedThisTurn`, Silvally) is built too; its probe loads. Status 2026-11-08: G1 (card tags) is built. The probes for Celesteela, Beast Wall, Beastite, Iron Valiant, both Booster Energy Capsules and Professor Turo now load; Lusamine waits for G8, Sada for G2. The dataset does carry `special_tags` (only on tagged prints, which the first read of its fields missed).*
 
 Sizes are a first guess from the refusal message and the code area it would touch: **S** under half a day, **M** about a day, **L** several days. Every gap that is built also gets the full contract (load check, field row, pause entry, result kind, matrix cells, register row, authoring guide).
 
@@ -30,15 +30,15 @@ Sizes are a first guess from the refusal message and the code area it would touc
 |---|---|---|---|---|
 | G1 | **Card tags** (`ancient`, `future`, `ultra_beasts`, `dual_type`): a `tag` condition check and a `tag` filter key. **Built 2026-11-08** (probes now load; Sada still needs G2) | **9**: Celesteela, Beast Wall, Beastite, Lusamine, Iron Valiant, Ancient Booster Energy Capsule, Future Booster Energy Capsule, Professor Sada, Professor Turo | `unknown condition check 'tag'`, `unknown filter check 'tag'` | M |
 | G2 | **Sada**: "3 different types of Energy from the discard pile, in any way you like" | 1 (Sada; also needs G1) | `distinctTypes` is not a field (U13) | **L** (see below) |
-| G3 | **Knock Out** an opponent's Pokemon as an effect | 2: Bewear, Raging Bolt | `unknown effect type 'KnockOut'` | M (it must go through the normal Knock Out flow: points, promotion, reactions) |
-| G4 | **More Denial kinds**: healing (global, passive), Tool cards, Stadium cards | 2: Claydol (healing); Flutter Mane ex (Tool, Stadium; its Item and Supporter parts already load) | `unknown denial kind 'healing'`, `'tool'`, `'stadium'` | S to M |
-| G5 | **Poison damage amount** changed by an ability (+10) | 1: Nihilego | `DamageModifier does not read 'source'` | M |
+| G3 | **Knock Out** an opponent's Pokemon as an effect (**built 2026-11-09**) | 2: Bewear, Raging Bolt | `unknown effect type 'KnockOut'` | M (it must go through the normal Knock Out flow: points, promotion, reactions) |
+| G4 | **More Denial kinds**: healing (global, passive), Tool cards, Stadium cards. **Built 2026-11-09** | 2: Claydol (healing); Flutter Mane ex (Tool, Stadium; its Item and Supporter parts already load) | `unknown denial kind 'healing'`, `'tool'`, `'stadium'` | S to M |
+| G5 | **Poison damage amount** changed by an ability (+10) (**built 2026-11-09**) | 1: Nihilego | `DamageModifier does not read 'source'` | M |
 | G6 | **"You played a Supporter this turn"** as a condition on the player (`playedThisTurn` is about a Pokemon). **Built 2026-11-09** as `supporterPlayedThisTurn` | 1: Silvally | `playedThisTurn is about a Pokemon` | S |
-| G7 | **Reveal the Supporters in the opponent's deck** | 1: Looker | `unknown effect type 'RevealDeck'` | S to M (new hidden-information event: the non-interference sweep must cover it) |
-| G8 | **Random Energy from the discard pile to a chosen Pokemon** | 1: Lusamine (also G1) | "AttachEnergy from the Energy Discard Pile chooses a Pokemon and then may need to choose which Energy" (U04) | S to M |
+| G7 | **Reveal the Supporters in the opponent's deck** (**built 2026-11-09**) | 1: Looker | `unknown effect type 'RevealDeck'` | S to M (new hidden-information event: the non-interference sweep must cover it) |
+| G8 | **Random Energy from the discard pile to a chosen Pokemon**. **Built 2026-11-09** | 1: Lusamine (also G1) | "AttachEnergy from the Energy Discard Pile chooses a Pokemon and then may need to choose which Energy" (U04) | S to M |
 | G9 | **A choice inside a Reaction's `then`**, plus "1 Energy each to 2 chosen Pokemon" | 1: Electrical Cord | `MoveEnergy` `distribution` and a choice in a Reaction (U02, U12) | **L, and a stop sign** (nested continuation) |
 | G10 | **Tiered bonus read from a coin result** (1 heads +20, 2 heads +50, 3 heads +120) | 1: Iron Moth | "a reference to 'f' cannot be used here: this is read later" | M; flat `Damage` loads but skips Weakness, so it is **not** the printed card |
-| G11 | **Count of Energy types attached** (`per`) | 1: Terapagos ex | `unknown count 'energyTypesAttached'` | S |
+| G11 | **Count of Energy types attached** (`per`). **Built 2026-11-09** | 1: Terapagos ex | `unknown count 'energyTypesAttached'` | S |
 
 Card counts do not add up to 19 because Lusamine is in G1 and G8, and Sada in G1 and G2.
 

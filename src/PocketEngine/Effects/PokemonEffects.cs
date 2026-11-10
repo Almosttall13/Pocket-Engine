@@ -26,6 +26,22 @@ internal static class PokemonEffects
     }
 
     /// <summary>
+    /// "Your opponent's Active Pokemon is Knocked Out" (Bewear's Superpowered Hug, Raging Bolt's Baneful Boom). A real Knock Out - the Pokemon goes to the discard pile with its cards, the
+    /// opponent scores what the card is worth (2 for an ex), a Reaction to the Knock Out answers, and the owner promotes a replacement - but it is not damage: Survive-style Reactions
+    /// ("if this Pokemon would be Knocked Out by damage from an attack") and "Damaged" Reactions do not run, and no damage is recorded. The target is chosen/resolved first, so a Pokemon an
+    /// EffectPrevention shields is untouched, exactly like any other effect on an opposing Pokemon. Default target: the opponent's Active Pokemon.
+    /// </summary>
+    public static EffectResult KnockOut(ResolutionContext ctx, EffectData effect)
+    {
+        var resolution = ResolveSingleTarget(ctx, effect.Target, "activeOpponent", effect.Id);
+        if (resolution.IsPaused) return EffectResult.Pause(resolution.PendingChoice!);
+        var pokemon = resolution.Instance;
+        if (pokemon == null) return EffectResult.None;
+        ctx.Engine.RemovePokemonFromBoard(pokemon.OwnerId, pokemon.InstanceId, awardPointToOpponent: true);
+        return EffectResult.ForTarget(pokemon.InstanceId);
+    }
+
+    /// <summary>
     /// Playable only if some Pokemon the card could return fits in the hand whole (hand limit, ruling 2026-11-03: Koga is playable at 9 cards in hand but not at 10, because playing it frees its own
     /// slot for the two cards of a Muk). The room counts the slot the played card leaves, when it is played from the hand. A return to the DECK needs no room; a target that is not a plain query has no opinion
     /// (the execution still refuses a bounce that does not fit, so nothing is lost).

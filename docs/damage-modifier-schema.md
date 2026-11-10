@@ -253,3 +253,12 @@ way) or, in principle, a count via `{"ref": "<name>", "of": "count"}`
 `{ "ref": "<name>", "of": "count" }` (and `{subject, count}`), so the sacrifice
 pattern works end to end; what a read of it sees when the producer was
 skipped is in `composition-matrix.md` (the `per` row).
+
+## Status damage: `StatusDamageModifier` (Nihilego)
+
+A passive-only standing effect for the damage Poison or Burn deals at the Pokémon Checkup. `amount` is added to the ruleset's amount (Poison 10, Burn 20; floored at 0), `status` is `poisoned` or `burned`, and `binding` says whose Pokémon it reaches: `opponent` for Nihilego's More Poison ("your opponent's Active Pokémon takes 10 more damage from being Poisoned"; Poison only ever hurts an Active Pokémon). Nothing is stored; the effect is read live from the ability, so it ends when the holder leaves play or its Abilities are switched off. It is not damage from an attack, so none of the attack's modifiers apply to it.
+
+```json
+{ "type": "StatusDamageModifier", "binding": "opponent", "status": "poisoned", "amount": 10 }
+```
+

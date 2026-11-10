@@ -83,6 +83,7 @@ internal static class DamageEffects
         foreach (var t in resolution.Targets!.Targets)
         {
             if (!CandidateIds.TryPokemon(t.Id, out var raw) || FindOnBoard(ctx, raw) is not { } instance || Shield(ctx, instance)) continue;
+            if (Denials.Check(ctx, DenialKinds.Healing, instance).Blocked) continue; // "can't be healed" (Claydol)
             int before = instance.Damage;
             instance.Damage = Math.Max(0, instance.Damage - IntOf(ctx, effect.Amount));
             if (before == instance.Damage) continue; // nothing to heal: nothing to report
@@ -100,6 +101,7 @@ internal static class DamageEffects
         if (!PassesChance(ctx, effect)) return EffectResult.None;
         var instance = resolution.Instance;
         if (instance == null) return EffectResult.None;
+        if (Denials.Check(ctx, DenialKinds.Healing, instance).Blocked) return EffectResult.ForTarget(instance.InstanceId, 0); // "can't be healed" (Claydol): nothing healed
         int before = instance.Damage;
         instance.Damage = Math.Max(0, instance.Damage - (IntOf(ctx, effect.Amount)));
         ctx.Events.Emit(new DamageHealed(PlayerId: instance.OwnerId, InstanceId: instance.InstanceId, Amount: before - instance.Damage));

@@ -83,6 +83,8 @@ public sealed class MeasureRegistry
     private readonly Dictionary<string, Func<ResolutionContext, CardInstance, int>> Table = new(StringComparer.Ordinal)
     {
         ["energyAttached"] = (_, i) => i.AttachedEnergy.Count,
+        // "for each type of Energy attached to this Pokemon" (Terapagos ex): how many DIFFERENT Energy types, not how many Energy cards.
+        ["energyTypesAttached"] = (_, i) => i.AttachedEnergy.Distinct().Count(),
         ["damage"] = (_, i) => i.Damage,
         ["remainingHp"] = (c, i) => Modifiers.RemainingHp(c, i),
         ["maxHp"] = (c, i) => Modifiers.MaxHp(c, i),

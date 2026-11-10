@@ -6,6 +6,7 @@ Added for the 27 cards of `new-cards-mechanics-ledger.csv`. Every primitive foll
 | Primitive | Fields | Notes |
 |---|---|---|
 | `RevealHand` | `target` (player), optional `filter` (same keys as `Search`; shows only matching cards), optional `public: true` | Emits `HandRevealed`; audience = acting player, `cards` redacted for everyone else. With `public: true` it emits `CardsRevealed` instead, which both players see in full (default `target` is then `self`: Vespiquen's Honey Rush reveals every Sweet Honey in your hand, `{ "type": "RevealHand", "public": true, "filter": { "name": "Sweet Honey" } }`). The Determinizer remembers publicly revealed cards of the opponent's hand. No card moves. Produces: the number of cards shown. |
+| `RevealDeck` | `target` (player; default `allOpponent`), `filter` (same keys as `Search`), `public: true` (required) | Emits `DeckRevealed`, shown to both players: which cards in the deck match, sorted by id so the deck order stays hidden; the deck is not changed or shuffled. Looker ("your opponent reveals all of the Supporter cards in their deck"). A viewer who was shown it is treated as knowing those cards are in that deck until that player next does anything (a draw or search could take one out), so the determinizer keeps them in the deck in every sample |
 | `LookAtDeck` | `count`, `filter`, `destination: "hand"`, `remainder: "bottom"` | Emits `DeckLooked` (acting player only). Without `destination` nothing moves (Pokédex, Data Scan). With it, matching cards go to hand and the rest to the bottom (Mythical Slab). A short or empty deck is fine. |
 | `ShuffleHandIntoDeck` | `target` (player) | One `_rng.Shuffle` call; emits `HandShuffledIntoDeck` + `DeckShuffled`. |
 
@@ -17,6 +18,7 @@ Added for the 27 cards of `new-cards-mechanics-ledger.csv`. Every primitive foll
 |---|---|
 | `ReturnPokemon` (`destination: hand|deck`) | Not a knockout: no point. Energy → Energy Discard, Tools → Discard, an evolution stack becomes separate cards (hand) or is shuffled into the deck. The owner promotes if the Active left; the owner loses if nothing is left. |
 | `Devolve` | Default target `activeOpponent`. Top card goes to its owner's hand; damage and conditions stay, so it may KO. |
+| `KnockOut` | Default target `activeOpponent` ("your opponent's Active Pokémon is Knocked Out": Bewear, Raging Bolt). A real Knock Out - discard pile, the points the card is worth (2 for an ex), a promotion for its owner, Knock Out Reactions - but not damage: no damage is applied, and "would be Knocked Out by damage from an attack" Reactions do not run. A Pokémon that prevents effects of attacks is not Knocked Out. Inside a coin flip it is the heads branch (`FlipCoins` with `onHeads`). |
 | `MoveDamage` | Moves all damage from the chosen Pokémon to the source (or `destination`). Dusknoir excludes itself with `isSource` negated. |
 | `PutOnBench` | Moves a chosen (or random) Pokemon card from a discard pile or a deck to its owner's Bench. |
 | `Switch` | `destination` may be a query (Cyrus: damaged opponent Bench). |

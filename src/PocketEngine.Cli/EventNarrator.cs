@@ -133,6 +133,7 @@ public sealed class EventNarrator
             SearchResolved e => $"  -> {e.PlayerId} finds nothing.",
             HandRevealed e when MayKnow(e.Audience) => $"  -> {e.PlayerId}'s hand is shown to {e.ViewerId}: {CardList(e.Cards)}.",
             HandRevealed e => $"  -> {e.PlayerId}'s hand ({e.Count} card(s)) is shown to {e.ViewerId}.",
+            DeckRevealed e => $"  -> {e.PlayerId} reveals {e.Count} card(s) in their deck: {CardList(e.Cards)}.",
             CardsRevealed e => $"  -> {e.PlayerId} reveals {e.Count} card(s) from their hand: {CardList(e.Cards)}.",
             DeckLooked e when MayKnow(e.Audience) => $"  -> {e.ViewerId} looks at the top of {e.PlayerId}'s deck: {CardList(e.Cards)}.",
             DeckLooked e => $"  -> {e.ViewerId} looks at the top {e.Count} card(s) of {e.PlayerId}'s deck.",

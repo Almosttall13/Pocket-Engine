@@ -53,7 +53,7 @@ public static class NonInterferenceTests
 
     /// <summary>Cards whose effects look at, move or copy a hidden zone: the ones a leak would come from.</summary>
     private static readonly string[] HiddenZoneEffects =
-        { "RevealHand", "LookAtDeck", "ShuffleHandIntoDeck", "CopyAttack", "CopySupporter", "Search", "SearchRandom", "ShuffleIntoDeck", "ArrangeDeckTop", "PutOnBench", "EvolveFromDeck", "Discard", "ReturnPokemon", "Draw" };
+        { "RevealHand", "RevealDeck", "LookAtDeck", "ShuffleHandIntoDeck", "CopyAttack", "CopySupporter", "Search", "SearchRandom", "ShuffleIntoDeck", "ArrangeDeckTop", "PutOnBench", "EvolveFromDeck", "Discard", "ReturnPokemon", "Draw" };
 
     /// <summary>Keys of the cards whose files name one of <see cref="HiddenZoneEffects"/> (read from the files: effect values hold raw JSON).</summary>
     private static readonly Lazy<HashSet<string>> HiddenKeys = new(() =>

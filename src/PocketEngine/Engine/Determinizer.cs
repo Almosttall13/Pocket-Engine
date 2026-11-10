@@ -32,6 +32,7 @@ public sealed class Determinizer : IDisposable
     private readonly object _gate = new();
     private readonly Dictionary<string, List<string>> _knownHand = new();
     private readonly Dictionary<string, List<string>> _knownDeckTop = new();
+    private readonly Dictionary<string, List<string>> _knownInDeck = new(); // cards shown to be somewhere in a deck (Looker), not where: they stay in it until that player does anything
     // Rental cards (made from outside the game, in no deck list): where could one be? Under rental.handToDeck="deck" it can reach a deck only by a move from a hand into a deck, which this viewer would have seen happen.
     private readonly HashSet<string> _handToDeckSeen = new(); // players a card was moved from the hand into the deck of, since the start
     private bool _sawGameStart;                              // false when attached mid-game: whatever happened before is unknown, so nothing about rentals may be assumed
@@ -60,7 +61,7 @@ public sealed class Determinizer : IDisposable
             string type = evt.Type; // the record's own name (GameEventData.EventType): compared with nameof, never a bare string
             switch (type)
             {
-                case nameof(GameStarted): _knownHand.Clear(); _knownDeckTop.Clear(); _handToDeckSeen.Clear(); _sawGameStart = true; break;
+                case nameof(GameStarted): _knownHand.Clear(); _knownDeckTop.Clear(); _knownInDeck.Clear(); _handToDeckSeen.Clear(); _sawGameStart = true; break;
                 // The viewer was shown this hand (Data is present only for the audience; for anyone else the cards were removed and there is nothing to learn).
                 case nameof(HandRevealed) when evt.Data is HandRevealed h && h.Cards is IEnumerable<Dictionary<string, string>> cards && h.PlayerId != ViewerId:
                     _knownHand[h.PlayerId] = cards.Select(c => c["instanceId"]).ToList();
@@ -69,6 +70,11 @@ public sealed class Determinizer : IDisposable
                 case nameof(CardsRevealed) when evt.Data is CardsRevealed r && r.Cards is IEnumerable<Dictionary<string, string>> shown && r.PlayerId != ViewerId:
                     var known = Slot(_knownHand, r.PlayerId);
                     foreach (var c in shown) if (!known.Contains(c["instanceId"])) known.Add(c["instanceId"]);
+                    break;
+                // Some of a DECK was revealed to everyone (Looker's Supporters): those cards are in that deck, order unknown. Anything that player then does may take one out (a draw, a search, a
+                // discard), and which one is not in the event, so the knowledge lasts only until the next event that player is part of.
+                case nameof(DeckRevealed) when evt.Data is DeckRevealed v && v.Cards is IEnumerable<Dictionary<string, string>> inDeck && v.PlayerId != ViewerId:
+                    _knownInDeck[v.PlayerId] = inDeck.Select(c => c["instanceId"]).ToList();
                     break;
                 // The top cards of a deck. If some of them then moved (to the hand, to the bottom) which ones is not in the event, so only a plain look is remembered.
                 case nameof(DeckLooked) when evt.Data is DeckLooked d && d.Cards is IEnumerable<Dictionary<string, string>> seen:
@@ -86,6 +92,7 @@ public sealed class Determinizer : IDisposable
                     _knownDeckTop.Remove(owner); _knownHand.Remove(owner); _handToDeckSeen.Add(owner);
                     break;
             }
+            if (owner != null && type != nameof(DeckRevealed)) _knownInDeck.Remove(owner);
         }
     }
 
@@ -102,8 +109,8 @@ public sealed class Determinizer : IDisposable
         var copy = _engine.ForkWith(null, rng.Fork());
         var state = copy.State;
         var pending = state.PendingChoice is { } pc && pc.PlayerId == ViewerId ? OfferedIds(pc) : new HashSet<string>();
-        Dictionary<string, List<string>> hands, tops; HashSet<string> handToDeck; bool sawStart;
-        lock (_gate) { hands = _knownHand.ToDictionary(kv => kv.Key, kv => new List<string>(kv.Value)); tops = _knownDeckTop.ToDictionary(kv => kv.Key, kv => new List<string>(kv.Value)); handToDeck = new(_handToDeckSeen); sawStart = _sawGameStart; }
+        Dictionary<string, List<string>> hands, tops, inDecks; HashSet<string> handToDeck; bool sawStart;
+        lock (_gate) { hands = _knownHand.ToDictionary(kv => kv.Key, kv => new List<string>(kv.Value)); tops = _knownDeckTop.ToDictionary(kv => kv.Key, kv => new List<string>(kv.Value)); inDecks = _knownInDeck.ToDictionary(kv => kv.Key, kv => new List<string>(kv.Value)); handToDeck = new(_handToDeckSeen); sawStart = _sawGameStart; }
         bool rentalsNeverEnterADeck = ((IEffectHost)copy).RentalsLeaveHandToDiscard;
 
         foreach (var player in state.Players.Values.OrderBy(p => p.PlayerId, StringComparer.Ordinal))
@@ -116,7 +123,8 @@ public sealed class Determinizer : IDisposable
                 // An opponent's rental that is still hidden is in their hand when it cannot have reached the deck: never under "discard"; under "deck" not until a card was seen moving from that hand into that deck.
                 bool rentalsInHand = rentalsNeverEnterADeck || (sawStart && !handToDeck.Contains(player.PlayerId));
                 var rentals = rentalsInHand ? player.Hand.Concat(player.Deck).Where(c => player.IsRental(c.InstanceId)).Select(c => c.InstanceId).OrderBy(id => id, StringComparer.Ordinal).ToList() : null;
-                Redeal(player, rng, knownHand, knownTop, pending, ownHandIsVisible: false, rentals);
+                inDecks.TryGetValue(player.PlayerId, out var knownDeck);
+                Redeal(player, rng, knownHand, knownTop, pending, ownHandIsVisible: false, rentals, knownDeck);
             }
         }
         return copy;
@@ -135,7 +143,7 @@ public sealed class Determinizer : IDisposable
     /// Deals `player`'s hidden zones again. The pool is dealt in a canonical order (by card, then id) before it is shuffled, so what comes out depends on the random numbers and on WHICH cards are hidden, never on how
     /// they were lying. For the viewer's own player only the deck is hidden (their hand is theirs to see); for anyone else the hand and the deck together are.
     /// </summary>
-    private static void Redeal(PlayerState player, IRandomProvider rng, List<string>? knownHand, List<string>? knownTop, HashSet<string> offered, bool ownHandIsVisible, List<string>? rentalsInHand = null)
+    private static void Redeal(PlayerState player, IRandomProvider rng, List<string>? knownHand, List<string>? knownTop, HashSet<string> offered, bool ownHandIsVisible, List<string>? rentalsInHand = null, List<string>? knownInDeck = null)
     {
         int handCount = player.Hand.Count, deckCount = player.Deck.Count;
         var byId = new Dictionary<string, CardInstance>(StringComparer.Ordinal);
@@ -151,6 +159,9 @@ public sealed class Determinizer : IDisposable
             foreach (var id in rentalsInHand ?? new()) if (byId.TryGetValue(id, out var c) && heldInHand.Count < handCount && !heldInHand.Contains(c)) heldInHand.Add(c);
         }
         foreach (var c in player.Deck.Where(c => offered.Contains(c.InstanceId)).OrderBy(c => c.InstanceId, StringComparer.Ordinal)) if (!heldInHand.Contains(c)) heldInDeck.Add(c);
+
+        // Cards the viewer was shown to be in this deck (and that are still hidden) stay in it.
+        foreach (var id in knownInDeck ?? new()) if (byId.TryGetValue(id, out var c) && !heldInHand.Contains(c) && !heldInDeck.Contains(c) && player.Deck.Contains(c)) heldInDeck.Add(c);
 
         var top = new List<CardInstance>();
         foreach (var id in knownTop ?? new()) if (byId.TryGetValue(id, out var c) && !heldInHand.Contains(c) && !heldInDeck.Contains(c) && !top.Contains(c) && top.Count + heldInDeck.Count < deckCount) top.Add(c);

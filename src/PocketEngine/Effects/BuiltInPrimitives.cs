@@ -167,6 +167,20 @@ internal static class BuiltInPrimitives
         };
         yield return new EffectPrimitive
         {
+            Type = "StatusDamageModifier", Produces = ResultKinds.None,
+            // Read live when the Checkup deals Poison or Burn damage; there is nothing to "run" (Nihilego's More Poison).
+            Execute = (_, e) => throw new InvalidOperationException("StatusDamageModifier is passive-only and is never executed"),
+            PassiveOnly = true,
+            PassiveChannel = _ => ModifierChannel.StatusDamage,
+            Validate = (e, path, errors) =>
+            {
+                if (e.Amount?.Number == null) errors.Add($"{path}: StatusDamageModifier needs a numeric `amount` (+10 for More Poison)");
+                if (e.Status is not (StatusCondition.Poisoned or StatusCondition.Burned)) errors.Add($"{path}: StatusDamageModifier needs `status` \"poisoned\" or \"burned\": the two Special Conditions that deal damage");
+                if (e.Binding is { } _b && !Enum.IsDefined(_b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}'");
+            },
+        };
+        yield return new EffectPrimitive
+        {
             Type = "Reaction", Produces = ResultKinds.Targets, IsReaction = true,
             Execute = StandingEffects.Reaction,
             MayPause = true,
@@ -206,8 +220,14 @@ internal static class BuiltInPrimitives
         }, mayPause: true, asks: _ => true, produces: ResultKinds.Targets);
         // A reveal is settled before any damage is dealt: Honey Rush shows its Sweet Honey first, even when its damage then knocks the Defending Pokemon out.
         yield return new() { Type = "RevealHand", Execute = InformationEffects.RevealHand, Produces = ResultKinds.None, PhaseOf = _ => AttackPhase.PreDamage, Validate = (e, path, errors) => errors.AddRange(FilterVocabulary.Problems(e.Filter, path)) };
+        yield return new() { Type = "RevealDeck", Execute = InformationEffects.RevealDeck, Produces = ResultKinds.None, PhaseOf = _ => AttackPhase.PreDamage, Validate = (e, path, errors) =>
+        {
+            errors.AddRange(FilterVocabulary.Problems(e.Filter, path));
+            if (e.Public != true) errors.Add($"{path}: RevealDeck is always shown to both players: write \"public\": true");
+        } };
         yield return Plain("LookAtDeck", InformationEffects.LookAtDeck, ValidateLookAtDeck, mayPause: true, asks: e => e.Take != null, produces: ResultKinds.None);
         yield return Plain("ShuffleHandIntoDeck", InformationEffects.ShuffleHandIntoDeck, produces: ResultKinds.None);
+        yield return Plain("KnockOut", PokemonEffects.KnockOut, mayPause: true, produces: ResultKinds.Targets);
         yield return Plain("ReturnPokemon", PokemonEffects.ReturnPokemon, (e, path, errors) =>
         {
             if (e.Destination is not { IsRef: false, Spec: null, Keyword: "hand" or "deck" }) errors.Add($"{path}: ReturnPokemon needs `destination` 'hand' or 'deck'");

@@ -21,7 +21,7 @@ public static class PauseContractTests
     private sealed record Setup(World World, string Acting, string Source, EffectData[] Effects, Func<ResolutionContext, ResolutionContext>? Tweak = null);
 
     /// <summary>Primitives that never ask for a decision, and so must say so. (Passive-only primitives are never run at all.)</summary>
-    private static readonly string[] NeverPause = { "Draw", "SearchRandom", "VariableDamage", "HpModifier", "EnergyMultiplier", "RevealHand", "ShuffleHandIntoDeck", "PreviousEvolutionAttacks", "ReduceDamage", "SurviveKnockout", "KnockoutPoints", "ChangeNextEnergy", "CopySupporter", "ForceNextCoin", "CoinReroll", "CoinModifier", "CreateCard", "RerollNextEnergy" };
+    private static readonly string[] NeverPause = { "Draw", "SearchRandom", "VariableDamage", "HpModifier", "StatusDamageModifier", "EnergyMultiplier", "RevealHand", "RevealDeck", "ShuffleHandIntoDeck", "PreviousEvolutionAttacks", "ReduceDamage", "SurviveKnockout", "KnockoutPoints", "ChangeNextEnergy", "CopySupporter", "ForceNextCoin", "CoinReroll", "CoinModifier", "CreateCard", "RerollNextEnergy" };
 
     private static EffectData Raw(string type, EffectData e) => e;
 
@@ -105,6 +105,7 @@ public static class PauseContractTests
             (w, _) => { for (int i = 0; i < 4; i++) w.Put("p1", "Fire", "deck"); }),
         S("ArrangeDeckTop", "an ordering", (_, _) => new[] { E("ArrangeDeckTop", count: 3) },
             (w, _) => { for (int i = 0; i < 4; i++) w.Put("p1", "Fire", "deck"); }),
+        S("KnockOut", "a chosen opposing Benched Pokemon is Knocked Out", (_, _) => new[] { Raw("KnockOut", new EffectData { Type = "KnockOut", Target = new EffectTarget { Spec = TargetSpecs.BenchChoice("opponent", SelectionModes.Controller, "Choose a Benched Pokemon") } }) }),
         S("ReturnPokemon", "a chosen Pokemon goes back to the hand", (_, _) => new[] { Raw("ReturnPokemon", new EffectData { Type = "ReturnPokemon", Target = new EffectTarget { Spec = TargetSpecs.BenchChoice("self", SelectionModes.Controller, "Choose a Benched Pokemon") }, Destination = "hand" }) }),
         S("ReturnPokemon", "a chosen opposing Pokemon is shuffled into the deck", (_, _) => new[] { Raw("ReturnPokemon", new EffectData { Type = "ReturnPokemon", Target = new EffectTarget { Spec = TargetSpecs.BenchChoice("opponent", SelectionModes.Controller, "Choose a Benched Pokemon") }, Destination = "deck" }) },
             (w, _) => { w.Put("p2", "Fire", "deck"); w.Put("p2", "Water", "deck"); }),

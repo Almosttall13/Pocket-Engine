@@ -175,13 +175,13 @@ internal sealed class TurnManager : ITurnFlow
             // The order is the rulebook's: Poison, then Burn, then the Asleep coins, then Paralysis. After each damage step the Pokemon may be gone (Knocked Out and replaced, or the game
             // ended), and then nothing more happens to it - no Burn damage, no recovery coins.
             if (instance.StatusConditions.Contains(StatusCondition.Poisoned))
-                _damage.ApplyDamage(player.PlayerId, instance.InstanceId, rules.PoisonDamage);
+                _damage.ApplyDamage(player.PlayerId, instance.InstanceId, StatusDamage(player, instance, StatusCondition.Poisoned, rules.PoisonDamage));
             if (State.Status == GameStatus.Finished) return;
             if (!StillActive(player, instance)) continue;
 
             if (instance.StatusConditions.Contains(StatusCondition.Burned))
             {
-                _damage.ApplyDamage(player.PlayerId, instance.InstanceId, rules.BurnDamage);
+                _damage.ApplyDamage(player.PlayerId, instance.InstanceId, StatusDamage(player, instance, StatusCondition.Burned, rules.BurnDamage));
                 if (State.Status == GameStatus.Finished) return;
                 if (StillActive(player, instance) && _rng.Chance(rules.RecoveryCoinChance)) ClearStatus(player, instance, StatusCondition.Burned);
             }
@@ -194,6 +194,10 @@ internal sealed class TurnManager : ITurnFlow
                 ClearStatus(player, instance, StatusCondition.Paralyzed);
         }
     }
+
+    /// <summary>The Checkup damage of a Special Condition: the ruleset's amount plus what standing effects add (Nihilego's More Poison), never below zero.</summary>
+    private int StatusDamage(PlayerState player, CardInstance instance, StatusCondition status, int baseAmount) =>
+        Math.Max(0, baseAmount + Modifiers.StatusDamageBonus(_contexts.Read(State, player.PlayerId, instance.InstanceId), instance, status));
 
     private static bool StillActive(PlayerState player, CardInstance instance) => player.Active?.InstanceId == instance.InstanceId;
 
