@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\PocketEngine.App\PocketEngine.App.csproj" />
+    <InternalsVisibleTo Include="PocketEngine.Client.Tests" />
   </ItemGroup>
 </Project>

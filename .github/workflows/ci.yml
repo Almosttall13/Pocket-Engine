@@ -28,6 +28,9 @@ jobs:
             export POCKET_SMOKE_SEED=$(( $(date +%s) / 86400 * 10000 ))
           fi
           tools/ci.sh
+      - name: Verify Windows client integration
+        if: matrix.os == 'windows-latest'
+        run: dotnet run -c Release --project src/PocketEngine.Client.Tests
       - name: Upload test output
         if: always()
         uses: actions/upload-artifact@v4
