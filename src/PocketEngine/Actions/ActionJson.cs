@@ -50,7 +50,7 @@ public static class ActionJson
     /// System.Text.Json (.NET 8) fills a constructor parameter the text left out with null, even for a non-nullable one, so a missing "attackId" would arrive as an action
     /// with a null id and fail somewhere inside the engine. Here every member the code declares non-nullable must have a value: the action, its choice data and their lists.
     /// </summary>
-    private static void RequireNonNull(object? value, string path)
+    internal static void RequireNonNull(object? value, string path)
     {
         if (value == null) return;
         var type = value.GetType();

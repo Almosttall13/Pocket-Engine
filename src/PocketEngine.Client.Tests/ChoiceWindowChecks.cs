@@ -1,0 +1,110 @@
+using PocketEngine.Actions;
+using PocketEngine.Ai;
+using PocketEngine.App;
+using PocketEngine.Engine;
+using PocketEngine.Model;
+using PocketEngine.Targeting;
+
+namespace PocketEngine.Client.Tests;
+
+internal static partial class MatchWindowChecks
+{
+    private static void CheckChoiceRoutes(CardDatabase cards, Ruleset rules, DeckList[] decks)
+    {
+        var definitions = cards.All().Where(card => card.Pokemon?.Attacks.Count > 0).Take(3).ToArray();
+        var cases = Enum.GetValues<ChoiceKind>().Select(kind => (Kind: kind, Optional: false)).Append((ChoiceKind.Instance, true));
+        foreach (var (kind, optional) in cases)
+        {
+            var (choice, pending) = ChoiceFixtures.Create(kind, definitions, optional);
+            var response = kind switch
+            {
+                ChoiceKind.Select => ChoiceResponse.ForSelected(choice.ContextId, [choice.Candidates![1], choice.Candidates[2]]),
+                ChoiceKind.Distribute => ChoiceResponse.ForAllocations(choice.ContextId,
+                    [choice.Candidates![0], new Candidate(choice.Candidates[1].Id, 2)]),
+                ChoiceKind.Instance => ChoiceResponse.ForInstances(choice.ContextId, optional ? [] : ["c1", "c3"]),
+                ChoiceKind.Order => ChoiceResponse.ForInstances(choice.ContextId, ["c3", "c1", "c2"]),
+                ChoiceKind.EnergyType => ChoiceResponse.ForEnergyType(choice.ContextId, "water"),
+                ChoiceKind.Confirm => ChoiceResponse.ForInstance(choice.ContextId, "no"),
+                ChoiceKind.Attack => ChoiceResponse.ForInstance(choice.ContextId, choice.Options![0]),
+                _ => throw new InvalidOperationException($"Missing workflow fixture for {kind}."),
+            };
+            RunWindow(cards, rules, decks, form =>
+            {
+                var panel = Find<DecisionPanel>(form, "Decisions");
+                var submit = Find<Button>(form, "Submit");
+                var view = Program.View(choice.PlayerId, choice);
+                var decision = new LocalDecision(42, new DecisionRequest(DecisionKind.PendingChoice, view, []));
+                panel.ShowUpdate(new SeatUpdate(view, [], 0, decision), faulted: false);
+                var editor = Find<ChoiceEditor>(form, "ChoiceEditor");
+                if (optional)
+                    Require(!submit.Enabled && Find<ListBox>(editor, "ChoiceOptions").Items[0]!.ToString() == "Choose none",
+                        "an optional single choice offers an explicit empty answer");
+                panel.Submitted += (request, action) =>
+                {
+                    Require(ReferenceEquals(request, decision) && action is SubmitChoiceAction && action.PlayerId == choice.PlayerId,
+                        $"{kind} routes the submission to the waiting seat and request");
+                    var accepted = ChoiceResolver.Validate(pending, ((SubmitChoiceAction)action).Response);
+                    Require(ActionJson.Serialize(new SubmitChoiceAction(choice.PlayerId, accepted)) ==
+                        ActionJson.Serialize(new SubmitChoiceAction(choice.PlayerId, ChoiceResolver.Validate(pending, response))),
+                        $"{kind} submits the draft entered in the window");
+                    var next = view with { PendingChoice = null };
+                    var nextDecision = new LocalDecision(43, new DecisionRequest(DecisionKind.Action, next, [new EndTurnAction(choice.PlayerId)]));
+                    panel.ShowUpdate(new SeatUpdate(next, [], 0, nextDecision), faulted: false);
+                };
+                EnterChoice(editor, choice, response);
+                Require(submit.Enabled && submit.Text.Contains("answer"), $"{kind} enables Submit answer");
+                submit.PerformClick();
+                Require(editor.IsDisposed && submit.Enabled && ContainsRow(Find<ListBox>(form, "LegalActions"), "End turn"),
+                    $"{kind} gives way to the next decision");
+            });
+            string label = optional ? $"optional {kind}" : kind.ToString();
+            Console.WriteLine($"ok - match-window {label} fixture routes an answer and shows the next decision");
+        }
+    }
+
+    private static void EnterChoice(ChoiceEditor editor, PendingChoiceView choice, ChoiceResponse response)
+    {
+        var ids = choice.Options!.ToArray();
+        if (choice.Kind is ChoiceKind.Select or ChoiceKind.Distribute)
+        {
+            var picks = choice.Kind == ChoiceKind.Distribute ? response.Allocations! : response.Selected!;
+            var amounts = Program.Children<NumericUpDown>(editor).ToArray();
+            for (int i = 0; i < amounts.Length; i++)
+                amounts[i].Value = picks.FirstOrDefault(pick => pick.Id == choice.Candidates![i].Id).Count;
+            return;
+        }
+
+        var selected = response.GetInstanceIds();
+        if (choice.Kind == ChoiceKind.Instance && choice.MaxCount != 1)
+        {
+            var list = Program.Children<CheckedListBox>(editor).Single();
+            for (int i = 0; i < ids.Length; i++) list.SetItemChecked(i, selected.Contains(ids[i]));
+            return;
+        }
+
+        var options = Find<ListBox>(editor, "ChoiceOptions");
+        if (choice.Kind == ChoiceKind.Order)
+        {
+            var up = Program.Children<Button>(editor).Single(button => button.Text == "Move up");
+            for (int index = 0; index < selected.Count; index++)
+            {
+                options.SelectedIndex = Array.IndexOf(ids, selected[index]);
+                while (options.SelectedIndex > index)
+                {
+                    int from = options.SelectedIndex;
+                    up.PerformClick();
+                    Require(options.SelectedIndex == from - 1, "the order control moved the selected item");
+                    (ids[from - 1], ids[from]) = (ids[from], ids[from - 1]);
+                }
+            }
+            return;
+        }
+
+        if (choice.Kind == ChoiceKind.EnergyType)
+            options.SelectedIndex = Array.IndexOf(ids, response.EnergyType);
+        else if (choice.MinCount == 0)
+            options.SelectedIndex = selected.Count == 0 ? 0 : 1 + Array.IndexOf(ids, selected[0]);
+        else
+            options.SelectedIndex = Array.IndexOf(ids, selected.Single());
+    }
+}

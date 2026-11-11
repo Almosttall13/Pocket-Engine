@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using PocketEngine.Actions;
 using PocketEngine.Events;
 using PocketEngine.Model;
@@ -21,8 +22,8 @@ namespace PocketEngine.Engine;
 /// <param name="Compatibility">The ruleset, cards and random-number algorithm the game was played with: a replay under others is refused, as a load is.</param>
 /// <param name="SaveVersion">The save format the final-state hash was computed in.</param>
 public sealed record RecordedGame(
-    int Version, SaveCompatibility Compatibility, int SaveVersion,
-    string? GameId, List<PlayerSetup>? Players, long Seed, DeckRules Rules, string? RngState,
+    int Version, SaveCompatibility Compatibility, [property: JsonRequired] int SaveVersion,
+    string? GameId, List<PlayerSetup>? Players, [property: JsonRequired] long Seed, [property: JsonRequired] DeckRules Rules, string? RngState,
     string? InitialSave,
     IReadOnlyList<PlayerAction> Actions, RecordedOutcome Outcome)
 {
@@ -38,23 +39,34 @@ public sealed record RecordedGame(
         {
             using (var doc = JsonDocument.Parse(json))
             {
-                if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("version", out var v) || v.ValueKind != JsonValueKind.Number)
-                    throw new InvalidDataException("Not a recorded game: it has no version");
-                if (v.GetInt32() != CurrentVersion)
-                    throw new InvalidDataException($"recording format: version {v.GetInt32()} is not the version this engine reads ({CurrentVersion})");
+                if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("version", out var v)
+                    || v.ValueKind != JsonValueKind.Number || !v.TryGetInt32(out int version))
+                    throw new InvalidDataException("Not a recorded game: it has no valid version");
+                if (version != CurrentVersion)
+                    throw new InvalidDataException($"recording format: version {version} is not the version this engine reads ({CurrentVersion})");
             }
             var rec = JsonSerializer.Deserialize<RecordedGame>(json, ActionJson.Options) ?? throw new InvalidDataException("Empty recording");
-            if ((rec.InitialSave == null) == (rec.Players == null || rec.GameId == null || rec.RngState == null))
+            ActionJson.RequireNonNull(rec, "recording");
+            bool anyOpeningField = rec.Players != null || rec.GameId != null || rec.RngState != null;
+            bool hasOpening = rec.Players != null && rec.GameId != null && !string.IsNullOrWhiteSpace(rec.RngState);
+            if (rec.InitialSave == null ? !hasOpening : anyOpeningField || string.IsNullOrWhiteSpace(rec.InitialSave))
                 throw new InvalidDataException("A recording starts either from a new game (gameId, players, rngState) or from a save (initialSave), not both and not neither");
+            if (!Enum.IsDefined(rec.Rules) || !Enum.IsDefined(rec.Outcome.Status)
+                || (rec.Outcome.WinReason is { } reason && !Enum.IsDefined(reason)))
+                throw new InvalidDataException("The recording contains an unknown rule, status, or win reason.");
+            if (rec.Outcome.FinalStateSha256.Length != 64 || !rec.Outcome.FinalStateSha256.All(Uri.IsHexDigit))
+                throw new InvalidDataException("The recording needs a SHA-256 final-state hash.");
             return rec;
         }
         catch (JsonException ex) { throw new InvalidDataException("Not a recorded game: " + ex.Message, ex); }
+        catch (NotSupportedException ex) { throw new InvalidDataException("The recording contains an action without a supported type.", ex); }
     }
 }
 
 /// <summary>How the recorded game ended up, so a replay can prove it is the same game: the status, the winner and a hash of the final saved state (which includes the random-number position).</summary>
 /// <param name="FinalStateSha256">SHA-256 (lower-case hex) of <see cref="RulesEngine.Save"/> after the last action.</param>
-public sealed record RecordedOutcome(GameStatus Status, string? WinnerId, WinReason? WinReason, int TurnNumber, string FinalStateSha256)
+public sealed record RecordedOutcome([property: JsonRequired] GameStatus Status, string? WinnerId, WinReason? WinReason,
+    [property: JsonRequired] int TurnNumber, string FinalStateSha256)
 {
     internal static string Hash(string save) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(save))).ToLowerInvariant();
 }
@@ -133,8 +145,11 @@ public static class GameReplay
         if (recording.InitialSave != null) engine.Load(recording.InitialSave);
         else
         {
-            rng.Restore(recording.RngState!);
-            engine.StartGame(recording.GameId!, recording.Players!, recording.Seed, recording.Rules);
+            try { rng.Restore(recording.RngState!); }
+            catch (FormatException ex) { throw new InvalidDataException("The recording has an invalid random-number state.", ex); }
+            try { engine.StartGame(recording.GameId!, recording.Players!, recording.Seed, recording.Rules); }
+            catch (RuleViolation ex) { throw new InvalidDataException("The recorded opening setup is invalid. " + ex.Message, ex); }
+            catch (OverflowException ex) { throw new InvalidDataException("The recorded opening setup has a deck count that is too large.", ex); }
         }
         return new ReplaySession(engine, recording);
     }

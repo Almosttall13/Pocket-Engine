@@ -145,24 +145,27 @@ public static class CliPlayTests
     }
 
     /// <summary>A random legal deck from EVERY released card (every set, Stadiums, Tools, Fossils, Moltres ex, Ditto ...), written as a deck file; returns its path. A few Basics are guaranteed.</summary>
-    private static string WriteRandomDeck(string dir, Random rnd, string id, IReadOnlyList<string>? mustInclude = null)
+    private static string WriteRandomDeck(string dir, Random rnd, string id)
     {
         var db = TestData.Released;
         var all = db.All().ToList();
         var basics = all.Where(c => c.Pokemon?.Stage == Model.PokemonStage.Basic).ToList();
         var chosen = new List<Model.CardDefinition>();
-        foreach (var name in mustInclude ?? Array.Empty<string>()) { var c = all.First(x => x.Name == name); TryAdd(chosen, c); TryAdd(chosen, c); }
         while (chosen.Count(c => c.Pokemon?.Stage == Model.PokemonStage.Basic) < 6) TryAdd(chosen, basics[rnd.Next(basics.Count)]);
         while (chosen.Count < 20) TryAdd(chosen, all[rnd.Next(all.Count)]);
         var types = chosen.Where(c => c.Pokemon != null).SelectMany(c => c.Pokemon!.Types).Where(t => t != "colorless").GroupBy(t => t)
             .OrderByDescending(g => g.Count()).Take(rnd.Next(1, 3)).Select(g => g.Key).ToList();
         if (types.Count == 0) types.Add("fire");
+        return WriteDeck(Path.Combine(dir, id + ".json"), id, chosen, types);
+    }
+
+    private static string WriteDeck(string path, string id, IReadOnlyList<Model.CardDefinition> cards, IReadOnlyList<string> energyTypes)
+    {
         var deck = new
         {
-            deckId = id, displayName = id, energyTypes = types,
-            cards = chosen.GroupBy(c => c.Key).Select(g => new { set = g.First().SetId, id = g.First().Id, name = g.First().Name, count = g.Count() }).ToList(),
+            deckId = id, displayName = id, energyTypes,
+            cards = cards.GroupBy(c => c.Key).Select(g => new { set = g.First().SetId, id = g.First().Id, name = g.First().Name, count = g.Count() }).ToList(),
         };
-        var path = Path.Combine(dir, id + ".json");
         File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(deck));
         return path;
     }
@@ -204,11 +207,9 @@ public static class CliPlayTests
             var promptsSeen = new Dictionary<string, int>();
             try
             {
-                // Games 0-9 force the cards that raise the rarer choices (Moltres ex: dividing Energy; Ditto and Mew ex: choosing an attack to copy).
-                var forced = new[] { new[] { "Moltres ex", "Magmar" }, new[] { "Ditto", "Mew ex" } };
                 for (int i = 0; i < 60; i++)
                 {
-                    var mine = WriteRandomDeck(dir, rnd, $"rand-{i}-a", i < 20 ? forced[i % 2] : null);
+                    var mine = WriteRandomDeck(dir, rnd, $"rand-{i}-a");
                     var theirs = WriteRandomDeck(dir, rnd, $"rand-{i}-b");
                     if (Environment.GetEnvironmentVariable("POCKET_CLI_ONLY") is { } only && only != i.ToString()) continue;
                     var output = new StringWriter { NewLine = "\r\n" }; // CRLF on purpose: that is what Windows writes, and the script must read it (this failed on the Windows runner)
@@ -227,7 +228,27 @@ public static class CliPlayTests
             }
             finally { Directory.Delete(dir, true); }
             Console.WriteLine("# cli random-deck prompts seen: " + string.Join(", ", promptsSeen.OrderBy(p => p.Key).Select(p => $"{p.Key}={p.Value}")));
-            foreach (var kind in new[] { "select", "distribute", "attack" }) Assert.True(promptsSeen.GetValueOrDefault(kind) > 0, $"no game reached a '{kind}' choice");
+        });
+
+        Test("cli play: fixed decks reach and answer select, distribute, and attack choices", () =>
+        {
+            string path = Path.Combine(Path.GetTempPath(), $"pe-cli-choice-{Guid.NewGuid():N}.json");
+            try
+            {
+                // Moltres ex has Fire Bench targets for Inferno Dance. Ditto and Mew ex can copy attacks.
+                // A fixed mirror match keeps the required prompts independent of the released pool size.
+                var keys = new[] { "A1:A1-047", "A1:A1-044", "A1:A1-033", "A1:A1-037", "A1:A1-042",
+                    "A1:A1-039", "A1:A1-048", "A1:A1-051", "A1:A1-205", "A1a:A1a-032" };
+                var cards = keys.SelectMany(key => Enumerable.Repeat(TestData.Released.Get(key), 2)).ToArray();
+                WriteDeck(path, "cli-choice-fixture", cards, ["fire"]);
+                var (code, text, prompts) = PlayScripted(path, path, seed: 12, scriptSeed: 12);
+                string tail = text[Math.Max(0, text.Length - 1500)..];
+                Assert.Equal(0, code, $"choice fixture exit code\n{tail}");
+                Assert.True(text.Contains("GAME OVER", StringComparison.Ordinal), $"choice fixture did not finish\n{tail}");
+                foreach (var kind in new[] { "select", "distribute", "attack" })
+                    Assert.True(prompts.GetValueOrDefault(kind) > 0, $"choice fixture did not reach a '{kind}' prompt\n{tail}");
+            }
+            finally { File.Delete(path); }
         });
 
         Test("cli play: the same seed and the same answers give the identical game", () =>

@@ -112,9 +112,10 @@ public static class LocalGameSessionTests
         SeatUpdate before, LocalDecision request, PlayerAction valid)
     {
         Check.True(await session.SubmitAsync(other, request.Id, valid) != null, "the other seat cannot answer");
-        Check.True(await session.SubmitAsync(viewer, request.Id + 1, valid) != null, "a stale request cannot answer");
+        Check.True((await session.SubmitDecisionAsync(viewer, request.Id + 1, valid))?.IsStale == true, "a stale request cannot answer");
         var impossible = new SetupPlacementAction(viewer, "missing-card", []);
-        Check.True(await session.SubmitAsync(viewer, request.Id, impossible) != null, "engine admission refuses an invalid placement");
+        Check.True((await session.SubmitDecisionAsync(viewer, request.Id, impossible))?.IsStale == false,
+            "engine admission refuses an invalid placement without replacing the current request");
         var after = await session.ReadSeatAsync(viewer, before.NextEventSequence);
         Check.Eq(ViewJson(before.View), ViewJson(after.View));
         Check.Eq(request.Id, after.Decision!.Id, "the human can retry the same request");

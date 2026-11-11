@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PocketEngine.Actions;
 using PocketEngine.Effects;
 using PocketEngine.Model;
 
@@ -47,7 +48,14 @@ internal static class SaveGameJson
                     : $"save format: version {header.Version} was written by a newer engine (this engine reads version {SaveGame.CurrentVersion})",
             });
         if (header.Compatibility == null) throw new InvalidDataException("The save has no Compatibility section");
-        try { return JsonSerializer.Deserialize<SaveGame>(json, Options) ?? throw new InvalidDataException("Empty save"); }
+        try
+        {
+            var save = JsonSerializer.Deserialize<SaveGame>(json, Options);
+            if (save?.State == null || string.IsNullOrWhiteSpace(save.RngState))
+                throw new InvalidDataException("The save needs game state and a random-number state.");
+            ActionJson.RequireNonNull(save.Compatibility, "Compatibility");
+            return save;
+        }
         catch (JsonException ex) { throw new InvalidDataException("The save is damaged: " + ex.Message, ex); }
     }
 }

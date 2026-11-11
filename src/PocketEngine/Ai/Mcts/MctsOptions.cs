@@ -44,13 +44,15 @@ public sealed class MctsOptions
     /// <summary>Check the engine's invariants on every simulated move (a test setting: it is several times slower).</summary>
     public bool VerifyInvariants { get; init; }
 
-    internal void Validate()
+    /// <summary>Rejects options that cannot be used to construct an MCTS agent.</summary>
+    public void Validate()
     {
         if (Iterations < 1) throw new ArgumentOutOfRangeException(nameof(Iterations), "At least one iteration");
         if (Determinizations < 1) throw new ArgumentOutOfRangeException(nameof(Determinizations), "At least one determinization");
         if (Threads < 1) throw new ArgumentOutOfRangeException(nameof(Threads), "At least one thread");
         if (RolloutDepth < 0) throw new ArgumentOutOfRangeException(nameof(RolloutDepth));
-        if (Exploration < 0) throw new ArgumentOutOfRangeException(nameof(Exploration));
+        if (!double.IsFinite(Exploration) || Exploration < 0) throw new ArgumentOutOfRangeException(nameof(Exploration));
+        if (!Enum.IsDefined(Rollout)) throw new ArgumentOutOfRangeException(nameof(Rollout));
         if (PointsToWin < 1) throw new ArgumentOutOfRangeException(nameof(PointsToWin));
         if (TimeBudget is { } t && t <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(TimeBudget));
     }

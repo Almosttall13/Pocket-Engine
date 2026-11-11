@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using PocketEngine.Engine;
 using PocketEngine.Model;
 
@@ -12,7 +13,7 @@ internal static class Program
         try
         {
             string data = FindData();
-            var cards = CardDatabase.FromDirectory(Path.Combine(data, "cards"));
+            var cards = LoadCards(data);
             var ruleset = Ruleset.LoadFromFile(Path.Combine(data, "rulesets", "pocket-v2.json"));
             var decks = Directory.GetFiles(Path.Combine(data, "decks"), "*.json")
                 .OrderBy(path => path, StringComparer.Ordinal).Select(DeckList.LoadFromFile).ToArray();
@@ -21,7 +22,24 @@ internal static class Program
         }
         catch (Exception error)
         {
+            Trace.TraceError("Pocket Engine startup failed: {0}", error);
             MessageBox.Show(error.Message, "Pocket Engine", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    internal static CardDatabase LoadCards(string data)
+    {
+        string directory = Path.Combine(data, "cards");
+        try
+        {
+            var cards = CardDatabase.FromDirectory(directory);
+            if (!cards.All().Any()) throw new InvalidDataException("No playable card definitions were found.");
+            return cards;
+        }
+        catch (Exception error)
+        {
+            throw new InvalidDataException($"Could not load card data from '{directory}'. "
+                + "Restore the data/cards folder from the same Pocket Engine release, then relaunch. " + error.Message, error);
         }
     }
 

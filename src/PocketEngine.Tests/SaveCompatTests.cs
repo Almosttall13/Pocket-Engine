@@ -75,7 +75,7 @@ public static class SaveCompatTests
 
         yield return ("Save header: readable without an engine; text that is not a save is refused", () =>
         {
-            foreach (var junk in new[] { "", "not json", "[]", "{}", "{\"Version\":\"two\"}", "null" })
+            foreach (var junk in new[] { "", "not json", "[]", "{}", "{\"Version\":\"two\"}", "{\"Version\":4.5}", "{\"Version\":2147483648}", "null" })
                 Check.Throws<InvalidDataException>(() => SaveHeader.Read(junk));
         });
 
@@ -226,6 +226,12 @@ public static class SaveCompatTests
             using var doc = JsonDocument.Parse(save);
             Check.Throws<InvalidDataException>(() => engine.Load(save[..(save.Length / 2)]));
             Check.Throws<InvalidDataException>(() => engine.Load(save.Replace("\"Compatibility\":{", "\"Compat\":{")));
+            var missing = System.Text.Json.Nodes.JsonNode.Parse(save)!;
+            missing["Compatibility"]!.AsObject().Remove("RulesetHash");
+            Check.Throws<InvalidDataException>(() => engine.Load(missing.ToJsonString()));
+            missing = System.Text.Json.Nodes.JsonNode.Parse(save)!;
+            missing.AsObject().Remove("State");
+            Check.Throws<InvalidDataException>(() => engine.Load(missing.ToJsonString()));
             Check.Throws<InvalidDataException>(() => engine.Load(save.Replace($"\"RngState\":\"{doc.RootElement.GetProperty("RngState").GetString()}\"", "\"RngState\":\"banana\"")));
             Check.Eq(before, engine.Save());
         });
