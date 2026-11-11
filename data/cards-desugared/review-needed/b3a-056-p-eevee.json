@@ -1,0 +1,69 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-056",
+      "name": "Eevee",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "tail-whip",
+            "name": {
+              "en": "Tail Whip",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "Denial",
+                    "deny": "attack",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        }
+                      }
+                    },
+                    "duration": "opponentNextTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, the Defending Pokémon can't attack during your opponent's next turn.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

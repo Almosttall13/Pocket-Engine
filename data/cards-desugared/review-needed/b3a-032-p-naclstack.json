@@ -1,0 +1,40 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-032",
+      "name": "Naclstack",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Nacli",
+        "hp": 110,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "rock-throw",
+            "name": {
+              "en": "Rock Throw",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 50,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

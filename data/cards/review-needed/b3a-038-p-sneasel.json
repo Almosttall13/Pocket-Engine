@@ -1,0 +1,55 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-038",
+      "name": "Sneasel",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "quick-attack",
+            "name": {
+              "en": "Quick Attack",
+              "es": ""
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 20,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 20 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

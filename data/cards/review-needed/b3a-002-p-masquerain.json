@@ -1,0 +1,50 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-002",
+      "name": "Masquerain",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Surskit",
+        "hp": 90,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "air-slash",
+            "name": {
+              "en": "Air Slash",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "random",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a random Energy from this Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

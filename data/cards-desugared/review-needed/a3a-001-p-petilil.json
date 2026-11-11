@@ -1,0 +1,39 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-001",
+      "name": "Petilil",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "seed-bomb",
+            "name": {
+              "en": "Seed Bomb",
+              "es": ""
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 20,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

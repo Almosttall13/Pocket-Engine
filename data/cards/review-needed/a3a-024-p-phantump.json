@@ -1,0 +1,40 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-024",
+      "name": "Phantump",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "spooky-shot",
+            "name": {
+              "en": "Spooky Shot",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "colorless"
+            ],
+            "damage": 30,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

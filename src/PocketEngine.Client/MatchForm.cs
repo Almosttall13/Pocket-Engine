@@ -1,4 +1,5 @@
 using PocketEngine.Actions;
+using PocketEngine.Ai.Mcts;
 using PocketEngine.App;
 using PocketEngine.Engine;
 using PocketEngine.Model;
@@ -7,14 +8,15 @@ namespace PocketEngine.Client;
 
 internal sealed class MatchForm : Form
 {
-    private const string Human = "Player";
-    private const string Opponent = "Opponent";
+    private const string FirstPlayer = "Player 1";
+    private const string SecondPlayer = "Player 2";
 
     private readonly CardDatabase _cards;
     private readonly Ruleset _ruleset;
     private readonly MatchText _text;
     private readonly ComboBox _playerDeck = DeckPicker();
     private readonly ComboBox _opponentDeck = DeckPicker();
+    private readonly ComboBox _mode = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 135 };
     private readonly Button _start = new() { Text = "&New match", AutoSize = true };
     private readonly Label _turn = new() { AutoSize = true, Padding = new Padding(0, 5, 0, 5) };
     private readonly Label _message = new() { AutoSize = true, Padding = new Padding(0, 5, 0, 5) };
@@ -31,16 +33,29 @@ internal sealed class MatchForm : Form
     };
     private readonly Panel _openingPanel = new() { Dock = DockStyle.Fill, Visible = false };
     private readonly Panel _choicePanel = new() { Dock = DockStyle.Fill, Visible = false };
+    private readonly Panel _matchArea = new() { Dock = DockStyle.Fill };
+    private readonly FlowLayoutPanel _handoff = new() { Dock = DockStyle.Fill, Visible = false, FlowDirection = FlowDirection.TopDown, Padding = new Padding(20) };
+    private readonly Label _handoffText = new() { AutoSize = true };
+    private readonly Button _ready = new() { Text = "&Ready", AutoSize = true };
     private readonly ComboBox _openingActive = DeckPicker();
     private readonly CheckedListBox _openingBench = new() { Dock = DockStyle.Fill, CheckOnClick = true };
     private LocalGameSession? _session;
     private SeatUpdate? _update;
     private ChoiceEditor? _choiceEditor;
     private long? _choiceRequestId;
+    private readonly Dictionary<string, int> _eventCursors = new();
+    private string? _viewer;
+    private string? _nextViewer;
+    private bool _hotSeat;
     private bool _busy;
     private bool _closing;
     private bool _rendering;
     private long _seed;
+
+    private sealed record PlayMode(string Label, SeatController Controller)
+    {
+        public override string ToString() => Label;
+    }
 
     private sealed record CardRow(string Label, string? Key = null, CardView? Card = null)
     {
@@ -66,9 +81,16 @@ internal sealed class MatchForm : Form
         _opponentDeck.Items.AddRange(decks.ToArray());
         _playerDeck.SelectedIndex = 0;
         _opponentDeck.SelectedIndex = Math.Min(1, decks.Count - 1);
+        _mode.Items.AddRange([
+            new PlayMode("Heuristic AI", SeatController.Heuristic),
+            new PlayMode("MCTS AI", SeatController.Mcts),
+            new PlayMode("Two humans", SeatController.Human),
+        ]);
+        _mode.SelectedIndex = 0;
 
         Controls.Add(BuildLayout());
         _start.Click += async (_, _) => await WithBusyAsync(StartMatchAsync);
+        _ready.Click += async (_, _) => await WithBusyAsync(RevealSeatAsync);
         _submit.Click += async (_, _) => await WithBusyAsync(SubmitAsync);
         _actions.DoubleClick += async (_, _) => await WithBusyAsync(SubmitAsync);
         _actions.SelectedIndexChanged += (_, _) => UpdateSubmit();
@@ -82,13 +104,13 @@ internal sealed class MatchForm : Form
                 if (list == _hand && _filter.Checked) RenderActions();
             };
         FormClosing += OnClosing;
-        _message.Text = "Choose two decks, then start a match against the heuristic opponent.";
+        _message.Text = "Choose a play mode and two decks.";
     }
 
     private Control BuildLayout()
     {
-        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = false };
-        toolbar.Controls.AddRange([Caption("Your deck"), _playerDeck, Caption("Opponent deck"), _opponentDeck, _start]);
+        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
+        toolbar.Controls.AddRange([Caption("Play &mode"), _mode, Caption("Player 1 deck"), _playerDeck, Caption("Player 2 deck"), _opponentDeck, _start]);
 
         var content = Grid(3);
         foreach (int width in new[] { 35, 35, 30 }) content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width));
@@ -142,7 +164,12 @@ internal sealed class MatchForm : Form
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.Controls.Add(toolbar, 0, 0);
         root.Controls.Add(_turn, 0, 1);
-        root.Controls.Add(content, 0, 2);
+        _handoff.Controls.AddRange([_handoffText, _ready]);
+        _matchArea.Controls.Add(content);
+        var matchRow = new Panel { Dock = DockStyle.Fill };
+        matchRow.Controls.Add(_matchArea);
+        matchRow.Controls.Add(_handoff);
+        root.Controls.Add(matchRow, 0, 2);
         root.Controls.Add(_message, 0, 3);
         return root;
     }
@@ -152,13 +179,19 @@ internal sealed class MatchForm : Form
         if (_session != null) await _session.DisposeAsync();
         _session = null;
         _update = null;
+        _eventCursors.Clear();
+        var mode = (PlayMode)_mode.SelectedItem!;
+        _hotSeat = mode.Controller == SeatController.Human;
+        _viewer = _hotSeat ? null : FirstPlayer;
+        _nextViewer = null;
         _message.Text = "";
         Render();
         _seed = Random.Shared.NextInt64();
         var player = (DeckList)_playerDeck.SelectedItem!;
         var opponent = (DeckList)_opponentDeck.SelectedItem!;
         _session = await Task.Run(() => new LocalGameSession(_ruleset, _cards, $"local-{_seed}", _seed,
-            Seat(player, Human, SeatController.Human), Seat(opponent, Opponent, SeatController.Heuristic)));
+            Seat(player, FirstPlayer, SeatController.Human), Seat(opponent, SecondPlayer, mode.Controller),
+            new MctsOptions { Seed = _seed }));
         await ReachDecisionAsync();
     }
 
@@ -168,38 +201,79 @@ internal sealed class MatchForm : Form
     private async Task ReachDecisionAsync()
     {
         var session = _session!;
-        do
+        _message.Text = "Advancing match…";
+        while (true)
         {
-            await session.AdvanceAsync();
-            _update = await session.ReadSeatAsync(Human, _update?.NextEventSequence ?? 0);
-            Render();
-        } while (_update.Decision == null && _update.View.Status != GameStatus.Finished);
+            var progress = await session.AdvanceAsync();
+            if (progress.WaitingPlayerId is { } waiting && waiting != _viewer)
+            {
+                _nextViewer = waiting;
+                _viewer = null;
+                _update = null;
+                _message.Text = "";
+                Render();
+                return;
+            }
+
+            if (_viewer != null || progress.Status == GameStatus.Finished)
+            {
+                _update = await ReadSeatAsync(_viewer ?? FirstPlayer);
+                Render();
+            }
+            if (progress.WaitingPlayerId != null || progress.Status == GameStatus.Finished)
+            {
+                _message.Text = "";
+                return;
+            }
+        }
+    }
+
+    private async Task<SeatUpdate> ReadSeatAsync(string viewer)
+    {
+        var update = await _session!.ReadSeatAsync(viewer, _eventCursors.GetValueOrDefault(viewer));
+        _eventCursors[viewer] = update.NextEventSequence;
+        return update;
+    }
+
+    private async Task RevealSeatAsync()
+    {
+        if (_nextViewer is not { } next) return;
+        _update = await ReadSeatAsync(next);
+        _viewer = next;
+        _nextViewer = null;
+        _message.Text = "";
+        Render();
     }
 
     private async Task SubmitAsync()
     {
-        if (_update?.Decision is not { } decision) return;
+        if (_viewer is not { } viewer || _update?.Decision is not { } decision) return;
         PlayerAction? action;
         if (decision.Opening != null)
         {
             if (_openingActive.SelectedItem is not CardRow { Card: { } active }) return;
             var bench = _openingBench.CheckedItems.Cast<CardRow>().Select(row => row.Card!.InstanceId).ToArray();
-            action = new SetupPlacementAction(Human, active.InstanceId, bench);
+            action = new SetupPlacementAction(viewer, active.InstanceId, bench);
         }
         else if (_choiceEditor != null)
         {
             var response = _choiceEditor.ReadResponse();
-            action = response == null ? null : new SubmitChoiceAction(Human, response);
+            action = response == null ? null : new SubmitChoiceAction(viewer, response);
         }
         else action = (_actions.SelectedItem as ActionRow)?.Action;
         if (action == null) return;
-        string? refusal = await _session!.SubmitAsync(Human, decision.Id, action);
+        string? refusal = await _session!.SubmitAsync(viewer, decision.Id, action);
         if (refusal != null)
         {
             _message.Text = refusal;
             return;
         }
         _message.Text = "";
+        if (_hotSeat)
+        {
+            _update = null;
+            Render();
+        }
         await ReachDecisionAsync();
     }
 
@@ -208,10 +282,15 @@ internal sealed class MatchForm : Form
         _rendering = true;
         try
         {
+            _matchArea.Visible = _nextViewer == null;
+            _handoff.Visible = _nextViewer != null;
+            _handoffText.Text = _nextViewer is { } next ? $"Pass the device to {next}. Select Ready to reveal your hand." : "";
             _playerBoard.Items.Clear();
             _opponentBoard.Items.Clear();
             _hand.Items.Clear();
             _inspect.Clear();
+            _openingActive.Items.Clear();
+            _openingBench.Items.Clear();
             RenderChoice();
             _openingPanel.Visible = _update?.Decision?.Opening != null;
             _actions.Visible = !_openingPanel.Visible && !_choicePanel.Visible;
@@ -224,15 +303,16 @@ internal sealed class MatchForm : Form
                 RenderActions();
                 return;
             }
-            _turn.Text = view.Status switch
+            string viewer = view.ViewerId!;
+            _turn.Text = $"Viewing {viewer}  •  " + (view.Status switch
             {
                 GameStatus.Setup => $"Opening placement  •  First turn: {view.TurnOrder[0]}  •  Seed {_seed}",
                 GameStatus.Finished => $"{(view.IsDraw ? "Draw" : $"{view.WinnerId} wins")}  •  {view.WinReason}  •  Turn {view.TurnNumber}  •  Seed {_seed}",
                 _ => $"Turn {view.TurnNumber}  •  {view.ActivePlayerId}  •  {view.Phase}  •  Seed {_seed}",
-            };
-            RenderBoard(_opponentBoard, view, view.Player(Opponent));
-            RenderBoard(_playerBoard, view, view.Player(Human));
-            foreach (var card in view.Player(Human).Hand) _hand.Items.Add(new CardRow(_text.Name(card.DefinitionKey), card.DefinitionKey, card));
+            });
+            RenderBoard(_opponentBoard, view, view.OpponentOf(viewer));
+            RenderBoard(_playerBoard, view, view.Player(viewer));
+            foreach (var card in view.Player(viewer).Hand) _hand.Items.Add(new CardRow(_text.Name(card.DefinitionKey), card.DefinitionKey, card));
 
             _prompt.Text = view.Status == GameStatus.Finished ? "Match finished"
                 : _update.Decision == null ? "Opponent is playing…"
@@ -241,8 +321,6 @@ internal sealed class MatchForm : Form
                 : "Select an action to play.";
             if (_update.Decision?.Opening is { } opening)
             {
-                _openingActive.Items.Clear();
-                _openingBench.Items.Clear();
                 var options = opening.Candidates.Select(card => new CardRow(_text.Name(card.DefinitionKey), card.DefinitionKey, card)).ToArray();
                 _openingActive.Items.AddRange(options);
                 _openingBench.Items.AddRange(options);
@@ -326,8 +404,10 @@ internal sealed class MatchForm : Form
     private async Task WithBusyAsync(Func<Task> work)
     {
         if (_busy || _closing) return;
+        var previousDecision = _update?.Decision;
         _busy = true;
         _start.Enabled = false;
+        _ready.Enabled = false;
         UpdateSubmit();
         try { await work(); }
         catch (Exception error) { _message.Text = error.Message; }
@@ -335,7 +415,15 @@ internal sealed class MatchForm : Form
         {
             _busy = false;
             _start.Enabled = true;
+            _ready.Enabled = _nextViewer != null;
             UpdateSubmit();
+            if (_nextViewer != null) _ready.Select();
+            else if (_update?.Decision is { } decision && !ReferenceEquals(previousDecision, decision))
+            {
+                if (decision.Opening != null) _openingActive.Select();
+                else if (_choiceEditor != null) _choiceEditor.SelectNextControl(null, true, true, true, false);
+                else _actions.Select();
+            }
         }
     }
 

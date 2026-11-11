@@ -1,0 +1,57 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-050",
+      "name": "Copperajah",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Cufant",
+        "hp": 170,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "iron-swing",
+            "name": {
+              "en": "Iron Swing",
+              "es": ""
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "colorless",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 2
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 100,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. This attack does 100 damage for each heads.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

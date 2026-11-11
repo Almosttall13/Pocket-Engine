@@ -1,0 +1,40 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-040",
+      "name": "Krokorok",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Sandile",
+        "hp": 90,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "light-punch",
+            "name": {
+              "en": "Light Punch",
+              "es": ""
+            },
+            "cost": [
+              "darkness",
+              "colorless"
+            ],
+            "damage": 40,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

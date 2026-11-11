@@ -1,0 +1,40 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-051",
+      "name": "Ferroseed",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "spike-sting",
+            "name": {
+              "en": "Spike Sting",
+              "es": ""
+            },
+            "cost": [
+              "metal",
+              "colorless"
+            ],
+            "damage": 40,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-007",
+      "name": "Golduck",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Psyduck",
+        "hp": 90,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "psychic",
+            "name": {
+              "en": "Psychic",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "direction": "outgoing",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "per": {
+                  "subject": "activeOpponent",
+                  "count": "energyAttached"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 more damage for each Energy attached to your opponent's Active Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

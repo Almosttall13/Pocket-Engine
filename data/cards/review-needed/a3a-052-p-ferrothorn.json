@@ -1,0 +1,79 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-052",
+      "name": "Ferrothorn",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Ferroseed",
+        "hp": 110,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "spinning-attack",
+            "name": {
+              "en": "Spinning Attack",
+              "es": ""
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "colorless"
+            ],
+            "damage": 70,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "steel-spikes",
+            "name": {
+              "en": "Steel Spikes",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damaged",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "ref": "attacker",
+                      "of": "target"
+                    },
+                    "amount": 20
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": [
+                      "active"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, do 20 damage to the Attacking Pokémon.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-010",
+      "name": "Floatzel",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Buizel",
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "waterfall",
+            "name": {
+              "en": "Waterfall",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water",
+              "water"
+            ],
+            "damage": 90,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

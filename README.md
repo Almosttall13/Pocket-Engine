@@ -17,7 +17,7 @@ Run the test suite: `dotnet run --project src/PocketEngine.Tests`
 
 Play a game yourself against the AI: `dotnet run --project src/PocketEngine.Cli -- play` (see "Playing against the AI" below).
 
-Open the Windows desktop client with `dotnet run --project src/PocketEngine.Client`. Choose two decks and start a match against the heuristic opponent. Select a card to inspect it and use the legal action list to play. The desktop project requires the .NET 8 Windows Desktop targeting pack and is built separately from the cross-platform solution.
+Open the Windows desktop client with `dotnet run --project src/PocketEngine.Client`. Choose two decks and select Heuristic AI, MCTS AI, or Two humans. In Two humans mode, pass the device at each handoff and select Ready to reveal the next player's view. Select a card to inspect it and use the legal action list to play. The desktop project requires the .NET 8 Windows Desktop targeting pack and is built separately from the cross-platform solution.
 
 The CLI uses randomized seeds by default and prints the seed used for each run. Pass `--seed <n>` to reproduce a deterministic run.
 
@@ -93,7 +93,7 @@ data/
 schemas/card.schema.json  JSON Schema (draft 2020-12) for a card set file; generated from the registry and the effect classes (POCKET_UPDATE_SCHEMA=1), checked against every card file by CardSchemaTests
 docs/                    the rules (Game-Rules.md) and the contracts: architecture.md, effect-contract.md, refusal-contract.md, save-format.md,
                          continuations.md, hardening.md, targeting-schema.md (and targeting-migration.md), authoring-cards-and-effects.md,
-                         agents-and-replay.md (the action boundary, `TryPerformAction`, the action JSON format, recording and replay, agents), playable-client-roadmap.md (the proposed local client and host milestone), card-pool-survey.md, reviewing-cards.md (the review ledger and the `ReviewCards` tool), information-and-board-effects.md, and one schema per effect family (damage-modifier-schema.md,
+                         agents-and-replay.md (the action boundary, `TryPerformAction`, the action JSON format, recording and replay, agents), playable-client-roadmap.md (the proposed local client and host milestone), simulation-platform-roadmap.md (the approved simulation platform and AI scope), card-pool-survey.md, reviewing-cards.md (the review ledger and the `ReviewCards` tool), information-and-board-effects.md, and one schema per effect family (damage-modifier-schema.md,
                          energy-manipulation-schema.md, coin-flip-schema.md, denial-schema.md, reaction-schema.md, unsupported-patterns.md: what an effect list cannot express, composition-matrix.md: what every read of an earlier result sees, generated and run by CompositionMatrixTests, effect-descriptor-direction.md: how per-primitive facts are kept and where they should converge, set-coverage-round3.md: what the engine can and cannot write for the A3a and B3a cards, gap by gap). DocsTests checks the facts
                          these pages repeat from the code (the pause table, the save version, the parts table)
 

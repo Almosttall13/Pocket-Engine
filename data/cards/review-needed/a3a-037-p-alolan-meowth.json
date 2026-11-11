@@ -1,0 +1,67 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-037",
+      "name": "Alolan Meowth",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "meddle",
+            "name": {
+              "en": "Meddle",
+              "es": ""
+            },
+            "cost": [
+              "darkness"
+            ],
+            "effects": [
+              {
+                "type": "Discard",
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": [
+                        "hand"
+                      ]
+                    },
+                    "owner": "opponent",
+                    "filters": [
+                      {
+                        "check": "cardType",
+                        "value": "tool"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "random"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Discard a random Pokémon Tool card from your opponent's hand.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

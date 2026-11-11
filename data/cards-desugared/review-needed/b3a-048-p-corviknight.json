@@ -1,0 +1,40 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-048",
+      "name": "Corviknight",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Corvisquire",
+        "hp": 140,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "metal-claw",
+            "name": {
+              "en": "Metal Claw",
+              "es": ""
+            },
+            "cost": [
+              "metal",
+              "metal"
+            ],
+            "damage": 90,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -47,7 +47,7 @@ The UI should render legal actions provided by the engine and submit `PlayerActi
 `PocketEngine.App` is a .NET 8 library that references the engine directly. Create a `LocalGameSession` with a ruleset, card database, seed, and two `LocalSeat` configurations. Each seat supplies its deck and selects a human, heuristic, or MCTS controller. The host gives MCTS its own viewer-specific determinizer and keeps the agents' randomness separate from the match RNG.
 
 1. Call `ReadSeatAsync(playerId)` for the starting snapshot. Keep the returned `NextEventSequence` as that seat's cursor and pass it on the next read.
-2. Call `AdvanceAsync()` to complete one AI decision or expose a human request. The setup phase uses the same cycle, one opening placement per step.
+2. Call `AdvanceAsync()` to complete one AI decision or expose a human request. The result reports the game status and the ID of the human seat waiting to answer, if any. The setup phase uses the same cycle, one opening placement per step.
 3. Read the seat update again. Only the human who needs to answer receives the request and its session-scoped ID. Setup requests carry the opening hand and an empty legal-action list. The host also supplies opening candidates accepted by engine admission and the ruleset's Bench limit.
 4. Call `SubmitAsync(playerId, requestId, action)`. Use an explicit `EndTurnAction` to end the turn. A stale or wrong-seat response is rejected. The engine checks legality before the waiting agent is released, so the client can show a refusal and retry the same request.
 5. Read the resulting snapshots and projected events, then advance again. Stop when the view reports a finished match. Dispose the session asynchronously to release a pending request and its agent subscriptions.
@@ -67,7 +67,7 @@ The host serializes these calls. Reads occur at decision boundaries, and AI work
 
 `PocketEngine.Client` is a WinForms application for Windows. It uses the .NET 8 Windows Desktop targeting pack and adds no NuGet dependencies. Build or run it directly so the cross-platform solution can still build without that pack.
 
-Run `dotnet run --project src/PocketEngine.Client` from the checkout. The initial UI serves one human seat against the heuristic opponent using the shipped decks and `pocket-v2`. Card and board details come from the current `GameView` and visible card definitions. Effective HP and standing-effect summaries are projected by the engine. The UI lists the exact action objects from the decision request and submits the selected object through the session host.
+Run `dotnet run --project src/PocketEngine.Client` from the checkout. The app uses the shipped decks and `pocket-v2`. Card and board details come from the current `GameView` and visible card definitions. Effective HP and standing-effect summaries are projected by the engine. The UI lists the exact action objects from the decision request and submits the selected object through the session host.
 
 ### 3. Implement generic pending-decision handling
 
@@ -90,6 +90,8 @@ Candidate labels use visible board slots and the card keys supplied with the dec
 - Handle full-game completion, wins, and draws.
 
 **Exit:** Both humans can complete a full local game; a human can complete a game against either existing AI without CLI-specific functionality.
+
+Choose Heuristic AI, MCTS AI, or Two humans before starting a match. In Two humans mode, the app clears the board, hand, card details, and decision controls before handing the device to the waiting seat. Ready loads that seat's view. The host reports who must answer, including when a pending choice belongs to a player outside their turn. In AI modes, the local host runs the opponent's decisions on a worker thread while the app displays match progress.
 
 ### 5. Add event presentation, match history, save/resume, and replay
 

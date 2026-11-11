@@ -1,0 +1,66 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-019",
+      "name": "Tapu Koko ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 130,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "plasma-hurricane",
+            "name": {
+              "en": "Plasma Hurricane",
+              "es": ""
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": "self",
+                "energyType": "lightning",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take a [L] Energy from your Energy Zone and attach it to this Pokémon.",
+              "es": ""
+            }
+          },
+          {
+            "id": "mach-bolt",
+            "name": {
+              "en": "Mach Bolt",
+              "es": ""
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "colorless"
+            ],
+            "damage": 90,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}
