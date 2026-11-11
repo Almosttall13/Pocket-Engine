@@ -101,6 +101,12 @@ Choose Heuristic AI, MCTS AI, or Two humans before starting a match. In Two huma
 
 **Exit:** Events drive presentation without changing game state; a saved match resumes; a completed match can be replayed and inspected in history.
 
+The client keeps a separate history for each seat and clears the displayed history during handoff. Projected events supply the history and recent action cues. The board still comes from the current `GameView`.
+
+The desktop saves a versioned `.pocketmatch` file containing the engine recording and seat controller settings. Resuming replays the accepted actions, verifies the checkpoint against the engine's saved-state hash, and rebuilds the projected event log before it asks for the next decision. MCTS learns from its projected event history on restore. The restored board, pending decision, and engine RNG are exact. The agents start a new decision sequence for future moves.
+
+Open replay starts a separate engine and shows one seat's view. Step or play through the recorded actions, or restart from the opening. At the end, the replay verifies the recorded outcome and state. Resume and replay require compatible cards and rules.
+
 ### 6. Complete the integration gate
 
 Cover the agreed acceptance criteria across both human seats and both AI opponents: generic choice coverage, engine-owned legality, view reconstruction, event/state separation, save/resume/replay, and independence from CLI behavior. Add durable integration coverage for the host and UI-facing contracts as implementation proceeds.

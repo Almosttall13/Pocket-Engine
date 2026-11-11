@@ -18,12 +18,17 @@ internal sealed class MatchForm : Form
     private readonly ComboBox _opponentDeck = DeckPicker();
     private readonly ComboBox _mode = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 135 };
     private readonly Button _start = new() { Text = "&New match", AutoSize = true };
+    private readonly Button _save = new() { Text = "Save &game…", AutoSize = true, Enabled = false };
+    private readonly Button _load = new() { Text = "&Resume match…", AutoSize = true };
+    private readonly Button _replay = new() { Text = "Open re&play…", AutoSize = true };
     private readonly Label _turn = new() { AutoSize = true, Padding = new Padding(0, 5, 0, 5) };
     private readonly Label _message = new() { AutoSize = true, Padding = new Padding(0, 5, 0, 5) };
     private readonly ListBox _opponentBoard = CardList();
     private readonly ListBox _playerBoard = CardList();
     private readonly ListBox _hand = CardList();
     private readonly ListBox _actions = CardList();
+    private readonly ListBox _history = CardList();
+    private readonly Label _recent = new() { AutoSize = true, Padding = new Padding(3) };
     private readonly Button _submit = new() { Text = "&Submit action", AutoSize = true, Enabled = false };
     private readonly CheckBox _filter = new() { Text = "Only actions for selected hand card", AutoSize = true };
     private readonly Label _prompt = new() { AutoSize = true, MaximumSize = new Size(290, 0) };
@@ -44,8 +49,10 @@ internal sealed class MatchForm : Form
     private ChoiceEditor? _choiceEditor;
     private long? _choiceRequestId;
     private readonly Dictionary<string, int> _eventCursors = new();
+    private readonly Dictionary<string, MatchHistory> _histories = new();
     private string? _viewer;
     private string? _nextViewer;
+    private string _firstSeatId = FirstPlayer;
     private bool _hotSeat;
     private bool _busy;
     private bool _closing;
@@ -90,6 +97,9 @@ internal sealed class MatchForm : Form
 
         Controls.Add(BuildLayout());
         _start.Click += async (_, _) => await WithBusyAsync(StartMatchAsync);
+        _save.Click += async (_, _) => await WithBusyAsync(SaveMatchAsync);
+        _load.Click += async (_, _) => await WithBusyAsync(LoadMatchAsync);
+        _replay.Click += async (_, _) => await WithBusyAsync(OpenReplayAsync);
         _ready.Click += async (_, _) => await WithBusyAsync(RevealSeatAsync);
         _submit.Click += async (_, _) => await WithBusyAsync(SubmitAsync);
         _actions.DoubleClick += async (_, _) => await WithBusyAsync(SubmitAsync);
@@ -111,6 +121,8 @@ internal sealed class MatchForm : Form
     {
         var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
         toolbar.Controls.AddRange([Caption("Play &mode"), _mode, Caption("Player 1 deck"), _playerDeck, Caption("Player 2 deck"), _opponentDeck, _start]);
+        var files = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
+        files.Controls.AddRange([_save, _load, _replay]);
 
         var content = Grid(3);
         foreach (int width in new[] { 35, 35, 30 }) content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width));
@@ -160,17 +172,29 @@ internal sealed class MatchForm : Form
         root.Padding = new Padding(10);
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.Controls.Add(toolbar, 0, 0);
-        root.Controls.Add(_turn, 0, 1);
+        root.Controls.Add(files, 0, 1);
+        root.Controls.Add(_turn, 0, 2);
         _handoff.Controls.AddRange([_handoffText, _ready]);
-        _matchArea.Controls.Add(content);
+        var matchLayout = Grid(1);
+        matchLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 76));
+        matchLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 24));
+        var historyLayout = Grid(1);
+        historyLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        historyLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        historyLayout.Controls.Add(_recent, 0, 0);
+        historyLayout.Controls.Add(_history, 0, 1);
+        matchLayout.Controls.Add(content, 0, 0);
+        matchLayout.Controls.Add(Section("Match history", historyLayout), 0, 1);
+        _matchArea.Controls.Add(matchLayout);
         var matchRow = new Panel { Dock = DockStyle.Fill };
         matchRow.Controls.Add(_matchArea);
         matchRow.Controls.Add(_handoff);
-        root.Controls.Add(matchRow, 0, 2);
-        root.Controls.Add(_message, 0, 3);
+        root.Controls.Add(matchRow, 0, 3);
+        root.Controls.Add(_message, 0, 4);
         return root;
     }
 
@@ -180,8 +204,10 @@ internal sealed class MatchForm : Form
         _session = null;
         _update = null;
         _eventCursors.Clear();
+        _histories.Clear();
         var mode = (PlayMode)_mode.SelectedItem!;
         _hotSeat = mode.Controller == SeatController.Human;
+        _firstSeatId = FirstPlayer;
         _viewer = _hotSeat ? null : FirstPlayer;
         _nextViewer = null;
         _message.Text = "";
@@ -193,6 +219,57 @@ internal sealed class MatchForm : Form
             Seat(player, FirstPlayer, SeatController.Human), Seat(opponent, SecondPlayer, mode.Controller),
             new MctsOptions { Seed = _seed }));
         await ReachDecisionAsync();
+    }
+
+    private const string MatchFiles = "Pocket Engine match (*.pocketmatch)|*.pocketmatch|All files (*.*)|*.*";
+
+    private async Task SaveMatchAsync()
+    {
+        if (_session == null) return;
+        using var dialog = new SaveFileDialog { Filter = MatchFiles, DefaultExt = "pocketmatch", FileName = $"match-{_seed}" };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+        var file = await _session.CaptureAsync();
+        await file.WriteAsync(dialog.FileName);
+        _message.Text = "Match saved.";
+    }
+
+    private async Task<LocalMatchFile?> OpenMatchFileAsync()
+    {
+        using var dialog = new OpenFileDialog { Filter = MatchFiles };
+        return dialog.ShowDialog(this) == DialogResult.OK
+            ? await LocalMatchFile.ReadAsync(dialog.FileName)
+            : null;
+    }
+
+    private async Task LoadMatchAsync()
+    {
+        if (await OpenMatchFileAsync() is not { } file) return;
+        var recording = file.ReadRecording();
+        var restored = await Task.Run(() => LocalGameSession.Restore(_ruleset, _cards, file));
+        if (_session != null) await _session.DisposeAsync();
+        _session = restored;
+        _seed = recording.Seed;
+        _firstSeatId = recording.Players![0].PlayerId;
+        _hotSeat = file.Controllers.All(controller => controller == SeatController.Human);
+        int humanIndex = Array.IndexOf(file.Controllers, SeatController.Human);
+        _viewer = _hotSeat ? null : recording.Players![Math.Max(0, humanIndex)].PlayerId;
+        _nextViewer = null;
+        _update = null;
+        _eventCursors.Clear();
+        _histories.Clear();
+        Render();
+        await ReachDecisionAsync();
+    }
+
+    private async Task OpenReplayAsync()
+    {
+        if (await OpenMatchFileAsync() is not { } file) return;
+        var recording = file.ReadRecording();
+        int humanIndex = Array.IndexOf(file.Controllers, SeatController.Human);
+        string viewer = recording.Players![Math.Max(0, humanIndex)].PlayerId;
+        using var replay = new ReplayForm(recording, _ruleset, _cards, viewer);
+        replay.ShowDialog(this);
     }
 
     private LocalSeat Seat(DeckList deck, string id, SeatController controller) =>
@@ -217,7 +294,15 @@ internal sealed class MatchForm : Form
 
             if (_viewer != null || progress.Status == GameStatus.Finished)
             {
-                _update = await ReadSeatAsync(_viewer ?? FirstPlayer);
+                if (_viewer == null)
+                {
+                    // A saved shared match still needs a handoff before revealing the final view.
+                    _nextViewer = _firstSeatId;
+                    _message.Text = "";
+                    Render();
+                    return;
+                }
+                _update = await ReadSeatAsync(_viewer);
                 Render();
             }
             if (progress.WaitingPlayerId != null || progress.Status == GameStatus.Finished)
@@ -232,6 +317,9 @@ internal sealed class MatchForm : Form
     {
         var update = await _session!.ReadSeatAsync(viewer, _eventCursors.GetValueOrDefault(viewer));
         _eventCursors[viewer] = update.NextEventSequence;
+        if (!_histories.TryGetValue(viewer, out var history))
+            _histories[viewer] = history = new MatchHistory(_cards);
+        history.Add(update);
         return update;
     }
 
@@ -289,6 +377,8 @@ internal sealed class MatchForm : Form
             _opponentBoard.Items.Clear();
             _hand.Items.Clear();
             _inspect.Clear();
+            _history.Items.Clear();
+            _recent.Text = "";
             _openingActive.Items.Clear();
             _openingBench.Items.Clear();
             RenderChoice();
@@ -304,6 +394,12 @@ internal sealed class MatchForm : Form
                 return;
             }
             string viewer = view.ViewerId!;
+            if (_histories.TryGetValue(viewer, out var history))
+            {
+                _history.Items.AddRange(history.Entries.ToArray());
+                if (_history.Items.Count > 0) _history.TopIndex = _history.Items.Count - 1;
+                _recent.Text = history.Recent;
+            }
             _turn.Text = $"Viewing {viewer}  •  " + (view.Status switch
             {
                 GameStatus.Setup => $"Opening placement  •  First turn: {view.TurnOrder[0]}  •  Seed {_seed}",
@@ -407,6 +503,9 @@ internal sealed class MatchForm : Form
         var previousDecision = _update?.Decision;
         _busy = true;
         _start.Enabled = false;
+        _save.Enabled = false;
+        _load.Enabled = false;
+        _replay.Enabled = false;
         _ready.Enabled = false;
         UpdateSubmit();
         try { await work(); }
@@ -415,6 +514,9 @@ internal sealed class MatchForm : Form
         {
             _busy = false;
             _start.Enabled = true;
+            _save.Enabled = _session != null;
+            _load.Enabled = true;
+            _replay.Enabled = true;
             _ready.Enabled = _nextViewer != null;
             UpdateSubmit();
             if (_nextViewer != null) _ready.Select();
