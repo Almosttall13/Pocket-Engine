@@ -113,6 +113,10 @@ Cover the agreed acceptance criteria across both human seats and both AI opponen
 
 **Exit:** The application completes a full game through the local host and satisfies the acceptance criteria below.
 
+The portable suite runs complete local matches in all three play modes through `LocalGameSession`. It checks private seat views, choices sent to a player outside their turn, refusals without state changes, and matching results and projected events on replay. The saved-match test covers restoring a private choice and completing the game.
+
+Windows CI also runs `dotnet run -c Release --project src/PocketEngine.Client.Tests`. The test program drives the desktop editor for every choice kind and checks the resulting answers with the engine. It also checks that a serialized `GameView` reconstructs card details, and that projected events produce cues and history without changing the snapshot or exposing the opponent's draw.
+
 ## Acceptance criteria
 
 1. Two humans can complete a full game.
