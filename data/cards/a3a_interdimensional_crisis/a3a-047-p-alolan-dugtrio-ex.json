@@ -1,0 +1,56 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-047",
+      "name": "Alolan Dugtrio ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Alolan Diglett",
+        "hp": 130,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "triplet-headbutt",
+            "name": {
+              "en": "Triplet Headbutt",
+              "es": ""
+            },
+            "cost": [
+              "metal",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 3
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 60,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. This attack does 60 damage for each heads.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

@@ -1639,6 +1639,21 @@
       "reviewed": "2026-11-02",
       "by": "DJP"
     },
+    "A3a-003": {
+      "hash": "32ae83123968163b",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-004": {
+      "hash": "fd485db05ab7eb30",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-005": {
+      "hash": "3591a007a5e76617",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
     "A3a-006": {
       "hash": "883b4b80cd13526a",
       "reviewed": "2026-11-10",
@@ -1647,6 +1662,16 @@
     "A3a-007": {
       "hash": "f64fb3b9bc9d3db1",
       "reviewed": "2026-11-09",
+      "by": "DJP"
+    },
+    "A3a-011": {
+      "hash": "081cf5d611fd0a92",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-012": {
+      "hash": "2e1a55cd229314b8",
+      "reviewed": "2026-11-10",
       "by": "DJP"
     },
     "A3a-013": {
@@ -1664,6 +1689,21 @@
       "reviewed": "2026-11-10",
       "by": "DJP"
     },
+    "A3a-016": {
+      "hash": "ffa2d1d66485e923",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-017": {
+      "hash": "645adc7a8643ace2",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-020": {
+      "hash": "f9371fa8cb5c16b5",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
     "A3a-026": {
       "hash": "e401c10f1cd1277d",
       "reviewed": "2026-11-10",
@@ -1671,6 +1711,16 @@
     },
     "A3a-027": {
       "hash": "5fbad87fb1262766",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-028": {
+      "hash": "7f6977707f3ff46d",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-029": {
+      "hash": "fd763218deff6fd7",
       "reviewed": "2026-11-10",
       "by": "DJP"
     },
@@ -1689,8 +1739,58 @@
       "reviewed": "2026-11-10",
       "by": "DJP"
     },
+    "A3a-035": {
+      "hash": "7e3d677ccac98344",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-036": {
+      "hash": "8888a9bd444c0eff",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
     "A3a-042": {
       "hash": "6a70add3f3730354",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-044": {
+      "hash": "9c4f60cf28f4925f",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-045": {
+      "hash": "da535301ea0d2ab1",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-046": {
+      "hash": "6f1db0b84223d1de",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-047": {
+      "hash": "dce84920c3f795a4",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-048": {
+      "hash": "c186390424829bce",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-049": {
+      "hash": "869040dba40b2d33",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-050": {
+      "hash": "e16bf69c9e373b3c",
+      "reviewed": "2026-11-10",
+      "by": "DJP"
+    },
+    "A3a-053": {
+      "hash": "99a92f6f85112f92",
       "reviewed": "2026-11-10",
       "by": "DJP"
     },

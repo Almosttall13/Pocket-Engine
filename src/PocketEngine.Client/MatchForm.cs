@@ -15,14 +15,14 @@ internal sealed class MatchForm : Form
     private readonly MatchText _text;
     private readonly ComboBox _playerDeck = DeckPicker();
     private readonly ComboBox _opponentDeck = DeckPicker();
-    private readonly Button _start = new() { Text = "New match", AutoSize = true };
+    private readonly Button _start = new() { Text = "&New match", AutoSize = true };
     private readonly Label _turn = new() { AutoSize = true, Padding = new Padding(0, 5, 0, 5) };
     private readonly Label _message = new() { AutoSize = true, Padding = new Padding(0, 5, 0, 5) };
     private readonly ListBox _opponentBoard = CardList();
     private readonly ListBox _playerBoard = CardList();
     private readonly ListBox _hand = CardList();
     private readonly ListBox _actions = CardList();
-    private readonly Button _submit = new() { Text = "Submit action", AutoSize = true, Enabled = false };
+    private readonly Button _submit = new() { Text = "&Submit action", AutoSize = true, Enabled = false };
     private readonly CheckBox _filter = new() { Text = "Only actions for selected hand card", AutoSize = true };
     private readonly Label _prompt = new() { AutoSize = true, MaximumSize = new Size(290, 0) };
     private readonly TextBox _inspect = new()
@@ -30,10 +30,13 @@ internal sealed class MatchForm : Form
         Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical,
     };
     private readonly Panel _openingPanel = new() { Dock = DockStyle.Fill, Visible = false };
+    private readonly Panel _choicePanel = new() { Dock = DockStyle.Fill, Visible = false };
     private readonly ComboBox _openingActive = DeckPicker();
     private readonly CheckedListBox _openingBench = new() { Dock = DockStyle.Fill, CheckOnClick = true };
     private LocalGameSession? _session;
     private SeatUpdate? _update;
+    private ChoiceEditor? _choiceEditor;
+    private long? _choiceRequestId;
     private bool _busy;
     private bool _closing;
     private bool _rendering;
@@ -119,6 +122,7 @@ internal sealed class MatchForm : Form
         var actionBody = new Panel { Dock = DockStyle.Fill };
         actionBody.Controls.Add(_actions);
         actionBody.Controls.Add(_openingPanel);
+        actionBody.Controls.Add(_choicePanel);
         var controls = Grid(1);
         controls.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         controls.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -182,6 +186,11 @@ internal sealed class MatchForm : Form
             var bench = _openingBench.CheckedItems.Cast<CardRow>().Select(row => row.Card!.InstanceId).ToArray();
             action = new SetupPlacementAction(Human, active.InstanceId, bench);
         }
+        else if (_choiceEditor != null)
+        {
+            var response = _choiceEditor.ReadResponse();
+            action = response == null ? null : new SubmitChoiceAction(Human, response);
+        }
         else action = (_actions.SelectedItem as ActionRow)?.Action;
         if (action == null) return;
         string? refusal = await _session!.SubmitAsync(Human, decision.Id, action);
@@ -203,10 +212,11 @@ internal sealed class MatchForm : Form
             _opponentBoard.Items.Clear();
             _hand.Items.Clear();
             _inspect.Clear();
+            RenderChoice();
             _openingPanel.Visible = _update?.Decision?.Opening != null;
-            _actions.Visible = !_openingPanel.Visible;
+            _actions.Visible = !_openingPanel.Visible && !_choicePanel.Visible;
             _filter.Visible = _update?.Decision?.Request.Kind == PocketEngine.Ai.DecisionKind.Action;
-            _submit.Text = _openingPanel.Visible ? "Place Pokémon" : "Submit action";
+            _submit.Text = _openingPanel.Visible ? "&Submit placement" : _choicePanel.Visible ? "&Submit answer" : "&Submit action";
             if (_update is not { View: var view })
             {
                 _turn.Text = "";
@@ -227,7 +237,7 @@ internal sealed class MatchForm : Form
             _prompt.Text = view.Status == GameStatus.Finished ? "Match finished"
                 : _update.Decision == null ? "Opponent is playing…"
                 : _update.Decision.Opening is { } placement ? $"Choose your Active and up to {placement.BenchLimit} on the Bench."
-                : view.PendingChoice is { } choice ? choice.Prompt ?? $"Choose an answer ({choice.Kind})."
+                : view.PendingChoice is { } choice ? (string.IsNullOrWhiteSpace(choice.Prompt) ? "Choose an answer." : choice.Prompt)
                 : "Select an action to play.";
             if (_update.Decision?.Opening is { } opening)
             {
@@ -239,10 +249,25 @@ internal sealed class MatchForm : Form
                 if (options.Length > 0) _openingActive.SelectedIndex = 0;
             }
             RenderActions();
-            if (view.PendingChoice != null && _update.Decision != null && _actions.Items.Count == 0)
-                _prompt.Text += "\r\nThis choice needs the Phase 3 decision controls.";
         }
         finally { _rendering = false; }
+    }
+
+    private void RenderChoice()
+    {
+        var request = _update?.Decision;
+        long? id = request?.Request.Kind == PocketEngine.Ai.DecisionKind.PendingChoice ? request.Id : null;
+        if (_choiceRequestId == id) return;
+        _choiceEditor?.Dispose();
+        _choiceEditor = null;
+        _choiceRequestId = id;
+        if (id != null && request!.Request.View is { PendingChoice: { } choice } view)
+        {
+            _choiceEditor = new ChoiceEditor(view, choice, _text);
+            _choiceEditor.ResponseChanged += (_, _) => UpdateSubmit();
+            _choicePanel.Controls.Add(_choiceEditor);
+        }
+        _choicePanel.Visible = _choiceEditor != null;
     }
 
     private void RenderBoard(ListBox list, GameView view, PlayerView player)
@@ -285,7 +310,7 @@ internal sealed class MatchForm : Form
     private void RenderActions()
     {
         _actions.Items.Clear();
-        if (_update?.Decision is { } decision)
+        if (_update?.Decision is { Request.Kind: PocketEngine.Ai.DecisionKind.Action } decision)
         {
             string? selected = (_hand.SelectedItem as CardRow)?.Card?.InstanceId;
             foreach (var action in decision.Request.Legal)
@@ -315,7 +340,8 @@ internal sealed class MatchForm : Form
     }
 
     private void UpdateSubmit() => _submit.Enabled = !_busy && !_closing && _update?.Decision != null
-        && (_update.Decision.Opening != null ? _openingActive.SelectedItem != null : _actions.SelectedItem != null);
+        && (_update.Decision.Opening != null ? _openingActive.SelectedItem != null
+            : _choiceEditor != null ? _choiceEditor.ReadResponse() != null : _actions.SelectedItem != null);
 
     private async void OnClosing(object? sender, FormClosingEventArgs e)
     {

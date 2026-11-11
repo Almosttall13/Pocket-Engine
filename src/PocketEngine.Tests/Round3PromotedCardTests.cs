@@ -49,6 +49,27 @@ public static class Round3PromotedCardTests
         ("A3a:A3a-064", "Repel", true),
         ("A3a:A3a-067", "Gladion", true),
         ("B3a:B3a-071", "Juliana", true),
+        // batch 4: the coin, status, Bench-damage and "can't" attacks of the first A3a lines
+        ("A3a:A3a-003", "Rowlet", false),
+        ("A3a:A3a-004", "Dartrix", false),
+        ("A3a:A3a-005", "Decidueye", false),
+        ("A3a:A3a-011", "Carvanha", false),
+        ("A3a:A3a-012", "Sharpedo", false),
+        ("A3a:A3a-016", "Blitzle", false),
+        ("A3a:A3a-017", "Zebstrika", false),
+        ("A3a:A3a-020", "Xurkitree", false),
+        ("A3a:A3a-028", "Meditite", false),
+        ("A3a:A3a-029", "Medicham", false),
+        ("A3a:A3a-035", "Sandygast", false),
+        ("A3a:A3a-036", "Palossand", false),
+        ("A3a:A3a-044", "Poipole", false),
+        ("A3a:A3a-045", "Naganadel", false),
+        ("A3a:A3a-046", "Alolan Diglett", false),
+        ("A3a:A3a-047", "Alolan Dugtrio ex", false),
+        ("A3a:A3a-048", "Aron", false),
+        ("A3a:A3a-049", "Lairon", false),
+        ("A3a:A3a-050", "Aggron", false),
+        ("A3a:A3a-053", "Stakataka", false),
     };
 
     private static World Table() => NewWorld(db => db.Add(World.Mon("Dummy", "colorless", 2000)));

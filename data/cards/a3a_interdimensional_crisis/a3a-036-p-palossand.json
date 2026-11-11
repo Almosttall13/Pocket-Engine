@@ -1,0 +1,50 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-036",
+      "name": "Palossand",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Sandygast",
+        "hp": 130,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "sand-tomb",
+            "name": {
+              "en": "Sand Tomb",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 90,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "retreat",
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, the Defending Pokémon can't retreat.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

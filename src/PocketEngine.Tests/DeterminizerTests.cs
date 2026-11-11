@@ -125,9 +125,12 @@ public static class DeterminizerTests
 
         yield return ("Determinizer: NO LEAK - two real games that look the same to the viewer, with other hidden cards and other next dice, give the same sample", () =>
         {
+            const int requiredPositions = 16;
+            const int seedLimit = 24;
             int pairs = 0;
-            foreach (var (engine, forA, forB, step) in Positions(6, 16))
-                foreach (var (viewer, sampler) in new[] { ("A", forA), ("B", forB) })
+            // Card pool changes can shorten seeded games. Visit more seeds as needed and check both viewers at each position.
+            foreach (var (engine, _, _, step) in Positions(seedLimit, 16).Take(requiredPositions))
+                foreach (var viewer in new[] { "A", "B" })
                 {
                     var twin = Twin(engine, viewer, step);
                     Check.True(Hidden(engine) != Hidden(twin), "the twin must differ in what is hidden, or the test proves nothing");
@@ -143,7 +146,7 @@ public static class DeterminizerTests
                     Check.True(EngineRng(x).Snapshot() != EngineRng(engine).Snapshot(), "the sample must not roll the real game's dice");
                     pairs++;
                 }
-            Check.True(pairs > 30, $"only {pairs} pairs");
+            Check.True(pairs >= 2 * requiredPositions, $"only {pairs} pairs across {seedLimit} seeds (need {2 * requiredPositions})");
         });
 
         yield return ("Determinizer: a sample plays on to the end under every invariant check with random agents, and an action of the real game is as legal in a sample", () =>

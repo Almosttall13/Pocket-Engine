@@ -519,6 +519,119 @@ public static class CardBehaviorTests
             Assert.True(d.W.P1.Deck.Any(c => c.InstanceId == s1.InstanceId) && d.W.P1.Deck.Any(c => c.InstanceId == basic.InstanceId), "the Stage 1 and the Basic stay in the deck");
         });
 
+
+        // ---- Set Coverage - Round 3, batch 4
+        Row("Blitzle", "rear-kick", "40 damage", Hits("Blitzle", "rear-kick", 40));
+        Row("Zebstrika", "head-bolt", "70 damage", Hits("Zebstrika", "head-bolt", 70));
+        Row("Carvanha", "bite", "20 damage", Hits("Carvanha", "bite", 20));
+        Row("Medicham", "high-jump-kick", "50 damage", Hits("Medicham", "high-jump-kick", 50));
+        Row("Sandygast", "sandy-shot", "30 damage", Hits("Sandygast", "sandy-shot", 30));
+        Row("Aron", "headbutt", "40 damage", Hits("Aron", "headbutt", 40));
+        Row("Lairon", "lunge-out", "60 damage", Hits("Lairon", "lunge-out", 60));
+
+        int CoinDamage(string mon, string attack, params bool[] coins) => new Duel(mon, Pay(mon, attack), coins).Attack(attack).Foe.Damage;
+
+        Row("Rowlet", "fury-attack", "flip 3 coins; 10 damage for each heads", () =>
+        {
+            Assert.Equal(30, CoinDamage("Rowlet", "fury-attack", true, true, true), "three heads");
+            Assert.Equal(10, CoinDamage("Rowlet", "fury-attack", false, true, false), "one head");
+            Assert.Equal(0, CoinDamage("Rowlet", "fury-attack", false, false, false), "no heads: nothing");
+        });
+        Row("Poipole", "2-step", "flip 2 coins; 20 damage for each heads", () =>
+        {
+            Assert.Equal(40, CoinDamage("Poipole", "2-step", true, true), "both heads");
+            Assert.Equal(20, CoinDamage("Poipole", "2-step", true, false), "one head");
+            Assert.Equal(0, CoinDamage("Poipole", "2-step", false, false), "none");
+        });
+        Row("Alolan Dugtrio ex", "triplet-headbutt", "flip 3 coins; 60 damage for each heads", () =>
+        {
+            Assert.Equal(180, CoinDamage("Alolan Dugtrio ex", "triplet-headbutt", true, true, true), "three heads");
+            Assert.Equal(60, CoinDamage("Alolan Dugtrio ex", "triplet-headbutt", false, true, false), "one head");
+            Assert.Equal(0, CoinDamage("Alolan Dugtrio ex", "triplet-headbutt", false, false, false), "none");
+        });
+        Row("Meditite", "trip-over", "10 damage; if the coin is heads, 20 more", () =>
+        {
+            Assert.Equal(30, CoinDamage("Meditite", "trip-over", true), "heads");
+            Assert.Equal(10, CoinDamage("Meditite", "trip-over", false), "tails");
+        });
+        Row("Alolan Diglett", "happened-to-headbutt", "flip a coin; tails does nothing, heads 40 damage", () =>
+        {
+            Assert.Equal(40, CoinDamage("Alolan Diglett", "happened-to-headbutt", true), "heads");
+            Assert.Equal(0, CoinDamage("Alolan Diglett", "happened-to-headbutt", false), "tails: nothing");
+        });
+
+        // "20/70 damage to 1 of your opponent's Pokemon": the player chooses the Active or a Benched Pokemon, and only that one takes it
+        Action Snipes(string mon, string attack, int damage) => () =>
+        {
+            foreach (var bench in new[] { false, true })
+            {
+                var d = new Duel(mon, Pay(mon, attack)); d.W.Engine.Act(new AttackAction("p1", attack));
+                var target = bench ? d.W.P2.Bench[0] : d.Foe;
+                d.W.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstance(d.W.S.PendingChoice!.ContextId, target.InstanceId))); d.Settle();
+                Assert.Equal(damage, target.Damage, bench ? "the chosen Benched Pokemon" : "the chosen Active Pokemon");
+                Assert.Equal(damage, d.W.P2.Active!.Damage + d.W.P2.Bench.Sum(b => b.Damage), "and nobody else");
+            }
+        };
+        Row("Dartrix", "skill-dive", "20 damage to 1 of the opponent's Pokemon", Snipes("Dartrix", "skill-dive", 20));
+        Row("Decidueye", "sniping-arrow", "70 damage to 1 of the opponent's Pokemon", Snipes("Decidueye", "sniping-arrow", 70));
+
+        Row("Naganadel", "electro-house", "40 damage and the Defending Pokemon is Poisoned", () =>
+        {
+            var d = new Duel("Naganadel", Pay("Naganadel", "electro-house")).Attack("electro-house");
+            Assert.True(d.Foe.StatusConditions.Contains(StatusCondition.Poisoned), "Poisoned");
+            Assert.Equal(50, d.Foe.Damage, "40 + 10 Poison at the Checkup");
+        });
+        Row("Xurkitree", "electronica", "60 damage and the Defending Pokemon is Confused", () =>
+        {
+            var d = new Duel("Xurkitree", Pay("Xurkitree", "electronica")).Attack("electronica");
+            Assert.True(d.Foe.StatusConditions.Contains(StatusCondition.Confused), "Confused");
+            Assert.Equal(60, d.Foe.Damage, "damage");
+        });
+        Row("Sharpedo", "crunch", "50 damage; on heads a random Energy is discarded from the Defending Pokemon", () =>
+        {
+            int Left(bool heads)
+            {
+                var d = new Duel("Sharpedo", Pay("Sharpedo", "crunch"), heads); d.Foe.AttachedEnergy.AddRange(new[] { "grass", "fire" }); d.W.Engine.RebaselineInvariants();
+                d.Attack("crunch"); Assert.Equal(50, d.Foe.Damage, "damage");
+                return d.Foe.AttachedEnergy.Count;
+            }
+            Assert.Equal(1, Left(true), "heads: one of the two is discarded");
+            Assert.Equal(2, Left(false), "tails: none");
+        });
+        Row("Palossand", "sand-tomb", "90 damage; during the opponent's next turn the Defending Pokemon can't retreat", () =>
+        {
+            bool CanRetreat(bool attacked)
+            {
+                var d = new Duel("Palossand", Pay("Palossand", "sand-tomb")); d.Foe.AttachedEnergy.AddRange(new[] { "grass", "grass", "grass" }); d.W.Engine.RebaselineInvariants();
+                if (attacked) { d.Attack("sand-tomb"); Assert.Equal(90, d.Foe.Damage, "damage"); } else d.W.Engine.Act(new EndTurnAction("p1"));
+                d.W.S.Phase = TurnPhase.Action;
+                return d.W.Engine.GenerateLegalActions("p2").OfType<RetreatAction>().Any();
+            }
+            Assert.True(CanRetreat(false), "control: with Energy and a Bench it could retreat");
+            Assert.True(!CanRetreat(true), "after Sand Tomb it can't");
+        });
+        Row("Aggron", "giga-impact", "150 damage; during your next turn this Pokemon can't use Giga Impact", () =>
+        {
+            var d = new Duel("Aggron", Pay("Aggron", "giga-impact")).Attack("giga-impact");
+            Assert.Equal(150, d.Foe.Damage, "damage");
+            d.W.Engine.Act(new EndTurnAction("p2")); d.W.S.Phase = TurnPhase.Action;
+            Check.Throws<RuleViolation>(() => d.W.Engine.Act(new AttackAction("p1", "giga-impact")));
+        });
+        Row("Stakataka", "brass-rock", "40 damage; during the opponent's next turn this Pokemon takes 20 less damage from attacks", () =>
+        {
+            int Taken(bool attacked)
+            {
+                var d = new Duel("Stakataka", Pay("Stakataka", "brass-rock"));
+                Real(d.W, "p2", KeyOf("Celesteela"), "active", Pay("Celesteela", "moombahton")); d.W.Rng.Coins.Enqueue(true); d.W.Engine.RebaselineInvariants();
+                if (attacked) d.W.Engine.Act(new AttackAction("p1", "brass-rock")); else d.W.Engine.Act(new EndTurnAction("p1"));
+                d.W.S.Phase = TurnPhase.Action;
+                d.W.Engine.Act(new AttackAction("p2", "moombahton")); d.Settle();
+                return d.Me.Damage;
+            }
+            Assert.Equal(100, Taken(false), "control: Moombahton does 100");
+            Assert.Equal(80, Taken(true), "after Brass Rock: 20 less");
+        });
+
         // ---- covered by a dedicated test (the title fragment must be in a registered test's name)
         Elsewhere("Giant Cape", "play", "Giant Cape: the Pokemon it is attached to has +20 HP");
         Elsewhere("Rare Candy", "play", "Rare Candy: puts a Stage 2 card");

@@ -69,8 +69,6 @@ The host serializes these calls. Reads occur at decision boundaries, and AI work
 
 Run `dotnet run --project src/PocketEngine.Client` from the checkout. The initial UI serves one human seat against the heuristic opponent using the shipped decks and `pocket-v2`. Card and board details come from the current `GameView` and visible card definitions. Effective HP and standing-effect summaries are projected by the engine. The UI lists the exact action objects from the decision request and submits the selected object through the session host.
 
-For a pending choice, this UI can submit answers the engine already enumerates for agents. The list may omit valid combinations for larger choices. Phase 3 adds controls that build answers from the full choice data.
-
 ### 3. Implement generic pending-decision handling
 
 - Render every currently supported `ChoiceKind` from `PendingChoiceView` data.
@@ -79,6 +77,10 @@ For a pending choice, this UI can submit answers the engine already enumerates f
 - Keep the flow generic; do not add per-card decision screens.
 
 **Exit:** Every pending choice the engine currently supports can be displayed and answered through the client. Unsupported nested-choice compositions remain documented engine scope, not client workarounds.
+
+The desktop client uses the chooser's `PendingChoiceView` to build the answer. Select and distribute choices offer a quantity for each candidate. Instance choices support single or multiple picks. Energy type, attack, and confirmation choices offer one pick. Order choices allow moving items up or down while keeping every offered item in the answer.
+
+Candidate labels use visible board slots and the card keys supplied with the decision. The editor sends the original candidate IDs or option values with the choice's context ID. The local host also checks the seat and request ID. If engine admission refuses the answer, the editor preserves the draft so the player can correct it.
 
 ### 4. Integrate local human and AI sessions
 
