@@ -21,6 +21,10 @@ Open the Windows desktop client with `dotnet run --project src/PocketEngine.Clie
 
 Match history shows events visible to the current seat. **Save game** writes a `.pocketmatch` file at the current decision. **Resume match** continues that match, including an unanswered choice. **Open replay** opens the file in a read-only window with step and playback controls. Match files contain the information needed to rebuild both seats, so treat them as private while the match is in progress.
 
+See the [Playable Client Stabilization roadmap](docs/playable-client-stabilization-roadmap.md) for phase scope and exit criteria.
+See the [Windows client guide](docs/playable-client-guide.md) for launch, play, and verification steps.
+See [Client match files](docs/client-match-files.md) for save, resume, and replay compatibility.
+
 The CLI uses randomized seeds by default and prints the seed used for each run. Pass `--seed <n>` to reproduce a deterministic run.
 
 ## A note on NuGet

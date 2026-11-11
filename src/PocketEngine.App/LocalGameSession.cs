@@ -16,6 +16,9 @@ public sealed record OpeningPlacement(IReadOnlyList<CardView> Candidates, int Be
 
 public sealed record LocalDecision(long Id, DecisionRequest Request, OpeningPlacement? Opening = null);
 
+/// <summary>A rejected submission. A stale request requires a fresh decision from the session.</summary>
+public sealed record DecisionRefusal(string Message, bool IsStale = false);
+
 /// <summary>Public match progress. Use the waiting player's ID to route a human decision before reading either seat's view.</summary>
 public sealed record SessionProgress(GameStatus Status, string? WaitingPlayerId);
 
@@ -76,9 +79,13 @@ public sealed class LocalGameSession : IAsyncDisposable
     }
 
     /// <summary>Rebuilds the recorded state and its event log before creating a fresh set of agents.</summary>
-    public static LocalGameSession Restore(Ruleset ruleset, CardDatabase cards, LocalMatchFile file)
+    public static LocalGameSession Restore(Ruleset ruleset, CardDatabase cards, LocalMatchFile file) =>
+        Restore(ruleset, cards, file, out _);
+
+    /// <summary>Restores the match and returns the validated recording used to rebuild it.</summary>
+    public static LocalGameSession Restore(Ruleset ruleset, CardDatabase cards, LocalMatchFile file, out RecordedGame recording)
     {
-        var recording = file.ReadRecording();
+        recording = file.ReadRecording();
         var seats = recording.Players!.Select((setup, index) => new LocalSeat(setup, file.Controllers[index])).ToArray();
         var events = new EventBus();
         var engine = GameReplay.Begin(recording, ruleset, cards, events: events, recordActions: true).Finish();
@@ -150,7 +157,11 @@ public sealed class LocalGameSession : IAsyncDisposable
     }
 
     /// <summary>Returns a refusal message for an invalid response, or null once the driver has applied it.</summary>
-    public async Task<string?> SubmitAsync(string playerId, long requestId, PlayerAction action)
+    public async Task<string?> SubmitAsync(string playerId, long requestId, PlayerAction action) =>
+        (await SubmitDecisionAsync(playerId, requestId, action).ConfigureAwait(false))?.Message;
+
+    /// <summary>Distinguishes a stale request from a refusal of the current decision.</summary>
+    public async Task<DecisionRefusal?> SubmitDecisionAsync(string playerId, long requestId, PlayerAction action)
     {
         ArgumentNullException.ThrowIfNull(action);
         await _commands.WaitAsync().ConfigureAwait(false);
@@ -158,9 +169,10 @@ public sealed class LocalGameSession : IAsyncDisposable
         {
             ThrowIfDisposed();
             if (_waiting is not { } waiting || waiting.Agent.PlayerId != playerId || waiting.Decision.Id != requestId)
-                return "This decision is no longer available for this seat.";
-            if (action.PlayerId != playerId) return "The response belongs to a different seat.";
-            if (!_engine.WouldAdmit(action, out var refusal)) return refusal;
+                return new DecisionRefusal("This decision is no longer available for this seat.", IsStale: true);
+            if (action.PlayerId != playerId) return new DecisionRefusal("The response belongs to a different seat.");
+            if (!_engine.WouldAdmit(action, out var refusal))
+                return new DecisionRefusal(refusal ?? "The engine refused the response.");
 
             if (!waiting.Agent.Respond(action))
                 throw new InvalidOperationException("The driver stopped waiting for this decision.");

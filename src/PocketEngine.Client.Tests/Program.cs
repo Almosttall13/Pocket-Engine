@@ -12,6 +12,8 @@ internal static class Program
     [STAThread]
     private static int Main()
     {
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+        Control.CheckForIllegalCrossThreadCalls = true;
         Application.EnableVisualStyles();
         var cards = CardDatabase.FromDirectory(Path.Combine("data", "cards"));
         var definitions = cards.All().Where(card => card.Pokemon?.Attacks.Count > 0).Take(3).ToArray();
@@ -20,72 +22,54 @@ internal static class Program
             CheckChoice(kind, cards, definitions);
             Console.WriteLine($"ok - desktop {kind} choice produces an engine-accepted response");
         }
+        CheckOptionalChoices(cards);
+        Console.WriteLine("ok - desktop choice guidance shows explicit ways to skip and counts optional allocations");
         CheckPresentation(cards, definitions[0]);
         Console.WriteLine("ok - desktop presentation uses the viewer's snapshot and projected history");
-        return 0;
+        try
+        {
+            MatchWindowChecks.Run(cards);
+            return 0;
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine(error);
+            return 1;
+        }
     }
 
     private static void CheckChoice(ChoiceKind kind, CardDatabase cards, CardDefinition[] definitions)
     {
         string attackId = definitions[0].Pokemon!.Attacks[0].Id;
-        string[] options = kind switch
-        {
-            ChoiceKind.Select or ChoiceKind.Instance or ChoiceKind.Order => ["c1", "c2", "c3"],
-            ChoiceKind.Distribute => ["c1", "c2"],
-            ChoiceKind.Confirm => ["yes", "no"],
-            ChoiceKind.EnergyType => ["fire", "water"],
-            ChoiceKind.Attack => [attackId],
-            _ => throw new InvalidOperationException($"Missing editor test for {kind}."),
-        };
-        Candidate[]? candidates = kind switch
-        {
-            ChoiceKind.Select => options.Select(id => new Candidate(CandidateIds.Card(id))).ToArray(),
-            ChoiceKind.Distribute => options.Select(id => new Candidate(CandidateIds.Pokemon(id))).ToArray(),
-            _ => null,
-        };
-        int count = kind switch
-        {
-            ChoiceKind.Select or ChoiceKind.Instance => 2,
-            ChoiceKind.Order or ChoiceKind.Distribute => 0,
-            _ => 1,
-        };
-        Cardinality? cardinality = kind switch
-        {
-            ChoiceKind.Select => new PlayerChoiceCardinality(2, 2),
-            ChoiceKind.Distribute => new DistributeCardinality(3, 2),
-            _ => null,
-        };
-        var choice = new PendingChoiceView("A", $"desktop-{kind}", kind, null, options, count, count, candidates, cardinality,
-            definitions.Select((card, index) => (Id: $"c{index + 1}", card.Key)).ToDictionary(entry => entry.Id, entry => entry.Key));
-        var pending = new PendingChoice
-        {
-            ContextId = choice.ContextId,
-            PlayerId = choice.PlayerId,
-            Kind = kind.Wire(),
-            Options = options,
-            MinCount = count,
-            MaxCount = count,
-            Candidates = candidates ?? [],
-            Cardinality = cardinality,
-        };
+        var (choice, pending) = ChoiceFixtures.Create(kind, definitions);
         using var editor = new ChoiceEditor(View("A", choice), choice, new MatchText(cards));
         switch (kind)
         {
             case ChoiceKind.Select:
                 var picks = Children<NumericUpDown>(editor).ToArray();
+                Require(editor.ReadResponse() == null, "required selection must begin incomplete");
                 picks[1].Value = 1;
+                Require(editor.ReadResponse() == null && ChoiceProgress(editor).Contains("Choose 1 more."), "guidance shows the shortfall");
                 picks[2].Value = 1;
+                picks[0].Value = 1;
+                Require(editor.ReadResponse() == null && ChoiceProgress(editor).Contains("Remove 1."), "guidance shows an over-selection");
+                picks[0].Value = 0;
                 break;
             case ChoiceKind.Distribute:
                 var amounts = Children<NumericUpDown>(editor).ToArray();
                 amounts[0].Value = 1;
                 amounts[1].Value = 1;
-                Require(ChoiceResolver.Check(pending, Answer(editor)) != null, "engine must refuse an incomplete allocation");
+                Require(editor.ReadResponse() == null && ChoiceProgress(editor).Contains("1 still required."), "an incomplete exact allocation cannot be submitted");
+                amounts[0].Value = 2;
+                amounts[1].Value = 2;
+                Require(editor.ReadResponse() == null && ChoiceProgress(editor).Contains("Remove 1"), "an over-allocation cannot be submitted");
+                amounts[0].Value = 1;
                 amounts[1].Value = 2;
                 break;
             case ChoiceKind.Instance:
                 var checks = Children<CheckedListBox>(editor).Single();
                 checks.SetItemChecked(0, true);
+                Require(editor.ReadResponse() == null && ChoiceProgress(editor).Contains("Choose 1 more."), "one checked item is incomplete");
                 checks.SetItemChecked(2, true);
                 break;
             case ChoiceKind.Order:
@@ -116,6 +100,49 @@ internal static class Program
             "the other seat must not get a choice editor");
     }
 
+    private static void CheckOptionalChoices(CardDatabase cards)
+    {
+        var text = new MatchText(cards);
+        var single = new PendingChoiceView("A", "optional", ChoiceKind.Instance, null, ["c1"], 0, 1);
+        using var singleEditor = new ChoiceEditor(View("A", single), single, text);
+        Require(singleEditor.ReadResponse() == null, "an optional single selection waits for an explicit answer");
+        var options = Children<ListBox>(singleEditor).Single();
+        Require(options.Items[0]!.ToString() == "Choose none", "an optional single selection offers Choose none");
+        options.SelectedIndex = 0;
+        Require(Answer(singleEditor).GetInstanceIds().Count == 0, "Choose none submits an empty selection");
+
+        var multi = single with { Options = ["c1", "c2"], MaxCount = 2 };
+        using var multiEditor = new ChoiceEditor(View("A", multi), multi, text);
+        Require(Answer(multiEditor).GetInstanceIds().Count == 0 && ChoiceProgress(multiEditor).Contains("Submit to skip"),
+            "an optional multi-selection explains the empty answer");
+
+        var empty = single with { Kind = ChoiceKind.Select, Options = [], MaxCount = 0 };
+        using var emptyEditor = new ChoiceEditor(View("A", empty), empty, text);
+        Require(Answer(emptyEditor).Selected?.Count == 0 && ChoiceProgress(emptyEditor).Contains("Submit to skip"),
+            "the view may omit candidates for an empty canonical selection");
+
+        var candidate = new Candidate(CandidateIds.Pokemon("c1"));
+        var allocation = single with
+        {
+            Kind = ChoiceKind.Distribute, Candidates = [candidate], Cardinality = new DistributeCardinality(3, 2, Exact: false),
+        };
+        using var allocationEditor = new ChoiceEditor(View("A", allocation), allocation, text);
+        Require(Answer(allocationEditor).Allocations?.Count == 0 && ChoiceProgress(allocationEditor).Contains("Submit to skip"),
+            "an up-to allocation permits skipping");
+        var amount = Children<NumericUpDown>(allocationEditor).Single();
+        Require(amount.Maximum == 2 && Children<Label>(allocationEditor).Any(label => label.Text.Contains("(up to 2)")),
+            "the editor shows the engine-supplied per-target cap");
+        var amountInput = Children<TextBox>(amount).Single();
+        amountInput.Text = "4";
+        Require(allocationEditor.ReadResponse() == null && ChoiceProgress(allocationEditor).Contains("within each target's limit"),
+            "typed amounts outside the target limit are incomplete");
+        amountInput.Text = "1";
+        Require(Answer(allocationEditor).Allocations!.SequenceEqual([candidate]) && ChoiceProgress(allocationEditor).Contains("1 of 3"),
+            "a partial optional allocation is ready to submit");
+    }
+
+    private static string ChoiceProgress(ChoiceEditor editor) => editor.Controls.Find("ChoiceProgress", true).Single().Text;
+
     private static void CheckPresentation(CardDatabase cards, CardDefinition definition)
     {
         var drawn = new CardView("drawn-card", definition.Key, "A", 0, [], [], [], []);
@@ -136,16 +163,23 @@ internal static class Program
         Require(firstHistory.Entries[0] == $"A drew {definition.Name}.", "the drawing seat sees its card");
         Require(secondHistory.Entries[0] == "A drew a card.", "the other seat sees only the draw");
         Require(firstHistory.Recent.Contains("20 damage", StringComparison.Ordinal), "damage drives the event cue");
-        Require(before == JsonSerializer.Serialize(first, ActionJson.Options), "event presentation must not change the snapshot");
         var restored = JsonSerializer.Deserialize<GameView>(before, ActionJson.Options)!;
-        var text = new MatchText(cards);
-        string initialDetails = text.Describe(active.DefinitionKey, active);
-        string restoredDetails = text.Describe(active.DefinitionKey, restored.Player("A").Active);
+        var renderer = new MatchRenderer(new MatchText(cards), benchSize: 3);
+        var initialBoard = renderer.Board(first, first.Player("A"));
+        var restoredBoard = renderer.Board(restored, restored.Player("A"));
+        Require(initialBoard.Select(row => row.Label).SequenceEqual(restoredBoard.Select(row => row.Label)),
+            "the board is reconstructed from the view");
+        Require(renderer.Hand(restored).Single().Label == definition.Name && renderer.Hand(second).Length == 0,
+            "only the viewer's hand is rendered");
+        Require(MatchRenderer.Turn(first, 42) == MatchRenderer.Turn(restored, 42), "the turn display is reconstructed from the view");
+        string initialDetails = renderer.Inspect(initialBoard.First(row => row.Card?.InstanceId == active.InstanceId));
+        string restoredDetails = renderer.Inspect(restoredBoard.First(row => row.Card?.InstanceId == active.InstanceId));
         Require(restoredDetails == initialDetails && restoredDetails.Contains("HP 60/80", StringComparison.Ordinal)
             && restoredDetails.Contains("Poisoned", StringComparison.Ordinal), "card display is reconstructed from the view");
+        Require(before == JsonSerializer.Serialize(first, ActionJson.Options), "presentation must not change the snapshot");
     }
 
-    private static GameView View(string viewer, PendingChoiceView? choice, IReadOnlyList<CardView>? hand = null, CardView? active = null) =>
+    internal static GameView View(string viewer, PendingChoiceView? choice, IReadOnlyList<CardView>? hand = null, CardView? active = null) =>
         new("desktop-check", viewer, GameStatus.InProgress, TurnPhase.Action, 1, "A", null, null, ["A", "B"], null,
             new Dictionary<string, PlayerView>
             {
@@ -156,7 +190,7 @@ internal static class Program
     private static ChoiceResponse Answer(ChoiceEditor editor) =>
         editor.ReadResponse() ?? throw new InvalidOperationException("The editor did not produce an answer.");
 
-    private static IEnumerable<T> Children<T>(Control root) where T : Control =>
+    internal static IEnumerable<T> Children<T>(Control root) where T : Control =>
         root.Controls.Cast<Control>().SelectMany(child => child is T match ? new[] { match } : Children<T>(child));
 
     private static void Require(bool condition, string message)

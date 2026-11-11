@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using PocketEngine.Model;
 
 namespace PocketEngine.Engine;
@@ -14,7 +15,8 @@ namespace PocketEngine.Engine;
 /// <param name="CardDbHash">SHA-256 of every card definition's content.</param>
 /// <param name="RngAlgorithm">Which generator the RNG snapshot belongs to ("mulberry32").</param>
 /// <param name="RngVersion">The generator's behaviour version.</param>
-public sealed record SaveCompatibility(string RulesetId, string RulesetHash, string CardDbId, string CardDbHash, string RngAlgorithm, int RngVersion)
+public sealed record SaveCompatibility(string RulesetId, string RulesetHash, string CardDbId, string CardDbHash, string RngAlgorithm,
+    [property: JsonRequired] int RngVersion)
 {
     /// <summary>The identity of the engine configuration that would write a save now.</summary>
     public static SaveCompatibility Of(Ruleset ruleset, CardDatabase cards, Util.IRandomProvider rng)
@@ -61,8 +63,9 @@ public sealed record SaveHeader(int Version, SaveCompatibility? Compatibility, s
         {
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
-            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("Version", out var v) || v.ValueKind != JsonValueKind.Number)
-                throw new InvalidDataException("Not a saved game: it has no Version");
+            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("Version", out var v)
+                || v.ValueKind != JsonValueKind.Number || !v.TryGetInt32(out int version))
+                throw new InvalidDataException("Not a saved game: it has no valid Version");
             SaveCompatibility? compat = root.TryGetProperty("Compatibility", out var c) && c.ValueKind == JsonValueKind.Object ? c.Deserialize<SaveCompatibility>() : null;
             string? gameId = null, status = null; bool scenario = false;
             if (root.TryGetProperty("State", out var st) && st.ValueKind == JsonValueKind.Object)
@@ -71,7 +74,7 @@ public sealed record SaveHeader(int Version, SaveCompatibility? Compatibility, s
                 if (st.TryGetProperty("Status", out var s) && s.ValueKind == JsonValueKind.String) status = s.GetString();
                 if (st.TryGetProperty("Scenario", out var sc) && sc.ValueKind == JsonValueKind.True) scenario = true;
             }
-            return new SaveHeader(v.GetInt32(), compat, gameId, status, scenario);
+            return new SaveHeader(version, compat, gameId, status, scenario);
         }
         catch (JsonException ex) { throw new InvalidDataException("Not a saved game: " + ex.Message, ex); }
     }

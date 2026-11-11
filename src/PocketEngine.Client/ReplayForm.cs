@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using PocketEngine.App;
 using PocketEngine.Engine;
 using PocketEngine.Model;
@@ -10,15 +11,16 @@ internal sealed class ReplayForm : Form
     private readonly Ruleset _ruleset;
     private readonly CardDatabase _cards;
     private readonly string _viewer;
-    private readonly Label _position = new() { AutoSize = true };
-    private readonly TextBox _board = new() { Dock = DockStyle.Fill, ReadOnly = true, Multiline = true, ScrollBars = ScrollBars.Vertical };
+    private readonly Label _position = new() { Name = "ReplayPosition", AutoSize = true };
+    private readonly TextBox _board = new() { Name = "ReplayBoard", Dock = DockStyle.Fill, ReadOnly = true, Multiline = true, ScrollBars = ScrollBars.Vertical };
     private readonly ListBox _history = new() { Dock = DockStyle.Fill, HorizontalScrollbar = true, IntegralHeight = false };
-    private readonly Button _next = new() { Text = "&Next action", AutoSize = true };
-    private readonly Button _restart = new() { Text = "&Restart", AutoSize = true };
-    private readonly Button _play = new() { Text = "&Play", AutoSize = true };
+    private readonly Button _next = new() { Name = "ReplayNext", Text = "&Next action", AutoSize = true };
+    private readonly Button _restart = new() { Name = "ReplayRestart", Text = "&Restart", AutoSize = true };
+    private readonly Button _play = new() { Name = "ReplayPlay", Text = "&Play", AutoSize = true };
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 400 };
     private LocalMatchReplay _replay;
     private MatchHistory _log;
+    private int _verifiedPosition;
 
     public ReplayForm(RecordedGame recording, Ruleset ruleset, CardDatabase cards, string viewer)
     {
@@ -44,17 +46,15 @@ internal sealed class ReplayForm : Form
         layout.Controls.Add(_board, 0, 1);
         layout.Controls.Add(_history, 0, 2);
         Controls.Add(layout);
-        _next.Click += (_, _) => UpdateReplay(() => _replay.Next());
-        _timer.Tick += (_, _) => UpdateReplay(() => _replay.Next());
+        _next.Click += (_, _) => UpdateReplay(() => _replay.Next(), _replay.Position + 1);
+        _timer.Tick += (_, _) => UpdateReplay(() => _replay.Next(), _replay.Position + 1);
         _play.Click += (_, _) => SetPlaying(!_timer.Enabled);
         _restart.Click += (_, _) => UpdateReplay(() =>
         {
             SetPlaying(false);
             _replay = Begin();
-            _log = new MatchHistory(_cards);
-            _history.Items.Clear();
             return _replay.Read();
-        });
+        }, restart: true);
         ShowFrame(_replay.Read());
     }
 
@@ -73,33 +73,27 @@ internal sealed class ReplayForm : Form
         _next.Enabled = !playing && !_replay.AtEnd;
     }
 
-    private void UpdateReplay(Func<SeatUpdate> advance)
+    private void UpdateReplay(Func<SeatUpdate> advance, int? actionNumber = null, bool restart = false)
     {
-        try { ShowFrame(advance()); }
+        try { ShowFrame(advance(), restart); }
         catch (Exception error)
         {
+            Trace.TraceError("Replay failed after displaying action {0}: {1}", _verifiedPosition, error);
             SetPlaying(false);
-            _position.Text = error.Message;
+            _position.Text = error is ReplayDivergedException divergence
+                ? divergence.ActionIndex == _replay.Count
+                    ? $"Replay final state did not match after action {divergence.ActionIndex}."
+                    : $"Replay diverged at action {divergence.ActionIndex + 1}."
+                : actionNumber is { } number ? $"Replay stopped at action {number}." : "Replay could not restart.";
             _next.Enabled = false;
             _play.Enabled = false;
             _restart.Select();
         }
     }
 
-    private void ShowFrame(SeatUpdate update)
+    private void ShowFrame(SeatUpdate update, bool restart = false)
     {
         var view = update.View;
-        int priorCount = _log.Entries.Count;
-        _log.Add(update);
-        foreach (string line in _log.Entries.Skip(priorCount)) _history.Items.Add(line);
-        if (_history.Items.Count > 0) _history.TopIndex = _history.Items.Count - 1;
-        _position.Text = $"Action {_replay.Position} of {_replay.Count}   •   Viewing {_viewer}"
-            + (_replay.AtEnd ? "   •   End of recording" : "");
-        if (_replay.AtEnd) SetPlaying(false);
-        _next.Enabled = !_timer.Enabled && !_replay.AtEnd;
-        _play.Enabled = !_replay.AtEnd;
-        if (_replay.AtEnd) _restart.Select();
-
         var lines = new List<string>
         {
             view.Status == GameStatus.Finished
@@ -115,7 +109,25 @@ internal sealed class ReplayForm : Form
             if (player.PlayerId == _viewer) lines.Add($"Hand: {MatchText.Join(player.Hand.Select(card => CardName(card.DefinitionKey)))}");
         }
         if (view.Stadium is { } stadium) lines.Add($"Stadium: {CardName(stadium.DefinitionKey)}");
+
+        var log = restart ? new MatchHistory(_cards) : _log;
+        int priorCount = log.Entries.Count;
+        log.Add(update);
+        if (restart)
+        {
+            _log = log;
+            _history.Items.Clear();
+        }
+        foreach (string line in log.Entries.Skip(priorCount)) _history.Items.Add(line);
+        if (_history.Items.Count > 0) _history.TopIndex = _history.Items.Count - 1;
         _board.Lines = lines.ToArray();
+        _verifiedPosition = _replay.Position;
+        _position.Text = $"Action {_verifiedPosition} of {_replay.Count}   •   Viewing {_viewer}"
+            + (_replay.AtEnd ? "   •   End of recording" : "");
+        if (_replay.AtEnd) SetPlaying(false);
+        _next.Enabled = !_timer.Enabled && !_replay.AtEnd;
+        _play.Enabled = !_replay.AtEnd;
+        if (_replay.AtEnd) _restart.Select();
     }
 
     private string CardName(string key) => _cards.Get(key).Name;
