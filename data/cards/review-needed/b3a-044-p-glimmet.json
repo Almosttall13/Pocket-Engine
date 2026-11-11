@@ -1,0 +1,39 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-044",
+      "name": "Glimmet",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "hang-down",
+            "name": {
+              "en": "Hang Down",
+              "es": ""
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 20,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

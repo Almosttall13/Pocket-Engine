@@ -1,0 +1,50 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-067",
+      "name": "Flamigo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "nosedive",
+            "name": {
+              "en": "Nosedive",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 20 damage to itself.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

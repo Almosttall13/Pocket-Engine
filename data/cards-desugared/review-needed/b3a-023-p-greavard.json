@@ -1,0 +1,39 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-023",
+      "name": "Greavard",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "sharp-fang",
+            "name": {
+              "en": "Sharp Fang",
+              "es": ""
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": 20,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

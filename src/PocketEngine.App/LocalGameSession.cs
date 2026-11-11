@@ -16,6 +16,9 @@ public sealed record OpeningPlacement(IReadOnlyList<CardView> Candidates, int Be
 
 public sealed record LocalDecision(long Id, DecisionRequest Request, OpeningPlacement? Opening = null);
 
+/// <summary>Public match progress. Use the waiting player's ID to route a human decision before reading either seat's view.</summary>
+public sealed record SessionProgress(GameStatus Status, string? WaitingPlayerId);
+
 /// <summary>A seat's snapshot and events starting at the caller's cursor. Decision is present only for the human being asked.</summary>
 public sealed record SeatUpdate(GameView View, IReadOnlyList<GameEvent> Events, int NextEventSequence, LocalDecision? Decision);
 
@@ -63,15 +66,15 @@ public sealed class LocalGameSession : IAsyncDisposable
     }
 
     /// <summary>Performs one AI decision or opens a human request. No-op while awaiting a response or after the game finishes.</summary>
-    public async Task AdvanceAsync()
+    public async Task<SessionProgress> AdvanceAsync()
     {
         await _commands.WaitAsync().ConfigureAwait(false);
         try
         {
             ThrowIfDisposed();
-            if (_waiting != null) return;
             GameStatus status = _engine.ViewFor(_seatIds.First()).Status;
-            if (status == GameStatus.Finished) return;
+            if (_waiting is { } waiting) return new SessionProgress(status, waiting.Agent.PlayerId);
+            if (status == GameStatus.Finished) return new SessionProgress(status, null);
 
             var requested = new TaskCompletionSource<(ExternalAgent, DecisionRequest)>(TaskCreationOptions.RunContinuationsAsynchronously);
             _requestSignal = requested;
@@ -94,11 +97,10 @@ public sealed class LocalGameSession : IAsyncDisposable
                     opening = new OpeningPlacement(candidates, _benchLimit);
                 }
                 _waiting = (agent, new LocalDecision(++_requestId, request, opening));
+                return new SessionProgress(request.View.Status, agent.PlayerId);
             }
-            else
-            {
-                await FinishStepAsync().ConfigureAwait(false);
-            }
+            await FinishStepAsync().ConfigureAwait(false);
+            return new SessionProgress(_engine.ViewFor(_seatIds.First()).Status, null);
         }
         finally
         {

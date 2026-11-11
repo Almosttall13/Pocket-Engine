@@ -112,9 +112,9 @@ public static class Commands
             if (errors.Count > 0) { foreach (var e in errors) Console.Error.WriteLine(e); Console.Error.WriteLine($"{card.Id}: not promoted; fix the card, or --waive CHECK=WHY for a check you disagree with"); return 1; }
             if (untested == null)
             {
-                var missing = Repo.ElementsNeedingBehavior(card.Card).Except(repo.BehaviorEntries(card.Name)).ToList();
+                var missing = Repo.ElementsNeedingBehavior(card.Card).Except(repo.BehaviorEntries(card.Name, card.Id)).ToList();
                 if (missing.Count > 0)
-                { Console.Error.WriteLine($"{card.Id} ({card.Name}): CardBehaviorTests has no entry for {string.Join(", ", missing.Select(m => "\"" + m + "\""))}; add a `Row(\"{card.Name}\", \"element\", ...)` that plays it and asserts what a player sees (or an `Elsewhere` naming the test that does), or --untested WHY"); return 1; }
+                { Console.Error.WriteLine($"{card.Id} ({card.Name}): CardBehaviorTests has no entry for {string.Join(", ", missing.Select(m => "\"" + m + "\""))}; add a `Row(\"{card.Name}\", \"element\", ...)` (or `Row(\"{card.Id}\", ...)` when another promoted card has this name) that plays it and asserts what a player sees (or an `Elsewhere` naming the test that does), or --untested WHY"); return 1; }
             }
             var folder = repo.ReleasedFolderFor(card.File.Root["setId"]!.GetValue<string>());
             if (folder == null) { Console.Error.WriteLine($"{card.Id}: no released folder holds cards of set '{card.File.Root["setId"]}'; create it and move one card by hand first"); return 1; }
@@ -166,7 +166,7 @@ public static class Commands
             sb.AppendLine();
             var tests = repo.TestsNaming(card.Name);
             sb.AppendLine($"**Tests naming this card:** {(tests.Count == 0 ? (Repo.HasEffects(card.Card) ? "none - write one before promoting" : "none (nothing to play: no effects)") : string.Join(", ", tests))}");
-            var needed = Repo.ElementsNeedingBehavior(card.Card); var entries = repo.BehaviorEntries(card.Name);
+            var needed = Repo.ElementsNeedingBehavior(card.Card); var entries = repo.BehaviorEntries(card.Name, card.Id);
             sb.AppendLine($"**Behavior entries (CardBehaviorTests):** {(needed.Count == 0 ? "none needed" : string.Join(", ", needed.Select(n => entries.Contains(n) ? $"{n} (has one)" : $"{n} (MISSING: promote refuses)")))}\n");
             sb.AppendLine("**Reviewer checklist** (read the official text against the effects above, sentence by sentence):");
             foreach (var item in new[]

@@ -1,0 +1,75 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-021",
+      "name": "Zeraora",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "lightning-claw",
+            "name": {
+              "en": "Lightning Claw",
+              "es": ""
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 50,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "thunderclap-flash",
+            "name": {
+              "en": "Thunderclap Flash",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "endOfTurn",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "turnsTaken",
+                    "operator": "==",
+                    "value": 1
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "AttachEnergy",
+                    "target": "self",
+                    "energyType": "lightning",
+                    "source": "energyZone"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "At the end of your first turn, take a [L] Energy from your Energy Zone and attach it to this Pokémon.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

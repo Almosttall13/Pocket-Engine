@@ -1,0 +1,39 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-066",
+      "name": "Corvisquire",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Rookidee",
+        "hp": 70,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "flap",
+            "name": {
+              "en": "Flap",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 40,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

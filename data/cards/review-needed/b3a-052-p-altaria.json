@@ -1,0 +1,67 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-052",
+      "name": "Altaria",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Swablu",
+        "hp": 100,
+        "types": [
+          "dragon"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "fly",
+            "name": {
+              "en": "Fly",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "incoming",
+                    "target": "self",
+                    "duration": "opponentNextTurn"
+                  },
+                  {
+                    "type": "EffectPrevention",
+                    "direction": "incoming",
+                    "target": "self",
+                    "duration": "opponentNextTurn"
+                  }
+                ],
+                "onTails": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "outgoing",
+                    "target": "self",
+                    "duration": "instant"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If tails, this attack does nothing. If heads, during your opponent's next turn, prevent all damage from—and effects of—attacks done to this Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

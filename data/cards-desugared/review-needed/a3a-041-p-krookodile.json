@@ -1,0 +1,74 @@
+{
+  "setId": "A3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3a-041",
+      "name": "Krookodile",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Krokorok",
+        "hp": 140,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "poaching-fangs",
+            "name": {
+              "en": "Poaching Fangs",
+              "es": ""
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "colorless"
+            ],
+            "damage": 90,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 3,
+                "perHeads": [
+                  {
+                    "type": "ShuffleIntoDeck",
+                    "public": true,
+                    "target": {
+                      "query": {
+                        "entity": "card",
+                        "zone": {
+                          "location": [
+                            "hand"
+                          ]
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        },
+                        "selectionMode": "random"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. For each heads, a card is chosen at random from your opponent's hand. Your opponent reveals that card and shuffles it into their deck.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

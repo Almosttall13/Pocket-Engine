@@ -81,13 +81,13 @@ public sealed class Repo
         return list;
     }
 
-    /// <summary>The elements of `cardName` that CardBehaviorTests has an entry for: a line that holds `Row("Name", "element"` or `Elsewhere("Name", "element"`.</summary>
-    public HashSet<string> BehaviorEntries(string cardName)
+    /// <summary>The elements of a card that CardBehaviorTests has an entry for: a line that holds `Row("Name", "element"` or `Elsewhere("Name", "element"`, where the card is named by its name or by its id ("A3a-021" - the id is how a row names a card whose name another promoted card shares). A name is only a hint here: CardBehaviorTests itself refuses an ambiguous one.</summary>
+    public HashSet<string> BehaviorEntries(string cardName, string cardId)
     {
         var file = System.IO.Path.Combine(Root, "src", "PocketEngine.Tests", "CardBehaviorTests.cs");
         var found = new HashSet<string>(StringComparer.Ordinal);
         if (!File.Exists(file)) return found;
-        var pattern = new System.Text.RegularExpressions.Regex("(?:Row|Elsewhere)\\(\"" + System.Text.RegularExpressions.Regex.Escape(cardName) + "\", \"([^\"]+)\"");
+        var pattern = new System.Text.RegularExpressions.Regex("(?:Row|Elsewhere)\\(\"(?:" + System.Text.RegularExpressions.Regex.Escape(cardName) + "|" + System.Text.RegularExpressions.Regex.Escape(cardId) + ")\", \"([^\"]+)\"");
         foreach (System.Text.RegularExpressions.Match m in pattern.Matches(File.ReadAllText(file))) found.Add(m.Groups[1].Value);
         return found;
     }

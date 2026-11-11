@@ -1,0 +1,83 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-033",
+      "name": "Garganacl",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Naclstack",
+        "hp": 150,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "land-crush",
+            "name": {
+              "en": "Land Crush",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting"
+            ],
+            "damage": 90,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "blessed-salt",
+            "name": {
+              "en": "Blessed Salt",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "pokemonCheckup",
+                "then": [
+                  {
+                    "type": "Heal",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": [
+                            "active",
+                            "bench"
+                          ]
+                        },
+                        "owner": "self"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "all"
+                        }
+                      }
+                    },
+                    "amount": 10
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "During Pokémon Checkup, heal 10 damage from each of your Pokémon.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

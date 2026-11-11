@@ -1,0 +1,65 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-043",
+      "name": "Kingambit",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Bisharp",
+        "hp": 140,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "overlord-s-blade",
+            "name": {
+              "en": "Overlord’s Blade",
+              "es": ""
+            },
+            "cost": [
+              "darkness",
+              "darkness"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 40,
+                "per": {
+                  "subject": "player",
+                  "count": "knockedOutCount"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 40 more damage for each time your Pokémon have been Knocked Out during this game.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

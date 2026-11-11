@@ -1,0 +1,48 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-008",
+      "name": "Vaporeon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 120,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "impound",
+            "name": {
+              "en": "Impound",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "retreat",
+                "target": "activeOpponent",
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, the Defending Pokémon can't retreat.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

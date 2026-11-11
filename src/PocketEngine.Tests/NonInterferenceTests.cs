@@ -24,6 +24,7 @@ public static class NonInterferenceTests
     {
         ["event seen by the actor: HandRevealed"] = "the point of Hand Scope / Psy Report: the acting player is shown the opponent's hand",
         ["event seen by the actor: DeckRevealed"] = "the point of Looker: both players are shown which Supporters are in the opponent's deck",
+        ["event seen by the actor: TargetsSelected"] = "Alolan Meowth's Meddle: the random Tool card taken from the opponent's hand is discarded face up, so which card it was (or that there was none) is shown to the actor. The view after the action is not excused separately: an explained event skips that check, so the discard pile shown is covered by this entry too. NOTE: keyed by event type, so this also hides a leak through any other TargetsSelected event - the 150-game sweep is where to look for one",
         ["event seen by the opponent: PokemonPlayed"] = "a Pokemon an effect puts onto the Bench from a hidden zone (a random Basic from the deck) enters the open: which card it was is public from then on",
     };
 
@@ -205,7 +206,7 @@ public static class NonInterferenceTests
     {
         yield return ("Hidden information: with the opponent's hand and deck dealt out differently, what a player sees, is offered and is told stays the same - at every decision of seeded real games", () =>
         {
-            int games = int.TryParse(Environment.GetEnvironmentVariable("POCKET_NI_GAMES"), out var g) ? g : 6;
+            int games = int.TryParse(Environment.GetEnvironmentVariable("POCKET_NI_GAMES"), out var g) ? g : 10;
             int stride = int.TryParse(Environment.GetEnvironmentVariable("POCKET_NI_STRIDE"), out var s) ? s : 3;
             var all = new List<Finding>(); int decisions = 0;
             for (int seed = 1; seed <= games; seed++) { var (found, n) = Play(seed, 400, stride, randomDecks: seed % 2 == 0); all.AddRange(found); decisions += n; }

@@ -1,0 +1,94 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-045",
+      "name": "Glimmora",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Glimmet",
+        "hp": 90,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "venomous-hit",
+            "name": {
+              "en": "Venomous Hit",
+              "es": ""
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "poisoned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "shattering-crystal",
+            "name": {
+              "en": "Shattering Crystal",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "knockedOut",
+                "then": [
+                  {
+                    "type": "FlipCoins",
+                    "target": {
+                      "type": "self"
+                    },
+                    "coins": 1,
+                    "onHeads": [
+                      {
+                        "type": "KnockoutPoints",
+                        "amount": "all"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "When this Pokémon is Knocked Out, flip a coin. If heads, your opponent can't get any points for it.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

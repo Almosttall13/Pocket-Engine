@@ -45,7 +45,16 @@ public static class CardBehaviorTests
     }
     private static readonly string[] Plenty = { "grass", "grass", "grass", "grass", "grass" };
     /// <summary>The promoted print of a card (several sets print a card of the same name, with different attacks).</summary>
-    private static string KeyOf(string name) => Promoted.First(c => c.Name == name).Key;
+    /// <summary>A card is named in a row by its name, or by its id ("A3a-021") when another promoted card has the same name (Zeraora, Pawmi: the same name is printed in several sets). A name that two promoted cards share is refused, so a row can never silently play the wrong print.</summary>
+    private static string KeyOf(string cardRef)
+    {
+        var byId = Promoted.Where(c => string.Equals(c.Key[(c.Key.IndexOf(':') + 1)..], cardRef, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (byId.Count == 1) return byId[0].Key;
+        var byName = Promoted.Where(c => c.Name == cardRef).ToList();
+        if (byName.Count > 1) throw new InvalidOperationException($"\"{cardRef}\" is the name of {byName.Count} promoted cards ({string.Join(", ", byName.Select(c => c.Key))}); name the card by its id in the row, e.g. \"{byName[0].Key[(byName[0].Key.IndexOf(':') + 1)..]}\"");
+        if (byName.Count == 0) throw new InvalidOperationException($"\"{cardRef}\" is neither the name nor the id of a promoted card");
+        return byName[0].Key;
+    }
     /// <summary>Every promoted set, newest last: the C1 decks and the Round 3 batches.</summary>
     private static IEnumerable<(string Key, string Name, bool Trainer)> Promoted => C1PromotedCardTests.Cards.Concat(Round3PromotedCardTests.Cards);
     /// <summary>Energy that pays for `attack` of `mon` exactly: its own types, and Grass for each Colorless.</summary>
@@ -86,9 +95,9 @@ public static class CardBehaviorTests
         Row("Froakie", "pound", "20 damage", Hits("Froakie", "pound", 20));
         Row("Frogadier", "wave-splash", "30 damage", Hits("Frogadier", "wave-splash", 30));
         Row("Pikachu ex", "pika-punch", "30 damage", Hits("Pikachu ex", "pika-punch", 30));
-        Row("Pawmi", "zap-kick", "20 damage", Hits("Pawmi", "zap-kick", 20));
-        Row("Pawmo", "electric-punch", "40 damage", Hits("Pawmo", "electric-punch", 40));
-        Row("Pawmot", "mach-bolt", "50 damage", Hits("Pawmot", "mach-bolt", 50));
+        Row("C1-048", "zap-kick", "20 damage", Hits("C1-048", "zap-kick", 20));
+        Row("C1-049", "electric-punch", "40 damage", Hits("C1-049", "electric-punch", 40));
+        Row("C1-050", "mach-bolt", "50 damage", Hits("C1-050", "mach-bolt", 50));
         Row("Mew ex", "psyburn", "60 damage", Hits("Mew ex", "psyburn", 60));
         Row("Marill", "rollout", "20 damage", Hits("Marill", "rollout", 20));
         Row("Larvitar", "bite", "20 damage", Hits("Larvitar", "bite", 20));
@@ -110,9 +119,9 @@ public static class CardBehaviorTests
             Assert.True(d.W.Db.Get(added[0].DefinitionKey).Pokemon!.Stage == PokemonStage.Basic, "a Basic, never the Stage 1 in the deck");
         });
 
-        Row("Zeraora", "thunderbolt", "90 damage, then all its Energy is discarded", () =>
+        Row("C1-047", "thunderbolt", "90 damage, then all its Energy is discarded", () =>
         {
-            var d = new Duel("Zeraora", Of("lightning", 3)).Attack("thunderbolt");
+            var d = new Duel("C1-047", Of("lightning", 3)).Attack("thunderbolt");
             Assert.Equal(90, d.Foe.Damage, "damage"); Assert.Equal(0, d.Me.AttachedEnergy.Count, "every Energy discarded");
             Assert.Equal(3, d.W.P1.EnergyDiscard.Count, "they went to the Energy discard pile");
         });
@@ -165,9 +174,9 @@ public static class CardBehaviorTests
             Assert.Equal(Pay("Mew ex", "secret-guidance").Length, d.Me.AttachedEnergy.Count, "none on the attacker");
         });
 
-        Row("Pawmot", "electrocreation", "attaches a [L] Energy from the Energy Zone to the [L] Pokemon in the Active Spot, once a turn", () =>
+        Row("C1-050", "electrocreation", "attaches a [L] Energy from the Energy Zone to the [L] Pokemon in the Active Spot, once a turn", () =>
         {
-            var d = new Duel("Pawmot", null); d.W.P1.EnergyTypes.Clear(); d.W.P1.EnergyTypes.Add("lightning");
+            var d = new Duel("C1-050", null); d.W.P1.EnergyTypes.Clear(); d.W.P1.EnergyTypes.Add("lightning");
             d.W.Engine.Act(new UseAbilityAction("p1", d.Me.InstanceId, "electrocreation"));
             Assert.Equal(1, d.Me.AttachedEnergy.Count, "one Energy attached"); Assert.Equal("lightning", d.Me.AttachedEnergy[0], "a [L] Energy");
             Check.Throws<RuleViolation>(() => d.W.Engine.Act(new UseAbilityAction("p1", d.Me.InstanceId, "electrocreation"))); // once each turn
@@ -249,7 +258,7 @@ public static class CardBehaviorTests
                     var wall = Real(d.W, "p1", KeyOf("Beast Wall"), "hand"); d.W.Engine.RebaselineInvariants();
                     try { d.W.Engine.Act(new PlayTrainerAction("p1", wall.InstanceId)); d.Settle(); } catch (RuleViolation) { }
                 }
-                var pawmi = Real(d.W, "p2", KeyOf("Pawmi"), "active", Pay("Pawmi", "zap-kick")); d.W.Engine.RebaselineInvariants();
+                var pawmi = Real(d.W, "p2", KeyOf("C1-048"), "active", Pay("C1-048", "zap-kick")); d.W.Engine.RebaselineInvariants();
                 d.W.Engine.Act(new EndTurnAction("p1")); d.W.S.Phase = TurnPhase.Action;
                 d.W.Engine.Act(new AttackAction("p2", "zap-kick"));
                 return d.Me.Damage;
@@ -375,7 +384,7 @@ public static class CardBehaviorTests
             {
                 var d = new Duel(mon, null); d.Me.Damage = damage;
                 if (capsule) AttachTool(d, "Ancient Booster Energy Capsule");
-                Real(d.W, "p2", KeyOf("Pawmi"), "active", Pay("Pawmi", "zap-kick")); d.W.Engine.RebaselineInvariants();
+                Real(d.W, "p2", KeyOf("C1-048"), "active", Pay("C1-048", "zap-kick")); d.W.Engine.RebaselineInvariants();
                 d.W.Engine.Act(new EndTurnAction("p1")); d.W.S.Phase = TurnPhase.Action;
                 d.W.Engine.Act(new AttackAction("p2", "zap-kick")); d.Settle();
                 return d.W.P2.Points;
@@ -632,6 +641,310 @@ public static class CardBehaviorTests
             Assert.Equal(80, Taken(true), "after Brass Rock: 20 less");
         });
 
+
+        // ---- Set Coverage - Round 3, batch 5 (the rest of A3a)
+        Row("Petilil", "seed-bomb", "20 damage", Hits("Petilil", "seed-bomb", 20));
+        Row("Lilligant", "cut", "60 damage", Hits("Lilligant", "cut", 60));
+        Row("Kartana", "thrash-metal", "40 damage", Hits("Kartana", "thrash-metal", 40));
+        Row("Mantine", "surf", "50 damage", Hits("Mantine", "surf", 50));
+        Row("Emolga", "static-shock", "30 damage", Hits("Emolga", "static-shock", 30));
+        Row("Clefairy", "pound", "10 damage", Hits("Clefairy", "pound", 10));
+        Row("Clefable", "moon-kick", "60 damage", Hits("Clefable", "moon-kick", 60));
+        Row("Phantump", "spooky-shot", "30 damage", Hits("Phantump", "spooky-shot", 30));
+        Row("Trevenant", "wrack-down", "70 damage", Hits("Trevenant", "wrack-down", 70));
+        Row("Rockruff", "rock-throw", "40 damage", Hits("Rockruff", "rock-throw", 40));
+        Row("Sandile", "bite", "20 damage", Hits("Sandile", "bite", 20));
+        Row("Krokorok", "light-punch", "40 damage", Hits("Krokorok", "light-punch", 40));
+        Row("Ferroseed", "spike-sting", "40 damage", Hits("Ferroseed", "spike-sting", 40));
+        Row("Stufful", "ram", "40 damage", Hits("Stufful", "ram", 40));
+        Row("Oranguru", "hammer-in", "70 damage", Hits("Oranguru", "hammer-in", 70));
+        Row("Tapu Koko ex", "mach-bolt", "90 damage", Hits("Tapu Koko ex", "mach-bolt", 90));
+        Row("A3a-021", "lightning-claw", "50 damage", Hits("A3a-021", "lightning-claw", 50));
+        Row("Guzzlord ex", "tyrannical-hole", "120 damage", Hits("Guzzlord ex", "tyrannical-hole", 120));
+        Row("Ferrothorn", "spinning-attack", "70 damage", Hits("Ferrothorn", "spinning-attack", 70));
+
+        Row("Blacephalon", "beat-punk", "130 damage; this Pokemon also does 70 damage to itself", () =>
+        {
+            var d = new Duel("Blacephalon", Pay("Blacephalon", "beat-punk")).Attack("beat-punk");
+            Assert.Equal(130, d.Foe.Damage, "the Defending Pokemon"); Assert.Equal(70, d.Me.Damage, "itself");
+        });
+        Row("Tapu Koko ex", "plasma-hurricane", "20 damage; a [L] Energy from the Energy Zone is attached to this Pokemon", () =>
+        {
+            var d = new Duel("Tapu Koko ex", Pay("Tapu Koko ex", "plasma-hurricane")); d.W.P1.EnergyTypes.Clear(); d.W.P1.EnergyTypes.Add("lightning"); d.W.Engine.RebaselineInvariants();
+            d.Attack("plasma-hurricane");
+            Assert.Equal(20, d.Foe.Damage, "damage"); Assert.Equal(2, d.Me.AttachedEnergy.Count, "one more Energy"); Assert.Equal("lightning", d.Me.AttachedEnergy.Last(), "a Lightning one");
+        });
+        Row("A3a-021", "thunderclap-flash", "at the end of your first turn, a [L] Energy from the Energy Zone is attached to this Pokemon (not at the end of a later turn)", () =>
+        {
+            int After(int turnsTaken)
+            {
+                var d = new Duel("A3a-021", null); d.W.P1.EnergyTypes.Clear(); d.W.P1.EnergyTypes.Add("lightning"); d.W.P1.TurnsTaken = turnsTaken; d.W.Engine.RebaselineInvariants();
+                d.W.Engine.Act(new EndTurnAction("p1")); d.Settle();
+                return d.Me.AttachedEnergy.Count;
+            }
+            Assert.Equal(1, After(1), "your first turn ends (the counter is 1 during it): one Lightning Energy");
+            Assert.Equal(0, After(3), "a later turn: nothing");
+        });
+        Row("Lycanroc ex", "lycanfang", "130 damage; discard a [F] Energy from this Pokemon", () =>
+        {
+            var d = new Duel("Lycanroc ex", Pay("Lycanroc ex", "lycanfang")).Attack("lycanfang");
+            Assert.Equal(130, d.Foe.Damage, "damage"); Assert.Equal(2, d.Me.AttachedEnergy.Count, "one Energy fewer");
+            Assert.Equal(1, d.Me.AttachedEnergy.Count(e => e == "fighting"), "a [F] one went"); Assert.Equal(1, d.W.P1.EnergyDiscard.Count, "to the Energy Discard Pile");
+        });
+        Row("Alolan Meowth", "meddle", "discard a random Pokemon Tool card from the opponent's hand; other cards stay", () =>
+        {
+            var d = new Duel("Alolan Meowth", Pay("Alolan Meowth", "meddle"));
+            var tool = Real(d.W, "p2", KeyOf("Beastite"), "hand"); var other = Real(d.W, "p2", KeyOf("Looker"), "hand"); d.W.Engine.RebaselineInvariants();
+            d.Attack("meddle");
+            Assert.True(d.W.P2.Discard.Any(c => c.InstanceId == tool.InstanceId), "the Tool card is discarded");
+            Assert.True(d.W.P2.Hand.Any(c => c.InstanceId == other.InstanceId), "the Supporter stays in the hand");
+            Assert.Equal(0, d.Foe.Damage, "no damage");
+        });
+        Row("Alolan Persian", "fake-out", "50 damage; flip a coin: heads, the Defending Pokemon is Paralyzed", () =>
+        {
+            var h = new Duel("Alolan Persian", Pay("Alolan Persian", "fake-out"), true).Attack("fake-out");
+            Assert.True(h.Foe.StatusConditions.Contains(StatusCondition.Paralyzed), "heads: Paralyzed"); Assert.Equal(50, h.Foe.Damage, "damage");
+            var t = new Duel("Alolan Persian", Pay("Alolan Persian", "fake-out"), false).Attack("fake-out");
+            Assert.True(!t.Foe.StatusConditions.Contains(StatusCondition.Paralyzed), "tails: not"); Assert.Equal(50, t.Foe.Damage, "damage");
+        });
+        Row("Krookodile", "poaching-fangs", "90 damage; flip 3 coins, and for each heads a random card from the opponent's hand is shown and shuffled into their deck", () =>
+        {
+            (int shuffled, int damage) Run(params bool[] coins)
+            {
+                var d = new Duel("Krookodile", Pay("Krookodile", "poaching-fangs"), coins);
+                for (int i = 0; i < 4; i++) Real(d.W, "p2", KeyOf("Looker"), "hand"); d.W.Engine.RebaselineInvariants();
+                d.Attack("poaching-fangs");
+                // (the opponent draws for their turn right after, so the hand and deck sizes are counted from the events, not from the piles)
+                return (d.W.Log("CardsShuffledIntoDeck").Sum(l => ((PocketEngine.Events.CardsShuffledIntoDeck)l.Data!).Count), d.Foe.Damage);
+            }
+            Assert.Equal((2, 90), Run(true, false, true), "two heads: two cards go from the hand into the deck");
+            Assert.Equal((0, 90), Run(false, false, false), "no heads: none");
+        });
+        Row("Guzzlord ex", "grindcore", "30 damage; flip a coin until tails, and for each heads discard a random Energy from the Defending Pokemon", () =>
+        {
+            int Left(params bool[] coins)
+            {
+                var d = new Duel("Guzzlord ex", Pay("Guzzlord ex", "grindcore"), coins); d.Foe.AttachedEnergy.AddRange(new[] { "grass", "fire", "water" }); d.W.Engine.RebaselineInvariants();
+                d.Attack("grindcore"); Assert.Equal(30, d.Foe.Damage, "damage");
+                return d.Foe.AttachedEnergy.Count;
+            }
+            Assert.Equal(1, Left(true, true, false), "two heads then tails: two Energy discarded");
+            Assert.Equal(3, Left(false), "tails at once: none");
+        });
+        Row("Ferrothorn", "steel-spikes", "while Active, when damaged by an attack the Attacking Pokemon takes 20; on the Bench it does nothing", () =>
+        {
+            int Reflected(bool active)
+            {
+                var d = new Duel(active ? "Ferrothorn" : "Buzzwole ex", null); if (!active) Real(d.W, "p1", KeyOf("Ferrothorn"), "bench");
+                var atk = Real(d.W, "p2", KeyOf("Celesteela"), "active", Pay("Celesteela", "moombahton")); d.W.Rng.Coins.Enqueue(true); d.W.Engine.RebaselineInvariants();
+                d.W.Engine.Act(new EndTurnAction("p1")); d.W.S.Phase = TurnPhase.Action;
+                d.W.Engine.Act(new AttackAction("p2", "moombahton")); d.Settle();
+                return atk.Damage;
+            }
+            Assert.Equal(20, Reflected(true), "Active: 20 to the attacker"); Assert.Equal(0, Reflected(false), "on the Bench: nothing");
+        });
+
+
+        // ---- Set Coverage - Round 3, batch 6 (B3a, first twenty)
+        Row("Surskit", "ram", "10 damage", Hits("Surskit", "ram", 10));
+        Row("Psyduck", "ram", "10 damage", Hits("Psyduck", "ram", 10));
+        Row("Buizel", "surf", "40 damage", Hits("Buizel", "surf", 40));
+        Row("Floatzel", "waterfall", "90 damage", Hits("Floatzel", "waterfall", 90));
+        Row("Snom", "gnaw", "20 damage", Hits("Snom", "gnaw", 20));
+        Row("Frosmoth", "aurora-beam", "60 damage", Hits("Frosmoth", "aurora-beam", 60));
+        Row("B3a-014", "bite", "30 damage", Hits("B3a-014", "bite", 30));
+        Row("Greavard", "sharp-fang", "20 damage", Hits("Greavard", "sharp-fang", 20));
+        Row("Houndstone", "spooky-shot", "70 damage", Hits("Houndstone", "spooky-shot", 70));
+
+        Row("Masquerain", "air-slash", "70 damage; discard a random Energy from this Pokemon", () =>
+        {
+            var d = new Duel("Masquerain", Pay("Masquerain", "air-slash")).Attack("air-slash");
+            Assert.Equal(70, d.Foe.Damage, "damage"); Assert.Equal(1, d.Me.AttachedEnergy.Count, "one of its two Energy is gone"); Assert.Equal(1, d.W.P1.EnergyDiscard.Count, "to the Energy Discard Pile");
+        });
+        Row("Golduck", "psychic", "20 damage, and 20 more for each Energy attached to the opponent's Active Pokemon", () =>
+        {
+            int Dmg(int energy)
+            {
+                var d = new Duel("Golduck", Pay("Golduck", "psychic")); d.Foe.AttachedEnergy.AddRange(Enumerable.Repeat("fire", energy)); d.W.Engine.RebaselineInvariants();
+                return d.Attack("psychic").Foe.Damage;
+            }
+            Assert.Equal(20, Dmg(0), "no Energy"); Assert.Equal(80, Dmg(3), "three Energy");
+        });
+        Row("B3a-015", "spark", "20 damage, and 10 damage to 1 of the opponent's Benched Pokemon", () =>
+        {
+            var d = new Duel("B3a-015", Pay("B3a-015", "spark")); d.W.Engine.Act(new AttackAction("p1", "spark"));
+            var target = d.W.P2.Bench[0];
+            d.W.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstance(d.W.S.PendingChoice!.ContextId, target.InstanceId))); d.Settle();
+            Assert.Equal(20, d.Foe.Damage, "the Defending Pokemon"); Assert.Equal(10, target.Damage, "the chosen Benched Pokemon"); Assert.Equal(10, d.W.P2.Bench.Sum(b => b.Damage), "and nobody else on the Bench");
+        });
+        Row("Eevee", "tail-whip", "flip a coin; on heads the Defending Pokemon can't attack during the opponent's next turn", () =>
+        {
+            bool OpponentCanAttack(bool heads)
+            {
+                var d = new Duel("Eevee", Pay("Eevee", "tail-whip"), heads);
+                Real(d.W, "p2", KeyOf("Celesteela"), "active", Pay("Celesteela", "moombahton")); d.W.Rng.Coins.Enqueue(true); d.W.Engine.RebaselineInvariants();
+                d.W.Engine.Act(new AttackAction("p1", "tail-whip")); d.Settle(); d.W.S.Phase = TurnPhase.Action;
+                try { d.W.Engine.Act(new AttackAction("p2", "moombahton")); return true; } catch (RuleViolation) { return false; }
+            }
+            Assert.True(!OpponentCanAttack(true), "heads: it can't attack"); Assert.True(OpponentCanAttack(false), "tails: it can");
+        });
+        Row("Vaporeon", "impound", "60 damage; during the opponent's next turn the Defending Pokemon can't retreat", () =>
+        {
+            bool CanRetreat(bool attacked)
+            {
+                var d = new Duel("Vaporeon", Pay("Vaporeon", "impound")); d.Foe.AttachedEnergy.AddRange(new[] { "grass", "grass", "grass" }); d.W.Engine.RebaselineInvariants();
+                if (attacked) { d.Attack("impound"); Assert.Equal(60, d.Foe.Damage, "damage"); } else d.W.Engine.Act(new EndTurnAction("p1"));
+                d.W.S.Phase = TurnPhase.Action;
+                return d.W.Engine.GenerateLegalActions("p2").OfType<RetreatAction>().Any();
+            }
+            Assert.True(CanRetreat(false), "control: it could retreat"); Assert.True(!CanRetreat(true), "after Impound it can't");
+        });
+        Row("Espeon", "hypnoblast", "40 damage; the Defending Pokemon is now Asleep", () =>
+        {
+            var d = new Duel("Espeon", Pay("Espeon", "hypnoblast"), false).Attack("hypnoblast"); // (the Checkup coin is tails: it stays asleep)
+            Assert.True(d.Foe.StatusConditions.Contains(StatusCondition.Asleep), "Asleep"); Assert.Equal(40, d.Foe.Damage, "damage");
+        });
+        Row("Umbreon", "confuse-ray", "50 damage; the Defending Pokemon is now Confused", () =>
+        {
+            var d = new Duel("Umbreon", Pay("Umbreon", "confuse-ray")).Attack("confuse-ray");
+            Assert.True(d.Foe.StatusConditions.Contains(StatusCondition.Confused), "Confused"); Assert.Equal(50, d.Foe.Damage, "damage");
+        });
+        Row("Flittle", "psy-bolt", "10 damage; flip a coin: heads, the Defending Pokemon is Paralyzed", () =>
+        {
+            var h = new Duel("Flittle", Pay("Flittle", "psy-bolt"), true).Attack("psy-bolt");
+            Assert.True(h.Foe.StatusConditions.Contains(StatusCondition.Paralyzed), "heads: Paralyzed"); Assert.Equal(10, h.Foe.Damage, "damage");
+            var t = new Duel("Flittle", Pay("Flittle", "psy-bolt"), false).Attack("psy-bolt");
+            Assert.True(!t.Foe.StatusConditions.Contains(StatusCondition.Paralyzed), "tails: not"); Assert.Equal(10, t.Foe.Damage, "damage");
+        });
+        Row("Espathra", "lumina-crash", "50 damage; during your next turn the Defending Pokemon takes 50 more damage from attacks", () =>
+        {
+            var d = new Duel("Espathra", Pay("Espathra", "lumina-crash")).Attack("lumina-crash");
+            Assert.Equal(50, d.Foe.Damage, "first use");
+            d.W.Engine.Act(new EndTurnAction("p2")); d.W.S.Phase = TurnPhase.Action; d.Attack("lumina-crash");
+            Assert.Equal(150, d.Foe.Damage, "the second use does 50 + 50 more");
+        });
+        Row("Sneasel", "quick-attack", "10 damage; if the coin is heads, 20 more", () =>
+        {
+            Assert.Equal(30, CoinDamage("Sneasel", "quick-attack", true), "heads"); Assert.Equal(10, CoinDamage("Sneasel", "quick-attack", false), "tails");
+        });
+        Row("Weavile", "raid", "40 damage; 20 more if this Pokemon evolved this turn", () =>
+        {
+            int Dmg(bool evolved)
+            {
+                var d = new Duel("Weavile", Pay("Weavile", "raid")); if (evolved) d.Me.TurnEvolved = d.W.S.TurnNumber;
+                return d.Attack("raid").Foe.Damage;
+            }
+            Assert.Equal(40, Dmg(false), "control"); Assert.Equal(60, Dmg(true), "evolved this turn: 20 more");
+        });
+
+
+        // ---- Set Coverage - Round 3, batch 7 (B3a, the middle)
+        Row("Nacli", "headbutt", "20 damage", Hits("Nacli", "headbutt", 20));
+        Row("Naclstack", "rock-throw", "50 damage", Hits("Naclstack", "rock-throw", 50));
+        Row("Garganacl", "land-crush", "90 damage", Hits("Garganacl", "land-crush", 90));
+        Row("Pawniard", "slash", "30 damage", Hits("Pawniard", "slash", 30));
+        Row("Bisharp", "dark-cutter", "50 damage", Hits("Bisharp", "dark-cutter", 50));
+        Row("Glimmet", "hang-down", "20 damage", Hits("Glimmet", "hang-down", 20));
+        Row("Corviknight", "metal-claw", "90 damage", Hits("Corviknight", "metal-claw", 90));
+        Row("Cufant", "strength", "60 damage", Hits("Cufant", "strength", 60));
+        Row("Girafarig", "headbang", "30 damage", Hits("Girafarig", "headbang", 30));
+        Row("Dunsparce", "rollout", "30 damage", Hits("Dunsparce", "rollout", 30));
+        Row("Rufflet", "peck", "30 damage", Hits("Rufflet", "peck", 30));
+        Row("Corvisquire", "flap", "40 damage", Hits("Corvisquire", "flap", 40));
+
+        Row("B3a-016", "volt-wave", "60 damage; flip a coin: heads, the Defending Pokemon is Paralyzed", () =>
+        {
+            var h = new Duel("B3a-016", Pay("B3a-016", "volt-wave"), true).Attack("volt-wave");
+            Assert.True(h.Foe.StatusConditions.Contains(StatusCondition.Paralyzed), "heads: Paralyzed"); Assert.Equal(60, h.Foe.Damage, "damage");
+            var t = new Duel("B3a-016", Pay("B3a-016", "volt-wave"), false).Attack("volt-wave");
+            Assert.True(!t.Foe.StatusConditions.Contains(StatusCondition.Paralyzed), "tails: not"); Assert.Equal(60, t.Foe.Damage, "damage");
+        });
+        Row("Garganacl", "blessed-salt", "during Pokemon Checkup, heal 10 damage from each of your Pokemon (Active and Bench; not the opponent's)", () =>
+        {
+            var d = new Duel("Garganacl", null); d.Me.Damage = 30; d.W.P1.Bench[0].Damage = 20; d.Foe.Damage = 40;
+            d.W.Engine.Act(new EndTurnAction("p1")); d.Settle();
+            Assert.Equal(20, d.Me.Damage, "the Active Pokemon"); Assert.Equal(10, d.W.P1.Bench[0].Damage, "a Benched Pokemon"); Assert.Equal(40, d.Foe.Damage, "the opponent's is not healed");
+        });
+        Row("Kingambit", "overlord-s-blade", "60 damage, and 40 more for each time your Pokemon have been Knocked Out during this game", () =>
+        {
+            int Dmg(int knockedOut)
+            {
+                var d = new Duel("Kingambit", Pay("Kingambit", "overlord-s-blade")); d.W.P1.KnockedOutCount = knockedOut;
+                return d.Attack("overlord-s-blade").Foe.Damage;
+            }
+            Assert.Equal(60, Dmg(0), "none yet"); Assert.Equal(140, Dmg(2), "two Knock Outs");
+        });
+        Row("Glimmora", "venomous-hit", "30 damage; the Defending Pokemon is now Poisoned", () =>
+        {
+            var d = new Duel("Glimmora", Pay("Glimmora", "venomous-hit")).Attack("venomous-hit");
+            Assert.True(d.Foe.StatusConditions.Contains(StatusCondition.Poisoned), "Poisoned"); Assert.Equal(40, d.Foe.Damage, "30 + 10 Poison at the Checkup");
+        });
+        Row("Glimmora", "shattering-crystal", "when it is Knocked Out, flip a coin: heads, the opponent gets no points for it", () =>
+        {
+            int OpponentPoints(bool heads)
+            {
+                var d = new Duel("Glimmora", null);
+                Real(d.W, "p2", KeyOf("Celesteela"), "active", Pay("Celesteela", "moombahton")); d.W.Rng.Coins.Enqueue(true); d.W.Rng.Coins.Enqueue(heads); d.W.Engine.RebaselineInvariants();
+                d.W.Engine.Act(new EndTurnAction("p1")); d.W.S.Phase = TurnPhase.Action;
+                d.W.Engine.Act(new AttackAction("p2", "moombahton")); d.Settle(); // 100 damage Knocks Glimmora Out (90 HP)
+                return d.W.P2.Points;
+            }
+            Assert.Equal(0, OpponentPoints(true), "heads: no points"); Assert.Equal(1, OpponentPoints(false), "tails: the usual point");
+        });
+        Row("Copperajah", "iron-swing", "flip 2 coins; 100 damage for each heads", () =>
+        {
+            Assert.Equal(200, CoinDamage("Copperajah", "iron-swing", true, true), "two heads"); Assert.Equal(100, CoinDamage("Copperajah", "iron-swing", true, false), "one head"); Assert.Equal(0, CoinDamage("Copperajah", "iron-swing", false, false), "none");
+        });
+        Row("Farigiraf", "double-hit", "flip 2 coins; 60 damage for each heads", () =>
+        {
+            Assert.Equal(120, CoinDamage("Farigiraf", "double-hit", true, true), "two heads"); Assert.Equal(60, CoinDamage("Farigiraf", "double-hit", false, true), "one head"); Assert.Equal(0, CoinDamage("Farigiraf", "double-hit", false, false), "none");
+        });
+        Row("Swablu", "fury-attack", "flip 3 coins; 10 damage for each heads", () =>
+        {
+            Assert.Equal(30, CoinDamage("Swablu", "fury-attack", true, true, true), "three heads"); Assert.Equal(10, CoinDamage("Swablu", "fury-attack", false, true, false), "one head"); Assert.Equal(0, CoinDamage("Swablu", "fury-attack", false, false, false), "none");
+        });
+        Row("Hawlucha", "acrobatics", "10 damage; flip 2 coins, 20 more for each heads", () =>
+        {
+            Assert.Equal(50, CoinDamage("Hawlucha", "acrobatics", true, true), "two heads"); Assert.Equal(30, CoinDamage("Hawlucha", "acrobatics", true, false), "one head"); Assert.Equal(10, CoinDamage("Hawlucha", "acrobatics", false, false), "none");
+        });
+        Row("Rookidee", "claw", "flip a coin; tails does nothing, heads 40 damage", () =>
+        {
+            Assert.Equal(40, CoinDamage("Rookidee", "claw", true), "heads"); Assert.Equal(0, CoinDamage("Rookidee", "claw", false), "tails: nothing");
+        });
+        Row("Braviary", "brave-bird", "100 damage; this Pokemon also does 20 damage to itself", () =>
+        {
+            var d = new Duel("Braviary", Pay("Braviary", "brave-bird")).Attack("brave-bird"); Assert.Equal(100, d.Foe.Damage, "the Defending Pokemon"); Assert.Equal(20, d.Me.Damage, "itself");
+        });
+        Row("Flamigo", "nosedive", "80 damage; this Pokemon also does 20 damage to itself", () =>
+        {
+            var d = new Duel("Flamigo", Pay("Flamigo", "nosedive")).Attack("nosedive"); Assert.Equal(80, d.Foe.Damage, "the Defending Pokemon"); Assert.Equal(20, d.Me.Damage, "itself");
+        });
+        Row("Dudunsparce", "sudden-drilling", "60 damage; if it evolved this turn, discard 2 random Energy from the Defending Pokemon", () =>
+        {
+            int Left(bool evolved)
+            {
+                var d = new Duel("Dudunsparce", Pay("Dudunsparce", "sudden-drilling")); if (evolved) d.Me.TurnEvolved = d.W.S.TurnNumber;
+                d.Foe.AttachedEnergy.AddRange(new[] { "grass", "fire", "water" }); d.W.Engine.RebaselineInvariants();
+                d.Attack("sudden-drilling"); Assert.Equal(60, d.Foe.Damage, "damage"); return d.Foe.AttachedEnergy.Count;
+            }
+            Assert.Equal(3, Left(false), "control: nothing discarded"); Assert.Equal(1, Left(true), "evolved this turn: two discarded");
+        });
+        Row("Altaria", "fly", "flip a coin: tails does nothing; heads 50 damage and, during the opponent's next turn, all damage from attacks done to this Pokemon is prevented", () =>
+        {
+            Assert.Equal(0, new Duel("Altaria", Pay("Altaria", "fly"), false).Attack("fly").Foe.Damage, "tails: nothing");
+            int OpponentPoints(bool fly)
+            {
+                var d = new Duel("Altaria", Pay("Altaria", "fly"), true);
+                Real(d.W, "p2", KeyOf("Celesteela"), "active", Pay("Celesteela", "moombahton")); d.W.Rng.Coins.Enqueue(true); d.W.Engine.RebaselineInvariants();
+                if (fly) { d.W.Engine.Act(new AttackAction("p1", "fly")); d.Settle(); } else d.W.Engine.Act(new EndTurnAction("p1"));
+                d.W.S.Phase = TurnPhase.Action;
+                d.W.Engine.Act(new AttackAction("p2", "moombahton")); d.Settle(); // 100 damage Knocks Altaria Out (100 HP) unless prevented
+                return d.W.P2.Points;
+            }
+            Assert.Equal(1, OpponentPoints(false), "control: Moombahton Knocks it Out"); Assert.Equal(0, OpponentPoints(true), "after a heads Fly: the damage is prevented");
+            Assert.Equal(50, new Duel("Altaria", Pay("Altaria", "fly"), true).Attack("fly").Foe.Damage, "heads: 50 damage");
+        });
+
         // ---- covered by a dedicated test (the title fragment must be in a registered test's name)
         Elsewhere("Giant Cape", "play", "Giant Cape: the Pokemon it is attached to has +20 HP");
         Elsewhere("Rare Candy", "play", "Rare Candy: puts a Stage 2 card");
@@ -676,6 +989,15 @@ public static class CardBehaviorTests
             });
         }
 
+        Test("card behavior: a row names a card by its name or its id; a name that two promoted cards share is refused", () =>
+        {
+            Assert.Equal("A3a:A3a-021", KeyOf("A3a-021"), "an id names one print");
+            Assert.Equal("C1:C1-047", KeyOf("c1-047"), "an id is not case sensitive");
+            Assert.Equal("A3a:A3a-015", KeyOf("Luxray"), "a name only one promoted card has still works");
+            Check.Throws<InvalidOperationException>(() => KeyOf("Zeraora")); // C1-047 and A3a-021
+            Check.Throws<InvalidOperationException>(() => KeyOf("No Such Card"));
+        });
+
         Test("card behavior: every attack, ability and Trainer of the promoted sets (C1 and Round 3) has exactly one entry - a row, or the dedicated test that covers it", () =>
         {
             var names = RegisteredNames;
@@ -684,15 +1006,15 @@ public static class CardBehaviorTests
                 var def = TestData.All.Get(key);
                 foreach (var element in ElementsOf(def))
                 {
-                    var entries = Entries.Where(e => e.Card == name && e.Element == element).ToList();
+                    var entries = Entries.Where(e => KeyOf(e.Card) == key && e.Element == element).ToList();
                     Assert.Equal(1, entries.Count, $"{name} / {element}: needs exactly one entry in CardBehaviorTests");
                     if (entries[0].Test is { } fragment)
                         Assert.True(names.Any(n => n.Contains(fragment, StringComparison.OrdinalIgnoreCase)), $"{name} / {element}: no registered test has \"{fragment}\" in its name");
                 }
             }
-            var known = Promoted.ToDictionary(c => c.Name, c => ElementsOf(TestData.All.Get(c.Key)).ToHashSet());
+            var known = Promoted.ToDictionary(c => c.Key, c => ElementsOf(TestData.All.Get(c.Key)).ToHashSet());
             foreach (var e in Entries)
-                Assert.True(known.TryGetValue(e.Card, out var set) && set.Contains(e.Element), $"{e.Card} / {e.Element}: not an element of a promoted card (a stale or misspelt entry)");
+                Assert.True(known.TryGetValue(KeyOf(e.Card), out var set) && set.Contains(e.Element), $"{e.Card} / {e.Element}: not an element of a promoted card (a stale or misspelt entry)");
         });
     }
 }
