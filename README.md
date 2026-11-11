@@ -19,6 +19,8 @@ Play a game yourself against the AI: `dotnet run --project src/PocketEngine.Cli 
 
 Open the Windows desktop client with `dotnet run --project src/PocketEngine.Client`. Choose two decks and select Heuristic AI, MCTS AI, or Two humans. In Two humans mode, pass the device at each handoff and select Ready to reveal the next player's view. Select a card to inspect it and use the legal action list to play. The desktop project requires the .NET 8 Windows Desktop targeting pack and is built separately from the cross-platform solution.
 
+Match history shows events visible to the current seat. **Save game** writes a `.pocketmatch` file at the current decision. **Resume match** continues that match, including an unanswered choice. **Open replay** opens the file in a read-only window with step and playback controls. Match files contain the information needed to rebuild both seats, so treat them as private while the match is in progress.
+
 The CLI uses randomized seeds by default and prints the seed used for each run. Pass `--seed <n>` to reproduce a deterministic run.
 
 ## A note on NuGet

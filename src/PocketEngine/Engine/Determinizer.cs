@@ -40,11 +40,11 @@ public sealed class Determinizer : IDisposable
     /// <summary>The player whose knowledge the samples respect.</summary>
     public string ViewerId { get; }
 
-    public Determinizer(RulesEngine engine, string viewerId)
+    public Determinizer(RulesEngine engine, string viewerId, bool includeHistory = false)
     {
         _engine = engine ?? throw new ArgumentNullException(nameof(engine));
         ViewerId = viewerId ?? throw new ArgumentNullException(nameof(viewerId));
-        _subscription = engine.Observe(viewerId, Learn);
+        _subscription = engine.Observe(viewerId, Learn, includeHistory);
     }
 
     public void Dispose() => _subscription.Dispose();

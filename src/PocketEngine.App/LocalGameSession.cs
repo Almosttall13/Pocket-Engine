@@ -26,9 +26,11 @@ public sealed record SeatUpdate(GameView View, IReadOnlyList<GameEvent> Events, 
 public sealed class LocalGameSession : IAsyncDisposable
 {
     private readonly RulesEngine _engine;
-    private readonly EventBus _events = new();
+    private readonly EventBus _events;
     private readonly GameDriver _driver;
     private readonly int _benchLimit;
+    private readonly SeatController[] _controllers;
+    private readonly MctsOptions? _searchOptions;
     private readonly HashSet<string> _seatIds;
     private readonly List<Determinizer> _determinizers = new();
     private readonly SemaphoreSlim _commands = new(1);
@@ -41,28 +43,59 @@ public sealed class LocalGameSession : IAsyncDisposable
 
     public LocalGameSession(Ruleset ruleset, CardDatabase cards, string gameId, long seed,
         LocalSeat first, LocalSeat second, MctsOptions? searchOptions = null)
+        : this(ruleset, cards, seed, [first, second], searchOptions, new EventBus(), gameId)
     {
-        LocalSeat[] seats = [first, second];
+    }
+
+    private LocalGameSession(Ruleset ruleset, CardDatabase cards, long seed, LocalSeat[] seats,
+        MctsOptions? searchOptions, EventBus events, string? gameId, RulesEngine? restored = null)
+    {
+        _events = events;
         _seatIds = seats.Select(seat => seat.Setup.PlayerId).ToHashSet(StringComparer.Ordinal);
         _benchLimit = ruleset.Board.BenchSize;
-        _engine = new RulesEngine(ruleset, cards, _events, new Rng(seed)) { RecordActions = true };
+        _controllers = seats.Select(seat => seat.Controller).ToArray();
+        _searchOptions = searchOptions;
+        _engine = restored ?? new RulesEngine(ruleset, cards, _events, new Rng(seed)) { RecordActions = true };
         var agentRng = GameDriver.AgentRng(seed);
         var agents = seats.Select(seat => seat.Controller switch
         {
             SeatController.Human => CreateHumanAgent(seat.Setup.PlayerId),
             SeatController.Heuristic => new HeuristicAgent(seat.Setup.PlayerId, cards, agentRng).AsAsync(),
-            SeatController.Mcts => CreateSearchAgent(seat.Setup.PlayerId, cards, searchOptions).AsAsync(),
+            SeatController.Mcts => CreateSearchAgent(seat.Setup.PlayerId, cards, searchOptions, restored != null).AsAsync(),
             _ => throw new ArgumentOutOfRangeException(nameof(seat.Controller)),
         }).ToArray();
-        _engine.StartGame(gameId, seats.Select(seat => seat.Setup).ToList(), seed);
+        if (restored == null) _engine.StartGame(gameId!, seats.Select(seat => seat.Setup).ToList(), seed);
         _driver = GameDriver.WithAsyncAgents(_engine, agents);
     }
 
-    private MctsAgent CreateSearchAgent(string playerId, CardDatabase cards, MctsOptions? options)
+    private MctsAgent CreateSearchAgent(string playerId, CardDatabase cards, MctsOptions? options, bool includeHistory)
     {
-        var determinizer = new Determinizer(_engine, playerId);
+        var determinizer = new Determinizer(_engine, playerId, includeHistory);
         _determinizers.Add(determinizer);
         return new MctsAgent(playerId, cards, determinizer, options);
+    }
+
+    /// <summary>Rebuilds the recorded state and its event log before creating a fresh set of agents.</summary>
+    public static LocalGameSession Restore(Ruleset ruleset, CardDatabase cards, LocalMatchFile file)
+    {
+        var recording = file.ReadRecording();
+        var seats = recording.Players!.Select((setup, index) => new LocalSeat(setup, file.Controllers[index])).ToArray();
+        var events = new EventBus();
+        var engine = GameReplay.Begin(recording, ruleset, cards, events: events, recordActions: true).Finish();
+        return new LocalGameSession(ruleset, cards, recording.Seed, seats, file.SearchOptions, events, null, engine);
+    }
+
+    /// <summary>Captures a match at a decision boundary, including an unanswered choice.</summary>
+    public async Task<LocalMatchFile> CaptureAsync()
+    {
+        await _commands.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            return new LocalMatchFile(LocalMatchFile.CurrentVersion, _controllers.ToArray(),
+                _searchOptions, _engine.ExportRecording().ToJson());
+        }
+        finally { _commands.Release(); }
     }
 
     /// <summary>Performs one AI decision or opens a human request. No-op while awaiting a response or after the game finishes.</summary>

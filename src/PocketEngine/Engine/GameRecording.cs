@@ -118,14 +118,18 @@ public static class GameReplay
     /// naming every difference, exactly as for a load), then starts the recorded game (or loads its save) in a fresh engine. `rng` is the random-number provider to replay with
     /// (default: the engine's own, <see cref="Rng"/>); its position is set from the recording. Events go to `events` (default: a new bus).
     /// </summary>
-    public static ReplaySession Begin(RecordedGame recording, Ruleset ruleset, CardDatabase cards, IRandomProvider? rng = null, EventBus? events = null, bool verifyInvariants = false)
+    public static ReplaySession Begin(RecordedGame recording, Ruleset ruleset, CardDatabase cards, IRandomProvider? rng = null, EventBus? events = null, bool verifyInvariants = false, bool recordActions = false)
     {
         rng ??= new Rng();
         var differences = recording.Compatibility.Differences(SaveCompatibility.Of(ruleset, cards, rng));
         if (recording.SaveVersion != SaveGame.CurrentVersion) differences.Add($"save format: recorded with version {recording.SaveVersion}, this engine writes version {SaveGame.CurrentVersion}");
         if (differences.Count > 0) throw new SaveIncompatibleException(differences);
 
-        var engine = new RulesEngine(ruleset, cards, events ?? new EventBus(), rng) { VerifyInvariants = verifyInvariants };
+        var engine = new RulesEngine(ruleset, cards, events ?? new EventBus(), rng)
+        {
+            VerifyInvariants = verifyInvariants,
+            RecordActions = recordActions,
+        };
         if (recording.InitialSave != null) engine.Load(recording.InitialSave);
         else
         {
