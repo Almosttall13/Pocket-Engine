@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>PocketEngine.Simulation</RootNamespace>
+    <AssemblyName>PocketEngine.Simulation</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PocketEngine\PocketEngine.csproj" />
+  </ItemGroup>
+
+</Project>

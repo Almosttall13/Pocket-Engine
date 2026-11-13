@@ -19,6 +19,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mutate", "tools\Mutate\Muta
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PocketEngine.App", "src\PocketEngine.App\PocketEngine.App.csproj", "{018B6E00-846B-4E89-841E-C0FF5DFB2200}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{44722033-3894-4CF6-AEB3-345814A2A498}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PocketEngine.Simulation", "src\PocketEngine.Simulation\PocketEngine.Simulation.csproj", "{892EFB73-5BF2-42D2-9E62-B663C0C9C639}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -53,10 +57,15 @@ Global
 		{018B6E00-846B-4E89-841E-C0FF5DFB2200}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{018B6E00-846B-4E89-841E-C0FF5DFB2200}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{018B6E00-846B-4E89-841E-C0FF5DFB2200}.Release|Any CPU.Build.0 = Release|Any CPU
+		{892EFB73-5BF2-42D2-9E62-B663C0C9C639}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{892EFB73-5BF2-42D2-9E62-B663C0C9C639}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{892EFB73-5BF2-42D2-9E62-B663C0C9C639}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{892EFB73-5BF2-42D2-9E62-B663C0C9C639}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{FE32C543-AB0F-4C74-9ADD-E500FEEAEE67} = {EB2CFFA2-81A1-4CD6-8344-DE184CF26720}
 		{92C482EE-00B5-433B-BA5E-AE9B1A5E2309} = {EB2CFFA2-81A1-4CD6-8344-DE184CF26720}
 		{8EAC89F6-4BB1-4C88-9133-59EB95F7437B} = {EB2CFFA2-81A1-4CD6-8344-DE184CF26720}
+		{892EFB73-5BF2-42D2-9E62-B663C0C9C639} = {44722033-3894-4CF6-AEB3-345814A2A498}
 	EndGlobalSection
 EndGlobal

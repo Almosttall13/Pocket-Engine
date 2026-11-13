@@ -26,7 +26,7 @@ public sealed record SessionProgress(GameStatus Status, string? WaitingPlayerId)
 public sealed record SeatUpdate(GameView View, IReadOnlyList<GameEvent> Events, int NextEventSequence, LocalDecision? Decision);
 
 /// <summary>Owns one local match. Callers read updates between steps and answer only through the waiting human seat.</summary>
-public sealed class LocalGameSession : IAsyncDisposable
+public sealed class LocalGameSession : IMatchSession
 {
     private readonly RulesEngine _engine;
     private readonly EventBus _events;
@@ -43,12 +43,19 @@ public sealed class LocalGameSession : IAsyncDisposable
     private (ExternalAgent Agent, LocalDecision Decision)? _waiting;
     private long _requestId;
     private bool _disposed;
+    private volatile bool _aiThinking;
+
+    public bool IsAiThinking => _aiThinking;
 
     public LocalGameSession(Ruleset ruleset, CardDatabase cards, string gameId, long seed,
         LocalSeat first, LocalSeat second, MctsOptions? searchOptions = null)
         : this(ruleset, cards, seed, [first, second], searchOptions, new EventBus(), gameId)
     {
     }
+
+    /// <summary>Starts a local match with search randomness seeded from the match seed.</summary>
+    public static IMatchSession Start(Ruleset ruleset, CardDatabase cards, string gameId, long seed, LocalSeat first, LocalSeat second) =>
+        new LocalGameSession(ruleset, cards, gameId, seed, first, second, new MctsOptions { Seed = seed });
 
     private LocalGameSession(Ruleset ruleset, CardDatabase cards, long seed, LocalSeat[] seats,
         MctsOptions? searchOptions, EventBus events, string? gameId, RulesEngine? restored = null)
@@ -60,11 +67,11 @@ public sealed class LocalGameSession : IAsyncDisposable
         _searchOptions = searchOptions;
         _engine = restored ?? new RulesEngine(ruleset, cards, _events, new Rng(seed)) { RecordActions = true };
         var agentRng = GameDriver.AgentRng(seed);
-        var agents = seats.Select(seat => seat.Controller switch
+        var agents = seats.Select<LocalSeat, IAsyncAgent>(seat => seat.Controller switch
         {
             SeatController.Human => CreateHumanAgent(seat.Setup.PlayerId),
-            SeatController.Heuristic => new HeuristicAgent(seat.Setup.PlayerId, cards, agentRng).AsAsync(),
-            SeatController.Mcts => CreateSearchAgent(seat.Setup.PlayerId, cards, searchOptions, restored != null).AsAsync(),
+            SeatController.Heuristic => new ObservedAi(this, new HeuristicAgent(seat.Setup.PlayerId, cards, agentRng).AsAsync()),
+            SeatController.Mcts => new ObservedAi(this, CreateSearchAgent(seat.Setup.PlayerId, cards, searchOptions, restored != null).AsAsync()),
             _ => throw new ArgumentOutOfRangeException(nameof(seat.Controller)),
         }).ToArray();
         if (restored == null) _engine.StartGame(gameId!, seats.Select(seat => seat.Setup).ToList(), seed);
@@ -154,6 +161,27 @@ public sealed class LocalGameSession : IAsyncDisposable
         var agent = new ExternalAgent(playerId);
         agent.Requested += request => _requestSignal!.SetResult((agent, request));
         return agent;
+    }
+
+    private sealed class ObservedAi(LocalGameSession session, IAsyncAgent agent) : IAsyncAgent
+    {
+        public string PlayerId => agent.PlayerId;
+
+        public ValueTask<SetupPlacementAction> DecideSetupAsync(GameView view, CancellationToken cancellation = default) =>
+            Observe(() => agent.DecideSetupAsync(view, cancellation));
+
+        public ValueTask<SubmitChoiceAction> DecidePendingChoiceAsync(GameView view, IReadOnlyList<SubmitChoiceAction> legal,
+            CancellationToken cancellation = default) => Observe(() => agent.DecidePendingChoiceAsync(view, legal, cancellation));
+
+        public ValueTask<PlayerAction?> DecideActionAsync(GameView view, IReadOnlyList<PlayerAction> legal,
+            CancellationToken cancellation = default) => Observe(() => agent.DecideActionAsync(view, legal, cancellation));
+
+        private async ValueTask<T> Observe<T>(Func<ValueTask<T>> decide)
+        {
+            session._aiThinking = true;
+            try { return await decide().ConfigureAwait(false); }
+            finally { session._aiThinking = false; }
+        }
     }
 
     /// <summary>Returns a refusal message for an invalid response, or null once the driver has applied it.</summary>

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using PocketEngine.App;
+using PocketEngine.App.Presentation;
 using PocketEngine.Engine;
 using PocketEngine.Model;
 
@@ -11,47 +12,84 @@ internal sealed class ReplayForm : Form
     private readonly Ruleset _ruleset;
     private readonly CardDatabase _cards;
     private readonly string _viewer;
+    private readonly BattlefieldProjector _projector;
     private readonly Label _position = new() { Name = "ReplayPosition", AutoSize = true };
-    private readonly TextBox _board = new() { Name = "ReplayBoard", Dock = DockStyle.Fill, ReadOnly = true, Multiline = true, ScrollBars = ScrollBars.Vertical };
-    private readonly ListBox _history = new() { Dock = DockStyle.Fill, HorizontalScrollbar = true, IntegralHeight = false };
-    private readonly Button _next = new() { Name = "ReplayNext", Text = "&Next action", AutoSize = true };
+    private readonly ProgressBar _progress = new() { Name = "ReplayProgress", Dock = DockStyle.Fill, Height = 10 };
+    private readonly Label _outcome = new() { Name = "ReplayOutcome", AutoSize = true };
+    private readonly PlayerBoardControl _playerBoard = new("PlayerBoard", "Viewer battlefield", false);
+    private readonly PlayerBoardControl _opponentBoard = new("OpponentBoard", "Opponent battlefield", false);
+    private readonly HandControl _hand = new();
+    private readonly Label _playerSummary = new() { AutoSize = true };
+    private readonly Label _opponentSummary = new() { AutoSize = true };
+    private readonly HistoryList _history = new();
+    private readonly Button _next = new() { Name = "ReplayNext", Text = "&Step", AutoSize = true };
     private readonly Button _restart = new() { Name = "ReplayRestart", Text = "&Restart", AutoSize = true };
     private readonly Button _play = new() { Name = "ReplayPlay", Text = "&Play", AutoSize = true };
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 400 };
+    private readonly CardInspector _inspector;
     private LocalMatchReplay _replay;
     private MatchHistory _log;
     private int _verifiedPosition;
+    private bool _updatingCards;
+    private bool _failed;
 
-    public ReplayForm(RecordedGame recording, Ruleset ruleset, CardDatabase cards, string viewer)
+    public ReplayForm(RecordedGame recording, Ruleset ruleset, CardDatabase cards, string viewer, ICardArtwork? artwork = null)
     {
         _recording = recording;
         _ruleset = ruleset;
         _cards = cards;
         _viewer = viewer;
+        _inspector = new CardInspector(artwork);
+        _hand.UseArtwork(artwork);
+        _playerBoard.UseArtwork(artwork);
+        _opponentBoard.UseArtwork(artwork);
+        _projector = new BattlefieldProjector(cards, ruleset.Board.BenchSize);
         _replay = Begin();
         _log = new MatchHistory(cards);
         Text = "Match replay";
-        ClientSize = new Size(780, 590);
-        MinimumSize = new Size(520, 420);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        AutoScaleDimensions = new SizeF(96, 96);
+        ClientSize = new Size(1100, 740);
+        MinimumSize = new Size(980, 640);
         StartPosition = FormStartPosition.CenterParent;
 
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
         buttons.Controls.AddRange([_restart, _next, _play, _position]);
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(10) };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 5, Padding = new Padding(10) };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 284));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 15));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 125));
         layout.Controls.Add(buttons, 0, 0);
-        layout.Controls.Add(_board, 0, 1);
-        layout.Controls.Add(_history, 0, 2);
+        layout.SetColumnSpan(buttons, 2);
+        layout.Controls.Add(_progress, 0, 1);
+        layout.SetColumnSpan(_progress, 2);
+        layout.Controls.Add(_outcome, 0, 2);
+        layout.SetColumnSpan(_outcome, 2);
+        var boards = new BattlefieldMat();
+        boards.AddBoards(MatchForm.BoardSection("Opponent battlefield", _opponentSummary, _opponentBoard),
+            MatchForm.BoardSection("Viewer battlefield", _playerSummary, _playerBoard));
+        layout.Controls.Add(boards, 0, 3);
+        layout.Controls.Add(MatchForm.Section("Viewer hand", _hand), 0, 4);
+        layout.Controls.Add(MatchForm.Section("Match history", _history), 1, 3);
+        layout.Controls.Add(MatchForm.Section("Card details", _inspector), 1, 4);
         Controls.Add(layout);
+        foreach (var list in new BattlefieldCardList[] { _hand, _playerBoard, _opponentBoard })
+            list.SelectedIndexChanged += (_, _) =>
+            {
+                if (!_updatingCards) _inspector.ShowCard(list.Selection?.Card);
+            };
+        _hand.PreviewChanged += row => _inspector.ShowCard((row ?? _hand.Selection)?.Card);
         _next.Click += (_, _) => UpdateReplay(() => _replay.Next(), _replay.Position + 1);
         _timer.Tick += (_, _) => UpdateReplay(() => _replay.Next(), _replay.Position + 1);
         _play.Click += (_, _) => SetPlaying(!_timer.Enabled);
+        Deactivate += (_, _) => { if (_timer.Enabled) SetPlaying(false); };
         _restart.Click += (_, _) => UpdateReplay(() =>
         {
-            SetPlaying(false);
+            _timer.Stop();
             _replay = Begin();
             return _replay.Read();
         }, restart: true);
@@ -68,9 +106,18 @@ internal sealed class ReplayForm : Form
 
     private void SetPlaying(bool playing)
     {
-        _timer.Enabled = playing;
+        _timer.Enabled = playing && !_failed && !_replay.AtEnd;
+        RefreshPosition();
+    }
+
+    private void RefreshPosition()
+    {
+        bool playing = _timer.Enabled;
         _play.Text = playing ? "&Pause" : "&Play";
-        _next.Enabled = !playing && !_replay.AtEnd;
+        _next.Enabled = !playing && !_replay.AtEnd && !_failed;
+        _play.Enabled = !_replay.AtEnd && !_failed;
+        _position.Text = $"Action {_verifiedPosition} of {_replay.Count}   •   Viewing {_viewer}   •   "
+            + (_replay.AtEnd ? "End of recording" : playing ? "Playing" : "Paused");
     }
 
     private void UpdateReplay(Func<SeatUpdate> advance, int? actionNumber = null, bool restart = false)
@@ -79,6 +126,7 @@ internal sealed class ReplayForm : Form
         catch (Exception error)
         {
             Trace.TraceError("Replay failed after displaying action {0}: {1}", _verifiedPosition, error);
+            _failed = true;
             SetPlaying(false);
             _position.Text = error is ReplayDivergedException divergence
                 ? divergence.ActionIndex == _replay.Count
@@ -93,44 +141,35 @@ internal sealed class ReplayForm : Form
 
     private void ShowFrame(SeatUpdate update, bool restart = false)
     {
-        var view = update.View;
-        var lines = new List<string>
-        {
-            view.Status == GameStatus.Finished
-                ? view.IsDraw ? $"Draw ({view.WinReason})" : $"{view.WinnerId} wins ({view.WinReason})"
-                : $"Turn {view.TurnNumber}   {view.ActivePlayerId}   {view.Status}",
-        };
-        foreach (var player in view.Players.Values)
-        {
-            lines.Add("");
-            lines.Add($"{player.PlayerId}   {player.Points} points   Hand: {player.HandCount}   Deck: {player.DeckCount}");
-            lines.Add($"Active: {(player.Active is { } active ? BoardCard(active) : "—")}");
-            lines.Add($"Bench: {MatchText.Join(player.Bench.Select(BoardCard))}");
-            if (player.PlayerId == _viewer) lines.Add($"Hand: {MatchText.Join(player.Hand.Select(card => CardName(card.DefinitionKey)))}");
-        }
-        if (view.Stadium is { } stadium) lines.Add($"Stadium: {CardName(stadium.DefinitionKey)}");
+        var view = _projector.Project(update, EventCuePresentation.Empty);
+        _outcome.Text = view.Result is { } result ? MatchRenderer.Result(result) : MatchRenderer.TurnTitle(view.Turn);
 
         var log = restart ? new MatchHistory(_cards) : _log;
         int priorCount = log.Entries.Count;
         log.Add(update);
-        if (restart)
-        {
-            _log = log;
-            _history.Items.Clear();
-        }
-        foreach (string line in log.Entries.Skip(priorCount)) _history.Items.Add(line);
-        if (_history.Items.Count > 0) _history.TopIndex = _history.Items.Count - 1;
-        _board.Lines = lines.ToArray();
+        if (restart) _log = log;
+        _history.ShowRows(log.Rows.Skip(priorCount), reset: restart);
+        ShowCards(view);
         _verifiedPosition = _replay.Position;
-        _position.Text = $"Action {_verifiedPosition} of {_replay.Count}   •   Viewing {_viewer}"
-            + (_replay.AtEnd ? "   •   End of recording" : "");
-        if (_replay.AtEnd) SetPlaying(false);
-        _next.Enabled = !_timer.Enabled && !_replay.AtEnd;
-        _play.Enabled = !_replay.AtEnd;
+        _failed = false;
+        _progress.Maximum = Math.Max(1, _replay.Count);
+        _progress.Value = _verifiedPosition;
+        SetPlaying(_timer.Enabled);
         if (_replay.AtEnd) _restart.Select();
     }
 
-    private string CardName(string key) => _cards.Get(key).Name;
-    private string BoardCard(CardView card) =>
-        $"{CardName(card.DefinitionKey)} ({card.Damage} damage, Energy: {MatchText.Join(card.AttachedEnergy)}, Status: {MatchText.Join(card.StatusConditions)})";
+    private void ShowCards(BattlefieldPresentation view)
+    {
+        _updatingCards = true;
+        try
+        {
+            _playerSummary.Text = MatchForm.BoardSummary(view.Player);
+            _opponentSummary.Text = MatchForm.BoardSummary(view.Opponent);
+            _playerBoard.ShowBoard(view.Player, view.Stadium, _ => null);
+            _opponentBoard.ShowBoard(view.Opponent, null, _ => null);
+            _hand.ShowHand(view.Hand, _ => null);
+        }
+        finally { _updatingCards = false; }
+        _inspector.ShowCard(null);
+    }
 }

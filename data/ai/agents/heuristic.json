@@ -1,0 +1,1 @@
+{ "id": "heuristic", "kind": "heuristic", "description": "HeuristicAgent: the fixed priority list. The baseline a stronger player is measured against." }

@@ -86,7 +86,8 @@ public sealed record AllCardinality : Cardinality;
 /// <summary>The chooser picks a sub-multiset; Max == int.MaxValue means "any number" (§7.1).</summary>
 public sealed record PlayerChoiceCardinality(int Min, int Max) : Cardinality;
 /// <summary>An allocation of Total units across candidates (§7.1). Exact (default) requires the whole Total be spent if capacity allows.</summary>
-public sealed record DistributeCardinality(int Total, int? PerTargetMax = null, bool Exact = true) : Cardinality;
+/// <summary>`DistinctTypes`: the candidates are "assign:&lt;Pokemon&gt;:&lt;type&gt;" pairs (<see cref="CandidateIds.EnergyAssign"/>) and no two chosen pairs may name the same Energy type (Professor Sada: "3 different types of Energy").</summary>
+public sealed record DistributeCardinality(int Total, int? PerTargetMax = null, bool Exact = true, bool DistinctTypes = false) : Cardinality;
 
 public static class SelectionModes
 {

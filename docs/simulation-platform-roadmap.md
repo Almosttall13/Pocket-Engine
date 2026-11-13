@@ -51,15 +51,15 @@ This work stays inside the existing contracts: the engine is the only authority 
 
 Sizes: **S** under half a day, **M** about a day, **L** several days. Each phase is one pull request (see "Delivery").
 
-### Phase 0: Baseline and measurement protocol (S-M)
+### Phase 0: Baseline and measurement protocol (S-M) - **done** (see `simulation-baselines.md`)
 
-- Reproduce the current numbers on this checkout with fixed seeds and record them (agent settings, seeds, games, score, interval, wall time) in `docs/sim/baselines.md` so every later claim is relative to a committed baseline.
+- Reproduce the current numbers on this checkout with fixed seeds and record them (agent settings, seeds, games, score, interval, wall time) in `docs/simulation-baselines.md` so every later claim is relative to a committed baseline.
 - Add the missing **matchup coverage** to `MctsArena` in a backwards-compatible way (an explicit matchup list; the old seed-derived pairing stays the default so existing tests and numbers do not move).
 - Write the **measurement protocol** into the doc: pair design, minimum games per claim, interval reporting, what counts as an improvement.
 
-**Exit:** a committed baseline table; a one-command reproduction; the pairing finding verified by a test.
+**Exit:** a committed baseline table; a one-command reproduction; the pairing finding verified by a test. *Met: `arena --matchups all`, `ArenaMatchupTests`, `docs/simulation-baselines.md`. Baselines were measured on 1 core with 72-100 games per run, so the search-player numbers are exploratory (±11 points); Phase 1 makes the 400-game version cheap to run.*
 
-### Phase 1: Simulation platform (L)
+### Phase 1: Simulation platform (L) - in progress (steps 1-3 of 4 built: project, agent specs, schedules and seeds; runs with records, manifest and resume; reports with ratings; the sequential comparison; `tournament agents|plan|run|resume|status|report|compare`; see `simulation-platform.md`)
 
 A new library **`src/PocketEngine.Simulation`** (references the engine; the engine does not reference it), mirroring the `App` / `Client` split. `MctsArena` stays as a thin wrapper so existing callers and tests keep working. See decision 1.
 
@@ -132,7 +132,7 @@ Order matters: each step is measured against the Phase 0 baseline with Phase 1's
 ## Exit criteria
 
 1. [ ] `tools/ci.sh` is green on Linux and Windows; goldens byte-identical.
-2. [ ] Baselines for the current agents are committed and reproducible.
+2. [x] Baselines for the current agents are committed and reproducible (Phase 0).
 3. [ ] A full deck round robin runs, resumes and reproduces on any thread count.
 4. [ ] Search telemetry is available per decision and documented.
 5. [ ] Priors, expanded enumeration and the new evaluator each have a measured before/after table; each is either the default (bar met) or documented as not adopted.

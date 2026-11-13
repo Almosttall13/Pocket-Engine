@@ -9,38 +9,54 @@ namespace PocketEngine.Client.Tests;
 
 internal static partial class MatchWindowChecks
 {
-    private static void CheckCompleteMatches(CardDatabase cards, DeckList[] decks)
+    private static void CheckCompleteMatches(CardDatabase cards, DeckList[] decks, BattlefieldProfile? profile = null)
     {
         foreach (var opponent in Enum.GetValues<SeatController>())
         {
+            if (profile?.Mode is { } selected && opponent != selected) continue;
             Console.WriteLine($"# match window full workflow: {opponent}");
             var rules = Ruleset.LoadFromFile(Path.Combine("data", "rulesets", "pocket-v2.json"));
             // The released hot-seat fixture reaches an out-of-turn promotion. Shorten the AI fixtures to bound search time.
-            if (opponent != SeatController.Human) rules.Turn.MaxTurns = 4;
+            if (profile == null && opponent != SeatController.Human) rules.Turn.MaxTurns = 4;
             long seed = opponent == SeatController.Human ? 1122 : WorkflowSeed;
             var controller = new MatchController(cards, rules, () => seed);
+            long rendering = 0;
+            if (profile != null)
+            {
+                controller.ViewChanged += () => rendering = System.Diagnostics.Stopwatch.GetTimestamp();
+                controller.ProfileTiming = profile.ReportSlowWork;
+            }
+            using var artwork = profile == null ? null : new LocalCardArtwork(Path.Combine("data", "images"));
+            var timer = System.Diagnostics.Stopwatch.StartNew();
             string path = Path.Combine(Path.GetTempPath(), $"pocket-engine-{Guid.NewGuid():N}.pocketmatch");
             bool cancelSave = true;
             try
             {
                 RunWindow(cards, rules, decks, form =>
                 {
-                    var final = PlayToEnd(form, controller, cards, opponent, seed, path, () => cancelSave = false);
-                    SaveThroughWindow(form, controller, path);
+                    if (profile != null) controller.ViewChanged += () => profile.ReportSlowWork(rendering,
+                        $"rendering {controller.Presentation?.Decision?.Choice?.Kind.ToString() ?? "the match view"}");
+                    GameView final;
+                    using (profile?.Measure($"{opponent}: play through completion and resume a checkpoint"))
+                        final = PlayToEnd(form, controller, cards, opponent, seed, path, () => cancelSave = false, profile);
+                    using (profile?.Measure($"{opponent}: save the completed match"))
+                        SaveThroughWindow(form, controller, path);
                     var file = LocalMatchFile.ReadAsync(path);
                     WaitForTask(file, "reading the completed match file");
                     Require(file.Result.Controllers.SequenceEqual([SeatController.Human, opponent]),
                         $"the completed match retained its Human vs {opponent} controller settings");
-                    VerifyReplayWindow(form, controller, final);
-                }, () => path, () => true, controller, _ => cancelSave ? null : path);
+                    using (profile?.Measure($"{opponent}: replay the completed match"))
+                        VerifyReplayWindow(form, controller, final, fromResult: opponent == SeatController.Human, paced: profile != null);
+                }, () => path, () => true, controller, _ => cancelSave ? null : path, artwork: artwork);
             }
             finally { File.Delete(path); }
             Console.WriteLine($"ok - match window completes, saves, resumes, and replays Human vs {opponent}");
+            if (profile != null) Console.WriteLine($"# {opponent} full workflow elapsed {timer.Elapsed.TotalSeconds:F2} s");
         }
     }
 
     private static GameView PlayToEnd(MatchForm form, MatchController controller, CardDatabase cards, SeatController opponent,
-        long seed, string path, Action allowSave)
+        long seed, string path, Action allowSave, BattlefieldProfile? profile)
     {
         string mode = opponent switch
         {
@@ -62,6 +78,7 @@ internal static partial class MatchWindowChecks
         bool sawTurnHandoff = false;
         bool sawOutOfTurnHandoff = false;
         string? previousViewer = null;
+        if (profile != null) profile.Activity = "opening the match";
         Find<Button>(form, "NewMatch").PerformClick();
         for (int step = 0; step < 400; step++)
         {
@@ -76,6 +93,8 @@ internal static partial class MatchWindowChecks
                     Require(sawTurnHandoff && sawOutOfTurnHandoff, "hot-seat covers turn changes and a choice outside its chooser's turn");
                 string result = view.IsDraw ? "Draw" : $"{view.WinnerId} wins";
                 Require(Find<Label>(form, "MatchTurn").Text.Contains(result), "the final result appears on the match board");
+                Require(Find<Label>(form, "MatchResult").Text.Contains(result) && Find<Button>(form, "ReplayFinishedMatch").Enabled,
+                    "the result is readable and offers replay without opening a file");
                 return view;
             }
 
@@ -97,6 +116,7 @@ internal static partial class MatchWindowChecks
             };
             if (!saved && checkpoint)
             {
+                if (profile != null) profile.Activity = $"checkpoint at decision {step + 1}";
                 CheckSaveResume(form, controller, view, decision, path, allowSave);
                 update = controller.Update!;
                 view = update.View;
@@ -105,6 +125,8 @@ internal static partial class MatchWindowChecks
             }
 
             var player = players[viewer];
+            if (profile != null) profile.Activity = $"preparing {decision.Request.Kind} decision {step + 1}";
+            long preparing = System.Diagnostics.Stopwatch.GetTimestamp();
             if (opponent == SeatController.Heuristic && decision.Request.Kind == DecisionKind.Setup)
                 CheckOpeningRefusal(form, controller, decision);
             PlayerAction action;
@@ -123,9 +145,13 @@ internal static partial class MatchWindowChecks
                     _ => player.DecideAction(view, decision.Request.Legal) ?? new EndTurnAction(viewer),
                 };
             }
-            EnterMatchDecision(form, view, action);
+            EnterMatchDecision(form, view, decision, action);
+            profile?.ReportSlowWork(preparing, "preparing fixture input");
             Require(submit.Enabled, $"{mode} can submit {action.GetType().Name} at step {step + 1}");
+            if (profile != null) profile.Activity = $"submitting {action.GetType().Name} at decision {step + 1}";
+            long submitting = System.Diagnostics.Stopwatch.GetTimestamp();
             submit.PerformClick();
+            profile?.ReportSlowWork(submitting, "submit button handler");
             WaitForMatch(form, controller, $"{mode} to accept {action.GetType().Name}");
             Require(controller.DecisionRefusal == null, $"{mode} refused {action.GetType().Name}: {controller.DecisionRefusal}");
         }
@@ -149,7 +175,7 @@ internal static partial class MatchWindowChecks
         Require(!feedback.Visible && submit.Enabled, "correcting the visible Bench selection clears the refusal");
     }
 
-    private static void EnterMatchDecision(MatchForm form, GameView view, PlayerAction action)
+    private static void EnterMatchDecision(MatchForm form, GameView view, LocalDecision decision, PlayerAction action)
     {
         if (action is SetupPlacementAction setup)
         {
@@ -165,7 +191,8 @@ internal static partial class MatchWindowChecks
         else
         {
             var actions = Find<ListBox>(form, "LegalActions");
-            actions.SelectedIndex = Array.FindIndex(actions.Items.Cast<DecisionPanel.ActionRow>().ToArray(), row => row.Action == action);
+            int index = decision.Request.Legal.ToList().FindIndex(offered => offered == action);
+            actions.SelectedIndex = Array.FindIndex(actions.Items.Cast<DecisionPanel.ActionRow>().ToArray(), row => row.Action.Index == index);
         }
     }
 
@@ -187,7 +214,7 @@ internal static partial class MatchWindowChecks
         string path, Action allowSave)
     {
         var history = Find<ListBox>(form, "History");
-        var savedHistory = history.Items.Cast<string>().ToArray();
+        var savedHistory = history.Items.Cast<object>().Select(row => row.ToString()).ToArray();
         Find<Button>(form, "SaveMatch").PerformClick();
         Require(!File.Exists(path) && ReferenceEquals(controller.Update?.Decision, decision), "canceling Save leaves the decision available");
         allowSave();
@@ -195,9 +222,12 @@ internal static partial class MatchWindowChecks
         Find<Button>(form, "ResumeMatch").PerformClick();
         WaitForMatch(form, controller, "resuming the checkpoint");
         var restored = RevealWaitingSeat(form, controller);
-        Require(JsonSerializer.Serialize(restored.View, ActionJson.Options) == JsonSerializer.Serialize(view, ActionJson.Options)
-            && restored.Decision?.Request.Kind == decision.Request.Kind, "resume restores the checkpoint and its outstanding decision");
-        Require(savedHistory.Length > 0 && history.Items.Cast<string>().SequenceEqual(savedHistory),
+        var sameView = Task.Run(() => JsonSerializer.Serialize(restored.View, ActionJson.Options)
+            == JsonSerializer.Serialize(view, ActionJson.Options));
+        WaitForTask(sameView, "comparing the live and restored snapshots");
+        Require(sameView.Result && restored.Decision?.Request.Kind == decision.Request.Kind,
+            "resume restores the checkpoint and its outstanding decision");
+        Require(savedHistory.Length > 0 && history.Items.Cast<object>().Select(row => row.ToString()).SequenceEqual(savedHistory),
             "resume restores the visible seat's history");
         if (view.PendingChoice != null)
             Require(form.Controls.Find("ChoiceEditor", true).Length == 1, "the restored private choice is answerable in the match window");
@@ -224,7 +254,7 @@ internal static partial class MatchWindowChecks
             + $" | next seat {controller.NextViewer ?? "none"} | request {controller.Update?.Decision?.Request.Kind}";
     }
 
-    private static void VerifyReplayWindow(MatchForm form, MatchController controller, GameView final)
+    private static void VerifyReplayWindow(MatchForm form, MatchController controller, GameView final, bool fromResult, bool paced)
     {
         bool verified = false;
         Exception? error = null;
@@ -237,24 +267,35 @@ internal static partial class MatchWindowChecks
             {
                 var next = Find<Button>(replay, "ReplayNext");
                 var position = Find<Label>(replay, "ReplayPosition");
-                var board = Find<TextBox>(replay, "ReplayBoard");
-                string firstFrame = board.Text;
+                var hand = Find<HandControl>(replay, "Hand");
+                string[] firstFrame = hand.Items.Cast<CardRow>().Select(row => row.Card!.InstanceId).ToArray();
                 next.PerformClick();
                 Require(position.Text.StartsWith("Action 1 of "), "Next steps through one recorded action");
+                Require(Find<ProgressBar>(replay, "ReplayProgress").Value == 1 && position.Text.Contains("Paused"),
+                    "a manual step advances the progress bar while playback remains paused");
                 Find<Button>(replay, "ReplayRestart").PerformClick();
-                Require(position.Text.StartsWith("Action 0 of ") && board.Text == firstFrame, "Restart restores the first frame");
-                for (int step = 0; next.Enabled && step < 400; step++) next.PerformClick();
+                Require(position.Text.StartsWith("Action 0 of ")
+                    && hand.Items.Cast<CardRow>().Select(row => row.Card!.InstanceId).SequenceEqual(firstFrame), "Restart restores the first frame");
+                for (int step = 0; next.Enabled && step < 400; step++)
+                {
+                    next.PerformClick();
+                    Application.DoEvents();
+                    if (paced) Thread.Sleep(5);
+                }
                 string outcome = final.IsDraw ? "Draw" : $"{final.WinnerId} wins";
-                Require(position.Text.Contains("End of recording") && board.Lines[0].Contains(outcome)
-                    && board.Lines[0].Contains(final.WinReason!.Value.ToString()), "replay reaches the live outcome");
-                Require(board.Lines.Count(line => line.StartsWith("Hand: ")) == 1, "the replay shows only one seat's private hand");
+                Require(position.Text.Contains("End of recording") && Find<Label>(replay, "ReplayOutcome").Text.Contains(outcome),
+                    "replay reaches the live outcome");
+                string viewer = fromResult ? final.ViewerId! : "Player 1";
+                Require(final.ViewerId == viewer && hand.Items.Cast<CardRow>().Select(row => row.Card!.InstanceId)
+                    .SequenceEqual(final.Player(viewer).Hand.Select(card => card.InstanceId)),
+                    "the visual replay hand matches only the viewer's live hand");
                 verified = true;
             }
             catch (Exception failure) { error = failure; }
             finally { replay.Close(); }
         };
         timer.Start();
-        Find<Button>(form, "OpenReplay").PerformClick();
+        Find<Button>(form, fromResult ? "ReplayFinishedMatch" : "OpenReplay").PerformClick();
         WaitForMatch(form, controller, "replaying the completed match");
         if (error != null) throw new InvalidOperationException("Completed match replay failed.", error);
         Require(verified && controller.Update?.View == final, $"replay opens and leaves the finished live match available. {controller.Message}");
