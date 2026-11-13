@@ -1,69 +1,88 @@
+using PocketEngine.App.Presentation;
 using PocketEngine.Model;
 
 namespace PocketEngine.Client;
 
-internal sealed record CardRow(string Label, string? Key = null, CardView? Card = null)
+internal sealed record CardRow(string Label, CardPresentation? Card = null, int? BenchNumber = null, bool IsSlot = false,
+    bool IsNextBench = false, bool IsDetail = false, string? Cue = null)
 {
     public override string ToString() => Label;
 }
 
-/// <summary>Projects the current seat's view into display rows without owning controls or session state.</summary>
-internal sealed class MatchRenderer(MatchText text, int benchSize)
+/// <summary>Formats platform-neutral presentation data for the current list-based controls.</summary>
+internal static class MatchRenderer
 {
-    public static string Turn(GameView view, long seed) => $"Viewing {view.ViewerId}  •  " + (view.Status switch
+    public static string Turn(BattlefieldPresentation match, long seed) => $"Viewing {match.ViewerId}  •  " + (match.Turn.Status switch
     {
-        GameStatus.Setup => $"Opening placement  •  First turn: {view.TurnOrder[0]}  •  Seed {seed}",
-        GameStatus.Finished => $"{(view.IsDraw ? "Draw" : $"{view.WinnerId} wins")}  •  {view.WinReason}  •  Turn {view.TurnNumber}  •  Seed {seed}",
-        _ => $"Turn {view.TurnNumber}  •  {view.ActivePlayerId}  •  {view.Phase}  •  Seed {seed}",
+        GameStatus.Setup => $"Opening placement  •  First turn: {match.Turn.FirstPlayerId}  •  Seed {seed}",
+        GameStatus.Finished => $"{(match.Result!.IsDraw ? "Draw" : $"{match.Result.WinnerId} wins")}  •  {match.Result.Reason}  •  Turn {match.Turn.Number}  •  Seed {seed}",
+        _ => $"Turn {match.Turn.Number}  •  {match.Turn.ActivePlayerId}  •  {match.Turn.Phase}  •  Seed {seed}",
     });
 
-    public CardRow[] Hand(GameView view) => view.Player(view.ViewerId!).Hand
-        .Select(card => new CardRow(text.Name(card.DefinitionKey), card.DefinitionKey, card)).ToArray();
+    public static string TurnTitle(TurnPresentation turn) => turn.Status == GameStatus.Setup
+        ? "Opening placement"
+        : $"Turn {turn.Number} · {turn.ActivePlayerId} · {turn.Phase}";
 
-    public string Inspect(CardRow row) => row.Key is { } key ? text.Describe(key, row.Card) : "";
+    public static string Result(ResultPresentation result) =>
+        (result.IsDraw ? "Draw" : $"{result.WinnerId} wins") + " · " + (result.Reason switch
+        {
+            nameof(WinReason.Points) => "Points goal reached",
+            nameof(WinReason.NoPokemonToPromote) => "No Pokémon available to promote",
+            nameof(WinReason.DeckEmpty) => "Deck empty",
+            nameof(WinReason.TurnLimit) => "Turn limit reached",
+            _ => result.Reason ?? "Match complete",
+        });
 
-    public CardRow[] Board(GameView view, PlayerView player)
+    public static CardRow[] Hand(HandPresentation hand) => hand.Cards.Select(card => new CardRow(card.Name, card)).ToArray();
+
+    public static CardRow[] Board(PlayerBoardPresentation player, StadiumPresentation? stadium = null)
     {
         var rows = new List<CardRow>
         {
             new($"{player.PlayerId}  •  {player.Points} points"),
             new($"Hand {player.HandCount}  •  Deck {player.DeckCount}"),
-            new($"Energy Zone: {player.NextEnergy?.ToString() ?? "—"}  •  Queue: {MatchText.Join(player.QueuedEnergy)}"),
+            new($"Energy Zone: {player.EnergyZone.Next ?? "—"}  •  Queue: {Join(player.EnergyZone.Queue)}"),
         };
-        foreach (var effect in player.StandingEffects) rows.Add(new CardRow(MatchText.Effect(effect)));
-        if (view.Stadium is { } stadium && player.PlayerId == view.ViewerId)
+        foreach (string effect in player.StandingEffects) rows.Add(new CardRow(effect));
+        if (stadium != null)
         {
-            rows.Add(new CardRow($"Stadium: {text.Name(stadium.DefinitionKey)} ({stadium.OwnerId})", stadium.DefinitionKey));
-            var used = stadium.AbilityUsedOnTurn.Where(entry => entry.Value == view.TurnNumber).Select(entry => entry.Key).ToArray();
-            if (used.Length > 0) rows.Add(new CardRow($"    Ability used this turn: {MatchText.Join(used)}", stadium.DefinitionKey));
+            rows.Add(new CardRow($"Stadium: {stadium.Card.Name} ({stadium.OwnerId})", stadium.Card));
+            if (!stadium.AbilitiesUsed.IsEmpty)
+                rows.Add(new CardRow($"    Ability used this turn: {Join(stadium.AbilitiesUsed)}", stadium.Card));
         }
-        if (view.Status == GameStatus.Setup && player.PlayerId != view.ViewerId)
+        if (player.OpeningHidden)
             rows.Add(new CardRow(player.SetupReady ? "Opening board is face down" : "Waiting for opening placement"));
         else
         {
-            AddBoardCard("Active", player.Active);
-            for (int i = 0; i < benchSize; i++)
-                AddBoardCard($"Bench {i + 1}", player.Bench.ElementAtOrDefault(i));
+            int? nextBench = player.Bench.FirstOrDefault(slot => slot.Pokemon == null)?.BenchNumber;
+            AddSlot(player.Active);
+            foreach (var slot in player.Bench) AddSlot(slot, nextBench != null && slot.BenchNumber == nextBench);
         }
-        rows.Add(new CardRow($"Energy discard: {MatchText.Join(player.EnergyDiscard)}"));
-        rows.Add(new CardRow($"Card discard ({player.Discard.Count})"));
-        foreach (var card in player.Discard) rows.Add(new CardRow($"    {text.Name(card.DefinitionKey)}", card.DefinitionKey, card));
+        rows.Add(new CardRow($"Energy discard: {Join(player.EnergyZone.Discard)}"));
+        rows.Add(new CardRow($"Card discard ({player.Discard.Length})"));
+        foreach (var card in player.Discard) rows.Add(new CardRow($"    {card.Name}", card));
         return rows.ToArray();
 
-        void AddBoardCard(string slot, CardView? card)
+        void AddSlot(PokemonSlotPresentation slot, bool isNextBench = false)
         {
-            if (card == null)
+            string label = slot.BenchNumber is { } number ? $"Bench {number}" : "Active";
+            if (slot.Pokemon is not { } card)
             {
-                rows.Add(new CardRow($"{slot}: —"));
+                rows.Add(new CardRow($"{label}: —", BenchNumber: slot.BenchNumber, IsSlot: true, IsNextBench: isNextBench));
                 return;
             }
             string hp = card.MaxHp is int max ? $"  •  HP {Math.Max(0, max - card.Damage)}/{max}" : "";
-            rows.Add(new CardRow($"{slot}: {text.Name(card.DefinitionKey)}{hp}", card.DefinitionKey, card));
-            rows.Add(new CardRow($"    Damage {card.Damage}  •  Energy {MatchText.Join(card.AttachedEnergy)}", card.DefinitionKey, card));
-            if (card.StatusConditions.Count > 0 || card.AttachedTools.Count > 0)
-                rows.Add(new CardRow($"    Status {MatchText.Join(card.StatusConditions)}  •  Tools {MatchText.Join(card.AttachedTools.Select(text.Name))}", card.DefinitionKey, card));
-            foreach (var effect in card.StandingEffects)
-                rows.Add(new CardRow($"    {MatchText.Effect(effect)}", card.DefinitionKey, card));
+            rows.Add(new CardRow($"{label}: {card.Name}{hp}", card, slot.BenchNumber, IsSlot: true));
+            rows.Add(new CardRow($"    Damage {card.Damage}  •  Energy {Join(card.AttachedEnergy)}", card, IsDetail: true));
+            if (!card.StatusConditions.IsEmpty || !card.AttachedTools.IsEmpty)
+                rows.Add(new CardRow($"    Status {Join(card.StatusConditions)}  •  Tools {Join(card.AttachedTools)}", card, IsDetail: true));
+            foreach (string effect in card.StandingEffects) rows.Add(new CardRow($"    {effect}", card, IsDetail: true));
         }
+    }
+
+    public static string Join(IEnumerable<string> items)
+    {
+        string result = string.Join(", ", items);
+        return result.Length == 0 ? "—" : result;
     }
 }

@@ -1,0 +1,109 @@
+using PocketEngine.Actions;
+using PocketEngine.Ai;
+using PocketEngine.App;
+using PocketEngine.App.Presentation;
+using PocketEngine.Events;
+using PocketEngine.Model;
+using PocketEngine.Targeting;
+
+namespace PocketEngine.Tests;
+
+public static class BattlefieldPresentationTests
+{
+    public static IEnumerable<(string Name, Action Body)> All()
+    {
+        yield return ("Battlefield presentation: projects board, hand, inspection, and projected events from supplied data", () =>
+        {
+            var (projector, view, active, drawn) = Fixture();
+            var events = new EventBus();
+            events.Emit(CardDrawn.Of("A", drawn.InstanceId));
+            var displayed = projector.Project(new SeatUpdate(view, events.GetLogFor("A"), events.Count, null));
+            Check.Eq(active.InstanceId, displayed.Player.Active.Pokemon!.InstanceId);
+            Check.Eq<int?>(100, displayed.Player.Active.Pokemon!.MaxHp);
+            Check.True(displayed.Player.Active.Pokemon!.Description.Contains("HP 70/100"));
+            Check.Seq(["Fire"], displayed.Player.EnergyZone.Queue);
+            Check.Seq(["Poisoned"], displayed.Player.Active.Pokemon!.StatusConditions);
+            Check.Seq(["Attack damage +10"], displayed.Player.Active.Pokemon!.StandingEffects);
+            Check.Eq(3, displayed.Player.Bench.Length);
+            Check.Eq(drawn.DefinitionKey, displayed.Hand.Cards.Single().ArtworkKey);
+            Check.Eq(4, displayed.Opponent.HandCount);
+            Check.Eq("A drew Sample.", displayed.Events.History.Single());
+            var redacted = view with
+            {
+                ViewerId = "B",
+                Players = new Dictionary<string, PlayerView> { ["A"] = view.Player("A") with { Hand = [] }, ["B"] = view.Player("B") },
+            };
+            var other = projector.Project(new SeatUpdate(redacted, events.GetLogFor("B"), events.Count, null));
+            Check.True(other.Hand.Cards.IsEmpty);
+            Check.Eq("A drew a card.", other.Events.History.Single());
+        });
+
+        yield return ("Battlefield presentation: rejects full-table views and hides requests from other seats", () =>
+        {
+            var (projector, view, _, drawn) = Fixture();
+            Check.Throws<ArgumentException>(() => projector.Project(new SeatUpdate(view with { ViewerId = null }, [], 0, null)));
+            Check.Throws<ArgumentException>(() => projector.Project(new SeatUpdate(view with { ViewerId = "B" }, [], 0, null)));
+            var pending = new PendingChoiceView("B", "choice-1", ChoiceKind.Select, "Private choice", [drawn.InstanceId], 1, 1,
+                [new(CandidateIds.Card(drawn.InstanceId))], new PlayerChoiceCardinality(1, 1));
+            var current = view with { PendingChoice = pending };
+            var wrongSeat = new LocalDecision(7, new DecisionRequest(DecisionKind.PendingChoice, current, []));
+            var displayed = projector.Project(new SeatUpdate(current, [], 0, wrongSeat));
+            Check.True(displayed.Decision == null);
+            Check.True(projector.ProjectChoice(current) == null);
+        });
+
+        yield return ("Battlefield presentation: keeps the original action index and choice identifiers", () =>
+        {
+            var (projector, view, _, drawn) = Fixture();
+            var offered = new LocalDecision(3, new DecisionRequest(DecisionKind.Action, view,
+                [new EndTurnAction("B"), new PlayBasicPokemonAction("A", drawn.InstanceId)]));
+            var action = projector.Project(new SeatUpdate(view, [], 0, offered)).Decision!.Actions.Single();
+            Check.Eq(1, action.Index);
+            Check.Eq(drawn.InstanceId, action.HandCardId);
+            var id = CandidateIds.Pokemon("active");
+            var allocation = new DistributeCardinality(3, 2);
+            var pending = new PendingChoiceView("A", "choice-2", ChoiceKind.Distribute, null, ["active"], 0, 0, [new(id)], allocation);
+            var current = view with { PendingChoice = pending };
+            var choice = new LocalDecision(4, new DecisionRequest(DecisionKind.PendingChoice, current, []));
+            var displayed = projector.Project(new SeatUpdate(current, [], 0, choice)).Decision!.Choice!;
+            Check.Eq("choice-2", displayed.ContextId);
+            Check.Eq(id, displayed.Candidates.Single().Id);
+            Check.Eq("active", displayed.Candidates.Single().CardId);
+            Check.Eq(2, displayed.Candidates.Single().Limit);
+            Check.Eq(allocation, displayed.Allocation);
+        });
+
+        yield return ("Battlefield presentation: offers attack costs and targets from the supplied request", () =>
+        {
+            var (projector, view, active, drawn) = Fixture();
+            var offered = new LocalDecision(9, new DecisionRequest(DecisionKind.Action, view,
+                [new AttackAction("A", "sample-hit"), new EvolvePokemonAction("A", active.InstanceId, drawn.InstanceId)]));
+            var actions = projector.Project(new SeatUpdate(view, [], 0, offered)).Decision!.Actions;
+            Check.Eq(2, actions.Length, "an attack present in the definition does not add an action to the request");
+            Check.Eq(active.InstanceId, actions[0].SourceCardId);
+            Check.Eq("fire, colorless", actions[0].EnergyCost);
+            Check.Eq(active.InstanceId, actions[1].TargetCardId);
+            Check.Eq(drawn.InstanceId, actions[1].HandCardId);
+        });
+    }
+
+    private static (BattlefieldProjector, GameView, CardView, CardView) Fixture()
+    {
+        var cards = new CardDatabase().Add(World.Mon("Sample", "fire", 90,
+            [new AttackDefinition { Id = "sample-hit", Cost = ["fire", "colorless"] }, new AttackDefinition { Id = "other" }]));
+        string key = World.K("Sample");
+        var active = new CardView("active", key, "A", 30, [EnergyType.Fire], [], [StatusCondition.Poisoned], [])
+        {
+            MaxHp = 100, StandingEffects = [new("Attack damage", 10, null)],
+        };
+        var drawn = new CardView("drawn", key, "A", 0, [], [], [], []);
+        var view = new GameView("presentation", "A", GameStatus.InProgress, TurnPhase.Action, 3, "A", null, null, ["A", "B"], null,
+            new Dictionary<string, PlayerView>
+            {
+                ["A"] = new PlayerView("A", [EnergyType.Fire], 1, active, [], [drawn], 1, 16, [], [], null, true, [])
+                    { QueuedEnergy = [EnergyType.Fire] },
+                ["B"] = new("B", [EnergyType.Water], 0, null, [], [], 4, 15, [], [], null, true, []),
+            }, null);
+        return (new BattlefieldProjector(cards, 3), view, active, drawn);
+    }
+}

@@ -35,6 +35,12 @@ public static class Multisets
             var match = cands.Where(c => c.Id == id).ToList();
             if (match.Count == 0 || count > Capacity(match[0], effective)) return null;
         }
+        if (effective.DistinctTypes)
+        {
+            var seen = new HashSet<string>();
+            foreach (var id in merged.Keys)
+                if (!CandidateIds.TryEnergyAssign(id, out _, out var type) || !seen.Add(type)) return null;
+        }
         int total = merged.Values.Sum();
         if (total > effective.Total || (effective.Exact && total != effective.Total)) return null;
         return InCandidateOrder(cands, merged);

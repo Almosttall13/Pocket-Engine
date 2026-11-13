@@ -1,0 +1,139 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using PocketEngine.Ai.Mcts;
+using PocketEngine.Model;
+
+namespace PocketEngine.Simulation;
+
+public enum AgentKind { Heuristic, Uniform, Mcts }
+
+/// <summary>The rollout policy of a search agent, as a spec writes it (`heuristic` or `uniform`).</summary>
+public enum RolloutKind { Heuristic, Uniform }
+
+/// <summary>
+/// The settings of a search agent. Only what decides how it plays and can be repeated exactly: threads (1) and a wall-clock budget (not reproducible) are deliberately not here.
+/// Every field has the arena's default, so a spec that says nothing plays like `arena --challenger mcts`.
+/// </summary>
+public sealed record MctsSpec
+{
+    public int Iterations { get; init; } = 200;
+    public int Determinizations { get; init; } = 8;
+    public int Depth { get; init; } = 40;
+    public RolloutKind Rollout { get; init; } = RolloutKind.Heuristic;
+    public double Exploration { get; init; } = 1.0;
+}
+
+/// <summary>
+/// A named, reproducible description of who plays: `heuristic`, `uniform` or a search player with fixed settings. A result names the spec that produced it, and `BehaviorHash` says whether two specs
+/// play the same (the id and the description are not part of it), so a run can refuse to continue under a changed agent. Specs live as JSON in `data/ai/agents/`, one per file, named after the id.
+/// </summary>
+public sealed record AgentSpec
+{
+    public string Id { get; init; } = "";
+    public AgentKind Kind { get; init; }
+    public string? Description { get; init; }
+    public MctsSpec? Mcts { get; init; }
+
+    private static readonly JsonSerializerOptions ReadOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = false,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
+    };
+
+    private static readonly JsonSerializerOptions CanonicalOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
+    };
+
+    /// <summary>Ids are used in file names and in matchup ids (`a|b|deck|deck`), so they are lower-case words, digits, dots, dashes and underscores.</summary>
+    public static bool IsValidId(string id) =>
+        id.Length is > 0 and <= 64 && id.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '.' or '-' or '_') && id[0] is (>= 'a' and <= 'z') or (>= '0' and <= '9');
+
+    /// <summary>Reads one spec. Strict: an unknown member, an unknown kind or rollout, a `mcts` block on a kind that does not search, a missing one on a search player, or an out-of-range setting is an error naming `source`.</summary>
+    public static AgentSpec Parse(string json, string source)
+    {
+        AgentSpec spec;
+        try { spec = JsonSerializer.Deserialize<AgentSpec>(json, ReadOptions) ?? throw new InvalidDataException("empty"); }
+        catch (Exception e) when (e is JsonException or InvalidDataException) { throw new InvalidDataException($"Agent spec {source}: {e.Message}", e); }
+        spec.Validate(source);
+        return spec;
+    }
+
+    public static AgentSpec LoadFromFile(string path)
+    {
+        var spec = Parse(File.ReadAllText(path), path);
+        string expected = Path.GetFileNameWithoutExtension(path);
+        if (spec.Id != expected) throw new InvalidDataException($"Agent spec {path}: the id '{spec.Id}' must match the file name '{expected}'");
+        return spec;
+    }
+
+    /// <summary>The same spec with a `mcts` block written out in full for a search player (so a spec that leaves it to the defaults and one that spells them out are equal).</summary>
+    public AgentSpec Resolved() => Kind == AgentKind.Mcts ? this with { Mcts = Mcts ?? new MctsSpec() } : this;
+
+    private void Validate(string source)
+    {
+        void Fail(string why) => throw new InvalidDataException($"Agent spec {source}: {why}");
+        if (!IsValidId(Id)) Fail($"id '{Id}' must be 1-64 characters: lower-case letters, digits, '.', '-', '_', starting with a letter or digit");
+        if (!Enum.IsDefined(Kind)) Fail("unknown kind");
+        if (Kind != AgentKind.Mcts)
+        {
+            if (Mcts != null) Fail($"a '{Kind.ToString().ToLowerInvariant()}' agent takes no 'mcts' settings");
+            return;
+        }
+        var m = Mcts ?? new MctsSpec();
+        if (m.Iterations is < 1 or > 1_000_000) Fail("mcts.iterations must be 1 to 1000000");
+        if (m.Determinizations < 1 || m.Determinizations > m.Iterations) Fail("mcts.determinizations must be at least 1 and at most mcts.iterations (each sample gets iterations / determinizations)");
+        if (m.Depth is < 1 or > 1000) Fail("mcts.depth must be 1 to 1000");
+        if (!(m.Exploration > 0 && m.Exploration <= 100)) Fail("mcts.exploration must be above 0 and at most 100");
+        if (!Enum.IsDefined(m.Rollout)) Fail("unknown mcts.rollout");
+    }
+
+    /// <summary>What decides how this agent plays, in a fixed form: kind and, for a search player, every setting. Id and description are left out.</summary>
+    public string CanonicalBehavior()
+    {
+        var r = Resolved();
+        return JsonSerializer.Serialize(new { kind = r.Kind, mcts = r.Mcts }, CanonicalOptions);
+    }
+
+    /// <summary>SHA-256 (lower-case hex) of <see cref="CanonicalBehavior"/>.</summary>
+    public string BehaviorHash() => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(CanonicalBehavior()))).ToLowerInvariant();
+
+    /// <summary>Builds the agent factory the arena and the simulation play with.</summary>
+    public AgentFactory ToFactory(CardDatabase db)
+    {
+        var r = Resolved();
+        return r.Kind switch
+        {
+            AgentKind.Heuristic => MctsArena.Heuristic(db),
+            AgentKind.Uniform => MctsArena.UniformRandom(db),
+            AgentKind.Mcts => MctsArena.Mcts(db, new MctsOptions
+            {
+                Iterations = r.Mcts!.Iterations,
+                Determinizations = r.Mcts.Determinizations,
+                RolloutDepth = r.Mcts.Depth,
+                Exploration = r.Mcts.Exploration,
+                Rollout = r.Mcts.Rollout == RolloutKind.Uniform ? RolloutPolicy.UniformRandom : RolloutPolicy.Heuristic,
+            }),
+            _ => throw new InvalidOperationException($"Unknown agent kind {r.Kind}"),
+        };
+    }
+}
+
+/// <summary>A directory of agent specs, by id.</summary>
+public static class AgentSpecs
+{
+    /// <summary>Loads every `*.json` in the directory, ordered by id. A duplicate id, an id that does not match its file name, or an invalid spec is an error.</summary>
+    public static IReadOnlyList<AgentSpec> LoadDirectory(string directory)
+    {
+        var specs = Directory.GetFiles(directory, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(AgentSpec.LoadFromFile).ToList();
+        var dup = specs.GroupBy(s => s.Id).FirstOrDefault(g => g.Count() > 1);
+        if (dup != null) throw new InvalidDataException($"Agent specs in {directory}: id '{dup.Key}' appears {dup.Count()} times");
+        return specs.OrderBy(s => s.Id, StringComparer.Ordinal).ToList();
+    }
+}

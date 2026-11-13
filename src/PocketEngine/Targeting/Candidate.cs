@@ -28,6 +28,20 @@ public static class CandidateIds
     /// <summary>The older "tool:&lt;host&gt;", which could only mean the host's first Tool. Still READ (a save made before Tools were addressed one by one), no longer written.</summary>
     public static string Tool(string hostInstanceId) => ToolPrefix + hostInstanceId;
     public static string Energy(string pokemonInstanceId, string energyType) => $"{EnergyPrefix}{pokemonInstanceId}:{energyType}";
+    public const string AssignPrefix = "assign:";
+    /// <summary>"Put one Energy of `energyType` from the Energy Discard Pile onto this Pokemon" ("assign:&lt;instance&gt;:&lt;type&gt;"): one choice that names both, for a card that attaches different types in any way you like.</summary>
+    public static string EnergyAssign(string pokemonInstanceId, string energyType) => $"{AssignPrefix}{pokemonInstanceId}:{energyType}";
+    public static bool TryEnergyAssign(string id, out string pokemonInstanceId, out string energyType)
+    {
+        pokemonInstanceId = energyType = "";
+        if (!id.StartsWith(AssignPrefix, StringComparison.Ordinal)) return false;
+        var body = id[AssignPrefix.Length..];
+        int i = body.LastIndexOf(':');
+        if (i <= 0 || i == body.Length - 1) return false;
+        pokemonInstanceId = body[..i];
+        energyType = body[(i + 1)..];
+        return true;
+    }
     public static string EnergyDiscard(string playerId, string energyType) => $"{EnergyDiscardPrefix}{playerId}:{energyType}";
 
     public static bool TryPokemon(string id, out string instanceId) => TryStrip(id, PokemonPrefix, out instanceId);

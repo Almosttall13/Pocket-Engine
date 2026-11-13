@@ -1,6 +1,7 @@
 using PocketEngine.Actions;
 using PocketEngine.Ai;
 using PocketEngine.App;
+using PocketEngine.App.Presentation;
 using PocketEngine.Engine;
 using PocketEngine.Model;
 using PocketEngine.Targeting;
@@ -12,6 +13,7 @@ internal static partial class MatchWindowChecks
     private static void CheckChoiceRoutes(CardDatabase cards, Ruleset rules, DeckList[] decks)
     {
         var definitions = cards.All().Where(card => card.Pokemon?.Attacks.Count > 0).Take(3).ToArray();
+        var projector = new BattlefieldProjector(cards, rules.Board.BenchSize);
         var cases = Enum.GetValues<ChoiceKind>().Select(kind => (Kind: kind, Optional: false)).Append((ChoiceKind.Instance, true));
         foreach (var (kind, optional) in cases)
         {
@@ -34,22 +36,24 @@ internal static partial class MatchWindowChecks
                 var submit = Find<Button>(form, "Submit");
                 var view = Program.View(choice.PlayerId, choice);
                 var decision = new LocalDecision(42, new DecisionRequest(DecisionKind.PendingChoice, view, []));
-                panel.ShowUpdate(new SeatUpdate(view, [], 0, decision), faulted: false);
+                var presentation = projector.Project(new SeatUpdate(view, [], 0, decision));
+                panel.ShowUpdate(presentation, faulted: false);
                 var editor = Find<ChoiceEditor>(form, "ChoiceEditor");
                 if (optional)
                     Require(!submit.Enabled && Find<ListBox>(editor, "ChoiceOptions").Items[0]!.ToString() == "Choose none",
                         "an optional single choice offers an explicit empty answer");
-                panel.Submitted += (request, action) =>
+                panel.Submitted += (request, intent) =>
                 {
-                    Require(ReferenceEquals(request, decision) && action is SubmitChoiceAction && action.PlayerId == choice.PlayerId,
+                    Require(ReferenceEquals(request, presentation.Decision) && request.ViewerId == choice.PlayerId
+                        && request.RequestId == decision.Id && intent is AnswerChoiceIntent,
                         $"{kind} routes the submission to the waiting seat and request");
-                    var accepted = ChoiceResolver.Validate(pending, ((SubmitChoiceAction)action).Response);
+                    var accepted = ChoiceResolver.Validate(pending, ((AnswerChoiceIntent)intent).Response);
                     Require(ActionJson.Serialize(new SubmitChoiceAction(choice.PlayerId, accepted)) ==
                         ActionJson.Serialize(new SubmitChoiceAction(choice.PlayerId, ChoiceResolver.Validate(pending, response))),
                         $"{kind} submits the draft entered in the window");
                     var next = view with { PendingChoice = null };
                     var nextDecision = new LocalDecision(43, new DecisionRequest(DecisionKind.Action, next, [new EndTurnAction(choice.PlayerId)]));
-                    panel.ShowUpdate(new SeatUpdate(next, [], 0, nextDecision), faulted: false);
+                    panel.ShowUpdate(projector.Project(new SeatUpdate(next, [], 0, nextDecision)), faulted: false);
                 };
                 EnterChoice(editor, choice, response);
                 Require(submit.Enabled && submit.Text.Contains("answer"), $"{kind} enables Submit answer");

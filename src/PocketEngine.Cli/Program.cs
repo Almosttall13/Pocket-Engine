@@ -83,11 +83,26 @@ public static class Program
             // `play` is the interactive game against the AI; everything else is the original demo-games mode.
             if (args.FirstOrDefault() == "play") return PlayCommand.Run(args.Skip(1).ToArray(), FindRepoRoot(), Console.In, Console.Out);
             if (args.FirstOrDefault() == "arena") return ArenaCommand.Run(args.Skip(1).ToArray(), FindRepoRoot(), Console.Out);
+            if (args.FirstOrDefault() == "tournament")
+            {
+                // Ctrl-C asks a run to stop after the games in progress (they are recorded, the run can be resumed); a second Ctrl-C quits at once.
+                using var stop = new CancellationTokenSource();
+                Console.CancelKeyPress += (_, e) =>
+                {
+                    if (stop.IsCancellationRequested) return;
+                    e.Cancel = true;
+                    stop.Cancel();
+                    Console.Error.WriteLine("Stopping after the games in progress (Ctrl-C again to quit at once)...");
+                };
+                return TournamentCommand.Run(args.Skip(1).ToArray(), FindRepoRoot(), Console.Out, stop.Token);
+            }
             if (args.Contains("--help") || args.Contains("-h"))
             {
                 Console.WriteLine(PlayCommand.Usage);
                 Console.WriteLine();
                 Console.WriteLine(ArenaCommand.Usage);
+                Console.WriteLine();
+                Console.WriteLine(TournamentCommand.Usage);
                 Console.WriteLine();
                 Console.WriteLine("With no command, the CLI plays demo games between two AI agents and prints the log:");
                 Console.WriteLine("  --seed <n>  --listDecks  --deckA <id> --deckB <id>");

@@ -1,0 +1,6 @@
+{
+  "id": "mcts-50",
+  "kind": "mcts",
+  "description": "A cheap search player (50 iterations over 4 determinizations) for experiments that need many games; its results are a proxy and are confirmed at mcts-200 before a claim is made.",
+  "mcts": { "iterations": 50, "determinizations": 4, "depth": 40, "rollout": "heuristic", "exploration": 1.0 }
+}

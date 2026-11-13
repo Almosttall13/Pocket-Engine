@@ -17,15 +17,21 @@ Run the test suite: `dotnet run --project src/PocketEngine.Tests`
 
 Play a game yourself against the AI: `dotnet run --project src/PocketEngine.Cli -- play` (see "Playing against the AI" below).
 
-Open the Windows desktop client with `dotnet run --project src/PocketEngine.Client`. Choose two decks and select Heuristic AI, MCTS AI, or Two humans. In Two humans mode, pass the device at each handoff and select Ready to reveal the next player's view. Select a card to inspect it and use the legal action list to play. The desktop project requires the .NET 8 Windows Desktop targeting pack and is built separately from the cross-platform solution.
-
-Match history shows events visible to the current seat. **Save game** writes a `.pocketmatch` file at the current decision. **Resume match** continues that match, including an unanswered choice. **Open replay** opens the file in a read-only window with step and playback controls. Match files contain the information needed to rebuild both seats, so treat them as private while the match is in progress.
-
-See the [Playable Client Stabilization roadmap](docs/playable-client-stabilization-roadmap.md) for phase scope and exit criteria.
-See the [Windows client guide](docs/playable-client-guide.md) for launch, play, and verification steps.
-See [Client match files](docs/client-match-files.md) for save, resume, and replay compatibility.
-
 The CLI uses randomized seeds by default and prints the seed used for each run. Pass `--seed <n>` to reproduce a deterministic run.
+
+## Windows playable client
+
+Run `dotnet run --project src/PocketEngine.Client` from the checkout with the .NET 8 SDK and Windows Desktop targeting pack. Select **Heuristic AI**, **MCTS AI**, or **Two humans**. In hot-seat play, pass the device and select **Ready** to reveal the next seat's view.
+
+The visual battlefield shows Active and Bench Pokémon, HP, attached Energy, conditions, and points. The artwork hand supports keyboard navigation and drag-and-drop for offered board actions. Select a card to see its actions and eligible targets. The engine supplies legal actions and pending choices. Use **Card details** (F6) and **History** (F7) to inspect cards and review events. The bundled art manifest covers the shipped decks, with fallback tiles for other cards.
+
+Use **Save game** to write a `.pocketmatch` file at a decision boundary. **Resume match** restores that decision, and **Open replay** shows the recording on the visual battlefield with step, play/pause, and restart controls. Match files can reconstruct both seats, so keep them private during play.
+
+Run the Windows workflow suite with `dotnet run -c Release --project src/PocketEngine.Client.Tests`. Append `-- --battlefield-profile` to measure artwork loading, responsiveness, and resource usage.
+
+See the [Windows client guide](docs/playable-client-guide.md), [match file compatibility](docs/client-match-files.md), [playable client roadmap](docs/playable-client-roadmap.md), [stabilization roadmap](docs/playable-client-stabilization-roadmap.md), [battlefield roadmap](docs/playable-client-battlefield-roadmap.md), and [battlefield UX roadmap](docs/playable-client-battlefield-ux-roadmap.md).
+
+See the [simulation platform roadmap](docs/simulation-platform-roadmap.md), [simulation guide](docs/simulation-platform.md), and [arena baselines](docs/simulation-baselines.md) for tournament tooling.
 
 ## A note on NuGet
 
@@ -97,9 +103,9 @@ data/
   rulesets/pocket-v1.json, pocket-v2.json  every rule in the file is either played by the engine or refused at load by Ruleset.Validate; an unknown key is an error
 
 schemas/card.schema.json  JSON Schema (draft 2020-12) for a card set file; generated from the registry and the effect classes (POCKET_UPDATE_SCHEMA=1), checked against every card file by CardSchemaTests
-docs/                    the rules (Game-Rules.md) and the contracts: architecture.md, effect-contract.md, refusal-contract.md, save-format.md,
+docs/                    the rules (Game-Rules.md) and the contracts: c2-rumor-readiness.md (what the rumored C2 effect templates need), architecture.md, effect-contract.md, refusal-contract.md, save-format.md,
                          continuations.md, hardening.md, targeting-schema.md (and targeting-migration.md), authoring-cards-and-effects.md,
-                         agents-and-replay.md (the action boundary, `TryPerformAction`, the action JSON format, recording and replay, agents), playable-client-roadmap.md (the proposed local client and host milestone), simulation-platform-roadmap.md (the approved simulation platform and AI scope), card-pool-survey.md, reviewing-cards.md (the review ledger and the `ReviewCards` tool), information-and-board-effects.md, and one schema per effect family (damage-modifier-schema.md,
+                         agents-and-replay.md (the action boundary, `TryPerformAction`, the action JSON format, recording and replay, agents), card-pool-survey.md, reviewing-cards.md (the review ledger and the `ReviewCards` tool), information-and-board-effects.md, and one schema per effect family (damage-modifier-schema.md,
                          energy-manipulation-schema.md, coin-flip-schema.md, denial-schema.md, reaction-schema.md, unsupported-patterns.md: what an effect list cannot express, composition-matrix.md: what every read of an earlier result sees, generated and run by CompositionMatrixTests, effect-descriptor-direction.md: how per-primitive facts are kept and where they should converge, set-coverage-round3.md: what the engine can and cannot write for the A3a and B3a cards, gap by gap). DocsTests checks the facts
                          these pages repeat from the code (the pause table, the save version, the parts table)
 
@@ -117,8 +123,9 @@ src/
     Targeting/           target specs, parser, validator, writer, desugarer
     Util/                IRandomProvider, Rng
   PocketEngine.Cli/      console demo: plays full games with GameDriver and prints the event log
-  PocketEngine.App/      local session host library for human and AI seats
-  PocketEngine.Client/   Windows desktop client for the local session host
+  PocketEngine.App/      local session host and viewer-scoped presentation projection
+  PocketEngine.Client/   Windows desktop client for local play and replay
+  PocketEngine.Client.Tests/ Windows client workflows and performance profile
   PocketEngine.Tests/    the hand-rolled runner (TestRunner.cs: --filter / --skip / --list / --times), fixtures (Fixtures.cs, TestData.cs, GoldenFiles.cs).
                          A test file is a static class named `...Tests` with `All()` returning `(name, body)` pairs (or `RegisterAll()`); the runner finds every
                          such class by reflection, shows its tests as `[group] name` (the group is the class name in kebab case), and fails if a `...Tests` class offers none

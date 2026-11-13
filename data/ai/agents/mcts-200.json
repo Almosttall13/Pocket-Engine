@@ -1,0 +1,6 @@
+{
+  "id": "mcts-200",
+  "kind": "mcts",
+  "description": "The search player as `arena --challenger mcts` plays it by default: 200 iterations over 8 determinizations, heuristic rollouts to depth 40.",
+  "mcts": { "iterations": 200, "determinizations": 8, "depth": 40, "rollout": "heuristic", "exploration": 1.0 }
+}

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using PocketEngine.Actions;
 using PocketEngine.App;
+using PocketEngine.App.Presentation;
 using PocketEngine.Events;
 using PocketEngine.Model;
 using PocketEngine.Targeting;
@@ -10,11 +11,22 @@ namespace PocketEngine.Client.Tests;
 internal static class Program
 {
     [STAThread]
-    private static int Main()
+    private static int Main(string[] args)
     {
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         Control.CheckForIllegalCrossThreadCalls = true;
         Application.EnableVisualStyles();
+        if (args.FirstOrDefault() == "--battlefield-profile")
+        {
+            if (args.Length > 2 || (args.Length == 2 && !Enum.GetNames<SeatController>().Contains(args[1], StringComparer.OrdinalIgnoreCase)))
+            {
+                Console.Error.WriteLine("Usage: --battlefield-profile [Human|Heuristic|Mcts]");
+                return 2;
+            }
+            using var profile = new BattlefieldProfile(args.Length == 2 ? Enum.Parse<SeatController>(args[1], true) : null);
+            MatchWindowChecks.Run(CardDatabase.FromDirectory(Path.Combine("data", "cards")), profile);
+            return 0;
+        }
         var cards = CardDatabase.FromDirectory(Path.Combine("data", "cards"));
         var definitions = cards.All().Where(card => card.Pokemon?.Attacks.Count > 0).Take(3).ToArray();
         foreach (var kind in Enum.GetValues<ChoiceKind>())
@@ -42,7 +54,8 @@ internal static class Program
     {
         string attackId = definitions[0].Pokemon!.Attacks[0].Id;
         var (choice, pending) = ChoiceFixtures.Create(kind, definitions);
-        using var editor = new ChoiceEditor(View("A", choice), choice, new MatchText(cards));
+        var projector = new BattlefieldProjector(cards, 3);
+        using var editor = new ChoiceEditor(projector.ProjectChoice(View("A", choice))!);
         switch (kind)
         {
             case ChoiceKind.Select:
@@ -95,16 +108,14 @@ internal static class Program
             _ => false,
         };
         Require(expected, $"wrong {kind} response");
-        using var otherSeat = new ChoiceEditor(View("B", choice), choice, new MatchText(cards));
-        Require(otherSeat.ReadResponse() == null && !Children<ListBox>(otherSeat).Any() && !Children<NumericUpDown>(otherSeat).Any(),
-            "the other seat must not get a choice editor");
+        Require(projector.ProjectChoice(View("B", choice)) == null, "the other seat must not get a choice editor");
     }
 
     private static void CheckOptionalChoices(CardDatabase cards)
     {
-        var text = new MatchText(cards);
+        var projector = new BattlefieldProjector(cards, 3);
         var single = new PendingChoiceView("A", "optional", ChoiceKind.Instance, null, ["c1"], 0, 1);
-        using var singleEditor = new ChoiceEditor(View("A", single), single, text);
+        using var singleEditor = new ChoiceEditor(projector.ProjectChoice(View("A", single))!);
         Require(singleEditor.ReadResponse() == null, "an optional single selection waits for an explicit answer");
         var options = Children<ListBox>(singleEditor).Single();
         Require(options.Items[0]!.ToString() == "Choose none", "an optional single selection offers Choose none");
@@ -112,12 +123,12 @@ internal static class Program
         Require(Answer(singleEditor).GetInstanceIds().Count == 0, "Choose none submits an empty selection");
 
         var multi = single with { Options = ["c1", "c2"], MaxCount = 2 };
-        using var multiEditor = new ChoiceEditor(View("A", multi), multi, text);
+        using var multiEditor = new ChoiceEditor(projector.ProjectChoice(View("A", multi))!);
         Require(Answer(multiEditor).GetInstanceIds().Count == 0 && ChoiceProgress(multiEditor).Contains("Submit to skip"),
             "an optional multi-selection explains the empty answer");
 
         var empty = single with { Kind = ChoiceKind.Select, Options = [], MaxCount = 0 };
-        using var emptyEditor = new ChoiceEditor(View("A", empty), empty, text);
+        using var emptyEditor = new ChoiceEditor(projector.ProjectChoice(View("A", empty))!);
         Require(Answer(emptyEditor).Selected?.Count == 0 && ChoiceProgress(emptyEditor).Contains("Submit to skip"),
             "the view may omit candidates for an empty canonical selection");
 
@@ -126,7 +137,7 @@ internal static class Program
         {
             Kind = ChoiceKind.Distribute, Candidates = [candidate], Cardinality = new DistributeCardinality(3, 2, Exact: false),
         };
-        using var allocationEditor = new ChoiceEditor(View("A", allocation), allocation, text);
+        using var allocationEditor = new ChoiceEditor(projector.ProjectChoice(View("A", allocation))!);
         Require(Answer(allocationEditor).Allocations?.Count == 0 && ChoiceProgress(allocationEditor).Contains("Submit to skip"),
             "an up-to allocation permits skipping");
         var amount = Children<NumericUpDown>(allocationEditor).Single();
@@ -139,6 +150,26 @@ internal static class Program
         amountInput.Text = "1";
         Require(Answer(allocationEditor).Allocations!.SequenceEqual([candidate]) && ChoiceProgress(allocationEditor).Contains("1 of 3"),
             "a partial optional allocation is ready to submit");
+
+        var fireFirst = new Candidate(CandidateIds.EnergyAssign("c1", "fire"));
+        var fireSecond = new Candidate(CandidateIds.EnergyAssign("c2", "fire"));
+        var waterSecond = new Candidate(CandidateIds.EnergyAssign("c2", "water"));
+        var distinct = allocation with
+        {
+            Candidates = [fireFirst, fireSecond, waterSecond],
+            Cardinality = new DistributeCardinality(2, 1, DistinctTypes: true),
+        };
+        using var distinctEditor = new ChoiceEditor(projector.ProjectChoice(View("A", distinct))!);
+        var targets = Children<NumericUpDown>(distinctEditor).ToArray();
+        Require(targets[0].AccessibleName!.Contains("Fire Energy to"), "assignment labels show the Energy type");
+        targets[0].Value = targets[1].Value = 1;
+        Require(distinctEditor.ReadResponse() == null && ChoiceProgress(distinctEditor).Contains("Use each Energy type once."),
+            "a complete allocation still shows duplicate-type feedback");
+        targets[1].Value = 0;
+        targets[2].Value = 1;
+        Require(Answer(distinctEditor).Allocations!.SequenceEqual([fireFirst, waterSecond]), "the corrected allocation preserves candidate IDs");
+        distinctEditor.ClearDraft();
+        Require(distinctEditor.ReadResponse() == null && targets.All(target => target.Value == 0), "reset clears each allocation");
     }
 
     private static string ChoiceProgress(ChoiceEditor editor) => editor.Controls.Find("ChoiceProgress", true).Single().Text;
@@ -163,17 +194,22 @@ internal static class Program
         Require(firstHistory.Entries[0] == $"A drew {definition.Name}.", "the drawing seat sees its card");
         Require(secondHistory.Entries[0] == "A drew a card.", "the other seat sees only the draw");
         Require(firstHistory.Recent.Contains("20 damage", StringComparison.Ordinal), "damage drives the event cue");
+        Require(firstHistory.Snapshot().Cue is { Kind: MatchCueKind.Damage, EventSequence: 2 },
+            "the transient cue identifies the projected event and can be deduplicated");
         var restored = JsonSerializer.Deserialize<GameView>(before, ActionJson.Options)!;
-        var renderer = new MatchRenderer(new MatchText(cards), benchSize: 3);
-        var initialBoard = renderer.Board(first, first.Player("A"));
-        var restoredBoard = renderer.Board(restored, restored.Player("A"));
+        var projector = new BattlefieldProjector(cards, benchSize: 3);
+        var initial = projector.Project(new SeatUpdate(first, [], 0, null), firstHistory.Snapshot());
+        var reconstructed = projector.Project(new SeatUpdate(restored, [], 0, null));
+        var other = projector.Project(new SeatUpdate(second, [], 0, null));
+        var initialBoard = MatchRenderer.Board(initial.Player);
+        var restoredBoard = MatchRenderer.Board(reconstructed.Player);
         Require(initialBoard.Select(row => row.Label).SequenceEqual(restoredBoard.Select(row => row.Label)),
             "the board is reconstructed from the view");
-        Require(renderer.Hand(restored).Single().Label == definition.Name && renderer.Hand(second).Length == 0,
+        Require(MatchRenderer.Hand(reconstructed.Hand).Single().Label == definition.Name && MatchRenderer.Hand(other.Hand).Length == 0,
             "only the viewer's hand is rendered");
-        Require(MatchRenderer.Turn(first, 42) == MatchRenderer.Turn(restored, 42), "the turn display is reconstructed from the view");
-        string initialDetails = renderer.Inspect(initialBoard.First(row => row.Card?.InstanceId == active.InstanceId));
-        string restoredDetails = renderer.Inspect(restoredBoard.First(row => row.Card?.InstanceId == active.InstanceId));
+        Require(MatchRenderer.Turn(initial, 42) == MatchRenderer.Turn(reconstructed, 42), "the turn display is reconstructed from the view");
+        string initialDetails = initialBoard.First(row => row.Card?.InstanceId == active.InstanceId).Card!.Description;
+        string restoredDetails = restoredBoard.First(row => row.Card?.InstanceId == active.InstanceId).Card!.Description;
         Require(restoredDetails == initialDetails && restoredDetails.Contains("HP 60/80", StringComparison.Ordinal)
             && restoredDetails.Contains("Poisoned", StringComparison.Ordinal), "card display is reconstructed from the view");
         Require(before == JsonSerializer.Serialize(first, ActionJson.Options), "presentation must not change the snapshot");

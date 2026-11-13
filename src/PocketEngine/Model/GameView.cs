@@ -147,7 +147,8 @@ public sealed record GameView(
             var tool = host?.AttachedTools.FirstOrDefault(card => toolId == null || card.InstanceId == toolId);
             if (tool != null) keys[candidate.Id] = tool.DefinitionKey;
         }
-        return keys.Count == 0 ? null : keys;
+        // Keep offered keys independent of the hidden order of the source zones.
+        return keys.Count == 0 ? null : keys.OrderBy(k => k.Key, StringComparer.Ordinal).ToDictionary(k => k.Key, k => k.Value);
     }
 
     private static StadiumView? StadiumOf(StadiumInPlay? s) => s == null ? null : new StadiumView(s.InstanceId, s.OwnerId, s.DefinitionKey,

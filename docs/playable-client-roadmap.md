@@ -129,6 +129,10 @@ Windows CI also runs `dotnet run -c Release --project src/PocketEngine.Client.Te
 8. A full game can run without CLI-specific functionality.
 9. Functional integration is the focus; elaborate artwork and animation are not required.
 
+## Next major milestone
+
+Once the complete-match client and stabilization work are accepted, the proposed follow-on is the **Reusable Battlefield** milestone: contextual gameplay, clearer decision UX, and stronger match presentation built from reusable presentation components. Its framework, rendering, artwork/cache, animation, and future networking boundaries are planned in [the Reusable Battlefield roadmap](playable-client-battlefield-roadmap.md).
+
 ## Decisions before implementation
 
 1. **Desktop UI technology and dependency policy.** The repository currently has no third-party package dependencies and its NuGet configuration clears package sources. Select a framework and decide whether to change that constraint before adding the app shell.

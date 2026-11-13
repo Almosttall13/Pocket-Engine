@@ -18,7 +18,8 @@ internal static class Program
             var decks = Directory.GetFiles(Path.Combine(data, "decks"), "*.json")
                 .OrderBy(path => path, StringComparer.Ordinal).Select(DeckList.LoadFromFile).ToArray();
             if (decks.Length == 0) throw new InvalidOperationException("No decks were found in data/decks.");
-            Application.Run(new MatchForm(cards, ruleset, decks));
+            using var artwork = new LocalCardArtwork(Path.Combine(data, "images"));
+            Application.Run(new MatchForm(cards, ruleset, decks, artwork: artwork));
         }
         catch (Exception error)
         {

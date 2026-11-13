@@ -1,5 +1,6 @@
 using PocketEngine.Actions;
 using PocketEngine.App;
+using PocketEngine.App.Presentation;
 using PocketEngine.Engine;
 using PocketEngine.Events;
 using PocketEngine.Model;
@@ -35,7 +36,7 @@ internal static partial class MatchWindowChecks
         };
         bool replace = false;
         int confirmations = 0;
-        var sessions = new HashSet<LocalGameSession>();
+        var sessions = new HashSet<IMatchSession>();
         var controller = new MatchController(cards, rules, () => WorkflowSeed, session =>
         {
             sessions.Add(session);
@@ -49,6 +50,7 @@ internal static partial class MatchWindowChecks
             start.PerformClick();
             WaitFor(() => submit.Enabled, "first opening decision");
             var original = controller.Update!.Decision!;
+            var originalPresentation = controller.Presentation!.Decision!;
             var originalSession = sessions.Single();
             Require(confirmations == 0, "starting the first match does not require confirmation");
             start.PerformClick();
@@ -71,8 +73,8 @@ internal static partial class MatchWindowChecks
             Require(confirmations == 3 && sessions.Count == 2 && current.Id == original.Id && !ReferenceEquals(current, original),
                 "the new session may reuse the old numeric request ID");
             VerifyDisposed(originalSession);
-            var stale = new SetupPlacementAction("Player 1", original.Opening!.Candidates[0].InstanceId, []);
-            WaitForTask(controller.RunAsync(() => controller.SubmitAsync(original, stale)), "old response to be rejected");
+            var stale = new PlaceOpeningIntent(originalPresentation.Opening!.Candidates[0].InstanceId, []);
+            WaitForTask(controller.RunAsync(() => controller.SubmitIntentAsync(originalPresentation, stale)), "old response to be rejected");
             Require(message.Text.Contains("no longer available") && ReferenceEquals(controller.Update?.Decision, current) && submit.Enabled,
                 "a late response cannot submit the new session's opening action");
             submit.PerformClick();
@@ -110,7 +112,7 @@ internal static partial class MatchWindowChecks
     private static void CheckCloseDuringAdvance(CardDatabase cards, Ruleset rules, DeckList[] decks, bool replace)
     {
         int advances = 0;
-        var sessions = new HashSet<LocalGameSession>();
+        var sessions = new HashSet<IMatchSession>();
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var controller = new MatchController(cards, rules, () => WorkflowSeed, async session =>
         {
@@ -147,7 +149,7 @@ internal static partial class MatchWindowChecks
 
     private static void CheckCloseDuringHumanRequest(CardDatabase cards, Ruleset rules, DeckList[] decks)
     {
-        LocalGameSession? waiting = null;
+        IMatchSession? waiting = null;
         var controller = new MatchController(cards, rules, () => WorkflowSeed, session =>
         {
             waiting = session;
@@ -163,7 +165,7 @@ internal static partial class MatchWindowChecks
         VerifyDisposed(waiting!);
     }
 
-    private static void VerifyDisposed(LocalGameSession session)
+    private static void VerifyDisposed(IMatchSession session)
     {
         try { WaitForTask(session.AdvanceAsync(), "disposed session to reject commands"); }
         catch (ObjectDisposedException) { return; }
@@ -185,17 +187,19 @@ internal static partial class MatchWindowChecks
         replay.Show();
         var next = Find<Button>(replay, "ReplayNext");
         var play = Find<Button>(replay, "ReplayPlay");
-        var board = Find<TextBox>(replay, "ReplayBoard");
+        var board = Find<PlayerBoardControl>(replay, "PlayerBoard");
         var position = Find<Label>(replay, "ReplayPosition");
-        string initial = board.Text;
+        string[] initial = board.Items.Cast<CardRow>().Select(row => row.Label).ToArray();
         next.PerformClick();
-        string verified = board.Text;
-        Require(initial != verified && position.Text.Contains("Action 1 of 2"), "the first action was rendered");
+        string[] verified = board.Items.Cast<CardRow>().Select(row => row.Label).ToArray();
+        Require(!initial.SequenceEqual(verified) && position.Text.Contains("Action 1 of 2"), "the first action was rendered");
         play.PerformClick();
         WaitFor(() => position.Text.Contains("diverged at action 2"), "replay timer to reach the refused action");
-        Require(!next.Enabled && !play.Enabled && board.Text == verified, "failure stops playback at the last verified board");
+        Require(!next.Enabled && !play.Enabled && board.Items.Cast<CardRow>().Select(row => row.Label).SequenceEqual(verified),
+            "failure stops playback at the last verified board");
         Find<Button>(replay, "ReplayRestart").PerformClick();
-        Require(next.Enabled && play.Enabled && board.Text == initial, "restart restores the first frame and controls");
+        Require(next.Enabled && play.Enabled && board.Items.Cast<CardRow>().Select(row => row.Label).SequenceEqual(initial),
+            "restart restores the first frame and controls");
     }
 
     private static void CheckStartupDataFailure()

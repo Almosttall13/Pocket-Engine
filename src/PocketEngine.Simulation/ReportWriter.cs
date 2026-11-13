@@ -1,0 +1,129 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace PocketEngine.Simulation;
+
+/// <summary>Renders a <see cref="RunReport"/> as markdown (for people), CSV (for a spreadsheet) and JSON (for a program). All numbers use the invariant culture: a report reads the same on every machine.</summary>
+public static class ReportWriter
+{
+    private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    private static string Pct(double x) => double.IsNaN(x) ? "-" : (x * 100).ToString("F1", Inv) + "%";
+    private static string Interval(Tally t) => t.Games == 0 ? "-" : $"{Pct(t.Score)} ({(t.Low * 100).ToString("F1", Inv)}-{(t.High * 100).ToString("F1", Inv)})";
+    private static string Wld(Tally t) => $"{t.Wins}-{t.Losses}-{t.Draws}";
+    private static string Num(double x, string f = "F1") => double.IsNaN(x) ? "-" : x.ToString(f, Inv);
+    private static string Rating(AgentLine a) => a.Rating == null ? "-" : a.RatingLow == null ? Num(a.Rating.Value, "F0") : $"{Num(a.Rating.Value, "F0")} ({Num(a.RatingLow.Value, "F0")} to {Num(a.RatingHigh!.Value, "F0")})";
+
+    public static string Markdown(RunReport r)
+    {
+        var sb = new StringBuilder();
+        void Line(string s = "") => sb.Append(s).Append('\n');
+        void Table(string[] head, IEnumerable<string[]> rows)
+        {
+            Line("| " + string.Join(" | ", head) + " |");
+            Line("|" + string.Join("|", head.Select(_ => "---")) + "|");
+            foreach (var row in rows) Line("| " + string.Join(" | ", row) + " |");
+            Line();
+        }
+
+        Line("# Run report"); Line();
+        Line(r.Description); Line();
+        Line($"Ruleset `{r.Ruleset}`, run `{r.Fingerprint[..12]}`. {r.GamesRecorded} of {r.GamesPlanned} games recorded" +
+             (r.Errors > 0 ? $", **{r.Errors} threw and are left out of everything below**" : "") + (r.StepLimitGames > 0 ? $", {r.StepLimitGames} hit the step limit (counted as draws)" : "") + ".");
+        Line();
+        Line("A score counts a draw as half a win. The intervals are 95% Wilson intervals and treat games as independent; the two games of a pair share a seed, so they are slightly wider than they need to be.");
+        Line();
+
+        Line("## Agents"); Line();
+        Table(new[] { "agent", "games", "W-L-D", "score (95%)", "rating (95%)" }, r.Agents.Select(a => new[] { $"`{a.Agent}`", a.Overall.Games.ToString(Inv), Wld(a.Overall), Interval(a.Overall), Rating(a) }));
+        if (r.RatingsNote != null) Line(r.RatingsNote);
+        else Line($"Ratings are Bradley-Terry strengths in rating points (a difference of 400 is 10 to 1 odds), relative to {(r.RatingAnchor == "mean of all agents" ? "the mean of all agents" : "`" + r.RatingAnchor + "`")}; the intervals come from {r.Bootstrap} resamples of whole pairs of games. " +
+                 "A score is only comparable between agents that played the same field; a rating is meant to be.");
+        Line();
+
+        Line("## Agent against agent"); Line();
+        Table(new[] { "agent A", "agent B", "games", "A's W-L-D", "A's score (95%)", "turns mean / median" },
+            r.AgentPairs.Select(p => new[] { $"`{p.AgentA}`", $"`{p.AgentB}`", p.ScoreOfA.Games.ToString(Inv), Wld(p.ScoreOfA), Interval(p.ScoreOfA), $"{Num(p.Length.Mean)} / {Num(p.Length.Median)}" }));
+
+        Line("## Each agent with each deck"); Line();
+        Table(new[] { "agent", "deck piloted", "games", "W-L-D", "score (95%)" }, r.AgentDecks.Select(d => new[] { $"`{d.Agent}`", $"`{d.Deck}`", d.Overall.Games.ToString(Inv), Wld(d.Overall), Interval(d.Overall) }));
+        Line("Per deck, each row is a handful of games; read it as where to look, not as a result.");
+        Line();
+
+        foreach (var m in r.DeckMatrices)
+        {
+            var rows = m.Cells.Select(c => c.DeckA).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToList();
+            var cols = m.Cells.Select(c => c.DeckB).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToList();
+            Line($"## Decks: `{m.AgentA}` (rows) against `{m.AgentB}` (columns)"); Line();
+            Line("Cell: the score of the row deck as played by `" + m.AgentA + "`, and the number of games.");
+            Line();
+            Table(new[] { "" }.Concat(cols.Select(c => $"`{c}`")).ToArray(), rows.Select(row => new[] { $"`{row}`" }.Concat(cols.Select(col =>
+            {
+                var cell = m.Cells.FirstOrDefault(c => c.DeckA == row && c.DeckB == col);
+                return cell == null ? "-" : $"{Pct(cell.ScoreOfA.Score)} (n={cell.ScoreOfA.Games})";
+            })).ToArray()));
+        }
+
+        Line("## Who moves first"); Line();
+        if (r.FirstMover.KnownGames == 0) Line("This run's records do not say who moved first (they were written before it was kept).");
+        else
+        {
+            Line($"The player who moved first scored {Interval(r.FirstMover.FirstMover)} over {r.FirstMover.KnownGames} games ({Wld(r.FirstMover.FirstMover)} as first mover)" +
+                 (r.FirstMover.UnknownGames > 0 ? $"; {r.FirstMover.UnknownGames} games do not say who moved first and are left out." : "."));
+        }
+        Line();
+
+        Line("## How games ended"); Line();
+        Table(new[] { "ending", "games", "share" }, r.Endings.Select(e => new[] { e.Ending, e.Games.ToString(Inv), Pct(e.Games / (double)Math.Max(1, r.GamesRecorded - r.Errors)) }));
+
+        Line("## Game length (turns, both players' turns counted)"); Line();
+        Line($"Mean {Num(r.Length.Mean)}, median {Num(r.Length.Median)}, 10th to 90th percentile {Num(r.Length.P10)} to {Num(r.Length.P90)}, shortest {r.Length.Min}, longest {r.Length.Max}.");
+        Line();
+        Table(new[] { "turns", "games" }, r.TurnHistogram.Select(h => new[] { h.Turns, h.Games.ToString(Inv) }));
+        return sb.ToString();
+    }
+
+    private static string Csv(IEnumerable<string> fields) => string.Join(",", fields.Select(f => f.IndexOfAny(new[] { ',', '"', '\n' }) >= 0 ? "\"" + f.Replace("\"", "\"\"") + "\"" : f));
+    private static string D(double x) => double.IsNaN(x) ? "" : x.ToString("0.####", Inv);
+    private static IEnumerable<string> TallyFields(Tally t) => new[] { t.Games.ToString(Inv), t.Wins.ToString(Inv), t.Losses.ToString(Inv), t.Draws.ToString(Inv), D(t.Score), D(t.Low), D(t.High) };
+    private const string TallyHead = "games,wins,losses,draws,score,low,high";
+
+    /// <summary>The report's tables as CSV, by file name.</summary>
+    public static IReadOnlyDictionary<string, string> CsvFiles(RunReport r)
+    {
+        string Join(string head, IEnumerable<string> rows) => head + "\n" + string.Concat(rows.Select(x => x + "\n"));
+        return new Dictionary<string, string>
+        {
+            ["agents.csv"] = Join("agent," + TallyHead + ",rating,ratingLow,ratingHigh",
+                r.Agents.Select(a => Csv(new[] { a.Agent }.Concat(TallyFields(a.Overall)).Concat(new[] { D(a.Rating ?? double.NaN), D(a.RatingLow ?? double.NaN), D(a.RatingHigh ?? double.NaN) })))),
+            ["agent-pairs.csv"] = Join("agentA,agentB," + TallyHead + ",turnsMean,turnsMedian",
+                r.AgentPairs.Select(p => Csv(new[] { p.AgentA, p.AgentB }.Concat(TallyFields(p.ScoreOfA)).Concat(new[] { D(p.Length.Mean), D(p.Length.Median) })))),
+            ["agent-decks.csv"] = Join("agent,deck," + TallyHead, r.AgentDecks.Select(d => Csv(new[] { d.Agent, d.Deck }.Concat(TallyFields(d.Overall))))),
+            ["deck-matrices.csv"] = Join("agentA,agentB,deckA,deckB," + TallyHead,
+                r.DeckMatrices.SelectMany(m => m.Cells.Select(c => Csv(new[] { m.AgentA, m.AgentB, c.DeckA, c.DeckB }.Concat(TallyFields(c.ScoreOfA)))))),
+            ["endings.csv"] = Join("ending,games", r.Endings.Select(e => Csv(new[] { e.Ending, e.Games.ToString(Inv) }))),
+            ["turns.csv"] = Join("turns,games", r.TurnHistogram.Select(h => Csv(new[] { h.Turns, h.Games.ToString(Inv) }))),
+        };
+    }
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        WriteIndented = true,
+        NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals,
+    };
+
+    public static string Json(RunReport r) => JsonSerializer.Serialize(r, JsonOptions) + "\n";
+
+    /// <summary>Writes `report.md`, `report.json` and the CSV files into `directory` (created if needed) and returns their names.</summary>
+    public static IReadOnlyList<string> WriteFiles(RunReport r, string directory)
+    {
+        Directory.CreateDirectory(directory);
+        var files = new Dictionary<string, string> { ["report.md"] = Markdown(r), ["report.json"] = Json(r) };
+        foreach (var kv in CsvFiles(r)) files[kv.Key] = kv.Value;
+        foreach (var kv in files) File.WriteAllText(Path.Combine(directory, kv.Key), kv.Value, new UTF8Encoding(false));
+        return files.Keys.ToList();
+    }
+}

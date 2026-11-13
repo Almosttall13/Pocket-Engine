@@ -1,41 +1,46 @@
 using System.Diagnostics;
 using PocketEngine.Actions;
-using PocketEngine.Ai.Mcts;
 using PocketEngine.App;
+using PocketEngine.App.Presentation;
 using PocketEngine.Engine;
 using PocketEngine.Model;
 
 namespace PocketEngine.Client;
 
 internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<long> nextSeed,
-    Func<LocalGameSession, Task<SessionProgress>>? advance = null)
+    Func<IMatchSession, Task<SessionProgress>>? advance = null)
 {
     private const string FirstPlayer = "Player 1";
     private const string SecondPlayer = "Player 2";
 
     private readonly Dictionary<string, int> _eventCursors = new();
     private readonly Dictionary<string, MatchHistory> _histories = new();
-    private LocalGameSession? _session;
+    private readonly BattlefieldProjector _projector = new(cards, ruleset.Board.BenchSize);
+    private IMatchSession? _session;
+    private LocalDecision? _projectedDecision;
     private string? _viewer;
     private string _firstSeatId = FirstPlayer;
     private bool _hotSeat;
     private GameStatus _status;
     private TaskCompletionSource? _command;
+    private IMatchSession? _advancing;
 
     public event Action? ViewChanged;
+    internal Action<string, TimeSpan>? ProfileTiming { get; set; }
     public event Action? CommandStateChanged;
 
     public SeatUpdate? Update { get; private set; }
+    public BattlefieldPresentation? Presentation { get; private set; }
     public string? NextViewer { get; private set; }
     public long Seed { get; private set; }
     public bool Busy => _command != null;
     public bool Closing { get; private set; }
     public bool Faulted { get; private set; }
     public bool CanSave => _session != null && !Faulted;
+    public bool IsAiThinking => !Closing && _advancing?.IsAiThinking == true;
     public bool HasActiveMatch => CanSave && _status != GameStatus.Finished;
     public string Message { get; private set; } = "Choose a play mode and two decks.";
     public string? DecisionRefusal { get; private set; }
-    public MatchHistory? VisibleHistory => _viewer == null ? null : _histories.GetValueOrDefault(_viewer);
 
     public async Task RunAsync(Func<Task> command)
     {
@@ -66,9 +71,8 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
         SetMessage("Preparing new match…");
         try
         {
-            var candidate = await Task.Run(() => new LocalGameSession(ruleset, cards, $"local-{seed}", seed,
-                Seat(first, FirstPlayer, SeatController.Human), Seat(second, SecondPlayer, opponent),
-                new MctsOptions { Seed = seed }));
+            var candidate = await Task.Run(() => LocalGameSession.Start(ruleset, cards, $"local-{seed}", seed,
+                Seat(first, FirstPlayer, SeatController.Human), Seat(second, SecondPlayer, opponent)));
             await ReplaceAsync(candidate, seed, FirstPlayer, opponent == SeatController.Human ? null : FirstPlayer);
         }
         catch (Exception error)
@@ -80,9 +84,16 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
 
     public async Task SaveAsync(string path)
     {
-        if (_session == null || Faulted) return;
-        var file = await _session.CaptureAsync();
-        try { await file.WriteAsync(path); }
+        if (_session is not { } session || Faulted) return;
+        SetMessage("Saving match…");
+        try
+        {
+            await Task.Run(async () =>
+            {
+                var file = await session.CaptureAsync();
+                await file.WriteAsync(path);
+            });
+        }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             throw new IOException($"Could not save '{Path.GetFileName(path)}'. Choose a writable location and try again.", error);
@@ -104,6 +115,7 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
         {
             throw MatchFileError(path, "Could not prepare the next decision. Try another save or start a new match.", error);
         }
+        if (!Closing) SetMessage("Match resumed.");
     }
 
     public async Task<(RecordedGame Recording, string Viewer)> ReadReplayAsync(string path)
@@ -112,11 +124,25 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
         var result = await ReadMatchAsync(path, file =>
         {
             var recording = file.ReadRecording();
-            GameReplay.Run(recording, ruleset, cards);
+            LocalMatchReplay.Verify(recording, ruleset, cards);
             return (recording, ReplayViewer(file, recording));
         });
         if (!Closing) SetMessage("");
         return result;
+    }
+
+    public async Task<(RecordedGame Recording, string Viewer)?> ReadFinishedMatchAsync()
+    {
+        if (_session is not { } session || _status != GameStatus.Finished || Closing || Faulted) return null;
+        SetMessage("Preparing replay…");
+        var (file, recording) = await Task.Run(async () =>
+        {
+            var captured = await session.CaptureAsync();
+            return (captured, captured.ReadRecording());
+        });
+        if (Closing) return null;
+        SetMessage("");
+        return (recording, _viewer ?? ReplayViewer(file, recording));
     }
 
     private static async Task<T> ReadMatchAsync<T>(string path, Func<LocalMatchFile, T> validate)
@@ -167,8 +193,29 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
         _viewer = next;
         NextViewer = null;
         SetMessage("");
-        ViewChanged?.Invoke();
+        PublishView();
     });
+
+    public async Task SubmitIntentAsync(DecisionPresentation decision, MatchIntent intent)
+    {
+        if (Closing || Faulted || _viewer is not { } viewer || _session == null) return;
+        if (!ReferenceEquals(Presentation?.Decision, decision) || Update?.Decision is not { } request)
+        {
+            await RefreshDecisionAsync(viewer);
+            return;
+        }
+
+        PlayerAction? action = intent switch
+        {
+            SelectActionIntent selection when decision.Actions.Any(action => action.Index == selection.Index) =>
+                request.Request.Legal[selection.Index],
+            PlaceOpeningIntent placement when decision.Opening != null =>
+                new SetupPlacementAction(viewer, placement.ActiveId, placement.BenchIds),
+            AnswerChoiceIntent answer when decision.Choice != null => new SubmitChoiceAction(viewer, answer.Response),
+            _ => null,
+        };
+        if (action != null) await SubmitAsync(request, action);
+    }
 
     public Task SubmitAsync(LocalDecision decision, PlayerAction action) => RunSessionOperationAsync("applying a response", async () =>
     {
@@ -189,7 +236,7 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
             return;
         }
         Update = _hotSeat ? null : Update with { Decision = null };
-        ViewChanged?.Invoke();
+        PublishView();
         await ReachDecisionAsync();
     });
 
@@ -224,7 +271,7 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
         await DisposeSessionAsync(session);
     }
 
-    private async Task ReplaceAsync(LocalGameSession candidate, long seed, string firstSeatId, string? viewer)
+    private async Task ReplaceAsync(IMatchSession candidate, long seed, string firstSeatId, string? viewer)
     {
         SessionProgress progress;
         SeatUpdate? update = null;
@@ -285,7 +332,17 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
         }
     });
 
-    private Task<SessionProgress> AdvanceAsync(LocalGameSession session) => advance?.Invoke(session) ?? session.AdvanceAsync();
+    private async Task<SessionProgress> AdvanceAsync(IMatchSession session)
+    {
+        long started = Stopwatch.GetTimestamp();
+        _advancing = session;
+        try { return await (advance?.Invoke(session) ?? session.AdvanceAsync()); }
+        finally
+        {
+            _advancing = null;
+            ProfileTiming?.Invoke("host advance through UI continuation", Stopwatch.GetElapsedTime(started));
+        }
+    }
 
     private static bool IsBoundary(SessionProgress progress) =>
         progress.WaitingPlayerId != null || progress.Status == GameStatus.Finished;
@@ -301,7 +358,7 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
             if (!ReferenceEquals(Update?.Decision, update?.Decision)) ClearDecisionRefusal();
             Update = update;
             if (IsBoundary(progress)) SetMessage("");
-            ViewChanged?.Invoke();
+            PublishView();
         }
     }
 
@@ -317,11 +374,11 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
             NextViewer = null;
             if (Update != null) Update = Update with { Decision = null };
             SetMessage($"The match stopped while {operation}. Start a new match or resume a saved match.");
-            ViewChanged?.Invoke();
+            PublishView();
         }
     }
 
-    private static async Task DisposeSessionAsync(LocalGameSession? session)
+    private static async Task DisposeSessionAsync(IMatchSession? session)
     {
         if (session == null) return;
         try { await session.DisposeAsync(); }
@@ -335,6 +392,20 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
         _viewer = null;
         Update = null;
         SetMessage("");
+        PublishView();
+    }
+
+    private void PublishView()
+    {
+        long started = Stopwatch.GetTimestamp();
+        var previous = Presentation?.Decision;
+        Presentation = Update is { } update
+            ? _projector.Project(update, _histories.GetValueOrDefault(update.View.ViewerId!)?.Snapshot())
+            : null;
+        if (previous != null && Presentation is { Decision: not null } && ReferenceEquals(_projectedDecision, Update?.Decision))
+            Presentation = Presentation with { Decision = previous };
+        _projectedDecision = Update?.Decision;
+        ProfileTiming?.Invoke("view projection", Stopwatch.GetElapsedTime(started));
         ViewChanged?.Invoke();
     }
 

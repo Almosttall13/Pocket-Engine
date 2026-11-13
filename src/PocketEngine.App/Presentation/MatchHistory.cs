@@ -1,32 +1,71 @@
-using PocketEngine.App;
+using System.Collections.Immutable;
 using PocketEngine.Events;
 using PocketEngine.Model;
 
-namespace PocketEngine.Client;
+namespace PocketEngine.App.Presentation;
 
 /// <summary>Formats events already projected for one seat. Never reads the engine or another seat's history.</summary>
-internal sealed class MatchHistory(CardDatabase cards)
+public sealed class MatchHistory(CardDatabase cards)
 {
     private readonly Dictionary<string, string> _names = new(StringComparer.Ordinal);
     private readonly List<string> _entries = [];
+    private readonly List<HistoryRowPresentation> _rows = [];
+    private (string Game, string Viewer)? _seat;
+    private MatchCuePresentation? _cue;
     public IReadOnlyList<string> Entries => _entries;
+    public IReadOnlyList<HistoryRowPresentation> Rows => _rows;
     public string Recent { get; private set; } = "";
+
+    public EventCuePresentation Snapshot() => new(_entries.ToImmutableArray(), Recent) { Cue = _cue, Rows = _rows.ToImmutableArray() };
 
     public void Add(SeatUpdate update)
     {
+        var seat = (update.View.GameId, BattlefieldProjector.RequireViewer(update.View));
+        if (_seat is { } prior && prior != seat)
+            throw new ArgumentException("History belongs to one match and viewer.", nameof(update));
+        _seat = seat;
         foreach (var player in update.View.Players.Values)
             foreach (var card in player.AllBoardPokemon().Concat(player.Hand).Concat(player.Discard))
                 _names.TryAdd(card.InstanceId, card.DefinitionKey);
 
         var recent = new List<string>();
+        MatchCuePresentation? cue = null;
+        int sequence = update.NextEventSequence - update.Events.Count;
         foreach (var evt in update.Events)
         {
+            sequence++;
             if (Describe(evt) is not { } line) continue;
             _entries.Add(line);
+            _rows.Add(new HistoryRowPresentation(line, evt.Type is nameof(PokemonPlayed) or nameof(PokemonEvolved) or nameof(TrainerPlayed)
+                ? MatchCueKind.Played : CueKind(evt.Type)));
             if (evt.Type is not (nameof(TurnStarted) or nameof(TurnEnded) or nameof(ChoicePending))) recent.Add(line);
+            if (CueKind(evt.Type) is { } kind && (cue == null || Priority(kind) >= Priority(cue.Kind)))
+                cue = new MatchCuePresentation(sequence, kind, line, (evt.Data as StatusApplied)?.Status);
         }
         if (recent.Count > 0) Recent = string.Join("  •  ", recent.TakeLast(2));
+        if (cue != null) _cue = cue;
     }
+
+    private static int Priority(MatchCueKind kind) => kind switch
+    {
+        MatchCueKind.Knockout => 4,
+        MatchCueKind.Damage or MatchCueKind.Status => 3,
+        MatchCueKind.Attack or MatchCueKind.Coin or MatchCueKind.Energy or MatchCueKind.Point => 2,
+        _ => 1,
+    };
+
+    private static MatchCueKind? CueKind(string type) => type switch
+    {
+        nameof(AttackDeclared) => MatchCueKind.Attack,
+        nameof(DamageApplied) or nameof(DamageHealed) => MatchCueKind.Damage,
+        nameof(PokemonKnockedOut) => MatchCueKind.Knockout,
+        nameof(EnergyAttached) or nameof(EnergyMoved) => MatchCueKind.Energy,
+        nameof(StatusApplied) or nameof(StatusCleared) or nameof(StatusRemoved) => MatchCueKind.Status,
+        nameof(CoinsFlipped) => MatchCueKind.Coin,
+        nameof(CardDrawn) => MatchCueKind.Draw,
+        nameof(PointAwarded) => MatchCueKind.Point,
+        _ => null,
+    };
 
     private string Name(string key) => cards.Get(key).Name;
     private string Mon(string id) => _names.TryGetValue(id, out var key) ? Name(key) : "a Pokémon";

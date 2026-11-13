@@ -7,6 +7,9 @@ namespace PocketEngine.App;
 /// <summary>Read-only desktop replay with the same seat projection as live play.</summary>
 public sealed class LocalMatchReplay
 {
+    public static void Verify(RecordedGame recording, Ruleset ruleset, CardDatabase cards) =>
+        GameReplay.Run(recording, ruleset, cards);
+
     private readonly EventBus _events = new();
     private readonly ReplaySession _replay;
     private int _cursor;

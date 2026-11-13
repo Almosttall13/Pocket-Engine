@@ -2,7 +2,7 @@ using PocketEngine.Actions;
 using PocketEngine.Model;
 using PocketEngine.Targeting;
 
-namespace PocketEngine.Client;
+namespace PocketEngine.App.Presentation;
 
 internal sealed class MatchText(CardDatabase cards)
 {
@@ -79,16 +79,10 @@ internal sealed class MatchText(CardDatabase cards)
         };
     }
 
-    public static bool UsesCard(PlayerAction action, string id) => action switch
-    {
-        PlayBasicPokemonAction a => a.InstanceId == id,
-        EvolvePokemonAction a => a.HandCardInstanceId == id,
-        PlayTrainerAction a => a.HandCardInstanceId == id,
-        _ => false,
-    };
-
     public string CandidateName(GameView view, string id)
     {
+        if (CandidateIds.TryEnergyAssign(id, out var target, out var assigned))
+            return $"{EnergyName(assigned)} Energy to {VisibleName(view, target)}";
         if (CandidateIds.TryDiscardEnergy(id, out var player, out var discarded))
             return $"{discarded} Energy from {player}'s discard";
         if (CandidateIds.TryAttachedEnergy(id, out var holder, out var attached))
@@ -100,6 +94,8 @@ internal sealed class MatchText(CardDatabase cards)
         }
         return VisibleName(view, CandidateIds.ToRaw(id));
     }
+
+    public static string EnergyName(string id) => EnergyTypes.IsKnown(id) ? EnergyTypes.Parse(id).ToString() : id;
 
     public string VisibleName(GameView view, string id)
     {
