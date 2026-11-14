@@ -1,0 +1,64 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-017",
+      "name": "Iron Hands",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "lightning"
+        ],
+        "tags": [
+          "future"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "successive-slapping",
+            "name": {
+              "en": "Successive Slapping",
+              "es": ""
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 2
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 70,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. This attack does 70 damage for each heads.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

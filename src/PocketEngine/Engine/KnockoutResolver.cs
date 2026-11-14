@@ -266,7 +266,25 @@ internal sealed class KnockoutResolver : IDamageSink
         }
     }
 
-    internal void HandleKnockout(string playerId, string instanceId, string? killedByInstanceId = null) => RemovePokemonFromBoard(playerId, instanceId, awardPointToOpponent: true, killedByInstanceId);
+    /// <summary>
+    /// A Pokemon is Knocked Out. First, any standing Reaction to that Knockout that asks the player to choose (Electrical Cord) runs, as its own effect frame while the Pokemon is still in play
+    /// with its Energy and Tool; the Knockout itself (the Pokemon and its Tool leaving play, the point, the promotion) waits behind it in a frame that remembers the reactions were asked.
+    /// </summary>
+    internal void HandleKnockout(string playerId, string instanceId, string? killedByInstanceId = null, bool reactionsAsked = false)
+    {
+        if (!reactionsAsked && State.Player(playerId).AllBoardPokemon().Any(p => p.InstanceId == instanceId))
+        {
+            var ev = new ReactionEvent(ReactionEvents.KnockedOut, instanceId, killedByInstanceId, 0, KnockedOut: true);
+            var asking = Reactions.AskingKnockoutDue(_contexts.Read(State, playerId, instanceId), ev);
+            if (asking.Count > 0)
+            {
+                foreach (var (list, run) in asking) _work.Defer(new EffectsFrame(list, 0, FollowUp.None, ResolutionSnapshot.Of(run)));
+                _work.Defer(new KnockoutFrame(playerId, instanceId, killedByInstanceId, ReactionsAsked: true));
+                return;
+            }
+        }
+        RemovePokemonFromBoard(playerId, instanceId, awardPointToOpponent: true, killedByInstanceId);
+    }
 
     /// <summary>
     /// What a Knockout is worth, after the Reactions to it: `knockedOut` for the Pokemon that was Knocked Out (Dusknoir: "your opponent can't get any points for it") and, when an attack's damage did

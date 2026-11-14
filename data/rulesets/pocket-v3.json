@@ -1,0 +1,58 @@
+{
+  "rulesetId": "pocket-v3",
+  "displayName": "Pocket Ruleset v3",
+  "description": "Pocket v2 with attacks allowed on turn 1 if their costs can be paid. The Energy Zone still produces no Energy on turn 1.",
+  "deck": {
+    "size": 20,
+    "maxCopiesPerCard": 2,
+    "startingHandSize": 5,
+    "mulliganRequiresBasicPokemon": true,
+    "deckEnergyTypesMin": 1,
+    "deckEnergyTypesMax": 10
+  },
+  "hand": {
+    "maxSize": 10,
+    "drawAtLimit": "stop"
+  },
+  "rental": {
+    "handToDeck": "deck"
+  },
+  "board": {
+    "benchSize": 3
+  },
+  "win": {
+    "pointsToWin": 3,
+    "pointsPerKnockout": 1,
+    "millingIsLoss": false,
+    "noPokemonToPromoteIsLoss": true,
+    "drawingFromEmptyDeckIsLoss": false
+  },
+  "turn": {
+    "firstPlayerCanAttack": true,
+    "firstTurnGeneratesEnergy": false,
+    "firstPlayerDrawsOnFirstTurn": true,
+    "energyPerTurn": 1,
+    "supportersPerTurn": 1,
+    "stadiumsPerTurn": 1,
+    "retreatsPerTurn": 1,
+    "maxTurns": 30,
+    "canEvolveOnOwnFirstTurn": false,
+    "canEvolveSameTurnPlaced": false,
+    "canEvolveTwiceInATurn": false
+  },
+  "weakness": {
+    "defaultMode": "flatBonus",
+    "defaultValue": 20
+  },
+  "resistance": {
+    "enabled": false
+  },
+  "statusConditions": {
+    "clearOnEvolve": true,
+    "clearOnBench": true,
+    "poisonDamage": 10,
+    "burnDamage": 20,
+    "recoveryCoinChance": 0.5,
+    "confusionSuccessChance": 0.5
+  }
+}

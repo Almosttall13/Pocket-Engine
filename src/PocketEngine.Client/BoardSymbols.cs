@@ -53,7 +53,7 @@ internal static class BoardSymbols
         _ => "?",
     };
 
-    private static Color EnergyColor(string type) => type.ToLowerInvariant() switch
+    internal static Color EnergyColor(string type) => type.ToLowerInvariant() switch
     {
         "grass" => Color.FromArgb(44, 103, 58),
         "fire" => Color.FromArgb(167, 53, 32),

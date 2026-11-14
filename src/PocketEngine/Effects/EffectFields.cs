@@ -51,14 +51,14 @@ public static class EffectFields
         ["AttachTool"] = new[] { "target" },
         ["ChangeEnergyType"] = new[] { "target" },
         // Added in Milestone 3 (plan step 3.1): the primitives that produce or read results and are most often composed. Each row is what the code reads plus what real card data sets.
-        ["AttachEnergy"] = new[] { "amount", "target", "energyType", "source", "filter", "distribution", "pool" },
-        ["MoveEnergy"] = new[] { "amount", "source", "destination", "energyType", "energyTypes", "filter", "distribution", "pool" },
+        ["AttachEnergy"] = new[] { "amount", "target", "energyType", "source", "filter", "distribution", "pool", "differentTypes", "perRecipient" },
+        ["MoveEnergy"] = new[] { "amount", "source", "destination", "energyType", "energyTypes", "filter", "distribution", "pool", "perRecipient" },
         ["EnergyDiscard"] = new[] { "target", "energyType", "amount" },
         ["FlipCoins"] = new[] { "coins", "mode", "onHeads", "onTails", "perHeads", "target" },
         ["Switch"] = new[] { "target", "destination", "chooser" },
         ["Search"] = new[] { "count", "destination", "filter", "source", "target" },
         ["SearchRandom"] = new[] { "count", "destination", "filter", "source", "target" },
-        ["VariableDamage"] = new[] { "amount", "per", "target", "direction" },
+        ["VariableDamage"] = new[] { "amount", "amounts", "per", "target", "direction" },
         ["Discard"] = new[] { "target", "filter" },
         ["EvolveFromDeck"] = new[] { "target", "filter" },
         // The standing effects (they produce the Pokemon they stand on, so an id can name it). `binding` is the passive-ability binding; `appliesWhen` the passive's own condition.

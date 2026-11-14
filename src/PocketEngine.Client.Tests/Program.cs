@@ -59,25 +59,24 @@ internal static class Program
         switch (kind)
         {
             case ChoiceKind.Select:
-                var picks = Children<NumericUpDown>(editor).ToArray();
+                var tray = Children<CardChoiceTray>(editor).Single();
+                var picks = choice.Candidates!.Select(candidate => (Button)tray.Controls.Find(candidate.Id, true).Single()).ToArray();
                 Require(editor.ReadResponse() == null, "required selection must begin incomplete");
-                picks[1].Value = 1;
+                picks[1].PerformClick();
                 Require(editor.ReadResponse() == null && ChoiceProgress(editor).Contains("Choose 1 more."), "guidance shows the shortfall");
-                picks[2].Value = 1;
-                picks[0].Value = 1;
-                Require(editor.ReadResponse() == null && ChoiceProgress(editor).Contains("Remove 1."), "guidance shows an over-selection");
-                picks[0].Value = 0;
+                picks[2].PerformClick();
+                picks[0].PerformClick();
+                Require(Answer(editor).Selected!.Count == 2, "a full tray does not accept an extra card");
                 break;
             case ChoiceKind.Distribute:
-                var amounts = Children<NumericUpDown>(editor).ToArray();
-                amounts[0].Value = 1;
-                amounts[1].Value = 1;
+                var amounts = Children<ChoiceAmount>(editor).ToArray();
+                AddUnit(amounts[0]);
+                AddUnit(amounts[1]);
                 Require(editor.ReadResponse() == null && ChoiceProgress(editor).Contains("1 still required."), "an incomplete exact allocation cannot be submitted");
-                amounts[0].Value = 2;
-                amounts[1].Value = 2;
+                AddUnit(amounts[0]);
+                AddUnit(amounts[1]);
                 Require(editor.ReadResponse() == null && ChoiceProgress(editor).Contains("Remove 1"), "an over-allocation cannot be submitted");
-                amounts[0].Value = 1;
-                amounts[1].Value = 2;
+                RemoveUnit(amounts[0]);
                 break;
             case ChoiceKind.Instance:
                 var checks = Children<CheckedListBox>(editor).Single();
@@ -140,14 +139,14 @@ internal static class Program
         using var allocationEditor = new ChoiceEditor(projector.ProjectChoice(View("A", allocation))!);
         Require(Answer(allocationEditor).Allocations?.Count == 0 && ChoiceProgress(allocationEditor).Contains("Submit to skip"),
             "an up-to allocation permits skipping");
-        var amount = Children<NumericUpDown>(allocationEditor).Single();
+        var amount = Children<ChoiceAmount>(allocationEditor).Single();
         Require(amount.Maximum == 2 && Children<Label>(allocationEditor).Any(label => label.Text.Contains("(up to 2)")),
             "the editor shows the engine-supplied per-target cap");
-        var amountInput = Children<TextBox>(amount).Single();
-        amountInput.Text = "4";
-        Require(allocationEditor.ReadResponse() == null && ChoiceProgress(allocationEditor).Contains("within each target's limit"),
-            "typed amounts outside the target limit are incomplete");
-        amountInput.Text = "1";
+        AddUnit(amount);
+        AddUnit(amount);
+        AddUnit(amount);
+        Require(amount.Value == 2 && !Children<TextBox>(amount).Any(), "the plus button stops at the target limit");
+        RemoveUnit(amount);
         Require(Answer(allocationEditor).Allocations!.SequenceEqual([candidate]) && ChoiceProgress(allocationEditor).Contains("1 of 3"),
             "a partial optional allocation is ready to submit");
 
@@ -160,18 +159,21 @@ internal static class Program
             Cardinality = new DistributeCardinality(2, 1, DistinctTypes: true),
         };
         using var distinctEditor = new ChoiceEditor(projector.ProjectChoice(View("A", distinct))!);
-        var targets = Children<NumericUpDown>(distinctEditor).ToArray();
+        var targets = Children<ChoiceAmount>(distinctEditor).ToArray();
         Require(targets[0].AccessibleName!.Contains("Fire Energy to"), "assignment labels show the Energy type");
-        targets[0].Value = targets[1].Value = 1;
+        AddUnit(targets[0]);
+        AddUnit(targets[1]);
         Require(distinctEditor.ReadResponse() == null && ChoiceProgress(distinctEditor).Contains("Use each Energy type once."),
             "a complete allocation still shows duplicate-type feedback");
-        targets[1].Value = 0;
-        targets[2].Value = 1;
+        RemoveUnit(targets[1]);
+        AddUnit(targets[2]);
         Require(Answer(distinctEditor).Allocations!.SequenceEqual([fireFirst, waterSecond]), "the corrected allocation preserves candidate IDs");
         distinctEditor.ClearDraft();
         Require(distinctEditor.ReadResponse() == null && targets.All(target => target.Value == 0), "reset clears each allocation");
     }
 
+    private static void AddUnit(ChoiceAmount amount) => ((Button)amount.Controls["AddUnit"]!).PerformClick();
+    private static void RemoveUnit(ChoiceAmount amount) => ((Button)amount.Controls["RemoveUnit"]!).PerformClick();
     private static string ChoiceProgress(ChoiceEditor editor) => editor.Controls.Find("ChoiceProgress", true).Single().Text;
 
     private static void CheckPresentation(CardDatabase cards, CardDefinition definition)

@@ -12,7 +12,7 @@ not just targets.
  
 ## 1. Energy generation / acceleration
  
-All of this is `AttachEnergy` with `source: "energyZone"`. The subtypes
+All of this is `AttachEnergy` with `source: "energyZone"`. `energyType: "random"` draws the type: "take a random Energy from among [G] [R] [W] [L] [P] [F] [D] [M] from your Energy Zone and attach it to 1 of your Benched Pokemon" (Sableye's Jeweled Gift) is `{ "type": "AttachEnergy", "target": <a chosen Benched Pokemon>, "energyType": "random", "source": "energyZone" }`. The engine draws one of the eight producible types (Dragon and Colorless are not among them) with its seeded generator, once per Energy when `amount` is more than 1; the player decides nothing but the Pokemon. The subtypes
 differ only in `target` shape and two optional fields, `filter` and
 `distribution`.
  
@@ -167,10 +167,12 @@ out. `pool` is the number to divide, and `pool` goes with a `distribution`.)
 **Attach to a category** (Ultra Beast, Ancient, etc.): `"filter": { "tag": "ancient" }` (a list means any), or the `tag` check in a query. A card carries its tags in a `tags` list (`data/vocabulary/tags.json`: `ancient`, `future`, `ultra_beasts`, `dual_type`; see "Card tags" in `authoring-cards-and-effects.md`). The draft's `category` key does not exist: an unknown `filter` key on `AttachEnergy`, `MoveEnergy` or `EnergyMultiplier` is
 refused when the card set loads (U14 in `unsupported-patterns.md`; it used to load and fault when the card was played), and so is a tag outside the vocabulary.
 
-**Attach different types** (3 distinct energy types from discard): **not supported yet** (U13). Professor Sada needs it; it is to be built after Milestone 3 (decision in `claude/m3-closure-plan.md` section 5b; the card tags it needs are built, Set Coverage Round 3 gap G1). The draft form below is kept only so the intent is clear; it is refused at load:
+**Attach different types** (Professor Sada, built 2026-11-11, Set Coverage Round 3 gap G2; U13): `differentTypes: true`, with `source: "discardPile"`. `amount` is the most types attached, `target` a keyword for every Pokemon that may receive them, narrowed by `filter`. It is **one decision**: the player picks (Pokemon, type) pairs, at most one pair per type, so the question also decides which types leave the pile. Energy of one type are interchangeable, so the player is never asked which of them. A pile with fewer types than `amount` attaches what there is; no `distribution`, no `energyType` (or `"any"`) is written. (The draft name `distinctTypes` is not used: it already means a player measure.)
 ```json
-{ "type": "AttachEnergy", "target": "self", "energyType": "any", "amount": 3, "distinctTypes": true, "source": "discardPile" }
+{ "type": "AttachEnergy", "target": "allSelf", "filter": { "tag": "ancient" }, "source": "discardPile", "differentTypes": true, "amount": 3 }
 ```
+
+**Most per recipient** (Electrical Cord, G9): `perRecipient` on a distributed `AttachEnergy` or `MoveEnergy` caps what one Pokemon may be given, so "1 Energy each to 2 of your Benched Pokemon" is `distribution: "playerChoice"`, `pool: 2`, `perRecipient: 1`. With fewer Pokemon than the pool, the pool shrinks to what they can take.
  
 ---
  

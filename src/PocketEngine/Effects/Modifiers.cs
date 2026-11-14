@@ -64,6 +64,11 @@ public static class Durations
 /// </summary>
 public static class Modifiers
 {
+    /// <summary>The Retreat Cost the rules use for a Pokemon right now: the card's cost, tags left by effects (X Speed) and standing contributions, floored at 0. Legality (retreating) and the
+    /// `retreatCost` check (Heavy Helmet) both ask here, so the two cannot disagree.</summary>
+    public static int EffectiveRetreatCost(ResolutionContext ctx, CardInstance pokemon, PokemonDefinition printed) =>
+        Math.Max(0, printed.RetreatCost + ModifierTag.SumValid(pokemon.RetreatCostModifiers, ctx.State.TurnNumber) + Sum(ctx, pokemon, ModifierChannel.RetreatCost));
+
     /// <summary>Sum of every valid numeric contribution to `channel` for `subject` (OutgoingDamage / IncomingDamage).</summary>
     public static int Sum(ResolutionContext ctx, CardInstance subject, ModifierChannel channel)
     {

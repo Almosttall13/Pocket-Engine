@@ -13,11 +13,19 @@ internal sealed class ChoiceEditor : UserControl
     private Control? _firstInput;
     private Action? _clear;
     private readonly Dictionary<string, Action> _cardInputs = new(StringComparer.Ordinal);
+    private Func<string, bool>? _pickSingleCard;
+    private CardChoiceTray? _tray;
 
     public event EventHandler? ResponseChanged;
     public ChoiceResponse? ReadResponse() => _read();
 
-    public bool FocusInput() => _firstInput?.Focus() == true;
+    public bool FocusInput() => _tray?.FocusFirst() == true
+        || (_firstInput is ChoiceAmount amount ? amount.FocusInput() : _firstInput?.Focus() == true);
+
+    public bool PickCard(string instanceId) => _tray?.PickCard(instanceId) == true || _pickSingleCard?.Invoke(instanceId) == true;
+    public bool CanDragCard(string instanceId) => _tray?.CanPick(instanceId) == true;
+    public bool IsInTray(string instanceId) => _tray?.IsSelected(instanceId) == true;
+    public bool UsesCardTray => _tray != null;
 
     public void ClearDraft()
     {
@@ -33,13 +41,21 @@ internal sealed class ChoiceEditor : UserControl
         return true;
     }
 
-    public ChoiceEditor(ChoicePresentation choice)
+    public ChoiceEditor(ChoicePresentation choice, ICardArtwork? artwork = null, Func<IDataObject?, string?>? readDrag = null)
     {
         _choice = choice;
         Name = "ChoiceEditor";
         Dock = DockStyle.Fill;
         switch (choice.Kind)
         {
+            case ChoiceKind.Select when !choice.Candidates.IsEmpty && choice.Candidates.All(candidate => candidate.Limit == 1
+                && (CandidateIds.TryCard(candidate.Id, out _) || CandidateIds.TryPokemon(candidate.Id, out _))):
+                BuildCardTray(artwork, readDrag);
+                break;
+            case ChoiceKind.Select when choice.MaxCount == 1 && !choice.Candidates.IsEmpty
+                && choice.Candidates.All(candidate => candidate.Limit == 1):
+                BuildSingleSelection();
+                break;
             case ChoiceKind.Select when !choice.Candidates.IsEmpty || choice.Options.IsEmpty:
                 BuildCounts(null);
                 break;
@@ -67,6 +83,53 @@ internal sealed class ChoiceEditor : UserControl
     private sealed record Option(string Id, string Label)
     {
         public override string ToString() => Label;
+    }
+
+    private void BuildCardTray(ICardArtwork? artwork, Func<IDataObject?, string?>? readDrag)
+    {
+        var tray = _tray = new CardChoiceTray(_choice, artwork, readDrag);
+        _read = () =>
+        {
+            var picks = tray.Selected.Select(candidate => new Candidate(candidate.Id)).ToArray();
+            return WithinBounds(picks.Length, _choice.MinCount, _choice.MaxCount)
+                ? ChoiceResponse.ForSelected(_choice.ContextId, picks) : null;
+        };
+        _clear = tray.Clear;
+        tray.Changed += NotifyChanged;
+        string instruction = readDrag == null ? "Click a card to choose it." : "Click a card or drag it from your hand.";
+        ShowEditor(tray, $"{BoundsText(_choice.MinCount, _choice.MaxCount)} {instruction}",
+            showShortcuts: false, showReset: false);
+    }
+
+    private void BuildSingleSelection()
+    {
+        var list = NewList();
+        int offset = _choice.MinCount == 0 ? 1 : 0;
+        if (offset != 0) list.Items.Add("Choose none");
+        list.Items.AddRange(_choice.Candidates.Select(candidate => candidate.Label).ToArray());
+        _firstInput = list;
+        _clear = list.ClearSelected;
+        _read = () => list.SelectedIndex < 0 ? null : ChoiceResponse.ForSelected(_choice.ContextId,
+            list.SelectedIndex < offset ? [] : [new Candidate(_choice.Candidates[list.SelectedIndex - offset].Id)]);
+        _pickSingleCard = id =>
+        {
+            for (int index = 0; index < _choice.Candidates.Length; index++)
+            {
+                if (_choice.Candidates[index].CardId != id) continue;
+                list.SelectedIndex = index + offset;
+                return true;
+            }
+            return false;
+        };
+        foreach (var candidate in _choice.Candidates)
+            if (candidate.CardId is { } id)
+                _cardInputs.TryAdd(id, () =>
+                {
+                    PickCard(id);
+                    list.Focus();
+                });
+        list.SelectedIndexChanged += (_, _) => NotifyChanged();
+        ShowEditor(list, offset == 0 ? "Choose one option." : "Choose one option or choose none to skip.");
     }
 
     private void BuildOptions(bool single)
@@ -131,12 +194,11 @@ internal sealed class ChoiceEditor : UserControl
 
     private void BuildCounts(DistributeCardinality? allocation)
     {
-        var rows = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2 };
+        var rows = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1 };
         rows.SuspendLayout();
         rows.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        rows.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
-        var inputs = new List<(string Id, NumericUpDown Count)>();
+        var inputs = new List<(string Id, ChoiceAmount Count)>();
         var offered = _choice.Candidates.Select(candidate => new Candidate(candidate.Id, candidate.Limit)).ToArray();
         var total = TotalLabel();
         int min = allocation == null ? _choice.MinCount : allocation.Exact ? allocation.Total : 0;
@@ -147,13 +209,13 @@ internal sealed class ChoiceEditor : UserControl
             int maximum = candidate.Limit;
             bool showLimit = allocation != null || maximum > 1;
             string target = showLimit ? $"{name} (up to {maximum})" : name;
-            var input = new NumericUpDown { Maximum = maximum, Width = 70, AccessibleName = $"Units for {target}" };
-            rows.Controls.Add(new Label { Text = target, AutoSize = true, Anchor = AnchorStyles.Left }, 0, inputs.Count);
-            rows.Controls.Add(input, 1, inputs.Count);
+            var input = new ChoiceAmount(target, maximum);
+            rows.Controls.Add(new Label { Text = target, AutoSize = true, Dock = DockStyle.Fill }, 0, inputs.Count * 2);
+            rows.Controls.Add(input, 0, inputs.Count * 2 + 1);
             inputs.Add((candidate.Id, input));
             _firstInput ??= input;
-            if (candidate.CardId is { } cardId) _cardInputs.TryAdd(cardId, () => input.Focus());
-            input.TextChanged += (_, _) => UpdateDraft();
+            if (candidate.CardId is { } cardId) _cardInputs.TryAdd(cardId, () => input.FocusInput());
+            input.ValueChanged += UpdateDraft;
         }
         rows.ResumeLayout(performLayout: false);
         scroll.Controls.Add(rows);
@@ -165,14 +227,13 @@ internal sealed class ChoiceEditor : UserControl
             {
                 foreach (var (_, input) in inputs)
                 {
-                    input.Value = 0;
-                    input.Text = "0";
+                    input.Clear();
                 }
                 UpdateDraft();
             };
         string instruction = allocation == null
             ? BoundsText(min, max)
-            : $"Allocate {(allocation.Exact ? "exactly" : "up to")} {allocation.Total} unit(s). Use ↑/↓ to adjust a target."
+            : $"Allocate {(allocation.Exact ? "exactly" : "up to")} {allocation.Total} unit(s). Use + or − beside each target."
                 + (allocation.DistinctTypes ? " Use each Energy type once." : "");
         ShowEditor(scroll, instruction, total);
         UpdateDraft();
@@ -183,13 +244,7 @@ internal sealed class ChoiceEditor : UserControl
             long count = 0;
             foreach (var (id, input) in inputs)
             {
-                if (!int.TryParse(input.Text, out int amount) || amount < 0 || amount > input.Maximum)
-                {
-                    response = null;
-                    total.Text = "Enter a whole number within each target's limit.";
-                    NotifyChanged();
-                    return;
-                }
+                int amount = input.Value;
                 count += amount;
                 if (amount > 0) picks.Add(new Candidate(id, amount));
             }
@@ -280,7 +335,7 @@ internal sealed class ChoiceEditor : UserControl
         }
     }
 
-    private void ShowEditor(Control body, string instruction, Control? footer = null)
+    private void ShowEditor(Control body, string instruction, Control? footer = null, bool showShortcuts = true, bool showReset = true)
     {
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1 };
         layout.SuspendLayout();
@@ -289,12 +344,13 @@ internal sealed class ChoiceEditor : UserControl
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.Controls.Add(new Label { Name = "ChoiceInstruction", Text = instruction, Dock = DockStyle.Fill, AutoSize = true }, 0, 0);
         layout.Controls.Add(body, 0, 1);
-        if (footer != null || _clear != null)
+        bool hasFooter = footer != null || (showReset && _clear != null);
+        if (hasFooter)
         {
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             var controls = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 1 };
             if (footer != null) controls.Controls.Add(footer);
-            if (_clear != null)
+            if (showReset && _clear != null)
             {
                 var clear = new Button { Text = "Reset answer", Name = "ClearChoiceDraft", AutoSize = true };
                 clear.Click += (_, _) => ClearDraft();
@@ -302,12 +358,15 @@ internal sealed class ChoiceEditor : UserControl
             }
             layout.Controls.Add(controls, 0, 2);
         }
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.Controls.Add(new Label
+        if (showShortcuts)
         {
-            AutoSize = true, Dock = DockStyle.Fill, Text = _clear == null ? "Ctrl+Enter submits the answer."
-                : "Ctrl+Enter submits • Ctrl+Backspace resets.",
-        }, 0, footer != null || _clear != null ? 3 : 2);
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.Controls.Add(new Label
+            {
+                AutoSize = true, Dock = DockStyle.Fill, Text = _clear == null ? "Ctrl+Enter submits the answer."
+                    : "Ctrl+Enter submits • Ctrl+Backspace resets.",
+            }, 0, hasFooter ? 3 : 2);
+        }
         layout.ResumeLayout(performLayout: false);
         Controls.Add(layout);
     }

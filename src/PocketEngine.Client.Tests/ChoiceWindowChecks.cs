@@ -10,7 +10,7 @@ namespace PocketEngine.Client.Tests;
 
 internal static partial class MatchWindowChecks
 {
-    private static void CheckChoiceRoutes(CardDatabase cards, Ruleset rules, DeckList[] decks)
+    private static void CheckChoiceRoutes(CardDatabase cards, Ruleset rules)
     {
         var definitions = cards.All().Where(card => card.Pokemon?.Attacks.Count > 0).Take(3).ToArray();
         var projector = new BattlefieldProjector(cards, rules.Board.BenchSize);
@@ -30,9 +30,18 @@ internal static partial class MatchWindowChecks
                 ChoiceKind.Attack => ChoiceResponse.ForInstance(choice.ContextId, choice.Options![0]),
                 _ => throw new InvalidOperationException($"Missing workflow fixture for {kind}."),
             };
-            RunWindow(cards, rules, decks, form =>
+            using var form = new Form
             {
-                var panel = Find<DecisionPanel>(form, "Decisions");
+                ShowInTaskbar = false,
+                StartPosition = FormStartPosition.Manual,
+                Location = new Point(-32000, -32000),
+                ClientSize = new Size(320, 400),
+            };
+            var panel = new DecisionPanel();
+            form.Controls.Add(panel);
+            form.Show();
+            try
+            {
                 var submit = Find<Button>(form, "Submit");
                 var view = Program.View(choice.PlayerId, choice);
                 var decision = new LocalDecision(42, new DecisionRequest(DecisionKind.PendingChoice, view, []));
@@ -60,21 +69,38 @@ internal static partial class MatchWindowChecks
                 submit.PerformClick();
                 Require(editor.IsDisposed && submit.Enabled && ContainsRow(Find<ListBox>(form, "LegalActions"), "End turn"),
                     $"{kind} gives way to the next decision");
-            });
+            }
+            finally { form.Close(); }
             string label = optional ? $"optional {kind}" : kind.ToString();
-            Console.WriteLine($"ok - match-window {label} fixture routes an answer and shows the next decision");
+            Console.WriteLine($"ok - decision panel {label} fixture routes an answer and shows the next decision");
         }
     }
 
     private static void EnterChoice(ChoiceEditor editor, PendingChoiceView choice, ChoiceResponse response)
     {
         var ids = choice.Options!.ToArray();
+        if (editor.UsesCardTray)
+        {
+            foreach (var candidate in response.Selected!)
+                Find<Button>(editor, candidate.Id).PerformClick();
+            return;
+        }
+        if (choice.Kind == ChoiceKind.Select && choice.MaxCount == 1
+            && choice.Candidates is { Count: > 0 } candidates && candidates.All(candidate => candidate.Count == 1))
+        {
+            var list = Find<ListBox>(editor, "ChoiceOptions");
+            var pick = response.Selected!.SingleOrDefault();
+            int offset = choice.MinCount == 0 ? 1 : 0;
+            list.SelectedIndex = pick.Count == 0 ? 0 : candidates.ToList().FindIndex(candidate => candidate.Id == pick.Id) + offset;
+            return;
+        }
         if (choice.Kind is ChoiceKind.Select or ChoiceKind.Distribute)
         {
             var picks = choice.Kind == ChoiceKind.Distribute ? response.Allocations! : response.Selected!;
-            var amounts = Program.Children<NumericUpDown>(editor).ToArray();
+            var amounts = Program.Children<ChoiceAmount>(editor).ToArray();
             for (int i = 0; i < amounts.Length; i++)
-                amounts[i].Value = picks.FirstOrDefault(pick => pick.Id == choice.Candidates![i].Id).Count;
+                for (int count = picks.FirstOrDefault(pick => pick.Id == choice.Candidates![i].Id).Count; count > 0; count--)
+                    Find<Button>(amounts[i], "AddUnit").PerformClick();
             return;
         }
 

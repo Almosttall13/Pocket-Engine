@@ -1,10 +1,13 @@
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 using PocketEngine.Actions;
+using PocketEngine.Ai;
 using PocketEngine.App;
+using PocketEngine.App.Presentation;
 using PocketEngine.Engine;
 using PocketEngine.Events;
 using PocketEngine.Model;
+using PocketEngine.Targeting;
 using PocketEngine.Util;
 
 namespace PocketEngine.Client.Tests;
@@ -43,6 +46,14 @@ internal static partial class MatchWindowChecks
         Console.WriteLine("ok - match window starts a match, places an Active, and plays a legal action");
         RunWindow(cards, rules, decks, CheckCardActions);
         Console.WriteLine("ok - battlefield keyboard navigation and card actions submit a legal action");
+        CheckNamedMoveRouting(cards, rules);
+        Console.WriteLine("ok - named moves route attack, retreat, and Energy attachment independently of target cards");
+        CheckSingleCardChoice(cards, rules);
+        Console.WriteLine("ok - promotion picks a named Bench Pokémon and submits the canonical response");
+        CheckHandChoiceTray(cards, rules);
+        Console.WriteLine("ok - the card tray accepts drops and keeps duplicate copies distinct");
+        CheckStadiumAndTools(cards, rules);
+        Console.WriteLine("ok - Stadium and Tool names appear on the board and clear with the snapshot");
         CheckArtwork(cards, rules, decks);
         CheckShippedArtwork(cards);
         Console.WriteLine("ok - the match window loads credited card art, scales it, and falls back for damaged or missing art");
@@ -50,6 +61,10 @@ internal static partial class MatchWindowChecks
         Console.WriteLine("ok - delayed artwork and cosmetic cues leave the current decision available");
         RunWindow(cards, rules, decks, CheckCardDrop);
         Console.WriteLine("ok - hand drops accept a legal Bench target and reject occupied, opponent, and stale targets");
+        RunWindow(cards, rules, decks, CheckDirectBoardMoves);
+        Console.WriteLine("ok - clicking a highlighted Bench slot and dropping Energy use their exact legal targets");
+        CheckOpeningAndTrainerDrops(cards);
+        Console.WriteLine("ok - setup drops, first-turn Wynaut, and Item, Supporter, and Tool drops reach the engine");
         CheckEndTurnConfirmation(cards, rules, decks);
         Console.WriteLine("ok - End turn confirmation can be canceled and accepted");
         using (var artwork = new DelayedPreview())
@@ -64,7 +79,7 @@ internal static partial class MatchWindowChecks
         Console.WriteLine("ok - a stale pending choice refreshes the live match to the current decision");
         CheckStaleHandoff(cards, rules, decks);
         Console.WriteLine("ok - a stale hot-seat response returns to handoff and clears private feedback");
-        CheckChoiceRoutes(cards, rules, decks);
+        CheckChoiceRoutes(cards, rules);
         CheckCompleteMatches(cards, decks);
     }
 
@@ -77,14 +92,12 @@ internal static partial class MatchWindowChecks
         {
             OpenBattlefield(form);
             var request = controller.Presentation!.Decision;
-            var actions = Find<ListBox>(form, "LegalActions");
-            var submit = Find<Button>(form, "Submit");
-            Select(actions, "End turn");
-            submit.PerformClick();
-            Require(prompts == 1 && ReferenceEquals(request, controller.Presentation?.Decision) && submit.Enabled
-                && actions.SelectedItem?.ToString() == "End turn", "cancel keeps the current action available");
+            var endTurn = Find<Button>(form, "EndTurn");
+            endTurn.PerformClick();
+            Require(prompts == 1 && ReferenceEquals(request, controller.Presentation?.Decision) && endTurn.Enabled,
+                "cancel keeps the current turn available");
             confirm = true;
-            submit.PerformClick();
+            endTurn.PerformClick();
             WaitFor(() => !controller.Busy && !ReferenceEquals(request, controller.Presentation?.Decision), "confirmed End turn");
             Require(prompts == 2 && ContainsRow(Find<ListBox>(form, "History"), "Player 1 ended their turn"),
                 "the accepted confirmation submits the offered action");
@@ -100,7 +113,8 @@ internal static partial class MatchWindowChecks
         Require(openingHand.Items.Cast<CardRow>().Any(row => row.Label.Contains("Opening candidate")),
             "the opening hand marks host-provided placement candidates");
         submit.PerformClick();
-        WaitFor(() => submit.Enabled && Find<ListBox>(form, "LegalActions").Items.Count > 0, "ordinary actions");
+        WaitFor(() => Find<Button>(form, "EndTurn").Enabled && Find<ListBox>(form, "LegalActions").Items.Count > 0,
+            "ordinary actions");
     }
 
     private static void CheckCardActions(MatchForm form)
@@ -109,26 +123,233 @@ internal static partial class MatchWindowChecks
         OpenBattlefield(form);
         var hand = Find<HandControl>(form, "Hand");
         var board = Find<PlayerBoardControl>(form, "PlayerBoard");
-        var context = Find<ListBox>(form, "ContextActions");
+        var context = Find<ContextualActionPanel>(form, "ContextActions");
         var full = Find<ListBox>(form, "LegalActions");
         Require(form.FocusBattlefieldArea(Keys.F2), "the hand shortcut focuses a visible hand");
         Require(hand.GetItemRectangle(0).X < hand.GetItemRectangle(1).X, "hand cards share a horizontal strip at minimum size");
-        Require(board.Width > form.ClientSize.Width / 2 && full.Height > 0 && Find<Button>(form, "Submit").Visible,
-            "the battlefield and decision controls fit at minimum size");
+        var active = Find<BoardCardList>(form, "PlayerBoardActive");
+        var bench = Find<BoardCardList>(form, "PlayerBoardBench");
+        Require(context.Visible && board.Width > form.ClientSize.Width / 2 && !full.Visible && Find<Button>(form, "EndTurn").Visible
+            && active.PointToScreen(Point.Empty).X < bench.PointToScreen(Point.Empty).X
+            && active.Items.Count == 1 && bench.Items.Count == 3
+            && bench.GetItemRectangle(2).Right <= bench.ClientSize.Width,
+            $"separate Active and Bench zones fit at minimum size with the full action list closed "
+            + $"(board {board.Width}/{form.ClientSize.Width}, Bench right {bench.GetItemRectangle(2).Right}/{bench.ClientSize.Width}, "
+            + $"moves visible {context.Visible}, full list visible {full.Visible})");
+        int boardWidth = board.Width;
+        int benchLeft = bench.PointToScreen(Point.Empty).X;
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            ClickSlot(active, 0);
+            ClickSlot(bench, 0);
+            Require(active.Selection == null && bench.Selection is { BenchNumber: 1 } && context.Visible
+                && board.Width == boardWidth && bench.PointToScreen(Point.Empty).X == benchLeft,
+                "selecting Active and then the empty Bench slot keeps the board and moves panel stable");
+        }
         var combee = hand.Items.Cast<CardRow>().First(row => row.Card?.Name == "Combee");
+        var trainer = hand.Items.Cast<CardRow>().First(row => row.Card?.Name == "Serena's Choice");
         Require(combee.Label.Contains("Actions"), "an offered hand action is marked on its source");
+        hand.SelectedItem = trainer;
+        var oldMove = Program.Children<Button>(context).Single();
+        Require(oldMove.Text == "Play Serena's Choice", "the Trainer selection shows its own move");
         hand.SelectedItem = combee;
-        var target = board.Items.Cast<CardRow>().Single(row => row.IsNextBench);
+        Require(oldMove.IsDisposed, "changing cards removes the previous card's command");
+        var target = board.Rows.Single(row => row.IsNextBench);
         Require(board.IsHighlightedTarget?.Invoke(target) == true, "selecting Combee highlights the next legal Bench slot");
         Require(form.FocusBattlefieldArea(Keys.F6) && Find<TextBox>(form, "CardInspector").Text.Contains("Combee"),
             "the inspection shortcut opens the selected hand card");
         Require(form.FocusBattlefieldArea(Keys.F6), "the inspector can close while the card stays selected");
-        Require(form.FocusBattlefieldArea(Keys.F4) && ContainsRow(context, "Bench Combee"), "the card actions shortcut opens its choices");
-        Require(ContainsRow(full, "End turn"), "the full action list is still available");
-        Select(context, "Bench Combee");
-        Find<Button>(form, "UseContextAction").PerformClick();
-        WaitFor(() => ContainsRow(board, "Bench 1: Combee"), "contextual Bench action");
+        var benchMove = Program.Children<Button>(context).Single();
+        Require(form.FocusBattlefieldArea(Keys.F4) && benchMove.Text == "Bench Combee" && benchMove.Focused,
+            "the card actions shortcut focuses the named move for the current card");
+        Require(form.FocusBattlefieldArea(Keys.F5) && full.Visible && ContainsRow(full, "End turn"),
+            "the full action list can be opened on demand");
+        Find<CheckBox>(form, "ShowLegalActions").Checked = false;
+        Require(context.RectangleToScreen(context.ClientRectangle).Contains(benchMove.RectangleToScreen(benchMove.ClientRectangle)),
+            "the move button fits inside the panel at the minimum window size");
+        benchMove.PerformClick();
+        WaitFor(() => ContainsRow(bench, "Bench 1: Combee"), "contextual Bench action");
         Require(form.FocusBattlefieldArea(Keys.F3), "the battlefield shortcut moves focus to the board");
+        ClickSlot(active, 0);
+        ClickSlot(bench, 0);
+        Require(active.Selection == null && bench.Selection?.Card?.Name == "Combee",
+            "selecting Active and then an occupied Bench slot picks the correct Pokémon");
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessageW")]
+    private static extern nint SendWindowMessage(nint hwnd, uint message, nint wParam, nint lParam);
+
+    private static void ClickSlot(BoardCardList slots, int index)
+    {
+        var bounds = slots.GetItemRectangle(index);
+        int location = ((bounds.Top + 6) << 16) | (bounds.Left + 6);
+        SendWindowMessage(slots.Handle, 0x0201, 1, location); // WM_LBUTTONDOWN with MK_LBUTTON
+        SendWindowMessage(slots.Handle, 0x0202, 0, location); // WM_LBUTTONUP
+    }
+
+    private static void CheckSingleCardChoice(CardDatabase cards, Ruleset rules)
+    {
+        CardView Pokemon(string id, string name) => new(id, cards.All().First(card => card.Name == name).Key,
+            "A", 0, [], [], [], []);
+        var first = Pokemon("first", "Combee");
+        var second = Pokemon("second", "Cutiefly");
+        var candidates = new[] { new Candidate(CandidateIds.Pokemon(first.InstanceId)), new Candidate(CandidateIds.Pokemon(second.InstanceId)) };
+        var choice = new PendingChoiceView("A", "promotion", ChoiceKind.Select, "Choose a new Active Pokemon",
+            [first.InstanceId, second.InstanceId], 1, 1, candidates, new PlayerChoiceCardinality(1, 1));
+        var view = Program.View("A", choice);
+        var player = view.Player("A") with { Bench = [first, second] };
+        view = view with { Players = new Dictionary<string, PlayerView> { ["A"] = player, ["B"] = view.Player("B") } };
+        var decision = new LocalDecision(1, new DecisionRequest(DecisionKind.PendingChoice, view, []));
+        var snapshot = new BattlefieldProjector(cards, rules.Board.BenchSize).Project(new SeatUpdate(view, [], 0, decision));
+        using var form = new Form { ShowInTaskbar = false, Location = new Point(-32000, -32000), StartPosition = FormStartPosition.Manual };
+        var panel = new DecisionPanel();
+        form.Controls.Add(panel);
+        form.Show();
+        panel.ShowUpdate(snapshot, faulted: false);
+        var editor = Find<ChoiceEditor>(panel, "ChoiceEditor");
+        var tray = Find<CardChoiceTray>(editor, "CardChoiceTray");
+        var submit = Find<Button>(panel, "Submit");
+        Require(!Program.Children<ChoiceAmount>(editor).Any() && Find<Button>(tray, candidates[0].Id).Text.Contains("Combee")
+            && Find<Button>(tray, candidates[1].Id).Text.Contains("Cutiefly")
+            && !submit.Enabled && !panel.PickCard("invalid"), "promotion starts with named candidates and no selected response");
+        AnswerChoiceIntent? sent = null;
+        panel.Submitted += (_, intent) => sent = intent as AnswerChoiceIntent;
+        Require(panel.PickCard(second.InstanceId) && tray.IsSelected(second.InstanceId) && submit.Enabled && sent == null,
+            "picking a Bench Pokémon selects the named option and waits for confirmation");
+        submit.PerformClick();
+        Require(sent?.Response.Selected?.SequenceEqual([candidates[1]]) == true,
+            "promotion submits the selected canonical candidate, with its original count");
+    }
+
+    private static void CheckHandChoiceTray(CardDatabase cards, Ruleset rules)
+    {
+        var pokemon = cards.All().First(card => card.Name == "Combee");
+        CardView Card(string id) => new(id, pokemon.Key, "A", 0, [], [], [], []);
+        CardView[] hand = [Card("first"), Card("second"), Card("third")];
+        var candidates = hand.Select(card => new Candidate(CandidateIds.Card(card.InstanceId))).ToArray();
+        var choice = new PendingChoiceView("A", "may", ChoiceKind.Select, "Choose two Pokémon to shuffle into your deck",
+            hand.Select(card => card.InstanceId).ToArray(), 2, 2, candidates, new PlayerChoiceCardinality(2, 2));
+        var view = Program.View("A", choice, hand);
+        var request = new LocalDecision(1, new DecisionRequest(DecisionKind.PendingChoice, view, []));
+        var snapshot = new BattlefieldProjector(cards, rules.Board.BenchSize).Project(new SeatUpdate(view, [], 0, request));
+        using var form = new Form { ShowInTaskbar = false, Location = new Point(-32000, -32000), StartPosition = FormStartPosition.Manual };
+        using var panel = new DecisionPanel(readChoiceDrag: data => data?.GetData("ChoiceCard", false) as string);
+        form.Controls.Add(panel);
+        form.Show();
+        panel.ShowUpdate(snapshot, faulted: false);
+        var tray = Find<CardChoiceTray>(panel, "CardChoiceTray");
+        var submit = Find<Button>(panel, "Submit");
+        Require(snapshot.Decision!.Choice!.Candidates.All(candidate => candidate.ArtworkKey == pokemon.Key),
+            "offered copies carry the viewer-visible artwork key");
+        var drop = new DataObject();
+        drop.SetData("ChoiceCard", false, hand[0].InstanceId);
+        var target = Find<FlowLayoutPanel>(tray, "SelectedCards");
+        var args = new DragEventArgs(drop, 0, 0, 0, DragDropEffects.Move, DragDropEffects.None);
+        typeof(Control).GetMethod("OnDragDrop", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(target, [args]);
+        Require(tray.IsSelected(hand[0].InstanceId) && !submit.Enabled, "the drop places the first copy in the tray");
+        Find<Button>(tray, candidates[1].Id).PerformClick();
+        Require(tray.IsSelected(hand[1].InstanceId) && submit.Enabled && !Find<Button>(tray, candidates[2].Id).Enabled,
+            "a second copy fills the tray and disables extra picks");
+        var selectedTile = Find<Button>(tray, $"Picked:{candidates[0].Id}");
+        selectedTile.PerformClick();
+        Require(!tray.IsSelected(hand[0].InstanceId) && tray.IsSelected(hand[1].InstanceId) && !submit.Enabled,
+            "clicking a selected tile removes only that copy");
+        Find<Button>(tray, candidates[2].Id).PerformClick();
+        AnswerChoiceIntent? answer = null;
+        panel.Submitted += (_, intent) => answer = intent as AnswerChoiceIntent;
+        submit.PerformClick();
+        Require(answer?.Response.Selected?.SequenceEqual(candidates.Skip(1)) == true, "the submitted choice uses the two exact instance IDs");
+    }
+
+    private static void CheckStadiumAndTools(CardDatabase cards, Ruleset rules)
+    {
+        var pokemon = cards.All().First(card => card.Name == "Combee");
+        var tool = cards.All().First(card => card.Name == "Giant Cape");
+        var stadium = cards.All().First(card => card.Name == "Training Area");
+        var active = new CardView("active", pokemon.Key, "A", 0, [], [tool.Key], [], []) { MaxHp = 50 };
+        var view = Program.View("A", null, active: active) with { Stadium = new StadiumView("stadium", "B", stadium.Key, new Dictionary<string, int>()) };
+        var snapshot = new BattlefieldProjector(cards, rules.Board.BenchSize).Project(new SeatUpdate(view, [], 0, null));
+        using var form = new Form { ShowInTaskbar = false, Location = new Point(-32000, -32000), StartPosition = FormStartPosition.Manual };
+        var mat = new BattlefieldMat();
+        var board = new PlayerBoardControl("PlayerBoard", "Your", false, rules.Board.BenchSize);
+        board.UseArtwork(null);
+        mat.AddBoards(new Panel(), new Label { Text = "Your turn" }, board);
+        form.Controls.Add(mat);
+        form.Show();
+        board.ShowBoard(snapshot.Player, _ => null);
+        mat.ShowStadium(snapshot.Stadium);
+        var stadiumButton = Find<Button>(mat, "BattlefieldStadium");
+        Require(stadiumButton.Visible && stadiumButton.Text == "Stadium: Training Area" && stadiumButton.AccessibleDescription!.Contains("B"),
+            "the shared Stadium is visible even when played by the opponent");
+        string? selectedStadium = null;
+        mat.StadiumSelected += card => selectedStadium = card.Name;
+        stadiumButton.PerformClick();
+        Require(selectedStadium == stadium.Name && board.Rows.Any(row => row.Label.Contains("Tools Giant Cape")),
+            "the Stadium can be inspected and the attached Tool is named on its slot");
+        board.ShowBoard(null, _ => null);
+        mat.ShowStadium(null);
+        Require(!stadiumButton.Visible && stadiumButton.Text.Length == 0 && !board.Rows.Any(),
+            "clearing the match snapshot removes Stadium and Tool information");
+    }
+
+    private static void CheckNamedMoveRouting(CardDatabase cards, Ruleset rules)
+    {
+        CardView Card(string id, string name) => new(id, cards.All().First(card => card.Name == name).Key, "A", 0, [], [], [], []);
+        var suicune = Card("active", "Suicune ex");
+        var frogadier = Card("bench", "Frogadier");
+        var greninja = Card("ability-source", "Greninja");
+        var froakie = Card("basic", "Froakie");
+        var may = Card("trainer", "May");
+        var view = Program.View("A", null, [may, froakie], suicune);
+        var player = view.Player("A") with { Bench = [frogadier, greninja], NextEnergy = EnergyType.Water };
+        view = view with { Players = new Dictionary<string, PlayerView> { ["A"] = player, ["B"] = view.Player("B") } };
+        var attack = new AttackAction("A", cards.Get(suicune.DefinitionKey).InPlayPokemon!.Attacks.Single().Id);
+        var retreat = new RetreatAction("A", frogadier.InstanceId, ["Water"]);
+        var attach = new AttachEnergyAction("A", suicune.InstanceId);
+        var ability = new UseAbilityAction("A", greninja.InstanceId, cards.Get(greninja.DefinitionKey).InPlayPokemon!.Abilities.Single().Id);
+        PlayerAction[] legal = [retreat, new PlayTrainerAction("A", may.InstanceId), attach, attack, new PlayBasicPokemonAction("A", froakie.InstanceId),
+            new AttachEnergyAction("A", greninja.InstanceId), ability];
+        var request = new LocalDecision(1, new DecisionRequest(DecisionKind.Action, view, legal));
+        var match = new BattlefieldProjector(cards, rules.Board.BenchSize).Project(new SeatUpdate(view, [], 0, request));
+        var decision = match.Decision!;
+        var active = new CardRow("Active", match.Player.Active.Pokemon, IsSlot: true);
+        var moves = MatchForm.CardActions(decision, active, ownBoard: true);
+        Require(moves.Select(move => legal[move.Index]).SequenceEqual(new PlayerAction[] { retreat, attach, attack }),
+            "Suicune's moves contain its attack and retreat plus its separate Energy attachment");
+        var hand = match.Hand.Cards.Single(card => card.InstanceId == froakie.InstanceId);
+        Require(MatchForm.CardActions(decision, new CardRow(hand.Name, hand), ownBoard: false).Single().Label == "Bench Froakie",
+            "Froakie offers its own Bench move without May");
+        var bench = new CardRow("Bench", match.Player.Bench[0].Pokemon, 1, IsSlot: true);
+        Require(MatchForm.CardActions(decision, bench, ownBoard: true).Length == 0, "a retreat destination does not offer the Active's move");
+        var abilitySource = new CardRow("Bench", match.Player.Bench[1].Pokemon, 2, IsSlot: true);
+        Require(MatchForm.CardActions(decision, abilitySource, ownBoard: true).Any(move => move.Label.Contains("Water Shuriken")),
+            "Greninja's ability remains available when Greninja is also an Energy target");
+
+        using var form = new Form
+        {
+            ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(-32000, -32000),
+            ClientSize = new Size(300, 250),
+        };
+        var context = new ContextualActionPanel();
+        form.Controls.Add(context);
+        form.Show();
+        var sent = new List<PlayerAction>();
+        context.Submitted += (actual, intent) =>
+        {
+            Require(ReferenceEquals(actual, decision), "the named move carries the displayed decision");
+            sent.Add(legal[intent.Index]);
+        };
+        context.ShowActions(decision, moves);
+        var buttons = Program.Children<Button>(context).ToArray();
+        Require(buttons.Length == 3 && buttons.All(button => context.ClientRectangle.Contains(button.Bounds)),
+            "attack, retreat, and Energy attachment have fully visible buttons");
+        buttons.Single(button => button.Text.Contains("Crystal Waltz")).PerformClick();
+        buttons.Single(button => button.Text.StartsWith("Attach Water")).PerformClick();
+        buttons.Single(button => button.Text == "Retreat").PerformClick();
+        Require(sent.Count == 2, "opening the retreat menu does not commit a move");
+        Program.Children<Button>(context).Single(button => button.Text.StartsWith("Retreat to Frogadier")).PerformClick();
+        Require(sent.SequenceEqual(new PlayerAction[] { attack, attach, retreat }), "each named button sends exactly its advertised action");
     }
 
     private static void CheckCardDrop(MatchForm form)
@@ -139,16 +360,150 @@ internal static partial class MatchWindowChecks
         var opponent = Find<PlayerBoardControl>(form, "OpponentBoard");
         string card = hand.Items.Cast<CardRow>().First(row => row.Card?.Name == "Combee").Card!.InstanceId;
         var drag = hand.BeginCardDrag?.Invoke(card) ?? throw new InvalidOperationException("Combee should be available to drag.");
-        var active = board.Items.Cast<CardRow>().Single(row => row.IsSlot && row.BenchNumber == null);
-        var empty = board.Items.Cast<CardRow>().Single(row => row.IsSlot && row.BenchNumber == 1);
-        var later = board.Items.Cast<CardRow>().Single(row => row.IsSlot && row.BenchNumber == 2);
-        var opposingSlot = opponent.Items.Cast<CardRow>().First(row => row.IsSlot);
+        var active = board.Rows.Single(row => row.IsSlot && row.BenchNumber == null);
+        var empty = board.Rows.Single(row => row.IsSlot && row.BenchNumber == 1);
+        var later = board.Rows.Single(row => row.IsSlot && row.BenchNumber == 2);
+        var opposingSlot = opponent.Rows.First(row => row.IsSlot);
         Require(!board.TryDrop(drag, active) && !board.TryDrop(drag, later) && !opponent.TryDrop(drag, opposingSlot),
             "a Basic can only be dropped on the next open slot on your own Bench");
         Require(board.TryDrop(drag, empty), "an offered Bench action can be submitted by dropping");
-        WaitFor(() => ContainsRow(board, "Bench 1: Combee") && Find<Button>(form, "Submit").Enabled, "Bench drop to reach the engine");
-        var nextEmpty = board.Items.Cast<CardRow>().Single(row => row.IsSlot && row.BenchNumber == 2);
+        var bench = Find<BoardCardList>(form, "PlayerBoardBench");
+        WaitFor(() => ContainsRow(bench, "Bench 1: Combee") && Find<Button>(form, "Submit").Enabled, "Bench drop to reach the engine");
+        var nextEmpty = board.Rows.Single(row => row.IsSlot && row.BenchNumber == 2);
         Require(!board.TryDrop(drag, nextEmpty), "a drag from the previous request cannot submit in the next request");
+    }
+
+    private static void CheckDirectBoardMoves(MatchForm form)
+    {
+        OpenBattlefield(form);
+        var hand = Find<HandControl>(form, "Hand");
+        var board = Find<PlayerBoardControl>(form, "PlayerBoard");
+        var opponent = Find<PlayerBoardControl>(form, "OpponentBoard");
+        var bench = Find<BoardCardList>(form, "PlayerBoardBench");
+        var active = Find<BoardCardList>(form, "PlayerBoardActive");
+        var token = Find<EnergyZoneToken>(form, "EnergyZoneToken");
+        hand.SelectedItem = hand.Items.Cast<CardRow>().First(row => row.Card?.Name == "Combee");
+        ClickSlot(bench, 0);
+        WaitFor(() => ContainsRow(bench, "Bench 1: Combee") && Find<Button>(form, "EndTurn").Enabled,
+            "clicking the highlighted Bench slot to place Combee");
+        if (!token.Enabled)
+        {
+            Find<Button>(form, "EndTurn").PerformClick();
+            WaitFor(() => token.Enabled, "a turn with a legal Energy attachment");
+        }
+        var energy = token.BeginDrag?.Invoke() ?? throw new InvalidOperationException("the legal Energy token must be draggable");
+        var recipient = bench.Items.Cast<CardRow>().First(row => row.Card != null);
+        var empty = bench.Items.Cast<CardRow>().First(row => row.IsNextBench);
+        var foe = opponent.Rows.First(row => row.IsSlot);
+        token.PerformClick();
+        Require(board.IsHighlightedTarget?.Invoke(recipient) == true && board.IsHighlightedTarget?.Invoke(empty) == false
+            && opponent.IsHighlightedTarget?.Invoke(foe) == false, "the token highlights only offered recipients on your board");
+        Require(!board.TryDrop(energy, empty) && !opponent.TryDrop(energy, foe), "Energy drops reject empty and opposing slots");
+        int before = recipient.Card!.AttachedEnergy.Length;
+        Require(board.TryDrop(energy, recipient), "the Energy drop accepts the selected recipient");
+        WaitFor(() => bench.Items.Cast<CardRow>().Any(row => row.Card?.InstanceId == recipient.Card.InstanceId
+            && row.Card.AttachedEnergy.Length == before + 1) && Find<Button>(form, "EndTurn").Enabled,
+            "the targeted Bench Pokémon to gain one Energy");
+        Require(!board.TryDrop(energy, active.Items.Cast<CardRow>().First()), "a used Energy drag is stale after the attachment");
+        Find<Button>(form, "EndTurn").PerformClick();
+        WaitFor(() => token.Enabled, "Energy to become available again");
+        int priorActive = active.Items.Cast<CardRow>().First().Card!.AttachedEnergy.Length;
+        token.PerformClick();
+        ClickSlot(active, 0);
+        WaitFor(() => active.Items.Cast<CardRow>().FirstOrDefault()?.Card?.AttachedEnergy.Length == priorActive + 1,
+            "selecting the Energy token and clicking Active to attach");
+    }
+
+    private static void CheckOpeningAndTrainerDrops(CardDatabase cards)
+    {
+        var rules = Ruleset.LoadFromFile(Path.Combine("data", "rulesets", "pocket-v3.json"));
+        var classic = Ruleset.LoadFromFile(Path.Combine("data", "rulesets", "pocket-v2.json"));
+        rules.Deck.StartingHandSize = 16;
+        rules.Hand!.MaxSize = 20;
+        DeckCardEntry Entry(string name, string? set = null)
+        {
+            var card = cards.All().First(card => card.Name == name && (set == null || card.SetId == set));
+            return new DeckCardEntry { Set = card.SetId, Name = name, Id = card.Id, Count = 2 };
+        }
+        var deck = new DeckList
+        {
+            DeckId = "drag-fixture", DisplayName = "Drag fixture", EnergyTypes = ["psychic"],
+            Cards = [Entry("Wynaut"), Entry("Combee"), Entry("Poké Ball"), Entry("Professor's Research"),
+                Entry("Giant Cape"), Entry("Cutiefly"), Entry("Ribombee"), Entry("Vespiquen"), Entry("Fragrant Forest"), Entry("Serena's Choice")],
+        };
+        // The first-turn rules apply to the actual opening player, so pick a seed that gives that seat to the human.
+        long seed;
+        for (seed = 0; seed < 200; seed++)
+        {
+            var probe = new RulesEngine(rules, cards, new EventBus(), new Rng(seed));
+            probe.StartGame("drag-seed", [
+                new PlayerSetup("Player 1", deck.EnergyTypes, deck.Resolve(cards)),
+                new PlayerSetup("Player 2", deck.EnergyTypes, deck.Resolve(cards))
+            ], seed);
+            var opening = probe.ViewFor("Player 1");
+            if (opening.TurnOrder[0] != "Player 1") continue;
+            var firstHand = opening.Player("Player 1").Hand;
+            if (!new[] { "Wynaut", "Combee", "Poké Ball", "Giant Cape", "Professor's Research" }.All(name =>
+                firstHand.Any(card => cards.Get(card.DefinitionKey).Name == name))) continue;
+            var foeBasic = probe.ViewFor("Player 2").Player("Player 2").Hand.First(card =>
+                cards.Get(card.DefinitionKey).Pokemon?.Stage == PokemonStage.Basic);
+            string firstBasic = firstHand.First(card => cards.Get(card.DefinitionKey).Name == "Wynaut").InstanceId;
+            probe.PerformAction(new SetupPlacementAction("Player 1", firstBasic, []));
+            probe.PerformAction(new SetupPlacementAction("Player 2", foeBasic.InstanceId, []));
+            if (probe.GenerateLegalActions("Player 1").OfType<PlayTrainerAction>().Any(action =>
+                cards.Get(probe.ViewFor("Player 1").Player("Player 1").Find(action.HandCardInstanceId)!.DefinitionKey).Name == "Poké Ball"))
+                break;
+        }
+        Require(seed < 200, "a first-turn fixture offers all three Trainer kinds and Wynaut");
+        var controller = new MatchController(cards, rules, () => seed, previousRuleset: classic);
+        RunWindow(cards, rules, [deck], form =>
+        {
+            var hand = Find<HandControl>(form, "Hand");
+            var board = Find<PlayerBoardControl>(form, "PlayerBoard");
+            var active = Find<BoardCardList>(form, "PlayerBoardActive");
+            var bench = Find<BoardCardList>(form, "PlayerBoardBench");
+            var submit = Find<Button>(form, "Submit");
+            BattlefieldDrag Drag(string name)
+            {
+                string id = hand.Items.Cast<CardRow>().First(row => row.Card?.Name == name).Card!.InstanceId;
+                return hand.BeginCardDrag?.Invoke(id) ?? throw new InvalidOperationException($"Expected to drag {name}.");
+            }
+            Find<Button>(form, "NewMatch").PerformClick();
+            WaitFor(() => controller.Presentation?.Decision?.Opening != null && !controller.Busy, "opening drag fixture");
+            var wynaut = Drag("Wynaut");
+            Require(board.TryDrop(wynaut, active.Items.Cast<CardRow>().Single()), "Wynaut drops into the opening Active slot");
+            Require(board.TryDrop(Drag("Combee"), board.Rows.First(row => row.IsNextBench)), "Combee drops onto the opening Bench");
+            Require(!board.TryDrop(wynaut, board.Rows.First(row => row.IsNextBench)), "one instance cannot occupy two opening slots");
+            Require(controller.Presentation?.Turn.Status == GameStatus.Setup && active.Selection == null
+                && ContainsRow(active, "Wynaut") && ContainsRow(bench, "Combee"), "the opening draft previews both drops without submitting");
+            submit.PerformClick();
+            WaitFor(() => !controller.Busy && controller.Presentation?.Decision is { Opening: null, Choice: null }, "turn one");
+            Require(controller.Presentation!.Turn.Number == 1 && controller.Presentation.Player.EnergyZone.Next == null
+                && controller.Presentation.Decision!.Actions.Any(action => action.Label == "Attack with Stompy Jammer"),
+                "Wynaut can attack on turn one without generated Energy");
+            var cape = Drag("Giant Cape");
+            var combee = bench.Items.Cast<CardRow>().First(row => row.Card != null);
+            Require(board.TryDrop(cape, combee), "Giant Cape drops directly onto Combee");
+            WaitFor(() => !controller.Busy && bench.Items.Cast<CardRow>().Any(row => row.Card?.AttachedTools.Contains("Giant Cape") == true), "the dropped Tool to attach");
+            Require(controller.Presentation!.Player.Active.Pokemon!.AttachedTools.IsEmpty, "the Tool attached to the chosen Bench target");
+            Require(!board.TryDrop(cape, bench.Items.Cast<CardRow>().First(row => row.Card != null)), "a stale Tool drop cannot repeat the attachment");
+            var ball = Drag("Poké Ball");
+            var trainerZone = Find<Label>(form, "TrainerDropZone");
+            Require(trainerZone.Visible && trainerZone.AllowDrop, "the live match shows a Trainer drop target");
+            WaitForTask(form.PlayTrainerDropAsync(ball), "the Item drop");
+            Require(!controller.Presentation.Hand.Cards.Any(card => card.InstanceId == ball.CardId), "the Trainer zone plays the selected Item");
+            var research = Drag("Professor's Research");
+            WaitForTask(form.PlayTrainerDropAsync(research), "the Supporter drop");
+            Require(!controller.Presentation!.Hand.Cards.Any(card => card.InstanceId == research.CardId),
+                "the Trainer zone plays the selected Supporter");
+            Require(!controller.Presentation.Decision!.Actions.Any(action => action.Label == "Play Professor's Research"),
+                "a second Supporter is unavailable on the same turn");
+            ClickSlot(active, 0);
+            var context = Find<ContextualActionPanel>(form, "ContextActions");
+            Program.Children<Button>(context).Single(button => button.Text.StartsWith("Attack with Stompy Jammer")).PerformClick();
+            WaitFor(() => !controller.Busy && controller.Update?.Events.Any(e => e.Data is AttackDeclared { AttackId: "stompy-jammer" }) == true
+                || !controller.Busy && ContainsRow(Find<ListBox>(form, "History"), "Stompy Jammer"), "Wynaut to resolve Stompy Jammer");
+        }, controller: controller);
     }
 
     private static void CheckLiveChoiceFeedback(CardDatabase cards, Ruleset rules, DeckList[] decks, bool stale)
@@ -169,7 +524,9 @@ internal static partial class MatchWindowChecks
             WaitFor(() => submit.Enabled, "opening placement");
             submit.PerformClick();
             WaitFor(() => submit.Enabled && actions.Items.Count > 0, "first action");
+            Require(form.FocusBattlefieldArea(Keys.F5), "the full action list opens before choosing a Trainer");
             Select(actions, "Play Serena's Choice");
+            var allMoves = Find<CheckBox>(form, "ShowLegalActions");
             submit.PerformClick();
             WaitFor(() => form.Controls.Find("ChoiceEditor", true).Length == 1 && !controller.Busy, "Serena's Choice");
 
@@ -178,7 +535,8 @@ internal static partial class MatchWindowChecks
             var editor = Find<ChoiceEditor>(form, "ChoiceEditor");
             var options = Find<ListBox>(editor, "ChoiceOptions");
             var instruction = Find<Label>(editor, "ChoiceInstruction");
-            Require(!submit.Enabled && instruction.Text.Contains("Choose one option."), "an incomplete answer gets guidance");
+            Require(editor.Visible && !allMoves.Visible && !submit.Enabled && instruction.Text.Contains("Choose one option."),
+                "the required choice opens automatically and an incomplete answer gets guidance");
             options.SelectedIndex = 0;
             Require(submit.Enabled && editor.ReadResponse()?.ContextId == choice.ContextId, "a complete answer can be sent");
 
@@ -273,6 +631,7 @@ internal static partial class MatchWindowChecks
 
     private static void CheckFileCommands(CardDatabase cards, Ruleset rules, DeckList[] decks)
     {
+        var current = Ruleset.LoadFromFile(Path.Combine("data", "rulesets", "pocket-v3.json"));
         var engine = new RulesEngine(rules, cards, new EventBus(), new Rng(19)) { RecordActions = true };
         const string savedPlayer = "Saved player";
         engine.StartGame("file-workflow", [
@@ -295,15 +654,15 @@ internal static partial class MatchWindowChecks
         bool confirm = true;
         bool failPreparation = false;
         IMatchSession? rejectedSession = null;
-        var controller = new MatchController(cards, rules, () => WorkflowSeed, session =>
+        var controller = new MatchController(cards, current, () => WorkflowSeed, session =>
         {
             if (!failPreparation) return session.AdvanceAsync();
             rejectedSession = session;
             return Task.FromException<SessionProgress>(new InvalidOperationException("Injected restore preparation fault"));
-        });
+        }, previousRuleset: rules);
         try
         {
-            RunWindow(cards, rules, decks, form =>
+            RunWindow(cards, current, decks, form =>
             {
                 var start = Find<Button>(form, "NewMatch");
                 var resume = Find<Button>(form, "ResumeMatch");
@@ -329,7 +688,7 @@ internal static partial class MatchWindowChecks
                 }
 
                 File.WriteAllText(path, file.ToJson());
-                Require(OpenReplayAndClose(openReplay), "the valid file opens a replay window");
+                Require(OpenReplayAndClose(openReplay), "the current client opens a replay under the original v2 rules");
                 Require(submit.Enabled && board.Text.Contains("Player 1"), "replay leaves the original match available");
                 var original = controller.Update?.Decision;
                 confirm = false;
@@ -346,7 +705,7 @@ internal static partial class MatchWindowChecks
                 VerifyDisposed(rejectedSession!);
                 failPreparation = false;
                 resume.PerformClick();
-                WaitFor(() => submit.Enabled && board.Text.Contains(savedPlayer), "the saved player's opening placement");
+                WaitFor(() => submit.Enabled && board.Text.Contains(savedPlayer), "the v2 save to restore to opening placement");
                 submit.PerformClick();
                 WaitFor(() => Find<ListBox>(form, "LegalActions").Items.Count > 0 && submit.Enabled, "play to advance after resume");
             }, () => path, () => confirm, controller);
@@ -374,26 +733,29 @@ internal static partial class MatchWindowChecks
     {
         var submit = Find<Button>(form, "Submit");
         var actions = Find<ListBox>(form, "LegalActions");
-        var board = Find<ListBox>(form, "PlayerBoard");
+        var active = Find<BoardCardList>(form, "PlayerBoardActive");
+        var bench = Find<BoardCardList>(form, "PlayerBoardBench");
         Find<Button>(form, "NewMatch").PerformClick();
         WaitFor(() => submit.Enabled && submit.Text.Contains("placement", StringComparison.Ordinal), "opening placement");
         submit.PerformClick();
         WaitFor(() => submit.Enabled && actions.Items.Count > 0, "first action");
-        Require(ContainsRow(board, "Active: Cutiefly"), "the opening Active appears on the board");
+        Require(ContainsRow(active, "Active: Cutiefly"), "the opening Active appears in its own zone");
         if (!SystemInformation.HighContrast)
         {
             var mat = Program.Children<BattlefieldMat>(form).Single();
             using var rendered = new Bitmap(mat.Width, mat.Height);
             mat.DrawToBitmap(rendered, mat.ClientRectangle);
             int x = mat.Width / 2;
+            var turn = Find<Label>(form, "MatchTurn");
             Require(rendered.GetPixel(x, 3).ToArgb() == Color.FromArgb(44, 75, 101).ToArgb()
                 && rendered.GetPixel(x, mat.Height - 4).ToArgb() == Color.FromArgb(35, 86, 79).ToArgb()
-                && rendered.GetPixel(x, mat.Height / 2).ToArgb() == Color.FromArgb(188, 216, 207).ToArgb(),
-                "the battlefield mat remains visible above, between, and below the board controls");
+                && turn.Parent == mat && turn.Top < mat.Height / 2 && turn.Bottom > mat.Height / 2,
+                "the turn indicator sits between the two sides of the mat");
         }
+        Require(form.FocusBattlefieldArea(Keys.F5), "the full action list opens on demand");
         Select(actions, "Bench Combee");
         submit.PerformClick();
-        WaitFor(() => submit.Enabled && ContainsRow(board, "Bench 1: Combee"), "Combee to appear on the Bench");
+        WaitFor(() => submit.Enabled && ContainsRow(bench, "Bench 1: Combee"), "Combee to appear on the Bench");
         Require(ContainsRow(Find<ListBox>(form, "History"), "put Combee into play"), "the played card appears in history");
     }
 
@@ -420,7 +782,7 @@ internal static partial class MatchWindowChecks
         WaitFor(() => ready.Visible && ready.Enabled, "second seat handoff");
         Require(hand.Items.Count == 0 && history.Items.Count == 0 && actions.Items.Count == 0 && !submit.Enabled,
             "private controls clear during handoff");
-        Require(inspector.Text.Length == 0 && Find<ListBox>(form, "ContextActions").Items.Count == 0,
+        Require(inspector.Text.Length == 0 && !Find<ContextualActionPanel>(form, "ContextActions").HasActions,
             "handoff clears the inspector and card actions");
         Require(hand.AccessibilityObject.GetChildCount() <= 0
             && Find<Label>(form, "PlayerSummary").Text.Length == 0,

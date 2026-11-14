@@ -1,0 +1,36 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-225",
+      "name": "Copycat",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "ShuffleHandIntoDeck",
+            "target": {
+              "type": "self"
+            }
+          },
+          {
+            "type": "Draw",
+            "target": {
+              "type": "self"
+            },
+            "per": {
+              "subject": "opponent",
+              "count": "handSize"
+            }
+          }
+        ],
+        "text": {
+          "en": "Shuffle your hand into your deck. Draw a card for each card in your opponent's hand.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

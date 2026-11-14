@@ -1,3 +1,4 @@
+using PocketEngine.Continuations;
 using PocketEngine.Events;
 using PocketEngine.Actions;
 using PocketEngine.Model;
@@ -65,7 +66,7 @@ public sealed class ReactionEdit
 /// (instance, the default: only its holder's; team; global) and its `condition` gates it from the holder's point of view, plus the event checks
 /// (`eventKnockedOut`, `eventEnergyType`). Inside `then`, `{"ref": "holder"}` is the Pokemon the reaction belongs to and `{"ref": "attacker"}` the
 /// Pokemon that caused the event - ordinary result references, so no effect needs a special target keyword.
-/// A reaction may not ask anyone to choose: it runs in the middle of another action, with nothing to resume into.
+/// A reaction may not ask anyone to choose: it runs in the middle of another action, with nothing to resume into. The one exception is a standing Reaction on a Knockout (`on: "knockedOut"`): the engine runs it as its own effect frame ahead of the Knockout (<see cref="AskingKnockoutDue"/>).
 /// </summary>
 public static class Reactions
 {
@@ -95,11 +96,63 @@ public static class Reactions
                 if (ConditionEvaluator.EvaluateConditions(holderView, tag.Effect.Condition)) due.Add((holder, tag.Effect));
             }
 
+        // A Knockout reaction that asks the player to choose runs ahead of the Knockout, in its own frame (AskingKnockoutDue), so it is not run again here.
+        if (ev.Name == ReactionEvents.KnockedOut) due.RemoveAll(d => AsksPlayer(ctx, d.Reaction));
+
         foreach (var (holder, reaction) in due)
         {
             if (ctx.State.Status == GameStatus.Finished) return;
             Run(ctx, holder, reaction, ev);
         }
+    }
+
+    /// <summary>Does the reaction's `then` list ask a player to choose something?</summary>
+    public static bool AsksPlayer(ResolutionContext ctx, EffectData reaction) => (reaction.Then ?? new List<EffectData>()).Any(t => PauseAnalysis.Asks(ctx.Registries, t));
+
+    /// <summary>
+    /// The standing Reactions (a Tool's, a passive ability's) to a Knockout whose `then` asks the player to choose - "move 2 [L] Energy ... to 2 of your Benched Pokemon" (Electrical Cord) -
+    /// each with the effect list to run and the context to run it in. A reaction in the middle of the Knockout has nothing to resume into, so the engine runs these first, as ordinary
+    /// effect frames, BEFORE the Pokemon leaves play (its Energy and Tool are still on it), and only then carries on with the Knockout. The Knockout is already certain at this point:
+    /// "would be Knocked Out" reactions (a survival effect) have had their say, so a Pokemon that was saved never gets here.
+    /// </summary>
+    public static List<(EffectListRef List, ResolutionContext Run)> AskingKnockoutDue(ResolutionContext baseCtx, ReactionEvent ev)
+    {
+        var result = new List<(EffectListRef, ResolutionContext)>();
+        var subject = baseCtx.State.Players.Values.SelectMany(p => p.AllBoardPokemon()).FirstOrDefault(i => i.InstanceId == ev.SubjectInstanceId);
+        if (subject == null) return result;
+        var ctx = baseCtx with { TriggerEvent = ev };
+        foreach (var (holder, reaction) in Modifiers.PassiveSources(ctx, ModifierChannel.Reaction, (h, e) => e.On?.Camel() == ev.Name && Modifiers.Reaches(e.Binding, h, subject)))
+        {
+            if (!AsksPlayer(ctx, reaction)) continue;
+            var list = ListOf(ctx, holder, reaction);
+            if (list == null) continue;
+            ctx.Events.Emit(new ReactionTriggered(PlayerId: holder.OwnerId, InstanceId: holder.InstanceId, Event: ev.Name, SourceInstanceId: ev.SourceInstanceId));
+            result.Add((list, RunContext(ctx, holder, ev)));
+        }
+        return result;
+    }
+
+    private static EffectListRef? ListOf(ResolutionContext ctx, CardInstance holder, EffectData reaction)
+    {
+        if (ctx.CardDB.Get(holder.DefinitionKey).InPlayPokemon?.Abilities is { } abilities)
+            foreach (var ability in abilities)
+            {
+                int at = IndexOfReference(ability.Effects, reaction);
+                if (at >= 0) return new EffectListRef(EffectListKind.ReactionThen, holder.DefinitionKey, EffectListRef.ReactionId(ability.Id, at));
+            }
+        foreach (var tool in holder.AttachedTools)
+            if (ctx.CardDB.Has(tool.DefinitionKey) && ctx.CardDB.Get(tool.DefinitionKey).Trainer is { } card)
+            {
+                int at = IndexOfReference(card.Effects, reaction);
+                if (at >= 0) return new EffectListRef(EffectListKind.ReactionThen, tool.DefinitionKey, EffectListRef.ReactionId(null, at));
+            }
+        return null;
+    }
+
+    private static int IndexOfReference(IReadOnlyList<EffectData> list, EffectData e)
+    {
+        for (int i = 0; i < list.Count; i++) if (ReferenceEquals(list[i], e)) return i;
+        return -1;
     }
 
     /// <summary>How many reactions may be running inside one another. A reaction whose effects trigger a reaction whose effects trigger... would otherwise only end with a stack overflow.</summary>
@@ -119,20 +172,8 @@ public static class Reactions
 
     private static void RunNow(ResolutionContext ctx, CardInstance holder, EffectData reaction, ReactionEvent ev)
     {
-        var results = new Dictionary<string, ResolvedResult> { [HolderId] = Seed(holder) };
-        if (ev.SourceInstanceId != null)
-        {
-            var source = ctx.State.Players.Values.SelectMany(p => p.AllBoardPokemon()).FirstOrDefault(i => i.InstanceId == ev.SourceInstanceId);
-            if (source != null) results[AttackerId] = Seed(source);
-        }
-
         ctx.Events.Emit(new ReactionTriggered(PlayerId: holder.OwnerId, InstanceId: holder.InstanceId, Event: ev.Name, SourceInstanceId: ev.SourceInstanceId));
-        var run = ctx with
-        {
-            ActingPlayerId = holder.OwnerId, SourceInstanceId = holder.InstanceId, DeclaredOrigin = EffectOrigin.Ability,
-            Choice = ChoiceData.Empty, ChoiceConsumed = new ChoiceConsumption(), Results = results,
-            CurrentAttackCost = null, CurrentAttackId = null, AttackWeakness = null, Outcome = new AttackOutcome(),
-        };
+        var run = RunContext(ctx, holder, ev);
         // A reaction runs in the middle of something else, with nothing to resume into, so like a FlipCoins branch it runs in nested mode: a knockout inside it
         // HOLDS its promotion until the reaction is over (then asks it, or queues it behind a choice already open) instead of stopping the reaction half-way.
         EffectResult last; IReadOnlyList<EffectData>? remaining;
@@ -142,6 +183,23 @@ public static class Reactions
         ctx.Engine.EndNestedEffects(completed: true);
         if (last.IsPaused || remaining is { Count: > 0 })
             throw new NotSupportedException("A Reaction cannot ask for a choice (or be interrupted by one): it runs in the middle of another action. Use fixed or random targets.");
+    }
+
+    /// <summary>The context a reaction's `then` runs in: the holder's side, with `holder` and `attacker` as results.</summary>
+    private static ResolutionContext RunContext(ResolutionContext ctx, CardInstance holder, ReactionEvent ev)
+    {
+        var results = new Dictionary<string, ResolvedResult> { [HolderId] = Seed(holder) };
+        if (ev.SourceInstanceId != null)
+        {
+            var source = ctx.State.Players.Values.SelectMany(p => p.AllBoardPokemon()).FirstOrDefault(i => i.InstanceId == ev.SourceInstanceId);
+            if (source != null) results[AttackerId] = Seed(source);
+        }
+        return ctx with
+        {
+            ActingPlayerId = holder.OwnerId, SourceInstanceId = holder.InstanceId, DeclaredOrigin = EffectOrigin.Ability,
+            Choice = ChoiceData.Empty, ChoiceConsumed = new ChoiceConsumption(), Results = results,
+            CurrentAttackCost = null, CurrentAttackId = null, AttackWeakness = null, Outcome = new AttackOutcome(),
+        };
     }
 
     private static ResolvedResult Seed(CardInstance pokemon) => new()

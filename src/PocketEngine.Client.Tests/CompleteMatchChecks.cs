@@ -190,6 +190,7 @@ internal static partial class MatchWindowChecks
             EnterChoice(Find<ChoiceEditor>(form, "ChoiceEditor"), view.PendingChoice!, choice.Response);
         else
         {
+            Require(form.FocusBattlefieldArea(Keys.F5), "the full action list opens for an ordinary action");
             var actions = Find<ListBox>(form, "LegalActions");
             int index = decision.Request.Legal.ToList().FindIndex(offered => offered == action);
             actions.SelectedIndex = Array.FindIndex(actions.Items.Cast<DecisionPanel.ActionRow>().ToArray(), row => row.Action.Index == index);

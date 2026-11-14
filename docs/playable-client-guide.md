@@ -22,14 +22,18 @@ The published executable requires the .NET 8 Windows Desktop Runtime. The client
 ## Play a match
 
 1. Choose a mode and a deck for each seat, then select **New match**.
-2. Choose a Basic Pokémon as your Active and select any eligible Bench Pokémon you want to place. Select **Submit placement**.
-3. Select a card on the board or in your hand to inspect it. Use the legal action list to bench or evolve Pokémon, attach Energy, play Trainers, use abilities, attack, or end the turn. Select **Submit action** to play the highlighted action.
-4. When a decision appears, follow its prompt. The editor shows the number of selections or units required and how to skip an optional choice. If the engine refuses a response, the draft stays visible so you can correct it. A stale request refreshes the available decision or returns to handoff.
+2. Drag Basic Pokémon from your hand onto the Active and Bench slots, or make your picks in the setup panel. Select **Submit placement** when the opening board is ready.
+3. Drag a Basic Pokémon to the highlighted Bench slot, or select it and click that slot. To attach Energy, drag the **Energy Zone** token onto an eligible Pokémon, or select the token and click a highlighted target. F8 focuses the token. Press F4 for the selected card's moves or F5 for **All moves**. Use **End turn** when you're done.
+4. Required decisions open beside the board. For card choices, click an eligible card or drag it from your hand into the choice tray. Click a card in the tray to remove it, then select **Submit answer** when you're ready. After a Knock Out, a highlighted Benched Pokémon can be chosen the same way. Use **+** and **−** when an effect asks you to divide Energy or another quantity among targets.
 5. Watch the turn banner and match history for the outcome. Longer AI decisions show **AI is thinking**. In **Two humans**, pass the device at the handoff screen and have the next player select **Ready**. The previous seat's hand, choices, artwork preview, and history are cleared before the next view is revealed.
 
-The battlefield mat frames the two boards, with navy around the opponent board and teal around yours. Windows High Contrast uses system colors. The hand is a horizontal strip. Use the arrow keys or scroll bar to reach more cards. A dashed **Target** outline identifies where the selected card can act. The text in **Card actions** identifies the offered action and its printed Energy cost when available.
+Each side of the battlefield has separate Active, Bench, and match statistics zones. The center banner shows whose turn it is, with the Stadium in play beside it. Attached Tools are named on their Pokémon's tile. The hand spans the window, with arrow keys and a scroll bar to reach more cards. A dashed **Target** outline identifies where the selected card can act. The selected card's moves include the printed Energy cost when available. Windows High Contrast uses system colors.
 
 Use **Card details** or F6 to open the inspector, then select **View card** for a larger image and its illustrator credit. Use **History** or F7 to open the event list. Keep the supplied `data/images` folder with the client data for offline art. Cards without local art have a named fallback tile. **Reduce motion** turns off transient cues while keeping the turn and recent events visible.
+
+Drag Items, Supporters, and Stadiums to **Drop Trainer here**. Drag a Tool directly onto one of your Pokémon with room for it. To retreat, select your Active Pokémon, choose **Retreat**, then pick the Pokémon to bring forward.
+
+New matches use Pocket Ruleset v3, which allows an opening-turn attack if its Energy cost is met. Compatible v2 saves and replays still use their original rules.
 
 ## Save, resume, and replay
 

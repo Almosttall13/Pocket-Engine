@@ -1,0 +1,46 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-072",
+      "name": "Professor Sada",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "AttachEnergy",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            },
+            "filter": {
+              "tag": "ancient"
+            },
+            "source": "discardPile",
+            "differentTypes": true,
+            "amount": 3
+          }
+        ],
+        "text": {
+          "en": "Attach 3 different types of Energy from your discard pile to your Ancient Pokémon in any way you like.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-051",
+      "name": "Iron Treads",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "metal"
+        ],
+        "tags": [
+          "future"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "roll-and-release",
+            "name": {
+              "en": "Roll and Release",
+              "es": ""
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": "untilTails"
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 30,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin until you get tails. This attack does 30 more damage for each heads.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

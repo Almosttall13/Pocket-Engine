@@ -1,0 +1,73 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-053",
+      "name": "Walking Wake",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "dragon"
+        ],
+        "tags": [
+          "ancient"
+        ],
+        "weakness": null,
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "sweeping-billow",
+            "name": {
+              "en": "Sweeping Billow",
+              "es": ""
+            },
+            "cost": [
+              "fire",
+              "water"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "any",
+                "amount": 1
+              },
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "amount": 20
+              }
+            ],
+            "text": {
+              "en": "Discard an Energy from this Pokémon, and this attack also does 20 damage to each of your opponent's Benched Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

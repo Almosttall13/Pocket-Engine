@@ -35,6 +35,8 @@ public enum EffectListKind
     AttackAfterDamage,
     /// <summary>`Trainer.Ability.Effects` of the Stadium with DefinitionKey.</summary>
     StadiumAbility,
+    /// <summary>The `then` list of a standing Reaction on a Knockout that asks the player to choose (Electrical Cord): `DefinitionKey` is the card it is written on, `Id` is "ability:&lt;ability id&gt;:&lt;index&gt;" or "tool:&lt;index&gt;", the index being the Reaction's place among that card's effects.</summary>
+    ReactionThen,
 }
 
 public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, string? Id = null)
@@ -50,10 +52,21 @@ public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, st
         EffectListKind.ToolAttach => ToolAttachEffects,
         EffectListKind.Ability => db.Get(DefinitionKey).InPlayPokemon!.Abilities.First(a => a.Id == Id).Effects,
         EffectListKind.StadiumAbility => db.Get(DefinitionKey).Trainer!.Ability!.Effects,
+        EffectListKind.ReactionThen => ReactionThenOf(db),
         EffectListKind.AttackBeforeDamage => Plan(db).BeforeDamage,
         EffectListKind.AttackAfterDamage => Plan(db).AfterDamage,
         _ => throw new InvalidOperationException($"Unknown effect list kind {Kind}"),
     };
+
+    public static string ReactionId(string? abilityId, int index) => abilityId == null ? $"tool:{index}" : $"ability:{abilityId}:{index}";
+
+    private IReadOnlyList<EffectData> ReactionThenOf(CardDatabase db)
+    {
+        var parts = (Id ?? "").Split(':');
+        var card = db.Get(DefinitionKey);
+        var effects = parts[0] == "tool" ? card.Trainer!.Effects : card.InPlayPokemon!.Abilities.First(a => a.Id == parts[1]).Effects;
+        return effects[int.Parse(parts[^1])].Then ?? new List<EffectData>();
+    }
 
     /// <summary>The attack this list belongs to (attack kinds only).</summary>
     public AttackDefinition Attack(CardDatabase db) => db.Get(DefinitionKey).InPlayPokemon!.Attacks.First(a => a.Id == Id);
@@ -144,7 +157,7 @@ public sealed record PromotionFrame(string PlayerId, string ContextId, int Candi
 public sealed record PromotionRequestFrame(string PlayerId) : Continuation;
 
 /// <summary>The knockout of a Pokemon that has to wait for an earlier pending choice to be answered.</summary>
-public sealed record KnockoutFrame(string PlayerId, string InstanceId, string? KilledByInstanceId = null) : Continuation;
+public sealed record KnockoutFrame(string PlayerId, string InstanceId, string? KilledByInstanceId = null, bool ReactionsAsked = false) : Continuation;
 
 /// <summary>Everything that happens at the end of `PlayerId`'s turn: the Pokemon Checkup, then end-of-turn reactions, then the next turn starts.</summary>
 public sealed record TurnEndFrame(string PlayerId) : Continuation;

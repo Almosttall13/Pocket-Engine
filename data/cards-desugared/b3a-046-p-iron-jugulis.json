@@ -1,0 +1,82 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-046",
+      "name": "Iron Jugulis",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "tags": [
+          "future"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "blasting-wind",
+            "name": {
+              "en": "Blasting Wind",
+              "es": ""
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "colorless"
+            ],
+            "damage": 70,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "automated-combat",
+            "name": {
+              "en": "Automated Combat",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damaged",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "attacker"
+                    },
+                    "amount": 20
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": [
+                      "active"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, do 20 damage to the Attacking Pokémon.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

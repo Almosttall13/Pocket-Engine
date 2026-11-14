@@ -1,0 +1,64 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-054",
+      "name": "Gouging Fire",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 110,
+        "types": [
+          "dragon"
+        ],
+        "tags": [
+          "ancient"
+        ],
+        "weakness": null,
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "scorching-interruption",
+            "name": {
+              "en": "Scorching Interruption",
+              "es": ""
+            },
+            "cost": [
+              "fire",
+              "lightning",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "any",
+                "amount": 2
+              },
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": -30,
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "Discard 2 Energy from this Pokémon. During your opponent's next turn, this Pokémon takes −30 damage from attacks.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

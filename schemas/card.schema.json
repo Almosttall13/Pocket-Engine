@@ -301,6 +301,7 @@
       ],
       "properties": {
         "amount": {},
+        "amounts": {},
         "appliesWhen": {
           "type": "array",
           "items": {
@@ -337,6 +338,9 @@
           "type": "string"
         },
         "destination": {},
+        "differentTypes": {
+          "type": "boolean"
+        },
         "direction": {},
         "distribution": {},
         "duration": {},
@@ -371,6 +375,9 @@
           "items": {
             "$ref": "#/$defs/effect"
           }
+        },
+        "perRecipient": {
+          "type": "integer"
         },
         "pick": {
           "type": "string"

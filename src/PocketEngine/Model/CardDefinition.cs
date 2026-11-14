@@ -489,6 +489,8 @@ public sealed record EffectData
     public Duration? Duration { get; init; }
     /// <summary>For VariableDamage: what to count and on whom.</summary>
     public EffectPer? Per { get; init; }
+    /// <summary>For VariableDamage, in place of `amount`: a table indexed by the count (`amounts[0]` for none, `amounts[1]` for one, ...), for a bonus that does not grow evenly ("1 heads 20 more, 2 heads 50 more, 3 heads 120 more": Iron Moth). A count past the end of the table uses the last entry.</summary>
+    public List<int>? Amounts { get; init; }
     /// <summary>Optional ANDed predicates gating the effect.</summary>
     public List<EffectCondition>? Condition { get; init; }
     /// <summary>For LookAtDeck with a `filter`: where the looked-at cards that did NOT match go - "bottom" (the bottom of the deck, in the order they were seen). Omitted: they stay on top.</summary>
@@ -533,6 +535,10 @@ public sealed record EffectData
     public Distribution? Distribution { get; init; }
     /// <summary>Total units to divide when Distribution is "playerChoice": a number, or `{"ref": id}` for what an earlier effect produced (Moltres ex: one Energy per heads).</summary>
     public NumberOrKeyword? Pool { get; init; }
+    /// <summary>AttachEnergy from the Energy Discard Pile: `amount` is how many DIFFERENT types to attach, one Energy of each, each to a Pokemon the player picks (Professor Sada). One decision: which type goes to which Pokemon.</summary>
+    public bool? DifferentTypes { get; init; }
+    /// <summary>A distributed AttachEnergy / MoveEnergy (`distribution: "playerChoice"`): the most ONE recipient may be given ("1 Energy each to 2 of your Benched Pokemon": `pool` 2, `perRecipient` 1).</summary>
+    public int? PerRecipient { get; init; }
 
     // --- MoveEnergy ---
     // (reuses Source/Destination above as board selectors, e.g. "benchSelf" -> "activeSelf")

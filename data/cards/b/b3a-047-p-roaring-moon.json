@@ -1,0 +1,65 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-047",
+      "name": "Roaring Moon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "tags": [
+          "ancient"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "wind-of-darkness",
+            "name": {
+              "en": "Wind of Darkness",
+              "es": ""
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "colorless"
+            ],
+            "damage": 70,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "ancient-roar",
+            "name": {
+              "en": "Ancient Roar",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Switch",
+                "target": "activeOpponent",
+                "chooser": "opponent"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you put this Pokémon from your hand onto your Bench, you may switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+              "es": ""
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onBench"
+          }
+        ]
+      }
+    }
+  ]
+}

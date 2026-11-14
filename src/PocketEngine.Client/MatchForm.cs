@@ -10,7 +10,6 @@ internal sealed class MatchForm : Form
     private const string MatchFiles = "Pocket Engine match (*.pocketmatch)|*.pocketmatch|All files (*.*)|*.*";
 
     private readonly CardDatabase _cards;
-    private readonly Ruleset _ruleset;
     private readonly MatchController _controller;
     private readonly ICardArtwork? _artwork;
     private readonly DecisionPanel _decision;
@@ -25,21 +24,34 @@ internal sealed class MatchForm : Form
     private readonly Button _save = new() { Name = "SaveMatch", Text = "Save &game…", AutoSize = true };
     private readonly Button _load = new() { Name = "ResumeMatch", Text = "&Resume match…", AutoSize = true };
     private readonly Button _replay = new() { Name = "OpenReplay", Text = "Open re&play…", AutoSize = true };
-    private readonly Label _turn = new() { Name = "MatchTurn", AutoSize = true, Padding = new Padding(0, 5, 0, 5) };
+    private readonly Label _turn = new()
+    {
+        Name = "MatchTurn", AutoSize = true, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
+        BackColor = SystemColors.Control, ForeColor = SystemColors.ControlText, Padding = new Padding(4),
+    };
     private readonly Label _message = new() { Name = "MatchMessage", AutoSize = true, Padding = new Padding(0, 5, 0, 5) };
     private readonly Label _saveState = Caption("");
     private readonly Label _thinking = new() { Name = "AiThinking", Text = "AI is thinking…", AutoSize = true, Visible = false, Padding = new Padding(0, 5, 0, 0) };
     private readonly System.Windows.Forms.Timer _thinkingTimer = new() { Interval = 100 };
     private readonly CheckBox _reduceMotion = new() { Name = "ReduceMotion", Text = "Reduce motion", AutoSize = true, Padding = new Padding(0, 2, 0, 0) };
-    private readonly PlayerBoardControl _opponentBoard = new("OpponentBoard", "Opponent battlefield", acceptsDrops: false);
-    private readonly PlayerBoardControl _playerBoard = new("PlayerBoard", "Your battlefield", acceptsDrops: true);
+    private readonly PlayerBoardControl _opponentBoard;
+    private readonly PlayerBoardControl _playerBoard;
     private readonly HandControl _hand = new();
     private readonly ContextualActionPanel _context = new();
+    private readonly CheckBox _allMoves = new() { Name = "ShowLegalActions", Text = "All &moves (F5)", Appearance = Appearance.Button, AutoSize = true };
+    private readonly Button _endTurn = new() { Name = "EndTurn", Text = "&End turn", AutoSize = true };
+    private readonly Label _trainerZone = new()
+    {
+        Name = "TrainerDropZone", Text = "Drop Trainer here", AccessibleName = "Trainer zone. Drop an Item, Supporter, or Stadium here",
+        AutoSize = true, AllowDrop = true, BorderStyle = BorderStyle.FixedSingle, Padding = new Padding(6),
+    };
+    private readonly ColumnStyle _decisionColumn = new(SizeType.Absolute, 0);
+    private readonly GroupBox _decisionDrawer;
+    private readonly GroupBox _cardMoves;
+    private readonly BattlefieldMat _boards = new();
+    private readonly ToolTip _turnDetails = new();
     private readonly HistoryList _history = new();
-    private readonly Label _recent = new() { AutoSize = true, Padding = new Padding(3) };
-    private readonly Label _opponentSummary = new();
-    private readonly Label _playerSummary = new() { Name = "PlayerSummary", AutoSize = true };
-    private readonly ToolTip _boardDetails = new();
+    private readonly Label _recent = new() { Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(3) };
     private readonly CheckBox _historyToggle = new() { Name = "ShowHistory", Text = "Histor&y", AutoSize = true };
     private readonly CheckBox _inspectToggle = new() { Name = "ShowInspector", Text = "Card &details", AutoSize = true };
     private readonly CardInspector _inspect;
@@ -54,9 +66,13 @@ internal sealed class MatchForm : Form
     private readonly Label _handoffText = new() { AutoSize = true };
     private readonly Button _ready = new() { Name = "Ready", Text = "&Ready", AutoSize = true };
     private bool _rendering;
+    private CardPresentation? _selectedCard;
+    private BattlefieldDrag? _benchSource;
+    private DecisionPresentation? _energyRequest;
     private bool _shutdownComplete;
     private DecisionPresentation? _focusedDecision;
     private string? _focusedRefusal;
+    private readonly BattlefieldCardList[] _cardLists;
 
     private sealed record PlayMode(string Label, SeatController Controller)
     {
@@ -68,13 +84,15 @@ internal sealed class MatchForm : Form
         Func<long, string?>? pickSaveFile = null, Func<bool>? confirmEndTurn = null, ICardArtwork? artwork = null)
     {
         _cards = cards;
-        _ruleset = ruleset;
         _pickMatchFile = pickMatchFile ?? PickMatchFile;
         _pickSaveFile = pickSaveFile ?? PickSaveFile;
         _confirmReplacement = confirmReplacement ?? ConfirmReplacement;
         _confirmEndTurn = confirmEndTurn ?? ConfirmEndTurn;
         _controller = controller ?? new MatchController(cards, ruleset, nextSeed ?? Random.Shared.NextInt64);
         _artwork = artwork;
+        _opponentBoard = new PlayerBoardControl("OpponentBoard", "Opponent", acceptsDrops: false, benchSize: ruleset.Board.BenchSize);
+        _playerBoard = new PlayerBoardControl("PlayerBoard", "Your", acceptsDrops: true, benchSize: ruleset.Board.BenchSize);
+        _cardLists = [_hand, .. _playerBoard.CardLists, .. _opponentBoard.CardLists];
         _inspect = new CardInspector(artwork);
         _inspect.Visible = false;
         _history.Visible = false;
@@ -84,9 +102,10 @@ internal sealed class MatchForm : Form
         _opponentBoard.UseArtwork(artwork);
         _reduceMotion.Checked = !SystemInformation.IsMenuAnimationEnabled;
         _saveState.Name = "SaveAvailability";
-        _decision = new DecisionPanel();
+        _decision = new DecisionPanel(artwork, ReadChoiceDrag);
+        _decisionDrawer = Section("Decision", _decision);
+        _cardMoves = Section("Card moves", _context);
         _turn.Font = new Font(Font.FontFamily, Font.SizeInPoints + 2, FontStyle.Bold);
-        _playerSummary.Font = _opponentSummary.Font = _turn.Font;
         Text = "Pocket Engine";
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96, 96);
@@ -130,34 +149,89 @@ internal sealed class MatchForm : Form
         };
         _playerBoard.IsHighlightedTarget = row => IsTarget(row, ownBoard: true);
         _opponentBoard.IsHighlightedTarget = row => IsTarget(row, ownBoard: false);
+        _boards.StadiumSelected += card => SelectCard(null, new CardRow(card.Name, card));
         _reduceMotion.CheckedChanged += (_, _) => _cues.Clear();
         Deactivate += (_, _) => _cues.Clear();
         _thinkingTimer.Tick += (_, _) => RefreshThinking();
         _ready.Click += async (_, _) => await _controller.RunAsync(_controller.RevealAsync);
         _decision.Submitted += async (decision, intent) => await SubmitDecisionAsync(decision, intent);
         _context.Submitted += async (decision, intent) => await SubmitDecisionAsync(decision, intent);
+        _allMoves.CheckedChanged += (_, _) => UpdateDecisionDrawer();
+        _endTurn.Click += async (_, _) =>
+        {
+            if (_controller.Presentation?.Decision is { } request &&
+                request.Actions.FirstOrDefault(action => action.ConfirmsEndTurn) is { } end)
+                await SubmitDecisionAsync(request, new SelectActionIntent(end.Index));
+        };
         _hand.BeginCardDrag = StartCardDrag;
-        _playerBoard.ReadDrag = _hand.ReadDrag;
-        _playerBoard.CanDropCard = (drag, row) => DropActions(drag, row).Length > 0;
+        _hand.IsInChoiceTray = _decision.IsInTray;
+        _playerBoard.IsInChoiceTray = _opponentBoard.IsInChoiceTray = _decision.IsInTray;
+        _hand.MouseDown += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left && _hand.CardAt(e.Location)?.Card is { } card)
+            {
+                SetEnergyTargeting(null);
+                SetBenchSource(card.InstanceId);
+            }
+        };
+        var energyToken = _playerBoard.EnergyToken!;
+        energyToken.BeginDrag = StartEnergyDrag;
+        energyToken.DragStarted = drag => SetEnergyTargeting(drag.Request);
+        energyToken.DragEnded = drag =>
+        {
+            if (ReferenceEquals(_energyRequest, drag.Request)) SetEnergyTargeting(null);
+        };
+        energyToken.Click += (_, _) =>
+        {
+            var request = StartEnergyDrag()?.Request;
+            SetEnergyTargeting(ReferenceEquals(request, _energyRequest) ? null : request);
+        };
+        _playerBoard.ReadDrag = data => _hand.ReadDrag(data) ?? energyToken.ReadDrag(data);
+        _playerBoard.CanDropCard = (drag, row) => CanDropOpening(drag, row) || DropActions(drag, row).Length > 0;
         _playerBoard.CardDropped = async (drag, row) => await DropCardAsync(drag, row);
+        _playerBoard.DirectMove = DirectMove;
+        _trainerZone.DragEnter += TrainerDragOver;
+        _trainerZone.DragOver += TrainerDragOver;
+        _trainerZone.DragDrop += async (_, e) =>
+        {
+            if (_hand.ReadDrag(e.Data) is { } drag) await PlayTrainerDropAsync(drag);
+        };
         _decision.DraftChanged += () =>
         {
-            if (!_rendering) _controller.ClearDecisionRefusal();
+            if (_rendering) return;
+            _hand.Invalidate();
+            InvalidateBoardTargets();
+            _controller.ClearDecisionRefusal();
         };
-        foreach (var list in new BattlefieldCardList[] { _opponentBoard, _playerBoard, _hand })
+        _decision.OpeningPreviewChanged += () =>
         {
-            list.SelectedIndexChanged += (_, _) => SelectCard(list);
+            if (!_rendering) ShowOpeningDraft();
+        };
+        foreach (var list in _cardLists)
+        {
+            list.SelectedIndexChanged += (_, _) => SelectCard(list, list.Selection);
+            if (list is BoardCardList || list == _hand)
+                list.MouseClick += (_, e) =>
+                {
+                    if (e.Button == MouseButtons.Left && list.CardAt(e.Location)?.Card is { } card)
+                        _decision.PickCard(card.InstanceId);
+                };
             list.DoubleClick += (_, _) =>
             {
                 if (list.Selection?.Card is { } card && _decision.FocusCard(card.InstanceId)) return;
-                _context.FocusActions();
+                FocusCardMoves();
             };
             list.KeyDown += (_, e) =>
             {
-                if (e.KeyCode != Keys.Enter || list.Selection == null) return;
-                e.SuppressKeyPress = true;
-                if (list.Selection.Card is { } card && _decision.FocusCard(card.InstanceId)) return;
-                _context.FocusActions();
+                if (e.KeyCode != Keys.Enter || e.Modifiers != Keys.None || list.Selection is not { } row) return;
+                e.Handled = e.SuppressKeyPress = true;
+                if (list is BoardCardList && _playerBoard.CardLists.Contains(list) && DirectMove(row) is { } move)
+                {
+                    move();
+                    return;
+                }
+                if (row.Card is { } card && (_decision.PickCard(card.InstanceId) || _decision.FocusCard(card.InstanceId))) return;
+                FocusCardMoves();
             };
         }
         FormClosing += OnClosing;
@@ -173,46 +247,44 @@ internal sealed class MatchForm : Form
 
         var content = Grid(2);
         content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        content.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 284));
+        content.ColumnStyles.Add(_decisionColumn);
         content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var boards = new BattlefieldMat();
-        boards.AddBoards(BoardSection("Opponent battlefield", _opponentSummary, _opponentBoard),
-            BoardSection("Your battlefield", _playerSummary, _playerBoard));
-        content.Controls.Add(boards, 0, 0);
-
-        var actions = Grid(1);
-        actions.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        actions.RowStyles.Add(new RowStyle(SizeType.Absolute, 86));
-        actions.Controls.Add(Section("Decision and legal actions", _decision), 0, 0);
-        actions.Controls.Add(Section("Card actions", _context), 0, 1);
-        content.Controls.Add(actions, 1, 0);
+        _boards.AddBoards(_opponentBoard, _turn, _playerBoard);
+        content.Controls.Add(_boards, 0, 0);
+        var drawer = new Panel { Dock = DockStyle.Fill };
+        drawer.Controls.AddRange([_decisionDrawer, _cardMoves]);
+        content.Controls.Add(drawer, 1, 0);
 
         var root = _layout;
         root.Padding = new Padding(10);
-        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.Controls.Add(toolbar, 0, 0);
         root.Controls.Add(files, 0, 1);
-        var turnBar = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
-        turnBar.Controls.Add(_turn);
-        root.Controls.Add(turnBar, 0, 2);
         _handoff.Controls.AddRange([_handoffText, _ready]);
         var battlefield = Grid(1);
         battlefield.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         battlefield.RowStyles.Add(new RowStyle(SizeType.Absolute, _cues.Height));
         battlefield.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        battlefield.RowStyles.Add(new RowStyle(SizeType.Absolute, 125));
-        battlefield.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        battlefield.RowStyles.Add(new RowStyle(SizeType.Absolute, 136));
+        battlefield.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
         battlefield.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         _resultBar.Controls.AddRange([_result, _showHistory, _replayResult]);
         battlefield.Controls.Add(_resultBar, 0, 0);
         battlefield.Controls.Add(_cues, 0, 1);
         battlefield.Controls.Add(content, 0, 2);
         battlefield.Controls.Add(Section("Your hand", _hand), 0, 3);
-        battlefield.Controls.Add(_recent, 0, 4);
+        var commands = Grid(2);
+        commands.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        commands.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        commands.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var moveButtons = new FlowLayoutPanel { Anchor = AnchorStyles.None, AutoSize = true, WrapContents = false };
+        moveButtons.Controls.AddRange([_trainerZone, _allMoves, _endTurn]);
+        commands.Controls.Add(_recent, 0, 0);
+        commands.Controls.Add(moveButtons, 1, 0);
+        battlefield.Controls.Add(commands, 0, 4);
         var details = Grid(2);
         details.AutoSize = true;
         details.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
@@ -227,8 +299,8 @@ internal sealed class MatchForm : Form
         var matchRow = new Panel { Dock = DockStyle.Fill };
         matchRow.Controls.Add(_matchArea);
         matchRow.Controls.Add(_handoff);
-        root.Controls.Add(matchRow, 0, 3);
-        root.Controls.Add(_message, 0, 4);
+        root.Controls.Add(matchRow, 0, 2);
+        root.Controls.Add(_message, 0, 3);
         return root;
     }
 
@@ -287,7 +359,7 @@ internal sealed class MatchForm : Form
 
     private void ShowReplay(RecordedGame recording, string viewer)
     {
-        using var replay = new ReplayForm(recording, _ruleset, _cards, viewer, _artwork);
+        using var replay = new ReplayForm(recording, _controller.RulesFor(recording), _cards, viewer, _artwork);
         replay.ShowDialog(this);
     }
 
@@ -298,29 +370,42 @@ internal sealed class MatchForm : Form
         try
         {
             var update = _controller.Presentation;
+            _selectedCard = null;
+            _benchSource = null;
+            _trainerZone.BackColor = SystemColors.Control;
+            if (!ReferenceEquals(_energyRequest, update?.Decision)) _energyRequest = null;
             _matchArea.Visible = _controller.NextViewer == null;
             _handoff.Visible = _controller.NextViewer != null;
             _handoffText.Text = _controller.NextViewer is { } next ? $"Pass the device to {next}. Select Ready to reveal your hand." : "";
-            _playerBoard.ShowBoard(update?.Player, update?.Stadium, row => CardCue(update?.Decision, row, ownBoard: true));
-            _opponentBoard.ShowBoard(update?.Opponent, null, row => CardCue(update?.Decision, row, ownBoard: false));
+            _playerBoard.ShowBoard(update?.Player, row => CardCue(update?.Decision, row, ownBoard: true));
+            _opponentBoard.ShowBoard(update?.Opponent, row => CardCue(update?.Decision, row, ownBoard: false));
+            _boards.ShowStadium(update?.Stadium);
             _hand.ShowHand(update?.Hand, row => CardCue(update?.Decision, row, ownBoard: false));
-            _opponentSummary.Text = BoardSummary(update?.Opponent);
-            _playerSummary.Text = BoardSummary(update?.Player);
-            _boardDetails.SetToolTip(_opponentSummary, _opponentSummary.Text);
-            _boardDetails.SetToolTip(_playerSummary, _playerSummary.Text);
-            _context.ShowActions(update?.Decision, []);
+            ShowCardMoves(update?.Decision, null, []);
             _inspect.ShowCard(null);
             _history.ShowSnapshot(update?.Events.Rows ?? []);
             _recent.Text = "";
             _turn.Text = "";
+            _turnDetails.SetToolTip(_turn, null);
             _decision.ShowUpdate(update, _controller.Faulted);
+            ShowOpeningDraft();
+            RefreshEnergyToken();
+            if (update == null || update.Result != null) _allMoves.Checked = false;
+            UpdateDecisionDrawer();
             _cues.ShowMatch(update, animate: !_reduceMotion.Checked && Form.ActiveForm == this);
             _resultBar.Visible = update?.Result != null;
             _result.Text = update?.Result is { } result ? MatchRenderer.Result(result) : "";
             if (update == null) return;
 
-            _turn.Text = MatchRenderer.Turn(update, _controller.Seed);
-            _recent.Text = update.Events.Recent;
+            _turn.Text = update.Result is { } outcome ? MatchRenderer.Result(outcome)
+                : update.Turn.Status == GameStatus.Setup ? $"Opening placement · First turn: {update.Turn.FirstPlayerId}"
+                : $"Turn {update.Turn.Number} · "
+                    + (update.Turn.ActivePlayerId == update.ViewerId ? "Your turn" : $"{update.Turn.ActivePlayerId}'s turn")
+                    + $" · {update.Turn.Phase}";
+            _turnDetails.SetToolTip(_turn, MatchRenderer.Turn(update, _controller.Seed));
+            _recent.Text = update.Events.Recent.Length == 0 && update.Decision is { Opening: null, Choice: null }
+                ? "Select a card to see its moves."
+                : update.Events.Recent;
         }
         finally
         {
@@ -343,9 +428,14 @@ internal sealed class MatchForm : Form
         _ready.Enabled = !blocked && _controller.NextViewer != null;
         _decision.SetBlocked(blocked);
         _context.SetBlocked(blocked);
+        RefreshEnergyToken();
+        _allMoves.Enabled = !blocked && _controller.Presentation?.Decision is { Opening: null, Choice: null };
+        _endTurn.Enabled = !blocked && _controller.Presentation?.Decision?.Actions.Any(action => action.ConfirmsEndTurn) == true;
         string? refusal = _controller.DecisionRefusal;
         _decision.ShowRefusal(refusal);
+        UpdateDecisionDrawer();
         _message.Text = _controller.Message;
+        _message.Visible = _message.Text.Length > 0;
         if (refusal == null) _focusedRefusal = null;
         if (blocked) return;
 
@@ -355,49 +445,86 @@ internal sealed class MatchForm : Form
         {
             _focusedDecision = decision;
             _focusedRefusal = refusal;
-            _decision.FocusDecision();
+            if (_decisionDrawer.Visible) _decision.FocusDecision();
+            else if (!_matchArea.ContainsFocus) _hand.Select();
         }
     }
 
     private void RefreshThinking() => _thinking.Visible = _controller.IsAiThinking;
 
-    private void SelectCard(BattlefieldCardList list)
+    private void UpdateDecisionDrawer()
+    {
+        var request = _controller.Presentation?.Decision;
+        bool required = request is { Opening: not null } or { Choice: not null };
+        bool ordinary = request is { Opening: null, Choice: null };
+        bool showDecision = required || ordinary && (_allMoves.Checked || _controller.DecisionRefusal != null);
+        bool inPlay = _controller.Presentation?.Turn.Status == GameStatus.InProgress;
+        bool showCardMoves = inPlay && !showDecision;
+        _decisionDrawer.Text = required ? "Your decision" : "All moves";
+        _decisionColumn.Width = showDecision || showCardMoves ? 320f * DeviceDpi / 96 : 0;
+        _decisionDrawer.Visible = showDecision;
+        _cardMoves.Visible = showCardMoves;
+        _allMoves.Visible = ordinary;
+        _endTurn.Visible = ordinary;
+        _trainerZone.Visible = ordinary;
+    }
+
+    private void SelectCard(BattlefieldCardList? list, CardRow? row)
     {
         if (_rendering) return;
         _rendering = true;
         try
         {
-            foreach (var other in new BattlefieldCardList[] { _hand, _playerBoard, _opponentBoard })
+            foreach (var other in _cardLists)
                 if (other != list) other.ClearSelected();
         }
         finally { _rendering = false; }
 
-        var row = list.Selection;
+        if (list == _hand)
+        {
+            SetEnergyTargeting(null);
+            SetBenchSource(row?.Card?.InstanceId);
+        }
+        else if (list == null || list is not BoardCardList)
+        {
+            _benchSource = null;
+            SetEnergyTargeting(null);
+        }
+        _selectedCard = row?.Card;
         if (_inspectToggle.Checked) _inspect.ShowCard(row?.Card);
         _decision.SelectHandCard(list == _hand ? row?.Card?.InstanceId : null);
         var request = _controller.Presentation?.Decision;
-        _context.ShowActions(request, row == null ? [] : CardActions(request, row, ownBoard: list == _playerBoard),
-            hasSelection: row?.Card != null || row?.IsSlot == true);
-        _playerBoard.Invalidate();
-        _opponentBoard.Invalidate();
+        ShowCardMoves(request, row?.Card?.Name,
+            row == null ? [] : CardActions(request, row, ownBoard: list != null && _playerBoard.CardLists.Contains(list)));
+        _trainerZone.BackColor = list == _hand && row?.Card is { } handCard
+            && request?.Actions.Any(action => action.HandCardId == handCard.InstanceId && action.PlaysToTrainerZone) == true
+            ? SystemColors.Info : SystemColors.Control;
+        InvalidateBoardTargets();
     }
 
-    private CardPresentation? SelectedCard => (_hand.Selection ?? _playerBoard.Selection ?? _opponentBoard.Selection)?.Card;
+    private CardPresentation? SelectedCard => _selectedCard;
 
     private bool IsTarget(CardRow row, bool ownBoard)
     {
         if (!row.IsSlot || _controller.Presentation?.Decision is not { } request) return false;
         if (request.Choice != null) return row.Cue == "Choice";
-        var source = _hand.Selection?.Card ?? _playerBoard.Selection?.Card ?? _opponentBoard.Selection?.Card;
+        if (ownBoard && request.Opening != null && SelectedCard is { } basic)
+            return CanDropOpening(new BattlefieldDrag(request, basic.InstanceId), row);
+        if (ReferenceEquals(request, _energyRequest))
+            return ownBoard && row.Card is { } recipient
+                && request.Actions.Any(action => action.IsEnergyAttachment && action.TargetCardId == recipient.InstanceId);
+        if (ownBoard && row.IsNextBench && _benchSource is { } bench && ReferenceEquals(bench.Request, request)) return true;
+        var source = SelectedCard;
         if (source == null) return false;
-        return request.Actions.Any(action => action.SourceCardId == source.InstanceId &&
-            (row.Card is { } target ? action.TargetCardId == target.InstanceId : ownBoard && row.IsNextBench && action.TargetsEmptyBench));
+        return row.Card is { } target && request.Actions.Any(action => action.SourceCardId == source.InstanceId
+            && (action.TargetCardId == target.InstanceId || ownBoard && action.ToolTargets.Contains(target.InstanceId)));
     }
 
-    private static ActionPresentation[] CardActions(DecisionPresentation? request, CardRow row, bool ownBoard) =>
-        request?.Actions.Where(action => row.Card is { } card
-            ? action.SourceCardId == card.InstanceId || action.TargetCardId == card.InstanceId
-            : ownBoard && row.IsNextBench && action.TargetsEmptyBench).ToArray() ?? [];
+    internal static ActionPresentation[] CardActions(DecisionPresentation? request, CardRow row, bool ownBoard) =>
+        row.Card is { } card && request != null
+            ? request.Actions.Where(action => action.SourceCardId == card.InstanceId
+                || (ownBoard && row.IsSlot && action.IsEnergyAttachment && action.TargetCardId == card.InstanceId)).ToArray()
+            : [];
 
     private static string? CardCue(DecisionPresentation? request, CardRow row, bool ownBoard)
     {
@@ -408,37 +535,147 @@ internal sealed class MatchForm : Form
                 return "Opening candidate";
             if (request.Choice is { } choice && (choice.Candidates.Any(candidate => candidate.CardId == card.InstanceId)
                 || choice.Options.Any(option => option.CardId == card.InstanceId))) return "Choice";
-            if (request.Actions.Any(action => action.TargetCardId == card.InstanceId)) return "Action target";
         }
-        if (row.IsNextBench) return null;
         return CardActions(request, row, ownBoard).Length > 0 ? "Actions" : null;
     }
 
-    private HandDrag? StartCardDrag(string cardId)
+    private void ShowCardMoves(DecisionPresentation? request, string? cardName, IReadOnlyList<ActionPresentation> actions)
+    {
+        _cardMoves.Text = cardName == null ? "Card moves" : $"{cardName} moves";
+        _context.ShowActions(request, actions, cardName);
+        UpdateDecisionDrawer();
+    }
+
+    private bool FocusCardMoves()
+    {
+        if (!_context.HasActions) return false;
+        _allMoves.Checked = false;
+        return _cardMoves.Visible && _context.FocusActions();
+    }
+
+    private BattlefieldDrag? StartCardDrag(string cardId)
     {
         var request = _controller.Presentation?.Decision;
         return !_controller.Busy && !_controller.Closing && request != null
-            && request.Actions.Any(action => action.HandCardId == cardId && (action.TargetCardId != null || action.TargetsEmptyBench))
-            ? new HandDrag(request, cardId) : null;
+            && (request.Actions.Any(action => action.HandCardId == cardId
+                    && (action.TargetCardId != null || action.TargetsEmptyBench || action.PlaysToTrainerZone || !action.ToolTargets.IsEmpty))
+                || request.Opening?.Candidates.Any(card => card.InstanceId == cardId) == true
+                || _decision.CanDragCard(cardId))
+            ? new BattlefieldDrag(request, cardId) : null;
     }
 
-    private ActionPresentation[] DropActions(HandDrag drag, CardRow row)
+    private string? ReadChoiceDrag(IDataObject? data) =>
+        !_controller.Busy && !_controller.Closing && _hand.ReadDrag(data) is { CardId: { } id } drag
+        && ReferenceEquals(drag.Request, _controller.Presentation?.Decision) && _decision.CanDragCard(id) ? id : null;
+
+    private BattlefieldDrag? StartEnergyDrag() =>
+        !_controller.Busy && !_controller.Closing && _controller.Presentation?.Decision is { } request
+        && request.Actions.Any(action => action.IsEnergyAttachment)
+            ? new BattlefieldDrag(request, null) : null;
+
+    private void SetBenchSource(string? cardId)
+    {
+        var request = _controller.Presentation?.Decision;
+        _benchSource = cardId != null && request?.Actions.Any(action => action.HandCardId == cardId && action.TargetsEmptyBench) == true
+            ? new BattlefieldDrag(request, cardId) : null;
+        InvalidateBoardTargets();
+    }
+
+    private void SetEnergyTargeting(DecisionPresentation? request)
+    {
+        if (ReferenceEquals(request, _energyRequest)) return;
+        _energyRequest = request;
+        if (request != null) _benchSource = null;
+        RefreshEnergyToken();
+        InvalidateBoardTargets();
+    }
+
+    private void RefreshEnergyToken()
+    {
+        var energy = _controller.Presentation?.Player.EnergyZone.Next;
+        bool available = StartEnergyDrag() != null;
+        _playerBoard.EnergyToken!.ShowEnergy(energy, available, available && _energyRequest != null);
+    }
+
+    private void InvalidateBoardTargets()
+    {
+        foreach (var boardList in _playerBoard.CardLists.Concat(_opponentBoard.CardLists)) boardList.Invalidate();
+    }
+
+    private Action? DirectMove(CardRow row)
+    {
+        if (_controller.Presentation?.Decision is not { } request || request.Choice != null || request.Opening != null)
+            return null;
+        BattlefieldDrag? drag = ReferenceEquals(_energyRequest, request) ? new BattlefieldDrag(request, null)
+            : row.IsNextBench ? _benchSource : null;
+        if (drag == null || DropActions(drag, row).Length != 1) return null;
+        return async () => await DropCardAsync(drag, row);
+    }
+
+    private ActionPresentation[] DropActions(BattlefieldDrag drag, CardRow row)
     {
         if (_controller.Busy || _controller.Closing || !row.IsSlot
             || !ReferenceEquals(_controller.Presentation?.Decision, drag.Request)) return [];
+        if (drag.IsEnergy)
+            return row.Card is { } recipient
+                ? drag.Request.Actions.Where(action => action.IsEnergyAttachment && action.TargetCardId == recipient.InstanceId).ToArray()
+                : [];
         return drag.Request.Actions.Where(action => action.HandCardId == drag.CardId && (row.Card is { } target
-            ? action.TargetCardId == target.InstanceId
+            ? action.TargetCardId == target.InstanceId || action.ToolTargets.Contains(target.InstanceId)
             : row.IsNextBench && action.TargetsEmptyBench)).ToArray();
     }
 
-    private async Task DropCardAsync(HandDrag drag, CardRow row)
+    private void ShowOpeningDraft()
     {
+        if (_controller.Presentation?.Decision?.Opening is { } opening)
+            _playerBoard.ShowOpening(opening, _decision.OpeningDraft);
+    }
+
+    private bool CanDropOpening(BattlefieldDrag drag, CardRow row) =>
+        !_controller.Busy && !_controller.Closing && ReferenceEquals(drag.Request, _controller.Presentation?.Decision)
+        && drag.CardId is { } id && row.IsSlot && (row.BenchNumber == null || row.IsNextBench)
+        && _decision.CanPlaceOpening(drag.Request, id, active: row.BenchNumber == null);
+
+    private ActionPresentation? TrainerDropAction(BattlefieldDrag drag) =>
+        !_controller.Busy && !_controller.Closing && ReferenceEquals(drag.Request, _controller.Presentation?.Decision)
+        && drag.CardId != null
+            ? drag.Request.Actions.SingleOrDefault(action => action.HandCardId == drag.CardId && action.PlaysToTrainerZone)
+            : null;
+
+    private void TrainerDragOver(object? sender, DragEventArgs e) =>
+        e.Effect = _hand.ReadDrag(e.Data) is { } drag && TrainerDropAction(drag) != null
+            ? DragDropEffects.Move : DragDropEffects.None;
+
+    internal async Task PlayTrainerDropAsync(BattlefieldDrag drag)
+    {
+        if (TrainerDropAction(drag) is { } action)
+            await SubmitDecisionAsync(drag.Request, new SelectActionIntent(action.Index));
+    }
+
+    private async Task DropCardAsync(BattlefieldDrag drag, CardRow row)
+    {
+        if (CanDropOpening(drag, row))
+        {
+            _decision.PlaceOpening(drag.Request, drag.CardId!, active: row.BenchNumber == null);
+            ShowOpeningDraft();
+            return;
+        }
         var actions = DropActions(drag, row);
-        if (actions.Length == 1) await SubmitDecisionAsync(drag.Request, new SelectActionIntent(actions[0].Index));
+        if (actions.Length == 1)
+        {
+            var action = actions[0];
+            MatchIntent intent = row.Card is { } target && action.ToolTargets.Contains(target.InstanceId)
+                ? new AttachToolIntent(action.Index, target.InstanceId)
+                : new SelectActionIntent(action.Index);
+            await SubmitDecisionAsync(drag.Request, intent);
+        }
         else if (actions.Length > 1)
         {
-            _context.ShowActions(drag.Request, actions, hasSelection: true);
-            _context.FocusActions();
+            var source = _hand.Items.Cast<CardRow>().SingleOrDefault(item => item.Card?.InstanceId == drag.CardId);
+            if (source == null) return;
+            _hand.SelectedItem = source;
+            ShowCardMoves(drag.Request, source.Card!.Name, actions);
+            FocusCardMoves();
         }
     }
 
@@ -459,9 +696,23 @@ internal sealed class MatchForm : Form
         switch (key)
         {
             case Keys.F2: return _hand.Focus();
-            case Keys.F3: return _playerBoard.Focus();
-            case Keys.F4: return _context.FocusActions();
-            case Keys.F5: _decision.FocusDecision(); return true;
+            case Keys.F3:
+                if (_benchSource != null)
+                    return _playerBoard.FocusBench();
+                return _playerBoard.FocusSlots();
+            case Keys.F8: return _playerBoard.EnergyToken!.Focus();
+            case Keys.Escape when _energyRequest != null:
+                SetEnergyTargeting(null);
+                return true;
+            case Keys.Escape when _benchSource != null:
+                SetBenchSource(null);
+                return true;
+            case Keys.F4: return FocusCardMoves();
+            case Keys.F5:
+                if (_allMoves.Visible) _allMoves.Checked = true;
+                if (!_decisionDrawer.Visible) return false;
+                _decision.FocusDecision();
+                return true;
             case Keys.F6: _inspectToggle.Checked = !_inspectToggle.Checked; return true;
             case Keys.F7:
                 _historyToggle.Checked = !_historyToggle.Checked;
@@ -490,7 +741,7 @@ internal sealed class MatchForm : Form
             _controller.ViewChanged -= Render;
             _controller.CommandStateChanged -= UpdateControls;
             _thinkingTimer.Dispose();
-            _boardDetails.Dispose();
+            _turnDetails.Dispose();
             _turn.Font.Dispose();
         }
         base.Dispose(disposing);
@@ -499,26 +750,6 @@ internal sealed class MatchForm : Form
     private static ComboBox DeckPicker() => new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 235 };
     private static Label Caption(string title) => new() { Text = title, AutoSize = true, Padding = new Padding(0, 5, 0, 0) };
     internal static TableLayoutPanel Grid(int columns) => new() { Dock = DockStyle.Fill, ColumnCount = columns };
-    internal static string BoardSummary(PlayerBoardPresentation? board) => board == null ? "" :
-        $"{board.PlayerId}   ·   {board.Points} points   ·   Hand {board.HandCount}   ·   Deck {board.DeckCount}   ·   Discard {board.Discard.Length}"
-        + $"   ·   Energy Zone {board.EnergyZone.Next ?? "—"}   ·   Queue {MatchRenderer.Join(board.EnergyZone.Queue)}"
-        + $"   ·   Energy discard {MatchRenderer.Join(board.EnergyZone.Discard)}"
-        + (board.StandingEffects.IsEmpty ? "" : $"   ·   {MatchRenderer.Join(board.StandingEffects)}");
-
-    internal static Control BoardSection(string title, Label summary, Control board)
-    {
-        var layout = Grid(1);
-        summary.AutoSize = false;
-        summary.Dock = DockStyle.Fill;
-        summary.AutoEllipsis = true;
-        summary.Height = summary.Font.Height + 2;
-        summary.AccessibleName = $"{title} summary";
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        layout.Controls.Add(summary, 0, 0);
-        layout.Controls.Add(board, 0, 1);
-        return Section(title, layout);
-    }
     internal static GroupBox Section(string title, Control content)
     {
         var box = new GroupBox { Text = title, Dock = DockStyle.Fill, Padding = new Padding(8) };

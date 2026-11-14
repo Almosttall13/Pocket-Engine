@@ -19,6 +19,8 @@ internal sealed class DecisionPanel : UserControl
     private readonly TableLayoutPanel _layout = Grid();
     private readonly ComboBox _openingActive = new() { Name = "OpeningActive", Dock = DockStyle.Top, DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly CheckedListBox _openingBench = new() { Name = "OpeningBench", Dock = DockStyle.Fill, CheckOnClick = true };
+    private readonly ICardArtwork? _artwork;
+    private readonly Func<IDataObject?, string?>? _readChoiceDrag;
     private DecisionPresentation? _decision;
     private ChoiceEditor? _choiceEditor;
     private string? _selectedHandCard;
@@ -31,9 +33,12 @@ internal sealed class DecisionPanel : UserControl
 
     public event Action<DecisionPresentation, MatchIntent>? Submitted;
     public event Action? DraftChanged;
+    public event Action? OpeningPreviewChanged;
 
-    public DecisionPanel()
+    public DecisionPanel(ICardArtwork? artwork = null, Func<IDataObject?, string?>? readChoiceDrag = null)
     {
+        _artwork = artwork;
+        _readChoiceDrag = readChoiceDrag;
         Name = "Decisions";
         Dock = DockStyle.Fill;
         var opening = Grid();
@@ -65,8 +70,17 @@ internal sealed class DecisionPanel : UserControl
         _submit.Click += (_, _) => Submit();
         _actions.DoubleClick += (_, _) => Submit();
         _actions.SelectedIndexChanged += (_, _) => OnDraftChanged();
-        _openingActive.SelectedIndexChanged += (_, _) => OnDraftChanged();
-        _openingBench.ItemCheck += (_, _) => OnDraftChanged();
+        _openingActive.SelectedIndexChanged += (_, _) =>
+        {
+            OnDraftChanged();
+            OpeningPreviewChanged?.Invoke();
+        };
+        _openingBench.ItemCheck += (_, _) =>
+        {
+            OnDraftChanged();
+            // CheckedItems changes after ItemCheck returns.
+            if (IsHandleCreated) BeginInvoke(new Action(() => OpeningPreviewChanged?.Invoke()));
+        };
         _filter.CheckedChanged += (_, _) => RenderActions();
     }
 
@@ -94,7 +108,7 @@ internal sealed class DecisionPanel : UserControl
             _choiceEditor = null;
             if (request?.Choice is { } choice)
             {
-                _choiceEditor = new ChoiceEditor(choice);
+                _choiceEditor = new ChoiceEditor(choice, _artwork, _readChoiceDrag);
                 _choiceEditor.ResponseChanged += (_, _) => OnDraftChanged();
                 _choicePanel.Controls.Add(_choiceEditor);
             }
@@ -117,7 +131,8 @@ internal sealed class DecisionPanel : UserControl
         _prompt.Text = faulted ? "Match stopped"
             : update == null ? ""
             : update.Turn.Status == GameStatus.Finished ? "Match finished"
-            : request?.Choice != null ? $"Your decision — {request.Prompt}"
+            : placement != null ? $"{request!.Prompt} Drag Basics onto your board, then submit."
+            : request?.Choice != null ? request.Prompt
             : request?.Prompt ?? "Opponent is playing…";
         RenderActions();
     }
@@ -131,6 +146,7 @@ internal sealed class DecisionPanel : UserControl
     public void SetBlocked(bool blocked)
     {
         _blocked = blocked;
+        _choicePanel.Enabled = !blocked;
         UpdateSubmit();
     }
 
@@ -148,6 +164,31 @@ internal sealed class DecisionPanel : UserControl
             if (!_choiceEditor.FocusInput()) _submit.Select();
         }
         else _actions.Select();
+    }
+
+    public bool PickCard(string instanceId) => !_blocked && _choiceEditor?.PickCard(instanceId) == true;
+    public bool CanDragCard(string instanceId) => !_blocked && _choiceEditor?.CanDragCard(instanceId) == true;
+    public bool IsInTray(string instanceId) => _choiceEditor?.IsInTray(instanceId) == true;
+
+    public PlaceOpeningIntent? OpeningDraft => _decision?.Opening == null ? null : ReadIntent() as PlaceOpeningIntent;
+
+    public bool CanPlaceOpening(DecisionPresentation request, string cardId, bool active) =>
+        !_blocked && ReferenceEquals(_decision, request) && request.Opening is { } opening
+        && opening.Candidates.Any(card => card.InstanceId == cardId)
+        && (active || _openingActive.SelectedItem is CardRow { Card.InstanceId: var activeId } && activeId != cardId
+            && !_openingBench.CheckedItems.Cast<CardRow>().Any(row => row.Card!.InstanceId == cardId)
+            && _openingBench.CheckedItems.Count < opening.BenchLimit);
+
+    public void PlaceOpening(DecisionPresentation request, string cardId, bool active)
+    {
+        if (!CanPlaceOpening(request, cardId, active)) return;
+        int index = request.Opening!.Candidates.IndexOf(request.Opening.Candidates.First(card => card.InstanceId == cardId));
+        if (active)
+        {
+            _openingBench.SetItemChecked(index, false);
+            _openingActive.SelectedIndex = index;
+        }
+        else _openingBench.SetItemChecked(index, true);
     }
 
     public bool FocusCard(string instanceId)

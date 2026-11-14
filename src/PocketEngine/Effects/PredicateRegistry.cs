@@ -202,6 +202,14 @@ internal static class BuiltInChecks
         yield return Mon("remainingHp", (e, p, s) =>
             s.Instance != null && PokemonOf(s) is { } mon
             && Predicates.Compare(p.Operator, e.Ctx != null ? Modifiers.RemainingHp(e.Ctx, s.Instance) : Math.Max(0, mon.Hp - s.Instance.Damage), Predicates.Number(e, p), false), Numeric(reg));
+        // "has a Retreat Cost of 3 or more" (Heavy Helmet): the cost the rules use right now (printed cost, X Speed-style tags, standing modifiers), compared like `damage`.
+        yield return Mon("retreatCost", (e, p, s) =>
+            s.Instance != null && e.Ctx != null && PokemonOf(s) is { } mon
+            && Predicates.Compare(p.Operator, Modifiers.EffectiveRetreatCost(e.Ctx, s.Instance, mon), Predicates.Number(e, p), false), Numeric(reg));
+        // "has an Ability" (Team Star Grunt): the Pokemon's card has at least one Ability printed on it. Whether an effect is switching Abilities off is a different question, answered where Abilities are used.
+        yield return Mon("hasAbility", (e, p, s) => PokemonOf(s) is { } mon && mon.Abilities.Count > 0);
+        // "has the Psychic attack" (Psychic): one of the attacks printed on the Pokemon's card has this name (`value`: a name or a list of names, any of them).
+        yield return Mon("hasAttack", (e, p, s) => PokemonOf(s) is { } mon && Strings(p.Value) is var names && mon.Attacks.Any(a => names.Contains(a.Name.English)), RequiresValue);
         yield return Mon("damage", (e, p, s) => s.Instance != null && Predicates.Compare(p.Operator, s.Instance.Damage, Predicates.Number(e, p), false), Numeric(reg));
         yield return Mon("energyAttached", (e, p, s) =>
         {
