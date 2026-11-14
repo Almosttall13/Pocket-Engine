@@ -8318,6 +8318,14 @@
       "subtype": "Item",
       "card_text": "Switch out your opponent's Active Basic Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)"
     },
+    "a3a-065": {
+      "id": "a3a-065",
+      "name": "Electrical Cord",
+      "set_code": "a3a",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "If the [ L ] Pokémon this card is attached to is in the Active Spot and is Knocked Out by damage from an attack from your opponent's Pokémon, move 2 [ L ] Energy from that Pokémon and attach 1 Energy each to 2 of your Benched Pokémon."
+    },
     "a3a-066": {
       "id": "a3a-066",
       "name": "Beastite",
@@ -8576,6 +8584,14 @@
       "type": "Trainer",
       "subtype": "Supporter",
       "card_text": "Put 2 random Pokémon from your deck into your hand. For each Pokémon you put into your hand in this way, choose a Pokémon to shuffle from your hand into your deck."
+    },
+    "b1-225": {
+      "id": "b1-225",
+      "name": "Copycat",
+      "set_code": "b1",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Shuffle your hand into your deck. Draw a card for each card in your opponent's hand."
     },
     "b1-226": {
       "id": "b1-226",
@@ -8970,6 +8986,81 @@
         }
       ]
     },
+    "b3a-003": {
+      "id": "b3a-003",
+      "name": "Brute Bonnet",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Grass",
+      "stage": "Basic",
+      "health": 100,
+      "retreat": 2,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ancient"
+      ],
+      "attacks": [
+        {
+          "name": "Spirited Smack",
+          "cost": "GC",
+          "damage": 90,
+          "effect": "Flip a coin. If tails, this attack does nothing."
+        }
+      ]
+    },
+    "b3a-004": {
+      "id": "b3a-004",
+      "name": "Slither Wing",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Grass",
+      "stage": "Basic",
+      "health": 120,
+      "retreat": 2,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ancient"
+      ],
+      "attacks": [
+        {
+          "name": "Wildly Writhe",
+          "cost": "GGC",
+          "damage": 120,
+          "effect": "This Pokémon also does 60 damage to itself."
+        }
+      ]
+    },
+    "b3a-005": {
+      "id": "b3a-005",
+      "name": "Iron Moth",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Fire",
+      "stage": "Basic",
+      "health": 90,
+      "retreat": 1,
+      "weakness": "Water",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "future"
+      ],
+      "attacks": [
+        {
+          "name": "Thermal Gust",
+          "cost": "RC",
+          "damage": 10,
+          "effect": "Flip 3 coins. If 1 of them is heads, this attack does 20 more damage. If 2 of them are heads, this attack does 50 more damage. If all of them are heads, this attack does 120 more damage."
+        }
+      ]
+    },
     "b3a-006": {
       "id": "b3a-006",
       "name": "Psyduck",
@@ -9128,6 +9219,31 @@
         }
       ]
     },
+    "b3a-013": {
+      "id": "b3a-013",
+      "name": "Iron Bundle ex",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Water",
+      "stage": "Basic",
+      "health": 130,
+      "retreat": 1,
+      "weakness": "Lightning",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "special_tags": [
+        "future"
+      ],
+      "attacks": [
+        {
+          "name": "Cold Start",
+          "cost": "WWC",
+          "damage": 60,
+          "effect": "If this is the first time this Pokémon has used an attack after coming into play, this attack does 20 more damage, and your opponent's Active Pokémon is now Paralyzed."
+        }
+      ]
+    },
     "b3a-014": {
       "id": "b3a-014",
       "name": "Pawmi",
@@ -9193,6 +9309,85 @@
           "cost": "L",
           "damage": 60,
           "effect": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed."
+        }
+      ]
+    },
+    "b3a-017": {
+      "id": "b3a-017",
+      "name": "Iron Hands",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Basic",
+      "health": 120,
+      "retreat": 3,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "future"
+      ],
+      "attacks": [
+        {
+          "name": "Successive Slapping",
+          "cost": "LLC",
+          "damage": 70,
+          "effect": "Flip 2 coins. This attack does 70 damage for each heads."
+        }
+      ]
+    },
+    "b3a-018": {
+      "id": "b3a-018",
+      "name": "Iron Thorns",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Basic",
+      "health": 110,
+      "retreat": 3,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "future"
+      ],
+      "attacks": [
+        {
+          "name": "Binary Thunder",
+          "cost": "LL",
+          "damage": 40,
+          "effect": "If your opponent's Active Pokémon is a Pokémon ex, this attack does 40 more damage."
+        }
+      ]
+    },
+    "b3a-019": {
+      "id": "b3a-019",
+      "name": "Miraidon ex",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Basic",
+      "health": 140,
+      "retreat": 2,
+      "weakness": "Fighting",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "special_tags": [
+        "future"
+      ],
+      "ability": {
+        "name": "Legendary Drive",
+        "effect": "Once during your turn, when you put this Pokémon from your hand onto your Bench, you may switch it with your Active Pokémon. If you do, move all of your Energy in play to this Pokémon."
+      },
+      "attacks": [
+        {
+          "name": "Hadron Ray",
+          "cost": "CCC",
+          "damage": 20,
+          "effect": "This attack does 20 more damage for each [L] Energy attached to this Pokémon."
         }
       ]
     },
@@ -9309,6 +9504,31 @@
         }
       ]
     },
+    "b3a-025": {
+      "id": "b3a-025",
+      "name": "Scream Tail",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 70,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ancient"
+      ],
+      "attacks": [
+        {
+          "name": "Shooing Shout",
+          "cost": "PP",
+          "damage": null,
+          "effect": "Flip 2 coins. If both of them are heads, discard your opponent's Active Pokémon."
+        }
+      ]
+    },
     "b3a-026": {
       "id": "b3a-026",
       "name": "Flutter Mane ex",
@@ -9360,6 +9580,81 @@
           "cost": "PP",
           "damage": 50,
           "effect": null
+        }
+      ]
+    },
+    "b3a-028": {
+      "id": "b3a-028",
+      "name": "Iron Leaves",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 90,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "future"
+      ],
+      "attacks": [
+        {
+          "name": "Avenging Edge",
+          "cost": "PCC",
+          "damage": 50,
+          "effect": "If any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, this attack does 50 more damage."
+        }
+      ]
+    },
+    "b3a-029": {
+      "id": "b3a-029",
+      "name": "Iron Boulder",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 120,
+      "retreat": 3,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "future"
+      ],
+      "attacks": [
+        {
+          "name": "Modular Axe",
+          "cost": "PPCC",
+          "damage": 80,
+          "effect": "If this Pokémon has a Pokémon Tool attached, this attack does 40 more damage."
+        }
+      ]
+    },
+    "b3a-030": {
+      "id": "b3a-030",
+      "name": "Iron Crown",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 100,
+      "retreat": 2,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "future"
+      ],
+      "attacks": [
+        {
+          "name": "Enumerating Blade",
+          "cost": "CC",
+          "damage": 10,
+          "effect": "This attack does 20 more damage for each of your opponent's Benched Pokémon."
         }
       ]
     },
@@ -9432,6 +9727,85 @@
           "cost": "FFF",
           "damage": 90,
           "effect": null
+        }
+      ]
+    },
+    "b3a-034": {
+      "id": "b3a-034",
+      "name": "Great Tusk",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 120,
+      "retreat": 3,
+      "weakness": "Psychic",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ancient"
+      ],
+      "attacks": [
+        {
+          "name": "Shaking Stomp",
+          "cost": "FF",
+          "damage": 80,
+          "effect": "This attack also does 20 damage to each of your Benched Pokémon."
+        }
+      ]
+    },
+    "b3a-035": {
+      "id": "b3a-035",
+      "name": "Sandy Shocks",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 100,
+      "retreat": 2,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ancient"
+      ],
+      "attacks": [
+        {
+          "name": "Pull In and Pound",
+          "cost": "FFC",
+          "damage": null,
+          "effect": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot. If you do, this attack does 50 damage to the new Active Pokémon."
+        }
+      ]
+    },
+    "b3a-036": {
+      "id": "b3a-036",
+      "name": "Koraidon ex",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 150,
+      "retreat": 2,
+      "weakness": "Psychic",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "special_tags": [
+        "ancient"
+      ],
+      "ability": {
+        "name": "Legendary Drive",
+        "effect": "Once during your turn, when you put this Pokémon from your hand onto your Bench, you may switch it with your Active Pokémon. If you do, move all of your Energy in play to this Pokémon."
+      },
+      "attacks": [
+        {
+          "name": "World Wrecker",
+          "cost": "FFF",
+          "damage": 110,
+          "effect": "Discard the top card of your deck."
         }
       ]
     },
@@ -9642,6 +10016,64 @@
         }
       ]
     },
+    "b3a-046": {
+      "id": "b3a-046",
+      "name": "Iron Jugulis",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Darkness",
+      "stage": "Basic",
+      "health": 100,
+      "retreat": 2,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "future"
+      ],
+      "ability": {
+        "name": "Automated Combat",
+        "effect": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, do 20 damage to the Attacking Pokémon."
+      },
+      "attacks": [
+        {
+          "name": "Blasting Wind",
+          "cost": "DDC",
+          "damage": 70,
+          "effect": null
+        }
+      ]
+    },
+    "b3a-047": {
+      "id": "b3a-047",
+      "name": "Roaring Moon",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Darkness",
+      "stage": "Basic",
+      "health": 100,
+      "retreat": 1,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ancient"
+      ],
+      "ability": {
+        "name": "Ancient Roar",
+        "effect": "Once during your turn, when you put this Pokémon from your hand onto your Bench, you may switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)"
+      },
+      "attacks": [
+        {
+          "name": "Wind of Darkness",
+          "cost": "DDC",
+          "damage": 70,
+          "effect": null
+        }
+      ]
+    },
     "b3a-048": {
       "id": "b3a-048",
       "name": "Corviknight",
@@ -9710,6 +10142,31 @@
         }
       ]
     },
+    "b3a-051": {
+      "id": "b3a-051",
+      "name": "Iron Treads",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Basic",
+      "health": 100,
+      "retreat": 2,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "future"
+      ],
+      "attacks": [
+        {
+          "name": "Roll and Release",
+          "cost": "MMC",
+          "damage": 50,
+          "effect": "Flip a coin until you get tails. This attack does 30 more damage for each heads."
+        }
+      ]
+    },
     "b3a-052": {
       "id": "b3a-052",
       "name": "Altaria",
@@ -9730,6 +10187,56 @@
           "cost": "C",
           "damage": 50,
           "effect": "Flip a coin. If tails, this attack does nothing. If heads, during your opponent's next turn, prevent all damage from—and effects of—attacks done to this Pokémon."
+        }
+      ]
+    },
+    "b3a-053": {
+      "id": "b3a-053",
+      "name": "Walking Wake",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Dragon",
+      "stage": "Basic",
+      "health": 110,
+      "retreat": 2,
+      "weakness": "none",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ancient"
+      ],
+      "attacks": [
+        {
+          "name": "Sweeping Billow",
+          "cost": "RW",
+          "damage": 60,
+          "effect": "Discard an Energy from this Pokémon, and this attack also does 20 damage to each of your opponent's Benched Pokémon."
+        }
+      ]
+    },
+    "b3a-054": {
+      "id": "b3a-054",
+      "name": "Gouging Fire",
+      "set_code": "b3a",
+      "type": "Pokémon",
+      "subtype": "Dragon",
+      "stage": "Basic",
+      "health": 110,
+      "retreat": 2,
+      "weakness": "none",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "special_tags": [
+        "ancient"
+      ],
+      "attacks": [
+        {
+          "name": "Scorching Interruption",
+          "cost": "RLC",
+          "damage": 100,
+          "effect": "Discard 2 Energy from this Pokémon. During your opponent's next turn, this Pokémon takes −30 damage from attacks."
         }
       ]
     },
@@ -10071,6 +10578,14 @@
       "type": "Trainer",
       "subtype": "Supporter",
       "card_text": "Put a random Stage 2 Pokémon from your deck into your hand."
+    },
+    "b3a-072": {
+      "id": "b3a-072",
+      "name": "Professor Sada",
+      "set_code": "b3a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Attach 3 different types of Energy from your discard pile to your Ancient Pokémon in any way you like."
     },
     "b3a-073": {
       "id": "b3a-073",

@@ -1,0 +1,144 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-019",
+      "name": "Miraidon ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "lightning"
+        ],
+        "tags": [
+          "future"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "hadron-ray",
+            "name": {
+              "en": "Hadron Ray",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "amount": 20,
+                "per": {
+                  "subject": "activeSelf",
+                  "count": "energyAttached",
+                  "filter": {
+                    "type": "lightning"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 more damage for each [L] Energy attached to this Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "legendary-drive",
+            "name": {
+              "en": "Legendary Drive",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Switch",
+                "id": "sw",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "chooser": "controller",
+                "destination": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "isSource"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              },
+              {
+                "type": "MoveEnergy",
+                "source": "allSelf",
+                "destination": "self",
+                "energyType": "all",
+                "amount": "all",
+                "condition": [
+                  {
+                    "check": "ran",
+                    "ref": "sw"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you put this Pokémon from your hand onto your Bench, you may switch it with your Active Pokémon. If you do, move all of your Energy in play to this Pokémon.",
+              "es": ""
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onBench"
+          }
+        ],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

@@ -7,7 +7,7 @@ one `PredicateCheck` registration. A check declares what it is ABOUT, and that d
 
 | About | `subject` | Checks |
 |---|---|---|
-| Pokemon (also usable as query filters) | a board keyword: `self`, `activeSelf`, `activeOpponent`, `benchSelf`, `allOpponent` ... | `name` `type` `stage` `cardType` `damage` `remainingHp` `energyAttached` `energyAttachedBeyondCost` `status` `toolAttached` `zone` `movedToActiveThisTurn` |
+| Pokemon (also usable as query filters) | a board keyword: `self`, `activeSelf`, `activeOpponent`, `benchSelf`, `allOpponent` ... | `name` `type` `stage` `cardType` `damage` `remainingHp` `energyAttached` `energyAttachedBeyondCost` `status` `toolAttached` `zone` `movedToActiveThisTurn` `retreatCost` `hasAbility` `hasAttack` |
 | Player | `player` or `opponent` | `turnsTaken` `pokemonInPlay` `knockedOutLastTurn` |
 | Attack (attack effects only) | ignored (`attack`) | `defenderKnockedOut` |
 | Event (inside a Reaction only) | ignored (`event`) | `eventKnockedOut` `eventEnergyType` `eventTurn` |
@@ -17,6 +17,9 @@ one `PredicateCheck` registration. A check declares what it is ABOUT, and that d
   `{"subject": "self", "count": "remainingHp"}` (Lycanroc). Measures (`damage`, `remainingHp`, `maxHp`, `energyAttached`) are registered in `Measures`
   and are also what `VariableDamage.per.count` reads.
 * `status` takes a status, a list, or `"any"`. `toolAttached` takes optional tool names. `zone` takes `active` / `bench`.
+* `retreatCost` compares the current Retreat Cost, including temporary and standing modifiers, with a floor of zero.
+* `hasAbility` checks for a printed Ability, even when it is disabled. Use `negate` to match Pokémon without one.
+* `hasAttack` takes a printed English attack name or a list of names and matches if any of them appear on the card.
 * The loader rejects an unknown check, a wrong kind of subject, an attack/event check in the wrong place, and a malformed value - at load, with the card key.
 * The engine skips any effect whose `condition` fails (`RunEffectsResumable`), so primitives never check it themselves. Primitives that read their own
   (`DamageModifier`, `Reaction`) say so with `OwnsCondition`.
@@ -52,7 +55,7 @@ your first turn" adds `{"subject": "player", "check": "turnsTaken", "operator": 
 * a Pokemon Tool's `effects` (Rocky Helmet, Poison Barb, Lum Berry),
 * an attack, with a `duration` (Alolan Sandslash: `opponentNextTurn`).
 
-`binding` (instance by default) says whose events it hears. A reaction cannot ask anyone to choose. Firing a new event = one `Reactions.Fire` call at the
+`binding` (instance by default) says whose events it hears. A reaction cannot ask anyone to choose, except a standing Reaction on a Knockout (`on: "knockedOut"`), which runs as its own effect frame ahead of the Knockout. Firing a new event = one `Reactions.Fire` call at the
 place it happens plus a name in `ReactionEvents`.
 
 ## Pokemon Tools
@@ -75,7 +78,7 @@ needs qualifying Energy there (Volkner, Flame Patch).
 
 ## Triggered abilities (`trigger`)
 
-A Reaction answers an event in the middle of another action and cannot ask anyone anything. "Once during your turn, when you play this Pokemon from your hand to evolve 1 of
+A Reaction answers an event in the middle of another action and cannot ask anyone anything (the one exception: a standing `knockedOut` Reaction, see above). "Once during your turn, when you play this Pokemon from your hand to evolve 1 of
 your Pokemon, you may ..." is different: it is optional, it is the ability's whole point, and its effects often make choices (Delcatty's Supporter, Milotic's Pokemon to
 heal). So it is an **ability with a `trigger`**, not a Reaction:
 

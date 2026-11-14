@@ -1,0 +1,54 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-030",
+      "name": "Iron Crown",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "tags": [
+          "future"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "enumerating-blade",
+            "name": {
+              "en": "Enumerating Blade",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 20,
+                "per": {
+                  "subject": "opponent",
+                  "count": "benchSize"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 more damage for each of your opponent's Benched Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-004",
+      "name": "Slither Wing",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "grass"
+        ],
+        "tags": [
+          "ancient"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "wildly-writhe",
+            "name": {
+              "en": "Wildly Writhe",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 60 damage to itself.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -133,7 +133,7 @@ internal sealed class Legality
     {
         var def = _cardDB.Get(active.DefinitionKey);
         // The card's cost, tags left by effects (X Speed), and standing contributions (Giratina / Wimpod / Heatran: "no Retreat Cost"), floored at 0.
-        return Math.Max(0, def.InPlayPokemon!.RetreatCost + ModifierTag.SumValid(active.RetreatCostModifiers, read.State.TurnNumber) + Modifiers.Sum(read, active, ModifierChannel.RetreatCost));
+        return Modifiers.EffectiveRetreatCost(read, active, def.InPlayPokemon!);
     }
 
     /// <summary>Pocket forbids playing a Stadium whose NAME matches the one already in play, whoever owns it (a reprint or alt-art counts as the same name).</summary>

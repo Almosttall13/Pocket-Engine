@@ -72,6 +72,29 @@ public static class HardeningTests
             w.S.PendingChoice = null;
         });
 
+        yield return ("leak: offered card names are ordered by id, including attached Tools", () =>
+        {
+            var w = new World(db => db.Add(new CardDefinition
+            {
+                Id = "Tool", Name = "Tool", CardType = CardType.Trainer, Trainer = new TrainerDefinition { Kind = TrainerKind.Tool },
+            }));
+            var holder = w.Put("p1", "Fire", "active");
+            holder.AttachTool("t:Tool", "tool-instance");
+            string tool = CandidateIds.Tool(holder.InstanceId, "tool-instance");
+            var first = w.Put("p1", "Fire", "deck");
+            var second = w.Put("p1", "Water", "deck");
+            w.P1.Deck.Sort((left, right) => StringComparer.Ordinal.Compare(right.InstanceId, left.InstanceId));
+            w.S.PendingChoice = new PendingChoice
+            {
+                PlayerId = "p1", Kind = "select", Visibility = "chooserOnly",
+                Options = [], Candidates = [new(CandidateIds.Card(first.InstanceId)), new(tool), new(CandidateIds.Card(second.InstanceId))],
+            };
+            var keys = w.Engine.ViewFor("p1").PendingChoice!.CardKeys!;
+            Check.Seq(new[] { first.InstanceId, second.InstanceId, tool }.OrderBy(id => id, StringComparer.Ordinal), keys.Keys);
+            Check.Eq("t:Tool", keys[tool]);
+            Check.True(w.Engine.ViewFor("p2").PendingChoice!.CardKeys == null);
+        });
+
         yield return ("leak: PerformAction answers with the submitter's own view and events, never the whole table", () =>
         {
             var w = new World(); w.Put("p1", "Fire", "active"); w.Put("p2", "Fire", "active"); w.Put("p2", "Fire", "hand");

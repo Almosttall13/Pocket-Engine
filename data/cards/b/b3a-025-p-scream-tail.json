@@ -1,0 +1,70 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-025",
+      "name": "Scream Tail",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "psychic"
+        ],
+        "tags": [
+          "ancient"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "shooing-shout",
+            "name": {
+              "en": "Shooing Shout",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 2,
+                "mode": "all",
+                "onHeads": [
+                  {
+                    "type": "Discard",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        },
+                        "selectionMode": "random"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. If both of them are heads, discard your opponent's Active Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

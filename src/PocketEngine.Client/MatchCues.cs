@@ -79,21 +79,58 @@ internal sealed class MatchCues : UserControl
 
 internal sealed class BattlefieldMat : TableLayoutPanel
 {
+    private readonly Button _stadiumButton = new()
+    {
+        Name = "BattlefieldStadium", Dock = DockStyle.Fill, AutoSize = true, AutoEllipsis = true,
+        MaximumSize = new Size(225, 0), UseMnemonic = false, Visible = false,
+    };
+    private readonly ToolTip _stadiumDetails = new();
+    private StadiumPresentation? _stadium;
+
+    public event Action<CardPresentation>? StadiumSelected;
+
     public BattlefieldMat()
     {
         Dock = DockStyle.Fill;
-        ColumnCount = 1;
+        ColumnCount = 2;
+        ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         Padding = new Padding(10, 8, 10, 8);
         DoubleBuffered = true;
         RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-        RowStyles.Add(new RowStyle(SizeType.Absolute, 8));
+        RowStyles.Add(new RowStyle(SizeType.AutoSize));
         RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        _stadiumButton.Click += (_, _) =>
+        {
+            if (_stadium is { } stadium) StadiumSelected?.Invoke(stadium.Card);
+        };
     }
 
-    public void AddBoards(Control opponent, Control player)
+    public void AddBoards(Control opponent, Control turn, Control player)
     {
         Controls.Add(opponent, 0, 0);
+        SetColumnSpan(opponent, 2);
+        Controls.Add(turn, 0, 1);
+        Controls.Add(_stadiumButton, 1, 1);
         Controls.Add(player, 0, 2);
+        SetColumnSpan(player, 2);
+    }
+
+    public void ShowStadium(StadiumPresentation? stadium)
+    {
+        _stadium = stadium;
+        _stadiumButton.Text = stadium == null ? "" : $"Stadium: {stadium.Card.Name}";
+        _stadiumButton.AccessibleDescription = stadium == null ? "" : $"Played by {stadium.OwnerId}.";
+        _stadiumDetails.SetToolTip(_stadiumButton, stadium == null ? null :
+            $"{_stadiumButton.Text}\nPlayed by {stadium.OwnerId}\n{stadium.Card.Description}"
+            + (stadium.AbilitiesUsed.IsEmpty ? "" : $"\nUsed this turn: {MatchRenderer.Join(stadium.AbilitiesUsed)}"));
+        _stadiumButton.Visible = stadium != null;
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _stadiumDetails.Dispose();
+        base.Dispose(disposing);
     }
 
     protected override void OnPaintBackground(PaintEventArgs e)

@@ -143,7 +143,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 |---|---|
 | `ApplyStatus` | `target`, `status`, `statuses`, `pick`, `recoveryCoins`, `chance` |
 | `ArrangeDeckTop` | `count` |
-| `AttachEnergy` | `amount`, `target`, `energyType`, `source`, `filter`, `distribution`, `pool` |
+| `AttachEnergy` | `amount`, `target`, `energyType`, `source`, `filter`, `distribution`, `pool`, `differentTypes`, `perRecipient` |
 | `AttachTool` | `target` |
 | `ChangeEnergyType` | `target` |
 | `ChangeNextEnergy` | `target`, `energyTypes` |
@@ -173,7 +173,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `KnockoutPoints` | `amount` |
 | `LookAtDeck` | `target`, `count`, `take`, `destination`, `remainder`, `filter` |
 | `MoveDamage` | `target`, `destination` |
-| `MoveEnergy` | `amount`, `source`, `destination`, `energyType`, `energyTypes`, `filter`, `distribution`, `pool` |
+| `MoveEnergy` | `amount`, `source`, `destination`, `energyType`, `energyTypes`, `filter`, `distribution`, `pool`, `perRecipient` |
 | `PreviousEvolutionAttacks` | not audited yet: any field loads, so check its section of this guide |
 | `PutOnBench` | `target` |
 | `Reaction` | `binding`, `duration`, `on`, `target`, `then` |
@@ -191,7 +191,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `StatusDamageModifier` | `amount`, `binding`, `status` |
 | `SurviveKnockout` | `amount` |
 | `Switch` | `target`, `destination`, `chooser` |
-| `VariableDamage` | `amount`, `per`, `target`, `direction` |
+| `VariableDamage` | `amount`, `amounts`, `per`, `target`, `direction` |
 <!-- field-table:end -->
 
 Some field names mean different things on different primitives. These are the ones that catch people out:
@@ -527,7 +527,7 @@ This is the whole contract for effects that depend on one another, in one place.
 | `Draw` | Draws cards. | `target`, `amount` |
 | `Search` | Pulls a card from the deck into hand. | `target`, `filter` |
 | `DamageModifier` | Adds/subtracts from damage dealt or received. | `direction`, `binding`, `target`, `amount`, `duration`, `condition` |
-| `VariableDamage` | Scales damage by a board-state count. | `target`, `amount`, `per` |
+| `VariableDamage` | Scales damage by a board-state count: `amount` is a rate (20 more for each), or `amounts` is a table indexed by the count (a bonus that does not grow evenly). | `target`, `amount` or `amounts`, `per` |
 | `CostModifier` | Changes an attack's or retreat's Energy cost. | `costType`, `target`, `amount`, `duration` |
 | `DamagePrevention` | Reduces damage to 0. | `direction`, `target`, `duration` |
 | `EffectPrevention` | The opponent's attacks apply none of their non-damage effects to the target. | `direction`, `target`, `duration` |
@@ -734,7 +734,7 @@ offered when it could do something (its `condition` holds, a required selection 
 ```
 
 **"At the end of your turn / During Pokemon Checkup / At the beginning of your turn, ..."** is a `passive` ability holding a `Reaction` on `endOfTurn`, `pokemonCheckup` or
-`startOfTurn` (each fires for every Pokemon in play, so say whose turn with the `eventTurn` check). A Reaction cannot ask for a choice:
+`startOfTurn` (each fires for every Pokemon in play, so say whose turn with the `eventTurn` check). A Reaction cannot ask for a choice, except a standing one `on: "knockedOut"` (Electrical Cord: "move 2 [L] Energy ... to 2 of your Benched Pokemon"): the engine runs that one as an effect frame of its own ahead of the Knockout, while the Pokemon still has its Energy and Tool, so its `then` may ask the player (a timed Reaction left by an attack still may not):
 
 | Text | `on` | conditions |
 |---|---|---|
@@ -957,6 +957,9 @@ The engine remembers a few facts so cards can ask about them. Turns are numbered
 
 | Card text | Write |
 |---|---|
+| "Flip 3 coins. If 1 of them is heads, 20 more damage. If 2 are heads, 50 more. If all 3 are heads, 120 more" (Iron Moth) | `FlipCoins` with an `id`, then `VariableDamage` with `amounts: [0, 20, 50, 120]` and `per: { "ref": "<that id>", "of": "count" }` (the table is indexed by the number of heads; a count past the end uses the last entry) |
+| "Attach 3 different types of Energy from your discard pile to your Ancient Pokémon in any way you like" (Professor Sada) | `AttachEnergy` with `source: "discardPile"`, `differentTypes: true`, `amount: 3`, `target: "allSelf"` and `filter: { tag: "ancient" }`: one question, which type goes to which Pokémon |
+| "If the [L] Pokémon this is attached to is Knocked Out in the Active Spot by damage from an opponent's attack, move 2 [L] Energy and attach 1 each to 2 of your Benched Pokémon" (Electrical Cord) | A Tool with a `Reaction` `on: "knockedOut"` (conditions: `zone` active, `type` lightning, `eventSourceZone`), whose `then` is a `MoveEnergy` from `{ref: holder}` with `distribution: "playerChoice"`, `pool: 2`, `perRecipient: 1` |
 | "+40 for each of your Pokémon Knocked Out" (Kingambit) | `VariableDamage` with `per: {subject: "player", count: "knockedOutCount"}` |
 | "+50 for each point your opponent got last turn" (Hisuian Basculegion) | `per: {subject: "opponent", count: "pointsGainedLastTurn"}` |
 | "+N for each time you used Sweets Relay" (Alcremie) | `per: {subject: "player", count: "attackUses:Sweets Relay"}`; the name is required, and is the key (not the attack id) because one attack is printed on several cards |

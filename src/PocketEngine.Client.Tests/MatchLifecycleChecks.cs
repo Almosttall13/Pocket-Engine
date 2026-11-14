@@ -189,16 +189,16 @@ internal static partial class MatchWindowChecks
         var play = Find<Button>(replay, "ReplayPlay");
         var board = Find<PlayerBoardControl>(replay, "PlayerBoard");
         var position = Find<Label>(replay, "ReplayPosition");
-        string[] initial = board.Items.Cast<CardRow>().Select(row => row.Label).ToArray();
+        string[] initial = board.Rows.Select(row => row.Label).ToArray();
         next.PerformClick();
-        string[] verified = board.Items.Cast<CardRow>().Select(row => row.Label).ToArray();
+        string[] verified = board.Rows.Select(row => row.Label).ToArray();
         Require(!initial.SequenceEqual(verified) && position.Text.Contains("Action 1 of 2"), "the first action was rendered");
         play.PerformClick();
         WaitFor(() => position.Text.Contains("diverged at action 2"), "replay timer to reach the refused action");
-        Require(!next.Enabled && !play.Enabled && board.Items.Cast<CardRow>().Select(row => row.Label).SequenceEqual(verified),
+        Require(!next.Enabled && !play.Enabled && board.Rows.Select(row => row.Label).SequenceEqual(verified),
             "failure stops playback at the last verified board");
         Find<Button>(replay, "ReplayRestart").PerformClick();
-        Require(next.Enabled && play.Enabled && board.Items.Cast<CardRow>().Select(row => row.Label).SequenceEqual(initial),
+        Require(next.Enabled && play.Enabled && board.Rows.Select(row => row.Label).SequenceEqual(initial),
             "restart restores the first frame and controls");
     }
 

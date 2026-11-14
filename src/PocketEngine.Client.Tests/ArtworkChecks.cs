@@ -66,8 +66,9 @@ internal static partial class MatchWindowChecks
                 Require(preview.Image!.Size == new Size(96, 134), "the preview preserves the card's proportions");
                 Require(Find<Label>(form, "ArtworkCredit").Text == "Illustration by Yukiko Baba", "inspection shows the manifest credit");
                 Require(hand.MultiColumn && hand.DrawMode == DrawMode.OwnerDrawFixed
-                    && Find<PlayerBoardControl>(form, "PlayerBoard").MultiColumn,
-                    "the live hand and board use horizontal artwork tiles");
+                    && Find<BoardCardList>(form, "PlayerBoardActive").DrawMode == DrawMode.OwnerDrawFixed
+                    && Find<BoardCardList>(form, "PlayerBoardBench").MultiColumn,
+                    "the live hand, Active, and Bench show artwork tiles");
                 Require(Find<Label>(form, "SaveAvailability").Text.Contains("Save available"), "the decision is marked saveable");
                 CheckFullArtwork(form, new Size(200, 280));
                 foreach (string key in new[] { "bad", "unknown" })
@@ -142,14 +143,12 @@ internal static partial class MatchWindowChecks
             var cueText = Find<Label>(cues, "MatchCue");
             cues.ShowMatch(update, animate: true);
             Require(cueText.Text.Length > 0, "the transition displays a cosmetic cue");
-            var endTurn = Find<ListBox>(form, "LegalActions");
-            Select(endTurn, "End turn");
-            var submit = Find<Button>(form, "Submit");
-            Require(submit.Enabled, "a cosmetic cue does not block a legal response");
+            var endTurn = Find<Button>(form, "EndTurn");
+            Require(endTurn.Enabled, "a cosmetic cue does not block a legal response");
             Find<CheckBox>(form, "ReduceMotion").Checked = true;
             cues.ShowMatch(update, animate: false);
             Require(cueText.Text.Length == 0, "reduced motion clears the active cue");
-            submit.PerformClick();
+            endTurn.PerformClick();
             WaitFor(() => !controller.Busy && ContainsRow(Find<ListBox>(form, "History"), "Player 1 ended their turn"),
                 "the legal action to reach the session with reduced motion");
             Require(Find<Label>(form, "MatchCue").Text.Length == 0, "the live window stays quiet under reduced motion");

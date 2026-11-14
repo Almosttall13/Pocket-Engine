@@ -53,7 +53,7 @@ Turn Structure consists of three phases:
 
 # Turns 1 and 2
 
-Energy is not produced by the Energy Zone on Turn 1. Neither player can evolve a Pokémon on their first turn. 
+Energy is not produced by the Energy Zone on Turn 1. In Pocket Ruleset v3, the starting player can attack if they can pay the attack's cost, including attacks that cost no Energy. Neither player can evolve a Pokémon on their first turn.
 
 # Special Conditions
 

@@ -1,0 +1,81 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-035",
+      "name": "Sandy Shocks",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "tags": [
+          "ancient"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "pull-in-and-pound",
+            "name": {
+              "en": "Pull In and Pound",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "colorless"
+            ],
+            "effects": [
+              {
+                "type": "Switch",
+                "id": "sw",
+                "target": "activeOpponent",
+                "chooser": "controller",
+                "destination": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              },
+              {
+                "type": "Damage",
+                "target": "activeOpponent",
+                "amount": 50,
+                "condition": [
+                  {
+                    "check": "ran",
+                    "ref": "sw"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot. If you do, this attack does 50 damage to the new Active Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

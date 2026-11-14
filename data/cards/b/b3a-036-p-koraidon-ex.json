@@ -1,0 +1,125 @@
+{
+  "setId": "B3a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3a-036",
+      "name": "Koraidon ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 150,
+        "types": [
+          "fighting"
+        ],
+        "tags": [
+          "ancient"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "world-wrecker",
+            "name": {
+              "en": "World Wrecker",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "fighting",
+              "fighting"
+            ],
+            "damage": 110,
+            "effects": [
+              {
+                "type": "Discard",
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": [
+                        "deck"
+                      ]
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "top"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Discard the top card of your deck.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "legendary-drive",
+            "name": {
+              "en": "Legendary Drive",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Switch",
+                "id": "sw",
+                "target": "activeSelf",
+                "chooser": "controller",
+                "destination": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "isSource"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              },
+              {
+                "type": "MoveEnergy",
+                "source": "allSelf",
+                "destination": "self",
+                "energyType": "all",
+                "amount": "all",
+                "condition": [
+                  {
+                    "check": "ran",
+                    "ref": "sw"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you put this Pokémon from your hand onto your Bench, you may switch it with your Active Pokémon. If you do, move all of your Energy in play to this Pokémon.",
+              "es": ""
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onBench"
+          }
+        ],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

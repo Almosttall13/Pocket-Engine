@@ -7,7 +7,7 @@ using PocketEngine.Targeting;
 namespace PocketEngine.App.Presentation;
 
 /// <summary>Copies one seat's snapshot into display data. A full-table view is invalid input.</summary>
-public sealed class BattlefieldProjector(CardDatabase cards, int benchSize)
+public sealed class BattlefieldProjector(CardDatabase cards, int benchSize, int toolsPerPokemon = 1)
 {
     private readonly MatchText _text = new(cards);
 
@@ -70,7 +70,7 @@ public sealed class BattlefieldProjector(CardDatabase cards, int benchSize)
             (pending.Candidates ?? []).Select(candidate => new ChoiceCandidatePresentation(candidate.Id,
                 _text.CandidateName(view, candidate.Id), allocation == null
                     ? candidate.Count : Math.Min(allocation.Total, Multisets.Capacity(candidate, allocation)),
-                VisibleCardId(view, candidate.Id))).ToImmutableArray(),
+                VisibleCardId(view, candidate.Id), ChoiceArtwork(view, candidate.Id))).ToImmutableArray(),
             allocation);
     }
 
@@ -79,8 +79,34 @@ public sealed class BattlefieldProjector(CardDatabase cards, int benchSize)
         ChoiceKind.EnergyType => MatchText.EnergyName(id),
         ChoiceKind.Confirm when id == "yes" => "Yes",
         ChoiceKind.Confirm when id == "no" => "No",
+        ChoiceKind.Attack => AttackChoiceLabel(view, id),
         _ => _text.VisibleName(view, id),
     };
+
+    private string? ChoiceArtwork(GameView view, string id)
+    {
+        if (!CandidateIds.TryCard(id, out string instanceId) && !CandidateIds.TryPokemon(id, out instanceId)) return null;
+        return view.Players.Values.Select(player => player.Find(instanceId)?.DefinitionKey).FirstOrDefault(key => key != null)
+            ?? (view.PendingChoice?.CardKeys is { } keys
+                ? keys.GetValueOrDefault(instanceId) ?? keys.GetValueOrDefault(id)
+                : null);
+    }
+
+    private string AttackChoiceLabel(GameView view, string id)
+    {
+        int separator = id.LastIndexOf('|');
+        if (separator > 0 && id[..separator] is { } key && cards.Has(key))
+        {
+            var source = cards.Get(key);
+            string attackId = id[(separator + 1)..];
+            var attack = source.InPlayPokemon?.Attacks.FirstOrDefault(move => move.Id == attackId);
+            if (attack != null) return $"{attack.Name.English} · {source.Name}";
+        }
+        var defender = view.OpponentOf(view.ViewerId!).Active;
+        if (defender != null && cards.Get(defender.DefinitionKey).InPlayPokemon?.Attacks.FirstOrDefault(move => move.Id == id) is { } printed)
+            return printed.Name.English;
+        return _text.VisibleName(view, id);
+    }
 
     internal static string RequireViewer(GameView view)
     {
@@ -138,7 +164,7 @@ public sealed class BattlefieldProjector(CardDatabase cards, int benchSize)
             AttachEnergyAction attach => attach.TargetInstanceId,
             RetreatAction retreat => retreat.BenchInstanceId,
             AttackAction declared => declared.Choice?.TargetInstanceId,
-            PlayTrainerAction trainer => trainer.Choice?.TargetInstanceId,
+            PlayTrainerAction play => play.Choice?.TargetInstanceId,
             UseAbilityAction ability => ability.Choice?.TargetInstanceId,
             _ => null,
         };
@@ -152,8 +178,19 @@ public sealed class BattlefieldProjector(CardDatabase cards, int benchSize)
         string label = _text.Action(view, action);
         if (visibleTarget != null && action is PlayTrainerAction or UseAbilityAction or AttackAction)
             label += $" → {_text.VisibleName(view, visibleTarget)}";
-        return new ActionPresentation(index, label, hand, source, visibleTarget, action is PlayBasicPokemonAction, cost,
-            ConfirmsEndTurn: action is EndTurnAction);
+        var trainer = action is PlayTrainerAction && player.Find(hand) is { } handCard ? cards.Get(handCard.DefinitionKey).Trainer : null;
+        return new ActionPresentation(index, label, hand, source, visibleTarget,
+            action is PlayBasicPokemonAction || trainer?.PlayAsPokemon != null, cost,
+            ConfirmsEndTurn: action is EndTurnAction, IsEnergyAttachment: action is AttachEnergyAction)
+        {
+            IsRetreat = action is RetreatAction,
+            IsAttack = action is AttackAction,
+            PlaysToTrainerZone = trainer is { Kind: not TrainerKind.Tool, PlayAsPokemon: null },
+            ToolTargets = trainer?.Kind == TrainerKind.Tool
+                ? player.AllBoardPokemon().Where(card => card.AttachedTools.Count < toolsPerPokemon)
+                    .Select(card => card.InstanceId).ToImmutableArray()
+                : [],
+        };
     }
 
     private static string? HandCard(PlayerAction action) => action switch

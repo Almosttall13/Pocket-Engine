@@ -35,7 +35,7 @@ internal static class MatchRenderer
 
     public static CardRow[] Hand(HandPresentation hand) => hand.Cards.Select(card => new CardRow(card.Name, card)).ToArray();
 
-    public static CardRow[] Board(PlayerBoardPresentation player, StadiumPresentation? stadium = null)
+    public static CardRow[] Board(PlayerBoardPresentation player)
     {
         var rows = new List<CardRow>
         {
@@ -44,12 +44,6 @@ internal static class MatchRenderer
             new($"Energy Zone: {player.EnergyZone.Next ?? "—"}  •  Queue: {Join(player.EnergyZone.Queue)}"),
         };
         foreach (string effect in player.StandingEffects) rows.Add(new CardRow(effect));
-        if (stadium != null)
-        {
-            rows.Add(new CardRow($"Stadium: {stadium.Card.Name} ({stadium.OwnerId})", stadium.Card));
-            if (!stadium.AbilitiesUsed.IsEmpty)
-                rows.Add(new CardRow($"    Ability used this turn: {Join(stadium.AbilitiesUsed)}", stadium.Card));
-        }
         if (player.OpeningHidden)
             rows.Add(new CardRow(player.SetupReady ? "Opening board is face down" : "Waiting for opening placement"));
         else

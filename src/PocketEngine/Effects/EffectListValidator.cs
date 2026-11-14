@@ -397,7 +397,9 @@ public static class EffectListValidator
             if (e.Then != null)
             {
                 var inner = new Dictionary<string, ResultProduct> { [Reactions.HolderId] = new(ResultKinds.Targets, "the Pokemon the Reaction belongs to"), [Reactions.AttackerId] = new(ResultKinds.Targets, "the Pokemon that caused the event") };
-                Walk(reg, e.Then, inner, allIds, path + ".then", errors, passive: false, inAttack: false, inReaction: true, noPause: "a Reaction's `then` list (it runs in the middle of another action)", reactionOn: e.On?.Camel());
+                Walk(reg, e.Then, inner, allIds, path + ".then", errors, passive: false, inAttack: false, inReaction: true,
+                    // A standing Reaction on a Knockout is run by the engine as its own effect frame, ahead of the Knockout, so it may ask the player to choose (Electrical Cord). Every other Reaction, and a timed one an attack leaves behind, runs in the middle of something else.
+                    noPause: e.On?.Camel() == ReactionEvents.KnockedOut && !inAttack ? null : "a Reaction's `then` list (it runs in the middle of another action)", reactionOn: e.On?.Camel());
             }
         }
     }

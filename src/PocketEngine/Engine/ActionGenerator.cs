@@ -185,8 +185,10 @@ internal sealed class ActionGenerator : IActionGenerator
         if (pending.Cardinality is not DistributeCardinality d) return offered;
         int remaining = d.Total;
         var allocation = new List<Candidate>();
+        var typesUsed = new HashSet<string>();
         foreach (var c in pending.Candidates)
         {
+            if (d.DistinctTypes && CandidateIds.TryEnergyAssign(c.Id, out _, out var assignType) && !typesUsed.Add(assignType)) continue; // one Pokemon per type
             int give = Math.Min(remaining, Multisets.Capacity(c, d));
             if (give <= 0) continue;
             allocation.Add(new Candidate(c.Id, give));

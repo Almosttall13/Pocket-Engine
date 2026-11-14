@@ -42,7 +42,7 @@ public static class PauseAnalysis
         e.EnergyTypes is { Count: > 0 } many ? many.Count == 1 : e.EnergyType is { IsType: true };
 
     /// <summary>AttachEnergy: a player-chosen distribution, or Energy taken from the discard pile when the pile may offer several types.</summary>
-    public static bool AttachEnergyAsks(EffectData e) => e.Distribution == Distribution.PlayerChoice || (e.Source == "discardPile" && !NamesOneEnergyType(e));
+    public static bool AttachEnergyAsks(EffectData e) => e.DifferentTypes == true || e.Distribution == Distribution.PlayerChoice || (e.Source == "discardPile" && !NamesOneEnergyType(e));
 
     /// <summary>EnergyDiscard: asks when its Pokemon are chosen, or when it must choose Energy that may differ.</summary>
     public static bool EnergyDiscardAsks(EffectData e) => Chooses(e.Target) || EnergyDiscardChoosesEnergy(e, IsSingleHost(e.Target));
@@ -77,7 +77,7 @@ public static class PauseAnalysis
     /// <summary>AttachEnergy from the Energy Discard Pile: choosing the Pokemon and then maybe which Energy.</summary>
     public static string? AttachEnergyDependentChoices(EffectData e)
     {
-        if (e.Source == "discardPile" && e.Distribution == null && (Chooses(e.Target) || PicksAtRandom(e.Target)) && !NamesOneEnergyType(e) && e.EnergyType is not { IsRandom: true })
+        if (e.DifferentTypes != true && e.Source == "discardPile" && e.Distribution == null && (Chooses(e.Target) || PicksAtRandom(e.Target)) && !NamesOneEnergyType(e) && e.EnergyType is not { IsRandom: true })
             return $"AttachEnergy from the Energy Discard Pile chooses a Pokemon and then may need to choose which Energy ({Split}; or name the Energy type, or write `energyType: \"random\"`, so only the Pokemon is a decision)";
         return null;
     }

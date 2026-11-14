@@ -29,6 +29,7 @@ internal static class EnergyEffects
     /// </summary>
     public static EffectResult AttachEnergy(ResolutionContext ctx, EffectData effect)
     {
+        if (effect.DifferentTypes == true) return AttachDifferentTypes(ctx, effect);
         if (effect.Distribution != null) return AttachEnergyDistributed(ctx, effect);
         bool fromPile = effect.Source == "discardPile"; // the only form with a second decision, so the only one that must hold its report back
         var resolution = ResolveSingleTarget(ctx, effect.Target, "self", effect.Id, deferAnnounce: fromPile);
@@ -37,16 +38,20 @@ internal static class EnergyEffects
         if (instance == null) { resolution.Announce?.Invoke(); return EffectResult.None; }
         if (fromPile) return AttachFromEnergyDiscard(ctx, effect, resolution, instance);
         var energyType = EnergyTypeToAttach(ctx, effect);
-        if (energyType == null) return EffectResult.None;
+        // `energyType: "random"` from the Energy Zone ("a random Energy from among [G] [R] [W] [L] [P] [F] [D] [M]", Sableye's Jeweled Gift): the engine draws one of the eight Energy types
+        // (seeded, replay-stable), once per attach: with `amount` 2 each Energy is its own draw. Dragon and Colorless are not Energy a card can produce, so they are not in the draw.
+        bool randomType = effect.EnergyType is { IsRandom: true };
+        if (energyType == null && !randomType) return EffectResult.None;
         if (EnergyZoneAttachDenied(ctx, effect, instance)) return EffectResult.None;
         // `amount` (default 1) is how many are attached: "Take 2 [F] Energy from your Energy Zone and attach it to this Pokemon" (Pupitar, Rika). Each one is its own attachment (its own event, and a
         // "whenever you attach" reaction such as Flame Aura's sees each).
         int amount = Math.Max(1, IntOf(ctx, effect.Amount, 1));
         for (int i = 0; i < amount; i++)
         {
-            instance.AttachedEnergy.Add(energyType);
-            ctx.Events.Emit(new EnergyAttached(PlayerId: resolution.Owner.PlayerId, InstanceId: instance.InstanceId, EnergyType: energyType, Source: effect.Source ?? "effect"));
-            if (effect.Source == "energyZone") ctx.Engine.EnergyAttachedFromZone(ctx.State.Player(instance.OwnerId), instance, energyType);
+            var type = randomType ? EnergyTypes.Producible[ctx.Rng.IntRange(EnergyTypes.Producible.Count)] : energyType!;
+            instance.AttachedEnergy.Add(type);
+            ctx.Events.Emit(new EnergyAttached(PlayerId: resolution.Owner.PlayerId, InstanceId: instance.InstanceId, EnergyType: type, Source: effect.Source ?? "effect"));
+            if (effect.Source == "energyZone") ctx.Engine.EnergyAttachedFromZone(ctx.State.Player(instance.OwnerId), instance, type);
         }
         return EffectResult.ForTarget(instance.InstanceId, amount);
     }
@@ -92,10 +97,63 @@ internal static class EnergyEffects
         return EffectResult.ForTarget(instance.InstanceId, attached);
     }
 
+    /// <summary>
+    /// "Attach 3 different types of Energy from your discard pile to your Ancient Pokemon in any way you like" (Professor Sada): `differentTypes: true`, `amount` the most types, `target` the
+    /// Pokemon that may receive them (a keyword such as "allSelf" narrowed by `filter`), `source: "discardPile"`. ONE decision: the player picks (Pokemon, type) pairs, at most one pair per
+    /// type - which also decides which types are taken, and never offers a type the pile lacks. Energy of one type are interchangeable, so the player is never asked WHICH of them.
+    /// A pile with fewer types than `amount` attaches what there is; no Pokemon to receive, or an empty pile, does nothing.
+    /// </summary>
+    private static EffectResult AttachDifferentTypes(ResolutionContext ctx, EffectData effect)
+    {
+        if (EffectTargets.For(effect.Target, "allSelf") is not QueryTarget baseSpec)
+            throw new InvalidOperationException("AttachEnergy with differentTypes needs a target that selects several Pokemon (e.g. allSelf)");
+        var player = ctx.State.Player(ctx.ActingPlayerId);
+        var pile = player.EnergyDiscard;
+        var types = EnergyTypes.Producible.Concat(new[] { "colorless", "dragon" }).Where(t => pile.Contains(t)).ToList();
+        var pileTypes = pile.Distinct().Where(t => !types.Contains(t)).ToList();
+        types.AddRange(pileTypes);
+        var query = baseSpec.Query with { Filters = baseSpec.Query.Filters.Concat(TargetSpecs.DeckFilters(effect.Filter)).ToList() };
+        var env = EnvOf(ctx);
+        var recipients = TargetSelector.Evaluate(query, env).Candidates
+            .Select(c => CandidateIds.TryPokemon(c.Id, out var raw) ? FindOnBoard(ctx, raw) : null)
+            .Where(i => i != null).Select(i => i!).ToList();
+        var shielded = recipients.Where(r => Shield(ctx, r)).ToList(); // a shielded Pokemon is not touched, and is reported
+        recipients = recipients.Where(r => !shielded.Contains(r)).ToList();
+        int most = Math.Max(0, IntOf(ctx, effect.Amount, 1));
+        int total = Math.Min(most, types.Count);
+        if (total == 0 || recipients.Count == 0) return EffectResult.ForCount(0);
+
+        var pairs = types.SelectMany(t => recipients.Select(r => new Candidate(CandidateIds.EnergyAssign(r.InstanceId, t)))).ToList();
+        var selection = new SelectionSpec
+        {
+            Cardinality = new DistributeCardinality(total, 1, true, true),
+            SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller,
+            Prompt = $"Choose {total} different types of Energy from your Energy Discard Pile and the Pokemon each goes to",
+        };
+        var energyQuery = new TargetQuery { Entity = "energy", Zone = new ZoneSpec(new[] { Zones.EnergyDiscard }), Owner = "self" };
+        var spec = new QueryTarget(energyQuery, selection);
+        var outcome = SelectGuarded(spec, new CandidateSet(pairs), env, ctx);
+        if (outcome.IsPending) return EffectResult.Pause(ToPendingChoice(ctx, outcome.Request!));
+        AnnounceSelection(ctx, spec, outcome, pairs.Count, effect.Id);
+
+        int attached = 0;
+        foreach (var t in outcome.Targets!.Targets)
+        {
+            if (!CandidateIds.TryEnergyAssign(t.Id, out var pokemonId, out var type)) continue;
+            var host = recipients.FirstOrDefault(r => r.InstanceId == pokemonId);
+            if (host == null || !pile.Remove(type)) continue;
+            host.AttachedEnergy.Add(type);
+            attached++;
+            ctx.Events.Emit(new EnergyAttached(PlayerId: host.OwnerId, InstanceId: host.InstanceId, EnergyType: type, Source: "discardPile"));
+        }
+        return EffectResult.ForCount(attached);
+    }
+
     /// <summary>Could this AttachEnergy do anything? Only a recovery from the Energy Discard Pile can be impossible (nothing qualifying in the pile). See <see cref="EffectPrimitive.CanResolve"/>.</summary>
     public static bool AttachEnergyCanResolve(ResolutionContext ctx, EffectData effect)
     {
         if (effect.Source != "discardPile") return true;
+        if (effect.DifferentTypes == true) return ctx.State.Player(ctx.ActingPlayerId).EnergyDiscard.Count > 0;
         var filters = EnergyFilters(effect);
         var pile = ctx.State.Player(ctx.ActingPlayerId).EnergyDiscard;
         return pile.Distinct().Any(type => filters.All(f => Predicates.Evaluate(ctx.Registries, f, new PredicateSubject(null, null, type, pile.Count(e => e == type)))));
@@ -177,7 +235,7 @@ internal static class EnergyEffects
             Distribution.Each => new SelectionSpec { Cardinality = new AllCardinality() },
             Distribution.PlayerChoice => new SelectionSpec
             {
-                Cardinality = new DistributeCardinality(pool),
+                Cardinality = new DistributeCardinality(pool, effect.PerRecipient),
                 SelectionMode = SelectionModes.Choose,
                 Chooser = SelectionModes.Controller,
                 Prompt = $"Divide {pool} {energyType} Energy among your Pokemon",
@@ -357,10 +415,11 @@ internal static class EnergyEffects
         int available = hosts.Sum(h => h.AttachedEnergy.Count(e => e == type));
         int pool = effect.Pool == null || effect.Pool.IsKeyword("all") ? available : Math.Min(available, IntOf(ctx, effect.Pool, 0));
         if (pool <= 0) { ReportShielded(ctx, found, hosts); return EffectResult.None; }
+        if (effect.PerRecipient is { } each) pool = Math.Min(pool, each * TargetSelector.Evaluate(destSpec.Query, EnvOf(ctx)).Size); // "1 each to 2 of your Benched Pokemon" with one Benched Pokemon: 1
 
         var selection = new SelectionSpec
         {
-            Cardinality = new DistributeCardinality(pool), SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller,
+            Cardinality = new DistributeCardinality(pool, effect.PerRecipient), SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller,
             Prompt = $"Divide {pool} {type} Energy among your Pokemon",
         };
         var spec = new QueryTarget(destSpec.Query, selection);

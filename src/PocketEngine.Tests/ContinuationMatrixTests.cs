@@ -87,8 +87,17 @@ public static class ContinuationMatrixTests
         EffectListKind.Ability => new EffectListRef(kind, c.AbilityOwnerKey, c.AbilityId),
         EffectListKind.StadiumAbility => new EffectListRef(kind, c.StadiumKey, c.StadiumAbilityId),
         EffectListKind.AttackBeforeDamage or EffectListKind.AttackAfterDamage => new EffectListRef(kind, c.AttackOwnerKey, c.AttackId),
+        EffectListKind.ReactionThen => ReactionSample(kind, c),
         _ => throw new InvalidOperationException($"New EffectListKind {kind}: give it a sample in ContinuationMatrixTests.ListOf"),
     };
+
+    /// <summary>The `then` of the first standing Reaction written on a Tool in the database ("tool:&lt;index of the Reaction among the Tool's effects&gt;").</summary>
+    private static EffectListRef ReactionSample(EffectListKind kind, Ctx c)
+    {
+        var tool = c.Db.All().First(d => d.Trainer != null && d.Trainer.Effects.Any(e => e.Type == "Reaction" && e.Then != null));
+        int at = tool.Trainer!.Effects.ToList().FindIndex(e => e.Type == "Reaction" && e.Then != null);
+        return new EffectListRef(kind, tool.Key, EffectListRef.ReactionId(null, at));
+    }
 
     private static EffectsFrame EffectsSample(EffectListKind list, FollowUpKind follow, Ctx c, int start = 0) => new(ListOf(list, c), start, FollowUpOf(follow, c), FullContext(c));
 
@@ -99,7 +108,7 @@ public static class ContinuationMatrixTests
         [typeof(EffectsFrame)] = EffectsSample(EffectListKind.Ability, FollowUpKind.MarkAbilityUsed, c, start: 1) with { FollowUp = new FollowUp(FollowUpKind.MarkAbilityUsed, c.MonId, c.TrainerKey, c.AbilityId) },
         [typeof(PromotionFrame)] = new PromotionFrame(c.Player, "choice-7", 3),
         [typeof(PromotionRequestFrame)] = new PromotionRequestFrame(c.OtherPlayer),
-        [typeof(KnockoutFrame)] = new KnockoutFrame(c.OtherPlayer, c.OtherMonId, c.MonId),
+        [typeof(KnockoutFrame)] = new KnockoutFrame(c.OtherPlayer, c.OtherMonId, c.MonId, ReactionsAsked: true),
         [typeof(TurnEndFrame)] = new TurnEndFrame(c.Player),
         [typeof(StartTurnFrame)] = new StartTurnFrame(c.OtherPlayer),
         [typeof(TriggerOfferFrame)] = new TriggerOfferFrame(c.Player, c.MonId, c.AbilityId),

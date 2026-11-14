@@ -237,7 +237,7 @@ internal static partial class MatchWindowChecks
                 for (int index = 0; index < handSize; index++)
                 {
                     var timer = Stopwatch.StartNew();
-                    board.ShowBoard(crowded with { Active = new(null, sample[index] with { Damage = index * 10 }) }, null, _ => null);
+                    board.ShowBoard(crowded with { Active = new(null, sample[index] with { Damage = index * 10 }) }, _ => null);
                     hand.SelectedIndex = index;
                     Application.DoEvents();
                     timings.Add(timer.Elapsed.TotalMilliseconds);

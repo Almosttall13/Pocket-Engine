@@ -227,11 +227,13 @@ public static class RulesClarificationTests
 
         yield return ("top selection: Rhyperior's Mountain Swing is written as the top 3 cards, not 3 random ones", () =>
         {
-            var prints = TestData.Released.All().Where(d => d.Name == "Rhyperior").ToList();
+            var prints = TestData.Released.All().Where(d => d.Name == "Rhyperior"
+                && d.InPlayPokemon!.Attacks.Any(a => a.Id == "mountain-swing")).ToList();
             Check.True(prints.Count > 0);
             foreach (var rhyperior in prints)
             {
-                var discard = rhyperior.InPlayPokemon!.Attacks.SelectMany(a => a.Effects).Single(e => e.Type == "Discard");
+                var attack = rhyperior.InPlayPokemon!.Attacks.Single(a => a.Id == "mountain-swing");
+                var discard = attack.Effects.Single(e => e.Type == "Discard");
                 var spec = (QueryTarget)discard.Target!.Spec!;
                 Check.Eq(SelectionModes.Top, spec.Selection.SelectionMode, rhyperior.Key);
                 Check.Eq(3, ((ExactlyCardinality)spec.Selection.Cardinality).Value, rhyperior.Key);

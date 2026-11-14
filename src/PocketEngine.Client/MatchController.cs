@@ -8,14 +8,14 @@ using PocketEngine.Model;
 namespace PocketEngine.Client;
 
 internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<long> nextSeed,
-    Func<IMatchSession, Task<SessionProgress>>? advance = null)
+    Func<IMatchSession, Task<SessionProgress>>? advance = null, Ruleset? previousRuleset = null)
 {
     private const string FirstPlayer = "Player 1";
     private const string SecondPlayer = "Player 2";
 
     private readonly Dictionary<string, int> _eventCursors = new();
     private readonly Dictionary<string, MatchHistory> _histories = new();
-    private readonly BattlefieldProjector _projector = new(cards, ruleset.Board.BenchSize);
+    private readonly BattlefieldProjector _projector = new(cards, ruleset.Board.BenchSize, ruleset.Board.EffectiveToolsPerPokemon);
     private IMatchSession? _session;
     private LocalDecision? _projectedDecision;
     private string? _viewer;
@@ -106,7 +106,7 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
         SetMessage("Checking match file…");
         var (restored, recording, viewer) = await ReadMatchAsync(path, file =>
         {
-            var session = LocalGameSession.Restore(ruleset, cards, file, out var recorded);
+            var session = LocalGameSession.Restore(RulesFor(file.ReadRecording()), cards, file, out var recorded);
             bool hotSeat = file.Controllers.All(controller => controller == SeatController.Human);
             return (session, recorded, hotSeat ? null : ReplayViewer(file, recorded));
         });
@@ -124,7 +124,7 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
         var result = await ReadMatchAsync(path, file =>
         {
             var recording = file.ReadRecording();
-            LocalMatchReplay.Verify(recording, ruleset, cards);
+            LocalMatchReplay.Verify(recording, RulesFor(recording), cards);
             return (recording, ReplayViewer(file, recording));
         });
         if (!Closing) SetMessage("");
@@ -144,6 +144,9 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
         SetMessage("");
         return (recording, _viewer ?? ReplayViewer(file, recording));
     }
+
+    public Ruleset RulesFor(RecordedGame recording) =>
+        previousRuleset is { } previous && recording.Compatibility.RulesetId == previous.RulesetId ? previous : ruleset;
 
     private static async Task<T> ReadMatchAsync<T>(string path, Func<LocalMatchFile, T> validate)
     {
@@ -209,6 +212,9 @@ internal sealed class MatchController(CardDatabase cards, Ruleset ruleset, Func<
         {
             SelectActionIntent selection when decision.Actions.Any(action => action.Index == selection.Index) =>
                 request.Request.Legal[selection.Index],
+            AttachToolIntent tool when decision.Actions.Any(action => action.Index == tool.Index && action.ToolTargets.Contains(tool.TargetCardId))
+                && request.Request.Legal[tool.Index] is PlayTrainerAction trainer =>
+                trainer with { Choice = new ChoiceData { TargetInstanceId = tool.TargetCardId } },
             PlaceOpeningIntent placement when decision.Opening != null =>
                 new SetupPlacementAction(viewer, placement.ActiveId, placement.BenchIds),
             AnswerChoiceIntent answer when decision.Choice != null => new SubmitChoiceAction(viewer, answer.Response),

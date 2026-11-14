@@ -15,12 +15,15 @@ internal sealed class ReplayForm : Form
     private readonly BattlefieldProjector _projector;
     private readonly Label _position = new() { Name = "ReplayPosition", AutoSize = true };
     private readonly ProgressBar _progress = new() { Name = "ReplayProgress", Dock = DockStyle.Fill, Height = 10 };
-    private readonly Label _outcome = new() { Name = "ReplayOutcome", AutoSize = true };
-    private readonly PlayerBoardControl _playerBoard = new("PlayerBoard", "Viewer battlefield", false);
-    private readonly PlayerBoardControl _opponentBoard = new("OpponentBoard", "Opponent battlefield", false);
+    private readonly Label _outcome = new()
+    {
+        Name = "ReplayOutcome", AutoSize = true, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
+        BackColor = SystemColors.Control, ForeColor = SystemColors.ControlText, Padding = new Padding(4),
+    };
+    private readonly PlayerBoardControl _playerBoard;
+    private readonly PlayerBoardControl _opponentBoard;
+    private readonly BattlefieldMat _boards = new();
     private readonly HandControl _hand = new();
-    private readonly Label _playerSummary = new() { AutoSize = true };
-    private readonly Label _opponentSummary = new() { AutoSize = true };
     private readonly HistoryList _history = new();
     private readonly Button _next = new() { Name = "ReplayNext", Text = "&Step", AutoSize = true };
     private readonly Button _restart = new() { Name = "ReplayRestart", Text = "&Restart", AutoSize = true };
@@ -39,6 +42,8 @@ internal sealed class ReplayForm : Form
         _ruleset = ruleset;
         _cards = cards;
         _viewer = viewer;
+        _playerBoard = new PlayerBoardControl("PlayerBoard", "Viewer", acceptsDrops: false, benchSize: ruleset.Board.BenchSize);
+        _opponentBoard = new PlayerBoardControl("OpponentBoard", "Opponent", acceptsDrops: false, benchSize: ruleset.Board.BenchSize);
         _inspector = new CardInspector(artwork);
         _hand.UseArtwork(artwork);
         _playerBoard.UseArtwork(artwork);
@@ -55,32 +60,37 @@ internal sealed class ReplayForm : Form
 
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
         buttons.Controls.AddRange([_restart, _next, _play, _position]);
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 5, Padding = new Padding(10) };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 4, Padding = new Padding(10) };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 284));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 15));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 125));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 136));
         layout.Controls.Add(buttons, 0, 0);
         layout.SetColumnSpan(buttons, 2);
         layout.Controls.Add(_progress, 0, 1);
         layout.SetColumnSpan(_progress, 2);
-        layout.Controls.Add(_outcome, 0, 2);
-        layout.SetColumnSpan(_outcome, 2);
-        var boards = new BattlefieldMat();
-        boards.AddBoards(MatchForm.BoardSection("Opponent battlefield", _opponentSummary, _opponentBoard),
-            MatchForm.BoardSection("Viewer battlefield", _playerSummary, _playerBoard));
-        layout.Controls.Add(boards, 0, 3);
-        layout.Controls.Add(MatchForm.Section("Viewer hand", _hand), 0, 4);
-        layout.Controls.Add(MatchForm.Section("Match history", _history), 1, 3);
-        layout.Controls.Add(MatchForm.Section("Card details", _inspector), 1, 4);
+        _boards.AddBoards(_opponentBoard, _outcome, _playerBoard);
+        _boards.StadiumSelected += card => _inspector.ShowCard(card);
+        layout.Controls.Add(_boards, 0, 2);
+        layout.Controls.Add(MatchForm.Section("Viewer hand", _hand), 0, 3);
+        layout.Controls.Add(MatchForm.Section("Match history", _history), 1, 2);
+        layout.Controls.Add(MatchForm.Section("Card details", _inspector), 1, 3);
         Controls.Add(layout);
-        foreach (var list in new BattlefieldCardList[] { _hand, _playerBoard, _opponentBoard })
+        BattlefieldCardList[] lists = [_hand, .. _playerBoard.CardLists, .. _opponentBoard.CardLists];
+        foreach (var list in lists)
             list.SelectedIndexChanged += (_, _) =>
             {
-                if (!_updatingCards) _inspector.ShowCard(list.Selection?.Card);
+                if (_updatingCards) return;
+                _updatingCards = true;
+                try
+                {
+                    foreach (var other in lists)
+                        if (other != list) other.ClearSelected();
+                    _inspector.ShowCard(list.Selection?.Card);
+                }
+                finally { _updatingCards = false; }
             };
         _hand.PreviewChanged += row => _inspector.ShowCard((row ?? _hand.Selection)?.Card);
         _next.Click += (_, _) => UpdateReplay(() => _replay.Next(), _replay.Position + 1);
@@ -163,10 +173,9 @@ internal sealed class ReplayForm : Form
         _updatingCards = true;
         try
         {
-            _playerSummary.Text = MatchForm.BoardSummary(view.Player);
-            _opponentSummary.Text = MatchForm.BoardSummary(view.Opponent);
-            _playerBoard.ShowBoard(view.Player, view.Stadium, _ => null);
-            _opponentBoard.ShowBoard(view.Opponent, null, _ => null);
+            _playerBoard.ShowBoard(view.Player, _ => null);
+            _opponentBoard.ShowBoard(view.Opponent, _ => null);
+            _boards.ShowStadium(view.Stadium);
             _hand.ShowHand(view.Hand, _ => null);
         }
         finally { _updatingCards = false; }

@@ -182,6 +182,7 @@ internal static class DamageEffects
     public static int ComputeVariableDamageBonus(ResolutionContext ctx, EffectData effect)
     {
         int count = ResolveCount(ctx, effect.Per);
+        if (effect.Amounts is { Count: > 0 } table) return table[Math.Clamp(count, 0, table.Count - 1)]; // a table, not a rate: the bonus for this count, and the last one for any count past the end
         return (IntOf(ctx, effect.Amount)) * count;
     }
 

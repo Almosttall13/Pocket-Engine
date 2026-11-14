@@ -51,7 +51,7 @@ internal sealed class EngineContext
         // Each part owns the frames and follow-ups of its own kind of work; the runtime only dispatches.
         Runtime.RegisterFrame<PromotionFrame>(Knockouts.OnPromotionAnswered);
         Runtime.RegisterFrame<PromotionRequestFrame>((f, _) => Knockouts.RequestPromotionChoice(f.PlayerId));
-        Runtime.RegisterFrame<KnockoutFrame>((f, _) => Knockouts.HandleKnockout(f.PlayerId, f.InstanceId, f.KilledByInstanceId));
+        Runtime.RegisterFrame<KnockoutFrame>((f, _) => Knockouts.HandleKnockout(f.PlayerId, f.InstanceId, f.KilledByInstanceId, f.ReactionsAsked));
         Runtime.RegisterFrame<TurnEndFrame>((f, _) => Turns.RunTurnEnd(f.PlayerId));
         Runtime.RegisterFrame<StartTurnFrame>((f, _) => Turns.OnStartTurnFrame(f.PlayerId));
         Runtime.RegisterFrame<TriggerOfferFrame>(Abilities.OnTriggerOffer);

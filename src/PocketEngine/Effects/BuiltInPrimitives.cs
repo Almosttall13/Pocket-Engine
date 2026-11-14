@@ -85,7 +85,16 @@ internal static class BuiltInPrimitives
             Validate = (e, path, errors) =>
             {
                 // Without an `energyType` there is nothing to attach (the runtime quietly does nothing). A type, or a keyword: "any" lets whoever plays the card name the type.
+                if (e.DifferentTypes == true)
+                {
+                    if (e.Source != "discardPile") errors.Add($"{path}: `differentTypes` takes Energy out of the Energy Discard Pile, so it needs `source: \"discardPile\"`");
+                    if (e.Distribution != null) errors.Add($"{path}: `differentTypes` already lets the player divide the Energy among the Pokemon; drop the `distribution`");
+                    if (e.EnergyType is { IsAny: false }) errors.Add($"{path}: `differentTypes` picks the types from the pile, so `energyType` is left out (or \"any\")");
+                    if (e.Amount?.Number is not { } n || n < 1 || n != Math.Floor(n)) errors.Add($"{path}: `differentTypes` needs `amount`, the most types to attach (a whole number, 1 or more)");
+                    return;
+                }
                 if (e.EnergyType == null) errors.Add($"{path}: AttachEnergy needs an `energyType` (an Energy type such as \"fire\", or \"any\")");
+                if (e.PerRecipient != null && (e.Distribution != Distribution.PlayerChoice || e.PerRecipient < 1)) errors.Add($"{path}: `perRecipient` (1 or more) only goes with `distribution: \"playerChoice\"`");
                 // The divided form makes new Energy (from the Energy Zone); it never takes any out of the discard pile, so with `source: "discardPile"` the pile would stay full and the Energy would be created from nothing.
                 if (e.Distribution != null && e.Source == "discardPile")
                     errors.Add($"{path}: a `distribution` attaches new Energy and does not take it out of the Energy Discard Pile (the pile would keep it): use `source: \"energyZone\"`, or drop the `distribution` to attach from the pile to one Pokemon");
@@ -333,6 +342,14 @@ internal static class BuiltInPrimitives
         {
             Type = "VariableDamage", Produces = ResultKinds.Targets,
             Execute = DamageEffects.VariableDamage,
+            Validate = (e, path, errors) =>
+            {
+                if (e.Amounts == null) return;
+                if (e.Per == null) errors.Add($"{path}: `amounts` is a table indexed by the count `per` gives, so it needs a `per`");
+                if (e.Amount != null) errors.Add($"{path}: give `amount` (a rate, multiplied by the count) or `amounts` (a table indexed by the count), not both");
+                if (e.Amounts.Count == 0) errors.Add($"{path}: `amounts` is empty; list the bonus for a count of 0, 1, 2, ...");
+                if (e.Amounts.Any(a => a < 0)) errors.Add($"{path}: `amounts` holds a negative number; a bonus can't be negative");
+            },
             PhaseOf = _ => AttackPhase.DamageBonus,
             DamageBonus = (ctx, e, _) => DamageEffects.ComputeVariableDamageBonus(ctx, e),
         };
@@ -410,9 +427,11 @@ internal static class BuiltInPrimitives
             if (e.EnergyType is not ({ IsType: true } or { IsAll: true }) || e.EnergyTypes != null) errors.Add($"{path}: a MoveEnergy with a `distribution` names one Energy type, or \"all\" for every type (each type is divided separately)");
             if (e.EnergyType is { IsAll: true } && e.Id != null) errors.Add($"{path}: a MoveEnergy that moves \"all\" Energy in any way is stored as one effect per Energy type, so it cannot have an `id`; write the type you want to refer to");
             if (e.Pool != null && !(e.Pool.IsKeyword("all") || e.Pool.Number is >= 1)) errors.Add($"{path}: `pool` is \"all\" or a number of 1 or more");
+            if (e.PerRecipient is < 1) errors.Add($"{path}: `perRecipient` is 1 or more");
             if (e.Destination == null || e.Destination.Keyword == null || !TargetSpecs.TryFromKeyword(e.Destination.Keyword, out var dspec) || dspec is not QueryTarget) errors.Add($"{path}: a MoveEnergy with a `distribution` needs a `destination` keyword that selects several Pokemon (e.g. \"benchSelf\")");
         }
         else if (e.Pool != null) errors.Add($"{path}: `pool` only goes with a `distribution` on MoveEnergy");
+        else if (e.PerRecipient != null) errors.Add($"{path}: `perRecipient` only goes with a `distribution` on MoveEnergy");
         if (e.Source == null) errors.Add($"{path}: MoveEnergy needs a `source` selector (e.g. \"benchSelf\", \"self\")");
         else if (!KeywordOrRef.IsRef(e.Source) && !TargetSpecs.TryFromKeyword(e.Source, out _)) errors.Add($"{path}.source: unknown selector '{e.Source}'");
     }
