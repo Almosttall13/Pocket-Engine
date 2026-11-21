@@ -178,7 +178,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `KnockoutDestination` | `destination` |
 | `KnockoutPoints` | `amount` |
 | `LookAtDeck` | `target`, `count`, `take`, `destination`, `remainder`, `filter` |
-| `MoveDamage` | `target`, `destination` |
+| `MoveDamage` | `target`, `destination`, `amount` |
 | `MoveEnergy` | `amount`, `source`, `target`, `destination`, `energyType`, `energyTypes`, `filter`, `distribution`, `pool`, `perRecipient` |
 | `PreviousEvolutionAttacks` | not audited yet: any field loads, so check its section of this guide |
 | `PutOnBench` | `target` |

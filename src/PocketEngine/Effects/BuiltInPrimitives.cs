@@ -337,6 +337,7 @@ internal static class BuiltInPrimitives
         yield return Plain("MoveDamage", PokemonEffects.MoveDamage, (e, path, errors) =>
         {
             if (e.Target == null) errors.Add($"{path}: MoveDamage needs a `target` (the Pokemon the damage comes from)");
+            if (e.Amount != null && e.Amount.Number is not > 0) errors.Add($"{path}: MoveDamage `amount` is a positive number (how much of the damage moves); leave it out to move all of it");
             // Chosen whether written as a canonical object or as a keyword such as "chooseOwn".
             if (PauseAnalysis.Chooses(e.Destination)) errors.Add($"{path}.destination: the Pokemon that receives the damage is fixed ('self' or a ref), not chosen - a second choice in one effect cannot be resumed");
         }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
