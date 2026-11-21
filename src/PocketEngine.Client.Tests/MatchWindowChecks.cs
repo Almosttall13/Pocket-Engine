@@ -248,7 +248,7 @@ internal static partial class MatchWindowChecks
         Require(panel.PickCard(second.InstanceId) && tray.IsSelected(second.InstanceId) && submit.Enabled && sent == null,
             "picking a Bench Pokémon selects the named option and waits for confirmation");
         submit.PerformClick();
-        Require(sent?.Response.Selected?.SequenceEqual([candidates[1]]) == true,
+        Require((sent == null ? null : PresentationAdapter.ToEngine(sent.Response).Selected)?.SequenceEqual([candidates[1]]) == true,
             "promotion submits the selected canonical candidate, with its original count");
     }
 
@@ -290,7 +290,7 @@ internal static partial class MatchWindowChecks
         AnswerChoiceIntent? answer = null;
         panel.Submitted += (_, intent) => answer = intent as AnswerChoiceIntent;
         submit.PerformClick();
-        Require(answer?.Response.Selected?.SequenceEqual(candidates.Skip(1)) == true, "the submitted choice uses the two exact instance IDs");
+        Require((answer == null ? null : PresentationAdapter.ToEngine(answer.Response).Selected)?.SequenceEqual(candidates.Skip(1)) == true, "the submitted choice uses the two exact instance IDs");
     }
 
     private static void CheckStadiumAndTools(CardDatabase cards, Ruleset rules)
@@ -505,7 +505,7 @@ internal static partial class MatchWindowChecks
             Require(board.TryDrop(wynaut, active.Items.Cast<CardRow>().Single()), "Wynaut drops into the opening Active slot");
             Require(board.TryDrop(Drag("Combee"), board.Rows.First(row => row.IsNextBench)), "Combee drops onto the opening Bench");
             Require(!board.TryDrop(wynaut, board.Rows.First(row => row.IsNextBench)), "one instance cannot occupy two opening slots");
-            Require(controller.Presentation?.Turn.Status == GameStatus.Setup && active.Selection == null
+            Require(controller.Presentation?.Turn.Status == MatchStatusView.Setup && active.Selection == null
                 && ContainsRow(active, "Wynaut") && ContainsRow(bench, "Combee"), "the opening draft previews both drops without submitting");
             submit.PerformClick();
             WaitFor(() => !controller.Busy && controller.Presentation?.Decision is { Opening: null, Choice: null }, "turn one");
@@ -574,7 +574,7 @@ internal static partial class MatchWindowChecks
             if (stale)
             {
                 // The host advances while the window still has the old decision.
-                var accepted = session!.SubmitDecisionAsync(viewer, request.Id, new SubmitChoiceAction(viewer, editor.ReadResponse()!));
+                var accepted = session!.SubmitDecisionAsync(viewer, request.Id, new SubmitChoiceAction(viewer, PresentationAdapter.ToEngine(editor.ReadResponse()!)));
                 WaitForTask(accepted, "the host to consume the old choice");
                 Require(accepted.Result == null, "the competing response is accepted by the host");
                 submit.PerformClick();

@@ -11,10 +11,10 @@ Define what a viewer may see and how it is described: platform-neutral models, h
 
 ## 2. Where the code is today
 
-- Presentation records live in `PocketEngine.App.Presentation` and expose engine types: `ChoiceKind`, `GameStatus`, `DistributeCardinality`, and `ChoiceResponse` inside `AnswerChoiceIntent`.
-- Energy types and status conditions are strings from `ToString()`.
-- Player-facing text (`MatchText`, `BattlefieldProjector`, history rows, about 19 accessible names, button text) is English literals.
-- The viewer-safety check is a runtime guard (`RequireViewer`) rather than a structural property.
+- P1b places immutable records, intents, semantic enums, `AllocationView`, `ChoiceAnswer` and typed message arguments in the .NET-only `PocketEngine.Presentation` assembly. `PresentationAdapter` in App maps engine values and responses explicitly, preserving identifiers and quantities for engine admission.
+- App's projector, `MatchText`, history and controller use one `EnglishTextResolver` with explicit, read-only culture. Models retain rendered English for existing controls alongside message references. Canonical IDs and content text are data arguments; engine prompts/options remain English fallback. Windows chrome remains in Client.
+- `ActionRole` replaces action flags; Client no longer imports engine types in `ChoiceEditor`, `DecisionPanel` or `MatchRenderer`. Catalogs, language selection, translation delivery and full InteractionModel extraction remain later work.
+- The assembly enforces type separation; hidden-information safety still requires viewer-scoped projection, the runtime `RequireViewer` guard and leakage tests. A type boundary alone cannot guarantee redaction.
 - Card data already carries Spanish text through `LocalizedText`. Engine prompts and option labels in effect data are English literals.
 
 ## 3. Principles
@@ -56,6 +56,8 @@ The user explicitly deferred the small legacy A1 Spanish audit and delegated C1 
 **PRS-12 [next P1b]** `PresentedEvent` has a stable identity (the engine event sequence within the session), a `MessageRef`, a category and severity, and the revision it appeared in.
 **PRS-13 [next P5]** Announcement intent is separate from history. Opponent turns are summarized, not narrated action by action, unless the player asks. Delivery to Windows UI Automation is a client adapter.
 **PRS-14 [now]** History is explanatory; current state comes from the snapshot.
+
+P1b implementation: `PresentedEvent.EventSequence` copies `GameEvent.Seq` (zero-based), scoped to the owning match/viewer history; text never contributes to identity. Category/severity are semantic values, and `Revision` records the local controller publication in which the event appeared. This revision is not P2a's session identity or decision token. Existing history rows/cues retain rendered English while exposing message references; redacted events build messages only from the viewer-visible update. Message JSON is for tests/diagnostics, not a new persistence format.
 
 ## 7. Hidden information across surfaces
 

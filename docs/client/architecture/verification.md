@@ -78,8 +78,8 @@ Put portable tests in the existing runner instead of a new project; it already d
 
 | Requirement | Intended verification |
 |---|---|
-| APP-1 to APP-3 | Parse `.csproj` references |
-| APP-4 | Source scan of `PocketEngine.Client` for engine namespaces outside the composition root |
+| APP-1 to APP-3 | AppArchitectureTests project/source checks; PresentationBoundaryTests assembly references, project references and exported property types |
+| APP-4 | PresentationBoundaryTests shrinking Client file/namespace allow-list, including Util instrumentation; allowances removed automatically when P3 starts |
 | APP-6 | Portable host test playing a scripted match |
 | APP-8 | ControllerHostTests: worker/delayed completion affinity, busy/close interleaving, command-fault recovery and invalid host contexts |
 | OFR-13 | ControllerHostTests: exact enum/table coverage for immutable App DecisionTreatments |
@@ -93,7 +93,10 @@ Put portable tests in the existing runner instead of a new project; it already d
 | SES-22 | Fault-injection matrix |
 | INT-6, INT-7 | Transition table and draft retention tests |
 | INT-17 | Workflow tests locate controls by `AutomationId` |
-| PRS-1, PRS-15 | Project-reference check; leakage tests across surfaces |
+| PRS-1 | PresentationBoundaryTests engine-free, platform-neutral assembly/API check |
+| PRS-7, PRS-8 | PresentationBoundaryTests explicit enum mappings, replacement of action flags and response round-trip preserving IDs, order, quantities and malformed fields for engine admission |
+| PRS-9, PRS-12 | PresentationBoundaryTests English template argument validation, message JSON round-trip, explicit/ambient culture independence, redacted history and engine sequence/publication revision identity |
+| PRS-15 | Leakage tests across surfaces; P1b message serialization adds a redacted-history regression check, not complete surface coverage |
 | IMG-3, IMG-5, IMG-11 | Disposal count; stale completion; stress test |
 | MFL-3, MFL-4 | Oversize and out-of-range file fixtures |
 | LIF-9 | Shutdown order and bound |

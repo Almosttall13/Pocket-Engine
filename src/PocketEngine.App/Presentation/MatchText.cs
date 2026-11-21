@@ -4,48 +4,49 @@ using PocketEngine.Targeting;
 
 namespace PocketEngine.App.Presentation;
 
-internal sealed class MatchText(CardDatabase cards)
+internal sealed class MatchText(CardDatabase cards, EnglishTextResolver resolver)
 {
     public string Name(string key) => cards.Get(key).Name;
 
-    public string Describe(string key, CardView? card)
+    private static TextArgument T(string name, string? value) => new(name, value ?? "");
+    private static NumberArgument N(string name, long value) => new(name, value);
+    private static MessageRef R(string key, params MessageArgument[] args) => MessageRef.Create(key, args);
+    private static MessageRef Content(string? value) => R("content.text", T("text", value));
+    public string Describe(string key, CardView? card) => resolver.Resolve(DescribeMessage(key, card));
+    public MessageRef DescribeMessage(string key, CardView? card)
     {
         var definition = cards.Get(key);
-        var lines = new List<string> { definition.Name };
+        var lines = new List<MessageRef> { Content(definition.Name) };
         if (definition.Trainer is { } trainer)
         {
-            lines.Add(trainer.Kind.ToString());
-            if (trainer.Text is { } text) lines.Add(text.English);
+            lines.Add(Content(trainer.Kind.ToString()));
+            if (trainer.Text is { } text) lines.Add(Content(text.English));
             if (trainer.Ability is { } ability) lines.Add(AbilityText(ability));
         }
         if (definition.InPlayPokemon is { } pokemon)
         {
-            lines.Add($"{pokemon.Stage}  •  {Join(pokemon.Types)}  •  Printed HP {pokemon.Hp}  •  Retreat {pokemon.RetreatCost}");
-            if (pokemon.EvolvesFrom is { } previous) lines.Add($"Evolves from {previous}");
+            lines.Add(R("card.printed", T("stage", pokemon.Stage.ToString()), T("types", Join(pokemon.Types)), N("hp", pokemon.Hp), N("cost", pokemon.RetreatCost)));
+            if (pokemon.EvolvesFrom is { } previous) lines.Add(R("card.evolves", T("card", previous)));
             if (card?.MaxHp is int hp)
             {
-                lines.Add($"HP {Math.Max(0, hp - card.Damage)}/{hp}  •  {card.Damage} damage");
-                lines.Add($"Energy: {Join(card.AttachedEnergy)}  •  Status: {Join(card.StatusConditions)}");
-                lines.Add($"Tools: {Join(card.AttachedTools.Select(Name))}  •  Under: {Join(card.Under.Select(Name))}");
-                lines.AddRange(card.StandingEffects.Select(Effect));
-                foreach (string tool in card.AttachedTools)
-                    lines.Add($"Tool — {Name(tool)}: {cards.Get(tool).Trainer?.Text?.English}");
+                lines.Add(R("card.hp", N("remaining", Math.Max(0, hp - card.Damage)), N("max", hp), N("damage", card.Damage)));
+                lines.Add(R("card.energy.status", T("energy", Join(card.AttachedEnergy)), T("status", Join(card.StatusConditions))));
+                lines.Add(R("card.tools.under", T("tools", Join(card.AttachedTools.Select(Name))), T("under", Join(card.Under.Select(Name)))));
+                lines.AddRange(card.StandingEffects.Select(EffectMessage));
+                foreach (string tool in card.AttachedTools) lines.Add(R("card.tool", T("card", Name(tool)), T("text", cards.Get(tool).Trainer?.Text?.English)));
             }
             lines.AddRange(pokemon.Abilities.Select(AbilityText));
-            lines.AddRange(pokemon.Attacks.Select(a => $"{a.Name.English}  •  Energy: {Join(a.Cost)}  •  {a.Damage?.ToString() ?? "—"} damage\r\n{a.Text?.English}"));
+            lines.AddRange(pokemon.Attacks.Select(a => R("card.attack", T("attack", a.Name.English), T("energy", Join(a.Cost)),
+                T("damage", a.Damage?.ToString(resolver.Culture) ?? "—"), T("text", a.Text?.English))));
         }
-        return string.Join("\r\n\r\n", lines);
+        return R("card.description", new MessageListArgument("paragraphs", [.. lines], MessageListStyle.Paragraphs));
     }
-
-    private static string AbilityText(AbilityDefinition ability) =>
-        $"Ability — {ability.Name.English}\r\n{ability.Text?.English ?? ability.Description}";
-
-    public static string Effect(StandingEffectView effect) =>
-        $"{effect.Name}{(effect.Amount is int amount ? $" {amount:+#;-#;0}" : "")}" +
-        $"{(effect.Detail == null ? "" : $" · {effect.Detail}")}{(effect.Turn is int turn ? $" · turn {turn}" : "")}" +
-        (effect.Conditional ? " · conditional" : "");
-
-    public string Action(GameView view, PlayerAction action)
+    private static MessageRef AbilityText(AbilityDefinition ability) =>
+        R("card.ability", T("ability", ability.Name.English), T("text", ability.Text?.English ?? ability.Description));
+    public static MessageRef EffectMessage(StandingEffectView effect) => R("effect",
+        new StandingEffectArgument("effect", effect.Name, effect.Amount, effect.Detail, effect.Turn, effect.Conditional));
+    public static string Effect(StandingEffectView effect, EnglishTextResolver resolver) => resolver.Resolve(EffectMessage(effect));
+    public MessageRef ActionMessage(GameView view, PlayerAction action)
     {
         var player = view.Player(action.PlayerId);
         string Card(string id) => VisibleName(view, id);
@@ -67,30 +68,29 @@ internal sealed class MatchText(CardDatabase cards)
         }
         return action switch
         {
-            PlayBasicPokemonAction a => $"Bench {Card(a.InstanceId)}",
-            EvolvePokemonAction a => $"Evolve {Card(a.TargetInstanceId)} into {Card(a.HandCardInstanceId)}",
-            AttachEnergyAction a => $"Attach {player.NextEnergy} Energy to {Card(a.TargetInstanceId)}",
-            PlayTrainerAction a => $"Play {Card(a.HandCardInstanceId)}",
-            RetreatAction a => $"Retreat to {Card(a.BenchInstanceId)} · discard {Join(a.EnergyToDiscard ?? Array.Empty<string>())}",
-            AttackAction a => $"Attack with {Attack(a)}",
-            UseAbilityAction a => $"Use {Ability(a)} · {Card(a.SourceInstanceId)}",
-            EndTurnAction => "End turn",
-            _ => action.GetType().Name,
+            PlayBasicPokemonAction a => R("action.bench", T("card", Card(a.InstanceId))),
+            EvolvePokemonAction a => R("action.evolve", T("target", Card(a.TargetInstanceId)), T("card", Card(a.HandCardInstanceId))),
+            AttachEnergyAction a => R("action.attach", T("energy", player.NextEnergy?.ToString()), T("target", Card(a.TargetInstanceId))),
+            PlayTrainerAction a => R("action.play", T("card", Card(a.HandCardInstanceId))),
+            RetreatAction a => R("action.retreat", T("target", Card(a.BenchInstanceId)), T("cost", Join(a.EnergyToDiscard ?? Array.Empty<string>()))),
+            AttackAction a => R("action.attack", T("attack", Attack(a))),
+            UseAbilityAction a => R("action.ability", T("ability", Ability(a)), T("card", Card(a.SourceInstanceId))),
+            EndTurnAction => R("action.end"),
+            _ => Content(action.GetType().Name),
         };
     }
-
     public string CandidateName(GameView view, string id)
     {
         if (CandidateIds.TryEnergyAssign(id, out var target, out var assigned))
-            return $"{EnergyName(assigned)} Energy to {VisibleName(view, target)}";
+            return resolver.Text("candidate.assign", T("energy", EnergyName(assigned)), T("target", VisibleName(view, target)));
         if (CandidateIds.TryDiscardEnergy(id, out var player, out var discarded))
-            return $"{discarded} Energy from {player}'s discard";
+            return resolver.Text("candidate.discard", T("energy", discarded), T("player", player));
         if (CandidateIds.TryAttachedEnergy(id, out var holder, out var attached))
-            return $"{attached} Energy on {VisibleName(view, holder)}";
+            return resolver.Text("candidate.attached", T("energy", attached), T("target", VisibleName(view, holder)));
         if (CandidateIds.TryTool(id, out var host))
         {
-            string tool = view.PendingChoice?.CardKeys is { } keys && keys.TryGetValue(id, out var key) ? Name(key) : "Tool";
-            return $"{tool} on {VisibleName(view, host)}";
+            string tool = view.PendingChoice?.CardKeys is { } keys && keys.TryGetValue(id, out var key) ? Name(key) : resolver.Text("card.tool.unknown");
+            return resolver.Text("candidate.tool", T("tool", tool), T("target", VisibleName(view, host)));
         }
         return VisibleName(view, CandidateIds.ToRaw(id));
     }
@@ -103,12 +103,12 @@ internal sealed class MatchText(CardDatabase cards)
         foreach (var player in view.Players.Values)
         {
             if (player.Active is { } active && active.InstanceId == id)
-                return $"{Name(active.DefinitionKey)} ({player.PlayerId} Active)";
+                return resolver.Text("card.active", T("card", Name(active.DefinitionKey)), T("player", player.PlayerId));
             for (int index = 0; index < player.Bench.Count; index++)
             {
                 var benched = player.Bench[index];
                 if (benched.InstanceId == id)
-                    return $"{Name(benched.DefinitionKey)} ({player.PlayerId} Bench {index + 1})";
+                    return resolver.Text("card.bench", T("card", Name(benched.DefinitionKey)), T("player", player.PlayerId), N("slot", index + 1));
             }
             if (player.Find(id) is { } visible) return Name(visible.DefinitionKey);
         }

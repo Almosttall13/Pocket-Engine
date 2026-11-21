@@ -1,0 +1,147 @@
+using System.Collections.Frozen;
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+namespace PocketEngine.App.Presentation;
+
+public sealed record EnglishTemplate(string Pattern, FrozenDictionary<string, Type> Arguments);
+
+/// <summary>L0 English templates. Culture is explicit; translated catalogs and platform chrome belong to later work.</summary>
+public sealed partial class EnglishTextResolver
+{
+    public CultureInfo Culture { get; }
+    public EnglishTextResolver(CultureInfo culture) => Culture = CultureInfo.ReadOnly((CultureInfo)culture.Clone());
+    public static IReadOnlyDictionary<string, EnglishTemplate> Templates { get; } = CreateTemplates();
+
+    public string Resolve(MessageRef message)
+    {
+        if (!Templates.TryGetValue(message.Key, out var template)) throw new InvalidDataException($"Unknown message key: {message.Key}");
+        if (message.Arguments.IsDefault || message.Arguments.Any(a => a == null)
+            || message.Arguments.Select(a => a.Name).Distinct(StringComparer.Ordinal).Count() != message.Arguments.Length)
+            throw new InvalidDataException($"Invalid message argument list: {message.Key}");
+        var arguments = message.Arguments.ToDictionary(a => a.Name, StringComparer.Ordinal);
+        if (arguments.Count != template.Arguments.Count || template.Arguments.Any(pair =>
+                !arguments.TryGetValue(pair.Key, out var value) || value.GetType() != pair.Value))
+            throw new InvalidDataException($"Arguments do not match message template: {message.Key}");
+        return Placeholder().Replace(template.Pattern, match => arguments[match.Groups[1].Value] switch
+        {
+            TextArgument text => text.Value,
+            NumberArgument number => number.Value.ToString(Culture),
+            EnergyArgument energy => energy.Value?.ToString() ?? "",
+            StatusArgument status => status.Value?.ToString() ?? "",
+            ReasonArgument reason => reason.Value.ToString(),
+            NestedMessageArgument nested => Resolve(nested.Value),
+            MessageListArgument list => string.Join(list.Style switch
+                { MessageListStyle.Comma => ", ", MessageListStyle.Bullets => "  •  ", MessageListStyle.Paragraphs => "\r\n\r\n", _ => throw new InvalidDataException("Unknown message list style") },
+                list.Values.Select(Resolve)),
+            StandingEffectArgument effect => $"{effect.Label}{(effect.Amount is int amount ? " " + amount.ToString("+#;-#;0", Culture) : "")}" +
+                $"{(effect.Detail == null ? "" : $" · {effect.Detail}")}{(effect.Turn is int turn ? $" · turn {turn.ToString(Culture)}" : "")}" +
+                (effect.Conditional ? " · conditional" : ""),
+            _ => throw new InvalidDataException("Unsupported message argument"),
+        });
+    }
+    public string Text(string key, params MessageArgument[] arguments) => Resolve(new(key, [.. arguments]));
+    [GeneratedRegex(@"\{([A-Za-z][A-Za-z0-9]*)\}", RegexOptions.CultureInvariant)]
+    private static partial Regex Placeholder();
+
+    private static FrozenDictionary<string, EnglishTemplate> CreateTemplates()
+    {
+        var templates = new Dictionary<string, EnglishTemplate>(StringComparer.Ordinal);
+        void Add(string key, string pattern, params (string Name, Type Type)[] args)
+        {
+            var declared = args.ToFrozenDictionary(a => a.Name, a => a.Type, StringComparer.Ordinal);
+            if (!Placeholder().Matches(pattern).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal).SetEquals(declared.Keys))
+                throw new InvalidDataException($"Invalid English template declaration: {key}");
+            templates.Add(key, new(pattern, declared));
+        }
+        var T = typeof(TextArgument); var N = typeof(NumberArgument); var E = typeof(EnergyArgument); var S = typeof(StatusArgument);
+        Add("empty", "");
+        Add("content.text", "{text}", ("text", T));
+        Add("controller.initial", "Choose a play mode and two decks.");
+        Add("controller.busy", "Another command is in progress. Wait for it to finish, then try again.");
+        Add("controller.unavailable", "The match is closing; this command is unavailable.");
+        Add("controller.preparing", "Preparing new match…"); Add("controller.saving", "Saving match…");
+        Add("controller.saved", "Match saved."); Add("controller.checking", "Checking match file…");
+        Add("controller.resumed", "Match resumed."); Add("controller.verifying", "Verifying recording…");
+        Add("controller.replay", "Preparing replay…"); Add("controller.closing", "Closing match…");
+        Add("controller.advancing", "Advancing match…");
+        Add("controller.stale.current", "This decision is no longer available. Use the current decision.");
+        Add("controller.stale", "This decision is no longer available.");
+        Add("session.stale", "This decision is no longer available for this seat.");
+        Add("session.foreign", "The response belongs to a different seat.");
+        Add("session.refused", "The engine refused the response.");
+        Add("file.version.missing", "The local match file has no valid format version.");
+        Add("file.json", "The local match file contains invalid JSON or fields. {error}", ("error", T));
+        Add("file.seats", "A local match needs two valid seat controllers.");
+        Add("file.recording.missing", "The match file is missing its recording.");
+        Add("file.search", "The local match has an invalid search setting ({setting}).", ("setting", T));
+        Add("file.opening", "A local match must be recorded from the opening of a standard two-player game.");
+        Add("file.version.unsupported", "Unsupported local match format version {version}. This client reads version {current}.", ("version", N), ("current", N));
+        Add("controller.stopped", "The match stopped while {operation}. Start a new match or resume a saved match.", ("operation", typeof(NestedMessageArgument)));
+        Add("operation.reveal", "revealing the next seat"); Add("operation.apply", "applying a response");
+        Add("operation.advance", "advancing the match or running an AI decision");
+        Add("controller.start.failed", "Could not start a match with '{first}' and '{second}'. {error}", ("first", T), ("second", T), ("error", T));
+        Add("controller.save.failed", "Could not save '{file}'. Choose a writable location and try again.", ("file", T));
+        Add("file.open.failed", "Could not open '{file}'. {reason}", ("file", T), ("reason", typeof(NestedMessageArgument)));
+        Add("file.prepare.failed", "Could not prepare the next decision. Try another save or start a new match.");
+        Add("file.incompatible", "Use the engine, rules, and card data that recorded this match. {differences}", ("differences", T));
+        Add("file.diverged", "The recording diverged after {count} verified actions. Try another copy of the match file.", ("count", N));
+        Add("file.invalid", "The match file or recording has invalid JSON or fields. Try another copy of the file.");
+        Add("file.unreadable", "Check that the file exists and can be read, then try again.");
+        Add("file.reconstruction", "The match could not be reconstructed. Try another copy of the file.");
+        Add("decision.opening", "Choose your Active and up to {limit} on the Bench.", ("limit", N));
+        Add("decision.answer", "Choose an answer."); Add("decision.action", "Select an action to play.");
+        Add("choice.yes", "Yes"); Add("choice.no", "No"); Add("cost.free", "Free");
+        Add("choice.attack.source", "{attack} · {card}", ("attack", T), ("card", T));
+        Add("action.target", "{action} → {target}", ("action", typeof(NestedMessageArgument)), ("target", T));
+        Add("action.bench", "Bench {card}", ("card", T));
+        Add("action.evolve", "Evolve {target} into {card}", ("target", T), ("card", T));
+        Add("action.attach", "Attach {energy} Energy to {target}", ("energy", T), ("target", T));
+        Add("action.play", "Play {card}", ("card", T));
+        Add("action.retreat", "Retreat to {target} · discard {cost}", ("target", T), ("cost", T));
+        Add("action.attack", "Attack with {attack}", ("attack", T));
+        Add("action.ability", "Use {ability} · {card}", ("ability", T), ("card", T)); Add("action.end", "End turn");
+        Add("candidate.assign", "{energy} Energy to {target}", ("energy", T), ("target", T));
+        Add("candidate.discard", "{energy} Energy from {player}'s discard", ("energy", T), ("player", T));
+        Add("candidate.attached", "{energy} Energy on {target}", ("energy", T), ("target", T));
+        Add("candidate.tool", "{tool} on {target}", ("tool", T), ("target", T));
+        Add("card.active", "{card} ({player} Active)", ("card", T), ("player", T));
+        Add("card.bench", "{card} ({player} Bench {slot})", ("card", T), ("player", T), ("slot", N));
+        Add("card.printed", "{stage}  •  {types}  •  Printed HP {hp}  •  Retreat {cost}", ("stage", T), ("types", T), ("hp", N), ("cost", N));
+        Add("card.evolves", "Evolves from {card}", ("card", T));
+        Add("card.hp", "HP {remaining}/{max}  •  {damage} damage", ("remaining", N), ("max", N), ("damage", N));
+        Add("card.energy.status", "Energy: {energy}  •  Status: {status}", ("energy", T), ("status", T));
+        Add("card.tools.under", "Tools: {tools}  •  Under: {under}", ("tools", T), ("under", T));
+        Add("card.tool", "Tool — {card}: {text}", ("card", T), ("text", T));
+        Add("card.ability", "Ability — {ability}\r\n{text}", ("ability", T), ("text", T));
+        Add("card.attack", "{attack}  •  Energy: {energy}  •  {damage} damage\r\n{text}", ("attack", T), ("energy", T), ("damage", T), ("text", T));
+        Add("effect", "{effect}", ("effect", typeof(StandingEffectArgument)));
+        Add("card.description", "{paragraphs}", ("paragraphs", typeof(MessageListArgument)));
+        Add("history.recent", "{events}", ("events", typeof(MessageListArgument)));
+        Add("card.unknown", "a Pokémon"); Add("card.tool.unknown", "Tool");
+        Add("effect.detail", " · {detail}", ("detail", T)); Add("effect.turn", " · turn {turn}", ("turn", N)); Add("effect.conditional", " · conditional");
+        Add("history.started", "Match started. {player} goes first.", ("player", T));
+        Add("history.setup", "{player} placed an opening board.", ("player", T)); Add("history.revealed", "Opening boards revealed.");
+        Add("history.turn", "Turn {turn} — {player}", ("turn", N), ("player", T)); Add("history.end", "{player} ended their turn.", ("player", T));
+        Add("history.draw.result", "Draw ({reason}).", ("reason", typeof(ReasonArgument))); Add("history.win", "{player} wins ({reason}).", ("player", T), ("reason", typeof(ReasonArgument)));
+        Add("history.point", "{player} now has {points} point(s).", ("player", T), ("points", N));
+        Add("history.draw.card", "{player} drew {card}.", ("player", T), ("card", T)); Add("history.draw", "{player} drew a card.", ("player", T));
+        Add("history.trainer", "{player} played {card}.", ("player", T), ("card", T));
+        Add("history.played", "{player} put {card} into play.", ("player", T), ("card", T));
+        Add("history.evolved", "{player} evolved {from} into {card}.", ("player", T), ("from", T), ("card", T));
+        Add("history.devolved", "{from} devolved into {card}.", ("from", T), ("card", T));
+        Add("history.retreated", "{player} retreated to {card}.", ("player", T), ("card", T));
+        Add("history.promoted", "{player} promoted {card}.", ("player", T), ("card", T)); Add("history.knockout", "{card} was Knocked Out.", ("card", T));
+        Add("history.tool", "{player} attached {tool} to {card}.", ("player", T), ("tool", T), ("card", T));
+        Add("history.energy", "{player} attached {energy} Energy to {card}.", ("player", T), ("energy", E), ("card", T));
+        Add("history.energy.moved", "{player} moved {count} {energy} Energy to {card}.", ("player", T), ("count", N), ("energy", E), ("card", T));
+        Add("history.energy.discarded", "{card} lost {count} {energy} Energy.", ("card", T), ("count", N), ("energy", E));
+        Add("history.ability", "{player} used an Ability on {card}.", ("player", T), ("card", T)); Add("history.stadium", "{player} used the Stadium Ability.", ("player", T));
+        Add("history.attack", "{player} used {attack}.", ("player", T), ("attack", T));
+        Add("history.coin", "{player} flipped {heads} heads and {tails} tails.", ("player", T), ("heads", N), ("tails", N));
+        Add("history.damage", "{card} took {amount} damage.", ("card", T), ("amount", N)); Add("history.healed", "{card} healed {amount} damage.", ("card", T), ("amount", N));
+        Add("history.status", "{card} became {status}.", ("card", T), ("status", S)); Add("history.recovered", "{card} recovered from {status}.", ("card", T), ("status", S));
+        Add("history.status.removed", "{card} recovered from a Special Condition.", ("card", T)); Add("history.choice", "{player} was asked to choose.", ("player", T));
+        return templates.ToFrozenDictionary(StringComparer.Ordinal);
+    }
+}

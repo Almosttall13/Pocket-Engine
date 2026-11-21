@@ -5,6 +5,7 @@ using PocketEngine.Engine;
 using PocketEngine.Events;
 using PocketEngine.Model;
 using PocketEngine.Util;
+using PocketEngine.App.Presentation;
 
 namespace PocketEngine.App;
 
@@ -17,7 +18,15 @@ public sealed record OpeningPlacement(IReadOnlyList<CardView> Candidates, int Be
 public sealed record LocalDecision(long Id, DecisionRequest Request, OpeningPlacement? Opening = null);
 
 /// <summary>A rejected submission. A stale request requires a fresh decision from the session.</summary>
-public sealed record DecisionRefusal(string Message, bool IsStale = false);
+public sealed record DecisionRefusal(string Message, bool IsStale = false)
+{
+    public MessageRef? MessageReference { get; init; }
+    internal static DecisionRefusal FromMessage(string key, bool stale = false)
+    {
+        var message = MessageRef.Create(key);
+        return new(new EnglishTextResolver(System.Globalization.CultureInfo.InvariantCulture).Resolve(message), stale) { MessageReference = message };
+    }
+}
 
 /// <summary>Public match progress. Use the waiting player's ID to route a human decision before reading either seat's view.</summary>
 public sealed record SessionProgress(GameStatus Status, string? WaitingPlayerId);
@@ -214,10 +223,10 @@ public sealed partial class LocalGameSession : IMatchSession
         {
             ThrowIfDisposed();
             if (_waiting is not { } waiting || waiting.Agent.PlayerId != playerId || waiting.Decision.Id != requestId)
-                return new DecisionRefusal("This decision is no longer available for this seat.", IsStale: true);
-            if (action.PlayerId != playerId) return new DecisionRefusal("The response belongs to a different seat.");
+                return DecisionRefusal.FromMessage("session.stale", stale: true);
+            if (action.PlayerId != playerId) return DecisionRefusal.FromMessage("session.foreign");
             if (!_engine.WouldAdmit(action, out var refusal))
-                return new DecisionRefusal(refusal ?? "The engine refused the response.");
+                return refusal == null ? DecisionRefusal.FromMessage("session.refused") : new DecisionRefusal(refusal);
 
             if (_journalSpike != null) _journalHumanRequestId = requestId;
             if (!waiting.Agent.Respond(action))
