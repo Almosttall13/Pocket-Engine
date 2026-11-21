@@ -1,6 +1,7 @@
 using System.Text.Json;
 using PocketEngine.Actions;
 using PocketEngine.Engine;
+using PocketEngine.Events;
 using PocketEngine.Model;
 using static PocketEngine.Tests.ReviewedCardTests;
 using static PocketEngine.Tests.TestRunner;
@@ -23,7 +24,7 @@ public static class TrainerTierDTests
         var w = new World(db =>
         {
             LoadRealCards(db);
-            foreach (var m in new[] { Mon("Dummy", "colorless", 1000), Mon("Large", "colorless", 100), Mon("Palossand", "psychic", 120), Mon("Mimikyu", "psychic", 70), Mon("Fragile", "colorless", 100, "psychic") }.Concat(extra)) db.Add(m);
+            foreach (var m in new[] { Mon("Dummy", "colorless", 1000), Mon("Large", "colorless", 100), Mon("Palossand", "psychic", 120), Mon("Mimikyu", "psychic", 70), Mon("Fragile", "colorless", 100, "psychic"), Mon("Brawler", "fighting", 100), Mon("Mystic", "psychic", 100), Mon("Tag1", "colorless", 100), Mon("Tag2", "colorless", 100), Mon("Tag3", "colorless", 100) }.Concat(extra)) db.Add(m);
         });
         setup(w);
         for (int i = 0; i < 4; i++) { Real(w, "p1", "t:Dummy", "deck"); Real(w, "p2", "t:Dummy", "deck"); }
@@ -37,6 +38,16 @@ public static class TrainerTierDTests
         w.Engine.Act(new PlayTrainerAction(player, card.InstanceId, null));
         return card;
     }
+
+    private const string Hiker = "A4:A4-161", Morty = "A4a:A4a-071";
+
+    /// <summary>Cards in the deck in this order (index 0 is the top), after clearing it; the four Dummy cards the world adds come below them.</summary>
+    private static List<CardInstance> Stack(World w, string player, params string[] keys) { w.S.Player(player).Deck.Clear(); return keys.Select(k => Real(w, player, k, "deck")).ToList(); }
+
+    private static void Order(World w, string player, params CardInstance[] order) =>
+        w.Engine.Act(new SubmitChoiceAction(player, ChoiceResponse.ForInstances(w.S.PendingChoice!.ContextId, order.Select(c => c.InstanceId).ToList())));
+
+    private static List<string> Top(PlayerState p, int n) => p.Deck.Take(n).Select(c => c.InstanceId).ToList();
 
     private static void Answer(World w, string player, CardInstance chosen) =>
         w.Engine.Act(new SubmitChoiceAction(player, ChoiceResponse.ForInstance(w.S.PendingChoice!.ContextId, chosen.InstanceId)));
@@ -110,6 +121,110 @@ public static class TrainerTierDTests
             Check.Throws<InvalidDataException>(() => Load("\"amount\": -10"));
             Check.Throws<JsonException>(() => Load("\"amount\": 40.5")); // the card reader already refuses a fraction
             Check.Throws<InvalidDataException>(() => Load("\"amount\": { \"ref\": \"x\", \"of\": \"count\" }"));
+        });
+
+        // ---- G21 Hiker: "For each of your [F] Pokemon in play, look at that many cards from the top of your deck and put them back in any order."
+        yield return ("Hiker: one [F] Pokemon for each card - Active and Bench both count, a Pokemon of another type does not; the player orders that many top cards and nothing is shuffled", () =>
+        {
+            CardInstance a = null!, b = null!, c = null!; List<CardInstance> deck = null!;
+            var w = Ready(w => { Real(w, "p1", "t:Brawler", "active"); Real(w, "p1", "t:Brawler", "bench"); Real(w, "p1", "t:Mystic", "bench"); Real(w, "p2", "t:Large", "active"); deck = Stack(w, "p1", "t:Tag1", "t:Tag2", "t:Tag3", "t:Large"); (a, b, c) = (deck[0], deck[1], deck[2]); });
+            int shuffles = w.Rng.ShuffleCalls; var card = Play(w, "p1", Hiker);
+            var pc = w.S.PendingChoice!;
+            Check.Eq("order", pc.Kind); Check.Eq("p1", pc.PlayerId); Check.Seq(new[] { a.InstanceId, b.InstanceId }, pc.Options, "the top TWO cards (two [F] Pokemon), not three");
+            Check.Eq("chooserOnly", pc.Visibility, "the order question is shown to the chooser only");
+            Order(w, "p1", b, a);
+            Check.Seq(new[] { b.InstanceId, a.InstanceId, c.InstanceId }, Top(w.P1, 3), "the two are back in the chosen order, the third untouched");
+            Check.Eq(4 + 4, w.P1.Deck.Count, "no card left the deck");
+            Check.Eq(shuffles, w.Rng.ShuffleCalls, "the deck is not shuffled");
+            Check.True(w.P1.Discard.Any(x => x.InstanceId == card.InstanceId), "the Supporter is discarded");
+            var looked = w.Log("DeckLooked").Single();
+            Check.Eq("p1", (string?)looked.Payload["playerId"]); Check.Eq("p1", (string?)looked.Payload["viewerId"]); Check.Eq(2, (int)looked.Payload["count"]!);
+            Check.Seq(new[] { b.InstanceId, a.InstanceId }, ((IEnumerable<Dictionary<string, string>>)looked.Payload["cards"]!).Select(x => x["instanceId"]), "told in the order the cards now lie, so what a viewer remembers of the top is the real top");
+            Check.False(EventRedaction.Project(looked.Payload, "p2").ContainsKey("cards"), "the opponent does not see the cards");
+        });
+        yield return ("Hiker: three [F] Pokemon, three cards: the player decides all three positions", () =>
+        {
+            CardInstance a = null!, b = null!, c = null!; List<CardInstance> deck = null!;
+            var w = Ready(w => { Real(w, "p1", "t:Brawler", "active"); Real(w, "p1", "t:Brawler", "bench"); Real(w, "p1", "t:Brawler", "bench"); Real(w, "p2", "t:Large", "active"); deck = Stack(w, "p1", "t:Tag1", "t:Tag2", "t:Tag3"); (a, b, c) = (deck[0], deck[1], deck[2]); });
+            Play(w, "p1", Hiker); Check.Eq(3, w.S.PendingChoice!.Options.Count);
+            Order(w, "p1", c, a, b);
+            Check.Seq(new[] { c.InstanceId, a.InstanceId, b.InstanceId }, Top(w.P1, 3));
+        });
+        yield return ("Hiker: with ONE [F] Pokemon there is no order to choose: no question, the top card is shown to the player, the deck is unchanged", () =>
+        {
+            List<CardInstance> deck = null!;
+            var w = Ready(w => { Real(w, "p1", "t:Brawler", "active"); Real(w, "p2", "t:Large", "active"); deck = Stack(w, "p1", "t:Tag1", "t:Tag2"); });
+            Play(w, "p1", Hiker);
+            Check.Eq(null, w.S.PendingChoice); Check.Seq(deck.Select(x => x.InstanceId), Top(w.P1, 2));
+            var looked = w.Log("DeckLooked").Single(); Check.Eq(1, (int)looked.Payload["count"]!);
+            Check.Seq(new[] { deck[0].InstanceId }, ((IEnumerable<Dictionary<string, string>>)looked.Payload["cards"]!).Select(x => x["instanceId"]));
+        });
+        yield return ("Hiker: with NO [F] Pokemon nothing is looked at (no question, no event) and the Supporter is still spent", () =>
+        {
+            var w = Ready(w => { Real(w, "p1", "t:Mystic", "active"); Real(w, "p2", "t:Large", "active"); Stack(w, "p1", "t:Tag1", "t:Tag2"); });
+            var card = Play(w, "p1", Hiker);
+            Check.Eq(null, w.S.PendingChoice); Check.Eq(0, w.Log("DeckLooked").Count()); Check.True(w.P1.Discard.Any(x => x.InstanceId == card.InstanceId));
+        });
+        yield return ("Hiker: more [F] Pokemon than cards in the deck looks at the whole deck, no more", () =>
+        {
+            var w = Ready(w => { Real(w, "p1", "t:Brawler", "active"); for (int i = 0; i < 3; i++) Real(w, "p1", "t:Brawler", "bench"); Real(w, "p2", "t:Large", "active"); Stack(w, "p1", "t:Tag1", "t:Tag2"); });
+            w.P1.Deck.RemoveRange(2, w.P1.Deck.Count - 2); w.Engine.RebaselineInvariants(); // the world added four cards below the two
+            var top = w.P1.Deck.ToList();
+            Play(w, "p1", Hiker);
+            Check.Eq(2, w.S.PendingChoice!.Options.Count, "four [F] Pokemon, a deck of two: two are offered");
+            Order(w, "p1", top[1], top[0]);
+            Check.Eq(null, w.S.PendingChoice, "answering the two completes it"); Check.Seq(new[] { top[1].InstanceId, top[0].InstanceId }, Top(w.P1, 2));
+        });
+
+        // ---- G21 Morty: "For each of your [P] Pokemon in play, look at that many cards from the top of your opponent's deck and put them back in any order."
+        yield return ("Morty: the player counts THEIR [P] Pokemon, orders the top of the OPPONENT's deck, and their own deck is untouched", () =>
+        {
+            CardInstance a = null!, b = null!; List<CardInstance> mine = null!;
+            var w = Ready(w =>
+            {
+                Real(w, "p1", "t:Mystic", "active"); Real(w, "p1", "t:Mystic", "bench"); Real(w, "p1", "t:Brawler", "bench");
+                for (int i = 0; i < 3; i++) Real(w, "p2", "t:Mystic", i == 0 ? "active" : "bench"); // the opponent's own [P] Pokemon do not count
+                mine = Stack(w, "p1", "t:Tag1", "t:Tag2"); var theirs = Stack(w, "p2", "t:Tag3", "t:Large", "t:Large"); (a, b) = (theirs[0], theirs[1]);
+            });
+            var mineBefore = Top(w.P1, 2); int shuffles = w.Rng.ShuffleCalls; Play(w, "p1", Morty);
+            var pc = w.S.PendingChoice!;
+            Check.Eq("p1", pc.PlayerId, "the player who played Morty chooses"); Check.Seq(new[] { a.InstanceId, b.InstanceId }, pc.Options, "two cards (two of THEIR [P] Pokemon), from the opponent's deck"); Check.Eq("chooserOnly", pc.Visibility);
+            Order(w, "p1", b, a);
+            Check.Seq(new[] { b.InstanceId, a.InstanceId }, Top(w.P2, 2), "the opponent's deck is reordered"); Check.Seq(mineBefore, Top(w.P1, 2), "the player's own deck is untouched");
+            Check.Eq(shuffles, w.Rng.ShuffleCalls, "nothing is shuffled");
+        });
+        yield return ("Morty: the opponent is told their deck was looked at and by whom, and NOTHING about which cards or in what order; the player who looked is told the cards", () =>
+        {
+            CardInstance a = null!, b = null!;
+            var w = Ready(w => { Real(w, "p1", "t:Mystic", "active"); Real(w, "p1", "t:Mystic", "bench"); Real(w, "p2", "t:Large", "active"); var t = Stack(w, "p2", "t:Tag1", "t:Tag2", "t:Tag3"); (a, b) = (t[0], t[1]); });
+            Play(w, "p1", Morty); Order(w, "p1", b, a);
+            var looked = w.Log("DeckLooked").Single();
+            Check.Eq("p2", (string?)looked.Payload["playerId"], "it is p2's deck"); Check.Eq("p1", (string?)looked.Payload["viewerId"], "p1 looked"); Check.Eq(2, (int)looked.Payload["count"]!);
+            var forOpponent = EventRedaction.Project(looked.Payload, "p2");
+            Check.Eq("p2", (string?)forOpponent["playerId"], "the opponent still sees that THEIR deck was looked at"); Check.Eq("p1", (string?)forOpponent["viewerId"], "and by whom"); Check.False(forOpponent.ContainsKey("cards"), "but not which cards, so not their order either");
+            var forActor = EventRedaction.Project(looked.Payload, "p1");
+            Check.Seq(new[] { b.InstanceId, a.InstanceId }, ((IEnumerable<Dictionary<string, string>>)forActor["cards"]!).Select(x => x["instanceId"]), "the player who looked sees the cards in the order they were put back");
+        });
+        yield return ("Morty: with ONE [P] Pokemon the player is only shown the opponent's top card (no order to choose); with none, nothing happens", () =>
+        {
+            CardInstance top = null!;
+            var w = Ready(w => { Real(w, "p1", "t:Mystic", "active"); Real(w, "p2", "t:Mystic", "active"); Real(w, "p2", "t:Mystic", "bench"); top = Stack(w, "p2", "t:Tag1", "t:Tag2")[0]; });
+            Play(w, "p1", Morty);
+            Check.Eq(null, w.S.PendingChoice); var looked = w.Log("DeckLooked").Single(); Check.Eq("p2", (string?)looked.Payload["playerId"]);
+            Check.Seq(new[] { top.InstanceId }, ((IEnumerable<Dictionary<string, string>>)looked.Payload["cards"]!).Select(x => x["instanceId"]));
+            var w0 = Ready(w => { Real(w, "p1", "t:Brawler", "active"); Real(w, "p2", "t:Mystic", "active"); Stack(w, "p2", "t:Tag1", "t:Tag2"); });
+            Play(w0, "p1", Morty); Check.Eq(0, w0.Log("DeckLooked").Count(), "none of THEIR [P] Pokemon in play: nobody looks");
+        });
+        yield return ("ArrangeDeckTop: refused at load with both `count` and `per`, with a count of 0, and with a target that is not a player keyword", () =>
+        {
+            string Card(string body) => $$"""{ "setId": "x", "setVersion": 1, "cards": [ { "id": "X-1", "name": "T", "cardType": "trainer", "trainer": { "kind": "supporter", "effects": [ { "type": "ArrangeDeckTop", {{body}} } ], "text": {} } } ] }""";
+            void Load(string body) { var p = Path.GetTempFileName(); File.WriteAllText(p, Card(body)); try { new CardDatabase().LoadSetFile(p); } finally { File.Delete(p); } }
+            const string Per = "\"per\": { \"subject\": \"player\", \"count\": \"boardSize\" }";
+            Load("\"count\": 3"); Load(Per); Load("\"target\": \"allOpponent\", " + Per); Load("\"target\": \"self\", \"count\": 2");
+            Check.Throws<InvalidDataException>(() => Load("\"count\": 3, " + Per));
+            Check.Throws<InvalidDataException>(() => Load("\"count\": 0"));
+            Check.Throws<InvalidDataException>(() => Load("\"target\": \"activeOpponent\", \"count\": 2"));
+            Check.Throws<InvalidDataException>(() => Load("\"target\": { \"query\": { \"entity\": \"pokemon\", \"zone\": { \"location\": \"bench\" }, \"owner\": \"opponent\" }, \"selection\": { \"cardinality\": { \"mode\": \"exactly\", \"value\": 1 } } }, \"count\": 2"));
         });
     }
 }

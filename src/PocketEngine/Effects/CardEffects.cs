@@ -477,29 +477,38 @@ internal static class CardEffects
     // --- Ordering ---
 
     /// <summary>
-    /// Looks at the top `Count` cards of the acting player's own deck and lets
-    /// them put those cards back in any order (top to bottom). The first
-    /// effect primitive to exercise PendingChoice's "order" kind - a
-    /// permutation of ALL the offered cards, not a pick-N subset. Auto-resolves
-    /// with no pause when Count is 0 or 1 (there's no ordering decision to make).
+    /// "Look at the top N cards of your deck and put them back in any order" (Hiker), and of the OPPONENT's deck (Morty). `target` names whose deck ("self", the default, or
+    /// "allOpponent"); the player the effect belongs to always looks and always chooses. N is `count` (a plain number) or `per` (a measure: "for each of your [F] Pokemon in play, look at
+    /// that many cards"), capped at the deck's size. 0 cards: nothing happens, nobody looks. 1 card: nothing to order, the player is only shown it. 2 or more: the order is chosen
+    /// (the legacy `order` choice, shown to the chooser only). Whoever looked is told which cards in `DeckLooked`, sent AFTER the cards are back in their final order, so what the viewer
+    /// remembers of that deck is its real top; the deck's owner (when it is the opponent's) gets the same event with the cards redacted - they know their deck was looked at, and
+    /// nothing else (EventRedaction). The deck is not shuffled.
     /// </summary>
     public static EffectResult ArrangeDeckTop(ResolutionContext ctx, EffectData effect)
     {
-        var player = ctx.State.Player(ctx.ActingPlayerId);
-        int count = Math.Min(effect.Count ?? 1, player.Deck.Count);
-        if (count <= 1) return EffectResult.ForCount(count); // 0 or 1 card - nothing meaningful to arrange
+        var owner = ResolvePlayerTarget(ctx, effect.Target, "self");
+        int wanted = effect.Per != null ? ResolveCount(ctx, effect.Per) : effect.Count ?? 1;
+        int count = Math.Min(Math.Max(0, wanted), owner.Deck.Count);
+        if (count == 0) return EffectResult.ForCount(0); // no cards to look at
 
-        var topIds = player.Deck.Take(count).Select(c => c.InstanceId).ToList();
+        var top = owner.Deck.Take(count).ToList();
+        var topIds = top.Select(c => c.InstanceId).ToList();
+        if (count == 1)
+        {
+            ctx.Events.Emit(DeckLooked.Of(owner.PlayerId, ctx.ActingPlayerId, InformationEffects.Describe(top), 0, 0)); // one card: shown, with no order to choose
+            return EffectResult.ForCount(1);
+        }
 
         var offered = ctx.ChoiceConsumed.Value ? ChoiceData.Empty : ctx.Choice;
         if (offered.InstanceIds is { } order && order.Count == count && new HashSet<string>(order).SetEquals(topIds))
         {
             ctx.ChoiceConsumed.Value = true;
-            ApplyDeckOrder(player, order);
+            ApplyDeckOrder(owner, order);
+            ctx.Events.Emit(DeckLooked.Of(owner.PlayerId, ctx.ActingPlayerId, InformationEffects.Describe(owner.Deck.Take(count)), 0, 0));
             return EffectResult.ForCount(count);
         }
 
-        var pending = LegacyDeckChoice(ctx, "order", topIds, 0, 0, $"Arrange the top {count} cards of your deck");
+        var pending = LegacyDeckChoice(ctx, "order", topIds, 0, 0, owner.PlayerId == ctx.ActingPlayerId ? $"Arrange the top {count} cards of your deck" : $"Arrange the top {count} cards of your opponent's deck");
         return EffectResult.Pause(pending);
     }
 

@@ -45,7 +45,7 @@ public static class EffectFields
         ["CopyAttack"] = new[] { "copyFrom", "onUnpayable", "requireCost" },
         ["CopySupporter"] = new[] { "source" },
         ["PutOnBench"] = new[] { "target" },
-        ["ArrangeDeckTop"] = new[] { "count" },
+        ["ArrangeDeckTop"] = new[] { "count", "per", "target" },
         ["Devolve"] = new[] { "target" },
         ["RevealHand"] = new[] { "target", "filter", "public" },
         ["RevealDeck"] = new[] { "target", "filter", "public" },

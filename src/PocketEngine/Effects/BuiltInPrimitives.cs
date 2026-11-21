@@ -346,7 +346,14 @@ internal static class BuiltInPrimitives
             Type = "PutOnBench", Produces = ResultKinds.Targets | ResultKinds.Count, Execute = CardEffects.PutOnBench, MayPause = true, CanResolve = PokemonEffects.PutOnBenchCanResolve,
             Validate = (e, path, errors) => { if (e.Target?.Spec is not QueryTarget { Query.Entity: "card" }) errors.Add($"{path}: PutOnBench needs a canonical `target`: a `card` query (e.g. over a discard pile)"); },
         };
-        yield return Plain("ArrangeDeckTop", CardEffects.ArrangeDeckTop, mayPause: true, asks: _ => true, produces: ResultKinds.Count);
+        yield return Plain("ArrangeDeckTop", CardEffects.ArrangeDeckTop, (e, path, errors) =>
+        {
+            if (e.Count != null && e.Per != null) errors.Add($"{path}: ArrangeDeckTop takes a `count` (a number) or a `per` (a measure), not both");
+            if (e.Count is < 1) errors.Add($"{path}: ArrangeDeckTop `count` is at least 1");
+            // Whose deck: a player keyword. A Pokemon query would name no deck.
+            if (e.Target != null && e.Target.Keyword is not ("self" or "allOpponent"))
+                errors.Add($"{path}: ArrangeDeckTop `target` is a player keyword: 'self' (default) or 'allOpponent' - whose deck is looked at");
+        }, mayPause: true, asks: _ => true, produces: ResultKinds.Count);
 
         yield return new EffectPrimitive
         {

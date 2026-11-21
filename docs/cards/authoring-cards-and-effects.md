@@ -144,7 +144,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | Primitive | Fields it reads (besides `type`, `id`, `condition`) |
 |---|---|
 | `ApplyStatus` | `target`, `status`, `statuses`, `pick`, `recoveryCoins`, `chance` |
-| `ArrangeDeckTop` | `count` |
+| `ArrangeDeckTop` | `count`, `per`, `target` |
 | `AttachEnergy` | `amount`, `target`, `energyType`, `source`, `filter`, `distribution`, `pool`, `differentTypes`, `perRecipient` |
 | `AttachTool` | `target` |
 | `ChangeEnergyType` | `target` |

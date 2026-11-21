@@ -8751,6 +8751,14 @@
       "subtype": "Supporter",
       "card_text": "During your opponent's next turn, all of your Steelix and Skarmory ex take −50 damage from attacks from your opponent's Pokémon."
     },
+    "a4-161": {
+      "id": "a4-161",
+      "name": "Hiker",
+      "set_code": "a4",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "For each of your [ F ] Pokémon in play, look at that many cards from the top of your deck and put them back in any order."
+    },
     "a4a-006": {
       "id": "a4a-006",
       "name": "Celebi",
@@ -8830,6 +8838,14 @@
       "type": "Trainer",
       "subtype": "Supporter",
       "card_text": "Look at the top 4 cards of your deck. Put all Pokémon Tool cards you find there into your hand. Shuffle the other cards back into your deck."
+    },
+    "a4a-071": {
+      "id": "a4a-071",
+      "name": "Morty",
+      "set_code": "a4a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "For each of your [ P ] Pokémon in play, look at that many cards from the top of your opponent's deck and put them back in any order."
     },
     "b1-109": {
       "id": "b1-109",
