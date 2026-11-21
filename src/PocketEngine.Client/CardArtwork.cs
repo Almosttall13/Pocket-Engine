@@ -4,20 +4,26 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using PocketEngine.Util;
 
 namespace PocketEngine.Client;
 
 internal interface ICardArtwork : IDisposable
 {
     string? Credit(string artworkKey);
-    Task<Bitmap?> LoadAsync(string artworkKey, Size bounds, CancellationToken cancellation);
-    Task<Bitmap?> LoadStatusAsync(string status, CancellationToken cancellation);
+    Task<OwnedArtwork?> LoadAsync(string artworkKey, Size bounds, CancellationToken cancellation);
+    Task<OwnedArtwork?> LoadStatusAsync(string status, CancellationToken cancellation);
 }
 
 /// <summary>Decodes requested PNGs off the UI thread and returns caller-owned bitmaps.</summary>
 internal sealed class LocalCardArtwork : ICardArtwork
 {
     internal const long DecodedCacheLimit = 16 * 1024 * 1024;
+    private readonly ArtworkMemory _memory = new();
+    internal OperationMetrics? Metrics { get => _memory.Metrics; set => _memory.Metrics = value; }
+    internal ArtworkMemorySnapshot MemoryUsage => _memory.Snapshot;
+    internal Action? DecodeReservedForTest { get; set; }
+    internal Action? BeforeCloneForTest { get; set; }
     private const int SourcePixelLimit = 4_000_000;
     private readonly string _root;
     private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
@@ -67,14 +73,19 @@ internal sealed class LocalCardArtwork : ICardArtwork
         get { lock (_cacheLock) return (_cacheBytes, _cache.Count); }
     }
 
-    public async Task<Bitmap?> LoadAsync(string artworkKey, Size bounds, CancellationToken cancellation)
+    public async Task<OwnedArtwork?> LoadAsync(string artworkKey, Size bounds, CancellationToken cancellation)
     {
-        if (_entries.TryGetValue(artworkKey, out var entry) &&
-            await LoadPathAsync(entry.Path, bounds, cancellation).ConfigureAwait(false) is { } image) return image;
-        return await LoadPathAsync("assets/asset-missing.png", bounds, cancellation).ConfigureAwait(false);
+        _memory.Change(requests: 1);
+        try
+        {
+            if (_entries.TryGetValue(artworkKey, out var entry) &&
+                await LoadPathAsync(entry.Path, bounds, cancellation).ConfigureAwait(false) is { } image) return image;
+            return await LoadPathAsync("assets/asset-missing.png", bounds, cancellation).ConfigureAwait(false);
+        }
+        finally { _memory.Change(requests: -1); }
     }
 
-    public Task<Bitmap?> LoadStatusAsync(string status, CancellationToken cancellation)
+    public async Task<OwnedArtwork?> LoadStatusAsync(string status, CancellationToken cancellation)
     {
         string? icon = status.ToLowerInvariant() switch
         {
@@ -85,13 +96,21 @@ internal sealed class LocalCardArtwork : ICardArtwork
             "asleep" => "sleep",
             _ => null,
         };
-        return icon == null ? Task.FromResult<Bitmap?>(null)
-            : LoadPathAsync($"assets/asset-status-{icon}.png", new Size(22, 22), cancellation);
+        if (icon == null) return null;
+        _memory.Change(requests: 1);
+        try { return await LoadPathAsync($"assets/asset-status-{icon}.png", new Size(22, 22), cancellation).ConfigureAwait(false); }
+        finally { _memory.Change(requests: -1); }
     }
 
-    private async Task<Bitmap?> LoadPathAsync(string relative, Size bounds, CancellationToken cancellation)
+    private async Task<OwnedArtwork?> LoadPathAsync(string relative, Size bounds, CancellationToken cancellation)
     {
-        await _decoder.WaitAsync(cancellation).ConfigureAwait(false);
+        _memory.Change(queued: 1);
+        try
+        {
+            using (Metrics?.Measure("artwork.queue_wait") ?? default)
+                await _decoder.WaitAsync(cancellation).ConfigureAwait(false);
+        }
+        finally { _memory.Change(queued: -1); }
         try
         {
             return await Task.Run(() => Load(relative, bounds, cancellation), cancellation).ConfigureAwait(false);
@@ -99,49 +118,89 @@ internal sealed class LocalCardArtwork : ICardArtwork
         finally { _decoder.Release(); }
     }
 
-    private Bitmap? Load(string relative, Size bounds, CancellationToken cancellation)
+    private OwnedArtwork? Load(string relative, Size bounds, CancellationToken cancellation)
     {
         cancellation.ThrowIfCancellationRequested();
         lock (_cacheLock)
         {
+            using var lookup = Metrics?.Measure("artwork.lookup") ?? default;
             if (_disposed) return null;
             for (var node = _cache.First; node != null; node = node.Next)
             {
                 if (node.Value.Path != relative || node.Value.Bounds != bounds) continue;
                 _cache.Remove(node);
                 _cache.AddFirst(node);
-                return (Bitmap)node.Value.Image.Clone();
+                return CloneOwned(node.Value.Image, node.Value.Bytes);
             }
         }
 
         var bitmap = Decode(Path.Combine(_root, relative), bounds);
         if (bitmap == null) return null;
-        lock (_cacheLock)
+        long bytes = (long)bitmap.Width * bitmap.Height * 4;
+        bool consumed = false;
+        try
         {
-            if (_disposed || cancellation.IsCancellationRequested)
+            lock (_cacheLock)
             {
-                bitmap.Dispose();
-                return null;
+                if (_disposed || cancellation.IsCancellationRequested) return null;
+                var entry = new Cached(relative, bounds, bitmap);
+                if (bytes > DecodedCacheLimit)
+                {
+                    var owned = Own(bitmap, bytes);
+                    _memory.Change(caller: bytes, flight: -bytes, images: 1);
+                    consumed = true;
+                    return owned;
+                }
+                // Evict before allocating a caller copy, reducing the transient clone peak.
+                while (_cacheBytes + bytes > DecodedCacheLimit && _cache.Last is { } tail)
+                {
+                    long evictedBytes = tail.Value.Bytes;
+                    _cacheBytes -= evictedBytes;
+                    tail.Value.Image.Dispose();
+                    _cache.RemoveLast();
+                    _memory.Change(cache: -evictedBytes, entries: -1, evictions: 1);
+                }
+                var copy = CloneOwned(bitmap, bytes);
+                try { _cache.AddFirst(entry); }
+                catch { copy.Dispose(); throw; }
+                _cacheBytes += bytes;
+                _memory.Change(cache: bytes, flight: -bytes, entries: 1);
+                consumed = true;
+                return copy;
             }
-            var entry = new Cached(relative, bounds, bitmap);
-            if (entry.Bytes > DecodedCacheLimit) return bitmap;
-            Bitmap copy;
-            try { copy = (Bitmap)bitmap.Clone(); }
-            catch { bitmap.Dispose(); throw; }
-            while (_cacheBytes + entry.Bytes > DecodedCacheLimit && _cache.Last is { } tail)
-            {
-                _cacheBytes -= tail.Value.Bytes;
-                tail.Value.Image.Dispose();
-                _cache.RemoveLast();
-            }
-            _cache.AddFirst(entry);
-            _cacheBytes += entry.Bytes;
-            return copy;
+        }
+        finally
+        {
+            if (!consumed) { bitmap.Dispose(); _memory.Change(flight: -bytes); }
         }
     }
 
-    private static Bitmap? Decode(string path, Size bounds)
+    private OwnedArtwork Own(Bitmap bitmap, long bytes)
     {
+        var memory = _memory; // a live caller handle retains the small ledger, not the provider/cache
+        return new OwnedArtwork(bitmap, () => memory.Change(caller: -bytes, images: -1));
+    }
+
+    private OwnedArtwork CloneOwned(Bitmap source, long bytes)
+    {
+        _memory.Change(flight: bytes);
+        bool transferred = false;
+        Bitmap? copy = null;
+        try
+        {
+            BeforeCloneForTest?.Invoke();
+            copy = (Bitmap)source.Clone();
+            var result = Own(copy, bytes);
+            _memory.Change(caller: bytes, flight: -bytes, images: 1);
+            transferred = true;
+            return result;
+        }
+        finally { if (!transferred) { copy?.Dispose(); _memory.Change(flight: -bytes); } }
+    }
+
+    private Bitmap? Decode(string path, Size bounds)
+    {
+        using var timing = Metrics?.Measure("artwork.decode") ?? default;
         try
         {
             using var file = File.OpenRead(path);
@@ -153,17 +212,34 @@ internal sealed class LocalCardArtwork : ICardArtwork
             int height = BinaryPrimitives.ReadInt32BigEndian(header[20..24]);
             if (width <= 0 || height <= 0 || (long)width * height > SourcePixelLimit) return null;
             file.Position = 0;
-            using var source = Image.FromStream(file, useEmbeddedColorManagement: false, validateImageData: true);
             double scale = Math.Min(1, Math.Min((double)bounds.Width / width, (double)bounds.Height / height));
-            var result = new Bitmap(Math.Max(1, (int)(width * scale)), Math.Max(1, (int)(height * scale)), PixelFormat.Format32bppPArgb);
+            int targetWidth = Math.Max(1, (int)(width * scale)), targetHeight = Math.Max(1, (int)(height * scale));
+            // PNG can contain up to 16-bit RGBA. Reserve eight bytes per source pixel before native decode;
+            // returned/cache images use known 32bpp PArgb. Codec scratch/palettes/graphics objects remain outside pixel accounting.
+            long sourceBytes = (long)width * height * 8;
+            long destinationBytes = (long)targetWidth * targetHeight * 4;
+            _memory.Change(flight: sourceBytes + destinationBytes, decodes: 1);
+            Metrics?.Record("artwork.decode_estimated_pixel_bytes", sourceBytes + destinationBytes, MetricUnit.Bytes);
+            Bitmap? result = null;
+            bool returned = false;
             try
             {
-                using var graphics = Graphics.FromImage(result);
-                graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                graphics.DrawImage(source, 0, 0, result.Width, result.Height);
+                DecodeReservedForTest?.Invoke();
+                using (var source = Image.FromStream(file, useEmbeddedColorManagement: false, validateImageData: true))
+                {
+                    result = new Bitmap(targetWidth, targetHeight, PixelFormat.Format32bppPArgb);
+                    using var graphics = Graphics.FromImage(result);
+                    graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    graphics.DrawImage(source, 0, 0, result.Width, result.Height);
+                }
+                returned = true;
                 return result;
             }
-            catch { result.Dispose(); throw; }
+            finally
+            {
+                if (!returned) result?.Dispose();
+                _memory.Change(flight: -sourceBytes - (returned ? 0 : destinationBytes), decodes: -1);
+            }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or ExternalException or OutOfMemoryException)
         {
@@ -178,6 +254,7 @@ internal sealed class LocalCardArtwork : ICardArtwork
         {
             _disposed = true;
             foreach (var entry in _cache) entry.Image.Dispose();
+            _memory.Change(cache: -_cacheBytes, entries: -_cache.Count);
             _cache.Clear();
             _cacheBytes = 0;
         }

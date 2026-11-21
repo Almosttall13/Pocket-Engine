@@ -618,7 +618,7 @@ public static class ComposableEffectTests
         });
 
         // ======================================================================== the worked examples in docs/examples
-        string ExamplePath() => Path.Combine(World.RepoRoot(), "docs", "examples", "composed-effects.json");
+        string ExamplePath() => Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "composed-effects.json");
 
         World ExampleTable() => new(db => db.LoadSetFile(ExamplePath()));
 

@@ -88,7 +88,7 @@ internal static partial class MatchWindowChecks
         finally { Directory.Delete(root, recursive: true); }
     }
 
-    private static void CheckFullArtwork(MatchForm form, Size? expectedSize)
+    private static void CheckFullArtwork(MatchForm form, Size? expectedSize, Action<Form>? inspectDialog = null)
     {
         Find<CheckBox>(form, "ShowInspector").Checked = true;
         Exception? failure = null;
@@ -105,6 +105,7 @@ internal static partial class MatchWindowChecks
                 WaitFor(() => full.Image != null, "the enlarged card art");
                 if (expectedSize is { } size)
                     Require(full.Image!.Size == size, "the full art view retains the source resolution");
+                inspectDialog?.Invoke(dialog);
                 shown = true;
             }
             catch (Exception error) { failure = error; }
@@ -157,18 +158,18 @@ internal static partial class MatchWindowChecks
 
     private sealed class DelayedPreview : ICardArtwork
     {
-        private readonly TaskCompletionSource<Bitmap?> _first = new();
+        private readonly TaskCompletionSource<OwnedArtwork?> _first = new();
         private bool _started;
         public bool Pending => _started && !_first.Task.IsCompleted;
         public CancellationToken FirstToken { get; private set; }
 
         public string? Credit(string artworkKey) => null;
-        public Task<Bitmap?> LoadStatusAsync(string status, CancellationToken cancellation) => Task.FromResult<Bitmap?>(null);
+        public Task<OwnedArtwork?> LoadStatusAsync(string status, CancellationToken cancellation) => Task.FromResult<OwnedArtwork?>(null);
 
-        public Task<Bitmap?> LoadAsync(string artworkKey, Size bounds, CancellationToken cancellation)
+        public Task<OwnedArtwork?> LoadAsync(string artworkKey, Size bounds, CancellationToken cancellation)
         {
-            if (bounds != new Size(96, 136)) return Task.FromResult<Bitmap?>(null);
-            if (_started) return Task.FromResult<Bitmap?>(new Bitmap(30, 20));
+            if (bounds != new Size(96, 136)) return Task.FromResult<OwnedArtwork?>(null);
+            if (_started) return Task.FromResult<OwnedArtwork?>(new OwnedArtwork(new Bitmap(30, 20)));
             _started = true;
             FirstToken = cancellation;
             return _first.Task;
@@ -177,7 +178,7 @@ internal static partial class MatchWindowChecks
         public void Release()
         {
             if (!Pending) return;
-            var obsolete = new Bitmap(12, 8);
+            var obsolete = new OwnedArtwork(new Bitmap(12, 8));
             if (!_first.TrySetResult(obsolete)) obsolete.Dispose();
         }
 

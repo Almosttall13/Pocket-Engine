@@ -1,0 +1,79 @@
+# 5. Presentation and Localization Contract
+
+**Status:** Approved working baseline, 2026-11-17; D3 `es`/English fallback, C1 focus and language-independent engine/protocol direction accepted 2026-11-18
+**Owner:** Application/client team
+**Replaces:** Platform-neutral presentation, Localization (second draft)
+**Related:** Application architecture (1), Offers (2), Session (3), Image ownership (6)
+
+## 1. Purpose
+
+Define what a viewer may see and how it is described: platform-neutral models, hidden-information safety, semantic values, and the path to localized text. Localization is staged because only the first stage is cheap and irreversible; the rest depends on a product decision.
+
+## 2. Where the code is today
+
+- Presentation records live in `PocketEngine.App.Presentation` and expose engine types: `ChoiceKind`, `GameStatus`, `DistributeCardinality`, and `ChoiceResponse` inside `AnswerChoiceIntent`.
+- Energy types and status conditions are strings from `ToString()`.
+- Player-facing text (`MatchText`, `BattlefieldProjector`, history rows, about 19 accessible names, button text) is English literals.
+- The viewer-safety check is a runtime guard (`RequireViewer`) rather than a structural property.
+- Card data already carries Spanish text through `LocalizedText`. Engine prompts and option labels in effect data are English literals.
+
+## 3. Principles
+
+**PRS-1 [next P1b]** Presentation types live in `PocketEngine.Presentation` (APP-2), so engine and platform types cannot appear in them.
+**PRS-2 [now]** Projection is viewer-specific at the source. Hidden identity is excluded when the model is built; controls do not hide it afterwards. `BattlefieldProjector.RequireViewer` already rejects unredacted input; keep that guard.
+**PRS-3 [now]** Models are immutable records, deterministic for the same snapshot and viewer, and never mutate state or consume randomness.
+**PRS-4 [next P3]** Presentation never decides legality (today the projector computes Tool targets, T2, and view code filters offers by drop zone; both close in Phase 3). Valid-target highlighting is derived by correlating current offers or the choice spec with visible entity IDs.
+**PRS-5 [next P5]** Developer inspection is a separate capability and model, off by default, visibly marked, and not reachable by toggling a player-facing property.
+**PRS-6 [now]** Unknown information is an explicit unknown/anonymous state with only the count or shape the rules allow.
+
+## 4. Typed semantic values
+
+**PRS-7 [next P1b]** Replace strings with presentation-owned types: `EnergyType`, `StatusCondition`, `ActionRole` (attack, retreat, attach, play, end turn…), `ChoiceKindView`, `TurnPhaseView`, `WinReason`. Flags like `IsRetreat`, `IsAttack`, `PlaysToTrainerZone` become one `ActionRole`.
+**PRS-8 [next P1b]** Presentation defines its own response and intent shapes (`ChoiceAnswer`, intents carrying IDs). The App maps them to engine `ChoiceResponse` and actions. Engine types stop at the App boundary.
+
+## 5. Text: three stages
+
+| Stage | Content | When |
+|---|---|---|
+| **L0** | Typed values (PRS-7). App-authored text (history rows, refusal text, action labels, announcements) is a `MessageRef(key, typed args)` rendered by a single English resolver. Culture is an explicit input. | Phase 1b onward; cheap, do now |
+| **L1** | Message catalogs per domain, catalog validation (duplicate keys, placeholders), English fallback and missing-key reporting | Plumbing accepted by D3 on 2026-11-17; Phase 4, independent of translation completeness |
+| **L2** | Pseudo-localization/layout validation, plural/select rules and incremental translated content | Validate layout in Phase 4 independently of translation completeness. `es` C1 content is delegated to another team; `ja`, `it`, `de` content reviewed after the first Spanish C1 batch. Regional variants are excluded |
+
+**PRS-9 [next P1b, L0]** App-authored player-facing text is produced through `MessageRef` and one resolver. No sentence is built by concatenating fragments, and display strings are never parsed, compared or used as keys.
+**PRS-10 [now]** Display text is never part of identity: not in event IDs, action IDs, tokens, saves or recordings.
+**PRS-11 [next P4]** Localization plumbing supports incremental catalogs, explicit culture, validated templates, missing-key reporting and English fallback for unavailable translations. Card names and rules text come from the content catalog; app narration and platform chrome use their respective text domains. Existing English-only engine prompts remain usable as fallback. Broad migration of engine prompts/options to localizable keys requires separately specified data batches; full language or card-set coverage does not block the plumbing or the polish milestone. Exact locales and translation order remain content decisions under D3.
+
+Five text domains and owners (unchanged from the earlier draft): card data text (content catalog); engine prompts and option labels (engine data plus catalog); game narration and action labels (application catalog); platform chrome (Windows resources); diagnostics (culture-invariant, English acceptable).
+
+D3's initial selection is app-wide `en`/`es`, using a supported system language or English initially. Regional OS cultures may map to the base language; no regional catalog/override is included. Missing Spanish entries resolve to required English templates. Initial engine prompt/option migration covers the released C1 content batch and shared dependencies; other prompts keep their English fallback.
+
+Localization is principally client presentation: App resolves semantic IDs/keys and typed arguments to viewer-safe local text. Engine gameplay and future gameplay protocol messages remain independent of selected language; two players' differing selections do not affect state, RNG, legality, action IDs, tokens or recordings. Engine may retain English diagnostic/legacy fallback text during migration, but does not render according to a player's selected culture. Semantic engine prompt data must not introduce a dependency on Presentation. Canonical names still used by rules are not translated in place; display text and gameplay identity are separated under D4. Future networking is not authorized by this boundary statement.
+
+The user explicitly deferred the small legacy A1 Spanish audit and delegated C1 Spanish coverage on 2026-11-18. Content inventory and named translation/glossary review occur at C1 integration; they do not block P0 or catalog/resolver plumbing. English fill-ins receive no completed-Spanish-coverage credit.
+
+## 6. Events, history, announcements
+
+**PRS-12 [next P1b]** `PresentedEvent` has a stable identity (the engine event sequence within the session), a `MessageRef`, a category and severity, and the revision it appeared in.
+**PRS-13 [next P5]** Announcement intent is separate from history. Opponent turns are summarized, not narrated action by action, unless the player asks. Delivery to Windows UI Automation is a client adapter.
+**PRS-14 [now]** History is explanatory; current state comes from the snapshot.
+
+## 7. Hidden information across surfaces
+
+**PRS-15 [now]** Hidden identity, deck order, private hand contents and unrevealed choices appear on no player-facing surface: controls, accessible names and descriptions, tooltips, history, announcements, clipboard, export, player-visible diagnostics.
+**PRS-16 [now]** Hot-seat hand-off clears the previous viewer's presentation, inspector, previews and pending image completions **before** the next viewer's private state is rendered.
+
+## 8. Serialization
+
+Presentation models are serializable for tests and diagnostics. That is not a save format. If presentation is ever persisted it needs its own version and redaction policy **[gated]**.
+
+## 9. Projection failure
+
+**PRS-17 [next P2a]** A failure returns a typed projection failure with correlation data and publishes nothing partial (SES-18).
+
+## 10. Required tests
+
+Leakage tests across every player-facing surface including accessible names and clipboard. Same snapshot and viewer give equal presentation. `PocketEngine.Presentation` has no engine or Windows reference (project-reference check). Hand-off clears prior data. L0: every `MessageRef` key has an English template and arguments match; culture change leaves state, tokens and recordings unchanged. P4 verifies catalogs, English fallback and pseudo-localized layout independently of translation completeness; translation-specific checks follow the relevant content batch.
+
+## 11. Open items
+
+Presentation model granularity beyond the examples (avoid one DTO per engine class). The L0 resolver lives in App, because history, refusal and announcement semantics must be consistent across clients and testable without a window; rendered language may differ per client. Windows chrome stays in client resources. C1's exact card inventory, glossary and individual reviewer remain content-integration tasks; later language batch order is deferred until the first Spanish C1 review. Whether artwork varies by language remains D15, deferred.

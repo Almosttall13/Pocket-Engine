@@ -130,7 +130,8 @@ internal sealed class KnockoutResolver : IDamageSink
     {
         var player = State.Player(playerId);
         // What the Knockout is worth is settled while the Pokemon is still in play, so that it (Dusknoir) and the Pokemon that Knocked it Out (Iris) can answer.
-        int? settledWorth = awardPointToOpponent && player.AllBoardPokemon().Any(p => p.InstanceId == instanceId) ? SettleKnockoutPoints(playerId, instanceId, killedByInstanceId) : null;
+        bool toHand = false;
+        int? settledWorth = awardPointToOpponent && player.AllBoardPokemon().Any(p => p.InstanceId == instanceId) ? SettleKnockoutPoints(playerId, instanceId, killedByInstanceId, out toHand) : null;
         bool wasActive = player.Active?.InstanceId == instanceId;
         int benchIdx = player.Bench.FindIndex(c => c.InstanceId == instanceId);
 
@@ -160,11 +161,15 @@ internal sealed class KnockoutResolver : IDamageSink
         while (instance.AttachedTools.Count > 0) player.Discard.Add(instance.DetachTool()); // a Tool goes to the discard pile with its Pokemon, as the same card
         // An evolved Pokemon goes to the discard pile as the separate cards it is made of (a Charmander and a Charmeleon, not one "Charmeleon" with a Charmander
         // inside): an effect that looks for a Basic in the discard pile (Pokemon Flute) must find the Charmander, and the discard pile's size counts both.
-        player.Discard.AddRange(SplitStack(instance, playerId));
+        var stack = SplitStack(instance, playerId);
+        // "Put it into your hand instead of the discard pile" (Rescue Scarf): the whole stack goes to the hand if it ALL fits under the hand limit; a Pokemon that cannot come back whole is discarded like any other Knocked Out Pokemon.
+        bool toHandNow = toHand && player.HandRoom(_ruleset.HandLimit) >= stack.Count;
+        if (toHandNow) player.AddToHand(stack, _ruleset.HandLimit); else player.Discard.AddRange(stack);
         int worth = settledWorth ?? _cardDB.Get(instance.DefinitionKey).InPlayPokemon?.KnockoutPoints ?? _ruleset.Win.PointsPerKnockout; // what the card says it is worth, else the ruleset's (after any Reaction changed it)
         _events.Emit(awardPointToOpponent
             ? new PokemonKnockedOut(PlayerId: playerId, InstanceId: instanceId, DefinitionKey: instance.DefinitionKey)
             : new PokemonDiscarded(PlayerId: playerId, InstanceId: instanceId, DefinitionKey: instance.DefinitionKey));
+        if (toHandNow) _events.Emit(new KnockedOutToHand(PlayerId: playerId, InstanceId: instanceId, CardIds: stack.Select(c => c.InstanceId).ToList()));
 
         if (awardPointToOpponent)
         {
@@ -290,7 +295,7 @@ internal sealed class KnockoutResolver : IDamageSink
     /// What a Knockout is worth, after the Reactions to it: `knockedOut` for the Pokemon that was Knocked Out (Dusknoir: "your opponent can't get any points for it") and, when an attack's damage did
     /// it, `knockedOutOpponent` for the Pokemon that attacked (Iris: one more point). Both run while the Knocked Out Pokemon is still in play.
     /// </summary>
-    private int SettleKnockoutPoints(string playerId, string instanceId, string? killedByInstanceId)
+    private int SettleKnockoutPoints(string playerId, string instanceId, string? killedByInstanceId, out bool toHand)
     {
         var instance = State.Player(playerId).AllBoardPokemon().First(p => p.InstanceId == instanceId);
         int baseWorth = _cardDB.Get(instance.DefinitionKey).InPlayPokemon?.KnockoutPoints ?? _ruleset.Win.PointsPerKnockout;
@@ -298,6 +303,7 @@ internal sealed class KnockoutResolver : IDamageSink
         var read = _contexts.Read(State, playerId, instanceId);
         Reactions.Fire(read, new ReactionEvent(ReactionEvents.KnockedOut, instanceId, killedByInstanceId, 0, KnockedOut: true, Edit: edit));
         if (killedByInstanceId != null) Reactions.Fire(read, new ReactionEvent(ReactionEvents.KnockedOutOpponent, killedByInstanceId, instanceId, 0, KnockedOut: true, Edit: edit));
+        toHand = edit.ToHand;
         int worth = edit.NoPoints ? 0 : Math.Max(0, baseWorth + edit.PointsDelta);
         if (worth != baseWorth) _events.Emit(new KnockoutPointsChanged(PlayerId: playerId, InstanceId: instanceId, Before: baseWorth, After: worth));
         return worth;

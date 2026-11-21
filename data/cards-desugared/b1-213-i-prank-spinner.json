@@ -1,0 +1,37 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-213",
+      "name": "Prank Spinner",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "ShuffleIntoDeck",
+            "public": true,
+            "target": {
+              "query": {
+                "entity": "card",
+                "zone": {
+                  "location": "hand"
+                },
+                "owner": "any"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "random"
+              }
+            }
+          }
+        ],
+        "text": "A card from among both player's hands is chosen at random, revealed to the other player, and shuffled into its owner's deck."
+      }
+    }
+  ]
+}

@@ -25,6 +25,8 @@ public static class NonInterferenceTests
         ["event seen by the actor: HandRevealed"] = "the point of Hand Scope / Psy Report: the acting player is shown the opponent's hand",
         ["event seen by the actor: DeckRevealed"] = "the point of Looker: both players are shown which Supporters are in the opponent's deck",
         ["event seen by the actor: TargetsSelected"] = "Alolan Meowth's Meddle: the random Tool card taken from the opponent's hand is discarded face up, so which card it was (or that there was none) is shown to the actor. The view after the action is not excused separately: an explained event skips that check, so the discard pile shown is covered by this entry too. NOTE: keyed by event type, so this also hides a leak through any other TargetsSelected event - the 150-game sweep is where to look for one",
+        ["event seen by the actor: CardsShuffledIntoDeck"] = "Prank Spinner (and Krookodile, Amoonguss): a card chosen at random from the opponent's hand is REVEALED to the other player as it is shuffled into its owner's deck - which card it was is shown to the actor by the card's own text",
+        ["event seen by the actor: SupporterCopied"] = "Penny: the Supporter chosen at random from the opponent's deck is shown to both players, because its effect is then used (the card's own text); which card it was is therefore public. The view after the action is not excused separately: an explained event skips that check",
         ["event seen by the opponent: PokemonPlayed"] = "a Pokemon an effect puts onto the Bench from a hidden zone (a random Basic from the deck) enters the open: which card it was is public from then on",
     };
 
@@ -42,10 +44,10 @@ public static class NonInterferenceTests
     }
 
     /// <summary>The same cards in other places: `owner`'s hidden cards (the deck, and the hand too when `hand`) are dealt out again in a different order.</summary>
-    private static void Rehide(RulesEngine twin, string owner, bool hand, int salt)
+    private static void Rehide(RulesEngine twin, string owner, bool hand, int salt, HashSet<string>? shown = null)
     {
         var p = twin.State.Player(owner);
-        var cards = (hand ? p.Hand : new List<CardInstance>()).Concat(p.Deck).ToList();
+        var cards = (hand ? p.Hand : new List<CardInstance>()).Concat(p.Deck).Where(c => shown == null || !shown.Contains(c.InstanceId)).ToList();
         if (cards.Count < 2) return;
         var keys = new Rng(salt).Shuffle(cards.Select(c => c.DefinitionKey).ToList());
         if (keys.SequenceEqual(cards.Select(c => c.DefinitionKey))) keys = keys.Skip(1).Concat(keys.Take(1)).ToList(); // always a different arrangement when there is one
@@ -53,9 +55,31 @@ public static class NonInterferenceTests
         twin.RebaselineInvariants();
     }
 
+    /// <summary>
+    /// The opponent's hand cards the ACTOR was legitimately shown: while the actor's open choice is made ENTIRELY of cards in the opponent's hand, and a HandRevealed to this actor has fired since the
+    /// turn began ("Look at your opponent's hand and put any number of Basic Pokemon you find there onto their Bench", Team Rocket's Boss), those cards are public to the actor and are left where they are
+    /// when the opponent's hand is dealt out again. Nothing else is exempt: a choice that offers any other card is still compared in full.
+    /// </summary>
+    private static HashSet<string> ShownByReveal(RulesEngine engine, EventBus bus, string actor, string foe)
+    {
+        var none = new HashSet<string>();
+        var pc = engine.State.PendingChoice;
+        if (pc == null || pc.PlayerId != actor || pc.Candidates.Count == 0) return none;
+        var hand = engine.State.Player(foe).Hand.Select(c => c.InstanceId).ToHashSet();
+        var offered = new HashSet<string>();
+        foreach (var c in pc.Candidates)
+        {
+            if (!PocketEngine.Targeting.CandidateIds.TryCard(c.Id, out var id) || !hand.Contains(id)) return none;
+            offered.Add(id);
+        }
+        var log = bus.GetLog().ToList();
+        int turn = Math.Max(0, log.FindLastIndex(e => e.Type == "TurnStarted"));
+        return log.Skip(turn).Any(e => e.Type == "HandRevealed" && (string?)e.Payload["playerId"] == foe && (string?)e.Payload["viewerId"] == actor) ? offered : none;
+    }
+
     /// <summary>Cards whose effects look at, move or copy a hidden zone: the ones a leak would come from.</summary>
     private static readonly string[] HiddenZoneEffects =
-        { "RevealHand", "RevealDeck", "LookAtDeck", "ShuffleHandIntoDeck", "CopyAttack", "CopySupporter", "Search", "SearchRandom", "ShuffleIntoDeck", "ArrangeDeckTop", "PutOnBench", "EvolveFromDeck", "Discard", "ReturnPokemon", "Draw" };
+        { "RevealHand", "RevealDeck", "LookAtDeck", "ShuffleHandIntoDeck", "ShuffleDeck", "CopyAttack", "CopySupporter", "Search", "SearchRandom", "ShuffleIntoDeck", "ArrangeDeckTop", "PutOnBench", "EvolveFromDeck", "Discard", "ReturnPokemon", "Draw" };
 
     /// <summary>Keys of the cards whose files name one of <see cref="HiddenZoneEffects"/> (read from the files: effect values hold raw JSON).</summary>
     private static readonly Lazy<HashSet<string>> HiddenKeys = new(() =>
@@ -163,7 +187,8 @@ public static class NonInterferenceTests
             {
                 checkedSteps++;
                 // 1. The actor, against a twin whose OPPONENT's hand and deck are dealt out differently.
-                var twin = Clone(engine, out _); Rehide(twin, foe, hand: true, salt: step * 31 + 7);
+                var shownByReveal = ShownByReveal(engine, bus, actor, foe);
+                var twin = Clone(engine, out _); Rehide(twin, foe, hand: true, salt: step * 31 + 7, shownByReveal);
                 if (Show(engine.ViewFor(actor)) != Show(twin.ViewFor(actor))) Differ("view of the actor", $"step {step}, {actor} before {desc}");
                 if (!Legal(engine, actor).SequenceEqual(Legal(twin, actor))) Differ("legal actions", $"step {step}, {actor} before {desc}");
 
@@ -174,7 +199,7 @@ public static class NonInterferenceTests
 
                 // 3. The same action in both worlds: the actor sees the same events and the same table, and so does the opponent when only the actor's DECK differs.
                 var seqBefore = bus.Count;
-                var twin3 = Clone(engine, out _); Rehide(twin3, foe, hand: true, salt: step * 13 + 1);
+                var twin3 = Clone(engine, out _); Rehide(twin3, foe, hand: true, salt: step * 13 + 1, shownByReveal);
                 var twin4 = Clone(engine, out var bus4); Rehide(twin4, actor, hand: false, salt: step * 11 + 5);
                 StateTransition? real = null, t3 = null, t4 = null;
                 try { t3 = twin3.PerformAction(action); } catch (RuleViolation ex) { Differ("action refused in a twin", $"step {step}: {desc} - {ex.Message}"); }

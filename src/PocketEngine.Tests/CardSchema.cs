@@ -24,7 +24,7 @@ public static class CardSchema
     private static JsonObject PropertiesOf(Type type)
     {
         var props = new JsonObject();
-        foreach (var p in type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.SetMethod != null && p.GetCustomAttribute<System.Text.Json.Serialization.JsonIgnoreAttribute>() is not { Condition: System.Text.Json.Serialization.JsonIgnoreCondition.Always })
+        foreach (var p in type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.SetMethod != null && p.GetCustomAttribute<System.Text.Json.Serialization.JsonExtensionDataAttribute>() == null && p.GetCustomAttribute<System.Text.Json.Serialization.JsonIgnoreAttribute>() is not { Condition: System.Text.Json.Serialization.JsonIgnoreCondition.Always })
                      .OrderBy(p => p.Name, StringComparer.Ordinal))
         {
             var t = Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType;
@@ -147,6 +147,7 @@ public static class CardSchema
               "additionalProperties": false,
               "properties": {
                 "kind": { "enum": ["item", "supporter", "tool", "stadium"] },
+                "playCondition": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } },
                 "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } },
                 "text": { "$ref": "#/$defs/localizedText" },
                 "playAsPokemon": { "$ref": "#/$defs/pokemon" },

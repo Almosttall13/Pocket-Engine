@@ -10,7 +10,7 @@ public static class C1TypedEnergyCountTests
 {
     private static int Hit(string attack, params string[] energy)
     {
-        var w = new World(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "dual-fusion.json")));
+        var w = new World(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "dual-fusion.json")));
         var me = new CardInstance(w.Db.All().First(d => d.Name == "Typed Counter").Key, "p1"); me.AttachedEnergy.AddRange(energy);
         var foe = new CardInstance(w.Db.All().First(d => d.Name == "Plain Target").Key, "p2");
         w.S.Player("p1").Active = me; w.S.Player("p2").Active = foe; w.Engine.RebaselineInvariants();

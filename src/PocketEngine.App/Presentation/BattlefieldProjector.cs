@@ -66,7 +66,9 @@ public sealed class BattlefieldProjector(CardDatabase cards, int benchSize, int 
         if (view.PendingChoice is not { Options: not null } pending || pending.PlayerId != viewer) return null;
         var allocation = pending.Cardinality as DistributeCardinality;
         return new ChoicePresentation(pending.ContextId, pending.Kind, pending.Prompt, pending.MinCount, pending.MaxCount,
-            pending.Options.Select(id => new ChoiceOptionPresentation(id, ChoiceLabel(pending.Kind, view, id), VisibleCardId(view, id))).ToImmutableArray(),
+            pending.Options.Select((id, index) => pending.Kind == ChoiceKind.Mode
+                ? new ChoiceOptionPresentation(id, pending.OptionLabels?.ElementAtOrDefault(index) ?? id, null)
+                : new ChoiceOptionPresentation(id, ChoiceLabel(pending.Kind, view, id), VisibleCardId(view, id))).ToImmutableArray(),
             (pending.Candidates ?? []).Select(candidate => new ChoiceCandidatePresentation(candidate.Id,
                 _text.CandidateName(view, candidate.Id), allocation == null
                     ? candidate.Count : Math.Min(allocation.Total, Multisets.Capacity(candidate, allocation)),

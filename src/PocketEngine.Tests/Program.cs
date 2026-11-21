@@ -6,6 +6,7 @@ public static class Program
     public static int Main(string[] args)
     {
         PocketEngine.Effects.EffectRunner.VerifyProducts = true; // a primitive may only record the kinds of result it declares (what the loader's reference checks rely on)
+        if (args.SequenceEqual(new[] { "--d16-spike" })) return D16Spike.Run();
         TestRunner.RegisterDiscovered(typeof(Program).Assembly);
         return TestRunner.RunAll(args);
     }

@@ -104,8 +104,8 @@ public sealed record AgentSpec
     /// <summary>SHA-256 (lower-case hex) of <see cref="CanonicalBehavior"/>.</summary>
     public string BehaviorHash() => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(CanonicalBehavior()))).ToLowerInvariant();
 
-    /// <summary>Builds the agent factory the arena and the simulation play with.</summary>
-    public AgentFactory ToFactory(CardDatabase db)
+    /// <summary>Builds the agent factory the arena and the simulation play with. `observer`, for a search player, is told about each of its decisions (see <see cref="MctsObserver"/>).</summary>
+    public AgentFactory ToFactory(CardDatabase db, MctsObserver? observer = null)
     {
         var r = Resolved();
         return r.Kind switch
@@ -119,7 +119,7 @@ public sealed record AgentSpec
                 RolloutDepth = r.Mcts.Depth,
                 Exploration = r.Mcts.Exploration,
                 Rollout = r.Mcts.Rollout == RolloutKind.Uniform ? RolloutPolicy.UniformRandom : RolloutPolicy.Heuristic,
-            }),
+            }, observer),
             _ => throw new InvalidOperationException($"Unknown agent kind {r.Kind}"),
         };
     }

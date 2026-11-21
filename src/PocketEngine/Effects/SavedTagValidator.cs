@@ -21,6 +21,8 @@ public static class SavedTagValidator
             Modifiers(reg, player.TeamOutgoingDamageModifiers, side + " team outgoing damage modifiers", errors);
             Modifiers(reg, player.TeamIncomingDamageModifiers, side + " team incoming damage modifiers", errors);
             Modifiers(reg, player.TeamAttackCostModifiers, side + " team attack cost modifiers", errors);
+            Modifiers(reg, player.TeamExtraPicks, side + " team extra picks", errors);
+            foreach (var pick in player.TeamExtraPicks) if (pick.Amount < 1 || string.IsNullOrEmpty(pick.AttackId)) errors.Add($"{side} team extra picks: a tag needs an attack and a whole number of extra picks (1 or more)");
             foreach (var card in player.Hand.Concat(player.Deck).Concat(player.Discard).Concat(player.AllBoardPokemon()))
             {
                 string at = $"save: {card.InstanceId}";

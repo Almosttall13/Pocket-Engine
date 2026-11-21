@@ -336,6 +336,7 @@ public sealed class AttackDefinition
     /// <summary>Null for attacks whose damage is entirely computed by effects (e.g. a pure-utility attack).</summary>
     public int? Damage { get; init; }
     public List<EffectData> Effects { get; init; } = new();
+
     public LocalizedText? Text { get; init; }
 
     /// <summary>
@@ -400,6 +401,9 @@ public sealed class TrainerDefinition
     public TrainerKind Kind { get; init; } = TrainerKind.Item;
     public List<EffectData> Effects { get; init; } = new();
     public LocalizedText? Text { get; init; }
+    /// <summary>Conditions that must hold before the Trainer can be played from hand.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<EffectCondition>? PlayCondition { get; init; }
 
     /// <summary>
     /// Present on a Trainer card that is played onto the Bench AS A POKEMON instead of being resolved and discarded (a Fossil:
@@ -483,6 +487,10 @@ public sealed record EffectData
     // --- Damage Modifier Effect Schema (see docs/damage-modifier-schema.md) ---
     /// <summary>"outgoing" | "incoming" - whose damage this modifies.</summary>
     public Direction? Direction { get; init; }
+    /// <summary>A stored outgoing damage modifier also applies to hits on the opponent's Bench.</summary>
+    public bool? AppliesToBench { get; init; }
+    /// <summary>Passive damage modifiers with the same group contribute once per recipient.</summary>
+    public string? NonStackingGroup { get; init; }
     /// <summary>"instance" | "team" | "global" - see docs/damage-modifier-schema.md.</summary>
     public Binding? Binding { get; init; }
     /// <summary>"instant" | "thisTurn" | "opponentNextTurn" | "yourNextTurn" | "permanent" (see Durations); Denial also accepts "untilLeavesActive".</summary>
@@ -515,10 +523,14 @@ public sealed record EffectData
     public List<EffectCondition>? AppliesWhen { get; init; }
 
     // --- Reaction (docs/reaction-schema.md) ---
-    /// <summary>For Reaction: the event it answers - "damaged", "energyAttachedFromZone" or "endOfTurn" (see ReactionEvents).</summary>
+    /// <summary>For Reaction: the event it answers - "damaged", "energyAttachedFromZone", "toolAttached" or "endOfTurn" (see ReactionEvents).</summary>
     public ReactionTrigger? On { get; init; }
     /// <summary>For Reaction: what to do when it fires. Inside it `{"ref": "holder"}` is the Pokemon the reaction belongs to and `{"ref": "attacker"}` the Pokemon that attacked it.</summary>
     public List<EffectData>? Then { get; init; }
+
+    // --- Choose ---
+    /// <summary>For Choose ("Choose 1: ① ... ② ..."): two to four options, one of which the player picks. See <see cref="EffectOption"/>.</summary>
+    public List<EffectOption>? Options { get; init; }
 
     // --- Switch ---
     /// <summary>"controller" | "opponent" - who picks the replacement, relative to the acting player.</summary>
@@ -615,6 +627,8 @@ public sealed class EffectCondition
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<EffectCondition>? AnyOf { get; init; }
     /// <summary>A group: holds when EVERY one of these does. Only needed inside an `anyOf` (the top-level list is already "all of").</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<EffectCondition>? AllOf { get; init; }
+    /// <summary>Members the loader does not read. The loader refuses them before this point (CardMemberCheck, with a hint) unless the load is lenient or the member is a note (`_...`, `x-...`); this only keeps the deserializer, which refuses unmapped members, from failing on those. Never written.</summary>
+    [JsonExtensionData, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string, JsonElement>? Unread { get; init; }
 }
 
 /// <summary>
@@ -715,3 +729,17 @@ public sealed class FilterConverter : JsonConverter<Dictionary<string, string>>
 
 /// <summary>MoveEnergy's `source`: a keyword, or <c>{"ref": id, "of": "target"}</c> - the same shape as its `destination`.</summary>
 public sealed class SourceConverter : KeywordOrRefConverter { protected override bool WriteOf => true; }
+
+
+/// <summary>
+/// One option of a Choose effect (docs/authoring-cards-and-effects.md, "Choosing a mode"): `id` names it in the log and the save, `label` is what a client shows the player, `effects` are what
+/// it does (an ordinary effect list, which may itself ask the player to choose: it runs in a frame of its own after the question is answered), and `condition`, when present, offers the option
+/// only while it holds (it is judged on the acting player's board before the question).
+/// </summary>
+public sealed record EffectOption
+{
+    public required string Id { get; init; }
+    public LocalizedText? Label { get; init; }
+    public List<EffectCondition>? Condition { get; init; }
+    public List<EffectData> Effects { get; init; } = new();
+}

@@ -24,7 +24,18 @@ public static class TargetSpecValidator
 
     private static void ValidateQuery(PocketEngine.Effects.Registries reg, TargetQuery q, ISet<string> defined, string where, List<string> errors)
     {
-        if (!Zones.Entities.Contains(q.Entity)) errors.Add($"{where}: unknown entity '{q.Entity}'");
+        foreach (var kind in q.Kinds)
+            if (!Zones.Entities.Contains(kind)) errors.Add($"{where}: unknown entity '{kind}'");
+        if (q.AlsoEntities.Count > 0)
+        {
+            // The one combination that exists: a Tool or the Stadium. A Tool is found attached, the Stadium on the table, so the
+            // zone must name exactly those two places (otherwise the "card" half would also search hands and decks).
+            var kinds = q.Kinds.ToList();
+            bool toolOrStadium = kinds.Count == 2 && kinds.Contains("tool") && kinds.Contains("card");
+            bool zoneOk = q.Zone.Locations.Count == 2 && q.Zone.Locations.Contains(Zones.Attached) && q.Zone.Locations.Contains(Zones.Stadium);
+            if (!toolOrStadium || !zoneOk)
+                errors.Add($"{where}: a query may list several entity kinds only as [\"tool\", \"card\"] over zone [\"attached\", \"stadium\"] (a Tool or the Stadium)");
+        }
         if (!Zones.Owners.Contains(q.Owner)) errors.Add($"{where}: unknown owner '{q.Owner}'");
         foreach (var z in q.Zone.Locations)
             if (!Zones.All.Contains(z)) errors.Add($"{where}: unknown zone '{z}'");

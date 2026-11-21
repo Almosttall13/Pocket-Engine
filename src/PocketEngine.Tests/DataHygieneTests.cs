@@ -40,10 +40,10 @@ public static class DataHygieneTests
             Check.True(bad.Count == 0, string.Join("; ", bad));
         });
 
-        yield return ("data: a set id is the set's code (A1, A1a, B2A, C1, P-A), never a project nickname", () =>
+        yield return ("data: a set id is the set's code (A1, A1a, B2A, C1, P-A, P-C), never a project nickname", () =>
         {
             var sets = AllCardFiles().Select(c => c.SetId).Distinct().OrderBy(s => s, StringComparer.Ordinal).ToList();
-            var bad = sets.Where(s => !System.Text.RegularExpressions.Regex.IsMatch(s, "^(P-A|[ABC][0-9]+[a-zA-Z]*)$")).ToList();
+            var bad = sets.Where(s => !System.Text.RegularExpressions.Regex.IsMatch(s, "^(P-[ABC]|[ABC][0-9]+[a-zA-Z]*)$")).ToList();
             Check.True(bad.Count == 0, "unexpected set ids: " + string.Join(", ", bad));
         });
 

@@ -1,0 +1,53 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-221",
+      "name": "Marlon",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Heal",
+            "id": "healed",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": [
+                      "Carracosta",
+                      "Jellicent"
+                    ]
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true,
+                "prompt": "Choose your Carracosta or Jellicent"
+              }
+            },
+            "amount": 70
+          }
+        ],
+        "text": "Heal 70 damage from 1 of your Carracosta or Jellicent."
+      }
+    }
+  ]
+}

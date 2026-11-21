@@ -46,7 +46,7 @@ internal static class StandingEffects
     // --- Damage Modifier Effect Schema (docs/damage-modifier-schema.md) ---
 
     /// <summary>The tag an effect leaves behind, valid for `duration` from now.</summary>
-    private static ModifierTag BuildModifierTag(ResolutionContext ctx, int amount, Duration? duration, string? attackId = null, List<EffectCondition>? appliesWhen = null, string? energyType = null)
+    private static ModifierTag BuildModifierTag(ResolutionContext ctx, int amount, Duration? duration, string? attackId = null, List<EffectCondition>? appliesWhen = null, string? energyType = null, bool appliesToBench = false)
     {
         int now = ctx.State.TurnNumber;
         var (permanent, validAt) = duration switch
@@ -59,7 +59,11 @@ internal static class StandingEffects
             Duration.UntilLeavesActive => (true, null),
             _ => (false, now), // "thisTurn" / unset ("instant" is handled separately - see below)
         };
-        return new ModifierTag { Amount = amount, Permanent = permanent, ValidAtTurnNumber = validAt, AttackId = attackId, AppliesWhen = appliesWhen, EnergyType = energyType };
+        return new ModifierTag
+        {
+            Amount = amount, Permanent = permanent, ValidAtTurnNumber = validAt, AttackId = attackId,
+            AppliesWhen = appliesWhen, EnergyType = energyType, AppliesToBench = appliesToBench,
+        };
     }
 
     /// <summary>
@@ -80,7 +84,7 @@ internal static class StandingEffects
     {
         if (!EvaluateConditions(ctx, effect.Condition, ctx.CurrentAttackCost)) return EffectResult.None; // (this primitive owns its condition: the attack's cost is part of it)
         int amount = IntOf(ctx, effect.Amount);
-        var tag = BuildModifierTag(ctx, amount, effect.Duration, effect.AttackId, effect.AppliesWhen);
+        var tag = BuildModifierTag(ctx, amount, effect.Duration, effect.AttackId, effect.AppliesWhen, appliesToBench: effect.AppliesToBench == true);
         bool outgoing = effect.Direction != Direction.Incoming;
 
         // An omitted `binding` means "instance" here exactly as it does for a passive's reach (Modifiers.Reaches) and for CostModifier: one default, not two.
@@ -211,6 +215,13 @@ internal static class StandingEffects
         if (effect.AttackId != null && effect.AttackId != ctx.CurrentAttackId) return 0;
         if (!EvaluateConditions(ctx, effect.Condition, currentAttackCost)) return 0;
         return IntOf(ctx, effect.Amount);
+    }
+
+    /// <summary>"During this turn, 1 of your opponent's Pokemon is chosen 1 more time for the [attack] used by your Pokemon" (Drayden): leaves a timed tag on the player's team that the random pick of that attack reads.</summary>
+    public static EffectResult ExtraRandomPick(ResolutionContext ctx, EffectData effect)
+    {
+        ctx.State.Player(ctx.ActingPlayerId).TeamExtraPicks.Add(BuildModifierTag(ctx, IntOf(ctx, effect.Amount), effect.Duration, effect.AttackId));
+        return EffectResult.None;
     }
 
     /// <summary>

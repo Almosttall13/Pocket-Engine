@@ -1,0 +1,29 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-151",
+      "name": "Team Galactic Grunt",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "filter": {
+              "name": [
+                "Glameow",
+                "Stunky",
+                "Croagunk"
+              ]
+            },
+            "count": 1,
+            "destination": "hand"
+          }
+        ],
+        "text": "Put 1 random Glameow, Stunky, or Croagunk from your deck into your hand."
+      }
+    }
+  ]
+}

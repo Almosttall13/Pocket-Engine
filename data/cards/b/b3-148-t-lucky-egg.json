@@ -1,0 +1,42 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-148",
+      "name": "Lucky Egg",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "Reaction",
+            "on": "knockedOut",
+            "binding": "instance",
+            "condition": [
+              {
+                "check": "eventByAttack"
+              }
+            ],
+            "then": [
+              {
+                "type": "Draw",
+                "amount": {
+                  "op": "difference",
+                  "args": [
+                    5,
+                    {
+                      "subject": "player",
+                      "count": "handSize"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "text": "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, draw cards until you have 5 cards in your hand."
+      }
+    }
+  ]
+}

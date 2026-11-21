@@ -1,0 +1,79 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-224",
+      "name": "Fantina",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "AttachEnergy",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": [
+                      "Drifblim"
+                    ]
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            },
+            "energyType": "psychic",
+            "amount": 1,
+            "source": "energyZone"
+          },
+          {
+            "type": "AttachEnergy",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": [
+                      "Mismagius"
+                    ]
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            },
+            "energyType": "psychic",
+            "amount": 1,
+            "source": "energyZone"
+          }
+        ],
+        "text": "Take a [P] Energy from your Energy Zone and attach it to each of your Drifblim and Mismagius."
+      }
+    }
+  ]
+}

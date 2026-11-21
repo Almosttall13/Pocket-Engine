@@ -10,6 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\PocketEngine.Client.Tests\QuickFixCatalog.cs" Link="Verification\QuickFixCatalog.cs" />
     <ProjectReference Include="..\PocketEngine\PocketEngine.csproj" />
     <ProjectReference Include="..\PocketEngine.App\PocketEngine.App.csproj" />
     <ProjectReference Include="..\PocketEngine.Simulation\PocketEngine.Simulation.csproj" />

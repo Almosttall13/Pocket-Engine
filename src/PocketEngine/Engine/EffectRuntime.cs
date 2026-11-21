@@ -126,10 +126,25 @@ internal sealed class EffectRuntime : IWorkScheduler, IFrameRunner
             Defer(new EffectsFrame(copied, 0, f.FollowUp, ResolutionSnapshot.Of(ctx) with { CurrentAttackId = attack.Id, CurrentAttackCost = attack.Cost.ToList() }));
             return;
         }
+        // "Choose 1: ① ... ②" (Choose, the last effect of a Supporter or Item): the picked option's effects run now, in a frame of their own, and the follow-up (discarding the Trainer card)
+        // comes after them. An option may ask the player to choose; that is an ordinary pause of an ordinary frame, so nothing is nested.
+        if (ctx.Outcome.ChosenOption is { } option)
+        {
+            var snapshot = ResolutionSnapshot.Of(ctx);
+            snapshot.Outcome.ChosenOption = null;
+            Defer(new EffectsFrame(new EffectListRef(EffectListKind.ChooseOption, f.List.DefinitionKey, $"{effects.Count - 1}:{option}"), 0, f.FollowUp, snapshot));
+            return;
+        }
         // "Use the effect of that card as the effect of this card / this Ability" (CopySupporter): the chosen Supporter's effects run now, in a frame of their own, and the follow-up
         // (discarding the Trainer card, marking the Ability used) comes after them.
         if (ctx.Outcome.CopiedCardKey is { } copiedCard)
         {
+            // The copied Supporter's `playCondition` is judged on the COPIER's board; when it fails the copy does nothing, and the follow-up (discarding the card, marking the Ability used) still happens.
+            if (_cardDB.Get(copiedCard).Trainer?.PlayCondition is { Count: > 0 } copiedCondition && !ConditionEvaluator.EvaluateConditions(ctx, copiedCondition))
+            {
+                RunFollowUp(f.FollowUp, ctx, f.List);
+                return;
+            }
             var snapshot = ResolutionSnapshot.Of(ctx);
             snapshot.Outcome.CopiedCardKey = null; // (the copied card cannot copy again)
             Defer(new EffectsFrame(new EffectListRef(EffectListKind.Trainer, copiedCard), 0, f.FollowUp, snapshot));

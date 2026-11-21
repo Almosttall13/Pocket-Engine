@@ -1,0 +1,54 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-222",
+      "name": "Hala",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Reaction",
+            "on": "wouldBeKnockedOut",
+            "duration": "opponentNextTurn",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": [
+                      "Hariyama",
+                      "Crabominable"
+                    ]
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            },
+            "then": [
+              {
+                "type": "SurviveKnockout",
+                "amount": 10
+              }
+            ]
+          }
+        ],
+        "text": "During your opponent's next turn, if your Hariyama or Crabominable would be Knocked Out by damage from an attack, it is not Knocked Out and its remaining HP becomes 10."
+      }
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+# Verification: Requirement IDs and the Check That Enforces Them
+
+The second draft proposed a hand-maintained matrix. A hand-written table drifts. This repository already solves the same problem for docs (`DocsTests` checks that facts a page repeats still match the code), so use the same pattern.
+
+## Rules
+
+1. Every normative requirement in the contracts has an ID: `APP-n`, `OFR-n`, `SES-n`, `INT-n`, `PRS-n`, `IMG-n`, `MFL-n`, `LIF-n`.
+2. **Tags.**
+   - `[now]`: true of the code today. A requirement that is not true today is mis-tagged and is re-tagged `[next Pn]` by a reviewed edit to the contract (the revision 2 audit corrected INT-8, SES-20, LIF-8 and PRS-4).
+   - `[next Pn]`: to be made true in roadmap phase `Pn` (`P0`, `P1a`, `P1b`, `P2a`, `P2b`, `P3`, `P4`, `P5`, `P6`). It may name engine or localization work after a comma, for example `[next P3, E1]`.
+   - `[gated <decision>]`: applies only after the named decision is accepted.
+3. A requirement is **covered** if one of these is true:
+   - **Automated:** a test name or its group contains the ID (for example `[session] SES-3 stale token rejected without mutation`). The repo's runner already lists tests as `[group] name`.
+   - **Manual:** the ID appears in `docs/client/architecture/manual-checks.md` with owner, environment, steps, expected result and evidence location.
+   - **Exception:** the ID appears in `docs/client/architecture/verification-exceptions.md` with a rationale, an owner and a review date.
+4. **When coverage is mandatory.** `[gated]` is exempt until its gate decision is accepted. A `[next Pn]` requirement becomes mandatory when phase `Pn` is `Started` in the roadmap's phase status table, and a phase cannot be marked `Done` while a requirement tagged for it is uncovered.
+5. **Adoption baseline.** The first time the check is adopted, an explicit one-time generation command writes every uncovered `[now]` ID to `verification-exceptions.md` with the reason "adoption baseline", a named owner and a review date no later than the end of Phase 2b. Normal test runs never write or expand this list. The checker enforces the review date and rejects remaining adoption exceptions when P2b is Done. New uncovered IDs and expired exceptions fail. Temporary exceptions for unfinished P0 implementation are explicit separate rows and must be retired before P0 is Done.
+6. **Re-tagging.** Moving a requirement between tags is an edit to the contract, reviewed like any other, and is recorded in [CHANGES.md](CHANGES.md).
+
+## The check (`ClientContractCoverageTests`)
+
+A portable test that:
+
+- Extracts all IDs and tags from `docs/client/architecture/contracts/*.md` (pattern `\*\*((APP|OFR|SES|INT|PRS|IMG|MFL|LIF)-\d+) \[(now|next P\d[ab]?(, [^\]]+)?|gated[^\]]*)\]\*\*` at the start of a requirement line).
+- Reads the phase status table from the roadmap.
+- Collects IDs referenced in test names (the runner's `--list` output), `manual-checks.md` and `verification-exceptions.md`.
+- Fails for: a `[now]` ID that is uncovered and has no exception; a `[next Pn]` ID uncovered while `Pn` is `Started`; a phase marked `Done` with uncovered IDs; an exception past its review date; a duplicated ID; and an ID referenced by a test but not defined in a contract (a typo or a deleted requirement).
+- Warns on an exception for an ID that is now covered.
+
+Do not mark a requirement covered because a similar test exists; the test must exercise the stated invariant. Reviewers check that during review of the test, not in the matrix.
+
+## Running the check and adoption
+
+Run the portable verification groups from the repository root:
+
+```text
+dotnet run -c Release --project src/PocketEngine.Tests -- --filter "[docs]" --filter "[app-architecture]" --filter "[client-contract-coverage]"
+```
+
+Automated coverage uses `TestRunner.RegisteredNames`, the same complete portable name catalog printed by `--list`, regardless of the current test filter, plus the shared Windows `QuickFixCatalog.Names`. The catalog is linked as platform-neutral source into the portable runner and supplies the exact names executed by the Windows workflow suite; CI must run both suites. It is not a source-code substring scan or a second manually maintained list of test names. Other Windows checks remain uncredited until explicitly cataloged or mapped to completed manual evidence. Manual rows count only with all required fields filled in; template rows are reported as warnings. Gate decisions are read from the live and closed/deferred tables in `decision-register.md`, and every named decision in a multi-decision gate must be accepted.
+
+Focused Windows checks (run on Windows): `dotnet run -c Release --project src/PocketEngine.Client.Tests -- --quick-fixes`. This includes the four new quick-fix checks and the existing lifecycle workflows. The default Windows suite includes these checks as well. LIF-7 combines these automated checks with the real-machine preference report in MC-11; fake notifications alone do not replace manual evidence. Broad MC-5 remains incomplete.
+
+The initial baseline was generated on 2026-11-17 with owner `Codex (bootstrap)` and review date `2026-12-01`. This PowerShell command documents the one-time operation; it intentionally fails if the generated baseline already exists:
+
+```powershell
+$env:POCKET_UPDATE_CLIENT_BASELINE = '1'
+$env:POCKET_CLIENT_BASELINE_OWNER = 'Codex (bootstrap)'
+$env:POCKET_CLIENT_BASELINE_REVIEW_BY = '2026-12-01'
+try {
+    dotnet run -c Release --project src/PocketEngine.Tests -- --filter 'client contracts have real coverage'
+} finally {
+    Remove-Item Env:POCKET_UPDATE_CLIENT_BASELINE, Env:POCKET_CLIENT_BASELINE_OWNER, Env:POCKET_CLIENT_BASELINE_REVIEW_BY
+}
+```
+
+As tests or actual manual evidence are added, remove the corresponding exception in a reviewed edit. A warning identifies redundant exceptions; expiration remains an error. Do not regenerate the baseline to accommodate new requirements.
+
+Exception dates use the UTC calendar so the same checkout has consistent results on Windows and Linux CI. A review date is inclusive; an exception fails the following day, or at its enforced phase-completion deadline if earlier.
+
+## Priority set for Phases 0 to 2b
+
+To keep early effort on the requirements that unblock the rest, the priority set is the `[next]` requirements tagged P0, P1a, P1b, P2a and P2b (listed under each phase in the roadmap), plus these nine `[now]` requirements that later work depends on: APP-1, APP-3, APP-5, OFR-1, OFR-9, PRS-2, PRS-16, SES-5, SES-15. The other requirements are tied to Phases 3 to 6 or covered through the adoption baseline. Derive counts from the contracts rather than maintaining duplicate totals here.
+
+## Where tests live
+
+| Concern | Location | Runs on |
+|---|---|---|
+| Engine offers, dry runs, agents, faults | `PocketEngine.Tests` | Linux and Windows |
+| Session, controller, interaction model, projection, match files, architecture rules, coverage check | `PocketEngine.Tests` (new groups `app-*`) | Linux and Windows |
+| Rendering, UI Automation, DPI, image ownership, focus, workflows | `PocketEngine.Client.Tests` | Windows |
+| Performance profile | `PocketEngine.Client.Tests --battlefield-profile` | Named Windows hardware |
+| Manual acceptance | `manual-checks.md` | Supported Windows configurations |
+
+Put portable tests in the existing runner instead of a new project; it already discovers `...Tests` classes by reflection.
+
+## Starter mapping (to be completed with real test names)
+
+| Requirement | Intended verification |
+|---|---|
+| APP-1 to APP-3 | Parse `.csproj` references |
+| APP-4 | Source scan of `PocketEngine.Client` for engine namespaces outside the composition root |
+| APP-6 | Portable host test playing a scripted match |
+| APP-8 | ControllerHostTests: worker/delayed completion affinity, busy/close interleaving, command-fault recovery and invalid host contexts |
+| OFR-13 | ControllerHostTests: exact enum/table coverage for immutable App DecisionTreatments |
+| OFR-1 | Existing generator/admission parity (`GameDriver` strictness plus a fixture sweep) |
+| OFR-6 | Dry-run purity and incomplete/illegal classification tests |
+| OFR-11 | Agent cancellation leaves the game unchanged; `MctsAgent` honours a token |
+| SES-3 | Stale, foreign, wrong-viewer and consumed token tests |
+| SES-8 to SES-11 | Slow fake agent: reads bounded, no starvation |
+| SES-13 | Close during MCTS within bound |
+| SES-16 | Controlled async completion on the Windows context |
+| SES-22 | Fault-injection matrix |
+| INT-6, INT-7 | Transition table and draft retention tests |
+| INT-17 | Workflow tests locate controls by `AutomationId` |
+| PRS-1, PRS-15 | Project-reference check; leakage tests across surfaces |
+| IMG-3, IMG-5, IMG-11 | Disposal count; stale completion; stress test |
+| MFL-3, MFL-4 | Oversize and out-of-range file fixtures |
+| LIF-9 | Shutdown order and bound |

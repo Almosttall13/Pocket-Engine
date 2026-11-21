@@ -89,6 +89,9 @@ public sealed class EffectPrimitive
     /// <summary>True for a primitive that only makes sense as a standing (`passive`) ability: it is read, never run. The loader rejects it anywhere else instead of letting it silently do nothing.</summary>
     public bool PassiveOnly { get; init; }
 
+    /// <summary>True for a primitive that ends the turn once the Trainer that played it is resolved and discarded (Kiawe: "Your turn ends"). It marks the card; the Trainer's follow-up acts on it. The loader allows it only as the LAST top-level effect of a Supporter or Item.</summary>
+    public bool EndsTurn { get; init; }
+
     /// <summary>
     /// Optional: "could this effect do anything right now?". Asked ONLY about the effects of a Trainer card or an Ability when deciding whether it may be played /
     /// activated (never about an attack's effects - an attack is allowed to whiff on its secondary effect). A card whose whole point cannot be carried out (Dawn
@@ -113,6 +116,12 @@ public sealed class EffectPrimitive
     /// The runner throws if a primitive that did not declare this returns a pause, so a forgotten flag fails loudly the first time it matters.
     /// </summary>
     public bool MayPause { get; init; }
+
+    /// <summary>
+    /// True for Choose ("Choose 1: ① ... ②"): the effect carries `options` (effect lists), one of which the player picks. The pick is recorded and the option's effects run as soon as the list
+    /// that asked is over, in a frame of their own - so it must be the LAST effect of a Supporter's or Item's list (the loader checks), and an option may itself ask the player to choose.
+    /// </summary>
+    public bool ChoosesOption { get; init; }
 
     /// <summary>
     /// Says whether this effect, as written, can ask a player something BEYOND what its `target` / `destination` selections already say (Search always may; so may a

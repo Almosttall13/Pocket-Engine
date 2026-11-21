@@ -49,7 +49,7 @@ public sealed record PlayerView(
 /// valid answer, including how many units of an Energy candidate there are. Both are null for the legacy kinds, which are answered from <see cref="Options"/>.
 /// </summary>
 public sealed record PendingChoiceView(string PlayerId, string ContextId, ChoiceKind Kind, string? Prompt, IReadOnlyList<string>? Options, int MinCount, int MaxCount,
-    IReadOnlyList<Candidate>? Candidates = null, Cardinality? Cardinality = null, IReadOnlyDictionary<string, string>? CardKeys = null);
+    IReadOnlyList<Candidate>? Candidates = null, Cardinality? Cardinality = null, IReadOnlyDictionary<string, string>? CardKeys = null, IReadOnlyList<string>? OptionLabels = null);
 
 /// <summary>The Stadium in play as it can be seen (a copy: changing a view never changes the game). <see cref="AbilityUsedOnTurn"/> is the turn each player last used its ability, if they have.</summary>
 public sealed record StadiumView(string InstanceId, string OwnerId, string DefinitionKey, IReadOnlyDictionary<string, int> AbilityUsedOnTurn);
@@ -98,7 +98,7 @@ public sealed record GameView(
             pc.PlayerId, pc.ContextId, ChoiceKinds.Parse(pc.Kind), pc.Prompt,
             hiddenFromViewer ? null : pc.Options.ToList(), hiddenFromViewer ? 0 : pc.MinCount, hiddenFromViewer ? 0 : pc.MaxCount,
             hiddenFromViewer || pc.Candidates.Count == 0 ? null : pc.Candidates.ToList(), hiddenFromViewer ? null : pc.Cardinality,
-            hiddenFromViewer ? null : OfferedCards(state, pc));
+            hiddenFromViewer ? null : OfferedCards(state, pc), hiddenFromViewer ? null : pc.OptionLabels);
         return new GameView(state.GameId, viewerId, state.Status, state.Phase, state.TurnNumber, state.ActivePlayerId, state.WinnerId, state.WinReason,
             state.TurnOrder.ToList(), StadiumOf(state.StadiumInPlay), players, pending);
 
@@ -180,6 +180,8 @@ public enum ChoiceKind
     Confirm,
     /// <summary>Pick which attack to use or copy; the options are attack ids.</summary>
     Attack,
+    /// <summary>Pick one option of a Choose ("Choose 1: ① ... ②"): the options are option ids, <see cref="PendingChoiceView.OptionLabels"/> their texts.</summary>
+    Mode,
 }
 
 public static class ChoiceKinds

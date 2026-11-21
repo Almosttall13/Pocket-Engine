@@ -11,7 +11,7 @@ namespace PocketEngine.Tests;
 /// </summary>
 public static class C1ConditionTests
 {
-    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "dual-fusion.json")));
+    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "dual-fusion.json")));
     private static CardInstance Place(World w, string owner, string name, string zone = "active")
     {
         var c = new CardInstance(w.Db.All().First(d => d.Name == name).Key, owner);

@@ -206,8 +206,16 @@ internal static class CardEffects
 
         int total = 0;
         var affectedPlayers = new HashSet<string>();
+        // `destination: "hand"` ("return all Pokemon Tools ... to their owner's hand", Elesa): the Tools go to their owner's HAND, not the discard pile. Told as ToolsReturnedToHand, not as a discard.
+        bool toHand = effect.Destination?.Keyword == "hand";
+        var returned = new Dictionary<string, List<string>>();
         foreach (var t in resolution.Targets!.Targets)
         {
+            if (toHand)
+            {
+                if (ReturnTool(ctx, t.Id) is { } back) { total++; if (!returned.TryGetValue(back.Owner, out var ids)) returned[back.Owner] = ids = new(); ids.Add(back.CardId); }
+                continue;
+            }
             var owner =
                 CandidateIds.TryCard(t.Id, out _) ? DiscardCard(ctx, t.Id) :
                 CandidateIds.TryPokemon(t.Id, out _) ? DiscardPokemonSelf(ctx, t.Id) :
@@ -217,8 +225,32 @@ internal static class CardEffects
             affectedPlayers.Add(owner);
         }
 
+        if (toHand)
+        {
+            foreach (var (playerId, ids) in returned) ctx.Events.Emit(new ToolsReturnedToHand(PlayerId: playerId, CardIds: ids));
+            return EffectResult.ForCount(total);
+        }
         ctx.Events.Emit(new CardsDiscarded(PlayerId: affectedPlayers.Count == 1 ? affectedPlayers.Single() : null, Count: total));
         return EffectResult.ForCount(total);
+    }
+
+    /// <summary>
+    /// Detaches one Tool and puts the same card into its OWNER's hand (a Tool is always on its owner's own Pokemon). A hand with no room leaves the Tool attached (the one rule for every card that
+    /// enters a hand). Returns the owner and the card, or null when nothing moved.
+    /// </summary>
+    private static (string Owner, string CardId)? ReturnTool(ResolutionContext ctx, string candidateId)
+    {
+        if (!CandidateIds.TryToolCard(candidateId, out var hostInstanceId, out var toolCardId)) return null;
+        var host = FindOnBoard(ctx, hostInstanceId);
+        if (host == null || host.AttachedTools.Count == 0) return null;
+        int index = toolCardId == null ? 0 : host.AttachedTools.FindIndex(t => t.InstanceId == toolCardId);
+        if (index < 0) return null;
+        var owner = ctx.State.Player(host.OwnerId);
+        if (owner.HandRoom(ctx.Engine.HandLimit) < 1) return null;
+        var tool = host.DetachTool(index);
+        owner.AddToHand(tool, ctx.Engine.HandLimit);
+        ctx.Engine.RecheckKnockout(host.OwnerId, host.InstanceId); // a Tool that raised maximum HP is gone
+        return (host.OwnerId, tool.InstanceId);
     }
 
     /// <summary>
@@ -236,7 +268,9 @@ internal static class CardEffects
         var options = pile.Where(c =>
         {
             var def = ctx.CardDB.Get(c.DefinitionKey);
-            return def.Trainer is { Kind: TrainerKind.Supporter } t && !t.Effects.Any(e => copies.Copies(e, CopyKind.Supporter));
+            return def.Trainer is { Kind: TrainerKind.Supporter } t && !t.Effects.Any(e => copies.Copies(e, CopyKind.Supporter))
+                // "Your turn ends" is carried out by a played Trainer, not by an Ability that copies it: such a Supporter is not picked for an Ability.
+                && (ctx.Origin == EffectOrigin.Trainer || !(t.Effects.Count > 0 && copies.TryGet(t.Effects[^1].Type, out var last) && last.EndsTurn));
         }).ToList();
         if (effect.Source != "opponentHand") foe.Deck = ctx.Rng.Shuffle(foe.Deck); // "shuffle it back into their deck": whatever was found, the deck is shuffled
         if (options.Count == 0) return EffectResult.None;
@@ -292,6 +326,44 @@ internal static class CardEffects
             ctx.Events.Emit(new DeckShuffled(PlayerId: playerId));
         }
         return EffectResult.ForCount(total);
+    }
+
+    /// <summary>
+    /// "Choose a Pokemon in your hand and switch it with a random Pokemon in your deck" (Pokemon Communication). The player CHOOSES the hand card first (`target`, a canonical hand query, as ShuffleIntoDeck reads it);
+    /// then the deck is searched, as it is NOW - the chosen card is still in the hand, so it can never be the card that comes back (another copy of it can) - for the cards matching `filter`. With none, the effect
+    /// ends there: a SearchResolved with no cards is told (the client shows "There are no cards in the deck that can be a target of the effect"), the chosen card STAYS in the hand, and nothing is shuffled.
+    /// Otherwise one match is drawn at random, the chosen card goes into the deck (face down: only its owner is told which, like a ShuffleIntoDeck without `public`), the drawn card goes into the hand and the deck is
+    /// shuffled once. Count produced: 1 if a switch happened, 0 if not; Targets recorded: the card chosen from the hand.
+    /// </summary>
+    public static EffectResult SwapWithDeck(ResolutionContext ctx, EffectData effect)
+    {
+        if (effect.Target?.Spec is not { } spec) throw new InvalidOperationException("SwapWithDeck needs a canonical target (see Discard)");
+        var resolution = ResolveSpec(ctx, spec, effect.Id);
+        if (resolution.IsPaused) return EffectResult.Pause(resolution.Pending!);
+
+        var player = ctx.State.Player(ctx.ActingPlayerId);
+        var sent = resolution.Targets!.Targets.Select(t => CandidateIds.TryCard(t.Id, out var id) ? player.Hand.FirstOrDefault(c => c.InstanceId == id) : null).FirstOrDefault(c => c != null);
+        if (sent == null) return EffectResult.ForCount(0);
+
+        var matches = FilterDeck(ctx, player, effect);
+        if (matches.Count == 0)
+        {
+            ctx.Events.Emit(SearchResolved.Of(player.PlayerId, new List<string>()));
+            return EffectResult.ForCount(0);
+        }
+        var drawn = ctx.Rng.Shuffle(matches).First();
+
+        player.Hand.Remove(sent);
+        if (RentalGoesToDiscardInstead(ctx, player, sent)) { player.Discard.Add(sent); ctx.Events.Emit(new CardsDiscarded(player.PlayerId, 1)); }
+        else
+        {
+            player.Deck.Add(sent);
+            var listed = new List<Dictionary<string, string>> { new() { ["instanceId"] = sent.InstanceId, ["definitionKey"] = sent.DefinitionKey } };
+            ctx.Events.Emit(new CardsShuffledIntoDeck(player.PlayerId, 1, listed, player.PlayerId, new List<string> { "cards" }));
+        }
+        // The drawn card goes into the hand and the deck is shuffled once (the room the sent card left is the room the drawn one takes).
+        MoveSearchResults(ctx, player, new List<string> { drawn.InstanceId }, "hand");
+        return EffectResult.ForCount(1);
     }
 
     /// <summary>Removes one "card"-entity candidate from wherever it actually is - a hand, a deck, or the
@@ -362,12 +434,19 @@ internal static class CardEffects
 
     /// <summary>
     /// "Put a Basic Pokemon from your opponent's discard pile onto their Bench" (Pokemon Flute), "Put a random Frogadier from your deck onto your Bench" (Frogadier's Sudden Duplication). `target` is the CARD to put
-    /// (a `card` query over a discard pile or a deck, its owner and filters as authored; chosen by the controller or random). It enters play on its OWNER's Bench - a Pokemon never changes sides - and counts as played
-    /// this turn. A full Bench leaves it where it is. A card that is not a Pokemon is never put on the Bench. (Until 2026-11 only a discard pile was searched, so a deck query silently did nothing.)
+    /// (a `card` query over a discard pile, deck or hand, with the owner and filters as authored). It enters play on its owner's Bench and counts as played this turn.
+    /// A full Bench leaves the card in its original zone. A Trainer cannot be put on the Bench this way.
     /// </summary>
     public static EffectResult PutOnBench(ResolutionContext ctx, EffectData effect)
     {
-        if (effect.Target?.Spec is not { } spec) throw new InvalidOperationException("PutOnBench needs a canonical target (a `card` query over a discard pile or a deck)");
+        if (effect.Target?.Spec is not { } spec) throw new InvalidOperationException("PutOnBench needs a canonical target (a `card` query over a discard pile, deck or hand)");
+        if (spec is QueryTarget { Query.Owner: "self" or "opponent", Selection.Cardinality: PlayerChoiceCardinality picks } query)
+        {
+            var recipient = ResolvePlayerTarget(ctx, effect.Target, "self");
+            int max = Math.Min(picks.Max, ctx.Engine.BenchCapacity - recipient.Bench.Count);
+            if (max <= 0 || max < picks.Min) return EffectResult.ForCount(0);
+            spec = query with { Selection = query.Selection with { Cardinality = picks with { Max = max } } };
+        }
         var resolution = ResolveSpec(ctx, spec, effect.Id);
         if (resolution.IsPaused) return EffectResult.Pause(resolution.Pending!);
 
@@ -377,7 +456,9 @@ internal static class CardEffects
             if (!CandidateIds.TryCard(t.Id, out var cardId)) continue;
             foreach (var owner in ctx.State.Players.Values)
             {
-                var from = owner.Discard.Any(c => c.InstanceId == cardId) ? owner.Discard : owner.Deck.Any(c => c.InstanceId == cardId) ? owner.Deck : null;
+                var from = owner.Discard.Any(c => c.InstanceId == cardId) ? owner.Discard
+                    : owner.Deck.Any(c => c.InstanceId == cardId) ? owner.Deck
+                    : owner.Hand.Any(c => c.InstanceId == cardId) ? owner.Hand : null;
                 if (from == null) continue;
                 if (owner.Bench.Count >= ctx.Engine.BenchCapacity) break;
                 var card = from.First(c => c.InstanceId == cardId);
@@ -446,6 +527,7 @@ internal static class CardEffects
         me.Hand.Remove(card);
         host.AttachTool(card.DefinitionKey, card.InstanceId);
         ctx.Events.Emit(new ToolAttached(PlayerId: me.PlayerId, InstanceId: host.InstanceId, DefinitionKey: card.DefinitionKey));
+        ctx.Engine.ToolAttached(me, host); // a Reaction on `toolAttached` (Steel Apron: recover from all Special Conditions) answers now
         return EffectResult.ForTarget(host.InstanceId, 1);
     }
 

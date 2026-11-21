@@ -67,6 +67,7 @@ internal sealed class ChoiceEditor : UserControl
                 BuildOptions(single: choice.MaxCount == 1);
                 break;
             case ChoiceKind.Attack:
+            case ChoiceKind.Mode:
             case ChoiceKind.Confirm:
             case ChoiceKind.EnergyType:
                 BuildOptions(single: true);

@@ -28,7 +28,7 @@ public static class TargetSpecWriter
         if (q.Zone.AttachedToQuery != null) zone["attachedTo"] = WriteQuery(q.Zone.AttachedToQuery);
         else if (q.Zone.AttachedToRef != null) zone["attachedTo"] = new JsonObject { ["resultReference"] = q.Zone.AttachedToRef };
 
-        var o = new JsonObject { ["entity"] = q.Entity, ["zone"] = zone };
+        var o = new JsonObject { ["entity"] = q.AlsoEntities.Count == 0 ? JsonValue.Create(q.Entity) : new JsonArray(q.Kinds.Select(k => (JsonNode?)JsonValue.Create(k)).ToArray()), ["zone"] = zone };
         if (q.Owner != "any") o["owner"] = q.Owner;
         if (q.Filters.Count > 0) o["filters"] = new JsonArray(q.Filters.Select(f => (JsonNode?)WritePredicate(f)).ToArray());
         if (q.Relationships.Count > 0)
@@ -60,7 +60,7 @@ public static class TargetSpecWriter
             ExactlyCardinality { Per: { } per } => new JsonObject
             {
                 ["mode"] = "exactly",
-                ["value"] = new JsonObject { ["per"] = new JsonObject { ["subject"] = per.Subject, ["count"] = per.Count } },
+                ["value"] = new JsonObject { ["per"] = Counted(per) },
             },
             ExactlyCardinality e => new JsonObject { ["mode"] = "exactly", ["value"] = e.Value },
             AllCardinality => new JsonObject { ["mode"] = "all" },
@@ -76,6 +76,12 @@ public static class TargetSpecWriter
         if (s.Prompt != null) o["prompt"] = s.Prompt;
         return o;
 
+        static JsonObject Counted(CountSpec per)
+        {
+            var o = new JsonObject { ["subject"] = per.Subject, ["count"] = per.Count };
+            if (per.Minus != 0) o["minus"] = per.Minus;
+            return o;
+        }
         static JsonObject Bounded(PlayerChoiceCardinality pc)
         {
             var o = new JsonObject { ["mode"] = "playerChoice", ["min"] = pc.Min };

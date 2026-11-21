@@ -1,0 +1,36 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-219",
+      "name": "Heavy Helmet",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "incoming",
+            "binding": "instance",
+            "target": "self",
+            "amount": -20,
+            "duration": "permanent",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "retreatCost",
+                "operator": ">=",
+                "value": 3
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "If the Pokémon this card is attached to has a Retreat Cost of 3 or more, it takes −20 damage from attacks from your opponent's Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

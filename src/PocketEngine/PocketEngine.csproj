@@ -14,6 +14,7 @@
   <ItemGroup>
     <!-- The test project exercises internal rules classes (Legality, ActionGenerator) directly. -->
     <InternalsVisibleTo Include="PocketEngine.Tests" />
+    <InternalsVisibleTo Include="PocketEngine.App" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,47 @@
+{
+  "setId": "B2A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2A-088",
+      "name": "Team Star Grunt",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "EnergyDiscard",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "opponent",
+                "filters": [
+                  {
+                    "check": "hasAbility"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            },
+            "energyType": "random",
+            "amount": 1
+          }
+        ],
+        "text": {
+          "en": "Discard a random Energy from among the Energy attached to all of your opponent's Pokémon that have an Ability.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

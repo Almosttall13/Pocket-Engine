@@ -1,0 +1,34 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-151",
+      "name": "Guzma",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Discard",
+            "target": {
+              "query": {
+                "entity": "tool",
+                "zone": {
+                  "location": "attached"
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            }
+          }
+        ],
+        "text": "Discard all Pokémon Tool cards attached to each of your opponent's Pokémon."
+      }
+    }
+  ]
+}

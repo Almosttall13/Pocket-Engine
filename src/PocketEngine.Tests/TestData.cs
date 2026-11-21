@@ -1,3 +1,4 @@
+using PocketEngine.Engine;
 using PocketEngine.Model;
 
 namespace PocketEngine.Tests;
@@ -19,4 +20,9 @@ internal static class TestData
     public static CardDatabase Released => _released.Value;
     /// <summary>The desugared (canonical) form of the released cards. Shared: do not modify.</summary>
     public static CardDatabase Desugared => _desugared.Value;
+
+    /// <summary>The ordered deck pool used to record the event and arena baselines.</summary>
+    internal static IReadOnlyList<DeckList> LoadBaselineDecks() =>
+        new[] { "honey-gather", "mega-greninja-ex", "mega-mewtwo-x-ex", "mega-tyranitar-ex", "pikachu-ex", "rabbit-jumping" }
+            .Select(id => DeckList.LoadFromFile(Path.Combine(World.RepoRoot(), "data", "decks", id + ".json"))).ToArray();
 }

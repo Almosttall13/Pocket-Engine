@@ -1,0 +1,66 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-038",
+      "name": "Palkia",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "spacial-rend",
+            "name": {
+              "en": "Spacial Rend",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "Discard",
+                "condition": [
+                  {
+                    "subject": "opponent",
+                    "check": "stadiumInPlay",
+                    "value": "own"
+                  }
+                ],
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": "stadium"
+                    }
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "If your opponent has a Stadium in play, discard it.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

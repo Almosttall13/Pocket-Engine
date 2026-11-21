@@ -1,0 +1,52 @@
+{
+  "setId": "P-C",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-C-003",
+      "name": "Deoxys",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "psycho-boost",
+            "name": {
+              "en": "Psycho Boost",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "psychic",
+              "colorless"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": -50,
+                "duration": "yourNextTurn",
+                "attackId": "psycho-boost"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon's Psycho Boost does -50 damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

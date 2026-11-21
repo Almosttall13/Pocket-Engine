@@ -62,7 +62,7 @@ public static class ContinuationMatrixTests
         },
         Outcome = new AttackOutcome
         {
-            PinnedDefenderId = c.OtherMonId, PinnedDefenderOwnerId = c.OtherPlayer, DamageDealtYet = true, DamageDealt = 30, DefenderInstanceId = c.OtherMonId, DefenderKnockedOut = true,
+            PinnedDefenderId = c.OtherMonId, PinnedDefenderOwnerId = c.OtherPlayer, DamageDealtYet = true, DamageDealt = 30, DefenderInstanceId = c.OtherMonId, DefenderKnockedOut = true, ChosenOption = 1, TrainerToHand = true,
         },
     };
 
@@ -88,6 +88,7 @@ public static class ContinuationMatrixTests
         EffectListKind.StadiumAbility => new EffectListRef(kind, c.StadiumKey, c.StadiumAbilityId),
         EffectListKind.AttackBeforeDamage or EffectListKind.AttackAfterDamage => new EffectListRef(kind, c.AttackOwnerKey, c.AttackId),
         EffectListKind.ReactionThen => ReactionSample(kind, c),
+        EffectListKind.ChooseOption => ChooseSample(kind, c),
         _ => throw new InvalidOperationException($"New EffectListKind {kind}: give it a sample in ContinuationMatrixTests.ListOf"),
     };
 
@@ -97,6 +98,14 @@ public static class ContinuationMatrixTests
         var tool = c.Db.All().First(d => d.Trainer != null && d.Trainer.Effects.Any(e => e.Type == "Reaction" && e.Then != null));
         int at = tool.Trainer!.Effects.ToList().FindIndex(e => e.Type == "Reaction" && e.Then != null);
         return new EffectListRef(kind, tool.Key, EffectListRef.ReactionId(null, at));
+    }
+
+    /// <summary>The last option of the first Supporter or Item in the database whose last effect is a Choose ("&lt;index of the Choose&gt;:&lt;option index&gt;").</summary>
+    private static EffectListRef ChooseSample(EffectListKind kind, Ctx c)
+    {
+        var card = c.Db.All().First(d => d.Trainer is { Kind: TrainerKind.Item or TrainerKind.Supporter } t && t.Effects.Count > 0 && t.Effects[^1].Options != null);
+        var at = card.Trainer!.Effects.Count - 1;
+        return new EffectListRef(kind, card.Key, $"{at}:{card.Trainer.Effects[at].Options!.Count - 1}");
     }
 
     private static EffectsFrame EffectsSample(EffectListKind list, FollowUpKind follow, Ctx c, int start = 0) => new(ListOf(list, c), start, FollowUpOf(follow, c), FullContext(c));

@@ -153,6 +153,20 @@ public sealed class AttackOutcome
     public string? CopiedCardKey { get; set; }
 
     /// <summary>
+    /// Set by Choose ("Choose 1: ① ... ②"): the index of the option the player picked. Like <see cref="CopiedCardKey"/> it only RECORDS the pick: the option's effects run as soon as the effect
+    /// list that asked is over (EffectRuntime.RunEffectsFrame), in a frame of their own, so whatever they ask the player pauses and resumes like any other effect.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? ChosenOption { get; set; }
+
+    /// <summary>
+    /// Set by ReturnTrainerToHand ("put this card into your hand instead of the discard pile", Lucky Ice Pop): the played Item is not discarded when its effects are over, it goes back to the hand
+    /// (TrainerResolver.DiscardResolved reads this). Saved with a paused effect like the other outcome cells, and written only when set, so an ordinary save does not change.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? TrainerToHand { get; set; }
+
+    /// <summary>
     /// The coins a FlipCoins has flipped and is waiting to hear about: whether the player keeps them or flips again (CoinReroll). Saved with the paused effect so the answer cannot change
     /// what was flipped: re-entering the FlipCoins with the answer uses these results instead of drawing again. Null except while that question is outstanding.
     /// </summary>

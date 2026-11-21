@@ -1,0 +1,57 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-150",
+      "name": "Kiawe",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "AttachEnergy",
+            "amount": 2,
+            "energyType": "fire",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": [
+                      "Alolan Marowak",
+                      "Turtonator"
+                    ]
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller"
+              }
+            }
+          },
+          {
+            "type": "EndTurn"
+          }
+        ],
+        "text": {
+          "en": "Choose 1 of your Alolan Marowak or Turtonator. Take 2 [ R ] Energy from your Energy Zone and attach it to that Pokémon. Your turn ends.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

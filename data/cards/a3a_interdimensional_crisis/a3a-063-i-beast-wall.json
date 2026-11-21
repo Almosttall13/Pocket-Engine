@@ -8,6 +8,14 @@
       "cardType": "trainer",
       "trainer": {
         "kind": "item",
+        "playCondition": [
+          {
+            "subject": "opponent",
+            "check": "points",
+            "operator": "==",
+            "value": 0
+          }
+        ],
         "effects": [
           {
             "type": "DamageModifier",
@@ -21,14 +29,6 @@
                 "subject": "self",
                 "check": "tag",
                 "value": "ultra_beasts"
-              }
-            ],
-            "condition": [
-              {
-                "subject": "opponent",
-                "check": "points",
-                "operator": "==",
-                "value": 0
               }
             ]
           }

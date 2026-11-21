@@ -1,0 +1,81 @@
+# Documentation index
+
+Pocket Engine is a headless, data-driven rules engine with a Windows client. Start with the [project README](../README.md) for build and test commands. The shipped rulesets are `pocket-v1`, `pocket-v2` and `pocket-v3`; the Windows client defaults to v3.
+
+The [current Windows client roadmap](client/roadmap/windows-client-roadmap.md) and [decision register](client/architecture/decision-register.md) govern client work. Earlier client roadmaps retain implementation and measurement history.
+
+## Overview
+
+- [Architecture](overview/architecture.md)
+- [Pokémon TCG Pocket Ruleset](overview/game-rules.md)
+
+## Engine contracts
+
+- [Agents, the action boundary and replay](engine/agents-and-replay.md)
+- [Composition matrix: what a read of an earlier result sees](engine/composition-matrix.md)
+- [Continuations: how the engine pauses and resumes](engine/continuations.md)
+- [The effect contract: adding a new primitive](engine/effect-contract.md)
+- [Hardening of the continuation architecture](engine/hardening.md)
+- [Mutation testing](engine/mutation-testing.md)
+- [The refusal contract](engine/refusal-contract.md)
+- [Save format (schema v4)](engine/save-format.md)
+
+## Card authoring, schemas and coverage
+
+- [Authoring Cards & Effects: A Practical Guide](cards/authoring-cards-and-effects.md)
+- [C2 rumor readiness note](cards/coverage/c2-rumor-readiness.md)
+- [Card-pool survey: which real cards hit the open composition gaps](cards/coverage/card-pool-survey.md)
+- [Set Coverage - Round 3: audit of A3a and B3a](cards/coverage/set-coverage-round3.md)
+- [Trainer Coverage - Round 4: every Item, Supporter, Tool and Stadium](cards/coverage/trainer-coverage-plan.md)
+- [Review-Needed card coverage plan](cards/review-needed-coverage-plan.md)
+- [Reviewing cards](cards/reviewing-cards.md)
+- [Coin Flip Effect Schema](cards/schemas/coin-flip-schema.md)
+- [Damage Modifier Effect Schema](cards/schemas/damage-modifier-schema.md)
+- [Denial: "can't" effects](cards/schemas/denial-schema.md)
+- [Energy Manipulation Effect Schema](cards/schemas/energy-manipulation-schema.md)
+- [Information, board and borrowed-attack effects (new-cards ledger)](cards/schemas/information-and-board-effects.md)
+- [Conditions, Reactions and Tools](cards/schemas/reaction-schema.md)
+- [Targeting schema (Revision 2) - what changed in the engine](cards/schemas/targeting-migration.md)
+- [Targeting Schema (Revision 2)](cards/schemas/targeting-schema.md)
+- [Unsupported composition patterns (the register)](cards/unsupported-patterns.md)
+
+## Windows client and architecture
+
+- [Client Architecture Changes](client/architecture/CHANGES.md)
+- [1. Application Architecture and Dependency Contract](client/architecture/contracts/01-application-architecture.md)
+- [2. Engine–Client Offers and Responses Contract](client/architecture/contracts/02-engine-client-offers.md)
+- [3. Session, Publication and Fault Contract](client/architecture/contracts/03-session-publication-faults.md)
+- [4. Interaction Contract](client/architecture/contracts/04-interaction.md)
+- [5. Presentation and Localization Contract](client/architecture/contracts/05-presentation-localization.md)
+- [6. Image Ownership Contract](client/architecture/contracts/06-image-ownership.md)
+- [7. Match File and Compatibility Contract](client/architecture/contracts/07-match-files.md)
+- [8. Application Lifecycle and Diagnostics Contract](client/architecture/contracts/08-lifecycle-diagnostics.md)
+- [Decision Register (Third Draft)](client/architecture/decision-register.md)
+- [D16 cancellable-agent spike](client/architecture/d16-cancellable-agent-spike.md)
+- [D18 journal-first fault-capture spike](client/architecture/d18-fault-capture-spike.md)
+- [Interim close-latency spike](client/architecture/close-latency-spike.md)
+- [Image-memory accounting](client/architecture/image-memory-accounting.md)
+- [Phase 0 Windows reference-test package](client/architecture/reference-test-package.md)
+- [Manual Checks (template)](client/architecture/manual-checks.md)
+- [Phase 0 performance baselines](client/architecture/performance-baselines.md)
+- [Review Status: First-Draft Findings Against the Code](client/architecture/review-status.md)
+- [Verification Exceptions](client/architecture/verification-exceptions.md)
+- [Verification: Requirement IDs and the Check That Enforces Them](client/architecture/verification.md)
+- [Client match files](client/client-match-files.md)
+- [Windows Playable Client](client/playable-client-guide.md)
+- [Pocket Engine — Windows Client Roadmap (Third Draft)](client/roadmap/windows-client-roadmap.md)
+
+## Simulation
+
+- [Simulation baselines and measurement protocol](simulation/simulation-baselines.md)
+- [Simulation Platform and AI Roadmap](simulation/simulation-platform-roadmap.md)
+- [The simulation platform](simulation/simulation-platform.md)
+
+## Earlier roadmaps and design notes
+
+- [D5 design note: a Trainer-level play condition](d5-trainer-play-condition-design.md)
+- [Effect descriptors: where per-primitive facts live, and where they should converge](effect-descriptor-direction.md)
+- [Playable Client: Reusable Battlefield Milestone](playable-client-battlefield-roadmap.md)
+- [Playable Client Battlefield UX Follow-up](playable-client-battlefield-ux-roadmap.md)
+- [Playable Client Roadmap](playable-client-roadmap.md)
+- [Playable Client Stabilization](playable-client-stabilization-roadmap.md)

@@ -1,0 +1,24 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-068",
+      "name": "Team Rocket's Goo-zooka",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "CostModifier",
+            "costType": "retreat",
+            "target": "activeOpponent",
+            "amount": 1,
+            "duration": "opponentNextTurn"
+          }
+        ],
+        "text": "Until the end of your opponent's next turn, your opponent's Active Pokémon's Retreat Cost is 1 more."
+      }
+    }
+  ]
+}

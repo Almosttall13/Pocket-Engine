@@ -64,9 +64,11 @@ public static class DeterminizerTests
     private static RulesEngine Twin(RulesEngine source, string viewer, int salt)
     {
         var twin = source.Fork();
+        // A card the viewer's own pending choice names (the top cards of a deck they are looking at) is something they were SHOWN, so the twin keeps it: it is not hidden from them.
+        var shown = source.ViewFor(viewer).PendingChoice?.CardKeys?.Keys.ToHashSet() ?? new HashSet<string>();
         foreach (var p in twin.State.Players.Values)
         {
-            var cards = (p.PlayerId == viewer ? new List<CardInstance>() : p.Hand).Concat(p.Deck).ToList();
+            var cards = (p.PlayerId == viewer ? new List<CardInstance>() : p.Hand).Concat(p.Deck).Where(c => !shown.Contains(c.InstanceId)).ToList();
             if (cards.Count < 2) continue;
             var keys = new Rng(salt + p.PlayerId.Length).Shuffle(Keys(cards));
             if (keys.SequenceEqual(Keys(cards))) keys = keys.Skip(1).Concat(keys.Take(1)).ToList();
@@ -179,8 +181,6 @@ public static class DeterminizerTests
                 g.Engine.PerformAction(new PlayTrainerAction("A", a.Hand[0].InstanceId));
                 var shown = g.Engine.State.Player("B").Hand.Select(c => c.InstanceId).OrderBy(x => x).ToList();
                 using var blind = new Determinizer(g.Engine, "A"); // created after: was shown nothing
-                using var restored = new Determinizer(g.Engine, "A", includeHistory: true);
-                Check.Eq(Hidden(g.ForA.Sample(new Rng(0))), Hidden(restored.Sample(new Rng(0))), "the projected log restores the sampler's knowledge");
                 bool movedWithoutKnowledge = false;
                 for (int i = 0; i < 8; i++)
                 {

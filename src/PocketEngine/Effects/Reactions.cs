@@ -13,6 +13,8 @@ public static class ReactionEvents
     public const string Damaged = "damaged";
     /// <summary>An Energy was attached to the Pokemon from its owner's Energy Zone (the turn's attachment, or an effect such as Electabuzz's Charge). Darkrai.</summary>
     public const string EnergyAttachedFromZone = "energyAttachedFromZone";
+    /// <summary>A Pokemon Tool was attached to the Pokemon (played from the hand onto it): fired for the host right after the attachment, so a Tool on it (the new one included) can answer. "...recovers from all Special Conditions" (Steel Apron).</summary>
+    public const string ToolAttached = "toolAttached";
     /// <summary>A turn has ended: fired for every Pokemon in play BEFORE the Pokemon Checkup ("At the end of each turn, before the Pokemon Checkup step, ..." - Lum Berry).</summary>
     public const string EndOfTurn = "endOfTurn";
     /// <summary>The Pokemon Checkup between turns (after Poison, Burn, Sleep and Paralysis are dealt with), fired for every Pokemon in play after EVERY turn, whoever's it was: "During Pokemon Checkup, ..." (Glaceon ex, Garganacl). `eventTurn` says whose turn just ended.</summary>
@@ -32,8 +34,8 @@ public static class ReactionEvents
     /// <summary>The Pokemon's own attack damage Knocked an opponent's Pokemon Out ("Knocked Out by damage from this Pokemon's attacks"): fired for the ATTACKER, which is the holder; `attacker` inside `then` is the Pokemon that was Knocked Out. Garchomp, Zoroark, Lucky Mittens, Iris.</summary>
     public const string KnockedOutOpponent = "knockedOutOpponent";
 
-    public static bool IsKnown(string? name) => name is Damaged or EnergyAttachedFromZone or EndOfTurn or PokemonCheckup or StartOfTurn or DamageIncoming or WouldBeKnockedOut or KnockedOut or KnockedOutOpponent;
-    public static readonly string[] Names = { Damaged, EnergyAttachedFromZone, EndOfTurn, PokemonCheckup, StartOfTurn, DamageIncoming, WouldBeKnockedOut, KnockedOut, KnockedOutOpponent };
+    public static bool IsKnown(string? name) => name is Damaged or EnergyAttachedFromZone or ToolAttached or EndOfTurn or PokemonCheckup or StartOfTurn or DamageIncoming or WouldBeKnockedOut or KnockedOut or KnockedOutOpponent;
+    public static readonly string[] Names = { Damaged, EnergyAttachedFromZone, ToolAttached, EndOfTurn, PokemonCheckup, StartOfTurn, DamageIncoming, WouldBeKnockedOut, KnockedOut, KnockedOutOpponent };
 }
 
 /// <summary>What happened, as a Reaction's conditions and effects see it. `SubjectInstanceId` is the Pokemon the event happened TO; `SourceInstanceId`, when there is one, the Pokemon that caused it (the attacker).</summary>
@@ -53,6 +55,8 @@ public sealed class ReactionEdit
     public int PointsDelta { get; set; }
     /// <summary>knockedOut: the opponent gets no points for it (`KnockoutPoints` with amount "all"). Wins over any added points.</summary>
     public bool NoPoints { get; set; }
+    /// <summary>knockedOut: the Knocked Out Pokemon (the card, and every evolution card under it) goes to its owner's HAND instead of the discard pile (`KnockoutDestination`: Rescue Scarf). The Knockout still counts and its Energy and Tools are still discarded.</summary>
+    public bool ToHand { get; set; }
 }
 
 /// <summary>

@@ -119,11 +119,11 @@ public static class ScheduleTests
             Check.Eq(9, o.Matchups.Count(m => m.DeckA == m.DeckB), "3 mirrors per agent pair");
         });
 
-        yield return ("Schedule: for the six shipped decks the unordered round robin has 21 deck pairs and the ordered one 36", () =>
+        yield return ("Schedule: the round robin includes every shipped deck pairing and mirror", () =>
         {
             var ids = RealDecks.Value.Select(d => d.DeckId).ToList();
-            Check.Eq(21, Schedule.Gauntlet("x", new[] { "y" }, ids, DeckPairs.Unordered, 1, 1).Matchups.Count);
-            Check.Eq(36, Schedule.Gauntlet("x", new[] { "y" }, ids, DeckPairs.Ordered, 1, 1).Matchups.Count);
+            Check.Eq(ids.Count * (ids.Count + 1) / 2, Schedule.Gauntlet("x", new[] { "y" }, ids, DeckPairs.Unordered, 1, 1).Matchups.Count);
+            Check.Eq(ids.Count * ids.Count, Schedule.Gauntlet("x", new[] { "y" }, ids, DeckPairs.Ordered, 1, 1).Matchups.Count);
         });
 
         yield return ("Schedule: a gauntlet plays the challenger against each of the field and the field never against itself", () =>
@@ -227,7 +227,7 @@ public static class ScheduleTests
             };
             var player = new GamePlayer(specs, decks, rules, db, maxSteps: 600);
             var schedule = new Schedule(new[] { new Matchup("mcts-tiny", "heuristic", decks[1].DeckId, decks[2].DeckId) }, 1, 3);
-            var results = schedule.Games().Select(player.Play).ToList();
+            var results = schedule.Games().Select(g => player.Play(g)).ToList();
             Check.Eq(2, results.Count);
             foreach (var r in results)
             {
@@ -236,7 +236,7 @@ public static class ScheduleTests
                 if (r.Outcome.WinnerSeat == "B") Check.Eq(r.Game.SeatBAgent, r.WinnerAgent);
                 Check.True(r.Outcome.Turns > 0);
             }
-            Check.Seq(results, schedule.Games().Select(player.Play), "the schedule plays the same games again");
+            Check.Seq(results.Select(r => r.WithoutTiming()), schedule.Games().Select(g => player.Play(g).WithoutTiming()), "the schedule plays the same games again, search counts included (only the clock differs)");
         });
 
         yield return ("Tournament command: `agents` lists the specs and `plan` shows a schedule without playing it", () =>
@@ -248,11 +248,14 @@ public static class ScheduleTests
 
             o = new StringWriter();
             Check.Eq(0, TournamentCommand.Run(new[] { "plan", "--agents", "mcts-200,heuristic,uniform", "--pairs", "4" }, root, o));
-            Check.True(o.ToString().Contains("63 matchups x 4 pairs x 2 = 504 games"), o.ToString());
+            int deckCount = RealDecks.Value.Count;
+            int roundRobin = 3 * deckCount * (deckCount + 1) / 2;
+            Check.True(o.ToString().Contains($"{roundRobin} matchups x 4 pairs x 2 = {roundRobin * 8} games"), o.ToString());
 
             o = new StringWriter();
             Check.Eq(0, TournamentCommand.Run(new[] { "plan", "--gauntlet", "mcts-200", "--agents", "heuristic", "--deck-pairs", "ordered" }, root, o));
-            Check.True(o.ToString().Contains("gauntlet of mcts-200: 36 matchups x 1 pairs x 2 = 72 games"), o.ToString());
+            int gauntlet = deckCount * deckCount;
+            Check.True(o.ToString().Contains($"gauntlet of mcts-200: {gauntlet} matchups x 1 pairs x 2 = {gauntlet * 2} games"), o.ToString());
 
             o = new StringWriter();
             Check.Eq(1, TournamentCommand.Run(new[] { "plan", "--agents", "heuristic,nope" }, root, o));

@@ -6,8 +6,9 @@ namespace PocketEngine.Simulation;
 /// <param name="Parallelism">Games played at the same time (each on its own engine).</param>
 /// <param name="GameLimit">Play at most this many games in this call (the run can be continued): for chunking a long run and for tests.</param>
 /// <param name="Progress">Called after every game, from the thread that played it, one call at a time.</param>
+/// <param name="SearchLog">Also write every decision of the search agents to `search.jsonl` (the per-game summaries in the records are always written).</param>
 /// <param name="Where">Play only the games this accepts (the rest stay unplayed): a sequential comparison plays one round of pairs at a time.</param>
-public sealed record RunOptions(int Parallelism = 1, int? GameLimit = null, CancellationToken Cancel = default, Action<RunProgress>? Progress = null, Func<PlannedGame, bool>? Where = null);
+public sealed record RunOptions(int Parallelism = 1, int? GameLimit = null, CancellationToken Cancel = default, Action<RunProgress>? Progress = null, Func<PlannedGame, bool>? Where = null, bool SearchLog = false);
 
 public sealed record RunProgress(int Done, int Total, int Errors, TimeSpan Elapsed, GameRecord Last);
 
@@ -39,6 +40,7 @@ public static class TournamentRunner
         var planned = schedule.Games().ToList();
         var byId = planned.ToDictionary(g => g.Id);
         var existing = store.ReadRecords(repair: true);
+        if (options.SearchLog) store.ReadSearchLog(repair: true);
         var done = new HashSet<string>();
         foreach (var r in existing)
         {
@@ -55,6 +57,7 @@ public static class TournamentRunner
         if (pending.Count > 0)
         {
             using var appender = store.OpenAppender();
+            using var searchAppender = options.SearchLog ? store.OpenSearchLogAppender() : null;
             var po = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, options.Parallelism), CancellationToken = options.Cancel };
             try
             {
@@ -62,7 +65,12 @@ public static class TournamentRunner
                 {
                     var t = Stopwatch.StartNew();
                     GameRecord record;
-                    try { record = GameRecord.From(player.Play(game), t.Elapsed); }
+                    try
+                    {
+                        var result = player.Play(game, options.SearchLog);
+                        if (result.Log is { Count: > 0 }) searchAppender!.AppendLines(result.Log.Select(l => l.ToJsonLine())); // before the record: a game with a record has all its lines
+                        record = GameRecord.From(result, t.Elapsed);
+                    }
                     catch (Exception e) when (e is not OperationCanceledException) { record = GameRecord.Failed(game, e, t.Elapsed); }
                     appender.Append(record);
                     lock (gate)

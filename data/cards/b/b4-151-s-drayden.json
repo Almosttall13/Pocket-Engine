@@ -1,0 +1,21 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-151",
+      "name": "Drayden",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          { "type": "ExtraRandomPick", "attackId": "draco-meteor", "amount": 1, "duration": "thisTurn" }
+        ],
+        "text": {
+          "en": "During this turn, 1 of your opponent's Pokémon is chosen 1 more time for the Draco Meteor attack used by your Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

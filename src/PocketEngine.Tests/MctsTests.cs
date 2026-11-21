@@ -350,7 +350,10 @@ public static class MctsTests
         yield return ("MCTS: the search table merges orders - the positions it knows are fewer than the moves it tried, and never more than the iterations", () =>
         {
             int checkedSearches = 0, merges = 0;
-            for (long seed = 1; seed <= 4; seed++)
+            // Seeds 1-8, not 1-4: which seeded mid-games reach a position where two move orders meet depends on the cards played earlier in them. Until Quick-Grow Extract moved to a play
+            // condition (2026-11-16) seed 3 supplied the merges; once the no-op play was gone its game went another way and seed 7 supplies them. A wider range keeps the test about the
+            // table, not about one seed's luck.
+            for (long seed = 1; seed <= 8; seed++)
             {
                 var (engine, forA, forB) = MidGame(seed, 24 + (int)seed * 10);
                 if (engine.State.Status != GameStatus.InProgress || engine.State.PendingChoice != null) continue;

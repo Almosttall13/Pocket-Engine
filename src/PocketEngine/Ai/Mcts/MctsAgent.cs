@@ -15,22 +15,27 @@ namespace PocketEngine.Ai.Mcts;
 /// Decisions are reproducible: the same game, seed and iteration budget give the same action, whatever <see cref="MctsOptions.Threads"/> says (a time budget breaks that, by nature).
 /// The opening placement is not searched (it is a choice among combinations, made before any card is open) and uses <see cref="HeuristicAgent"/>'s.
 /// </summary>
-public sealed class MctsAgent : IAgent
+public sealed partial class MctsAgent : IAgent
 {
     private readonly CardDatabase _db;
     private readonly Determinizer _determinizer;
     private readonly MctsOptions _options;
     private readonly HeuristicAgent _opening;
     private int _decisions;
+    private int _observed;
+    private readonly MctsObserver? _observer;
 
     public string PlayerId { get; }
+    public OperationMetrics? Metrics { get; set; }
 
     /// <summary>What the last decision looked at (null before the first search, and after a decision that needed none: one legal action).</summary>
     public MctsSearchReport? LastSearch { get; private set; }
 
     /// <param name="determinizer">The sampler for THIS player (<c>new Determinizer(engine, playerId)</c>, made before the game starts so it sees all of it).</param>
-    public MctsAgent(string playerId, CardDatabase cardDB, Determinizer determinizer, MctsOptions? options = null)
+    /// <param name="observer">Told about every decision after it is made (see <see cref="MctsDecisionRecord"/>); it cannot change it.</param>
+    public MctsAgent(string playerId, CardDatabase cardDB, Determinizer determinizer, MctsOptions? options = null, MctsObserver? observer = null)
     {
+        _observer = observer;
         PlayerId = playerId ?? throw new ArgumentNullException(nameof(playerId));
         _db = cardDB ?? throw new ArgumentNullException(nameof(cardDB));
         _determinizer = determinizer ?? throw new ArgumentNullException(nameof(determinizer));
@@ -40,39 +45,88 @@ public sealed class MctsAgent : IAgent
         _opening = new HeuristicAgent(playerId, cardDB, new Rng(_options.Seed ^ 0x9E3779B9L));
     }
 
-    public SetupPlacementAction DecideSetup(GameView view) => _opening.DecideSetup(view);
+    public SetupPlacementAction DecideSetup(GameView view)
+    {
+        EnsureNoWorker();
+        var result = _opening.DecideSetup(view);
+        _epoch++;
+        return result;
+    }
 
     public SubmitChoiceAction DecidePendingChoice(GameView view, IReadOnlyList<SubmitChoiceAction> legal)
     {
+        EnsureNoWorker();
         if (legal.Count == 0) throw new InvalidOperationException("There is no legal answer to the pending choice");
-        return legal.Count == 1 ? Only(legal[0]) : (SubmitChoiceAction)Search(legal.Cast<PlayerAction>().ToList());
+        var where = new DecisionContext("choice", view.PendingChoice?.Kind.ToString(), view.TurnNumber);
+        return legal.Count == 1 ? Only(legal[0], where) : (SubmitChoiceAction)Search(legal.Cast<PlayerAction>().ToList(), where);
     }
 
     public PlayerAction? DecideAction(GameView view, IReadOnlyList<PlayerAction> legal)
     {
+        EnsureNoWorker();
         if (legal.Count == 0) return null;
-        return legal.Count == 1 ? Only(legal[0]) : Search(legal);
+        var where = new DecisionContext("action", null, view.TurnNumber);
+        return legal.Count == 1 ? Only(legal[0], where) : Search(legal, where);
     }
 
-    private T Only<T>(T action) { LastSearch = null; return action; }
+    internal readonly record struct DecisionContext(string Source, string? ChoiceKind, int Turn);
 
-    private PlayerAction Search(IReadOnlyList<PlayerAction> legal)
+    private T Only<T>(T action, DecisionContext where)
     {
+        LastSearch = null;
+        _epoch++;
+        _observer?.Invoke(new MctsDecisionRecord(_observed++, where.Turn, where.Source, where.ChoiceKind, 1, null, action as PlayerAction));
+        return action;
+    }
+
+    private PlayerAction Search(IReadOnlyList<PlayerAction> legal, DecisionContext where)
+    {
+        using var prepared = PrepareSearch(legal, where, new SearchControl(default), DecisionKind.Action);
+        return FinishSearch(prepared, new SearchControl(default), legacyBudget: true);
+    }
+
+    private PreparedMctsDecision PrepareSearch(IReadOnlyList<PlayerAction> legal, DecisionContext where, SearchControl control, DecisionKind kind)
+    {
+        using var preparation = Metrics?.Measure("agent.mcts_prepare") ?? default;
+        control.Check();
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        long decision = _decisions++;
+        long decision = _decisions;
         int dets = Math.Min(_options.Determinizations, _options.Iterations);
         // The samples are drawn here, one thread, from a stream of their own: each search then works on its game alone.
         var samples = new RulesEngine[dets];
         var seedRng = new Rng(_options.Seed * 1_000_003L + decision);
-        for (int d = 0; d < dets; d++) samples[d] = _determinizer.Sample(new Rng(seedRng.IntRange(int.MaxValue)));
+        for (int d = 0; d < dets; d++)
+        {
+            control.Check();
+            samples[d] = _determinizer.Sample(new Rng(seedRng.IntRange(int.MaxValue)));
+            control.Check();
+        }
         var searches = new MctsSearch[dets];
-        for (int d = 0; d < dets; d++) searches[d] = new MctsSearch(samples[d], PlayerId, _options, _db, seedRng.IntRange(int.MaxValue));
+        for (int d = 0; d < dets; d++)
+        {
+            control.Check();
+            searches[d] = new MctsSearch(samples[d], PlayerId, _options, _db, seedRng.IntRange(int.MaxValue), Metrics);
+        }
+        double samplingMs = clock.Elapsed.TotalMilliseconds;
+        control.Check();
+        return new PreparedMctsDecision(_ownerId, _epoch, kind, legal, searches, where, _options, clock, samplingMs, null);
+    }
+
+    private PlayerAction FinishSearch(PreparedMctsDecision prepared, SearchControl control, bool legacyBudget)
+    {
+        var legal = prepared.Legal;
+        var searches = prepared.Searches;
+        var options = prepared.Options;
+        var clock = prepared.Clock;
+        int dets = searches.Length;
 
         // An even share each, the first ones taking the remainder.
-        int Share(int d) => _options.Iterations / dets + (d < _options.Iterations % dets ? 1 : 0);
-        TimeSpan? slice = _options.TimeBudget is { } t ? t * _options.Threads / dets : null;
-        if (_options.Threads == 1 || dets == 1) for (int d = 0; d < dets; d++) searches[d].Run(Share(d), slice);
-        else Parallel.For(0, dets, new ParallelOptions { MaxDegreeOfParallelism = _options.Threads }, d => searches[d].Run(Share(d), slice));
+        int Share(int d) => options.Iterations / dets + (d < options.Iterations % dets ? 1 : 0);
+        TimeSpan? slice = legacyBudget && options.TimeBudget is { } t ? t * options.Threads / dets : null;
+        if (options.Threads == 1 || dets == 1)
+            for (int d = 0; d < dets; d++) { control.Check(); searches[d].Run(Share(d), slice, control); }
+        else Parallel.For(0, dets, new ParallelOptions { MaxDegreeOfParallelism = options.Threads, CancellationToken = control.Cancellation },
+            d => { control.Check(); searches[d].Run(Share(d), slice, control); });
 
         // Add the trees' root counts, by what the action says.
         var totals = new Dictionary<string, (int Visits, double Value)>();
@@ -89,7 +143,55 @@ public sealed class MctsAgent : IAgent
             report.Add(new MctsRootStat(action, visits, mean));
             if (visits > bestVisits || (visits == bestVisits && mean > bestMean)) { chosen = action; bestVisits = visits; bestMean = mean; }
         }
-        LastSearch = new MctsSearchReport(searches.Sum(s => s.Iterations), searches.Sum(s => s.Failed), clock.Elapsed, report, chosen, searches.Sum(s => s.States), searches.Sum(s => s.Merges));
+        control.Check();
+        var stats = Describe(searches, legal, report, chosen, totals, prepared.SamplingMs, clock.Elapsed.TotalMilliseconds);
+        control.Check();
+        LastSearch = new MctsSearchReport(searches.Sum(s => s.Iterations), searches.Sum(s => s.Failed), clock.Elapsed, report, chosen, searches.Sum(s => s.States), searches.Sum(s => s.Merges), stats);
+        _decisions++;
+        _epoch++;
+        var where = prepared.Where;
+        _observer?.Invoke(new MctsDecisionRecord(_observed++, where.Turn, where.Source, where.ChoiceKind, legal.Count, LastSearch, chosen));
         return chosen;
+    }
+
+    /// <summary>The numbers that say how the decision was reached. Pure arithmetic over what the search already produced: it draws no random numbers and changes nothing.</summary>
+    private static MctsSearchStats Describe(MctsSearch[] searches, IReadOnlyList<PlayerAction> legal, List<MctsRootStat> report, PlayerAction chosen,
+        Dictionary<string, (int Visits, double Value)> totals, double samplingMs, double wallMs)
+    {
+        var t = new TreeStats();
+        foreach (var s in searches)
+        {
+            var x = s.Stats;
+            t.Iterations += x.Iterations; t.Expansions += x.Expansions; t.RootExpansions += x.RootExpansions; t.TerminalInTree += x.TerminalInTree; t.ExpansionDepthSum += x.ExpansionDepthSum;
+            t.BranchingSum += x.BranchingSum; t.BranchingCount += x.BranchingCount; t.RolloutSteps += x.RolloutSteps; t.RolloutCutoffs += x.RolloutCutoffs; t.RolloutTerminals += x.RolloutTerminals;
+            t.RolloutBranchingSum += x.RolloutBranchingSum; t.RolloutBranchingCount += x.RolloutBranchingCount; t.MaxDepth = Math.Max(t.MaxDepth, x.MaxDepth); t.ResultSum += x.ResultSum;
+            t.ForkTicks += x.ForkTicks; t.TreeTicks += x.TreeTicks; t.RolloutTicks += x.RolloutTicks; t.EvalTicks += x.EvalTicks;
+        }
+        long totalVisits = report.Sum(r => (long)r.Visits);
+        var chosenStat = report.First(r => ReferenceEquals(r.Action, chosen));
+        double entropy = 0;
+        if (totalVisits > 0 && report.Count > 1)
+        {
+            foreach (var r in report) if (r.Visits > 0) { double p = r.Visits / (double)totalVisits; entropy -= p * Math.Log(p); }
+            entropy = Math.Min(1.0, entropy / Math.Log(report.Count)); // an even spread is 1; do not let rounding make it a hair more
+        }
+        var means = report.Where(r => r.Visits > 0).Select(r => r.MeanValue).OrderByDescending(m => m).ToList();
+        // Each tree's own favourite (most visited root action, the better mean breaking a tie), and how many of them are the chosen one.
+        string chosenKey = MctsSearch.Key(chosen); int agree = 0;
+        foreach (var s in searches)
+        {
+            string? top = null; int bestV = -1; double bestM = -1;
+            foreach (var (key, _, visits, value) in s.RootStats())
+            {
+                double m = visits == 0 ? 0 : value / visits;
+                if (visits > bestV || (visits == bestV && m > bestM)) { top = key; bestV = visits; bestM = m; }
+            }
+            if (top == chosenKey) agree++;
+        }
+        var time = new SearchTime(samplingMs, TreeStats.Ms(t.ForkTicks), TreeStats.Ms(t.TreeTicks), TreeStats.Ms(t.RolloutTicks), TreeStats.Ms(t.EvalTicks), wallMs);
+        return new MctsSearchStats(searches.Length, report.Count(r => r.Visits > 0), t.Expansions, t.RootExpansions, t.TerminalInTree, t.ExpansionDepthSum, t.MaxDepth,
+            t.BranchingSum, t.BranchingCount, t.RolloutSteps, t.RolloutCutoffs, t.RolloutTerminals, t.RolloutBranchingSum, t.RolloutBranchingCount,
+            totalVisits == 0 ? 0 : chosenStat.Visits / (double)totalVisits, entropy, agree / (double)searches.Length, chosenStat.MeanValue,
+            means.Count >= 2 ? means[0] - means[1] : 0, t.ResultSum, time);
     }
 }

@@ -1,0 +1,37 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-152",
+      "name": "Cynthia",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "outgoing",
+            "binding": "team",
+            "target": {
+              "type": "self"
+            },
+            "amount": 50,
+            "duration": "thisTurn",
+            "appliesWhen": [
+              {
+                "subject": "self",
+                "check": "name",
+                "value": [
+                  "Garchomp",
+                  "Togekiss"
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "During this turn, attacks used by your Garchomp or Togekiss do +50 damage to your opponent's Active Pokémon."
+      }
+    }
+  ]
+}

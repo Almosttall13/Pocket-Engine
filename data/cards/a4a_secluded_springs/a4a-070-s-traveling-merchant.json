@@ -1,0 +1,27 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-070",
+      "name": "Traveling Merchant",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "LookAtDeck",
+            "target": "self",
+            "count": 4,
+            "filter": {
+              "cardType": "tool"
+            },
+            "destination": "hand",
+            "remainder": "shuffle"
+          }
+        ],
+        "text": "Look at the top 4 cards of your deck. Put all Pokémon Tool cards you find there into your hand. Shuffle the other cards back into your deck."
+      }
+    }
+  ]
+}

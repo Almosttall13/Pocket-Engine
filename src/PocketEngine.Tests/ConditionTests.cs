@@ -16,7 +16,7 @@ public static class ConditionTests
         Pachirisu = "A2:A2-061", Togekiss = "A2:A2-065", Giratina = "A2:A2-078", Rampardos = "A2:A2-089", Sneasel = "A2:A2-098", Darkrai = "A2:A2-110",
         Skarmory = "A2:A2-111", GiantCape = "A2:A2-147", RockyHelmet = "A2:A2-148", LumBerry = "A2:A2-149", Carnivine = "A2a:A2a-009", Heatran = "A2a:A2a-013",
         MawileA2a = "A2a:A2a-056", Arceus = "A2a:A2a-070", Wimpod = "A3:A3-021", Golisopod = "A3:A3-022", Sandslash = "A3:A3-039", Pyukumuku = "A3:A3-054",
-        Lycanroc = "A3:A3-100", Absol = "A3:A3-112", Drampa = "A3:A3-124", PoisonBarb = "A3:A3-146", Dawn = "A2:A2-154", ElementalSwitch = "A4:A4-151";
+        BloodFangFixture = "j:BloodFangFixture", Absol = "A3:A3-112", Drampa = "A3:A3-124", PoisonBarb = "A3:A3-146", Dawn = "A2:A2-154", ElementalSwitch = "A4:A4-151";
 
     private static CardInstance C(World w, string player, string key, string zone, params string[] energy)
     {
@@ -93,14 +93,24 @@ public static class ConditionTests
             P1Attacks(w2, "berserk"); Check.Eq(20, foe2.Damage);
         });
 
-        yield return ("Lycanroc: compares the defender's remaining HP with its OWN (a measure as the comparison value)", () =>
+        yield return ("Blood Fang: compares the defender's remaining HP with its own", () =>
         {
-            var (w, me, foe) = Duel(Lycanroc, new[] { "fighting", "fighting" }); // Big has 200 HP, Lycanroc 100
-            Check.Eq(100, P1Attacks(w, "blood-fang").Dealt(foe));
-            var (w2, me2, foe2) = Duel(Lycanroc, new[] { "fighting", "fighting" }, "t:Frailer");
-            Check.True(P1Attacks(w2, "blood-fang").Dealt(foe2) >= 30);
-            var w3 = W(); var l = C(w3, "p1", Lycanroc, "active", "fighting", "fighting"); l.Damage = 95; var big = C(w3, "p2", "t:Water", "active");
-            Check.Eq(100, P1Attacks(w3, "blood-fang").Dealt(big), "100 HP foe vs 5 HP left on Lycanroc");
+            // A3-101 has Blood Fang. Keep the predicate coverage independent of the released card pool.
+            const string fixture = """
+                {"setId":"j","setVersion":1,"cards":[{"id":"BloodFangFixture","name":"Blood Fang fixture","cardType":"pokemon",
+                "pokemon":{"stage":"basic","hp":100,"types":["fighting"],"attacks":[{"id":"blood-fang","cost":[],"damage":50,
+                "effects":[{"type":"DamageModifier","direction":"outgoing","binding":"instance","target":"self","amount":50,
+                "duration":"instant","condition":[{"subject":"activeOpponent","check":"remainingHp","operator":">",
+                "value":{"subject":"self","count":"remainingHp"}}]}]}]}}]}
+                """;
+            foreach (var (attackerDamage, defender, expected) in new[] { (0, "Big", 100), (0, "Fire", 50), (95, "Water", 100) })
+            {
+                var w = NewWorld(db => LoadJson(fixture, db));
+                var attacker = C(w, "p1", BloodFangFixture, "active");
+                attacker.Damage = attackerDamage;
+                var foe = w.Put("p2", defender, "active");
+                Check.Eq(expected, P1Attacks(w, "blood-fang").Dealt(foe));
+            }
         });
 
         yield return ("Mawile (A2a): bonus against a Metal Pokemon", () =>
@@ -246,6 +256,14 @@ public static class ConditionTests
             var w3 = W(); C(w3, "p1", "t:Fire", "active"); var d3 = C(w3, "p1", Darkrai, "bench"); var foe3 = C(w3, "p2", "t:Big", "active");
             w3.P1.NextEnergy = "darkness";
             w3.Engine.Act(new AttachEnergyAction("p1", d3.InstanceId)); Check.Eq(20, foe3.Damage, "ability is not limited to the Active Spot");
+            var w4 = W(); var active = C(w4, "p1", "t:Fire", "active"); C(w4, "p1", Darkrai, "bench"); var foe4 = C(w4, "p2", "t:Big", "active");
+            w4.P1.NextEnergy = "darkness";
+            w4.Engine.Act(new AttachEnergyAction("p1", active.InstanceId)); Check.Eq(0, foe4.Damage, "Energy was attached to another Pokémon");
+            var w5 = W(); var darkrai = C(w5, "p1", Darkrai, "active"); var donor = C(w5, "p1", "t:Fire", "bench", "darkness");
+            var foe5 = C(w5, "p2", "t:Big", "active"); var dawn = C(w5, "p1", Dawn, "hand");
+            w5.Engine.Act(new PlayTrainerAction("p1", dawn.InstanceId, Pick(donor)));
+            Check.Seq(new[] { "darkness" }, darkrai.AttachedEnergy);
+            Check.Eq(0, foe5.Damage, "Energy was moved from the Bench");
         });
 
         yield return ("Lum Berry: at the end of the turn it cures every Special Condition and is discarded; nothing happens without one", () =>

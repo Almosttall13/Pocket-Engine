@@ -1,0 +1,27 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-073",
+      "name": "Celestic Town Elder",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "source": "discard",
+            "filter": {
+              "cardType": "pokemon",
+              "stage": "basic"
+            },
+            "count": 1,
+            "destination": "hand"
+          }
+        ],
+        "text": "Put 1 random Basic Pokémon from your discard pile into your hand."
+      }
+    }
+  ]
+}

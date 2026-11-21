@@ -176,7 +176,7 @@ public static class CompositionMatrixTests
 
         Test("matrix: every cell is tested, refused (naming a register row that exists) or explained", () =>
         {
-            var page = File.ReadAllText(Path.Combine(World.RepoRoot(), "docs", "unsupported-patterns.md"));
+            var page = File.ReadAllText(Path.Combine(World.RepoRoot(), "docs", "cards", "unsupported-patterns.md"));
             foreach (var site in Sites)
             {
                 Assert.True(site.Cells.Keys.ToHashSet().SetEquals(Enum.GetValues<Sit>()), $"{site.Name}: a cell is missing");
@@ -212,7 +212,7 @@ public static class CompositionMatrixTests
 
         Test("matrix: docs/composition-matrix.md is the one this grid renders (POCKET_UPDATE_DOCS=1 rewrites it)", () =>
         {
-            var path = Path.Combine(World.RepoRoot(), "docs", "composition-matrix.md");
+            var path = Path.Combine(World.RepoRoot(), "docs", "engine", "composition-matrix.md");
             var rendered = Render();
             if (Environment.GetEnvironmentVariable("POCKET_UPDATE_DOCS") == "1") { File.WriteAllText(path, rendered); return; }
             Assert.True(File.Exists(path), "docs/composition-matrix.md exists (POCKET_UPDATE_DOCS=1 writes it)");

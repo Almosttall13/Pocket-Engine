@@ -1,0 +1,28 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-143",
+      "name": "Fishing Net",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "source": "discard",
+            "filter": {
+              "cardType": "pokemon",
+              "stage": "basic",
+              "type": "water"
+            },
+            "count": 1,
+            "destination": "hand"
+          }
+        ],
+        "text": "Put a random Basic [W] Pokémon from your discard pile into your hand."
+      }
+    }
+  ]
+}

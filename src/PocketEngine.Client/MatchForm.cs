@@ -2,6 +2,9 @@ using PocketEngine.App;
 using PocketEngine.App.Presentation;
 using PocketEngine.Engine;
 using PocketEngine.Model;
+using Microsoft.Win32;
+using System.Diagnostics;
+using PocketEngine.Util;
 
 namespace PocketEngine.Client;
 
@@ -34,6 +37,13 @@ internal sealed class MatchForm : Form
     private readonly Label _thinking = new() { Name = "AiThinking", Text = "AI is thinking…", AutoSize = true, Visible = false, Padding = new Padding(0, 5, 0, 0) };
     private readonly System.Windows.Forms.Timer _thinkingTimer = new() { Interval = 100 };
     private readonly CheckBox _reduceMotion = new() { Name = "ReduceMotion", Text = "Reduce motion", AutoSize = true, Padding = new Padding(0, 2, 0, 0) };
+    private readonly Button _systemMotion = new() { Name = "UseSystemMotion", Text = "Use system motion", AutoSize = true };
+    private readonly Func<bool> _readSystemReduceMotion;
+    private readonly Func<Task> _closeMatch;
+    private readonly Action<Exception, string> _reportError;
+    private bool _motionOverride;
+    private bool _applyingSystemMotion;
+    private Task? _shutdownTask;
     private readonly PlayerBoardControl _opponentBoard;
     private readonly PlayerBoardControl _playerBoard;
     private readonly HandControl _hand = new();
@@ -81,7 +91,8 @@ internal sealed class MatchForm : Form
 
     public MatchForm(CardDatabase cards, Ruleset ruleset, IReadOnlyList<DeckList> decks, Func<long>? nextSeed = null,
         Func<string?>? pickMatchFile = null, Func<bool>? confirmReplacement = null, MatchController? controller = null,
-        Func<long, string?>? pickSaveFile = null, Func<bool>? confirmEndTurn = null, ICardArtwork? artwork = null)
+        Func<long, string?>? pickSaveFile = null, Func<bool>? confirmEndTurn = null, ICardArtwork? artwork = null,
+        Func<bool>? readSystemReduceMotion = null, Func<Task>? closeMatch = null, Action<Exception, string>? reportError = null)
     {
         _cards = cards;
         _pickMatchFile = pickMatchFile ?? PickMatchFile;
@@ -89,10 +100,14 @@ internal sealed class MatchForm : Form
         _confirmReplacement = confirmReplacement ?? ConfirmReplacement;
         _confirmEndTurn = confirmEndTurn ?? ConfirmEndTurn;
         _controller = controller ?? new MatchController(cards, ruleset, nextSeed ?? Random.Shared.NextInt64);
+        _readSystemReduceMotion = readSystemReduceMotion ?? WindowsMotionPreference.ReadReduceMotion;
+        _closeMatch = closeMatch ?? _controller.CloseAsync;
+        _reportError = reportError ?? ((error, operation) => Trace.TraceError("Client failure while {0}: {1}", operation, error));
         _artwork = artwork;
         _opponentBoard = new PlayerBoardControl("OpponentBoard", "Opponent", acceptsDrops: false, benchSize: ruleset.Board.BenchSize);
         _playerBoard = new PlayerBoardControl("PlayerBoard", "Your", acceptsDrops: true, benchSize: ruleset.Board.BenchSize);
         _cardLists = [_hand, .. _playerBoard.CardLists, .. _opponentBoard.CardLists];
+        foreach (var list in _cardLists) list.Metrics = _controller.Metrics;
         _inspect = new CardInspector(artwork);
         _inspect.Visible = false;
         _history.Visible = false;
@@ -100,7 +115,7 @@ internal sealed class MatchForm : Form
         _hand.UseArtwork(artwork);
         _playerBoard.UseArtwork(artwork);
         _opponentBoard.UseArtwork(artwork);
-        _reduceMotion.Checked = !SystemInformation.IsMenuAnimationEnabled;
+        ApplySystemMotion();
         _saveState.Name = "SaveAvailability";
         _decision = new DecisionPanel(artwork, ReadChoiceDrag);
         _decisionDrawer = Section("Decision", _decision);
@@ -150,7 +165,16 @@ internal sealed class MatchForm : Form
         _playerBoard.IsHighlightedTarget = row => IsTarget(row, ownBoard: true);
         _opponentBoard.IsHighlightedTarget = row => IsTarget(row, ownBoard: false);
         _boards.StadiumSelected += card => SelectCard(null, new CardRow(card.Name, card));
-        _reduceMotion.CheckedChanged += (_, _) => _cues.Clear();
+        _reduceMotion.CheckedChanged += (_, _) =>
+        {
+            if (!_applyingSystemMotion) _motionOverride = true;
+            _systemMotion.Enabled = _motionOverride;
+            _reduceMotion.AccessibleDescription = _motionOverride ? "Application override; system changes will not change this preference" : "Following system animation effects";
+            _cues.Clear();
+        };
+        _systemMotion.Click += (_, _) => { _motionOverride = false; ApplySystemMotion(); };
+        SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+        Shown += (_, _) => RefreshSystemMotionPreference();
         Deactivate += (_, _) => _cues.Clear();
         _thinkingTimer.Tick += (_, _) => RefreshThinking();
         _ready.Click += async (_, _) => await _controller.RunAsync(_controller.RevealAsync);
@@ -196,12 +220,12 @@ internal sealed class MatchForm : Form
         {
             if (_hand.ReadDrag(e.Data) is { } drag) await PlayTrainerDropAsync(drag);
         };
-        _decision.DraftChanged += () =>
+        _decision.DraftChanged += async () =>
         {
             if (_rendering) return;
             _hand.Invalidate();
             InvalidateBoardTargets();
-            _controller.ClearDecisionRefusal();
+            await _controller.ClearDecisionRefusalAsync();
         };
         _decision.OpeningPreviewChanged += () =>
         {
@@ -243,7 +267,7 @@ internal sealed class MatchForm : Form
         var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
         toolbar.Controls.AddRange([Caption("Play &mode"), _mode, Caption("Player 1 deck"), _playerDeck, Caption("Player 2 deck"), _opponentDeck, _start]);
         var files = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
-        files.Controls.AddRange([_save, _load, _replay, _inspectToggle, _historyToggle, _saveState, _thinking, _reduceMotion]);
+        files.Controls.AddRange([_save, _load, _replay, _inspectToggle, _historyToggle, _saveState, _thinking, _reduceMotion, _systemMotion]);
 
         var content = Grid(2);
         content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -365,6 +389,7 @@ internal sealed class MatchForm : Form
 
     private void Render()
     {
+        using var timing = _controller.Metrics?.Measure("ui.render_layout") ?? default;
         _rendering = true;
         _layout.SuspendLayout();
         try
@@ -724,14 +749,58 @@ internal sealed class MatchForm : Form
 
     private void FitMessage() => _message.MaximumSize = new Size(Math.Max(1, ClientSize.Width - 26), 0);
 
-    private async void OnClosing(object? sender, FormClosingEventArgs e)
+    private void OnClosing(object? sender, FormClosingEventArgs e)
     {
         if (_shutdownComplete) return;
         e.Cancel = true;
-        if (_controller.Closing) return;
-        await _controller.CloseAsync();
-        _shutdownComplete = true;
-        if (!IsDisposed) BeginInvoke(Close);
+        _shutdownTask ??= CloseWindowAsync();
+    }
+
+    private async Task CloseWindowAsync()
+    {
+        try { await _closeMatch(); }
+        catch (Exception error) { ReportCloseError(error); }
+        finally
+        {
+            _shutdownComplete = true;
+            try { if (!IsDisposed && IsHandleCreated) BeginInvoke(FinishClose); }
+            catch (Exception error) { ReportCloseError(error); }
+        }
+    }
+
+    private void FinishClose()
+    {
+        try { if (!IsDisposed) Close(); }
+        catch (Exception error) { ReportCloseError(error); }
+    }
+
+    private void ReportCloseError(Exception error)
+    {
+        try { _reportError(error, "closing the match"); }
+        catch (Exception) { /* Reporting must not escape the shutdown boundary. */ }
+    }
+
+    private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs args) => RefreshSystemMotionPreference();
+
+    internal void RefreshSystemMotionPreference()
+    {
+        if (IsDisposed || Disposing || !IsHandleCreated) return;
+        if (InvokeRequired)
+        {
+            try { BeginInvoke(RefreshSystemMotionPreference); }
+            catch (InvalidOperationException) when (IsDisposed || Disposing || !IsHandleCreated) { }
+            return;
+        }
+        if (!_motionOverride) ApplySystemMotion();
+    }
+
+    private void ApplySystemMotion()
+    {
+        _applyingSystemMotion = true;
+        try { _reduceMotion.Checked = _readSystemReduceMotion(); }
+        finally { _applyingSystemMotion = false; }
+        _systemMotion.Enabled = _motionOverride;
+        _reduceMotion.AccessibleDescription = "Following system animation effects";
     }
 
     protected override void Dispose(bool disposing)
@@ -740,6 +809,7 @@ internal sealed class MatchForm : Form
         {
             _controller.ViewChanged -= Render;
             _controller.CommandStateChanged -= UpdateControls;
+            SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
             _thinkingTimer.Dispose();
             _turnDetails.Dispose();
             _turn.Font.Dispose();

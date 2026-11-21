@@ -13,6 +13,7 @@ internal static class InterceptEffects
     public static readonly string[] ReduceDamageEvents = { ReactionEvents.DamageIncoming };
     public static readonly string[] SurviveKnockoutEvents = { ReactionEvents.WouldBeKnockedOut };
     public static readonly string[] KnockoutPointsEvents = { ReactionEvents.KnockedOut, ReactionEvents.KnockedOutOpponent };
+    public static readonly string[] KnockoutDestinationEvents = { ReactionEvents.KnockedOut };
 
     private static ReactionEdit EditOf(ResolutionContext ctx, string primitive, string[] events) =>
         ctx.TriggerEvent?.Edit ?? throw new InvalidOperationException($"{primitive} only works inside a Reaction on {string.Join(" / ", events)} (the loader refuses it anywhere else)");
@@ -39,6 +40,18 @@ internal static class InterceptEffects
         if (effect.Amount?.IsKeyword("all") == true) edit.NoPoints = true;
         else edit.PointsDelta += effect.Amount?.Number is { } n ? (int)n : 0;
         return EffectResult.None;
+    }
+
+    /// <summary>"Put it into your hand instead of the discard pile" (`destination: "hand"`): the Pokemon this Reaction is on goes to its owner's hand when the Knockout is processed.</summary>
+    public static EffectResult KnockoutDestination(ResolutionContext ctx, EffectData effect)
+    {
+        EditOf(ctx, "KnockoutDestination", KnockoutDestinationEvents).ToHand = true;
+        return EffectResult.None;
+    }
+
+    public static void ValidateKnockoutDestination(EffectData e, string path, List<string> errors)
+    {
+        if (e.Destination?.Keyword != "hand") errors.Add($"{path}: KnockoutDestination needs `destination: \"hand\"` (the only place a Knocked Out Pokemon can go instead of the discard pile)");
     }
 
     public static void ValidateReduceDamage(EffectData e, string path, List<string> errors)

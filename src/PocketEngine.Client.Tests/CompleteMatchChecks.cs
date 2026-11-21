@@ -17,16 +17,16 @@ internal static partial class MatchWindowChecks
             Console.WriteLine($"# match window full workflow: {opponent}");
             var rules = Ruleset.LoadFromFile(Path.Combine("data", "rulesets", "pocket-v2.json"));
             // The released hot-seat fixture reaches an out-of-turn promotion. Shorten the AI fixtures to bound search time.
-            if (profile == null && opponent != SeatController.Human) rules.Turn.MaxTurns = 4;
+            if ((profile == null || profile.ShortWorkflow) && opponent != SeatController.Human) rules.Turn.MaxTurns = 4;
             long seed = opponent == SeatController.Human ? 1122 : WorkflowSeed;
-            var controller = new MatchController(cards, rules, () => seed);
+            var controller = new MatchController(cards, rules, () => seed) { Metrics = profile?.Metrics };
             long rendering = 0;
             if (profile != null)
             {
                 controller.ViewChanged += () => rendering = System.Diagnostics.Stopwatch.GetTimestamp();
                 controller.ProfileTiming = profile.ReportSlowWork;
             }
-            using var artwork = profile == null ? null : new LocalCardArtwork(Path.Combine("data", "images"));
+            using var artwork = profile == null ? null : new LocalCardArtwork(Path.Combine("data", "images")) { Metrics = profile.Metrics };
             var timer = System.Diagnostics.Stopwatch.StartNew();
             string path = Path.Combine(Path.GetTempPath(), $"pocket-engine-{Guid.NewGuid():N}.pocketmatch");
             bool cancelSave = true;
@@ -50,6 +50,7 @@ internal static partial class MatchWindowChecks
                 }, () => path, () => true, controller, _ => cancelSave ? null : path, artwork: artwork);
             }
             finally { File.Delete(path); }
+            if (artwork != null && profile != null) FinishArtworkProfile(opponent + " full workflow", artwork, profile);
             Console.WriteLine($"ok - match window completes, saves, resumes, and replays Human vs {opponent}");
             if (profile != null) Console.WriteLine($"# {opponent} full workflow elapsed {timer.Elapsed.TotalSeconds:F2} s");
         }
@@ -82,7 +83,7 @@ internal static partial class MatchWindowChecks
         Find<Button>(form, "NewMatch").PerformClick();
         for (int step = 0; step < 400; step++)
         {
-            WaitForMatch(form, controller, $"{mode} decision {step + 1}");
+            WaitForMatch(form, controller, $"{mode} decision {step + 1}", profile);
             bool handedOff = controller.NextViewer != null;
             var update = RevealWaitingSeat(form, controller);
             var view = update.View;
@@ -152,7 +153,7 @@ internal static partial class MatchWindowChecks
             long submitting = System.Diagnostics.Stopwatch.GetTimestamp();
             submit.PerformClick();
             profile?.ReportSlowWork(submitting, "submit button handler");
-            WaitForMatch(form, controller, $"{mode} to accept {action.GetType().Name}");
+            WaitForMatch(form, controller, $"{mode} to accept {action.GetType().Name}", profile);
             Require(controller.DecisionRefusal == null, $"{mode} refused {action.GetType().Name}: {controller.DecisionRefusal}");
         }
         throw new InvalidOperationException($"{mode} did not finish within 400 human decisions.");
@@ -241,12 +242,17 @@ internal static partial class MatchWindowChecks
         Require(File.Exists(path) && Find<Label>(form, "MatchMessage").Text == "Match saved.", "Save writes the selected filename");
     }
 
-    private static void WaitForMatch(MatchForm form, MatchController controller, string step)
+    private static void WaitForMatch(MatchForm form, MatchController controller, string step, BattlefieldProfile? profile = null)
     {
+        long started = profile == null ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();
         try { WaitFor(() => !controller.Busy, step); }
         catch (InvalidOperationException error)
         {
             throw new InvalidOperationException($"{error.Message} {DescribeState()}", error);
+        }
+        finally
+        {
+            profile?.RecordWorkflowWait(step, System.Diagnostics.Stopwatch.GetElapsedTime(started), DescribeState(), controller.Busy);
         }
         Require(!controller.Faulted, $"{step}: {DescribeState()}");
 

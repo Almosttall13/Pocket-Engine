@@ -100,7 +100,7 @@ public static class ForkTests
         "PlayerState.AttackUseTurns", "PlayerState.AttackUseTurnsSaved", "PlayerState.Bench", "PlayerState.CardRegister", "PlayerState.Deck", "PlayerState.Denials", "PlayerState.RentalRegister",
         "PlayerState.Discard", "PlayerState.EnergyDiscard", "PlayerState.EnergyTypes", "PlayerState.Hand", "PlayerState.KnockedOutByAttackTypes",
         "PlayerState.KnockedOutByAttackTypesSaved", "PlayerState.QueuedEnergy", "PlayerState.TeamAttackCostModifiers", "PlayerState.TeamIncomingDamageModifiers",
-        "PlayerState.TeamOutgoingDamageModifiers", "StadiumInPlay.AbilityUsedOnTurn",
+        "PlayerState.TeamExtraPicks", "PlayerState.TeamExtraPicksSaved", "PlayerState.TeamOutgoingDamageModifiers", "StadiumInPlay.AbilityUsedOnTurn",
     };
 
     public static IEnumerable<(string, Action)> All()

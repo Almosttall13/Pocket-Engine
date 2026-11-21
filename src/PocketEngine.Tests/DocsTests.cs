@@ -14,6 +14,9 @@ public static class DocsTests
 {
     private static string Doc(string rel) => File.ReadAllText(Path.Combine(World.RepoRoot(), rel));
 
+    private static IEnumerable<string> MarkdownFiles() => Directory.EnumerateFiles(
+        Path.Combine(World.RepoRoot(), "docs"), "*.md", SearchOption.AllDirectories).Order(StringComparer.Ordinal);
+
     private static List<string> Ticks(string cell) => Regex.Matches(cell, "`([A-Za-z][A-Za-z0-9]*)`").Select(m => m.Groups[1].Value).ToList();
 
     /// <summary>The cells of every row of the markdown table whose header starts with `header`.</summary>
@@ -55,8 +58,8 @@ public static class DocsTests
 
             // The page itself: regenerate with POCKET_UPDATE_DOCS=1.
             const string Begin = "<!-- pause-table:begin", End = "<!-- pause-table:end -->";
-            var path = Path.Combine(World.RepoRoot(), "docs", "effect-contract.md");
-            var text = File.ReadAllText(path);
+            var path = Path.Combine(World.RepoRoot(), "docs", "engine", "effect-contract.md");
+            var text = File.ReadAllText(path).ReplaceLineEndings("\n");
             int from = text.IndexOf(Begin, StringComparison.Ordinal), to = text.IndexOf(End, StringComparison.Ordinal);
             Check.True(from >= 0 && to > from, "effect-contract.md has the pause-table markers");
             int bodyStart = text.IndexOf('\n', from) + 1;
@@ -64,15 +67,15 @@ public static class DocsTests
             if (text.Substring(bodyStart, to - bodyStart) != generated)
             {
                 if (Environment.GetEnvironmentVariable("POCKET_UPDATE_DOCS") == "1") File.WriteAllText(path, text[..bodyStart] + generated + text[to..]);
-                else Check.True(false, "the pause table in docs/effect-contract.md is stale; run the tests with POCKET_UPDATE_DOCS=1 to rewrite it");
+                else Check.True(false, "the pause table in docs/engine/effect-contract.md is stale; run the tests with POCKET_UPDATE_DOCS=1 to rewrite it");
             }
         });
 
         yield return ("Docs: the field table in authoring-cards-and-effects.md matches EffectFields (POCKET_UPDATE_DOCS=1 rewrites it)", () =>
         {
             const string Begin = "<!-- field-table:begin", End = "<!-- field-table:end -->";
-            var path = Path.Combine(World.RepoRoot(), "docs", "authoring-cards-and-effects.md");
-            var text = File.ReadAllText(path);
+            var path = Path.Combine(World.RepoRoot(), "docs", "cards", "authoring-cards-and-effects.md");
+            var text = File.ReadAllText(path).ReplaceLineEndings("\n");
             int from = text.IndexOf(Begin, StringComparison.Ordinal), to = text.IndexOf(End, StringComparison.Ordinal);
             Check.True(from >= 0 && to > from, "authoring-cards-and-effects.md has the field-table markers");
             int bodyStart = text.IndexOf('\n', from) + 1;
@@ -80,7 +83,7 @@ public static class DocsTests
             if (text.Substring(bodyStart, to - bodyStart) != generated)
             {
                 if (Environment.GetEnvironmentVariable("POCKET_UPDATE_DOCS") == "1") File.WriteAllText(path, text[..bodyStart] + generated + text[to..]);
-                else Check.True(false, "the field table in docs/authoring-cards-and-effects.md is stale; run the tests with POCKET_UPDATE_DOCS=1 to rewrite it");
+                else Check.True(false, "the field table in docs/cards/authoring-cards-and-effects.md is stale; run the tests with POCKET_UPDATE_DOCS=1 to rewrite it");
             }
         });
 
@@ -88,7 +91,7 @@ public static class DocsTests
         {
             var allowed = Enum.GetNames<Distribution>().Select(n => char.ToLowerInvariant(n[0]) + n[1..]).ToHashSet();
             var bad = new List<string>();
-            foreach (var file in Directory.GetFiles(Path.Combine(World.RepoRoot(), "docs"), "*.md").Append(Path.Combine(World.RepoRoot(), "README.md")))
+            foreach (var file in MarkdownFiles().Append(Path.Combine(World.RepoRoot(), "README.md")))
                 foreach (var (line, i) in File.ReadAllLines(file).Select((l, i) => (l, i)))
                     foreach (Match m in Regex.Matches(line, "\"distribution\": ?\"([A-Za-z]+)\""))
                         if (!allowed.Contains(m.Groups[1].Value) && !NearRegisterRow(File.ReadAllLines(file), i)) bad.Add($"{Path.GetFileName(file)}:{i + 1}: distribution \"{m.Groups[1].Value}\"");
@@ -99,7 +102,7 @@ public static class DocsTests
         {
             var bad = new List<string>();
             int examples = 0;
-            foreach (var file in Directory.GetFiles(Path.Combine(World.RepoRoot(), "docs"), "*.md"))
+            foreach (var file in MarkdownFiles())
             {
                 var lines = File.ReadAllLines(file);
                 for (int i = 0; i < lines.Length; i++)
@@ -126,7 +129,7 @@ public static class DocsTests
         {
             string[] phrases = { "not modeled", "not modelled", "not yet modeled", "not audited yet", "not supported yet" };
             var bad = new List<string>();
-            foreach (var file in Directory.GetFiles(Path.Combine(World.RepoRoot(), "docs"), "*.md").Append(Path.Combine(World.RepoRoot(), "README.md")))
+            foreach (var file in MarkdownFiles().Append(Path.Combine(World.RepoRoot(), "README.md")))
             {
                 if (Path.GetFileName(file) == "unsupported-patterns.md") continue;
                 var lines = File.ReadAllLines(file);
@@ -144,7 +147,7 @@ public static class DocsTests
 
         yield return ("Docs: save-format.md states the save version the code writes", () =>
         {
-            var doc = Doc("docs/save-format.md");
+            var doc = Doc("docs/engine/save-format.md");
             Check.True(doc.Contains($"# Save format (schema v{SaveGame.CurrentVersion})"), $"the title says schema v{SaveGame.CurrentVersion}");
             Check.True(doc.Contains($"(currently {SaveGame.CurrentVersion})"), $"the Version row says currently {SaveGame.CurrentVersion}");
             for (int old = 1; old < SaveGame.CurrentVersion; old++) Check.True(doc.Contains($"v{old} "), $"the Version row says what version {old} lacked");
@@ -152,7 +155,7 @@ public static class DocsTests
 
         yield return ("Docs: architecture.md has a row for every part the composition root builds", () =>
         {
-            var rows = Table(Doc("docs/architecture.md"), "| Part | Owns");
+            var rows = Table(Doc("docs/overview/architecture.md"), "| Part | Owns");
             var named = rows.SelectMany(r => Ticks(r[0])).ToHashSet();
             var skip = new[] { typeof(GameState), typeof(ContextFactory), typeof(IGameStateSource) };
             var parts = typeof(EngineContext).GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.NonPublic).Where(p => !skip.Contains(p.PropertyType)).Select(p => p.PropertyType.Name).ToList();
@@ -163,16 +166,29 @@ public static class DocsTests
         yield return ("Docs: every effect primitive is described in some page of docs/", () =>
         {
             var registry = new CardDatabase().Registries.Effects;
-            var text = string.Concat(Directory.GetFiles(Path.Combine(World.RepoRoot(), "docs"), "*.md").Select(File.ReadAllText));
+            var text = string.Concat(MarkdownFiles().Select(File.ReadAllText));
             var missing = registry.Types.Where(t => !text.Contains($"`{t}`")).ToList();
             Check.True(missing.Count == 0, "primitives no page in docs/ names: " + string.Join(", ", missing));
         });
 
-        yield return ("Docs: the README links every page in docs/", () =>
+        yield return ("Docs: the root README links the docs index, which links every nested documentation page", () =>
         {
-            var readme = Doc("README.md");
-            var missing = Directory.GetFiles(Path.Combine(World.RepoRoot(), "docs"), "*.md").Select(Path.GetFileName).Where(f => !readme.Contains(f!)).ToList();
-            Check.True(missing.Count == 0, "docs the README does not mention: " + string.Join(", ", missing));
+            var index = Path.Combine(World.RepoRoot(), "docs", "README.md");
+            Check.True(DocumentationLinks.LocalTargets(Path.Combine(World.RepoRoot(), "README.md")).Any(l => l.Path == index),
+                "the root README links docs/README.md");
+            var linked = DocumentationLinks.LocalTargets(index).Select(l => l.Path).ToHashSet(StringComparer.Ordinal);
+            var missing = MarkdownFiles().Where(f => f != index && !linked.Contains(f)).ToList();
+            Check.True(missing.Count == 0, "docs missing from the documentation index: " + string.Join(", ", missing));
+        });
+
+        yield return ("Docs: relative file links in client docs, the docs index and root README resolve", () =>
+        {
+            var files = Directory.EnumerateFiles(Path.Combine(World.RepoRoot(), "docs", "client"), "*.md", SearchOption.AllDirectories)
+                .Append(Path.Combine(World.RepoRoot(), "docs", "README.md")).Append(Path.Combine(World.RepoRoot(), "README.md"));
+            var broken = files.SelectMany(file => DocumentationLinks.LocalTargets(file)
+                .Where(link => !File.Exists(link.Path) && !Directory.Exists(link.Path))
+                .Select(link => $"{Path.GetRelativePath(World.RepoRoot(), file)}: {link.Target}")).ToList();
+            Check.True(broken.Count == 0, "broken relative file links:\n" + string.Join("\n", broken));
         });
 
         yield return ("Docs: the README names every card folder and every ruleset file", () =>
@@ -187,7 +203,7 @@ public static class DocsTests
 
         yield return ("Docs: save-format.md names every field a save writes only when set", () =>
         {
-            var text = Doc("docs/save-format.md");
+            var text = Doc("docs/engine/save-format.md");
             var missing = new List<string>();
             foreach (var type in new[] { typeof(PlayerState), typeof(CardInstance) })
                 foreach (var p in type.GetProperties())

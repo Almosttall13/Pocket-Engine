@@ -1,0 +1,58 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-099",
+      "name": "Weavile ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "knockoutPoints": 2,
+        "stage": "stage1",
+        "evolvesFrom": "Sneasel",
+        "hp": 140,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "scratching-nails",
+            "name": {
+              "en": "Scratching Nails",
+              "es": ""
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "damage",
+                    "operator": ">",
+                    "value": 0
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent’s Active Pokémon has damage on it, this attack does 40 more damage.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

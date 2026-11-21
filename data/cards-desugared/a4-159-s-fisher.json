@@ -1,0 +1,36 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-159",
+      "name": "Fisher",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "FlipCoins",
+            "target": {
+              "type": "self"
+            },
+            "coins": 3,
+            "perHeads": [
+              {
+                "type": "SearchRandom",
+                "source": "discard",
+                "filter": {
+                  "cardType": "pokemon",
+                  "type": "water"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ]
+          }
+        ],
+        "text": "Flip 3 coins. For each heads, a [W] Pokémon is chosen at random from your discard pile and put into your hand."
+      }
+    }
+  ]
+}

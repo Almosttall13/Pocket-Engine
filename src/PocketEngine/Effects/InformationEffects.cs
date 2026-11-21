@@ -44,7 +44,8 @@ internal static class InformationEffects
     /// <summary>
     /// Looks at the top `count` cards of a deck (the controller's own by default; "allOpponent" for the other). With a `filter` (the same keys Search reads) and a
     /// `destination` of "hand", the matching cards among those looked at go to the hand ("If that card is a Psychic Pokemon, put it into your hand"); `remainder: "bottom"`
-    /// puts the others on the bottom of the deck in the order they were seen, otherwise they stay where they were. Without a filter it only looks.
+    /// puts the others on the bottom of the deck in the order they were seen, `remainder: "shuffle"` shuffles the deck once the matches have left it ("Shuffle the other cards back into your deck",
+    /// Traveling Merchant), otherwise they stay where they were. Without a filter it only looks.
     /// A deck with fewer cards than `count` is looked at in full; an empty deck is a no-op. Count produced: how many cards went to the hand.
     /// </summary>
     public static EffectResult LookAtDeck(ResolutionContext ctx, EffectData effect)
@@ -52,7 +53,7 @@ internal static class InformationEffects
         var owner = ResolvePlayerTarget(ctx, effect.Target, "self");
         int n = Math.Min(Math.Max(0, effect.Count ?? 1), owner.Deck.Count);
         var seen = owner.Deck.Take(n).ToList();
-        int toHand = 0, toBottom = 0;
+        int toHand = 0, toBottom = 0; bool shuffle = false;
         if (effect.Take is { } take)
         {
             // "Look at the top 3 cards of your deck and put 1 of them into your hand. Shuffle the other cards back into your deck": the player picks, so this can pause - before any event.
@@ -88,9 +89,20 @@ internal static class InformationEffects
             toHand = matched.Count;
             if (effect.Remainder == DeckRemainder.Bottom) { owner.Deck.AddRange(others); toBottom = others.Count; }
             else owner.Deck.InsertRange(0, others);
+            shuffle = effect.Remainder == DeckRemainder.Shuffle && others.Count > 0;
         }
         ctx.Events.Emit(DeckLooked.Of(owner.PlayerId, ctx.ActingPlayerId, Describe(seen), toHand, toBottom));
+        if (shuffle) { owner.Deck = ctx.Rng.Shuffle(owner.Deck); ctx.Events.Emit(new DeckShuffled(PlayerId: owner.PlayerId)); }
         return EffectResult.ForCount(toHand);
+    }
+
+    /// <summary>Shuffles a deck in place ("Then, you may shuffle your deck", Rotom Dex; the "may" is a `Choose` whose other option does nothing). The controller's own by default. Count produced: how many cards the deck holds.</summary>
+    public static EffectResult ShuffleDeck(ResolutionContext ctx, EffectData effect)
+    {
+        var owner = ResolvePlayerTarget(ctx, effect.Target, "self");
+        owner.Deck = ctx.Rng.Shuffle(owner.Deck);
+        ctx.Events.Emit(new DeckShuffled(PlayerId: owner.PlayerId));
+        return EffectResult.ForCount(owner.Deck.Count);
     }
 
     /// <summary>Puts a player's whole hand into their deck and shuffles it ("Your opponent shuffles their hand into their deck"). Count produced: how many cards were in the hand.</summary>

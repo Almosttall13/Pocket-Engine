@@ -6,21 +6,20 @@ using static PocketEngine.Tests.World;
 namespace PocketEngine.Tests;
 
 /// <summary>
-/// The six C1 pre-constructed decks (data/decks/review-needed) are staged until their cards are promoted, so these tests load the unreleased cards: each deck resolves to real
-/// cards, is legal under the Standard deck rules, and plays seeded games against every deck (itself included) under pocket-v2 to the end with no engine error and no illegal action.
+/// Each shipped deck resolves to released cards, is legal under the Standard rules, and plays seeded games against every deck (itself included) under pocket-v2.
 /// </summary>
 public static class C1PreconDeckTests
 {
     private static string DeckDir => Path.Combine(RepoRoot(), "data", "decks");
-    private static CardDatabase Db() => CardDatabase.FromDirectory(Path.Combine(RepoRoot(), "data", "cards"), CardDatabase.Unreleased.ReviewNeeded | CardDatabase.Unreleased.WorkInProgress);
+    private static CardDatabase Db() => TestData.Released;
     private static Ruleset V2() => Ruleset.LoadFromFile(Path.Combine(RepoRoot(), "data", "rulesets", "pocket-v2.json"));
 
     public static IEnumerable<(string, Action)> All()
     {
-        yield return ("C1 precons: all six decks resolve to real cards and are legal under the Standard rules", () =>
+        yield return ("Shipped decks resolve to released cards and are legal under the Standard rules", () =>
         {
             var db = Db(); var files = Directory.GetFiles(DeckDir, "*.json");
-            Check.Eq(6, files.Length, "six pre-constructed decks");
+            Check.True(files.Length > 0, "the shipped deck library is present");
             foreach (var file in files)
             {
                 var deck = DeckList.LoadFromFile(file);
@@ -30,7 +29,7 @@ public static class C1PreconDeckTests
             }
         });
 
-        yield return ("C1 precons: seeded games between the six decks (every pairing, both seats) all finish with no engine error and no illegal action", () =>
+        yield return ("Shipped decks play seeded games in every pairing and both seats without an engine error or illegal action", () =>
         {
             var db = Db(); var decks = Directory.GetFiles(DeckDir, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(DeckList.LoadFromFile).ToList();
             int games = 0, finished = 0;

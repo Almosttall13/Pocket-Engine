@@ -187,7 +187,7 @@ public static class TriggeredAbilityTests
         });
 
         // ------------------------------------------------------------------ docs/examples/triggers.json
-        World ExampleTable() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "triggers.json")));
+        World ExampleTable() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "triggers.json")));
         CardInstance Mine(World w, string name, string zone, bool hand = false)
         {
             var c = new CardInstance(w.Db.All().First(d => d.Name == name).Key, "p1");

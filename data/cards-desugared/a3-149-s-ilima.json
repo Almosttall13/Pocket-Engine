@@ -1,0 +1,54 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-149",
+      "name": "Ilima",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "ReturnPokemon",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "type",
+                    "value": "colorless"
+                  },
+                  {
+                    "check": "damage",
+                    "operator": ">",
+                    "value": 0
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true,
+                "prompt": "Choose a damaged Colorless Pokémon"
+              }
+            },
+            "destination": "hand"
+          }
+        ],
+        "text": "Put 1 of your [C] Pokémon that has damage on it into your hand."
+      }
+    }
+  ]
+}

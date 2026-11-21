@@ -1,0 +1,75 @@
+{
+  "deckId": "Umbreon-Pidgeot",
+  "displayName": "Umbreon-Pidgeot",
+  "energyTypes": [
+    "darkness"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-126",
+      "name": "Blue's Provocation",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-006",
+      "name": "Red Card",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-107",
+      "name": "Eevee",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-084",
+      "name": "Umbreon",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-102",
+      "name": "Pidgey",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-103",
+      "name": "Pidgeotto",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-104",
+      "name": "Pidgeot",
+      "count": 2
+    }
+  ]
+}

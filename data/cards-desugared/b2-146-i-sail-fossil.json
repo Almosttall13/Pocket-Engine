@@ -1,0 +1,49 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-146",
+      "name": "Sail Fossil",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "playAsPokemon": {
+          "stage": "basic",
+          "evolvesFrom": null,
+          "hp": 40,
+          "types": [
+            "colorless"
+          ],
+          "weakness": null,
+          "retreatCost": 0,
+          "canRetreat": false,
+          "attacks": [],
+          "abilities": [
+            {
+              "id": "discard-from-play",
+              "name": {
+                "en": "Discard from play",
+                "es": "Descartar del juego"
+              },
+              "effects": [
+                {
+                  "type": "Discard",
+                  "target": {
+                    "type": "self"
+                  }
+                }
+              ],
+              "text": {
+                "en": "At any time during your turn, you may discard this card from play.",
+                "es": "En cualquier momento durante tu turno, puedes descartar esta carta del juego."
+              }
+            }
+          ]
+        },
+        "effects": [],
+        "text": "Play this card as if it were a 40-HP Basic [C] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+      }
+    }
+  ]
+}

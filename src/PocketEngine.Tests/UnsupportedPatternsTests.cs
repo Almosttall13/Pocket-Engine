@@ -37,6 +37,9 @@ public static class UnsupportedPatternsTests
         new("U24", "Switch whose replacement query reads the other player's Bench", $$"""{ "type": "Switch", "target": "activeOpponent", "destination": {{Bench1}} }""", "whose Active is switched"),
         new("U25", "MoveDamage to a chosen destination", $$"""{ "type": "MoveDamage", "target": {{Bench1}}, "destination": {{Bench1}} }""", "is fixed ('self' or a ref), not chosen"),
         new("U26", "an effect's own condition reading its own id", """{ "type": "Heal", "id": "p", "amount": 10, "target": "activeSelf", "condition": [ { "check": "ran", "ref": "p" } ] }""", "not defined earlier in scope"),
+        new("U28", "SearchRandom with an opponent-side target (Thieving Machine)", """{ "type": "SearchRandom", "source": "discard", "target": "allOpponent", "filter": { "cardType": "item", "notName": "Team Rocket's Thieving Machine" }, "count": 1, "destination": "hand" }""", "reads only your own deck or discard pile"),
+        new("U27", "Choose not last", """{ "type": "Choose", "options": [ { "id": "a", "label": { "en": "A" }, "effects": [ { "type": "Draw", "amount": 1, "target": "self" } ] }, { "id": "b", "label": { "en": "B" }, "effects": [ { "type": "Draw", "amount": 2, "target": "self" } ] } ] }, { "type": "Draw", "amount": 1, "target": "self" }""", "LAST"),
+        new("U27", "Choose in a Tool", """{ "type": "Choose", "options": [ { "id": "a", "label": { "en": "A" }, "effects": [ { "type": "Draw", "amount": 1, "target": "self" } ] }, { "id": "b", "label": { "en": "B" }, "effects": [ { "type": "Draw", "amount": 2, "target": "self" } ] } ] }""", "LAST top-level", Kind: "tool"),
         new("U15", "CopySupporter not last", """{ "type": "CopySupporter", "source": "opponentDeck" }, { "type": "Draw", "amount": 1, "target": "self" }""", "LAST effect"),
         new("U16", "a condition subject reference to an unknown id", """{ "type": "Heal", "amount": 10, "target": "activeSelf", "condition": [ { "subject": { "ref": "nope" }, "check": "damage", "operator": ">", "value": 0 } ] }""", "not defined earlier in scope"),
         new("U17", "a Reaction's then reading an id of the enclosing list", $$"""{ "type": "Heal", "id": "p", "amount": 0, "target": {{Bench1}} }, { "type": "Reaction", "on": "damaged", "duration": "opponentNextTurn", "then": [ { "type": "Damage", "amount": 10, "target": { "ref": "p", "of": "target" } } ] }""", "not defined earlier in scope"),
@@ -51,6 +54,7 @@ public static class UnsupportedPatternsTests
         ["U06"] = "runtime backstop (NotSupportedException); audited in Milestone 3 (plan step 3.2): the known cases U03-U05 and U25 are refused above, and no other primitive found needs two dependent choices",
         ["U20"] = "a rule about timing, not a refusal; to be pinned by a play test (plan step 2.2)",
         ["U21"] = "not modeled: nothing can be written",
+        ["U29"] = "not modeled: a general optional step that is not the last effect of a list (the last-effect case is a Choose with an empty decline option, Rotom Dex); nothing can be written",
         ["U22"] = "runtime limit (energyAttachedBeyondCost ignores EnergyMultiplier)",
     };
 
@@ -92,7 +96,7 @@ public static class UnsupportedPatternsTests
 
         Test("unsupported: every ID on docs/unsupported-patterns.md is tested or explained here, and every ID here is on the page", () =>
         {
-            var page = File.ReadAllText(Path.Combine(World.RepoRoot(), "docs", "unsupported-patterns.md"));
+            var page = File.ReadAllText(Path.Combine(World.RepoRoot(), "docs", "cards", "unsupported-patterns.md"));
             var onPage = Regex.Matches(page, @"^\| (U\d\d) \|", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToList();
             Assert.True(onPage.Count == onPage.Distinct().Count(), "an ID appears twice on the page: " + string.Join(", ", onPage.GroupBy(x => x).Where(g => g.Count() > 1).Select(g => g.Key)));
             var known = Refused.Select(r => r.Id).Concat(NotLoadChecked.Keys).ToHashSet();

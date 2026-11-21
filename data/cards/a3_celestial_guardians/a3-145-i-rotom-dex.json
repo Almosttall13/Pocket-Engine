@@ -1,0 +1,46 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-145",
+      "name": "Rotom Dex",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "LookAtDeck",
+            "target": "self",
+            "count": 1
+          },
+          {
+            "type": "Choose",
+            "options": [
+              {
+                "id": "shuffle",
+                "label": {
+                  "en": "Shuffle your deck."
+                },
+                "effects": [
+                  {
+                    "type": "ShuffleDeck",
+                    "target": "self"
+                  }
+                ]
+              },
+              {
+                "id": "keep",
+                "label": {
+                  "en": "Leave your deck as it is."
+                },
+                "effects": []
+              }
+            ]
+          }
+        ],
+        "text": "Look at the top card of your deck. Then, you may shuffle your deck."
+      }
+    }
+  ]
+}

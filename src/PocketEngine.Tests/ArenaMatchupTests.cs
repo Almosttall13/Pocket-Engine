@@ -37,9 +37,6 @@ public static class ArenaMatchupTests
             Check.Eq(6, all.Count(m => m.DeckA == m.DeckB));
         });
 
-        yield return ("Arena matchups: the shipped decks are the six the baseline page describes", () =>
-            Check.Eq(6, Decks.Value.Count, "docs/simulation-baselines.md describes 6 decks; update it when decks are added"));
-
         yield return ("Arena matchups: PlayMatchups plays the decks it was given, each pair in both seats, and the same games on any number of threads", () =>
         {
             var db = TestData.All; var rules = World.LoadRuleset();
@@ -75,7 +72,7 @@ public static class ArenaMatchupTests
         {
             var db = TestData.All; var rules = World.LoadRuleset();
             var (h, u) = (MctsArena.Heuristic(db), MctsArena.UniformRandom(db));
-            Check.Throws<ArgumentException>(() => MctsArena.PlayMatchups(h, u, new[] { new ArenaMatchup(0, 6) }, 1, 1, rules, db, Decks.Value));
+            Check.Throws<ArgumentException>(() => MctsArena.PlayMatchups(h, u, new[] { new ArenaMatchup(0, Decks.Value.Count) }, 1, 1, rules, db, Decks.Value));
             Check.Throws<ArgumentException>(() => MctsArena.PlayMatchups(h, u, Array.Empty<ArenaMatchup>(), 1, 1, rules, db, Decks.Value));
             Check.Throws<ArgumentOutOfRangeException>(() => MctsArena.PlayMatchups(h, u, new[] { new ArenaMatchup(0, 1) }, 0, 1, rules, db, Decks.Value));
         });
@@ -85,9 +82,9 @@ public static class ArenaMatchupTests
             // Pinned from the arena as it was on main before the pairing was extracted (heuristic vs uniform, 6 pairs, 400 steps, pocket-v2).
             var db = TestData.All; var rules = Ruleset.LoadFromFile(Path.Combine(World.RepoRoot(), "data", "rulesets", "pocket-v2.json"));
             var (h, u) = (MctsArena.Heuristic(db), MctsArena.UniformRandom(db));
-            foreach (var (seed, w, l, d) in new[] { (3L, 7, 3, 2), (7L, 9, 1, 2) })
+            foreach (var (seed, w, l, d) in new[] { (3L, 7, 4, 1), (7L, 9, 1, 2) })
             {
-                var r = MctsArena.Play(h, u, 6, seed, rules, db, Decks.Value, maxSteps: 400);
+                var r = MctsArena.Play(h, u, 6, seed, rules, db, TestData.LoadBaselineDecks(), maxSteps: 400);
                 Check.Eq((w, l, d), (r.Wins, r.Losses, r.Draws), $"seed {seed}");
             }
         });

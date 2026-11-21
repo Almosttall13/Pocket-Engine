@@ -1,0 +1,67 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-071",
+      "name": "Team Rocket's Boss",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "RevealHand",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            }
+          },
+          {
+            "type": "PutOnBench",
+            "target": {
+              "query": {
+                "entity": "card",
+                "zone": {
+                  "location": "hand"
+                },
+                "owner": "opponent",
+                "filters": [
+                  {
+                    "check": "stage",
+                    "value": "basic"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "playerChoice",
+                  "min": 0,
+                  "max": 3
+                },
+                "selectionMode": "choose",
+                "chooser": "controller"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Look at your opponent's hand and put any number of Basic Pokémon you find there onto your opponent's Bench.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

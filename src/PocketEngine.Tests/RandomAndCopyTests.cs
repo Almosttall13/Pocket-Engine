@@ -14,7 +14,7 @@ namespace PocketEngine.Tests;
 /// </summary>
 public static class RandomAndCopyTests
 {
-    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "random-copy-coins.json")));
+    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "random-copy-coins.json")));
 
     private static CardInstance Make(World w, string owner, string name) => new(w.Db.All().First(d => d.Name == name).Key, owner);
     private static CardInstance Place(World w, string owner, string name, string zone, params string[] energy)

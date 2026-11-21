@@ -53,7 +53,8 @@ public static class TargetSpecParser
 
         return new TargetQuery
         {
-            Entity = Str(Get(q, "entity", path), path + ".entity"),
+            Entity = EntityKinds(Get(q, "entity", path), path + ".entity")[0],
+            AlsoEntities = EntityKinds(Get(q, "entity", path), path + ".entity").Skip(1).ToList(),
             Zone = new ZoneSpec(locations, attachedQuery, attachedRef),
             Owner = q.TryGetProperty("owner", out var o) ? Str(o, path + ".owner") : "any",
             Filters = q.TryGetProperty("filters", out var f) ? f.EnumerateArray().Select(ParsePredicate).ToList() : Array.Empty<Predicate>(),
@@ -64,6 +65,15 @@ public static class TargetSpecParser
                     x.TryGetProperty("negate", out var n) && n.GetBoolean())).ToList()
                 : Array.Empty<Relationship>(),
         };
+    }
+
+    /// <summary>`entity` is a string, or a non-empty list of strings (several kinds in one query).</summary>
+    private static List<string> EntityKinds(JsonElement el, string path)
+    {
+        if (el.ValueKind != JsonValueKind.Array) return new() { Str(el, path) };
+        var kinds = el.EnumerateArray().Select(x => Str(x, path)).ToList();
+        if (kinds.Count == 0) throw new FormatException($"{path}: entity list is empty");
+        return kinds;
     }
 
     public static Predicate ParsePredicate(JsonElement p) => new()
@@ -120,7 +130,8 @@ public static class TargetSpecParser
         if (v.ValueKind == JsonValueKind.Object && v.TryGetProperty("ref", out var refId))
             return new ExactlyCardinality(0, new CountSpec(CountSpec.ResultSubject, Str(refId, "selection.cardinality.value.ref")));
         var per = Get(v, "per", "selection.cardinality.value");
-        return new ExactlyCardinality(0, new CountSpec(Str(Get(per, "subject", "per"), "per.subject"), Str(Get(per, "count", "per"), "per.count")));
+        int minus = per.TryGetProperty("minus", out var m) ? (m.ValueKind == JsonValueKind.Number && m.TryGetInt32(out var n) && n >= 0 ? n : throw new FormatException("per.minus: expected a whole number of 0 or more")) : 0;
+        return new ExactlyCardinality(0, new CountSpec(Str(Get(per, "subject", "per"), "per.subject"), Str(Get(per, "count", "per"), "per.count"), minus));
     }
 
     private static JsonElement Get(JsonElement e, string name, string path) =>

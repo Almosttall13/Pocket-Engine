@@ -1,0 +1,70 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-154",
+      "name": "Mallow",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Heal",
+            "id": "healed",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": [
+                      "Shiinotic",
+                      "Tsareena"
+                    ]
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true,
+                "prompt": "Choose your Shiinotic or Tsareena"
+              }
+            },
+            "amount": 999
+          },
+          {
+            "type": "EnergyDiscard",
+            "target": {
+              "type": "resultReference",
+              "ref": "healed"
+            },
+            "energyType": "all",
+            "amount": "all",
+            "condition": [
+              {
+                "check": "resultCount",
+                "ref": "healed",
+                "operator": ">=",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "text": "Heal all damage from 1 of your Shiinotic or Tsareena. If you do, discard all Energy from that Pokémon."
+      }
+    }
+  ]
+}

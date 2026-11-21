@@ -35,6 +35,8 @@ Run options (run, resume):
     --limit <n>        play at most n games in this call, then stop (the run can be resumed)
     --ruleset <id>     run: pocket-v1 | pocket-v2 (default pocket-v2: it has a turn limit, so no game goes on for ever)
     --max-steps <n>    run: decisions after which a game counts as a draw (default 1500)
+    --search-log       also write every decision of the search agents to search.jsonl (what was asked, the answer, the root actions' visits, how the search went);
+                       the per-game search summaries in games.jsonl, and the report's search tables, are always there. Also for compare
 
 Report options:
     --out <dir>        where to write the files (default <run dir>/report); --no-files prints only
@@ -165,7 +167,7 @@ For compare: 0 the test accepted the candidate; 4 it rejected it; 5 undecided af
             int playedNow = p.Done - firstDone;
             var eta = playedNow > 0 ? TimeSpan.FromSeconds(p.Elapsed.TotalSeconds / playedNow * (p.Total - p.Done)) : TimeSpan.Zero;
             output.WriteLine($"  {p.Done}/{p.Total} games ({100.0 * p.Done / p.Total:F1}%), {p.Errors} errors, {p.Elapsed:hh\\:mm\\:ss} elapsed, about {eta:hh\\:mm\\:ss} left");
-        }));
+        }, null, args.Contains("--search-log")));
         output.WriteLine($"{summary.Done}/{summary.Total} games done ({summary.PlayedNow} played now, {summary.AlreadyDone} already there), {summary.Errors} errors, {summary.Elapsed:hh\\:mm\\:ss}");
         if (!summary.Complete)
         {
@@ -189,6 +191,7 @@ For compare: 0 the test accepted the candidate; 4 it rejected it; 5 undecided af
         output.WriteLine($"  ruleset {m.Ruleset.Id}, step limit {m.MaxSteps}, started {m.Created.ToLocalTime():yyyy-MM-dd HH:mm}, fingerprint {m.Fingerprint[..12]}");
         output.WriteLine($"  {records.Count}/{total} games ({100.0 * records.Count / Math.Max(1, total):F1}%): {records.Count(r => r.Status == RecordStatus.Finished)} finished, {records.Count(r => r.Status == RecordStatus.StepLimit)} hit the step limit, {records.Count(r => r.Status == RecordStatus.Error)} errors");
         output.WriteLine($"  played for {TimeSpan.FromMilliseconds(records.Sum(r => r.ElapsedMs)):hh\\:mm\\:ss} of game time");
+        if (File.Exists(store.SearchLogPath)) output.WriteLine($"  search log: {store.ReadSearchLog().Count} decisions in {RunStore.SearchLogFile}");
         output.WriteLine();
         output.WriteLine("  agent             games   wins  losses  draws");
         foreach (var a in m.Agents)
@@ -239,7 +242,7 @@ For compare: 0 the test accepted the candidate; 4 it rejected it; 5 undecided af
         output.WriteLine($"`{spec.Candidate}` against baseline `{spec.Baseline}`, test {sprt.Test.ToString().ToLowerInvariant()}: H0 = {sprt.Mu0 * 100:F1}%, H1 = {sprt.Mu1 * 100:F1}% (alpha {sprt.Alpha}, beta {sprt.Beta}); accept H1 at LLR >= {sprt.UpperBound:F2}, H0 at <= {sprt.LowerBound:F2}");
         output.WriteLine($"A round is {perRound} games ({schedule.Matchups.Count} deck pairs x 2); at most {sprt.MaxRounds} rounds, no decision before round {sprt.MinRounds}.");
         int parallel = int.Parse(Arg(args, "--games-parallel") ?? Environment.ProcessorCount.ToString());
-        var result = Comparison.Run(store, env.Player(maxSteps), spec, new RunOptions(parallel, null, cancel), r =>
+        var result = Comparison.Run(store, env.Player(maxSteps), spec, new RunOptions(parallel, null, cancel, null, null, args.Contains("--search-log")), r =>
         {
             var look = r.Looks.LastOrDefault();
             output.WriteLine($"  round {r.RoundsComplete}: {r.Pairs} pairs, candidate scores {r.Mean * 100:F1}%" + (look != null && look.Round == r.RoundsComplete ? $", LLR {look.Llr:F2}" : ", no look yet"));

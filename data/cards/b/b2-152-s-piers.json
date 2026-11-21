@@ -1,0 +1,33 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-152",
+      "name": "Piers",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "playCondition": [
+          {
+            "subject": "player",
+            "check": "pokemonInPlay",
+            "value": "Galarian Obstagoon"
+          }
+        ],
+        "effects": [
+          {
+            "type": "EnergyDiscard",
+            "target": "activeOpponent",
+            "energyType": "random",
+            "amount": 2
+          }
+        ],
+        "text": {
+          "en": "You can use this card only if you have Galarian Obstagoon in play. Discard 2 random Energy from your opponent's Active Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

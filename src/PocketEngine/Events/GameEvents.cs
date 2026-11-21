@@ -166,6 +166,10 @@ public sealed record DamageIntercepted(string PlayerId, string InstanceId, int B
 /// <summary>A Pokemon that would have been Knocked Out stays in play (Conkeldurr's Guts, Hala): it is left with `RemainingHp`.</summary>
 public sealed record KnockoutAvoided(string PlayerId, string InstanceId, int RemainingHp) : GameEventData;
 /// <summary>A Reaction changed what a Knockout is worth (Dusknoir: nothing; Iris: one more). `PlayerId` owns the Knocked Out Pokemon.</summary>
+/// <summary>A Knocked Out Pokemon went to its owner's hand instead of the discard pile (`KnockoutDestination`: Rescue Scarf); CardIds are the cards it is made of. Follows PokemonKnockedOut.</summary>
+/// <summary>Pokemon Tools went from the Pokemon they were attached to into their owner's hand (`Discard` with `destination: "hand"`: Elesa). Public: the Tools were face up.</summary>
+public sealed record ToolsReturnedToHand(string PlayerId, IReadOnlyList<string> CardIds) : GameEventData;
+public sealed record KnockedOutToHand(string PlayerId, string InstanceId, IReadOnlyList<string> CardIds) : GameEventData;
 public sealed record KnockoutPointsChanged(string PlayerId, string InstanceId, int Before, int After) : GameEventData;
 /// <summary>An Energy attached to a Pokemon became another type (Smeargle).</summary>
 public sealed record EnergyTypeChanged(string PlayerId, string InstanceId, string From, string To) : GameEventData;
@@ -176,6 +180,10 @@ public sealed record NextEnergyChanged(string PlayerId, string EnergyType) : Gam
 /// <summary>A card's effect is being used as the effect of another card or Ability (Penny, Smeargle). `FromPlayerId` owns the Supporter; `Zone` is where it was ("deck" | "hand").</summary>
 public sealed record NextCoinForced(string PlayerId) : GameEventData;
 public sealed record CoinsRerolled(string PlayerId, string HolderInstanceId) : GameEventData;
+/// <summary>A Choose resolved: `OptionId` is the option that will run. `Asked` is false when only one option was on offer, so nobody was asked. Public: the card text is public.</summary>
+/// <summary>A played Item went back to its owner's hand instead of the discard pile (ReturnTrainerToHand: Lucky Ice Pop). Public: the card was played face up.</summary>
+public sealed record TrainerReturnedToHand(string PlayerId, string InstanceId, string DefinitionKey) : GameEventData;
+public sealed record ModeChosen(string PlayerId, string? SourceInstanceId, string OptionId, bool Asked) : GameEventData;
 public sealed record SupporterCopied(string PlayerId, string FromPlayerId, string DefinitionKey, string Zone) : GameEventData;
 public sealed record DamageHealed(string PlayerId, string InstanceId, int Amount) : GameEventData;
 public sealed record StatusApplied(string PlayerId, string InstanceId, string? Status) : GameEventData;

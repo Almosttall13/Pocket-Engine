@@ -29,6 +29,20 @@ public static class EffectReferences
             if (nested != null)
                 foreach (var e in nested)
                     foreach (var r in Of(e)) yield return r;
+        foreach (var r in OfOptions(effect)) yield return r;
+    }
+
+    // (Choose: the option conditions and the option effects read like any other)
+    private static IEnumerable<string> OfOptions(EffectData effect)
+    {
+        if (effect.Options == null) yield break;
+        foreach (var option in effect.Options)
+        {
+            foreach (var c in option.Condition ?? new List<EffectCondition>())
+                foreach (var r in OfCondition(c)) yield return r;
+            foreach (var e in option.Effects)
+                foreach (var r in Of(e)) yield return r;
+        }
     }
 
     /// <summary>The ids a condition reads: a reference `subject`, a result `ref` (`triggered`), and a numeric `value` that is itself a reference.</summary>

@@ -16,7 +16,8 @@ public static class ActionJsonAndReplayTests
     private static (RulesEngine Engine, EventBus Bus) PlayRecorded(long seed, Action<RulesEngine>? midGame = null, int steps = 600)
     {
         var db = TestData.All;
-        var decks = Directory.GetFiles(Path.Combine(World.RepoRoot(), "data", "decks"), "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(DeckList.LoadFromFile).ToList();
+        // These seeded replay/checkpoint fixtures must not change when a deck is added.
+        var decks = TestData.LoadBaselineDecks();
         var (a, b) = (decks[(int)(seed % decks.Count)], decks[(int)((seed * 5 + 1) % decks.Count)]);
         var bus = new EventBus();
         var engine = new RulesEngine(World.LoadRuleset(), db, bus, new Rng(seed)) { RecordActions = true, VerifyInvariants = true };
@@ -121,7 +122,7 @@ public static class ActionJsonAndReplayTests
         {
             var (full, _) = PlayRecorded(13);
             string? save = null; var fresh = PlayRecorded(13, e => save = e.Save()).Engine; // same game, a save taken half-way
-            Check.True(save != null);
+            Check.True(save != null, "the baseline fixture must reach its action-40 mid-game checkpoint");
             var bus = new EventBus();
             var engine = new RulesEngine(World.LoadRuleset(), TestData.All, bus, new Rng(1)) { RecordActions = true };
             engine.Load(save!);

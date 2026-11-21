@@ -128,6 +128,10 @@ public sealed class PlayerState
     /// <summary>Timed attack-cost changes for all of this player's Pokemon that their `appliesWhen` accepts ("during this turn, attacks used by your Snorlax, Heracross and Staraptor cost 2 less [C]" - Barry).</summary>
     public List<ModifierTag> TeamAttackCostModifiers { get; set; } = new();
     public List<ModifierTag> TeamIncomingDamageModifiers { get; set; } = new();
+    /// <summary>Timed extra picks for a random-with-replacement attack ("1 of your opponent's Pokemon is chosen 1 more time for the Draco Meteor attack" - Drayden): `AttackId` names the attack, `Amount` the extra picks. Never read from a card, so a save carries it; written only when there is one (an older save, which has none, loads unchanged).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public List<ModifierTag> TeamExtraPicks { get; set; } = new();
+    [System.Text.Json.Serialization.JsonPropertyName("TeamExtraPicks"), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<ModifierTag>? TeamExtraPicksSaved { get => TeamExtraPicks.Count > 0 ? TeamExtraPicks : null; set => TeamExtraPicks = value ?? new(); }
 
     public PlayerState(string playerId, List<string> energyTypes)
     {
@@ -157,7 +161,7 @@ public sealed class PlayerState
         c.Deck = Cards(Deck); c.Hand = Cards(Hand); c.Discard = Cards(Discard); c.Bench = Cards(Bench); c.Active = Active?.Clone();
         c.EnergyDiscard = new(EnergyDiscard); c.QueuedEnergy = new(QueuedEnergy); c.Denials = new(Denials); c.KnockedOutByAttackTypes = new(KnockedOutByAttackTypes);
         c.AttackUseTurns = AttackUseTurns.ToDictionary(kv => kv.Key, kv => new List<int>(kv.Value));
-        c.TeamOutgoingDamageModifiers = new(TeamOutgoingDamageModifiers); c.TeamAttackCostModifiers = new(TeamAttackCostModifiers); c.TeamIncomingDamageModifiers = new(TeamIncomingDamageModifiers);
+        c.TeamOutgoingDamageModifiers = new(TeamOutgoingDamageModifiers); c.TeamAttackCostModifiers = new(TeamAttackCostModifiers); c.TeamIncomingDamageModifiers = new(TeamIncomingDamageModifiers); c.TeamExtraPicks = new(TeamExtraPicks);
         return c;
     }
 

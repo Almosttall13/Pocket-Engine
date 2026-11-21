@@ -1,0 +1,35 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-155",
+      "name": "Rescue Scarf",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "Reaction",
+            "on": "knockedOut",
+            "condition": [
+              {
+                "check": "eventByAttack"
+              }
+            ],
+            "then": [
+              {
+                "type": "KnockoutDestination",
+                "destination": "hand"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, put it into your hand instead of the discard pile.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-151",
+      "name": "Juggler",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "playCondition": [
+          {
+            "subject": "player",
+            "check": "energyTypesInPlay",
+            "operator": ">=",
+            "value": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "MoveEnergy",
+            "source": "benchSelf",
+            "destination": "activeSelf",
+            "energyType": "all",
+            "amount": "all"
+          }
+        ],
+        "text": {
+          "en": "You can use this card only if your Pokémon in play have 3 or more different types of Energy attached. Move all Energy from each of your Benched Pokémon to your Active Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

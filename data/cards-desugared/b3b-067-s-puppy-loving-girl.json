@@ -1,0 +1,30 @@
+{
+  "setId": "B3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3B-067",
+      "name": "Puppy-Loving Girl",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "LookAtDeck",
+            "target": {
+              "type": "self"
+            },
+            "count": 4,
+            "filter": {
+              "cardType": "pokemon",
+              "hasAttack": "Puppy Pile"
+            },
+            "destination": "hand",
+            "remainder": "shuffle"
+          }
+        ],
+        "text": "Look at the top 4 cards of your deck. Put all Pokémon you find there that have the Puppy Pile attack into your hand. Shuffle the other cards back into your deck."
+      }
+    }
+  ]
+}

@@ -85,6 +85,7 @@ internal sealed class CardInspector : UserControl
 
 internal sealed class ArtworkPreview : PictureBox
 {
+    private OwnedArtwork? _ownedImage;
     private CancellationTokenSource? _request;
     private string? _fallback;
     private readonly bool _showFallback;
@@ -97,7 +98,7 @@ internal sealed class ArtworkPreview : PictureBox
         Dock = DockStyle.Fill;
     }
 
-    public async Task ShowAsync(Func<CancellationToken, Task<Bitmap?>>? load, string? fallback = null)
+    public async Task ShowAsync(Func<CancellationToken, Task<OwnedArtwork?>>? load, string? fallback = null)
     {
         _request?.Cancel();
         _request = null;
@@ -129,10 +130,11 @@ internal sealed class ArtworkPreview : PictureBox
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
     }
 
-    private void ReplaceImage(Image? image)
+    private void ReplaceImage(OwnedArtwork? image)
     {
-        var previous = Image;
-        Image = image;
+        var previous = _ownedImage;
+        Image = image?.Bitmap;
+        _ownedImage = image;
         previous?.Dispose();
         Invalidate();
     }

@@ -119,6 +119,47 @@ internal static class FlowEffects
         return FlipResult(pinnedInstanceId, headsCount, triggered);
     }
 
+    /// <summary>
+    /// "Choose 1: ① ... ② ..." (Eevee Bag): the acting player picks one of the options whose `condition` holds. One option on offer is taken without asking; none does nothing. The option is only
+    /// RECORDED here (<see cref="AttackOutcome.ChosenOption"/>): its effects run as soon as this list is over (EffectRuntime), in a frame of their own, which is why an option may ask the player
+    /// to choose without this being a pause inside a pause. The question is raised before anything changes, so re-entering with the answer is equivalent to never having paused.
+    /// </summary>
+    public static EffectResult Choose(ResolutionContext ctx, EffectData effect)
+    {
+        var options = effect.Options!;
+        var offered = Enumerable.Range(0, options.Count).Where(i => options[i].Condition is not { Count: > 0 } c || EvaluateConditions(ctx, c)).ToList();
+        if (offered.Count == 0) return EffectResult.None;
+
+        int? picked = null;
+        bool asked = false;
+        if (offered.Count == 1) picked = offered[0];
+        else
+        {
+            var given = ctx.ChoiceConsumed.Value ? ChoiceData.Empty : ctx.Choice;
+            if (given.InstanceIds is { Count: 1 } answer && offered.Where(i => options[i].Id == answer[0]).Select(i => (int?)i).FirstOrDefault() is { } index)
+            {
+                ctx.ChoiceConsumed.Value = true;
+                picked = index; asked = true;
+            }
+        }
+        if (picked == null)
+            return EffectResult.Pause(new PendingChoice
+            {
+                ContextId = ctx.Engine.NextChoiceContextId(),
+                PlayerId = ctx.ActingPlayerId,
+                Kind = "mode",
+                Options = offered.Select(i => options[i].Id).ToList(),
+                OptionLabels = offered.Select(i => options[i].Label?.English is { Length: > 0 } label ? label : options[i].Id).ToList(),
+                MinCount = 1, MaxCount = 1,
+                Prompt = "Choose 1",
+                Visibility = "public",
+            });
+
+        ctx.Events.Emit(new ModeChosen(PlayerId: ctx.ActingPlayerId, SourceInstanceId: ctx.SourceInstanceId, OptionId: options[picked.Value].Id, Asked: asked));
+        ctx.Outcome.ChosenOption = picked;
+        return EffectResult.None;
+    }
+
     private const string RerollKey = "coinReroll";
 
     /// <summary>The coins an attack flips on top of its own: the `CoinModifier`s of the acting player's Pokemon that name the attack being used (Raboot's Jumping Coach).</summary>

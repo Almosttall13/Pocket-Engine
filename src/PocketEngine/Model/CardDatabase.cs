@@ -29,9 +29,18 @@ public sealed class CardDatabase
 
     public CardDatabase(Registries? registries = null) => Registries = registries ?? new Registries();
 
-    public static CardDatabase FromFiles(IEnumerable<string> paths, TagVocabulary? tags = null)
+    /// <summary>
+    /// Off (the default): a set file with a member the loader does not know in a condition or a filter is refused (see <see cref="CardMemberCheck"/>). On: it loads, and each such member is listed in
+    /// <see cref="Warnings"/> instead. For a person trying a new card idea or play testing; CI, the review gate and `promote` always load strictly.
+    /// </summary>
+    public bool LenientMembers { get; set; }
+
+    /// <summary>What a lenient load let through: one line per unknown member (path included). Empty after a strict load.</summary>
+    public List<string> Warnings { get; } = new();
+
+    public static CardDatabase FromFiles(IEnumerable<string> paths, TagVocabulary? tags = null, bool lenientMembers = false)
     {
-        var db = new CardDatabase();
+        var db = new CardDatabase { LenientMembers = lenientMembers };
         if (tags != null) db.Registries.Tags = tags;
         foreach (var path in paths) db.LoadSetFile(path);
         db.ValidateEvolutionLinks(); // a whole database is loaded from here, so every evolution's base must be in it
@@ -102,7 +111,7 @@ public sealed class CardDatabase
             for (int i = 0; i < list.Count; i++)
             {
                 var e = list[i];
-                Visit(e.OnHeads); Visit(e.OnTails); Visit(e.PerHeads); Visit(e.Then);
+                Visit(e.OnHeads); Visit(e.OnTails); Visit(e.PerHeads); Visit(e.Then); if (e.Options != null) foreach (var o in e.Options) Visit(o.Effects);
                 if (e.Type != "MoveEnergy" || e.Distribution != Distribution.PlayerChoice || e.EnergyType is not { IsAll: true } || e.Id != null) continue;
                 var expanded = Enum.GetValues<EnergyType>().Select(t => e with { EnergyType = EnergyChoice.Of(t), Amount = NumberOrKeyword.OfKeyword("all"), Pool = NumberOrKeyword.OfKeyword("all") }).ToList();
                 list.RemoveAt(i); list.InsertRange(i, expanded); i += expanded.Count - 1;
@@ -119,7 +128,7 @@ public sealed class CardDatabase
     /// <summary>Every effect of a card, nested ones (a coin flip's branches) included.</summary>
     private static IEnumerable<EffectData> EffectsOf(CardDefinition card)
     {
-        IEnumerable<EffectData> Walk(IEnumerable<EffectData>? list) => (list ?? Enumerable.Empty<EffectData>()).SelectMany(e => new[] { e }.Concat(Walk(e.OnHeads)).Concat(Walk(e.OnTails)).Concat(Walk(e.PerHeads)));
+        IEnumerable<EffectData> Walk(IEnumerable<EffectData>? list) => (list ?? Enumerable.Empty<EffectData>()).SelectMany(e => new[] { e }.Concat(Walk(e.OnHeads)).Concat(Walk(e.OnTails)).Concat(Walk(e.PerHeads)).Concat(Walk(e.Options?.SelectMany(o => o.Effects))));
         var roots = new List<EffectData>();
         if (card.Trainer != null) roots.AddRange(card.Trainer.Effects);
         if (card.Pokemon != null)
@@ -137,6 +146,9 @@ public sealed class CardDatabase
     /// </summary>
     private void ValidateTargeting(CardDefinition card)
     {
+        ValidateEndTurn(card);
+        ValidateChoose(card);
+        ValidateReturnToHand(card);
         if (card.Trainer != null) { ValidateTrainer(card); ValidatePlayAsPokemon(card); } // a Fossil's Pokemon side is checked like any Pokemon (it was never reached before: the Pokemon-only return below came first)
         if (card.Pokemon == null) return;
         foreach (var attack in card.Pokemon.Attacks) { EffectListValidator.ValidateOrThrow(Registries, $"{card.Key}/{attack.Id}", attack.Effects, inAttack: true); ValidateAlternateCosts(card.Key, attack); }
@@ -146,15 +158,82 @@ public sealed class CardDatabase
     }
 
     /// <summary>
-    /// A Trainer's effects are what PLAYING it does - except for a Pokemon Tool, whose `effects` are the standing effects of the Pokemon it is attached to
-    /// (playing a Tool just attaches it). So a Tool is validated like a passive ability: only primitives that can be passive, nothing timed.
+    /// `EndTurn` ("Your turn ends", Kiawe) is honoured by the follow-up of a played Supporter or Item, once its other effects are done, so it is accepted only as the LAST top-level effect of such a card.
+    /// Anywhere else (in a coin flip branch, a Reaction, an attack, an Ability, a Tool or Stadium) it would silently do nothing, so the card is refused.
     /// </summary>
+    private void ValidateEndTurn(CardDefinition card)
+    {
+        var ends = Registries.Effects;
+        bool IsEnd(EffectData e) => ends.TryGet(e.Type, out var p) && p.EndsTurn;
+        var allowed = card.Trainer is { Kind: TrainerKind.Supporter or TrainerKind.Item, Effects.Count: > 0, PlayAsPokemon: null } t
+            && IsEnd(t.Effects[^1]) ? t.Effects[^1] : null;
+        foreach (var e in WalkEffects(CardEffectRoots(card)))
+            if (IsEnd(e) && !ReferenceEquals(e, allowed))
+                throw new InvalidDataException($"Card '{card.Key}': '{e.Type}' ends the turn once a Supporter or Item is played, so it has to be the LAST top-level effect of such a card's `effects` (not in a coin flip branch, a Reaction, an attack, an Ability, a Tool or a Stadium)");
+    }
+
+    private static IEnumerable<EffectData> CardEffectRoots(CardDefinition card)
+    {
+        var roots = new List<EffectData>();
+        if (card.Trainer != null) { roots.AddRange(card.Trainer.Effects); if (card.Trainer.Ability != null) roots.AddRange(card.Trainer.Ability.Effects); if (card.Trainer.EndOfTurn != null) roots.AddRange(card.Trainer.EndOfTurn); }
+        if (card.Pokemon != null) { foreach (var a in card.Pokemon.Attacks) roots.AddRange(a.Effects); foreach (var a in card.Pokemon.Abilities) roots.AddRange(a.Effects); }
+        if (card.Trainer?.PlayAsPokemon is { } fossil)
+        {
+            foreach (var attack in fossil.Attacks) roots.AddRange(attack.Effects);
+            foreach (var ability in fossil.Abilities) roots.AddRange(ability.Effects);
+        }
+        return roots;
+    }
+
+    private static IEnumerable<EffectData> WalkEffects(IEnumerable<EffectData>? effects) =>
+        (effects ?? Enumerable.Empty<EffectData>()).SelectMany(effect => new[] { effect }
+            .Concat(WalkEffects(effect.OnHeads)).Concat(WalkEffects(effect.OnTails))
+            .Concat(WalkEffects(effect.PerHeads)).Concat(WalkEffects(effect.Then))
+            .Concat(WalkEffects(effect.Options?.SelectMany(option => option.Effects))));
+
+    private void ValidateChoose(CardDefinition card)
+    {
+        bool IsChoose(EffectData effect) => Registries.Effects.TryGet(effect.Type, out var primitive) && primitive.ChoosesOption;
+        var allowed = card.Trainer is { Kind: TrainerKind.Supporter or TrainerKind.Item, Effects.Count: > 0, PlayAsPokemon: null } trainer
+            && IsChoose(trainer.Effects[^1]) ? trainer.Effects[^1] : null;
+        foreach (var effect in WalkEffects(CardEffectRoots(card)))
+            if (IsChoose(effect) && !ReferenceEquals(effect, allowed))
+                throw new InvalidDataException($"Card '{card.Key}': '{effect.Type}' has to be the LAST top-level effect of a Supporter's or an Item's `effects` (not in a coin flip branch, a Reaction, an attack, an Ability, a Tool, a Stadium or another option): the option picked runs when the list is over");
+        if (allowed?.Options != null)
+            foreach (var inner in WalkEffects(allowed.Options.SelectMany(option => option.Effects)))
+                if (inner.Type == "CopySupporter")
+                    throw new InvalidDataException($"Card '{card.Key}': an option of Choose cannot hold '{inner.Type}'");
+    }
+
+    private static void ValidateReturnToHand(CardDefinition card)
+    {
+        const string effectType = "ReturnTrainerToHand";
+        static IEnumerable<EffectData> ItemBranches(IEnumerable<EffectData>? effects) =>
+            (effects ?? Enumerable.Empty<EffectData>()).SelectMany(effect => new[] { effect }
+                .Concat(ItemBranches(effect.OnHeads)).Concat(ItemBranches(effect.OnTails)));
+        var allowed = new HashSet<EffectData>(ReferenceEqualityComparer.Instance);
+        if (card.Trainer is { Kind: TrainerKind.Item, PlayAsPokemon: null } item)
+            allowed.UnionWith(ItemBranches(item.Effects).Where(effect => effect.Type == effectType));
+        foreach (var effect in WalkEffects(CardEffectRoots(card)))
+            if (effect.Type == effectType && !allowed.Contains(effect))
+                throw new InvalidDataException($"Card '{card.Key}': 'ReturnTrainerToHand' belongs only in an Item's own `effects` or its coin flip's onHeads / onTails");
+    }
+
+    /// <summary>Validates played effects or, for Tools and Stadiums, effects that stand while the card is in play.</summary>
     private void ValidateTrainer(CardDefinition card)
     {
         bool tool = card.Trainer!.Kind == TrainerKind.Tool;
         // A Stadium is the same: playing it just puts it in play, and its `effects` are the STANDING effects it has while it is there (Training Area, Starting Plains, ...).
         bool stadium = card.Trainer.Kind == TrainerKind.Stadium;
         EffectListValidator.ValidateOrThrow(Registries, card.Key, card.Trainer.Effects, passive: tool || stadium);
+        if (card.Trainer.PlayCondition is { } playCondition)
+        {
+            var problems = new List<string>();
+            if (card.Trainer.Kind is not (TrainerKind.Supporter or TrainerKind.Item)) problems.Add("`playCondition` is for Supporters and Items");
+            if (playCondition.Count == 0) problems.Add("`playCondition` is empty");
+            else EffectListValidator.ValidateConditions(Registries, playCondition, "playCondition", problems, allowAttack: false, allowEvent: false);
+            if (problems.Count > 0) throw new InvalidDataException($"Card '{card.Key}' has an invalid `playCondition`:\n  " + string.Join("\n  ", problems));
+        }
         if (!stadium && (card.Trainer.Ability != null || card.Trainer.EndOfTurn != null)) throw new InvalidDataException($"Card '{card.Key}': `ability` and `endOfTurn` belong on a Stadium");
         if (card.Trainer.Ability is { } sa)
         {
@@ -276,9 +355,20 @@ public sealed class CardDatabase
         };
     }
 
+    private void CheckMembers(string raw, string path)
+    {
+        List<string> problems;
+        try { problems = CardMemberCheck.Problems(raw); }
+        catch (JsonException) { return; } // not valid JSON: the deserializer below reports it, with its own message
+        if (problems.Count == 0) return;
+        if (LenientMembers) { Warnings.AddRange(problems.Select(p => $"{path}: {p}")); return; }
+        throw new InvalidDataException($"Card set file '{path}' has members the loader does not read, which would be dropped silently:\n  " + string.Join("\n  ", problems));
+    }
+
     public CardDatabase LoadSetFile(string path)
     {
         var raw = File.ReadAllText(path);
+        CheckMembers(raw, path);
         CardSetFile setFile;
         try
         {

@@ -1,0 +1,76 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-110",
+      "name": "Darkrai ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "knockoutPoints": 2,
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "dark-prism",
+            "name": {
+              "en": "Dark Prism",
+              "es": ""
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "nightmare-aura",
+            "name": {
+              "en": "Nightmare Aura",
+              "es": ""
+            },
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "energyAttachedFromZone",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": "activeOpponent",
+                    "amount": 20
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "event",
+                    "check": "eventEnergyType",
+                    "value": "darkness"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Whenever you attach a Darkness Energy from your Energy Zone to this Pokémon, do 20 damage to your opponent’s Active Pokémon.",
+              "es": ""
+            },
+            "usage": "passive"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-150",
+      "name": "Psychic",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "playCondition": [
+          {
+            "subject": "activeSelf",
+            "check": "hasAttack",
+            "value": "Psychic"
+          }
+        ],
+        "effects": [
+          {
+            "type": "MoveEnergy",
+            "source": "benchOpponent",
+            "destination": "activeOpponent",
+            "energyType": "random",
+            "amount": 1
+          }
+        ],
+        "text": {
+          "en": "You can use this card only if your Pokémon in the Active Spot has the Psychic attack. Choose 1 of your opponent's Benched Pokémon and move a random Energy from it to your opponent's Active Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

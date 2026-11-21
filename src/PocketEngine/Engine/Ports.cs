@@ -89,6 +89,8 @@ public interface IEffectHost
     void EndNestedEffects(bool completed);
     void SwitchActive(string playerId, string benchInstanceId);
     void EnergyAttachedFromZone(PlayerState owner, CardInstance host, string energyType);
+    /// <summary>Announces that a Pokemon Tool was attached to `host`, so Reactions to it (Steel Apron) can answer.</summary>
+    void ToolAttached(PlayerState owner, CardInstance host);
     /// <summary>Puts `evolution` (a card already taken out of whatever zone it was in) on top of `target`: the one place a Pokemon evolves, whether a player played the card from hand or an effect put it there. Damage, Energy and Tools stay; Special Conditions clear when the ruleset says so.</summary>
     void EvolveInPlace(CardInstance target, CardInstance evolution, bool fromEffect);
     /// <summary>Whether the ruleset's evolution timing rules (first turn, the turn it was played, twice in a turn) allow this Pokemon to evolve now: what a card that says "you can't use this on your first turn or on a Pokemon put into play this turn" asks.</summary>
