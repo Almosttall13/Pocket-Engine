@@ -1,0 +1,61 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-149",
+      "name": "Lum Berry",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "Reaction",
+            "on": "endOfTurn",
+            "then": [
+              {
+                "type": "RemoveStatus",
+                "target": {
+                  "ref": "holder",
+                  "of": "target"
+                },
+                "status": "all"
+              },
+              {
+                "type": "Discard",
+                "target": {
+                  "query": {
+                    "entity": "tool",
+                    "zone": {
+                      "location": "attached",
+                      "attachedTo": {
+                        "resultReference": "holder"
+                      }
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "condition": [
+              {
+                "subject": "self",
+                "check": "status",
+                "value": "any"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "At the end of each turn, if the Pokémon this card is attached to is affected by any Special Conditions, it recovers from all of them, and discard this card.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

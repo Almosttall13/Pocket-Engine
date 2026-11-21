@@ -27,9 +27,13 @@ internal static class BuiltInPrimitives
         if (dest == null || dest.IsRef || dest.Spec != null || dest.Keyword is not ("hand" or "bench"))
             errors.Add($"{path}: {e.Type} needs `destination` 'hand' or 'bench' (got {(dest == null ? "none" : dest.IsRef || dest.Spec != null ? "a target object" : $"'{dest.Keyword}'")})");
         errors.AddRange(FilterVocabulary.Problems(e.Filter, path));
+        // A search always reads the acting player's own deck or discard pile. An opponent-side `target` used to be ignored (the card read MY pile: Thieving Machine took my own Item); it is refused now.
+        // Taking a card out of the opponent's discard pile into your hand is a change of owner, which the card register does not allow yet (docs/trainer-coverage-plan.md, G9).
+        if (e.Target != null && EffectTargets.SideOf(e.Target, "self") == "opponent")
+            errors.Add($"{path}: {e.Type} reads only your own deck or discard pile; an opponent-side `target` would be ignored, so it is refused (taking a card from the opponent's discard pile into your hand is not supported yet)");
     }
 
-    /// <summary>LookAtDeck: `count` is at least 1; sorting what is seen needs a `filter` and `destination: "hand"`; `remainder` is "bottom", "shuffle" or omitted.</summary>
+    /// <summary>LookAtDeck: `count` is at least 1; sorting what is seen needs a `filter` and `destination: "hand"`; `remainder` is "bottom", "shuffle" or omitted; "shuffle" works with `take` or with a `filter`.</summary>
     private static void ValidateLookAtDeck(EffectData e, string path, List<string> errors)
     {
         if (e.Count is < 1) errors.Add($"{path}: LookAtDeck needs a `count` of at least 1");
@@ -40,11 +44,10 @@ internal static class BuiltInPrimitives
             if (e.Filter is { Count: > 0 }) errors.Add($"{path}: `take` (the player chooses) and `filter` (the engine sorts) cannot be combined");
             return;
         }
-        if (e.Remainder == DeckRemainder.Shuffle) errors.Add($"{path}: `remainder: \"shuffle\"` goes with `take`");
         bool sorts = e.Filter is { Count: > 0 };
         if (sorts && e.Destination?.Keyword != "hand") errors.Add($"{path}: a LookAtDeck with a `filter` moves the matches to `destination` 'hand'");
         if (!sorts && (e.Destination != null || e.Remainder != null)) errors.Add($"{path}: `destination` / `remainder` only apply to a LookAtDeck with a `filter`");
-        errors.AddRange(FilterVocabulary.Problems(e.Filter, path, new[] { "cardType", "stage", "type", "name" }));
+        errors.AddRange(FilterVocabulary.Problems(e.Filter, path, new[] { "cardType", "stage", "type", "name", "hasAttack" }));
     }
 
     public static IEnumerable<EffectPrimitive> All(Registries reg)
@@ -117,6 +120,12 @@ internal static class BuiltInPrimitives
                 if (e.Amount?.Number is not { } n || n < 1 || n != Math.Floor(n)) errors.Add($"{path}: CoinModifier needs `amount`, a whole number of extra coins (1 or more)");
             },
         };
+        yield return Plain("ExtraRandomPick", StandingEffects.ExtraRandomPick, (e, path, errors) =>
+        {
+            if (string.IsNullOrWhiteSpace(e.AttackId)) errors.Add($"{path}: ExtraRandomPick needs `attackId`, the attack whose random pick it adds to");
+            if (e.Amount?.Number is not { } n || n < 1 || n != Math.Floor(n)) errors.Add($"{path}: ExtraRandomPick needs `amount`, a whole number of extra picks (1 or more)");
+            if (e.Duration != null && e.Duration != Duration.ThisTurn) errors.Add($"{path}: ExtraRandomPick lasts this turn; `duration` can only be \"thisTurn\"");
+        }, produces: ResultKinds.None);
         yield return new EffectPrimitive
         {
             Type = "CreateCard", Execute = CardEffects.CreateCard, CanResolve = CardEffects.CreateCardCanResolve, Produces = ResultKinds.Count,
@@ -130,6 +139,16 @@ internal static class BuiltInPrimitives
         };
         yield return Plain("ChangeEnergyType", EnergyEffects.ChangeEnergyType, mayPause: true, asks: e => PauseAnalysis.Chooses(e.Target, "activeOpponent"), produces: ResultKinds.Targets | ResultKinds.Count);
         yield return Plain("ForceNextCoin", FlowEffects.ForceNextCoin, produces: ResultKinds.None);
+        yield return new EffectPrimitive { Type = "ReturnTrainerToHand", Execute = (ctx, _) => { ctx.Outcome.TrainerToHand = true; return EffectResult.None; }, Produces = ResultKinds.None };
+        // "Your turn ends." (Kiawe). A marker: it does nothing where it stands, and the Trainer's follow-up ends the turn once the card is in the discard pile.
+        yield return new EffectPrimitive
+        {
+            Type = "EndTurn", Execute = (_, _) => EffectResult.None, Produces = ResultKinds.None, EndsTurn = true,
+            Validate = (e, path, errors) =>
+            {
+                if (e.Condition != null) errors.Add($"{path}: EndTurn must be unconditional");
+            },
+        };
         yield return new EffectPrimitive
         {
             Type = "CoinReroll", Produces = ResultKinds.None,
@@ -150,14 +169,42 @@ internal static class BuiltInPrimitives
         {
             if (e.Source is not ("opponentDeck" or "opponentHand")) errors.Add($"{path}: CopySupporter needs `source`: 'opponentDeck' (Penny) or 'opponentHand' (Smeargle)");
         }, produces: ResultKinds.None, copies: CopyKind.Supporter);
+        yield return new EffectPrimitive
+        {
+            Type = "Choose", Produces = ResultKinds.None, Execute = FlowEffects.Choose, MayPause = true, ChoosesOption = true,
+            // It asks only when two or more options are on offer, which depends on the board; it is a question the engine can raise in an Item or Supporter, never inside a branch (the loader checks).
+            AsksPlayer = e => (e.Options?.Count ?? 0) > 1,
+            Validate = (e, path, errors) =>
+            {
+                if (e.Options is not { Count: >= 2 and <= 4 }) { errors.Add($"{path}: Choose needs 2 to 4 `options` (a card with one option has nothing to choose)"); return; }
+                var seen = new HashSet<string>();
+                for (int k = 0; k < e.Options.Count; k++)
+                {
+                    var o = e.Options[k]; var op = $"{path}.options[{k}]";
+                    if (string.IsNullOrWhiteSpace(o.Id) || !System.Text.RegularExpressions.Regex.IsMatch(o.Id, "^[A-Za-z][A-Za-z0-9_-]*$")) errors.Add($"{op}: an option needs an `id` of letters, digits, '_' or '-' (it names the option in the log and the save)");
+                    else if (!seen.Add(o.Id)) errors.Add($"{op}: duplicate option id '{o.Id}'");
+                    if (o.Label == null || string.IsNullOrWhiteSpace(o.Label.English)) errors.Add($"{op}: an option needs a `label` (the text a client shows the player)");
+                }
+                // An option with no effects is the "decline" of a "you may" (Rotom Dex: "you may shuffle your deck"): it is allowed, but at least one option must DO something.
+                if (e.Options.All(o => o.Effects.Count == 0)) errors.Add($"{path}: Choose needs at least one option with an effect (an option with no effects is the choice to do nothing)");
+            },
+        };
         yield return Plain("ShuffleIntoDeck", CardEffects.ShuffleIntoDeck, (e, path, errors) =>
         {
             if (e.Target?.Spec == null) errors.Add($"{path}: ShuffleIntoDeck needs a canonical `target` ({{\"query\": ..., \"selection\": ...}}) selecting cards in a hand or discard pile, as Discard does");
+        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
+        yield return Plain("SwapWithDeck", CardEffects.SwapWithDeck, (e, path, errors) =>
+        {
+            if (e.Target?.Spec == null) errors.Add($"{path}: SwapWithDeck needs a canonical `target` ({{\"query\": ..., \"selection\": ...}}) choosing the card in your hand to send, as ShuffleIntoDeck does");
+            errors.AddRange(FilterVocabulary.Problems(e.Filter, path));
         }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
         yield return Plain("Discard", CardEffects.Discard, (e, path, errors) =>
         {
             // The runtime reads the canonical form only: a bare keyword or a reference would throw when the card is played.
             if (e.Target?.Spec == null) errors.Add($"{path}: Discard needs a canonical `target` ({{\"type\": \"self\"}} or {{\"query\": ..., \"selection\": ...}}, targeting-schema section 5), not a keyword or a reference");
+            // `destination: "hand"` returns Tools to their owner's hand (Elesa); nothing else can be "returned" by a Discard.
+            if (e.Destination != null && (e.Destination.Keyword != "hand" || e.Target?.Spec is not QueryTarget { Query: { Entity: "tool", AlsoEntities.Count: 0 } }))
+                errors.Add($"{path}: Discard reads `destination` only as \"hand\" over a query whose `entity` is \"tool\" (return Pokemon Tools to their owner's hand)");
         }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
         yield return new EffectPrimitive { Type = "MoveEnergy", FilterIsPokemonChecks = true, ValidatesOwnPool = true, Produces = ResultKinds.Targets | ResultKinds.Count, SourceMayBeReference = true, Execute = EnergyEffects.MoveEnergy, MayPause = true, AsksPlayer = PauseAnalysis.MoveEnergyAsks, DependentChoices = PauseAnalysis.MoveEnergyDependentChoices, Validate = ValidateMoveEnergy, CanResolve = EnergyEffects.MoveEnergyCanResolve };
         yield return Plain("AttachTool", CardEffects.AttachTool, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
@@ -215,6 +262,7 @@ internal static class BuiltInPrimitives
         };
         yield return Plain("ReduceDamage", InterceptEffects.ReduceDamage, InterceptEffects.ValidateReduceDamage, produces: ResultKinds.None, answersEvents: InterceptEffects.ReduceDamageEvents);
         yield return Plain("SurviveKnockout", InterceptEffects.SurviveKnockout, InterceptEffects.ValidateSurviveKnockout, produces: ResultKinds.None, answersEvents: InterceptEffects.SurviveKnockoutEvents);
+        yield return Plain("KnockoutDestination", InterceptEffects.KnockoutDestination, InterceptEffects.ValidateKnockoutDestination, produces: ResultKinds.None, answersEvents: InterceptEffects.KnockoutDestinationEvents);
         yield return Plain("KnockoutPoints", InterceptEffects.KnockoutPoints, InterceptEffects.ValidateKnockoutPoints, produces: ResultKinds.None, answersEvents: InterceptEffects.KnockoutPointsEvents);
         yield return Plain("Switch", FlowEffects.Switch, (e, path, errors) =>
         {
@@ -235,7 +283,8 @@ internal static class BuiltInPrimitives
             if (e.Public != true) errors.Add($"{path}: RevealDeck is always shown to both players: write \"public\": true");
         } };
         yield return Plain("LookAtDeck", InformationEffects.LookAtDeck, ValidateLookAtDeck, mayPause: true, asks: e => e.Take != null, produces: ResultKinds.None);
-        yield return Plain("ShuffleHandIntoDeck", InformationEffects.ShuffleHandIntoDeck, produces: ResultKinds.None);
+        yield return Plain("ShuffleHandIntoDeck", InformationEffects.ShuffleHandIntoDeck, produces: ResultKinds.Count);
+        yield return Plain("ShuffleDeck", InformationEffects.ShuffleDeck, produces: ResultKinds.Count);
         yield return Plain("KnockOut", PokemonEffects.KnockOut, mayPause: true, produces: ResultKinds.Targets);
         yield return Plain("ReturnPokemon", PokemonEffects.ReturnPokemon, (e, path, errors) =>
         {
@@ -417,6 +466,9 @@ internal static class BuiltInPrimitives
     /// <summary>MoveEnergy: some Energy type must be named, `source` / `destination` must be selectors the engine knows, and `destination` is required.</summary>
     private static void ValidateMoveEnergy(EffectData e, string path, List<string> errors)
     {
+        if (e.Target != null && (e.Target.Spec is not QueryTarget { Query.Entity: "pokemon", Selection.Cardinality: ExactlyCardinality { Value: 1, Per: null } }
+            || e.Amount?.IsKeyword("all") != true || e.Distribution != null || e.Destination?.Keyword is not ("self" or "activeSelf" or "activeOpponent")))
+            errors.Add($"{path}: MoveEnergy's `target` selects one source Pokemon and requires `amount: \"all\"`, no distribution, and a fixed destination keyword");
         if (e.EnergyType == null && e.EnergyTypes is not { Count: > 0 }) errors.Add($"{path}: MoveEnergy needs `energyType` (or `energyTypes`); use \"all\" for any type");
         if (e.Destination == null) errors.Add($"{path}: MoveEnergy needs a `destination` (the Pokemon that receives the Energy)");
         else if (e.Destination.Keyword != null && !TargetSpecs.TryFromKeyword(e.Destination.Keyword, out _))

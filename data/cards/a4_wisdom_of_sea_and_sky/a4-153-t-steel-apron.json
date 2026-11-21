@@ -1,0 +1,43 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-153",
+      "name": "Steel Apron",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "incoming",
+            "binding": "instance",
+            "target": "self",
+            "amount": -10,
+            "duration": "permanent",
+            "condition": [ { "subject": "self", "check": "type", "value": "metal" } ]
+          },
+          {
+            "type": "Denial",
+            "deny": "specialCondition",
+            "binding": "instance",
+            "target": "self",
+            "condition": [ { "subject": "self", "check": "type", "value": "metal" } ]
+          },
+          {
+            "type": "Reaction",
+            "on": "toolAttached",
+            "binding": "instance",
+            "condition": [ { "subject": "self", "check": "type", "value": "metal" } ],
+            "then": [ { "type": "RemoveStatus", "target": "self" } ]
+          }
+        ],
+        "text": {
+          "en": "The [M] Pokémon this card is attached to takes −10 damage from attacks from your opponent's Pokémon, recovers from all Special Conditions, and can't be affected by any Special Conditions.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

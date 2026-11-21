@@ -8,7 +8,7 @@ namespace PocketEngine.Tests;
 /// <summary>`ApplyStatus` with `recoveryCoins` (Jigglypuff's Soothing Lullaby: the opponent flips 2 coins for the Asleep and is still Asleep if either is tails).</summary>
 public static class C1RecoveryCoinsTests
 {
-    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "dual-fusion.json")));
+    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "dual-fusion.json")));
     /// <summary>p1 puts the foe to sleep with `attack`; the Checkup that follows is given `coins`. Returns whether the foe is still Asleep and how many coins were flipped by the Checkup.</summary>
     private static (bool asleep, int flipped, CardInstance foe) Sleep(string attack, params bool[] coins)
     {

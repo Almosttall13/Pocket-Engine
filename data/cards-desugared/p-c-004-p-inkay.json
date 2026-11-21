@@ -1,0 +1,59 @@
+{
+  "setId": "P-C",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-C-004",
+      "name": "Inkay",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "perplex",
+            "name": {
+              "en": "Perplex",
+              "es": ""
+            },
+            "cost": [
+              "psychic"
+            ],
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "confused"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Confused.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

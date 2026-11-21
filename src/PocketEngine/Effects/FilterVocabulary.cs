@@ -20,12 +20,21 @@ internal static class FilterVocabulary
         ["type"] = new(EnergyTypes.All.ToArray(), (def, value) => FilterConverter.Split(value).Any(v => def.Pokemon?.Types.Contains(v) == true)),
         // "Super Potion, Max Repel or Full Heal" (Poke Mart Guy). Any card name: checked against the database where a database is at hand.
         ["name"] = new(Array.Empty<string>(), (def, value) => FilterConverter.Split(value).Contains(def.Name)),
+        // "except any Team Rocket's Thieving Machine": the card's name is NONE of these. Any card name.
+        ["notName"] = new(Array.Empty<string>(), (def, value) => !FilterConverter.Split(value).Contains(def.Name)),
         // "a card that evolves from Eevee". Any Pokemon name.
         ["evolvesFrom"] = new(Array.Empty<string>(), (def, value) => def.Pokemon?.EvolvesFrom is { } from && FilterConverter.Split(value).Contains(from)),
+        // "a Mega Evolution Pokemon ex" (Serena): `"isMega": "true"`. The same test as the `isMega` check that Calem's count reads (see IsMegaEx).
+        ["isMega"] = new(new[] { "true" }, (def, value) => def.Pokemon != null && IsMegaEx(def.Name)),
+        // "Pokemon that have the Puppy Pile attack" (Puppy-Loving Girl): one of the Pokemon's attacks has this name. Any attack name. (The same test as the `hasAttack` check.)
+        ["hasAttack"] = new(Array.Empty<string>(), (def, value) => def.Pokemon is { } mon && mon.Attacks.Any(a => FilterConverter.Split(value).Contains(a.Name.English))),
         // "a Basic Pokemon with 50 HP or less" (Lisia): the printed HP. A whole number of at least 1.
         ["hpAtMost"] = new(Array.Empty<string>(), (def, value) => def.Pokemon is { } mon && int.TryParse(value, out var limit) && mon.Hp <= limit,
             value => int.TryParse(value, out var hp) && hp >= 1 ? null : $"expected a whole number of at least 1, got '{value}'"),
     };
+
+    /// <summary>A Mega Evolution Pokemon ex: the card's name starts with "Mega " and ends with " ex". One definition, read by the `isMega` filter key and the `isMega` check.</summary>
+    internal static bool IsMegaEx(string name) => name.StartsWith("Mega ", StringComparison.Ordinal) && name.EndsWith(" ex", StringComparison.Ordinal);
 
     /// <summary>Every key, in the order they are listed in messages.</summary>
     public static IReadOnlyCollection<string> AllKeys => Keys.Keys;

@@ -1,9 +1,11 @@
 using PocketEngine.App.Presentation;
+using PocketEngine.Util;
 
 namespace PocketEngine.Client;
 
 internal class BattlefieldCardList : ListBox
 {
+    internal OperationMetrics? Metrics { get; set; }
     public BattlefieldCardList(string name, string accessibleName)
     {
         Name = name;
@@ -124,6 +126,7 @@ internal sealed class HandControl() : BattlefieldCardList("Hand", "Your hand")
 
     protected override void OnDrawItem(DrawItemEventArgs e)
     {
+        using var timing = Metrics?.Measure("ui.hand_card_paint") ?? default;
         if (e.Index < 0 || e.Index >= Items.Count || Items[e.Index] is not CardRow { Card: { } card } row) return;
         e.DrawBackground();
         var tile = Rectangle.Inflate(e.Bounds, -5, -3);
@@ -411,6 +414,7 @@ internal sealed class BoardCardList(string name, string accessibleName, int colu
 
     protected override void OnDrawItem(DrawItemEventArgs e)
     {
+        using var timing = Metrics?.Measure("ui.board_card_paint") ?? default;
         if (e.Index < 0 || e.Index >= Items.Count || Items[e.Index] is not CardRow row) return;
         e.DrawBackground();
         var tile = Rectangle.Inflate(e.Bounds, -4, -3);

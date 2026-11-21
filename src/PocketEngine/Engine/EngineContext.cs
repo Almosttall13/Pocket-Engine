@@ -45,7 +45,7 @@ internal sealed class EngineContext
         Admission = new AdmissionChecks(_holder, Legality);
         Attacks = new AttackResolver(_holder, ruleset, cardDB, events, rng, Legality, Admission, host, Runtime, Turns, Knockouts, GameEnd);
 
-        Trainers = new TrainerResolver(_holder, ruleset, cardDB, events, rng, Legality, Admission, host, Runtime);
+        Trainers = new TrainerResolver(_holder, ruleset, cardDB, events, rng, Legality, Admission, host, Runtime, Turns);
         Abilities = new AbilityResolver(_holder, cardDB, events, rng, Legality, Admission, Contexts, host, Runtime, Choices);
 
         // Each part owns the frames and follow-ups of its own kind of work; the runtime only dispatches.

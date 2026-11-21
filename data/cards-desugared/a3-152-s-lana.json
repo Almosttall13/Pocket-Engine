@@ -1,0 +1,65 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-152",
+      "name": "Lana",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "playCondition": [
+          {
+            "subject": "player",
+            "check": "pokemonInPlay",
+            "value": "Araquanid"
+          }
+        ],
+        "effects": [
+          {
+            "type": "Switch",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "active"
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                }
+              }
+            },
+            "chooser": "controller",
+            "destination": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "bench"
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true,
+                "prompt": "Choose 1 of your opponent's Benched Pokémon"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "You can use this card only if you have Araquanid in play. Switch in 1 of your opponent's Benched Pokémon to the Active Spot.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

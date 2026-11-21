@@ -385,6 +385,12 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
         return why == null;
     }
 
+    /// <summary>
+    /// Why this card in `playerId`'s hand cannot be played right now, in words a client can show beside a greyed-out card ("Lana can be used only if its condition holds: You can use this card only if you have
+    /// Araquanid in play."); null when it can be played. A read-only question, the same admission the legal-action generator is built on: the card is absent from <see cref="GenerateLegalActions"/> exactly when this says why.
+    /// </summary>
+    public string? WhyNotPlayable(string playerId, string handCardInstanceId) => WouldAdmit(new PlayTrainerAction(playerId, handCardInstanceId), out var why) ? null : why;
+
     /// <summary>RESOLUTION: carries out an admitted action. Never refuses (see <see cref="PerformAction"/>).</summary>
     private void Resolve(PlayerAction action)
     {

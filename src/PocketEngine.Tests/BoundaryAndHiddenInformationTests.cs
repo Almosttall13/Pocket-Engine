@@ -63,7 +63,7 @@ public static class BoundaryAndHiddenInformationTests
         yield return ("P1-a the facade has no mutable State and no effect-host back door: those members are explicit interface implementations", () =>
         {
             var publics = typeof(RulesEngine).GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance).Select(m => m.Name).ToHashSet();
-            foreach (var name in new[] { "State", "SwitchActive", "RemovePokemonFromBoard", "EnergyAttachedFromZone", "NextChoiceContextId" })
+            foreach (var name in new[] { "State", "SwitchActive", "RemovePokemonFromBoard", "EnergyAttachedFromZone", "ToolAttached", "NextChoiceContextId" })
                 Check.False(publics.Contains(name), $"RulesEngine.{name} is public");
             Check.True(publics.Contains("ViewFor"));
         });
@@ -345,15 +345,33 @@ public static class BoundaryAndHiddenInformationTests
         yield return ("P1-L8 review-needed and work-in-progress cards are not in the real database unless asked for, and no shipped deck needs them", () =>
         {
             var released = Released();
-            Check.False(released.Has("A2:A2-149"), "a review-needed card is in the real database");
-            var everything = CardDatabase.FromDirectory(DataDir("cards"), CardDatabase.Unreleased.ReviewNeeded | CardDatabase.Unreleased.WorkInProgress);
-            Check.True(everything.All().Count > released.All().Count);
+            string fixture = Path.Combine(Path.GetTempPath(), "pocket-card-zones-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                foreach (var (folder, id) in new[] { ("released", "Q-001"), (CardDatabase.ReviewNeededFolder, "Q-002"), (CardDatabase.WorkInProgressFolder, "Q-003") })
+                {
+                    string dir = Path.Combine(fixture, folder);
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllText(Path.Combine(dir, id + ".json"), $$"""
+                        {"setId":"Q","cards":[{"id":"{{id}}","name":"{{id}}","cardType":"pokemon",
+                        "pokemon":{"stage":"basic","hp":50,"types":["fire"]} }]}
+                        """);
+                }
+                string[] Keys(CardDatabase.Unreleased include) =>
+                    CardDatabase.FromDirectory(fixture, include).All().Select(c => c.Key).Order().ToArray();
+                Check.Seq(new[] { "Q:Q-001" }, Keys(CardDatabase.Unreleased.None));
+                Check.Seq(new[] { "Q:Q-001", "Q:Q-002" }, Keys(CardDatabase.Unreleased.ReviewNeeded));
+                Check.Seq(new[] { "Q:Q-001", "Q:Q-003" }, Keys(CardDatabase.Unreleased.WorkInProgress));
+                Check.Seq(new[] { "Q:Q-001", "Q:Q-002", "Q:Q-003" }, Keys(CardDatabase.Unreleased.ReviewNeeded | CardDatabase.Unreleased.WorkInProgress));
+            }
+            finally { Directory.Delete(fixture, recursive: true); }
+            var everything = TestData.All;
+            var unreleased = everything.All().Where(d => !released.Has(d.Key)).Select(d => d.Key).ToHashSet();
             foreach (var file in Directory.GetFiles(DataDir("decks"), "*.json"))
                 DeckList.LoadFromFile(file).Resolve(released); // throws for a card the real database does not have
             foreach (var file in Directory.GetFiles(DataDir("decks"), "*.json"))
             {
-                var wip = new HashSet<string>(everything.All().Where(d => !released.Has(d.Key)).Select(d => d.Key));
-                Check.False(DeckList.LoadFromFile(file).Resolve(everything).Any(e => wip.Contains(e.Key)), Path.GetFileName(file) + " uses an unreleased card");
+                Check.False(DeckList.LoadFromFile(file).Resolve(everything).Any(e => unreleased.Contains(e.Key)), Path.GetFileName(file) + " uses an unreleased card");
             }
         });
 

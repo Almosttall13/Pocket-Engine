@@ -1,0 +1,67 @@
+{
+  "setId": "P-C",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-C-002",
+      "name": "Mega Mewtwo Y ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 170,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "psychic-blaster",
+            "name": {
+              "en": "Psychic Blaster",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": {
+                  "subject": "self",
+                  "count": "energyAttached",
+                  "filter": {
+                    "type": "psychic"
+                  }
+                }
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin for each [P] Energy attached to this Pokémon. This attack does 60 damage for each heads.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      }
+    }
+  ]
+}

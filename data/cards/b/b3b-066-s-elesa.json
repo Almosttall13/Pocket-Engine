@@ -1,0 +1,28 @@
+{
+  "setId": "B3b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3b-066",
+      "name": "Elesa",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Discard",
+            "destination": "hand",
+            "target": {
+              "query": { "entity": "tool", "zone": { "location": "attached" }, "owner": "any" },
+              "selection": { "cardinality": { "mode": "all" } }
+            }
+          }
+        ],
+        "text": {
+          "en": "Return all Pokémon Tools attached to each Pokémon (both yours and your opponent's) to their owner's hand.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

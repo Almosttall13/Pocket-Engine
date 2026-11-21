@@ -1,0 +1,87 @@
+{
+  "deckId": "Gengar-Umbreon",
+  "displayName": "Gengar-Umbreon",
+  "energyTypes": [
+    "darkness"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-006",
+      "name": "Red Card",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-131",
+      "name": "Abandoned Station",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-107",
+      "name": "Eevee",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-084",
+      "name": "Umbreon",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-087",
+      "name": "Zorua",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-088",
+      "name": "Zoroark",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-081",
+      "name": "Gastly",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-082",
+      "name": "Haunter",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-083",
+      "name": "Gengar",
+      "count": 1
+    }
+  ]
+}

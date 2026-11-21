@@ -14,11 +14,11 @@ public static class Reference
 {
     public const string Url = "https://raw.githubusercontent.com/chase-mew/pokemon-tcg-pocket-cards/main/data/v5/cards.gameplay.no-image.json";
 
-    /// <summary>The dataset's id for a card id of the repo: lower case, and promo ids without the inner dash ("P-A-001" is "pa-001").</summary>
+    /// <summary>The dataset's id for a card id of the repo: lower case, and promo ids without the inner dash ("P-A-001" is "pa-001", "P-C-002" is "pc-002").</summary>
     public static string DatasetId(string cardId)
     {
         var id = cardId.ToLowerInvariant();
-        return id.StartsWith("p-a-", StringComparison.Ordinal) ? "pa-" + id[4..] : id.StartsWith("p-b-", StringComparison.Ordinal) ? "pb-" + id[4..] : id;
+        return id.Length > 4 && id[0] == 'p' && id[1] == '-' && char.IsLetter(id[2]) && id[3] == '-' ? "p" + id[2] + "-" + id[4..] : id;
     }
 
     /// <summary>The fields of a dataset card that are kept (everything else - images, deck-builder numbers - is dropped).</summary>

@@ -6304,6 +6304,26 @@
       "points": 1,
       "card_text": "Play this card as if it were a 40-HP Basic [ C ] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
     },
+    "a2-145": {
+      "id": "a2-145",
+      "name": "Armor Fossil",
+      "set_code": "a2",
+      "type": "Trainer",
+      "subtype": "Item",
+      "stage": "Basic",
+      "health": 40,
+      "weakness": "none",
+      "points": 1,
+      "card_text": "Play this card as if it were a 40-HP Basic [ C ] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+    },
+    "a2-146": {
+      "id": "a2-146",
+      "name": "Pokémon Communication",
+      "set_code": "a2",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Choose a Pokémon in your hand and switch it with a random Pokémon in your deck."
+    },
     "a2-147": {
       "id": "a2-147",
       "name": "Giant Cape",
@@ -6335,6 +6355,22 @@
       "type": "Trainer",
       "subtype": "Supporter",
       "card_text": "Switch in 1 of your opponent's Benched Pokémon that has damage on it to the Active Spot."
+    },
+    "a2-151": {
+      "id": "a2-151",
+      "name": "Team Galactic Grunt",
+      "set_code": "a2",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Put 1 random Glameow, Stunky, or Croagunk from your deck into your hand."
+    },
+    "a2-152": {
+      "id": "a2-152",
+      "name": "Cynthia",
+      "set_code": "a2",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "During this turn, attacks used by your Garchomp or Togekiss do +50 damage to your opponent's Active Pokémon."
     },
     "a2-153": {
       "id": "a2-153",
@@ -6456,6 +6492,46 @@
         }
       ]
     },
+    "a2a-072": {
+      "id": "a2a-072",
+      "name": "Irida",
+      "set_code": "a2a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Heal 40 damage from each of your Pokémon that has any [ W ] Energy attached."
+    },
+    "a2a-073": {
+      "id": "a2a-073",
+      "name": "Celestic Town Elder",
+      "set_code": "a2a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Put 1 random Basic Pokémon from your discard pile into your hand."
+    },
+    "a2a-074": {
+      "id": "a2a-074",
+      "name": "Barry",
+      "set_code": "a2a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "During this turn, attacks used by your Snorlax, Heracross, and Staraptor cost 2 less [ C ] Energy."
+    },
+    "a2a-075": {
+      "id": "a2a-075",
+      "name": "Adaman",
+      "set_code": "a2a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "During your opponent's next turn, all of your [ M ] Pokémon take −20 damage from attacks from your opponent's Pokémon."
+    },
+    "a2b-069": {
+      "id": "a2b-069",
+      "name": "Iono",
+      "set_code": "a2b",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Each player shuffles the cards in their hand into their deck, then draws that many cards."
+    },
     "a2b-070": {
       "id": "a2b-070",
       "name": "Pokémon Center Lady",
@@ -6471,6 +6547,14 @@
       "type": "Trainer",
       "subtype": "Supporter",
       "card_text": "During this turn, attacks used by your Pokémon do +20 damage to your opponent's Active Pokémon ex."
+    },
+    "a2b-072": {
+      "id": "a2b-072",
+      "name": "Team Rocket Grunt",
+      "set_code": "a2b",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Flip a coin until you get tails. For each heads, discard a random Energy from your opponent's Active Pokémon."
     },
     "a3-013": {
       "id": "a3-013",
@@ -6805,6 +6889,14 @@
       "subtype": "Item",
       "card_text": "Heal 10 damage and remove a random Special Condition from your Active Pokémon."
     },
+    "a3-143": {
+      "id": "a3-143",
+      "name": "Fishing Net",
+      "set_code": "a3",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Put a random Basic [ W ] Pokémon from your discard pile into your hand."
+    },
     "a3-144": {
       "id": "a3-144",
       "name": "Rare Candy",
@@ -6813,6 +6905,14 @@
       "subtype": "Item",
       "card_text": "Choose 1 of your Basic Pokémon in play. If you have a Stage 2 card in your hand that evolves from that Pokémon, put that card onto the Basic Pokémon to evolve it, skipping the Stage 1. You can't use this card during your first turn or on a Basic Pokémon that was put into play this turn."
     },
+    "a3-145": {
+      "id": "a3-145",
+      "name": "Rotom Dex",
+      "set_code": "a3",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Look at the top card of your deck. Then, you may shuffle your deck."
+    },
     "a3-146": {
       "id": "a3-146",
       "name": "Poison Barb",
@@ -6820,6 +6920,62 @@
       "type": "Trainer",
       "subtype": "Tool",
       "card_text": "If the Pokémon this card is attached to is your Active Pokémon and is damaged by an attack from your opponent's Pokémon, the Attacking Pokémon is now Poisoned."
+    },
+    "a3-147": {
+      "id": "a3-147",
+      "name": "Leaf Cape",
+      "set_code": "a3",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "The [ G ] Pokémon this card is attached to gets +30 HP."
+    },
+    "a3-149": {
+      "id": "a3-149",
+      "name": "Ilima",
+      "set_code": "a3",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Put 1 of your [ C ] Pokémon that has damage on it into your hand."
+    },
+    "a3-150": {
+      "id": "a3-150",
+      "name": "Kiawe",
+      "set_code": "a3",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Choose 1 of your Alolan Marowak or Turtonator. Take 2 [ R ] Energy from your Energy Zone and attach it to that Pokémon. Your turn ends."
+    },
+    "a3-151": {
+      "id": "a3-151",
+      "name": "Guzma",
+      "set_code": "a3",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Discard all Pokémon Tool cards attached to each of your opponent's Pokémon."
+    },
+    "a3-152": {
+      "id": "a3-152",
+      "name": "Lana",
+      "set_code": "a3",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "You can use this card only if you have Araquanid in play. Switch in 1 of your opponent's Benched Pokémon to the Active Spot."
+    },
+    "a3-153": {
+      "id": "a3-153",
+      "name": "Sophocles",
+      "set_code": "a3",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "During this turn, attacks used by your Alolan Golem, Vikavolt, or Togedemaru do +30 damage to your opponent's Active Pokémon."
+    },
+    "a3-154": {
+      "id": "a3-154",
+      "name": "Mallow",
+      "set_code": "a3",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Heal all damage from 1 of your Shiinotic or Tsareena. If you do, discard all Energy from that Pokémon."
     },
     "a3-155": {
       "id": "a3-155",
@@ -8358,6 +8514,38 @@
       "subtype": "Supporter",
       "card_text": "You can use this card only if your opponent has gotten at least 1 point. Choose 1 of your Ultra Beasts. Attach 2 random Energy from your discard pile to that Pokémon."
     },
+    "a3b-066": {
+      "id": "a3b-066",
+      "name": "Eevee Bag",
+      "set_code": "a3b",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Choose 1: ① During this turn, attacks used by your Pokémon that evolve from Eevee do +10 damage to your opponent's Active Pokémon. ② Heal 20 damage from each of your Pokémon that evolves from Eevee."
+    },
+    "a3b-067": {
+      "id": "a3b-067",
+      "name": "Leftovers",
+      "set_code": "a3b",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "At the end of your turn, if the Pokémon this card is attached to is in the Active Spot, heal 10 damage from that Pokémon."
+    },
+    "a3b-068": {
+      "id": "a3b-068",
+      "name": "Hau",
+      "set_code": "a3b",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "During this turn, attacks used by your Decidueye ex, Incineroar ex, or Primarina ex do +30 damage to your opponent's Active Pokémon."
+    },
+    "a3b-069": {
+      "id": "a3b-069",
+      "name": "Penny",
+      "set_code": "a3b",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Look at a random Supporter card that's not Penny from your opponent's deck and shuffle it back into their deck. Use the effect of that card as the effect of this card."
+    },
     "a4-062": {
       "id": "a4-062",
       "name": "Ducklett",
@@ -8491,6 +8679,70 @@
       "subtype": "Item",
       "card_text": "Discard a [ R ] Energy from your opponent's Active Pokémon."
     },
+    "a4-153": {
+      "id": "a4-153",
+      "name": "Steel Apron",
+      "set_code": "a4",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "The [ M ] Pokémon this card is attached to takes −10 damage from attacks from your opponent's Pokémon, recovers from all Special Conditions, and can't be affected by any Special Conditions."
+    },
+    "a4-154": {
+      "id": "a4-154",
+      "name": "Dark Pendant",
+      "set_code": "a4",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "If the [ D ] Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon, your opponent reveals a random card from their hand and shuffles it into their deck."
+    },
+    "a4-155": {
+      "id": "a4-155",
+      "name": "Rescue Scarf",
+      "set_code": "a4",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, put it into your hand instead of the discard pile."
+    },
+    "a4-156": {
+      "id": "a4-156",
+      "name": "Will",
+      "set_code": "a4",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "The next time you flip any number of coins for the effect of an attack, Ability, or Trainer card after using this card on this turn, the first coin flip will definitely be heads."
+    },
+    "a4-157": {
+      "id": "a4-157",
+      "name": "Lyra",
+      "set_code": "a4",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Switch your Active Pokémon that has damage on it with 1 of your Benched Pokémon."
+    },
+    "a4-158": {
+      "id": "a4-158",
+      "name": "Silver",
+      "set_code": "a4",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Your opponent reveals their hand. Choose a Supporter card you find there and shuffle it into your opponent's deck."
+    },
+    "a4-159": {
+      "id": "a4-159",
+      "name": "Fisher",
+      "set_code": "a4",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Flip 3 coins. For each heads, a [ W ] Pokémon is chosen at random from your discard pile and put into your hand."
+    },
+    "a4-160": {
+      "id": "a4-160",
+      "name": "Jasmine",
+      "set_code": "a4",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "During your opponent's next turn, all of your Steelix and Skarmory ex take −50 damage from attacks from your opponent's Pokémon."
+    },
     "a4a-006": {
       "id": "a4a-006",
       "name": "Celebi",
@@ -8539,6 +8791,14 @@
         }
       ]
     },
+    "a4a-067": {
+      "id": "a4a-067",
+      "name": "Inflatable Boat",
+      "set_code": "a4a",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "The Retreat Cost of the [ W ] Pokémon this card is attached to is 1 less."
+    },
     "a4a-068": {
       "id": "a4a-068",
       "name": "Memory Light",
@@ -8546,6 +8806,22 @@
       "type": "Trainer",
       "subtype": "Tool",
       "card_text": "The Pokémon this card is attached to can use any attack from its previous Evolutions. (You still need the necessary Energy to use each attack.)"
+    },
+    "a4a-069": {
+      "id": "a4a-069",
+      "name": "Whitney",
+      "set_code": "a4a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Heal 60 damage from 1 of your Miltank, and it recovers from being Asleep, Paralyzed, and Confused."
+    },
+    "a4a-070": {
+      "id": "a4a-070",
+      "name": "Traveling Merchant",
+      "set_code": "a4a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Look at the top 4 cards of your deck. Put all Pokémon Tool cards you find there into your hand. Shuffle the other cards back into your deck."
     },
     "b1-109": {
       "id": "b1-109",
@@ -8569,6 +8845,46 @@
         }
       ]
     },
+    "b1-213": {
+      "id": "b1-213",
+      "name": "Prank Spinner",
+      "set_code": "b1",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "A card from among both player's hands is chosen at random, revealed to the other player, and shuffled into its owner's deck."
+    },
+    "b1-214": {
+      "id": "b1-214",
+      "name": "Plume Fossil",
+      "set_code": "b1",
+      "type": "Trainer",
+      "subtype": "Item",
+      "stage": "Basic",
+      "health": 40,
+      "weakness": "none",
+      "points": 1,
+      "card_text": "Play this card as if it were a 40-HP Basic [ C ] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+    },
+    "b1-215": {
+      "id": "b1-215",
+      "name": "Hitting Hammer",
+      "set_code": "b1",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Flip 2 coins. If both of them are heads, discard a random Energy from your opponent's Active Pokémon."
+    },
+    "b1-216": {
+      "id": "b1-216",
+      "name": "Cover Fossil",
+      "set_code": "b1",
+      "type": "Trainer",
+      "subtype": "Item",
+      "stage": "Basic",
+      "health": 40,
+      "weakness": "none",
+      "points": 1,
+      "card_text": "Play this card as if it were a 40-HP Basic [ C ] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+    },
     "b1-217": {
       "id": "b1-217",
       "name": "Flame Patch",
@@ -8577,6 +8893,46 @@
       "subtype": "Item",
       "card_text": "Attach a [ R ] Energy from your discard pile to your Active [ R ] Pokémon."
     },
+    "b1-218": {
+      "id": "b1-218",
+      "name": "Sitrus Berry",
+      "set_code": "b1",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "At the end of each turn, if the Pokémon this card is attached to has half of its maximum HP or less remaining, heal 30 damage from it. If you do, discard this card."
+    },
+    "b1-219": {
+      "id": "b1-219",
+      "name": "Heavy Helmet",
+      "set_code": "b1",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "If the Pokémon this card is attached to has a Retreat Cost of 3 or more, it takes −20 damage from attacks from your opponent's Pokémon."
+    },
+    "b1-220": {
+      "id": "b1-220",
+      "name": "Lucky Mittens",
+      "set_code": "b1",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "Whenever your opponent's Pokémon is Knocked Out by damage from an attack used by the Pokémon this card is attached to, draw a card."
+    },
+    "b1-221": {
+      "id": "b1-221",
+      "name": "Marlon",
+      "set_code": "b1",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Heal 70 damage from 1 of your Carracosta or Jellicent."
+    },
+    "b1-222": {
+      "id": "b1-222",
+      "name": "Hala",
+      "set_code": "b1",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "During your opponent's next turn, if your Hariyama or Crabominable would be Knocked Out by damage from an attack, it is not Knocked Out and its remaining HP becomes 10."
+    },
     "b1-223": {
       "id": "b1-223",
       "name": "May",
@@ -8584,6 +8940,14 @@
       "type": "Trainer",
       "subtype": "Supporter",
       "card_text": "Put 2 random Pokémon from your deck into your hand. For each Pokémon you put into your hand in this way, choose a Pokémon to shuffle from your hand into your deck."
+    },
+    "b1-224": {
+      "id": "b1-224",
+      "name": "Fantina",
+      "set_code": "b1",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Take a [ P ] Energy from your Energy Zone and attach it to each of your Drifblim and Mismagius."
     },
     "b1-225": {
       "id": "b1-225",
@@ -8668,6 +9032,14 @@
         }
       ]
     },
+    "b1a-066": {
+      "id": "b1a-066",
+      "name": "Clemont's Backpack",
+      "set_code": "b1a",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "During this turn, attacks used by your Magneton or Heliolisk do +20 damage to your opponent's Pokémon."
+    },
     "b1a-067": {
       "id": "b1a-067",
       "name": "Quick-Grow Extract",
@@ -8675,6 +9047,22 @@
       "type": "Trainer",
       "subtype": "Item",
       "card_text": "Choose 1 of your [ G ] Pokémon in play. Put a random [ G ] Pokémon from your deck that evolves from that Pokémon onto that Pokémon to evolve it. You can't use this card during your first turn or on a Pokémon that was put into play this turn."
+    },
+    "b1a-068": {
+      "id": "b1a-068",
+      "name": "Clemont",
+      "set_code": "b1a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Put 2 random cards from among Magneton, Heliolisk, and Clemont's Backpack from your deck into your hand."
+    },
+    "b1a-069": {
+      "id": "b1a-069",
+      "name": "Serena",
+      "set_code": "b1a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Put a random Mega Evolution Pokémon ex from your deck into your hand."
     },
     "b2-029": {
       "id": "b2-029",
@@ -8748,6 +9136,86 @@
         }
       ]
     },
+    "b2-144": {
+      "id": "b2-144",
+      "name": "Jaw Fossil",
+      "set_code": "b2",
+      "type": "Trainer",
+      "subtype": "Item",
+      "stage": "Basic",
+      "health": 40,
+      "weakness": "none",
+      "points": 1,
+      "card_text": "Play this card as if it were a 40-HP Basic [ C ] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+    },
+    "b2-145": {
+      "id": "b2-145",
+      "name": "Lucky Ice Pop",
+      "set_code": "b2",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Heal 20 damage from your Active Pokémon. If you healed any damage in this way, flip a coin. If heads, put this Lucky Ice Pop into your hand instead of the discard pile."
+    },
+    "b2-146": {
+      "id": "b2-146",
+      "name": "Sail Fossil",
+      "set_code": "b2",
+      "type": "Trainer",
+      "subtype": "Item",
+      "stage": "Basic",
+      "health": 40,
+      "weakness": "none",
+      "points": 1,
+      "card_text": "Play this card as if it were a 40-HP Basic [ C ] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+    },
+    "b2-147": {
+      "id": "b2-147",
+      "name": "Protective Poncho",
+      "set_code": "b2",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "As long as the Pokémon this card is attached to is on your Bench, prevent all damage done to that Pokémon by your opponent's attacks and Abilities."
+    },
+    "b2-148": {
+      "id": "b2-148",
+      "name": "Metal Core Barrier",
+      "set_code": "b2",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "If this card is attached to 1 of your Pokémon, discard it at the end of your opponent's turn. The [ M ] Pokémon this card is attached to takes −50 damage from attacks from your opponent's Pokémon."
+    },
+    "b2-149": {
+      "id": "b2-149",
+      "name": "Diantha",
+      "set_code": "b2",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Heal 90 damage from 1 of your [ P ] Pokémon that has 2 or more [ P ] Energy attached. If you healed any damage in this way, discard 2 [ P ] Energy from that Pokémon."
+    },
+    "b2-150": {
+      "id": "b2-150",
+      "name": "Sightseer",
+      "set_code": "b2",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Look at the top 4 cards of your deck. Put all Stage 1 Pokémon you find there into your hand. Shuffle the other cards back into your deck."
+    },
+    "b2-151": {
+      "id": "b2-151",
+      "name": "Juggler",
+      "set_code": "b2",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "You can use this card only if your Pokémon in play have 3 or more different types of Energy attached. Move all Energy from each of your Benched Pokémon to your Active Pokémon."
+    },
+    "b2-152": {
+      "id": "b2-152",
+      "name": "Piers",
+      "set_code": "b2",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "You can use this card only if you have Galarian Obstagoon in play. Discard 2 random Energy from your opponent's Active Pokémon."
+    },
     "b2-153": {
       "id": "b2-153",
       "name": "Training Area",
@@ -8772,6 +9240,38 @@
       "subtype": "Stadium",
       "card_text": "The Retreat Cost of each [ P ] Pokémon in play (both yours and your opponent's) is 2 less."
     },
+    "b2a-087": {
+      "id": "b2a-087",
+      "name": "Big Air Balloon",
+      "set_code": "b2a",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "The Stage 2 Pokémon this card is attached to has no Retreat Cost."
+    },
+    "b2a-088": {
+      "id": "b2a-088",
+      "name": "Team Star Grunt",
+      "set_code": "b2a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Discard a random Energy from among the Energy attached to all of your opponent's Pokémon that have an Ability."
+    },
+    "b2a-090": {
+      "id": "b2a-090",
+      "name": "Nemona",
+      "set_code": "b2a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "During this turn, attacks used by your Pawmot do +80 damage to your opponent's Active Pokémon ex."
+    },
+    "b2a-091": {
+      "id": "b2a-091",
+      "name": "Arven",
+      "set_code": "b2a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Flip a coin. If heads, put a random Item card from your deck into your hand. If tails, put a random Pokémon Tool card from your deck into your hand."
+    },
     "b2a-093": {
       "id": "b2a-093",
       "name": "Mesagoza",
@@ -8779,6 +9279,38 @@
       "type": "Trainer",
       "subtype": "Stadium",
       "card_text": "Once during each player's turn, that player may flip a coin. If heads, that player puts a random Pokémon from their deck into their hand."
+    },
+    "b2b-065": {
+      "id": "b2b-065",
+      "name": "Nasty Notice",
+      "set_code": "b2b",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Your opponent discards cards from their hand until they have 4 cards in their hand."
+    },
+    "b2b-066": {
+      "id": "b2b-066",
+      "name": "Maintenance",
+      "set_code": "b2b",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Shuffle 2 cards from your hand into your deck. Draw a card. If you can't shuffle in 2 cards, you can't use this card."
+    },
+    "b2b-067": {
+      "id": "b2b-067",
+      "name": "Iris",
+      "set_code": "b2b",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Haxorus, you get 1 more point."
+    },
+    "b2b-068": {
+      "id": "b2b-068",
+      "name": "Calem",
+      "set_code": "b2b",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Draw a card for each Mega Evolution Pokémon ex in play (both yours and your opponent's) ."
     },
     "b2b-069": {
       "id": "b2b-069",
@@ -8924,6 +9456,46 @@
           "effect": "Take a [C] Energy from your Energy Zone and attach it to this Pokémon."
         }
       ]
+    },
+    "b3-147": {
+      "id": "b3-147",
+      "name": "Field Blower",
+      "set_code": "b3",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Discard a Pokémon Tool card from a Pokémon (yours or your opponent's) , or discard a Stadium card in play."
+    },
+    "b3-148": {
+      "id": "b3-148",
+      "name": "Lucky Egg",
+      "set_code": "b3",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, draw cards until you have 5 cards in your hand."
+    },
+    "b3-149": {
+      "id": "b3-149",
+      "name": "Korrina",
+      "set_code": "b3",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "During this turn, attacks used by your [ F ] Pokémon do +30 damage to your opponent's Active Pokémon ex."
+    },
+    "b3-150": {
+      "id": "b3-150",
+      "name": "Cabbie",
+      "set_code": "b3",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Put a random Stadium card from your deck into your hand."
+    },
+    "b3-152": {
+      "id": "b3-152",
+      "name": "Parasol Lady",
+      "set_code": "b3",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Put 1 of your [ W ] Pokémon in play, except any Pokémon ex, into your hand."
     },
     "b3-153": {
       "id": "b3-153",
@@ -10628,6 +11200,46 @@
         }
       ]
     },
+    "b3b-064": {
+      "id": "b3b-064",
+      "name": "Small Balloon",
+      "set_code": "b3b",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "The Retreat Cost of the Basic Pokémon this card is attached to is 1 less."
+    },
+    "b3b-065": {
+      "id": "b3b-065",
+      "name": "Elegant Cape",
+      "set_code": "b3b",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "The Stage 1 Pokémon this card is attached to gets +30 HP."
+    },
+    "b3b-066": {
+      "id": "b3b-066",
+      "name": "Elesa",
+      "set_code": "b3b",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Return all Pokémon Tools attached to each Pokémon (both yours and your opponent's) to their owner's hand."
+    },
+    "b3b-067": {
+      "id": "b3b-067",
+      "name": "Puppy-Loving Girl",
+      "set_code": "b3b",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Look at the top 4 cards of your deck. Put all Pokémon you find there that have the Puppy Pile attack into your hand. Shuffle the other cards back into your deck."
+    },
+    "b3b-068": {
+      "id": "b3b-068",
+      "name": "Wallace",
+      "set_code": "b3b",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Choose 1 of your [ W ] Pokémon in play with a maximum HP of 50 or less. Put a random [ W ] Pokémon from your deck that evolves from that Pokémon onto that Pokémon to evolve it."
+    },
     "b3b-069": {
       "id": "b3b-069",
       "name": "Kid's Room",
@@ -10658,6 +11270,78 @@
         }
       ]
     },
+    "b4-145": {
+      "id": "b4-145",
+      "name": "Order Pad",
+      "set_code": "b4",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Flip a coin. If heads, put a random Item card from your deck into your hand."
+    },
+    "b4-146": {
+      "id": "b4-146",
+      "name": "Claw Fossil",
+      "set_code": "b4",
+      "type": "Trainer",
+      "subtype": "Item",
+      "stage": "Basic",
+      "health": 40,
+      "weakness": "none",
+      "points": 1,
+      "card_text": "Play this card as if it were a 40-HP Basic [ C ] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+    },
+    "b4-147": {
+      "id": "b4-147",
+      "name": "Root Fossil",
+      "set_code": "b4",
+      "type": "Trainer",
+      "subtype": "Item",
+      "stage": "Basic",
+      "health": 40,
+      "weakness": "none",
+      "points": 1,
+      "card_text": "Play this card as if it were a 40-HP Basic [ C ] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+    },
+    "b4-148": {
+      "id": "b4-148",
+      "name": "Deceptive Needle",
+      "set_code": "b4",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "At the end of your turn, if the [ D ] Pokémon this card is attached to is in the Active Spot, do 10 damage to your opponent's Active Pokémon."
+    },
+    "b4-149": {
+      "id": "b4-149",
+      "name": "Clear Veil",
+      "set_code": "b4",
+      "type": "Trainer",
+      "subtype": "Tool",
+      "card_text": "Prevent all effects of attacks used by your opponent's Pokémon done to the Pokémon this card is attached to. (Existing effects are not removed.)"
+    },
+    "b4-150": {
+      "id": "b4-150",
+      "name": "Psychic",
+      "set_code": "b4",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "You can use this card only if your Pokémon in the Active Spot has the Psychic attack. Choose 1 of your opponent's Benched Pokémon and move a random Energy from it to your opponent's Active Pokémon."
+    },
+    "b4-151": {
+      "id": "b4-151",
+      "name": "Drayden",
+      "set_code": "b4",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "During this turn, 1 of your opponent's Pokémon is chosen 1 more time for the Draco Meteor attack used by your Pokémon."
+    },
+    "b4-152": {
+      "id": "b4-152",
+      "name": "Skyla",
+      "set_code": "b4",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Switch your Active Stage 1 Pokémon with 1 of your Benched Pokémon."
+    },
     "b4-153": {
       "id": "b4-153",
       "name": "Wally",
@@ -10681,6 +11365,38 @@
       "type": "Trainer",
       "subtype": "Stadium",
       "card_text": "Once during each player's turn, that player may discard the Energy that has been generated in their Energy Zone. If they do, the next Energy is produced."
+    },
+    "b4a-068": {
+      "id": "b4a-068",
+      "name": "Team Rocket's Goo-zooka",
+      "set_code": "b4a",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Until the end of your opponent's next turn, your opponent's Active Pokémon's Retreat Cost is 1 more."
+    },
+    "b4a-069": {
+      "id": "b4a-069",
+      "name": "Team Rocket's Researcher",
+      "set_code": "b4a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Flip a coin until you get tails. For each heads, put a random Pokémon that has “Team Rocket” in its name from your deck into your hand."
+    },
+    "b4a-070": {
+      "id": "b4a-070",
+      "name": "Team Rocket's Master Plan",
+      "set_code": "b4a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Your opponent's Active Pokémon is now Confused. Flip a coin. If tails, your Active Pokémon is now also Confused."
+    },
+    "b4a-071": {
+      "id": "b4a-071",
+      "name": "Team Rocket's Boss",
+      "set_code": "b4a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Look at your opponent's hand and put any number of Basic Pokémon you find there onto your opponent's Bench."
     },
     "b4a-072": {
       "id": "b4a-072",
@@ -13573,6 +14289,260 @@
       "type": "Trainer",
       "subtype": "Supporter",
       "card_text": "Draw 2 cards."
+    },
+    "pc-001": {
+      "id": "pc-001",
+      "name": "Pikachu",
+      "set_code": "pc",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Thunder Jolt",
+          "cost": "L",
+          "damage": 30,
+          "effect": "This Pokémon also does 10 damage to itself."
+        }
+      ]
+    },
+    "pc-002": {
+      "id": "pc-002",
+      "name": "Mega Mewtwo Y ex",
+      "set_code": "pc",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 170,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 3,
+      "ex": true,
+      "mega": true,
+      "attacks": [
+        {
+          "name": "Psychic Blaster",
+          "cost": "PP",
+          "damage": 60,
+          "effect": "Flip a coin for each [P] Energy attached to this Pokémon. This attack does 60 damage for each heads."
+        }
+      ]
+    },
+    "pc-003": {
+      "id": "pc-003",
+      "name": "Deoxys",
+      "set_code": "pc",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 100,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Psycho Boost",
+          "cost": "PPC",
+          "damage": 100,
+          "effect": "During your next turn, this Pokémon's Psycho Boost does −50 damage."
+        }
+      ]
+    },
+    "pc-004": {
+      "id": "pc-004",
+      "name": "Inkay",
+      "set_code": "pc",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Perplex",
+          "cost": "P",
+          "damage": null,
+          "effect": "Your opponent's Active Pokémon is now Confused."
+        }
+      ]
+    },
+    "pc-005": {
+      "id": "pc-005",
+      "name": "Malamar",
+      "set_code": "pc",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Stage 1",
+      "evolves_from": "Inkay",
+      "health": 90,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Pester the Dizzy",
+          "cost": "P",
+          "damage": 10,
+          "effect": "If your opponent's Active Pokémon is Confused, this attack does 90 more damage."
+        }
+      ]
+    },
+    "pc-006": {
+      "id": "pc-006",
+      "name": "Cosmog",
+      "set_code": "pc",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Dust Gathering",
+          "cost": "C",
+          "damage": null,
+          "effect": "Draw a card."
+        }
+      ]
+    },
+    "pc-007": {
+      "id": "pc-007",
+      "name": "Cosmoem",
+      "set_code": "pc",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Stage 1",
+      "evolves_from": "Cosmog",
+      "health": 100,
+      "retreat": 3,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Ram",
+          "cost": "CC",
+          "damage": 30,
+          "effect": null
+        }
+      ]
+    },
+    "pc-008": {
+      "id": "pc-008",
+      "name": "Lunala",
+      "set_code": "pc",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Stage 2",
+      "evolves_from": "Cosmoem",
+      "health": 150,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Wings of the Moone",
+          "cost": "PP",
+          "damage": 110,
+          "effect": "Move all Energy from this Pokémon to your Benched Pokémon in any way you like."
+        }
+      ]
+    },
+    "pc-009": {
+      "id": "pc-009",
+      "name": "Genome Converter Y",
+      "set_code": "pc",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Move all [ P ] Energy from 1 of your Benched [ P ] Pokémon to your Mega Mewtwo Y ex in the Active Spot."
+    },
+    "pc-010": {
+      "id": "pc-010",
+      "name": "Stantler",
+      "set_code": "pc",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Basic",
+      "health": 80,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Enhanced Horns",
+          "cost": "CC",
+          "damage": 20,
+          "effect": "If this Pokémon has a Pokémon Tool attached, this attack does 50 more damage."
+        }
+      ]
+    },
+    "pc-012": {
+      "id": "pc-012",
+      "name": "Delibird",
+      "set_code": "pc",
+      "type": "Pokémon",
+      "subtype": "Water",
+      "stage": "Basic",
+      "health": 80,
+      "retreat": 1,
+      "weakness": "Metal",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Box of Surprises",
+          "cost": "CC",
+          "damage": null,
+          "effect": "Flip a coin. If heads, this attack does 70 damage to your opponent's Active Pokémon. If tails, heal 30 damage from your opponent's Active Pokémon."
+        }
+      ]
+    },
+    "pc-013": {
+      "id": "pc-013",
+      "name": "Mega Dragonite ex",
+      "set_code": "pc",
+      "type": "Pokémon",
+      "subtype": "Dragon",
+      "stage": "Stage 2",
+      "evolves_from": "Dragonair",
+      "health": 240,
+      "retreat": 4,
+      "weakness": "none",
+      "points": 3,
+      "ex": true,
+      "mega": true,
+      "attacks": [
+        {
+          "name": "Draconic Meteor",
+          "cost": "WLCCC",
+          "damage": null,
+          "effect": "1 of your opponent's Pokémon is chosen at random. Do 250 damage to it."
+        }
+      ]
     }
   }
 }

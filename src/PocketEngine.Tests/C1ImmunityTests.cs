@@ -8,7 +8,7 @@ namespace PocketEngine.Tests;
 /// <summary>Special Condition immunity (Zangoose "can't be affected by any Special Conditions", Hoothoot-style "can't be Asleep"): the `specialCondition` denial.</summary>
 public static class C1ImmunityTests
 {
-    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "dual-fusion.json")));
+    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "dual-fusion.json")));
     private static CardInstance Place(World w, string owner, string name)
     {
         var c = new CardInstance(w.Db.All().First(d => d.Name == name).Key, owner);

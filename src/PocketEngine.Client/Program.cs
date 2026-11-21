@@ -1,4 +1,4 @@
-using System.Diagnostics;
+using PocketEngine.App;
 using PocketEngine.Engine;
 using PocketEngine.Model;
 
@@ -10,6 +10,11 @@ internal static class Program
     private static void Main()
     {
         ApplicationConfiguration.Initialize();
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        using var uiContext = new WindowsFormsSynchronizationContext();
+        SynchronizationContext.SetSynchronizationContext(uiContext);
+        using var errors = new ClientErrorReporter(message =>
+            MessageBox.Show(message, "Pocket Engine", MessageBoxButtons.OK, MessageBoxIcon.Error));
         try
         {
             string data = FindData();
@@ -21,12 +26,13 @@ internal static class Program
             if (decks.Length == 0) throw new InvalidOperationException("No decks were found in data/decks.");
             using var artwork = new LocalCardArtwork(Path.Combine(data, "images"));
             var controller = new MatchController(cards, ruleset, Random.Shared.NextInt64, previousRuleset: previousRuleset);
-            Application.Run(new MatchForm(cards, ruleset, decks, controller: controller, artwork: artwork));
+            using var form = new MatchForm(cards, ruleset, decks, controller: controller, artwork: artwork, reportError: errors.Report);
+            errors.BindContext(SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext());
+            Application.Run(form);
         }
         catch (Exception error)
         {
-            Trace.TraceError("Pocket Engine startup failed: {0}", error);
-            MessageBox.Show(error.Message, "Pocket Engine", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            errors.Report(error, "starting the application");
         }
     }
 

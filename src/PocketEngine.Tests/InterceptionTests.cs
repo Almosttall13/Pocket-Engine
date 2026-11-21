@@ -13,7 +13,7 @@ namespace PocketEngine.Tests;
 /// </summary>
 public static class InterceptionTests
 {
-    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "interception.json")));
+    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "interception.json")));
 
     private static CardInstance Make(World w, string owner, string name) => new(w.Db.All().First(d => d.Name == name).Key, owner);
     private static CardInstance Active(World w, string owner, string name) { var c = Make(w, owner, name); w.S.Player(owner).Active = c; w.Engine.RebaselineInvariants(); return c; }

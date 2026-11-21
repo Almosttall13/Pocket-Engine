@@ -271,6 +271,13 @@
             "stadium"
           ]
         },
+        "playCondition": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
         "effects": {
           "type": "array",
           "items": {
@@ -302,6 +309,9 @@
       "properties": {
         "amount": {},
         "amounts": {},
+        "appliesToBench": {
+          "type": "boolean"
+        },
         "appliesWhen": {
           "type": "array",
           "items": {
@@ -355,6 +365,9 @@
         "multiplier": {
           "type": "integer"
         },
+        "nonStackingGroup": {
+          "type": "string"
+        },
         "on": {},
         "onHeads": {
           "type": "array",
@@ -369,6 +382,7 @@
           }
         },
         "onUnpayable": {},
+        "options": {},
         "per": {},
         "perHeads": {
           "type": "array",
@@ -420,6 +434,7 @@
             "AttachTool",
             "ChangeEnergyType",
             "ChangeNextEnergy",
+            "Choose",
             "CoinModifier",
             "CoinReroll",
             "CopyAttack",
@@ -434,15 +449,18 @@
             "Discard",
             "Draw",
             "EffectPrevention",
+            "EndTurn",
             "EnergyDiscard",
             "EnergyMultiplier",
             "EvolveFromDeck",
             "EvolveFromHand",
+            "ExtraRandomPick",
             "FlipCoins",
             "ForceNextCoin",
             "Heal",
             "HpModifier",
             "KnockOut",
+            "KnockoutDestination",
             "KnockoutPoints",
             "LookAtDeck",
             "MoveDamage",
@@ -455,14 +473,17 @@
             "RerollNextEnergy",
             "RetreatCost",
             "ReturnPokemon",
+            "ReturnTrainerToHand",
             "RevealDeck",
             "RevealHand",
             "Search",
             "SearchRandom",
+            "ShuffleDeck",
             "ShuffleHandIntoDeck",
             "ShuffleIntoDeck",
             "StatusDamageModifier",
             "SurviveKnockout",
+            "SwapWithDeck",
             "Switch",
             "VariableDamage"
           ]

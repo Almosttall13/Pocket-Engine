@@ -42,9 +42,9 @@ public enum Binding { Instance, Team, Global, Opponent }
 [JsonConverter(typeof(CamelCaseEnumConverter<Duration>))]
 public enum Duration { Instant, ThisTurn, OpponentNextTurn, YourNextTurn, Permanent, UntilLeavesActive }
 
-/// <summary>The event a Reaction answers. Written "damaged" | "energyAttachedFromZone" | "endOfTurn".</summary>
+/// <summary>The event a Reaction answers. Written "damaged" | "energyAttachedFromZone" | "toolAttached" | "endOfTurn" ...</summary>
 [JsonConverter(typeof(CamelCaseEnumConverter<ReactionTrigger>))]
-public enum ReactionTrigger { Damaged, EnergyAttachedFromZone, EndOfTurn, PokemonCheckup, StartOfTurn, DamageIncoming, WouldBeKnockedOut, KnockedOut, KnockedOutOpponent }
+public enum ReactionTrigger { Damaged, EnergyAttachedFromZone, ToolAttached, EndOfTurn, PokemonCheckup, StartOfTurn, DamageIncoming, WouldBeKnockedOut, KnockedOut, KnockedOutOpponent }
 
 /// <summary>Who picks the replacement for a Switch. Written "controller" | "opponent".</summary>
 [JsonConverter(typeof(CamelCaseEnumConverter<Chooser>))]

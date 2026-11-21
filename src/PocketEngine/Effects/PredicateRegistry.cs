@@ -88,6 +88,8 @@ public sealed class MeasureRegistry
         ["damage"] = (_, i) => i.Damage,
         ["remainingHp"] = (c, i) => Modifiers.RemainingHp(c, i),
         ["maxHp"] = (c, i) => Modifiers.MaxHp(c, i),
+        // Half the maximum HP, rounded down ("has half of its maximum HP or less remaining": `remainingHp <= halfMaxHp`, Sitrus Berry). HP is a whole number of tens, so the rounding never changes a comparison.
+        ["halfMaxHp"] = (c, i) => Modifiers.MaxHp(c, i) / 2,
     };
 
     /// <summary>
@@ -100,10 +102,14 @@ public sealed class MeasureRegistry
         ["deckSize"] = (_, p) => p.Deck.Count,
         ["discardSize"] = (_, p) => p.Discard.Count,
         ["benchSize"] = (_, p) => p.Bench.Count,
+        // "for each Mega Evolution Pokemon ex in play" (Calem): the side's Active and Benched Pokemon. With `subject: "bothPlayers"` it is both sides added together; `per.filter` narrows what is counted.
+        ["boardSize"] = (_, p) => p.AllBoardPokemon().Count(),
         ["points"] = (_, p) => p.Points,
         // "3 or more different Pokemon types in play" (Rising Star): the distinct types over the side's Active and Benched Pokemon. A dual-type Pokemon counts both of its types.
         ["distinctTypes"] = (c, p) => p.AllBoardPokemon().SelectMany(i => c.CardDB.Get(i.DefinitionKey).InPlayPokemon?.Types ?? new List<string>()).Distinct().Count(),
         ["pointsNeeded"] = (c, p) => Math.Max(0, c.Engine.PointsToWin - p.Points),
+        // "3 or more different types of Energy attached to your Pokemon in play" (Juggler): the distinct Energy types over the side's Active and Benched Pokemon.
+        ["energyTypesInPlay"] = (_, p) => p.AllBoardPokemon().SelectMany(i => i.AttachedEnergy).Distinct().Count(),
         // History: how many of the side's Pokemon have been Knocked Out this game (Kingambit); the points the side scored on the previous turn (Hisuian Basculegion).
         ["knockedOutCount"] = (_, p) => p.KnockedOutCount,
         ["pointsGainedLastTurn"] = (c, p) => p.PointsGainedTurn == c.State.TurnNumber - 1 ? p.PointsGainedOnThatTurn : 0,
@@ -122,10 +128,13 @@ public sealed class MeasureRegistry
     public IReadOnlyCollection<string> Names => Table.Keys;
     public IReadOnlyCollection<string> PlayerNames => PlayerTable.Keys;
     /// <summary>True when `subject` names a side of the table rather than a Pokemon ("player" = the effect's controller, "opponent" = the other side).</summary>
-    public static bool IsPlayerSubject(string? subject) => subject is "player" or "opponent";
+    public static bool IsPlayerSubject(string? subject) => subject is "player" or "opponent" or BothPlayers;
+    /// <summary>The subject that reads both sides of the table at once and adds them. Only `boardSize` can be read this way (Calem: "in play, both yours and your opponent's").</summary>
+    public const string BothPlayers = "bothPlayers";
     /// <summary>Is `count` a measure that `subject` can have? (A Pokemon subject reads the Pokemon table; a player subject the player table.)</summary>
     public bool IsKnownFor(string? subject, string? count) =>
-        IsPlayerSubject(subject) ? count != null && (PlayerTable.ContainsKey(count) || TryParameterised(count, out _, out _)) : IsKnown(count);
+        subject == BothPlayers ? count == "boardSize"
+        : IsPlayerSubject(subject) ? count != null && (PlayerTable.ContainsKey(count) || TryParameterised(count, out _, out _)) : IsKnown(count);
 
     /// <summary>
     /// Player measures that take a name, written "measure:Name". "attackUses:Sweets Relay" = how many times the side's Pokemon have declared the attack of that name this game (Alcremie); "handCount:Sweet Honey" = how many
@@ -151,14 +160,19 @@ public sealed class MeasureRegistry
     public static string? FilterProblem(EffectPer per)
     {
         if (per.Filter is not { Count: > 0 } filter) return null;
-        if (IsPlayerSubject(per.Subject) && per.Count == "benchSize") return null;
+        if (IsPlayerSubject(per.Subject) && per.Count is "benchSize" or "boardSize")
+        {
+            // A misspelt key would otherwise count every Pokemon: only the keys the query engine reads for a Pokemon are allowed.
+            var unknown = filter.Keys.FirstOrDefault(k => k is not ("type" or "stage" or "name" or "isMega"));
+            return unknown == null ? null : $"unknown `filter` key '{unknown}' on a Pokemon count (expected one of: type, stage, name, isMega)";
+        }
         if (!IsPlayerSubject(per.Subject) && per.Count == "energyAttached")
         {
             if (filter.Keys.Any(k => k != "type")) return "a `filter` on `energyAttached` has one key, `type`";
             var bad = FilterConverter.Split(filter["type"]).FirstOrDefault(t => !EnergyTypes.IsKnown(t));
             return bad == null ? null : $"'{bad}' is not an Energy type";
         }
-        return $"`filter` only applies to a player counting `benchSize` or a Pokemon counting `energyAttached` (got subject '{per.Subject}', count '{per.Count}')";
+        return $"`filter` only applies to a player counting `benchSize` or `boardSize` or a Pokemon counting `energyAttached` (got subject '{per.Subject}', count '{per.Count}')";
     }
 
     /// <summary>A player measure read off a given side of the table (the conditions "you have no cards in your deck", "your opponent has exactly 1 point").</summary>
@@ -166,6 +180,7 @@ public sealed class MeasureRegistry
         TryParameterised(name, out var measure, out var parameter) ? ParameterisedPlayerTable[measure](ctx, side, parameter) : PlayerTable[name](ctx, side);
     public int OfPlayer(ResolutionContext ctx, string subject, string name)
     {
+        if (subject == BothPlayers) return name == "boardSize" ? OfSide(ctx, ctx.State.Player(ctx.ActingPlayerId), name) + OfSide(ctx, ctx.State.OpponentOf(ctx.ActingPlayerId), name) : 0;
         var side = subject == "opponent" ? ctx.State.OpponentOf(ctx.ActingPlayerId) : ctx.State.Player(ctx.ActingPlayerId);
         return PlayerTable.ContainsKey(name) || TryParameterised(name, out _, out _) ? OfSide(ctx, side, name) : 0;
     }
@@ -184,6 +199,8 @@ internal static class BuiltInChecks
             return PokemonOf(s)?.Types.Any(Strings(p.Value).Contains) == true;
         }, OneOf(EnergyTypes.All));
         // "is a Pokemon ex" (Tauros, Red, Oricorio): a Pokemon whose card name ends in " ex" (which also covers a Mega ex). No `value`; `negate` gives "is not a Pokemon ex".
+        // "is a Mega Evolution Pokemon ex" (Serena, Calem): a Mega ex's card name starts with "Mega " and ends with " ex". No `value`.
+        yield return Mon("isMega", (e, p, s) => PokemonOf(s) != null && s.Def != null && FilterVocabulary.IsMegaEx(s.Def.Name));
         yield return Mon("isEx", (e, p, s) => PokemonOf(s) != null && s.Def != null && s.Def.Name.EndsWith(" ex", StringComparison.Ordinal));
         // "is the Pokemon using this attack / ability": `negate` makes it "another of your Pokemon" (Dusknoir's Shadow Void).
         yield return Mon("isSource", (e, p, s) => s.Instance != null && e.SourceInstanceId != null && s.Instance.InstanceId == e.SourceInstanceId);
@@ -282,7 +299,7 @@ internal static class BuiltInChecks
         yield return Side("turnsTaken", (e, p, s) => e.Player != null && Predicates.Compare(p.Operator, e.Player.TurnsTaken, Predicates.Number(e, p), false), Numeric(reg));
         // "if you have no cards in your deck", "if your opponent has exactly 2 points", "if you have 3 or more cards in your hand": a player measure compared with a number. The
         // check is named like the measure (handSize, deckSize, discardSize, benchSize, points, pointsNeeded); `subject` is "player" or "opponent", `operator` and `value` as for `damage`.
-        foreach (var measure in new[] { "handSize", "deckSize", "discardSize", "benchSize", "points", "pointsNeeded", "distinctTypes" })
+        foreach (var measure in new[] { "handSize", "deckSize", "discardSize", "benchSize", "points", "pointsNeeded", "distinctTypes", "energyTypesInPlay" })
         {
             var name = measure;
             yield return Side(name, (e, p, s) => e.Player != null && e.Ctx != null && Predicates.Compare(p.Operator, reg.Measures.OfSide(e.Ctx, e.Player, name), Predicates.Number(e, p), false), Numeric(reg));
@@ -389,6 +406,12 @@ internal static class BuiltInChecks
         {
             Name = "eventKnockedOut", Subject = CheckSubject.Event,
             Evaluate = (e, p, s) => e.Ctx?.TriggerEvent?.KnockedOut == true,
+        };
+        // "...Knocked Out by damage from an attack from your opponent's Pokemon" (Rescue Scarf): the knockedOut event names the attacker only when an opponent's attack damage did it (not Poison, not recoil, not a Burn).
+        yield return new PredicateCheck
+        {
+            Name = "eventByAttack", Subject = CheckSubject.Event,
+            Evaluate = (e, p, s) => e.Ctx?.TriggerEvent is { KnockedOut: true, SourceInstanceId: not null },
         };
         // Whose turn a turn-boundary event belongs to, from the holder's side: "At the end of YOUR turn" is `own`, "At the end of your opponent's turn" is `opponent`. (Leave it out for "each turn".)
         yield return new PredicateCheck

@@ -45,6 +45,9 @@ public sealed record GameRecord
     /// <summary>The exception type and message, for an error.</summary>
     public string? Error { get; init; }
     public long ElapsedMs { get; init; }
+    /// <summary>What the search agent in each seat did over the game (counts and sums, see <see cref="SearchSummary"/>); absent for a seat that is not a search agent, and in records written before this was kept.</summary>
+    public SearchSummary? SearchA { get; init; }
+    public SearchSummary? SearchB { get; init; }
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -62,7 +65,7 @@ public sealed record GameRecord
         Status = result.Outcome.Status == GameStatus.Finished ? RecordStatus.Finished : RecordStatus.StepLimit,
         WinnerSeat = result.Outcome.WinnerSeat, Winner = result.WinnerAgent, Turns = result.Outcome.Turns, Reason = result.Outcome.Reason,
         FirstSeat = result.Outcome.FirstSeat, PointsA = result.Outcome.PointsA, PointsB = result.Outcome.PointsB,
-        ElapsedMs = (long)elapsed.TotalMilliseconds,
+        ElapsedMs = (long)elapsed.TotalMilliseconds, SearchA = result.SearchA, SearchB = result.SearchB,
     };
 
     public static GameRecord Failed(PlannedGame game, Exception error, TimeSpan elapsed)
@@ -80,8 +83,8 @@ public sealed record GameRecord
     public bool Matches(PlannedGame g) =>
         Id == g.Id && Matchup == g.MatchupId && Pair == g.Pair && Game == g.Game && Seed == g.Seed && SeatA == g.SeatAAgent && SeatB == g.SeatBAgent && DeckA == g.DeckA && DeckB == g.DeckB;
 
-    /// <summary>The same record with the timing zeroed: what two runs of one schedule must agree on.</summary>
-    public GameRecord WithoutTiming() => this with { ElapsedMs = 0 };
+    /// <summary>The same record with every measured time zeroed (the game's, and the search's): what two runs of one schedule must agree on.</summary>
+    public GameRecord WithoutTiming() => this with { ElapsedMs = 0, SearchA = SearchA?.WithoutTiming(), SearchB = SearchB?.WithoutTiming() };
 
     public string ToJsonLine() => JsonSerializer.Serialize(this, Options);
 

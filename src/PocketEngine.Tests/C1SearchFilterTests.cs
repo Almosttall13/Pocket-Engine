@@ -8,7 +8,7 @@ namespace PocketEngine.Tests;
 /// <summary>A search `filter` whose value is a list of names (Poke Mart Guy), and the `evolvesFrom` key (Eevee's Signs of Evolution).</summary>
 public static class C1SearchFilterTests
 {
-    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "dual-fusion.json")));
+    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "dual-fusion.json")));
     private static string[] Search(string playerCard, string deckNames, string how)
     {
         var w = Table(); var p1 = w.S.Player("p1");

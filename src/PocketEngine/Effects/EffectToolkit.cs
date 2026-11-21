@@ -73,7 +73,7 @@ public static class EffectToolkit
         AttackCost = ctx.CurrentAttackCost,
         ToolsPerPokemon = ctx.Engine.ToolsPerPokemon,
         Ctx = ctx,
-        CountResolver = spec => CountOf(ctx, spec.Subject, spec.Count),
+        CountResolver = spec => spec.Minus > 0 ? Math.Max(0, CountOf(ctx, spec.Subject, spec.Count) - spec.Minus) : CountOf(ctx, spec.Subject, spec.Count),
     };
 
     public static CardInstance? FindOnBoard(ResolutionContext ctx, string instanceId) =>
@@ -475,8 +475,9 @@ public static class EffectToolkit
     {
         var query = new TargetQuery
         {
-            Entity = "pokemon", Zone = new ZoneSpec(new[] { Zones.Bench }),
-            Owner = per.Subject == "opponent" ? "opponent" : "self",
+            Entity = "pokemon",
+            Zone = new ZoneSpec(per.Count == "boardSize" ? new[] { Zones.Active, Zones.Bench } : new[] { Zones.Bench }),
+            Owner = per.Subject switch { "opponent" => "opponent", MeasureRegistry.BothPlayers => "any", _ => "self" },
             Filters = TargetSpecs.DeckFilters(per.Filter),
         };
         return TargetSelector.Evaluate(query, EnvOf(ctx)).TotalMultiplicity;

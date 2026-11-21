@@ -32,7 +32,7 @@ public static class EnergyEffectTests
             foreach (var heads in new[] { true, false })
             {
                 var w = NewWorld();
-                Real(w, "p1", "Mawile", "active", "metal");
+                Real(w, "p1", "A1:A1-178", "active", "metal");
                 var def = w.Put("p2", "Big", "active", "fire");
                 w.Rng.Coins.Enqueue(heads);
                 P1Attacks(w, "crunch");
@@ -41,37 +41,42 @@ public static class EnergyEffectTests
             }
         });
 
-        yield return ("Yanmega / Magnezone discard Energy from themselves, after the damage", () =>
+        yield return ("Yanmega ex and Magnezone discard Energy from themselves after the damage", () =>
         {
             var w = NewWorld();
-            var y = Real(w, "p1", "Yanmega", "active", "grass", "grass", "grass", "grass");
+            var y = Real(w, "p1", "A2:A2-007", "active", "fire", "grass", "water", "grass");
             var def = w.Put("p2", "Big", "active");
             P1Attacks(w, "air-slash");
             Check.Eq(3, y.AttachedEnergy.Count); Check.Eq(1, w.P1.EnergyDiscard.Count); Check.Eq(120, def.Damage);
+            Check.Seq(new[] { "fire", "grass", "grass", "water" },
+                y.AttachedEnergy.Concat(w.P1.EnergyDiscard).Order());
 
             var w2 = NewWorld();
-            var m = Real(w2, "p1", "Magnezone", "active", "lightning", "lightning", "lightning");
-            w2.Put("p2", "Big", "active");
+            var m = Real(w2, "p1", "A2:A2-053", "active", "fire", "lightning", "water");
+            var defender = w2.Put("p2", "Big", "active");
             P1Attacks(w2, "thunder-blast");
-            Check.Eq(2, m.AttachedEnergy.Count); Check.Eq("lightning", w2.P1.EnergyDiscard.Single());
+            Check.Seq(new[] { "fire", "water" }, m.AttachedEnergy);
+            Check.Eq("lightning", w2.P1.EnergyDiscard.Single());
+            Check.Eq(110, defender.Damage);
         });
 
         yield return ("Camerupt: flips 3 coins, discards that many Fire Energy from itself, +30 damage for each one discarded", () =>
         {
             var w = NewWorld();
-            var c = Real(w, "p1", "Camerupt", "active", "fire", "fire", "fire", "fire");
+            var c = Real(w, "p1", "B3:B3-022", "active", "fire", "fire", "fire", "water");
             var def = w.Put("p2", "Big", "active");
             foreach (var h in new[] { true, true, false }) w.Rng.Coins.Enqueue(h);
             P1Attacks(w, "eruption");
-            Check.Eq(2, c.AttachedEnergy.Count, "2 heads discards 2 of the 4 Fire Energy");
+            Check.Eq(2, c.AttachedEnergy.Count, "2 heads discards 2 of the 3 Fire Energy");
+            Check.Seq(new[] { "fire", "water" }, c.AttachedEnergy);
             Check.Eq(2, w.P1.EnergyDiscard.Count);
             Check.Eq(60 + 2 * 30, def.Damage);
         });
 
-        yield return ("Camerupt with only 1 Fire Energy attached discards what it has and the bonus follows the number actually discarded", () =>
+        yield return ("Camerupt with exactly three Fire Energy can discard them all on three heads", () =>
         {
             var w = NewWorld();
-            var c = Real(w, "p1", "Camerupt", "active", "fire", "fire", "fire");
+            var c = Real(w, "p1", "B3:B3-022", "active", "fire", "fire", "fire");
             var def = w.Put("p2", "Big", "active");
             P1Attacks(w, "eruption"); // all heads: 3 flips, 3 discards (cost exactly paid)
             Check.Eq(0, c.AttachedEnergy.Count);
@@ -120,7 +125,7 @@ public static class EnergyEffectTests
             var a = w.Put("p1", "Fire", "active");
             var b = w.Put("p1", "Water", "bench", "grass", "water");
             w.Put("p2", "Big", "active");
-            var card = Real(w, "p1", "Elemental Switch", "hand");
+            var card = Real(w, "p1", "A4:A4-151", "hand");
             Play(w, card, Sel(CandidateIds.Pokemon(b.InstanceId)));
             Check.Seq(new[] { "water" }, a.AttachedEnergy);
             Check.Seq(new[] { "grass" }, b.AttachedEnergy);
@@ -132,9 +137,9 @@ public static class EnergyEffectTests
             var a = w.Put("p1", "Fire", "active");
             var b = w.Put("p1", "Water", "bench", "water");
             w.Put("p2", "Big", "active");
-            var card = Real(w, "p1", "Dawn", "hand");
+            var card = Real(w, "p1", "A2:A2-154", "hand");
             Play(w, card, Sel(CandidateIds.Pokemon(b.InstanceId)));
-            Check.Eq(1, a.AttachedEnergy.Count); Check.Eq(0, b.AttachedEnergy.Count);
+            Check.Seq(new[] { "water" }, a.AttachedEnergy); Check.Eq(0, b.AttachedEnergy.Count);
         });
 
         yield return ("Flame Patch attaches a Fire Energy from the Energy Discard Pile to the Active Fire Pokemon", () =>
@@ -143,7 +148,7 @@ public static class EnergyEffectTests
             var a = w.Put("p1", "Fire", "active");
             w.P1.EnergyDiscard.AddRange(new[] { "water", "fire" });
             w.Put("p2", "Big", "active");
-            Play(w, Real(w, "p1", "Flame Patch", "hand"));
+            Play(w, Real(w, "p1", "B1:B1-217", "hand"));
             Check.Seq(new[] { "fire" }, a.AttachedEnergy);
             Check.Seq(new[] { "water" }, w.P1.EnergyDiscard);
         });
@@ -155,7 +160,7 @@ public static class EnergyEffectTests
             w.Put("p1", "Fire", "active");
             w.P1.EnergyDiscard.AddRange(new[] { "lightning", "lightning", "lightning" });
             w.Put("p2", "Big", "active");
-            Play(w, Real(w, "p1", "Volkner", "hand"), Sel(CandidateIds.Pokemon(lux.InstanceId)));
+            Play(w, Real(w, "p1", "A2:A2-153", "hand"), Sel(CandidateIds.Pokemon(lux.InstanceId)));
             Check.Eq(2, lux.AttachedEnergy.Count(e => e == "lightning"));
             Check.Eq(1, w.P1.EnergyDiscard.Count);
         });
@@ -170,18 +175,26 @@ public static class EnergyEffectTests
             Check.Eq(2, w.P2.EnergyDiscard.Count);
         });
 
-        yield return ("Serperior Jungle Totem: each Grass Energy counts as 2, so Solar Beam can be paid with fewer cards (and not by other types)", () =>
+        yield return ("Serperior Jungle Totem doubles Grass Energy only for Grass Pokémon and does not stack", () =>
         {
             var w = NewWorld();
-            Real(w, "p1", "Serperior", "active", "grass", "grass");
+            Real(w, "p1", "A1a:A1a-006", "active", "grass", "grass");
             w.Put("p2", "Big", "active");
             P1Attacks(w, "solar-beam");
             Check.Eq(70, w.P2.Active!.Damage);
 
             var w2 = NewWorld();
-            Real(w2, "p1", "Serperior", "active", "grass");
+            Real(w2, "p1", "A1a:A1a-006", "active", "grass");
+            Real(w2, "p1", "A1a:A1a-006", "bench");
             w2.Put("p2", "Big", "active");
             Check.Throws<RuleViolation>(() => P1Attacks(w2, "solar-beam"));
+
+            var w3 = NewWorld(db => db.Add(Mon("NonGrass", "fire", 100,
+                new() { new AttackDefinition { Id = "test", Cost = new() { "colorless", "colorless" }, Damage = 10 } })));
+            w3.Put("p1", "NonGrass", "active", "grass");
+            Real(w3, "p1", "A1a:A1a-006", "bench");
+            w3.Put("p2", "Big", "active");
+            Check.Throws<RuleViolation>(() => P1Attacks(w3, "test"));
         });
 
         yield return ("Loader: a passive-only primitive in an attack is rejected; a dangling ref in an amount is rejected", () =>
@@ -192,9 +205,13 @@ public static class EnergyEffectTests
 
         yield return ("Every review-needed card file loads", () =>
         {
-            var db = new CardDatabase();
-            foreach (var f in Directory.GetFiles(Path.Combine(CardsDir, "review-needed"), "*.json")) db.LoadSetFile(f);
-            Check.True(db.All().Count >= 34);
+            var folder = Path.Combine(CardsDir, CardDatabase.ReviewNeededFolder);
+            if (!Directory.Exists(folder)) return;
+            // Review cards may evolve from released cards (for example, promo Mega Dragonite ex from Dragonair).
+            var db = CardDatabase.FromDirectory(CardsDir, CardDatabase.Unreleased.ReviewNeeded);
+            int expected = Directory.EnumerateFiles(folder, "*.json", SearchOption.AllDirectories)
+                .Sum(file => System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!["cards"]!.AsArray().Count);
+            Check.Eq(TestData.Released.All().Count + expected, db.All().Count);
         });
     }
 }

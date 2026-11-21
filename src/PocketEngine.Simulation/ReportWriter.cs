@@ -78,6 +78,29 @@ public static class ReportWriter
         Line("## How games ended"); Line();
         Table(new[] { "ending", "games", "share" }, r.Endings.Select(e => new[] { e.Ending, e.Games.ToString(Inv), Pct(e.Games / (double)Math.Max(1, r.GamesRecorded - r.Errors)) }));
 
+        if (r.Search.Count > 0)
+        {
+            Line("## How the search agents searched"); Line();
+            Line("Over every decision a search agent made in this run (decisions with a single legal answer are counted as forced and not searched). Iterations are counted over all of a decision's trees.");
+            Line();
+            Table(new[] { "agent", "games", "searched (forced)", "choices", "legal actions", "iterations / tree", "root actions tried", "root first visits", "expansions", "reached a finished game" },
+                r.Search.Select(x => new[] { $"`{x.Agent}`", x.Games.ToString(Inv), $"{x.Decisions} ({x.Forced})", Pct(x.ChoiceShare), Num(x.LegalMean), Num(x.IterationsPerTree), Pct(x.RootTriedShare), Pct(x.RootExpansionShare), Pct(x.ExpansionShare), Pct(x.TerminalShare) }));
+            Line("**Root first visits** is the share of iterations spent trying a root action for the first time (an iteration that expands ends there): the budget that went to \"try everything once\" before any root action could be tried a second time. **Expansions** is the share of iterations that added a node; the rest reached a finished game inside the tree.");
+            Line();
+            Table(new[] { "agent", "expansion depth (mean / max)", "tree branching", "rollout length", "rollouts cut off", "rollout branching", "positions / tree", "routes that met" },
+                r.Search.Select(x => new[] { $"`{x.Agent}`", $"{Num(x.ExpansionDepthMean, "F2")} / {x.MaxDepth}", Num(x.BranchingMean), Num(x.RolloutLengthMean), Pct(x.CutoffShare), Num(x.RolloutBranchingMean), Num(x.StatesPerTree), Pct(x.MergeShare) }));
+            Line("Depth is in actions from the root (0 is the root itself). A **cut off** rollout stopped at the depth limit with the game still going and was judged by the evaluation function; the rest were played to the end of the game.");
+            Line();
+            Table(new[] { "agent", "chosen share of visits", "visit entropy", "trees agreeing", "value gap", "mean value", "failed" },
+                r.Search.Select(x => new[] { $"`{x.Agent}`", Pct(x.ChosenShareMean), Num(x.VisitEntropyMean, "F2"), Pct(x.AgreementMean), Num(x.ValueGapMean, "F3"), Num(x.ResultMean, "F3"), x.Failed.ToString(Inv) }));
+            Line("**Visit entropy** runs from 0 (every visit on one action) to 1 (spread evenly). **Trees agreeing** is how many of a decision's trees had the chosen action as their own most visited. **Value gap** is the best mean value among visited root actions minus the second best.");
+            Line();
+            Table(new[] { "agent", "decision (ms)", "sampling", "fork", "tree", "rollout", "evaluation", "per iteration (µs)" },
+                r.Search.Select(x => new[] { $"`{x.Agent}`", Num(x.DecisionMs), Pct(x.SamplingShare), Pct(x.ForkShare), Pct(x.TreeShare), Pct(x.RolloutShare), Pct(x.EvaluationShare), Num(x.IterationMicros, "F0") }));
+            Line("The time shares are of the summed time of all the trees' work, so they add up to 100% even when trees ran on several threads; the decision time is wall time.");
+            Line();
+        }
+
         Line("## Game length (turns, both players' turns counted)"); Line();
         Line($"Mean {Num(r.Length.Mean)}, median {Num(r.Length.Median)}, 10th to 90th percentile {Num(r.Length.P10)} to {Num(r.Length.P90)}, shortest {r.Length.Min}, longest {r.Length.Max}.");
         Line();
@@ -88,13 +111,20 @@ public static class ReportWriter
     private static string Csv(IEnumerable<string> fields) => string.Join(",", fields.Select(f => f.IndexOfAny(new[] { ',', '"', '\n' }) >= 0 ? "\"" + f.Replace("\"", "\"\"") + "\"" : f));
     private static string D(double x) => double.IsNaN(x) ? "" : x.ToString("0.####", Inv);
     private static IEnumerable<string> TallyFields(Tally t) => new[] { t.Games.ToString(Inv), t.Wins.ToString(Inv), t.Losses.ToString(Inv), t.Draws.ToString(Inv), D(t.Score), D(t.Low), D(t.High) };
+    private static string SearchCsvRow(SearchLine x) => Csv(new[]
+    {
+        x.Agent, x.Games.ToString(Inv), x.Decisions.ToString(Inv), x.Forced.ToString(Inv), D(x.ChoiceShare), D(x.LegalMean), D(x.IterationsPerDecision), D(x.IterationsPerTree), D(x.RootTriedShare),
+        D(x.RootExpansionShare), D(x.ExpansionShare), D(x.TerminalShare), D(x.ExpansionDepthMean), x.MaxDepth.ToString(Inv), D(x.BranchingMean), D(x.RolloutLengthMean), D(x.CutoffShare),
+        D(x.RolloutBranchingMean), D(x.ChosenShareMean), D(x.VisitEntropyMean), D(x.AgreementMean), D(x.ValueGapMean), D(x.ResultMean), D(x.StatesPerTree), D(x.MergeShare), x.Failed.ToString(Inv),
+        D(x.DecisionMs), D(x.SamplingShare), D(x.ForkShare), D(x.TreeShare), D(x.RolloutShare), D(x.EvaluationShare), D(x.IterationMicros),
+    });
     private const string TallyHead = "games,wins,losses,draws,score,low,high";
 
     /// <summary>The report's tables as CSV, by file name.</summary>
     public static IReadOnlyDictionary<string, string> CsvFiles(RunReport r)
     {
         string Join(string head, IEnumerable<string> rows) => head + "\n" + string.Concat(rows.Select(x => x + "\n"));
-        return new Dictionary<string, string>
+        var files = new Dictionary<string, string>
         {
             ["agents.csv"] = Join("agent," + TallyHead + ",rating,ratingLow,ratingHigh",
                 r.Agents.Select(a => Csv(new[] { a.Agent }.Concat(TallyFields(a.Overall)).Concat(new[] { D(a.Rating ?? double.NaN), D(a.RatingLow ?? double.NaN), D(a.RatingHigh ?? double.NaN) })))),
@@ -106,6 +136,10 @@ public static class ReportWriter
             ["endings.csv"] = Join("ending,games", r.Endings.Select(e => Csv(new[] { e.Ending, e.Games.ToString(Inv) }))),
             ["turns.csv"] = Join("turns,games", r.TurnHistogram.Select(h => Csv(new[] { h.Turns, h.Games.ToString(Inv) }))),
         };
+        if (r.Search.Count > 0)
+            files["search.csv"] = Join("agent,games,decisions,forced,choiceShare,legalMean,iterationsPerDecision,iterationsPerTree,rootTriedShare,rootExpansionShare,expansionShare,terminalShare,expansionDepthMean,maxDepth,branchingMean,rolloutLengthMean,cutoffShare,rolloutBranchingMean,chosenShareMean,visitEntropyMean,agreementMean,valueGapMean,resultMean,statesPerTree,mergeShare,failed,decisionMs,samplingShare,forkShare,treeShare,rolloutShare,evaluationShare,iterationMicros",
+                r.Search.Select(SearchCsvRow));
+        return files;
     }
 
     private static readonly JsonSerializerOptions JsonOptions = new()

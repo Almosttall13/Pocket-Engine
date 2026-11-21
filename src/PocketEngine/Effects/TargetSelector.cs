@@ -63,14 +63,15 @@ public static class TargetSelector
     public static CandidateSet Evaluate(TargetQuery q, SelectionEnv env)
     {
         var owners = OwnersOf(q.Owner, env);
-        return q.Entity switch
+        // Several kinds (Tool + Stadium) pool into one candidate set, in the order the card lists them: one prompt offers them all.
+        return new CandidateSet(q.Kinds.SelectMany(kind => kind switch
         {
-            "pokemon" => new CandidateSet(PokemonCandidates(q, owners, env)),
-            "card" => new CandidateSet(CardCandidates(q, owners, env)),
-            "energy" => new CandidateSet(EnergyCandidates(q, owners, env)),
-            "tool" => new CandidateSet(ToolCandidates(q, owners, env)),
-            _ => throw new InvalidOperationException($"Unknown entity '{q.Entity}'"),
-        };
+            "pokemon" => PokemonCandidates(q, owners, env),
+            "card" => CardCandidates(q, owners, env),
+            "energy" => EnergyCandidates(q, owners, env),
+            "tool" => ToolCandidates(q, owners, env),
+            _ => throw new InvalidOperationException($"Unknown entity '{kind}'"),
+        }));
     }
 
     /// <summary>Energy candidates on an explicit host list (used by primitives that already resolved their hosts).</summary>
@@ -117,7 +118,8 @@ public static class TargetSelector
         {
             // §12.5 ordering: hand, then discard, then deck.
             var zones = new List<IEnumerable<CardInstance>>();
-            if (q.Zone.Locations.Contains(Zones.Hand)) zones.Add(owner.Hand);
+            // The Trainer being played is still in the hand while the game asks whether it may be played, but it has left it by the time it resolves: it is never one of "the cards in your hand" it asks for (Maintenance with one other card).
+            if (q.Zone.Locations.Contains(Zones.Hand)) zones.Add(owner.Hand.Where(c => c.InstanceId != env.SourceInstanceId));
             if (q.Zone.Locations.Contains(Zones.Discard)) zones.Add(owner.Discard);
             if (q.Zone.Locations.Contains(Zones.Deck)) zones.Add(owner.Deck);
             foreach (var inst in zones.SelectMany(z => z))
@@ -316,6 +318,9 @@ public static class TargetSelector
             case ExactlyCardinality ex:
             {
                 int v = ex.Per != null ? (env.CountResolver ?? throw new InvalidOperationException("exactly.per needs a CountResolver"))(ex.Per) : ex.Value;
+                // "Chosen 1 more time for this attack" (Drayden): the timed tags on the acting player's team that name the attack in progress.
+                if (sel.WithReplacement && env.Ctx?.CurrentAttackId is { } atk)
+                    foreach (var t in env.State.Player(env.ActingPlayerId).TeamExtraPicks) if (t.AttackId == atk && t.IsValidNow(env.State.TurnNumber)) v += t.Amount;
                 if (sel.WithReplacement && n > 0 && v > 0) // k independent picks from everything: a candidate may come up several times (its Count says how many)
                 {
                     var rng = env.Rng ?? throw new InvalidOperationException("random selection needs an IRandomProvider");
@@ -503,10 +508,10 @@ public static class TargetSelector
         if (spec.Selection.Prompt != null) return spec.Selection.Prompt;
         return spec.Selection.Cardinality switch
         {
-            ExactlyCardinality e => $"Choose {e.Value} {spec.Query.Entity}",
-            PlayerChoiceCardinality p => p.Max == int.MaxValue ? $"Choose any number of {spec.Query.Entity}" : $"Choose {p.Min}-{p.Max} {spec.Query.Entity}",
-            DistributeCardinality d => $"Distribute {d.Total} among {spec.Query.Entity}",
-            _ => $"Choose {spec.Query.Entity}",
+            ExactlyCardinality e => $"Choose {e.Value} {spec.Query.EntityLabel}",
+            PlayerChoiceCardinality p => p.Max == int.MaxValue ? $"Choose any number of {spec.Query.EntityLabel}" : $"Choose {p.Min}-{p.Max} {spec.Query.EntityLabel}",
+            DistributeCardinality d => $"Distribute {d.Total} among {spec.Query.EntityLabel}",
+            _ => $"Choose {spec.Query.EntityLabel}",
         };
     }
 }

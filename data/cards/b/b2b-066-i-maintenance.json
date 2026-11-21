@@ -1,0 +1,45 @@
+{
+  "setId": "B2B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2B-066",
+      "name": "Maintenance",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "ShuffleIntoDeck",
+            "target": {
+              "query": {
+                "entity": "card",
+                "zone": {
+                  "location": "hand"
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 2
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true
+              }
+            }
+          },
+          {
+            "type": "Draw",
+            "amount": 1
+          }
+        ],
+        "text": {
+          "en": "Shuffle 2 cards from your hand into your deck. Draw a card. If you can't shuffle in 2 cards, you can't use this card.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

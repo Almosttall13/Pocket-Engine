@@ -1,0 +1,85 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-066",
+      "name": "Eevee Bag",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "Choose",
+            "options": [
+              {
+                "id": "boost",
+                "label": {
+                  "en": "During this turn, attacks used by your Pokémon that evolve from Eevee do +10 damage to your opponent's Active Pokémon."
+                },
+                "effects": [
+                  {
+                    "type": "DamageModifier",
+                    "direction": "outgoing",
+                    "binding": "team",
+                    "target": {
+                      "type": "self"
+                    },
+                    "amount": 10,
+                    "duration": "thisTurn",
+                    "appliesWhen": [
+                      {
+                        "subject": "self",
+                        "check": "evolvesFrom",
+                        "value": "Eevee"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "heal",
+                "label": {
+                  "en": "Heal 20 damage from each of your Pokémon that evolves from Eevee."
+                },
+                "effects": [
+                  {
+                    "type": "Heal",
+                    "amount": 20,
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": [
+                            "active",
+                            "bench"
+                          ]
+                        },
+                        "owner": "self",
+                        "filters": [
+                          {
+                            "check": "evolvesFrom",
+                            "value": "Eevee"
+                          }
+                        ]
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "all"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Choose 1: ① During this turn, attacks used by your Pokémon that evolve from Eevee do +10 damage to your opponent's Active Pokémon. ② Heal 20 damage from each of your Pokémon that evolves from Eevee.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

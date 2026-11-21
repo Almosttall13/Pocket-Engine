@@ -51,7 +51,7 @@ public static class RulesClarificationTests
         // ------------------------------------------------------------------ 1. the end of the turn comes before the Checkup
         yield return ("end of turn: Lum Berry cures a Poisoned Pokemon BEFORE the Checkup, so the Poison never hurts it", () =>
         {
-            var w = new World(db => db.LoadSetFile(Path.Combine(CardsDir, "review-needed", "a2-149-i-lum-berry.json")));
+            var w = new World(db => db.Add(TestData.Released.Get("A2:A2-149")));
             var mon = w.Put("p1", "Fire", "active"); mon.StatusConditions.Add(StatusCondition.Poisoned);
             mon.AttachTool(KeyOf(w, "Lum Berry")); w.Put("p2", "Water", "active"); Stock(w);
             int from = w.Events.Count;
@@ -159,7 +159,7 @@ public static class RulesClarificationTests
             {
                 db.Add(Mon("Meteor", "fire", 100, new() { Atk("rain", rain) }));
                 db.Add(new CardDefinition { Id = "Leafy", Name = "Leafy", CardType = CardType.Pokemon, Pokemon = new PokemonDefinition { Hp = 300, Stage = PokemonStage.Basic, Types = new() { "grass" }, Weakness = "fire" } });
-                db.LoadSetFile(Path.Combine(CardsDir, "review-needed", "a2-148-i-rocky-helmet.json"));
+                db.Add(TestData.Released.Get("A2:A2-148"));
             });
             var meteor = w.Put("p1", "Meteor", "active");
             var leafy = w.Put("p2", "Leafy", "active"); leafy.AttachTool(KeyOf(w, "Rocky Helmet")); Stock(w);

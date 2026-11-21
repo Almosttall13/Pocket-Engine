@@ -3,7 +3,7 @@ namespace PocketEngine.Client;
 /// <summary>Owns scaled bitmaps for cards in one surface and cancels loads when they leave it.</summary>
 internal sealed class TileArtwork : IDisposable
 {
-    private readonly Dictionary<string, Bitmap?> _images = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, OwnedArtwork?> _images = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CancellationTokenSource> _pending = new(StringComparer.Ordinal);
     private HashSet<string> _keys = new(StringComparer.Ordinal);
     public ICardArtwork? Provider { get; set; }
@@ -32,7 +32,7 @@ internal sealed class TileArtwork : IDisposable
             double scale = Math.Min((double)bounds.Width / image.Width, (double)bounds.Height / image.Height);
             int width = Math.Max(1, (int)(image.Width * scale));
             int height = Math.Max(1, (int)(image.Height * scale));
-            graphics.DrawImage(image, bounds.X + (bounds.Width - width) / 2, bounds.Y + (bounds.Height - height) / 2, width, height);
+            graphics.DrawImage(image.Bitmap, bounds.X + (bounds.Width - width) / 2, bounds.Y + (bounds.Height - height) / 2, width, height);
             return;
         }
         graphics.FillRectangle(SystemBrushes.Control, bounds);

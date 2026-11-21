@@ -172,6 +172,11 @@ internal static class EnergyEffects
         if (KeywordOrRef.IsRef(effect.Source)) return true;
         var filters = EnergyFilters(effect);
         var sources = ResolveBoardSelector(ctx, effect.Source, effect.Filter, guarded: false);
+        if (effect.Target != null)
+        {
+            var selected = DestinationPokemon(ctx, effect.Target);
+            if (selected != null) sources = sources.Where(s => selected.Any(t => t.InstanceId == s.InstanceId)).ToList();
+        }
         var destinations = DestinationPokemon(ctx, effect.Destination);
         if (destinations == null) return true;
         return sources.Any(src => HoldsQualifyingEnergy(ctx, src, filters) && destinations.Any(d => d.InstanceId != src.InstanceId));
@@ -488,6 +493,11 @@ internal static class EnergyEffects
         if (effect.Destination == null) return EffectResult.None;
         if (effect.Distribution == Distribution.PlayerChoice) return MoveEnergyDistributed(ctx, effect);
 
+        // Some cards move ALL matching Energy from ONE chosen source (Genome Converter Y).
+        // The loader requires a fixed destination, so the source is the only possible decision.
+        var sourceResolution = effect.Target == null ? null : ResolveSpec(ctx, EffectTargets.For(effect.Target, "self"), null, deferAnnounce: true);
+        if (sourceResolution?.IsPaused == true) return EffectResult.Pause(sourceResolution.Pending!);
+
         // WHERE it goes is an ordinary target, resolved first by the shared pipeline: a keyword ("activeSelf", "self"), a {ref}, or a canonical
         // query the player chooses from ("1 of your Benched Pokemon" - Swanna, Mismagius). A choice here pauses and resumes like any other, and the
         // chosen recipient is recorded under the effect's id for later effects to reference. Nothing has moved yet, so re-running is safe.
@@ -498,6 +508,12 @@ internal static class EnergyEffects
 
         // Shielded sources are dropped now and reported only once nothing below can pause (see EnergyDiscard).
         var found = MoveSources(ctx, effect);
+        if (sourceResolution != null)
+        {
+            var selected = PokemonOf(ctx, sourceResolution.Targets);
+            found = found.Where(s => selected.Any(t => t.InstanceId == s.InstanceId)).ToList();
+            sourceResolution.Announce?.Invoke();
+        }
         var unshielded = found.Where(h => !IsProtectedFromEffects(ctx, h)).ToList();
         var hosts = unshielded.Where(h => h.InstanceId != destination.InstanceId).ToList();
         if (hosts.Count == 0) { destResolution.Announce?.Invoke(); ReportShielded(ctx, found, unshielded); return EffectResult.None; }

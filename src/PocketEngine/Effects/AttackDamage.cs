@@ -17,7 +17,7 @@ public static class AttackDamage
     /// The damage `target` actually takes from `amount` of raw attack damage. Order of operations, all of which apply only when the attack
     /// really does damage (`amount` &gt; 0 - a utility attack is not made to hit by a +10 bonus):
     ///   1. weakness, once per attack, only to the Pokemon it was pinned to when the attack was declared (the opponent's Active then);
-    ///   2. the attacker's OUTGOING modifiers - only when the target is the opponent's Active ("+10 damage to your opponent's Active Pokemon");
+    ///   2. the attacker's OUTGOING modifiers - all apply to an Active hit, only those with appliesToBench apply to an opposing Bench hit;
     ///   3. the target's INCOMING modifiers - to ANY of the opponent's Pokemon, Benched or Active;
     ///   4. attack-damage immunity (DamagePrevention incoming) - overrides everything above;
     ///   5. floored at 0.
@@ -39,7 +39,8 @@ public static class AttackDamage
 
         bool targetIsOpponentsActive = ctx.State.OpponentOf(ctx.ActingPlayerId).Active?.InstanceId == target.InstanceId;
         var attacker = ctx.State.Player(ctx.ActingPlayerId).AllBoardPokemon().FirstOrDefault(p => p.InstanceId == ctx.SourceInstanceId);
-        if (targetIsOpponentsActive && attacker != null) amount += Modifiers.Sum(ctx, attacker, ModifierChannel.OutgoingDamage);
+        if (attacker != null)
+            amount += Modifiers.Sum(ctx, attacker, ModifierChannel.OutgoingDamage, outgoingBenchHit: !targetIsOpponentsActive);
 
         amount += Modifiers.Sum(ctx, target, ModifierChannel.IncomingDamage);
 

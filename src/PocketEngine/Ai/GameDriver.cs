@@ -22,6 +22,11 @@ public sealed class GameDriver
     public const long AgentSalt = 0x5DEECE66DL;
 
     public RulesEngine Engine { get; }
+    public OperationMetrics? Metrics { get; set; }
+
+    // D18 host seam: intercept the exact live submission, including driver-created EndTurn fallbacks.
+    // The session supplies this only for its opt-in spike; ordinary drivers apply directly as before.
+    internal Action<PlayerAction>? Submission { get; set; }
 
     private readonly Dictionary<string, IAsyncAgent> _agents;
     /// <summary>True when an agent can really wait (it was brought as an <see cref="IAsyncAgent"/>): the synchronous <see cref="Step"/> cannot serve it.</summary>
@@ -88,7 +93,7 @@ public sealed class GameDriver
         foreach (var (id, agent) in _agents)
         {
             if (Engine.State.Player(id).SetupReady) continue;
-            Engine.PerformAction(await agent.DecideSetupAsync(Engine.ViewFor(id), cancellation).ConfigureAwait(false));
+            Apply(await agent.DecideSetupAsync(Engine.ViewFor(id), cancellation).ConfigureAwait(false));
             return true;
         }
         return false;
@@ -117,7 +122,7 @@ public sealed class GameDriver
             var chooser = state.PendingChoice.PlayerId;
             var answers = Engine.GenerateLegalActions(chooser).OfType<SubmitChoiceAction>().ToList();
             var answer = await AgentFor(chooser).DecidePendingChoiceAsync(Engine.ViewFor(chooser), answers, cancellation).ConfigureAwait(false);
-            Engine.PerformAction(answer);
+            Apply(answer);
             return true;
         }
         var me = state.ActivePlayerId!;
@@ -127,8 +132,15 @@ public sealed class GameDriver
             var legal = Engine.GenerateLegalActions(me);
             action = await AgentFor(me).DecideActionAsync(Engine.ViewFor(me), legal, cancellation).ConfigureAwait(false) ?? new EndTurnAction(me);
         }
-        Engine.PerformAction(action);
+        Apply(action);
         return true;
+    }
+
+    private void Apply(PlayerAction action)
+    {
+        using var measurement = Metrics?.Measure("engine.apply") ?? default;
+        if (Submission is { } submit) submit(action);
+        else Engine.PerformAction(action);
     }
 
     /// <summary>Plays until the game ends or `maxSteps` decisions have been made; `beforeStep` sees the engine before each decision (it must only read). Returns the steps taken.</summary>

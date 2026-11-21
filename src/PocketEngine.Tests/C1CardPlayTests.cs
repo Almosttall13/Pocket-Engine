@@ -31,8 +31,357 @@ public static class C1CardPlayTests
     private static void Tool(CardInstance on, string key, string owner) { var t = new CardInstance(key, owner); on.AttachedTools.Add(new CardRef(t.InstanceId, t.DefinitionKey)); }
     private static string[] E(string t, int n) => Enumerable.Repeat(t, n).ToArray();
 
+    private static void PlayAfterRequirement(World w, CardInstance card, Action meetRequirement)
+    {
+        var play = new PlayTrainerAction("p1", card.InstanceId);
+        Assert.False(w.Engine.GenerateLegalActions("p1").OfType<PlayTrainerAction>().Any(a => a.HandCardInstanceId == card.InstanceId));
+        Check.Throws<RuleViolation>(() => w.Engine.Act(play));
+        Assert.True(w.P1.Hand.Contains(card));
+        meetRequirement();
+        w.Engine.RebaselineInvariants();
+        w.Engine.Act(play);
+    }
+
     public static void RegisterAll()
     {
+        Test("C1 Lapras and Dewgong damage only the selected opposing Pokémon", () =>
+        {
+            foreach (bool two in new[] { false, true })
+            {
+                var (w, source, active) = Setup(two ? 33 : 37, E("water", two ? 3 : 1), foeBench: 2, ownBench: 1);
+                var selected = w.P2.Bench[1];
+                Attack(w, two ? "dual-blizzard" : "ice-blade");
+                Assert.Equal("p1", w.S.PendingChoice!.PlayerId);
+                var answer = two
+                    ? ChoiceResponse.ForInstances(w.S.PendingChoice.ContextId, new[] { active.InstanceId, selected.InstanceId })
+                    : ForInstance(w, selected);
+                w.Engine.Act(new SubmitChoiceAction("p1", answer));
+                Assert.Equal(two ? 60 : 20, selected.Damage);
+                Assert.Equal(two ? 60 : 0, active.Damage);
+                Assert.Equal(0, w.P2.Bench[0].Damage);
+                Assert.Equal(0, w.P1.Bench[0].Damage);
+                Assert.Equal(1, source.AttachedEnergy.Count);
+            }
+        });
+        Test("C1 Zoroark copies the chosen attack, including after saving the choice", () =>
+        {
+            string Run(bool restore)
+            {
+                var (w, _, _) = Setup(88, new[] { "fire", "water" });
+                var defender = Real(w, "p2", K(25), "active");
+                w.Engine.RebaselineInvariants();
+                Attack(w, "foul-play");
+                Assert.Equal("p1", w.S.PendingChoice!.PlayerId);
+                Assert.Equal(0, defender.Damage);
+                Check.Seq(new[] { "bite", "feisty-flames" }, w.S.PendingChoice.Options);
+                if (restore) w.Engine.Load(w.Engine.Save());
+                var context = w.S.PendingChoice!.ContextId;
+                Check.Throws<RuleViolation>(() => w.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstance(context, "foul-play"))));
+                w.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstance(context, "feisty-flames")));
+                Assert.Equal(50, w.P2.Active!.Damage);
+                Assert.Equal("p2", w.S.ActivePlayerId);
+                return w.Engine.Save();
+            }
+            Assert.Equal(Run(false), Run(true));
+        });
+        Test("C1 Lorelei adds 30 to eligible attacks this turn only", () =>
+        {
+            foreach (var (card, attack, baseDamage, eligible) in new[]
+            {
+                (35, "blizzard", 60, true), (38, "spacial-rend", 70, false)
+            })
+            {
+                var (w, _, foe) = Setup(card, new[] { "water", "water", "fire" });
+                var lorelei = Real(w, "p1", K(125), "hand");
+                w.Engine.RebaselineInvariants();
+                w.Engine.Act(new PlayTrainerAction("p1", lorelei.InstanceId));
+                Attack(w, attack);
+                Assert.Equal(baseDamage + (eligible ? 30 : 0), foe.Damage);
+                w.Engine.Act(new EndTurnAction("p2"));
+                Attack(w, attack);
+                Assert.Equal(baseDamage * 2 + (eligible ? 30 : 0), foe.Damage);
+            }
+        });
+        Test("C1 Lorelei boosts every opposing Pokémon hit by Lapras, Dewgong, and Cloyster", () =>
+        {
+            foreach (bool hitActive in new[] { false, true })
+            {
+                var (w, _, active) = Setup(37, E("water", 1), foeBench: 2, ownBench: 1);
+                var bench = w.P2.Bench[0];
+                PlayLorelei(w);
+                Attack(w, "ice-blade");
+                w.Engine.Load(w.Engine.Save());
+                var target = hitActive ? active : bench;
+                w.Engine.Act(new SubmitChoiceAction("p1", ForInstance(w, target)));
+                Assert.Equal(hitActive ? 50 : 0, w.P2.Active!.Damage);
+                Assert.Equal(hitActive ? 0 : 50, w.P2.Bench[0].Damage);
+                Assert.Equal(0, w.P2.Bench[1].Damage);
+                Assert.Equal(0, w.P1.Bench[0].Damage);
+            }
+            foreach (bool hitActive in new[] { false, true })
+            {
+                var (w, _, active) = Setup(33, E("water", 3), foeBench: 3);
+                var bench = w.P2.Bench;
+                PlayLorelei(w);
+                Attack(w, "dual-blizzard");
+                var chosen = hitActive ? active : bench[1];
+                w.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstances(w.S.PendingChoice!.ContextId,
+                    new[] { bench[0].InstanceId, chosen.InstanceId })));
+                Assert.Equal(hitActive ? 90 : 0, active.Damage);
+                Check.Seq(new[] { 90, hitActive ? 0 : 90, 0 }, bench.Select(c => c.Damage));
+            }
+            {
+                var (w, _, active) = Setup(35, E("water", 3), foeBench: 3, ownBench: 1);
+                PlayLorelei(w);
+                Attack(w, "blizzard");
+                Assert.Equal(90, active.Damage);
+                Check.Seq(new[] { 50, 50, 50 }, w.P2.Bench.Select(c => c.Damage));
+                Assert.Equal(0, w.P1.Bench[0].Damage);
+                w.Engine.Act(new EndTurnAction("p2"));
+                Attack(w, "blizzard");
+                Assert.Equal(150, active.Damage);
+                Check.Seq(new[] { 70, 70, 70 }, w.P2.Bench.Select(c => c.Damage));
+            }
+        });
+        Test("Review searches return exactly one eligible card to the attacker's hand", () =>
+        {
+            foreach (var (key, attack, cost, hit) in new[]
+            {
+                ("B1a:B1a-030", "lead", "psychic", "C1:C1-128"),
+                (K(102), "find-a-friend", "water", K(105)),
+                (K(107), "signs-of-evolution", "water", K(60))
+            })
+            {
+                foreach (bool eligible in new[] { false, true })
+                {
+                    var w = Table();
+                    Real(w, "p1", key, "active", cost);
+                    w.Put("p2", "Big", "active");
+                    w.P1.Deck.Clear();
+                    var decoy = Real(w, "p1", K(16), "deck");
+                    var wanted = eligible ? Real(w, "p1", hit, "deck") : null;
+                    w.Engine.RebaselineInvariants();
+                    Attack(w, attack);
+                    Assert.Equal(eligible ? 1 : 0, w.P1.Hand.Count);
+                    if (eligible) Assert.Equal(wanted!.InstanceId, w.P1.Hand.Single().InstanceId);
+                    Assert.Equal(decoy.InstanceId, w.P1.Deck.Single().InstanceId);
+                }
+            }
+        });
+        Test("C1 Amoonguss reveals only the card it shuffles back", () =>
+        {
+            var (w, _, foe) = Setup(12, new[] { "grass", "fire" });
+            var first = Real(w, "p2", K(16), "hand");
+            var second = Real(w, "p2", K(18), "hand");
+            var own = Real(w, "p1", K(29), "hand");
+            w.Engine.RebaselineInvariants();
+            Attack(w, "astonish");
+            Assert.Equal(50, foe.Damage);
+            var revealed = new[] { first, second }.Single(c => w.P2.Deck.Contains(c));
+            var untouched = new[] { first, second }.Single(c => c != revealed);
+            Assert.True(w.P2.Hand.Contains(untouched));
+            Assert.True(w.P1.Hand.Contains(own));
+            foreach (string player in new[] { "p1", "p2" })
+            {
+                var shown = w.Events.GetLogFor(player).Single(e => e.Type == "CardsShuffledIntoDeck");
+                var serialized = System.Text.Json.JsonSerializer.Serialize(shown.Payload);
+                Assert.True(serialized.Contains(revealed.InstanceId, StringComparison.Ordinal));
+                Assert.False(serialized.Contains(untouched.DefinitionKey, StringComparison.Ordinal));
+            }
+        });
+        Test("C1 Palkia discards only the opponent's Stadium", () =>
+        {
+            foreach (string? owner in new[] { null, "p1", "p2" })
+            {
+                var (w, _, foe) = Setup(38, new[] { "water", "water", "fire" });
+                var stadium = owner == null ? null : Real(w, owner, K(131), "hand");
+                if (stadium != null)
+                {
+                    w.S.ActivePlayerId = owner;
+                    w.Engine.Act(new PlayTrainerAction(owner!, stadium.InstanceId));
+                }
+                Attack(w, "spacial-rend");
+                Assert.Equal(70, foe.Damage);
+                Assert.True(w.S.PendingChoice == null);
+                Assert.Equal(owner == "p1" ? stadium?.InstanceId : null, w.S.StadiumInPlay?.InstanceId);
+                Assert.Equal(owner == "p2", w.P2.Discard.Any(c => c.InstanceId == stadium?.InstanceId));
+            }
+        });
+        Test("C1 Max Repel lets the opponent choose the replacement", () =>
+        {
+            foreach (bool stage2 in new[] { false, true })
+            {
+                var w = Table();
+                w.Put("p1", "Big", "active");
+                var old = Real(w, "p2", K(stage2 ? 3 : 2), "active");
+                var first = w.Put("p2", "Water", "bench");
+                var second = w.Put("p2", "Fire", "bench");
+                var item = Real(w, "p1", K(121), "hand");
+                w.Engine.RebaselineInvariants();
+                try { w.Engine.Act(new PlayTrainerAction("p1", item.InstanceId)); }
+                catch (RuleViolation) when (!stage2)
+                {
+                    Assert.True(w.P1.Hand.Contains(item));
+                }
+                if (stage2)
+                {
+                    Assert.Equal("p2", w.S.PendingChoice!.PlayerId);
+                    Check.Throws<RuleViolation>(() => w.Engine.Act(new SubmitChoiceAction("p1", ForInstance(w, second))));
+                    w.Engine.Act(new SubmitChoiceAction("p2", ForInstance(w, second)));
+                    Assert.Equal(second.InstanceId, w.P2.Active!.InstanceId);
+                    Assert.True(w.P2.Bench.Contains(old) && w.P2.Bench.Contains(first));
+                }
+                else
+                {
+                    Assert.True(w.S.PendingChoice == null);
+                    Assert.Equal(old.InstanceId, w.P2.Active!.InstanceId);
+                    Assert.True(w.P1.Hand.Contains(item));
+                }
+            }
+        });
+        Test("C1 Blue's Provocation requires a named Pokémon and lets its player choose", () =>
+        {
+            var w = Table();
+            w.Put("p1", "Big", "active");
+            var old = w.Put("p2", "Water", "active");
+            w.Put("p2", "Water", "bench");
+            var chosen = w.Put("p2", "Fire", "bench");
+            var supporter = Real(w, "p1", K(126), "hand");
+            w.Engine.RebaselineInvariants();
+            PlayAfterRequirement(w, supporter, () => Real(w, "p1", K(18), "bench"));
+            Assert.Equal("p1", w.S.PendingChoice!.PlayerId);
+            w.Engine.Act(new SubmitChoiceAction("p1", ForInstance(w, chosen)));
+            Assert.Equal(chosen.InstanceId, w.P2.Active!.InstanceId);
+            Assert.True(w.P2.Bench.Contains(old));
+        });
+        Test("C1 Poké Mart Guy draws only the listed Items", () =>
+        {
+            foreach (bool hasEnough in new[] { false, true })
+            {
+                var w = Table();
+                w.Put("p1", "Big", "active");
+                w.Put("p2", "Big", "active");
+                w.P1.Deck.Clear();
+                var decoy = Real(w, "p1", K(16), "deck");
+                var eligible = new List<CardInstance> { Real(w, "p1", K(120), "deck") };
+                if (hasEnough) { eligible.Add(Real(w, "p1", K(121), "deck")); eligible.Add(Real(w, "p1", K(122), "deck")); }
+                var supporter = Real(w, "p1", K(129), "hand");
+                w.Engine.RebaselineInvariants();
+                w.Engine.Act(new PlayTrainerAction("p1", supporter.InstanceId));
+                Assert.Equal(hasEnough ? 2 : 1, w.P1.Hand.Count);
+                Assert.True(w.P1.Hand.All(eligible.Contains));
+                Assert.True(w.P1.Deck.Contains(decoy));
+            }
+        });
+        Test("C1 Rising Star checks three types and lets its player choose", () =>
+        {
+            var w = Table();
+            var old = w.Put("p1", "Water", "active");
+            var chosen = w.Put("p1", "Fire", "bench");
+            w.Put("p2", "Grass", "active");
+            var supporter = Real(w, "p1", K(130), "hand");
+            w.Engine.RebaselineInvariants();
+            PlayAfterRequirement(w, supporter, () => w.Put("p1", "Grass", "bench"));
+            Assert.Equal("p1", w.S.PendingChoice!.PlayerId);
+            w.Engine.Act(new SubmitChoiceAction("p1", ForInstance(w, chosen)));
+            Assert.Equal(chosen.InstanceId, w.P1.Active!.InstanceId);
+            Assert.True(w.P1.Bench.Contains(old));
+        });
+        Test("C1 Abandoned Station gives each player one coin flip on their turn", () =>
+        {
+            var w = Table();
+            w.Put("p1", "Big", "active");
+            w.Put("p2", "Big", "active");
+            var stadium = Real(w, "p1", K(131), "hand");
+            w.Engine.RebaselineInvariants();
+            w.Engine.Act(new PlayTrainerAction("p1", stadium.InstanceId));
+            Assert.Equal(stadium.InstanceId, w.S.StadiumInPlay!.InstanceId);
+            foreach (var (player, heads) in new[] { ("p1", true), ("p2", false) })
+            {
+                var use = new UseAbilityAction(player, stadium.InstanceId, "abandoned-station");
+                int before = w.S.Player(player).Hand.Count;
+                w.Rng.Coins.Enqueue(heads);
+                w.Engine.Act(use);
+                Assert.Equal(before + (heads ? 1 : 0), w.S.Player(player).Hand.Count);
+                Check.Throws<RuleViolation>(() => w.Engine.Act(use));
+                if (player == "p1") w.Engine.Act(new EndTurnAction(player));
+            }
+        });
+        Test("C1 Melmetal reduces attack damage on friendly Metal Pokémon and does not stack", () =>
+        {
+            foreach (var (metal, copies, damage) in new[] { (true, 0, 50), (true, 1, 30), (true, 2, 30), (false, 2, 50) })
+            {
+                var w = NewWorld(db => db.Add(World.Mon("MetalTarget", "metal", 200)));
+                w.Put("p1", "Striker", "active");
+                var defender = w.Put("p2", metal ? "MetalTarget" : "Big", "active");
+                for (int i = 0; i < copies; i++) Real(w, "p2", K(97), "bench");
+                w.Engine.RebaselineInvariants();
+                P1Attacks(w, "hit");
+                Assert.Equal(damage, defender.Damage);
+            }
+        });
+        Test("C1 Zangoose blocks multiple Special Conditions without preventing attack damage", () =>
+        {
+            var w = Table();
+            Real(w, "p1", K(83), "active", "darkness");
+            var zangoose = Real(w, "p2", K(112), "active");
+            w.Engine.RebaselineInvariants();
+            Attack(w, "twilight-poison");
+            Assert.Equal(50, zangoose.Damage);
+            Assert.Equal(0, zangoose.StatusConditions.Count);
+        });
+        Test("C1 Super Potion discards Energy only when it heals damage", () =>
+        {
+            foreach (int damage in new[] { 0, 20, 60 })
+            {
+                var w = Table();
+                var mon = Real(w, "p1", "t:Dummy", "active", "fire", "water");
+                Real(w, "p2", "t:Dummy", "active");
+                mon.Damage = damage;
+                var potion = Real(w, "p1", K(120), "hand");
+                w.Engine.RebaselineInvariants();
+                try { w.Engine.Act(new PlayTrainerAction("p1", potion.InstanceId)); }
+                catch (RuleViolation) when (damage == 0) { }
+                Assert.Equal(Math.Max(0, damage - 40), mon.Damage);
+                Assert.Equal(damage > 0 ? 1 : 2, mon.AttachedEnergy.Count);
+                Assert.Equal(damage > 0 ? 1 : 0, w.P1.EnergyDiscard.Count);
+            }
+        });
+        Test("C1 Full Heal removes every Special Condition from the Active only", () =>
+        {
+            var w = Table();
+            var active = Real(w, "p1", "t:Dummy", "active");
+            var opponent = Real(w, "p2", "t:Dummy", "active");
+            active.StatusConditions.Add(StatusCondition.Poisoned);
+            active.StatusConditions.Add(StatusCondition.Asleep);
+            opponent.StatusConditions.Add(StatusCondition.Poisoned);
+            var heal = Real(w, "p1", K(122), "hand");
+            w.Engine.RebaselineInvariants();
+            w.Engine.Act(new PlayTrainerAction("p1", heal.InstanceId));
+            Assert.Equal(0, active.StatusConditions.Count);
+            Assert.True(opponent.StatusConditions.Contains(StatusCondition.Poisoned));
+            Assert.True(w.P1.Discard.Any(c => c.InstanceId == heal.InstanceId));
+        });
+        Test("Rika attaches two Fighting Energy to the chosen Whiscash or Paldean Clodsire", () =>
+        {
+            var w = Table();
+            var whiscash = Real(w, "p1", K(78), "active");
+            var clodsire = Real(w, "p1", K(74), "bench");
+            var other = w.Put("p1", "Fire", "bench");
+            w.Put("p2", "Fire", "active");
+            var rika = Real(w, "p1", K(128), "hand");
+            w.Engine.RebaselineInvariants();
+
+            w.Engine.Act(new PlayTrainerAction("p1", rika.InstanceId));
+            Assert.Equal("p1", w.S.PendingChoice!.PlayerId);
+            Check.Throws<RuleViolation>(() => w.Engine.Act(new SubmitChoiceAction("p1", ForInstance(w, other))));
+            w.Engine.Act(new SubmitChoiceAction("p1", ForInstance(w, clodsire)));
+            Check.Seq(new[] { "fighting", "fighting" }, clodsire.AttachedEnergy);
+            Assert.Equal(0, whiscash.AttachedEnergy.Count);
+            Assert.Equal(0, other.AttachedEnergy.Count);
+            Assert.True(w.Log("EnergyAttached").Count(e => e.Data is PocketEngine.Events.EnergyAttached a
+                && a.InstanceId == clodsire.InstanceId && a.Source == "energyZone") == 2);
+        });
         Test("C1 Pikachu ex Thundertail: 130 damage, then 2 [L] Energy are discarded from it", () =>
         {
             var (w, me, _) = Setup(43, E("lightning", 4));
@@ -200,5 +549,11 @@ public static class C1CardPlayTests
             if (w2.S.PendingChoice != null) w2.Engine.Act(new SubmitChoiceAction("p1", ForInstance(w2, mon)));
             Assert.Equal(20, mon.Damage, "healed 40"); Assert.Equal(1, mon.AttachedEnergy.Count, "a random Energy was discarded");
         });
+    }
+
+    private static void PlayLorelei(World w)
+    {
+        var card = Real(w, "p1", K(125), "hand");
+        w.Engine.Act(new PlayTrainerAction("p1", card.InstanceId));
     }
 }

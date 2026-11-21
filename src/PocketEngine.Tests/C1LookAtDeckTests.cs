@@ -10,7 +10,7 @@ public static class C1LookAtDeckTests
 {
     private static World Table(out CardInstance user, params string[] top)
     {
-        var w = new World(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "dual-fusion.json")));
+        var w = new World(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "dual-fusion.json")));
         var p1 = w.S.Player("p1");
         p1.Active = new CardInstance(w.Db.All().First(d => d.Name == "Plain Target").Key, "p1");
         w.S.Player("p2").Active = new CardInstance(w.Db.All().First(d => d.Name == "Plain Target").Key, "p2");

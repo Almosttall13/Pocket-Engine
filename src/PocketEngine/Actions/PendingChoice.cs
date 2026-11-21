@@ -24,7 +24,7 @@ public sealed class PendingChoice
     /// <summary>Who must answer. This is always the player the choice logically belongs to - e.g. even for a "choose one of your opponent's Pokemon" effect, the ACTING player picks (they're choosing a target from the opponent's board, the opponent isn't choosing anything).</summary>
     public required string PlayerId { get; init; }
 
-    /// <summary>"select" | "distribute" (targeting pipeline: pick a sub-multiset of Candidates / allocate units across them) | "instance" (pick from Options, which are CardInstance ids) | "energyType" (pick from Options, which are energy type names) | "order" (arrange ALL of Options into a sequence - a permutation, not a subset) | "attack" (pick from Options, which are attack ids - Mew ex's Genome Hacking; answered with InstanceIds like "instance"). The last three are the legacy kinds still used by Search/ArrangeDeckTop. | "confirm" (a yes/no question: Options are "yes" and "no", answered like "instance" - a triggered ability being offered, see RulesEngine.Triggers.cs).</summary>
+    /// <summary>"select" | "distribute" (targeting pipeline: pick a sub-multiset of Candidates / allocate units across them) | "instance" (pick from Options, which are CardInstance ids) | "energyType" (pick from Options, which are energy type names) | "order" (arrange ALL of Options into a sequence - a permutation, not a subset) | "attack" (pick from Options, which are attack ids - Mew ex's Genome Hacking; answered with InstanceIds like "instance"). The last three are the legacy kinds still used by Search/ArrangeDeckTop. | "mode" (pick one of the options of a Choose - "Choose 1: ① ... ②": Options are the option ids, OptionLabels their texts, answered like "instance") | "confirm" (a yes/no question: Options are "yes" and "no", answered like "instance" - a triggered ability being offered, see RulesEngine.Triggers.cs).</summary>
     public required string Kind { get; init; }
 
     /// <summary>The legal choices, precomputed - a ChoiceResponse must draw only from these.</summary>
@@ -41,6 +41,10 @@ public sealed class PendingChoice
 
     /// <summary>The effective cardinality (bounds already clamped to what exists, §7.4). Null for the legacy kinds.</summary>
     public Cardinality? Cardinality { get; init; }
+
+    /// <summary>For a "mode" choice: the text a client shows for each of <see cref="Options"/>, in the same order (omitted when null, so existing saves are unchanged).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? OptionLabels { get; init; }
 
     /// <summary>"public" | "chooserOnly" (§14.3): chooserOnly candidates (deck/hand contents) must not be shown to other viewers.</summary>
     public string Visibility { get; init; } = "public";

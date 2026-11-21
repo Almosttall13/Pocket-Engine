@@ -1,0 +1,52 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-007",
+      "name": "Yanmega ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "knockoutPoints": 2,
+        "stage": "stage1",
+        "evolvesFrom": "Yanma",
+        "hp": 140,
+        "types": [
+          "grass"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "air-slash",
+            "name": {
+              "en": "Air Slash",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "random",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a random Energy from this Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

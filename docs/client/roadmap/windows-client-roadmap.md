@@ -1,0 +1,267 @@
+# Pocket Engine — Windows Client Roadmap (Third Draft)
+
+**Status:** Approved working roadmap, 2026-11-17, with subsequent D3/D4/ownership decisions and D6's provisional budget/degradation policy accepted 2026-11-18. Supersedes earlier playable-client roadmaps (see §3). Approval does not mark phases complete: reference-machine/manual evidence and later-phase implementation remain unfinished in the [decision register](../architecture/decision-register.md).
+**Principle:** The engine owns rules and offers; the application orchestrates the match; presentation describes what a viewer may see; Windows renders and forwards intent.
+
+## 1. Purpose and success
+
+1. A comfortable, readable, playable game.
+2. A **reliable manual validation environment for engine development** (an explicit goal; it earns its own priority, see D17).
+3. A reference consumer of the application and presentation layers.
+4. A foundation that does not rule out a second client, without building one.
+
+Success: a full match is playable by keyboard and mouse; the client constructs no actions and holds no rules; hidden information never reaches a player-facing surface; close, replace and hand-off are deterministic and tested; the application and presentation layers run in a portable test with no WinForms.
+
+## 2. Principles
+
+- Improve boundaries before adding frameworks; keep the zero-package build and the hand-rolled runner unless a concrete need is reviewed.
+- Move first, then extend: relocating code is cheaper and safer than extending code in the wrong place.
+- Specify the system that exists plus its next step. Remote, archival and mobile concerns stay gated.
+- Every requirement has a verification path ([verification.md](../architecture/verification.md)).
+- Deterministic quantities gate; wall-clock timings report (contract 8 §8).
+
+## 3. Starting point and documentation
+
+[review-status.md](../architecture/review-status.md) records which first-draft findings are confirmed by reading the code, so Phase 0 does not re-derive them. Documentation hygiene tasks:
+
+| Document | Treatment |
+|---|---|
+| `playable-client-stabilization-roadmap.md` | Says phases 1–5 implemented, hosted CI pending: confirm the hosted CI run, then mark complete |
+| `playable-client-roadmap.md`, `…-battlefield-roadmap.md`, `…-battlefield-ux-roadmap.md` | Add status and disposition lines (done / carried to this roadmap / superseded); keep the measurement history |
+| Root and `docs/README.md` | Link this index; fix ruleset text (they list v1/v2; the client runs v3) |
+| Docs link check | Add to `DocsTests`: every relative link in the client docs resolves |
+| Existing docs tests | Phase 0: migrate old document paths, recurse into the reorganized folders, and update README/index assertions. Review run: 3 passed, 8 failed out of 11 docs tests; retain the existing checks rather than weakening them |
+
+## 4. Phases
+
+### Phase status (read by the coverage check)
+
+| Phase | Status |
+|---|---|
+| P0 | Done |
+| P1a | Started |
+| P1b | Not started |
+| P2a | Not started |
+| P2b | Not started |
+| P3 | Not started |
+| P4 | Not started |
+| P5 | Not started |
+| P6 | Not started |
+
+Allowed values: Not started, Started, Done. A `[next Pn]` requirement becomes mandatory for coverage when its phase is Started (verification.md).
+
+### Phase 0 — Quick fixes, spikes, measurement and decisions (short)
+
+- **Quick fixes with no dependencies:**
+  - R11 / LIF-7: reduce-motion default from the client-area animation setting (`SPI_GETCLIENTAREAANIMATION`), not the menu-animation flag.
+  - R9: `OnClosing` without an uncaught async-void path.
+  - R4: visible feedback when input is refused while busy.
+  - LIF-4: unhandled-exception handlers.
+  - Docs drift and existing docs-test repairs above.
+- **Instrumentation (LIF-14, LIF-16):** stage-level timings, including a separate projection timer. **Define Tier B before recording anything** (machine class, OS, CPU, RAM, display scale), then record Tier A (the existing two-CPU Windows 10 setup) and Tier B with metadata.
+- **Time-boxed spikes:**
+  1. **D16 agent API.** Prototype `Prepare` / `DecideAsync` against `MctsAgent`. Deliver a working prototype or a documented blocker, and replace the E7 size estimate.
+  2. **Interim close latency.** Measure close-during-MCTS today, then try detaching the in-flight decision (SES-13 interim policy). `TimeBudget` is not a hard end-to-end bound: sample preparation precedes timed search and checks occur between iterations. Measure preparation, individual iterations, window close time, process exit time, escaped exceptions, and CPU/memory release. Detached work retains its resources until completion and has an observed cleanup path.
+  3. **D18 fault capture.** Validate the accepted journal-first direction: successful action prefix equals the engine recorder, with a separately identified failing submission and outcome. The engine appends to its recorder only after successful resolution/invariant checks, so exporting it alone cannot reproduce the failing action. Use E8 only if the spike establishes a journal blocker.
+  4. **Verification bootstrap.** Use the existing `docs/client/architecture/` layout and its manual-check/exception templates; implement the coverage check, run it once and write the adoption baseline (verification.md rule 5).
+
+**Bootstrap progress (2026-11-17):** docs-test repair and verification bootstrap complete. JSON example consumers migrated to `docs/cards/examples/`; documentation index and client file-link checks added; contract coverage check and one-time adoption baseline implemented. Release solution build: zero warnings/errors; portable suite: 2,172 passed, zero failures. P0 remains Started: quick fixes, instrumentation, hardware measurements and D16/D18 spikes are not completed by this task. Their four P0 coverage requirements have explicit temporary exceptions, which must be removed before P0 can be Done.
+
+**Quick-fix progress (2026-11-17):** R4 busy feedback, R9 guarded asynchronous close, LIF-4 process error handling and the LIF-7 native preference/override integration are implemented. Focused Windows checks and existing lifecycle workflows pass; LIF-4's temporary exception is retired. LIF-7 still needs a real-machine Animation effects off/on acceptance check. Instrumentation, measurements and D16/D18 spikes remain open; P0 stays Started. The default Windows suite is blocked at missing supplied `C1:C1-008` WebP artwork; do not treat the focused run as a complete Windows-suite pass.
+
+**Instrumentation progress (2026-11-17):** corrected 28 WebP manifest paths to existing files; the full Windows suite passed after correction. Initial opt-in stage instrumentation and a two-CPU Tier A baseline are recorded in [performance-baselines.md](../architecture/performance-baselines.md). LIF-16's exception is retired; recording parity and zero disabled-scope allocations are tested. LIF-14 remains open for caller-owned image accounting and further hardware measurements. The user's 4 GiB/1366×768 machine is the low-memory hardware goal; its Windows 8 OS is outside the current .NET 8 supported-OS matrix. Other-machine runs and close-during-MCTS, D16 and D18 investigations remain open. P0 remains Started; D6's total image budget is not yet selected.
+**D16 progress (2026-11-17):** both supplied root patches integrated; a working MCTS `Prepare`/`DecideAsync` prototype and initial measurements are complete. The [spike report](../architecture/d16-cancellable-agent-spike.md) records ownership, cancellation, determinism, legacy-close observations and an updated E7 estimate. Production session integration remains P2b; D18, remaining image accounting/hardware and manual acceptance work keep P0 Started. The user will upgrade the 4 GiB machine to Windows 10; Windows 8 compatibility is no longer a planned task. Actual post-upgrade OS/build and measurements remain pending.
+
+**D18 progress (2026-11-17):** the opt-in session-side journal and fault-reproduction spike are reported in [the D18 report](../architecture/d18-fault-capture-spike.md). It captures the actual driver submission across human/AI setup, actions and pending choices; successful prefixes match recordings, and failed submissions remain separate and exportable after an engine fault. No journal blocker was found, so E8 is not needed. Production journal/token/outcome and `.pocketdiag` integration remain P2a. P0 remains Started with its other outstanding work.
+
+**Interim-close progress (2026-11-17):** an opt-in detach/cleanup prototype and isolated Windows process harness are documented in [the close-latency report](../architecture/close-latency-spike.md). It separates window close, process exit and observed resource cleanup, with controlled ownership/fault/late-publication tests. Detachment stays disabled in production; real cancellation and final bounded close remain P2b. P0 remains Started pending the remaining measurements, manual acceptance and decision closeout.
+
+**Image-accounting progress (2026-11-17):** owned image handles now track caller release through tiles, previews and enlarged views. Cache/caller/in-flight pixel accounting, active/queued work, evictions and simultaneous peaks are recorded in [the accounting report](../architecture/image-memory-accounting.md). The aggregate ceiling proposed for D6 is 64 MiB, retaining the 16 MiB cache cap inside it; it is not yet accepted or enforced. LIF-14 remains open for other-machine measurements. P0 remains Started pending reference/DPI runs, manual acceptance and decision closeout.
+
+- **Decision review.** The user confirmed Codex for engineering/verification and User for product/release decisions and C1 coordination. D6's provisional shared 64 MiB target and degradation policy are now accepted. D3's policy/deferrals, D4's statement and the spikes are recorded; C1 individual reviewer assignments are content-integration tasks, not P0 gates. See the [ownership review](../architecture/decision-register.md#ownership-and-decision-review--2026-11-18).
+
+**Reference-package progress (2026-11-18):** an internal x64 Windows ZIP with bundled runtime, automatic hardware/DPI inventory, verified payloads, All/Profile launchers and separate manual evidence is prepared and locally validated from a clean extraction. See [the package guide](../architecture/reference-test-package.md). The user's other-machine/DPI measurements and reduced-motion observations remain pending; P0 stays Started.
+**D4 progress (2026-11-18):** product direction and the [player-facing statement](../client-match-files.md#compatibility-across-updates) are recorded, including subsequent approval of match-scoped gameplay identity and presentation/localization separation. There is no cross-release persistence guarantee or deliberate release-number invalidation. The current full-catalog checks remain until the versioned replacement is implemented. Codex owns policy/docs; dependency identity, retention, producer metadata and stable messages remain implementation work. P0 remains Started with its other outstanding work.
+
+**D3 progress (2026-11-18):** `es` only with required English fallback, app-wide presentation selection and a language-agnostic engine/future gameplay protocol are accepted. C1 Spanish content is a parallel team effort; the legacy A1 coverage audit is explicitly deferred. Initial prompt/option migration is limited to the released C1 batch and shared dependencies; later languages await the first Spanish batch review. These content tasks do not block P0 or localization plumbing. See [D3's accepted scope](../architecture/decision-register.md#d3-scope-and-language-boundary-accepted--2026-11-18). No translation audit or language implementation is claimed complete.
+
+**Ownership review (2026-11-18):** all roadmap engineering/verification is assigned to Codex; product/release approvals, hardware/manual test operation and C1 team coordination are assigned to User. Deferrals now have accountable owners and review checkpoints. D6 is not silently accepted; P0 remains Started pending the reference/manual evidence, budget disposition and final verification. Existing exception deadlines remain unchanged.
+
+**D6 acceptance (2026-11-18):** User accepted all six recommendations: one shared client artwork target of 64 MiB accounted pixels/reservations with the 16 MiB cache inside it; the same initial target across machines; pre-allocation reservation and pressure handling without invalidating live caller ownership; graceful artwork degradation while preserving text/accessibility/input; the current source-pixel and serialized-decoder limits; P0 target selection versus P4 enforcement/pressure/DPI-bucket validation. The product decision is recorded, not an enforced or validated bound. P0 remains Started pending hardware/manual evidence and final exit checks.
+
+**Reference review (2026-11-19):** [Returned measurements](../architecture/performance-baselines.md#returned-reference-results--reviewed-2026-11-19) cover Windows 11 and upgraded low-memory Windows 10: ten completed profiles and successful All runs on both. User reports system-motion preference propagation without a perceived visual difference. Scoped MC-11/MC-12 retire LIF-7/LIF-14; broad manual templates remain incomplete. Retain D6's provisional 64 MiB target. P0 stays Started pending final verification/disposition, including investigation of two earlier low-memory MCTS watchdog failures and initial Win11 GDI growth. The third Windows 10 comparison is optional for this baseline.
+
+**Finding investigation (2026-11-20):** [Local diagnostics and verification](../architecture/performance-baselines.md#follow-up-investigation--2026-11-20) did not reproduce either reference finding on the single-display development host. The complete portable suite passed 2,241 tests; Release builds, normal Windows workflows and complete profile passed. A validated follow-up ZIP adds targeted GDI/MCTS reports and scale-input repair. User's original Win11 display scales are unknown; connected/disconnected Win11 and normal-scale low-memory diagnostic runs remain needed. P0 stays Started pending those findings' disposition; no production search/lifecycle fix or no-leak verdict is claimed.
+
+**Engineering exit (2026-11-21):** [Returned follow-up evidence and disposition](../architecture/performance-baselines.md#reference-follow-up-disposition-and-p0-exit--2026-11-21) complete P0. Mixed-DPI GDI growth is reproduced and falls back to a plateau after collection, with collectible dialogs; P4 retains natural-cleanup/native-pressure testing. The low-memory fixture completes with an 18.86-second End turn wait, reproducing the ten-second watchdog overrun; P2b retains responsiveness/cancellation/lock-scope work. Neither finding is silently fixed or relabeled as a normal-suite timing pass. Current source snapshot matches the build with 2,241 passing portable tests; returned Win11 All, native workflows/profile and scoped evidence pass. All P0 exceptions are retired, decisions/owners recorded, and adoption deadlines unchanged. P0 is Done; later phases remain Not started.
+
+- **Exit:** measurements recorded with Tier B defined; spikes reported; every decision above accepted, rejected or deferred with a date and a named owner; adoption baseline written.
+- **Coverage required at exit:** LIF-4, LIF-7, LIF-14, LIF-16
+
+### Phase 1a — Move (small to medium)
+
+- Move `MatchController`, the intents and the interaction state out of `PocketEngine.Client` into `PocketEngine.App`, preserving player-visible behaviour (APP-6). Keep the relocation and the threading change in separate reviewable changes: establish APP-8's serialized-context guarantee after the move, within this phase.
+- Portable host test that plays a scripted match through the controller.
+- Declare the per-`ChoiceKind`/`DecisionKind` treatment table in App with portable enum-coverage tests (OFR-13). Existing renderers stay in place; dedicated UX improvements remain in Phase 5.
+- **Progress (2026-11-21):** controller and portable detach helper relocated into App, with the mechanical relocation separately verified before context changes. Public commands dispatch through a captured serialized owner context; state writes/events verify affinity. Intents were already in App, while full view-local selection/draft extraction remains P3. The scripted portable host covers offered intents, choices, publication, completion, save/resume/replay; additional checks cover delayed worker completion, busy rejection, close/drain, command faults, invalid contexts and exact enum treatments. Zero-warning Release builds, all 2,248 portable tests, the final Windows workflow suite and nine close-spike observations passed. Two existing save/replay fixtures were pinned to the established deck pool after newly added decks invalidated their checkpoint/completion assumptions; assertions were retained/strengthened, and no deck or engine content changed. The existing Ubuntu CI job includes the portable host tests. User explicitly chose to leave Linux execution pending there; P1a remains Started until that sole remaining exit check is observed. Local logs/snapshots are under `TestResults/phase1a/`.
+- **Exit:** every existing Windows workflow still passes; the portable host test runs on Linux.
+- **Coverage required at exit:** APP-6, APP-8, OFR-13
+
+### Phase 1b — Presentation assembly and typed values (medium)
+
+- Create `PocketEngine.Presentation`; move DTOs and intents; add the project-reference check and the shrinking-allow-list source check (APP-1 to APP-4).
+- Typed semantic values replace strings (PRS-7, PRS-8); `ActionRole` replaces the boolean flags.
+- L0 text: `MessageRef` and one English resolver in App for app-authored strings (PRS-9, PRS-12). Culture is an explicit input.
+- **Exit:** APP-1 to APP-3 pass in CI; the allow-list of Client files using engine namespaces has not grown.
+- **Coverage required at exit:** APP-2, PRS-1, PRS-7, PRS-8, PRS-9, PRS-12
+
+### Phase 2a — Session identity and faults (medium, App only)
+
+- `SessionId`, `DecisionToken`, revisions and view generations (SES-1 to SES-3, SES-14, SES-16, SES-20); remove `ReferenceEquals` staleness.
+- Typed results and fault classification replacing the catch-all (SES-21 to SES-23); projection failure publishes nothing partial (SES-18, PRS-17).
+- Session-side journal per D18 (SES-24; E8 only if the spike establishes a blocker), with the successful prefix and failing submission preserved, so an engine-faulted match can be exported.
+- Match replacement ordering by identity (LIF-8).
+- Interim close policy from the Phase 0 spike (SES-13 interim paragraph).
+- **Exit:** stale tokens are rejected by value; an engine-faulted session is readable, not advanceable and exports its journal; replacement invalidates by identity; the interim close bound is gated.
+- **Coverage required at exit:** LIF-8, PRS-17, SES-1, SES-2, SES-3, SES-4, SES-14, SES-16, SES-18, SES-20, SES-21, SES-22, SES-23, SES-24, SES-26
+
+### Phase 2b — Agents and lock scope (large, engine and app)
+
+- Two-phase cancellable agents (OFR-11, OFR-12, E7) and the session-owned loop; lock scope per SES-8 and SES-9.
+- Bounded reads and fairness (SES-10, SES-11); cancellation reasons (SES-12); close-during-MCTS bounded without relying on the interim policy (SES-13, LIF-9).
+- Codex retains the P0 low-memory reference fixture: its default-search End turn wait measured 18.86 s, beyond the normal ten-second watchdog. Verify cancellation/read/input responsiveness on that hardware and distinguish functional watchdog policy from performance acceptance; the diagnostic pass does not count as a normal-suite timing pass. See the P0 exit report.
+- **Exit:** reads during a slow agent are bounded; no starvation either way; close within the measured bound with a cancelling agent.
+- **Runs in parallel with Phases 3 and 4.** It blocks no earlier phase. It must land before the release checklist is run, and the interim policy covers shutdown until then.
+- **Coverage required at exit:** LIF-9, OFR-11, OFR-12, SES-8, SES-9, SES-10, SES-11, SES-12, SES-13
+
+### Phase 3 — Offers and the interaction model (after 2a)
+
+- E1 (Tool offers), interim `ActionId` (unique within the token), E3 (response dry runs), E5 (typed refusal arguments). Close T1 to T6.
+- `InteractionModel` in App with an explicit transition table (INT-6); a refusal keeps the draft while the token is unchanged (INT-7).
+- `ChoiceEditor` and `DecisionPanel` stop deciding submittability; they show dry-run guidance. The Client engine-namespace allow-list reaches zero (APP-4).
+- **Exit:** no client-built action or position-based intent; `MatchForm` holds no semantic selection or targeting state; rendering does not reset semantic state (INT-8); engine and app parity tests pass.
+- **Coverage required at exit:** APP-4, INT-2, INT-4, INT-6, INT-7, INT-8, INT-9, INT-10, INT-11, OFR-2, OFR-3, OFR-5, OFR-6, OFR-8, PRS-4, SES-6
+
+### Phase 4 — Views, battlefield UX and image lifecycle (after 3)
+
+- Extract `BattlefieldView`, `DecisionDrawer`, `MatchInformation` onto the model and publications.
+- Assign UI Automation `AutomationId`s as views are extracted (INT-17); migrate tests off `Name` lookups at the same time (R15).
+- Layout: larger battlefield, prominent Active, compact Bench, readable hand, consistent targeting highlights derived from offers, per-monitor DPI with bucketed artwork. Layout is tested with the longest supported text, not only English.
+- Image contract work (IMG-3 to IMG-13) runs in parallel once the provider API is agreed. D3 approves L1 catalog/fallback plumbing here; English fills missing translations. Exact locales and translation batches, probably Spanish C1 first, are scheduled separately from the plumbing.
+- Codex retains the P0 mixed-DPI inspection case (144-DPI owner/96-DPI dialog): verify repeated inspection, natural disposal/cleanup and process/native-memory pressure. Post-collection GDI counts plateau in the reference batches; no production forced-collection workaround or exact native-memory bound is assumed. Native overhead is separate from the 64 MiB accounted-pixel target.
+- First-time-player playtest: find and inspect a card, attach Energy, attack, resolve a choice, end the turn; record completion, time, errors and help given. Use it to decide D12 ("All moves").
+- **Exit:** playtest tasks completed without developer panels; layout holds at 100/125/150/200% and the minimum size; no hidden-information leak; IMG gates green.
+- **Coverage required at exit:** IMG-3, IMG-6, IMG-7, IMG-8, IMG-9, IMG-10, IMG-11, IMG-12, IMG-13, INT-12, INT-17, OFR-7, PRS-11
+
+### Phase 5 — Decision UX, accessibility, developer lens (after 4)
+
+- Improve decision primitives and per-kind UX using the App treatment table established in P1a (INT-15, OFR-13); keyboard-only completion for each supported schema.
+- Announcement model and UI Automation adapter (PRS-13); screen-reader walkthrough of a full match; shortcut map; focus restoration; high contrast.
+- Developer lens as a separate capability (LIF-13, OFR-10, PRS-5). Under accepted D17, complete the polished internal milestone before comprehensive developer panels; preserve the capability/privacy boundary throughout. Minimum diagnostics accompany the shared foundations (§5).
+- **Exit:** decision UX, accessibility and developer-capability checks for this phase pass on supported configurations. The final release checklist (§7) runs after P2b, P5 and P6; the interim shutdown policy does not replace P2b at release.
+- **Coverage required at exit:** INT-13, INT-14, INT-16, LIF-13, OFR-10, PRS-5, PRS-13
+
+### Phase 6 — Persistence hardening and diagnostics (after 2a; can start earlier)
+
+- File limits and search-option bounds (MFL-3, MFL-4), ruleset registry (MFL-10), flush on save (MFL-9), stable compatibility codes (MFL-12).
+- D4's versioned match-scoped gameplay dependency identity, producer-build metadata and legacy-format handling. Include both decks and transitive generated/rental dependencies, with deterministic lookup bindings; unrelated catalog changes and proven presentation-only translations must not invalidate new-format matches. Review the field boundary before broad localized-card rollout; current strict formats are not reinterpreted.
+- Settings persistence (LIF-5), staged startup (LIF-1, LIF-2), diagnostic bundle (LIF-11).
+- Cosmetic transitions that honour reduced motion.
+- **Exit:** compatibility fixtures and fuzz cases pass; bundle bounded and labelled.
+- **Coverage required at exit:** LIF-1, LIF-2, LIF-5, LIF-11, MFL-3, MFL-4, MFL-6, MFL-9, MFL-10, MFL-12
+
+### Gated work (do not start without the named decision)
+
+| Work | Gate |
+|---|---|
+| Further translation batches and broad engine-prompt data migration | D3 approves `es` C1 coverage, English fallback and initial released-C1/shared-dependency prompt scope. C1 inventory/review is delegated content work; later languages and broader prompt migration require their own batches. L0/catalog plumbing proceeds independently; regional variants are excluded |
+| Archival replay, viewer reveal policy | D4 and D8 with a stated user need |
+| Event retention, delivery guarantees, wire contract, second client | A real second consumer with an owner (D1) |
+| Packaging, installer, updater | D5 |
+
+## 5. Dependency and parallelism
+
+```
+Phase 0 → 1a → 1b → 2a → 3 → 4 → 5
+                     ↘ 2b (E7, engine; parallel with 3 and 4)
+                     ↘ 6  (persistence/diagnostics; may start after 2a)
+Final release checklist requires 2b + 5 + 6
+        image lifecycle (parallel from Phase 4)
+        Phase 6 file hardening may start after 2a
+```
+
+- The D16 spike runs in Phase 0, so E7 can start with Phase 1a and be ready for 2b.
+- E1 and E3 may start during Phase 2a; they are not blocked on the session.
+- Phases 3 and 4 depend on session identity (2a), not on agent scheduling (2b).
+- Catalog/fallback plumbing is approved; broad engine-prompt data migration awaits specified batches.
+
+### D17 accepted: polish with minimum diagnostics (2026-11-17)
+
+Shared foundations (P1a–P3), safe fault capture and cancellation are required whichever audience leads. Add only diagnostics that support current work: correlated operation/refusal information, existing history/replay, and timings. Preserve the separate developer capability boundary; do not put private data into player-facing DTOs.
+
+Then prioritize the battlefield, decision UX, keyboard/accessibility and incremental localization. A polished internal milestone can be evaluated after those workflows and P2b pass; final release still needs P6 and the full checklist. A comprehensive developer lens (full-state, RNG and continuation inspectors and richer search views) follows the polish milestone unless a specific bug justifies pulling one tool forward. Diagnostic capture foundations in P2a are distinct from the packaged `.pocketdiag` exporter in P6.
+
+Planning estimate only, assuming one experienced developer works sequentially after the shared foundations: minimal diagnostic surfacing adds roughly 2–4 focused engineer-days; putting a comprehensive read-only developer lens first could defer polish by roughly 1–2 engineer-weeks, excluding the shared foundations and P6 bundle work. These are alternatives, not additive estimates or delivery commitments. Replace them after scope and capacity are known.
+
+Immediate benefit: capture a reproducible failure and distinguish engine, projection and UI problems without repeatedly reconstructing the match by hand. For a future mobile client, most reuse comes from the portable controller, presentation, interaction model, localization and contract tests. Reproduction artifacts and diagnostics help compare clients; WinForms developer panels are not portable UI and do not choose a mobile framework or transport.
+
+### Sizing, ownership and capacity
+
+Sizes remain planning estimates. The user confirmed the accountable ownership below on 2026-11-18; Codex covers engine, App, presentation and Windows engineering/verification. User owns product/release approvals and operates the reference-machine/manual checks. Contract-domain/team labels are not additional unassigned leads.
+
+| Phase | Size | Accountable owner | Needs |
+|---|---|---|---|
+| P0 | S | Codex (engineering/evidence); User (hardware/manual operation and product decisions) | D2, D3, D4, D5, D6, D7, D14, D16, D17, D18 |
+| P1a | S–M | Codex | D7 |
+| P1b | M | Codex | D14 |
+| P2a | M | Codex | P1b; D18 |
+| P2b | L | Codex | D16 spike; E7 |
+| P3 | M–L | Codex | 2a; E1, E3, E5 |
+| P4 | L | Codex; User for language/content and D12 choices | 3; C1 team/review coordinated by User |
+| P5 | M–L | Codex; User for product acceptance | 4; D17 |
+| P6 | M | Codex; User for distribution/release acceptance | 2a; D4/D5 |
+
+Working capacity assumption: one sequential Codex engineering/verification stream; the separate C1 content team proceeds in parallel under User coordination. No available hours or calendar commitments were supplied, so the order remains a sequence, not a schedule. Revisit if staffing or concurrency changes; owner assignment does not commit to the effort estimates as delivery dates.
+
+## 6. Quality targets and gates
+
+| Area | Recorded baseline | Target | Kind |
+|---|---:|---:|---|
+| GDI objects across repeated cycles | 34 → 34 | no growth | **Gate** |
+| Artwork accounted pixels/reservations | 38.80 MiB simultaneous retention-stress peak; existing cache cap 16 MiB; see accounting report | accepted provisional shared target 64 MiB, cache inside it; initial reference evidence recorded; P4 validation remains | P4 enforcement gate; current total is measured, not bounded |
+| Process peak private bytes | ≈ 44–53 MiB | ≤ 1.5× verified baseline (the 250 MiB ceiling is dropped as irrelevant at this size) | Gate (ratchet) |
+| Hidden-information leaks | — | none | **Gate** |
+| Architecture rules (APP-1 to APP-4), token rules, dispose rules | — | pass | **Gate** |
+| Board refresh/selection p95 | 8.4 ms | ≤ 16 ms | Report; gate on stable hardware |
+| UI dispatch p95 | 56 ms | ≤ 50 ms | Report |
+| Message-loop gap p95 / max | 137–442 ms max | ≤ 100 / ≤ 250 ms | Report |
+| Trainer-selection render | 52–58 ms | ≤ 50 ms | Report |
+| Close during AI decision | unmeasured | documented bound | Gate once measured |
+| Projection latency, input-to-update | not recorded | baseline, then target | Report |
+| Keyboard, DPI, high contrast, screen reader | — | pass | Release checklist |
+
+Report p50/p95/p99 where samples allow; separate cold from warm; keep hardware metadata with every number.
+
+## 7. Release checklist
+
+Run the complete release checklist after P2b, P5 and P6. Individual checks may run earlier for feedback. Public distribution additionally requires the D5 licensing or replacement-art condition; internal polish testing is not public distribution.
+
+- Full match: setup, attach Energy, play a Trainer, evolve, retreat and attack, every supported decision shape, end turn, result.
+- First-time-player tasks (Phase 4).
+- Keyboard-only full match; shortcut map; Escape layering; focus restoration.
+- Screen-reader full match and announcement prioritization.
+- High contrast; reduced motion; no colour-only cues.
+- DPI 100/125/150/200%, monitor change, minimum size, crowded hand.
+- Hot-seat hand-off and hidden-information check across screen, history, accessibility tree, tooltips, clipboard and diagnostics.
+- Replay seek and match replacement during pending artwork and async work.
+- Save, resume and replay against fixtures; clear message for unsupported files.
+- Shutdown during MCTS within the bound.
+- CI, architecture checks and diagnostic export checks pass.
+
+## 8. Engine-side work in scope
+
+E1, E3, E4, E5, E7 (contract 2 §8), and E8 (diagnostic export retaining the failing submission) only if the D18 journal-first spike establishes a blocker. Not authorized here: a rules rewrite, card-coverage expansion, AI strength changes, or broad engine-prompt data migration without specified batches. D3's localization plumbing and fallback are approved.
+
+## 9. Out of scope
+
+Replacing WinForms; MVVM, mediator or plugin frameworks; moving legality into the client; online play; a second client; replacing the artwork pipeline; arbitrary state editing in the developer lens.

@@ -1,0 +1,29 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-068",
+      "name": "Clemont",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "filter": {
+              "name": [
+                "Magneton",
+                "Heliolisk",
+                "Clemont's Backpack"
+              ]
+            },
+            "count": 2,
+            "destination": "hand"
+          }
+        ],
+        "text": "Put 2 random cards from among Magneton, Heliolisk, and Clemont's Backpack from your deck into your hand."
+      }
+    }
+  ]
+}

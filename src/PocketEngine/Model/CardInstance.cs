@@ -22,6 +22,10 @@ public sealed class ModifierTag
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<EffectCondition>? AppliesWhen { get; init; }
 
+    /// <summary>For outgoing damage, whether the modifier also applies to opposing Benched Pokémon.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AppliesToBench { get; init; }
+
     /// <summary>For an attack-cost tag: the Energy type it adds ("colorless" for "1 [C] more") or removes ("1 less [G]"). Null for every other tag.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? EnergyType { get; init; }

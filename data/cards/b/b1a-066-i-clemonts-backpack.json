@@ -1,0 +1,38 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-066",
+      "name": "Clemont's Backpack",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "outgoing",
+            "binding": "team",
+            "target": {
+              "type": "self"
+            },
+            "amount": 20,
+            "appliesToBench": true,
+            "duration": "thisTurn",
+            "appliesWhen": [
+              {
+                "subject": "self",
+                "check": "name",
+                "value": [
+                  "Magneton",
+                  "Heliolisk"
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "During this turn, attacks used by your Magneton or Heliolisk do +20 damage to your opponent's Pokémon."
+      }
+    }
+  ]
+}

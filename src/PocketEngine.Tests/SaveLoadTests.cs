@@ -16,8 +16,8 @@ namespace PocketEngine.Tests;
 public static class SaveLoadTests
 {
     private static readonly Lazy<CardDatabase> RealDb = new(() => TestData.All);
-    private static readonly Lazy<List<DeckList>> Decks = new(() =>
-        Directory.GetFiles(Path.Combine(World.RepoRoot(), "data", "decks"), "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(DeckList.LoadFromFile).ToList());
+    // Checkpoint comparisons assume completed games, not arbitrary new deck pairings.
+    private static readonly Lazy<IReadOnlyList<DeckList>> Decks = new(TestData.LoadBaselineDecks);
 
     /// <summary>One game in progress: an engine, its event log and the two agents that drive it (they share the engine's RNG, as in every other test game).</summary>
     private sealed class Session
@@ -159,6 +159,8 @@ public static class SaveLoadTests
                 while (original.Step(ref safety))
                     if (original.State.PendingChoice != null || safety % 4 == 0)
                         saves.Add((original.Engine.Save(), original.Events.Count, original.State.PendingChoice != null));
+                Check.True(original.State.Status == GameStatus.Finished,
+                    $"baseline deck {a} v {b}, seed {seed} must finish before the step cap for a complete-game continuation comparison");
                 var full = original.Lines();
 
                 foreach (var (save, eventsSoFar, paused) in saves.Where((_, i) => i % 2 == 0).Take(16))

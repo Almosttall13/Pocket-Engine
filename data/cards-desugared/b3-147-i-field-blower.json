@@ -1,0 +1,46 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-147",
+      "name": "Field Blower",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "Discard",
+            "target": {
+              "query": {
+                "entity": [
+                  "tool",
+                  "card"
+                ],
+                "zone": {
+                  "location": [
+                    "attached",
+                    "stadium"
+                  ]
+                },
+                "owner": "any"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Discard a Pokémon Tool card from a Pokémon (yours or your opponent's), or discard a Stadium card in play.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

@@ -11,7 +11,7 @@ public static class C1MoveAllEnergyTests
 {
     private static World Table(string[] energy, int bench, out CardInstance source, out List<CardInstance> benched)
     {
-        var w = new World(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "dual-fusion.json")));
+        var w = new World(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "dual-fusion.json")));
         source = new CardInstance(w.Db.All().First(d => d.Name == "Moon Mover").Key, "p1"); source.AttachedEnergy.AddRange(energy);
         w.S.Player("p1").Active = source;
         benched = new();

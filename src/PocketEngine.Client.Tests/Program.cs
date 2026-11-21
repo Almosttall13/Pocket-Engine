@@ -15,7 +15,23 @@ internal static class Program
     {
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         Control.CheckForIllegalCrossThreadCalls = true;
+        if (args.FirstOrDefault() is "--battlefield-profile" or "--machine-info" or "--gdi-inspection-checks") Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
+        if (args.Length == 2 && args[0] == "--machine-info") return ReferenceMachineInfo.Write(args[1]);
+        if (args.SequenceEqual(new[] { "--close-latency-spike" })) return CloseLatencySpike.RunParent();
+        if (args.Length == 3 && args[0] == "--close-spike-child")
+        {
+            using var uiContext = new WindowsFormsSynchronizationContext();
+            SynchronizationContext.SetSynchronizationContext(uiContext);
+            return CloseLatencySpike.RunChild(args[1], args[2]);
+        }
+        if (args.SequenceEqual(new[] { "--mcts-workflow-report" }))
+        {
+            using var profile = new BattlefieldProfile(SeatController.Mcts, shortWorkflow: true);
+            MatchWindowChecks.Run(CardDatabase.FromDirectory(Path.Combine("data", "cards")), profile);
+            profile.Completed = true;
+            return 0;
+        }
         if (args.FirstOrDefault() == "--battlefield-profile")
         {
             if (args.Length > 2 || (args.Length == 2 && !Enum.GetNames<SeatController>().Contains(args[1], StringComparer.OrdinalIgnoreCase)))
@@ -25,9 +41,25 @@ internal static class Program
             }
             using var profile = new BattlefieldProfile(args.Length == 2 ? Enum.Parse<SeatController>(args[1], true) : null);
             MatchWindowChecks.Run(CardDatabase.FromDirectory(Path.Combine("data", "cards")), profile);
+            profile.Completed = true;
             return 0;
         }
         var cards = CardDatabase.FromDirectory(Path.Combine("data", "cards"));
+        if (args.SequenceEqual(new[] { "--gdi-inspection-checks" }))
+        {
+            try { MatchWindowChecks.Run(cards, gdiInspectionOnly: true); return 0; }
+            catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+        }
+        if (args.SequenceEqual(new[] { "--image-memory-checks" }))
+        {
+            try { MatchWindowChecks.Run(cards, imageMemoryOnly: true); return 0; }
+            catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+        }
+        if (args.SequenceEqual(new[] { "--quick-fixes" }))
+        {
+            try { MatchWindowChecks.Run(cards, quickFixesOnly: true); return 0; }
+            catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+        }
         var definitions = cards.All().Where(card => card.Pokemon?.Attacks.Count > 0).Take(3).ToArray();
         foreach (var kind in Enum.GetValues<ChoiceKind>())
         {
@@ -55,7 +87,10 @@ internal static class Program
         string attackId = definitions[0].Pokemon!.Attacks[0].Id;
         var (choice, pending) = ChoiceFixtures.Create(kind, definitions);
         var projector = new BattlefieldProjector(cards, 3);
-        using var editor = new ChoiceEditor(projector.ProjectChoice(View("A", choice))!);
+        var presentation = projector.ProjectChoice(View("A", choice))!;
+        if (kind == ChoiceKind.Mode)
+            Require(presentation.Options.Select(option => option.Label).SequenceEqual(choice.OptionLabels!), "mode choices show the card's option text");
+        using var editor = new ChoiceEditor(presentation);
         switch (kind)
         {
             case ChoiceKind.Select:
@@ -104,6 +139,7 @@ internal static class Program
             ChoiceKind.Confirm => response.GetInstanceIds().SequenceEqual(["no"]),
             ChoiceKind.EnergyType => response.EnergyType == "water",
             ChoiceKind.Attack => response.GetInstanceIds().SequenceEqual([attackId]),
+            ChoiceKind.Mode => response.GetInstanceIds().SequenceEqual(["heal"]),
             _ => false,
         };
         Require(expected, $"wrong {kind} response");

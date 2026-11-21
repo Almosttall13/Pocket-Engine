@@ -1,0 +1,38 @@
+{
+  "setId": "P-C",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-C-009",
+      "name": "Genome Converter Y",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "MoveEnergy",
+            "source": "benchSelf",
+            "target": { "query": { "entity": "pokemon", "zone": { "location": "bench" }, "owner": "self", "filters": [{ "check": "type", "value": "psychic" }] }, "selection": { "cardinality": { "mode": "exactly", "value": 1 }, "selectionMode": "choose", "chooser": "controller", "required": true } },
+            "filter": {
+              "type": "psychic"
+            },
+            "destination": "activeSelf",
+            "energyType": "psychic",
+            "amount": "all",
+            "condition": [
+              {
+                "subject": "activeSelf",
+                "check": "name",
+                "value": "Mega Mewtwo Y ex"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Move all [P] Energy from 1 of your Benched [P] Pokémon to your Mega Mewtwo Y ex in the Active Spot.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

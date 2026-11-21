@@ -21,7 +21,7 @@ public static class PauseContractTests
     private sealed record Setup(World World, string Acting, string Source, EffectData[] Effects, Func<ResolutionContext, ResolutionContext>? Tweak = null);
 
     /// <summary>Primitives that never ask for a decision, and so must say so. (Passive-only primitives are never run at all.)</summary>
-    private static readonly string[] NeverPause = { "Draw", "SearchRandom", "VariableDamage", "HpModifier", "StatusDamageModifier", "EnergyMultiplier", "RevealHand", "RevealDeck", "ShuffleHandIntoDeck", "PreviousEvolutionAttacks", "ReduceDamage", "SurviveKnockout", "KnockoutPoints", "ChangeNextEnergy", "CopySupporter", "ForceNextCoin", "CoinReroll", "CoinModifier", "CreateCard", "RerollNextEnergy" };
+    private static readonly string[] NeverPause = { "Draw", "ReturnTrainerToHand", "KnockoutDestination", "SearchRandom", "VariableDamage", "HpModifier", "StatusDamageModifier", "EnergyMultiplier", "RevealHand", "RevealDeck", "ShuffleHandIntoDeck", "ShuffleDeck", "PreviousEvolutionAttacks", "ReduceDamage", "SurviveKnockout", "KnockoutPoints", "ChangeNextEnergy", "CopySupporter", "ForceNextCoin", "EndTurn", "CoinReroll", "CoinModifier", "ExtraRandomPick", "CreateCard", "RerollNextEnergy" };
 
     private static EffectData Raw(string type, EffectData e) => e;
 
@@ -84,6 +84,9 @@ public static class PauseContractTests
             ctx => ctx with { DeclaredOrigin = EffectOrigin.Attack }),
         S("MoveEnergy", "a choice of which Benched Pokemon gives the Energy", (_, _) => new[] { E("MoveEnergy", source: "benchSelf", destination: "activeSelf", energyType: "water", amount: 1) },
             (w, _) => { w.P1.Bench[0].AttachedEnergy.Add("water"); w.P1.Bench[1].AttachedEnergy.Add("water"); }),
+        S("MoveEnergy", "all Energy from one chosen source Pokemon", (_, _) => new[]
+            { new EffectData { Type = "MoveEnergy", Source = "benchSelf", Target = new EffectTarget { Spec = TargetSpecs.BenchChoice("self", SelectionModes.Controller, "Choose a donor") }, Destination = "activeSelf", EnergyType = EnergyChoice.Of(EnergyType.Water), Amount = NumberOrKeyword.OfKeyword("all") } },
+            (w, _) => { w.P1.Bench[0].AttachedEnergy.Add("water"); w.P1.Bench[1].AttachedEnergy.Add("water"); }),
         S("EnergyDiscard", "the host was picked without a real choice (its report must wait for the pause too)", (_, _) => new[] { E("EnergyDiscard", "chooseOpponent", energyType: "any", amount: 1) },
             (w, _) => { w.P2.Bench.Clear(); w.P2.Active!.AttachedEnergy.AddRange(new[] { "fire", "water" }); }),
         S("MoveEnergy", "the destination was picked without a real choice (its report must wait for the pause too)", (_, _) => new[] { E("MoveEnergy", source: "benchSelf", destination: "chooseOpponent", energyType: "water", amount: 1) },
@@ -94,6 +97,9 @@ public static class PauseContractTests
         S("ShuffleIntoDeck", "the opponent chooses which card of their hand", (_, _) => new[]
             { new EffectData { Type = "ShuffleIntoDeck", Target = new EffectTarget { Spec = TargetSpecs.HandChoice("opponent", SelectionModes.Opponent, 1) } } },
             (w, _) => { w.Put("p2", "Fire", "hand"); w.Put("p2", "Water", "hand"); w.Put("p2", "Grass", "hand"); }),
+        S("SwapWithDeck", "which card of the hand is sent back to the deck", (_, _) => new[]
+            { new EffectData { Type = "SwapWithDeck", Target = new EffectTarget { Spec = TargetSpecs.HandChoice("self", SelectionModes.Controller, 1) } } },
+            (w, _) => { w.Put("p1", "Fire", "hand"); w.Put("p1", "Water", "hand"); w.Put("p1", "Grass", "hand"); }),
         S("Discard", "the opponent chooses which of their cards to discard", (_, _) => new[]
             { new EffectData { Type = "Discard", Target = new EffectTarget { Spec = TargetSpecs.HandChoice("opponent", SelectionModes.Opponent, 1) } } },
             (w, _) => { w.Put("p2", "Fire", "hand"); w.Put("p2", "Water", "hand"); w.Put("p2", "Grass", "hand"); }),
@@ -132,6 +138,11 @@ public static class PauseContractTests
                 return ctx with { CurrentAttackId = "genome-hacking", CurrentAttackCost = new() { "colorless", "colorless", "colorless" }, DeclaredOrigin = EffectOrigin.Attack };
             });
         }),
+        S("Choose", "which of two options", (_, _) => new[] { Raw("Choose", new EffectData { Type = "Choose", Options = new()
+        {
+            new EffectOption { Id = "first", Label = LocalizedText.FromPlainString("First"), Effects = new() { new EffectData { Type = "Draw" } } },
+            new EffectOption { Id = "second", Label = LocalizedText.FromPlainString("Second"), Effects = new() { new EffectData { Type = "Draw" } } },
+        } }) }),
         new("AttachTool", "chosen host", () =>
         {
             var (w, me) = Boards(db => db.Add(new CardDefinition { Id = "Cape", Name = "Cape", CardType = CardType.Trainer, Trainer = new TrainerDefinition { Kind = TrainerKind.Tool, Effects = new() } }));

@@ -89,6 +89,9 @@ public static class Checks
             var kind = (S(trainer["kind"]) ?? "").ToLowerInvariant();
             Same("trainer kind", kind, (S(reference["subtype"]) ?? "").ToLowerInvariant());
             Text("text", En(trainer["text"]), S(reference["card_text"]));
+            // "You can use this card only if ..." is a rule about PLAYING the card: without a `playCondition` the card stays a legal play while it cannot work (a Supporter spent for nothing).
+            if (En(trainer["text"]).Contains("You can use this card only if", StringComparison.OrdinalIgnoreCase) && trainer["playCondition"] is null)
+                found.Add(new(id, "playCondition", Severity.Warning, "the text says \"You can use this card only if ...\" but the card has no `playCondition`, so it can be played while the condition fails (put the condition in `trainer.playCondition`, not on an effect)"));
         }
         else Error("shape", $"cardType '{cardType}' has no matching body");
         return found;

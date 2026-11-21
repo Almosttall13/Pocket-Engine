@@ -14,7 +14,7 @@ public static class C1HandLimitTests
     /// <summary>p1, holding `hand` cards, uses Draw Three. `limit` null = no hand block.</summary>
     private static Outcome DrawThree(int hand, int? limit, string policy = "stop", int deckSize = 20)
     {
-        var w = new World(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "dual-fusion.json")), null,
+        var w = new World(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "dual-fusion.json")), null,
             r => r.Hand = limit == null ? null : new HandConfig { MaxSize = limit.Value, DrawAtLimit = policy });
         var p1 = w.S.Player("p1");
         p1.Active = new CardInstance(w.Db.All().First(d => d.Name == "Card Drawer").Key, "p1");

@@ -8,6 +8,14 @@
       "cardType": "trainer",
       "trainer": {
         "kind": "supporter",
+        "playCondition": [
+          {
+            "subject": "opponent",
+            "check": "points",
+            "operator": ">=",
+            "value": 1
+          }
+        ],
         "effects": [
           {
             "type": "AttachEnergy",
@@ -39,15 +47,7 @@
             },
             "energyType": "random",
             "amount": 2,
-            "source": "discardPile",
-            "condition": [
-              {
-                "subject": "opponent",
-                "check": "points",
-                "operator": ">=",
-                "value": 1
-              }
-            ]
+            "source": "discardPile"
           }
         ],
         "text": {

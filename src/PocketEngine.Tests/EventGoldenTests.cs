@@ -16,6 +16,7 @@ namespace PocketEngine.Tests;
 /// </summary>
 public static class EventGoldenTests
 {
+    private static readonly Lazy<IReadOnlyList<DeckList>> Decks = new(TestData.LoadBaselineDecks);
     /// <summary>24 seeds of real games. The ones that end in a few turns with the pre-constructed decks (an opening with one Basic, or a random action that returns the only Pokemon to the hand: seeds 15, 16, 17, 21, 39) are left out: they pin almost nothing.</summary>
     private static readonly string[] Seeds = Enumerable.Range(1, 28).Where(i => i is not (15 or 16 or 17 or 21)).Select(i => i.ToString()).ToArray();
 
@@ -26,7 +27,7 @@ public static class EventGoldenTests
     internal static RulesEngine PlayGame(long seed, EventBus bus, Action<RulesEngine>? beforeStep = null)
     {
         var db = TestData.All;
-        var decks = Directory.GetFiles(Path.Combine(World.RepoRoot(), "data", "decks"), "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(DeckList.LoadFromFile).ToList();
+        var decks = Decks.Value;
         var (a, b) = (decks[(int)(seed % decks.Count)], decks[(int)((seed * 5 + 1) % decks.Count)]);
         var rng = new Rng(seed);
         var engine = new RulesEngine(World.LoadRuleset(), db, bus, rng);

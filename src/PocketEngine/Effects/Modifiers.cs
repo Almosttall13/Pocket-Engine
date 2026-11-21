@@ -70,31 +70,39 @@ public static class Modifiers
         Math.Max(0, printed.RetreatCost + ModifierTag.SumValid(pokemon.RetreatCostModifiers, ctx.State.TurnNumber) + Sum(ctx, pokemon, ModifierChannel.RetreatCost));
 
     /// <summary>Sum of every valid numeric contribution to `channel` for `subject` (OutgoingDamage / IncomingDamage).</summary>
-    public static int Sum(ResolutionContext ctx, CardInstance subject, ModifierChannel channel)
+    public static int Sum(ResolutionContext ctx, CardInstance subject, ModifierChannel channel, bool outgoingBenchHit = false)
     {
         int turn = ctx.State.TurnNumber;
         var owner = ctx.State.Player(subject.OwnerId);
         int stored = channel switch
         {
-            ModifierChannel.OutgoingDamage => SumTags(ctx, subject, subject.OutgoingDamageModifiers, ctx.CurrentAttackId) + SumTags(ctx, subject, owner.TeamOutgoingDamageModifiers, ctx.CurrentAttackId),
+            ModifierChannel.OutgoingDamage => SumTags(ctx, subject, subject.OutgoingDamageModifiers, ctx.CurrentAttackId, outgoingBenchHit)
+                + SumTags(ctx, subject, owner.TeamOutgoingDamageModifiers, ctx.CurrentAttackId, outgoingBenchHit),
             ModifierChannel.IncomingDamage => SumTags(ctx, subject, subject.IncomingDamageModifiers, null) + SumTags(ctx, subject, owner.TeamIncomingDamageModifiers, null),
             _ => 0,
         };
-        return stored + Passives(ctx, subject, channel).Sum(e => EffectToolkit.ModifierAmount(ctx, e));
+        if (outgoingBenchHit) return stored;
+        HashSet<string>? groups = null;
+        foreach (var effect in Passives(ctx, subject, channel))
+        {
+            if (effect.NonStackingGroup is { } group && !(groups ??= new(StringComparer.Ordinal)).Add(group)) continue;
+            stored += EffectToolkit.ModifierAmount(ctx, effect);
+        }
+        return stored;
     }
 
     /// <summary>
     /// The sum of the stored tags that are valid now, that name this attack (or no attack), and whose `appliesWhen` holds for `subject` - evaluated live, from the subject's
     /// side, exactly as a passive effect's `condition` is, so "self" is the Pokemon the channel is being read for and "activeOpponent" is whatever faces it.
     /// </summary>
-    private static int SumTags(ResolutionContext ctx, CardInstance subject, IEnumerable<ModifierTag> tags, string? attackId)
+    private static int SumTags(ResolutionContext ctx, CardInstance subject, IEnumerable<ModifierTag> tags, string? attackId, bool outgoingBenchHit = false)
     {
         int turn = ctx.State.TurnNumber;
         ResolutionContext? view = null;
         int total = 0;
         foreach (var t in tags)
         {
-            if (!t.IsValidNow(turn) || (t.AttackId != null && t.AttackId != attackId)) continue;
+            if ((outgoingBenchHit && !t.AppliesToBench) || !t.IsValidNow(turn) || (t.AttackId != null && t.AttackId != attackId)) continue;
             if (t.AppliesWhen != null)
             {
                 view ??= ctx with { ActingPlayerId = subject.OwnerId, SourceInstanceId = subject.InstanceId };

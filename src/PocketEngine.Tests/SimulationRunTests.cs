@@ -10,8 +10,9 @@ namespace PocketEngine.Tests;
 /// <summary>Runs: game records, the manifest that pins what a run was played with, the directory a run lives in, and the runner that plays, stops and resumes.</summary>
 public static class SimulationRunTests
 {
-    private static readonly Lazy<List<DeckList>> RealDecks = new(() =>
-        Directory.GetFiles(Path.Combine(World.RepoRoot(), "data", "decks"), "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(DeckList.LoadFromFile).ToList());
+    private static readonly Lazy<List<string>> RealDeckFiles = new(() =>
+        Directory.GetFiles(Path.Combine(World.RepoRoot(), "data", "decks"), "*.json").OrderBy(f => f, StringComparer.Ordinal).ToList());
+    private static readonly Lazy<List<DeckList>> RealDecks = new(() => RealDeckFiles.Value.Select(DeckList.LoadFromFile).ToList());
 
     private static Ruleset Rules(string id = "pocket-v2") => Ruleset.LoadFromFile(Path.Combine(World.RepoRoot(), "data", "rulesets", id + ".json"));
 
@@ -101,7 +102,8 @@ public static class SimulationRunTests
             Check.Eq(0, m.Differences(env).Count);
             var agent = m.Differences(Env(Spec("heuristic", "heuristic"), AgentSpec.Parse("{\"id\":\"uniform\",\"kind\":\"heuristic\"}", "t")));
             Check.Eq(1, agent.Count); Check.True(agent[0].Contains("agent 'uniform'"), agent[0]);
-            var deck = RealDecks.Value.Select((d, i) => i == 1 ? DeckList.LoadFromFile(Path.Combine(World.RepoRoot(), "data", "decks", d.DeckId + ".json")) : d).ToList();
+            // DeckId is logical identity; it need not match the source filename or its case.
+            var deck = RealDecks.Value.Select((d, i) => i == 1 ? DeckList.LoadFromFile(RealDeckFiles.Value[i]) : d).ToList();
             deck[1].Cards[0].Count += 1;
             var changedDeck = m.Differences(new SimulationEnvironment(env.Specs, deck, env.Ruleset, env.Cards));
             Check.Eq(1, changedDeck.Count); Check.True(changedDeck[0].Contains($"deck '{deck[1].DeckId}'"), changedDeck[0]);

@@ -8,6 +8,14 @@
       "cardType": "trainer",
       "trainer": {
         "kind": "item",
+        "playCondition": [
+          {
+            "subject": "player",
+            "check": "turnsTaken",
+            "operator": ">=",
+            "value": 2
+          }
+        ],
         "effects": [
           {
             "type": "EvolveFromDeck",
@@ -44,15 +52,7 @@
                 "chooser": "controller",
                 "prompt": "Choose 1 of your Grass Pokémon in play"
               }
-            },
-            "condition": [
-              {
-                "subject": "player",
-                "check": "turnsTaken",
-                "operator": ">=",
-                "value": 2
-              }
-            ]
+            }
           }
         ],
         "text": {

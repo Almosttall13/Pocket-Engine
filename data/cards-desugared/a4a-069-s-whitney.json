@@ -1,0 +1,76 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-069",
+      "name": "Whitney",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Heal",
+            "id": "healed",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": [
+                      "Miltank"
+                    ]
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true,
+                "prompt": "Choose your Miltank"
+              }
+            },
+            "amount": 60
+          },
+          {
+            "type": "RemoveStatus",
+            "target": {
+              "type": "resultReference",
+              "ref": "healed"
+            },
+            "status": "asleep"
+          },
+          {
+            "type": "RemoveStatus",
+            "target": {
+              "type": "resultReference",
+              "ref": "healed"
+            },
+            "status": "paralyzed"
+          },
+          {
+            "type": "RemoveStatus",
+            "target": {
+              "type": "resultReference",
+              "ref": "healed"
+            },
+            "status": "confused"
+          }
+        ],
+        "text": "Heal 60 damage from 1 of your Miltank, and it recovers from being Asleep, Paralyzed, and Confused."
+      }
+    }
+  ]
+}

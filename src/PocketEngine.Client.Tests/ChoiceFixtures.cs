@@ -15,6 +15,7 @@ internal static class ChoiceFixtures
             ChoiceKind.Confirm => ["yes", "no"],
             ChoiceKind.EnergyType => ["fire", "water"],
             ChoiceKind.Attack => [definitions[0].Pokemon!.Attacks[0].Id],
+            ChoiceKind.Mode => ["draw", "heal"],
             _ => throw new InvalidOperationException($"Missing editor fixture for {kind}."),
         };
         Candidate[]? candidates = kind switch
@@ -36,13 +37,15 @@ internal static class ChoiceFixtures
             _ => null,
         };
         var view = new PendingChoiceView("A", $"desktop-{kind}", kind, null, options, optional ? 0 : count, optional ? 1 : count, candidates, cardinality,
-            definitions.Select((card, index) => (Id: $"c{index + 1}", card.Key)).ToDictionary(entry => entry.Id, entry => entry.Key));
+            definitions.Select((card, index) => (Id: $"c{index + 1}", card.Key)).ToDictionary(entry => entry.Id, entry => entry.Key),
+            OptionLabels: kind == ChoiceKind.Mode ? ["Draw a card", "Heal the Active Pokémon"] : null);
         return (view, new PendingChoice
         {
             ContextId = view.ContextId,
             PlayerId = view.PlayerId,
             Kind = kind.Wire(),
             Options = options,
+            OptionLabels = view.OptionLabels,
             MinCount = view.MinCount,
             MaxCount = view.MaxCount,
             Candidates = candidates ?? [],

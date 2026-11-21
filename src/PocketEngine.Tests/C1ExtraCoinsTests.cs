@@ -9,7 +9,7 @@ namespace PocketEngine.Tests;
 /// <summary>`CoinModifier` (Raboot's Jumping Coach: flip 3 more coins for the Rabbit Jumping attack used by your Pokemon).</summary>
 public static class C1ExtraCoinsTests
 {
-    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "dual-fusion.json")));
+    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "dual-fusion.json")));
     private static CardInstance Place(World w, string owner, string name, bool bench = false)
     {
         var c = new CardInstance(w.Db.All().First(d => d.Name == name).Key, owner);

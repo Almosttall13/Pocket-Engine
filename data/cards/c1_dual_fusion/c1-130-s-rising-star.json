@@ -1,0 +1,29 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-130",
+      "name": "Rising Star",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "playCondition": [
+          { "subject": "player", "check": "distinctTypes", "operator": ">=", "value": 3 }
+        ],
+        "effects": [
+          {
+            "type": "Switch",
+            "target": "activeSelf",
+            "chooser": "controller",
+            "destination": "bench"
+          }
+        ],
+        "text": {
+          "en": "You can use this card only if you have 3 or more different Pokémon types in play. Switch your Active Pokémon with 1 of your Benched Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

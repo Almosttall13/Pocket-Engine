@@ -3,6 +3,8 @@
     <TargetFramework>net8.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="PocketEngine.Tests" />
+    <InternalsVisibleTo Include="PocketEngine.Client.Tests" />
     <ProjectReference Include="..\PocketEngine\PocketEngine.csproj" />
   </ItemGroup>
 </Project>

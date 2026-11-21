@@ -1,0 +1,75 @@
+{
+  "deckId": "Rika",
+  "displayName": "Rika",
+  "energyTypes": [
+    "fighting"
+  ],
+  "cards": [
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-128",
+      "name": "Rika",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-120",
+      "name": "Super Potion",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-006",
+      "name": "Red Card",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-119",
+      "name": "Sweet Honey",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-077",
+      "name": "Barboach",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-078",
+      "name": "Whiscash",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-073",
+      "name": "Paldean Wooper",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-074",
+      "name": "Paldean Clodsire",
+      "count": 2
+    }
+  ]
+}

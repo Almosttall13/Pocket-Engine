@@ -1,0 +1,69 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-126",
+      "name": "Blue's Provocation",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "playCondition": [
+          {
+            "subject": "player",
+            "check": "pokemonInPlay",
+            "value": [
+              "Venusaur",
+              "Charizard",
+              "Blastoise",
+              "Pidgeot"
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "Switch",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "active"
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                }
+              }
+            },
+            "chooser": "controller",
+            "destination": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "bench"
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "You can use this card only if you have Venusaur, Charizard, Blastoise, or Pidgeot in play. Switch in 1 of your opponent's Benched Pokémon to the Active Spot.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

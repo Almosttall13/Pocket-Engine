@@ -1,0 +1,33 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-070",
+      "name": "Team Rocket's Master Plan",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "ApplyStatus",
+            "target": "activeOpponent",
+            "status": "confused"
+          },
+          {
+            "type": "FlipCoins",
+            "coins": 1,
+            "onTails": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeSelf",
+                "status": "confused"
+              }
+            ]
+          }
+        ],
+        "text": "Your opponent's Active Pokémon is now Confused. Flip a coin. If tails, your Active Pokémon is now also Confused."
+      }
+    }
+  ]
+}

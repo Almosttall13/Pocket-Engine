@@ -37,6 +37,8 @@ public enum EffectListKind
     StadiumAbility,
     /// <summary>The `then` list of a standing Reaction on a Knockout that asks the player to choose (Electrical Cord): `DefinitionKey` is the card it is written on, `Id` is "ability:&lt;ability id&gt;:&lt;index&gt;" or "tool:&lt;index&gt;", the index being the Reaction's place among that card's effects.</summary>
     ReactionThen,
+    /// <summary>The effects of one option of a Choose: `DefinitionKey` is the Trainer card it is written on, `Id` is "&lt;index of the Choose effect&gt;:&lt;option index&gt;".</summary>
+    ChooseOption,
 }
 
 public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, string? Id = null)
@@ -53,12 +55,19 @@ public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, st
         EffectListKind.Ability => db.Get(DefinitionKey).InPlayPokemon!.Abilities.First(a => a.Id == Id).Effects,
         EffectListKind.StadiumAbility => db.Get(DefinitionKey).Trainer!.Ability!.Effects,
         EffectListKind.ReactionThen => ReactionThenOf(db),
+        EffectListKind.ChooseOption => ChooseOptionOf(db),
         EffectListKind.AttackBeforeDamage => Plan(db).BeforeDamage,
         EffectListKind.AttackAfterDamage => Plan(db).AfterDamage,
         _ => throw new InvalidOperationException($"Unknown effect list kind {Kind}"),
     };
 
     public static string ReactionId(string? abilityId, int index) => abilityId == null ? $"tool:{index}" : $"ability:{abilityId}:{index}";
+
+    private IReadOnlyList<EffectData> ChooseOptionOf(CardDatabase db)
+    {
+        var parts = (Id ?? "").Split(':');
+        return db.Get(DefinitionKey).Trainer!.Effects[int.Parse(parts[0])].Options![int.Parse(parts[1])].Effects;
+    }
 
     private IReadOnlyList<EffectData> ReactionThenOf(CardDatabase db)
     {
@@ -143,7 +152,7 @@ public sealed record ResolutionSnapshot
     {
         PinnedDefenderId = o.PinnedDefenderId, PinnedDefenderOwnerId = o.PinnedDefenderOwnerId, DamageDealtYet = o.DamageDealtYet,
         DamageDealt = o.DamageDealt, DefenderInstanceId = o.DefenderInstanceId, DefenderKnockedOut = o.DefenderKnockedOut,
-        CopiedFromKey = o.CopiedFromKey, CopiedAttackId = o.CopiedAttackId, CopiedCardKey = o.CopiedCardKey, PendingCoins = o.PendingCoins?.ToList(),
+        CopiedFromKey = o.CopiedFromKey, CopiedAttackId = o.CopiedAttackId, CopiedCardKey = o.CopiedCardKey, ChosenOption = o.ChosenOption, TrainerToHand = o.TrainerToHand, PendingCoins = o.PendingCoins?.ToList(),
     };
 }
 

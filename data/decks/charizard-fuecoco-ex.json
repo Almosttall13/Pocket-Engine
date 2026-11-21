@@ -1,0 +1,75 @@
+{
+  "deckId": "Charizard-Fuecoco-ex",
+  "displayName": "Charizard-Fuecoco-ex",
+  "energyTypes": [
+    "fire"
+  ],
+  "cards": [
+    {
+      "set": "C1",
+      "id": "C1-126",
+      "name": "Blue's Provocation",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-123",
+      "name": "Eviolite",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-131",
+      "name": "Abandoned Station",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-016",
+      "name": "Charmander",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-017",
+      "name": "Charmeleon",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-018",
+      "name": "Charizard",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-025",
+      "name": "Fuecoco ex",
+      "count": 2
+    }
+  ]
+}

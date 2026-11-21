@@ -1,0 +1,81 @@
+{
+  "deckId": "blastoise-lapras",
+  "displayName": "Blastoise & Lapras",
+  "energyTypes": [
+    "water"
+  ],
+  "cards": [
+    {
+      "set": "C1",
+      "id": "C1-037",
+      "name": "Lapras",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-029",
+      "name": "Squirtle",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-030",
+      "name": "Wartortle",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-031",
+      "name": "Blastoise",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-144",
+      "name": "Rare Candy",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-126",
+      "name": "Blue's Provocation",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-125",
+      "name": "Lorelei",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 1
+    },
+    {
+      "set": "B4",
+      "id": "B4-154",
+      "name": "Soothing Shore",
+      "count": 1
+    }
+  ]
+}

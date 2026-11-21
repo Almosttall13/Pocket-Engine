@@ -28,6 +28,7 @@ internal static partial class MatchWindowChecks
                 ChoiceKind.EnergyType => ChoiceResponse.ForEnergyType(choice.ContextId, "water"),
                 ChoiceKind.Confirm => ChoiceResponse.ForInstance(choice.ContextId, "no"),
                 ChoiceKind.Attack => ChoiceResponse.ForInstance(choice.ContextId, choice.Options![0]),
+                ChoiceKind.Mode => ChoiceResponse.ForInstance(choice.ContextId, "heal"),
                 _ => throw new InvalidOperationException($"Missing workflow fixture for {kind}."),
             };
             using var form = new Form

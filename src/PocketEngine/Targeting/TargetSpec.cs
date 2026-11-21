@@ -34,6 +34,15 @@ public sealed record ZoneSpec(IReadOnlyList<string> Locations, TargetQuery? Atta
 public sealed record TargetQuery
 {
     public required string Entity { get; init; }
+    /// <summary>
+    /// Further entity kinds the same query also draws candidates from (`entity` written as a list). Only
+    /// Tool + Stadium may be combined (Field Blower: "a Tool or a Stadium", one question): see TargetSpecValidator.
+    /// </summary>
+    public IReadOnlyList<string> AlsoEntities { get; init; } = Array.Empty<string>();
+    /// <summary>Every entity kind, the primary one first.</summary>
+    public IEnumerable<string> Kinds => AlsoEntities.Count == 0 ? new[] { Entity } : new[] { Entity }.Concat(AlsoEntities);
+    /// <summary>Entity kinds for prompts: "tool" or "tool or card".</summary>
+    public string EntityLabel => string.Join(" or ", Kinds);
     public required ZoneSpec Zone { get; init; }
     /// <summary>Relative to the effect's controller. Omitted == "any" (§5).</summary>
     public string Owner { get; init; } = "any";
@@ -69,7 +78,8 @@ public sealed record Predicate
 }
 
 /// <summary>A count derived from board state, e.g. exactly { per: { subject: "activeOpponent", count: "energyAttached" } }.</summary>
-public sealed record CountSpec(string Subject, string Count)
+/// <summary>`Minus`: "...until they have 4 cards in their hand" is the hand size MINUS 4, never below 0 (Nasty Notice: `per: { subject: "opponent", count: "handSize", minus: 4 }`). 0 (the default) leaves the measure as it is, and is not written.</summary>
+public sealed record CountSpec(string Subject, string Count, [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] int Minus = 0)
 {
     /// <summary>The `Subject` of a count that is the result of an earlier effect (`Count` is that effect's id): `value: { "ref": "id" }`.</summary>
     public const string ResultSubject = "result";

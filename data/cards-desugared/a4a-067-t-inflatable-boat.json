@@ -1,0 +1,30 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-067",
+      "name": "Inflatable Boat",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "CostModifier",
+            "costType": "retreat",
+            "amount": -1,
+            "binding": "instance",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "type",
+                "value": "water"
+              }
+            ]
+          }
+        ],
+        "text": "The Retreat Cost of the [W] Pokémon this card is attached to is 1 less."
+      }
+    }
+  ]
+}

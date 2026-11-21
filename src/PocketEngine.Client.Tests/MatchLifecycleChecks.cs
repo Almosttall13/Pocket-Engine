@@ -136,6 +136,10 @@ internal static partial class MatchWindowChecks
                 Application.DoEvents();
                 Require(controller.Closing && controller.Busy && !form.IsDisposed && !start.Enabled && !submit.Enabled,
                     "close waits without enabling commands while the operation is held");
+                bool submittedWhileClosing = false;
+                WaitForTask(controller.RunAsync(() => { submittedWhileClosing = true; return Task.CompletedTask; }), "closing command rejection");
+                Require(!submittedWhileClosing && Find<Label>(form, "MatchMessage").Text.Contains("closing"),
+                    "input during closing is visibly rejected without running a command");
                 form.Close();
                 release.SetResult();
                 WaitFor(() => form.IsDisposed, "queued close to finish");

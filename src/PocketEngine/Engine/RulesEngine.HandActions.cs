@@ -16,6 +16,9 @@ public sealed partial class RulesEngine
     private void EnergyAttachedFromZone(PlayerState owner, CardInstance host, string energyType) =>
         Reactions.Fire(_ctx.Contexts.Read(State, owner.PlayerId, host.InstanceId), new ReactionEvent(ReactionEvents.EnergyAttachedFromZone, host.InstanceId, EnergyType: energyType));
 
+    void IEffectHost.ToolAttached(PlayerState owner, CardInstance host) =>
+        Reactions.Fire(_ctx.Contexts.Read(State, owner.PlayerId, host.InstanceId), new ReactionEvent(ReactionEvents.ToolAttached, host.InstanceId));
+
     private Refusal? AdmitPlayBasicPokemon(PlayBasicPokemonAction action)
     {
         if (_ctx.Admission.CheckActing(action.PlayerId) is { } notActing) return notActing;

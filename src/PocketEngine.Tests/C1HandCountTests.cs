@@ -9,7 +9,7 @@ namespace PocketEngine.Tests;
 /// <summary>The `handCount:<name>` player measure (Vespiquen's Honey Rush: 50 damage for each Sweet Honey in your hand).</summary>
 public static class C1HandCountTests
 {
-    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "dual-fusion.json")));
+    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "dual-fusion.json")));
     private static World? _last;
     private static int Rush(int honey, int others, bool opponentHoney = false)
     {

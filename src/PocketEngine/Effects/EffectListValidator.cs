@@ -274,6 +274,10 @@ public static class EffectListValidator
             {
                 var unread = EffectFields.Unread(e);
                 if (unread.Count > 0) errors.Add($"{path}: {e.Type} does not read {string.Join(", ", unread.Select(f => $"`{f}`"))} (it takes {EffectFields.TakenBy(e.Type)}); the field would be ignored");
+                if (e.NonStackingGroup != null && (!passive || string.IsNullOrWhiteSpace(e.NonStackingGroup) || e.Amount?.Number == null))
+                    errors.Add($"{path}: nonStackingGroup needs a nonempty name and a numeric amount on a passive DamageModifier");
+                if (e.AppliesToBench != null && (passive || e.Duration == Duration.Instant || e.Direction == Direction.Incoming))
+                    errors.Add($"{path}: appliesToBench belongs on a stored outgoing DamageModifier");
                 primitive.Validate?.Invoke(e, path, errors);
                 if (primitive.FilterIsPokemonChecks && e.Filter is { Count: > 0 } pokemonFilter) ValidatePokemonFilter(reg, pokemonFilter, path, errors);
                 if (primitive.Copies == CopyKind.Supporter)
@@ -281,6 +285,12 @@ public static class EffectListValidator
                     if (inAttack) errors.Add($"{path}: CopySupporter copies a card's effect for a Trainer card or an Ability, not an attack");
                     else if (noPause != null) errors.Add($"{path}: CopySupporter has to be a top-level effect (not inside {noPause})");
                     else if (!ReferenceEquals(e, effects.Last())) errors.Add($"{path}: CopySupporter has to be the LAST effect of its list: the copied card's effects run when the list is over");
+                }
+                if (primitive.ChoosesOption)
+                {
+                    if (inAttack) errors.Add($"{path}: Choose is for a Supporter or an Item, not an attack");
+                    else if (noPause != null) errors.Add($"{path}: Choose has to be a top-level effect (not inside {noPause})");
+                    else if (!ReferenceEquals(e, effects.Last())) errors.Add($"{path}: Choose has to be the LAST effect of its list: the option picked runs when the list is over");
                 }
                 if (primitive.AnswersEvents is { } answers)
                 {
@@ -391,6 +401,15 @@ public static class EffectListValidator
             foreach (var nested in new[] { e.PerHeads, e.OnHeads, e.OnTails })
                 if (nested != null)
                     Walk(reg, nested, new Dictionary<string, ResultProduct>(visible), allIds, path, errors, passive, inAttack, inReaction, noPause ?? "a FlipCoins branch (onHeads / onTails / perHeads)", reactionOn); // nested ids don't leak out
+
+            // Choose: each option is an effect list of its own. It runs in a frame after the question, so (unlike a coin flip branch) it MAY ask the player to choose; what it declares stays inside it.
+            if (e.Options != null)
+                for (int k = 0; k < e.Options.Count; k++)
+                {
+                    var option = e.Options[k]; var optionPath = $"{path}.options[{k}]";
+                    if (option.Condition is { Count: > 0 }) ValidateConditions(reg, option.Condition, optionPath + ".condition", errors, allowAttack: false, allowEvent: false);
+                    Walk(reg, option.Effects, new Dictionary<string, ResultProduct>(visible), allIds, optionPath, errors, passive, inAttack, inReaction, noPause, reactionOn);
+                }
 
             // A Reaction's `then` runs later, in the middle of something else: it sees the Pokemon the reaction belongs to (`holder`) and the one that
             // caused the event (`attacker`), but none of the ids of the effects around it, and an attack's results are not its to read.

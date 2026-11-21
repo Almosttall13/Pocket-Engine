@@ -1,0 +1,47 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-215",
+      "name": "Hitting Hammer",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "FlipCoins",
+            "target": {
+              "type": "self"
+            },
+            "coins": 2,
+            "mode": "all",
+            "onHeads": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "energyType": "random",
+                "amount": 1
+              }
+            ]
+          }
+        ],
+        "text": "Flip 2 coins. If both of them are heads, discard a random Energy from your opponent's Active Pokémon."
+      }
+    }
+  ]
+}

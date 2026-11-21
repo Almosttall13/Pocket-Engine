@@ -24,10 +24,11 @@ internal sealed class TrainerResolver
     private readonly AdmissionChecks _admission;
     private readonly IEffectHost _host;
     private readonly IWorkScheduler _work;
+    private readonly ITurnFlow _turns;
 
     public TrainerResolver(IGameStateSource game, Ruleset ruleset, CardDatabase cardDB, EventBus events, IRandomProvider rng, Legality legality, AdmissionChecks admission,
-        IEffectHost host, IWorkScheduler work)
-    { _game = game; _ruleset = ruleset; _cardDB = cardDB; _events = events; _rng = rng; _legality = legality; _admission = admission; _host = host; _work = work; }
+        IEffectHost host, IWorkScheduler work, ITurnFlow turns)
+    { _turns = turns; _game = game; _ruleset = ruleset; _cardDB = cardDB; _events = events; _rng = rng; _legality = legality; _admission = admission; _host = host; _work = work; }
 
     private GameState State => _game.State;
 
@@ -43,6 +44,9 @@ internal sealed class TrainerResolver
         var kind = def.Trainer!.Kind;
         var kindName = kind.Wire(); // Denials name Trainer kinds exactly as the card files do
         if (_cardDB.Registries.Denials.TryGet(kindName, out _)) if (_admission.CheckNotDenied(kindName, action.PlayerId, $"play a {kindName} card from hand") is { } denied) return denied;
+        if (def.Trainer.PlayCondition is { Count: > 0 } conditions
+            && !ConditionEvaluator.EvaluateConditions(_legality.Read(State, player.PlayerId, instance.InstanceId), conditions))
+            return new Refusal($"{def.Name} can be used only if its condition holds: {PlayConditionText(def)}", "PLAY_CONDITION");
         var asPokemon = def.Trainer.PlayAsPokemon;
         if (asPokemon != null && player.Bench.Count >= _ruleset.Board.BenchSize) return new Refusal("Bench is full");
         // A Pokemon Tool is played by ATTACHING it to one of your Pokemon (one Tool each); the card's own `effects` are the Tool's standing effects, not
@@ -62,6 +66,17 @@ internal sealed class TrainerResolver
         if (kind == TrainerKind.Stadium && _legality.SameNameStadiumInPlay(State, def))
             return new Refusal("A Stadium with the same name is already in play");
         return null;
+    }
+
+    /// <summary>The sentence of the card's text that states the restriction ("You can use this card only if you have Araquanid in play."), or a plain note when the card has no such text.</summary>
+    private static string PlayConditionText(CardDefinition def)
+    {
+        var text = def.Trainer?.Text?.Values.GetValueOrDefault("en") ?? "";
+        const string lead = "You can use this card only if";
+        int at = text.IndexOf(lead, StringComparison.OrdinalIgnoreCase);
+        if (at < 0) return "see its play condition";
+        int end = text.IndexOf(". ", at, StringComparison.Ordinal);
+        return (end < 0 ? text[at..] : text[at..(end + 1)]).Trim();
     }
 
     internal void ApplyPlayTrainer(PlayTrainerAction action)
@@ -116,8 +131,19 @@ internal sealed class TrainerResolver
     }
 
     /// <summary>The follow-up of a resolved Trainer (an Item or a Supporter): once its effects are done - or the copied Supporter's - the card goes to the discard pile.</summary>
-    internal void DiscardResolved(FollowUp followUp, ResolutionContext ctx, EffectListRef list) =>
-        State.Player(ctx.ActingPlayerId).Discard.Add(CardInstance.Restore(followUp.CardInstanceId!, followUp.DefinitionKey!, ctx.ActingPlayerId));
+    internal void DiscardResolved(FollowUp followUp, ResolutionContext ctx, EffectListRef list)
+    {
+        var card = CardInstance.Restore(followUp.CardInstanceId!, followUp.DefinitionKey!, ctx.ActingPlayerId);
+        // "Put this card into your hand instead of the discard pile" (Lucky Ice Pop): the same card, the same id, back where it was played from. It left the hand when it was played, so
+        // there is room under any hand limit; if there somehow is not, it is discarded like any other played card.
+        if (ctx.Outcome.TrainerToHand == true && State.Player(ctx.ActingPlayerId).AddToHand(card, ctx.Engine.HandLimit))
+            _events.Emit(new TrainerReturnedToHand(ctx.ActingPlayerId, card.InstanceId, card.DefinitionKey));
+        else State.Player(ctx.ActingPlayerId).Discard.Add(card);
+        // "Your turn ends" (Kiawe, or a Supporter copied by Penny): after the card is in the discard pile, unless the game is already over. `list` is the card whose effects ran (the copied one, for a copy).
+        if (State.Status != GameStatus.InProgress || list.Kind != EffectListKind.Trainer) return;
+        var effects = list.Resolve(_cardDB);
+        if (effects.Count > 0 && _cardDB.Registries.Effects.TryGet(effects[^1].Type, out var last) && last.EndsTurn) _turns.ScheduleEndTurn(ctx.ActingPlayerId);
+    }
 
     /// <summary>
     /// Puts a Stadium into play. There is one Stadium slot for the whole table, so a Stadium already there is discarded - to ITS OWNER's discard pile, as the same

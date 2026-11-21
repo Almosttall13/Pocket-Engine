@@ -1,0 +1,34 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-075",
+      "name": "Adaman",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "incoming",
+            "binding": "team",
+            "target": {
+              "type": "self"
+            },
+            "amount": -20,
+            "duration": "opponentNextTurn",
+            "appliesWhen": [
+              {
+                "subject": "self",
+                "check": "type",
+                "value": "metal"
+              }
+            ]
+          }
+        ],
+        "text": "During your opponent's next turn, all of your [M] Pokémon take −20 damage from attacks from your opponent's Pokémon."
+      }
+    }
+  ]
+}

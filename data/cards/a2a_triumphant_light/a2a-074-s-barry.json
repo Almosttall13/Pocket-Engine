@@ -1,0 +1,36 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-074",
+      "name": "Barry",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "CostModifier",
+            "costType": "attack",
+            "energyType": "colorless",
+            "amount": -2,
+            "binding": "team",
+            "duration": "thisTurn",
+            "appliesWhen": [
+              {
+                "subject": "self",
+                "check": "name",
+                "value": [
+                  "Snorlax",
+                  "Heracross",
+                  "Staraptor"
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "During this turn, attacks used by your Snorlax, Heracross, and Staraptor cost 2 less [C] Energy."
+      }
+    }
+  ]
+}

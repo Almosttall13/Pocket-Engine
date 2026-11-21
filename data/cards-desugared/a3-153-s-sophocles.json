@@ -1,0 +1,38 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-153",
+      "name": "Sophocles",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "outgoing",
+            "binding": "team",
+            "target": {
+              "type": "self"
+            },
+            "amount": 30,
+            "duration": "thisTurn",
+            "appliesWhen": [
+              {
+                "subject": "self",
+                "check": "name",
+                "value": [
+                  "Alolan Golem",
+                  "Vikavolt",
+                  "Togedemaru"
+                ]
+              }
+            ]
+          }
+        ],
+        "text": "During this turn, attacks used by your Alolan Golem, Vikavolt, or Togedemaru do +30 damage to your opponent's Active Pokémon."
+      }
+    }
+  ]
+}

@@ -11,7 +11,7 @@ namespace PocketEngine.Tests;
 /// <summary>Rental cards (Ribombee's Honey Gather: "Put a Sweet Honey rental card into your hand"): made from outside the game, tagged rental, need room in the hand, played like any card.</summary>
 public static class C1RentalTests
 {
-    private static string Path_() => Path.Combine(World.RepoRoot(), "docs", "examples", "dual-fusion.json");
+    private static string Path_() => Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "dual-fusion.json");
     private static World Table(Action<Ruleset>? rules = null) => new(db => db.LoadSetFile(Path_()), null, rules);
     private static CardInstance Place(World w, string owner, string name)
     {

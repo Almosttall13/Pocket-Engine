@@ -11,10 +11,12 @@ public sealed class RunStore
     public const string ManifestFile = "manifest.json";
     public const string GamesFile = "games.jsonl";
     public const string LockFile = "run.lock";
+    public const string SearchLogFile = "search.jsonl";
 
     public string Directory { get; }
     public string ManifestPath => Path.Combine(Directory, ManifestFile);
     public string GamesPath => Path.Combine(Directory, GamesFile);
+    public string SearchLogPath => Path.Combine(Directory, SearchLogFile);
 
     private RunStore(string directory) => Directory = directory;
 
@@ -89,6 +91,40 @@ public sealed class RunStore
     /// <summary>Opens the games file for appending. Hold the writer lock first.</summary>
     public Appender OpenAppender() => new(new FileStream(GamesPath, FileMode.Append, FileAccess.Write, FileShare.Read));
 
+    /// <summary>Opens the search log (`search.jsonl`, made if absent) for appending. Hold the writer lock first.</summary>
+    public Appender OpenSearchLogAppender() => new(new FileStream(SearchLogPath, FileMode.Append, FileAccess.Write, FileShare.Read));
+
+    /// <summary>
+    /// The search log's lines, one per decision. A game's lines are written just before its record, so a game that was cut short has all or none of its lines in a complete game's place and may have them twice after
+    /// it is played again: the last line for each (game, seat, decision) wins. As in `games.jsonl` a last line without its newline is not a line (and with `repair` is cut off); a damaged complete line is refused with its number.
+    /// </summary>
+    public IReadOnlyList<SearchLogLine> ReadSearchLog(bool repair = false)
+    {
+        if (!File.Exists(SearchLogPath)) return new List<SearchLogLine>();
+        byte[] bytes;
+        using (var fs = new FileStream(SearchLogPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) { bytes = new byte[fs.Length]; fs.ReadExactly(bytes); }
+        var lines = new Dictionary<(string, string, int), SearchLogLine>(); var order = new List<(string, string, int)>();
+        int start = 0, lineNo = 0;
+        for (int i = 0; i < bytes.Length; i++)
+        {
+            if (bytes[i] != (byte)'\n') continue;
+            lineNo++;
+            SearchLogLine line;
+            try { line = SearchLogLine.Parse(Encoding.UTF8.GetString(bytes, start, i - start)); }
+            catch (System.Text.Json.JsonException e) { throw new InvalidDataException($"{SearchLogPath} line {lineNo} is not a search log line: {e.Message}", e); }
+            var key = (line.Game, line.Seat, line.Decision);
+            if (!lines.ContainsKey(key)) order.Add(key);
+            lines[key] = line;
+            start = i + 1;
+        }
+        if (start < bytes.Length && repair)
+        {
+            using var fs = new FileStream(SearchLogPath, FileMode.Open, FileAccess.Write, FileShare.Read);
+            fs.SetLength(start);
+        }
+        return order.Select(k => lines[k]).ToList();
+    }
+
     public sealed class Appender : IDisposable
     {
         private readonly FileStream _stream;
@@ -96,9 +132,13 @@ public sealed class RunStore
         internal Appender(FileStream stream) => _stream = stream;
 
         /// <summary>Writes the record as one line and flushes it to disk before returning.</summary>
-        public void Append(GameRecord record)
+        public void Append(GameRecord record) => AppendLines(new[] { record.ToJsonLine() });
+
+        /// <summary>Writes the lines, each ended by a newline, in one write (so another writer's lines never fall between them), and flushes them to disk before returning.</summary>
+        public void AppendLines(IEnumerable<string> lines)
         {
-            var bytes = Encoding.UTF8.GetBytes(record.ToJsonLine() + "\n");
+            var bytes = Encoding.UTF8.GetBytes(string.Concat(lines.Select(l => l + "\n")));
+            if (bytes.Length == 0) return;
             lock (_gate)
             {
                 _stream.Write(bytes, 0, bytes.Length);

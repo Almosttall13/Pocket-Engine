@@ -1,0 +1,46 @@
+{
+  "setId": "B2B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2B-065",
+      "name": "Nasty Notice",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "Discard",
+            "target": {
+              "query": {
+                "entity": "card",
+                "zone": {
+                  "location": "hand"
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": {
+                    "per": {
+                      "subject": "opponent",
+                      "count": "handSize",
+                      "minus": 4
+                    }
+                  }
+                },
+                "selectionMode": "choose",
+                "chooser": "opponent"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Your opponent discards cards from their hand until they have 4 cards in their hand.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

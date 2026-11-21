@@ -12,7 +12,7 @@ namespace PocketEngine.Tests;
 /// </summary>
 public static class HistoryCounterTests
 {
-    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "examples", "history-counters.json")));
+    private static World Table() => new(db => db.LoadSetFile(Path.Combine(World.RepoRoot(), "docs", "cards", "examples", "history-counters.json")));
     private static CardInstance Make(World w, string owner, string name) => new(w.Db.All().First(d => d.Name == name).Key, owner);
     private static CardInstance Place(World w, string owner, string name, string zone)
     {

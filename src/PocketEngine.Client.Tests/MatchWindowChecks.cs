@@ -15,7 +15,8 @@ namespace PocketEngine.Client.Tests;
 internal static partial class MatchWindowChecks
 {
     private const long WorkflowSeed = 4085175208534514763;
-    public static void Run(CardDatabase cards, BattlefieldProfile? profile = null)
+    private static TimeSpan _workflowTimeout = TimeSpan.FromSeconds(10);
+    public static void Run(CardDatabase cards, BattlefieldProfile? profile = null, bool quickFixesOnly = false, bool closeSpikeChecksOnly = false, bool imageMemoryOnly = false, bool gdiInspectionOnly = false)
     {
         // Keep the WinForms synchronization context installed while the workflows pump nested messages.
         using var context = new ApplicationContext();
@@ -25,8 +26,24 @@ internal static partial class MatchWindowChecks
             Application.Idle -= OnIdle;
             try
             {
-                if (profile == null) RunWorkflows(cards);
-                else RunBattlefieldProfile(cards, profile);
+                if (gdiInspectionOnly) CheckGdiInspection(cards);
+                else if (imageMemoryOnly) CheckArtworkMemory();
+                else if (closeSpikeChecksOnly) CheckDetachedLateResult(cards);
+                else if (quickFixesOnly)
+                {
+                    CheckQuickFixes(cards);
+                    var rules = Ruleset.LoadFromFile(Path.Combine("data", "rulesets", "pocket-v3.json"));
+                    var decks = new[] { "honey-gather", "mega-greninja-ex" }
+                        .Select(id => DeckList.LoadFromFile(Path.Combine("data", "decks", id + ".json"))).ToArray();
+                    CheckLifecycle(cards, rules, decks);
+                }
+                else if (profile == null) RunWorkflows(cards);
+                else
+                {
+                    _workflowTimeout = TimeSpan.FromSeconds(60); // profiling reports slow work rather than imposing the normal CI watchdog
+                    try { RunBattlefieldProfile(cards, profile); }
+                    finally { _workflowTimeout = TimeSpan.FromSeconds(10); }
+                }
             }
             catch (Exception error) { failure = ExceptionDispatchInfo.Capture(error); }
             finally { context.ExitThread(); }
@@ -39,11 +56,25 @@ internal static partial class MatchWindowChecks
 
     private static void RunWorkflows(CardDatabase cards)
     {
+        CheckArtworkMemory();
+        CheckQuickFixes(cards);
         var rules = Ruleset.LoadFromFile(Path.Combine("data", "rulesets", "pocket-v2.json"));
         var decks = new[] { "honey-gather", "mega-greninja-ex" }
             .Select(id => DeckList.LoadFromFile(Path.Combine("data", "decks", id + ".json"))).ToArray();
         RunWindow(cards, rules, decks, PlayOpeningAndAction);
         Console.WriteLine("ok - match window starts a match, places an Active, and plays a legal action");
+        var currentRules = Ruleset.LoadFromFile(Path.Combine("data", "rulesets", "pocket-v3.json"));
+        var playableDecks = Directory.GetFiles(Path.Combine("data", "decks"), "*.json")
+            .Order(StringComparer.Ordinal).Select(DeckList.LoadFromFile).ToArray();
+        RunWindow(cards, currentRules, playableDecks, form =>
+        {
+            Select(Find<ComboBox>(form, "PlayerDeck"), "Blastoise & Lapras");
+            OpenBattlefield(form);
+            var active = Find<BoardCardList>(form, "PlayerBoardActive");
+            Require(ContainsRow(active, "Active: Lapras") || ContainsRow(active, "Active: Squirtle"),
+                "the selected deck opens with one of its Basic Pokémon");
+        });
+        Console.WriteLine("ok - the match window starts a Pocket v3 match with Blastoise & Lapras");
         RunWindow(cards, rules, decks, CheckCardActions);
         Console.WriteLine("ok - battlefield keyboard navigation and card actions submit a legal action");
         CheckNamedMoveRouting(cards, rules);
@@ -611,10 +642,11 @@ internal static partial class MatchWindowChecks
 
     private static void RunWindow(CardDatabase cards, Ruleset rules, DeckList[] decks, Action<MatchForm> workflow,
         Func<string?>? pickMatchFile = null, Func<bool>? confirmReplacement = null, MatchController? controller = null,
-        Func<long, string?>? pickSaveFile = null, Func<bool>? confirmEndTurn = null, ICardArtwork? artwork = null)
+        Func<long, string?>? pickSaveFile = null, Func<bool>? confirmEndTurn = null, ICardArtwork? artwork = null,
+        Func<bool>? readSystemReduceMotion = null, Func<Task>? closeMatch = null, Action<Exception, string>? reportError = null)
     {
         using var form = new MatchForm(cards, rules, decks, () => WorkflowSeed, pickMatchFile, confirmReplacement, controller, pickSaveFile,
-            confirmEndTurn ?? (() => true), artwork)
+            confirmEndTurn ?? (() => true), artwork, readSystemReduceMotion, closeMatch, reportError)
         {
             ShowInTaskbar = false,
             StartPosition = FormStartPosition.Manual,
@@ -800,7 +832,7 @@ internal static partial class MatchWindowChecks
         var timeout = Stopwatch.StartNew();
         while (!condition())
         {
-            if (timeout.Elapsed >= TimeSpan.FromSeconds(10))
+            if (timeout.Elapsed >= _workflowTimeout)
                 throw new InvalidOperationException($"Timed out waiting for {description}.");
             Application.DoEvents();
             Thread.Sleep(5);

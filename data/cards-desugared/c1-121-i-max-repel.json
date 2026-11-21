@@ -1,0 +1,53 @@
+{
+  "setId": "C1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C1-121",
+      "name": "Max Repel",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "playCondition": [
+          {
+            "subject": "activeOpponent",
+            "check": "stage",
+            "value": "stage2"
+          },
+          {
+            "subject": "opponent",
+            "check": "benchSize",
+            "operator": ">=",
+            "value": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "Switch",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "active"
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                }
+              }
+            },
+            "chooser": "opponent",
+            "destination": "bench"
+          }
+        ],
+        "text": {
+          "en": "Switch out your opponent's Active Stage 2 Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

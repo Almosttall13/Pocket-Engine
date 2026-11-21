@@ -1,0 +1,25 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-150",
+      "name": "Cabbie",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "filter": {
+              "cardType": "stadium"
+            },
+            "count": 1,
+            "destination": "hand"
+          }
+        ],
+        "text": "Put a random Stadium card from your deck into your hand."
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using PocketEngine.Actions;
 using PocketEngine.Engine;
 using PocketEngine.Model;
@@ -9,7 +10,8 @@ namespace PocketEngine.Ai.Mcts;
 public sealed record MctsRootStat(PlayerAction Action, int Visits, double MeanValue);
 
 /// <summary>What a decision cost and found (<see cref="MctsAgent.LastSearch"/>). `States` is how many different positions the trees held; `Merges` how often two routes met at one position.</summary>
-public sealed record MctsSearchReport(int Iterations, int Failed, TimeSpan Elapsed, IReadOnlyList<MctsRootStat> Root, PlayerAction Chosen, int States = 0, int Merges = 0);
+/// <remarks>`Stats` says how the iterations were spent and how the search went (see <see cref="MctsSearchStats"/>).</remarks>
+public sealed record MctsSearchReport(int Iterations, int Failed, TimeSpan Elapsed, IReadOnlyList<MctsRootStat> Root, PlayerAction Chosen, int States = 0, int Merges = 0, MctsSearchStats? Stats = null);
 
 /// <summary>
 /// ONE search over ONE determinized game: UCT over a TRANSPOSITION TABLE. A position is a node, found by its <see cref="StateFingerprint"/>, and an action is an edge out of it; so the many orders in which a
@@ -48,10 +50,14 @@ internal sealed class MctsSearch
     private readonly string _root;
     private readonly MctsOptions _options;
     private readonly CardDatabase _db;
+    private readonly OperationMetrics? _metrics;
     private readonly Rng _rng;
     private readonly Dictionary<ulong, Position> _table = new();
     private readonly ulong _rootKey;
     private readonly Dictionary<string, HeuristicAgent>? _heuristics;
+
+    internal TreeStats Stats { get; } = new();
+    private IterationStats _it;
 
     public int Iterations { get; private set; }
     public int Failed { get; private set; }
@@ -60,8 +66,9 @@ internal sealed class MctsSearch
     /// <summary>How many times a position was reached by a route it had not been reached by before, while it already had another: orders of the same moves that the table brought together.</summary>
     public int Merges { get; private set; }
 
-    public MctsSearch(RulesEngine sampledGame, string rootPlayer, MctsOptions options, CardDatabase db, long seed)
+    public MctsSearch(RulesEngine sampledGame, string rootPlayer, MctsOptions options, CardDatabase db, long seed, OperationMetrics? metrics = null)
     {
+        _metrics = metrics;
         _origin = sampledGame; _root = rootPlayer; _options = options; _db = db; _rng = new Rng(seed);
         _rootKey = StateFingerprint.Of(sampledGame.State);
         _table[_rootKey] = new Position();
@@ -74,12 +81,14 @@ internal sealed class MctsSearch
 
     public static string Key(PlayerAction action) => ActionJson.Serialize(action);
 
-    public void Run(int iterations, TimeSpan? budget)
+    public void Run(int iterations, TimeSpan? budget, SearchControl control = default)
     {
         var clock = budget == null ? null : System.Diagnostics.Stopwatch.StartNew();
         for (int i = 0; i < iterations && (clock == null || clock.Elapsed < budget); i++)
         {
-            try { Iterate(); Iterations++; }
+            using var timing = _metrics?.Measure("agent.mcts_iteration") ?? default;
+            control.Check();
+            try { Iterate(control); Iterations++; Stats.Add(_it); }
             // A simulated game the engine refused to play on is a bug somewhere (it is the real rules, played from a sampled position): it is counted and shown in the report, not hidden,
             // and the search carries on with the other iterations.
             catch (Exception e) when (e is RuleViolation or EngineFault or InvalidOperationException) { Failed++; }
@@ -95,20 +104,27 @@ internal sealed class MctsSearch
         return game.State.PendingChoice == null ? all : all.OfType<SubmitChoiceAction>().Cast<PlayerAction>().ToList();
     }
 
-    private void Iterate()
+    private void Iterate(SearchControl control)
     {
+        _it = default;                                         // what this iteration does is counted below; it is added to the totals only when it finishes
+        control.Check();
+        long t0 = Stopwatch.GetTimestamp();
         var game = _origin.ForkWith(null, new Rng(_rng.IntRange(int.MaxValue))); // its own dice, so every playout rolls differently
+        long t1 = Stopwatch.GetTimestamp();
+        _it.ForkTicks = t1 - t0;
         game.VerifyInvariants = _options.VerifyInvariants;
         var path = new List<Edge>();
         (ulong From, string Action)? arrivedBy = null;
         for (int depth = 0; depth < MaxTreeDepth && game.State.Status == GameStatus.InProgress; depth++)
         {
+            control.Check();
             var key = depth == 0 ? _rootKey : StateFingerprint.Of(game.State);
             if (!_table.TryGetValue(key, out var position)) _table[key] = position = new Position();
             if (arrivedBy is { } via && position.Via.Add(via) && position.Via.Count > 1) Merges++;
             var who = Actor(game.State);
             var legal = Legal(game, who);
-            if (legal.Count == 0) break;
+            if (legal.Count == 0) { _it.TerminalInTree = true; break; }
+            _it.BranchingSum += legal.Count; _it.BranchingCount++;
             var keyed = legal.Select(a => (Action: a, Key: Key(a))).ToList();
             var fresh = keyed.Where(k => !position.Edges.ContainsKey(k.Key)).ToList();
             if (fresh.Count > 0)
@@ -118,6 +134,7 @@ internal sealed class MctsSearch
                 position.Edges[pick.Key] = edge;
                 Play(game, pick.Action);
                 path.Add(edge);
+                _it.Expanded = true; _it.ExpandDepth = depth;
                 break; // expanded: from here the game is played out, not searched
             }
             // every legal action has been tried from this position: take the one with the best upper confidence bound
@@ -134,7 +151,13 @@ internal sealed class MctsSearch
             path.Add(best);
             arrivedBy = (key, best.Key);
         }
-        double result = Rollout(game);                       // for the root player
+        if (!_it.Expanded && game.State.Status != GameStatus.InProgress) _it.TerminalInTree = true;
+        _it.TreeDepth = path.Count;
+        long t2 = Stopwatch.GetTimestamp();
+        _it.TreeTicks = t2 - t1;
+        double result = Rollout(game, control);              // for the root player
+        control.Check();
+        _it.Result = result;
         foreach (var e in path)
         {
             e.Visits++;
@@ -149,19 +172,27 @@ internal sealed class MctsSearch
     }
 
     /// <summary>Plays the game on from the edge of the tree (up to <see cref="MctsOptions.RolloutDepth"/> decisions) and returns how it stands for the root player.</summary>
-    private double Rollout(RulesEngine game)
+    private double Rollout(RulesEngine game, SearchControl control)
     {
+        long t0 = Stopwatch.GetTimestamp();
         for (int step = 0; step < _options.RolloutDepth && game.State.Status == GameStatus.InProgress; step++)
         {
+            control.Check();
             var who = Actor(game.State);
             var legal = Legal(game, who);
             if (legal.Count == 0) break;
+            _it.RolloutSteps++; _it.RolloutBranchingSum += legal.Count; _it.RolloutBranchingCount++;
             PlayerAction action;
             if (_heuristics == null) action = legal[_rng.IntRange(legal.Count)];
             else if (game.State.PendingChoice != null) action = legal[_rng.IntRange(legal.Count)];
             else action = _heuristics[who].DecideAction(game.ViewFor(who), legal) ?? new EndTurnAction(who);
             Play(game, action);
         }
-        return MctsEvaluation.Of(game.State, _root, _db, _options.PointsToWin);
+        long t1 = Stopwatch.GetTimestamp();
+        _it.RolloutTicks = t1 - t0;
+        _it.RolloutCutoff = game.State.Status == GameStatus.InProgress;
+        double value = MctsEvaluation.Of(game.State, _root, _db, _options.PointsToWin);
+        _it.EvalTicks = Stopwatch.GetTimestamp() - t1;
+        return value;
     }
 }

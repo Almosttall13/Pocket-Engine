@@ -1,0 +1,40 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-090",
+      "name": "Nemona",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "outgoing",
+            "binding": "team",
+            "target": {
+              "type": "self"
+            },
+            "amount": 80,
+            "duration": "thisTurn",
+            "appliesWhen": [
+              {
+                "subject": "self",
+                "check": "name",
+                "value": [
+                  "Pawmot"
+                ]
+              },
+              {
+                "subject": "activeOpponent",
+                "check": "isEx"
+              }
+            ]
+          }
+        ],
+        "text": "During this turn, attacks used by your Pawmot do +80 damage to your opponent's Active Pokémon ex."
+      }
+    }
+  ]
+}
