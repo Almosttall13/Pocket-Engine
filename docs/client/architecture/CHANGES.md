@@ -1,5 +1,10 @@
 # Client Architecture Changes
 
+## 2026-11-21 — Ubuntu CI simulation fixture path repair
+
+- Fixed `SimulationRunTests` reconstructing a deck filename from its logical `DeckId`. The Charizard deck ID is `Charizard-Fuecoco-ex`, while its file is `charizard-fuecoco-ex.json`; Windows accepted that case mismatch and Ubuntu did not. Retain the exact sorted source paths used to load the fixture catalog and reload the mutation copy from its corresponding path. IDs, deck content, manifest identity checks and shared-fixture isolation remain unchanged.
+- Searched for other filename reconstruction from loaded deck IDs; no additional occurrences were found. All 15 simulation-run checks passed locally on Windows. Ubuntu CI must rerun to confirm the Linux fix; P1a's exit status remains Started pending that result. No full-suite or Linux pass is claimed for this repair.
+
 ## 2026-11-21 — Local artifact cleanup before PR preparation
 
 - Removed 6,606 manifest-verified generated files (994.59 MiB): duplicate runtime/app/data payloads and launchers from five P0 build/validation extractions. Preserved package manifests, all validation/result evidence, and all three original ZIPs with unchanged SHA256 values. Extraction folders are now metadata/evidence snapshots; extract a retained ZIP to run a package again.
