@@ -1,0 +1,44 @@
+{
+  "setId": "B3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B3-151",
+      "name": "Cheren",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "incoming",
+            "binding": "team",
+            "target": {
+              "type": "self"
+            },
+            "amount": -100,
+            "duration": "opponentNextTurn",
+            "appliesWhen": [
+              {
+                "subject": "self",
+                "check": "name",
+                "value": [
+                  "Watchog",
+                  "Stoutland"
+                ]
+              },
+              {
+                "subject": "activeOpponent",
+                "check": "isEx"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "During your opponent's next turn, all of your Watchog and Stoutland take −100 damage from attacks from your opponent's Pokémon ex.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

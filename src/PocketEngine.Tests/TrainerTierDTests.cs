@@ -3,6 +3,7 @@ using PocketEngine.Actions;
 using PocketEngine.Engine;
 using PocketEngine.Events;
 using PocketEngine.Model;
+using PocketEngine.Targeting;
 using static PocketEngine.Tests.ReviewedCardTests;
 using static PocketEngine.Tests.TestRunner;
 
@@ -19,12 +20,21 @@ public static class TrainerTierDTests
         Pokemon = new PokemonDefinition { Hp = hp, Stage = PokemonStage.Basic, Types = new() { type }, Attacks = new(), RetreatCost = 0, Weakness = weakness },
     };
 
+    /// <summary>A Pokemon with one free attack `hit`: `damage` to the opponent's Active, or (`bench`) to their one Benched Pokemon.</summary>
+    private static CardDefinition Hitter(string name, int damage, bool bench = false)
+    {
+        var def = Mon(name, "colorless", 200);
+        var target = bench ? new EffectTarget { Spec = TargetSpecs.BenchChoice("opponent", SelectionModes.Controller, "Choose a Benched Pokemon") } : EffectTarget.OfKeyword("activeOpponent");
+        def.Pokemon!.Attacks.Add(new AttackDefinition { Id = "hit", Name = LocalizedText.FromPlainString("Hit"), Cost = new(), Damage = bench ? null : damage, Effects = bench ? new() { new EffectData { Type = "Damage", Amount = NumberOrKeyword.OfNumber(damage), Target = target } } : new() });
+        return def;
+    }
+
     private static World Ready(Action<World> setup, params CardDefinition[] extra)
     {
         var w = new World(db =>
         {
             LoadRealCards(db);
-            foreach (var m in new[] { Mon("Dummy", "colorless", 1000), Mon("Large", "colorless", 100), Mon("Palossand", "psychic", 120), Mon("Mimikyu", "psychic", 70), Mon("Fragile", "colorless", 100, "psychic"), Mon("Brawler", "fighting", 100), Mon("Mystic", "psychic", 100), Mon("Tag1", "colorless", 100), Mon("Tag2", "colorless", 100), Mon("Tag3", "colorless", 100) }.Concat(extra)) db.Add(m);
+            foreach (var m in new[] { Mon("Dummy", "colorless", 1000), Mon("Large", "colorless", 100), Mon("Palossand", "psychic", 120), Mon("Mimikyu", "psychic", 70), Mon("Fragile", "colorless", 100, "psychic"), Mon("Brawler", "fighting", 100), Mon("Mystic", "psychic", 100), Mon("Tag1", "colorless", 100), Mon("Tag2", "colorless", 100), Mon("Tag3", "colorless", 100), Mon("Watchog", "colorless", 200), Hitter("Striker ex", 150), Hitter("Weak ex", 50), Hitter("Mid ex", 120), Mon("Sturdy", "colorless", 300), Hitter("Striker", 150), Hitter("Sniper ex", 150, bench: true) }.Concat(extra)) db.Add(m);
         });
         setup(w);
         for (int i = 0; i < 4; i++) { Real(w, "p1", "t:Dummy", "deck"); Real(w, "p2", "t:Dummy", "deck"); }
@@ -39,6 +49,7 @@ public static class TrainerTierDTests
         return card;
     }
 
+    private const string Cheren = "B3:B3-151", Stoutland = "A3a:A3a-056";
     private const string Hiker = "A4:A4-161", Morty = "A4a:A4a-071";
 
     /// <summary>Cards in the deck in this order (index 0 is the top), after clearing it; the four Dummy cards the world adds come below them.</summary>
@@ -225,6 +236,49 @@ public static class TrainerTierDTests
             Check.Throws<InvalidDataException>(() => Load("\"count\": 0"));
             Check.Throws<InvalidDataException>(() => Load("\"target\": \"activeOpponent\", \"count\": 2"));
             Check.Throws<InvalidDataException>(() => Load("\"target\": { \"query\": { \"entity\": \"pokemon\", \"zone\": { \"location\": \"bench\" }, \"owner\": \"opponent\" }, \"selection\": { \"cardinality\": { \"mode\": \"exactly\", \"value\": 1 } } }, \"count\": 2"));
+        });
+
+        // ---- G20 Cheren: "During your opponent's next turn, all of your Watchog and Stoutland take -100 damage from attacks from your opponent's Pokemon ex."
+        foreach (var (defender, key, attacker, taken, why) in new[]
+        {
+            ("Watchog", "t:Watchog", "t:Striker ex", 50, "an ex's 150-damage attack: 100 less"),
+            ("Stoutland", Stoutland, "t:Mid ex", 20, "Stoutland too: 120 - 100"),
+            ("Watchog", "t:Watchog", "t:Striker", 150, "an attacker that is not an ex: no reduction"),
+            ("Sturdy", "t:Sturdy", "t:Striker ex", 150, "a Pokemon that is neither Watchog nor Stoutland: no reduction"),
+        })
+            yield return ($"Cheren: a {defender} hit by {attacker.Replace("t:", "")} takes {taken} ({why})", () =>
+            {
+                CardInstance mine = null!;
+                var w = Ready(w => { mine = Real(w, "p1", key, "active"); Real(w, "p2", attacker, "active", "colorless"); }); // an Energy: the real Stoutland's Guard Dog Visage makes the opponent's attacks cost 1 more
+                Play(w, "p1", Cheren); w.Engine.Act(new EndTurnAction("p1")); w.Engine.Act(new AttackAction("p2", "hit"));
+                Check.Eq(taken, mine.Damage);
+            });
+        yield return ("Cheren: damage never goes below 0 (an ex's 50-damage attack on a Watchog does nothing)", () =>
+        {
+            CardInstance mine = null!;
+            var w = Ready(w => { mine = Real(w, "p1", "t:Watchog", "active"); Real(w, "p2", "t:Weak ex", "active"); });
+            Play(w, "p1", Cheren); w.Engine.Act(new EndTurnAction("p1")); w.Engine.Act(new AttackAction("p2", "hit")); Check.Eq(0, mine.Damage);
+        });
+        yield return ("Cheren: a Benched Watchog is protected too (an ex's attack that hits the Bench)", () =>
+        {
+            CardInstance bench = null!;
+            var w = Ready(w => { Real(w, "p1", "t:Large", "active"); bench = Real(w, "p1", "t:Watchog", "bench"); Real(w, "p2", "t:Sniper ex", "active"); });
+            Play(w, "p1", Cheren); w.Engine.Act(new EndTurnAction("p1")); w.Engine.Act(new AttackAction("p2", "hit"));
+            Check.Eq(50, bench.Damage, "150 - 100");
+        });
+        yield return ("Cheren: the reduction is about the Pokemon that ATTACKS - an ex on the opponent's Bench does not count", () =>
+        {
+            CardInstance mine = null!;
+            var w = Ready(w => { mine = Real(w, "p1", "t:Watchog", "active"); Real(w, "p2", "t:Striker", "active"); Real(w, "p2", "t:Striker ex", "bench"); });
+            Play(w, "p1", Cheren); w.Engine.Act(new EndTurnAction("p1")); w.Engine.Act(new AttackAction("p2", "hit"));
+            Check.Eq(150, mine.Damage);
+        });
+        yield return ("Cheren: only the opponent's NEXT turn - the turn after that the reduction is gone", () =>
+        {
+            CardInstance mine = null!;
+            var w = Ready(w => { mine = Real(w, "p1", "t:Watchog", "active"); Real(w, "p2", "t:Striker ex", "active"); });
+            Play(w, "p1", Cheren); w.Engine.Act(new EndTurnAction("p1")); w.Engine.Act(new EndTurnAction("p2")); w.Engine.Act(new EndTurnAction("p1")); w.Engine.Act(new AttackAction("p2", "hit"));
+            Check.Eq(150, mine.Damage);
         });
     }
 }

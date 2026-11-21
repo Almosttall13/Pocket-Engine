@@ -9513,6 +9513,14 @@
       "subtype": "Supporter",
       "card_text": "Put a random Stadium card from your deck into your hand."
     },
+    "b3-151": {
+      "id": "b3-151",
+      "name": "Cheren",
+      "set_code": "b3",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "During your opponent's next turn, all of your Watchog and Stoutland take −100 damage from attacks from your opponent's Pokémon ex."
+    },
     "b3-152": {
       "id": "b3-152",
       "name": "Parasol Lady",
