@@ -45,7 +45,7 @@ internal sealed class MatchCues : UserControl
                 MatchCueKind.Energy or MatchCueKind.Point => Color.FromArgb(226, 243, 219),
                 _ => Color.FromArgb(245, 236, 210),
             };
-            ShowCue(transition == null ? cue.Text : $"{transition}  •  {cue.Text}", color, cue.Status);
+            ShowCue(transition == null ? cue.Text : $"{transition}  •  {cue.Text}", color, cue.Status?.ToString());
         }
         else if (transition != null) ShowCue(transition, Color.FromArgb(220, 235, 246));
     }

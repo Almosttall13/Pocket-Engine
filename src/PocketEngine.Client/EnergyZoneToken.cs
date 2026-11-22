@@ -19,7 +19,7 @@ internal sealed class EnergyZoneToken : Button
     public Action<BattlefieldDrag>? DragEnded { get; set; }
     public BattlefieldDrag? ReadDrag(IDataObject? data) => _dragSource.Read(data);
 
-    public void ShowEnergy(string? energy, bool available, bool armed)
+    public void ShowEnergy(EnergyType? energy, bool available, bool armed)
     {
         string text = energy == null ? "Energy Zone: —" : armed ? $"✓ {energy} Energy selected" : $"● {energy} Energy";
         if (Text != text) Text = text;
@@ -27,7 +27,7 @@ internal sealed class EnergyZoneToken : Button
         AccessibleDescription = armed ? "Selected. Choose a highlighted Pokémon."
             : available ? "Click to choose a Pokémon or drag the Energy onto one." : "Energy attachment unavailable.";
         UseVisualStyleBackColor = SystemInformation.HighContrast || energy == null || !available;
-        BackColor = UseVisualStyleBackColor ? SystemColors.Control : BoardSymbols.EnergyColor(energy!);
+        BackColor = UseVisualStyleBackColor ? SystemColors.Control : BoardSymbols.EnergyColor(energy!.Value);
         ForeColor = UseVisualStyleBackColor ? SystemColors.ControlText : Color.White;
         Enabled = available;
         Visible = energy != null;

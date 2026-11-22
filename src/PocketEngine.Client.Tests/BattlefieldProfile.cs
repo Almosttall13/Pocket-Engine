@@ -401,7 +401,7 @@ internal static partial class MatchWindowChecks
         var sample = hand.Items.Cast<CardRow>().Select(row => row.Card!).ToArray();
         var slots = new PokemonSlotPresentation[] { new(1, sample[1]), new(2, sample[2]), new(3, sample[3]) };
         var crowded = new PlayerBoardPresentation("Player 1", 0, handSize, 10, true, false, new(null, sample[0]),
-            [.. slots], new("Water", [], []), [], []);
+            [.. slots], new(PocketEngine.Presentation.EnergyType.Water, [], []), [], []);
         var timings = new List<double>();
         Find<CheckBox>(form, "ShowInspector").Checked = true;
         using (profile.Measure("large hand and repeated board refresh"))

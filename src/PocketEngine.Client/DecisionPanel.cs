@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using PocketEngine.App.Presentation;
-using PocketEngine.Model;
 
 namespace PocketEngine.Client;
 
@@ -130,7 +129,7 @@ internal sealed class DecisionPanel : UserControl
         _submit.Text = placement != null ? "&Submit placement" : _choiceEditor != null ? "&Submit answer" : "&Submit action";
         _prompt.Text = faulted ? "Match stopped"
             : update == null ? ""
-            : update.Turn.Status == GameStatus.Finished ? "Match finished"
+            : update.Turn.Status == MatchStatusView.Finished ? "Match finished"
             : placement != null ? $"{request!.Prompt} Drag Basics onto your board, then submit."
             : request?.Choice != null ? request.Prompt
             : request?.Prompt ?? "Opponent is playing…";

@@ -2,6 +2,7 @@ using System.Text.Json;
 using PocketEngine.Actions;
 using PocketEngine.Ai.Mcts;
 using PocketEngine.Engine;
+using PocketEngine.App.Presentation;
 
 namespace PocketEngine.App;
 
@@ -20,13 +21,13 @@ public sealed record LocalMatchFile(int Version, SeatController[] Controllers, M
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("version", out var value)
                 || value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out int version))
-                throw new InvalidDataException("The local match file has no valid format version.");
+                throw MessageErrors.Invalid(MessageRef.Create("file.version.missing"));
             CheckVersion(version);
             return root.Deserialize<LocalMatchFile>(ActionJson.Options)!;
         }
         catch (JsonException ex)
         {
-            throw new InvalidDataException("The local match file contains invalid JSON or fields. " + ex.Message, ex);
+            throw MessageErrors.Invalid(MessageRef.Create("file.json", new TextArgument("error", ex.Message)), ex);
         }
     }
 
@@ -51,22 +52,22 @@ public sealed record LocalMatchFile(int Version, SeatController[] Controllers, M
     {
         CheckVersion(Version);
         if (Controllers is not { Length: 2 } || Controllers.Any(controller => !Enum.IsDefined(controller)))
-            throw new InvalidDataException("A local match needs two valid seat controllers.");
-        if (string.IsNullOrWhiteSpace(RecordingJson)) throw new InvalidDataException("The match file is missing its recording.");
+            throw MessageErrors.Invalid(MessageRef.Create("file.seats"));
+        if (string.IsNullOrWhiteSpace(RecordingJson)) throw MessageErrors.Invalid(MessageRef.Create("file.recording.missing"));
         try { SearchOptions?.Validate(); }
         catch (ArgumentOutOfRangeException ex)
         {
-            throw new InvalidDataException($"The local match has an invalid search setting ({ex.ParamName}).", ex);
+            throw MessageErrors.Invalid(MessageRef.Create("file.search", new TextArgument("setting", ex.ParamName ?? "")), ex);
         }
         var recording = RecordedGame.FromJson(RecordingJson);
         if (recording.Players is not { Count: 2 } || recording.InitialSave != null || recording.Rules != DeckRules.Standard)
-            throw new InvalidDataException("A local match must be recorded from the opening of a standard two-player game.");
+            throw MessageErrors.Invalid(MessageRef.Create("file.opening"));
         return recording;
     }
 
     private static void CheckVersion(int version)
     {
         if (version != CurrentVersion)
-            throw new InvalidDataException($"Unsupported local match format version {version}. This client reads version {CurrentVersion}.");
+            throw MessageErrors.Invalid(MessageRef.Create("file.version.unsupported", new NumberArgument("version", version), new NumberArgument("current", CurrentVersion)));
     }
 }

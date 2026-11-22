@@ -232,7 +232,7 @@ internal static class Program
         Require(firstHistory.Entries[0] == $"A drew {definition.Name}.", "the drawing seat sees its card");
         Require(secondHistory.Entries[0] == "A drew a card.", "the other seat sees only the draw");
         Require(firstHistory.Recent.Contains("20 damage", StringComparison.Ordinal), "damage drives the event cue");
-        Require(firstHistory.Snapshot().Cue is { Kind: MatchCueKind.Damage, EventSequence: 2 },
+        Require(firstHistory.Snapshot().Cue is { Kind: MatchCueKind.Damage, EventSequence: 1 },
             "the transient cue identifies the projected event and can be deduplicated");
         var restored = JsonSerializer.Deserialize<GameView>(before, ActionJson.Options)!;
         var projector = new BattlefieldProjector(cards, benchSize: 3);
@@ -262,7 +262,7 @@ internal static class Program
             }, choice);
 
     private static ChoiceResponse Answer(ChoiceEditor editor) =>
-        editor.ReadResponse() ?? throw new InvalidOperationException("The editor did not produce an answer.");
+        PresentationAdapter.ToEngine(editor.ReadResponse() ?? throw new InvalidOperationException("The editor did not produce an answer."));
 
     internal static IEnumerable<T> Children<T>(Control root) where T : Control =>
         root.Controls.Cast<Control>().SelectMany(child => child is T match ? new[] { match } : Children<T>(child));

@@ -39,8 +39,8 @@ Success: a full match is playable by keyboard and mouse; the client constructs n
 | Phase | Status |
 |---|---|
 | P0 | Done |
-| P1a | Started |
-| P1b | Not started |
+| P1a | Done |
+| P1b | Started |
 | P2a | Not started |
 | P2b | Not started |
 | P3 | Not started |
@@ -105,6 +105,7 @@ Allowed values: Not started, Started, Done. A `[next Pn]` requirement becomes ma
 - Declare the per-`ChoiceKind`/`DecisionKind` treatment table in App with portable enum-coverage tests (OFR-13). Existing renderers stay in place; dedicated UX improvements remain in Phase 5.
 - **Progress (2026-11-21):** controller and portable detach helper relocated into App, with the mechanical relocation separately verified before context changes. Public commands dispatch through a captured serialized owner context; state writes/events verify affinity. Intents were already in App, while full view-local selection/draft extraction remains P3. The scripted portable host covers offered intents, choices, publication, completion, save/resume/replay; additional checks cover delayed worker completion, busy rejection, close/drain, command faults, invalid contexts and exact enum treatments. Zero-warning Release builds, all 2,248 portable tests, the final Windows workflow suite and nine close-spike observations passed. Two existing save/replay fixtures were pinned to the established deck pool after newly added decks invalidated their checkpoint/completion assumptions; assertions were retained/strengthened, and no deck or engine content changed. The existing Ubuntu CI job includes the portable host tests. User explicitly chose to leave Linux execution pending there; P1a remains Started until that sole remaining exit check is observed. Local logs/snapshots are under `TestResults/phase1a/`.
 - **Exit:** every existing Windows workflow still passes; the portable host test runs on Linux.
+- **Completed (2026-11-21):** [PR #10](https://github.com/Almosttall13/Pocket-Engine/pull/10) merged as `b2da98c9c731debe24fb0cd8d37034de5226e671`. [CI run #60](https://github.com/Almosttall13/Pocket-Engine/actions/runs/44931669818) passed on Ubuntu and Windows for head `84d0d9e35676c59f289d30091b94991053c011c5`. Ubuntu logs explicitly show all seven APP-6/APP-8/OFR-13 host checks passing, 2,431 portable passes, zero failures, and the 1,000-game invariant sweep. Windows client integration also passed. The deferred Linux exit check is satisfied; P1a is Done. P1b and later phases remain Not started; existing adoption-exception deadlines are unchanged.
 - **Coverage required at exit:** APP-6, APP-8, OFR-13
 
 ### Phase 1b — Presentation assembly and typed values (medium)
@@ -112,6 +113,7 @@ Allowed values: Not started, Started, Done. A `[next Pn]` requirement becomes ma
 - Create `PocketEngine.Presentation`; move DTOs and intents; add the project-reference check and the shrinking-allow-list source check (APP-1 to APP-4).
 - Typed semantic values replace strings (PRS-7, PRS-8); `ActionRole` replaces the boolean flags.
 - L0 text: `MessageRef` and one English resolver in App for app-authored strings (PRS-9, PRS-12). Culture is an explicit input.
+- **Progress (2026-11-21):** DTOs, intents, semantic enums, allocation metadata and `ChoiceAnswer` now live in the .NET-only `PocketEngine.Presentation` assembly. App explicitly maps engine values/responses; Client uses `ActionRole` and presentation-owned choice metadata. App narration, descriptions, action labels and controller messages use typed `MessageRef` arguments and one English resolver with explicit culture. History exposes `PresentedEvent` using the engine's zero-based event sequence and the local publication revision; P2a session identity/token work is not included. Six portable checks cover the assembly/API boundary, shrinking namespace allow-list, response fidelity, templates, culture independence and redacted event identity. Release solution/native-test builds pass without warnings/errors. Final verification: all 2,437 portable tests passed with zero failures, including the six new boundary/message checks; the complete Windows choice/lifecycle/match/save/resume/replay workflows passed. Hosted CI is still required for exit. Catalogs, language selection and translated content remain P4/content work. Evidence: `TestResults/phase1b/`. Adoption-exception dates are unchanged.
 - **Exit:** APP-1 to APP-3 pass in CI; the allow-list of Client files using engine namespaces has not grown.
 - **Coverage required at exit:** APP-2, PRS-1, PRS-7, PRS-8, PRS-9, PRS-12
 
