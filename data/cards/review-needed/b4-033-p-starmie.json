@@ -1,0 +1,42 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-033",
+      "name": "Starmie",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Staryu",
+        "hp": 90,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "swift",
+            "name": {
+              "en": "Swift",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {
+              "en": "This attack's damage isn't affected by Weakness or by any effects on your opponent's Active Pokémon.",
+              "es": ""
+            },
+            "ignoresOpposingEffects": true
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

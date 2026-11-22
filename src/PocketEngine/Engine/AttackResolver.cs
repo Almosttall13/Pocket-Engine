@@ -104,7 +104,10 @@ internal sealed class AttackResolver
         // Active" later) so a mid-attack switch can't retarget it - same "instance, not slot" idiom
         // DamageModifier's `binding: instance` uses.
         var defenderMon = defenderDef.InPlayPokemon!;
-        bool weak = defenderMon.Weakness != null && attackerDef.InPlayPokemon!.Types.Contains(defenderMon.Weakness);
+        // "isn't affected by Weakness" (Hitmonchan ex, Ledian line) and "this Pokemon has no Weakness" (Steelix, a denial tag on the defender) both leave no bonus to apply.
+        bool weak = defenderMon.Weakness != null && attackerDef.InPlayPokemon!.Types.Contains(defenderMon.Weakness)
+            && !attack.IgnoresWeakness && !attack.IgnoresOpposingEffects
+            && !Denials.Check(new ResolutionContext { State = State, CardDB = _cardDB, Events = _events, Rng = _rng, Engine = _host, ActingPlayerId = action.PlayerId, SourceInstanceId = player.Active.InstanceId }, DenialKinds.Weakness, opponent.Active).Blocked;
         var weaknessBonus = weak ? new WeaknessBonus { TargetInstanceId = opponent.Active.InstanceId, Amount = _ruleset.Weakness.DefaultValue } : null;
 
         var ctx = new ResolutionContext

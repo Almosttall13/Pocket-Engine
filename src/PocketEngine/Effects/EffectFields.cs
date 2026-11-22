@@ -53,6 +53,7 @@ public static class EffectFields
         ["ReturnPokemon"] = new[] { "target", "destination" },
         ["KnockOut"] = new[] { "target" },
         ["StatusDamageModifier"] = new[] { "amount", "binding", "status" },
+        ["WeaknessMultiplier"] = new[] { "amount", "binding" },
         ["MoveDamage"] = new[] { "target", "destination" },
         ["AttachTool"] = new[] { "target" },
         ["ChangeEnergyType"] = new[] { "target" },

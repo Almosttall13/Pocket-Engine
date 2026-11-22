@@ -237,6 +237,19 @@ internal static class BuiltInPrimitives
         };
         yield return new EffectPrimitive
         {
+            Type = "WeaknessMultiplier", Produces = ResultKinds.None,
+            // Read live when an attack is declared and its Weakness is applied; there is nothing to "run" (Bounded Field). A Stadium effect: its `condition` is about the ATTACKER.
+            Execute = (_, e) => throw new InvalidOperationException("WeaknessMultiplier is passive-only and is never executed"),
+            PassiveOnly = true,
+            PassiveChannel = _ => ModifierChannel.WeaknessMultiplier,
+            Validate = (e, path, errors) =>
+            {
+                if (e.Amount?.Number is not { } n || n < 2 || n != Math.Floor(n)) errors.Add($"{path}: WeaknessMultiplier needs a whole-number `amount` of at least 2 (2 for Bounded Field)");
+                if (e.Binding is { } _b && _b != Binding.Global) errors.Add($"{path}: WeaknessMultiplier is a Stadium effect; `binding` must be 'global' or omitted");
+            },
+        };
+        yield return new EffectPrimitive
+        {
             Type = "Reaction", Produces = ResultKinds.Targets, IsReaction = true,
             Execute = StandingEffects.Reaction,
             MayPause = true,
