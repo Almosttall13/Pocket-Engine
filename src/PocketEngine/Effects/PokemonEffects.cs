@@ -92,6 +92,8 @@ internal static class PokemonEffects
     /// "Choose 1 of your Pokemon that has damage on it, and move all of its damage to this Pokemon" (Dusknoir's Shadow Void). `target` is the Pokemon the damage comes from (a chosen one,
     /// normally with a `damage > 0` filter and `isSource` negated); `destination` is the one that receives it (default "self" - the Pokemon using the ability). The damage is moved, not
     /// dealt: no weakness, no modifiers, no reaction, and it is not "damage from an attack". Receiving it can Knock the destination Out.
+    /// `amount` (a plain number, Acerola: "move 40 of its damage") limits what moves: the lesser of `amount` and the damage the source holds, so a Pokemon with 30 damage moves 30 and keeps none.
+    /// Without `amount` all of it moves (Dusknoir).
     /// </summary>
     public static EffectResult MoveDamage(ResolutionContext ctx, EffectData effect)
     {
@@ -104,8 +106,8 @@ internal static class PokemonEffects
         var destination = to.Instance;
         if (source == null || destination == null || source.InstanceId == destination.InstanceId || source.Damage <= 0) return EffectResult.None;
 
-        int moved = source.Damage;
-        source.Damage = 0;
+        int moved = effect.Amount?.Number is { } limit ? Math.Min((int)limit, source.Damage) : source.Damage;
+        source.Damage -= moved;
         destination.Damage += moved;
         ctx.Events.Emit(new DamageMoved(PlayerId: source.OwnerId, FromInstanceId: source.InstanceId, ToInstanceId: destination.InstanceId, Amount: moved));
         ctx.Engine.RecheckKnockout(destination.OwnerId, destination.InstanceId);

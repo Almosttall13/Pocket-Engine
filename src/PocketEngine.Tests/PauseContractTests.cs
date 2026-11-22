@@ -111,6 +111,8 @@ public static class PauseContractTests
             (w, _) => { for (int i = 0; i < 4; i++) w.Put("p1", "Fire", "deck"); }),
         S("ArrangeDeckTop", "an ordering", (_, _) => new[] { E("ArrangeDeckTop", count: 3) },
             (w, _) => { for (int i = 0; i < 4; i++) w.Put("p1", "Fire", "deck"); }),
+        S("ArrangeDeckTop", "an ordering of the OPPONENT's deck (Morty)", (_, _) => new[] { Raw("ArrangeDeckTop", new EffectData { Type = "ArrangeDeckTop", Count = 3, Target = "allOpponent" }) },
+            (w, _) => { for (int i = 0; i < 4; i++) w.Put("p2", "Fire", "deck"); }),
         S("KnockOut", "a chosen opposing Benched Pokemon is Knocked Out", (_, _) => new[] { Raw("KnockOut", new EffectData { Type = "KnockOut", Target = new EffectTarget { Spec = TargetSpecs.BenchChoice("opponent", SelectionModes.Controller, "Choose a Benched Pokemon") } }) }),
         S("ReturnPokemon", "a chosen Pokemon goes back to the hand", (_, _) => new[] { Raw("ReturnPokemon", new EffectData { Type = "ReturnPokemon", Target = new EffectTarget { Spec = TargetSpecs.BenchChoice("self", SelectionModes.Controller, "Choose a Benched Pokemon") }, Destination = "hand" }) }),
         S("ReturnPokemon", "a chosen opposing Pokemon is shuffled into the deck", (_, _) => new[] { Raw("ReturnPokemon", new EffectData { Type = "ReturnPokemon", Target = new EffectTarget { Spec = TargetSpecs.BenchChoice("opponent", SelectionModes.Controller, "Choose a Benched Pokemon") }, Destination = "deck" }) },

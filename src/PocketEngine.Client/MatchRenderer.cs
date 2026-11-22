@@ -1,5 +1,4 @@
 using PocketEngine.App.Presentation;
-using PocketEngine.Model;
 
 namespace PocketEngine.Client;
 
@@ -14,23 +13,23 @@ internal static class MatchRenderer
 {
     public static string Turn(BattlefieldPresentation match, long seed) => $"Viewing {match.ViewerId}  •  " + (match.Turn.Status switch
     {
-        GameStatus.Setup => $"Opening placement  •  First turn: {match.Turn.FirstPlayerId}  •  Seed {seed}",
-        GameStatus.Finished => $"{(match.Result!.IsDraw ? "Draw" : $"{match.Result.WinnerId} wins")}  •  {match.Result.Reason}  •  Turn {match.Turn.Number}  •  Seed {seed}",
+        MatchStatusView.Setup => $"Opening placement  •  First turn: {match.Turn.FirstPlayerId}  •  Seed {seed}",
+        MatchStatusView.Finished => $"{(match.Result!.IsDraw ? "Draw" : $"{match.Result.WinnerId} wins")}  •  {match.Result.Reason}  •  Turn {match.Turn.Number}  •  Seed {seed}",
         _ => $"Turn {match.Turn.Number}  •  {match.Turn.ActivePlayerId}  •  {match.Turn.Phase}  •  Seed {seed}",
     });
 
-    public static string TurnTitle(TurnPresentation turn) => turn.Status == GameStatus.Setup
+    public static string TurnTitle(TurnPresentation turn) => turn.Status == MatchStatusView.Setup
         ? "Opening placement"
         : $"Turn {turn.Number} · {turn.ActivePlayerId} · {turn.Phase}";
 
     public static string Result(ResultPresentation result) =>
         (result.IsDraw ? "Draw" : $"{result.WinnerId} wins") + " · " + (result.Reason switch
         {
-            nameof(WinReason.Points) => "Points goal reached",
-            nameof(WinReason.NoPokemonToPromote) => "No Pokémon available to promote",
-            nameof(WinReason.DeckEmpty) => "Deck empty",
-            nameof(WinReason.TurnLimit) => "Turn limit reached",
-            _ => result.Reason ?? "Match complete",
+            WinReason.Points => "Points goal reached",
+            WinReason.NoPokemonToPromote => "No Pokémon available to promote",
+            WinReason.DeckEmpty => "Deck empty",
+            WinReason.TurnLimit => "Turn limit reached",
+            _ => result.Reason?.ToString() ?? "Match complete",
         });
 
     public static CardRow[] Hand(HandPresentation hand) => hand.Cards.Select(card => new CardRow(card.Name, card)).ToArray();
@@ -41,7 +40,7 @@ internal static class MatchRenderer
         {
             new($"{player.PlayerId}  •  {player.Points} points"),
             new($"Hand {player.HandCount}  •  Deck {player.DeckCount}"),
-            new($"Energy Zone: {player.EnergyZone.Next ?? "—"}  •  Queue: {Join(player.EnergyZone.Queue)}"),
+            new($"Energy Zone: {player.EnergyZone.Next?.ToString() ?? "—"}  •  Queue: {Join(player.EnergyZone.Queue)}"),
         };
         foreach (string effect in player.StandingEffects) rows.Add(new CardRow(effect));
         if (player.OpeningHidden)
@@ -74,7 +73,7 @@ internal static class MatchRenderer
         }
     }
 
-    public static string Join(IEnumerable<string> items)
+    public static string Join<T>(IEnumerable<T> items)
     {
         string result = string.Join(", ", items);
         return result.Length == 0 ? "—" : result;

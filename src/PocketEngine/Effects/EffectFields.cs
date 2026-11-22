@@ -45,7 +45,7 @@ public static class EffectFields
         ["CopyAttack"] = new[] { "copyFrom", "onUnpayable", "requireCost" },
         ["CopySupporter"] = new[] { "source" },
         ["PutOnBench"] = new[] { "target" },
-        ["ArrangeDeckTop"] = new[] { "count" },
+        ["ArrangeDeckTop"] = new[] { "count", "per", "target" },
         ["Devolve"] = new[] { "target" },
         ["RevealHand"] = new[] { "target", "filter", "public" },
         ["RevealDeck"] = new[] { "target", "filter", "public" },
@@ -55,6 +55,7 @@ public static class EffectFields
         ["StatusDamageModifier"] = new[] { "amount", "binding", "status" },
         ["WeaknessMultiplier"] = new[] { "amount", "binding" },
         ["MoveDamage"] = new[] { "target", "destination" },
+        ["MoveDamage"] = new[] { "target", "destination", "amount" },
         ["AttachTool"] = new[] { "target" },
         ["ChangeEnergyType"] = new[] { "target" },
         // Added in Milestone 3 (plan step 3.1): the primitives that produce or read results and are most often composed. Each row is what the code reads plus what real card data sets.

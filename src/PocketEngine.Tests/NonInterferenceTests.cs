@@ -26,6 +26,7 @@ public static class NonInterferenceTests
         ["event seen by the actor: DeckRevealed"] = "the point of Looker: both players are shown which Supporters are in the opponent's deck",
         ["event seen by the actor: TargetsSelected"] = "Alolan Meowth's Meddle: the random Tool card taken from the opponent's hand is discarded face up, so which card it was (or that there was none) is shown to the actor. The view after the action is not excused separately: an explained event skips that check, so the discard pile shown is covered by this entry too. NOTE: keyed by event type, so this also hides a leak through any other TargetsSelected event - the 150-game sweep is where to look for one",
         ["event seen by the actor: CardsShuffledIntoDeck"] = "Prank Spinner (and Krookodile, Amoonguss): a card chosen at random from the opponent's hand is REVEALED to the other player as it is shuffled into its owner's deck - which card it was is shown to the actor by the card's own text",
+        ["event seen by the actor: DeckLooked"] = "Morty: the acting player looks at the top cards of the OPPONENT's deck (and puts them back in an order of their choosing), so which cards they are is shown to the actor by the card's own text. The opponent is told only that their deck was looked at (EventRedaction drops the cards), which is checked in the opponent's own comparison. The view after the action is not excused separately: an explained event skips that check",
         ["event seen by the actor: SupporterCopied"] = "Penny: the Supporter chosen at random from the opponent's deck is shown to both players, because its effect is then used (the card's own text); which card it was is therefore public. The view after the action is not excused separately: an explained event skips that check",
         ["event seen by the opponent: PokemonPlayed"] = "a Pokemon an effect puts onto the Bench from a hidden zone (a random Basic from the deck) enters the open: which card it was is public from then on",
     };
@@ -75,6 +76,19 @@ public static class NonInterferenceTests
         var log = bus.GetLog().ToList();
         int turn = Math.Max(0, log.FindLastIndex(e => e.Type == "TurnStarted"));
         return log.Skip(turn).Any(e => e.Type == "HandRevealed" && (string?)e.Payload["playerId"] == foe && (string?)e.Payload["viewerId"] == actor) ? offered : none;
+    }
+
+    /// <summary>
+    /// Morty ("look at the top cards of your opponent's deck and put them back in any order"): while the actor's open `order` choice offers ONLY cards from the opponent's deck, the actor is looking at
+    /// those cards - that is the card's own text - so they are left where they are when the opponent's deck is dealt out again. The opponent's side is still compared in full (the choice is `chooserOnly`).
+    /// </summary>
+    private static HashSet<string> OpponentDeckLookedAt(GameState state, string actor, string foe)
+    {
+        var none = new HashSet<string>();
+        var pc = state.PendingChoice;
+        if (pc == null || pc.PlayerId != actor || pc.Kind != "order" || pc.Options.Count == 0) return none;
+        var deck = state.Player(foe).Deck.Select(c => c.InstanceId).ToHashSet();
+        return pc.Options.All(deck.Contains) ? pc.Options.ToHashSet() : none;
     }
 
     /// <summary>Cards whose effects look at, move or copy a hidden zone: the ones a leak would come from.</summary>
@@ -187,7 +201,7 @@ public static class NonInterferenceTests
             {
                 checkedSteps++;
                 // 1. The actor, against a twin whose OPPONENT's hand and deck are dealt out differently.
-                var shownByReveal = ShownByReveal(engine, bus, actor, foe);
+                var shownByReveal = ShownByReveal(engine, bus, actor, foe); shownByReveal.UnionWith(OpponentDeckLookedAt(engine.State, actor, foe));
                 var twin = Clone(engine, out _); Rehide(twin, foe, hand: true, salt: step * 31 + 7, shownByReveal);
                 if (Show(engine.ViewFor(actor)) != Show(twin.ViewFor(actor))) Differ("view of the actor", $"step {step}, {actor} before {desc}");
                 if (!Legal(engine, actor).SequenceEqual(Legal(twin, actor))) Differ("legal actions", $"step {step}, {actor} before {desc}");
@@ -205,7 +219,7 @@ public static class NonInterferenceTests
                 try { t3 = twin3.PerformAction(action); } catch (RuleViolation ex) { Differ("action refused in a twin", $"step {step}: {desc} - {ex.Message}"); }
                 try { t4 = twin4.PerformAction(action); } catch (RuleViolation ex) { Differ("action refused in a twin", $"step {step}: {desc} - {ex.Message}"); }
                 real = engine.PerformAction(action);
-                bool explainedActor = false, explainedFoe = false, lookedAtDeck = false;
+                bool explainedActor = OpponentDeckLookedAt(engine.State, actor, foe).Count > 0, explainedFoe = false, lookedAtDeck = false; // Morty: the order choice just opened offers the opponent's top cards to the actor
                 if (t3 != null)
                 {
                     var ea = Canon(Lines(real.Events)); var eb = Canon(Lines(t3.Events));

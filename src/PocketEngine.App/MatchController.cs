@@ -9,16 +9,17 @@ using PocketEngine.Util;
 namespace PocketEngine.App;
 
 public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset, Func<long> nextSeed,
-    Func<IMatchSession, Task<SessionProgress>>? advance = null, Ruleset? previousRuleset = null)
+    Func<IMatchSession, Task<SessionProgress>>? advance = null, Ruleset? previousRuleset = null, System.Globalization.CultureInfo? culture = null)
 {
     private const string FirstPlayer = "Player 1";
     private const string SecondPlayer = "Player 2";
-    private const string BusyCommandMessage = "Another command is in progress. Wait for it to finish, then try again.";
-    private string? _messageBeforeBusy;
+    private static readonly MessageRef BusyCommandMessage = R("controller.busy");
+    private MessageRef? _messageBeforeBusy;
+    private long _publicationRevision;
 
     private readonly Dictionary<string, int> _eventCursors = new();
     private readonly Dictionary<string, MatchHistory> _histories = new();
-    private readonly BattlefieldProjector _projector = new(cards, ruleset.Board.BenchSize, ruleset.Board.EffectiveToolsPerPokemon);
+    private readonly BattlefieldProjector _projector = new(cards, ruleset.Board.BenchSize, ruleset.Board.EffectiveToolsPerPokemon, culture);
     private IMatchSession? _session;
     private LocalDecision? _projectedDecision;
     private string? _viewer;
@@ -40,7 +41,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     private string? _nextViewer;
     private long _seed;
     private bool _closing, _faulted;
-    private string _message = "Choose a play mode and two decks.";
+    private string _message = new EnglishTextResolver(culture ?? System.Globalization.CultureInfo.InvariantCulture).Text("controller.initial");
     private string? _decisionRefusal;
     public SeatUpdate? Update { get => _update; private set => SetOwned(ref _update, value); }
     public BattlefieldPresentation? Presentation { get => _presentation; private set => SetOwned(ref _presentation, value); }
@@ -69,8 +70,8 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
 
     private async Task RunCoreAsync(Func<Task> command)
     {
-        if (Closing) { SetMessage("The match is closing; this command is unavailable."); return; }
-        if (Busy) { _messageBeforeBusy ??= Message; SetMessage(BusyCommandMessage); return; }
+        if (Closing) { SetMessage(R("controller.unavailable")); return; }
+        if (Busy) { _messageBeforeBusy ??= MessageReference; SetMessage(BusyCommandMessage); return; }
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var timing = Metrics?.Measure("client.command") ?? default;
         SetOwned(ref _command, completion);
@@ -82,11 +83,11 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         catch (Exception error)
         {
             Trace.TraceWarning("Match command failed: {0}", error);
-            if (!Closing) SetMessage(error.Message);
+            if (!Closing) SetMessage(FailureMessage(error));
         }
         finally
         {
-            if (!Closing && Message == BusyCommandMessage) Message = _messageBeforeBusy ?? "";
+            if (!Closing && MessageReference.Key == BusyCommandMessage.Key) SetMessage(_messageBeforeBusy ?? MessageRef.Empty);
             SetOwned(ref _messageBeforeBusy, null);
             SetOwned(ref _command, null);
             completion.SetResult();
@@ -97,7 +98,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     private async Task StartCoreAsync(DeckList first, DeckList second, SeatController opponent)
     {
         long seed = nextSeed();
-        SetMessage("Preparing new match…");
+        SetMessage(R("controller.preparing"));
         try
         {
             var candidate = await Task.Run(() => LocalGameSession.Start(ruleset, cards, $"local-{seed}", seed,
@@ -106,15 +107,15 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         }
         catch (Exception error)
         {
-            throw new InvalidOperationException($"Could not start a match with '{first.DisplayName}' and '{second.DisplayName}'. "
-                + error.Message, error);
+            var message = R("controller.start.failed", TextArg("first", first.DisplayName), TextArg("second", second.DisplayName), TextArg("error", error.Message));
+            throw WithMessage(new InvalidOperationException(_textResolver.Resolve(message), error), message);
         }
     }
 
     private async Task SaveCoreAsync(string path)
     {
         if (_session is not { } session || Faulted) return;
-        SetMessage("Saving match…");
+        SetMessage(R("controller.saving"));
         try
         {
             await Task.Run(async () =>
@@ -125,14 +126,15 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            throw new IOException($"Could not save '{Path.GetFileName(path)}'. Choose a writable location and try again.", error);
+            var message = R("controller.save.failed", TextArg("file", Path.GetFileName(path)));
+            throw WithMessage(new IOException(_textResolver.Resolve(message), error), message);
         }
-        SetMessage("Match saved.");
+        SetMessage(R("controller.saved"));
     }
 
     private async Task RestoreCoreAsync(string path)
     {
-        SetMessage("Checking match file…");
+        SetMessage(R("controller.checking"));
         var (restored, recording, viewer) = await ReadMatchAsync(path, file =>
         {
             var session = LocalGameSession.Restore(RulesFor(file.ReadRecording()), cards, file, out var recorded);
@@ -142,42 +144,42 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         try { await ReplaceAsync(restored, recording.Seed, recording.Players![0].PlayerId, viewer); }
         catch (Exception error)
         {
-            throw MatchFileError(path, "Could not prepare the next decision. Try another save or start a new match.", error);
+            throw MatchFileError(path, R("file.prepare.failed"), error);
         }
-        if (!Closing) SetMessage("Match resumed.");
+        if (!Closing) SetMessage(R("controller.resumed"));
     }
 
     private async Task<(RecordedGame Recording, string Viewer)> ReadReplayCoreAsync(string path)
     {
-        SetMessage("Verifying recording…");
+        SetMessage(R("controller.verifying"));
         var result = await ReadMatchAsync(path, file =>
         {
             var recording = file.ReadRecording();
             LocalMatchReplay.Verify(recording, RulesFor(recording), cards);
             return (recording, ReplayViewer(file, recording));
         });
-        if (!Closing) SetMessage("");
+        if (!Closing) SetMessage(MessageRef.Empty);
         return result;
     }
 
     private async Task<(RecordedGame Recording, string Viewer)?> ReadFinishedMatchCoreAsync()
     {
         if (_session is not { } session || _status != GameStatus.Finished || Closing || Faulted) return null;
-        SetMessage("Preparing replay…");
+        SetMessage(R("controller.replay"));
         var (file, recording) = await Task.Run(async () =>
         {
             var captured = await session.CaptureAsync();
             return (captured, captured.ReadRecording());
         });
         if (Closing) return null;
-        SetMessage("");
+        SetMessage(MessageRef.Empty);
         return (recording, _viewer ?? ReplayViewer(file, recording));
     }
 
     public Ruleset RulesFor(RecordedGame recording) =>
         previousRuleset is { } previous && recording.Compatibility.RulesetId == previous.RulesetId ? previous : ruleset;
 
-    private static async Task<T> ReadMatchAsync<T>(string path, Func<LocalMatchFile, T> validate)
+    private async Task<T> ReadMatchAsync<T>(string path, Func<LocalMatchFile, T> validate)
     {
         try
         {
@@ -186,37 +188,35 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         }
         catch (SaveIncompatibleException error)
         {
-            throw MatchFileError(path, "Use the engine, rules, and card data that recorded this match. "
-                + string.Join(". ", error.Differences), error);
+            throw MatchFileError(path, R("file.incompatible", TextArg("differences", string.Join(". ", error.Differences))), error);
         }
         catch (ReplayDivergedException error)
         {
-            throw MatchFileError(path, $"The recording diverged after {error.ActionIndex} verified actions. "
-                + "Try another copy of the match file.", error);
+            throw MatchFileError(path, R("file.diverged", new NumberArgument("count", error.ActionIndex)), error);
         }
         catch (InvalidDataException error)
         {
             throw MatchFileError(path, error.InnerException is System.Text.Json.JsonException
-                ? "The match file or recording has invalid JSON or fields. Try another copy of the file."
-                : error.Message, error);
+                ? R("file.invalid") : FailureMessage(error), error);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            throw MatchFileError(path, "Check that the file exists and can be read, then try again.", error);
+            throw MatchFileError(path, R("file.unreadable"), error);
         }
         catch (Exception error)
         {
-            throw MatchFileError(path, "The match could not be reconstructed. Try another copy of the file.", error);
+            throw MatchFileError(path, R("file.reconstruction"), error);
         }
     }
 
-    private static InvalidDataException MatchFileError(string path, string message, Exception error)
+    private InvalidDataException MatchFileError(string path, MessageRef message, Exception error)
     {
         Trace.TraceWarning("Could not open {0}: {1}", path, error);
-        return new InvalidDataException($"Could not open '{Path.GetFileName(path)}'. {message}", error);
+        var reference = R("file.open.failed", TextArg("file", Path.GetFileName(path)), new NestedMessageArgument("reason", message));
+        return WithMessage(new InvalidDataException(_textResolver.Resolve(reference), error), reference);
     }
 
-    private Task RevealCoreAsync() => RunSessionOperationAsync("revealing the next seat", async () =>
+    private Task RevealCoreAsync() => RunSessionOperationAsync(R("operation.reveal"), async () =>
     {
         if (Faulted || NextViewer is not { } next) return;
         var update = await ReadSeatAsync(next);
@@ -224,7 +224,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         Update = update;
         SetOwned(ref _viewer, next);
         NextViewer = null;
-        SetMessage("");
+        SetMessage(MessageRef.Empty);
         PublishView();
     });
 
@@ -246,13 +246,13 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
                 trainer with { Choice = new ChoiceData { TargetInstanceId = tool.TargetCardId } },
             PlaceOpeningIntent placement when decision.Opening != null =>
                 new SetupPlacementAction(viewer, placement.ActiveId, placement.BenchIds),
-            AnswerChoiceIntent answer when decision.Choice != null => new SubmitChoiceAction(viewer, answer.Response),
+            AnswerChoiceIntent answer when decision.Choice != null => new SubmitChoiceAction(viewer, PresentationAdapter.ToEngine(answer.Response)),
             _ => null,
         };
         if (action != null) await SubmitAsync(request, action);
     }
 
-    private Task SubmitCoreAsync(LocalDecision decision, PlayerAction action) => RunSessionOperationAsync("applying a response", async () =>
+    private Task SubmitCoreAsync(LocalDecision decision, PlayerAction action) => RunSessionOperationAsync(R("operation.apply"), async () =>
     {
         if (Closing || Faulted || _viewer is not { } viewer || _session == null) return;
         if (!ReferenceEquals(Update?.Decision, decision))
@@ -261,13 +261,13 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
             return;
         }
         ClearDecisionRefusalCore();
-        if (Message.Length != 0) SetMessage("");
+        if (MessageReference.Key != "empty") SetMessage(MessageRef.Empty);
         var refusal = await _session.SubmitDecisionAsync(viewer, decision.Id, action);
         if (Closing) return;
         if (refusal != null)
         {
             if (refusal.IsStale) await RefreshDecisionAsync(viewer);
-            else SetDecisionRefusal(refusal.Message);
+            else SetDecisionRefusal(refusal.MessageReference ?? Fallback(refusal.Message));
             return;
         }
         Update = _hotSeat ? null : Update with { Decision = null };
@@ -280,9 +280,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         ClearDecisionRefusalCore();
         await ReachDecisionAsync();
         if (!Closing && !Faulted && _viewer == viewer)
-            SetMessage(Update?.Decision != null
-                ? "This decision is no longer available. Use the current decision."
-                : "This decision is no longer available.");
+            SetMessage(R(Update?.Decision != null ? "controller.stale.current" : "controller.stale"));
     }
 
     private void ClearDecisionRefusalCore()
@@ -290,10 +288,11 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         if (DecisionRefusal != null) SetDecisionRefusal(null);
     }
 
-    private void SetDecisionRefusal(string? message)
+    private void SetDecisionRefusal(MessageRef? message)
     {
         ExecutionContext.VerifyAccess();
-        DecisionRefusal = message;
+        DecisionRefusal = message == null ? null : _textResolver.Resolve(message);
+        DecisionRefusalMessage = message;
         NotifyCommandStateChanged();
     }
 
@@ -301,7 +300,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     {
         using var timing = Metrics?.Measure("client.shutdown") ?? default;
         Closing = true;
-        SetMessage("Closing match…");
+        SetMessage(R("controller.closing"));
         if (!(DetachCloseForSpike && _session is DetachedMatchSession) && _command is { } command) await command.Task;
         var session = _session;
         SetOwned(ref _session, null);
@@ -334,6 +333,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         }
         if (!prepared) return;
 
+        SetOwned(ref _publicationRevision, 0);
         var previous = _session;
         SetOwned(ref _session, candidate);
         SetOwned(ref _status, progress.Status);
@@ -355,10 +355,10 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         finally { await DisposeSessionAsync(previous); }
     }
 
-    private Task ReachDecisionAsync() => RunSessionOperationAsync("advancing the match or running an AI decision", async () =>
+    private Task ReachDecisionAsync() => RunSessionOperationAsync(R("operation.advance"), async () =>
     {
         var session = _session!;
-        SetMessage("Advancing match…");
+        SetMessage(R("controller.advancing"));
         while (!Closing)
         {
             var progress = await AdvanceAsync(session);
@@ -397,12 +397,12 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         {
             if (!ReferenceEquals(Update?.Decision, update?.Decision)) ClearDecisionRefusalCore();
             Update = update;
-            if (IsBoundary(progress)) SetMessage("");
+            if (IsBoundary(progress)) SetMessage(MessageRef.Empty);
             PublishView();
         }
     }
 
-    private async Task RunSessionOperationAsync(string operation, Func<Task> work)
+    private async Task RunSessionOperationAsync(MessageRef operation, Func<Task> work)
     {
         try { await work(); }
         catch (Exception error)
@@ -413,7 +413,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
             ClearDecisionRefusalCore();
             NextViewer = null;
             if (Update != null) Update = Update with { Decision = null };
-            SetMessage($"The match stopped while {operation}. Start a new match or resume a saved match.");
+            SetMessage(R("controller.stopped", new NestedMessageArgument("operation", operation)));
             PublishView();
         }
     }
@@ -431,18 +431,19 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         ClearDecisionRefusalCore();
         SetOwned(ref _viewer, null);
         Update = null;
-        SetMessage("");
+        SetMessage(MessageRef.Empty);
         PublishView();
     }
 
     private void PublishView()
     {
         ExecutionContext.VerifyAccess();
+        SetOwned(ref _publicationRevision, _publicationRevision + 1);
         long started = ProfileTiming == null ? 0 : Stopwatch.GetTimestamp();
         var previous = Presentation?.Decision;
         using (Metrics?.Measure("presentation.projection") ?? default)
             Presentation = Update is { } update
-                ? _projector.Project(update, _histories.GetValueOrDefault(update.View.ViewerId!)?.Snapshot())
+                ? _projector.Project(update, _histories.GetValueOrDefault(update.View.ViewerId!)?.Snapshot(), _publicationRevision)
                 : null;
         if (previous != null && Presentation is { Decision: not null } && ReferenceEquals(_projectedDecision, Update?.Decision))
             Presentation = Presentation with { Decision = previous };
@@ -464,14 +465,16 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         using var timing = Metrics?.Measure("presentation.event_projection") ?? default;
         _eventCursors[viewer] = update.NextEventSequence;
         if (!_histories.TryGetValue(viewer, out var history))
-            _histories[viewer] = history = new MatchHistory(cards);
-        history.Add(update);
+            _histories[viewer] = history = new MatchHistory(cards, Culture);
+        history.Add(update, _publicationRevision + 1);
     }
 
-    private void SetMessage(string message)
+    private void SetMessage(MessageRef message)
     {
         ExecutionContext.VerifyAccess();
-        Message = message;
+        string text = _textResolver.Resolve(message);
+        MessageReference = message;
+        Message = text;
         NotifyCommandStateChanged();
     }
 

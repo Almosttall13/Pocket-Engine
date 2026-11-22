@@ -57,7 +57,7 @@ internal static partial class MatchWindowChecks
                     Require(ReferenceEquals(request, presentation.Decision) && request.ViewerId == choice.PlayerId
                         && request.RequestId == decision.Id && intent is AnswerChoiceIntent,
                         $"{kind} routes the submission to the waiting seat and request");
-                    var accepted = ChoiceResolver.Validate(pending, ((AnswerChoiceIntent)intent).Response);
+                    var accepted = ChoiceResolver.Validate(pending, PresentationAdapter.ToEngine(((AnswerChoiceIntent)intent).Response));
                     Require(ActionJson.Serialize(new SubmitChoiceAction(choice.PlayerId, accepted)) ==
                         ActionJson.Serialize(new SubmitChoiceAction(choice.PlayerId, ChoiceResolver.Validate(pending, response))),
                         $"{kind} submits the draft entered in the window");

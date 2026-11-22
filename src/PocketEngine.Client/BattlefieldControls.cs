@@ -309,10 +309,10 @@ internal sealed class PlayerBoardControl : UserControl
         _zoneCards.ShowRows(rows.Where(row => !row.IsSlot && !row.IsDetail && row.Card != null).ToArray(), cue);
         _summary.Text = board == null ? "" :
             $"{board.PlayerId}   ·   {board.Points} points\nHand {board.HandCount}   ·   Deck {board.DeckCount}   ·   Discard {board.Discard.Length}"
-            + (_energy == null ? $"\nEnergy: {board.EnergyZone.Next ?? "—"}" : "");
+            + (_energy == null ? $"\nEnergy: {board.EnergyZone.Next?.ToString() ?? "—"}" : "");
         _energy?.ShowEnergy(board?.EnergyZone.Next, available: false, armed: false);
         _details.SetToolTip(_summary, board == null ? null :
-            $"Next Energy: {board.EnergyZone.Next ?? "—"}\nQueue: {MatchRenderer.Join(board.EnergyZone.Queue)}"
+            $"Next Energy: {board.EnergyZone.Next?.ToString() ?? "—"}\nQueue: {MatchRenderer.Join(board.EnergyZone.Queue)}"
             + $"\nEnergy discard: {MatchRenderer.Join(board.EnergyZone.Discard)}"
             + (board.StandingEffects.IsEmpty ? "" : $"\n{MatchRenderer.Join(board.StandingEffects)}"));
     }

@@ -1,7 +1,4 @@
-using PocketEngine.Actions;
 using PocketEngine.App.Presentation;
-using PocketEngine.Model;
-using PocketEngine.Targeting;
 
 namespace PocketEngine.Client;
 
@@ -9,7 +6,7 @@ namespace PocketEngine.Client;
 internal sealed class ChoiceEditor : UserControl
 {
     private readonly ChoicePresentation _choice;
-    private Func<ChoiceResponse?> _read = () => null;
+    private Func<ChoiceAnswer?> _read = () => null;
     private Control? _firstInput;
     private Action? _clear;
     private readonly Dictionary<string, Action> _cardInputs = new(StringComparer.Ordinal);
@@ -17,7 +14,7 @@ internal sealed class ChoiceEditor : UserControl
     private CardChoiceTray? _tray;
 
     public event EventHandler? ResponseChanged;
-    public ChoiceResponse? ReadResponse() => _read();
+    public ChoiceAnswer? ReadResponse() => _read();
 
     public bool FocusInput() => _tray?.FocusFirst() == true
         || (_firstInput is ChoiceAmount amount ? amount.FocusInput() : _firstInput?.Focus() == true);
@@ -48,31 +45,31 @@ internal sealed class ChoiceEditor : UserControl
         Dock = DockStyle.Fill;
         switch (choice.Kind)
         {
-            case ChoiceKind.Select when !choice.Candidates.IsEmpty && choice.Candidates.All(candidate => candidate.Limit == 1
-                && (CandidateIds.TryCard(candidate.Id, out _) || CandidateIds.TryPokemon(candidate.Id, out _))):
+            case ChoiceKindView.Select when !choice.Candidates.IsEmpty && choice.Candidates.All(candidate => candidate.Limit == 1
+                && candidate.IsCardSelection):
                 BuildCardTray(artwork, readDrag);
                 break;
-            case ChoiceKind.Select when choice.MaxCount == 1 && !choice.Candidates.IsEmpty
+            case ChoiceKindView.Select when choice.MaxCount == 1 && !choice.Candidates.IsEmpty
                 && choice.Candidates.All(candidate => candidate.Limit == 1):
                 BuildSingleSelection();
                 break;
-            case ChoiceKind.Select when !choice.Candidates.IsEmpty || choice.Options.IsEmpty:
+            case ChoiceKindView.Select when !choice.Candidates.IsEmpty || choice.Options.IsEmpty:
                 BuildCounts(null);
                 break;
-            case ChoiceKind.Distribute when choice.Allocation is { } allocation
+            case ChoiceKindView.Distribute when choice.Allocation is { } allocation
                 && (!choice.Candidates.IsEmpty || choice.Options.IsEmpty):
                 BuildCounts(allocation);
                 break;
-            case ChoiceKind.Instance:
+            case ChoiceKindView.Instance:
                 BuildOptions(single: choice.MaxCount == 1);
                 break;
-            case ChoiceKind.Attack:
-            case ChoiceKind.Mode:
-            case ChoiceKind.Confirm:
-            case ChoiceKind.EnergyType:
+            case ChoiceKindView.Attack:
+            case ChoiceKindView.Mode:
+            case ChoiceKindView.Confirm:
+            case ChoiceKindView.EnergyType:
                 BuildOptions(single: true);
                 break;
-            case ChoiceKind.Order:
+            case ChoiceKindView.Order:
                 BuildOrder();
                 break;
             default:
@@ -91,9 +88,9 @@ internal sealed class ChoiceEditor : UserControl
         var tray = _tray = new CardChoiceTray(_choice, artwork, readDrag);
         _read = () =>
         {
-            var picks = tray.Selected.Select(candidate => new Candidate(candidate.Id)).ToArray();
+            var picks = tray.Selected.Select(candidate => new ChoiceQuantity(candidate.Id)).ToArray();
             return WithinBounds(picks.Length, _choice.MinCount, _choice.MaxCount)
-                ? ChoiceResponse.ForSelected(_choice.ContextId, picks) : null;
+                ? ChoiceAnswer.ForSelected(_choice.ContextId, picks) : null;
         };
         _clear = tray.Clear;
         tray.Changed += NotifyChanged;
@@ -110,8 +107,8 @@ internal sealed class ChoiceEditor : UserControl
         list.Items.AddRange(_choice.Candidates.Select(candidate => candidate.Label).ToArray());
         _firstInput = list;
         _clear = list.ClearSelected;
-        _read = () => list.SelectedIndex < 0 ? null : ChoiceResponse.ForSelected(_choice.ContextId,
-            list.SelectedIndex < offset ? [] : [new Candidate(_choice.Candidates[list.SelectedIndex - offset].Id)]);
+        _read = () => list.SelectedIndex < 0 ? null : ChoiceAnswer.ForSelected(_choice.ContextId,
+            list.SelectedIndex < offset ? [] : [new ChoiceQuantity(_choice.Candidates[list.SelectedIndex - offset].Id)]);
         _pickSingleCard = id =>
         {
             for (int index = 0; index < _choice.Candidates.Length; index++)
@@ -139,27 +136,27 @@ internal sealed class ChoiceEditor : UserControl
         if (single)
         {
             var list = NewList();
-            if (_choice.MinCount == 0 && _choice.Kind != ChoiceKind.EnergyType)
+            if (_choice.MinCount == 0 && _choice.Kind != ChoiceKindView.EnergyType)
                 list.Items.Add(new Option("", "Choose none"));
             MapOptions(list, list.Items.Count);
             list.Items.AddRange(options);
             _read = () => list.SelectedItem switch
             {
-                Option { Id: "" } => ChoiceResponse.ForInstances(_choice.ContextId, Array.Empty<string>()),
-                Option option when _choice.Kind == ChoiceKind.EnergyType => ChoiceResponse.ForEnergyType(_choice.ContextId, option.Id),
-                Option option => ChoiceResponse.ForInstance(_choice.ContextId, option.Id),
+                Option { Id: "" } => ChoiceAnswer.ForInstances(_choice.ContextId, Array.Empty<string>()),
+                Option option when _choice.Kind == ChoiceKindView.EnergyType => ChoiceAnswer.ForEnergyType(_choice.ContextId, option.Id),
+                Option option => ChoiceAnswer.ForInstance(_choice.ContextId, option.Id),
                 _ => null,
             };
             _firstInput = list;
             _clear = list.ClearSelected;
             list.SelectedIndexChanged += (_, _) => NotifyChanged();
-            string instruction = _choice.MinCount == 0 && _choice.Kind != ChoiceKind.EnergyType
+            string instruction = _choice.MinCount == 0 && _choice.Kind != ChoiceKindView.EnergyType
                 ? "Choose one option or choose none to skip."
                 : _choice.Kind switch
                 {
-                    ChoiceKind.Attack => "Choose the attack to use.",
-                    ChoiceKind.EnergyType => "Choose an Energy type.",
-                    ChoiceKind.Confirm => "Choose Yes to accept or No to decline.",
+                    ChoiceKindView.Attack => "Choose the attack to use.",
+                    ChoiceKindView.EnergyType => "Choose an Energy type.",
+                    ChoiceKindView.Confirm => "Choose Yes to accept or No to decline.",
                     _ => "Choose one option.",
                 };
             ShowEditor(list, instruction);
@@ -172,7 +169,7 @@ internal sealed class ChoiceEditor : UserControl
             var selected = new HashSet<Option>();
             var total = TotalLabel();
             _read = () => WithinBounds(selected.Count, _choice.MinCount, _choice.MaxCount)
-                ? ChoiceResponse.ForInstances(_choice.ContextId, options.Where(selected.Contains).Select(item => item.Id).ToArray())
+                ? ChoiceAnswer.ForInstances(_choice.ContextId, options.Where(selected.Contains).Select(item => item.Id).ToArray())
                 : null;
             _firstInput = options.Length > 0 ? list : null;
             if (options.Length > 0)
@@ -193,14 +190,13 @@ internal sealed class ChoiceEditor : UserControl
         }
     }
 
-    private void BuildCounts(DistributeCardinality? allocation)
+    private void BuildCounts(AllocationView? allocation)
     {
         var rows = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1 };
         rows.SuspendLayout();
         rows.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
         var inputs = new List<(string Id, ChoiceAmount Count)>();
-        var offered = _choice.Candidates.Select(candidate => new Candidate(candidate.Id, candidate.Limit)).ToArray();
         var total = TotalLabel();
         int min = allocation == null ? _choice.MinCount : allocation.Exact ? allocation.Total : 0;
         int max = allocation?.Total ?? _choice.MaxCount;
@@ -221,7 +217,7 @@ internal sealed class ChoiceEditor : UserControl
         rows.ResumeLayout(performLayout: false);
         scroll.Controls.Add(rows);
 
-        ChoiceResponse? response = null;
+        ChoiceAnswer? response = null;
         _read = () => response;
         if (inputs.Count > 0)
             _clear = () =>
@@ -241,20 +237,25 @@ internal sealed class ChoiceEditor : UserControl
 
         void UpdateDraft()
         {
-            var picks = new List<Candidate>();
+            var picks = new List<ChoiceQuantity>();
             long count = 0;
             foreach (var (id, input) in inputs)
             {
                 int amount = input.Value;
                 count += amount;
-                if (amount > 0) picks.Add(new Candidate(id, amount));
+                if (amount > 0) picks.Add(new ChoiceQuantity(id, amount));
             }
             bool complete = WithinBounds(count, min, max);
-            bool conflicting = complete && allocation != null && Multisets.NormalizeAllocation(offered, picks, allocation) == null;
+            bool conflicting = false;
+            if (complete && allocation is { DistinctTypes: true })
+            {
+                var groups = picks.Select(p => _choice.Candidates.Single(c => c.Id == p.Id).AllocationEnergy).ToArray();
+                conflicting = groups.Any(type => type == null) || groups.Distinct().Count() != picks.Count;
+            }
             response = complete && !conflicting
                 ? allocation == null
-                    ? ChoiceResponse.ForSelected(_choice.ContextId, picks)
-                    : ChoiceResponse.ForAllocations(_choice.ContextId, picks)
+                    ? ChoiceAnswer.ForSelected(_choice.ContextId, picks)
+                    : ChoiceAnswer.ForAllocations(_choice.ContextId, picks)
                 : null;
             total.Text = allocation == null
                 ? SelectionProgress(count, min, max)
@@ -296,7 +297,7 @@ internal sealed class ChoiceEditor : UserControl
                 list.SelectedIndex = 0;
                 NotifyChanged();
             };
-        _read = () => ChoiceResponse.ForInstances(_choice.ContextId, list.Items.Cast<Option>().Select(item => item.Id).ToArray());
+        _read = () => ChoiceAnswer.ForInstances(_choice.ContextId, list.Items.Cast<Option>().Select(item => item.Id).ToArray());
         ShowEditor(list, $"Arrange every item ({_choice.Options.Length}). The first item is on top. Ctrl+↑/↓ moves an item.", buttons);
         list.SelectedIndexChanged += (_, _) => UpdateButtons();
         if (list.Items.Count > 0) list.SelectedIndex = 0;

@@ -1,0 +1,87 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-027",
+      "name": "Rillaboom",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Thwackey",
+        "hp": 150,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "drum-rush",
+            "name": {
+              "en": "Drum Rush",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "grass",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "captivating-rhythm",
+            "name": {
+              "en": "Captivating Rhythm",
+              "es": ""
+            },
+            "text": {
+              "en": "Once during your turn, you may flip a coin. If heads, switch in 1 of your opponent's Benched Pokémon to the Active Spot.",
+              "es": ""
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flip",
+                "coins": 1
+              },
+              {
+                "type": "Switch",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "required": false
+                  }
+                },
+                "condition": [
+                  {
+                    "check": "triggered",
+                    "ref": "flip"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -80,7 +80,7 @@ public static class ControllerHostTests
                 MatchIntent intent = action switch
                 {
                     SetupPlacementAction setup => new PlaceOpeningIntent(setup.ActiveInstanceId, [.. setup.BenchInstanceIds]),
-                    SubmitChoiceAction choice => new AnswerChoiceIntent(choice.Response),
+                    SubmitChoiceAction choice => new AnswerChoiceIntent(PresentationAdapter.ToView(choice.Response)),
                     _ => new SelectActionIntent(request.Request.Legal.ToList().FindIndex(offered => offered == action)),
                 };
                 int before = await host.On(() => publications.Count);

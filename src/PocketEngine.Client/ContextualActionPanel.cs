@@ -45,20 +45,20 @@ internal sealed class ContextualActionPanel : UserControl
             if (request == null || actions.Count == 0) return;
 
             _request = request;
-            var attacks = actions.Where(action => action.IsAttack).ToArray();
+            var attacks = actions.Where(action => action.Role == ActionRole.Attack).ToArray();
             if (attacks.Length == 1) AddMove(request, attacks[0]);
             else if (attacks.Length > 1) AddMoveGroup(request, "Attack", "Choose an attack", attacks, actions, cardName);
 
-            var retreats = actions.Where(action => action.IsRetreat).ToArray();
+            var retreats = actions.Where(action => action.Role == ActionRole.Retreat).ToArray();
             if (retreats.Length > 0) AddMoveGroup(request, "Retreat", "Choose a Benched Pokémon", retreats, actions, cardName);
 
-            foreach (var action in actions.Where(action => !action.IsEnergyAttachment && !action.IsRetreat && !action.IsAttack))
+            foreach (var action in actions.Where(action => action.Role != ActionRole.AttachEnergy && action.Role != ActionRole.Retreat && action.Role != ActionRole.Attack))
                 AddMove(request, action);
 
-            if (actions.Any(action => action.IsEnergyAttachment))
+            if (actions.Any(action => action.Role == ActionRole.AttachEnergy))
             {
                 _moves.Controls.Add(new Label { Text = "Energy Zone", AutoSize = true });
-                foreach (var action in actions.Where(action => action.IsEnergyAttachment))
+                foreach (var action in actions.Where(action => action.Role == ActionRole.AttachEnergy))
                     AddMove(request, action);
             }
             SizeMoves();

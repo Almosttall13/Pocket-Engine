@@ -59,6 +59,8 @@ Use the same nonempty group on copies of a passive `DamageModifier` that contrib
 ### `appliesWhen` (optional, timed modifiers only)
 Conditions checked each time the modifier is read, against the Pokémon dealing/receiving the damage (Blaine: target is Ninetales/Rapidash/Magmar; Red: opponent's Active is `isEx`). See `information-and-board-effects.md`.
 
+**Naming the attacker in an INCOMING modifier** (Cheren: "take -100 damage from attacks from your opponent's Pokémon ex"): there is no `attacker` subject, and none is needed. An incoming modifier is only ever read for attack damage dealt to the holder's side, and the Pokémon making an attack is its owner's Active, so from the defender's side the attacker is `activeOpponent`: `"appliesWhen": [{ "subject": "self", "check": "name", "value": ["Watchog", "Stoutland"] }, { "subject": "activeOpponent", "check": "isEx" }]`. It holds for a Bench hit too (the attacker is still the Active). Put it in `appliesWhen`, not `condition`: on a Trainer the effect's `condition` is a condition for PLAYING the card, and an `{ "ref": "attacker" }` subject is refused.
+
 ### `condition` (optional)
 Array of predicates, ANDed. Each predicate names a `subject` so the
 same check vocabulary works regardless of which effect it's gating:

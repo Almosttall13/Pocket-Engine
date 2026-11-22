@@ -7,11 +7,21 @@ using PocketEngine.Targeting;
 namespace PocketEngine.App.Presentation;
 
 /// <summary>Copies one seat's snapshot into display data. A full-table view is invalid input.</summary>
-public sealed class BattlefieldProjector(CardDatabase cards, int benchSize, int toolsPerPokemon = 1)
+public sealed class BattlefieldProjector
 {
-    private readonly MatchText _text = new(cards);
+    private readonly CardDatabase cards;
+    private readonly int benchSize, toolsPerPokemon;
+    private readonly MatchText _text;
+    private readonly EnglishTextResolver _resolver;
+    public System.Globalization.CultureInfo Culture => _resolver.Culture;
+    public BattlefieldProjector(CardDatabase cards, int benchSize, int toolsPerPokemon = 1, System.Globalization.CultureInfo? culture = null)
+    {
+        this.cards = cards; this.benchSize = benchSize; this.toolsPerPokemon = toolsPerPokemon;
+        _resolver = new(culture ?? System.Globalization.CultureInfo.InvariantCulture);
+        _text = new(cards, _resolver);
+    }
 
-    public BattlefieldPresentation Project(SeatUpdate update, EventCuePresentation? events = null)
+    public BattlefieldPresentation Project(SeatUpdate update, EventCuePresentation? events = null, long revision = 0)
     {
         var view = update.View;
         string viewer = RequireViewer(view);
@@ -22,16 +32,16 @@ public sealed class BattlefieldProjector(CardDatabase cards, int benchSize, int 
             new HandPresentation(player.Hand.Select(Card).ToImmutableArray()),
             view.Stadium is { } stadium ? new StadiumPresentation(Card(stadium.InstanceId, stadium.DefinitionKey), stadium.OwnerId,
                 stadium.AbilityUsedOnTurn.Where(entry => entry.Value == view.TurnNumber).Select(entry => entry.Key).ToImmutableArray()) : null,
-            new TurnPresentation(view.Status, view.TurnNumber, view.ActivePlayerId, view.TurnOrder[0], view.Phase?.ToString()),
-            view.Status == GameStatus.Finished ? new ResultPresentation(view.WinnerId, view.WinReason?.ToString()) : null,
-            ProjectDecision(update), events ?? ProjectEvents(update));
+            new TurnPresentation(PresentationAdapter.ToView(view.Status), view.TurnNumber, view.ActivePlayerId, view.TurnOrder[0], view.Phase is { } phase ? PresentationAdapter.ToView(phase) : null),
+            view.Status == GameStatus.Finished ? new ResultPresentation(view.WinnerId, view.WinReason is { } reason ? PresentationAdapter.ToView(reason) : null) : null,
+            ProjectDecision(update), events ?? ProjectEvents(update, revision)) { Revision = revision };
     }
 
-    private EventCuePresentation ProjectEvents(SeatUpdate update)
+    private EventCuePresentation ProjectEvents(SeatUpdate update, long revision)
     {
         if (update.Events.Count == 0) return EventCuePresentation.Empty;
-        var history = new MatchHistory(cards);
-        history.Add(update);
+        var history = new MatchHistory(cards, Culture);
+        history.Add(update, revision);
         return history.Snapshot();
     }
 
@@ -43,21 +53,26 @@ public sealed class BattlefieldProjector(CardDatabase cards, int benchSize, int 
             || decision.Request.View.GameId != view.GameId || view.Status == GameStatus.Finished) return null;
 
         if (decision.Opening is { } placement)
-            return new DecisionPresentation(viewer, decision.Id, $"Choose your Active and up to {placement.BenchLimit} on the Bench.", [],
-                new OpeningPresentation(placement.Candidates.Select(Card).ToImmutableArray(), placement.BenchLimit), null);
+            return OpeningDecision(viewer, decision.Id, placement);
 
         if (decision.Request.Kind == DecisionKind.PendingChoice)
         {
             if (ProjectChoice(view) is not { } choice || decision.Request.View.PendingChoice?.ContextId != choice.ContextId) return null;
-            string prompt = string.IsNullOrWhiteSpace(choice.Prompt) ? "Choose an answer." : choice.Prompt;
-            return new DecisionPresentation(viewer, decision.Id, prompt, [], null, choice);
+            string prompt = string.IsNullOrWhiteSpace(choice.Prompt) ? _resolver.Text("decision.answer") : _resolver.Text("content.text", new TextArgument("text", choice.Prompt));
+            return new DecisionPresentation(viewer, decision.Id, prompt, [], null, choice) { PromptMessage = string.IsNullOrWhiteSpace(choice.Prompt) ? MessageRef.Create("decision.answer") : MessageRef.Create("content.text", new TextArgument("text", choice.Prompt)) };
         }
 
         var actions = decision.Request.Legal.Select((action, index) => (action, index))
             .Where(entry => entry.action.PlayerId == viewer)
             .Select(entry => Action(view, entry.action, entry.index))
             .ToImmutableArray();
-        return new DecisionPresentation(viewer, decision.Id, "Select an action to play.", actions, null, null);
+        return new DecisionPresentation(viewer, decision.Id, _resolver.Text("decision.action"), actions, null, null) { PromptMessage = MessageRef.Create("decision.action") };
+    }
+
+    private DecisionPresentation OpeningDecision(string viewer, long id, OpeningPlacement placement)
+    {
+        var message = MessageRef.Create("decision.opening", new NumberArgument("limit", placement.BenchLimit));
+        return new(viewer, id, _resolver.Resolve(message), [], new(placement.Candidates.Select(Card).ToImmutableArray(), placement.BenchLimit), null) { PromptMessage = message };
     }
 
     public ChoicePresentation? ProjectChoice(GameView view)
@@ -65,22 +80,22 @@ public sealed class BattlefieldProjector(CardDatabase cards, int benchSize, int 
         string viewer = RequireViewer(view);
         if (view.PendingChoice is not { Options: not null } pending || pending.PlayerId != viewer) return null;
         var allocation = pending.Cardinality as DistributeCardinality;
-        return new ChoicePresentation(pending.ContextId, pending.Kind, pending.Prompt, pending.MinCount, pending.MaxCount,
+        return new ChoicePresentation(pending.ContextId, PresentationAdapter.ToView(pending.Kind), pending.Prompt, pending.MinCount, pending.MaxCount,
             pending.Options.Select((id, index) => pending.Kind == ChoiceKind.Mode
                 ? new ChoiceOptionPresentation(id, pending.OptionLabels?.ElementAtOrDefault(index) ?? id, null)
                 : new ChoiceOptionPresentation(id, ChoiceLabel(pending.Kind, view, id), VisibleCardId(view, id))).ToImmutableArray(),
             (pending.Candidates ?? []).Select(candidate => new ChoiceCandidatePresentation(candidate.Id,
                 _text.CandidateName(view, candidate.Id), allocation == null
                     ? candidate.Count : Math.Min(allocation.Total, Multisets.Capacity(candidate, allocation)),
-                VisibleCardId(view, candidate.Id), ChoiceArtwork(view, candidate.Id))).ToImmutableArray(),
-            allocation);
+                VisibleCardId(view, candidate.Id), ChoiceArtwork(view, candidate.Id)) { IsCardSelection = CandidateIds.TryCard(candidate.Id, out _) || CandidateIds.TryPokemon(candidate.Id, out _), AllocationEnergy = CandidateIds.TryEnergyAssign(candidate.Id, out _, out var energy) ? PresentationAdapter.ToView(EnergyTypes.Parse(energy)) : null }).ToImmutableArray(),
+            PresentationAdapter.ToView(allocation));
     }
 
     private string ChoiceLabel(ChoiceKind kind, GameView view, string id) => kind switch
     {
         ChoiceKind.EnergyType => MatchText.EnergyName(id),
-        ChoiceKind.Confirm when id == "yes" => "Yes",
-        ChoiceKind.Confirm when id == "no" => "No",
+        ChoiceKind.Confirm when id == "yes" => _resolver.Text("choice.yes"),
+        ChoiceKind.Confirm when id == "no" => _resolver.Text("choice.no"),
         ChoiceKind.Attack => AttackChoiceLabel(view, id),
         _ => _text.VisibleName(view, id),
     };
@@ -102,7 +117,7 @@ public sealed class BattlefieldProjector(CardDatabase cards, int benchSize, int 
             var source = cards.Get(key);
             string attackId = id[(separator + 1)..];
             var attack = source.InPlayPokemon?.Attacks.FirstOrDefault(move => move.Id == attackId);
-            if (attack != null) return $"{attack.Name.English} · {source.Name}";
+            if (attack != null) return _resolver.Text("choice.attack.source", new TextArgument("attack", attack.Name.English), new TextArgument("card", source.Name));
         }
         var defender = view.OpponentOf(view.ViewerId!).Active;
         if (defender != null && cards.Get(defender.DefinitionKey).InPlayPokemon?.Attacks.FirstOrDefault(move => move.Id == id) is { } printed)
@@ -129,18 +144,16 @@ public sealed class BattlefieldProjector(CardDatabase cards, int benchSize, int 
             .ToImmutableArray();
         return new PlayerBoardPresentation(player.PlayerId, player.Points, player.HandCount, player.DeckCount, player.SetupReady,
             openingHidden, active, bench,
-            new EnergyZonePresentation(player.NextEnergy?.ToString(), Names(player.QueuedEnergy), Names(player.EnergyDiscard)),
-            player.Discard.Select(Card).ToImmutableArray(), player.StandingEffects.Select(MatchText.Effect).ToImmutableArray());
+            new EnergyZonePresentation(player.NextEnergy is { } next ? PresentationAdapter.ToView(next) : null, player.QueuedEnergy.Select(PresentationAdapter.ToView).ToImmutableArray(), player.EnergyDiscard.Select(PresentationAdapter.ToView).ToImmutableArray()),
+            player.Discard.Select(Card).ToImmutableArray(), player.StandingEffects.Select(effect => MatchText.Effect(effect, _resolver)).ToImmutableArray());
     }
 
     private CardPresentation Card(CardView card) => new(card.InstanceId, card.DefinitionKey, _text.Name(card.DefinitionKey), card.DefinitionKey,
-        _text.Describe(card.DefinitionKey, card), card.MaxHp, card.Damage, Names(card.AttachedEnergy), Names(card.StatusConditions),
-        card.AttachedTools.Select(_text.Name).ToImmutableArray(), card.StandingEffects.Select(MatchText.Effect).ToImmutableArray());
+        _text.Describe(card.DefinitionKey, card), card.MaxHp, card.Damage, card.AttachedEnergy.Select(PresentationAdapter.ToView).ToImmutableArray(), card.StatusConditions.Select(PresentationAdapter.ToView).ToImmutableArray(),
+        card.AttachedTools.Select(_text.Name).ToImmutableArray(), card.StandingEffects.Select(effect => MatchText.Effect(effect, _resolver)).ToImmutableArray()) { DescriptionMessage = _text.DescribeMessage(card.DefinitionKey, card) };
 
     private CardPresentation Card(string instance, string key) =>
-        new(instance, key, _text.Name(key), key, _text.Describe(key, null), null, 0, [], [], [], []);
-
-    private static ImmutableArray<string> Names<T>(IEnumerable<T> values) => values.Select(value => value!.ToString()!).ToImmutableArray();
+        new(instance, key, _text.Name(key), key, _text.Describe(key, null), null, 0, [], [], [], []) { DescriptionMessage = _text.DescribeMessage(key, null) };
 
     private static string? VisibleCardId(GameView view, string id)
     {
@@ -174,20 +187,31 @@ public sealed class BattlefieldProjector(CardDatabase cards, int benchSize, int 
         if (action is AttackAction attack && (attack.FromCardKey ?? player.Active?.DefinitionKey) is { } key)
         {
             var printed = cards.Get(key).InPlayPokemon?.Attacks.FirstOrDefault(move => move.Id == attack.AttackId);
-            if (printed != null) cost = printed.Cost.Count == 0 ? "Free" : MatchText.Join(printed.Cost);
+            if (printed != null) cost = printed.Cost.Count == 0 ? _resolver.Text("cost.free") : MatchText.Join(printed.Cost);
         }
         string? visibleTarget = target == null ? null : VisibleCardId(view, target);
-        string label = _text.Action(view, action);
+        MessageRef message = _text.ActionMessage(view, action);
         if (visibleTarget != null && action is PlayTrainerAction or UseAbilityAction or AttackAction)
-            label += $" → {_text.VisibleName(view, visibleTarget)}";
+            message = MessageRef.Create("action.target", new NestedMessageArgument("action", message), new TextArgument("target", _text.VisibleName(view, visibleTarget)));
         var trainer = action is PlayTrainerAction && player.Find(hand) is { } handCard ? cards.Get(handCard.DefinitionKey).Trainer : null;
-        return new ActionPresentation(index, label, hand, source, visibleTarget,
+        return new ActionPresentation(index, _resolver.Resolve(message), hand, source, visibleTarget,
             action is PlayBasicPokemonAction || trainer?.PlayAsPokemon != null, cost,
-            ConfirmsEndTurn: action is EndTurnAction, IsEnergyAttachment: action is AttachEnergyAction)
+            Role: action switch
+            {
+                EndTurnAction => ActionRole.EndTurn,
+                AttachEnergyAction => ActionRole.AttachEnergy,
+                AttackAction => ActionRole.Attack,
+                RetreatAction => ActionRole.Retreat,
+                EvolvePokemonAction => ActionRole.Evolve,
+                UseAbilityAction => ActionRole.UseAbility,
+                PlayBasicPokemonAction => ActionRole.Bench,
+                PlayTrainerAction when trainer?.PlayAsPokemon != null => ActionRole.Bench,
+                PlayTrainerAction when trainer?.Kind == TrainerKind.Tool => ActionRole.AttachTool,
+                PlayTrainerAction => ActionRole.PlayTrainer,
+                _ => ActionRole.Unknown,
+            })
         {
-            IsRetreat = action is RetreatAction,
-            IsAttack = action is AttackAction,
-            PlaysToTrainerZone = trainer is { Kind: not TrainerKind.Tool, PlayAsPokemon: null },
+            Message = message,
             ToolTargets = trainer?.Kind == TrainerKind.Tool
                 ? player.AllBoardPokemon().Where(card => card.AttachedTools.Count < toolsPerPokemon)
                     .Select(card => card.InstanceId).ToImmutableArray()

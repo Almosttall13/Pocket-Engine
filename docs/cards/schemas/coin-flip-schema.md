@@ -186,6 +186,18 @@ validation-layer check later (flag any attack with `damage: 0` and no
 effect is a `DamageModifier` roughly equal to it — both smell like the
 wrong shape was picked).
  
+## Flip first, then act on the result (a choice after the coin)
+
+A branch (`onHeads`, `onTails`, `perHeads`) cannot ask a player anything, so "Flip a coin. If heads, attach an Energy to 1 of your Benched [L] Pokemon" cannot put the attach inside `onHeads`. It does not have to: a `FlipCoins` with no branch records its verdict under its `id`, and any later TOP-LEVEL effect can be gated on it with the `triggered` check. A top-level effect may pause, so the question is asked after the coin, exactly as printed, and the coin is not flipped again when the game resumes (the verdict is part of the saved effect context):
+
+```json
+[ { "type": "FlipCoins", "id": "flip", "coins": 1 },
+  { "type": "AttachEnergy", "amount": 1, "energyType": "lightning", "source": "energyZone",
+    "target": { /* 1 of your Benched [L] Pokemon, chosen by you */ },
+    "condition": [ { "check": "triggered", "ref": "flip" } ] } ]
+```
+Electric Generator is written this way. With `required: true` on the target the Item cannot be played when no Pokemon qualifies (the coin is not flipped); with `required: false` it is played, flipped and does nothing. This is not the "choose before the flip" workaround: the player decides after seeing the coin.
+
 ## Card check
  
 Current pool only has two `FlipCoins` users — Hypno's Sleep Pendulum

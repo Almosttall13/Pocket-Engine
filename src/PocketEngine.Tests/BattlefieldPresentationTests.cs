@@ -21,8 +21,8 @@ public static class BattlefieldPresentationTests
             Check.Eq(active.InstanceId, displayed.Player.Active.Pokemon!.InstanceId);
             Check.Eq<int?>(100, displayed.Player.Active.Pokemon!.MaxHp);
             Check.True(displayed.Player.Active.Pokemon!.Description.Contains("HP 70/100"));
-            Check.Seq(["Fire"], displayed.Player.EnergyZone.Queue);
-            Check.Seq(["Poisoned"], displayed.Player.Active.Pokemon!.StatusConditions);
+            Check.Seq([PocketEngine.Presentation.EnergyType.Fire], displayed.Player.EnergyZone.Queue);
+            Check.Seq([PocketEngine.Presentation.StatusCondition.Poisoned], displayed.Player.Active.Pokemon!.StatusConditions);
             Check.Seq(["Attack damage +10"], displayed.Player.Active.Pokemon!.StandingEffects);
             Check.Eq(3, displayed.Player.Bench.Length);
             Check.Eq(drawn.DefinitionKey, displayed.Hand.Cards.Single().ArtworkKey);
@@ -70,7 +70,7 @@ public static class BattlefieldPresentationTests
             Check.Eq(id, displayed.Candidates.Single().Id);
             Check.Eq("active", displayed.Candidates.Single().CardId);
             Check.Eq(2, displayed.Candidates.Single().Limit);
-            Check.Eq(allocation, displayed.Allocation);
+            Check.Eq(PresentationAdapter.ToView(allocation), displayed.Allocation);
         });
 
         yield return ("Battlefield presentation: offers attack costs and targets from the supplied request", () =>
