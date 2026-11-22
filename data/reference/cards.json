@@ -6929,6 +6929,14 @@
       "subtype": "Tool",
       "card_text": "The [ G ] Pokémon this card is attached to gets +30 HP."
     },
+    "a3-148": {
+      "id": "a3-148",
+      "name": "Acerola",
+      "set_code": "a3",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "Choose 1 of your Palossand or Mimikyu that has damage on it, and move 40 of its damage to your opponent's Active Pokémon."
+    },
     "a3-149": {
       "id": "a3-149",
       "name": "Ilima",
@@ -8743,6 +8751,14 @@
       "subtype": "Supporter",
       "card_text": "During your opponent's next turn, all of your Steelix and Skarmory ex take −50 damage from attacks from your opponent's Pokémon."
     },
+    "a4-161": {
+      "id": "a4-161",
+      "name": "Hiker",
+      "set_code": "a4",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "For each of your [ F ] Pokémon in play, look at that many cards from the top of your deck and put them back in any order."
+    },
     "a4a-006": {
       "id": "a4a-006",
       "name": "Celebi",
@@ -8822,6 +8838,14 @@
       "type": "Trainer",
       "subtype": "Supporter",
       "card_text": "Look at the top 4 cards of your deck. Put all Pokémon Tool cards you find there into your hand. Shuffle the other cards back into your deck."
+    },
+    "a4a-071": {
+      "id": "a4a-071",
+      "name": "Morty",
+      "set_code": "a4a",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "For each of your [ P ] Pokémon in play, look at that many cards from the top of your opponent's deck and put them back in any order."
     },
     "b1-109": {
       "id": "b1-109",
@@ -9488,6 +9512,14 @@
       "type": "Trainer",
       "subtype": "Supporter",
       "card_text": "Put a random Stadium card from your deck into your hand."
+    },
+    "b3-151": {
+      "id": "b3-151",
+      "name": "Cheren",
+      "set_code": "b3",
+      "type": "Trainer",
+      "subtype": "Supporter",
+      "card_text": "During your opponent's next turn, all of your Watchog and Stoutland take −100 damage from attacks from your opponent's Pokémon ex."
     },
     "b3-152": {
       "id": "b3-152",
