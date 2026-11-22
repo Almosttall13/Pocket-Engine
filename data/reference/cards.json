@@ -9264,6 +9264,14 @@
       "subtype": "Stadium",
       "card_text": "The Retreat Cost of each [ P ] Pokémon in play (both yours and your opponent's) is 2 less."
     },
+    "b2a-086": {
+      "id": "b2a-086",
+      "name": "Electric Generator",
+      "set_code": "b2a",
+      "type": "Trainer",
+      "subtype": "Item",
+      "card_text": "Flip a coin. If heads, take a [ L ] Energy from your Energy Zone and attach it to 1 of your Benched [ L ] Pokémon."
+    },
     "b2a-087": {
       "id": "b2a-087",
       "name": "Big Air Balloon",

@@ -109,7 +109,7 @@ public static class TrainerProbeTests
             Trainer("supporter", """{ "type": "ExtraRandomPick", "attackId": "draco-meteor", "amount": 1, "duration": "thisTurn" }"""), null),
         new("G7", "Team Rocket's Boss", "Look at your opponent's hand and put any number of Basic Pokemon you find there onto your opponent's Bench. (FIRST RUN: loads, predicted refused; the PLAY check shows it does nothing)",
             Trainer("supporter", """{ "type": "RevealHand", "target": "allOpponent" }, { "type": "PutOnBench", "target": { "query": { "entity": "card", "zone": { "location": "hand" }, "owner": "opponent", "filters": [ { "check": "stage", "value": "basic" } ] }, "selection": { "cardinality": { "mode": "playerChoice", "min": 0, "max": 3 }, "selectionMode": "choose", "chooser": "controller" } } }"""), null),
-        new("G8", "Electric Generator", "Flip a coin. If heads, take a [L] Energy from your Energy Zone and attach it to 1 of your Benched [L] Pokemon. (flip first, as printed: U01)",
+        new("G8", "Electric Generator", "Flip a coin. If heads, take a [L] Energy from your Energy Zone and attach it to 1 of your Benched [L] Pokemon. (this NESTED form stays refused, U01; the card is built flip-first instead - FlipCoins, then a top-level AttachEnergy conditioned on `triggered` - and played in TrainerGeneratorTests)",
             Trainer("item", $$"""{ "type": "FlipCoins", "coins": 1, "onHeads": [ { "type": "AttachEnergy", "amount": 1, "energyType": "lightning", "target": {{Pick("pokemon", "[\"bench\"]", "self", """{ "check": "type", "value": "lightning" }""")}} } ] }"""), "*"),
 
         // ================= Controls from T1 (one per family; all expected to load) =================
