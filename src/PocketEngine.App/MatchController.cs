@@ -231,12 +231,14 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     private async Task SubmitIntentCoreAsync(DecisionPresentation decision, MatchIntent intent)
     {
         if (Closing || Faulted || _viewer is not { } viewer || _session == null) return;
-        if (!ReferenceEquals(Presentation?.Decision, decision) || Update?.Decision is not { } request)
+        if (Presentation?.Decision is not { } current || current.Token != decision.Token
+            || Update?.Decision is not { } request || request.Token != decision.Token)
         {
             await RefreshDecisionAsync(viewer);
             return;
         }
 
+        decision = current;
         PlayerAction? action = intent switch
         {
             SelectActionIntent selection when decision.Actions.Any(action => action.Index == selection.Index) =>
@@ -255,14 +257,14 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     private Task SubmitCoreAsync(LocalDecision decision, PlayerAction action) => RunSessionOperationAsync(R("operation.apply"), async () =>
     {
         if (Closing || Faulted || _viewer is not { } viewer || _session == null) return;
-        if (!ReferenceEquals(Update?.Decision, decision))
+        if (Update?.Decision?.Token != decision.Token)
         {
             await RefreshDecisionAsync(viewer);
             return;
         }
         ClearDecisionRefusalCore();
         if (MessageReference.Key != "empty") SetMessage(MessageRef.Empty);
-        var refusal = await _session.SubmitDecisionAsync(viewer, decision.Id, action);
+        var refusal = await _session.SubmitDecisionAsync(decision.Token, action);
         if (Closing) return;
         if (refusal != null)
         {
@@ -395,7 +397,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
             ShowHandoff(_firstSeatId);
         else
         {
-            if (!ReferenceEquals(Update?.Decision, update?.Decision)) ClearDecisionRefusalCore();
+            if (Update?.Decision?.Token != update?.Decision?.Token) ClearDecisionRefusalCore();
             Update = update;
             if (IsBoundary(progress)) SetMessage(MessageRef.Empty);
             PublishView();
@@ -445,7 +447,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
             Presentation = Update is { } update
                 ? _projector.Project(update, _histories.GetValueOrDefault(update.View.ViewerId!)?.Snapshot(), _publicationRevision)
                 : null;
-        if (previous != null && Presentation is { Decision: not null } && ReferenceEquals(_projectedDecision, Update?.Decision))
+        if (previous != null && Presentation is { Decision: not null } && _projectedDecision?.Token == Update?.Decision?.Token)
             Presentation = Presentation with { Decision = previous };
         SetOwned(ref _projectedDecision, Update?.Decision);
         ProfileTiming?.Invoke("view projection", Stopwatch.GetElapsedTime(started));

@@ -189,13 +189,13 @@ public static class LocalMatchFileTests
             Seat("honey-gather", viewer, SeatController.Human), Seat("mega-greninja-ex", opponent, SeatController.Heuristic));
         await original.AdvanceAsync();
         var opening = (await original.ReadSeatAsync(viewer)).Decision!;
-        Check.Eq<string?>(null, await original.SubmitAsync(viewer, opening.Id,
+        Check.Eq<string?>(null, await original.SubmitAsync(opening.Token with { ViewerId = viewer },
             new SetupPlacementAction(viewer, opening.Opening!.Candidates[0].InstanceId, [])));
         await original.AdvanceAsync(); // heuristic opening placement
         await original.AdvanceAsync(); // player's first action
         var turn = await original.ReadSeatAsync(viewer);
         var serena = turn.View.Player(viewer).Hand.Single(c => cards.Get(c.DefinitionKey).Name == "Serena's Choice");
-        Check.Eq<string?>(null, await original.SubmitAsync(viewer, turn.Decision!.Id, new PlayTrainerAction(viewer, serena.InstanceId)));
+        Check.Eq<string?>(null, await original.SubmitAsync(turn.Decision!.Token with { ViewerId = viewer }, new PlayTrainerAction(viewer, serena.InstanceId)));
         await original.AdvanceAsync();
         var paused = await original.ReadSeatAsync(viewer);
         Check.True(paused.View.PendingChoice?.Options?.Count == 3, "the player sees the three offered cards");
@@ -216,7 +216,7 @@ public static class LocalMatchFileTests
         Check.True((await restored.ReadSeatAsync(opponent)).View.PendingChoice?.Options == null, "the other seat cannot see the offered cards");
 
         var response = resumed.Decision!.Request.Legal.OfType<SubmitChoiceAction>().First();
-        Check.Eq<string?>(null, await restored.SubmitAsync(viewer, resumed.Decision.Id, response));
+        Check.Eq<string?>(null, await restored.SubmitAsync(resumed.Decision.Token with { ViewerId = viewer }, response));
         Check.True((await restored.ReadSeatAsync(viewer)).View.PendingChoice == null);
         Check.Eq(file.ReadRecording().Actions.Count + 1, (await restored.CaptureAsync()).ReadRecording().Actions.Count);
 
@@ -232,7 +232,7 @@ public static class LocalMatchFileTests
             var action = decision.Request.Kind == DecisionKind.PendingChoice
                 ? script.DecidePendingChoice(update.View, decision.Request.Legal.OfType<SubmitChoiceAction>().ToArray())
                 : script.DecideAction(update.View, decision.Request.Legal) ?? new EndTurnAction(viewer);
-            Check.Eq<string?>(null, await restored.SubmitAsync(viewer, decision.Id, action));
+            Check.Eq<string?>(null, await restored.SubmitAsync(decision.Token with { ViewerId = viewer }, action));
         }
         var after = await restored.ReadSeatAsync(viewer);
         Check.Eq(GameStatus.Finished, after.View.Status);

@@ -45,7 +45,7 @@ internal static partial class MatchWindowChecks
             {
                 var submit = Find<Button>(form, "Submit");
                 var view = Program.View(choice.PlayerId, choice);
-                var decision = new LocalDecision(42, new DecisionRequest(DecisionKind.PendingChoice, view, []));
+                var decision = new LocalDecision(new DecisionToken(new SessionId(1), 42, view.ViewerId!), new DecisionRequest(DecisionKind.PendingChoice, view, []));
                 var presentation = projector.Project(new SeatUpdate(view, [], 0, decision));
                 panel.ShowUpdate(presentation, faulted: false);
                 var editor = Find<ChoiceEditor>(form, "ChoiceEditor");
@@ -62,10 +62,16 @@ internal static partial class MatchWindowChecks
                         ActionJson.Serialize(new SubmitChoiceAction(choice.PlayerId, ChoiceResolver.Validate(pending, response))),
                         $"{kind} submits the draft entered in the window");
                     var next = view with { PendingChoice = null };
-                    var nextDecision = new LocalDecision(43, new DecisionRequest(DecisionKind.Action, next, [new EndTurnAction(choice.PlayerId)]));
+                    var nextDecision = new LocalDecision(new DecisionToken(new SessionId(1), 43, next.ViewerId!), new DecisionRequest(DecisionKind.Action, next, [new EndTurnAction(choice.PlayerId)]));
                     panel.ShowUpdate(projector.Project(new SeatUpdate(next, [], 0, nextDecision)), faulted: false);
                 };
                 EnterChoice(editor, choice, response);
+                string draft = System.Text.Json.JsonSerializer.Serialize(editor.ReadResponse());
+                presentation = presentation with { Decision = presentation.Decision! with { } };
+                panel.ShowUpdate(presentation, faulted: false);
+                Require(ReferenceEquals(editor, Find<ChoiceEditor>(form, "ChoiceEditor"))
+                    && draft == System.Text.Json.JsonSerializer.Serialize(editor.ReadResponse()),
+                    "a copied decision with an equal token preserves the existing editor and draft");
                 Require(submit.Enabled && submit.Text.Contains("answer"), $"{kind} enables Submit answer");
                 submit.PerformClick();
                 Require(editor.IsDisposed && submit.Enabled && ContainsRow(Find<ListBox>(form, "LegalActions"), "End turn"),

@@ -74,7 +74,7 @@ public static class OperationMetricsTests
                 DecisionKind.PendingChoice => script.DecidePendingChoice(update.View, request.Legal.OfType<SubmitChoiceAction>().ToArray()),
                 _ => script.DecideAction(update.View, request.Legal) ?? new EndTurnAction(viewer)
             };
-            Assert.True(await session.SubmitDecisionAsync(viewer, update.Decision.Id, action) == null);
+            Assert.True(await session.SubmitDecisionAsync(update.Decision.Token with { ViewerId = viewer }, action) == null);
         }
         throw new InvalidOperationException("The metrics fixture did not finish");
     }

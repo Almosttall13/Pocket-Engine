@@ -48,7 +48,7 @@ public static class SubmissionJournalTests
             if (progress.WaitingPlayerId is { } id)
             {
                 var decision = (await Session.ReadSeatAsync(id)).Decision!;
-                Check.Eq<string?>(null, await Session.SubmitAsync(id, decision.Id, Answer(decision)));
+                Check.Eq<string?>(null, await Session.SubmitAsync(decision.Token with { ViewerId = id }, Answer(decision)));
             }
         }
 
@@ -170,9 +170,9 @@ public static class SubmissionJournalTests
         var id = progress.WaitingPlayerId!;
         var decision = (await fixture.Session.ReadSeatAsync(id)).Decision!;
         var before = await fixture.Session.CaptureJournalSpikeAsync();
-        Check.True((await fixture.Session.SubmitDecisionAsync(id, decision.Id + 1, fixture.Answer(decision)))!.IsStale);
-        Check.True(await fixture.Session.SubmitAsync(id == "A" ? "B" : "A", decision.Id, fixture.Answer(decision)) != null);
-        Check.True(await fixture.Session.SubmitAsync(id, decision.Id, new SetupPlacementAction(id, "missing", [])) != null);
+        Check.True((await fixture.Session.SubmitDecisionAsync(decision.Token with { ViewerId = id, DecisionId = decision.Id + 1 }, fixture.Answer(decision)))!.IsStale);
+        Check.True(await fixture.Session.SubmitAsync(decision.Token with { ViewerId = id == "A" ? "B" : "A" }, fixture.Answer(decision)) != null);
+        Check.True(await fixture.Session.SubmitAsync(decision.Token with { ViewerId = id }, new SetupPlacementAction(id, "missing", [])) != null);
         Check.Eq(before.ToJson(), (await fixture.Session.CaptureJournalSpikeAsync()).ToJson());
         await fixture.Step();
         await fixture.CheckParity();
@@ -231,7 +231,7 @@ public static class SubmissionJournalTests
                 await fixture.CheckParity();
                 int prefixCount = (await fixture.Session.CaptureJournalSpikeAsync()).Successful.Length;
                 using var injection = fixture.Engine.Observe("A", _ => throw new InvalidOperationException("d18 choice failure"));
-                Check.Throws<EngineFault>(() => fixture.Session.SubmitAsync(id, decision.Id, answer).GetAwaiter().GetResult());
+                Check.Throws<EngineFault>(() => fixture.Session.SubmitAsync(decision.Token with { ViewerId = id }, answer).GetAwaiter().GetResult());
                 var snapshot = await fixture.Session.CaptureJournalSpikeAsync();
                 Check.Eq(prefixCount, snapshot.Successful.Length);
                 Check.Eq(ActionJson.Serialize(answer), snapshot.Attempt!.Submission.ActionJson);
@@ -241,7 +241,7 @@ public static class SubmissionJournalTests
                 Check.Throws<EngineFault>(() => replay.PerformAction(ActionJson.Deserialize(snapshot.Attempt.Submission.ActionJson)));
                 return;
             }
-            await fixture.Session.SubmitAsync(id, decision.Id, answer);
+            await fixture.Session.SubmitAsync(decision.Token with { ViewerId = id }, answer);
         }
         throw new InvalidOperationException("Expected a real pending choice");
     }

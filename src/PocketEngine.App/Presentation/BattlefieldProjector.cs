@@ -50,29 +50,29 @@ public sealed class BattlefieldProjector
         var view = update.View;
         string viewer = RequireViewer(view);
         if (update.Decision is not { } decision || decision.Request.View.ViewerId != viewer
-            || decision.Request.View.GameId != view.GameId || view.Status == GameStatus.Finished) return null;
+            || decision.Request.View.GameId != view.GameId || decision.Token.ViewerId != viewer || view.Status == GameStatus.Finished) return null;
 
         if (decision.Opening is { } placement)
-            return OpeningDecision(viewer, decision.Id, placement);
+            return OpeningDecision(decision.Token, placement);
 
         if (decision.Request.Kind == DecisionKind.PendingChoice)
         {
             if (ProjectChoice(view) is not { } choice || decision.Request.View.PendingChoice?.ContextId != choice.ContextId) return null;
             string prompt = string.IsNullOrWhiteSpace(choice.Prompt) ? _resolver.Text("decision.answer") : _resolver.Text("content.text", new TextArgument("text", choice.Prompt));
-            return new DecisionPresentation(viewer, decision.Id, prompt, [], null, choice) { PromptMessage = string.IsNullOrWhiteSpace(choice.Prompt) ? MessageRef.Create("decision.answer") : MessageRef.Create("content.text", new TextArgument("text", choice.Prompt)) };
+            return new DecisionPresentation(decision.Token, prompt, [], null, choice) { PromptMessage = string.IsNullOrWhiteSpace(choice.Prompt) ? MessageRef.Create("decision.answer") : MessageRef.Create("content.text", new TextArgument("text", choice.Prompt)) };
         }
 
         var actions = decision.Request.Legal.Select((action, index) => (action, index))
             .Where(entry => entry.action.PlayerId == viewer)
             .Select(entry => Action(view, entry.action, entry.index))
             .ToImmutableArray();
-        return new DecisionPresentation(viewer, decision.Id, _resolver.Text("decision.action"), actions, null, null) { PromptMessage = MessageRef.Create("decision.action") };
+        return new DecisionPresentation(decision.Token, _resolver.Text("decision.action"), actions, null, null) { PromptMessage = MessageRef.Create("decision.action") };
     }
 
-    private DecisionPresentation OpeningDecision(string viewer, long id, OpeningPlacement placement)
+    private DecisionPresentation OpeningDecision(DecisionToken token, OpeningPlacement placement)
     {
         var message = MessageRef.Create("decision.opening", new NumberArgument("limit", placement.BenchLimit));
-        return new(viewer, id, _resolver.Resolve(message), [], new(placement.Candidates.Select(Card).ToImmutableArray(), placement.BenchLimit), null) { PromptMessage = message };
+        return new(token, _resolver.Resolve(message), [], new(placement.Candidates.Select(Card).ToImmutableArray(), placement.BenchLimit), null) { PromptMessage = message };
     }
 
     public ChoicePresentation? ProjectChoice(GameView view)

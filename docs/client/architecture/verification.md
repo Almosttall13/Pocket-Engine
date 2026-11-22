@@ -86,7 +86,7 @@ Put portable tests in the existing runner instead of a new project; it already d
 | OFR-1 | Existing generator/admission parity (`GameDriver` strictness plus a fixture sweep) |
 | OFR-6 | Dry-run purity and incomplete/illegal classification tests |
 | OFR-11 | Agent cancellation leaves the game unchanged; `MctsAgent` honours a token |
-| SES-3 | Stale, foreign, wrong-viewer and consumed token tests |
+| SES-1, SES-2, SES-3 | SessionIdentityTests: concurrent unique allocation, fresh restore identity, token JSON/value equality, decision/viewer transitions, stale/foreign/wrong-viewer/default/consumed rejection without state/event/recording mutation, concurrent duplicate admission; ControllerHostTests: copied tokens/current offers and replacement collision; native choice routes preserve drafts for copied equal tokens |
 | SES-8 to SES-11 | Slow fake agent: reads bounded, no starvation |
 | SES-13 | Close during MCTS within bound |
 | SES-16 | Controlled async completion on the Windows context |

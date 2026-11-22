@@ -15,7 +15,10 @@ public sealed record LocalSeat(PlayerSetup Setup, SeatController Controller);
 
 public sealed record OpeningPlacement(IReadOnlyList<CardView> Candidates, int BenchLimit);
 
-public sealed record LocalDecision(long Id, DecisionRequest Request, OpeningPlacement? Opening = null);
+public sealed record LocalDecision(DecisionToken Token, DecisionRequest Request, OpeningPlacement? Opening = null)
+{
+    public long Id => Token.DecisionId;
+}
 
 /// <summary>A rejected submission. A stale request requires a fresh decision from the session.</summary>
 public sealed record DecisionRefusal(string Message, bool IsStale = false)
@@ -55,6 +58,7 @@ public sealed partial class LocalGameSession : IMatchSession
     private volatile bool _aiThinking;
 
     public bool IsAiThinking => _aiThinking;
+    public SessionId SessionId { get; } = SessionIdentity.Create();
     public OperationMetrics? Metrics { get; set; }
 
     private ValueTask EnterCommandAsync() => Metrics?.Enabled == true
@@ -167,7 +171,7 @@ public sealed partial class LocalGameSession : IMatchSession
                         new SetupPlacementAction(agent.PlayerId, card.InstanceId, Array.Empty<string>()), out _)).ToArray();
                     opening = new OpeningPlacement(candidates, _benchLimit);
                 }
-                _waiting = (agent, new LocalDecision(++_requestId, request, opening));
+                _waiting = (agent, new LocalDecision(new(SessionId, checked(++_requestId), agent.PlayerId), request, opening));
                 return new SessionProgress(request.View.Status, agent.PlayerId);
             }
             await FinishStepAsync().ConfigureAwait(false);
@@ -210,11 +214,11 @@ public sealed partial class LocalGameSession : IMatchSession
     }
 
     /// <summary>Returns a refusal message for an invalid response, or null once the driver has applied it.</summary>
-    public async Task<string?> SubmitAsync(string playerId, long requestId, PlayerAction action) =>
-        (await SubmitDecisionAsync(playerId, requestId, action).ConfigureAwait(false))?.Message;
+    public async Task<string?> SubmitAsync(DecisionToken token, PlayerAction action) =>
+        (await SubmitDecisionAsync(token, action).ConfigureAwait(false))?.Message;
 
     /// <summary>Distinguishes a stale request from a refusal of the current decision.</summary>
-    public async Task<DecisionRefusal?> SubmitDecisionAsync(string playerId, long requestId, PlayerAction action)
+    public async Task<DecisionRefusal?> SubmitDecisionAsync(DecisionToken token, PlayerAction action)
     {
         ArgumentNullException.ThrowIfNull(action);
         using var timing = Metrics?.Measure("session.submit") ?? default;
@@ -222,13 +226,13 @@ public sealed partial class LocalGameSession : IMatchSession
         try
         {
             ThrowIfDisposed();
-            if (_waiting is not { } waiting || waiting.Agent.PlayerId != playerId || waiting.Decision.Id != requestId)
+            if (_waiting is not { } waiting || waiting.Decision.Token != token)
                 return DecisionRefusal.FromMessage("session.stale", stale: true);
-            if (action.PlayerId != playerId) return DecisionRefusal.FromMessage("session.foreign");
+            if (action.PlayerId != token.ViewerId) return DecisionRefusal.FromMessage("session.foreign");
             if (!_engine.WouldAdmit(action, out var refusal))
                 return refusal == null ? DecisionRefusal.FromMessage("session.refused") : new DecisionRefusal(refusal);
 
-            if (_journalSpike != null) _journalHumanRequestId = requestId;
+            if (_journalSpike != null) _journalHumanRequestId = token.DecisionId;
             if (!waiting.Agent.Respond(action))
                 throw new InvalidOperationException("The driver stopped waiting for this decision.");
             _waiting = null;

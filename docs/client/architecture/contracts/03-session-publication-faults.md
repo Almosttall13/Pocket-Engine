@@ -15,7 +15,7 @@ Confirmed in `LocalGameSession` and `MatchController`:
 
 - `AdvanceAsync` holds the command lock across the whole AI decision. `ReadSeatAsync`, `CaptureAsync` and `DisposeAsync` take the same lock.
 - `DisposeAsync` signals cancellation only after it has acquired the lock, and `MctsAgent` cannot observe a token anyway. Closing during an MCTS decision therefore waits for the decision to finish.
-- Request IDs restart at 1 for every session, and the controller compares decisions by reference (`ReferenceEquals`).
+- Decision counters restart at 1 for every session, but P2a's identity/token slice pairs them with a process-unique `SessionId` and viewer. Session submission and controller/view staleness compare token values; no identity is derived from a game ID, seed or displayed text.
 - Any exception from a session operation marks the whole match faulted.
 - P0 quick fixes replaced `RunAsync`'s silent busy/closing return with visible feedback. Busy feedback clears when its active command completes; rejected commands are not queued or submitted.
 - `RulesEngine.ExportRecording()` refuses once the engine has faulted, so `CaptureAsync` cannot export a recording from a faulted match, and the engine's recorder is private.
@@ -27,6 +27,10 @@ The cause of the wide lock is real: `RulesEngine` throws if read from another th
 **SES-1 [next P2a]** Each session has an opaque `SessionId`, unique within the process and never reused.
 **SES-2 [next P2a]** Each actionable decision has a `DecisionToken(SessionId, DecisionId, ViewerId)`, a value type. `DecisionId` increases within a session and changes whenever the actionable decision changes (new pending choice, turn transition, hand-off, replay seek). Consumers compare tokens by value.
 **SES-3 [next P2a]** Every mutating command carries the token it was based on. The session rejects stale, foreign-session, wrong-viewer and consumed tokens without changing state. Reference equality is not used for staleness anywhere.
+
+Identity/token implementation (2026-11-21): Presentation owns readonly value types `SessionId` and `DecisionToken`; App allocates monotonically increasing, nonzero process-local session identities with atomic allocation and no wraparound. Each live/restored session gets a new identity even when its game ID, seed and first decision number match an earlier match. `LocalDecision` and `DecisionPresentation` carry the full token; their numeric ID/viewer properties are derived compatibility accessors, not admission credentials. Tokens round-trip by value through JSON for tests/diagnostics, but are not persistence or security credentials.
+
+`IMatchSession.SubmitDecisionAsync(DecisionToken, PlayerAction)` replaces its seat/request-number overload. The command lock compares the whole token before admission; an invalid response leaves the current token available, and an accepted submission consumes it before completion. Reads/repeated advance while already waiting preserve the token; a newly actionable decision increments the decision counter. App resolves current offers after validating a presented token, so copied display metadata is not trusted. Controller, decision editor and drag/drop staleness no longer use reference equality. Replay has no actionable decisions today; publication generations for seek/hand-off/disposal and the remaining P2a outcomes/lifecycle work are not implemented by this slice.
 
 ## 4. States
 
@@ -40,7 +44,7 @@ Commands: submit an offered action by `ActionId` and token; submit a typed respo
 Queries: current viewer snapshot, offers and spec, events after a cursor, status, diagnostic capture.
 
 **SES-5 [now]** Queries never advance the engine, run an agent, consume randomness or apply a command.
-**SES-6 [next P3]** `IMatchSession.SubmitDecisionAsync(playerId, requestId, PlayerAction)` is removed. Callers submit `ActionId` or a typed response (closes T4).
+**SES-6 [next P3]** The engine-action submission API is removed. After the P2a token slice it is `IMatchSession.SubmitDecisionAsync(DecisionToken, PlayerAction)`; callers must instead submit `ActionId` or a typed response (closes T4).
 **SES-7 [now]** Mutable engine collections are never exposed across the session boundary.
 
 ## 6. Concurrency and agents

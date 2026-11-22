@@ -46,7 +46,7 @@ public static class BattlefieldPresentationTests
             var pending = new PendingChoiceView("B", "choice-1", ChoiceKind.Select, "Private choice", [drawn.InstanceId], 1, 1,
                 [new(CandidateIds.Card(drawn.InstanceId))], new PlayerChoiceCardinality(1, 1));
             var current = view with { PendingChoice = pending };
-            var wrongSeat = new LocalDecision(7, new DecisionRequest(DecisionKind.PendingChoice, current, []));
+            var wrongSeat = new LocalDecision(new DecisionToken(new SessionId(1), 7, current.ViewerId!), new DecisionRequest(DecisionKind.PendingChoice, current, []));
             var displayed = projector.Project(new SeatUpdate(current, [], 0, wrongSeat));
             Check.True(displayed.Decision == null);
             Check.True(projector.ProjectChoice(current) == null);
@@ -55,7 +55,7 @@ public static class BattlefieldPresentationTests
         yield return ("Battlefield presentation: keeps the original action index and choice identifiers", () =>
         {
             var (projector, view, _, drawn) = Fixture();
-            var offered = new LocalDecision(3, new DecisionRequest(DecisionKind.Action, view,
+            var offered = new LocalDecision(new DecisionToken(new SessionId(1), 3, view.ViewerId!), new DecisionRequest(DecisionKind.Action, view,
                 [new EndTurnAction("B"), new PlayBasicPokemonAction("A", drawn.InstanceId)]));
             var action = projector.Project(new SeatUpdate(view, [], 0, offered)).Decision!.Actions.Single();
             Check.Eq(1, action.Index);
@@ -64,7 +64,7 @@ public static class BattlefieldPresentationTests
             var allocation = new DistributeCardinality(3, 2);
             var pending = new PendingChoiceView("A", "choice-2", ChoiceKind.Distribute, null, ["active"], 0, 0, [new(id)], allocation);
             var current = view with { PendingChoice = pending };
-            var choice = new LocalDecision(4, new DecisionRequest(DecisionKind.PendingChoice, current, []));
+            var choice = new LocalDecision(new DecisionToken(new SessionId(1), 4, current.ViewerId!), new DecisionRequest(DecisionKind.PendingChoice, current, []));
             var displayed = projector.Project(new SeatUpdate(current, [], 0, choice)).Decision!.Choice!;
             Check.Eq("choice-2", displayed.ContextId);
             Check.Eq(id, displayed.Candidates.Single().Id);
@@ -76,7 +76,7 @@ public static class BattlefieldPresentationTests
         yield return ("Battlefield presentation: offers attack costs and targets from the supplied request", () =>
         {
             var (projector, view, active, drawn) = Fixture();
-            var offered = new LocalDecision(9, new DecisionRequest(DecisionKind.Action, view,
+            var offered = new LocalDecision(new DecisionToken(new SessionId(1), 9, view.ViewerId!), new DecisionRequest(DecisionKind.Action, view,
                 [new AttackAction("A", "sample-hit"), new EvolvePokemonAction("A", active.InstanceId, drawn.InstanceId)]));
             var actions = projector.Project(new SeatUpdate(view, [], 0, offered)).Decision!.Actions;
             Check.Eq(2, actions.Length, "an attack present in the definition does not add an action to the request");

@@ -51,6 +51,7 @@ internal static partial class MatchWindowChecks
 
     private sealed class GatedCloseSession(IMatchSession inner) : IMatchSession
     {
+        public SessionId SessionId => inner.SessionId;
         internal bool Hold;
         internal int Disposals;
         internal TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -62,7 +63,7 @@ internal static partial class MatchWindowChecks
             return result;
         }
         public Task<SeatUpdate> ReadSeatAsync(string playerId, int eventSequence = 0) => inner.ReadSeatAsync(playerId, eventSequence);
-        public Task<DecisionRefusal?> SubmitDecisionAsync(string playerId, long requestId, PlayerAction action) => inner.SubmitDecisionAsync(playerId, requestId, action);
+        public Task<DecisionRefusal?> SubmitDecisionAsync(DecisionToken token, PlayerAction action) => inner.SubmitDecisionAsync(token, action);
         public Task<LocalMatchFile> CaptureAsync() => inner.CaptureAsync();
         public ValueTask DisposeAsync() { Disposals++; return inner.DisposeAsync(); }
     }

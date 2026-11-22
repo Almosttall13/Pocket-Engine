@@ -203,12 +203,12 @@ internal sealed class MatchForm : Form
         energyToken.DragStarted = drag => SetEnergyTargeting(drag.Request);
         energyToken.DragEnded = drag =>
         {
-            if (ReferenceEquals(_energyRequest, drag.Request)) SetEnergyTargeting(null);
+            if ((_energyRequest?.Token == drag.Request.Token)) SetEnergyTargeting(null);
         };
         energyToken.Click += (_, _) =>
         {
             var request = StartEnergyDrag()?.Request;
-            SetEnergyTargeting(ReferenceEquals(request, _energyRequest) ? null : request);
+            SetEnergyTargeting((request?.Token == _energyRequest?.Token) ? null : request);
         };
         _playerBoard.ReadDrag = data => _hand.ReadDrag(data) ?? energyToken.ReadDrag(data);
         _playerBoard.CanDropCard = (drag, row) => CanDropOpening(drag, row) || DropActions(drag, row).Length > 0;
@@ -398,7 +398,7 @@ internal sealed class MatchForm : Form
             _selectedCard = null;
             _benchSource = null;
             _trainerZone.BackColor = SystemColors.Control;
-            if (!ReferenceEquals(_energyRequest, update?.Decision)) _energyRequest = null;
+            if (!(_energyRequest?.Token == update?.Decision?.Token)) _energyRequest = null;
             _matchArea.Visible = _controller.NextViewer == null;
             _handoff.Visible = _controller.NextViewer != null;
             _handoffText.Text = _controller.NextViewer is { } next ? $"Pass the device to {next}. Select Ready to reveal your hand." : "";
@@ -466,7 +466,7 @@ internal sealed class MatchForm : Form
 
         if (_controller.NextViewer != null) _ready.Select();
         else if (_controller.Presentation?.Decision is { } decision
-            && (!ReferenceEquals(_focusedDecision, decision) || _focusedRefusal != refusal))
+            && (!(_focusedDecision?.Token == decision?.Token) || _focusedRefusal != refusal))
         {
             _focusedDecision = decision;
             _focusedRefusal = refusal;
@@ -535,10 +535,10 @@ internal sealed class MatchForm : Form
         if (request.Choice != null) return row.Cue == "Choice";
         if (ownBoard && request.Opening != null && SelectedCard is { } basic)
             return CanDropOpening(new BattlefieldDrag(request, basic.InstanceId), row);
-        if (ReferenceEquals(request, _energyRequest))
+        if ((request.Token == _energyRequest?.Token))
             return ownBoard && row.Card is { } recipient
                 && request.Actions.Any(action => action.Role == ActionRole.AttachEnergy && action.TargetCardId == recipient.InstanceId);
-        if (ownBoard && row.IsNextBench && _benchSource is { } bench && ReferenceEquals(bench.Request, request)) return true;
+        if (ownBoard && row.IsNextBench && _benchSource is { } bench && (bench.Request.Token == request.Token)) return true;
         var source = SelectedCard;
         if (source == null) return false;
         return row.Card is { } target && request.Actions.Any(action => action.SourceCardId == source.InstanceId
@@ -591,7 +591,7 @@ internal sealed class MatchForm : Form
 
     private string? ReadChoiceDrag(IDataObject? data) =>
         !_controller.Busy && !_controller.Closing && _hand.ReadDrag(data) is { CardId: { } id } drag
-        && ReferenceEquals(drag.Request, _controller.Presentation?.Decision) && _decision.CanDragCard(id) ? id : null;
+        && (drag.Request.Token == _controller.Presentation?.Decision?.Token) && _decision.CanDragCard(id) ? id : null;
 
     private BattlefieldDrag? StartEnergyDrag() =>
         !_controller.Busy && !_controller.Closing && _controller.Presentation?.Decision is { } request
@@ -608,7 +608,7 @@ internal sealed class MatchForm : Form
 
     private void SetEnergyTargeting(DecisionPresentation? request)
     {
-        if (ReferenceEquals(request, _energyRequest)) return;
+        if ((request?.Token == _energyRequest?.Token)) return;
         _energyRequest = request;
         if (request != null) _benchSource = null;
         RefreshEnergyToken();
@@ -631,7 +631,7 @@ internal sealed class MatchForm : Form
     {
         if (_controller.Presentation?.Decision is not { } request || request.Choice != null || request.Opening != null)
             return null;
-        BattlefieldDrag? drag = ReferenceEquals(_energyRequest, request) ? new BattlefieldDrag(request, null)
+        BattlefieldDrag? drag = (_energyRequest?.Token == request.Token) ? new BattlefieldDrag(request, null)
             : row.IsNextBench ? _benchSource : null;
         if (drag == null || DropActions(drag, row).Length != 1) return null;
         return async () => await DropCardAsync(drag, row);
@@ -640,7 +640,7 @@ internal sealed class MatchForm : Form
     private ActionPresentation[] DropActions(BattlefieldDrag drag, CardRow row)
     {
         if (_controller.Busy || _controller.Closing || !row.IsSlot
-            || !ReferenceEquals(_controller.Presentation?.Decision, drag.Request)) return [];
+            || !(_controller.Presentation?.Decision?.Token == drag.Request.Token)) return [];
         if (drag.IsEnergy)
             return row.Card is { } recipient
                 ? drag.Request.Actions.Where(action => action.Role == ActionRole.AttachEnergy && action.TargetCardId == recipient.InstanceId).ToArray()
@@ -657,12 +657,12 @@ internal sealed class MatchForm : Form
     }
 
     private bool CanDropOpening(BattlefieldDrag drag, CardRow row) =>
-        !_controller.Busy && !_controller.Closing && ReferenceEquals(drag.Request, _controller.Presentation?.Decision)
+        !_controller.Busy && !_controller.Closing && (drag.Request.Token == _controller.Presentation?.Decision?.Token)
         && drag.CardId is { } id && row.IsSlot && (row.BenchNumber == null || row.IsNextBench)
         && _decision.CanPlaceOpening(drag.Request, id, active: row.BenchNumber == null);
 
     private ActionPresentation? TrainerDropAction(BattlefieldDrag drag) =>
-        !_controller.Busy && !_controller.Closing && ReferenceEquals(drag.Request, _controller.Presentation?.Decision)
+        !_controller.Busy && !_controller.Closing && (drag.Request.Token == _controller.Presentation?.Decision?.Token)
         && drag.CardId != null
             ? drag.Request.Actions.SingleOrDefault(action => action.HandCardId == drag.CardId && action.Role == ActionRole.PlayTrainer)
             : null;
@@ -706,7 +706,7 @@ internal sealed class MatchForm : Form
 
     private Task SubmitDecisionAsync(DecisionPresentation request, MatchIntent intent) => _controller.RunAsync(() =>
     {
-        if (ReferenceEquals(request, _controller.Presentation?.Decision) && intent is SelectActionIntent selection
+        if ((request.Token == _controller.Presentation?.Decision?.Token) && intent is SelectActionIntent selection
             && request.Actions.Any(action => action.Index == selection.Index && action.Role == ActionRole.EndTurn) && !_confirmEndTurn())
             return Task.CompletedTask;
         return _controller.SubmitIntentAsync(request, intent);

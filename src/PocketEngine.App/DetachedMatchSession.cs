@@ -12,11 +12,12 @@ internal sealed class DetachedMatchSession(IMatchSession inner, Action<Exception
     private IMatchSession? _inner = inner;
     private readonly HashSet<Task> _active = [];
     internal Task<DetachedCleanupResult>? Cleanup { get; private set; }
+    public SessionId SessionId { get; } = inner.SessionId;
 
     public bool IsAiThinking { get { lock (_gate) return _inner?.IsAiThinking == true; } }
     public Task<SessionProgress> AdvanceAsync() => Run(s => s.AdvanceAsync());
     public Task<SeatUpdate> ReadSeatAsync(string playerId, int eventSequence = 0) => Run(s => s.ReadSeatAsync(playerId, eventSequence));
-    public Task<DecisionRefusal?> SubmitDecisionAsync(string playerId, long requestId, PlayerAction action) => Run(s => s.SubmitDecisionAsync(playerId, requestId, action));
+    public Task<DecisionRefusal?> SubmitDecisionAsync(DecisionToken token, PlayerAction action) => Run(s => s.SubmitDecisionAsync(token, action));
     public Task<LocalMatchFile> CaptureAsync() => Run(s => s.CaptureAsync());
 
     private Task<T> Run<T>(Func<IMatchSession, Task<T>> operation)

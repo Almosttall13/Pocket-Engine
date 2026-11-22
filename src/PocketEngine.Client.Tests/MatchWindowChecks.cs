@@ -230,7 +230,7 @@ internal static partial class MatchWindowChecks
         var view = Program.View("A", choice);
         var player = view.Player("A") with { Bench = [first, second] };
         view = view with { Players = new Dictionary<string, PlayerView> { ["A"] = player, ["B"] = view.Player("B") } };
-        var decision = new LocalDecision(1, new DecisionRequest(DecisionKind.PendingChoice, view, []));
+        var decision = new LocalDecision(new DecisionToken(new SessionId(1), 1, view.ViewerId!), new DecisionRequest(DecisionKind.PendingChoice, view, []));
         var snapshot = new BattlefieldProjector(cards, rules.Board.BenchSize).Project(new SeatUpdate(view, [], 0, decision));
         using var form = new Form { ShowInTaskbar = false, Location = new Point(-32000, -32000), StartPosition = FormStartPosition.Manual };
         var panel = new DecisionPanel();
@@ -261,7 +261,7 @@ internal static partial class MatchWindowChecks
         var choice = new PendingChoiceView("A", "may", ChoiceKind.Select, "Choose two Pokémon to shuffle into your deck",
             hand.Select(card => card.InstanceId).ToArray(), 2, 2, candidates, new PlayerChoiceCardinality(2, 2));
         var view = Program.View("A", choice, hand);
-        var request = new LocalDecision(1, new DecisionRequest(DecisionKind.PendingChoice, view, []));
+        var request = new LocalDecision(new DecisionToken(new SessionId(1), 1, view.ViewerId!), new DecisionRequest(DecisionKind.PendingChoice, view, []));
         var snapshot = new BattlefieldProjector(cards, rules.Board.BenchSize).Project(new SeatUpdate(view, [], 0, request));
         using var form = new Form { ShowInTaskbar = false, Location = new Point(-32000, -32000), StartPosition = FormStartPosition.Manual };
         using var panel = new DecisionPanel(readChoiceDrag: data => data?.GetData("ChoiceCard", false) as string);
@@ -341,7 +341,7 @@ internal static partial class MatchWindowChecks
         var ability = new UseAbilityAction("A", greninja.InstanceId, cards.Get(greninja.DefinitionKey).InPlayPokemon!.Abilities.Single().Id);
         PlayerAction[] legal = [retreat, new PlayTrainerAction("A", may.InstanceId), attach, attack, new PlayBasicPokemonAction("A", froakie.InstanceId),
             new AttachEnergyAction("A", greninja.InstanceId), ability];
-        var request = new LocalDecision(1, new DecisionRequest(DecisionKind.Action, view, legal));
+        var request = new LocalDecision(new DecisionToken(new SessionId(1), 1, view.ViewerId!), new DecisionRequest(DecisionKind.Action, view, legal));
         var match = new BattlefieldProjector(cards, rules.Board.BenchSize).Project(new SeatUpdate(view, [], 0, request));
         var decision = match.Decision!;
         var active = new CardRow("Active", match.Player.Active.Pokemon, IsSlot: true);
@@ -574,7 +574,7 @@ internal static partial class MatchWindowChecks
             if (stale)
             {
                 // The host advances while the window still has the old decision.
-                var accepted = session!.SubmitDecisionAsync(viewer, request.Id, new SubmitChoiceAction(viewer, PresentationAdapter.ToEngine(editor.ReadResponse()!)));
+                var accepted = session!.SubmitDecisionAsync(request.Token with { ViewerId = viewer }, new SubmitChoiceAction(viewer, PresentationAdapter.ToEngine(editor.ReadResponse()!)));
                 WaitForTask(accepted, "the host to consume the old choice");
                 Require(accepted.Result == null, "the competing response is accepted by the host");
                 submit.PerformClick();
@@ -625,7 +625,7 @@ internal static partial class MatchWindowChecks
             var invalid = new SetupPlacementAction(viewer, "unavailable", []);
             WaitForTask(controller.RunAsync(() => controller.SubmitAsync(request, invalid)), "the opening to be refused");
             Require(feedback.Visible, "the first seat sees its refusal");
-            var accepted = session!.SubmitDecisionAsync(viewer, request.Id,
+            var accepted = session!.SubmitDecisionAsync(request.Token with { ViewerId = viewer },
                 new SetupPlacementAction(viewer, request.Opening!.Candidates[0].InstanceId, []));
             WaitForTask(accepted, "the host to consume the first opening");
             Require(accepted.Result == null, "the competing opening is accepted by the host");

@@ -40,8 +40,8 @@ Success: a full match is playable by keyboard and mouse; the client constructs n
 |---|---|
 | P0 | Done |
 | P1a | Done |
-| P1b | Started |
-| P2a | Not started |
+| P1b | Done |
+| P2a | Started |
 | P2b | Not started |
 | P3 | Not started |
 | P4 | Not started |
@@ -115,6 +115,7 @@ Allowed values: Not started, Started, Done. A `[next Pn]` requirement becomes ma
 - L0 text: `MessageRef` and one English resolver in App for app-authored strings (PRS-9, PRS-12). Culture is an explicit input.
 - **Progress (2026-11-21):** DTOs, intents, semantic enums, allocation metadata and `ChoiceAnswer` now live in the .NET-only `PocketEngine.Presentation` assembly. App explicitly maps engine values/responses; Client uses `ActionRole` and presentation-owned choice metadata. App narration, descriptions, action labels and controller messages use typed `MessageRef` arguments and one English resolver with explicit culture. History exposes `PresentedEvent` using the engine's zero-based event sequence and the local publication revision; P2a session identity/token work is not included. Six portable checks cover the assembly/API boundary, shrinking namespace allow-list, response fidelity, templates, culture independence and redacted event identity. Release solution/native-test builds pass without warnings/errors. Final verification: all 2,437 portable tests passed with zero failures, including the six new boundary/message checks; the complete Windows choice/lifecycle/match/save/resume/replay workflows passed. Hosted CI is still required for exit. Catalogs, language selection and translated content remain P4/content work. Evidence: `TestResults/phase1b/`. Adoption-exception dates are unchanged.
 - **Exit:** APP-1 to APP-3 pass in CI; the allow-list of Client files using engine namespaces has not grown.
+- **Verification closeout (2026-11-21):** [CI #66](https://github.com/Almosttall13/Pocket-Engine/actions/runs/44960374737) passed Ubuntu and Windows for `1d76bc193f2efb607fecb1c2fe0f04deb62c6cab`, including the Windows integration job. The assembly/allow-list checks pass in CI; P1b's exit criteria are satisfied. [PR #12](https://github.com/Almosttall13/Pocket-Engine/pull/12) contains the implementation; this evidence does not claim a merge.
 - **Coverage required at exit:** APP-2, PRS-1, PRS-7, PRS-8, PRS-9, PRS-12
 
 ### Phase 2a — Session identity and faults (medium, App only)
@@ -124,6 +125,7 @@ Allowed values: Not started, Started, Done. A `[next Pn]` requirement becomes ma
 - Session-side journal per D18 (SES-24; E8 only if the spike establishes a blocker), with the successful prefix and failing submission preserved, so an engine-faulted match can be exported.
 - Match replacement ordering by identity (LIF-8).
 - Interim close policy from the Phase 0 spike (SES-13 interim paragraph).
+- **Identity/token slice (2026-11-21):** implemented and locally verified. Sessions allocate a process-local opaque identity, distinct from game IDs, seed and recording identity. Each human decision carries `DecisionToken(SessionId, DecisionId, ViewerId)` through App and Presentation; submission requires that token and rejects foreign, stale, wrong-viewer and consumed values under the command lock. Restoring creates a fresh session identity. Controller/view staleness uses token values, and App resolves current offers after token validation. Runtime identities are not added to match files or engine recordings. Publication revisions/view generations, typed outcomes/faults, production journal and interim lifecycle policy remain subsequent P2a slices. Explicit temporary P2a coverage exceptions record those unfinished requirements; the adoption baseline is unchanged and all temporary P2a exceptions must retire before phase exit. Release solution and Windows test-project builds passed with zero warnings/errors; all 2,443 portable tests and complete Windows workflows passed, including copied-token draft preservation and old-session response rejection. All 62 focused checks passed. Evidence is under `TestResults/phase2a-tokens/`; hosted CI for this slice is pending and P2a is not Done.
 - **Exit:** stale tokens are rejected by value; an engine-faulted session is readable, not advanceable and exports its journal; replacement invalidates by identity; the interim close bound is gated.
 - **Coverage required at exit:** LIF-8, PRS-17, SES-1, SES-2, SES-3, SES-4, SES-14, SES-16, SES-18, SES-20, SES-21, SES-22, SES-23, SES-24, SES-26
 

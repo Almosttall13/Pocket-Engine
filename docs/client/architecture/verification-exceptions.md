@@ -6,6 +6,18 @@ An exception is a recorded decision not to cover a requirement yet. It needs a r
 
 | Requirement ID | Reason | Owner | Review by | Added |
 |---|---|---|---|---|
+| LIF-8 | P2a staged implementation: replacement invalidation and cleanup ordering remain after the identity/token slice; retire before P2a exit | Codex | 2026-12-01 | 2026-11-21 |
+| PRS-17 | P2a staged implementation: atomic projection failure/stale presentation handling remains; retire before P2a exit | Codex | 2026-12-01 | 2026-11-21 |
+| SES-4 | P2a staged implementation: typed closed outcomes remain; retire before P2a exit | Codex | 2026-12-01 | 2026-11-21 |
+| SES-14 | P2a staged implementation: session publications/revisions/event cursors remain; retire before P2a exit | Codex | 2026-12-01 | 2026-11-21 |
+| SES-16 | P2a staged implementation: apply-time publication/session/view-generation gates remain; retire before P2a exit | Codex | 2026-12-01 | 2026-11-21 |
+| SES-18 | P2a staged implementation: partial projection failure prevention remains; retire before P2a exit | Codex | 2026-12-01 | 2026-11-21 |
+| SES-20 | P2a staged implementation: view generations and async completion invalidation remain; retire before P2a exit | Codex | 2026-12-01 | 2026-11-21 |
+| SES-21 | P2a staged implementation: full typed operation outcomes remain; retire before P2a exit | Codex | 2026-12-01 | 2026-11-21 |
+| SES-22 | P2a staged implementation: fault-domain classification remains; retire before P2a exit | Codex | 2026-12-01 | 2026-11-21 |
+| SES-23 | P2a staged implementation: state/token/retry guarantees on failures remain; retire before P2a exit | Codex | 2026-12-01 | 2026-11-21 |
+| SES-24 | P2a staged implementation: production journal and fault capture integration remain; existing D18 spike is not implementation credit | Codex | 2026-12-01 | 2026-11-21 |
+| SES-26 | P2a staged implementation: typed safe fault guidance remains; retire before P2a exit | Codex | 2026-12-01 | 2026-11-21 |
 | APP-10 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | APP-11 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | APP-5 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |

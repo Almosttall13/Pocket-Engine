@@ -169,7 +169,7 @@ internal static class D16Spike
                 DecisionKind.PendingChoice => human.DecidePendingChoice(update.View, request.Legal.OfType<SubmitChoiceAction>().ToArray()),
                 _ => human.DecideAction(update.View, request.Legal) ?? new EndTurnAction(viewer)
             };
-            Assert.True(await session.SubmitDecisionAsync(viewer, update.Decision.Id, response) == null);
+            Assert.True(await session.SubmitDecisionAsync(update.Decision.Token with { ViewerId = viewer }, response) == null);
         }
         throw new InvalidOperationException("Did not observe an in-flight legacy MCTS action");
     }

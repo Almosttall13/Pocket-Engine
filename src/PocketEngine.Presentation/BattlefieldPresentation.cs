@@ -64,9 +64,11 @@ public sealed record ChoiceCandidatePresentation(string Id, string Label, int Li
 }
 public sealed record ChoicePresentation(string ContextId, ChoiceKindView Kind, string? Prompt, int MinCount, int MaxCount,
     ImmutableArray<ChoiceOptionPresentation> Options, ImmutableArray<ChoiceCandidatePresentation> Candidates, AllocationView? Allocation);
-public sealed record DecisionPresentation(string ViewerId, long RequestId, string Prompt, ImmutableArray<ActionPresentation> Actions,
+public sealed record DecisionPresentation(DecisionToken Token, string Prompt, ImmutableArray<ActionPresentation> Actions,
     OpeningPresentation? Opening, ChoicePresentation? Choice)
 {
+    public string ViewerId => Token.ViewerId;
+    public long RequestId => Token.DecisionId;
     public MessageRef PromptMessage { get; init; } = MessageRef.Empty;
 }
 

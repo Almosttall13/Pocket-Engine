@@ -23,8 +23,8 @@ Turn input from any device into semantic intent, hold transient interaction stat
 | T1 | `AttachToolIntent` makes `MatchController` build a `PlayTrainerAction` with a client-chosen target | E1: select the targeted Tool offer |
 | T2 | `BattlefieldProjector` computes `ToolTargets` from `toolsPerPokemon` | E1: derive targets from offers |
 | T3 | `SelectActionIntent(int Index)` indexes into `Request.Legal` | `ActionId` (interim App-derived or engine E2) |
-| T4 | `SubmitDecisionAsync(playerId, requestId, PlayerAction)` takes a client-held action | SES-6 |
-| T5 *(new)* | `ChoiceEditor` decides submittability by bounds checks and `Multisets.NormalizeAllocation` | E3 dry run drives "can submit" and guidance |
+| T4 | `SubmitDecisionAsync(DecisionToken, PlayerAction)` still takes a client-held action after P2a's token slice | SES-6 |
+| T5 *(new)* | `ChoiceEditor` decides submittability by bounds and projected distinct-type metadata checks | E3 dry run drives "can submit" and guidance |
 | T6 *(new)* | `MatchForm` holds selection, drag source and energy-targeting state | Move to `InteractionModel` in App |
 
 ## 4. Interaction model

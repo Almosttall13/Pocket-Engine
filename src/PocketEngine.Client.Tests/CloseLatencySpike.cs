@@ -210,11 +210,12 @@ internal static class CloseLatencySpike
 
     private sealed class DelayedSession : IMatchSession
     {
+        public SessionId SessionId { get; } = SessionIdentity.Create();
         internal TaskCompletionSource<SessionProgress> Pending { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal int Disposals;
         public Task<SessionProgress> AdvanceAsync() => Pending.Task;
         public Task<SeatUpdate> ReadSeatAsync(string playerId, int eventSequence = 0) => throw new NotSupportedException();
-        public Task<DecisionRefusal?> SubmitDecisionAsync(string playerId, long requestId, PlayerAction action) => throw new NotSupportedException();
+        public Task<DecisionRefusal?> SubmitDecisionAsync(DecisionToken token, PlayerAction action) => throw new NotSupportedException();
         public Task<LocalMatchFile> CaptureAsync() => throw new NotSupportedException();
         public ValueTask DisposeAsync() { Disposals++; return ValueTask.FromException(new InvalidOperationException("disposal failure")); }
     }

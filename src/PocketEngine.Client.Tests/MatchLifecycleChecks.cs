@@ -70,7 +70,8 @@ internal static partial class MatchWindowChecks
             start.PerformClick();
             WaitFor(() => start.Enabled, "new match to replace the original");
             var current = controller.Update!.Decision!;
-            Require(confirmations == 3 && sessions.Count == 2 && current.Id == original.Id && !ReferenceEquals(current, original),
+            Require(confirmations == 3 && sessions.Count == 2 && current.Id == original.Id
+                && current.Token.SessionId != original.Token.SessionId,
                 "the new session may reuse the old numeric request ID");
             VerifyDisposed(originalSession);
             var stale = new PlaceOpeningIntent(originalPresentation.Opening!.Candidates[0].InstanceId, []);
