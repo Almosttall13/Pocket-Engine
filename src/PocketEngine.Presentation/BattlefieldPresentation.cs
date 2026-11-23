@@ -46,6 +46,14 @@ public sealed record BattlefieldPresentation(string ViewerId, PlayerBoardPresent
     DecisionPresentation? Decision, EventCuePresentation Events)
 {
     public long Revision { get; init; }
+    public SessionId SessionId { get; init; }
+    public long ViewGeneration { get; init; }
+    public int EventCursor { get; init; }
+    public DecisionToken? Token => Decision?.Token;
+    public ViewScope Scope => new(SessionId, ViewerId, ViewGeneration);
+    public bool IsStale { get; init; }
+    public bool IsReadOnly { get; init; }
+    public OperationOutcome? DisplayFailure { get; init; }
 }
 
 public sealed record ActionPresentation(int Index, string Label, string? HandCardId, string? SourceCardId,

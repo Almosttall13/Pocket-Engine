@@ -13,13 +13,13 @@ internal static partial class MatchWindowChecks
     {
         var rules = Ruleset.LoadFromFile(Path.Combine("data", "rulesets", "pocket-v2.json"));
         var decks = new[] { "honey-gather", "mega-greninja-ex" }.Select(id => DeckList.LoadFromFile(Path.Combine("data", "decks", id + ".json"))).ToArray();
-        var controller = new MatchController(cards, rules, () => WorkflowSeed) { DetachCloseForSpike = true };
+        var controller = new MatchController(cards, rules, () => WorkflowSeed);
         GatedCloseSession? owned = null;
         DetachedMatchSession? retired = null;
         controller.SessionTransformForSpike = session => retired = new(owned = new(session), _ => { });
         bool closed = false;
         int latePublications = 0;
-        controller.ViewChanged += () => { if (closed) latePublications++; };
+        controller.ViewChanged += () => { if (closed && (controller.Update != null || controller.Presentation != null)) latePublications++; };
         RunWindow(cards, rules, decks, form =>
         {
             WaitForTask(controller.RunAsync(() => controller.StartAsync(decks[0], decks[1], SeatController.Mcts)), "initial human setup");
@@ -44,9 +44,9 @@ internal static partial class MatchWindowChecks
             finally { owned.Release.TrySetResult(); }
             WaitForTask(retired!.Cleanup!, "observed detached cleanup");
             WaitForTask(command, "old command UI continuation");
-            Require(latePublications == 0 && owned.Disposals == 1, "late completion publishes nothing and resources dispose once");
+            Require(latePublications == 0 && owned.Disposals == 1, "late completion publishes no private state and resources dispose once");
         }, controller: controller);
-        Console.WriteLine("ok - detached close, live replacement, late UI completion suppression and single resource disposal");
+        Console.WriteLine("ok - LIF-8 production detached close, live replacement, late UI completion suppression and single resource disposal");
     }
 
     private sealed class GatedCloseSession(IMatchSession inner) : IMatchSession
@@ -56,15 +56,15 @@ internal static partial class MatchWindowChecks
         internal int Disposals;
         internal TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public async Task<SessionProgress> AdvanceAsync()
+        public async Task<SessionResult<SessionProgress>> AdvanceResultAsync()
         {
-            var result = await inner.AdvanceAsync().ConfigureAwait(false);
+            var result = await inner.AdvanceResultAsync().ConfigureAwait(false);
             if (Hold) { Entered.TrySetResult(); await Release.Task.ConfigureAwait(false); }
             return result;
         }
-        public Task<SeatUpdate> ReadSeatAsync(string playerId, int eventSequence = 0) => inner.ReadSeatAsync(playerId, eventSequence);
-        public Task<DecisionRefusal?> SubmitDecisionAsync(DecisionToken token, PlayerAction action) => inner.SubmitDecisionAsync(token, action);
-        public Task<LocalMatchFile> CaptureAsync() => inner.CaptureAsync();
+        public Task<SessionResult<SeatUpdate>> ReadResultAsync(string playerId, int eventSequence = 0) => inner.ReadResultAsync(playerId, eventSequence);
+        public Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => inner.SubmitResultAsync(token, action);
+        public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => inner.CaptureResultAsync();
         public ValueTask DisposeAsync() { Disposals++; return inner.DisposeAsync(); }
     }
 }

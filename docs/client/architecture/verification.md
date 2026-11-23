@@ -89,8 +89,11 @@ Put portable tests in the existing runner instead of a new project; it already d
 | SES-1, SES-2, SES-3 | SessionIdentityTests: concurrent unique allocation, fresh restore identity, token JSON/value equality, decision/viewer transitions, stale/foreign/wrong-viewer/default/consumed rejection without state/event/recording mutation, concurrent duplicate admission; ControllerHostTests: copied tokens/current offers and replacement collision; native choice routes preserve drafts for copied equal tokens |
 | SES-8 to SES-11 | Slow fake agent: reads bounded, no starvation |
 | SES-13 | Close during MCTS within bound |
-| SES-16 | Controlled async completion on the Windows context |
-| SES-22 | Fault-injection matrix |
+| SES-14, SES-16, SES-20 | PublicationTests: session revisions/cursors, duplicate/out-of-order/foreign/viewer/generation/token rejection and owner-thread enforcement; ControllerHostTests: delayed reads within a scope/across replacement, obsolete candidate preparation and close invalidation; native PublicationWindowChecks: cancellation-ignoring artwork, same-key replacement, replay-generation and disposal release |
+| SES-24 | SubmissionJournalTests: production human/Heuristic/MCTS parity, restored prefix, setup/pending-choice/resolution/invariant faults, exact token/outcome capture, repeated diagnostic export and isolation from match/replay files |
+| LIF-8, LIF-10 | SessionLifetimeTests: held raw work, admission cap, late candidate construction, idempotent disposal, typed/disposal/reporter faults; ControllerHostTests: replacement during held read and close during preparation; default Windows lifecycle/detached checks cover private-view invalidation and observed cleanup |
+| SES-4, SES-21, SES-22, SES-23, SES-26 | SessionOutcomeTests: mandatory typed interface, Closing/Disposed, incomplete/stale/illegal refusals, safe pre-submission agent error/cancel/timeout, actual engine fault, ambiguous submission and invalid read cases; ControllerHostTests: explicit agent recovery and safe correlated messages; native OutcomeWindowChecks: retry/save/input behavior |
+| SES-18, PRS-17 | ControllerHostTests: failed initial projection, staged history/cursor rollback, explicit read-only recovery, handoff privacy; native OutcomeWindowChecks: visible stale label, disabled gameplay and recovery without engine advance |
 | INT-6, INT-7 | Transition table and draft retention tests |
 | INT-17 | Workflow tests locate controls by `AutomationId` |
 | PRS-1 | PresentationBoundaryTests engine-free, platform-neutral assembly/API check |

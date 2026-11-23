@@ -57,7 +57,7 @@ The user explicitly deferred the small legacy A1 Spanish audit and delegated C1 
 **PRS-13 [next P5]** Announcement intent is separate from history. Opponent turns are summarized, not narrated action by action, unless the player asks. Delivery to Windows UI Automation is a client adapter.
 **PRS-14 [now]** History is explanatory; current state comes from the snapshot.
 
-P1b implementation: `PresentedEvent.EventSequence` copies `GameEvent.Seq` (zero-based), scoped to the owning match/viewer history; text never contributes to identity. Category/severity are semantic values, and `Revision` records the local controller publication in which the event appeared. This revision is not P2a's session identity or decision token. Existing history rows/cues retain rendered English while exposing message references; redacted events build messages only from the viewer-visible update. Message JSON is for tests/diagnostics, not a new persistence format.
+`PresentedEvent.EventSequence` copies `GameEvent.Seq` (zero-based), scoped to the owning match/viewer history; text never contributes to identity. Category/severity are semantic values. P1b used a local controller publication counter; P2a's publication slice now records the session revision of the publication in which an event first appears. Existing history rows/cues retain rendered English while exposing message references; redacted events build messages only from the viewer-visible update. Message/publication JSON is for tests/diagnostics, not a new persistence format.
 
 ## 7. Hidden information across surfaces
 
@@ -71,6 +71,8 @@ Presentation models are serializable for tests and diagnostics. That is not a sa
 ## 9. Projection failure
 
 **PRS-17 [next P2a]** A failure returns a typed projection failure with correlation data and publishes nothing partial (SES-18).
+
+P2a implementation: history/cursors and the complete model are staged together. Projection failures carry a safe `OperationOutcome` and correlation ID; a same-viewer last-good snapshot may be shown only with `IsStale` and input blocked. A new viewer never receives the preceding viewer's fallback model. Explicit recovery reads and projects fresh state before clearing staleness. `IsReadOnly` marks session-fault inspection, and the UI does not present its outcome as a verified win/loss. These model flags and messages are presentation metadata, not engine rules or persistence identity.
 
 ## 10. Required tests
 

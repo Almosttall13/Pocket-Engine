@@ -13,15 +13,16 @@ namespace PocketEngine.Client.Tests;
 
 internal static class CloseLatencySpike
 {
-    private static readonly string Output = Path.GetFullPath("TestResults/close-latency-spike");
+    private static string Output = Path.GetFullPath("TestResults/close-latency-spike");
     private sealed record ChildResult(string Mode, long CloseRequestTick, double WindowCloseMs, bool CleanupAtWindowClose,
         bool CleanupAtExit, bool? RetiredSessionCollected, long PrivateAtRequest, long PrivateAtWindowClose,
         long PrivateAfterCleanup, double CpuAfterWindowMs, double? CleanupAfterRequestMs, double ReplacementBoundaryMs,
         double IdleCpuMs, double CollectionProbeMs, double[] PreparationMs, double[] IterationMs, string[] ObservedErrors, string[] EscapedErrors,
         string Runtime, string OS, string CPU, int Dpi, int LogicalProcessors, long Affinity);
 
-    internal static int RunParent()
+    internal static int RunParent(bool production = false)
     {
+        if (production) Output = Path.GetFullPath("TestResults/phase2a-journal-lifecycle/close");
         Directory.CreateDirectory(Output);
         CheckOwnership().GetAwaiter().GetResult();
         MatchWindowChecks.Run(CardDatabase.FromDirectory(Path.Combine("data", "cards")), closeSpikeChecksOnly: true);
@@ -51,13 +52,20 @@ internal static class CloseLatencySpike
                 double exitMs = Stopwatch.GetElapsedTime(data.CloseRequestTick, exitTick).TotalMilliseconds;
                 Require(data.EscapedErrors.Length == 0 && data.ObservedErrors.Length == 0, "no escaped or unexpected worker errors in measured games");
                 Require(data.IterationMs.Length > 0, "close happened during an actual searched MCTS decision");
+                if (production && mode != "wait")
+                {
+                    bool reference = data.CPU.Contains("i5-6600K", StringComparison.Ordinal) && data.OS.Contains("19045", StringComparison.Ordinal)
+                        && data.Runtime == ".NET 8.0.30" && data.Dpi == 96 && data.LogicalProcessors == 2 && data.Affinity == 3;
+                    if (reference) Require(data.WindowCloseMs <= 250, "reference-host interim window close must complete within 250 ms");
+                    else Console.WriteLine("# Close timing is report-only: this is not the named reference configuration.");
+                }
                 if (mode != "detach-exit") Require(data.CleanupAtExit && data.RetiredSessionCollected == true, "joined cleanup releases the retired session");
                 results.Add(new { Sample = sample, ProcessExitAfterRequestMs = exitMs, Data = data });
                 Console.WriteLine($"# {mode} {sample}: window {data.WindowCloseMs:F3} ms; process {exitMs:F3} ms; cleanup {data.CleanupAfterRequestMs:F3} ms; collected {data.RetiredSessionCollected}");
             }
         File.WriteAllText(Path.Combine(Output, "measurements.json"), JsonSerializer.Serialize(new
         {
-            SchemaVersion = 1, CapturedUtc = DateTimeOffset.UtcNow,
+            SchemaVersion = 1, Production = production, ReferenceWindowCloseBoundMs = production ? 250 : (int?)null, CapturedUtc = DateTimeOffset.UtcNow,
             Workload = "pocket-v2, honey-gather / mega-greninja-ex, seed 4085175208534514763, default MCTS 200/8/40/1, first searched decision; 2 CPUs",
             Results = results,
         }, new JsonSerializerOptions { WriteIndented = true }));
@@ -84,7 +92,7 @@ internal static class CloseLatencySpike
         Application.ThreadException += (_, e) => escaped.Enqueue(e.Exception.ToString());
         TaskScheduler.UnobservedTaskException += (_, e) => { escaped.Enqueue(e.Exception.ToString()); e.SetObserved(); };
         var controller = new MatchController(cards, rules, () => 4085175208534514763)
-            { Metrics = metrics, DetachCloseForSpike = mode != "wait" };
+            { Metrics = metrics, WaitForCloseForTest = mode == "wait" };
         DetachedMatchSession? retired = null;
         WeakReference<IMatchSession>? weak = null;
         controller.SessionTransformForSpike = session =>
@@ -217,6 +225,10 @@ internal static class CloseLatencySpike
         public Task<SeatUpdate> ReadSeatAsync(string playerId, int eventSequence = 0) => throw new NotSupportedException();
         public Task<DecisionRefusal?> SubmitDecisionAsync(DecisionToken token, PlayerAction action) => throw new NotSupportedException();
         public Task<LocalMatchFile> CaptureAsync() => throw new NotSupportedException();
+        public Task<SessionResult<SessionProgress>> AdvanceResultAsync() => SessionResults.CaptureLegacyAsync(AdvanceAsync, SessionResults.Progress);
+        public Task<SessionResult<SeatUpdate>> ReadResultAsync(string viewer, int cursor = 0) => SessionResults.CaptureLegacyAsync(() => ReadSeatAsync(viewer, cursor), _ => SessionResults.Success());
+        public Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => SessionResults.CaptureLegacyAsync(() => SubmitDecisionAsync(token, action), SessionResults.Refusal);
+        public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => SessionResults.CaptureLegacyAsync(CaptureAsync, _ => SessionResults.Success());
         public ValueTask DisposeAsync() { Disposals++; return ValueTask.FromException(new InvalidOperationException("disposal failure")); }
     }
 

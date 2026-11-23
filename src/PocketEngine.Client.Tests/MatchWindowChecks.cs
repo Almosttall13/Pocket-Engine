@@ -56,6 +56,9 @@ internal static partial class MatchWindowChecks
 
     private static void RunWorkflows(CardDatabase cards)
     {
+        CheckDetachedLateResult(cards);
+        CheckPublicationArtwork();
+        CheckOutcomeRecovery(cards);
         CheckArtworkMemory();
         CheckQuickFixes(cards);
         var rules = Ruleset.LoadFromFile(Path.Combine("data", "rulesets", "pocket-v2.json"));
@@ -734,6 +737,7 @@ internal static partial class MatchWindowChecks
                 Require(message.Text.Contains("Could not prepare the next decision")
                     && ReferenceEquals(controller.Update?.Decision, original) && submit.Enabled,
                     "a restore that fails before its first decision preserves the live match");
+                WaitForTask(controller.DrainRetiredSessionsAsync(), "rejected candidate cleanup");
                 VerifyDisposed(rejectedSession!);
                 failPreparation = false;
                 resume.PerformClick();

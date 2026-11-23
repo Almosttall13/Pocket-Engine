@@ -7,8 +7,8 @@ public interface IMatchSession : IAsyncDisposable
 {
     SessionId SessionId { get; }
     bool IsAiThinking => false;
-    Task<SessionProgress> AdvanceAsync();
-    Task<SeatUpdate> ReadSeatAsync(string playerId, int eventSequence = 0);
-    Task<DecisionRefusal?> SubmitDecisionAsync(DecisionToken token, PlayerAction action);
-    Task<LocalMatchFile> CaptureAsync();
+    Task<SessionResult<SessionProgress>> AdvanceResultAsync();
+    Task<SessionResult<SeatUpdate>> ReadResultAsync(string viewer, int cursor = 0);
+    Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action);
+    Task<SessionResult<LocalMatchFile>> CaptureResultAsync();
 }

@@ -10,6 +10,8 @@ namespace PocketEngine.Client;
 
 internal interface ICardArtwork : IDisposable
 {
+    ViewScope? Scope => null;
+    bool IsCurrent(ViewScope? scope) => true;
     string? Credit(string artworkKey);
     Task<OwnedArtwork?> LoadAsync(string artworkKey, Size bounds, CancellationToken cancellation);
     Task<OwnedArtwork?> LoadStatusAsync(string status, CancellationToken cancellation);

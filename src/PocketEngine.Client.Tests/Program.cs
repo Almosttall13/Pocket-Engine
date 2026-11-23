@@ -18,6 +18,7 @@ internal static class Program
         if (args.FirstOrDefault() is "--battlefield-profile" or "--machine-info" or "--gdi-inspection-checks") Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
         if (args.Length == 2 && args[0] == "--machine-info") return ReferenceMachineInfo.Write(args[1]);
+        if (args.SequenceEqual(new[] { "--interim-close-checks" })) return CloseLatencySpike.RunParent(production: true);
         if (args.SequenceEqual(new[] { "--close-latency-spike" })) return CloseLatencySpike.RunParent();
         if (args.Length == 3 && args[0] == "--close-spike-child")
         {

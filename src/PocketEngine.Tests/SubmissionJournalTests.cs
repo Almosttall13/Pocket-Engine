@@ -10,6 +10,11 @@ namespace PocketEngine.Tests;
 
 public static class SubmissionJournalTests
 {
+    private sealed class BrokenDetailException : Exception
+    {
+        public override string ToString() => throw new InvalidOperationException("detail formatting failed");
+    }
+
     private sealed class Fixture : IAsyncDisposable
     {
         internal Ruleset Rules { get; } = Ruleset.LoadFromFile(Path.Combine(World.RepoRoot(), "data/rulesets/pocket-v2.json"));
@@ -28,7 +33,7 @@ public static class SubmissionJournalTests
                 ? new(Rules, TestData.Released, "d18-spike", 1122, Seat("A", "honey-gather"), Seat("B", "mega-greninja-ex"),
                     new MctsOptions { Iterations = 12, Determinizations = 3, RolloutDepth = 8, Seed = 17 })
                 : LocalGameSession.Restore(Rules, TestData.Released, restored);
-            Session.EnableJournalSpike(engine => { Engine = engine; engine.VerifyInvariants = true; });
+            Session.ConfigureEngineForTest(engine => { Engine = engine; engine.VerifyInvariants = true; });
             var rng = GameDriver.AgentRng(1122);
             _scripts = new[] { "A", "B" }.ToDictionary(id => id, id => new HeuristicAgent(id, TestData.Released, rng));
         }
@@ -56,6 +61,9 @@ public static class SubmissionJournalTests
         {
             var actual = (await Session.CaptureAsync()).ReadRecording();
             var journal = await Session.CaptureJournalSpikeAsync();
+            var captured = await ((ISessionDiagnostics)Session).CaptureDiagnosticResultAsync();
+            Check.True(captured.Outcome.Succeeded && captured.Value!.ContainsPrivateInformation && captured.Value.Redaction == "none");
+            Check.Eq(journal.ToJson(), captured.Value!.Json);
             var origin = RecordedGame.FromJson(journal.OriginRecordingJson);
             Check.Seq(actual.Actions.Select(ActionJson.Serialize), origin.Actions.Select(ActionJson.Serialize).Concat(journal.Successful.Select(e => e.ActionJson)));
             Check.Eq(actual.Compatibility, origin.Compatibility);
@@ -78,21 +86,38 @@ public static class SubmissionJournalTests
     public static IEnumerable<(string, Action)> All()
     {
         foreach (var mode in Enum.GetValues<SeatController>())
-            yield return ($"D18 journal matches the engine recorder and replay across {mode} setup and live decisions", () => Healthy(mode).GetAwaiter().GetResult());
+            yield return ($"SES-24 D18 journal matches the engine recorder and replay across {mode} setup and live decisions", () => Healthy(mode).GetAwaiter().GetResult());
         foreach (var mode in Enum.GetValues<SeatController>())
-            yield return ($"D18 separately captures and reproduces a resolution fault submitted by {mode}", () => Fault(mode).GetAwaiter().GetResult());
-        yield return ("D18 post-resolution invariant failures stay outside the successful prefix", () => Fault(SeatController.Human, invariant: true).GetAwaiter().GetResult());
-        yield return ("D18 human opening-placement failure retains the uncommitted setup action", () => Fault(SeatController.Human, prefixSteps: 0).GetAwaiter().GetResult());
-        yield return ("D18 AI opening-placement failure retains the uncommitted setup action", () => Fault(SeatController.Mcts, prefixSteps: 0).GetAwaiter().GetResult());
+            yield return ($"SES-24 D18 separately captures and reproduces a resolution fault submitted by {mode}", () => Fault(mode).GetAwaiter().GetResult());
+        yield return ("SES-24 diagnostic formatting failure preserves the original fault, failed action and typed outcome", () => BrokenDetail().GetAwaiter().GetResult());
+        yield return ("SES-24 D18 post-resolution invariant failures stay outside the successful prefix", () => Fault(SeatController.Human, invariant: true).GetAwaiter().GetResult());
+        yield return ("SES-24 D18 human opening-placement failure retains the uncommitted setup action", () => Fault(SeatController.Human, prefixSteps: 0).GetAwaiter().GetResult());
+        yield return ("SES-24 D18 AI opening-placement failure retains the uncommitted setup action", () => Fault(SeatController.Mcts, prefixSteps: 0).GetAwaiter().GetResult());
 
-        yield return ("D18 restored sessions retain the original recording prefix without duplicating it", () => Restored().GetAwaiter().GetResult());
-        yield return ("D18 human refusals and stale/foreign requests never enter the successful prefix", () => Refusals().GetAwaiter().GetResult());
-        yield return ("D18 direct boundary refusal is unchanged and retryable; an ambiguous exception stops capture", () => Outcomes().GetAwaiter().GetResult());
-        yield return ("D18 diagnostic JSON is isolated, sensitive and rejected as a match or replay recording", () => Isolation().GetAwaiter().GetResult());
-        yield return ("D18 pending-choice failure retains the exact submitted response outside the successful prefix", () => PendingChoice().GetAwaiter().GetResult());
-        yield return ("D18 cancellation while awaiting an agent never creates a submission", () => CancelledAgent().GetAwaiter().GetResult());
+        yield return ("SES-24 D18 restored sessions retain the original recording prefix without duplicating it", () => Restored().GetAwaiter().GetResult());
+        yield return ("SES-24 D18 human refusals and stale/foreign requests never enter the successful prefix", () => Refusals().GetAwaiter().GetResult());
+        yield return ("SES-24 D18 direct boundary refusal is unchanged and retryable; an ambiguous exception stops capture", () => Outcomes().GetAwaiter().GetResult());
+        yield return ("SES-24 D18 diagnostic JSON is isolated, sensitive and rejected as a match or replay recording", () => Isolation().GetAwaiter().GetResult());
+        yield return ("SES-24 D18 pending-choice failure retains the exact submitted response outside the successful prefix", () => PendingChoice().GetAwaiter().GetResult());
+        yield return ("SES-24 D18 cancellation while awaiting an agent never creates a submission", () => CancelledAgent().GetAwaiter().GetResult());
     }
 
+    private static async Task BrokenDetail()
+    {
+        await using var fixture = new Fixture();
+        using var injection = fixture.Engine.Observe("A", _ => throw new BrokenDetailException());
+        var progress = await fixture.Session.AdvanceResultAsync();
+        var decision = (await fixture.Session.ReadResultAsync(progress.Value!.WaitingPlayerId!)).Value!.Decision!;
+        var failed = await fixture.Session.SubmitResultAsync(decision.Token, fixture.Answer(decision));
+        Check.Eq(FailureDomain.Engine, failed.Outcome.Domain);
+        Check.True(failed.Diagnostic is EngineFault);
+        var captured = await fixture.Session.CaptureDiagnosticResultAsync();
+        Check.True(captured.Outcome.Succeeded);
+        var snapshot = await fixture.Session.CaptureJournalSpikeAsync();
+        Check.Eq(JournalOutcome.Faulted, snapshot.Attempt!.Outcome);
+        Check.Eq("Exception detail unavailable.", snapshot.Attempt.Detail);
+        Check.Eq(failed.Outcome.CorrelationId, snapshot.LastOutcome!.CorrelationId);
+    }
     private static async Task Healthy(SeatController mode)
     {
         await using var fixture = new Fixture(mode);
@@ -102,7 +127,7 @@ public static class SubmissionJournalTests
         var snapshot = await fixture.Session.CaptureJournalSpikeAsync();
         Check.True(snapshot.Successful.Any(e => ActionJson.Deserialize(e.ActionJson) is SetupPlacementAction));
         Check.True(snapshot.Successful.Any(e => ActionJson.Deserialize(e.ActionJson) is not SetupPlacementAction));
-        Check.True(snapshot.Successful.All(e => e.Token.Controller == mode.ToString() && e.Token.SessionId != Guid.Empty));
+        Check.True(snapshot.Successful.All(e => e.Token.Controller == mode.ToString() && e.Token.SessionId == fixture.Session.SessionId));
         Check.Seq(Enumerable.Range(1, snapshot.Successful.Length).Select(i => (long)i), snapshot.Successful.Select(e => e.Token.SubmissionId));
         Check.True(snapshot.Successful.All(e => mode == SeatController.Human ? e.Token.HumanRequestId > 0 : e.Token.HumanRequestId == null));
         Console.WriteLine($"# D18 {mode}: {snapshot.Successful.Length} successful actions; {System.Text.Encoding.UTF8.GetByteCount(snapshot.ToJson())} diagnostic JSON bytes");
@@ -126,6 +151,12 @@ public static class SubmissionJournalTests
             ? Check.Throws<InvariantViolation>(() => fixture.Step().GetAwaiter().GetResult())
             : Check.Throws<EngineFault>(() => fixture.Step().GetAwaiter().GetResult());
         var snapshot = await fixture.Session.CaptureJournalSpikeAsync();
+        var diagnostic = await ((ISessionDiagnostics)fixture.Session).CaptureDiagnosticResultAsync();
+        Check.True(diagnostic.Outcome.Succeeded);
+        Check.Eq(snapshot.ToJson(), diagnostic.Value!.Json);
+        Check.True(snapshot.LastOutcome?.Domain == FailureDomain.Engine && snapshot.LastOutcome.CorrelationId != null);
+        Check.Eq(fixture.Session.SessionId, snapshot.Attempt!.Submission.Token.SessionId);
+        Check.True(!(await fixture.Session.CaptureResultAsync()).Outcome.Succeeded, "fault diagnostics cannot become a resumable save");
         Check.True(fixture.Engine.IsFaulted);
         Check.Throws<EngineFault>(() => fixture.Engine.ExportRecording());
         Check.Throws<EngineFault>(() => fixture.Engine.Save());
@@ -182,7 +213,7 @@ public static class SubmissionJournalTests
     {
         await using var fixture = new Fixture();
         var journal = new SubmissionJournal(fixture.Engine.ExportRecording());
-        var token = new JournalToken(Guid.NewGuid(), 1, "A", "test", null);
+        var token = new JournalToken(SessionIdentity.Create(), 1, "A", "test", null);
         string before = fixture.Engine.Save();
         Check.Throws<RuleViolation>(() => journal.Apply(fixture.Engine, new SetupPlacementAction("A", "missing", []), token));
         Check.Eq(JournalOutcome.Refused, journal.Snapshot().Attempt!.Outcome);
@@ -207,6 +238,7 @@ public static class SubmissionJournalTests
         await fixture.Step();
         var snapshot = await fixture.Session.CaptureJournalSpikeAsync();
         string json = snapshot.ToJson();
+        Check.True(typeof(IMatchSession).GetMethods().All(method => !method.Name.Contains("Diagnostic")));
         Check.True(snapshot.ContainsPrivateInformation && snapshot.Redaction == "none");
         Check.Throws<InvalidDataException>(() => LocalMatchFile.FromJson(json));
         Check.Throws<InvalidDataException>(() => RecordedGame.FromJson(json));
@@ -230,8 +262,11 @@ public static class SubmissionJournalTests
             {
                 await fixture.CheckParity();
                 int prefixCount = (await fixture.Session.CaptureJournalSpikeAsync()).Successful.Length;
+                long priorRevision = (await fixture.Session.ReadSeatAsync(id)).Revision;
                 using var injection = fixture.Engine.Observe("A", _ => throw new InvalidOperationException("d18 choice failure"));
                 Check.Throws<EngineFault>(() => fixture.Session.SubmitAsync(decision.Token with { ViewerId = id }, answer).GetAwaiter().GetResult());
+                Check.True((await fixture.Session.ReadSeatAsync(id)).Revision > priorRevision,
+                    "an admitted submission that faults cannot retain the preceding revision");
                 var snapshot = await fixture.Session.CaptureJournalSpikeAsync();
                 Check.Eq(prefixCount, snapshot.Successful.Length);
                 Check.Eq(ActionJson.Serialize(answer), snapshot.Attempt!.Submission.ActionJson);
@@ -252,7 +287,7 @@ public static class SubmissionJournalTests
         var journal = new SubmissionJournal(fixture.Engine.ExportRecording());
         var external = new ExternalAgent("A");
         var driver = GameDriver.WithAsyncAgents(fixture.Engine, [external]);
-        driver.Submission = action => journal.Apply(fixture.Engine, action, new(Guid.NewGuid(), 1, "A", "Human", 1));
+        driver.Submission = action => journal.Apply(fixture.Engine, action, new(SessionIdentity.Create(), 1, "A", "Human", 1));
         using var cancellation = new CancellationTokenSource();
         string before = fixture.Engine.Save();
         var pending = driver.SetupStepAsync(cancellation.Token).AsTask();

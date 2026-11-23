@@ -35,6 +35,7 @@ internal sealed class ReplayForm : Form
     private int _verifiedPosition;
     private bool _updatingCards;
     private bool _failed;
+    private readonly ViewPublicationGate _publications = new();
 
     public ReplayForm(RecordedGame recording, Ruleset ruleset, CardDatabase cards, string viewer, ICardArtwork? artwork = null)
     {
@@ -42,6 +43,7 @@ internal sealed class ReplayForm : Form
         _ruleset = ruleset;
         _cards = cards;
         _viewer = viewer;
+        if (artwork != null) artwork = new ViewScopedArtwork(artwork, _publications);
         _playerBoard = new PlayerBoardControl("PlayerBoard", "Viewer", acceptsDrops: false, benchSize: ruleset.Board.BenchSize);
         _opponentBoard = new PlayerBoardControl("OpponentBoard", "Opponent", acceptsDrops: false, benchSize: ruleset.Board.BenchSize);
         _inspector = new CardInspector(artwork);
@@ -50,6 +52,7 @@ internal sealed class ReplayForm : Form
         _opponentBoard.UseArtwork(artwork);
         _projector = new BattlefieldProjector(cards, ruleset.Board.BenchSize);
         _replay = Begin();
+        _publications.Advance(_replay.SessionId, _viewer);
         _log = new MatchHistory(cards);
         Text = "Match replay";
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -100,7 +103,10 @@ internal sealed class ReplayForm : Form
         _restart.Click += (_, _) => UpdateReplay(() =>
         {
             _timer.Stop();
+            _publications.Advance(_replay.SessionId, _viewer);
+            _inspector.ShowCard(null);
             _replay = Begin();
+            _publications.Advance(_replay.SessionId, _viewer);
             return _replay.Read();
         }, restart: true);
         ShowFrame(_replay.Read());
@@ -108,7 +114,7 @@ internal sealed class ReplayForm : Form
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) _timer.Dispose();
+        if (disposing) { _publications.Dispose(); _timer.Dispose(); }
         base.Dispose(disposing);
     }
 
@@ -151,7 +157,10 @@ internal sealed class ReplayForm : Form
 
     private void ShowFrame(SeatUpdate update, bool restart = false)
     {
-        var view = _projector.Project(update, EventCuePresentation.Empty);
+        if (IsDisposed || Disposing) return;
+        if (InvokeRequired) throw new InvalidOperationException("Apply replay publications on the UI thread.");
+        var view = _projector.Project(update, EventCuePresentation.Empty, viewGeneration: _publications.Current.Generation);
+        if (!_publications.TryApply(view)) return;
         _outcome.Text = view.Result is { } result ? MatchRenderer.Result(result) : MatchRenderer.TurnTitle(view.Turn);
 
         var log = restart ? new MatchHistory(_cards) : _log;

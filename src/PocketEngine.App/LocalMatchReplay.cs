@@ -13,6 +13,8 @@ public sealed class LocalMatchReplay
     private readonly EventBus _events = new();
     private readonly ReplaySession _replay;
     private int _cursor;
+    public SessionId SessionId { get; } = SessionIdentity.Create();
+    private long _revision = 1;
 
     public string ViewerId { get; }
     public int Position => _replay.Position;
@@ -32,12 +34,13 @@ public sealed class LocalMatchReplay
     {
         var events = _events.GetLogSince(_cursor).Select(evt => evt.ProjectFor(ViewerId)).ToArray();
         _cursor = _events.Count;
-        return new SeatUpdate(_replay.Engine.ViewFor(ViewerId), events, _cursor, null);
+        return new SeatUpdate(_replay.Engine.ViewFor(ViewerId), events, _cursor, null) { SessionId = SessionId, Revision = _revision };
     }
 
     public SeatUpdate Next()
     {
         _replay.Next();
+        _revision = checked(_revision + 1);
         if (_replay.AtEnd) _replay.VerifyOutcome();
         return Read();
     }

@@ -21,7 +21,7 @@ public sealed class BattlefieldProjector
         _text = new(cards, _resolver);
     }
 
-    public BattlefieldPresentation Project(SeatUpdate update, EventCuePresentation? events = null, long revision = 0)
+    public BattlefieldPresentation Project(SeatUpdate update, EventCuePresentation? events = null, long? revision = null, long viewGeneration = 0)
     {
         var view = update.View;
         string viewer = RequireViewer(view);
@@ -34,7 +34,11 @@ public sealed class BattlefieldProjector
                 stadium.AbilityUsedOnTurn.Where(entry => entry.Value == view.TurnNumber).Select(entry => entry.Key).ToImmutableArray()) : null,
             new TurnPresentation(PresentationAdapter.ToView(view.Status), view.TurnNumber, view.ActivePlayerId, view.TurnOrder[0], view.Phase is { } phase ? PresentationAdapter.ToView(phase) : null),
             view.Status == GameStatus.Finished ? new ResultPresentation(view.WinnerId, view.WinReason is { } reason ? PresentationAdapter.ToView(reason) : null) : null,
-            ProjectDecision(update), events ?? ProjectEvents(update, revision)) { Revision = revision };
+            ProjectDecision(update), events ?? ProjectEvents(update, revision ?? update.Revision))
+        {
+            SessionId = update.SessionId, Revision = revision ?? update.Revision,
+            ViewGeneration = viewGeneration, EventCursor = update.NextEventSequence,
+        };
     }
 
     private EventCuePresentation ProjectEvents(SeatUpdate update, long revision)

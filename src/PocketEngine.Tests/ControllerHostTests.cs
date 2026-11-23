@@ -12,8 +12,16 @@ public static class ControllerHostTests
 {
     public static IEnumerable<(string, Action)> All()
     {
+        yield return ("SES-24 explicit controller diagnostics capture an engine fault without exposing it through player views", () => Complete(CheckDiagnosticCapture()));
         yield return ("APP-6 portable controller host plays a match through offered intents and verifies its saved replay", () => Complete(PlayMatch()));
         yield return ("SES-2 SES-3 controller accepts copied tokens, uses current offers and rejects tokens from a replaced match", () => Complete(CheckTokens()));
+        yield return ("LIF-8 SES-16 SES-20 a delayed read from the preceding viewer cannot overwrite a replacement publication", () => Complete(CheckLateRead()));
+        yield return ("SES-16 SES-20 obsolete replacement preparation cannot install after a newer session", () => Complete(CheckLateReplacement()));
+        yield return ("SES-14 SES-16 an older read in the same viewer scope cannot rewind state history or cursor", () => Complete(CheckOlderRead()));
+        yield return ("SES-18 PRS-17 projection failure commits no history or cursor, marks only the last good view stale and recovers from a fresh read", () => Complete(CheckProjectionFailure()));
+        yield return ("SES-18 PRS-17 projection failure before the first frame exposes nothing and explicit retry never advances the engine", () => Complete(CheckInitialProjectionFailure()));
+        yield return ("SES-18 SES-26 a projection failure during handoff cannot resurrect the previous viewer's private presentation", () => Complete(CheckHandoffProjectionFailure()));
+        yield return ("SES-22 SES-23 SES-26 an agent-only timeout keeps the match savable and retries only on explicit recovery", () => Complete(CheckAgentRecovery()));
         yield return ("APP-8 worker commands and delayed host completions publish on the captured serialized context", () => Complete(CheckAffinity()));
         yield return ("APP-8 busy rejection and close interleave safely while a host command is awaiting completion", () => Complete(CheckClose()));
         yield return ("APP-8 missing and plain synchronization contexts are rejected", CheckMissingContext);
@@ -56,6 +64,215 @@ public static class ControllerHostTests
         }
         finally { await controller.CloseAsync(); }
     }
+    private static async Task CheckInitialProjectionFailure()
+    {
+        using var host = new SingleThreadHost(); var (cards, rules, decks) = Fixture();
+        IMatchSession? session = null; int advances = 0;
+        var controller = await host.On(() =>
+        {
+            var c = new MatchController(cards, rules, () => 1122, s => { session = s; advances++; return s.AdvanceAsync(); });
+            c.ProjectForTest = (_, _, _) => throw new InvalidOperationException("private projection details");
+            return c;
+        });
+        try
+        {
+            await controller.RunAsync(() => controller.StartAsync(decks[0], decks[1], SeatController.Heuristic));
+            Check.True(await host.On(() => controller.Presentation == null && controller.Update == null && controller.ProjectionStale
+                && controller.InputBlocked && controller.CanRetry && !controller.Faulted && controller.LastOutcome!.Domain == FailureDomain.Projection));
+            string recording = (await session!.CaptureAsync()).ToJson(); int before = advances;
+            await host.On(() => { controller.ProjectForTest = null; return true; });
+            await controller.RunAsync(controller.RecoverAsync);
+            Check.True(await host.On(() => controller.Presentation is { IsStale: false, Decision: not null } && !controller.InputBlocked));
+            Check.Eq(recording, (await session!.CaptureAsync()).ToJson()); Check.Eq(before, advances);
+            Check.True(await host.On(() => !controller.Message.Contains("private", StringComparison.Ordinal)));
+        }
+        finally { await controller.CloseAsync(); }
+    }
+    private static async Task CheckAgentRecovery()
+    {
+        using var host = new SingleThreadHost(); var (cards, rules, decks) = Fixture(); LocalGameSession? session = null; int attempts = 0;
+        var controller = await host.On(() =>
+        {
+            var c = new MatchController(cards, rules, () => 1122);
+            c.SessionTransformForSpike = s =>
+            {
+                session = (LocalGameSession)s;
+                session.BeforeAgentDecisionForTest = () => { attempts++; return Task.FromException(new TimeoutException("private opponent hand")); };
+                return s;
+            };
+            return c;
+        });
+        try
+        {
+            await controller.StartAsync(decks[0], decks[1], SeatController.Heuristic);
+            var opening = await host.On(() => controller.Presentation!.Decision!);
+            await controller.SubmitIntentAsync(opening, new PlaceOpeningIntent(opening.Opening!.Candidates[0].InstanceId, []));
+            Check.Eq(1, attempts);
+            Check.True(await host.On(() => !controller.Faulted && controller.CanSave && controller.CanRetry && controller.InputBlocked
+                && controller.LastOutcome!.Domain == FailureDomain.Agent && controller.LastOutcome.Kind == OutcomeKind.TimedOut
+                && !controller.Message.Contains("private", StringComparison.Ordinal)));
+            Check.Eq(1, (await session!.CaptureAsync()).ReadRecording().Actions.Count);
+            await host.On(() => { session.BeforeAgentDecisionForTest = null; return true; });
+            await controller.RecoverAsync();
+            Check.True(await host.On(() => !controller.InputBlocked && !controller.Faulted && controller.Presentation?.Decision != null));
+            Check.Eq(1, attempts);
+            var current = await host.On(() => controller.Presentation!.Decision!);
+            await host.On(() =>
+            {
+                session!.BeforeAgentDecisionForTest = () => Task.FromException(new TimeoutException("another agent timeout"));
+                controller.ProjectForTest = (_, _, _) => throw new OutOfMemoryException("simulated projection resource failure");
+                return true;
+            });
+            await controller.SubmitIntentAsync(current, new SelectActionIntent(current.Actions.First(action => action.Role == ActionRole.EndTurn).Index));
+            Check.True(await host.On(() => controller.ProjectionStale && !controller.CanRetry && controller.InputBlocked && !controller.Faulted
+                && controller.LastOutcome!.Domain == FailureDomain.Infrastructure), "an unsafe display failure takes precedence over an otherwise retryable agent failure");
+        }
+        finally { await controller.CloseAsync(); }
+    }
+    private static async Task CheckProjectionFailure()
+    {
+        using var host = new SingleThreadHost(); var (cards, rules, decks) = Fixture(); IMatchSession? session = null;
+        var controller = await host.On(() => new MatchController(cards, rules, () => 1122, s => { session = s; return s.AdvanceAsync(); }));
+        try
+        {
+            await controller.StartAsync(decks[0], decks[1], SeatController.Heuristic);
+            var old = await host.On(() => controller.Presentation!);
+            var update = await host.On(() => controller.Update!);
+            await host.On(() => { controller.ProjectForTest = (_, _, _) => throw new InvalidOperationException("projection failed after history staging"); return true; });
+            await controller.SubmitIntentAsync(old.Decision!, new PlaceOpeningIntent(old.Decision!.Opening!.Candidates[0].InstanceId, []));
+            Check.True(await host.On(() => controller.Presentation!.IsStale && controller.Update!.NextEventSequence == update.NextEventSequence
+                && controller.Presentation.EventCursor == old.EventCursor && controller.Presentation.Events.History.SequenceEqual(old.Events.History)
+                && controller.InputBlocked && !controller.Faulted));
+            string recording = (await session!.CaptureAsync()).ToJson();
+            await controller.SubmitIntentAsync(old.Decision!, new PlaceOpeningIntent("missing", []));
+            Check.Eq(recording, (await session!.CaptureAsync()).ToJson(), "stale controls cannot submit");
+            await host.On(() => { controller.ProjectForTest = null; return true; });
+            await controller.RecoverAsync();
+            Check.Eq(recording, (await session!.CaptureAsync()).ToJson(), "projection retry is a read, not an engine advance");
+            var repaired = await host.On(() => controller.Presentation!);
+            Check.True(!repaired.IsStale && repaired.EventCursor > old.EventCursor);
+            Check.Eq(repaired.Events.PresentedEvents.Length, repaired.Events.PresentedEvents.Select(e => e.EventSequence).Distinct().Count());
+            Check.True(await host.On(() => controller.CanRetry)); // Explicit Continue resumes a paused AI loop only after view repair.
+            await controller.RecoverAsync();
+            Check.True(await host.On(() => !controller.InputBlocked && controller.Presentation?.Decision != null));
+        }
+        finally { await controller.CloseAsync(); }
+    }
+    private static async Task CheckHandoffProjectionFailure()
+    {
+        using var host = new SingleThreadHost(); var (cards, rules, decks) = Fixture();
+        var controller = await host.On(() => new MatchController(cards, rules, () => 1122));
+        try
+        {
+            await controller.StartAsync(decks[0], decks[1], SeatController.Human); await controller.RevealAsync();
+            var old = await host.On(() => controller.Presentation!);
+            await controller.SubmitIntentAsync(old.Decision!, new PlaceOpeningIntent(old.Decision!.Opening!.Candidates[0].InstanceId, []));
+            await host.On(() => { controller.ProjectForTest = (_, _, _) => throw new InvalidOperationException("private handoff error"); return true; });
+            await controller.RevealAsync();
+            Check.True(await host.On(() => controller.ProjectionStale && controller.Presentation == null && controller.Update == null
+                && controller.ViewScope.ViewerId != old.ViewerId && !controller.Faulted));
+        }
+        finally { await controller.CloseAsync(); }
+    }
+
+    private sealed class HeldReadSession(IMatchSession inner) : IMatchSession
+    {
+        public SessionId SessionId => inner.SessionId;
+        internal bool Hold;
+        internal TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task<SessionResult<SessionProgress>> AdvanceResultAsync() => inner.AdvanceResultAsync();
+        public async Task<SessionResult<SeatUpdate>> ReadResultAsync(string viewer, int cursor = 0)
+        {
+            var update = await inner.ReadResultAsync(viewer, cursor);
+            if (Hold) { Entered.TrySetResult(); await Release.Task; }
+            return update;
+        }
+        public Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => inner.SubmitResultAsync(token, action);
+        public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => inner.CaptureResultAsync();
+        public ValueTask DisposeAsync() => inner.DisposeAsync();
+    }
+    private static async Task CheckLateRead()
+    {
+        using var host = new SingleThreadHost(); var (cards, rules, decks) = Fixture();
+        HeldReadSession? held = null;
+        var controller = await host.On(() =>
+        {
+            var c = new MatchController(cards, rules, () => 1122);
+            c.SessionTransformForSpike = s => held == null ? held = new(s) : s;
+            return c;
+        });
+        Task? read = null;
+        try
+        {
+            await controller.StartAsync(decks[0], decks[1], SeatController.Human);
+            var before = await host.On(() => { held!.Hold = true; return controller.ViewScope; });
+            read = controller.RevealAsync(); await held!.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await controller.StartAsync(decks[0], decks[1], SeatController.Heuristic);
+            var current = await host.On(() => controller.Presentation!);
+            await controller.StartAsync(decks[0], decks[1], SeatController.Heuristic);
+            Check.True(await host.On(() => controller.Presentation!.SessionId == current.SessionId
+                && controller.Message.Contains("still closing")), "retired work blocks another replacement without changing the current match");
+            held.Release.TrySetResult(); await read;
+            Check.True(await host.On(() => controller.Presentation!.Scope == current.Scope && controller.Update!.SessionId == current.SessionId
+                && controller.ViewScope.Generation > before.Generation && !controller.Faulted));
+            long generation = await host.On(() => controller.ViewScope.Generation);
+            await controller.CloseAsync();
+            Check.True(await host.On(() => controller.Presentation == null && controller.ViewScope.Generation > generation));
+        }
+        finally { held?.Release.TrySetResult(); if (read != null) await read; await controller.CloseAsync(); }
+    }
+    private static async Task CheckLateReplacement()
+    {
+        using var host = new SingleThreadHost(); var (cards, rules, decks) = Fixture();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        IMatchSession? obsolete = null;
+        var controller = await host.On(() => new MatchController(cards, rules, () => 1122, async session =>
+        {
+            if (obsolete == null) { obsolete = session; entered.TrySetResult(); await release.Task; }
+            return await session.AdvanceAsync();
+        }));
+        Task first = controller.StartAsync(decks[0], decks[1], SeatController.Heuristic);
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await controller.StartAsync(decks[0], decks[1], SeatController.Heuristic);
+            var current = await host.On(() => controller.Presentation!.SessionId);
+            release.TrySetResult(); await first;
+            Check.True(await host.On(() => controller.Presentation!.SessionId == current && current != obsolete!.SessionId));
+            bool disposed = false; try { await obsolete!.CaptureAsync(); } catch (ObjectDisposedException) { disposed = true; }
+            Check.True(disposed, "an obsolete unpublished candidate releases its resources");
+        }
+        finally { release.TrySetResult(); await first; await controller.CloseAsync(); }
+    }
+    private static async Task CheckOlderRead()
+    {
+        using var host = new SingleThreadHost(); var (cards, rules, decks) = Fixture();
+        HeldReadSession? held = null;
+        var controller = await host.On(() =>
+        {
+            var c = new MatchController(cards, rules, () => 1122);
+            c.SessionTransformForSpike = s => held = new(s);
+            return c;
+        });
+        Task? oldRead = null;
+        try
+        {
+            await controller.StartAsync(decks[0], decks[1], SeatController.Heuristic);
+            var opening = await host.On(() => controller.Presentation!.Decision!);
+            await host.On(() => { held!.Hold = true; return true; });
+            oldRead = controller.SubmitIntentAsync(opening with { Token = opening.Token with { DecisionId = 999 } }, new SelectActionIntent(0));
+            await held!.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await host.On(() => { held.Hold = false; return true; });
+            await controller.SubmitIntentAsync(opening, new PlaceOpeningIntent(opening.Opening!.Candidates[0].InstanceId, []));
+            string Current() => System.Text.Json.JsonSerializer.Serialize(new { controller.Update, controller.Presentation });
+            string newer = await host.On(Current);
+            held.Release.TrySetResult(); await oldRead;
+            Check.Eq(newer, await host.On(Current));
+        }
+        finally { held?.Release.TrySetResult(); if (oldRead != null) await oldRead; await controller.CloseAsync(); }
+    }
     private static (CardDatabase Cards, Ruleset Rules, DeckList[] Decks) Fixture()
     {
         string root = World.RepoRoot();
@@ -65,6 +282,45 @@ public static class ControllerHostTests
                 DeckList.LoadFromFile(Path.Combine(root, "data/decks", id + ".json"))).ToArray());
     }
 
+    private static async Task CheckDiagnosticCapture()
+    {
+        using var host = new SingleThreadHost();
+        var (cards, rules, decks) = Fixture();
+        IDisposable? injection = null;
+        var controller = await host.On(() => new MatchController(cards, rules, () => 1122)
+        {
+            SessionTransformForSpike = session =>
+            {
+                ((LocalGameSession)session).ConfigureEngineForTest(engine => injection = engine.Observe("Player 1",
+                    _ => throw new InvalidOperationException("private diagnostic marker")));
+                return session;
+            },
+        });
+        try
+        {
+            await controller.RunAsync(() => controller.StartAsync(decks[0], decks[1], SeatController.Heuristic));
+            var decision = await host.On(() => controller.Presentation!.Decision!);
+            await controller.RunAsync(() => controller.SubmitIntentAsync(decision,
+                new PlaceOpeningIntent(decision.Opening!.Candidates[0].InstanceId, [])));
+            Check.True(await host.On(() => controller.Faulted && !controller.CanSave && !controller.Message.Contains("private diagnostic marker")));
+            var capture = await ((ISessionDiagnostics)controller).CaptureDiagnosticResultAsync();
+            Check.True(capture.Outcome.Succeeded && capture.Value!.ContainsPrivateInformation && capture.Value.Redaction == "none");
+            using var json = System.Text.Json.JsonDocument.Parse(capture.Value!.Json);
+            Check.Eq("Faulted", json.RootElement.GetProperty("attempt").GetProperty("outcome").GetString());
+            Check.True(capture.Value.Json.Contains("private diagnostic marker"));
+            var capturedToken = System.Text.Json.JsonSerializer.Deserialize<DecisionToken>(json.RootElement.GetProperty("attempt")
+                .GetProperty("submission").GetProperty("token").GetProperty("decisionToken"), ActionJson.Options);
+            Check.Eq(decision.Token, capturedToken);
+            Check.True(await host.On(() => !System.Text.Json.JsonSerializer.Serialize(controller.Presentation).Contains("private diagnostic marker")));
+        }
+        finally
+        {
+            injection?.Dispose();
+            await controller.CloseAsync();
+            await controller.DrainRetiredSessionsAsync();
+        }
+        Check.Eq(OutcomeKind.Closed, (await ((ISessionDiagnostics)controller).CaptureDiagnosticResultAsync()).Outcome.Kind);
+    }
     private static async Task PlayMatch()
     {
         using var host = new SingleThreadHost();
@@ -183,9 +439,11 @@ public static class ControllerHostTests
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
             close = controller.CloseAsync(); // already off-owner; enqueue before the following observation
             await host.On(() => { Check.True(controller.Closing); return true; });
-            Check.True(!close.IsCompleted, "close yields the context while the command drains");
+            await close.WaitAsync(TimeSpan.FromSeconds(2));
+            Check.True(!start.IsCompleted, "close completes independently of the held command");
         }
         finally { release.TrySetResult(); await start; if (close != null) await close; else await controller.CloseAsync(); }
+        await controller.DrainRetiredSessionsAsync();
         Check.True(await host.On(() => controller.Closing && !controller.Busy && controller.Presentation == null));
         bool disposed = false;
         try { await candidate!.CaptureAsync(); } catch (ObjectDisposedException) { disposed = true; }
@@ -216,7 +474,8 @@ public static class ControllerHostTests
         var events = new List<bool>();
         await host.On(() => { controller.CommandStateChanged += () => events.Add(controller.ExecutionContext.IsCurrent); return true; });
         await controller.RunAsync(() => Task.Run(() => throw new InvalidOperationException("expected command failure")));
-        Check.True(await host.On(() => !controller.Busy && controller.Message == "expected command failure"
+        Check.True(await host.On(() => !controller.Busy && controller.MessageReference.Key == "failure.infrastructure"
+            && !controller.Message.Contains("expected command failure", StringComparison.Ordinal) && controller.LastOutcome?.CorrelationId != null
             && events.Count >= 3 && events.All(current => current)));
         await controller.CloseAsync();
     }
