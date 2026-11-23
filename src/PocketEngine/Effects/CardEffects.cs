@@ -159,6 +159,55 @@ internal static class CardEffects
         && offered.TargetInstanceId == null && offered.EnergyType == null && offered.Allocations == null
         && (offered.ContextId != null || offered.InstanceIds != null || offered.Selected != null);
 
+    /// <summary>The cards in the OPPONENT's discard pile that `filter` allows (no filter: all of them).</summary>
+    private static List<CardInstance> OpponentDiscardMatches(ResolutionContext ctx, EffectData effect) =>
+        ctx.State.OpponentOf(ctx.ActingPlayerId).Discard.Where(c => MatchesFilter(ctx.CardDB.Get(c.DefinitionKey), effect.Filter)).ToList();
+
+    /// <summary>
+    /// Is there a card to take? Playing the card is refused when there is not ("Thieving Machine cannot be played with no eligible Item"). The hand limit is not asked: the card being played has
+    /// left the hand by the time this runs, and that is the room the taken card takes.
+    /// </summary>
+    public static bool TakeRandomFromOpponentDiscardCanResolve(ResolutionContext ctx, EffectData effect) => OpponentDiscardMatches(ctx, effect).Count > 0;
+
+    /// <summary>
+    /// "Put a random Item card from your opponent's discard pile into your hand" (Team Rocket's Thieving Machine): the card CHANGES OWNER. It leaves the opponent's discard pile for your hand, becomes
+    /// yours (so it goes to YOUR discard pile when played or discarded, and into your deck if it is shuffled in), and both players' accounts say so: the opponent's register lists it as given away, yours as
+    /// taken (see <see cref="PlayerState.TakenCards"/>). A card that was itself taken from you goes home instead: both entries are cleared. Never pauses; the pick is the game's RNG.
+    /// </summary>
+    public static EffectResult TakeRandomFromOpponentDiscard(ResolutionContext ctx, EffectData effect)
+    {
+        var taker = ctx.State.Player(ctx.ActingPlayerId);
+        var from = ctx.State.OpponentOf(ctx.ActingPlayerId);
+        var matches = OpponentDiscardMatches(ctx, effect);
+        if (matches.Count == 0 || taker.HandRoom(ctx.Engine.HandLimit) == 0) return EffectResult.ForCount(0);
+        var card = ctx.Rng.Shuffle(matches).First();
+        from.Discard.Remove(card);
+        card.OwnerId = taker.PlayerId;
+        taker.AddToHand(card, ctx.Engine.HandLimit);
+
+        var ref_ = new CardRef(card.InstanceId, card.DefinitionKey);
+        if (from.TakenCards?.RemoveAll(t => t.InstanceId == card.InstanceId) > 0)
+        {
+            // It was the taker's own card to begin with (the opponent took it earlier): it is simply home again.
+            taker.GivenAwayCardIds?.Remove(card.InstanceId);
+            if (taker.GivenAwayCardIds is { Count: 0 }) taker.GivenAwayCardIds = null;
+            if (from.TakenCards is { Count: 0 }) from.TakenCards = null;
+        }
+        else if (from.RentalRegister?.RemoveAll(r => r.InstanceId == card.InstanceId) > 0)
+        {
+            // A card the opponent made in the game (a rental) is a rental of whoever holds it now.
+            if (from.RentalRegister is { Count: 0 }) from.RentalRegister = null;
+            (taker.RentalRegister ??= new()).Add(ref_);
+        }
+        else
+        {
+            (from.GivenAwayCardIds ??= new()).Add(card.InstanceId);
+            (taker.TakenCards ??= new()).Add(ref_);
+        }
+        ctx.Events.Emit(new CardTaken(taker.PlayerId, from.PlayerId, card.InstanceId, card.DefinitionKey));
+        return EffectResult.ForCount(1);
+    }
+
     /// <summary>Same as Search, but the engine picks randomly rather than the player choosing (e.g. Poke Ball) - never pauses.</summary>
     public static EffectResult SearchRandom(ResolutionContext ctx, EffectData effect)
     {

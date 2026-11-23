@@ -81,6 +81,8 @@ public sealed record DrawBlockedHandFull(string PlayerId, int Limit) : GameEvent
 /// <summary>A draw found the hand full and, under `drawAtLimit: "discard"`, the drawn card went to the discard pile instead.</summary>
 public sealed record DrawDiscardedHandFull(string PlayerId, string InstanceId, string DefinitionKey, int Limit) : GameEventData;
 public sealed record DeckShuffled(string PlayerId) : GameEventData;
+/// <summary>`PlayerId` took a card of `FromPlayerId`'s out of their discard pile into their hand (Team Rocket's Thieving Machine). Public: a discard pile is public information, so both players see which card.</summary>
+public sealed record CardTaken(string PlayerId, string FromPlayerId, string InstanceId, string DefinitionKey) : GameEventData;
 /// <summary>A deck search finished. What was found is the searcher's to know; everyone sees how many (see EventRedaction).</summary>
 public sealed record SearchResolved(string PlayerId, object? Found, int Count = 0,
     [property: OmitWhenNull] string? Audience = null, [property: OmitWhenNull] List<string>? Redact = null) : GameEventData

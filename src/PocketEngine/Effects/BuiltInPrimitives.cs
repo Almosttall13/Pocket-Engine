@@ -30,7 +30,7 @@ internal static class BuiltInPrimitives
         // A search always reads the acting player's own deck or discard pile. An opponent-side `target` used to be ignored (the card read MY pile: Thieving Machine took my own Item); it is refused now.
         // Taking a card out of the opponent's discard pile into your hand is a change of owner, which the card register does not allow yet (docs/trainer-coverage-plan.md, G9).
         if (e.Target != null && EffectTargets.SideOf(e.Target, "self") == "opponent")
-            errors.Add($"{path}: {e.Type} reads only your own deck or discard pile; an opponent-side `target` would be ignored, so it is refused (taking a card from the opponent's discard pile into your hand is not supported yet)");
+            errors.Add($"{path}: {e.Type} reads only your own deck or discard pile; an opponent-side `target` would be ignored, so it is refused (to take a random card from the opponent's discard pile use TakeRandomFromOpponentDiscard)");
     }
 
     /// <summary>LookAtDeck: `count` is at least 1; sorting what is seen needs a `filter` and `destination: "hand"`; `remainder` is "bottom", "shuffle" or omitted; "shuffle" works with `take` or with a `filter`.</summary>
@@ -82,6 +82,12 @@ internal static class BuiltInPrimitives
         }, produces: ResultKinds.Count);
         yield return Plain("Search", CardEffects.Search, ValidateSearch, mayPause: true, asks: _ => true, produces: ResultKinds.Count);
         yield return Plain("SearchRandom", CardEffects.SearchRandom, ValidateSearch, produces: ResultKinds.Count);
+        yield return Plain("TakeRandomFromOpponentDiscard", CardEffects.TakeRandomFromOpponentDiscard, (e, path, errors) =>
+        {
+            // The card taken is one random card; there is nothing to aim, count or place. `filter` says which cards may be taken.
+            errors.AddRange(FilterVocabulary.Problems(e.Filter, path));
+            if (e.Count is { } n && n != 1) errors.Add($"{path}: TakeRandomFromOpponentDiscard takes exactly one card; leave out `count`");
+        }, produces: ResultKinds.Count, canResolve: CardEffects.TakeRandomFromOpponentDiscardCanResolve);
         yield return new EffectPrimitive
         {
             Type = "AttachEnergy", FilterIsPokemonChecks = true, Produces = ResultKinds.Targets | ResultKinds.Count, Execute = EnergyEffects.AttachEnergy,
