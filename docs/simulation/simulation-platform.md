@@ -28,13 +28,30 @@ An agent spec is a named, reproducible description of who plays, one JSON file p
 | `mcts.determinizations` | 1 to `iterations`: each sample gets `iterations / determinizations` |
 | `mcts.depth` | rollout depth, 1 to 1000 |
 | `mcts.rollout` | `heuristic` or `uniform` |
-| `mcts.exploration` | above 0, at most 100 |
+| `mcts.exploration` | above 0, at most 100 (UCB1; not used, and refused if changed, with a prior) |
+| `mcts.prior` | `none` (default) or `heuristic`: see "Priors and choice answers" |
+| `mcts.priorWeight`, `firstPlayUrgency`, `priorTemperature` | PUCT settings, only with a prior (refused otherwise): above 0 to 100 (default 1.5), 0 to 1 (default 0.1), above 0 to 1000 (default 20) |
+| `mcts.rolloutChoices` | `random` (default) or `heuristic`; `heuristic` needs `rollout: heuristic` |
 
 Reading is strict: an unknown member, an unknown kind or rollout, a number where a word belongs, settings on an agent that does not search, an out-of-range value or a trailing comma is an error that names the file. **Threads and a wall-clock budget are deliberately not settings**: an agent in a run must be reproducible exactly, and a time budget is not.
 
-`BehaviorHash` is the SHA-256 of the canonical behaviour: `{"kind":...,"mcts":{...}}` with every setting written, in a fixed order, so the id, the description, the order of keys and a spec that spells out the defaults all hash the same as one that leaves them out. A run records the hash with each agent, and a later step refuses to continue a run under an agent whose hash has changed.
+`BehaviorHash` is the SHA-256 of the canonical behaviour (a setting that does nothing in a configuration is left out, and a feature that is off is not mentioned, so a spec written before the feature existed keeps its form and hash): `{"kind":...,"mcts":{...}}` with every setting written, in a fixed order, so the id, the description, the order of keys and a spec that spells out the defaults all hash the same as one that leaves them out. A run records the hash with each agent, and a later step refuses to continue a run under an agent whose hash has changed.
 
-Shipped specs: `heuristic`, `uniform`, `mcts-200` (the arena's default search player) and `mcts-50` (a cheap proxy for experiments that need many games; confirmed at `mcts-200` before a claim is made).
+Shipped specs: `heuristic`, `uniform`, `mcts-200` (the arena's default search player) and `mcts-50` (a cheap proxy for experiments that need many games; confirmed at `mcts-200` before a claim is made); and the experimental `mcts-200-prior`, `mcts-200-choices`, `mcts-200-prior-choices` and `mcts-130-prior-choices` (see "Priors and choice answers").
+
+## Priors and choice answers
+
+The search player's two Phase 2a options, both off by default (`docs/simulation-baselines.md` has what they do to the search and how they are to be confirmed).
+
+**`ActionScorer`** (`src/PocketEngine/Ai/ActionScorer.cs`) holds the heuristic's preferences as numbers. It is the priority list `HeuristicAgent` always had, as tiers: play a Basic (100), evolve (90), a once-each-turn Ability (80), attach Energy (70), a Supporter (60), a Potion while the Active is hurt (50), any other Item (40), then an attack (30 plus its damage over 1000, so the harder hit ranks higher), with end-turn at 10 and everything the heuristic never plays (retreat, an Ability with no usage limit, Tools, Stadiums) at 5. `HeuristicAgent` plays the best-scoring action it lists, the first of equals in the engine's order; a differential test holds it to the old implementation, copied verbatim, at every decision of 90 real games. The scorer holds no rules and no state and is shared between threads.
+
+**Scoring a pending choice** (`ScoreChoices`) says something only where the view makes the answer clear: a promotion (the chooser has no Active) prefers the Pokemon with the most Energy and then the most HP left; an opponent's Pokemon picked as a target prefers the weakest; the offer of a triggered ability is answered yes; a copied-attack choice takes the hardest hit. Any other choice (which card to discard, how to divide Energy, which of my own Pokemon to heal) is scored equal.
+
+**`Priors`** turns the scores into a probability for each legal action: a softmax over `priorTemperature` (the scores are on a 0-100 scale, so a tier is 10 to 30 points; a choice's scores are stretched onto the same scale). Every action keeps some probability.
+
+**`prior: heuristic`** replaces the search's selection. Without a prior an action not yet tried from a position is tried in random order, every one once, before any is tried again (UCB1 with `exploration`). With one, every legal action competes, tried or not, by PUCT: its value (its own average, or for an untried action its parent's average less `firstPlayUrgency`) plus `priorWeight` x its prior x sqrt(visits of the position) / (1 + its own visits). An untried action is therefore tried when its prior makes it worth more than the actions already tried, and the first iteration at a position tries the action with the highest prior (the first of equals). The priors are worked out the first time a position is visited in each tree, from the view of the player to act in the sampled game (so they use only what that player knows in the sample). The telemetry gains the prior of each root action, of the chosen action and the prior's entropy.
+
+**`rolloutChoices: heuristic`** makes a rollout (with heuristic rollouts) answer a pending choice at random among the best-scored answers instead of at random among all of them. Where the scorer cannot tell the answers apart that is all of them, and the rollout draws exactly the random number it drew before.
 
 ## Schedules
 

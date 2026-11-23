@@ -134,13 +134,14 @@ public sealed partial class MctsAgent : IAgent
             foreach (var (key, _, visits, value) in s.RootStats())
                 totals[key] = totals.TryGetValue(key, out var t0) ? (t0.Visits + visits, t0.Value + value) : (visits, value);
 
+        var rootPriors = searches[0].RootPriors();
         PlayerAction chosen = legal[0]; int bestVisits = -1; double bestMean = -1;
         var report = new List<MctsRootStat>();
         foreach (var action in legal)
         {
             var (visits, value) = totals.TryGetValue(MctsSearch.Key(action), out var v) ? v : (0, 0.0);
             double mean = visits == 0 ? 0 : value / visits;
-            report.Add(new MctsRootStat(action, visits, mean));
+            report.Add(new MctsRootStat(action, visits, mean, rootPriors?.GetValueOrDefault(MctsSearch.Key(action)) ?? 0));
             if (visits > bestVisits || (visits == bestVisits && mean > bestMean)) { chosen = action; bestVisits = visits; bestMean = mean; }
         }
         control.Check();
@@ -188,10 +189,17 @@ public sealed partial class MctsAgent : IAgent
             }
             if (top == chosenKey) agree++;
         }
+        double priorOfChosen = 0, priorEntropy = 0;
+        if (searches[0].RootPriors() is { } priors)
+        {
+            priorOfChosen = priors.GetValueOrDefault(chosenKey);
+            foreach (var pr in priors.Values) if (pr > 0) priorEntropy -= pr * Math.Log(pr);
+            priorEntropy = priors.Count > 1 ? Math.Min(1.0, priorEntropy / Math.Log(priors.Count)) : 0;
+        }
         var time = new SearchTime(samplingMs, TreeStats.Ms(t.ForkTicks), TreeStats.Ms(t.TreeTicks), TreeStats.Ms(t.RolloutTicks), TreeStats.Ms(t.EvalTicks), wallMs);
         return new MctsSearchStats(searches.Length, report.Count(r => r.Visits > 0), t.Expansions, t.RootExpansions, t.TerminalInTree, t.ExpansionDepthSum, t.MaxDepth,
             t.BranchingSum, t.BranchingCount, t.RolloutSteps, t.RolloutCutoffs, t.RolloutTerminals, t.RolloutBranchingSum, t.RolloutBranchingCount,
             totalVisits == 0 ? 0 : chosenStat.Visits / (double)totalVisits, entropy, agree / (double)searches.Length, chosenStat.MeanValue,
-            means.Count >= 2 ? means[0] - means[1] : 0, t.ResultSum, time);
+            means.Count >= 2 ? means[0] - means[1] : 0, t.ResultSum, time, priorOfChosen, priorEntropy);
     }
 }

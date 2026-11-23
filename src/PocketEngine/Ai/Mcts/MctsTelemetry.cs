@@ -38,9 +38,11 @@ public sealed record SearchTime(double SamplingMs, double ForkMs, double TreeMs,
 /// <param name="ChosenMean">The chosen action's mean value for the searching player (0 to 1).</param>
 /// <param name="ValueGap">The best mean value among visited root actions minus the second best: how clear the preference was.</param>
 /// <param name="ResultSum">The sum over iterations of the value each one gave the searching player (a finished game's result, or the evaluation).</param>
+/// <param name="PriorOfChosen">With a prior: the probability the prior gave the chosen root action (0 without one).</param>
+/// <param name="PriorEntropy">With a prior: the entropy of the root's prior from 0 (all on one action) to 1 (even); 0 without one.</param>
 public sealed record MctsSearchStats(int Determinizations, int RootTried, long ExpansionIterations, long RootExpansionIterations, long TerminalInTree, long ExpansionDepthSum, int MaxDepth,
     long BranchingSum, long BranchingCount, long RolloutSteps, long RolloutCutoffs, long RolloutTerminals, long RolloutBranchingSum, long RolloutBranchingCount,
-    double ChosenShare, double VisitEntropy, double Agreement, double ChosenMean, double ValueGap, double ResultSum, SearchTime Time)
+    double ChosenShare, double VisitEntropy, double Agreement, double ChosenMean, double ValueGap, double ResultSum, SearchTime Time, double PriorOfChosen = 0, double PriorEntropy = 0)
 {
     public MctsSearchStats WithoutTiming() => this with { Time = Time.WithoutTiming() };
 }

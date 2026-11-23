@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using PocketEngine.Ai.Mcts;
 using PocketEngine.Model;
@@ -23,6 +24,13 @@ public sealed record MctsSpec
     public int Depth { get; init; } = 40;
     public RolloutKind Rollout { get; init; } = RolloutKind.Heuristic;
     public double Exploration { get; init; } = 1.0;
+    /// <summary>`none` (UCB1, untried actions in random order) or `heuristic` (the heuristic's preferences as priors, PUCT). With a prior, `exploration` is not used and `priorWeight`, `firstPlayUrgency` and `priorTemperature` apply.</summary>
+    public PriorKind Prior { get; init; } = PriorKind.None;
+    public double PriorWeight { get; init; } = 1.5;
+    public double FirstPlayUrgency { get; init; } = 0.1;
+    public double PriorTemperature { get; init; } = 20;
+    /// <summary>How heuristic rollouts answer pending choices: `random` or `heuristic`.</summary>
+    public ChoicePolicy RolloutChoices { get; init; } = ChoicePolicy.Random;
 }
 
 /// <summary>
@@ -92,13 +100,46 @@ public sealed record AgentSpec
         if (m.Depth is < 1 or > 1000) Fail("mcts.depth must be 1 to 1000");
         if (!(m.Exploration > 0 && m.Exploration <= 100)) Fail("mcts.exploration must be above 0 and at most 100");
         if (!Enum.IsDefined(m.Rollout)) Fail("unknown mcts.rollout");
+        if (!Enum.IsDefined(m.Prior)) Fail("unknown mcts.prior");
+        if (!Enum.IsDefined(m.RolloutChoices)) Fail("unknown mcts.rolloutChoices");
+        var d = new MctsSpec();
+        if (m.Prior == PriorKind.None)
+        {
+            if (m.PriorWeight != d.PriorWeight || m.FirstPlayUrgency != d.FirstPlayUrgency || m.PriorTemperature != d.PriorTemperature)
+                Fail("mcts.priorWeight, firstPlayUrgency and priorTemperature only apply with \"prior\": \"heuristic\"");
+        }
+        else
+        {
+            if (m.Exploration != d.Exploration) Fail("mcts.exploration is not used with a prior (selection is PUCT: use priorWeight)");
+            if (!(m.PriorWeight > 0 && m.PriorWeight <= 100)) Fail("mcts.priorWeight must be above 0 and at most 100");
+            if (!(m.FirstPlayUrgency >= 0 && m.FirstPlayUrgency <= 1)) Fail("mcts.firstPlayUrgency must be 0 to 1");
+            if (!(m.PriorTemperature > 0 && m.PriorTemperature <= 1000)) Fail("mcts.priorTemperature must be above 0 and at most 1000");
+        }
+        if (m.RolloutChoices == ChoicePolicy.Heuristic && m.Rollout != RolloutKind.Heuristic) Fail("mcts.rolloutChoices \"heuristic\" needs \"rollout\": \"heuristic\" (uniform rollouts answer at random)");
     }
 
-    /// <summary>What decides how this agent plays, in a fixed form: kind and, for a search player, every setting. Id and description are left out.</summary>
+    /// <summary>
+    /// What decides how this agent plays, in a fixed form: kind and, for a search player, every setting that is in use. Id and description are left out. A setting that does nothing in this configuration is left out too
+    /// (`exploration` with a prior, the prior's knobs without one), and a feature that is off is not mentioned, so a spec written before the feature existed keeps its form and its hash.
+    /// </summary>
     public string CanonicalBehavior()
     {
         var r = Resolved();
-        return JsonSerializer.Serialize(new { kind = r.Kind, mcts = r.Mcts }, CanonicalOptions);
+        var root = new JsonObject { ["kind"] = JsonValue.Create(r.Kind.ToString().ToLowerInvariant()) };
+        if (r.Kind != AgentKind.Mcts) { root["mcts"] = null; return root.ToJsonString(); }
+        var m = r.Mcts!;
+        var mcts = new JsonObject
+        {
+            ["iterations"] = m.Iterations, ["determinizations"] = m.Determinizations, ["depth"] = m.Depth, ["rollout"] = m.Rollout.ToString().ToLowerInvariant(),
+        };
+        if (m.Prior == PriorKind.None) mcts["exploration"] = m.Exploration;
+        else
+        {
+            mcts["prior"] = m.Prior.ToString().ToLowerInvariant(); mcts["priorWeight"] = m.PriorWeight; mcts["firstPlayUrgency"] = m.FirstPlayUrgency; mcts["priorTemperature"] = m.PriorTemperature;
+        }
+        if (m.RolloutChoices != ChoicePolicy.Random) mcts["rolloutChoices"] = m.RolloutChoices.ToString().ToLowerInvariant();
+        root["mcts"] = mcts;
+        return root.ToJsonString();
     }
 
     /// <summary>SHA-256 (lower-case hex) of <see cref="CanonicalBehavior"/>.</summary>
@@ -119,6 +160,7 @@ public sealed record AgentSpec
                 RolloutDepth = r.Mcts.Depth,
                 Exploration = r.Mcts.Exploration,
                 Rollout = r.Mcts.Rollout == RolloutKind.Uniform ? RolloutPolicy.UniformRandom : RolloutPolicy.Heuristic,
+                Prior = r.Mcts.Prior, PriorWeight = r.Mcts.PriorWeight, FirstPlayUrgency = r.Mcts.FirstPlayUrgency, PriorTemperature = r.Mcts.PriorTemperature, RolloutChoices = r.Mcts.RolloutChoices,
             }, observer),
             _ => throw new InvalidOperationException($"Unknown agent kind {r.Kind}"),
         };

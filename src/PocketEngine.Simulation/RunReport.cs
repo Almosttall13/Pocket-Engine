@@ -18,7 +18,8 @@ public sealed record HistogramBucket(string Turns, int Games);
 public sealed record SearchLine(string Agent, int Games, long Decisions, long Forced, double ChoiceShare, double LegalMean, double IterationsPerDecision, double IterationsPerTree, double RootTriedShare,
     double RootExpansionShare, double ExpansionShare, double TerminalShare, double ExpansionDepthMean, int MaxDepth, double BranchingMean, double RolloutLengthMean, double CutoffShare, double RolloutBranchingMean,
     double ChosenShareMean, double VisitEntropyMean, double AgreementMean, double ValueGapMean, double ResultMean, double StatesPerTree, double MergeShare, long Failed,
-    double DecisionMs, double SamplingShare, double ForkShare, double TreeShare, double RolloutShare, double EvaluationShare, double IterationMicros)
+    double DecisionMs, double SamplingShare, double ForkShare, double TreeShare, double RolloutShare, double EvaluationShare, double IterationMicros,
+    double PriorOfChosenMean = double.NaN, double PriorEntropyMean = double.NaN)
 {
     private static double Div(double a, double b) => b == 0 ? double.NaN : a / b;
 
@@ -30,7 +31,8 @@ public sealed record SearchLine(string Agent, int Games, long Decisions, long Fo
             Div(s.ExpansionDepthSum, s.ExpansionIterations), s.MaxDepth, Div(s.BranchingSum, s.BranchingCount), Div(s.RolloutSteps, s.Iterations), Div(s.RolloutCutoffs, s.Iterations),
             Div(s.RolloutBranchingSum, s.RolloutBranchingCount), Div(s.ChosenShareSum, s.Decisions), Div(s.VisitEntropySum, s.Decisions), Div(s.AgreementSum, s.Decisions), Div(s.ValueGapSum, s.Decisions),
             Div(s.ResultSum, s.Iterations), Div(s.States, s.Determinizations), Div(s.Merges, s.Iterations), s.Failed,
-            Div(s.WallMs, s.Decisions), Div(s.SamplingMs, cpu), Div(s.ForkMs, cpu), Div(s.TreeMs, cpu), Div(s.RolloutMs, cpu), Div(s.EvaluationMs, cpu), Div(treeCpu * 1000, s.Iterations));
+            Div(s.WallMs, s.Decisions), Div(s.SamplingMs, cpu), Div(s.ForkMs, cpu), Div(s.TreeMs, cpu), Div(s.RolloutMs, cpu), Div(s.EvaluationMs, cpu), Div(treeCpu * 1000, s.Iterations),
+            Div(s.PriorOfChosenSum, s.PriorDecisions), Div(s.PriorEntropySum, s.PriorDecisions));
     }
 }
 

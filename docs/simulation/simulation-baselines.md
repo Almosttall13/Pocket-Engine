@@ -112,8 +112,148 @@ dotnet run -c Release --project src/PocketEngine.Cli -- tournament report sim-re
 
 These are the numbers Phase 2 is aimed at: priors and first-play urgency attack the first-visit share; fewer, deeper trees (for example 2 x 100 instead of 8 x 25) attack the one-move depth; cheaper or better rollouts and a better evaluation attack the 85% and the cut-off 25%. 12 games over three decks is exploratory for how the *results* change with any of them; for the shape of the search itself it is 498 decisions.
 
+## Phase 2a: heuristic priors and heuristic choice answers
+
+Two options of the search player, both **off by default** (a search that leaves them off plays exactly the games it played before: twelve games pinned from the build without them are a test, and the golden logs are unchanged). Settings and the scorer behind them: `docs/simulation-platform.md`, "Priors and choice answers".
+
+- `prior: heuristic`: the heuristic's preferences (`ActionScorer`) become a probability for each legal action, and selection is PUCT instead of "try every action once in random order, then UCB1": the actions the heuristic likes are tried first and more often, and an action it does not like may not be tried at all in a small budget.
+- `rolloutChoices: heuristic`: a rollout answers the questions an effect asks (which Pokemon to promote, which opposing Pokemon to target, a triggered ability's offer, which attack to copy) by the scorer where it can tell the answers apart, at random where it cannot.
+
+Agent specs: `mcts-200-prior`, `mcts-200-choices`, `mcts-200-prior-choices`, and `mcts-130-prior-choices` (128 iterations, for the equal-wall-clock check below).
+
+### What the prior does to the shape of the search
+
+12 games each of `mcts-200` and `mcts-200-prior` against the heuristic over three decks (Pikachu ex, Honey Gather, Rabbit Jumping), search log on. They are different games (the players decide differently), so this is the shape, not a controlled comparison.
+
+| Measure | `mcts-200` | `mcts-200-prior` |
+|---|---|---|
+| legal actions per searched decision | 5.7 | 6.4 |
+| root actions tried at least once | 100% | 65.5% |
+| iterations spent on a root action's first visit | 22.7% | 16.7% |
+| expansion depth, mean / deepest | 0.91 / 5 | 1.60 / 10 |
+| positions per tree after 25 iterations | 9.9 | 13.6 |
+| routes that met at one position | 0.4% | 3.6% |
+| chosen action's share of the root visits | 26.7% | 49.5% |
+| visit entropy | 0.99 | 0.66 |
+| trees whose own favourite was the chosen action | 53.4% | 79.3% |
+| prior of the chosen action / entropy of the prior | - | 44.1% / 0.75 |
+| rollout length / cut off | 22.3 / 25.3% | 27.5 / 39.8% |
+| time per decision / per iteration | 332 ms / 1,656 µs | **518 ms / 2,584 µs (1.56x)** |
+
+The prior does what it is for: a third of the root actions are never tried, the tree goes deeper, the visits concentrate, and the trees agree with each other far more. **It costs 1.56 times the time per decision at equal iterations**, which is over the 1.5 limit of the acceptance bar (`simulation-platform-roadmap.md`, Phase 2): a prior is computed the first time each position is visited in each tree (a view of the game and a scoring of its actions), and the deeper search plays longer rollouts. The equal-wall-clock half of the bar therefore matters, and `mcts-130-prior-choices` exists to test it.
+
+### Head-to-head with the sequential test (a lead, not the result)
+
+`tournament compare`, three decks (Pikachu ex, Honey Gather, Rabbit Jumping), margin 0.1 (accept H1 = the candidate scores about 60% or more), alpha = beta = 0.05, rounds of 12 games. The estimate where the test stops is biased towards what made it stop.
+
+| Candidate against | Budget | Decision | Candidate's W-L-D | Mean pair score (95%) |
+|---|---|---|---|---|
+| `p-prior` / `p-base` | 50 iterations (4 x 12) | accepted after 6 rounds | 46-26-0 | 63.9% (53.8-73.9) |
+| `p-choices` / `p-base` | 50 iterations | rejected after 3 rounds | 16-17-3 | 48.6% (40.2-57.0) |
+| `p-prior-choices` / `p-base` | 50 iterations | accepted after 3 rounds | 25-11-0 | 69.4% (57.9-81.0) |
+| **`mcts-200-prior-choices` / `mcts-200`** | **200 iterations (8 x 25)** | **accepted after 3 rounds** | **26-10-0** | **72.2% (60.4-84.0)** |
+
+(`p-base` and the other `p-` agents are `mcts-50`-sized proxies defined in a scratch directory for the experiment, not shipped.) What this says: the prior is the part that matters; heuristic choice answers alone do nothing, but together with the prior they add (deeper trees reach more choice points; this is a reading of the numbers, not something that was tested). The result at the real budget is 36 games over three decks, so it is **a strong lead and not the 400-game result the bar needs**. A comparison of `mcts-200-prior` alone at 200 iterations was started and not finished.
+
+### Confirming it: what has to be run, step by step
+
+The bar for changing a default (`simulation-platform-roadmap.md`, Phase 2): at least 400 games over the full field; the candidate scores above 50% against the current default at equal iterations with the **lower bound of its 95% interval above 50%**; it does not lose at equal wall-clock (time per decision within 1.5x of today, or the equal-time run below); no increase in failed iterations or engine faults. This is too long for the sandbox this was built in (about 40 seconds a game per core when both seats search), so it is run on a machine with cores to spare.
+
+**0. Set up.** A machine with .NET 8 and as many free cores as possible (the runner plays one game per core; nothing else heavy should run, since the time-per-decision comparison depends on it). Check out the branch with the patches applied, then:
+
+```
+dotnet build PocketEngine.sln -c Release
+bash tools/ci.sh            # optional: the whole gate, about five minutes
+```
+
+**1. Look at the plan before playing it** (no game is played):
+
+```
+dotnet run -c Release --project src/PocketEngine.Cli -- tournament plan --gauntlet mcts-200-prior-choices --agents mcts-200 --pairs 10 --seed 1
+```
+
+It must say `21 matchups x 10 pairs x 2 = 420 games` (every pair of the six decks, mirrors included, ten pairs each; a pair is one seed played twice with the seats swapped).
+
+**2. Run it** (set `--games-parallel` to the number of cores; the default is all of them):
+
+```
+dotnet run -c Release --project src/PocketEngine.Cli -- tournament run --gauntlet mcts-200-prior-choices --agents mcts-200 --pairs 10 --seed 1 --games-parallel 8 --search-log --out sim-results/confirm-prior-choices
+```
+
+Time: about 420 x 40 s / cores, that is about 35 minutes on 8 cores, 70 on 4, 4.7 hours on 1. A progress line with an estimate appears every few seconds. It can be stopped at any time (Ctrl-C finishes the games in progress; even `kill -9` is safe) and continued with `tournament resume sim-results/confirm-prior-choices --games-parallel 8 --search-log`. `tournament status <dir>` shows how far it is. `--search-log` is optional (about 80 KB a game); leave it out if disk matters, the report's search tables do not need it.
+
+**3. Read the report:**
+
+```
+dotnet run -c Release --project src/PocketEngine.Cli -- tournament report sim-results/confirm-prior-choices
+```
+
+(it prints markdown and writes `report.md`, `report.json` and CSV files to `sim-results/confirm-prior-choices/report/`). Check, in this order:
+
+| Check | Where | Passes when |
+|---|---|---|
+| the run is whole | the line under the title | 420 of 420 games recorded, no games that threw, few or no step-limit games |
+| **strength** | "Agent against agent": agent A is `mcts-200-prior-choices` | A's score has the **lower end of its 95% interval above 50%** |
+| the rating agrees | "Agents" | `mcts-200-prior-choices` rates above `mcts-200`, with intervals that do not overlap 0 relative to each other |
+| it is not one deck | "Decks" grid and "Each agent with each deck" | no deck where the candidate is far worse (each cell is a few games: read it as a warning, not a result) |
+| no more failed iterations | "How the search agents searched", the third table (the `failed` column) | 0 for both agents |
+| **time per decision** | "How the search agents searched", the last table (the `decision (ms)` column) | `mcts-200-prior-choices` is **at most 1.5x** `mcts-200` |
+| fairness | "Who moves first" | close to 50% (a large gap would mean something is wrong with the pairing) |
+
+**4. If the time ratio is above 1.5 (expected: about 1.56), run the equal-wall-clock check.** `mcts-130-prior-choices` searches 128 iterations (8 x 16), which is about the same time per decision as `mcts-200`:
+
+```
+dotnet run -c Release --project src/PocketEngine.Cli -- tournament run --gauntlet mcts-130-prior-choices --agents mcts-200 --pairs 10 --seed 1 --games-parallel 8 --out sim-results/confirm-prior-choices-130
+dotnet run -c Release --project src/PocketEngine.Cli -- tournament report sim-results/confirm-prior-choices-130
+```
+
+Read it the same way (lower bound above 50%), and check in its search table that `mcts-130-prior-choices` decides in no more than about 1.0 to 1.1x the time of `mcts-200`. "Does not lose at equal wall-clock" means this run is not worse than 50%; the stronger and fairer reading is that the lower bound is above 50%.
+
+**5. Optional: against the heuristic** (the milestone's target is at least 75%; `mcts-200` scored 67.4% over 72 games and 64.0% over the old three-matchup arena, see above). Only the candidate searches, so it is about 16 s a game per core:
+
+```
+dotnet run -c Release --project src/PocketEngine.Cli -- tournament run --gauntlet mcts-200-prior-choices --agents heuristic --pairs 5 --seed 1 --games-parallel 8 --out sim-results/prior-choices-vs-heuristic
+dotnet run -c Release --project src/PocketEngine.Cli -- tournament report sim-results/prior-choices-vs-heuristic
+```
+
+(210 games.) Do the same with `--gauntlet mcts-200` for the same seed if you want the baseline measured on identical games.
+
+**6. What to send back:** the `report.md` of each run (and `report.json` if easy), the exact commands, the machine (CPU model and core count), and `tools/ci.sh`'s last line if it was run. The run directories can stay local; `manifest.json` in each pins the agents, decks, rules and cards the games were played with.
+
+**How to read the outcomes.**
+
+| Outcome | What it means | Next |
+|---|---|---|
+| lower bound above 50% at equal iterations **and** time ratio at most 1.5 | meets the whole bar | make the candidate's settings the default for the `mcts-200` spec and the arena |
+| lower bound above 50% at equal iterations, ratio above 1.5, and the 128-iteration run's lower bound above 50% | better at equal iterations and at equal time | adopt, and say in the docs that the prior costs about 1.5x per iteration |
+| lower bound above 50% at equal iterations, but the 128-iteration run is not | better per iteration, not per second | do not adopt; cut the cost of the prior first (it is computed per position per tree) and repeat |
+| the interval includes 50% | not enough games to tell (or no difference) | run another 420 with `--seed 2` and add the two tallies by hand, or start again with `--pairs 20` (840 games); the run directory cannot be extended |
+| the interval is entirely below 50% | worse | do not adopt; the 36-game lead did not hold |
+
 ## Limits of these baselines
 
 - 72 games is **exploratory**: the interval (55.9-77.1) contains the 64.0% measured over the three legacy matchups above and the 59-66% in `agents-and-replay.md`. The runs do not disagree; none of them is precise. Phase 1 adds the runner that makes 400-game runs cheap to resume and compare.
 - One seed, one machine. The single core makes the time column slow compared with the 2-core figures in `agents-and-replay.md` (about half the speed, as expected); only the score is comparable.
 - The deck set is the six C1 pre-constructed decks.
+## Default-search compatibility fixture provenance (2026-11-23)
+
+The imported `MctsPriorTests` fixture had three expected rows that could not be reproduced by this repository's pre-prior implementation. In particular, its honey-gather mirror expected 25 turns/2–3 points; both the archived pre-prior build and the current build produce 19 turns/1–3 points. This was a fixture-baseline mismatch, not demonstrated search-behaviour drift. No production MCTS or heuristic behaviour was changed to resolve it.
+
+The corrected rows retain their original winners:
+
+| Game (pair/seat suffix) | Imported expectation | Archived pre-prior and current result |
+|---|---|---|
+| honey-gather / honey-gather `#0.0` | 25 turns, points 2–3 | 19 turns, points 1–3 |
+| honey-gather / honey-gather `#0.1` | 30 turns, points 0–0 | 30 turns, points 0–1 |
+| honey-gather / rabbit-jumping `#0.1` | 27 turns, points 2–3 | 29 turns, points 2–3 |
+The corrected fixture was generated independently from **source and data archived at commit `ada60e311407651ec45cbb7cb4a09af6a9856788`**, which has neither `ActionScorer` nor prior/heuristic-choice options. Its conditions are:
+
+- Gauntlet `mcts-tiny` vs `heuristic`; unordered deck pairings of `pikachu-ex`, `honey-gather`, `rabbit-jumping`; one pair per matchup; master seed 9.
+- Pocket v2, max 1,500 steps; all card data, including review-needed/work-in-progress, matching the test's `TestData.All`.
+- Search: 16 iterations, four determinizations, depth 12, one thread, heuristic rollouts and the historical default RNG/agent seed derivation.
+
+The archived and current runs matched all 12 outcomes and all 12 SHA-256 decision fingerprints. The fixture now pins each game ID, derived seed, winner, turn, points, first seat, search-decision count and fingerprint. `DecisionFingerprint` in `MctsPriorTests` defines the exact JSON fields, ordering and LF separators: chosen actions, legal counts, discrete search counters and top-root actions/visits. Timings, floating-point values and new telemetry fields are excluded. There is no automatic fixture-update switch: any future replacement must be justified against an independently built historical source/data version, rather than generated from the implementation under test.
+
+Local reproduction evidence is under `TestResults/mcts-compatibility-fix/`: archived source/data, the standalone `Probe.cs` and project files, and `baseline-games.jsonl`/`current-games.jsonl`. To reproduce independently, use `git archive` at the pinned commit for `src/PocketEngine`, `src/PocketEngine.Simulation`, build configuration and `data/cards`, `data/decks`, `data/rulesets`, `data/vocabulary`; build those projects in an isolated directory and replay the schedule above with `GamePlayer.Play(searchLog: true)`. Apply the test's fingerprint function to each game's search log before comparing with the current build.
+
+Verification: all 11 focused MCTS/scorer checks and all 2,478 portable tests passed after the fixture correction; Release solution build passed with zero warnings/errors. This repairs the compatibility fixture and makes no new AI-strength or default-adoption claim.
