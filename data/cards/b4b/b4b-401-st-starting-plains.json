@@ -1,0 +1,32 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-401",
+      "name": "Starting Plains",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [
+          {
+            "type": "HpModifier",
+            "amount": 20,
+            "binding": "global",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "stage",
+                "value": "basic"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Each Basic Pokémon in play (both yours and your opponent's) gets +20 HP.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

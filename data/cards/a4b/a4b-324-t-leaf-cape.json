@@ -1,0 +1,28 @@
+{
+  "setId": "A4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4B-324",
+      "name": "Leaf Cape",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "HpModifier",
+            "amount": 30,
+            "condition": [
+              {
+                "subject": "self",
+                "check": "type",
+                "value": "grass"
+              }
+            ]
+          }
+        ],
+        "text": "The [G] Pokémon this card is attached to gets +30 HP."
+      }
+    }
+  ]
+}

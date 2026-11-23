@@ -1,0 +1,51 @@
+{
+  "setId": "A4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4B-349",
+      "name": "Lillie",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Heal",
+            "amount": 60,
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "stage",
+                    "value": "stage2"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "prompt": "Choose 1 of your Stage 2 Pokémon"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Heal 60 damage from 1 of your Stage 2 Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

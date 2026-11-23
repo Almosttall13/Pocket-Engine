@@ -1,0 +1,31 @@
+{
+  "setId": "A4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4B-311",
+      "name": "Elemental Switch",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "MoveEnergy",
+            "source": "benchSelf",
+            "destination": "activeSelf",
+            "energyTypes": [
+              "fire",
+              "water",
+              "lightning"
+            ],
+            "amount": 1
+          }
+        ],
+        "text": {
+          "en": "Move a Fire, Water, or Lightning Energy from 1 of your Benched Pokémon to your Active Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "setId": "A4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4B-319",
+      "name": "Electrical Cord",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "Reaction",
+            "on": "knockedOut",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": "active"
+              },
+              {
+                "subject": "self",
+                "check": "type",
+                "value": "lightning"
+              },
+              {
+                "subject": "event",
+                "check": "eventSourceZone",
+                "value": [
+                  "active",
+                  "bench"
+                ]
+              }
+            ],
+            "then": [
+              {
+                "type": "MoveEnergy",
+                "source": {
+                  "ref": "holder",
+                  "of": "target"
+                },
+                "destination": "benchSelf",
+                "energyType": "lightning",
+                "distribution": "playerChoice",
+                "pool": 2,
+                "perRecipient": 1
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "If the [ L ] Pokémon this card is attached to is in the Active Spot and is Knocked Out by damage from an attack from your opponent's Pokémon, move 2 [ L ] Energy from that Pokémon and attach 1 Energy each to 2 of your Benched Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

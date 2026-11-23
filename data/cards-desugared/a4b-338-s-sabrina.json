@@ -1,0 +1,40 @@
+{
+  "setId": "A4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4B-338",
+      "name": "Sabrina",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Switch",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "active"
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                }
+              }
+            },
+            "chooser": "opponent",
+            "destination": "bench"
+          }
+        ],
+        "text": {
+          "en": "Switch out your opponent's Active Pokémon to the Bench. <i>(Your opponent chooses the new Active Pokémon.)</i>",
+          "es": "Mueve el Pokémon Activo de tu rival a la Banca. <i>(Tu rival elige el nuevo Pokémon Activo.)</i>"
+        }
+      }
+    }
+  ]
+}

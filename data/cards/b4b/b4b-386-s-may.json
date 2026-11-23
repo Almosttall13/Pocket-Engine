@@ -1,0 +1,58 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-386",
+      "name": "May",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "id": "found",
+            "filter": {
+              "cardType": "pokemon"
+            },
+            "count": 2,
+            "destination": "hand"
+          },
+          {
+            "type": "ShuffleIntoDeck",
+            "target": {
+              "query": {
+                "entity": "card",
+                "zone": {
+                  "location": "hand"
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "cardType",
+                    "value": "pokemon"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": {
+                    "ref": "found"
+                  }
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "prompt": "Choose a Pokémon to shuffle into your deck for each Pokémon you put into your hand"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Put 2 random Pokémon from your deck into your hand. For each Pokémon you put into your hand in this way, choose a Pokémon to shuffle from your hand into your deck.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

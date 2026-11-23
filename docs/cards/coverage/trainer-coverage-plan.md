@@ -229,6 +229,8 @@ Each wave: batch of at most about 20 cards, a full CI run, the 150-game hidden-i
 Plan for the recommended option (D1a): generate one file per print from the promoted original, with its own id and set, through a tool (`tools/ClonePrints`), run `ReviewCards check` on all of them, and give each ledger entry the note "identical to <original id>". The behavior table already accepts ids (Round 3, section 27), and the engine already tolerates shared names. If D1b (an alias mechanism) is chosen instead, it is its own change with a save-format check.
 **Gate 5:** every Trainer print in the dataset resolves to a card in the database.
 
+**Built 2026-11-23.** `ReviewCards clone-prints --dataset FILE [--dry-run]` writes one file per Trainer print that is word-for-word (name, subtype, text) the same as a card already in the database: 120 prints (A1A, A4B, B2A, B4B, P-A-008). Released originals get a copy next to them (new folders `a4b/`, `b4b/`) plus a ledger entry noted "identical to <original id>"; review-needed originals (Electric Generator B4B-199/365, Bounded Field B4B-230/396) stay in `review-needed/` with no ledger entry. Prints that read differently from the original are listed and left alone (none found). Gate 5 holds for every Trainer print whose original is built.
+
 ### Phase 6. Close
 Windows and Ubuntu CI, nightly sweep (5,000 games, fresh seed), `POCKET_NI_GAMES=150 POCKET_NI_STRIDE=1`, goldens at baseline, README and docs updated (`card-pool-survey.md`, `unsupported-patterns.md`, this plan's status), new coverage numbers from the survey.
 

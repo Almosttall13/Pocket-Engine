@@ -1,0 +1,46 @@
+{
+  "setId": "B2A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2A-089",
+      "name": "Iono",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "ShuffleHandIntoDeck",
+            "target": "self",
+            "id": "mine"
+          },
+          {
+            "type": "ShuffleHandIntoDeck",
+            "target": "allOpponent",
+            "id": "theirs"
+          },
+          {
+            "type": "Draw",
+            "target": "self",
+            "amount": {
+              "ref": "mine",
+              "of": "count"
+            }
+          },
+          {
+            "type": "Draw",
+            "target": "allOpponent",
+            "amount": {
+              "ref": "theirs",
+              "of": "count"
+            }
+          }
+        ],
+        "text": {
+          "en": "Each player shuffles the cards in their hand into their deck, then draws that many cards.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

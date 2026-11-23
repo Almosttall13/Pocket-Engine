@@ -1,0 +1,50 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-369",
+      "name": "Flame Patch",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "AttachEnergy",
+            "source": "discardPile",
+            "energyType": "fire",
+            "amount": 1,
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "active"
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "type",
+                    "value": "fire"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Attach a Fire Energy from your discard pile to your Active Fire Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

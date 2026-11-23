@@ -1,0 +1,44 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-388",
+      "name": "Arven",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "FlipCoins",
+            "target": {
+              "type": "self"
+            },
+            "coins": 1,
+            "onHeads": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "item"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ],
+            "onTails": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "tool"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ]
+          }
+        ],
+        "text": "Flip a coin. If heads, put a random Item card from your deck into your hand. If tails, put a random Pokémon Tool card from your deck into your hand."
+      }
+    }
+  ]
+}

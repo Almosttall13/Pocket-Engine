@@ -22,6 +22,60 @@ public static class Commands
         return 0;
     }
 
+    /// <summary>
+    /// Phase 5 (D1a): one generated file per Trainer print. A print qualifies when its dataset entry has the same name, subtype and text as a print we already have a file for; it is
+    /// written next to that original (a released original: its set folder, or a new folder named after the print's set, plus a ledger entry saying "identical to ORIGINAL"; a review-needed one: review-needed/).
+    /// Prints that share a name with a card we have but read differently are listed and left alone.
+    /// </summary>
+    public static int ClonePrints(Repo repo, string? datasetPath, bool dryRun)
+    {
+        var text = datasetPath != null ? File.ReadAllText(datasetPath) : new HttpClient { Timeout = TimeSpan.FromMinutes(2) }.GetStringAsync(Reference.Url).GetAwaiter().GetResult();
+        var dataset = JsonNode.Parse(text)!.AsArray().ToDictionary(c => c!["id"]!.GetValue<string>(), c => c!);
+        var ledger = Ledger.Load(repo.LedgerPath);
+        var have = repo.Cards().ToList();
+        var haveIds = have.Select(c => Reference.DatasetId(c.Id)).ToHashSet();
+        string Key(JsonNode d) => $"{d["subtype"]}|{d["card_text"]}";
+        int written = 0; var left = new List<string>();
+        foreach (var (dsId, d) in dataset.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+        {
+            if (d["type"]?.GetValue<string>() != "Trainer" || haveIds.Contains(dsId)) continue;
+            var name = d["name"]!.GetValue<string>();
+            var sameName = have.Where(c => c.Name == name && c.Card["cardType"]?.GetValue<string>() == "trainer").ToList();
+            if (sameName.Count == 0) continue;
+            var original = sameName.OrderBy(c => c.File.Status == CardStatus.Released ? 0 : 1).FirstOrDefault(c => dataset.TryGetValue(Reference.DatasetId(c.Id), out var o) && Key(o) == Key(d));
+            if (original == null) { left.Add($"{dsId} ({name}): reads differently from {string.Join(", ", sameName.Select(c => c.Id))}; not generated"); continue; }
+
+            var newId = PrintId(dsId); var setId = newId[..newId.LastIndexOf('-')];
+            var root = JsonNode.Parse(original.File.Root.ToJsonString())!.AsObject();
+            root["setId"] = setId;
+            var cardNode = root["cards"]!.AsArray()[0]!.AsObject(); cardNode["id"] = newId;
+            string oldPrefix = original.Id.ToLowerInvariant(), fileName = Path.GetFileName(original.File.Path);
+            fileName = newId.ToLowerInvariant() + fileName[oldPrefix.Length..];
+            bool released = original.File.Status == CardStatus.Released;
+            var folder = released ? repo.ReleasedFolderFor(setId) ?? Path.Combine(repo.CardsDir, setId.Replace("-", "").ToLowerInvariant()) : Path.GetDirectoryName(original.File.Path)!;
+            var path = Path.Combine(folder, fileName);
+            Console.WriteLine($"{(dryRun ? "would write" : "wrote")} {Path.GetRelativePath(repo.Root, path)}  (identical to {original.Id}, {original.File.Status})");
+            if (!dryRun)
+            {
+                Directory.CreateDirectory(folder);
+                File.WriteAllText(path, root.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + "\n");
+                if (released) ledger[newId] = new LedgerEntry(Ledger.Hash(cardNode), DateTime.UtcNow.ToString("yyyy-MM-dd"), "ClonePrints", $"identical to {original.Id}", null);
+            }
+            written++;
+        }
+        if (!dryRun) Ledger.Save(repo.LedgerPath, ledger);
+        foreach (var l in left) Console.WriteLine("left alone: " + l);
+        Console.WriteLine($"{(dryRun ? "would write" : "wrote")} {written} print(s); {left.Count} left alone");
+        return 0;
+    }
+
+    /// <summary>The card id of a dataset id: "a4b-322" is "A4B-322"; "pa-008" is "P-A-008".</summary>
+    private static string PrintId(string datasetId)
+    {
+        var (set, number) = (datasetId[..datasetId.LastIndexOf('-')], datasetId[(datasetId.LastIndexOf('-') + 1)..]);
+        return (set.Length == 2 && set[0] == 'p' ? $"{char.ToUpperInvariant(set[0])}-{char.ToUpperInvariant(set[1])}" : set.ToUpperInvariant()) + "-" + number;
+    }
+
     /// <summary>Every problem the ledger and the checks see, as lines; empty when all is well.</summary>
     public static List<string> Problems(Repo repo)
     {

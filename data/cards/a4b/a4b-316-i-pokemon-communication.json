@@ -1,0 +1,50 @@
+{
+  "setId": "A4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4B-316",
+      "name": "Pokémon Communication",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "SwapWithDeck",
+            "filter": {
+              "cardType": "pokemon"
+            },
+            "target": {
+              "query": {
+                "entity": "card",
+                "zone": {
+                  "location": "hand"
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "cardType",
+                    "value": "pokemon"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Choose a Pokémon in your hand and switch it with a random Pokémon in your deck.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

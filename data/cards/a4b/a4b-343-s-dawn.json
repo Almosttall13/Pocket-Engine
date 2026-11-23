@@ -1,0 +1,27 @@
+{
+  "setId": "A4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4B-343",
+      "name": "Dawn",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "MoveEnergy",
+            "source": "benchSelf",
+            "destination": "activeSelf",
+            "energyType": "all",
+            "amount": 1
+          }
+        ],
+        "text": {
+          "en": "Move an Energy from 1 of your Benched Pokémon to your Active Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}
