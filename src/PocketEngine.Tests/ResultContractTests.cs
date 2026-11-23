@@ -56,6 +56,7 @@ public static class ResultContractTests
     {
         ["CreateCard"] = "needs a card of that name in the database; its Count (1 when the card was made) and the hand it lands in are checked in C1RentalTests",
         ["Search"] = "asks the player which card (a pause), covered by the pause table",
+        ["TakeRandomFromOpponentDiscard"] = "needs an Item in the opponent's discard pile; its Count (1 when a card was taken) and the card's change of owner are checked in ThievingMachineTests",
         ["SearchRandom"] = "needs a deck holding matching cards; its Count is covered by the Draw-style checks in CardEffectTests",
         ["Discard"] = "needs a hand/deck arrangement and a choice",
         ["ShuffleIntoDeck"] = "needs hands holding cards and a canonical target; its Count and Targets are checked in RandomAndCopyTests",

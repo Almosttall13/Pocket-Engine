@@ -1,0 +1,27 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-067",
+      "name": "Team Rocket's Thieving Machine",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "TakeRandomFromOpponentDiscard",
+            "filter": {
+              "cardType": "item",
+              "notName": "Team Rocket's Thieving Machine"
+            }
+          }
+        ],
+        "text": {
+          "en": "Put a random Item card, except any Team Rocket's Thieving Machine, from your opponent's discard pile into your hand.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

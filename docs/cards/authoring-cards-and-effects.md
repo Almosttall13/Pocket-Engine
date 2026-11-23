@@ -200,6 +200,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `SurviveKnockout` | `amount` |
 | `SwapWithDeck` | `filter`, `target` |
 | `Switch` | `target`, `destination`, `chooser` |
+| `TakeRandomFromOpponentDiscard` | `count`, `filter` |
 | `VariableDamage` | `amount`, `amounts`, `per`, `target`, `direction` |
 | `WeaknessMultiplier` | `amount`, `binding` |
 <!-- field-table:end -->
@@ -816,6 +817,8 @@ prevention depends on **what caused it**, not on which effect type dealt it:
 | An attack's printed damage, or a `Damage` effect inside an attack (bench snipe, chosen target) | Active only (the one that was defending when declared) | incoming: any Pokémon; outgoing: opponent's Active only | yes | yes (non-damage effects) |
 | An ability (Greninja's Water Shuriken) | no | no | no | no |
 | A Trainer card (Bolt) / Poison / Burn | no | no | no | no |
+
+**Taking a card from the opponent's discard pile (Team Rocket's Thieving Machine).** `{"type": "TakeRandomFromOpponentDiscard", "filter": {"cardType": "item", "notName": "Team Rocket's Thieving Machine"}}` puts one random matching card of the opponent's discard pile into your hand (the game's RNG, never a question). The card **changes owner**: it is yours from then on (your discard pile, your deck if shuffled in), both players see which card (`CardTaken`), and the accounts say so: the taker's `TakenCards`, the first owner's `GivenAwayCardIds` (a card taken back simply clears both). The card cannot be played when no card matches (`CanResolve`, so it is absent from the legal actions with `NO_VALID_TARGET`), and a full hand is no obstacle: the card being played has left the hand, which is the room the taken card takes. A Pokémon Tool is not an `item` for this filter. `Search` / `SearchRandom` with an opponent-side `target` stay refused (U28).
 
 **Weakness and its exceptions (G3).** Weakness is a flat +20 (the ruleset's `weakness.defaultValue`), decided when the attack is declared and applied once, to the Active Pokémon that was defending.
 Order inside one attack: the attacker's outgoing bonuses (Giovanni, Clemont's Backpack), then Weakness, then the defender's incoming modifiers, then damage prevention.
