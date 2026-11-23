@@ -21,7 +21,7 @@ public static class PauseContractTests
     private sealed record Setup(World World, string Acting, string Source, EffectData[] Effects, Func<ResolutionContext, ResolutionContext>? Tweak = null);
 
     /// <summary>Primitives that never ask for a decision, and so must say so. (Passive-only primitives are never run at all.)</summary>
-    private static readonly string[] NeverPause = { "Draw", "ReturnTrainerToHand", "KnockoutDestination", "SearchRandom", "VariableDamage", "HpModifier", "StatusDamageModifier", "EnergyMultiplier", "RevealHand", "RevealDeck", "ShuffleHandIntoDeck", "ShuffleDeck", "PreviousEvolutionAttacks", "ReduceDamage", "SurviveKnockout", "KnockoutPoints", "ChangeNextEnergy", "CopySupporter", "ForceNextCoin", "EndTurn", "CoinReroll", "CoinModifier", "ExtraRandomPick", "CreateCard", "RerollNextEnergy" };
+    private static readonly string[] NeverPause = { "Draw", "ReturnTrainerToHand", "KnockoutDestination", "SearchRandom", "VariableDamage", "HpModifier", "StatusDamageModifier", "WeaknessMultiplier", "EnergyMultiplier", "RevealHand", "RevealDeck", "ShuffleHandIntoDeck", "ShuffleDeck", "PreviousEvolutionAttacks", "ReduceDamage", "SurviveKnockout", "KnockoutPoints", "ChangeNextEnergy", "CopySupporter", "ForceNextCoin", "EndTurn", "CoinReroll", "CoinModifier", "ExtraRandomPick", "CreateCard", "RerollNextEnergy" };
 
     private static EffectData Raw(string type, EffectData e) => e;
 

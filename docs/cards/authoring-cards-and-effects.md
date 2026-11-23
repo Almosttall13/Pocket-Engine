@@ -201,6 +201,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `SwapWithDeck` | `filter`, `target` |
 | `Switch` | `target`, `destination`, `chooser` |
 | `VariableDamage` | `amount`, `amounts`, `per`, `target`, `direction` |
+| `WeaknessMultiplier` | `amount`, `binding` |
 <!-- field-table:end -->
 
 Some field names mean different things on different primitives. These are the ones that catch people out:
@@ -815,6 +816,16 @@ prevention depends on **what caused it**, not on which effect type dealt it:
 | An attack's printed damage, or a `Damage` effect inside an attack (bench snipe, chosen target) | Active only (the one that was defending when declared) | incoming: any Pokémon; outgoing: opponent's Active only | yes | yes (non-damage effects) |
 | An ability (Greninja's Water Shuriken) | no | no | no | no |
 | A Trainer card (Bolt) / Poison / Burn | no | no | no | no |
+
+**Weakness and its exceptions (G3).** Weakness is a flat +20 (the ruleset's `weakness.defaultValue`), decided when the attack is declared and applied once, to the Active Pokémon that was defending.
+Order inside one attack: the attacker's outgoing bonuses (Giovanni, Clemont's Backpack), then Weakness, then the defender's incoming modifiers, then damage prevention.
+- `ignoresWeakness: true` on an attack ("This attack's damage isn't affected by Weakness" - Hitmonchan ex): no Weakness bonus, and no Bounded Field doubling.
+- `ignoresOpposingEffects: true` on an attack ("... or by any effects on your opponent's Active Pokémon" - Ledian, Staryu, Starmie): as above, and the damage also skips everything the defender's side contributes
+  (incoming-damage tags and passives such as Cheren's -100, and "prevent all damage"). What the attacker's side adds (its own outgoing modifiers, Giovanni) still applies. A copied attack
+  (CopyAttack) takes the flag from the card that is attacking, so it does not carry the flag over.
+- `Denial` kind `weakness` ("this Pokémon has no Weakness", Steelix): see the denial schema.
+- `WeaknessMultiplier` (Stadium only; Bounded Field: `amount: 2`, `condition` about the ATTACKER, `{"subject": "self", "check": "isMega", "negate": true}`): Weakness becomes "multiply
+  everything dealt so far" instead of +20, so (40 + 10) x 2 = 100; the defender's reductions come after the doubling.
 
 A `Damage` effect from an attack aimed at your **own** Pokémon (recoil) is left alone: reductions and shields protect
 against the *opponent's* attacks. Modifiers only apply if the attack really deals damage - a bench-only attack

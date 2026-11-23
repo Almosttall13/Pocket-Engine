@@ -183,6 +183,12 @@
         "text": {
           "$ref": "#/$defs/localizedText"
         },
+        "ignoresWeakness": {
+          "type": "boolean"
+        },
+        "ignoresOpposingEffects": {
+          "type": "boolean"
+        },
         "alternateCosts": {
           "type": "array",
           "items": {
@@ -485,7 +491,8 @@
             "SurviveKnockout",
             "SwapWithDeck",
             "Switch",
-            "VariableDamage"
+            "VariableDamage",
+            "WeaknessMultiplier"
           ]
         }
       },

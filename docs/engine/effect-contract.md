@@ -96,7 +96,7 @@ primitive has no row in `PauseDocs.cs` (or has one that disagrees with its `MayP
 | `Choose` | yes | which option, when two or more are on offer (a `mode` choice; the option's own effects may then ask, in a frame of their own) |
 | `MoveDamage` | yes | which Pokémon the damage comes from; the receiving Pokémon is fixed (a chosen one is rejected at load) |
 | `PutOnBench` | yes | which card (a `card` query, e.g. over a discard pile) goes onto the Bench |
-| `Draw`, `ReturnTrainerToHand`, `KnockoutDestination`, `SearchRandom`, `RevealDeck`, `VariableDamage`, `HpModifier`, `StatusDamageModifier`, `EnergyMultiplier`, `CopySupporter`, `ForceNextCoin`, `EndTurn`, `CoinReroll`, `CoinModifier`, `ExtraRandomPick`, `CreateCard`, `RerollNextEnergy`, `ChangeNextEnergy`, `PreviousEvolutionAttacks`, `RevealHand`, `ShuffleHandIntoDeck`, `ShuffleDeck`, `ReduceDamage`, `SurviveKnockout`, `KnockoutPoints` | no | - |
+| `Draw`, `ReturnTrainerToHand`, `KnockoutDestination`, `SearchRandom`, `RevealDeck`, `VariableDamage`, `HpModifier`, `StatusDamageModifier`, `WeaknessMultiplier`, `EnergyMultiplier`, `CopySupporter`, `ForceNextCoin`, `EndTurn`, `CoinReroll`, `CoinModifier`, `ExtraRandomPick`, `CreateCard`, `RerollNextEnergy`, `ChangeNextEnergy`, `PreviousEvolutionAttacks`, `RevealHand`, `ShuffleHandIntoDeck`, `ShuffleDeck`, `ReduceDamage`, `SurviveKnockout`, `KnockoutPoints` | no | - |
 <!-- pause-table:end -->
 
 ## Registering
