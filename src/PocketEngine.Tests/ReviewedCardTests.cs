@@ -52,6 +52,7 @@ public static class ReviewedCardTests
             case "bench": p.Bench.Add(c); break;
             case "hand": p.Hand.Add(c); break;
             case "deck": p.Deck.Add(c); break;
+            case "discard": p.Discard.Add(c); break;
             default: throw new ArgumentException(zone);
         }
         return c;

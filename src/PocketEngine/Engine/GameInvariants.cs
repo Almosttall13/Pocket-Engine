@@ -290,8 +290,27 @@ public static class GameInvariants
         var rentalIds = rentals.Select(r => r.InstanceId).ToHashSet(StringComparer.Ordinal);
 
         static List<CardRef> InIdOrder(IEnumerable<CardRef> cards) => cards.OrderBy(c => c.InstanceId, StringComparer.Ordinal).ToList();
-        var lost = InIdOrder(registered.Values.Where(c => !held.ContainsKey(c.InstanceId)));
-        var extra = InIdOrder(held.Values.Where(c => !registered.ContainsKey(c.InstanceId) && !rentalIds.Contains(c.InstanceId)));
+        // Cards that changed player (Thieving Machine): the first owner's register still lists them, and says they are given away; the taker lists them as taken. Both sides must agree.
+        var opponent = s.Players.Values.FirstOrDefault(o => o.PlayerId != who);
+        var givenAway = (p.GivenAwayCardIds ?? new List<string>()).ToHashSet(StringComparer.Ordinal);
+        var taken = (p.TakenCards ?? new List<CardRef>()).ToList();
+        if (givenAway.Count != (p.GivenAwayCardIds?.Count ?? 0)) bad($"{who}'s list of given-away cards names a card twice");
+        foreach (var id in givenAway)
+        {
+            if (!registered.ContainsKey(id)) bad($"{who} gave away {id}, which is not one of the cards they brought");
+            if (held.ContainsKey(id)) bad($"{who} gave away {id}, but still holds it");
+            if (opponent?.TakenCards?.Any(t => t.InstanceId == id) != true) bad($"{who} gave away {id}, but the opponent does not list it as taken");
+        }
+        foreach (var t in taken)
+        {
+            if (registered.ContainsKey(t.InstanceId)) bad($"{who}'s taken card {t.InstanceId} is also in their own card register");
+            if (!held.ContainsKey(t.InstanceId)) bad($"{who} took {t.InstanceId}, but no longer holds it: a taken card stays with its taker");
+            if (opponent?.GivenAwayCardIds?.Contains(t.InstanceId) != true) bad($"{who} took {t.InstanceId}, but the opponent does not list it as given away");
+            if (!db.Has(t.DefinitionKey)) bad($"{who} took a card of unknown definition '{t.DefinitionKey}'");
+        }
+        var takenIds = taken.Select(t => t.InstanceId).ToHashSet(StringComparer.Ordinal);
+        var lost = InIdOrder(registered.Values.Where(c => !held.ContainsKey(c.InstanceId) && !givenAway.Contains(c.InstanceId)));
+        var extra = InIdOrder(held.Values.Where(c => !registered.ContainsKey(c.InstanceId) && !rentalIds.Contains(c.InstanceId) && !takenIds.Contains(c.InstanceId)));
         var changed = InIdOrder(held.Values.Where(c => registered.TryGetValue(c.InstanceId, out var r) && r.DefinitionKey != c.DefinitionKey));
 
         if (lost.Count > 0) bad($"{who}'s card register says they brought {Describe(lost)}, which {(lost.Count == 1 ? "is" : "are")} not there: a card is lost");
@@ -330,7 +349,8 @@ public static class GameInvariants
             totals[p.PlayerId] = p.Deck.Count + p.Hand.Count + p.Discard.Count + p.AllBoardPokemon().Count + p.AllBoardPokemon().Sum(m => m.AttachedTools.Count)
                                  + p.Deck.Concat(p.Hand).Concat(p.Discard).Concat(p.AllBoardPokemon()).Sum(c => c.Under.Count)
                                  + (s.StadiumInPlay?.OwnerId == p.PlayerId ? 1 : 0)
-                                 - (p.RentalRegister?.Count ?? 0); // a rental card made from outside the game is a new card on the books, not one from nowhere
+                                 - (p.RentalRegister?.Count ?? 0) // a rental card made from outside the game is a new card on the books, not one from nowhere
+                                 - (p.TakenCards?.Count ?? 0) + (p.GivenAwayCardIds?.Count ?? 0); // a card that changed player is counted for the player whose deck it was in
         foreach (var (_, owner) in InFlightCards(s)) if (totals.ContainsKey(owner)) totals[owner]++;
         return totals;
     }

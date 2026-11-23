@@ -491,6 +491,7 @@
             "SurviveKnockout",
             "SwapWithDeck",
             "Switch",
+            "TakeRandomFromOpponentDiscard",
             "VariableDamage",
             "WeaknessMultiplier"
           ]

@@ -65,6 +65,7 @@ public static class EffectFields
         ["FlipCoins"] = new[] { "coins", "mode", "onHeads", "onTails", "perHeads", "target" },
         ["Switch"] = new[] { "target", "destination", "chooser" },
         ["Search"] = new[] { "count", "destination", "filter", "source", "target" },
+        ["TakeRandomFromOpponentDiscard"] = new[] { "count", "filter" },
         ["SearchRandom"] = new[] { "count", "destination", "filter", "source", "target" },
         ["VariableDamage"] = new[] { "amount", "amounts", "per", "target", "direction" },
         ["Discard"] = new[] { "target", "filter", "destination" },

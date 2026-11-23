@@ -159,7 +159,13 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
         if (!State.Scenario) throw new InvalidOperationException("RebaselineInvariants re-reads the card register from the table, which only a scenario game (DeckRules.Scenario) may do: in a real game the register is what the decks said, and the table must match it.");
         _monitor.Reset();
         // The cards on the table become the game's cards: each player's register is re-read from what they have (a test conjured, removed or replaced some).
-        foreach (var p in State.Players.Values) p.CardRegister = GameInvariants.CardsOf(State, p.PlayerId).Where(c => !p.IsRental(c.InstanceId)).ToList(); // (a rental made in the game is not one of the cards they brought)
+        // (a rental made in the game is not one of the cards they brought; neither is a card they took from the opponent, and a card they gave away still is: the opponent's `TakenCards` has its CardRef)
+        foreach (var p in State.Players.Values)
+        {
+            var takenIds = (p.TakenCards ?? new()).Select(t => t.InstanceId).ToHashSet(StringComparer.Ordinal);
+            var gave = State.OpponentOf(p.PlayerId).TakenCards?.Where(t => p.GivenAwayCardIds?.Contains(t.InstanceId) == true) ?? Enumerable.Empty<CardRef>();
+            p.CardRegister = GameInvariants.CardsOf(State, p.PlayerId).Where(c => !p.IsRental(c.InstanceId) && !takenIds.Contains(c.InstanceId)).Concat(gave).ToList();
+        }
         // ... and so are the points: whatever a scenario's author set is what the opponents were given.
         foreach (var p in State.Players.Values) p.PointsConceded = State.OpponentOf(p.PlayerId).Points;
     }
