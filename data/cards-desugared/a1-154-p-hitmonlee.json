@@ -20,7 +20,9 @@
             "id": "stretch-kick",
             "name": {
               "en": "Stretch Kick",
-              "es": "Patada Amplia"
+              "es": "Patada Amplia",
+              "fr": "Allonge",
+              "de": "Streckkick"
             },
             "cost": [
               "fighting"
@@ -55,11 +57,19 @@
             ],
             "text": {
               "en": "This attack does 30 damage to 1 of your opponent's Benched Pokémon.",
-              "es": "Este ataque hace 30 puntos de daño a 1 de los Pokémon en Banca de tu rival."
+              "es": "Este ataque hace 30 puntos de daño a 1 de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige 30\u00A0dégâts à un des Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt 1\u00A0Pokémon auf der Bank deines Gegners 30\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Hitmonlee",
+        "es": "Hitmonlee",
+        "fr": "Kicklee",
+        "de": "Kicklee"
       }
     }
   ]

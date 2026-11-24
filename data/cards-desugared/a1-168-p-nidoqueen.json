@@ -20,7 +20,9 @@
             "id": "lovestrike",
             "name": {
               "en": "Lovestrike",
-              "es": ""
+              "es": "Flechazo",
+              "fr": "Coup de Foudre",
+              "de": "Liebestaumel"
             },
             "cost": [
               "darkness",
@@ -46,11 +48,19 @@
             ],
             "text": {
               "en": "This attack does 50 more damage for each of your Benched Nidoking.",
-              "es": ""
+              "es": "Este ataque hace 50\u00A0puntos de daño más por cada uno de tus Nidoking en Banca.",
+              "fr": "Cette attaque inflige 50\u00A0dégâts supplémentaires pour chaque Nidoking sur votre Banc.",
+              "de": "Diese Attacke fügt für jedes Nidoking auf deiner Bank 50\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Nidoqueen",
+        "es": "Nidoqueen",
+        "fr": "Nidoqueen",
+        "de": "Nidoqueen"
       }
     }
   ]

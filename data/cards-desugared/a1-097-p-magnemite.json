@@ -20,7 +20,9 @@
             "id": "lightning-ball",
             "name": {
               "en": "Lightning Ball",
-              "es": ""
+              "es": "Bola Relámpago",
+              "fr": "Boule Éclair",
+              "de": "Kugelblitz"
             },
             "cost": [
               "lightning"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Magnemite",
+        "es": "Magnemite",
+        "fr": "Magnéti",
+        "de": "Magnetilo"
       }
     }
   ]

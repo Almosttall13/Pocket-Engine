@@ -23,7 +23,9 @@
             "id": "thermal-gust",
             "name": {
               "en": "Thermal Gust",
-              "es": ""
+              "es": "Racha Térmica",
+              "fr": "Rafale Thermique",
+              "de": "Thermowindstoß"
             },
             "cost": [
               "fire",
@@ -58,11 +60,19 @@
             ],
             "text": {
               "en": "Flip 3 coins. If 1 of them is heads, this attack does 20 more damage. If 2 of them are heads, this attack does 50 more damage. If all of them are heads, this attack does 120 more damage.",
-              "es": ""
+              "es": "Lanza 3 monedas. Si sale cara en 1 de ellas, este ataque hace 20\u00A0puntos de daño más. Si sale cara en 2, hace 50\u00A0puntos de daño más. Si sale cara en las 3, hace 120\u00A0puntos de daño más.",
+              "fr": "Lancez 3\u00A0pièces. S'il n'y a qu'un côté face, cette attaque inflige 20\u00A0dégâts supplémentaires. S'il y a 2\u00A0côtés face, cette attaque inflige 50\u00A0dégâts supplémentaires. S'il y a 3\u00A0côtés face, cette attaque inflige 120\u00A0dégâts supplémentaires.",
+              "de": "Wirf 3 Münzen. Zeigt 1 davon Kopf, fügt diese Attacke 20\u00A0Schadenspunkte mehr zu. Zeigen 2 davon Kopf, fügt diese Attacke 50\u00A0Schadenspunkte mehr zu. Zeigen alle Münzen Kopf, fügt diese Attacke 120\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Iron Moth",
+        "es": "Ferropolilla",
+        "fr": "Mite-de-Fer",
+        "de": "Eisenfalter"
       }
     }
   ]

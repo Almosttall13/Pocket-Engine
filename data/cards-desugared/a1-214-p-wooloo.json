@@ -20,7 +20,9 @@
             "id": "tackle",
             "name": {
               "en": "Tackle",
-              "es": ""
+              "es": "Placaje",
+              "fr": "Charge",
+              "de": "Tackle"
             },
             "cost": [
               "colorless",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Wooloo",
+        "es": "Wooloo",
+        "fr": "Moumouton",
+        "de": "Wolly"
       }
     }
   ]

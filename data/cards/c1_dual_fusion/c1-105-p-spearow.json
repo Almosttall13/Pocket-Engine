@@ -20,7 +20,9 @@
             "id": "flap",
             "name": {
               "en": "Flap",
-              "es": ""
+              "es": "Aleteo",
+              "fr": "Battement",
+              "de": "Flattern"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Spearow",
+        "es": "Spearow",
+        "fr": "Piafabec",
+        "de": "Habitak"
       }
     }
   ]

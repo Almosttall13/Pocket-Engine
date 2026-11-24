@@ -20,7 +20,9 @@
             "id": "claw",
             "name": {
               "en": "Claw",
-              "es": ""
+              "es": "Garra",
+              "fr": "Ergots",
+              "de": "Klaue"
             },
             "cost": [
               "colorless"
@@ -42,11 +44,19 @@
             ],
             "text": {
               "en": "Flip a coin. If tails, this attack does nothing.",
-              "es": ""
+              "es": "Lanza 1 moneda. Si sale cruz, este ataque no hace nada.",
+              "fr": "Lancez une pièce. Si c'est pile, cette attaque ne fait rien.",
+              "de": "Wirf 1 Münze. Bei Zahl hat diese Attacke keine Auswirkungen."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Rookidee",
+        "es": "Rookidee",
+        "fr": "Minisange",
+        "de": "Meikro"
       }
     }
   ]

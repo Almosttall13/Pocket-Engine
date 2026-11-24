@@ -20,7 +20,9 @@
             "id": "tiny-charge",
             "name": {
               "en": "Tiny Charge",
-              "es": ""
+              "es": "Carga Diminuta",
+              "fr": "Décharge Mineure",
+              "de": "Mini-Stromstoß"
             },
             "cost": [
               "lightning"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Tynamo",
+        "es": "Tynamo",
+        "fr": "Anchwatt",
+        "de": "Zapplardin"
       }
     }
   ]

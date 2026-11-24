@@ -42,8 +42,16 @@
         ],
         "text": {
           "en": "Shuffle 1 of your Future Pokémon in play into your deck.",
-          "es": ""
+          "es": "Pon 1 de tus Pokémon del futuro en juego en tu baraja y baraja todas las cartas.",
+          "fr": "Mélangez un de vos Pokémon Temps futur en jeu avec votre deck.",
+          "de": "Mische 1 deiner Pokémon aus der Zukunft im Spiel in dein Deck."
         }
+      },
+      "displayName": {
+        "en": "Professor Turo",
+        "es": "Profesor Turo",
+        "fr": "Professeur Turum",
+        "de": "Professor Futurus"
       }
     }
   ]

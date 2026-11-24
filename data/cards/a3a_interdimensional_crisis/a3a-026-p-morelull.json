@@ -20,7 +20,9 @@
             "id": "hook",
             "name": {
               "en": "Hook",
-              "es": ""
+              "es": "Garfio",
+              "fr": "Crochet",
+              "de": "Haken"
             },
             "cost": [
               "psychic"
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Morelull",
+        "es": "Morelull",
+        "fr": "Spododo",
+        "de": "Bubungus"
       }
     }
   ]

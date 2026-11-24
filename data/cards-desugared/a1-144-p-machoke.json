@@ -20,7 +20,9 @@
             "id": "strength",
             "name": {
               "en": "Strength",
-              "es": ""
+              "es": "Fuerza",
+              "fr": "Force",
+              "de": "Stärke"
             },
             "cost": [
               "fighting",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Machoke",
+        "es": "Machoke",
+        "fr": "Machopeur",
+        "de": "Maschock"
       }
     }
   ]

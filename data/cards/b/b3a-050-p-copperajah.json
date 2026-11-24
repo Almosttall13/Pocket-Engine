@@ -20,7 +20,9 @@
             "id": "iron-swing",
             "name": {
               "en": "Iron Swing",
-              "es": ""
+              "es": "Ferrogolpe",
+              "fr": "Frappe de Fer",
+              "de": "Eisenschwung"
             },
             "cost": [
               "metal",
@@ -46,11 +48,19 @@
             ],
             "text": {
               "en": "Flip 2 coins. This attack does 100 damage for each heads.",
-              "es": ""
+              "es": "Lanza 2 monedas. Este ataque hace 100 puntos de daño por cada cara.",
+              "fr": "Lancez 2 pièces. Cette attaque inflige 100 dégâts pour chaque côté face.",
+              "de": "Wirf 2 Münzen. Diese Attacke fügt 100 Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Copperajah",
+        "es": "Copperajah",
+        "fr": "Pachyradjah",
+        "de": "Patinaraja"
       }
     }
   ]

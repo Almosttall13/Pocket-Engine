@@ -20,7 +20,9 @@
             "id": "gust",
             "name": {
               "en": "Gust",
-              "es": ""
+              "es": "Tornado",
+              "fr": "Tornade",
+              "de": "Windstoß"
             },
             "cost": [
               "grass",
@@ -37,7 +39,9 @@
             "id": "powder-heal",
             "name": {
               "en": "Powder Heal",
-              "es": ""
+              "es": "Polvo Sanador",
+              "fr": "Soin Poudre",
+              "de": "Puderheilung"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -65,10 +69,18 @@
             ],
             "text": {
               "en": "Once during your turn, you may heal 20 damage from each of your Pokémon.",
-              "es": ""
+              "es": "Una vez durante tu turno, puedes curar 20\u00A0puntos de daño a cada uno de tus Pokémon.",
+              "fr": "Une fois pendant votre tour, vous pouvez soigner 20\u00A0dégâts de chacun de vos Pokémon.",
+              "de": "Einmal während deines Zuges kannst du 20\u00A0Schadenspunkte bei jedem deiner Pokémon heilen."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Butterfree",
+        "es": "Butterfree",
+        "fr": "Papilusion",
+        "de": "Smettbo"
       }
     }
   ]

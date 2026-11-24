@@ -20,7 +20,9 @@
             "id": "electric-ball",
             "name": {
               "en": "Electric Ball",
-              "es": ""
+              "es": "Bola Eléctrica",
+              "fr": "Boule de Foudre",
+              "de": "Stromball"
             },
             "cost": [
               "lightning",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Stunfisk",
+        "es": "Stunfisk",
+        "fr": "Limonde",
+        "de": "Flunschlik"
       }
     }
   ]

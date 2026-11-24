@@ -20,7 +20,9 @@
             "id": "razor-leaf",
             "name": {
               "en": "Razor Leaf",
-              "es": ""
+              "es": "Hoja Afilada",
+              "fr": "Tranch'Herbe",
+              "de": "Rasierblatt"
             },
             "cost": [
               "grass",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Gogoat",
+        "es": "Gogoat",
+        "fr": "Chevroum",
+        "de": "Chevrumm"
       }
     }
   ]

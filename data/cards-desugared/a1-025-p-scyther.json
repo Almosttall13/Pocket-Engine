@@ -20,7 +20,9 @@
             "id": "sharp-scythe",
             "name": {
               "en": "Sharp Scythe",
-              "es": ""
+              "es": "Guadaña Afilada",
+              "fr": "Faucille Acérée",
+              "de": "Scharfe Sense"
             },
             "cost": [
               "grass"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Scyther",
+        "es": "Scyther",
+        "fr": "Insécateur",
+        "de": "Sichlor"
       }
     }
   ]

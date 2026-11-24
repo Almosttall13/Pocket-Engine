@@ -20,7 +20,9 @@
             "id": "peck",
             "name": {
               "en": "Peck",
-              "es": ""
+              "es": "Picotazo",
+              "fr": "Picpic",
+              "de": "Pikser"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Doduo",
+        "es": "Doduo",
+        "fr": "Doduo",
+        "de": "Dodu"
       }
     }
   ]

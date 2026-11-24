@@ -20,7 +20,9 @@
             "id": "thunderbolt",
             "name": {
               "en": "Thunderbolt",
-              "es": ""
+              "es": "Rayo",
+              "fr": "Tonnerre",
+              "de": "Donnerblitz"
             },
             "cost": [
               "lightning",
@@ -39,11 +41,19 @@
             ],
             "text": {
               "en": "Discard all Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta todas las Energías de este Pokémon.",
+              "fr": "Défaussez toutes les Énergies de ce Pokémon.",
+              "de": "Lege alle Energien von diesem Pokémon ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Zeraora",
+        "es": "Zeraora",
+        "fr": "Zeraora",
+        "de": "Zeraora"
       }
     }
   ]

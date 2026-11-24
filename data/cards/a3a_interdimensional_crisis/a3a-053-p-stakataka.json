@@ -23,7 +23,9 @@
             "id": "brass-rock",
             "name": {
               "en": "Brass Rock",
-              "es": ""
+              "es": "Brass Rock",
+              "fr": "Brass Rock",
+              "de": "Brass Rock"
             },
             "cost": [
               "metal",
@@ -42,11 +44,19 @@
             ],
             "text": {
               "en": "During your opponent's next turn, this Pokémon takes −20 damage from attacks.",
-              "es": ""
+              "es": "Durante el próximo turno de tu rival, los ataques hacen -20 puntos de daño a este Pokémon.",
+              "fr": "Pendant le prochain tour de votre adversaire, ce Pokémon subit − 20 dégâts provenant des attaques.",
+              "de": "Während des nächsten Zuges deines Gegners werden diesem Pokémon durch Attacken − 20 Schadenspunkte zugefügt."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Stakataka",
+        "es": "Stakataka",
+        "fr": "Ama-Ama",
+        "de": "Muramura"
       }
     }
   ]

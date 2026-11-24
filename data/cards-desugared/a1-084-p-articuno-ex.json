@@ -21,7 +21,9 @@
             "id": "ice-wing",
             "name": {
               "en": "Ice Wing",
-              "es": ""
+              "es": "Ala Gélida",
+              "fr": "Aile Glace",
+              "de": "Frostschwinge"
             },
             "cost": [
               "water",
@@ -35,7 +37,9 @@
             "id": "blizzard",
             "name": {
               "en": "Blizzard",
-              "es": ""
+              "es": "Ventisca",
+              "fr": "Blizzard",
+              "de": "Blizzard"
             },
             "cost": [
               "water",
@@ -65,11 +69,19 @@
             ],
             "text": {
               "en": "This attack also does 10 damage to each of your opponent's Benched Pokémon.",
-              "es": ""
+              "es": "Este ataque también hace 10\u00A0puntos de daño a cada uno de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige aussi 10\u00A0dégâts à chaque Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt auch jedem Pokémon auf der Bank deines Gegners 10\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Articuno ex",
+        "es": "Articuno ex",
+        "fr": "Artikodin-ex",
+        "de": "Arktos-ex"
       }
     }
   ]

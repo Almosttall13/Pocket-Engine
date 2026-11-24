@@ -20,7 +20,9 @@
             "id": "overlord-s-blade",
             "name": {
               "en": "Overlord’s Blade",
-              "es": ""
+              "es": "Espada del General",
+              "fr": "Lame du Général",
+              "de": "Klinge des Feldherrn"
             },
             "cost": [
               "darkness",
@@ -40,11 +42,19 @@
             ],
             "text": {
               "en": "This attack does 40 more damage for each time your Pokémon have been Knocked Out during this game.",
-              "es": ""
+              "es": "Este ataque hace 40 puntos de daño más por cada vez que tus Pokémon hayan quedado Fuera de Combate durante esta partida.",
+              "fr": "Cette attaque inflige 40 dégâts supplémentaires pour chaque fois qu'un de vos Pokémon a été mis K.O. pendant cette partie.",
+              "de": "Diese Attacke fügt für jedes Mal, wenn deine Pokémon in diesem Spiel kampfunfähig wurden, 40 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Kingambit",
+        "es": "Kingambit",
+        "fr": "Scalpereur",
+        "de": "Gladimperio"
       }
     }
   ]

@@ -36,8 +36,16 @@
         ],
         "text": {
           "en": "Your opponent reveals all of the Supporter cards in their deck.",
-          "es": ""
+          "es": "Tu rival enseña todas las cartas de Partidario de su baraja.",
+          "fr": "Votre adversaire dévoile toutes les cartes Supporter contenues dans son deck.",
+          "de": "Dein Gegner zeigt dir alle Unterstützerkarten in seinem Deck."
         }
+      },
+      "displayName": {
+        "en": "Looker",
+        "es": "Handsome",
+        "fr": "Beladonis",
+        "de": "LeBelle"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "gnaw",
             "name": {
               "en": "Gnaw",
-              "es": ""
+              "es": "Roer",
+              "fr": "Ronge",
+              "de": "Nagen"
             },
             "cost": [
               "water"
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Snom",
+        "es": "Snom",
+        "fr": "Frissonille",
+        "de": "Snomnom"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "ancient-whirlpool",
             "name": {
               "en": "Ancient Whirlpool",
-              "es": ""
+              "es": "Torbellino Ancestral",
+              "fr": "Siphon Antique",
+              "de": "Urzeitsog"
             },
             "cost": [
               "water",
@@ -38,11 +40,19 @@
             ],
             "text": {
               "en": "During your opponent’s next turn, the Defending Pokémon can’t attack.",
-              "es": ""
+              "es": "Durante el próximo turno de tu rival, el Pokémon Defensor no puede atacar.",
+              "fr": "Pendant le prochain tour de votre adversaire, le Pokémon Défenseur ne peut pas attaquer.",
+              "de": "Während des nächsten Zuges deines Gegners kann das Verteidigende Pokémon nicht angreifen."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Omastar",
+        "es": "Omastar",
+        "fr": "Amonistar",
+        "de": "Amoroso"
       }
     }
   ]

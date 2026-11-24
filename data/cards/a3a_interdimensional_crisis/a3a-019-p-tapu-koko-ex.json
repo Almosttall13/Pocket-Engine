@@ -20,7 +20,9 @@
             "id": "plasma-hurricane",
             "name": {
               "en": "Plasma Hurricane",
-              "es": ""
+              "es": "Huracán Plasma",
+              "fr": "Ouragan Plasma",
+              "de": "Plasmaorkan"
             },
             "cost": [
               "lightning"
@@ -37,14 +39,18 @@
             ],
             "text": {
               "en": "Take a [L] Energy from your Energy Zone and attach it to this Pokémon.",
-              "es": ""
+              "es": "Une 1 Energía [L] de tu área de Energía a este Pokémon.",
+              "fr": "Prenez une Énergie [L] de votre zone Énergie et attachez-la à ce Pokémon.",
+              "de": "Lege 1 [L]-Energie aus deinem Energiebereich an dieses Pokémon an."
             }
           },
           {
             "id": "mach-bolt",
             "name": {
               "en": "Mach Bolt",
-              "es": ""
+              "es": "Rayo Mach",
+              "fr": "Éclair Fulgurant",
+              "de": "Flotter Sprung"
             },
             "cost": [
               "lightning",
@@ -60,6 +66,12 @@
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Tapu Koko ex",
+        "es": "Tapu Koko ex",
+        "fr": "Tokorico-ex",
+        "de": "Kapu-Riki-ex"
       }
     }
   ]

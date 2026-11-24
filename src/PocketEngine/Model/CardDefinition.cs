@@ -278,6 +278,10 @@ public sealed class CardDefinition
     public string Id { get; init; } = "";
     public string Name { get; init; } = "";
 
+    /// <summary>Optional translated display name. Name remains the canonical identity used by rules and lookup.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LocalizedText? DisplayName { get; init; }
+
     /// <summary>"pokemon" | "trainer"</summary>
     public CardType? CardType { get; init; }
 

@@ -20,7 +20,9 @@
             "id": "vise-grip",
             "name": {
               "en": "Vise Grip",
-              "es": ""
+              "es": "Agarre",
+              "fr": "Force Poigne",
+              "de": "Klammer"
             },
             "cost": [
               "water",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Krabby",
+        "es": "Krabby",
+        "fr": "Krabby",
+        "de": "Krabby"
       }
     }
   ]

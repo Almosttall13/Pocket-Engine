@@ -20,7 +20,9 @@
             "id": "hydro-pump",
             "name": {
               "en": "Hydro Pump",
-              "es": ""
+              "es": "Hidrobomba",
+              "fr": "Hydrocanon",
+              "de": "Hydropumpe"
             },
             "cost": [
               "water"
@@ -49,11 +51,19 @@
             ],
             "text": {
               "en": "If this Pokémon has at least 3 extra Water Energy attached, this attack does 70 more damage.",
-              "es": ""
+              "es": "Si este Pokémon tiene por lo menos 3 Energías\u00A0[W] adicionales unidas a él, este ataque hace 70\u00A0puntos de daño más.",
+              "fr": "Si ce Pokémon a au moins 3\u00A0Énergies\u00A0[W] de plus, cette attaque inflige 70\u00A0dégâts supplémentaires.",
+              "de": "Wenn an dieses Pokémon mindestens 3 extra [W]-Energien angelegt sind, fügt diese Attacke 70\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Lapras",
+        "es": "Lapras",
+        "fr": "Lokhlass",
+        "de": "Lapras"
       }
     }
   ]

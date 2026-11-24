@@ -20,7 +20,9 @@
             "id": "slap",
             "name": {
               "en": "Slap",
-              "es": ""
+              "es": "Bofetón",
+              "fr": "Gifle",
+              "de": "Hieb"
             },
             "cost": [
               "psychic"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Clefairy",
+        "es": "Clefairy",
+        "fr": "Mélofée",
+        "de": "Piepi"
       }
     }
   ]

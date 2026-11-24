@@ -20,7 +20,9 @@
             "id": "rear-kick",
             "name": {
               "en": "Rear Kick",
-              "es": ""
+              "es": "Patada Trasera",
+              "fr": "Ruade",
+              "de": "Rückwärtskick"
             },
             "cost": [
               "darkness"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Nickit",
+        "es": "Nickit",
+        "fr": "Goupilou",
+        "de": "Kleptifux"
       }
     }
   ]

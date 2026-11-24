@@ -44,8 +44,16 @@
         ],
         "text": {
           "en": "Put your Muk or Weezing in the Active Spot into your hand.",
-          "es": ""
+          "es": "Pon a tu Muk o a tu Weezing que esté en el Puesto Activo en tu mano.",
+          "fr": "Ajoutez votre Grotadmorv ou votre Smogogo sur le Poste Actif à votre main.",
+          "de": "Nimm dein Sleimok oder Smogmog in der Aktiven Position auf deine Hand."
         }
+      },
+      "displayName": {
+        "en": "Koga",
+        "es": "Koga",
+        "fr": "Koga",
+        "de": "Koga"
       }
     }
   ]

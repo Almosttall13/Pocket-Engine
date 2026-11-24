@@ -20,7 +20,9 @@
             "id": "high-jump-kick",
             "name": {
               "en": "High Jump Kick",
-              "es": ""
+              "es": "Patada Salto Alta",
+              "fr": "Pied Voltige",
+              "de": "Turmkick"
             },
             "cost": [
               "fighting"
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Medicham",
+        "es": "Medicham",
+        "fr": "Charmina",
+        "de": "Meditalis"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "aurora-beam",
             "name": {
               "en": "Aurora Beam",
-              "es": ""
+              "es": "Rayo Aurora",
+              "fr": "Onde Boréale",
+              "de": "Aurorastrahl"
             },
             "cost": [
               "water",
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Frosmoth",
+        "es": "Frosmoth",
+        "fr": "Beldeneige",
+        "de": "Mottineva"
       }
     }
   ]

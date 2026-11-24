@@ -20,7 +20,9 @@
             "id": "vine-whip",
             "name": {
               "en": "Vine Whip",
-              "es": "Látigo Cepa"
+              "es": "Látigo Cepa",
+              "fr": "Fouet Lianes",
+              "de": "Rankenhieb"
             },
             "cost": [
               "grass",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Bulbasaur",
+        "es": "Bulbasaur",
+        "fr": "Bulbizarre",
+        "de": "Bisasam"
       }
     }
   ]

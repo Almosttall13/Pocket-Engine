@@ -57,6 +57,9 @@
           "type": "string",
           "minLength": 1
         },
+        "displayName": {
+          "$ref": "#/$defs/localizedText"
+        },
         "cardType": {
           "enum": [
             "pokemon",

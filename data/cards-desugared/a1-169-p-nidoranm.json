@@ -20,7 +20,9 @@
             "id": "peck",
             "name": {
               "en": "Peck",
-              "es": ""
+              "es": "Picotazo",
+              "fr": "Picpic",
+              "de": "Pikser"
             },
             "cost": [
               "darkness"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Nidoran♂",
+        "es": "Nidoran♂",
+        "fr": "Nidoran♂",
+        "de": "Nidoran♂"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "fake-out",
             "name": {
               "en": "Fake Out",
-              "es": ""
+              "es": "Sorpresa",
+              "fr": "Bluff",
+              "de": "Mogelhieb"
             },
             "cost": [
               "darkness",
@@ -59,11 +61,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cara, el Pokémon Activo de tu rival pasa a estar Paralizado.",
+              "fr": "Lancez une pièce. Si c'est face, le Pokémon Actif de votre adversaire est maintenant Paralysé.",
+              "de": "Wirf 1 Münze. Bei Kopf ist das Aktive Pokémon deines Gegners jetzt paralysiert."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Persian",
+        "es": "Persian de Alola",
+        "fr": "Persian d'Alola",
+        "de": "Alola-Snobilikat"
       }
     }
   ]

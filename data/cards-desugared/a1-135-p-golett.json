@@ -20,7 +20,9 @@
             "id": "mega-punch",
             "name": {
               "en": "Mega Punch",
-              "es": ""
+              "es": "Megapuño",
+              "fr": "Ultimapoing",
+              "de": "Megahieb"
             },
             "cost": [
               "psychic",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Golett",
+        "es": "Golett",
+        "fr": "Gringolem",
+        "de": "Golbit"
       }
     }
   ]

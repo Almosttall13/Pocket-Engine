@@ -20,7 +20,9 @@
             "id": "claws-of-the-sunne",
             "name": {
               "en": "Claws of the Sunne",
-              "es": ""
+              "es": "Garras del Sol",
+              "fr": "Griffes du Halo Solaire",
+              "de": "Sonnenkreis-Klauen"
             },
             "cost": [
               "metal",
@@ -41,11 +43,19 @@
             ],
             "text": {
               "en": "This attack does 30 more damage for each point you have gotten.",
-              "es": ""
+              "es": "Este ataque hace 30 puntos de daño más por cada punto que hayas conseguido.",
+              "fr": "Cette attaque inflige 30 dégâts supplémentaires pour chaque point que vous avez gagné.",
+              "de": "Diese Attacke fügt für jeden von dir erhaltenen Punkt 30 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Solgaleo",
+        "es": "Solgaleo",
+        "fr": "Solgaleo",
+        "de": "Solgaleo"
       }
     }
   ]

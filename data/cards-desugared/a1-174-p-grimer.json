@@ -20,7 +20,9 @@
             "id": "poison-gas",
             "name": {
               "en": "Poison Gas",
-              "es": ""
+              "es": "Gas Venenoso",
+              "fr": "Gaz Toxik",
+              "de": "Giftwolke"
             },
             "cost": [
               "darkness"
@@ -49,11 +51,19 @@
             ],
             "text": {
               "en": "Your opponent’s Active Pokémon is now Poisoned.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Grimer",
+        "es": "Grimer",
+        "fr": "Tadmorv",
+        "de": "Sleima"
       }
     }
   ]

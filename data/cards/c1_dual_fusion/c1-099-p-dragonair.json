@@ -20,7 +20,9 @@
             "id": "beam",
             "name": {
               "en": "Beam",
-              "es": ""
+              "es": "Transmisión",
+              "fr": "Rayon",
+              "de": "Strahl"
             },
             "cost": [
               "colorless",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Dragonair",
+        "es": "Dragonair",
+        "fr": "Draco",
+        "de": "Dragonir"
       }
     }
   ]

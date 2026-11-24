@@ -20,7 +20,9 @@
             "id": "honey-rush",
             "name": {
               "en": "Honey Rush",
-              "es": ""
+              "es": "Fiebre de Miel",
+              "fr": "Ruée Miel",
+              "de": "Honigrausch"
             },
             "cost": [
               "grass",
@@ -60,11 +62,19 @@
             ],
             "text": {
               "en": "Reveal all of the Sweet Honey in your hand, and this attack does 50 damage for each card you revealed in this way.",
-              "es": ""
+              "es": "Enseña todas las cartas de Miel de tu mano. Este ataque hace 50\u00A0puntos de daño por cada carta que hayas enseñado de esta manera.",
+              "fr": "Montrez toutes les cartes Miel dans votre main. Cette attaque inflige 50\u00A0dégâts pour chaque carte montrée de cette façon.",
+              "de": "Zeige deinem Gegner alle Honig-Karten auf deiner Hand und diese Attacke fügt für jede auf diese Weise gezeigte Karte 50\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Vespiquen",
+        "es": "Vespiquen",
+        "fr": "Apireine",
+        "de": "Honweisel"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "wing-attack",
             "name": {
               "en": "Wing Attack",
-              "es": ""
+              "es": "Ataque Ala",
+              "fr": "Cru-Ailes",
+              "de": "Flügelschlag"
             },
             "cost": [
               "colorless",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Swanna",
+        "es": "Swanna",
+        "fr": "Lakmécygne",
+        "de": "Swaroness"
       }
     }
   ]

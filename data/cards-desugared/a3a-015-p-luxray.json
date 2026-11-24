@@ -20,7 +20,9 @@
             "id": "electric-ball",
             "name": {
               "en": "Electric Ball",
-              "es": ""
+              "es": "Bola Eléctrica",
+              "fr": "Boule de Foudre",
+              "de": "Stromball"
             },
             "cost": [
               "lightning",
@@ -39,7 +41,9 @@
             "id": "intimidating-fang",
             "name": {
               "en": "Intimidating Fang",
-              "es": ""
+              "es": "Colmillo Intimidatorio",
+              "fr": "Croc Intimidant",
+              "de": "Hammerhauer"
             },
             "effects": [
               {
@@ -62,11 +66,19 @@
             ],
             "text": {
               "en": "As long as this Pokémon is in the Active Spot, attacks used by your opponent's Active Pokémon do −20 damage.",
-              "es": ""
+              "es": "Mientras este Pokémon esté en el Puesto Activo, los ataques usados por el Pokémon Activo de tu rival hacen -20\u00A0puntos de daño.",
+              "fr": "Tant que ce Pokémon est sur le Poste Actif, les attaques utilisées par le Pokémon Actif de votre adversaire infligent −\u00A020\u00A0dégâts.",
+              "de": "Solange dieses Pokémon in der Aktiven Position ist, fügen die Attacken des Aktiven Pokémon deines Gegners −\u00A020\u00A0Schadenspunkte zu."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Luxray",
+        "es": "Luxray",
+        "fr": "Luxray",
+        "de": "Luxtra"
       }
     }
   ]

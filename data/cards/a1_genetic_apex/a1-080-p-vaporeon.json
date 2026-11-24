@@ -20,7 +20,9 @@
             "id": "bubble-drain",
             "name": {
               "en": "Bubble Drain",
-              "es": ""
+              "es": "Drenaje Burbujas",
+              "fr": "Vide Bulle",
+              "de": "Blasengully"
             },
             "cost": [
               "water",
@@ -39,11 +41,19 @@
             ],
             "text": {
               "en": "Heal 30 damage from this Pokémon.",
-              "es": ""
+              "es": "Cura 30 puntos de daño a este Pokémon.",
+              "fr": "Soignez 30 dégâts de ce Pokémon.",
+              "de": "Heile 30 Schadenspunkte bei diesem Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Vaporeon",
+        "es": "Vaporeon",
+        "fr": "Aquali",
+        "de": "Aquana"
       }
     }
   ]

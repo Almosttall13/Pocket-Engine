@@ -23,7 +23,9 @@
             "id": "avenging-edge",
             "name": {
               "en": "Avenging Edge",
-              "es": ""
+              "es": "Filo Vengativo",
+              "fr": "Lame Vengeresse",
+              "de": "Racheklinge"
             },
             "cost": [
               "psychic",
@@ -49,11 +51,19 @@
             ],
             "text": {
               "en": "If any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, this attack does 50 more damage.",
-              "es": ""
+              "es": "Si alguno de tus Pokémon quedó Fuera de Combate por el daño de un ataque durante el último turno de tu rival, este ataque hace 50 puntos de daño más.",
+              "fr": "Si au moins l'un de vos Pokémon a été mis K.O. par les dégâts d'une attaque pendant le dernier tour de votre adversaire, cette attaque inflige 50 dégâts supplémentaires.",
+              "de": "Wenn mindestens 1 deiner Pokémon während des letzten Zuges deines Gegners durch Schaden einer Attacke kampfunfähig wurde, fügt diese Attacke 50 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Iron Leaves",
+        "es": "Ferroverdor",
+        "fr": "Vert-de-Fer",
+        "de": "Eisenblatt"
       }
     }
   ]

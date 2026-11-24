@@ -20,7 +20,9 @@
             "id": "fire-mane",
             "name": {
               "en": "Fire Mane",
-              "es": ""
+              "es": "Crin de Fuego",
+              "fr": "Crinière de Feu",
+              "de": "Flammenmähne"
             },
             "cost": [
               "fire"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Rapidash",
+        "es": "Rapidash",
+        "fr": "Galopa",
+        "de": "Gallopa"
       }
     }
   ]

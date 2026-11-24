@@ -20,7 +20,9 @@
             "id": "power-beam",
             "name": {
               "en": "Power Beam",
-              "es": ""
+              "es": "Rayo de Luz Poderoso",
+              "fr": "Puissant Rayon",
+              "de": "Power-Strahl"
             },
             "cost": [
               "colorless",
@@ -39,7 +41,9 @@
             "id": "heal-block",
             "name": {
               "en": "Heal Block",
-              "es": ""
+              "es": "Anticura",
+              "fr": "Anti-Soin",
+              "de": "Heilblockade"
             },
             "effects": [
               {
@@ -50,11 +54,19 @@
             ],
             "text": {
               "en": "Pokémon (both yours and your opponent's) can't be healed.",
-              "es": ""
+              "es": "Los Pokémon (tanto tuyos como de tu rival) no pueden ser curados.",
+              "fr": "Les Pokémon (les vôtres et ceux de votre adversaire) ne peuvent pas être soignés.",
+              "de": "Pokémon (deine und die deines Gegners) können nicht geheilt werden."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Claydol",
+        "es": "Claydol",
+        "fr": "Kaorine",
+        "de": "Lepumentas"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "mist-slash",
             "name": {
               "en": "Mist Slash",
-              "es": "Golpe Niebla"
+              "es": "Golpe Niebla",
+              "fr": "Tranche-Brume",
+              "de": "Schleierschlitzer"
             },
             "cost": [
               "water",
@@ -36,7 +38,9 @@
             "id": "water-shuriken",
             "name": {
               "en": "Water Shuriken",
-              "es": "Shuriken de Agua"
+              "es": "Shuriken de Agua",
+              "fr": "Sheauriken",
+              "de": "Wasser-Shuriken"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -48,10 +52,18 @@
             ],
             "text": {
               "en": "Once during your turn, you may do 20 damage to 1 of your opponent's Pokémon.",
-              "es": "Una vez durante tu turno, puedes hacer 20 puntos de daño a 1 de los Pokémon de tu rival."
+              "es": "Una vez durante tu turno, puedes hacer 20 puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Une fois pendant votre tour, vous pouvez infliger 20 dégâts à un Pokémon de votre adversaire.",
+              "de": "Einmal während deines Zuges kannst du 1 Pokémon deines Gegners 20 Schadenspunkte zufügen."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Greninja",
+        "es": "Greninja",
+        "fr": "Amphinobi",
+        "de": "Quajutsu"
       }
     }
   ]

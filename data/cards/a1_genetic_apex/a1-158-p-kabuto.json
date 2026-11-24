@@ -20,7 +20,9 @@
             "id": "shell-attack",
             "name": {
               "en": "Shell Attack",
-              "es": "Ataque Caparazón"
+              "es": "Ataque Caparazón",
+              "fr": "Coquill-Attaque",
+              "de": "Muschelangriff"
             },
             "cost": [
               "fighting"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Kabuto",
+        "es": "Kabuto",
+        "fr": "Kabuto",
+        "de": "Kabuto"
       }
     }
   ]

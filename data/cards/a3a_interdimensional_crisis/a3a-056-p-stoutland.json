@@ -20,7 +20,9 @@
             "id": "sharp-fang",
             "name": {
               "en": "Sharp Fang",
-              "es": ""
+              "es": "Colmillo Afilado",
+              "fr": "Croc Aiguisé",
+              "de": "Scharfe Fänge"
             },
             "cost": [
               "colorless",
@@ -38,7 +40,9 @@
             "id": "guard-dog-visage",
             "name": {
               "en": "Guard Dog Visage",
-              "es": ""
+              "es": "Rostro Centinela",
+              "fr": "Surveillance Canine",
+              "de": "Wachhundblick"
             },
             "effects": [
               {
@@ -59,11 +63,19 @@
             ],
             "text": {
               "en": "As long as this Pokémon is in the Active Spot, attacks used by your opponent's Active Pokémon cost 1 [C] more.",
-              "es": ""
+              "es": "Mientras este Pokémon esté en el Puesto Activo, los ataques usados por el Pokémon Activo de tu rival cuestan 1 [C] más.",
+              "fr": "Tant que ce Pokémon est sur le Poste Actif, les attaques utilisées par le Pokémon Actif de votre adversaire coûtent une Énergie [C] de plus.",
+              "de": "Solange dieses Pokémon in der Aktiven Position ist, erhöhen sich die Kosten der vom Aktiven Pokémon deines Gegners eingesetzten Attacken um 1 [C]."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Stoutland",
+        "es": "Stoutland",
+        "fr": "Mastouffe",
+        "de": "Bissbark"
       }
     }
   ]

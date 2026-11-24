@@ -20,7 +20,9 @@
             "id": "combustion",
             "name": {
               "en": "Combustion",
-              "es": ""
+              "es": "Combustión",
+              "fr": "Fournaise",
+              "de": "Glühen"
             },
             "cost": [
               "fire"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Heatmor",
+        "es": "Heatmor",
+        "fr": "Aflamanoir",
+        "de": "Furnifraß"
       }
     }
   ]

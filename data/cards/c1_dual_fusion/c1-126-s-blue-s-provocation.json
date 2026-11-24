@@ -9,7 +9,16 @@
       "trainer": {
         "kind": "supporter",
         "playCondition": [
-          { "subject": "player", "check": "pokemonInPlay", "value": ["Venusaur", "Charizard", "Blastoise", "Pidgeot"] }
+          {
+            "subject": "player",
+            "check": "pokemonInPlay",
+            "value": [
+              "Venusaur",
+              "Charizard",
+              "Blastoise",
+              "Pidgeot"
+            ]
+          }
         ],
         "effects": [
           {
@@ -52,8 +61,16 @@
         ],
         "text": {
           "en": "You can use this card only if you have Venusaur, Charizard, Blastoise, or Pidgeot in play. Switch in 1 of your opponent's Benched Pokémon to the Active Spot.",
-          "es": ""
+          "es": "Puedes usar esta carta solo si tienes Venusaur, Charizard, Blastoise o Pidgeot en juego.\n\nCambia 1 de los Pokémon en Banca de tu rival por el Pokémon que esté en el Puesto Activo.",
+          "fr": "Vous ne pouvez utiliser cette carte que si vous avez Florizarre, Dracaufeu, Tortank ou Roucarnage en jeu.\n\nEnvoyez un des Pokémon de Banc de votre adversaire sur le Poste Actif.",
+          "de": "Du kannst diese Karte nur einsetzen, wenn du Bisaflor, Glurak, Turtok oder Tauboss im Spiel hast.\n\nWechsle 1 Pokémon von der Bank deines Gegners in die Aktive Position ein."
         }
+      },
+      "displayName": {
+        "en": "Blue's Provocation",
+        "es": "Provocación de Azul",
+        "fr": "Provocation de Blue",
+        "de": "Blaus Provokation"
       }
     }
   ]

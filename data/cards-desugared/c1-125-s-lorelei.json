@@ -34,8 +34,16 @@
         ],
         "text": {
           "en": "During this turn, attacks used by your Dewgong, Cloyster, or Lapras do +30 damage to your opponent's Pokémon.",
-          "es": ""
+          "es": "Durante este turno, los ataques de tu Dewgong, tu Cloyster o tu Lapras hacen +30 puntos de daño a los Pokémon de tu rival.",
+          "fr": "Pendant ce tour, les attaques de votre Lamantine, votre Crustabri ou votre Lokhlass infligent +\u00A030 dégâts aux Pokémon de votre adversaire.",
+          "de": "Während dieses Zuges fügen die Attacken deines Jugong, Austos oder Lapras den Pokémon deines Gegners +\u00A030\u00A0Schadenspunkte zu."
         }
+      },
+      "displayName": {
+        "en": "Lorelei",
+        "es": "Lorelei",
+        "fr": "Olga",
+        "de": "Lorelei"
       }
     }
   ]

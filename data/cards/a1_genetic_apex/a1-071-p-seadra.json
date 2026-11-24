@@ -20,7 +20,9 @@
             "id": "water-arrow",
             "name": {
               "en": "Water Arrow",
-              "es": ""
+              "es": "Flecha de Agua",
+              "fr": "Flèche d'Eau",
+              "de": "Wasserpfeil"
             },
             "cost": [
               "water",
@@ -57,11 +59,19 @@
             ],
             "text": {
               "en": "This attack does 50 damage to 1 of your opponent's Pokémon.",
-              "es": ""
+              "es": "Este ataque hace 50 puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 50 dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 50 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Seadra",
+        "es": "Seadra",
+        "fr": "Hypocéan",
+        "de": "Seemon"
       }
     }
   ]

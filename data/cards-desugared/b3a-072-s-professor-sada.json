@@ -38,8 +38,16 @@
         ],
         "text": {
           "en": "Attach 3 different types of Energy from your discard pile to your Ancient Pokémon in any way you like.",
-          "es": ""
+          "es": "Une 3 tipos de Energía diferentes de tu pila de descartes a tus Pokémon del pasado de la manera que desees.",
+          "fr": "Attachez 3\u00A0différents types d'Énergie de votre pile de défausse à vos Pokémon Temps passé comme il vous plaît.",
+          "de": "Lege 3 Energien verschiedener Typen aus deinem Ablagestapel beliebig an deine Pokémon aus der Vergangenheit an."
         }
+      },
+      "displayName": {
+        "en": "Professor Sada",
+        "es": "Profesora Albora",
+        "fr": "Professeure Olim",
+        "de": "Professor Antiqua"
       }
     }
   ]

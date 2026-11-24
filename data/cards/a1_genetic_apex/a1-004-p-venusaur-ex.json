@@ -21,7 +21,9 @@
             "id": "razor-leaf",
             "name": {
               "en": "Razor Leaf",
-              "es": ""
+              "es": "Hoja Afilada",
+              "fr": "Tranch'Herbe",
+              "de": "Rasierblatt"
             },
             "cost": [
               "grass",
@@ -36,7 +38,9 @@
             "id": "giant-bloom",
             "name": {
               "en": "Giant Bloom",
-              "es": ""
+              "es": "Floración Gigante",
+              "fr": "Pousse Géante",
+              "de": "Riesenblüte"
             },
             "cost": [
               "grass",
@@ -56,11 +60,19 @@
             ],
             "text": {
               "en": "Heal 30 damage from this Pokémon.",
-              "es": ""
+              "es": "Cura 30 puntos de daño a este Pokémon.",
+              "fr": "Soignez 30 dégâts de ce Pokémon.",
+              "de": "Heile 30 Schadenspunkte bei diesem Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Venusaur ex",
+        "es": "Venusaur ex",
+        "fr": "Florizarre-ex",
+        "de": "Bisaflor-ex"
       }
     }
   ]

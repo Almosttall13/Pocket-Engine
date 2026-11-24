@@ -20,7 +20,9 @@
             "id": "amass",
             "name": {
               "en": "Amass",
-              "es": "Amasar"
+              "es": "Amasar",
+              "fr": "Amas",
+              "de": "Anhäufen"
             },
             "cost": [
               "metal"
@@ -37,11 +39,19 @@
             ],
             "text": {
               "en": "Take a Metal Energy from your Energy Zone and attach it to this Pokémon.",
-              "es": "Une 1 Energía de metal de tu Área de Energía a este Pokémon."
+              "es": "Une 1 Energía [M] de tu área de Energía a este Pokémon.",
+              "fr": "Prenez une Énergie [M] de votre zone Énergie et attachez-la à ce Pokémon.",
+              "de": "Lege 1 [M]-Energie aus deinem Energiebereich an dieses Pokémon an."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Meltan",
+        "es": "Meltan",
+        "fr": "Meltan",
+        "de": "Meltan"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "flop",
             "name": {
               "en": "Flop",
-              "es": ""
+              "es": "Vuelta",
+              "fr": "Flop",
+              "de": "Plumps"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Goldeen",
+        "es": "Goldeen",
+        "fr": "Poissirène",
+        "de": "Goldini"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "do-the-wave",
             "name": {
               "en": "Do the Wave",
-              "es": ""
+              "es": "Hacer la Ola",
+              "fr": "Faites la Vague",
+              "de": "Wellenreiten"
             },
             "cost": [
               "psychic",
@@ -39,11 +41,19 @@
             ],
             "text": {
               "en": "This attack does 30 damage for each of your Benched Pokémon.",
-              "es": ""
+              "es": "Este ataque hace 30 puntos de daño por cada uno de tus Pokémon en Banca.",
+              "fr": "Cette attaque inflige 30 dégâts pour chacun de vos Pokémon de Banc.",
+              "de": "Diese Attacke fügt für jedes Pokémon auf deiner Bank 30 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Wigglytuff",
+        "es": "Wigglytuff",
+        "fr": "Grodoudou",
+        "de": "Knuddeluff"
       }
     }
   ]

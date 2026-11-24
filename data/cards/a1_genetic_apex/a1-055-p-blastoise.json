@@ -20,7 +20,9 @@
             "id": "hydro-pump",
             "name": {
               "en": "Hydro Pump",
-              "es": "Hidrobomba"
+              "es": "Hidrobomba",
+              "fr": "Hydrocanon",
+              "de": "Hydropumpe"
             },
             "cost": [
               "water",
@@ -51,11 +53,19 @@
             ],
             "text": {
               "en": "If this Pokémon has at least 2 extra Water Energy attached, this attack does 60 more damage.",
-              "es": "Si este Pokémon tiene por lo menos 2 Energías Agua adicionales unidas a él, este ataque hace 60 puntos de daño más."
+              "es": "Si este Pokémon tiene por lo menos 2 Energías [W] adicionales unidas a él, este ataque hace 60 puntos de daño más.",
+              "fr": "Si ce Pokémon a au moins 2 Énergies [W] de plus, cette attaque inflige 60 dégâts supplémentaires.",
+              "de": "Wenn an dieses Pokémon mindestens 2 extra [W]-Energien angelegt sind, fügt diese Attacke 60 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Blastoise",
+        "es": "Blastoise",
+        "fr": "Tortank",
+        "de": "Turtok"
       }
     }
   ]

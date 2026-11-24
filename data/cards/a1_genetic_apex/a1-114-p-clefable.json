@@ -20,7 +20,9 @@
             "id": "magical-shot",
             "name": {
               "en": "Magical Shot",
-              "es": ""
+              "es": "Disparo Mágico",
+              "fr": "Coup Magique",
+              "de": "Magischer Schuss"
             },
             "cost": [
               "psychic"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Clefable",
+        "es": "Clefable",
+        "fr": "Mélodelfe",
+        "de": "Pixi"
       }
     }
   ]

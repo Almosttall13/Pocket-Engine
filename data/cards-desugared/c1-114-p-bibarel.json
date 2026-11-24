@@ -20,7 +20,9 @@
             "id": "strength",
             "name": {
               "en": "Strength",
-              "es": ""
+              "es": "Fuerza",
+              "fr": "Force",
+              "de": "Stärke"
             },
             "cost": [
               "colorless",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Bibarel",
+        "es": "Bibarel",
+        "fr": "Castorno",
+        "de": "Bidifas"
       }
     }
   ]

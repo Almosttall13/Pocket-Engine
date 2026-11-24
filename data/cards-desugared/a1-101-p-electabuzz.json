@@ -20,7 +20,9 @@
             "id": "thunder-punch",
             "name": {
               "en": "Thunder Punch",
-              "es": ""
+              "es": "Puño Trueno",
+              "fr": "Poing Éclair",
+              "de": "Donnerschlag"
             },
             "cost": [
               "lightning",
@@ -59,11 +61,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, this attack does 40 more damage. If tails, this Pokémon also does 20 damage to itself.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cara, este ataque hace 40\u00A0puntos de daño más. Si sale cruz, este Pokémon también se hace 20\u00A0puntos de daño a sí mismo.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 40\u00A0dégâts de plus. Si c'est pile, ce Pokémon s'inflige aussi 20\u00A0dégâts.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 40\u00A0Schadenspunkte mehr zu. Bei Zahl fügt dieses Pokémon auch sich selbst 20\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Electabuzz",
+        "es": "Electabuzz",
+        "fr": "Élektek",
+        "de": "Elektek"
       }
     }
   ]

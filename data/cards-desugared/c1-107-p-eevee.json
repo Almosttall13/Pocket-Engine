@@ -20,7 +20,9 @@
             "id": "signs-of-evolution",
             "name": {
               "en": "Signs of Evolution",
-              "es": ""
+              "es": "Indicios de Evolución",
+              "fr": "Signes d'Évolution",
+              "de": "Spuren der Evolution"
             },
             "cost": [
               "colorless"
@@ -38,11 +40,19 @@
             ],
             "text": {
               "en": "Put a random card that evolves from Eevee from your deck into your hand.",
-              "es": ""
+              "es": "Pon 1 carta aleatoria que evolucione de Eevee de tu baraja en tu mano.",
+              "fr": "Ajoutez au hasard une carte Évolution de Évoli de votre deck à votre main.",
+              "de": "Nimm 1\u00A0zufällige Karte, die sich aus Evoli entwickelt, aus deinem Deck auf deine Hand."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Eevee",
+        "es": "Eevee",
+        "fr": "Évoli",
+        "de": "Evoli"
       }
     }
   ]

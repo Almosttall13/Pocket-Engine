@@ -20,7 +20,9 @@
             "id": "hang-down",
             "name": {
               "en": "Hang Down",
-              "es": ""
+              "es": "Prender",
+              "fr": "Suspension",
+              "de": "Herunterhängen"
             },
             "cost": [
               "darkness"
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Glimmet",
+        "es": "Glimmet",
+        "fr": "Germéclat",
+        "de": "Lumispross"
       }
     }
   ]

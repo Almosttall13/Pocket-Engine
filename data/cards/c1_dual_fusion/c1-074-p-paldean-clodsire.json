@@ -20,7 +20,9 @@
             "id": "earthquake",
             "name": {
               "en": "Earthquake",
-              "es": ""
+              "es": "Terremoto",
+              "fr": "Séisme",
+              "de": "Erdbeben"
             },
             "cost": [
               "fighting",
@@ -50,11 +52,19 @@
             ],
             "text": {
               "en": "This attack also does 20 damage to each of your Benched Pokémon.",
-              "es": ""
+              "es": "Este ataque también hace 20 puntos de daño a cada uno de tus Pokémon en Banca.",
+              "fr": "Cette attaque inflige aussi 20 dégâts à chacun de vos Pokémon de Banc.",
+              "de": "Diese Attacke fügt auch jedem Pokémon auf deiner Bank 20 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Paldean Clodsire",
+        "es": "Clodsire de Paldea",
+        "fr": "Terraiste de Paldea",
+        "de": "Paldea-Suelord"
       }
     }
   ]

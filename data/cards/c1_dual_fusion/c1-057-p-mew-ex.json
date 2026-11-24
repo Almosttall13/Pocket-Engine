@@ -20,7 +20,9 @@
             "id": "secret-guidance",
             "name": {
               "en": "Secret Guidance",
-              "es": ""
+              "es": "Guía Secreta",
+              "fr": "Conseil Secret",
+              "de": "Geheimes Geleit"
             },
             "cost": [
               "psychic"
@@ -48,14 +50,18 @@
             ],
             "text": {
               "en": "Flip 3 coins. Take an amount of [P] Energy from your Energy Zone equal to the number of heads and attach it to your Benched [P] Pokémon in any way you like.",
-              "es": ""
+              "es": "Lanza 3 monedas. Une a tus Pokémon [P] en Banca, de la manera que desees, tantas Energías [P] de tu área de Energía como caras hayan salido.",
+              "fr": "Lancez 3 pièces. Prenez le même nombre d'Énergie [P] de votre zone Énergie que le nombre de côté face obtenu et attachez-les à vos Pokémon [P] de Banc comme il vous plaît.",
+              "de": "Wirf 3 Münzen. Lege pro Kopf 1 [P]-Energie aus deinem Energiebereich beliebig an die [P]-Pokémon auf deiner Bank an."
             }
           },
           {
             "id": "psyburn",
             "name": {
               "en": "Psyburn",
-              "es": ""
+              "es": "Psicoquemadura",
+              "fr": "Brûlure Psy",
+              "de": "Psychoverbrennung"
             },
             "cost": [
               "psychic",
@@ -68,6 +74,12 @@
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Mew ex",
+        "es": "Mew ex",
+        "fr": "Mew-ex",
+        "de": "Mew-ex"
       }
     }
   ]

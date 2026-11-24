@@ -20,7 +20,9 @@
             "id": "ram",
             "name": {
               "en": "Ram",
-              "es": ""
+              "es": "Apisonar",
+              "fr": "Collision",
+              "de": "Ramme"
             },
             "cost": [
               "grass"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Oddish",
+        "es": "Oddish",
+        "fr": "Mystherbe",
+        "de": "Myrapla"
       }
     }
   ]

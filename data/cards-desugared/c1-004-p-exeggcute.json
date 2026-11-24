@@ -20,7 +20,9 @@
             "id": "nap",
             "name": {
               "en": "Nap",
-              "es": ""
+              "es": "Siesta",
+              "fr": "Tit'Sieste",
+              "de": "Nickerchen"
             },
             "cost": [
               "colorless"
@@ -36,11 +38,19 @@
             ],
             "text": {
               "en": "Heal 20 damage from this Pokémon.",
-              "es": ""
+              "es": "Cura 20\u00A0puntos de daño a este Pokémon.",
+              "fr": "Soignez 20\u00A0dégâts de ce Pokémon.",
+              "de": "Heile 20\u00A0Schadenspunkte bei diesem Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Exeggcute",
+        "es": "Exeggcute",
+        "fr": "Noeunoeuf",
+        "de": "Owei"
       }
     }
   ]

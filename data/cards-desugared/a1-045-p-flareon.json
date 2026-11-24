@@ -20,7 +20,9 @@
             "id": "flamethrower",
             "name": {
               "en": "Flamethrower",
-              "es": ""
+              "es": "Lanzallamas",
+              "fr": "Lance-Flammes",
+              "de": "Flammenwurf"
             },
             "cost": [
               "fire",
@@ -40,11 +42,19 @@
             ],
             "text": {
               "en": "Discard 1 [R] Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 1 Energía\u00A0[R] de este Pokémon.",
+              "fr": "Défaussez une Énergie\u00A0[R] de ce Pokémon.",
+              "de": "Lege 1 [R]-Energie von diesem Pokémon ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Flareon",
+        "es": "Flareon",
+        "fr": "Pyroli",
+        "de": "Flamara"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "beat",
             "name": {
               "en": "Beat",
-              "es": ""
+              "es": "Toque",
+              "fr": "Bataille",
+              "de": "Verprügler"
             },
             "cost": [
               "grass"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Foongus",
+        "es": "Foongus",
+        "fr": "Trompignon",
+        "de": "Tarnpignon"
       }
     }
   ]

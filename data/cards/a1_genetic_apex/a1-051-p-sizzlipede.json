@@ -20,7 +20,9 @@
             "id": "gnaw",
             "name": {
               "en": "Gnaw",
-              "es": ""
+              "es": "Roer",
+              "fr": "Ronge",
+              "de": "Nagen"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Sizzlipede",
+        "es": "Sizzlipede",
+        "fr": "Grillepattes",
+        "de": "Thermopod"
       }
     }
   ]

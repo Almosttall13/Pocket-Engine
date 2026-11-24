@@ -20,7 +20,9 @@
             "id": "water-drip",
             "name": {
               "en": "Water Drip",
-              "es": "Goteo de Agua"
+              "es": "Goteo de Agua",
+              "fr": "Goutte à Goutte",
+              "de": "Spritzwasser"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Frogadier",
+        "es": "Frogadier",
+        "fr": "Croâporal",
+        "de": "Amphizel"
       }
     }
   ]

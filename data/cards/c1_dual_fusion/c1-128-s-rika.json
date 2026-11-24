@@ -47,8 +47,16 @@
         ],
         "text": {
           "en": "Produce 2 [ F ] Energy from your Energy Zone, and attach it to 1 of your Whiscash or Paldean Clodsire.",
-          "es": ""
+          "es": "Une 2 Energías [F] de tu área de Energía a 1 de tus Whiscash o Clodsire de Paldea.",
+          "fr": "Prenez 2 Énergies [F] de votre zone Énergie et attachez-les à un de vos Barbicha ou Terraiste de Paldea.",
+          "de": "Generiere 2 [F]-Energien in deinem Energiebereich und lege sie an 1 deiner Welsar oder Paldea-Suelord an."
         }
+      },
+      "displayName": {
+        "en": "Rika",
+        "es": "Cayena",
+        "fr": "Cayenn",
+        "de": "Cay"
       }
     }
   ]

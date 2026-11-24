@@ -21,7 +21,9 @@
             "id": "slash",
             "name": {
               "en": "Slash",
-              "es": ""
+              "es": "Cuchillada",
+              "fr": "Tranche",
+              "de": "Schlitzer"
             },
             "cost": [
               "fire",
@@ -36,7 +38,9 @@
             "id": "crimson-storm",
             "name": {
               "en": "Crimson Storm",
-              "es": ""
+              "es": "Tormenta Carmesí",
+              "fr": "Tempête Écarlate",
+              "de": "Feuerroter Sturm"
             },
             "cost": [
               "fire",
@@ -57,11 +61,19 @@
             ],
             "text": {
               "en": "Discard 2 [R] Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 2 Energías\u00A0[R] de este Pokémon.",
+              "fr": "Défaussez 2 Énergies\u00A0[R] de ce Pokémon.",
+              "de": "Lege 2 [R]-Energien von diesem Pokémon ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Charizard ex",
+        "es": "Charizard ex",
+        "fr": "Dracaufeu-ex",
+        "de": "Glurak-ex"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "happened-to-headbutt",
             "name": {
               "en": "Happened to Headbutt",
-              "es": ""
+              "es": "Cabezazo Súbito",
+              "fr": "Coup d'Boule Surprise",
+              "de": "Versehentliche Kopfnuss"
             },
             "cost": [
               "metal"
@@ -47,11 +49,19 @@
             ],
             "text": {
               "en": "Flip a coin. If tails, this attack does nothing.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cruz, este ataque no hace nada.",
+              "fr": "Lancez une pièce. Si c'est pile, cette attaque ne fait rien.",
+              "de": "Wirf 1 Münze. Bei Zahl hat diese Attacke keine Auswirkungen."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Diglett",
+        "es": "Diglett de Alola",
+        "fr": "Taupiqueur d'Alola",
+        "de": "Alola-Digda"
       }
     }
   ]

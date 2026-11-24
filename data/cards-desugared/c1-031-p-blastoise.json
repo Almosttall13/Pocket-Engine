@@ -20,7 +20,9 @@
             "id": "surf",
             "name": {
               "en": "Surf",
-              "es": ""
+              "es": "Surf",
+              "fr": "Surf",
+              "de": "Surfer"
             },
             "cost": [
               "water",
@@ -36,7 +38,10 @@
           {
             "id": "aqua-charge",
             "name": {
-              "en": "Aqua Charge"
+              "en": "Aqua Charge",
+              "es": "Hidrocarga",
+              "fr": "Charge Aqua",
+              "de": "Aqualadung"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -52,10 +57,18 @@
             ],
             "text": {
               "en": "Once during your turn, you may take a [W] Energy from your Energy Zone and attach it to this Pokémon.",
-              "es": ""
+              "es": "Una vez durante tu turno, puedes unir 1 Energía\u00A0[W] de tu área de Energía a este Pokémon.",
+              "fr": "Une fois pendant votre tour, vous pouvez prendre une\u00A0Énergie [W] de votre zone Énergie et l'attacher à ce Pokémon.",
+              "de": "Einmal während deines Zuges kannst du 1\u00A0[W]-Energie aus deinem Energiebereich an dieses Pokémon anlegen."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Blastoise",
+        "es": "Blastoise",
+        "fr": "Tortank",
+        "de": "Turtok"
       }
     }
   ]

@@ -1,0 +1,211 @@
+[
+  {
+    "card": "A1-030",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Take a Plant Energy from your Energy Zone and attach it to 1 of your Benched Plant Pokémon.",
+    "source": "Take a {Grass} Energy from your Energy Zone and attach it to 1 of your Benched {Grass} Pokémon.",
+    "reason": "The existing effect attaches one Grass Energy from the Energy Zone to a Benched Grass Pokemon. The legacy English uses Plant for Grass; both source icons denote the same type."
+  },
+  {
+    "card": "A1-033",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Discard a Fire Energy from this Pokémon.",
+    "source": "Discard a {Fire} Energy from this Pokémon.",
+    "reason": "Fire written as a word and the Fire icon describe the same one-Energy discard effect."
+  },
+  {
+    "card": "A1-035",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Discard 2 Fire Energy from this Pokémon.",
+    "source": "Discard 2 {Fire} Energy from this Pokémon.",
+    "reason": "Fire written as a word and the Fire icon describe the same two-Energy discard effect."
+  },
+  {
+    "card": "A1-045",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Discard 1 [R] Energy from this Pokémon.",
+    "source": "Discard a {Fire} Energy from this Pokémon.",
+    "reason": "Discard 1 Fire Energy and discard a Fire Energy have the same cardinality and type; the existing EnergyDiscard amount is 1."
+  },
+  {
+    "card": "A1-055",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "If this Pokémon has at least 2 extra Water Energy attached, this attack does 60 more damage.",
+    "source": "If this Pokémon has at least 2 extra {Water} Energy attached, this attack does 60 more damage.",
+    "reason": "Water written as a word and the Water icon describe the same two-extra-Water-Energy condition and 60 bonus damage."
+  },
+  {
+    "card": "A1-069",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Flip 2 coins. If both of them are heads, this attack does 80 more damage.",
+    "source": "Flip 2 coins. If all of them are heads, this attack does 80 more damage.",
+    "reason": "For exactly two coins, both heads and all heads are identical. The existing effect uses coins=2, mode=all and 80 bonus damage."
+  },
+  {
+    "card": "A1-079",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "If this Pokémon has at least 3 extra Water Energy attached, this attack does 70 more damage.",
+    "source": "If this Pokémon has at least 3 extra {Water} Energy attached, this attack does 70 more damage.",
+    "reason": "Water written as a word and the Water icon describe the same three-extra-Water-Energy condition and 70 bonus damage."
+  },
+  {
+    "card": "A1-129",
+    "path": [
+      "pokemon",
+      "attacks",
+      1,
+      "text"
+    ],
+    "local": "Discard 2 Psychic Energy from this Pokémon.",
+    "source": "Discard 2 {Psychic} Energy from this Pokémon.",
+    "reason": "Psychic written as a word and the Psychic icon describe the same two-Psychic-Energy discard effect."
+  },
+  {
+    "card": "A1-132",
+    "path": [
+      "pokemon",
+      "abilities",
+      0,
+      "text"
+    ],
+    "local": "Once during your turn, you may take a Psychic Energy from your Energy Zone and attach it to the Psychic Pokemon in the Active Spot.",
+    "source": "Once during your turn, you may take a {Psychic} Energy from your Energy Zone and attach it to the {Psychic} Pokémon in the Active Spot.",
+    "reason": "Psychic written as a word and the Psychic icon describe the same typed Active Pokemon and Energy. Pokemon versus Pokemon with an accented e is only spelling; the existing effect attaches one Psychic Energy once per turn."
+  },
+  {
+    "card": "A1-140",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon.",
+    "source": "Flip a coin. If heads, during your opponent’s next turn, prevent all damage from—and effects of—attacks done to this Pokémon.",
+    "reason": "Paired em dashes only punctuate the same damage-and-effect prevention clause. The existing heads branch contains both DamagePrevention and EffectPrevention for the next opposing turn."
+  },
+  {
+    "card": "A1-181",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Take a Metal Energy from your Energy Zone and attach it to this Pokémon.",
+    "source": "Take a {Metal} Energy from your Energy Zone and attach it to this Pokémon.",
+    "reason": "Metal written as a word and the Metal icon describe the same one-Metal-Energy attachment to this Pokemon."
+  },
+  {
+    "card": "A1-210",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Flip a coin. If heads, your opponent shuffles their Active Pokémon back into their deck.",
+    "source": "Flip a coin. If heads, your opponent shuffles their Active Pokémon into their deck.",
+    "reason": "Shuffling an in-play Pokemon into the deck and shuffling it back into the deck describe the same destination and operation; the heads branch shuffles the opposing Active into its deck."
+  },
+  {
+    "card": "A1-219",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Heal 50 damage from 1 of your Grass Pokémon.",
+    "source": "Heal 50 damage from 1 of your {Grass} Pokémon.",
+    "reason": "Grass written as a word and the Grass icon identify the same eligible Pokemon for healing 50 damage."
+  },
+  {
+    "card": "A1-220",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Choose 1 of your Water Pokémon, and flip a coin until you get tails. For each heads, take a Water Energy from your Energy Zone and attach it to that Pokémon.",
+    "source": "Choose 1 of your {Water} Pokémon, and flip a coin until you get tails. For each heads, take a {Water} Energy from your Energy Zone and attach it to that Pokémon.",
+    "reason": "Water written as a word and the Water icon identify the same target and Energy type; coin-flip timing and attachment count are identical."
+  },
+  {
+    "card": "A1-225",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Switch out your opponent's Active Pokémon to the Bench. <i>(Your opponent chooses the new Active Pokémon.)</i>",
+    "source": "Switch out your opponent’s Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+    "reason": "The legacy italic HTML tags only format the parenthetical explanation; the opponent still chooses the new Active Pokemon in both texts."
+  },
+  {
+    "card": "A3a-058",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Flip 2 coins. If both of them are heads, your opponent's Active Pokémon is Knocked Out.",
+    "source": "Flip 2 coins. If all of them are heads, your opponent’s Active Pokémon is Knocked Out.",
+    "reason": "For exactly two coins, both heads and all heads describe the same condition for Knocking Out the opposing Active Pokemon. The existing attack flips two coins and tests all heads."
+  },
+  {
+    "card": "B3a-025",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Flip 2 coins. If both of them are heads, discard your opponent's Active Pokémon.",
+    "source": "Flip 2 coins. If all of them are heads, discard your opponent’s Active Pokémon.",
+    "reason": "For exactly two coins, both heads and all heads describe the same condition. The existing attack uses coins=2 and mode=all before discarding the opposing Active Pokemon."
+  },
+  {
+    "card": "B3A-074",
+    "path": [
+      "trainer",
+      "ability",
+      "name"
+    ],
+    "local": "zero",
+    "source": "Area Zero",
+    "reason": "Area Zero uses zero as its internal activation label. Translate that label using this same Stadium card name while preserving the English zero label and ability id."
+  }
+]

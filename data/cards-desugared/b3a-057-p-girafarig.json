@@ -20,7 +20,9 @@
             "id": "headbang",
             "name": {
               "en": "Headbang",
-              "es": ""
+              "es": "Cabecear",
+              "fr": "Frappe de Tête",
+              "de": "Headbangen"
             },
             "cost": [
               "colorless",
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Girafarig",
+        "es": "Girafarig",
+        "fr": "Girafarig",
+        "de": "Girafarig"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "crushing-rampage",
             "name": {
               "en": "Crushing Rampage",
-              "es": ""
+              "es": "Furia Demoledora",
+              "fr": "Saccage Écrasant",
+              "de": "Schmetternde Randale"
             },
             "cost": [
               "darkness",
@@ -52,12 +54,20 @@
             ],
             "text": {
               "en": "Discard the top 2 cards of your deck.",
-              "es": ""
+              "es": "Descarta las 2 primeras cartas de tu baraja.",
+              "fr": "Défaussez les 2 premières cartes du dessus de votre deck.",
+              "de": "Lege die obersten 2 Karten deines Decks ab."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Tyranitar ex",
+        "es": "Mega-Tyranitar ex",
+        "fr": "Méga-Tyranocif-ex",
+        "de": "Mega-Despotar-ex"
       }
     }
   ]

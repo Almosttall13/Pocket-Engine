@@ -20,7 +20,9 @@
             "id": "clean-hit",
             "name": {
               "en": "Clean Hit",
-              "es": ""
+              "es": "Impacto Limpio",
+              "fr": "Coup Net",
+              "de": "Sauberer Treffer"
             },
             "cost": [
               "colorless"
@@ -50,11 +52,19 @@
             ],
             "text": {
               "en": "If your opponent's Active Pokémon is an Evolution Pokémon, this attack does 80 more damage.",
-              "es": ""
+              "es": "Si el Pokémon Activo de tu rival es un Pokémon Evolución, este ataque hace 80\u00A0puntos de daño más.",
+              "fr": "Si le Pokémon Actif de votre adversaire est un Pokémon Évolutif, cette attaque inflige 80\u00A0dégâts supplémentaires.",
+              "de": "Wenn das Aktive Pokémon deines Gegners ein Entwicklungs-Pokémon ist, fügt diese Attacke 80\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pidgeot",
+        "es": "Pidgeot",
+        "fr": "Roucarnage",
+        "de": "Tauboss"
       }
     }
   ]

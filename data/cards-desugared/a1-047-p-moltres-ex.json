@@ -21,7 +21,9 @@
             "id": "inferno-dance",
             "name": {
               "en": "Inferno Dance",
-              "es": ""
+              "es": "Danza Infernal",
+              "fr": "Danse Infernale",
+              "de": "Infernotanz"
             },
             "cost": [
               "fire"
@@ -65,14 +67,18 @@
             ],
             "text": {
               "en": "Flip 3 coins. Take an amount of [R] Energy from your Energy Zone equal to the number of heads and attach it to your Benched [R] Pokémon in any way you like.",
-              "es": ""
+              "es": "Lanza 3\u00A0monedas. Une a tus Pokémon\u00A0[R] en Banca, de la manera que desees, tantas Energías\u00A0[R] de tu área de Energía como caras hayan salido.",
+              "fr": "Lancez 3 pièces. Prenez le même nombre d'Énergie\u00A0[R] de votre zone Énergie que le nombre de côté face obtenu et attachez-les à vos Pokémon\u00A0[R] de Banc comme il vous plaît.",
+              "de": "Wirf 3 Münzen. Lege pro Kopf 1 [R]-Energie aus deinem Energiebereich beliebig an die [R]-Pokémon auf deiner Bank an."
             }
           },
           {
             "id": "heat-blast",
             "name": {
               "en": "Heat Blast",
-              "es": ""
+              "es": "Explosión de Calor",
+              "fr": "Explosion de Chaleur",
+              "de": "Hitzestoß"
             },
             "cost": [
               "fire",
@@ -85,6 +91,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Moltres ex",
+        "es": "Moltres ex",
+        "fr": "Sulfura-ex",
+        "de": "Lavados-ex"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "shadow-claw",
             "name": {
               "en": "Shadow Claw",
-              "es": "Garra Umbria"
+              "es": "Garra Umbría",
+              "fr": "Griffe Ombre",
+              "de": "Dunkelklaue"
             },
             "cost": [
               "colorless",
@@ -59,11 +61,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, discard a random card from your opponent's hand.",
-              "es": "Lanza 1 moneda. Si sale cara, descarta 1 carta aleatoria de la mano de tu rival."
+              "es": "Lanza 1 moneda. Si sale cara, descarta 1 carta aleatoria de la mano de tu rival.",
+              "fr": "Lancez une pièce. Si c'est face, défaussez au hasard une\u00A0carte de la main de votre adversaire.",
+              "de": "Wirf 1 Münze. Lege bei Kopf 1 zufällige Karte aus der Hand deines Gegners auf seinen Ablagestapel."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Persian",
+        "es": "Persian",
+        "fr": "Persian",
+        "de": "Snobilikat"
       }
     }
   ]

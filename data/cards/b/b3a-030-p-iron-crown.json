@@ -23,7 +23,9 @@
             "id": "enumerating-blade",
             "name": {
               "en": "Enumerating Blade",
-              "es": ""
+              "es": "Cuchilla Contadora",
+              "fr": "Lame Énumératrice",
+              "de": "Aufzählklinge"
             },
             "cost": [
               "colorless",
@@ -43,11 +45,19 @@
             ],
             "text": {
               "en": "This attack does 20 more damage for each of your opponent's Benched Pokémon.",
-              "es": ""
+              "es": "Este ataque hace 20 puntos de daño más por cada uno de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige 20 dégâts supplémentaires pour chaque Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt für jedes Pokémon auf der Bank deines Gegners 20 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Iron Crown",
+        "es": "Ferrotesta",
+        "fr": "Chef-de-Fer",
+        "de": "Eisenhaupt"
       }
     }
   ]

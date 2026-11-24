@@ -20,7 +20,9 @@
             "id": "cut",
             "name": {
               "en": "Cut",
-              "es": ""
+              "es": "Corte",
+              "fr": "Coupe",
+              "de": "Zerschneider"
             },
             "cost": [
               "grass",
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Lilligant",
+        "es": "Lilligant",
+        "fr": "Fragilady",
+        "de": "Dressella"
       }
     }
   ]

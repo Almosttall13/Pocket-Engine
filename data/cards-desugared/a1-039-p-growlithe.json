@@ -20,7 +20,9 @@
             "id": "bite",
             "name": {
               "en": "Bite",
-              "es": ""
+              "es": "Mordisco",
+              "fr": "Morsure",
+              "de": "Biss"
             },
             "cost": [
               "colorless",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Growlithe",
+        "es": "Growlithe",
+        "fr": "Caninos",
+        "de": "Fukano"
       }
     }
   ]

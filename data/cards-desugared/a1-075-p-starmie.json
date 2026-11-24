@@ -20,7 +20,9 @@
             "id": "wave-splash",
             "name": {
               "en": "Wave Splash",
-              "es": "Chaputeo Ondulante"
+              "es": "Chapoteo Ondulante",
+              "fr": "Grosse Vague",
+              "de": "Wellenplatscher"
             },
             "cost": [
               "water"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Starmie",
+        "es": "Starmie",
+        "fr": "Staross",
+        "de": "Starmie"
       }
     }
   ]

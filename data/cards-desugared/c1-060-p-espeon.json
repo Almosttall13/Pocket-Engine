@@ -20,7 +20,9 @@
             "id": "brainwave",
             "name": {
               "en": "Brainwave",
-              "es": ""
+              "es": "Onda Cerebral",
+              "fr": "Onde Cérébrale",
+              "de": "Gehirnwelle"
             },
             "cost": [
               "colorless"
@@ -56,11 +58,19 @@
             ],
             "text": {
               "en": "This attack does 20 more damage for each [P] Energy attached to this Pokémon.",
-              "es": ""
+              "es": "Este ataque hace 20\u00A0puntos de daño más por cada Energía\u00A0[P] unida a este Pokémon.",
+              "fr": "Cette attaque inflige 20\u00A0dégâts supplémentaires pour chaque Énergie\u00A0[P] attachée à ce Pokémon.",
+              "de": "Diese Attacke fügt für jede an dieses Pokémon angelegte [P]-Energie 20\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Espeon",
+        "es": "Espeon",
+        "fr": "Mentali",
+        "de": "Psiana"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "mud-slap",
             "name": {
               "en": "Mud-Slap",
-              "es": ""
+              "es": "Bofetón Lodo",
+              "fr": "Coud'Boue",
+              "de": "Lehmschelle"
             },
             "cost": [
               "fighting"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Paldean Wooper",
+        "es": "Wooper de Paldea",
+        "fr": "Axoloto de Paldea",
+        "de": "Paldea-Felino"
       }
     }
   ]

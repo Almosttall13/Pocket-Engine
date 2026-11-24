@@ -20,7 +20,9 @@
             "id": "spark",
             "name": {
               "en": "Spark",
-              "es": ""
+              "es": "Chispa",
+              "fr": "Étincelle",
+              "de": "Funkensprung"
             },
             "cost": [
               "lightning"
@@ -53,11 +55,19 @@
             ],
             "text": {
               "en": "This attack also does 10 damage to 1 of your opponent's Benched Pokémon.",
-              "es": ""
+              "es": "Este ataque también hace 10 puntos de daño a 1 de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige aussi 10 dégâts à un des Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt auch 1 Pokémon auf der Bank deines Gegners 10 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pawmo",
+        "es": "Pawmo",
+        "fr": "Pohmotte",
+        "de": "Pamamo"
       }
     }
   ]

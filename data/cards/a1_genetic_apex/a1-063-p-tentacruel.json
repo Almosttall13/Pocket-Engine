@@ -20,7 +20,9 @@
             "id": "poison-tentacles",
             "name": {
               "en": "Poison Tentacles",
-              "es": ""
+              "es": "Tentáculos Venenosos",
+              "fr": "Tentacules Empoisonnés",
+              "de": "Giftige Tentakel"
             },
             "cost": [
               "water",
@@ -36,11 +38,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Poisoned.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Tentacruel",
+        "es": "Tentacruel",
+        "fr": "Tentacruel",
+        "de": "Tentoxa"
       }
     }
   ]

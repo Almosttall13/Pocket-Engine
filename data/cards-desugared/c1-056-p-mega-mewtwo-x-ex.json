@@ -24,7 +24,9 @@
             "id": "dual-impact",
             "name": {
               "en": "Dual Impact",
-              "es": ""
+              "es": "Impacto Dual",
+              "fr": "Impact Double",
+              "de": "Doppelter Stoß"
             },
             "cost": [
               "psychic",
@@ -52,12 +54,20 @@
             ],
             "text": {
               "en": "If a Stadium is in play, this attack does 40 more damage.",
-              "es": ""
+              "es": "Si hay un Estadio en juego, este ataque hace 40\u00A0puntos de daño más.",
+              "fr": "Si un Stade est en jeu, cette attaque inflige 40\u00A0dégâts supplémentaires.",
+              "de": "Wenn eine Stadionkarte im Spiel ist, fügt diese Attacke 40\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Mewtwo X ex",
+        "es": "Mega-Mewtwo X ex",
+        "fr": "Méga-Mewtwo X-ex",
+        "de": "Mega-Mewtu X-ex"
       }
     }
   ]

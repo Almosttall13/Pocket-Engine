@@ -20,7 +20,9 @@
             "id": "leaf-drain",
             "name": {
               "en": "Leaf Drain",
-              "es": ""
+              "es": "Hoja Drenante",
+              "fr": "Feuille Sangsue",
+              "de": "Blattsauger"
             },
             "cost": [
               "grass",
@@ -39,11 +41,19 @@
             ],
             "text": {
               "en": "Heal 20 damage from this Pokémon.",
-              "es": ""
+              "es": "Cura 20 puntos de daño a este Pokémon.",
+              "fr": "Soignez 20 dégâts de ce Pokémon.",
+              "de": "Heile 20 Schadenspunkte bei diesem Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Ivysaur",
+        "es": "Ivysaur",
+        "fr": "Herbizarre",
+        "de": "Bisaknosp"
       }
     }
   ]

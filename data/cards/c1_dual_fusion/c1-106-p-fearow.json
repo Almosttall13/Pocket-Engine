@@ -20,7 +20,9 @@
             "id": "drill-peck",
             "name": {
               "en": "Drill Peck",
-              "es": ""
+              "es": "Pico Taladro",
+              "fr": "Bec Vrille",
+              "de": "Bohrschnabel"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Fearow",
+        "es": "Fearow",
+        "fr": "Rapasdepic",
+        "de": "Ibitak"
       }
     }
   ]

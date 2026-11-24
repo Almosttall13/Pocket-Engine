@@ -1,16 +1,29 @@
 using PocketEngine.Actions;
 using PocketEngine.Engine;
 using PocketEngine.Model;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using static PocketEngine.Tests.ReviewedCardTests;
 
 namespace PocketEngine.Tests;
 
 /// <summary>
 /// C1 promo set P-C (Round 4): each card PLAYED as its real file from `data/cards/review-needed`. Rows follow the PRINTED text (data/reference/cards.json), not the encoding.
-/// Five P-C cards are reprints of C1 cards (Deoxys, Cosmog, Cosmoem, Lunala, Mega Dragonite ex); they are pinned as identical to their C1 originals here, and the C1 tests play the card.
+/// Five P-C cards are reprints of C1 cards (Deoxys, Cosmog, Cosmoem, Lunala, Mega Dragonite ex); their English text and gameplay are pinned to their C1 originals here, and the C1 tests play the card.
 /// </summary>
 public static class PcPromoTests
 {
+    // Printings may receive translations in separate batches. Compare every Pokemon property,
+    // including English move names/rules and effect data, with only other locales excluded.
+    private sealed class ReprintTextConverter : JsonConverter<LocalizedText>
+    {
+        public override LocalizedText Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => throw new NotSupportedException();
+        public override void Write(Utf8JsonWriter writer, LocalizedText value, JsonSerializerOptions options) => writer.WriteStringValue(value.English);
+    }
+
+    private static readonly JsonSerializerOptions ReprintOptions = new() { Converters = { new ReprintTextConverter() } };
+    private static string ReprintJson(PokemonDefinition? pokemon) => JsonSerializer.Serialize(pokemon, ReprintOptions);
+
     private const string Pikachu = "P-C:P-C-001", Mewtwo = "P-C:P-C-002", Inkay = "P-C:P-C-004", Malamar = "P-C:P-C-005", Genome = "P-C:P-C-009", Stantler = "P-C:P-C-010", Alcremie = "P-C:P-C-011", Delibird = "P-C:P-C-012", GiantCape = "A2:A2-147";
 
     private static CardDefinition Mon(string name, string type, int hp, params AttackDefinition[] attacks) =>
@@ -221,13 +234,35 @@ public static class PcPromoTests
 
         // ---------------------------------------------------------------- the five reprints
         foreach (var (pc, c1) in new[] { ("P-C:P-C-003", "C1:C1-062"), ("P-C:P-C-006", "C1:C1-064"), ("P-C:P-C-007", "C1:C1-065"), ("P-C:P-C-008", "C1:C1-066"), ("P-C:P-C-013", "C1:C1-100") })
-            yield return ($"{pc} is a reprint of {c1}: same card, byte for byte, apart from the id", () =>
+            yield return ($"{pc} is a reprint of {c1}: identical English text and gameplay with independent translation coverage", () =>
             {
                 var db = Table(_ => { }).Db; var a = db.Get(pc); var b = db.Get(c1);
                 Check.Eq(b.Name, a.Name);
-                var ja = System.Text.Json.JsonSerializer.Serialize(a.Pokemon); var jb = System.Text.Json.JsonSerializer.Serialize(b.Pokemon);
+                var ja = ReprintJson(a.Pokemon); var jb = ReprintJson(b.Pokemon);
                 Check.True(ja == jb, "the reprint differs from " + c1);
             });
+
+        yield return ("reprint comparison permits independent translations while detecting English and gameplay changes", () =>
+        {
+            static PokemonDefinition Definition(string englishName, string englishText, string spanishName, int damage) => new()
+            {
+                Hp = 70,
+                Attacks = new()
+                {
+                    new AttackDefinition
+                    {
+                        Id = "seed", Damage = damage,
+                        Name = new LocalizedText(new Dictionary<string, string> { ["en"] = englishName, ["es"] = spanishName }),
+                        Text = LocalizedText.FromPlainString(englishText),
+                    },
+                },
+            };
+            var original = ReprintJson(Definition("Seed", "Heal 10 damage.", "", 20));
+            Check.Eq(original, ReprintJson(Definition("Seed", "Heal 10 damage.", "Semilla", 20)));
+            Check.True(original != ReprintJson(Definition("Other move", "Heal 10 damage.", "Semilla", 20)), "English names still matter");
+            Check.True(original != ReprintJson(Definition("Seed", "Heal 20 damage.", "Semilla", 20)), "English rules still matter");
+            Check.True(original != ReprintJson(Definition("Seed", "Heal 10 damage.", "Semilla", 30)), "gameplay still matters");
+        });
 
         // ---------------------------------------------------------------- the coin-count form (docs/coin-flip-schema.md)
         yield return ("coins: a `per` wrapper is refused with at load; the bare measure loads", () =>

@@ -20,7 +20,9 @@
             "id": "knock-back",
             "name": {
               "en": "Knock Back",
-              "es": ""
+              "es": "Devolver Noqueo",
+              "fr": "Dégagement",
+              "de": "Schlag versetzen"
             },
             "cost": [
               "fighting",
@@ -51,11 +53,19 @@
             ],
             "text": {
               "en": "Switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
-              "es": ""
+              "es": "Mueve el Pokémon Activo de tu rival a la Banca. (Tu rival elige el nuevo Pokémon Activo).",
+              "fr": "Échangez le Pokémon Actif de votre adversaire avec l'un de ses Pokémon de Banc. (Votre adversaire choisit le nouveau Pokémon Actif.)",
+              "de": "Wechsle das Aktive Pokémon deines Gegners auf seine Bank aus. (Dein Gegner wählt das neue Aktive Pokémon.)"
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Grapploct",
+        "es": "Grapploct",
+        "fr": "Krakos",
+        "de": "Kaocto"
       }
     }
   ]

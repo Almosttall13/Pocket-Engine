@@ -20,7 +20,9 @@
             "id": "mumble",
             "name": {
               "en": "Mumble",
-              "es": "Farfullar"
+              "es": "Farfullar",
+              "fr": "Murmure",
+              "de": "Grummeln"
             },
             "cost": [
               "psychic",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Drowzee",
+        "es": "Drowzee",
+        "fr": "Soporifik",
+        "de": "Traumato"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "mud-slap",
             "name": {
               "en": "Mud-Slap",
-              "es": "Bofetón Lodo"
+              "es": "Bofetón Lodo",
+              "fr": "Coud'Boue",
+              "de": "Lehmschelle"
             },
             "cost": [
               "fighting"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Diglett",
+        "es": "Diglett",
+        "fr": "Taupiqueur",
+        "de": "Digda"
       }
     }
   ]

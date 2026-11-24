@@ -20,7 +20,9 @@
             "id": "flame-tail",
             "name": {
               "en": "Flame Tail",
-              "es": ""
+              "es": "Cola de Fuego",
+              "fr": "Queue de Flammes",
+              "de": "Flammenschweif"
             },
             "cost": [
               "fire",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Charmeleon",
+        "es": "Charmeleon",
+        "fr": "Reptincel",
+        "de": "Glutexo"
       }
     }
   ]

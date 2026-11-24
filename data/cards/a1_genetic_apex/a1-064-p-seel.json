@@ -20,7 +20,9 @@
             "id": "headbutt",
             "name": {
               "en": "Headbutt",
-              "es": ""
+              "es": "Golpe Cabeza",
+              "fr": "Coup d'Boule",
+              "de": "Kopfnuss"
             },
             "cost": [
               "colorless",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Seel",
+        "es": "Seel",
+        "fr": "Otaria",
+        "de": "Jurob"
       }
     }
   ]

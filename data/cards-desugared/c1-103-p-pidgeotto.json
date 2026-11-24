@@ -20,7 +20,9 @@
             "id": "cutting-wind",
             "name": {
               "en": "Cutting Wind",
-              "es": ""
+              "es": "Viento Helado",
+              "fr": "Vent Glacial",
+              "de": "Schneidender Wind"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pidgeotto",
+        "es": "Pidgeotto",
+        "fr": "Roucoups",
+        "de": "Tauboga"
       }
     }
   ]

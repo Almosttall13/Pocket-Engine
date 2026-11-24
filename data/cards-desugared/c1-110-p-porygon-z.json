@@ -20,7 +20,9 @@
             "id": "overdrive-smash",
             "name": {
               "en": "Overdrive Smash",
-              "es": ""
+              "es": "Sacudida Superdirecta",
+              "fr": "Boost Atomisant",
+              "de": "Turbosmash"
             },
             "cost": [
               "colorless"
@@ -41,11 +43,19 @@
             ],
             "text": {
               "en": "During your next turn, this Pokémon's Overdrive Smash attack does +50 damage.",
-              "es": ""
+              "es": "Durante tu próximo turno, el ataque Sacudida Superdirecta de este Pokémon hace +50 puntos de daño.",
+              "fr": "Pendant votre prochain tour, l'attaque Boost Atomisant de ce Pokémon inflige +\u00A050\u00A0dégâts.",
+              "de": "Während deines nächsten Zuges fügt die Attacke Turbosmash von diesem Pokémon +\u00A050\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Porygon-Z",
+        "es": "Porygon-Z",
+        "fr": "Porygon-Z",
+        "de": "Porygon-Z"
       }
     }
   ]

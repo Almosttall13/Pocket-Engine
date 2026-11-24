@@ -20,7 +20,9 @@
             "id": "lycanfang",
             "name": {
               "en": "Lycanfang",
-              "es": ""
+              "es": "Lycancolmillo",
+              "fr": "LougaCroc",
+              "de": "Wolwefänge"
             },
             "cost": [
               "fighting",
@@ -40,12 +42,20 @@
             ],
             "text": {
               "en": "Discard a [F] Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 1 Energía\u00A0[F] de este Pokémon.",
+              "fr": "Défaussez une Énergie\u00A0[F] de ce Pokémon.",
+              "de": "Lege 1 [F]-Energie von diesem Pokémon ab."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Lycanroc ex",
+        "es": "Lycanroc ex",
+        "fr": "Lougaroc-ex",
+        "de": "Wolwerock-ex"
       }
     }
   ]

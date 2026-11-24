@@ -20,7 +20,9 @@
             "id": "waterfall",
             "name": {
               "en": "Waterfall",
-              "es": ""
+              "es": "Cascada",
+              "fr": "Cascade",
+              "de": "Kaskade"
             },
             "cost": [
               "water",
@@ -35,6 +37,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Floatzel",
+        "es": "Floatzel",
+        "fr": "Mustéflott",
+        "de": "Bojelin"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "signal-beam",
             "name": {
               "en": "Signal Beam",
-              "es": ""
+              "es": "Rayo Señal",
+              "fr": "Rayon Signal",
+              "de": "Ampelleuchte"
             },
             "cost": [
               "grass",
@@ -51,11 +53,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Confused.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Confundido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Confus.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt verwirrt."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Genesect",
+        "es": "Genesect",
+        "fr": "Genesect",
+        "de": "Genesect"
       }
     }
   ]

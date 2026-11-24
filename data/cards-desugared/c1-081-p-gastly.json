@@ -20,7 +20,9 @@
             "id": "severe-gas",
             "name": {
               "en": "Severe Gas",
-              "es": ""
+              "es": "Gas Grave",
+              "fr": "Gaz Intense",
+              "de": "Übler Gestank"
             },
             "cost": [
               "darkness"
@@ -48,11 +50,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Poisoned.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Gastly",
+        "es": "Gastly",
+        "fr": "Fantominus",
+        "de": "Nebulak"
       }
     }
   ]

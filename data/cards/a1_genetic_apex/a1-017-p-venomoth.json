@@ -20,7 +20,9 @@
             "id": "poison-powder",
             "name": {
               "en": "Poison Powder",
-              "es": ""
+              "es": "Polvo Veneno",
+              "fr": "Poudre Toxik",
+              "de": "Giftpuder"
             },
             "cost": [
               "grass"
@@ -35,11 +37,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Poisoned.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Venomoth",
+        "es": "Venomoth",
+        "fr": "Aéromite",
+        "de": "Omot"
       }
     }
   ]

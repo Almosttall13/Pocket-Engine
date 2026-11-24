@@ -20,7 +20,9 @@
             "id": "soothing-scent",
             "name": {
               "en": "Soothing Scent",
-              "es": ""
+              "es": "Aroma Sedante",
+              "fr": "Senteur Apaisante",
+              "de": "Beruhigender Duft"
             },
             "cost": [
               "grass",
@@ -37,11 +39,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Asleep.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Dormido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Endormi.",
+              "de": "Das Aktive Pokémon deines Gegners schläft jetzt."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Vileplume",
+        "es": "Vileplume",
+        "fr": "Rafflesia",
+        "de": "Giflor"
       }
     }
   ]

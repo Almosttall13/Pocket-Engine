@@ -14,7 +14,10 @@ foreach (var file in Directory.GetFiles(args[0], "*.json", SearchOption.AllDirec
     var top = Path.GetRelativePath(args[0], file).Split(Path.DirectorySeparatorChar)[0];
     var outDir = top is PocketEngine.Model.CardDatabase.ReviewNeededFolder or PocketEngine.Model.CardDatabase.WorkInProgressFolder ? Path.Combine(args[1], top) : args[1];
     Directory.CreateDirectory(outDir);
-    File.WriteAllText(Path.Combine(outDir, Path.GetFileName(file)), CardSetDesugarer.DesugarText(File.ReadAllText(file)));
+    var output = Path.Combine(outDir, Path.GetFileName(file));
+    var text = CardSetDesugarer.DesugarText(File.ReadAllText(file));
+    // Avoid rewriting unchanged files, which may be mapped by an editor on Windows.
+    if (!File.Exists(output) || File.ReadAllText(output) != text) File.WriteAllText(output, text);
     n++;
 }
 Console.WriteLine($"desugared {n} card file(s) -> {args[1]}");

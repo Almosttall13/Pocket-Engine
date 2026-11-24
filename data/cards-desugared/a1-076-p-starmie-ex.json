@@ -21,7 +21,9 @@
             "id": "hydro-splash",
             "name": {
               "en": "Hydro Splash",
-              "es": ""
+              "es": "Hidroestallido",
+              "fr": "Hydro-Éclaboussure",
+              "de": "Hydroplatscher"
             },
             "cost": [
               "water",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Starmie ex",
+        "es": "Starmie ex",
+        "fr": "Staross-ex",
+        "de": "Starmie-ex"
       }
     }
   ]

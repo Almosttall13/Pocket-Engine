@@ -20,7 +20,9 @@
             "id": "solar-beam",
             "name": {
               "en": "Solar Beam",
-              "es": ""
+              "es": "Rayo Solar",
+              "fr": "Lance-Soleil",
+              "de": "Solarstrahl"
             },
             "cost": [
               "grass",
@@ -37,7 +39,10 @@
           {
             "id": "sunny-heal",
             "name": {
-              "en": "Sunny Heal"
+              "en": "Sunny Heal",
+              "es": "Cura Soleada",
+              "fr": "Guérison Solaire",
+              "de": "Sonnenheilung"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -63,10 +68,18 @@
             ],
             "text": {
               "en": "Once during your turn, you may heal 30 damage from your Active Pokémon.",
-              "es": ""
+              "es": "Una vez durante tu turno, puedes curar 30\u00A0puntos de daño a tu Pokémon Activo.",
+              "fr": "Une fois pendant votre tour, vous pouvez soigner 30\u00A0dégâts de votre Pokémon Actif.",
+              "de": "Einmal während deines Zuges kannst du 30\u00A0Schadenspunkte bei deinem Aktiven Pokémon heilen."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Venusaur",
+        "es": "Venusaur",
+        "fr": "Florizarre",
+        "de": "Bisaflor"
       }
     }
   ]

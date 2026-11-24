@@ -20,7 +20,9 @@
             "id": "confront",
             "name": {
               "en": "Confront",
-              "es": ""
+              "es": "Confrontar",
+              "fr": "Confrontation",
+              "de": "Konfrontieren"
             },
             "cost": [
               "metal",
@@ -36,7 +38,10 @@
           {
             "id": "metal-scrum",
             "name": {
-              "en": "Metal Scrum"
+              "en": "Metal Scrum",
+              "es": "Melé Metálica",
+              "fr": "Mêlée Métallique",
+              "de": "Metallgedränge"
             },
             "usage": "passive",
             "effects": [
@@ -59,10 +64,18 @@
             ],
             "text": {
               "en": "As long as this Pokémon is in play, all of your [M] Pokémon take -20 damage from attacks from your opponent's Pokémon. This effect doesn't stack.",
-              "es": ""
+              "es": "Mientras este Pokémon esté en juego, los ataques de los Pokémon de tu rival hacen -20 puntos de daño a todos tus Pokémon [M]. Este efecto no se acumula.",
+              "fr": "Tant que ce Pokémon est en jeu, tous vos Pokémon [M] subissent − 20 dégâts provenant des attaques des Pokémon de votre adversaire. Cet effet est non cumulable.",
+              "de": "Solange dieses Pokémon im Spiel ist, werden allen deinen [M]-Pokémon − 20 Schadenspunkte durch Attacken von Pokémon deines Gegners zugefügt. Der Effekt stapelt sich nicht."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Melmetal",
+        "es": "Melmetal",
+        "fr": "Melmetal",
+        "de": "Melmetal"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "zap-kick",
             "name": {
               "en": "Zap Kick",
-              "es": ""
+              "es": "Electropatada",
+              "fr": "Coup de Pied Ravageur",
+              "de": "Stromtritt"
             },
             "cost": [
               "lightning"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pawmi",
+        "es": "Pawmi",
+        "fr": "Pohm",
+        "de": "Pamo"
       }
     }
   ]

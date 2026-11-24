@@ -20,7 +20,9 @@
             "id": "pound",
             "name": {
               "en": "Pound",
-              "es": ""
+              "es": "Destructor",
+              "fr": "Écras'Face",
+              "de": "Klaps"
             },
             "cost": [
               "colorless",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Jigglypuff",
+        "es": "Jigglypuff",
+        "fr": "Rondoudou",
+        "de": "Pummeluff"
       }
     }
   ]

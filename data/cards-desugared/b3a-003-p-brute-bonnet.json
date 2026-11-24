@@ -23,7 +23,9 @@
             "id": "spirited-smack",
             "name": {
               "en": "Spirited Smack",
-              "es": ""
+              "es": "Bofetada Vigorosa",
+              "fr": "Frappe Fougueuse",
+              "de": "Beherzter Klatscher"
             },
             "cost": [
               "grass",
@@ -51,11 +53,19 @@
             ],
             "text": {
               "en": "Flip a coin. If tails, this attack does nothing.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cruz, este ataque no hace nada.",
+              "fr": "Lancez une pièce. Si c'est pile, cette attaque ne fait rien.",
+              "de": "Wirf 1 Münze. Bei Zahl hat diese Attacke keine Auswirkungen."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Brute Bonnet",
+        "es": "Furioseta",
+        "fr": "Fongus-Furie",
+        "de": "Wutpilz"
       }
     }
   ]

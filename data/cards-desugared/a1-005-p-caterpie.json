@@ -20,7 +20,9 @@
             "id": "find-a-friend",
             "name": {
               "en": "Find a Friend",
-              "es": ""
+              "es": "Encontrar un Amigo",
+              "fr": "Trouver un Ami",
+              "de": "Freunde finden"
             },
             "cost": [
               "colorless"
@@ -38,11 +40,19 @@
             ],
             "text": {
               "en": "Put 1 random [G] Pokémon from your deck into your hand.",
-              "es": ""
+              "es": "Pon 1 Pokémon\u00A0[G] aleatorio de tu baraja en tu mano.",
+              "fr": "Ajoutez au hasard un\u00A0Pokémon\u00A0[G] de votre deck à votre main.",
+              "de": "Nimm 1 zufälliges [G]-Pokémon aus deinem Deck auf deine Hand."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Caterpie",
+        "es": "Caterpie",
+        "fr": "Chenipan",
+        "de": "Raupy"
       }
     }
   ]

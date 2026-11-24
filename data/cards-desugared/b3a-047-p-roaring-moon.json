@@ -23,7 +23,9 @@
             "id": "wind-of-darkness",
             "name": {
               "en": "Wind of Darkness",
-              "es": ""
+              "es": "Viento de Oscuridad",
+              "fr": "Vent Obscur",
+              "de": "Wind der Finsternis"
             },
             "cost": [
               "darkness",
@@ -42,7 +44,9 @@
             "id": "ancient-roar",
             "name": {
               "en": "Ancient Roar",
-              "es": ""
+              "es": "Rugido Ancestral",
+              "fr": "Rugissement Révolu",
+              "de": "Gebrüll der Urzeit"
             },
             "effects": [
               {
@@ -67,12 +71,20 @@
             ],
             "text": {
               "en": "Once during your turn, when you put this Pokémon from your hand onto your Bench, you may switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
-              "es": ""
+              "es": "Una vez durante tu turno, cuando juegas este Pokémon de tu mano a tu Banca, puedes mover el Pokémon Activo de tu rival a la Banca. (Tu rival elige el nuevo Pokémon Activo).",
+              "fr": "Une seule fois pendant votre tour, lorsque vous jouez ce Pokémon de votre main sur votre Banc, vous pouvez échanger le Pokémon Actif de votre adversaire contre un de ses Pokémon de Banc. (Votre adversaire choisit le nouveau Pokémon Actif.)",
+              "de": "Einmal während deines Zuges, wenn du dieses Pokémon aus deiner Hand auf deine Bank spielst, kannst du das Aktive Pokémon deines Gegners auf seine Bank auswechseln. (Dein Gegner wählt das neue Aktive Pokémon.)"
             },
             "usage": "onceEachTurn",
             "trigger": "onBench"
           }
         ]
+      },
+      "displayName": {
+        "en": "Roaring Moon",
+        "es": "Bramaluna",
+        "fr": "Rugit-Lune",
+        "de": "Donnersichel"
       }
     }
   ]

@@ -23,7 +23,9 @@
             "id": "electronica",
             "name": {
               "en": "Electronica",
-              "es": ""
+              "es": "Electrónica",
+              "fr": "Electronica",
+              "de": "Electronica"
             },
             "cost": [
               "lightning",
@@ -40,11 +42,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Confused.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Confundido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Confus.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt verwirrt."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Xurkitree",
+        "es": "Xurkitree",
+        "fr": "Câblifère",
+        "de": "Voltriant"
       }
     }
   ]

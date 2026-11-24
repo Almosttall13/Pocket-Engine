@@ -20,7 +20,9 @@
             "id": "drill-run",
             "name": {
               "en": "Drill Run",
-              "es": ""
+              "es": "Taladradora",
+              "fr": "Tunnelier",
+              "de": "Schlagbohrer"
             },
             "cost": [
               "colorless",
@@ -60,11 +62,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, discard a random Energy from your opponent’s Active Pokémon.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cara, descarta 1\u00A0Energía aleatoria del Pokémon Activo de tu rival.",
+              "fr": "Lancez une pièce. Si c'est face, défaussez au hasard une\u00A0Énergie du Pokémon Actif de votre adversaire.",
+              "de": "Wirf 1 Münze. Lege bei Kopf 1 zufällige Energie vom Aktiven Pokémon deines Gegners ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Fearow",
+        "es": "Fearow",
+        "fr": "Rapasdepic",
+        "de": "Ibitak"
       }
     }
   ]

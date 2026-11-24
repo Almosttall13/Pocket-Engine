@@ -20,7 +20,9 @@
             "id": "light-punch",
             "name": {
               "en": "Light Punch",
-              "es": ""
+              "es": "Puño Ligero",
+              "fr": "Poing Léger",
+              "de": "Leichter Hieb"
             },
             "cost": [
               "darkness",
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Krokorok",
+        "es": "Krokorok",
+        "fr": "Escroco",
+        "de": "Rokkaiman"
       }
     }
   ]
