@@ -23,7 +23,7 @@ public sealed partial class LocalGameSession : ISessionDiagnostics
     // Test-only configuration. Capture itself is always enabled in production.
     internal void ConfigureEngineForTest(Action<RulesEngine>? configure = null)
     {
-        if (_step != null) throw new InvalidOperationException("Configure only between driver steps.");
+        if (_activeAiToken != null) throw new InvalidOperationException("Configure only between driver steps.");
         ThrowIfDisposed();
         configure?.Invoke(_engine);
     }
@@ -38,7 +38,7 @@ public sealed partial class LocalGameSession : ISessionDiagnostics
 
     public async Task<SessionResult<DiagnosticJournal>> CaptureDiagnosticResultAsync()
     {
-        await EnterCommandAsync().ConfigureAwait(false);
+        await EnterCommandAsync(allowClosed: true).ConfigureAwait(false);
         try
         {
             RequireOperation(mutation: false); // read-only faulted sessions deliberately remain capturable here
@@ -58,7 +58,7 @@ public sealed partial class LocalGameSession : ISessionDiagnostics
 
     internal async Task<JournalSnapshot> CaptureJournalSpikeAsync()
     {
-        await EnterCommandAsync().ConfigureAwait(false);
+        await EnterCommandAsync(allowClosed: true).ConfigureAwait(false);
         try { ThrowIfDisposed(); return SnapshotJournal(); }
         finally { _commands.Release(); }
     }

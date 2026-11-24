@@ -17,7 +17,7 @@ internal static class OwnershipTests
         new("The game's status changes (Setup, InProgress, Finished)", @"\.Status\s*=[^=]", new[] { "Engine/GameEndResolver.cs", "Engine/RulesEngine.Setup.cs" }),
         new("The winner / the win reason is recorded", @"\.(WinnerId|WinReason)\s*=[^=]", new[] { "Engine/GameEndResolver.cs" }),
         new("Points are awarded", @"\.Points\s*(\+\+|--|[-+*]?=[^=])|(\+\+|--)\s*[\w.]*\.Points\b", new[] { "Engine/KnockoutResolver.cs" }),
-        new("A choice is raised or cleared (PendingChoice =)", @"\.PendingChoice\s*=[^=]", new[] { "Engine/EffectRuntime.cs", "Engine/ChoiceManager.cs", "Engine/GameEndResolver.cs" }),
+        new("A choice is raised or cleared (PendingChoice =)", @"\.PendingChoice\s*=(?![=>])", new[] { "Engine/EffectRuntime.cs", "Engine/ChoiceManager.cs", "Engine/GameEndResolver.cs" }),
         new("The frame awaiting an answer is set or cleared (Awaiting =)", @"\.Awaiting\s*=[^=]", new[] { "Engine/EffectRuntime.cs", "Engine/ChoiceManager.cs", "Continuations/ContinuationStack.cs" }),
         new("Frames are queued or dropped", @"\.(Frames|Deferred)\.(Add|Insert|Remove\w*|Clear)\(|Continuations\.Clear\(", new[] { "Engine/EffectRuntime.cs", "Engine/GameEndResolver.cs", "Continuations/ContinuationStack.cs" }),
         new("The turn moves on (active player, turn number, turns taken)", @"\.(ActivePlayerId|TurnNumber|TurnsTaken)\s*(\+=|-=|=[^=])", new[] { "Engine/TurnManager.cs" }),
@@ -91,7 +91,7 @@ internal static class OwnershipTests
                 var owner = Rules.First(r => r.Name == name).Owners[0];
                 Check.False(Offenders(new[] { (owner, 1, text) }).Any(f => f.Contains(name)), $"the owner {owner} must be allowed to write '{text}'");
             }
-            Check.Eq(0, Offenders(new[] { ("Engine/SomethingElse.cs", 1, "if (State.Status == GameStatus.Finished) return; var a = p.Points >= 2;") }).Count);
+            Check.Eq(0, Offenders(new[] { ("Engine/SomethingElse.cs", 1, "if (State.Status == GameStatus.Finished) return; var a = p.Points >= 2; DecisionKind.PendingChoice => answer;") }).Count);
         });
     }
 }

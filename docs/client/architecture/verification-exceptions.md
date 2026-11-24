@@ -6,6 +6,9 @@ An exception is a recorded decision not to cover a requirement yet. It needs a r
 
 | Requirement ID | Reason | Owner | Review by | Added |
 |---|---|---|---|---|
+| LIF-9 | P2b staged integration: controller still uses interim retirement; bounded cancellation-first join and process-service shutdown remain | Codex | 2026-12-01 | 2026-11-23 |
+| SES-10 | P2b staged verification: concurrent-read functional watchdogs pass; named-reference production read bound and target-machine measurements remain | Codex | 2026-12-01 | 2026-11-23 |
+| SES-13 | P2b staged verification: real session search cancellation is tested; actual-window/process close bound and cold/fault reference matrix remain | Codex | 2026-12-01 | 2026-11-23 |
 | APP-10 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | APP-11 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | APP-5 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
@@ -65,3 +68,5 @@ The baseline list was produced by the explicit one-time generator on 2026-11-17:
 Review is due on **2026-12-01 or before P2b completes, whichever comes first**. The check also refuses to finish P0 while its implementation-pending exceptions remain. Four such rows were added explicitly when P0 started; they are not part of the generated adoption baseline. LIF-4 was retired after the focused Windows checks passed and their shared name catalog was connected to the portable coverage checker. LIF-16 was retired after the portable switch/allocation and recording-parity checks passed. LIF-7 and LIF-14 were retired on 2026-11-19 after review of the returned reference results and scoped system-motion report (MC-11/MC-12). No P0 implementation exception remains. P0 engineering exit was recorded on 2026-11-21 after reference findings were disposed with explicit P2b/P4 follow-up; the 45 adoption rows remain unchanged. New requirements are never added to the baseline automatically, and expired exceptions fail even if a test has since made them redundant (remove the exception).
 
 P2a journal/lifecycle follow-up, 2026-11-21: retired SES-24 and LIF-8 after production integration and portable/native checks. No temporary P2a implementation exception remains. The 45 adoption-baseline entries and their dates are unchanged; hosted CI and real-machine/manual evidence are separate gates.
+
+P2b production-loop slice, 2026-11-23: three staged exceptions (LIF-9, SES-10, SES-13) cover the still-unimplemented bounded controller join and still-unaccepted timing gates. Concurrent-read/fairness and session cancellation tests are functional coverage, not measured UI/process release acceptance. Review is due 2026-12-01 or before P2b exit, whichever is earlier. The adoption baseline remains 45 entries with unchanged dates.

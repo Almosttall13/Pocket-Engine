@@ -13,14 +13,14 @@ Define the session that owns one live match: identity, commands, reads, cancella
 
 Confirmed in `LocalGameSession` and `MatchController`:
 
-- `AdvanceAsync` holds the command lock across the whole AI decision. `ReadSeatAsync`, `CaptureAsync` and `DisposeAsync` take the same lock.
-- `DisposeAsync` signals cancellation only after it has acquired the lock, and `MctsAgent` cannot observe a token anyway. Direct session disposal still waits for the decision; the production controller now retires its owning wrapper so window close does not wait for that work.
+- P2b now uses a serialized mutation queue plus a separate engine gate. The session owns live setup/action/choice decisions; preparation and admission run on a worker under the engine gate, while agent thinking runs outside it. Reads and captures use only the engine gate. `GameDriver` remains unchanged for tools, tests and simulation.
+- `DisposeAsync` now signals cancellation before waiting and joins the decision owner before disposing determinizer/prepared resources. Replacement and shutdown reasons are distinct. The controller still uses interim retirement; its bounded cancel/join UI/process policy and named-hardware acceptance remain unfinished P2b work.
 - Decision counters restart at 1 for every session, but P2a's identity/token slice pairs them with a process-unique `SessionId` and viewer. Session submission and controller/view staleness compare token values; no identity is derived from a game ID, seed or displayed text.
 - Typed operation/domain outcomes now distinguish expected refusal, agent failure, display failure, persistence and read-only session faults; the old blanket-fault behavior is replaced.
 - P0 quick fixes replaced `RunAsync`'s silent busy/closing return with visible feedback. Busy feedback clears when its active command completes; rejected commands are not queued or submitted.
 - `RulesEngine.ExportRecording()` refuses once the engine has faulted, so `CaptureAsync` cannot export a recording from a faulted match, and the engine's recorder is private.
 
-The cause of the wide lock is real: `RulesEngine` throws if read from another thread while it changes, and the agent reads the engine inside its decision. The fix is the two-phase agent API in contract 2 (OFR-11), not a different lock primitive.
+The engine still forbids reads while it changes. The new two-phase path addresses that constraint by preparing detached input under the gate, then searching without reading the live engine. Continuous read/mutation tests exercise both directions of fairness; their functional watchdogs are not hardware performance gates.
 
 ## 3. Identity
 
@@ -60,6 +60,13 @@ Queries: current viewer snapshot, offers and spec, events after a cursor, status
 
 Phase 0 evidence for the interim close policy is in [the close-latency spike](../close-latency-spike.md): the opt-in wrapper preserves observed ownership/cleanup and suppresses late UI publication. Fast process exit can precede managed cleanup; keeping the process alive retains search CPU/resources until completion. P2a now uses the observed owner in production, with at most two owned/preparing sessions per controller and no further replacement while retired cleanup is pending. Window close retires installed and preparing sessions without joining UI continuations; late construction is also retired independently. Background cleanup joins raw work before disposing its resources. Process exit may interrupt managed cleanup; it is never reported as a successful drain. The final cancellation-first gate and real-machine MC-10 acceptance are still open.
 
+Production-loop implementation (2026-11-23): `RunMutationAsync` reserves the serialized command queue before dispatching onto a worker, so preparation/admission do not run on a caller UI thread. `AdvanceCoreAsync` prepares a viewer-scoped request and owned input under the engine gate, releases it for `DecideAsync`, then reacquires it and checks session/decision/viewer identity, revision, issued offer and engine admission. Optional trainer/attack/ability choice data is checked by engine admission. Human submission uses the same mutation owner and journal boundary directly. Revisions distinguish a thinking snapshot from the subsequent admitted state, including failures. Pure reads/captures do not wait for thinking and never advance agents or RNG.
+
+`ITwoPhaseAgent` and `IPreparedAgentDecision` are the shared engine port. Native MCTS uses its detached-fork payload; cheap adapters copy snapshots/offers and reject foreign, stale, reused or disposed handles. The session joins the worker before releasing its payload even for a noncooperative late result, and never applies a proposal after close. Heuristic, default MCTS and prior/choice MCTS recordings match the synchronous driver, including engine RNG. `OperationOutcome.Cancellation` distinguishes application shutdown, match replacement, agent budget expiry, caller read cancellation and independent agent cancellation. A cancelled read does not cancel search. No user-facing cancel-search command is introduced.
+
+The default player-query surface keeps its original read overload and adds a cancellation-token overload. Local sessions cancel their gate wait; the owner wrapper forwards that token and tracks the operation. Compatibility wrappers may cancel only their caller wait through the default interface method. A closed production session reports Closed; an otherwise cancelled read reports Cancelled/ReadCancellation without mutation. Time budgets use the prepared MCTS deadline starting at Prepare, including preparation and worker scheduling; synchronous tools retain the existing budget semantics.
+
+Controller bounded join/order and named-hardware read/close acceptance remain open (LIF-9, SES-10, SES-13); the functional tests and descriptive profile do not complete those gates.
 ## 7. Atomicity
 
 Replace "an action applies completely or not at all" with:

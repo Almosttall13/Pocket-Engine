@@ -52,9 +52,11 @@ public static class SessionOutcomeTests
         var active = held.AdvanceResultAsync();
         await entered.Task;
         var closing = held.DisposeAsync().AsTask();
-        Check.Eq(SessionState.Closing, held.State);
+        Check.True(held.State is SessionState.Closing or SessionState.Disposed, "cancellation may already have joined the worker");
         var queuedRead = held.ReadResultAsync("A");
-        release.TrySetResult(); await active; await closing;
+        release.TrySetResult(); var stopped = await active; await closing;
+        Check.Eq(SessionState.Disposed, held.State);
+        Check.Eq(CancellationReason.ApplicationShutdown, stopped.Outcome.Cancellation);
         Check.Eq(OutcomeKind.Closed, (await queuedRead).Outcome.Kind);
     }
     private static async Task Refusals()

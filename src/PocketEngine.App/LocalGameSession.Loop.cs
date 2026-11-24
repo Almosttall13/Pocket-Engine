@@ -1,0 +1,153 @@
+using PocketEngine.Actions;
+using PocketEngine.Ai;
+using PocketEngine.Ai.Mcts;
+using PocketEngine.Model;
+
+namespace PocketEngine.App;
+
+public sealed partial class LocalGameSession
+{
+    private BoundaryFailure ClosedFailure() => new(SessionResults.Failure(OutcomeKind.Closed, "session.closed", FailureDomain.None,
+        StateChange.Unchanged, TokenValidity.Invalid, false, "failure.closed") with { Cancellation = _closeReason },
+        new ObjectDisposedException(nameof(LocalGameSession)));
+
+    private async Task EnterMutationAsync()
+    {
+        using var timing = Metrics?.Measure("session.mutation_queue_wait") ?? default;
+        CancellationToken cancellation;
+        lock (_closeGate)
+        {
+            if (_closeRequested) throw ClosedFailure();
+            cancellation = _closing.Token;
+        }
+        try { await _mutations.WaitAsync(cancellation).ConfigureAwait(false); }
+        catch (OperationCanceledException) { throw ClosedFailure(); }
+    }
+
+    private async Task<T> RunMutationAsync<T>(Func<Task<T>> operation)
+    {
+        await EnterMutationAsync().ConfigureAwait(false);
+        try
+        {
+            // Reserve queue order before dispatching. Preparation/admission never run on a caller's UI thread.
+            return await Task.Run(operation).ConfigureAwait(false);
+        }
+        catch (BoundaryFailure) { throw; }
+        catch (Exception error)
+        {
+            await EnterCommandAsync(allowClosed: true).ConfigureAwait(false);
+            try { throw Classify(error, mutation: true, FailureDomain.Infrastructure); }
+            finally { _commands.Release(); }
+        }
+        finally { _mutations.Release(); }
+    }
+    internal void SetAgentForTest(string playerId, ITwoPhaseAgent agent)
+    {
+        if (_activeAiToken != null || agent.PlayerId != playerId || !_agents.ContainsKey(playerId))
+            throw new InvalidOperationException("Replace a known AI only between decisions.");
+        _agents[playerId] = agent;
+    }
+
+    private async Task<SessionProgress> AdvanceCoreAsync()
+    {
+        using var timing = Metrics?.Measure("session.advance") ?? default;
+        IPreparedAgentDecision? prepared = null;
+        ITwoPhaseAgent? agent = null;
+        DecisionToken token = default;
+        long revision = 0;
+        HashSet<string>? offers = null;
+        try
+        {
+            await EnterCommandAsync().ConfigureAwait(false);
+            try
+            {
+                RequireOperation(mutation: true);
+                _submissionAttempted = false;
+                var status = _engine.State.Status;
+                if (_waiting is { } waiting) return new(status, waiting.PlayerId);
+                if (status == GameStatus.Finished) { _state = SessionState.Completed; return new(status, null); }
+                string who = Actor();
+                var view = _engine.ViewFor(who);
+                var kind = status == GameStatus.Setup ? DecisionKind.Setup : view.PendingChoice != null ? DecisionKind.PendingChoice : DecisionKind.Action;
+                IReadOnlyList<PlayerAction> legal = kind == DecisionKind.Setup ? [] : _engine.GenerateLegalActions(who);
+                var request = new DecisionRequest(kind, view, legal);
+                token = new(SessionId, checked(++_requestId), who);
+                _revision = checked(_revision + 1);
+                if (!_agents.TryGetValue(who, out agent))
+                {
+                    OpeningPlacement? opening = kind == DecisionKind.Setup ? new(view.Player(who).Hand.Where(card => _engine.WouldAdmit(
+                        new SetupPlacementAction(who, card.InstanceId, []), out _)).ToArray(), _benchLimit) : null;
+                    _waiting = (who, new(token, request, opening));
+                    _state = SessionState.WaitingForDecision;
+                    return new(status, who);
+                }
+                _state = SessionState.Running;
+                _activeAiToken = token;
+                _aiThinking = true;
+                revision = _revision;
+                offers = legal.Select(OfferKey).ToHashSet(StringComparer.Ordinal);
+                try
+                {
+                    if (agent is MctsAgent search) search.Metrics = Metrics;
+                    using var prepareTiming = Metrics?.Measure("agent.prepare") ?? default;
+                    prepared = agent.Prepare(request, _closing.Token);
+                }
+                catch (Exception error) { throw new AgentFailure(error); }
+            }
+            catch (Exception error) { throw Classify(error, mutation: true, FailureDomain.Infrastructure); }
+            finally { _commands.Release(); }
+
+            PlayerAction? proposal;
+            try
+            {
+                using var decisionTiming = Metrics?.Measure("agent.decision") ?? default;
+                if (BeforeAgentDecisionForTest is { } before) await before().WaitAsync(_closing.Token).ConfigureAwait(false);
+                proposal = await agent!.DecideAsync(prepared!, _closing.Token).ConfigureAwait(false);
+            }
+            catch (Exception error)
+            {
+                await EnterCommandAsync(allowClosed: true).ConfigureAwait(false);
+                try { throw Classify(new AgentFailure(error), mutation: true, FailureDomain.Infrastructure); }
+                finally { _commands.Release(); }
+            }
+
+            await EnterCommandAsync(allowClosed: true).ConfigureAwait(false);
+            try
+            {
+                RequireOperation(mutation: true);
+                if (_activeAiToken != token || _revision != revision || Actor() != token.ViewerId)
+                    throw new AgentFailure(new InvalidOperationException("The agent proposal is obsolete."));
+                proposal ??= new EndTurnAction(token.ViewerId);
+                if (proposal.PlayerId != token.ViewerId || (offers!.Count > 0 && !offers.Contains(OfferKey(proposal))))
+                    throw new AgentFailure(new InvalidOperationException("The agent proposal is outside its issued offers."));
+                if (!_engine.WouldAdmit(proposal, out _))
+                    throw new AgentFailure(new InvalidOperationException("The agent proposal was refused by engine admission."));
+                // Admission remains the engine's decision; the final application checks it again.
+                _revision = checked(_revision + 1);
+                using (Metrics?.Measure("engine.apply") ?? default) ApplySubmission(proposal);
+                _state = _engine.State.Status == GameStatus.Finished ? SessionState.Completed : SessionState.Running;
+                return new(_engine.State.Status, null);
+            }
+            catch (Exception error) { throw Classify(error, mutation: true, FailureDomain.Infrastructure); }
+            finally { _commands.Release(); }
+        }
+        finally
+        {
+            // DecideAsync has joined its worker on every completion path. Never dispose a running payload.
+            try { prepared?.Dispose(); }
+            finally { _activeAiToken = null; _aiThinking = false; }
+        }
+    }
+
+    private string Actor() => _engine.State.Status == GameStatus.Setup
+        ? _players.First(id => !_engine.State.Player(id).SetupReady)
+        : _engine.State.PendingChoice?.PlayerId ?? _engine.State.ActivePlayerId!;
+
+    private static string OfferKey(PlayerAction action) => ActionJson.Serialize(action switch
+    {
+        PlayTrainerAction trainer => trainer with { Choice = null },
+        AttackAction attack => attack with { Choice = null },
+        UseAbilityAction ability => ability with { Choice = null },
+        _ => action,
+    });
+}

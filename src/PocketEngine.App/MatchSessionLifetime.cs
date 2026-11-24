@@ -33,7 +33,7 @@ internal sealed class MatchSessionLifetime
                 lock (_gate)
                 {
                     _owners.Add(owner);
-                    if (_stopped) RetireLocked(owner);
+                    if (_stopped) RetireLocked(owner, CancellationReason.ApplicationShutdown);
                 }
                 return owner;
             }
@@ -56,9 +56,9 @@ internal sealed class MatchSessionLifetime
         lock (_gate) RetireLocked(owner);
     }
 
-    private void RetireLocked(DetachedMatchSession owner)
+    private void RetireLocked(DetachedMatchSession owner, CancellationReason reason = CancellationReason.MatchReplacement)
     {
-        var cleanup = owner.Retire();
+        var cleanup = owner.Retire(reason);
         _ = cleanup.ContinueWith(_ => { lock (_gate) _owners.Remove(owner); }, CancellationToken.None,
             TaskContinuationOptions.None, TaskScheduler.Default);
     }
@@ -69,7 +69,7 @@ internal sealed class MatchSessionLifetime
         {
             if (_stopped) return;
             _stopped = true;
-            foreach (var owner in _owners.ToArray()) RetireLocked(owner);
+            foreach (var owner in _owners.ToArray()) RetireLocked(owner, CancellationReason.ApplicationShutdown);
         }
     }
 

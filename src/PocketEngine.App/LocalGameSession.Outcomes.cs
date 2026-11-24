@@ -10,7 +10,7 @@ public sealed partial class LocalGameSession
     private OperationOutcome? _readOnly;
     private Exception? _readOnlyDiagnostic;
     private bool _submissionAttempted;
-    internal void RequestRetirement() => _closeRequested = true;
+    internal void RequestRetirement(CancellationReason reason = CancellationReason.MatchReplacement) => RequestClose(reason);
     public SessionState State => _disposed ? SessionState.Disposed : _closeRequested ? SessionState.Closing : _state;
     internal Func<Task>? BeforeAgentDecisionForTest { get; set; }
     internal Action? BeforeSubmissionForTest { get; set; }
@@ -46,6 +46,8 @@ public sealed partial class LocalGameSession
                 mutation ? TokenValidity.Unknown : _waiting != null ? TokenValidity.Valid : TokenValidity.NotApplicable,
                 !mutation && original is not OutOfMemoryException, operation == FailureDomain.Persistence ? "failure.persistence"
                     : !mutation ? "failure.read" : "failure.infrastructure");
+        outcome = outcome with { Cancellation = _closeRequested ? _closeReason : outcome.Kind == OutcomeKind.TimedOut ? CancellationReason.AgentTimeBudget
+            : outcome.Kind == OutcomeKind.Cancelled ? CancellationReason.AgentCancelled : CancellationReason.None };
         if (outcome.Domain == FailureDomain.Engine || mutation && outcome.StateChange == StateChange.MayHaveChanged)
         {
             _readOnly = outcome;
@@ -69,17 +71,26 @@ public sealed partial class LocalGameSession
     }
     private void ApplySubmission(PlayerAction action)
     {
-        _submissionAttempted = true;
+        lock (_closeGate)
+        {
+            if (_closeRequested) throw ClosedFailure();
+            _submissionAttempted = true;
+        }
         JournalSubmission(action);
     }
     private static async Task<SessionResult<T>> Result<T>(Func<Task<T>> operation, Func<T, OperationOutcome> success)
     {
         try { var value = await operation().ConfigureAwait(false); return new(success(value), value); }
-        catch (BoundaryFailure error) { return new(error.Outcome) { Diagnostic = error.Original }; }
+        catch (BoundaryFailure error) { return new(error.Outcome) { Diagnostic = error.Outcome.Kind == OutcomeKind.Closed && error.Original is OperationCanceledException ? null : error.Original }; }
     }
-    public Task<SessionResult<SessionProgress>> AdvanceResultAsync() => Result(AdvanceCoreAsync, SessionResults.Progress);
+    public Task<SessionResult<SessionProgress>> AdvanceResultAsync() => Result(() => RunMutationAsync(AdvanceCoreAsync), SessionResults.Progress);
     public Task<SessionResult<SeatUpdate>> ReadResultAsync(string viewer, int cursor = 0) => Result(() => ReadCoreAsync(viewer, cursor), _ => SessionResults.Success());
-    public Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => Result(() => SubmitCoreAsync(token, action), SessionResults.Refusal);
+    public async Task<SessionResult<SeatUpdate>> ReadResultAsync(string viewer, int cursor, CancellationToken cancellation)
+    {
+        try { return await Result(() => ReadCoreAsync(viewer, cursor, cancellation), _ => SessionResults.Success()).ConfigureAwait(false); }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { return new(SessionQueries.CancelledRead()); }
+    }
+    public Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => Result(() => RunMutationAsync(() => SubmitCoreAsync(token, action)), SessionResults.Refusal);
     public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => Result(CaptureCoreAsync, _ => SessionResults.Success());
     public async Task<SessionProgress> AdvanceAsync() => SessionResults.Legacy(await AdvanceResultAsync().ConfigureAwait(false));
     public async Task<SeatUpdate> ReadSeatAsync(string viewer, int cursor = 0) => SessionResults.Legacy(await ReadResultAsync(viewer, cursor).ConfigureAwait(false));

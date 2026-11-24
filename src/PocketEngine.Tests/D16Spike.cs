@@ -91,7 +91,7 @@ internal static class D16Spike
                     cancellation.Add(new { Threads = threads, Sample = sample, ReadDuringSearchMs = readMs,
                         CancelToJoinMs = cancelToJoinMs, LiveStateUnchanged = true, RetainedTrees = cancelPrepared.Searches.Length });
                 }
-            var legacyClose = await MeasureLegacyClose();
+            var currentSession = await MeasureCurrentSession();
             object timeout;
             using (var fixture = new PreparedSearchFixture())
             {
@@ -110,7 +110,7 @@ internal static class D16Spike
                 { timeout = new { BudgetMs = 50, ElapsedMs = clock.Elapsed.TotalMilliseconds, Phase = phase, LiveStateUnchanged = fixture.Engine.Save() == before }; }
                 Assert.Equal(before, fixture.Engine.Save());
             }
-            string root = Path.Combine(World.RepoRoot(), "TestResults/d16-spike");
+            string root = Path.Combine(World.RepoRoot(), "TestResults/phase2b/d16-followup");
             Directory.CreateDirectory(root);
             File.WriteAllText(Path.Combine(root, "measurements.json"), JsonSerializer.Serialize(new
             {
@@ -119,16 +119,16 @@ internal static class D16Spike
                 CPU = OperatingSystem.IsWindows() ? Registry.GetValue(@"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString", "unknown") : null,
                 Affinity = OperatingSystem.IsWindows() ? process.ProcessorAffinity.ToInt64().ToString("X") : null,
                 Workload = "pocket-v2 Honey Gather / Mega Greninja; seeds 1122..1126; 200 iterations, 8 determinizations, rollout 40; warm-up precedes samples",
-                Normal = normal, Cancellation = cancellation, LegacySessionClose = legacyClose, Timeout = timeout
+                Normal = normal, Cancellation = cancellation, CurrentSession = currentSession, Timeout = timeout
             }, new JsonSerializerOptions { WriteIndented = true }));
-            Console.WriteLine($"D16 spike: {normal.Count} parity samples and {cancellation.Count} cancellation/read samples passed; actual legacy close and timeout measured.");
+            Console.WriteLine($"D16 spike: {normal.Count} parity samples and {cancellation.Count} cancellation/read samples passed; current production read/cancelling-close and timeout measured.");
             Console.WriteLine("Report: " + Path.Combine(root, "measurements.json"));
             return 0;
         }
         finally { if (OperatingSystem.IsWindows() && original is { } affinity) process.ProcessorAffinity = affinity; }
     }
 
-    private static async Task<object> MeasureLegacyClose()
+    private static async Task<object> MeasureCurrentSession()
     {
         var cards = TestData.Released;
         var rules = Ruleset.LoadFromFile(Path.Combine(World.RepoRoot(), "data/rulesets/pocket-v2.json"));
@@ -140,26 +140,34 @@ internal static class D16Spike
         await using var session = new LocalGameSession(rules, cards, "d16-close", 1122,
             Seat("A", "honey-gather", SeatController.Human), Seat("B", "mega-greninja-ex", SeatController.Mcts), Options(1));
         var human = new HeuristicAgent("A", cards, GameDriver.AgentRng(1122));
-        var status = GameStatus.Setup;
+        TaskCompletionSource? searched = null;
+        session.Metrics = new OperationMetrics { Observer = metric => { if (metric.Stage == "agent.mcts_iteration") searched?.TrySetResult(); } };
         for (int step = 0; step < 100; step++)
         {
-            var advance = session.AdvanceAsync();
-            while (!advance.IsCompleted && !session.IsAiThinking) await Task.Delay(1);
-            if (status == GameStatus.InProgress && session.IsAiThinking && !advance.IsCompleted)
+            searched = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var advance = session.AdvanceResultAsync();
+            await Task.WhenAny(advance, searched.Task);
+            if (searched.Task.IsCompleted && !advance.IsCompleted)
             {
                 var clock = Stopwatch.StartNew();
-                var read = session.ReadSeatAsync("A");
-                var close = session.DisposeAsync().AsTask();
-                await advance;
-                await read;
+                var read = await session.ReadResultAsync("A");
                 double readMs = clock.Elapsed.TotalMilliseconds;
-                await close;
-                return new { ReadDuringSearchMs = readMs, CloseWaitMs = clock.Elapsed.TotalMilliseconds,
-                    Description = "Actual current LocalGameSession: read and close queue behind the in-flight synchronous MCTS decision" };
+                Assert.True(read.Outcome.Succeeded);
+                if (!advance.IsCompleted)
+                {
+                    clock.Restart();
+                    await session.DisposeAsync();
+                    var stopped = await advance;
+                    Assert.True(stopped.Outcome.Kind == OutcomeKind.Closed);
+                    return new { ReadDuringSearchMs = readMs, CloseWaitMs = clock.Elapsed.TotalMilliseconds,
+                        Cancellation = stopped.Outcome.Cancellation.ToString(), Joined = !session.IsAiThinking,
+                        Description = "Production two-phase LocalGameSession: read during actual MCTS, then cancellation and worker/resource join" };
+                }
             }
-            var progress = await advance;
-            status = progress.Status;
-            if (status == GameStatus.Finished) break;
+            var outcome = await advance;
+            Assert.True(outcome.Outcome.Succeeded);
+            var progress = outcome.Value!;
+            if (progress.Status == GameStatus.Finished) break;
             if (progress.WaitingPlayerId is not { } viewer) continue;
             var update = await session.ReadSeatAsync(viewer);
             var request = update.Decision!.Request;
@@ -171,6 +179,6 @@ internal static class D16Spike
             };
             Assert.True(await session.SubmitDecisionAsync(update.Decision.Token with { ViewerId = viewer }, response) == null);
         }
-        throw new InvalidOperationException("Did not observe an in-flight legacy MCTS action");
+        throw new InvalidOperationException("Did not observe an in-flight production MCTS search");
     }
 }

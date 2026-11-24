@@ -46,7 +46,12 @@ public sealed partial class LocalGameSession : IMatchSession
 {
     private readonly RulesEngine _engine;
     private readonly EventBus _events;
-    private readonly GameDriver _driver;
+    private readonly Dictionary<string, ITwoPhaseAgent> _agents;
+    private readonly string[] _players;
+    private readonly SemaphoreSlim _mutations = new(1);
+    private readonly object _closeGate = new();
+    private CancellationReason _closeReason;
+    private DecisionToken? _activeAiToken;
     private readonly int _benchLimit;
     private readonly SeatController[] _controllers;
     private readonly MctsOptions? _searchOptions;
@@ -54,9 +59,7 @@ public sealed partial class LocalGameSession : IMatchSession
     private readonly List<Determinizer> _determinizers = new();
     private readonly SemaphoreSlim _commands = new(1);
     private readonly CancellationTokenSource _closing = new();
-    private TaskCompletionSource<(ExternalAgent, DecisionRequest)>? _requestSignal;
-    private Task? _step;
-    private (ExternalAgent Agent, LocalDecision Decision)? _waiting;
+    private (string PlayerId, LocalDecision Decision)? _waiting;
     private long _requestId;
     private long _revision = 1;
     private volatile bool _disposed;
@@ -66,13 +69,16 @@ public sealed partial class LocalGameSession : IMatchSession
     public SessionId SessionId { get; } = SessionIdentity.Create();
     public OperationMetrics? Metrics { get; set; }
 
-    private ValueTask EnterCommandAsync() => Metrics?.Enabled == true
-        ? EnterTimedCommandAsync() : new ValueTask(_commands.WaitAsync());
+    private ValueTask EnterCommandAsync(bool allowClosed = false, CancellationToken cancellation = default)
+    {
+        if (!allowClosed && _closeRequested) return ValueTask.FromException(ClosedFailure());
+        return Metrics?.Enabled == true ? EnterTimedCommandAsync(cancellation) : new ValueTask(_commands.WaitAsync(cancellation));
+    }
 
-    private async ValueTask EnterTimedCommandAsync()
+    private async ValueTask EnterTimedCommandAsync(CancellationToken cancellation)
     {
         using var timing = Metrics?.Measure("session.queue_wait") ?? default;
-        await _commands.WaitAsync().ConfigureAwait(false);
+        await _commands.WaitAsync(cancellation).ConfigureAwait(false);
     }
 
     public LocalGameSession(Ruleset ruleset, CardDatabase cards, string gameId, long seed,
@@ -95,16 +101,17 @@ public sealed partial class LocalGameSession : IMatchSession
         _searchOptions = searchOptions;
         _engine = restored ?? new RulesEngine(ruleset, cards, _events, new Rng(seed)) { RecordActions = true };
         var agentRng = GameDriver.AgentRng(seed);
-        var agents = seats.Select<LocalSeat, IAsyncAgent>(seat => seat.Controller switch
+        _players = seats.Select(seat => seat.Setup.PlayerId).ToArray();
+        _agents = new(StringComparer.Ordinal);
+        foreach (var seat in seats)
         {
-            SeatController.Human => CreateHumanAgent(seat.Setup.PlayerId),
-            SeatController.Heuristic => new ObservedAi(this, new HeuristicAgent(seat.Setup.PlayerId, cards, agentRng).AsAsync()),
-            SeatController.Mcts => ObserveSearch(CreateSearchAgent(seat.Setup.PlayerId, cards, searchOptions, restored != null)),
-            _ => throw new ArgumentOutOfRangeException(nameof(seat.Controller)),
-        }).ToArray();
+            if (seat.Controller == SeatController.Heuristic)
+                _agents.Add(seat.Setup.PlayerId, new HeuristicAgent(seat.Setup.PlayerId, cards, agentRng).AsTwoPhase());
+            else if (seat.Controller == SeatController.Mcts)
+                _agents.Add(seat.Setup.PlayerId, CreateSearchAgent(seat.Setup.PlayerId, cards, searchOptions, restored != null));
+            else if (seat.Controller != SeatController.Human) throw new ArgumentOutOfRangeException(nameof(seats));
+        }
         if (restored == null) _engine.StartGame(gameId!, seats.Select(seat => seat.Setup).ToList(), seed);
-        _driver = GameDriver.WithAsyncAgents(_engine, agents);
-        _driver.Submission = ApplySubmission;
         var origin = _engine.ExportRecording();
         _journal = new SubmissionJournal(origin);
         _journalControllers = seats.ToDictionary(seat => seat.Setup.PlayerId, seat => seat.Controller, StringComparer.Ordinal);
@@ -117,7 +124,6 @@ public sealed partial class LocalGameSession : IMatchSession
         return new MctsAgent(playerId, cards, determinizer, options);
     }
 
-    private IAsyncAgent ObserveSearch(MctsAgent agent) => new ObservedAi(this, agent.AsAsync(), () => agent.Metrics = Metrics);
 
     /// <summary>Rebuilds the recorded state and its event log before creating a fresh set of agents.</summary>
     public static LocalGameSession Restore(Ruleset ruleset, CardDatabase cards, LocalMatchFile file) =>
@@ -148,87 +154,6 @@ public sealed partial class LocalGameSession : IMatchSession
         finally { _commands.Release(); }
     }
 
-    /// <summary>Performs one AI decision or opens a human request. No-op while awaiting a response or after the game finishes.</summary>
-    private async Task<SessionProgress> AdvanceCoreAsync()
-    {
-        using var timing = Metrics?.Measure("session.advance") ?? default;
-        await EnterCommandAsync().ConfigureAwait(false);
-        try
-        {
-            RequireOperation(mutation: true);
-            GameStatus status = _engine.ViewFor(_seatIds.First()).Status;
-            if (_waiting is { } waiting) return new SessionProgress(status, waiting.Agent.PlayerId);
-            if (status == GameStatus.Finished) { _state = SessionState.Completed; return new SessionProgress(status, null); }
-
-            _submissionAttempted = false;
-            var requested = new TaskCompletionSource<(ExternalAgent, DecisionRequest)>(TaskCreationOptions.RunContinuationsAsynchronously);
-            _requestSignal = requested;
-            _revision = checked(_revision + 1);
-            _step = Task.Run(async () =>
-            {
-                _driver.Metrics = Metrics;
-                if (status == GameStatus.Setup)
-                    await _driver.SetupStepAsync(_closing.Token).ConfigureAwait(false);
-                else
-                    await _driver.StepAsync(cancellation: _closing.Token).ConfigureAwait(false);
-            });
-
-            if (await Task.WhenAny(_step, requested.Task).ConfigureAwait(false) == requested.Task)
-            {
-                var (agent, request) = await requested.Task.ConfigureAwait(false);
-                OpeningPlacement? opening = null;
-                if (request.Kind == DecisionKind.Setup)
-                {
-                    var candidates = request.View.Player(agent.PlayerId).Hand.Where(card => _engine.WouldAdmit(
-                        new SetupPlacementAction(agent.PlayerId, card.InstanceId, Array.Empty<string>()), out _)).ToArray();
-                    opening = new OpeningPlacement(candidates, _benchLimit);
-                }
-                _waiting = (agent, new LocalDecision(new(SessionId, checked(++_requestId), agent.PlayerId), request, opening));
-                _state = SessionState.WaitingForDecision;
-                return new SessionProgress(request.View.Status, agent.PlayerId);
-            }
-            await FinishStepAsync().ConfigureAwait(false);
-            _state = _engine.State.Status == GameStatus.Finished ? SessionState.Completed : SessionState.Running;
-            return new SessionProgress(_engine.ViewFor(_seatIds.First()).Status, null);
-        }
-        catch (Exception error) { throw Classify(error, mutation: true, FailureDomain.Infrastructure); }
-        finally
-        {
-            _requestSignal = null;
-            _commands.Release();
-        }
-    }
-
-    private ExternalAgent CreateHumanAgent(string playerId)
-    {
-        var agent = new ExternalAgent(playerId);
-        agent.Requested += request => _requestSignal!.SetResult((agent, request));
-        return agent;
-    }
-
-    private sealed class ObservedAi(LocalGameSession session, IAsyncAgent agent, Action? beforeDecision = null) : IAsyncAgent
-    {
-        public string PlayerId => agent.PlayerId;
-
-        public ValueTask<SetupPlacementAction> DecideSetupAsync(GameView view, CancellationToken cancellation = default) =>
-            Observe(() => agent.DecideSetupAsync(view, cancellation));
-
-        public ValueTask<SubmitChoiceAction> DecidePendingChoiceAsync(GameView view, IReadOnlyList<SubmitChoiceAction> legal,
-            CancellationToken cancellation = default) => Observe(() => agent.DecidePendingChoiceAsync(view, legal, cancellation));
-
-        public ValueTask<PlayerAction?> DecideActionAsync(GameView view, IReadOnlyList<PlayerAction> legal,
-            CancellationToken cancellation = default) => Observe(() => agent.DecideActionAsync(view, legal, cancellation));
-
-        private async ValueTask<T> Observe<T>(Func<ValueTask<T>> decide)
-        {
-            using var timing = session.Metrics?.Measure("agent.decision") ?? default;
-            session._aiThinking = true;
-            try { beforeDecision?.Invoke(); if (session.BeforeAgentDecisionForTest is { } before) await before().ConfigureAwait(false); return await decide().ConfigureAwait(false); }
-            catch (Exception error) { throw new AgentFailure(error); }
-            finally { session._aiThinking = false; }
-        }
-    }
-
     /// <summary>Returns a refusal message for an invalid response, or null once the driver has applied it.</summary>
     public async Task<string?> SubmitAsync(DecisionToken token, PlayerAction action) =>
         (await SubmitDecisionAsync(token, action).ConfigureAwait(false))?.Message;
@@ -238,9 +163,10 @@ public sealed partial class LocalGameSession : IMatchSession
     {
 
         using var timing = Metrics?.Measure("session.submit") ?? default;
-        await EnterCommandAsync().ConfigureAwait(false);
+        await EnterCommandAsync(allowClosed: true).ConfigureAwait(false);
         try
         {
+            _submissionAttempted = false;
             RequireOperation(mutation: true);
             if (_waiting is not { } waiting || waiting.Decision.Token != token)
                 return DecisionRefusal.FromMessage("session.stale", stale: true);
@@ -250,11 +176,9 @@ public sealed partial class LocalGameSession : IMatchSession
                 return refusal == null ? DecisionRefusal.FromMessage("session.refused") : new DecisionRefusal(refusal);
 
             _journalHumanRequestId = token.DecisionId;
-            if (!waiting.Agent.Respond(action))
-                throw new InvalidOperationException("The driver stopped waiting for this decision.");
             _waiting = null;
             _revision = checked(_revision + 1);
-            await FinishStepAsync().ConfigureAwait(false);
+            using (Metrics?.Measure("engine.apply") ?? default) ApplySubmission(action);
             _state = _engine.State.Status == GameStatus.Finished ? SessionState.Completed : SessionState.Running;
             return null;
         }
@@ -263,11 +187,12 @@ public sealed partial class LocalGameSession : IMatchSession
     }
 
     /// <summary>Reads a fresh view and projected events for a known seat. Pass zero on the first read.</summary>
-    private async Task<SeatUpdate> ReadCoreAsync(string playerId, int eventSequence)
+    private async Task<SeatUpdate> ReadCoreAsync(string playerId, int eventSequence, CancellationToken cancellation = default)
     {
-        await EnterCommandAsync().ConfigureAwait(false);
+        await EnterCommandAsync(cancellation: cancellation).ConfigureAwait(false);
         try
         {
+            cancellation.ThrowIfCancellationRequested();
             RequireOperation(mutation: false);
             if (!_seatIds.Contains(playerId)) throw new ArgumentException("Unknown seat.", nameof(playerId));
             if (eventSequence < 0 || eventSequence > _events.Count)
@@ -275,46 +200,50 @@ public sealed partial class LocalGameSession : IMatchSession
             GameEvent[] events;
             using (Metrics?.Measure("session.event_projection") ?? default)
                 events = _events.GetLogSince(eventSequence).Select(e => e.ProjectFor(playerId)).ToArray();
-            var decision = _waiting is { } waiting && waiting.Agent.PlayerId == playerId ? waiting.Decision : null;
+            var decision = _waiting is { } waiting && waiting.PlayerId == playerId ? waiting.Decision : null;
             GameView view;
             using (Metrics?.Measure("session.snapshot_read") ?? default) view = _engine.ViewFor(playerId);
             return new SeatUpdate(view, events, _events.Count, decision) { SessionId = SessionId, Revision = _revision };
         }
+        catch (OperationCanceledException error) when (cancellation.IsCancellationRequested)
+        { throw new BoundaryFailure(SessionQueries.CancelledRead(), error); }
         catch (Exception error) { throw Classify(error, mutation: false, FailureDomain.Infrastructure); }
         finally { _commands.Release(); }
     }
 
-    private async Task FinishStepAsync()
-    {
-        var step = _step!;
-        _step = null;
-        await step.ConfigureAwait(false);
-    }
-
     private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
+
+    internal void RequestClose(CancellationReason reason)
+    {
+        lock (_closeGate)
+        {
+            if (_closeRequested) return;
+            _closeReason = reason;
+            _closeRequested = true;
+            try { _closing.Cancel(); }
+            catch (Exception error) { try { System.Diagnostics.Trace.TraceError("Cancellation callback failed: {0}", error); } catch (Exception) { } }
+        }
+    }
 
     public async ValueTask DisposeAsync()
     {
-        _closeRequested = true;
+        RequestClose(CancellationReason.ApplicationShutdown);
         using var timing = Metrics?.Measure("session.shutdown") ?? default;
-        await EnterCommandAsync().ConfigureAwait(false);
+        // Join the serialized decision owner before releasing its engine/determinizer resources.
+        await _mutations.WaitAsync().ConfigureAwait(false);
         try
         {
-            if (_disposed) return;
-            _disposed = true;
-            _closing.Cancel();
+            await EnterCommandAsync(allowClosed: true).ConfigureAwait(false);
             try
             {
-                if (_step != null) await FinishStepAsync().ConfigureAwait(false);
-            }
-            catch (OperationCanceledException) when (_closing.IsCancellationRequested) { }
-            finally
-            {
+                if (_disposed) return;
+                _disposed = true;
                 _waiting = null;
                 foreach (var determinizer in _determinizers) determinizer.Dispose();
-                _closing.Dispose();
+                lock (_closeGate) _closing.Dispose();
             }
+            finally { _commands.Release(); }
         }
-        finally { _commands.Release(); }
+        finally { _mutations.Release(); }
     }
 }

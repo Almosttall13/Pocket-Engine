@@ -42,7 +42,7 @@ Success: a full match is playable by keyboard and mouse; the client constructs n
 | P1a | Done |
 | P1b | Done |
 | P2a | Started |
-| P2b | Not started |
+| P2b | Started |
 | P3 | Not started |
 | P4 | Not started |
 | P5 | Not started |
@@ -136,9 +136,12 @@ Allowed values: Not started, Started, Done. A `[next Pn]` requirement becomes ma
 - **Compatibility repair verified (2026-11-23):** the apparent MCTS regression was an imported fixture mismatch. An isolated build of archived pre-prior source and data at `ada60e311407651ec45cbb7cb4a09af6a9856788` matches the current implementation for all 12 games and discrete decision fingerprints. Corrected three expected rows from that historical output and strengthened the fixture with derived seeds, decision counts and SHA-256 decision fingerprints; no production search behaviour was changed. All 2,478 portable tests and 11 focused MCTS/scorer checks now pass; Release build has zero warnings/errors. Evidence: `TestResults/mcts-compatibility-fix/`; baseline provenance is recorded in `docs/simulation/simulation-baselines.md`. This clears the earlier MCTS test blocker. P2a stays Started pending hosted CI/exit review; MC-10 remains open. No commit/push/CI launch is made here.
 ### Phase 2b — Agents and lock scope (large, engine and app)
 
+- **Production-loop slice (2026-11-23):** shared `ITwoPhaseAgent`/owned prepared-decision port now serves native MCTS and snapshot-only cheap-agent adapters. The live session owns the loop; `GameDriver` remains unchanged for synchronous tools/simulation. A serialized mutation queue dispatches preparation/admission off the caller UI thread and releases the engine gate while thinking. Revalidation checks session/decision/viewer, revision, issued offer and engine admission before journaled application. Reads and captures can inspect the stable thinking state; caller read cancellation does not cancel the agent. Shutdown/replacement cancel before joining/disposal, with typed reasons; time-budget expiry is distinct. Controlled noncooperative workers remain owned until actual completion. Heuristic/default-MCTS/prior-MCTS recordings match the synchronous driver, including engine RNG. The controller retains interim retirement: bounded cancel/join UI/process integration, named-reference read/close measurements and the low-memory reference run remain subsequent P2b work. Temporary measurement/lifecycle exceptions are due December 1 or P2b exit; the 45 adoption entries/deadlines are unchanged. P2a hosted-CI/exit review remains separate.
+
 - Two-phase cancellable agents (OFR-11, OFR-12, E7) and the session-owned loop; lock scope per SES-8 and SES-9.
 - Bounded reads and fairness (SES-10, SES-11); cancellation reasons (SES-12); close-during-MCTS bounded without relying on the interim policy (SES-13, LIF-9).
 - Codex retains the P0 low-memory reference fixture: its default-search End turn wait measured 18.86 s, beyond the normal ten-second watchdog. Verify cancellation/read/input responsiveness on that hardware and distinguish functional watchdog policy from performance acceptance; the diagnostic pass does not count as a normal-suite timing pass. See the P0 exit report.
+- **Slice verification (2026-11-23):** all 2,496 portable tests and 42 focused checks pass; Release solution/native-test builds have zero warnings/errors; complete Windows workflows pass. The updated D16 follow-up passes ten normal parity and ten cancellation/read samples; one production-session observation measured a 0.0343 ms read during actual MCTS and 14.0264 ms cancellation-to-join on the two-CPU development reference. These are reports, not gate acceptance. Evidence: `TestResults/phase2b/`. This slice remains uncommitted; P2b is Started with LIF-9/SES-10/SES-13 unfinished and the adoption baseline unchanged.
 - **Exit:** reads during a slow agent are bounded; no starvation either way; close within the measured bound with a cancelling agent.
 - **Runs in parallel with Phases 3 and 4.** It blocks no earlier phase. It must land before the release checklist is run, and the interim policy covers shutdown until then.
 - **Coverage required at exit:** LIF-9, OFR-11, OFR-12, SES-8, SES-9, SES-10, SES-11, SES-12, SES-13

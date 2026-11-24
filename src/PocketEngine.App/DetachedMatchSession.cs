@@ -22,6 +22,8 @@ internal sealed class DetachedMatchSession(IMatchSession inner, Action<Exception
     public Task<LocalMatchFile> CaptureAsync() => Run(s => s.CaptureAsync());
     public Task<SessionResult<SessionProgress>> AdvanceResultAsync() => Typed(s => s.AdvanceResultAsync());
     public Task<SessionResult<SeatUpdate>> ReadResultAsync(string viewer, int cursor = 0) => Typed(s => s.ReadResultAsync(viewer, cursor));
+    public Task<SessionResult<SeatUpdate>> ReadResultAsync(string viewer, int cursor, CancellationToken cancellation) =>
+        Typed(s => s.ReadResultAsync(viewer, cursor, cancellation));
     public Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => Typed(s => s.SubmitResultAsync(token, action));
     public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => Typed(s => s.CaptureResultAsync());
     public Task<SessionResult<DiagnosticJournal>> CaptureDiagnosticResultAsync() => Typed(s => s is ISessionDiagnostics diagnostics
@@ -64,15 +66,15 @@ internal sealed class DetachedMatchSession(IMatchSession inner, Action<Exception
         catch (Exception error) { Report(error); throw; }
     }
 
-    public async ValueTask DisposeAsync() => await Retire().ConfigureAwait(false);
+    public async ValueTask DisposeAsync() => await Retire(CancellationReason.ApplicationShutdown).ConfigureAwait(false);
 
-    internal Task<DetachedCleanupResult> Retire()
+    internal Task<DetachedCleanupResult> Retire(CancellationReason reason = CancellationReason.MatchReplacement)
     {
         lock (_gate)
         {
             if (Cleanup != null) return Cleanup;
             IMatchSession? owned = _inner;
-            if (owned is LocalGameSession local) local.RequestRetirement();
+            if (owned is LocalGameSession local) local.RequestRetirement(reason);
             _inner = null; // no new submissions or reads; the cleanup worker alone owns the retired session
             Task[] active = _active.ToArray();
             _active.Clear();
