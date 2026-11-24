@@ -11,23 +11,7 @@
         "effects": [
           {
             "type": "ArrangeDeckTop",
-            "target": {
-              "query": {
-                "entity": "pokemon",
-                "zone": {
-                  "location": [
-                    "active",
-                    "bench"
-                  ]
-                },
-                "owner": "opponent"
-              },
-              "selection": {
-                "cardinality": {
-                  "mode": "all"
-                }
-              }
-            },
+            "target": "allOpponent",
             "per": {
               "subject": "player",
               "count": "boardSize",

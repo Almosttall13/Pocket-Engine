@@ -1684,6 +1684,11 @@
       "reviewed": "2026-11-21",
       "by": "Codex"
     },
+    "A3-148": {
+      "hash": "a57487f0b166b737",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
     "A3-149": {
       "hash": "8eb3cd808cfe2d36",
       "reviewed": "2026-11-21",
@@ -2149,6 +2154,11 @@
       "reviewed": "2026-11-21",
       "by": "Codex"
     },
+    "A4-161": {
+      "hash": "62660d0895e604b7",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
     "A4B-308": {
       "hash": "eb0bfbca9a707c99",
       "reviewed": "2026-11-23",
@@ -2433,11 +2443,41 @@
       "reviewed": "2026-11-21",
       "by": "Codex"
     },
+    "A4a-071": {
+      "hash": "d34c78e96ac58d60",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
+    "B1-025": {
+      "hash": "6956e0f7dd6ca9ed",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
+    "B1-026": {
+      "hash": "b4a7b7ebcb6ded01",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
+    "B1-027": {
+      "hash": "8309c25fea65025a",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
     "B1-109": {
       "hash": "b94e637ba18641ea",
       "reviewed": "2026-10-27",
       "by": "baseline",
       "note": "released before the ledger existed"
+    },
+    "B1-124": {
+      "hash": "1794e8a8f663e720",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
+    "B1-150": {
+      "hash": "24d7f9df50f3598a",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
     },
     "B1-213": {
       "hash": "d758738b0e81e5ea",
@@ -2519,6 +2559,16 @@
       "reviewed": "2026-11-14",
       "by": "Codex"
     },
+    "B1a-051": {
+      "hash": "13ddf9ef7cb25dea",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
+    "B1a-052": {
+      "hash": "c57317f641223ba8",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
     "B1a-055": {
       "hash": "675125cfeb98d939",
       "reviewed": "2026-11-02",
@@ -2542,6 +2592,16 @@
     "B1a-069": {
       "hash": "4400d7e8ffb05ca9",
       "reviewed": "2026-11-17",
+      "by": "Codex"
+    },
+    "B2-001": {
+      "hash": "bf18e16cd9c2409a",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
+    "B2-002": {
+      "hash": "1f2f8c1fa60a84e1",
+      "reviewed": "2026-11-24",
       "by": "Codex"
     },
     "B2-029": {
@@ -2664,6 +2724,11 @@
       "by": "baseline",
       "note": "released before the ledger existed"
     },
+    "B2a-086": {
+      "hash": "fdc9720abc78687e",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
     "B2a-090": {
       "hash": "433a12ab6d16d457",
       "reviewed": "2026-11-21",
@@ -2731,6 +2796,11 @@
       "reviewed": "2026-11-21",
       "by": "Codex"
     },
+    "B3-151": {
+      "hash": "cbd4879851d12f41",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
     "B3-152": {
       "hash": "43bf99b4ff3f7a67",
       "reviewed": "2026-11-21",
@@ -2746,6 +2816,11 @@
       "hash": "7c975f12e34e5a0d",
       "reviewed": "2026-11-02",
       "by": "DJP"
+    },
+    "B3-155": {
+      "hash": "7ba745998f613d2c",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
     },
     "B3A-074": {
       "hash": "d6e8dedb09aec7f0",
@@ -3153,6 +3228,16 @@
       "reviewed": "2026-11-17",
       "by": "Codex"
     },
+    "B4-032": {
+      "hash": "4e4d7632d47b2a57",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
+    "B4-033": {
+      "hash": "0ccc22fbc3797d51",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
     "B4-074": {
       "hash": "e895885c03a2dacf",
       "reviewed": "2026-11-02",
@@ -3236,6 +3321,11 @@
       "reviewed": "2026-11-23",
       "by": "ClonePrints",
       "note": "identical to B2-145"
+    },
+    "B4B-199": {
+      "hash": "4d503aa6ce60756e",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
     },
     "B4B-200": {
       "hash": "f13917fcbb556328",
@@ -3405,6 +3495,11 @@
       "by": "ClonePrints",
       "note": "identical to B4-154"
     },
+    "B4B-230": {
+      "hash": "16edd0d73b973839",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
+    },
     "B4B-231": {
       "hash": "f666eabe501a194c",
       "reviewed": "2026-11-23",
@@ -3446,6 +3541,11 @@
       "reviewed": "2026-11-23",
       "by": "ClonePrints",
       "note": "identical to B2-145"
+    },
+    "B4B-365": {
+      "hash": "93ef5130b4c30b39",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
     },
     "B4B-366": {
       "hash": "b179866659381596",
@@ -3614,6 +3714,11 @@
       "reviewed": "2026-11-23",
       "by": "ClonePrints",
       "note": "identical to B4-154"
+    },
+    "B4B-396": {
+      "hash": "0f8523222a5197b6",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
     },
     "B4B-397": {
       "hash": "06b57812c07312b5",
@@ -4353,6 +4458,11 @@
       "reviewed": "2026-11-23",
       "by": "ClonePrints",
       "note": "identical to P-A-004"
+    },
+    "P-A-095": {
+      "hash": "0394f26fc071b711",
+      "reviewed": "2026-11-24",
+      "by": "Codex"
     },
     "P-C-001": {
       "hash": "1759ee2e9b39b089",

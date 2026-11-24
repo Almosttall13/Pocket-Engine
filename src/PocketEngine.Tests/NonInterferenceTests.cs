@@ -23,6 +23,7 @@ public static class NonInterferenceTests
     private static readonly Dictionary<string, string> Intended = new()
     {
         ["event seen by the actor: HandRevealed"] = "the point of Hand Scope / Psy Report: the acting player is shown the opponent's hand",
+        ["Absol public hand reveal"] = "B1-150 Ominous Claw on heads explicitly reveals the opponent's hand, then discards a Supporter. Only this exact attack with a CardsRevealed event for the opposing hand in BOTH twins permits the revealed cards and resulting choice to differ; CardsRevealed from other actions is still checked",
         ["event seen by the actor: DeckRevealed"] = "the point of Looker: both players are shown which Supporters are in the opponent's deck",
         ["event seen by the actor: TargetsSelected"] = "Alolan Meowth's Meddle: the random Tool card taken from the opponent's hand is discarded face up, so which card it was (or that there was none) is shown to the actor. The view after the action is not excused separately: an explained event skips that check, so the discard pile shown is covered by this entry too. NOTE: keyed by event type, so this also hides a leak through any other TargetsSelected event - the 150-game sweep is where to look for one",
         ["event seen by the actor: CardsShuffledIntoDeck"] = "Prank Spinner (and Krookodile, Amoonguss): a card chosen at random from the opponent's hand is REVEALED to the other player as it is shuffled into its owner's deck - which card it was is shown to the actor by the card's own text",
@@ -58,7 +59,8 @@ public static class NonInterferenceTests
 
     /// <summary>
     /// The opponent's hand cards the ACTOR was legitimately shown: while the actor's open choice is made ENTIRELY of cards in the opponent's hand, and a HandRevealed to this actor has fired since the
-    /// turn began ("Look at your opponent's hand and put any number of Basic Pokemon you find there onto their Bench", Team Rocket's Boss), those cards are public to the actor and are left where they are
+    /// turn began ("Look at your opponent's hand and put any number of Basic Pokemon you find there onto their Bench", Team Rocket's Boss), or a public CardsRevealed explicitly named every offered card
+    /// (Absol), those cards are public to the actor and are left where they are
     /// when the opponent's hand is dealt out again. Nothing else is exempt: a choice that offers any other card is still compared in full.
     /// </summary>
     private static HashSet<string> ShownByReveal(RulesEngine engine, EventBus bus, string actor, string foe)
@@ -75,8 +77,15 @@ public static class NonInterferenceTests
         }
         var log = bus.GetLog().ToList();
         int turn = Math.Max(0, log.FindLastIndex(e => e.Type == "TurnStarted"));
-        return log.Skip(turn).Any(e => e.Type == "HandRevealed" && (string?)e.Payload["playerId"] == foe && (string?)e.Payload["viewerId"] == actor) ? offered : none;
+        bool privateReveal = log.Skip(turn).Any(e => e.Type == "HandRevealed" && (string?)e.Payload["playerId"] == foe && (string?)e.Payload["viewerId"] == actor);
+        bool publicReveal = log.Skip(turn).Any(e => e.Data is CardsRevealed r && r.PlayerId == foe
+            && r.Cards is IEnumerable<Dictionary<string, string>> cards && offered.IsSubsetOf(cards.Select(c => c["instanceId"])));
+        return privateReveal || publicReveal ? offered : none;
     }
+
+    private static bool IsAbsolReveal(PlayerAction action, string? attackerKey, IEnumerable<GameEvent> events, string handOwner) =>
+        attackerKey == "B1:B1-150" && action is AttackAction { AttackId: "ominous-claw" }
+        && events.Any(e => e.Data is CardsRevealed r && r.PlayerId == handOwner);
 
     /// <summary>
     /// Morty ("look at the top cards of your opponent's deck and put them back in any order"): while the actor's open `order` choice offers ONLY cards from the opponent's deck, the actor is looking at
@@ -187,6 +196,7 @@ public static class NonInterferenceTests
         {
             var actor = engine.State.PendingChoice?.PlayerId ?? engine.State.ActivePlayerId!;
             var foe = Other(actor);
+            string? attackerKey = engine.State.Player(actor).Active?.DefinitionKey;
             var view = engine.ViewFor(actor);
             PlayerAction action = engine.State.PendingChoice != null ? agents[actor].DecidePendingChoice(view) : agents[actor].DecideAction(view) ?? new EndTurnAction(actor);
 
@@ -222,10 +232,16 @@ public static class NonInterferenceTests
                 bool explainedActor = OpponentDeckLookedAt(engine.State, actor, foe).Count > 0, explainedFoe = false, lookedAtDeck = false; // Morty: the order choice just opened offers the opponent's top cards to the actor
                 if (t3 != null)
                 {
+                    bool publicHandReveal = IsAbsolReveal(action, attackerKey, real.Events, foe) && IsAbsolReveal(action, attackerKey, t3.Events, foe);
                     var ea = Canon(Lines(real.Events)); var eb = Canon(Lines(t3.Events));
                     for (int i = 0; i < Math.Max(ea.Count, eb.Count); i++)
-                        if ((i < ea.Count ? ea[i] : "") != (i < eb.Count ? eb[i] : "")) { var what = "event seen by the actor: " + (i < ea.Count ? ea[i] : eb[i]).Split(' ')[0]; explainedActor = Intended.ContainsKey(what); Differ(what, $"step {step}: {desc}"); break; }
-                    if (!explainedActor && (real.Events.Any(e => e.Type == "CardsDiscarded") ? CanonShowNoDiscards(real.ResultingState) != CanonShowNoDiscards(t3.ResultingState) : CanonShow(real.ResultingState) != CanonShow(t3.ResultingState))) Differ("view of the actor after the action", $"step {step}: {desc}{(Environment.GetEnvironmentVariable("POCKET_NI_VERBOSE") != null ? "\n  pending " + (engine.State.PendingChoice?.Prompt ?? "-") + " | events " + string.Join(",", real.Events.Select(e => e.Type)) + "\n  real " + CanonShow(real.ResultingState) + "\n  twin " + CanonShow(t3.ResultingState) : "")}");
+                        if ((i < ea.Count ? ea[i] : "") != (i < eb.Count ? eb[i] : ""))
+                        {
+                            var what = "event seen by the actor: " + (i < ea.Count ? ea[i] : eb[i]).Split(' ')[0];
+                            if (publicHandReveal && what == "event seen by the actor: CardsRevealed") what = "Absol public hand reveal";
+                            explainedActor = Intended.ContainsKey(what); Differ(what, $"step {step}: {desc}"); break;
+                        }
+                    if (!explainedActor && !publicHandReveal && (real.Events.Any(e => e.Type == "CardsDiscarded") ? CanonShowNoDiscards(real.ResultingState) != CanonShowNoDiscards(t3.ResultingState) : CanonShow(real.ResultingState) != CanonShow(t3.ResultingState))) Differ("view of the actor after the action", $"step {step}: {desc}{(Environment.GetEnvironmentVariable("POCKET_NI_VERBOSE") != null ? "\n  pending " + (engine.State.PendingChoice?.Prompt ?? "-") + " | events " + string.Join(",", real.Events.Select(e => e.Type)) + "\n  real " + CanonShow(real.ResultingState) + "\n  twin " + CanonShow(t3.ResultingState) : "")}");
                 }
                 if (t4 != null)
                 {
@@ -243,6 +259,19 @@ public static class NonInterferenceTests
 
     public static IEnumerable<(string, Action)> All()
     {
+        yield return ("Hidden information: Absol's public reveal allowance requires its exact attack and the opposing hand's public event", () =>
+        {
+            var bus = new EventBus();
+            bus.Emit(CardsRevealed.Of("B", new List<Dictionary<string, string>>()));
+            var action = new AttackAction("A", "ominous-claw");
+            Check.True(IsAbsolReveal(action, "B1:B1-150", bus.GetLog(), "B"));
+            Check.False(IsAbsolReveal(action, "A3:A3-112", bus.GetLog(), "B"));
+            Check.False(IsAbsolReveal(new AttackAction("A", "unseen-claw"), "B1:B1-150", bus.GetLog(), "B"));
+            Check.False(IsAbsolReveal(action, "B1:B1-150", bus.GetLog(), "A"));
+            Check.False(IsAbsolReveal(action, "B1:B1-150", Array.Empty<GameEvent>(), "B"));
+            Check.False(Intended.ContainsKey("event seen by the actor: CardsRevealed"), "other public-reveal events receive no blanket exemption");
+        });
+
         yield return ("Hidden information: with the opponent's hand and deck dealt out differently, what a player sees, is offered and is told stays the same - at every decision of seeded real games", () =>
         {
             int games = int.TryParse(Environment.GetEnvironmentVariable("POCKET_NI_GAMES"), out var g) ? g : 10;
