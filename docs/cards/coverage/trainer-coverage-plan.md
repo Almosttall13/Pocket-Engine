@@ -292,8 +292,8 @@ Every one of these is a real card a player can hold; a deck list that names `a4b
 | 2 Probes | **done 2026-11-14; STOPPED at the pare-down trigger** (section 12): owner to approve the build list |
 | 3 Build the gaps | not started |
 | 4 Encode in waves | not started (Copycat first) |
-| 5 Reprints | not started |
-| 6 Close | not started |
+| 5 Reprints | **done 2026-11-23** (PR #17; 120 prints, `ReviewCards clone-prints`) |
+| 6 Close | **run 2026-11-24; exit criterion 7 NOT met** (section 13) |
 
 ---
 
@@ -410,3 +410,25 @@ If Tiers A, B and C are all built, **93 of 95** names are encodable (D and E exc
 | D7 | F2: refuse unknown members in predicates at load. | Yes, with an audit of shipped cards first. |
 
 **Not changed by this phase:** no engine code, no card file, goldens untouched. `TrainerProbeTests.cs` is the only change (patch attached).
+
+---
+
+## 13. Phase 6 results (2026-11-24)
+
+Run on `main` after PR #18 (all promotions merged).
+
+| Check | Result |
+|---|---|
+| `tools/ci.sh` (build, 2,565 tests, 1,000-game sweep, desugared data current) | pass |
+| Nightly-style sweep (`POCKET_SMOKE_GAMES=5000`, seed 207810000) | pass |
+| `POCKET_NI_GAMES=150 POCKET_NI_STRIDE=1` (non-interference tests) | pass |
+| Golden `event-log.txt` | `168bccb5...`, unchanged |
+| Golden `refusal-log.txt` | `37a4468c...`, unchanged |
+| Windows CI | not run from this environment (GitHub Actions job `windows-latest`; check the PR) |
+
+**Trainer coverage (survey, pinned 3,377-print dataset): 291 of 305 Trainer prints have a card file; 14 are unencoded.** Exit criterion 7 ("0 unencoded") is therefore not met. The 14 prints, 6 names, are the T2 cards that were never encoded: Irida (A2A-072, A4B-330, A4B-331), Silver (A4-158, A4B-336, A4B-337), Protective Poncho (B2-147, B4B-209, B4B-375), Skyla (B4-152, B4B-221, B4B-387), Dark Pendant (A4-154) and Team Rocket's Researcher (B4A-069). They need a probe and a register or backlog row each (criterion 1).
+
+**Found while closing.** PR #16 (Thieving Machine) was opened against `g3-weakness`, which had already been merged, so the engine change and card never reached `main`. Re-applied as PR #19. Until it merges, B4A-067 counts as unencoded on `main` (15 prints).
+
+The survey now prints this Trainer coverage section (`tools/survey/survey.py`), and its two closed gaps (a choice after a coin flip; Weakness / effect bypass) are marked DONE.
+
