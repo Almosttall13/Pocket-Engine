@@ -56,8 +56,8 @@ public static class CardBehaviorTests
         if (byName.Count == 0) throw new InvalidOperationException($"\"{cardRef}\" is neither the name nor the id of a promoted card");
         return byName[0].Key;
     }
-    /// <summary>Every promoted set, newest last: the C1 decks, the Round 3 batches and the Round 4 Trainers.</summary>
-    private static IEnumerable<(string Key, string Name, bool Trainer)> Promoted => C1PromotedCardTests.Cards.Concat(Round3PromotedCardTests.Cards).Concat(Round4PromotedCardTests.Cards);
+    /// <summary>Every promoted set, newest last, including the remaining Round 5 mechanic prints.</summary>
+    private static IEnumerable<(string Key, string Name, bool Trainer)> Promoted => C1PromotedCardTests.Cards.Concat(Round3PromotedCardTests.Cards).Concat(Round4PromotedCardTests.Cards).Concat(Round5PromotedCardTests.Cards);
     /// <summary>Energy that pays for `attack` of `mon` exactly: its own types, and Grass for each Colorless.</summary>
     private static string[] Pay(string mon, string attack) => TestData.All.Get(KeyOf(mon)).Pokemon!.Attacks.First(a => a.Id == attack).Cost.Select(t => t == "colorless" ? "grass" : t).ToArray();
     /// <summary>`tool` (a real card) attached to the Active Pokemon of the duel, as if it had been played.</summary>
@@ -2006,6 +2006,47 @@ public static class CardBehaviorTests
         Elsewhere("P-C-012", "box-of-surprises", "P-C-012 Delibird, Box of Surprises, heads: 70 damage to the opponent's Active");
         Elsewhere("P-C-013", "draconic-meteor", "Review P-C-013 Mega Dragonite ex: Draconic Meteor deals 250 to exactly one opposing Pokemon");
 
+        // ---- Remaining review queue - Round 5. Each link plays this exact print.
+        Elsewhere("A3-148", "play", "Acerola: 40 of the chosen Pokemon's damage moves");
+        Elsewhere("A4-161", "play", "Hiker: one [F] Pokemon for each card");
+        Elsewhere("A4a-071", "play", "Morty: the player counts THEIR [P] Pokemon");
+        Row("B1-025", "beat", "one Grass Energy pays for 20 damage", () =>
+        {
+            var d = new Duel("B1-025", new[] { "grass" }).Attack("beat");
+            Assert.Equal(20, d.Foe.Damage); Assert.Equal(0, d.Me.Damage);
+        });
+        Row("B1-026", "hammer-in", "two Grass Energy pay for 50 damage", () =>
+        {
+            var d = new Duel("B1-026", new[] { "grass", "grass" }).Attack("hammer-in");
+            Assert.Equal(50, d.Foe.Damage); Assert.Equal(0, d.Me.Damage);
+        });
+        Row("B1-027", "drum-rush", "three Grass and any fourth Energy pay for 120 damage", () =>
+        {
+            var d = new Duel("B1-027", new[] { "grass", "grass", "grass", "water" }).Attack("drum-rush");
+            Assert.Equal(120, d.Foe.Damage); Assert.Equal(0, d.Me.Damage);
+        });
+        Elsewhere("B1-027", "captivating-rhythm", "Rillaboom: the ability flips a coin, then on heads asks");
+        Elsewhere("B1-124", "quick-straight", "Hitmonchan ex: Quick Straight deals its printed 50 with no Weakness bonus");
+        Elsewhere("B1-150", "ominous-claw", "Absol: heads reveals the opponent's hand to both players");
+        Elsewhere("B1a-051", "metal-defender", "Steelix: after Metal Defender the opponent's Fire attack");
+        Elsewhere("B1a-052", "adamantine-rolling", "Mega Steelix ex: Adamantine Rolling makes the next Fire attack");
+        Row("B2-001", "punch", "any Energy pays for 10 damage", () =>
+        {
+            var d = new Duel("B2-001", new[] { "water" }).Attack("punch");
+            Assert.Equal(10, d.Foe.Damage); Assert.Equal(0, d.Me.Damage);
+        });
+        Elsewhere("B2-002", "swift", "Ledian: Swift is 40 against a Pokemon weak to Grass");
+        Elsewhere("B2a-086", "play", "B2a:B2a-086 Electric Generator: heads with several");
+        Elsewhere("B3-151", "play", "Cheren: a Watchog hit by Striker ex takes 50");
+        Elsewhere("B3-155", "play", "B3:B3-155 Bounded Field: doubles the attacker's other bonuses");
+        Elsewhere("B4-032", "swift", "Ledian / Staryu / Starmie: the defender's -20 reduction");
+        Elsewhere("B4-033", "swift", "Ledian / Staryu / Starmie: the defender's -20 reduction");
+        Elsewhere("B4B-199", "play", "B4B:B4B-199 Electric Generator: heads with several");
+        Elsewhere("B4B-230", "play", "B4B:B4B-230 Bounded Field: doubles the attacker's other bonuses");
+        Elsewhere("B4B-365", "play", "B4B:B4B-365 Electric Generator: heads with several");
+        Elsewhere("B4B-396", "play", "B4B:B4B-396 Bounded Field: doubles the attacker's other bonuses");
+        Elsewhere("P-A-095", "luring-glow", "Chinchou: heads with several Benched Pokemon asks AFTER the flip");
+
         // ---- Trainer Coverage - Round 4, step 4-0
         Row("Copycat", "play", "your hand (not Copycat itself) is shuffled into your deck, then you draw one card per card in the opponent's hand; the opponent's hand is untouched", () =>
         {
@@ -2057,7 +2098,7 @@ public static class CardBehaviorTests
             Check.Throws<InvalidOperationException>(() => KeyOf("No Such Card"));
         });
 
-        Test("card behavior: every attack, ability and Trainer of the promoted sets (C1 and Round 3) has exactly one entry - a row, or the dedicated test that covers it", () =>
+        Test("card behavior: every attack, ability and Trainer of the promoted sets has exactly one entry - a row, or the dedicated test that covers it", () =>
         {
             var names = RegisteredNames;
             foreach (var (key, name, _) in Promoted)
