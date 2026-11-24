@@ -11,6 +11,8 @@ using ReviewCards;
 //                                          move reviewed cards out of review-needed/ into their set's folder and record the review in the ledger
 //   accept  ID... --by NAME [--waive CHECK=WHY]...
 //                                          record a new review of a released card that was edited on purpose
+//   clone-prints --dataset FILE [--dry-run]  Phase 5 (decision D1a): for every Trainer print in the dataset that has no card file but is word-for-word the same card as one that has, write a file for the print
+//                                          (copy of the original with its own id and set; next to the original: released originals get a ledger note "identical to <id>", review-needed originals stay in review-needed/)
 //   baseline [--by NAME]                   one-off: record every released card that has no ledger entry as reviewed by "baseline"
 var repo = Repo.Find(AppContext.BaseDirectory);
 var rest = args.Skip(1).ToList();
@@ -24,6 +26,7 @@ switch (args.FirstOrDefault())
     case "check": return Commands.Check(repo);
     case "promote": { var by = Opt("--by"); var waive = Opts("--waive"); var untested = Opt("--untested"); return Commands.Promote(repo, rest, by, waive, untested); }
     case "accept": { var by = Opt("--by"); var waive = Opts("--waive"); return Commands.Accept(repo, rest, by, waive); }
+    case "clone-prints": { var ds = Opt("--dataset"); bool dry = rest.Remove("--dry-run"); return Commands.ClonePrints(repo, ds, dry); }
     case "baseline": return Commands.Baseline(repo, Opt("--by") ?? "baseline");
     default: Console.Error.WriteLine("usage: ReviewCards fetch|sheet|check|promote|accept|baseline (see the comment at the top of tools/ReviewCards/Program.cs)"); return 2;
 }

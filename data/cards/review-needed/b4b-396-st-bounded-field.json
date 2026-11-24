@@ -1,0 +1,32 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-396",
+      "name": "Bounded Field",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [
+          {
+            "type": "WeaknessMultiplier",
+            "amount": 2,
+            "binding": "global",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "isMega",
+                "negate": true
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "When applying the opponent's Active Pokémon's Weakness to damage from attacks used by Pokémon in play (both yours and your opponent's) that aren't Mega Evolution Pokémon ex, apply Weakness as ×2.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

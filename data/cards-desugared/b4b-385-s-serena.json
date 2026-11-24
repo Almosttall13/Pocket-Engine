@@ -1,0 +1,28 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-385",
+      "name": "Serena",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "filter": {
+              "isMega": "true"
+            },
+            "count": 1,
+            "destination": "hand"
+          }
+        ],
+        "text": {
+          "en": "Put a random Mega Evolution Pokémon ex from your deck into your hand.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-374",
+      "name": "Future Booster Energy Capsule",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "outgoing",
+            "binding": "instance",
+            "target": "self",
+            "amount": 20,
+            "duration": "permanent",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "tag",
+                "value": "future"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Attacks used by the Future Pokémon this card is attached to do +20 damage to your opponent's Active Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

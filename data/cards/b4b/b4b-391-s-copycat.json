@@ -1,0 +1,32 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-391",
+      "name": "Copycat",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "ShuffleHandIntoDeck",
+            "target": "self"
+          },
+          {
+            "type": "Draw",
+            "target": "self",
+            "per": {
+              "subject": "opponent",
+              "count": "handSize"
+            }
+          }
+        ],
+        "text": {
+          "en": "Shuffle your hand into your deck. Draw a card for each card in your opponent's hand.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

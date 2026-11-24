@@ -1,0 +1,53 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-390",
+      "name": "Wally",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "AttachEnergy",
+            "energyType": "colorless",
+            "amount": 1,
+            "source": "energyZone",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "stage",
+                    "value": "stage2"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "prompt": "Choose 1 of your Stage 2 Pokémon"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Take a [C] Energy from your Energy Zone and attach it to 1 of your Stage 2 Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

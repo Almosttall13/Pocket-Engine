@@ -1,0 +1,60 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-212",
+      "name": "Iris",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Reaction",
+            "on": "knockedOutOpponent",
+            "duration": "thisTurn",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": [
+                      "Haxorus"
+                    ]
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            },
+            "condition": [
+              {
+                "subject": "event",
+                "check": "eventSourceZone",
+                "value": "active"
+              }
+            ],
+            "then": [
+              {
+                "type": "KnockoutPoints",
+                "amount": 1
+              }
+            ]
+          }
+        ],
+        "text": "During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Haxorus, you get 1 more point."
+      }
+    }
+  ]
+}

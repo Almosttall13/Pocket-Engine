@@ -1,0 +1,30 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-206",
+      "name": "Small Balloon",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "tool",
+        "effects": [
+          {
+            "type": "CostModifier",
+            "costType": "retreat",
+            "amount": -1,
+            "binding": "instance",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "stage",
+                "value": "basic"
+              }
+            ]
+          }
+        ],
+        "text": "The Retreat Cost of the Basic Pokémon this card is attached to is 1 less."
+      }
+    }
+  ]
+}

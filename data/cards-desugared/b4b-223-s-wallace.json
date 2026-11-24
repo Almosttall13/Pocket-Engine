@@ -1,0 +1,55 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-223",
+      "name": "Wallace",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "EvolveFromDeck",
+            "filter": {
+              "type": "water"
+            },
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "type",
+                    "value": "water"
+                  },
+                  {
+                    "check": "hpAtMost",
+                    "value": "50"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true,
+                "prompt": "Choose 1 of your Water Pokémon with a maximum HP of 50 or less"
+              }
+            }
+          }
+        ],
+        "text": "Choose 1 of your [W] Pokémon in play with a maximum HP of 50 or less. Put a random [W] Pokémon from your deck that evolves from that Pokémon onto that Pokémon to evolve it."
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-226",
+      "name": "Lisia",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "filter": {
+              "cardType": "pokemon",
+              "stage": "basic",
+              "hpAtMost": "50"
+            },
+            "count": 2,
+            "destination": "hand"
+          }
+        ],
+        "text": {
+          "en": "Put 2 random Basic Pokémon with 50 HP or less from your deck into your hand.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

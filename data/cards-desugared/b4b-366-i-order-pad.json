@@ -1,0 +1,34 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-366",
+      "name": "Order Pad",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "FlipCoins",
+            "target": {
+              "type": "self"
+            },
+            "coins": 1,
+            "onHeads": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "item"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ]
+          }
+        ],
+        "text": "Flip a coin. If heads, put a random Item card from your deck into your hand."
+      }
+    }
+  ]
+}

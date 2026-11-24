@@ -1,0 +1,33 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-402",
+      "name": "Peculiar Plaza",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [
+          {
+            "type": "CostModifier",
+            "costType": "retreat",
+            "amount": -2,
+            "binding": "global",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "type",
+                "value": "psychic"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "The Retreat Cost of each Psychic Pokémon in play (both yours and your opponent's) is 2 less.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

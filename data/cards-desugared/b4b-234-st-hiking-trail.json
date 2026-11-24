@@ -1,0 +1,37 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-234",
+      "name": "Hiking Trail",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "At the end of each player's turn, that player draws cards until they have 3 cards in their hand.",
+          "es": ""
+        },
+        "endOfTurn": [
+          {
+            "type": "Draw",
+            "target": {
+              "type": "self"
+            },
+            "amount": {
+              "op": "difference",
+              "args": [
+                3,
+                {
+                  "subject": "player",
+                  "count": "handSize"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

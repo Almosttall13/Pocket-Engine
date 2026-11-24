@@ -1,0 +1,50 @@
+{
+  "setId": "A4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4B-332",
+      "name": "Lyra",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Switch",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "damage",
+                    "operator": ">",
+                    "value": 0
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true,
+                "prompt": "Your Active Pokémon that has damage on it"
+              }
+            },
+            "destination": "bench",
+            "chooser": "controller"
+          }
+        ],
+        "text": "Switch your Active Pokémon that has damage on it with 1 of your Benched Pokémon."
+      }
+    }
+  ]
+}

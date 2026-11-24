@@ -1,0 +1,34 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-233",
+      "name": "Rainbow Cave",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "Once during each player's turn, that player may discard the Energy that has been generated in their Energy Zone. If they do, the next Energy is produced.",
+          "es": ""
+        },
+        "ability": {
+          "id": "cave",
+          "name": {
+            "en": "cave"
+          },
+          "effects": [
+            {
+              "type": "RerollNextEnergy"
+            }
+          ],
+          "text": {
+            "en": "Once during each player's turn, that player may discard the Energy that has been generated in their Energy Zone. If they do, the next Energy is produced.",
+            "es": ""
+          }
+        }
+      }
+    }
+  ]
+}
