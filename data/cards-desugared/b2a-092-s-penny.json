@@ -1,0 +1,21 @@
+{
+  "setId": "B2A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2A-092",
+      "name": "Penny",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "CopySupporter",
+            "source": "opponentDeck"
+          }
+        ],
+        "text": "Look at a random Supporter card that's not Penny from your opponent's deck and shuffle it back into their deck. Use the effect of that card as the effect of this card."
+      }
+    }
+  ]
+}

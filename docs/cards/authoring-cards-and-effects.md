@@ -144,7 +144,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | Primitive | Fields it reads (besides `type`, `id`, `condition`) |
 |---|---|
 | `ApplyStatus` | `target`, `status`, `statuses`, `pick`, `recoveryCoins`, `chance` |
-| `ArrangeDeckTop` | `count` |
+| `ArrangeDeckTop` | `count`, `per`, `target` |
 | `AttachEnergy` | `amount`, `target`, `energyType`, `source`, `filter`, `distribution`, `pool`, `differentTypes`, `perRecipient` |
 | `AttachTool` | `target` |
 | `ChangeEnergyType` | `target` |
@@ -178,7 +178,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `KnockoutDestination` | `destination` |
 | `KnockoutPoints` | `amount` |
 | `LookAtDeck` | `target`, `count`, `take`, `destination`, `remainder`, `filter` |
-| `MoveDamage` | `target`, `destination` |
+| `MoveDamage` | `target`, `destination`, `amount` |
 | `MoveEnergy` | `amount`, `source`, `target`, `destination`, `energyType`, `energyTypes`, `filter`, `distribution`, `pool`, `perRecipient` |
 | `PreviousEvolutionAttacks` | not audited yet: any field loads, so check its section of this guide |
 | `PutOnBench` | `target` |
@@ -201,6 +201,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `SwapWithDeck` | `filter`, `target` |
 | `Switch` | `target`, `destination`, `chooser` |
 | `VariableDamage` | `amount`, `amounts`, `per`, `target`, `direction` |
+| `WeaknessMultiplier` | `amount`, `binding` |
 <!-- field-table:end -->
 
 Some field names mean different things on different primitives. These are the ones that catch people out:
@@ -512,7 +513,7 @@ This is the whole contract for effects that depend on one another, in one place.
 2. **Who can see it.** Later effects of the same list, and effects nested under the producer (a `FlipCoins` branch sees the `FlipCoins`'s own `id`). Not an `id` defined later (U08), not the same `id` twice (U09), not an `id` produced inside a branch read after it (U07), not an enclosing list's `id` from a `Reaction`'s `then` (U17). [`UnsupportedPatternsTests`, matrix column "producer inside a branch"]
 3. **Which read needs which result.** A *Pokémon* read (`target`, `destination`, a `MoveEnergy` `source`, a condition `subject`, a query's `selectedBy`) needs `Targets`. A *number* read (`amount`, `coins`, `pool`, `per`, a condition `value`, `resultCount`) needs `Count`. `triggered` needs a verdict; `ran` and `selected` accept any. `Damage` takes only a written number (U10): scale damage with `VariableDamage` and `per`. [`CompositionMatrixTests`]
 4. **One decision per effect.** A primitive asks a player at most one thing. "Choose a Pokémon, then choose which Energy" is two effects linked by `id`/`ref`; the known two-stage shapes are refused when the card loads (U03, U04, U05, U25), and every other primitive was audited for it (U06). [`UnsupportedPatternsTests`]
-5. **Where a decision may appear.** Not inside a `FlipCoins` branch or a `Reaction`'s `then` (U01, U02): choose before the flip and link with `id`/`ref`. Not remembered across turns or repeated once per item (U21, nested continuation, out of scope). A reader that *can* ask is refused inside a branch even if it would not have needed to. [`UnsupportedPatternsTests`, matrix]
+5. **Where a decision may appear.** Not inside a `FlipCoins` branch or a `Reaction`'s `then` (U01, U02): choose before the flip and link with `id`/`ref`, or, when the choice only matters on a success, flip first with a branch-less `FlipCoins` and put the choosing effect at the top level with `condition: [{check: "triggered", ref}]` (coin-flip-schema, "Flip first, then act on the result"; Electric Generator). Not remembered across turns or repeated once per item (U21, nested continuation, out of scope). A reader that *can* ask is refused inside a branch even if it would not have needed to. [`UnsupportedPatternsTests`, matrix]
 6. **A condition is decided before its effect runs**, so it can read any earlier `id` but never its own (U26). The same holds for `appliesWhen` and a `Reaction`'s own `condition`, and for anything read later than the list (a passive ability, a Stadium's standing effect): no results exist there, so a reference is refused at load (U11). [`UnsupportedPatternsTests`]
 7. **A skipped or stale result reads as empty, 0 or false, never as an error.** A producer skipped by its own `condition`: `ran` and `selected` and `triggered` are false, a Pokémon read is empty (the effect does nothing; a `subject` is false even with `quantifier: "none"`), a number read is 0. A producer whose Pokémon has since been Knocked Out or left play: the read is empty, it does **not** fall through onto the replacement, and `ran` stays true. [§6.1a, `CompositionMatrixTests`, `CompositionInteractionTests`]
 8. **Results survive a pause and a save and load.** A list that pauses (a choice, a promotion after a Knockout, a division of Energy) continues with the same results, and a game saved at the pause and loaded again continues identically. Nothing random is drawn before a decision (a `chance` is rolled after it), so answering never re-rolls. [`CompositionMatrixTests` (save/load column), `PauseContractTests`, `ContinuationMatrixTests`]
@@ -815,6 +816,16 @@ prevention depends on **what caused it**, not on which effect type dealt it:
 | An attack's printed damage, or a `Damage` effect inside an attack (bench snipe, chosen target) | Active only (the one that was defending when declared) | incoming: any Pokémon; outgoing: opponent's Active only | yes | yes (non-damage effects) |
 | An ability (Greninja's Water Shuriken) | no | no | no | no |
 | A Trainer card (Bolt) / Poison / Burn | no | no | no | no |
+
+**Weakness and its exceptions (G3).** Weakness is a flat +20 (the ruleset's `weakness.defaultValue`), decided when the attack is declared and applied once, to the Active Pokémon that was defending.
+Order inside one attack: the attacker's outgoing bonuses (Giovanni, Clemont's Backpack), then Weakness, then the defender's incoming modifiers, then damage prevention.
+- `ignoresWeakness: true` on an attack ("This attack's damage isn't affected by Weakness" - Hitmonchan ex): no Weakness bonus, and no Bounded Field doubling.
+- `ignoresOpposingEffects: true` on an attack ("... or by any effects on your opponent's Active Pokémon" - Ledian, Staryu, Starmie): as above, and the damage also skips everything the defender's side contributes
+  (incoming-damage tags and passives such as Cheren's -100, and "prevent all damage"). What the attacker's side adds (its own outgoing modifiers, Giovanni) still applies. A copied attack
+  (CopyAttack) takes the flag from the card that is attacking, so it does not carry the flag over.
+- `Denial` kind `weakness` ("this Pokémon has no Weakness", Steelix): see the denial schema.
+- `WeaknessMultiplier` (Stadium only; Bounded Field: `amount: 2`, `condition` about the ATTACKER, `{"subject": "self", "check": "isMega", "negate": true}`): Weakness becomes "multiply
+  everything dealt so far" instead of +20, so (40 + 10) x 2 = 100; the defender's reductions come after the doubling.
 
 A `Damage` effect from an attack aimed at your **own** Pokémon (recoil) is left alone: reductions and shields protect
 against the *opponent's* attacks. Modifiers only apply if the attack really deals damage - a bench-only attack

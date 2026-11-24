@@ -1,0 +1,31 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-215",
+      "name": "Calem",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Draw",
+            "target": "self",
+            "per": {
+              "subject": "bothPlayers",
+              "count": "boardSize",
+              "filter": {
+                "isMega": "true"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Draw a card for each Mega Evolution Pokémon ex in play (both yours and your opponent's).",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

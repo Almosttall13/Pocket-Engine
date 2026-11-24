@@ -1,0 +1,60 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-198",
+      "name": "Lucky Ice Pop",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "id": "healed",
+            "type": "Heal",
+            "amount": 20,
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "active"
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "FlipCoins",
+            "target": {
+              "type": "self"
+            },
+            "coins": 1,
+            "condition": [
+              {
+                "check": "resultCount",
+                "ref": "healed",
+                "operator": ">=",
+                "value": 1
+              }
+            ],
+            "onHeads": [
+              {
+                "type": "ReturnTrainerToHand"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Heal 20 damage from your Active Pokémon. If you healed any damage in this way, flip a coin. If heads, put this Lucky Ice Pop into your hand instead of the discard pile.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

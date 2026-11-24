@@ -12,7 +12,7 @@ namespace PocketEngine.Effects;
 /// </summary>
 internal static class InformationEffects
 {
-    private static List<Dictionary<string, string>> Describe(IEnumerable<CardInstance> cards) =>
+    internal static List<Dictionary<string, string>> Describe(IEnumerable<CardInstance> cards) =>
         cards.Select(c => new Dictionary<string, string> { ["instanceId"] = c.InstanceId, ["definitionKey"] = c.DefinitionKey }).ToList();
 
     /// <summary>

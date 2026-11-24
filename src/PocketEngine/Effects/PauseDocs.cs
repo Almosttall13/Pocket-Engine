@@ -21,7 +21,7 @@ internal static class PauseDocs
         new(new (string, string?)[] { ("Search", null) }, true, "which cards to take, from the deck or the discard pile (legacy `instance` choice)"),
         new(new (string, string?)[] { ("EvolveFromDeck", null) }, true, "which Pokémon evolves (a `choose...` target); the evolution card itself is picked at random"),
         new(new (string, string?)[] { ("EvolveFromHand", null) }, true, "which Pokémon evolves (a `choose...` target); the card from the hand is the one that has been there longest if several fit"),
-        new(new (string, string?)[] { ("ArrangeDeckTop", null) }, true, "an ordering (legacy `order` choice)"),
+        new(new (string, string?)[] { ("ArrangeDeckTop", null) }, true, "the order of the top cards of the deck looked at, your own or your opponent's (legacy `order` choice, shown to the chooser only)"),
         new(new (string, string?)[] { ("LookAtDeck", "with `take`") }, true, "which of the cards looked at go into the hand (a legacy `instance` choice, shown to the chooser only)"),
         new(new (string, string?)[] { ("ChangeEnergyType", null) }, true, "which of the opponent's Active Pokémon's Energy to change, when it is chosen"),
         new(new (string, string?)[] { ("ShuffleIntoDeck", null) }, true, "which cards (a hand or discard-pile query) go back into the deck"),
@@ -33,7 +33,7 @@ internal static class PauseDocs
         new(new (string, string?)[] { ("Choose", null) }, true, "which option, when two or more are on offer (a `mode` choice; the option's own effects may then ask, in a frame of their own)"),
         new(new (string, string?)[] { ("MoveDamage", null) }, true, "which Pokémon the damage comes from; the receiving Pokémon is fixed (a chosen one is rejected at load)"),
         new(new (string, string?)[] { ("PutOnBench", null) }, true, "which card (a `card` query, e.g. over a discard pile) goes onto the Bench"),
-        new(new (string, string?)[] { ("Draw", null), ("ReturnTrainerToHand", null), ("KnockoutDestination", null), ("SearchRandom", null), ("RevealDeck", null), ("VariableDamage", null), ("HpModifier", null), ("StatusDamageModifier", null), ("EnergyMultiplier", null), ("CopySupporter", null), ("ForceNextCoin", null), ("EndTurn", null), ("CoinReroll", null), ("CoinModifier", null), ("ExtraRandomPick", null), ("CreateCard", null), ("RerollNextEnergy", null), ("ChangeNextEnergy", null), ("PreviousEvolutionAttacks", null), ("RevealHand", null), ("ShuffleHandIntoDeck", null), ("ShuffleDeck", null), ("ReduceDamage", null), ("SurviveKnockout", null), ("KnockoutPoints", null) }, false, "-"),
+        new(new (string, string?)[] { ("Draw", null), ("ReturnTrainerToHand", null), ("KnockoutDestination", null), ("SearchRandom", null), ("RevealDeck", null), ("VariableDamage", null), ("HpModifier", null), ("StatusDamageModifier", null), ("WeaknessMultiplier", null), ("EnergyMultiplier", null), ("CopySupporter", null), ("ForceNextCoin", null), ("EndTurn", null), ("CoinReroll", null), ("CoinModifier", null), ("ExtraRandomPick", null), ("CreateCard", null), ("RerollNextEnergy", null), ("ChangeNextEnergy", null), ("PreviousEvolutionAttacks", null), ("RevealHand", null), ("ShuffleHandIntoDeck", null), ("ShuffleDeck", null), ("ReduceDamage", null), ("SurviveKnockout", null), ("KnockoutPoints", null) }, false, "-"),
     };
 
     /// <summary>The markdown table, header first.</summary>

@@ -1,0 +1,50 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-395",
+      "name": "Soothing Shore",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "At the end of each player's turn, that player heals 20 damage from each of their Pokémon that has any [W] Energy attached.",
+          "es": ""
+        },
+        "endOfTurn": [
+          {
+            "type": "Heal",
+            "amount": 20,
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "energyAttached",
+                    "operator": ">=",
+                    "value": 1,
+                    "energyType": "water"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

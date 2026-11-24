@@ -1,0 +1,59 @@
+{
+  "setId": "B1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1a-052",
+      "name": "Mega Steelix ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Onix",
+        "hp": 220,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "adamantine-rolling",
+            "name": {
+              "en": "Adamantine Rolling",
+              "es": ""
+            },
+            "cost": [
+              "metal",
+              "metal",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": "self",
+                "amount": -20,
+                "duration": "opponentNextTurn"
+              },
+              {
+                "type": "Denial",
+                "deny": "weakness",
+                "target": "self",
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, this Pokémon takes −20 damage from attacks and has no Weakness.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      }
+    }
+  ]
+}

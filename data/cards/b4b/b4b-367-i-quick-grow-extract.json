@@ -1,0 +1,65 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-367",
+      "name": "Quick-Grow Extract",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "playCondition": [
+          {
+            "subject": "player",
+            "check": "turnsTaken",
+            "operator": ">=",
+            "value": 2
+          }
+        ],
+        "effects": [
+          {
+            "type": "EvolveFromDeck",
+            "filter": {
+              "type": "grass"
+            },
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "type",
+                    "value": "grass"
+                  },
+                  {
+                    "check": "playedThisTurn",
+                    "negate": true
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "prompt": "Choose 1 of your Grass Pokémon in play"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Choose 1 of your [G] Pokémon in play. Put a random [G] Pokémon from your deck that evolves from that Pokémon onto that Pokémon to evolve it. You can't use this card during your first turn or on a Pokémon that was put into play this turn.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

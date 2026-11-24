@@ -1,0 +1,30 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-161",
+      "name": "Hiker",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "ArrangeDeckTop",
+            "per": {
+              "subject": "player",
+              "count": "boardSize",
+              "filter": {
+                "type": "fighting"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "For each of your [F] Pokémon in play, look at that many cards from the top of your deck and put them back in any order.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

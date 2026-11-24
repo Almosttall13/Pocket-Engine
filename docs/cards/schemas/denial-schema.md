@@ -32,7 +32,7 @@ generated. (Trainer kinds are enforced by name already: `supporter`, `item`, `to
 ```json
 {
   "type": "Denial",
-  "deny": "attack" | "retreat" | "abilities" | "evolve" | "attachEnergyFromZone" | "supporter" | "item" | "tool" | "stadium" | "healing" | "specialCondition",
+  "deny": "attack" | "retreat" | "abilities" | "evolve" | "attachEnergyFromZone" | "supporter" | "item" | "tool" | "stadium" | "healing" | "specialCondition" | "weakness",
   "target": "<selector>",
   "duration": "opponentNextTurn" | "yourNextTurn" | "thisTurn" | "permanent" | "untilLeavesActive",
   "scope": { "position": "active" | "bench", "filter": { "stage": "basic" } },   // optional
@@ -42,7 +42,7 @@ generated. (Trainer kinds are enforced by name already: `supporter`, `item`, `to
 }
 ```
 
-- **Pokémon-bound kinds** (`attack`, `retreat`, `abilities`, `healing`, `specialCondition`): `target` is an ordinary Pokémon target. The tag lives on that Pokémon
+- **Pokémon-bound kinds** (`attack`, `retreat`, `abilities`, `healing`, `specialCondition`, `weakness`): `target` is an ordinary Pokémon target. The tag lives on that Pokémon
   (`CardInstance.Denials`), so it follows the *Pokémon*, not the slot.
 - **Player-bound kinds** (`evolve`, `attachEnergyFromZone`, `supporter`, `item`, `tool`, `stadium`): `target` names a **side** with the keywords Draw and
   team modifiers already use - `allOpponent` is your opponent. The tag lives on the player (`PlayerState.Denials`).
@@ -69,6 +69,7 @@ generated. (Trainer kinds are enforced by name already: `supporter`, `item`, `to
 | **Passive:** Aerodactyl | `usage: passive` → `Denial evolve`, `target: allOpponent`, `scope.position: active` |
 | **Passive:** Alolan Muk | `usage: passive` → `Denial abilities`, `binding: global`, `scope.filter.stage: basic` |
 | Flutter Mane ex | four `Denial`s, `item`, `supporter`, `tool`, `stadium`, each `allOpponent`, `opponentNextTurn` (the text lists all four Trainer kinds) |
+| **Timed:** Steelix, Mega Steelix ex | `Denial weakness`, `target: self`, `duration: opponentNextTurn`: "during your opponent's next turn, this Pokémon has no Weakness". Asked once, when an attack is declared against it (AttackResolver), so the Weakness bonus is simply not created. Mega Steelix ex adds a `DamageModifier` incoming -20 for the same window |
 | **Passive:** Claydol | `usage: passive` → `Denial healing`, `binding: global` (no `target`): no Pokémon on either side can be healed while it is in play. Blocks `Heal` (single and multi-target); moving damage is not healing and is unaffected |
 | Regice | `usage: passive` → `EffectPrevention` (existing) |
 | Piloswine / Mamoswine | `usage: passive` → `DamageModifier` incoming `-20` / `-30`, `condition: activeOpponent type fire/water` (existing) |

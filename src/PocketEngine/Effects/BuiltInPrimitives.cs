@@ -237,6 +237,19 @@ internal static class BuiltInPrimitives
         };
         yield return new EffectPrimitive
         {
+            Type = "WeaknessMultiplier", Produces = ResultKinds.None,
+            // Read live when an attack is declared and its Weakness is applied; there is nothing to "run" (Bounded Field). A Stadium effect: its `condition` is about the ATTACKER.
+            Execute = (_, e) => throw new InvalidOperationException("WeaknessMultiplier is passive-only and is never executed"),
+            PassiveOnly = true,
+            PassiveChannel = _ => ModifierChannel.WeaknessMultiplier,
+            Validate = (e, path, errors) =>
+            {
+                if (e.Amount?.Number is not { } n || n < 2 || n != Math.Floor(n)) errors.Add($"{path}: WeaknessMultiplier needs a whole-number `amount` of at least 2 (2 for Bounded Field)");
+                if (e.Binding is { } _b && _b != Binding.Global) errors.Add($"{path}: WeaknessMultiplier is a Stadium effect; `binding` must be 'global' or omitted");
+            },
+        };
+        yield return new EffectPrimitive
+        {
             Type = "Reaction", Produces = ResultKinds.Targets, IsReaction = true,
             Execute = StandingEffects.Reaction,
             MayPause = true,
@@ -337,6 +350,7 @@ internal static class BuiltInPrimitives
         yield return Plain("MoveDamage", PokemonEffects.MoveDamage, (e, path, errors) =>
         {
             if (e.Target == null) errors.Add($"{path}: MoveDamage needs a `target` (the Pokemon the damage comes from)");
+            if (e.Amount != null && e.Amount.Number is not > 0) errors.Add($"{path}: MoveDamage `amount` is a positive number (how much of the damage moves); leave it out to move all of it");
             // Chosen whether written as a canonical object or as a keyword such as "chooseOwn".
             if (PauseAnalysis.Chooses(e.Destination)) errors.Add($"{path}.destination: the Pokemon that receives the damage is fixed ('self' or a ref), not chosen - a second choice in one effect cannot be resumed");
         }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
@@ -345,7 +359,14 @@ internal static class BuiltInPrimitives
             Type = "PutOnBench", Produces = ResultKinds.Targets | ResultKinds.Count, Execute = CardEffects.PutOnBench, MayPause = true, CanResolve = PokemonEffects.PutOnBenchCanResolve,
             Validate = (e, path, errors) => { if (e.Target?.Spec is not QueryTarget { Query.Entity: "card" }) errors.Add($"{path}: PutOnBench needs a canonical `target`: a `card` query (e.g. over a discard pile)"); },
         };
-        yield return Plain("ArrangeDeckTop", CardEffects.ArrangeDeckTop, mayPause: true, asks: _ => true, produces: ResultKinds.Count);
+        yield return Plain("ArrangeDeckTop", CardEffects.ArrangeDeckTop, (e, path, errors) =>
+        {
+            if (e.Count != null && e.Per != null) errors.Add($"{path}: ArrangeDeckTop takes a `count` (a number) or a `per` (a measure), not both");
+            if (e.Count is < 1) errors.Add($"{path}: ArrangeDeckTop `count` is at least 1");
+            // Whose deck: a player keyword. A Pokemon query would name no deck.
+            if (e.Target != null && e.Target.Keyword is not ("self" or "allOpponent"))
+                errors.Add($"{path}: ArrangeDeckTop `target` is a player keyword: 'self' (default) or 'allOpponent' - whose deck is looked at");
+        }, mayPause: true, asks: _ => true, produces: ResultKinds.Count);
 
         yield return new EffectPrimitive
         {

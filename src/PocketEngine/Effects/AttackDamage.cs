@@ -16,14 +16,22 @@ public static class AttackDamage
     /// <summary>
     /// The damage `target` actually takes from `amount` of raw attack damage. Order of operations, all of which apply only when the attack
     /// really does damage (`amount` &gt; 0 - a utility attack is not made to hit by a +10 bonus):
-    ///   1. weakness, once per attack, only to the Pokemon it was pinned to when the attack was declared (the opponent's Active then);
-    ///   2. the attacker's OUTGOING modifiers - all apply to an Active hit, only those with appliesToBench apply to an opposing Bench hit;
+    ///   1. the attacker's OUTGOING modifiers - all apply to an Active hit, only those with appliesToBench apply to an opposing Bench hit;
+    ///   2. weakness, once per attack, only to the Pokemon it was pinned to when the attack was declared (the opponent's Active then): a flat bonus, or - under Bounded Field - the damage
+    ///      so far multiplied (so Bounded Field doubles the outgoing bonuses too);
     ///   3. the target's INCOMING modifiers - to ANY of the opponent's Pokemon, Benched or Active;
     ///   4. attack-damage immunity (DamagePrevention incoming) - overrides everything above;
     ///   5. floored at 0.
     /// A hit on the attacker's OWN Pokemon (recoil) is left alone: reductions and immunities are protections against the opponent's attacks.
     /// If an earlier effect voided this attack (DamagePrevention outgoing), everything it deals is 0.
     /// </summary>
+    /// <summary>Does the attack in progress "not get affected by any effects on the opponent's Active Pokemon" (<see cref="AttackDefinition.IgnoresOpposingEffects"/>)? Read from the card the attacker is, by the attack's id.</summary>
+    private static bool IgnoresOpposingEffects(ResolutionContext ctx, CardInstance? attacker)
+    {
+        if (attacker == null || ctx.CurrentAttackId == null || !ctx.CardDB.Has(attacker.DefinitionKey)) return false;
+        return ctx.CardDB.Get(attacker.DefinitionKey).InPlayPokemon?.Attacks.Any(a => a.Id == ctx.CurrentAttackId && a.IgnoresOpposingEffects) ?? false;
+    }
+
     public static int Apply(ResolutionContext ctx, CardInstance target, int amount)
     {
         if (!ctx.IsAttack) return amount;
@@ -31,16 +39,24 @@ public static class AttackDamage
         if (amount <= 0) return Math.Max(0, amount);
         if (target.OwnerId == ctx.ActingPlayerId) return amount;
 
+        var attacker = ctx.State.Player(ctx.ActingPlayerId).AllBoardPokemon().FirstOrDefault(p => p.InstanceId == ctx.SourceInstanceId);
+        bool targetIsOpponentsActive = ctx.State.OpponentOf(ctx.ActingPlayerId).Active?.InstanceId == target.InstanceId;
+        bool ignoresOpposing = IgnoresOpposingEffects(ctx, attacker);
+
+        // The attacker's own side first: its outgoing modifiers (Giovanni, Clemont's Backpack). Weakness comes after them because Bounded Field doubles EVERYTHING the attack has
+        // dealt so far, not just the printed damage; for the flat bonus the order makes no difference.
+        if (attacker != null)
+            amount += Modifiers.Sum(ctx, attacker, ModifierChannel.OutgoingDamage, outgoingBenchHit: !targetIsOpponentsActive);
+
         if (ctx.AttackWeakness is { Consumed: false } weakness && weakness.TargetInstanceId == target.InstanceId)
         {
-            amount += weakness.Amount;
+            int multiplier = attacker == null ? 1 : Modifiers.WeaknessMultiplier(ctx, attacker); // an attack that ignores Weakness was declared with no bonus to apply, so it never gets here
+            amount += multiplier > 1 ? amount * (multiplier - 1) : weakness.Amount;
             weakness.Consumed = true;
         }
 
-        bool targetIsOpponentsActive = ctx.State.OpponentOf(ctx.ActingPlayerId).Active?.InstanceId == target.InstanceId;
-        var attacker = ctx.State.Player(ctx.ActingPlayerId).AllBoardPokemon().FirstOrDefault(p => p.InstanceId == ctx.SourceInstanceId);
-        if (attacker != null)
-            amount += Modifiers.Sum(ctx, attacker, ModifierChannel.OutgoingDamage, outgoingBenchHit: !targetIsOpponentsActive);
+        // The defender's side: skipped entirely by an attack that "isn't affected by any effects on your opponent's Active Pokemon" (Ledian, Staryu, Starmie).
+        if (ignoresOpposing) return Math.Max(0, amount);
 
         amount += Modifiers.Sum(ctx, target, ModifierChannel.IncomingDamage);
 

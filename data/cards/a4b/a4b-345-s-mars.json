@@ -1,0 +1,32 @@
+{
+  "setId": "A4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4B-345",
+      "name": "Mars",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "ShuffleHandIntoDeck",
+            "target": "allOpponent"
+          },
+          {
+            "type": "Draw",
+            "target": "allOpponent",
+            "per": {
+              "subject": "opponent",
+              "count": "pointsNeeded"
+            }
+          }
+        ],
+        "text": {
+          "en": "Your opponent shuffles their hand into their deck and draws a card for each of their remaining points needed to win.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

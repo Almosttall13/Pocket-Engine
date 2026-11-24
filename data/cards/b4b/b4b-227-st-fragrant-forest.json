@@ -1,0 +1,41 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-227",
+      "name": "Fragrant Forest",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [],
+        "text": {
+          "en": "Once during each player's turn, that player may put a random Basic [ G ] Pokémon from their deck into their hand.",
+          "es": ""
+        },
+        "ability": {
+          "id": "forest",
+          "name": {
+            "en": "forest"
+          },
+          "effects": [
+            {
+              "type": "SearchRandom",
+              "filter": {
+                "cardType": "pokemon",
+                "stage": "basic",
+                "type": "grass"
+              },
+              "count": 1,
+              "destination": "hand"
+            }
+          ],
+          "text": {
+            "en": "Once during each player's turn, that player may put a random Basic [ G ] Pokémon from their deck into their hand.",
+            "es": ""
+          }
+        }
+      }
+    }
+  ]
+}

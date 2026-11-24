@@ -343,6 +343,18 @@ public sealed class AttackDefinition
 
     public LocalizedText? Text { get; init; }
 
+    /// <summary>"This attack's damage isn't affected by Weakness" (Hitmonchan ex): no Weakness bonus, and no Bounded Field doubling, whatever the defender is weak to. Omitted for nearly every attack.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IgnoresWeakness { get; init; }
+
+    /// <summary>
+    /// "This attack's damage isn't affected by Weakness or by any effects on your opponent's Active Pokemon" (Ledian, Staryu, Starmie): besides Weakness (and Bounded Field), the damage skips every
+    /// reduction or bonus the OPPONENT's side contributes (the defender's incoming-damage tags and passives, Cheren's -100) and "prevent all damage" effects. What the attacker's own side adds
+    /// (its outgoing modifiers, Giovanni) still applies. Omitted for nearly every attack.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IgnoresOpposingEffects { get; init; }
+
     /// <summary>
     /// Other Energy this attack can be paid with while a condition holds ("If this Pokemon has damage on it, this attack can be used for 1 [L] Energy" - Boltund). The attacker may pay
     /// either the printed cost or an alternative whose `condition` holds (read live, from the attacker's point of view). Omitted for nearly every attack.

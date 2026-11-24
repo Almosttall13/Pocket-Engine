@@ -38,6 +38,8 @@ public enum ModifierChannel
     AttackCost,
     /// <summary>Numeric, per Special Condition: added to the damage Poison or Burn deals at the Pokemon Checkup (Nihilego's More Poison: +10). Passive only - nothing is stored. Read through <see cref="Modifiers.StatusDamageBonus"/>.</summary>
     StatusDamage,
+    /// <summary>Numeric: what Weakness is multiplied by instead of adding its flat bonus (Bounded Field: x2). Stadium-only. Read through <see cref="Modifiers.WeaknessMultiplier"/>, from the point of view of the ATTACKER.</summary>
+    WeaknessMultiplier,
 }
 
 /// <summary>Which durations an effect accepts (docs/damage-modifier-schema.md). The values themselves are the <see cref="Duration"/> enum, parsed at load.</summary>
@@ -149,6 +151,18 @@ public static class Modifiers
     /// <summary>The Energy type a cost effect names: its `energyType`, "colorless" when it names none.</summary>
     internal static string EnergyChoiceName(EffectData e) => e.EnergyType is { IsAny: false } t && t.TypeName != null ? t.TypeName : "colorless";
 
+    /// <summary>
+    /// What an attack by `attacker` multiplies Weakness by right now: the largest `amount` among the Stadium's WeaknessMultiplier effects whose `condition` holds about the attacker (Bounded Field:
+    /// "that aren't Mega Evolution Pokemon ex"). 1 when none applies, which means the ruleset's flat bonus.
+    /// </summary>
+    public static int WeaknessMultiplier(ResolutionContext ctx, CardInstance attacker)
+    {
+        int best = 1;
+        foreach (var effect in StadiumPassives(ctx, attacker, ModifierChannel.WeaknessMultiplier))
+            best = Math.Max(best, EffectToolkit.ModifierAmount(ctx, effect));
+        return best;
+    }
+
     /// <summary>A Pokemon's maximum HP right now: its card's HP plus every MaxHp contribution (Giant Cape). The ONE place a Pokemon's HP is read.</summary>
     public static int MaxHp(ResolutionContext ctx, CardInstance subject) =>
         (ctx.CardDB.Get(subject.DefinitionKey).InPlayPokemon?.Hp ?? 0) + Sum(ctx, subject, ModifierChannel.MaxHp);
@@ -185,7 +199,7 @@ public static class Modifiers
     /// </summary>
     internal static bool StadiumCanFeed(ModifierChannel channel) =>
         channel is ModifierChannel.OutgoingDamage or ModifierChannel.IncomingDamage or ModifierChannel.DamageImmunity
-            or ModifierChannel.EffectImmunity or ModifierChannel.RetreatCost or ModifierChannel.MaxHp;
+            or ModifierChannel.EffectImmunity or ModifierChannel.RetreatCost or ModifierChannel.MaxHp or ModifierChannel.WeaknessMultiplier;
 
     /// <summary>
     /// The standing effects of the Stadium in play (if any) that feed `channel` for `subject`. A Stadium affects every Pokemon in play, both players', so there is no

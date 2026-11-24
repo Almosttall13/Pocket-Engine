@@ -1,0 +1,73 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-214",
+      "name": "Diantha",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Heal",
+            "id": "healed",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "type",
+                    "value": "psychic"
+                  },
+                  {
+                    "check": "energyAttached",
+                    "energyType": "psychic",
+                    "operator": ">=",
+                    "value": 2
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true,
+                "prompt": "Choose a Psychic Pokémon with 2 or more Psychic Energy"
+              }
+            },
+            "amount": 90
+          },
+          {
+            "type": "EnergyDiscard",
+            "target": {
+              "ref": "healed",
+              "of": "target"
+            },
+            "energyType": "psychic",
+            "amount": 2,
+            "condition": [
+              {
+                "check": "resultCount",
+                "ref": "healed",
+                "operator": ">=",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "text": "Heal 90 damage from 1 of your [P] Pokémon that has 2 or more [P] Energy attached. If you healed any damage in this way, discard 2 [P] Energy from that Pokémon."
+      }
+    }
+  ]
+}

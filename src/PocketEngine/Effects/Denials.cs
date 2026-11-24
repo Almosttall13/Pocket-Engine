@@ -18,7 +18,7 @@ public sealed record DenialKind(string Name, DenialSubject Subject, bool AllowsC
 public static class DenialKinds
 {
     public const string Attack = "attack", Retreat = "retreat", Abilities = "abilities",
-        Evolve = "evolve", AttachEnergyFromZone = "attachEnergyFromZone", Supporter = "supporter", Item = "item", Tool = "tool", Stadium = "stadium", SpecialCondition = "specialCondition", Healing = "healing";
+        Evolve = "evolve", AttachEnergyFromZone = "attachEnergyFromZone", Supporter = "supporter", Item = "item", Tool = "tool", Stadium = "stadium", SpecialCondition = "specialCondition", Healing = "healing", Weakness = "weakness";
 }
 
 /// <summary>One table of denial kinds, owned by one <see cref="Registries"/>. Built-ins below; anything can add more via <see cref="Register"/>.</summary>
@@ -35,6 +35,7 @@ public sealed class DenialRegistry
         Register(new(DenialKinds.Abilities, DenialSubject.Pokemon));                     // Budew, Alolan Muk: the Pokemon "has no Abilities"
         Register(new(DenialKinds.SpecialCondition, DenialSubject.Pokemon));              // Zangoose ("can't be affected by any Special Conditions"); `statuses` narrows it ("can't be Asleep")
         Register(new(DenialKinds.Healing, DenialSubject.Pokemon));                       // Claydol ("Pokemon (both yours and your opponent's) can't be healed"): passive, binding global
+        Register(new(DenialKinds.Weakness, DenialSubject.Pokemon));                      // Steelix, Mega Steelix ex: "this Pokemon has no Weakness" - asked once, when an attack is declared against it
         // Player-bound: the prohibition is about what a PLAYER may do. `evolve` and `attachEnergyFromZone` additionally
         // carry a Pokemon (the one being evolved / receiving the Energy) that a `scope` can narrow ("their Active Pokemon").
         Register(new(DenialKinds.Evolve, DenialSubject.Player));                         // Aerodactyl

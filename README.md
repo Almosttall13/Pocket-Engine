@@ -96,7 +96,7 @@ NuGet.Config
 data/
   cards/                 one file per card, named <set>-<number>-<kind>-<name>.json (kind: p Pokemon, i Item, s Supporter, ...); the id inside matches the file name
     a0_promo/  a1_genetic_apex/  a1a_mystical_island/  a2_space-time_smackdown/  a2a_triumphant_light/  a2b_shining_revelry/
-    a3_celestial_guardians/  a3a_interdimensional_crisis/  a3b_eevee_grove/  a4_wisdom_of_sea_and_sky/  a4a_secluded_springs/
+    a3_celestial_guardians/  a3a_interdimensional_crisis/  a3b_eevee_grove/  a4_wisdom_of_sea_and_sky/  a4a_secluded_springs/  a4b/  b4b/
     b/  c1_dual_fusion/  pc_promo_c/  released cards, loaded by default
     review-needed/       cards that load but whose text or numbers still need a human check (loaded only on request)
     work-in-progress/    cards that depend on something not built yet (loaded only on request)

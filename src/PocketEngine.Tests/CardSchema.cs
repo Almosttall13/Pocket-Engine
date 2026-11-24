@@ -118,6 +118,8 @@ public static class CardSchema
                 "damage": { "type": ["integer", "null"], "minimum": 0 },
                 "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } },
                 "text": { "$ref": "#/$defs/localizedText" },
+                "ignoresWeakness": { "type": "boolean" },
+                "ignoresOpposingEffects": { "type": "boolean" },
                 "alternateCosts": {
                   "type": "array",
                   "items": {

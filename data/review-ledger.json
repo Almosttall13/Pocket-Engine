@@ -1131,6 +1131,12 @@
       "reviewed": "2026-11-24",
       "by": "Codex (automated localization import)"
     },
+    "A1A-063": {
+      "hash": "71183f2296c8d112",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A1-218"
+    },
     "A1a-004": {
       "hash": "56057661696ae716",
       "reviewed": "2026-11-10",
@@ -2143,6 +2149,258 @@
       "reviewed": "2026-11-21",
       "by": "Codex"
     },
+    "A4B-308": {
+      "hash": "eb0bfbca9a707c99",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A3B-066"
+    },
+    "A4B-309": {
+      "hash": "76929be9142b816b",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A3B-066"
+    },
+    "A4B-310": {
+      "hash": "6984026054866c58",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A4-151"
+    },
+    "A4B-311": {
+      "hash": "218815abaf417aa8",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A4-151"
+    },
+    "A4B-312": {
+      "hash": "2ca1be76ed851c99",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A1-218"
+    },
+    "A4B-313": {
+      "hash": "bd7c4af12db7cb34",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A1-218"
+    },
+    "A4B-314": {
+      "hash": "9edeac5d25d43719",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A3-144"
+    },
+    "A4B-315": {
+      "hash": "bd137c065faaf12c",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A3-144"
+    },
+    "A4B-316": {
+      "hash": "4a503d776ccb33d7",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2-146"
+    },
+    "A4B-317": {
+      "hash": "6377ba5903b5f395",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2-146"
+    },
+    "A4B-318": {
+      "hash": "cb017e48d480f64b",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A3a-065"
+    },
+    "A4B-319": {
+      "hash": "9452c85ae10eee70",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A3a-065"
+    },
+    "A4B-320": {
+      "hash": "f7c10c4d2cc870e9",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2-147"
+    },
+    "A4B-321": {
+      "hash": "665b3b96a572fb0e",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2-147"
+    },
+    "A4B-322": {
+      "hash": "e680c0ff0df2121f",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2-148"
+    },
+    "A4B-323": {
+      "hash": "408772e42602759c",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2-148"
+    },
+    "A4B-324": {
+      "hash": "5e107995a9608830",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A3-147"
+    },
+    "A4B-325": {
+      "hash": "5cfc0d51201112de",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A3-147"
+    },
+    "A4B-326": {
+      "hash": "c65c2403f4e8a31f",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2-150"
+    },
+    "A4B-327": {
+      "hash": "da5def67dd79dc68",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2-150"
+    },
+    "A4B-328": {
+      "hash": "798a57b723bb248e",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A1-219"
+    },
+    "A4B-329": {
+      "hash": "89b6beef713e0b96",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A1-219"
+    },
+    "A4B-332": {
+      "hash": "3814e9438199dd5b",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A4-157"
+    },
+    "A4B-333": {
+      "hash": "6c826b52ab65d667",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A4-157"
+    },
+    "A4B-334": {
+      "hash": "b5551585acd63e77",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A1-223"
+    },
+    "A4B-335": {
+      "hash": "d3318077204c9520",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A1-223"
+    },
+    "A4B-338": {
+      "hash": "a9880548521bd8d6",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A1-225"
+    },
+    "A4B-339": {
+      "hash": "9dc534d6efcf968f",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A1-225"
+    },
+    "A4B-340": {
+      "hash": "26a11172d7552f1f",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2B-069"
+    },
+    "A4B-341": {
+      "hash": "8e0f652228d33700",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2B-069"
+    },
+    "A4B-342": {
+      "hash": "4604b84f4f1c5a29",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2-154"
+    },
+    "A4B-343": {
+      "hash": "c3b15fad2231bbc2",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2-154"
+    },
+    "A4B-344": {
+      "hash": "4e8e557dd9ba7799",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2-155"
+    },
+    "A4B-345": {
+      "hash": "aa86ba7f4d019566",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2-155"
+    },
+    "A4B-346": {
+      "hash": "cc7e7bd6dcd8aa6b",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A1a-068"
+    },
+    "A4B-347": {
+      "hash": "ca2b11bdc870a45b",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A1a-068"
+    },
+    "A4B-348": {
+      "hash": "e191b45a35c0ec00",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A3-155"
+    },
+    "A4B-349": {
+      "hash": "cc0e065719e72a17",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A3-155"
+    },
+    "A4B-350": {
+      "hash": "650712a1555c3c5c",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A3a-069"
+    },
+    "A4B-351": {
+      "hash": "0a7ef472e13273aa",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A3a-069"
+    },
+    "A4B-352": {
+      "hash": "3b607bb44b5112db",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2b-071"
+    },
+    "A4B-353": {
+      "hash": "2c20c481522c0ef9",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2b-071"
+    },
     "A4a-006": {
       "hash": "0adbcea561e48778",
       "reviewed": "2026-10-27",
@@ -2371,6 +2629,18 @@
       "hash": "9d72bc8b1e17033f",
       "reviewed": "2026-11-17",
       "by": "Codex"
+    },
+    "B2A-089": {
+      "hash": "1bd85bd8f7b9c4cf",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A2B-069"
+    },
+    "B2A-092": {
+      "hash": "e0d78bc2443652b3",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to A3B-069"
     },
     "B2A-093": {
       "hash": "39b3a32b69e39319",
@@ -2960,6 +3230,426 @@
       "reviewed": "2026-10-27",
       "by": "baseline",
       "note": "released before the ledger existed"
+    },
+    "B4B-198": {
+      "hash": "5f21473bd881ef1d",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2-145"
+    },
+    "B4B-200": {
+      "hash": "f13917fcbb556328",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B4-145"
+    },
+    "B4B-201": {
+      "hash": "b73d0ff93c5f1b46",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1a-067"
+    },
+    "B4B-202": {
+      "hash": "f443a6474b664620",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3-147"
+    },
+    "B4B-203": {
+      "hash": "d142610891c1bdc0",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1-217"
+    },
+    "B4B-204": {
+      "hash": "cca04e02cd8377c9",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B4-148"
+    },
+    "B4B-205": {
+      "hash": "d367cafa16165c15",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3-148"
+    },
+    "B4B-206": {
+      "hash": "a5526f1ed786487b",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3B-064"
+    },
+    "B4B-207": {
+      "hash": "03d05b0f60e4aede",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3a-069"
+    },
+    "B4B-208": {
+      "hash": "c77402af25549548",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3a-070"
+    },
+    "B4B-210": {
+      "hash": "5234eff5807a9d4b",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2-148"
+    },
+    "B4B-211": {
+      "hash": "ade6018dee9ea02a",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3B-065"
+    },
+    "B4B-212": {
+      "hash": "38fa856d558cc5ad",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2b-067"
+    },
+    "B4B-213": {
+      "hash": "a05fba62cd760979",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3a-071"
+    },
+    "B4B-214": {
+      "hash": "1b78f1dcff11761b",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2-149"
+    },
+    "B4B-215": {
+      "hash": "37fbb419ad41ec03",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2b-068"
+    },
+    "B4B-216": {
+      "hash": "a232a2ce1f335ff2",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3B-067"
+    },
+    "B4B-217": {
+      "hash": "60c728a30e1a0e55",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3-149"
+    },
+    "B4B-218": {
+      "hash": "a0fe93d7e4bdab62",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1a-068"
+    },
+    "B4B-219": {
+      "hash": "62a406336538125c",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1a-069"
+    },
+    "B4B-220": {
+      "hash": "098bcd215d1fa7ca",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1-223"
+    },
+    "B4B-222": {
+      "hash": "82de418628d5567f",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2a-091"
+    },
+    "B4B-223": {
+      "hash": "329379b41eeb0b7b",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3B-068"
+    },
+    "B4B-224": {
+      "hash": "333e7092dc71e543",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B4-153"
+    },
+    "B4B-225": {
+      "hash": "e97527083f5523b9",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1-225"
+    },
+    "B4B-226": {
+      "hash": "75b394fb245beef8",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1-226"
+    },
+    "B4B-227": {
+      "hash": "39124bf20fc837d5",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3-153"
+    },
+    "B4B-228": {
+      "hash": "31b1ce837563ebbb",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3-154"
+    },
+    "B4B-229": {
+      "hash": "d51430c5e5ca3f5e",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B4-154"
+    },
+    "B4B-231": {
+      "hash": "f666eabe501a194c",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2A-093"
+    },
+    "B4B-232": {
+      "hash": "2764b7ae33461ee8",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2-153"
+    },
+    "B4B-233": {
+      "hash": "6f9ed01c61c4d581",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B4-155"
+    },
+    "B4B-234": {
+      "hash": "80711aad22ccf315",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2B-069"
+    },
+    "B4B-235": {
+      "hash": "0316748356648001",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2-154"
+    },
+    "B4B-236": {
+      "hash": "a6d5e40bf2923ad6",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2-155"
+    },
+    "B4B-364": {
+      "hash": "af33a59d71ee5a2f",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2-145"
+    },
+    "B4B-366": {
+      "hash": "b179866659381596",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B4-145"
+    },
+    "B4B-367": {
+      "hash": "30a361b4cebf936a",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1a-067"
+    },
+    "B4B-368": {
+      "hash": "78e69f7d35204a90",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3-147"
+    },
+    "B4B-369": {
+      "hash": "6cf64413de8b9371",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1-217"
+    },
+    "B4B-370": {
+      "hash": "41fa3aa329d5bb9d",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B4-148"
+    },
+    "B4B-371": {
+      "hash": "953c1410454e5d12",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3-148"
+    },
+    "B4B-372": {
+      "hash": "e97d448a378ecc43",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3B-064"
+    },
+    "B4B-373": {
+      "hash": "d9a034da86826e9b",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3a-069"
+    },
+    "B4B-374": {
+      "hash": "4af8b060eeebc339",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3a-070"
+    },
+    "B4B-376": {
+      "hash": "e0ebc4301f16437e",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2-148"
+    },
+    "B4B-377": {
+      "hash": "fe9108c7a0c04f41",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3B-065"
+    },
+    "B4B-378": {
+      "hash": "9a3b573cb37faef8",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2b-067"
+    },
+    "B4B-379": {
+      "hash": "e1dbfe839a6347e2",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3a-071"
+    },
+    "B4B-380": {
+      "hash": "ccee40c9eeee1fe0",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2-149"
+    },
+    "B4B-381": {
+      "hash": "f4d45822dac93780",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2b-068"
+    },
+    "B4B-382": {
+      "hash": "548357064fa66dd0",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3B-067"
+    },
+    "B4B-383": {
+      "hash": "a6dd877efa94f3e1",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3-149"
+    },
+    "B4B-384": {
+      "hash": "8a04b22c0526d707",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1a-068"
+    },
+    "B4B-385": {
+      "hash": "86a08bdec21d04e3",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1a-069"
+    },
+    "B4B-386": {
+      "hash": "ca16e3d0a3c423ec",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1-223"
+    },
+    "B4B-388": {
+      "hash": "31d4bd7e23e72288",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2a-091"
+    },
+    "B4B-389": {
+      "hash": "193df9983ab91021",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3B-068"
+    },
+    "B4B-390": {
+      "hash": "c8d1f577599963c1",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B4-153"
+    },
+    "B4B-391": {
+      "hash": "439f4c78e8f70a68",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1-225"
+    },
+    "B4B-392": {
+      "hash": "4b86b2559ffdf9fe",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B1-226"
+    },
+    "B4B-393": {
+      "hash": "ab9c31691eb3217e",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3-153"
+    },
+    "B4B-394": {
+      "hash": "2fcbd99959fef9cc",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B3-154"
+    },
+    "B4B-395": {
+      "hash": "00553623329e6184",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B4-154"
+    },
+    "B4B-397": {
+      "hash": "06b57812c07312b5",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2A-093"
+    },
+    "B4B-398": {
+      "hash": "4bf38ebe7bf11d91",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2-153"
+    },
+    "B4B-399": {
+      "hash": "bb926befe43a266e",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B4-155"
+    },
+    "B4B-400": {
+      "hash": "a129ad1d2f0fdd8d",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2B-069"
+    },
+    "B4B-401": {
+      "hash": "5e88baaf913b4974",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2-154"
+    },
+    "B4B-402": {
+      "hash": "fd18ee9206540316",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to B2-155"
     },
     "C1-001": {
       "hash": "fbf26d9539ae73e1",
@@ -3657,6 +4347,12 @@
       "reviewed": "2026-10-27",
       "by": "baseline",
       "note": "released before the ledger existed"
+    },
+    "P-A-008": {
+      "hash": "a363ea9298390016",
+      "reviewed": "2026-11-23",
+      "by": "ClonePrints",
+      "note": "identical to P-A-004"
     },
     "P-C-001": {
       "hash": "1759ee2e9b39b089",

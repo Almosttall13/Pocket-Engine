@@ -1,0 +1,42 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-124",
+      "name": "Hitmonchan ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 130,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "quick-straight",
+            "name": {
+              "en": "Quick Straight",
+              "es": ""
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {
+              "en": "This attack's damage isn't affected by Weakness.",
+              "es": ""
+            },
+            "ignoresWeakness": true
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

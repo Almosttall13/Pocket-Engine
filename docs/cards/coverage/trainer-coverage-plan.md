@@ -56,7 +56,7 @@ Rule for T1: "loads" is not "works" (Round 3 found four such cases: Turo, Repel,
 |---|---|---|---|---|
 | G1 | Lucky Ice Pop | Item | B2-145, B4B-198, B4B-364 | trainer goes to hand instead of discard on a coin |
 | G2 | Eevee Bag | Item | A3B-066, A4B-308, A4B-309 | player picks a mode (Choose 1) |
-| G3 | Bounded Field | Stadium | B3-155, B4B-230, B4B-396 | Weakness x2 channel (Stadium). **Deferred (D3)** |
+| G3 | Bounded Field | Stadium | B3-155, B4B-230, B4B-396 | Weakness x2 channel (Stadium). **Built 2026-11-22** (`WeaknessMultiplier`; B3-155 in review-needed, the B4B prints wait for Phase 5) |
 | G4 | Kiawe | Supporter | A3-150 | an effect that ends the turn |
 | G5 | Rescue Scarf | Tool | A4-155 | Knock Out destination: hand instead of discard |
 | G6 | Drayden | Supporter | B4-151 | one more random pick for a named attack |
@@ -67,7 +67,7 @@ Rule for T1: "loads" is not "works" (Round 3 found four such cases: Turo, Repel,
 |---|---|---|---|
 | G1 | A trainer-disposal override on the play frame: `onPlayed: returnToHand` guarded by a coin or a Heal result | S-M | Touches the Trainer follow-up frame, so check the **save format** first (stop condition). |
 | G2 | A `Choose` primitive: `options` are effect lists, one is picked, each option may not itself pause (so no nested continuation). One new choice kind. | M | Eevee Bag now; Dustox and Unown later. New pause kind = **stop condition**, comes back to the owner. Field Blower (T2) may share it. |
-| G3 | **DEFERRED (D3).** A Weakness channel read by the damage pipeline (`WeaknessModifier`, multiplier, Stadium-bindable). Bounded Field gets a register row naming the ~10 cards that wait with it. | M | Bounded Field; also the ~10 Pokemon with "no Weakness / x1.5" texts. Needs a golden check: damage flow is the most pinned code. |
+| G3 | **BUILT 2026-11-22** (design: g3-weakness-design.md). Original text: a Weakness channel read by the damage pipeline (`WeaknessModifier`, multiplier, Stadium-bindable). Bounded Field gets a register row naming the ~10 cards that wait with it. | M | Bounded Field; also the ~10 Pokemon with "no Weakness / x1.5" texts. Needs a golden check: damage flow is the most pinned code. |
 | G4 | An `EndTurn` effect that reuses the turn-end follow-up the attack flow already has | S | Kiawe. Must run after the Energy attach and refuse inside a branch that pauses. |
 | G5 | A `KnockoutDestination` edit effect, in the family of `KnockoutPoints` and `SurviveKnockout` | S-M | Rescue Scarf. Decide what happens to the attached cards (assumed: Tools and Energy go to discard, like `ReturnPokemon`). |
 | G6 | A timed "chosen N more times" modifier for a named random-target attack | S | Drayden (Draco Meteor). Check how `exactly.per` is stored so the save format does not change. |
@@ -228,6 +228,8 @@ Each wave: batch of at most about 20 cards, a full CI run, the 150-game hidden-i
 68 prints of encoded names have no file (a4b 32, b4b 34, a1a 1, P-A 1), plus the extra prints of newly encoded names (for example Iono has 4 prints, Irida 3, Copycat 3).
 Plan for the recommended option (D1a): generate one file per print from the promoted original, with its own id and set, through a tool (`tools/ClonePrints`), run `ReviewCards check` on all of them, and give each ledger entry the note "identical to <original id>". The behavior table already accepts ids (Round 3, section 27), and the engine already tolerates shared names. If D1b (an alias mechanism) is chosen instead, it is its own change with a save-format check.
 **Gate 5:** every Trainer print in the dataset resolves to a card in the database.
+
+**Built 2026-11-23.** `ReviewCards clone-prints --dataset FILE [--dry-run]` writes one file per Trainer print that is word-for-word (name, subtype, text) the same as a card already in the database: 120 prints (A1A, A4B, B2A, B4B, P-A-008). Released originals get a copy next to them (new folders `a4b/`, `b4b/`) plus a ledger entry noted "identical to <original id>"; review-needed originals (Electric Generator B4B-199/365, Bounded Field B4B-230/396) stay in `review-needed/` with no ledger entry. Prints that read differently from the original are listed and left alone (none found). Gate 5 holds for every Trainer print whose original is built.
 
 ### Phase 6. Close
 Windows and Ubuntu CI, nightly sweep (5,000 games, fresh seed), `POCKET_NI_GAMES=150 POCKET_NI_STRIDE=1`, goldens at baseline, README and docs updated (`card-pool-survey.md`, `unsupported-patterns.md`, this plan's status), new coverage numbers from the survey.

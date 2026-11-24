@@ -1,0 +1,67 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-365",
+      "name": "Electric Generator",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "FlipCoins",
+            "target": {
+              "type": "self"
+            },
+            "id": "flip",
+            "coins": 1
+          },
+          {
+            "type": "AttachEnergy",
+            "amount": 1,
+            "energyType": "lightning",
+            "source": "energyZone",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "type",
+                    "value": "lightning"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true,
+                "prompt": "Choose 1 of your Benched [L] Pokémon"
+              }
+            },
+            "condition": [
+              {
+                "check": "triggered",
+                "ref": "flip"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Flip a coin. If heads, take a [L] Energy from your Energy Zone and attach it to 1 of your Benched [L] Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

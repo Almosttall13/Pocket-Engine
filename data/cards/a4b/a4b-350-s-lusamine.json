@@ -1,0 +1,60 @@
+{
+  "setId": "A4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4B-350",
+      "name": "Lusamine",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "playCondition": [
+          {
+            "subject": "opponent",
+            "check": "points",
+            "operator": ">=",
+            "value": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "AttachEnergy",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "tag",
+                    "value": "ultra_beasts"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller"
+              }
+            },
+            "energyType": "random",
+            "amount": 2,
+            "source": "discardPile"
+          }
+        ],
+        "text": {
+          "en": "You can use this card only if your opponent has gotten at least 1 point. Choose 1 of your Ultra Beasts. Attach 2 random Energy from your discard pile to that Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

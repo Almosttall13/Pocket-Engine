@@ -1,0 +1,37 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-394",
+      "name": "Arena of Antiquity",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "outgoing",
+            "binding": "global",
+            "amount": 20,
+            "condition": [
+              {
+                "subject": "self",
+                "check": "type",
+                "value": "fighting"
+              },
+              {
+                "subject": "activeOpponent",
+                "check": "isEx"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Attacks used by each [F] Pokémon in play (both yours and your opponent's) do +20 damage to the opponent's Active Pokémon ex.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

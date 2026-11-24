@@ -1,0 +1,82 @@
+{
+  "setId": "A4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4B-341",
+      "name": "Iono",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "ShuffleHandIntoDeck",
+            "target": {
+              "type": "self"
+            },
+            "id": "mine"
+          },
+          {
+            "type": "ShuffleHandIntoDeck",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            },
+            "id": "theirs"
+          },
+          {
+            "type": "Draw",
+            "target": {
+              "type": "self"
+            },
+            "amount": {
+              "ref": "mine",
+              "of": "count"
+            }
+          },
+          {
+            "type": "Draw",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "opponent"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            },
+            "amount": {
+              "ref": "theirs",
+              "of": "count"
+            }
+          }
+        ],
+        "text": {
+          "en": "Each player shuffles the cards in their hand into their deck, then draws that many cards.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}
