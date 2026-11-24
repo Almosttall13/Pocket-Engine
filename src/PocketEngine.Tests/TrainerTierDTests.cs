@@ -29,11 +29,12 @@ public static class TrainerTierDTests
         return def;
     }
 
-    private static World Ready(Action<World> setup, params CardDefinition[] extra)
+    private static World ReadyUsing(Action<World> setup, bool desugared, params CardDefinition[] extra)
     {
         var w = new World(db =>
         {
-            LoadRealCards(db);
+            if (desugared) db.AddSharedFrom(TestData.Desugared);
+            else LoadRealCards(db);
             foreach (var m in new[] { Mon("Dummy", "colorless", 1000), Mon("Large", "colorless", 100), Mon("Palossand", "psychic", 120), Mon("Mimikyu", "psychic", 70), Mon("Fragile", "colorless", 100, "psychic"), Mon("Brawler", "fighting", 100), Mon("Mystic", "psychic", 100), Mon("Tag1", "colorless", 100), Mon("Tag2", "colorless", 100), Mon("Tag3", "colorless", 100), Mon("Watchog", "colorless", 200), Hitter("Striker ex", 150), Hitter("Weak ex", 50), Hitter("Mid ex", 120), Mon("Sturdy", "colorless", 300), Hitter("Striker", 150), Hitter("Sniper ex", 150, bench: true) }.Concat(extra)) db.Add(m);
         });
         setup(w);
@@ -65,6 +66,15 @@ public static class TrainerTierDTests
 
     public static IEnumerable<(string, Action)> All()
     {
+        foreach (bool desugared in new[] { false, true })
+            foreach (var (name, run) in ForData(desugared))
+                yield return ($"{(desugared ? "generated" : "authored")} {name}", run);
+    }
+
+    private static IEnumerable<(string, Action)> ForData(bool desugared)
+    {
+        World Ready(Action<World> setup, params CardDefinition[] extra) => ReadyUsing(setup, desugared, extra);
+
         // ---- G22 Acerola: "Choose 1 of your Palossand or Mimikyu that has damage on it, and move 40 of its damage to your opponent's Active Pokemon."
         yield return ("Acerola: 40 of the chosen Pokemon's damage moves to the opponent's Active; the rest stays where it was", () =>
         {
@@ -99,8 +109,14 @@ public static class TrainerTierDTests
             Play(w, "p1", Acerola);
             var offered = w.S.PendingChoice!.Candidates.Select(c => c.Id).ToList();
             Check.Eq(2, offered.Count, "Palossand and the damaged Mimikyu only");
+            Check.Eq("p1", w.S.PendingChoice.PlayerId);
+            Check.Throws<RuleViolation>(() => Answer(w, "p1", clean));
+            Check.Throws<RuleViolation>(() => Answer(w, "p1", large));
+            string saved = w.Engine.Save();
             Answer(w, "p1", palossand);
             Check.Eq(0, palossand.Damage); Check.Eq(40, foe.Damage); Check.Eq(60, mimikyu.Damage, "the Pokemon that was not chosen is untouched"); Check.Eq(50, large.Damage); Check.Eq(0, clean.Damage);
+            string direct = w.Engine.Save(); w.Engine.Load(saved); Answer(w, "p1", palossand);
+            Check.Eq(direct, w.Engine.Save(), "the saved damage selection resumes exactly once");
         });
         yield return ("Acerola: moved damage is not dealt - the opponent's Weakness does not add to it", () =>
         {
@@ -143,6 +159,9 @@ public static class TrainerTierDTests
             var pc = w.S.PendingChoice!;
             Check.Eq("order", pc.Kind); Check.Eq("p1", pc.PlayerId); Check.Seq(new[] { a.InstanceId, b.InstanceId }, pc.Options, "the top TWO cards (two [F] Pokemon), not three");
             Check.Eq("chooserOnly", pc.Visibility, "the order question is shown to the chooser only");
+            Check.Throws<RuleViolation>(() => Order(w, "p1", a, c));
+            Check.Throws<RuleViolation>(() => Order(w, "p2", b, a));
+            string saved = w.Engine.Save();
             Order(w, "p1", b, a);
             Check.Seq(new[] { b.InstanceId, a.InstanceId, c.InstanceId }, Top(w.P1, 3), "the two are back in the chosen order, the third untouched");
             Check.Eq(4 + 4, w.P1.Deck.Count, "no card left the deck");
@@ -152,6 +171,8 @@ public static class TrainerTierDTests
             Check.Eq("p1", (string?)looked.Payload["playerId"]); Check.Eq("p1", (string?)looked.Payload["viewerId"]); Check.Eq(2, (int)looked.Payload["count"]!);
             Check.Seq(new[] { b.InstanceId, a.InstanceId }, ((IEnumerable<Dictionary<string, string>>)looked.Payload["cards"]!).Select(x => x["instanceId"]), "told in the order the cards now lie, so what a viewer remembers of the top is the real top");
             Check.False(EventRedaction.Project(looked.Payload, "p2").ContainsKey("cards"), "the opponent does not see the cards");
+            string direct = w.Engine.Save(); w.Engine.Load(saved); Order(w, "p1", b, a);
+            Check.Eq(direct, w.Engine.Save(), "the saved order resumes without looking again");
         });
         yield return ("Hiker: three [F] Pokemon, three cards: the player decides all three positions", () =>
         {
@@ -200,9 +221,14 @@ public static class TrainerTierDTests
             var mineBefore = Top(w.P1, 2); int shuffles = w.Rng.ShuffleCalls; Play(w, "p1", Morty);
             var pc = w.S.PendingChoice!;
             Check.Eq("p1", pc.PlayerId, "the player who played Morty chooses"); Check.Seq(new[] { a.InstanceId, b.InstanceId }, pc.Options, "two cards (two of THEIR [P] Pokemon), from the opponent's deck"); Check.Eq("chooserOnly", pc.Visibility);
+            Check.Throws<RuleViolation>(() => Order(w, "p1", a, mine[0]));
+            Check.Throws<RuleViolation>(() => Order(w, "p2", b, a));
+            string saved = w.Engine.Save();
             Order(w, "p1", b, a);
             Check.Seq(new[] { b.InstanceId, a.InstanceId }, Top(w.P2, 2), "the opponent's deck is reordered"); Check.Seq(mineBefore, Top(w.P1, 2), "the player's own deck is untouched");
             Check.Eq(shuffles, w.Rng.ShuffleCalls, "nothing is shuffled");
+            string direct = w.Engine.Save(); w.Engine.Load(saved); Order(w, "p1", b, a);
+            Check.Eq(direct, w.Engine.Save(), "the saved opposing deck order resumes exactly once");
         });
         yield return ("Morty: the opponent is told their deck was looked at and by whom, and NOTHING about which cards or in what order; the player who looked is told the cards", () =>
         {

@@ -9,7 +9,7 @@ namespace PocketEngine.Tests;
 /// <summary>Electric Generator (G8): "Flip a coin. If heads, take a [L] Energy from your Energy Zone and attach it to 1 of your Benched [L] Pokemon."</summary>
 public static class TrainerGeneratorTests
 {
-    private const string Generator = "B2a:B2a-086";
+    private static readonly string[] Generators = { "B2a:B2a-086", "B4B:B4B-199", "B4B:B4B-365" };
 
     private static CardDefinition Mon(string name, string type, int hp = 100) => new()
     {
@@ -38,6 +38,13 @@ public static class TrainerGeneratorTests
 
     public static IEnumerable<(string, Action)> All()
     {
+        foreach (var key in Generators)
+            foreach (var (name, run) in ForPrint(key))
+                yield return ($"{key} {name}", run);
+    }
+
+    private static IEnumerable<(string, Action)> ForPrint(string Generator)
+    {
         yield return ("Electric Generator: heads with ONE Benched [L] Pokemon attaches a [L] Energy from the Energy Zone to it, no question; the Item is discarded", () =>
         {
             CardInstance sparky = null!, active = null!;
@@ -57,6 +64,9 @@ public static class TrainerGeneratorTests
             Check.Eq(1, w.Log("CoinsFlipped").Count(), "the coin is already flipped when the question is on screen");
             Check.Seq(new[] { "pokemon:" + sparky.InstanceId, "pokemon:" + zappy.InstanceId }.OrderBy(x => x), pc.Candidates.Select(c => c.Id).OrderBy(x => x), "only Benched [L] Pokemon: not the Active [L], not the Benched [G]");
             Check.False(w.P1.Discard.Any(c => c.InstanceId == card.InstanceId), "still being played");
+            Check.Throws<RuleViolation>(() => Answer(w, "p1", active));
+            Check.Throws<RuleViolation>(() => Answer(w, "p2", zappy));
+            Check.Eq(pc.ContextId, w.S.PendingChoice!.ContextId, "invalid answers preserve the question");
             Answer(w, "p1", zappy);
             Check.Seq(new[] { "lightning" }, zappy.AttachedEnergy); Check.Eq(0, sparky.AttachedEnergy.Count + leafy.AttachedEnergy.Count + active.AttachedEnergy.Count, "nobody else got one");
             Check.Eq(null, w.S.PendingChoice); Check.True(w.P1.Discard.Any(c => c.InstanceId == card.InstanceId)); Check.Eq(1, w.Log("CoinsFlipped").Count(), "no second flip");

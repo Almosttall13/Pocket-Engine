@@ -16,7 +16,8 @@ namespace PocketEngine.Targeting;
 ///     (Heal -> self, ApplyStatus -> activeOpponent, CostModifier -> activeSelf, ...; benchSelf for a distribution)
 /// What is deliberately left alone: {"ref", "of": "count"} (a count, not a target); targets that are already objects;
 /// MoveEnergy `source`/`destination` and every `condition`/`per` subject (they are not `target` fields, and the engine has no
-/// canonical form for them yet); and everything that is not a target (text, costs, damage, ...).
+/// canonical form for them yet); ArrangeDeckTop's player keyword (it names a deck's owner, not a Pokemon selection);
+/// and everything that is not a target (text, costs, damage, ...).
 /// Idempotent: desugaring already-desugared text returns it unchanged.
 /// </summary>
 public static class CardSetDesugarer
@@ -61,6 +62,8 @@ public static class CardSetDesugarer
 
             switch (e["target"])
             {
+                case JsonValue when type == "ArrangeDeckTop":
+                    break; // The primitive validates a player keyword, not a Pokemon TargetSpec.
                 case JsonValue v when v.TryGetValue<string>(out var keyword):
                     e["target"] = TargetSpecWriter.Write(TargetSpecs.FromKeyword(keyword));
                     break;

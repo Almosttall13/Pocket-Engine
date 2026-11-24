@@ -41,8 +41,13 @@ public static class CoinThenChoiceCardTests
             var w = Ready(w => { Real(w, "p1", Chinchou, "active", "lightning"); oldActive = Real(w, "p2", "t:Large", "active"); a = Real(w, "p2", "t:Large", "bench"); b = Real(w, "p2", "t:Large", "bench"); });
             w.Rng.Coins.Enqueue(true); P1Attacks(w, "luring-glow");
             var pc = w.S.PendingChoice!; Check.Eq("p1", pc.PlayerId, "the attacker's player chooses"); Check.Eq(2, pc.Candidates.Count, "the opponent's Benched Pokemon only"); Check.Eq(1, w.Log("CoinsFlipped").Count(), "already flipped");
+            Check.Throws<RuleViolation>(() => Answer(w, "p1", oldActive));
+            Check.Throws<RuleViolation>(() => Answer(w, "p2", b));
+            string saved = w.Engine.Save();
             Answer(w, "p1", b);
             Check.True(w.P2.Active == b, "the chosen Pokemon is the Active Spot"); Check.True(w.P2.Bench.Contains(oldActive) && w.P2.Bench.Contains(a), "the old Active is on the Bench");
+            string direct = w.Engine.Save(); w.Engine.Load(saved); Answer(w, "p1", b);
+            Check.Eq(direct, w.Engine.Save(), "resuming the choice produces the same game");
         });
         yield return ("Chinchou: heads with ONE Benched Pokemon switches it in without a question; tails switches nothing", () =>
         {
@@ -68,7 +73,12 @@ public static class CoinThenChoiceCardTests
             var w = Ready(w => { Real(w, "p1", Grookey, "bench"); Real(w, "p1", Thwackey, "bench"); rb = Real(w, "p1", Rillaboom, "active"); oldActive = Real(w, "p2", "t:Large", "active"); a = Real(w, "p2", "t:Large", "bench"); b = Real(w, "p2", "t:Large", "bench"); });
             w.Rng.Coins.Enqueue(true); w.Engine.Act(new UseAbilityAction("p1", rb.InstanceId, "captivating-rhythm"));
             Check.Eq(2, w.S.PendingChoice!.Candidates.Count); Check.Eq(1, w.Log("CoinsFlipped").Count());
+            Check.Eq("p1", w.S.PendingChoice.PlayerId);
+            Check.Throws<RuleViolation>(() => Answer(w, "p1", rb));
+            string saved = w.Engine.Save();
             Answer(w, "p1", a); Check.True(w.P2.Active == a); Check.True(w.P2.Bench.Contains(oldActive));
+            string direct = w.Engine.Save(); w.Engine.Load(saved); Answer(w, "p1", a);
+            Check.Eq(direct, w.Engine.Save(), "the saved ability resumes without flipping again");
         });
         yield return ("Rillaboom: once per turn, even when the coin is tails; tails switches nothing", () =>
         {
@@ -94,8 +104,13 @@ public static class CoinThenChoiceCardTests
             w.Rng.Coins.Enqueue(true); P1Attacks(w, "ominous-claw");
             Check.Eq(50, foe.Damage, "the damage"); Check.Eq(1, w.Log("CardsRevealed").Count(), "the opponent's hand was revealed to both players");
             var pc = w.S.PendingChoice!; Check.Eq("p1", pc.PlayerId); Check.Seq(new[] { sab.InstanceId, gio.InstanceId }.Select(x => "card:" + x).OrderBy(x => x), pc.Candidates.Select(c => c.Id).OrderBy(x => x), "Supporters only, not the Pokemon in the hand");
+            Check.Throws<RuleViolation>(() => Answer(w, "p1", plain));
+            Check.Throws<RuleViolation>(() => Answer(w, "p2", gio));
+            string saved = w.Engine.Save();
             Answer(w, "p1", gio);
             Check.True(w.P2.Discard.Any(c => c.InstanceId == gio.InstanceId), "the chosen Supporter is in the opponent's discard pile"); Check.True(w.P2.Hand.Contains(sab) && w.P2.Hand.Contains(plain), "the rest of the hand is untouched");
+            string direct = w.Engine.Save(); w.Engine.Load(saved); Answer(w, "p1", gio);
+            Check.Eq(direct, w.Engine.Save(), "the saved discard resumes without revealing or damaging again");
         });
         yield return ("Absol: tails deals the 50 damage and reveals nothing; heads with no Supporter in the hand reveals it and discards nothing", () =>
         {

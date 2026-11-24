@@ -303,6 +303,11 @@ public static class RealDataTests
             {
                 foreach (var e in list ?? Enumerable.Empty<EffectData>())
                 {
+                    if (e.Type == "ArrangeDeckTop" && e.Target != null)
+                    {
+                        Assert.True(e.Target.Keyword is "self" or "allOpponent", "ArrangeDeckTop keeps its deck-owner keyword");
+                        continue;
+                    }
                     if (e.Target != null && !e.Target.IsRef) { if (e.Target.Spec != null) withSpec++; else withoutSpec++; }
                     Count(e.OnHeads); Count(e.OnTails); Count(e.PerHeads);
                 }
@@ -313,7 +318,7 @@ public static class RealDataTests
                 foreach (var a in card.Pokemon?.Attacks ?? new()) Count(a.Effects);
                 foreach (var a in card.Pokemon?.Abilities ?? new()) Count(a.Effects);
             }
-            Assert.Equal(0, withoutSpec, "every non-ref target should have been desugared");
+            Assert.Equal(0, withoutSpec, "every non-ref Pokemon selection should have been desugared");
             Assert.True(withSpec >= 15, $"expected the shipped effects' targets to be canonical, saw {withSpec}");
         });
 

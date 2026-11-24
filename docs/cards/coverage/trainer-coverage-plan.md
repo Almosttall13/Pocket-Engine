@@ -56,12 +56,12 @@ Rule for T1: "loads" is not "works" (Round 3 found four such cases: Turo, Repel,
 |---|---|---|---|---|
 | G1 | Lucky Ice Pop | Item | B2-145, B4B-198, B4B-364 | trainer goes to hand instead of discard on a coin |
 | G2 | Eevee Bag | Item | A3B-066, A4B-308, A4B-309 | player picks a mode (Choose 1) |
-| G3 | Bounded Field | Stadium | B3-155, B4B-230, B4B-396 | Weakness x2 channel (Stadium). **Built 2026-11-22** (`WeaknessMultiplier`; B3-155 in review-needed, the B4B prints wait for Phase 5) |
+| G3 | Bounded Field | Stadium | B3-155, B4B-230, B4B-396 | Weakness x2 channel (Stadium). **Built 2026-11-22; all three prints reviewed and promoted 2026-11-24**, with each print played from hand through the Weakness gameplay tests. |
 | G4 | Kiawe | Supporter | A3-150 | an effect that ends the turn |
 | G5 | Rescue Scarf | Tool | A4-155 | Knock Out destination: hand instead of discard |
 | G6 | Drayden | Supporter | B4-151 | one more random pick for a named attack |
 | G7 | Team Rocket's Boss | Supporter | B4A-071 | PutOnBench from the opponent's hand, any number |
-| G8 | Electric Generator | Item | B2A-086, B4B-199, B4B-365 | a choice after the coin flip, inside the heads branch (U01); moved here from T2 by D4 |
+| G8 | Electric Generator | Item | B2A-086, B4B-199, B4B-365 | Implemented flip-first with a conditional top-level attachment. **All three prints reviewed and promoted 2026-11-24**; each runs the full coin/choice and save/resume tests. |
 
 | Gap | Proposed design | Size | Also unblocks / watch for |
 |---|---|---|---|
@@ -230,6 +230,8 @@ Plan for the recommended option (D1a): generate one file per print from the prom
 **Gate 5:** every Trainer print in the dataset resolves to a card in the database.
 
 **Built 2026-11-23.** `ReviewCards clone-prints --dataset FILE [--dry-run]` writes one file per Trainer print that is word-for-word (name, subtype, text) the same as a card already in the database: 120 prints (A1A, A4B, B2A, B4B, P-A-008). Released originals get a copy next to them (new folders `a4b/`, `b4b/`) plus a ledger entry noted "identical to <original id>"; review-needed originals (Electric Generator B4B-199/365, Bounded Field B4B-230/396) stay in `review-needed/` with no ledger entry. Prints that read differently from the original are listed and left alone (none found). Gate 5 holds for every Trainer print whose original is built.
+
+**Reviewed 2026-11-24.** Electric Generator B2a-086/B4B-199/B4B-365 and Bounded Field B3-155/B4B-230/B4B-396 now all have individual ledger reviews and exact-print gameplay evidence. Acerola, Hiker, Morty and Cheren were promoted in the same 22-print review; the review queue is empty. See the [review record](../review-needed-coverage-plan.md#remaining-mechanics-and-reprints--2026-11-24) for sources and test coverage.
 
 ### Phase 6. Close
 Windows and Ubuntu CI, nightly sweep (5,000 games, fresh seed), `POCKET_NI_GAMES=150 POCKET_NI_STRIDE=1`, goldens at baseline, README and docs updated (`card-pool-survey.md`, `unsupported-patterns.md`, this plan's status), new coverage numbers from the survey.

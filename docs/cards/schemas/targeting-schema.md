@@ -528,6 +528,8 @@ audience. Counts (`candidateCount`) stay visible.
 Card JSON authored against the previous draft keeps working; desugaring
 happens once at load time. Changed rows are marked.
 
+`ArrangeDeckTop.target` names the deck's owner rather than a Pokémon selection. Its `"self"` and `"allOpponent"` player keywords stay as strings in generated card data; an omitted target still means the controller's deck. The primitive rejects Pokémon queries here. The Tier D gameplay tests exercise both authored and generated Hiker and Morty cards.
+
 | Shorthand | Desugars to |
 |---|---|
 | `"self"` | `TargetReference`: `{ "type": "self" }` |

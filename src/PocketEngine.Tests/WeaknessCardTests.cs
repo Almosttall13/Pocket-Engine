@@ -12,7 +12,8 @@ namespace PocketEngine.Tests;
 /// </summary>
 public static class WeaknessCardTests
 {
-    private const string Hitmonchan = "B1:B1-124", Ledian = "B2:B2-002", Staryu = "B4:B4-032", Starmie = "B4:B4-033", Steelix = "B1a:B1a-051", MegaSteelix = "B1a:B1a-052", BoundedField = "B3:B3-155";
+    private const string Hitmonchan = "B1:B1-124", Ledian = "B2:B2-002", Staryu = "B4:B4-032", Starmie = "B4:B4-033", Steelix = "B1a:B1a-051", MegaSteelix = "B1a:B1a-052";
+    private static readonly string[] BoundedFields = { "B3:B3-155", "B4B:B4B-230", "B4B:B4B-396" };
 
     private static CardDefinition Mon(string name, string type, int hp, string? weakness, params AttackDefinition[] attacks) => new()
     {
@@ -33,19 +34,35 @@ public static class WeaknessCardTests
             db.Add(Mon("WeakToGrass", "colorless", 1000, "grass"));
             db.Add(Mon("WeakToFire", "colorless", 1000, "fire"));
             db.Add(Mon("WeakToFighting", "colorless", 1000, "fighting"));
+            db.Add(Mon("WeakToWater", "colorless", 1000, "water"));
             db.Add(Mon("Dummy", "colorless", 1000, null));
         });
         setup(w);
         for (int i = 0; i < 4; i++) { Real(w, "p1", "t:Dummy", "deck"); Real(w, "p2", "t:Dummy", "deck"); }
-        if (stadium != null) w.S.StadiumInPlay = new StadiumInPlay { InstanceId = "bf-1", OwnerId = "p1", DefinitionKey = w.Db.Get(stadium).Key };
         w.Engine.RebaselineInvariants(); w.S.ActivePlayerId = "p1"; w.S.Phase = TurnPhase.Action;
+        if (stadium != null) PlayStadium(w, stadium);
         return w;
+    }
+
+    private static void PlayStadium(World w, string key)
+    {
+        var card = Real(w, "p1", key, "hand"); w.Engine.RebaselineInvariants();
+        w.Engine.Act(new PlayTrainerAction("p1", card.InstanceId));
+        Check.Eq(card.InstanceId, w.S.StadiumInPlay!.InstanceId, "the exact Stadium print was played");
+        Check.False(w.P1.Hand.Contains(card), "it left the hand");
     }
 
     private static void P2Attacks(World w, string id) { w.S.ActivePlayerId = "p2"; w.S.Phase = TurnPhase.Action; w.Engine.Act(new AttackAction("p2", id)); }
     private static ModifierTag Permanent(int amount) => new() { Amount = amount, Permanent = true };
 
     public static IEnumerable<(string, Action)> All()
+    {
+        foreach (var key in BoundedFields)
+            foreach (var (name, run) in ForPrint(key))
+                yield return ($"{key} {name}", run);
+    }
+
+    private static IEnumerable<(string, Action)> ForPrint(string BoundedField)
     {
         // ---- the ordinary rule, as the control for everything below
         yield return ("Weakness control: a 40-damage Grass attack on a Pokemon weak to Grass deals 60 without Bounded Field", () =>
@@ -86,6 +103,17 @@ public static class WeaknessCardTests
                 P1Attacks(w, "swift"); Check.Eq(dmg, foe.Damage, card);
             }
         });
+        yield return ("Staryu / Starmie: Swift ignores Water Weakness with and without Bounded Field", () =>
+        {
+            foreach (var (key, energy, damage) in new[] { (Staryu, new[] { "water" }, 20), (Starmie, new[] { "water", "grass" }, 60) })
+                foreach (var stadium in new[] { (string?)null, BoundedField })
+                {
+                    CardInstance foe = null!;
+                    var w = Ready(w => { Real(w, "p1", key, "active", energy); foe = Real(w, "p2", "t:WeakToWater", "active"); }, stadium);
+                    P1Attacks(w, "swift"); Check.Eq(damage, foe.Damage, key);
+                    Check.Eq(null, w.S.PendingChoice);
+                }
+        });
         yield return ("Control: the same reduction and immunity do stop an ordinary attack (so the test above proves something)", () =>
         {
             CardInstance foe = null!;
@@ -100,7 +128,8 @@ public static class WeaknessCardTests
         {
             CardInstance steelix = null!;
             var w = Ready(w => { steelix = Real(w, "p1", Steelix, "active", "metal", "metal", "colorless", "colorless"); Real(w, "p2", "t:Torch", "active"); });
-            P1Attacks(w, "metal-defender"); P2Attacks(w, "burn"); Check.Eq(50, steelix.Damage, "no Weakness for the opponent's next turn");
+            P1Attacks(w, "metal-defender"); Check.Eq(100, w.P2.Active!.Damage);
+            P2Attacks(w, "burn"); Check.Eq(50, steelix.Damage, "no Weakness for the opponent's next turn");
             var c = Ready(w => { steelix = Real(w, "p1", Steelix, "active"); Real(w, "p2", "t:Torch", "active"); });
             P2Attacks(c, "burn"); Check.Eq(70, steelix.Damage, "control: Steelix is weak to Fire");
         });
@@ -109,14 +138,25 @@ public static class WeaknessCardTests
             CardInstance mega = null!;
             var w = Ready(w => { mega = Real(w, "p1", MegaSteelix, "active", "metal", "metal", "colorless", "colorless"); Real(w, "p2", "t:Torch", "active"); });
             Check.Eq(3, w.Db.Get(MegaSteelix).Pokemon!.KnockoutPoints);
-            P1Attacks(w, "adamantine-rolling"); P2Attacks(w, "burn"); Check.Eq(30, mega.Damage);
+            P1Attacks(w, "adamantine-rolling"); Check.Eq(120, w.P2.Active!.Damage);
+            P2Attacks(w, "burn"); Check.Eq(30, mega.Damage);
         });
         yield return ("Steelix: the no-Weakness tag is gone two turns later", () =>
         {
             CardInstance steelix = null!;
             var w = Ready(w => { steelix = Real(w, "p1", Steelix, "active", "metal", "metal", "colorless", "colorless"); Real(w, "p2", "t:Torch", "active"); });
-            P1Attacks(w, "metal-defender"); w.S.TurnNumber += 2; // the opponent's next turn has passed
+            P1Attacks(w, "metal-defender");
+            w.Engine.Act(new EndTurnAction("p2")); w.Engine.Act(new EndTurnAction("p1"));
             P2Attacks(w, "burn"); Check.Eq(70, steelix.Damage);
+        });
+        yield return ("Mega Steelix ex: both reduction and no-Weakness expire after the opponent's next turn", () =>
+        {
+            CardInstance mega = null!;
+            var w = Ready(w => { mega = Real(w, "p1", MegaSteelix, "active", "metal", "metal", "colorless", "colorless"); Real(w, "p2", "t:Torch", "active"); });
+            P1Attacks(w, "adamantine-rolling");
+            w.Engine.Act(new EndTurnAction("p2")); w.Engine.Act(new EndTurnAction("p1"));
+            P2Attacks(w, "burn"); Check.Eq(70, mega.Damage);
+            Check.Eq(0, w.P1.Points);
         });
 
         // ---- Bounded Field
@@ -157,8 +197,8 @@ public static class WeaknessCardTests
                 var w = new World(db => { LoadRealCards(db); LoadJson(Json, db); db.Add(Mon("WeakToGrass", "colorless", 1000, "grass")); db.Add(Mon("Dummy", "colorless", 1000, null)); });
                 Real(w, "p1", "tw:TW-1", "active"); foe = Real(w, "p2", "t:WeakToGrass", "active");
                 for (int i = 0; i < 4; i++) { Real(w, "p1", "t:Dummy", "deck"); Real(w, "p2", "t:Dummy", "deck"); }
-                if (stadium != null) w.S.StadiumInPlay = new StadiumInPlay { InstanceId = "bf-1", OwnerId = "p1", DefinitionKey = w.Db.Get(stadium).Key };
                 w.Engine.RebaselineInvariants(); w.S.ActivePlayerId = "p1"; w.S.Phase = TurnPhase.Action;
+                if (stadium != null) PlayStadium(w, stadium);
                 P1Attacks(w, "two"); Check.Eq(expected, foe.Damage, stadium ?? "no Stadium");
             }
         });
