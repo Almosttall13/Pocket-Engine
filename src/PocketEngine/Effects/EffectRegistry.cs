@@ -176,6 +176,14 @@ public sealed class EffectPrimitive
 
     /// <summary>Appends a message for every problem in this effect's own fields. `path` already names the card and effect ("A1:A1-140/dig.effects[0](EffectPrevention)").</summary>
     public Action<EffectData, string, List<string>>? Validate { get; init; }
+
+    /// <summary>
+    /// The JSON names of the <see cref="EffectData"/> fields this primitive reads, besides <see cref="EffectFields.Common"/> (`type`, `id`, `condition`). The loader refuses any other field set on
+    /// the effect. <c>null</c> means "not audited": any field loads (the default, so a primitive registered from outside the engine, or built by hand in a test, behaves as before). An empty array
+    /// means the primitive reads no field at all. During the migration of EffectFields.Declared onto the descriptors a primitive with no `Reads` still uses its row in that table; a primitive that has
+    /// `Reads` must not also have a row there (FieldAuditTests). <see cref="EffectRegistry.Replace"/> takes the replacement's `Reads` as it stands: a replacement that leaves it out is unaudited.
+    /// </summary>
+    public string[]? Reads { get; init; }
 }
 
 /// <summary>
