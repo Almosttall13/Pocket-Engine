@@ -1,5 +1,11 @@
 # Client Architecture Changes
 
+## 2026-11-25 — PR #23 integration with main
+
+- Merged main revision `7278f49bdad490e000cc211bd1148d9fe40ac9f2` into the Phase 2b exit branch. Preserved the session/publication, cancellation, shutdown and localization work alongside main's Trainer support and frozen descriptor-table checks.
+- Corrected Git's directory-rename inference for 15 new main-branch cards: their source files and canonical copies stay in `review-needed`, with no release or ledger credit. Retained the OFR-9 requirement ID on the noninterference test while preserving main's privacy checks. No conflict markers or unresolved index entries remain.
+- Merge-result validation: zero-warning/error Release solution and Windows-test builds; all 2,679 portable tests pass with `POCKET_SMOKE_GAMES=1000`; all 16 localization-tool tests and the full Windows client workflows pass. The mutation scanner self-test and review gate pass, and all 883 canonical card files match fresh generation. Hosted checks for the new merge commit remain separate from this local validation and the earlier implementation CI.
+
 ## 2026-11-25 — Formal Phase 2b engineering exit
 
 - User authorized the formal exit after adoption remediation and reference-evidence acceptance. Marked P2b Done in the coverage-enforced roadmap. The implementation revision is `400ccf6513ae2e9735c100d3eccb19159e3b8513`; [hosted CI](https://github.com/Almosttall13/Pocket-Engine/actions/runs/45656865476) passed Ubuntu and Windows, including full native client workflows. Local focused checks, complete Windows workflows and the current 20-case development shutdown matrix also pass; MC-10/MC-13 preserve scoped physical-reference acceptance and raw provenance.

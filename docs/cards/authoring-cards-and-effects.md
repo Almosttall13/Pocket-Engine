@@ -158,7 +158,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `CreateCard` | `card`, `tag`, `destination`, `target` |
 | `Damage` | `amount`, `target`, `chance` |
 | `DamageModifier` | `amount`, `appliesToBench`, `appliesWhen`, `attackId`, `binding`, `direction`, `duration`, `nonStackingGroup`, `target` |
-| `DamagePrevention` | `direction`, `duration`, `target` |
+| `DamagePrevention` | `direction`, `duration`, `includesAbilityDamage`, `target` |
 | `Denial` | `attackId`, `binding`, `deny`, `duration`, `gate`, `pick`, `scope`, `statuses`, `target` |
 | `Devolve` | `target` |
 | `Discard` | `target`, `filter`, `destination` |
@@ -200,6 +200,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `SurviveKnockout` | `amount` |
 | `SwapWithDeck` | `filter`, `target` |
 | `Switch` | `target`, `destination`, `chooser` |
+| `TakeRandomFromOpponentDiscard` | `count`, `filter` |
 | `VariableDamage` | `amount`, `amounts`, `per`, `target`, `direction` |
 | `WeaknessMultiplier` | `amount`, `binding` |
 <!-- field-table:end -->
@@ -539,7 +540,7 @@ This is the whole contract for effects that depend on one another, in one place.
 | `DamageModifier` | Adds/subtracts from damage dealt or received. | `direction`, `binding`, `target`, `amount`, `duration`, `condition` |
 | `VariableDamage` | Scales damage by a board-state count: `amount` is a rate (20 more for each), or `amounts` is a table indexed by the count (a bonus that does not grow evenly). | `target`, `amount` or `amounts`, `per` |
 | `CostModifier` | Changes an attack's or retreat's Energy cost. | `costType`, `target`, `amount`, `duration` |
-| `DamagePrevention` | Reduces damage to 0. | `direction`, `target`, `duration` |
+| `DamagePrevention` | Reduces damage to 0. | `direction`, `target`, `duration`, `includesAbilityDamage` |
 | `EffectPrevention` | The opponent's attacks apply none of their non-damage effects to the target. | `direction`, `target`, `duration` |
 | `Denial` | A standing "can't": attack, retreat, abilities, evolve, Energy Zone attach, Supporters, Items. See `docs/denial-schema.md`. | `deny`, `target`, `duration`, `scope`, `gate` |
 | `FlipCoins` | Randomizes; branches into `onHeads`/`onTails` effect lists. | `coins`, `target`, `onHeads`, `onTails` |
@@ -783,6 +784,12 @@ choosing; Night Nurse: heal at the end of your turn). The schema is in `reaction
 
 A search `filter` key `notName` ("except any Team Rocket's Thieving Machine": `{ "cardType": "item", "notName": "Team Rocket's Thieving Machine" }`; a name or a list of names, none of which the card may have). A search always reads YOUR OWN deck or discard pile: an opponent-side `target` on `Search`/`SearchRandom` is refused at load (it used to be ignored).
 
+A search `filter` key `nameContains` ("a Pokémon that has "Team Rocket" in its name", Team Rocket's Researcher: `{ "cardType": "pokemon", "nameContains": "Team Rocket" }`): the card's printed name contains the text, case-sensitive; several texts separated by `|` match a name that contains any of them. An empty value is refused at load.
+
+**A Switch that needs a particular Active (Skyla: "Switch your Active Stage 1 Pokémon...").** `Switch` ignores a filter, so the restriction is a `playCondition` on the Trainer (not an effect `condition`, which would leave the card playable and spend the Supporter for nothing): `"playCondition": [ { "subject": "activeSelf", "check": "stage", "value": "stage1" }, { "subject": "benchSelf", "check": "zone", "value": "bench", "quantifier": "any" } ]` (a Stage 1 Active and at least one Benched Pokémon).
+
+**Prevention that also covers Abilities (Protective Poncho).** An Ability's damage is subject to no modifier or prevention, by design. A passive, incoming, permanent `DamagePrevention` with `"includesAbilityDamage": true` is the one exception: it also stops damage that the OPPONENT's Abilities do to its holder (never your own Ability's, never a Trainer's). `{ "type": "DamagePrevention", "direction": "incoming", "target": "self", "duration": "permanent", "includesAbilityDamage": true, "condition": [ { "subject": "self", "check": "zone", "value": "bench" } ] }`. Refused at load on an outgoing or non-permanent prevention.
+
 Related Phase 1b additions: a search `filter` key `hpAtMost` ("a Basic Pokemon with 50 HP or less": `{ "cardType": "pokemon", "stage": "basic", "hpAtMost": "50" }`, Lisia); the check `playedThisTurn` ("a Pokemon that was put into play this turn"; `negate` for "was not", Quick-Grow Extract); `CopyAttack` `copyFrom: "ownBench"` (the attacks of your Benched Pokemon, except any Pokemon ex; with `onUnpayable: "nothing"` - Ditto, Copy a Friend); and a selection cardinality that reads an earlier effect's count - `"cardinality": { "mode": "exactly", "value": { "ref": "found" } }` ("for each Pokemon you put into your hand in this way, choose a Pokemon to shuffle back": May).
 
 **`EvolveFromDeck`** puts a random card from your deck onto one of your Pokemon "to evolve it". `target` is the Pokemon that evolves (default `"self"`; a canonical query is a choice like any other). `filter` (`type`, `name`, `stage`) narrows the cards that may be put on it. The deck card must name the Pokemon's current form in its `evolvesFrom`; the engine picks among the matches at random and shuffles the deck.
@@ -816,6 +823,8 @@ prevention depends on **what caused it**, not on which effect type dealt it:
 | An attack's printed damage, or a `Damage` effect inside an attack (bench snipe, chosen target) | Active only (the one that was defending when declared) | incoming: any Pokémon; outgoing: opponent's Active only | yes | yes (non-damage effects) |
 | An ability (Greninja's Water Shuriken) | no | no | no | no |
 | A Trainer card (Bolt) / Poison / Burn | no | no | no | no |
+
+**Taking a card from the opponent's discard pile (Team Rocket's Thieving Machine).** `{"type": "TakeRandomFromOpponentDiscard", "filter": {"cardType": "item", "notName": "Team Rocket's Thieving Machine"}}` puts one random matching card of the opponent's discard pile into your hand (the game's RNG, never a question). The card **changes owner**: it is yours from then on (your discard pile, your deck if shuffled in), both players see which card (`CardTaken`), and the accounts say so: the taker's `TakenCards`, the first owner's `GivenAwayCardIds` (a card taken back simply clears both). The card cannot be played when no card matches (`CanResolve`, so it is absent from the legal actions with `NO_VALID_TARGET`), and a full hand is no obstacle: the card being played has left the hand, which is the room the taken card takes. A Pokémon Tool is not an `item` for this filter. `Search` / `SearchRandom` with an opponent-side `target` stay refused (U28).
 
 **Weakness and its exceptions (G3).** Weakness is a flat +20 (the ruleset's `weakness.defaultValue`), decided when the attack is declared and applied once, to the Active Pokémon that was defending.
 Order inside one attack: the attacker's outgoing bonuses (Giovanni, Clemont's Backpack), then Weakness, then the defender's incoming modifiers, then damage prevention.

@@ -20,8 +20,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 # unshipped cards are "only" a matter of writing them).
 GAPS = [
     # --- open gaps: confirmed by a probe (SurveyProbeTests) or by reading the code; lower-case text, regular expressions ---
-    ("OPEN  a choice inside a coin-flip branch (switch in ... after a flip)", r"flip a coin\. if heads, switch in 1 of your opponent's benched"),
-    ("OPEN  Weakness / effect bypass (no Weakness, x1.5, ignore effects)", r"weakness|isn't affected by any effects|damage isn't affected"),
+    ("DONE  a choice after a coin flip (switch in ... after a flip; flip-first)", r"flip a coin\. if heads, switch in 1 of your opponent's benched"),
+    ("DONE  Weakness / effect bypass (attack flags, Weakness x2 Stadium)", r"weakness|isn't affected by any effects|damage isn't affected"),
     ("DONE  Special Condition immunity (can't be Asleep ...)", r"can't be (asleep|burned|confused|paralyzed|poisoned)|can't be affected by any special condition"),
     ("OPEN  poison damage changed / healing denied", r"instead of the usual amount|can't be healed"),
     ("OPEN  a player picks a mode (choose 1 of ...)", r"choose 1: ①|choose either poisoned|choose either player"),
@@ -93,7 +93,7 @@ def repo_cards():
     out = []
     for f in glob.glob(os.path.join(ROOT, "data", "cards", "**", "*.json"), recursive=True):
         for c in json.load(open(f, encoding="utf-8"))["cards"]:
-            out.append((c["id"].lower().replace("p-a-", "pa-").replace("p-b-", "pb-"), norm(c["name"])))
+            out.append((c["id"].lower().replace("p-a-", "pa-").replace("p-b-", "pb-").replace("p-c-", "pc-"), norm(c["name"])))
     return out
 
 
@@ -110,6 +110,11 @@ def coverage(cards):
     print(f"{'set':6} {'prints':>7} {'by id':>6} {'by name':>8}")
     for sc, (n, by_id, by_name) in sorted(by_set.items()):
         print(f"{sc:6} {n:>7} {by_id:>6} {by_name:>8}")
+    trainers = [c for c in cards if c["type"] == "Trainer"]
+    missing = sorted((c["id"], c["name"]) for c in trainers if c["id"] not in ids)
+    print(f"Trainer coverage: {len(trainers) - len(missing)} of {len(trainers)} Trainer prints have a card file; {len(missing)} unencoded ({len({n for _, n in missing})} names)")
+    for i, n in missing:
+        print(f"  unencoded: {i} {n}")
     print("in the repo but not in the dataset:", ", ".join(sorted(i for i, _ in have if i not in {c['id'] for c in cards})) or "none", "\n")
 
 

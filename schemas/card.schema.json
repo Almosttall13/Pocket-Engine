@@ -370,6 +370,9 @@
         "id": {
           "type": "string"
         },
+        "includesAbilityDamage": {
+          "type": "boolean"
+        },
         "mode": {},
         "multiplier": {
           "type": "integer"
@@ -494,6 +497,7 @@
             "SurviveKnockout",
             "SwapWithDeck",
             "Switch",
+            "TakeRandomFromOpponentDiscard",
             "VariableDamage",
             "WeaknessMultiplier"
           ]

@@ -207,6 +207,10 @@ the attack's flat `damage` rather than needing a full formula field on
 `damage` itself. Revisit only if a future card needs something this
 can't express (e.g. multiplying rather than adding per unit).
 
+## Prevention that covers Abilities: `includesAbilityDamage` (Protective Poncho)
+
+Damage from an Ability is not an attack, so no modifier or prevention applies to it (`AttackDamage.Apply` returns the amount unchanged). One opt-in exception: a passive, incoming, permanent `DamagePrevention` with `"includesAbilityDamage": true` makes the damage that the OPPONENT's Abilities do to the holder 0, while its `condition` holds (Poncho: only while the holder is on the Bench). It never touches your own Ability's damage or a Trainer's damage. A timed prevention (a stored tag) cannot carry the flag; the loader refuses it on an outgoing or non-permanent prevention. Not a save-format change: the flag is read from the card, like any passive effect.
+
 ## Non-damage effects that showed up alongside these
 
 **`Switch`** — repositions a Pokémon; has nothing to do with damage,

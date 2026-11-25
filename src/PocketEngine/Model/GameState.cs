@@ -24,6 +24,18 @@ public sealed class PlayerState
     public List<CardRef>? RentalRegister { get; set; }
     public bool IsRental(string instanceId) => RentalRegister?.Any(r => r.InstanceId == instanceId) == true;
 
+    /// <summary>
+    /// The OPPONENT's cards this player now holds, each as the physical card it is (Team Rocket's Thieving Machine: "put a random Item card from your opponent's discard pile into your hand").
+    /// A taken card is entirely the taker's from then on: its <see cref="CardInstance.OwnerId"/> is the taker's, and it goes to the taker's discard pile, deck or hand. It stays in its first
+    /// owner's <see cref="CardRegister"/> (which is what their deck was) and is listed in their <see cref="GivenAwayCardIds"/>, so each side's accounts still balance:
+    /// held = register - given away + taken + rentals. Null until the first card is taken, and then omitted from a save, so a game without one saves as before.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<CardRef>? TakenCards { get; set; }
+    /// <summary>The ids of cards from this player's own <see cref="CardRegister"/> that the opponent now holds (see <see cref="TakenCards"/>). Null when there are none; omitted from a save then.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? GivenAwayCardIds { get; set; }
+
     public List<CardInstance> Deck { get; set; } = new();
     public List<CardInstance> Hand { get; set; } = new();
 
@@ -158,6 +170,7 @@ public sealed class PlayerState
         var c = (PlayerState)MemberwiseClone();
         List<CardInstance> Cards(List<CardInstance> l) => l.Select(x => x.Clone()).ToList();
         c.EnergyTypes = new(EnergyTypes); c.CardRegister = new(CardRegister); c.RentalRegister = RentalRegister == null ? null : new(RentalRegister);
+        c.TakenCards = TakenCards == null ? null : new(TakenCards); c.GivenAwayCardIds = GivenAwayCardIds == null ? null : new(GivenAwayCardIds);
         c.Deck = Cards(Deck); c.Hand = Cards(Hand); c.Discard = Cards(Discard); c.Bench = Cards(Bench); c.Active = Active?.Clone();
         c.EnergyDiscard = new(EnergyDiscard); c.QueuedEnergy = new(QueuedEnergy); c.Denials = new(Denials); c.KnockedOutByAttackTypes = new(KnockedOutByAttackTypes);
         c.AttackUseTurns = AttackUseTurns.ToDictionary(kv => kv.Key, kv => new List<int>(kv.Value));

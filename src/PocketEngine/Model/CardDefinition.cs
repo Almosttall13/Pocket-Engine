@@ -505,6 +505,8 @@ public sealed record EffectData
     public Direction? Direction { get; init; }
     /// <summary>A stored outgoing damage modifier also applies to hits on the opponent's Bench.</summary>
     public bool? AppliesToBench { get; init; }
+    /// <summary>A passive, incoming `DamagePrevention` also stops damage dealt to its holder by the OPPONENT'S Abilities, not only by their attacks (Protective Poncho: "by your opponent's attacks and Abilities"). Without it an Ability's damage is subject to no prevention.</summary>
+    public bool? IncludesAbilityDamage { get; init; }
     /// <summary>Passive damage modifiers with the same group contribute once per recipient.</summary>
     public string? NonStackingGroup { get; init; }
     /// <summary>"instance" | "team" | "global" - see docs/damage-modifier-schema.md.</summary>

@@ -184,6 +184,10 @@ public static class Modifiers
         return stored || Passives(ctx, subject, channel).Any();
     }
 
+    /// <summary>Does a passive incoming prevention that opted in (`includesAbilityDamage`) protect `subject` from the opponent's Ability damage right now (Protective Poncho)?</summary>
+    public static bool PreventsAbilityDamage(ResolutionContext ctx, CardInstance subject) =>
+        Passives(ctx, subject, ModifierChannel.DamageImmunity).Any(e => e.IncludesAbilityDamage == true);
+
     /// <summary>
     /// The passive effects, across the whole board, that currently feed `channel` for `subject`. A passive effect's reach follows its
     /// `binding`: "instance" (the default) only the Pokemon that holds the ability, "team" every Pokemon its owner controls, "global" everyone.
