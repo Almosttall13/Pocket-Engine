@@ -54,7 +54,6 @@ public static class EffectFields
         ["KnockOut"] = new[] { "target" },
         ["StatusDamageModifier"] = new[] { "amount", "binding", "status" },
         ["WeaknessMultiplier"] = new[] { "amount", "binding" },
-        ["MoveDamage"] = new[] { "target", "destination" },
         ["MoveDamage"] = new[] { "target", "destination", "amount" },
         ["AttachTool"] = new[] { "target" },
         ["ChangeEnergyType"] = new[] { "target" },
