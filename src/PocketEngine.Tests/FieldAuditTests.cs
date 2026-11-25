@@ -35,29 +35,51 @@ public static class FieldAuditTests
         {
             var registry = new CardDatabase().Registries.Effects;
             var known = EffectFields.AllFields.ToHashSet();
-            foreach (var (type, fields) in EffectFields.Declared)
-            {
+            foreach (var type in EffectFields.Declared.Keys)
                 Check.True(registry.TryGet(type, out _), $"EffectFields lists '{type}', which is not a primitive");
-                foreach (var f in fields) Check.True(known.Contains(f), $"EffectFields row {type} names '{f}', which is not an EffectData field");
-                Check.True(fields.Distinct().Count() == fields.Length, $"EffectFields row {type} repeats a field");
+            foreach (var type in registry.Types)
+            {
+                if (EffectFields.RowFor(registry, type) is not { } fields) continue;
+                foreach (var f in fields) Check.True(known.Contains(f), $"the field row of {type} names '{f}', which is not an EffectData field");
+                Check.True(fields.Distinct().Count() == fields.Length, $"the field row of {type} repeats a field");
             }
+        });
+
+        yield return ("Fields: a primitive states its fields in one place - `Reads` on the descriptor or a row in EffectFields.Declared, never both", () =>
+        {
+            var both = new CardDatabase().Registries.Effects.All.Where(p => p.Reads != null && EffectFields.Declared.ContainsKey(p.Type)).Select(p => p.Type).OrderBy(t => t).ToList();
+            Check.True(both.Count == 0, "primitives with `Reads` and a row in EffectFields.Declared: " + string.Join(", ", both));
+        });
+
+        yield return ("Fields: Replace takes the replacement's `Reads` as it stands - a replacement that states none is unaudited, one that states some is checked against them", () =>
+        {
+            var db = new CardDatabase();
+            var effect = new EffectData { Type = "AttachEnergy", Amount = NumberOrKeyword.OfNumber(1), Duration = Duration.ThisTurn };
+            Check.True(EffectFields.Unread(db.Registries.Effects, effect).SequenceEqual(new[] { "duration" }), "the built-in AttachEnergy refuses `duration`");
+            db.Registries.Effects.Replace(new EffectPrimitive { Type = "AttachEnergy", Execute = (_, _) => EffectResult.None });
+            Check.Eq(0, EffectFields.Unread(db.Registries.Effects, effect).Count);
+            db.Registries.Effects.Replace(new EffectPrimitive { Type = "AttachEnergy", Execute = (_, _) => EffectResult.None, Reads = new[] { "amount" } });
+            Check.True(EffectFields.Unread(db.Registries.Effects, effect).SequenceEqual(new[] { "duration" }));
         });
 
         yield return ("Fields: every primitive that produces a result (so can be composed through id/ref) has a field row: none is left \"not audited yet\"", () =>
         {
-            var unaudited = new CardDatabase().Registries.Effects.All.Where(p => p.Produces != ResultKinds.None && !EffectFields.Declared.ContainsKey(p.Type)).Select(p => p.Type).OrderBy(t => t).ToList();
+            var registry = new CardDatabase().Registries.Effects;
+            var unaudited = registry.All.Where(p => p.Produces != ResultKinds.None && EffectFields.RowFor(registry, p.Type) == null).Select(p => p.Type).OrderBy(t => t).ToList();
             Check.True(unaudited.Count == 0, "primitives that produce a result but have no row in EffectFields.Declared: " + string.Join(", ", unaudited));
         });
 
         yield return ("Fields: a primitive with no row is passive-only, so it never runs and cannot read a result (register U11 refuses a reference there)", () =>
         {
-            var loose = new CardDatabase().Registries.Effects.All.Where(p => !EffectFields.Declared.ContainsKey(p.Type) && !p.PassiveOnly).Select(p => p.Type).OrderBy(t => t).ToList();
+            var registry = new CardDatabase().Registries.Effects;
+            var loose = registry.All.Where(p => EffectFields.RowFor(registry, p.Type) == null && !p.PassiveOnly).Select(p => p.Type).OrderBy(t => t).ToList();
             Check.True(loose.Count == 0, "primitives that run, can read a result, and have no row in EffectFields.Declared: " + string.Join(", ", loose));
         });
 
         yield return ("Fields: every field the real cards set on an audited primitive is in its row (data is not refused by the new rule)", () =>
         {
             int checkedEffects = 0;
+            var registry = new CardDatabase().Registries.Effects;
             foreach (var card in TestData.All.All())
             {
                 var roots = new List<EffectData>();
@@ -66,9 +88,9 @@ public static class FieldAuditTests
                 foreach (var a in card.Pokemon?.Abilities ?? new()) roots.AddRange(a.Effects);
                 foreach (var e in Walk(roots))
                 {
-                    var unread = EffectFields.Unread(e);
+                    var unread = EffectFields.Unread(registry, e);
                     Check.True(unread.Count == 0, $"{card.Key} {card.Name}: {e.Type} sets {string.Join(", ", unread)} which its EffectFields row does not list");
-                    if (EffectFields.Declared.ContainsKey(e.Type)) checkedEffects++;
+                    if (EffectFields.RowFor(registry, e.Type) != null) checkedEffects++;
                 }
             }
             Check.True(checkedEffects > 100, $"audited {checkedEffects} effects");

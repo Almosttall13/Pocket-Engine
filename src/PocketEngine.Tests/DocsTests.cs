@@ -79,7 +79,8 @@ public static class DocsTests
             int from = text.IndexOf(Begin, StringComparison.Ordinal), to = text.IndexOf(End, StringComparison.Ordinal);
             Check.True(from >= 0 && to > from, "authoring-cards-and-effects.md has the field-table markers");
             int bodyStart = text.IndexOf('\n', from) + 1;
-            var generated = EffectFields.Markdown(new CardDatabase().Registries.Effects.Types);
+            var effects = new CardDatabase().Registries.Effects;
+            var generated = EffectFields.Markdown(effects, effects.Types);
             if (text.Substring(bodyStart, to - bodyStart) != generated)
             {
                 if (Environment.GetEnvironmentVariable("POCKET_UPDATE_DOCS") == "1") File.WriteAllText(path, text[..bodyStart] + generated + text[to..]);
@@ -102,6 +103,7 @@ public static class DocsTests
         {
             var bad = new List<string>();
             int examples = 0;
+            var fieldRegistry = new CardDatabase().Registries.Effects;
             foreach (var file in MarkdownFiles())
             {
                 var lines = File.ReadAllLines(file);
@@ -114,7 +116,7 @@ public static class DocsTests
                     using (doc)
                     {
                         var type = doc.RootElement.GetProperty("type").GetString()!;
-                        if (!EffectFields.Declared.TryGetValue(type, out var row)) continue;
+                        if (EffectFields.RowFor(fieldRegistry, type) is not { } row) continue;
                         examples++;
                         foreach (var key in doc.RootElement.EnumerateObject().Select(p => p.Name))
                             if (!row.Contains(key) && !EffectFields.Common.Contains(key) && !NearRegisterRow(lines, i)) bad.Add($"{Path.GetFileName(file)}:{i + 1}: {type} shows `{key}`, which it does not read");

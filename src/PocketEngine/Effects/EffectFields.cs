@@ -58,9 +58,6 @@ public static class EffectFields
         ["AttachTool"] = new[] { "target" },
         ["ChangeEnergyType"] = new[] { "target" },
         // Added in Milestone 3 (plan step 3.1): the primitives that produce or read results and are most often composed. Each row is what the code reads plus what real card data sets.
-        ["AttachEnergy"] = new[] { "amount", "target", "energyType", "source", "filter", "distribution", "pool", "differentTypes", "perRecipient" },
-        ["MoveEnergy"] = new[] { "amount", "source", "target", "destination", "energyType", "energyTypes", "filter", "distribution", "pool", "perRecipient" },
-        ["EnergyDiscard"] = new[] { "target", "energyType", "amount" },
         ["FlipCoins"] = new[] { "coins", "mode", "onHeads", "onTails", "perHeads", "target" },
         ["Switch"] = new[] { "target", "destination", "chooser" },
         ["Search"] = new[] { "count", "destination", "filter", "source", "target" },
@@ -89,24 +86,33 @@ public static class EffectFields
     /// <summary>Every JSON field name EffectData has.</summary>
     public static IEnumerable<string> AllFields => Properties.Select(p => p.Json);
 
-    /// <summary>The fields this effect sets that its primitive does not read (empty if the primitive is not in the table).</summary>
-    public static List<string> Unread(EffectData e)
+    /// <summary>
+    /// The fields the primitive named `type` reads, or null when it is not audited. The primitive's own <see cref="EffectPrimitive.Reads"/> wins; a primitive that has none uses its row in
+    /// <see cref="Declared"/> (the rows not yet moved onto the descriptors).
+    /// </summary>
+    public static string[]? RowFor(EffectRegistry registry, string type) =>
+        registry.TryGet(type, out var primitive) && primitive.Reads != null ? primitive.Reads
+        : primitive != null ? Declared.GetValueOrDefault(type)       // a registered primitive that does not state `Reads` (Replace takes the replacement as it is: see EffectPrimitive.Reads)
+        : null;
+
+    /// <summary>The fields this effect sets that its primitive does not read (empty if the primitive is not audited).</summary>
+    public static List<string> Unread(EffectRegistry registry, EffectData e)
     {
-        if (!Declared.TryGetValue(e.Type, out var allowed)) return new();
+        if (RowFor(registry, e.Type) is not { } allowed) return new();
         return SetFields(e).Where(f => !Common.Contains(f) && !allowed.Contains(f)).ToList();
     }
 
     /// <summary>The table for docs/authoring-cards-and-effects.md, one row per primitive (rewritten by `POCKET_UPDATE_DOCS=1`, checked by DocsTests).</summary>
-    public static string Markdown(IEnumerable<string> primitives)
+    public static string Markdown(EffectRegistry registry, IEnumerable<string> primitives)
     {
         var sb = new System.Text.StringBuilder();
         sb.AppendLine("| Primitive | Fields it reads (besides `type`, `id`, `condition`) |").AppendLine("|---|---|");
         foreach (var type in primitives.OrderBy(t => t, StringComparer.Ordinal))
-            sb.AppendLine(Declared.TryGetValue(type, out var f)
+            sb.AppendLine(RowFor(registry, type) is { } f
                 ? $"| `{type}` | {(f.Length == 0 ? "none" : string.Join(", ", f.Select(x => $"`{x}`")))} |"
                 : $"| `{type}` | not audited yet: any field loads, so check its section of this guide |");
         return sb.ToString().ReplaceLineEndings("\n"); // AppendLine writes CRLF on Windows; the docs and the check are LF
     }
 
-    public static string TakenBy(string type) => Declared.TryGetValue(type, out var allowed) && allowed.Length > 0 ? string.Join(", ", allowed.Select(a => $"`{a}`")) : "no fields beyond `id` and `condition`";
+    public static string TakenBy(EffectRegistry registry, string type) => RowFor(registry, type) is { Length: > 0 } allowed ? string.Join(", ", allowed.Select(a => $"`{a}`")) : "no fields beyond `id` and `condition`";
 }
