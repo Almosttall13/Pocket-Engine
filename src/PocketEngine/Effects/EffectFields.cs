@@ -21,11 +21,6 @@ public static class EffectFields
 
     public static readonly IReadOnlyDictionary<string, string[]> Declared = new Dictionary<string, string[]>
     {
-        ["Damage"] = new[] { "amount", "target", "chance" },
-        ["Heal"] = new[] { "amount", "target", "filter", "chance" },
-        ["Draw"] = new[] { "amount", "per", "target" },
-        ["ApplyStatus"] = new[] { "target", "status", "statuses", "pick", "recoveryCoins", "chance" },
-        ["RemoveStatus"] = new[] { "target", "status", "pick" },
         ["ReduceDamage"] = new[] { "amount" },
         ["SurviveKnockout"] = new[] { "amount" },
         ["KnockoutPoints"] = new[] { "amount" },
@@ -41,7 +36,6 @@ public static class EffectFields
         ["ShuffleIntoDeck"] = new[] { "target", "public" },
         ["SwapWithDeck"] = new[] { "filter", "target" },
         ["LookAtDeck"] = new[] { "target", "count", "take", "destination", "remainder", "filter" },
-        ["CreateCard"] = new[] { "card", "tag", "destination", "target" },
         ["CopyAttack"] = new[] { "copyFrom", "onUnpayable", "requireCost" },
         ["CopySupporter"] = new[] { "source" },
         ["PutOnBench"] = new[] { "target" },
@@ -56,18 +50,14 @@ public static class EffectFields
         ["WeaknessMultiplier"] = new[] { "amount", "binding" },
         ["MoveDamage"] = new[] { "target", "destination", "amount" },
         ["AttachTool"] = new[] { "target" },
-        ["ChangeEnergyType"] = new[] { "target" },
         // Added in Milestone 3 (plan step 3.1): the primitives that produce or read results and are most often composed. Each row is what the code reads plus what real card data sets.
         ["FlipCoins"] = new[] { "coins", "mode", "onHeads", "onTails", "perHeads", "target" },
         ["Switch"] = new[] { "target", "destination", "chooser" },
-        ["Search"] = new[] { "count", "destination", "filter", "source", "target" },
         ["TakeRandomFromOpponentDiscard"] = new[] { "count", "filter" },
-        ["SearchRandom"] = new[] { "count", "destination", "filter", "source", "target" },
         ["VariableDamage"] = new[] { "amount", "amounts", "per", "target", "direction" },
         ["Discard"] = new[] { "target", "filter", "destination" },
         ["EvolveFromDeck"] = new[] { "target", "filter" },
         // The standing effects (they produce the Pokemon they stand on, so an id can name it). `binding` is the passive-ability binding; `appliesWhen` the passive's own condition.
-        ["ExtraRandomPick"] = new[] { "amount", "attackId", "duration" },
         ["CostModifier"] = new[] { "amount", "appliesWhen", "attackId", "binding", "costType", "duration", "energyType", "target" },
         ["RetreatCost"] = new[] { "amount", "appliesWhen", "attackId", "binding", "costType", "duration", "energyType", "target" },
         ["DamageModifier"] = new[] { "amount", "appliesToBench", "appliesWhen", "attackId", "binding", "direction", "duration", "nonStackingGroup", "target" },
