@@ -16,6 +16,21 @@ public static class LegalityTests
 
     public static IEnumerable<(string Name, Action Body)> All()
     {
+        yield return ("OFR-4 offers, views and admission/refusal queries preserve game, RNG and event log", () =>
+        {
+            var w = NewWorld(); w.Put("p1", "Striker", "active", "fire"); w.Put("p2", "Fire", "active");
+            w.Engine.RebaselineInvariants();
+            string before = System.Text.Json.JsonSerializer.Serialize(w.Engine.Save());
+            int events = w.Events.Count;
+            for (int i = 0; i < 20; i++)
+            {
+                _ = w.Engine.ViewFor("p1");
+                foreach (var action in w.Engine.GenerateLegalActions("p1")) _ = w.Engine.WouldAdmit(action, out _);
+                _ = w.Engine.WouldAdmit(new PocketEngine.Actions.PlayBasicPokemonAction("p1", "missing"), out _);
+            }
+            Check.Eq(before, System.Text.Json.JsonSerializer.Serialize(w.Engine.Save()));
+            Check.Eq(events, w.Events.Count);
+        });
         yield return ("Legality: Evolve timing - never on a player's first turn, never the turn it was placed, never twice in one turn", () =>
         {
             var (rules, _) = Setup();

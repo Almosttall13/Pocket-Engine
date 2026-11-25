@@ -29,7 +29,7 @@ public static class SessionLifetimeTests
         yield return ("bounded shutdown joins disposal and retains timed-out work until its actual completion", () => BoundedJoin().GetAwaiter().GetResult());
         yield return ("bounded shutdown includes late construction and asynchronous disposal", () => BoundedPreparation().GetAwaiter().GetResult());
         yield return ("shutdown counts raw-operation and disposal faults once while retaining both diagnostics", () => RawFailures().GetAwaiter().GetResult());
-        yield return ("LIF-8 retirement retains raw work, rejects new input, bounds replacement accumulation and disposes once", () => Retirement().GetAwaiter().GetResult());
+        yield return ("APP-10 APP-11 LIF-8 retirement retains raw work, rejects new input, bounds replacement accumulation and disposes once", () => Retirement().GetAwaiter().GetResult());
         yield return ("LIF-8 close during candidate construction owns and disposes its late result without a UI continuation", () => Preparation().GetAwaiter().GetResult());
         yield return ("LIF-10 detached typed failures and disposal faults are observed even when the reporter throws", () => Failures().GetAwaiter().GetResult());
         yield return ("LIF-10 late candidate construction failures are observed independently of the UI and preserve the original error", () => PreparationFailure().GetAwaiter().GetResult());

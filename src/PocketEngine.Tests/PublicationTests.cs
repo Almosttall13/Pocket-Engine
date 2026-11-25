@@ -11,11 +11,48 @@ public static class PublicationTests
 {
     public static IEnumerable<(string, Action)> All()
     {
+        yield return ("SES-15 snapshot readiness and event prefix remain atomic during competing reads and setup submission", () => Run(AtomicRead()));
+        yield return ("SES-17 PRS-14 SES-19 duplicate history is dropped by sequence and contradictory events cannot change snapshot state", () => Run(HistoryTruth()));
         yield return ("SES-14 session revisions advance with decisions and accepted commands, never with queries or refusals", () => Run(Revisions()));
         yield return ("SES-16 apply gate rejects old, duplicate, foreign, wrong-viewer, malformed-token and obsolete-generation frames", Gate);
         yield return ("SES-16 publications are applied only on the gate owner thread", Owner);
         yield return ("SES-20 captured asynchronous completions expire on handoff, replacement, seek and disposal", Lifetimes);
         yield return ("SES-14 SES-20 replay reads preserve revisions, stepping advances them and restart creates a fresh scope", () => Run(Replay()));
+    }
+
+    private static async Task AtomicRead()
+    {
+        await using var session = Start();
+        await session.AdvanceAsync();
+        var first = await session.ReadSeatAsync("A");
+        Check.True(!first.View.Player("A").SetupReady);
+        var queries = Enumerable.Range(0, 64).Select(_ => Task.Run(() => session.ReadSeatAsync("A"))).ToArray();
+        var submit = session.SubmitDecisionAsync(first.Decision!.Token,
+            new SetupPlacementAction("A", first.Decision.Opening!.Candidates[0].InstanceId, []));
+        Check.True(await submit == null, "setup mutation must actually be admitted");
+        Check.True((await session.ReadSeatAsync("A")).View.Player("A").SetupReady);
+        var reads = (await Task.WhenAll(queries)).Append(first).Append(await session.ReadSeatAsync("A"));
+        foreach (var read in reads)
+        {
+            Check.Eq(read.NextEventSequence, read.Events.Count);
+            Check.Seq(Enumerable.Range(0, read.NextEventSequence), read.Events.Select(evt => evt.Seq));
+            Check.Eq(read.View.Player("A").SetupReady, read.Events.Any(evt => evt.Type == "SetupPlacement"));
+        }
+    }
+
+    private static async Task HistoryTruth()
+    {
+        await using var session = Start();
+        var read = await session.ReadSeatAsync("A");
+        var bus = new PocketEngine.Events.EventBus();
+        bus.Emit(new PocketEngine.Events.TurnStarted("A", 999, "fire"));
+        read = read with { Events = bus.GetLogFor("A"), NextEventSequence = bus.Count };
+        var history = new MatchHistory(Cards);
+        history.Add(read); var first = history.Snapshot(); history.Add(read);
+        Check.Eq(first.PresentedEvents.Length, history.Snapshot().PresentedEvents.Length);
+        var frame = new BattlefieldProjector(Cards, 3).Project(read, history.Snapshot());
+        Check.Eq(read.View.TurnNumber, frame.Turn.Number);
+        Check.True(frame.Turn.Number != 999);
     }
     private static void Run(Task task) => task.WaitAsync(TimeSpan.FromSeconds(30)).GetAwaiter().GetResult();
     private static readonly Ruleset Rules = new() { RulesetId = "publication-fixture", Deck = new DeckConfig { Size = 1, MaxCopiesPerCard = 1, StartingHandSize = 1 } };

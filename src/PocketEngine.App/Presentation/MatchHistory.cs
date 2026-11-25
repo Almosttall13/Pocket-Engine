@@ -9,6 +9,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
 {
     private readonly EnglishTextResolver _resolver = new(culture ?? System.Globalization.CultureInfo.InvariantCulture);
     private readonly List<PresentedEvent> _presented = [];
+    private readonly HashSet<int> _sequences = [];
     private long _revision;
     public MessageRef RecentMessage { get; private set; } = MessageRef.Empty;
     private readonly Dictionary<string, string> _names = new(StringComparer.Ordinal);
@@ -28,6 +29,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         };
         foreach (var pair in _names) copy._names.Add(pair.Key, pair.Value);
         copy._presented.AddRange(_presented); copy._entries.AddRange(_entries); copy._rows.AddRange(_rows);
+        copy._sequences.UnionWith(_sequences);
         return copy;
     }
 
@@ -48,6 +50,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         MatchCuePresentation? cue = null;
         foreach (var evt in update.Events)
         {
+            if (!_sequences.Add(evt.Seq)) continue;
             int sequence = evt.Seq;
             if (Describe(evt) is not { } message) continue;
             string line = _resolver.Resolve(message);

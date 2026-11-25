@@ -7,6 +7,31 @@ namespace PocketEngine.Client.Tests;
 
 internal static partial class MatchWindowChecks
 {
+    private static void CheckPreferencePurity(CardDatabase cards)
+    {
+        var rules = Ruleset.LoadFromFile(Path.Combine("data", "rulesets", "pocket-v2.json"));
+        var decks = new[] { "honey-gather", "mega-greninja-ex" }.Select(id => DeckList.LoadFromFile(Path.Combine("data", "decks", id + ".json"))).ToArray();
+        var controller = new MatchController(cards, rules, () => WorkflowSeed);
+        string first = Path.GetTempFileName(), second = Path.GetTempFileName();
+        try
+        {
+            RunWindow(cards, rules, decks, form =>
+            {
+                WaitForTask(controller.RunAsync(() => controller.StartAsync(decks[0], decks[1], SeatController.Heuristic)), "preference fixture");
+                WaitForTask(controller.SaveAsync(first), "save before preferences");
+                foreach (string name in new[] { "ReduceMotion", "ShowHistory", "ShowInspector" })
+                {
+                    var check = Find<CheckBox>(form, name);
+                    check.Checked = !check.Checked;
+                }
+                WaitForTask(controller.SaveAsync(second), "save after preferences");
+                Require(File.ReadAllText(first) == File.ReadAllText(second), "preferences never alter recording, legality inputs or RNG");
+            }, controller: controller);
+        }
+        finally { File.Delete(first); File.Delete(second); }
+        Console.WriteLine("ok - " + QuickFixCatalog.Preferences);
+    }
+
     private static void CheckProcessShutdown(CardDatabase cards)
     {
         ShutdownAcceptanceChecks.CheckArtworkJoin();

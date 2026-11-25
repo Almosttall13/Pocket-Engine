@@ -6,36 +6,7 @@ An exception is a recorded decision not to cover a requirement yet. It needs a r
 
 | Requirement ID | Reason | Owner | Review by | Added |
 |---|---|---|---|---|
-| APP-10 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| APP-11 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| APP-5 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| APP-7 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| IMG-1 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| IMG-14 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| IMG-15 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| IMG-2 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| IMG-4 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| IMG-5 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| INT-1 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| INT-15 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| INT-3 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| INT-5 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| LIF-12 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| LIF-15 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| LIF-3 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| LIF-6 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| OFR-14 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| OFR-4 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| OFR-9 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| PRS-10 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| PRS-14 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| PRS-15 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| PRS-16 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| SES-15 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| SES-17 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| SES-19 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| SES-25 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| SES-7 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
+| *(none yet)* | | | | |
 
 <!-- adoption-baseline:generated -->
 
@@ -58,3 +29,5 @@ P2b physical reference review, 2026-11-24: SES-10 is accepted through MC-13's ve
 P2b shutdown reference review, 2026-11-25: all 40 returned cold/fault/process cases satisfy the reviewed timing, ordering, failure classification and ownership assertions. Completed scoped MC-10 evidence review and retired LIF-9/SES-13. No temporary P2b implementation/measurement exception remains. The 45 adoption-baseline entries and deadlines are unchanged; adoption remediation, hosted CI and phase-exit review remain. OS caches and future settings/services are outside this finite fixture acceptance.
 
 Adoption remediation, 2026-11-25: retired 15 rows after assertion review and new atomic-write/query-purity checks. Thirty original rows retain their original reasons and dates. See [the itemized review](phase2b-adoption-review.md). No tags or deadlines changed; Phase 2b remains Started.
+
+Adoption completion review, 2026-11-25: all remaining 30 rows are dispositioned. Twenty-six current requirements gain actual enforcing checks/implementation fixes; four erroneous current tags move to their approved P3/P4/P6 phases with explicit rationale and phase-entry regression tests. No deadline or exception reason was changed to bypass the P2b guard. No active exception remains. See [the full review](phase2b-adoption-review.md). Phase 2b remains Started pending exact-commit CI/exit review.

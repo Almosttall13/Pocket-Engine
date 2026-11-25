@@ -111,9 +111,9 @@ public static class PresentationBoundaryTests
                 Check.Eq(error.Message, resolver.Resolve(reference));
             }
         });
-        yield return ("PRS-3 PRS-9 PRS-12 culture-independent projection preserves engine state, requests and recordings and scopes messages to visible data", () =>
+        yield return ("LIF-6 PRS-3 PRS-9 PRS-12 culture-independent projection preserves engine state, requests and recordings and scopes messages to visible data", () =>
             CheckCulture().WaitAsync(TimeSpan.FromSeconds(30)).GetAwaiter().GetResult());
-        yield return ("PRS-12 event identity uses engine sequence and publication revision, with typed category, severity and redacted messages", CheckEvents);
+        yield return ("PRS-15 PRS-12 event identity uses engine sequence and publication revision, with typed category, severity and redacted messages", CheckEvents);
     }
 
     private static void VerifyProperty(Type type, Assembly owner)

@@ -22,7 +22,7 @@ public static class ControllerHostTests
         yield return ("SES-18 PRS-17 projection failure commits no history or cursor, marks only the last good view stale and recovers from a fresh read", () => Complete(CheckProjectionFailure()));
         yield return ("SES-18 PRS-17 projection failure before the first frame exposes nothing and explicit retry never advances the engine", () => Complete(CheckInitialProjectionFailure()));
         yield return ("SES-18 SES-26 a projection failure during handoff cannot resurrect the previous viewer's private presentation", () => Complete(CheckHandoffProjectionFailure()));
-        yield return ("SES-22 SES-23 SES-26 an agent-only timeout keeps the match savable and retries only on explicit recovery", () => Complete(CheckAgentRecovery()));
+        yield return ("SES-25 SES-22 SES-23 SES-26 an agent-only timeout keeps the match savable and retries only on explicit recovery", () => Complete(CheckAgentRecovery()));
         yield return ("APP-8 worker commands and delayed host completions publish on the captured serialized context", () => Complete(CheckAffinity()));
         yield return ("APP-8 busy rejection and close interleave safely while a host command is awaiting completion", () => Complete(CheckClose()));
         yield return ("APP-8 missing and plain synchronization contexts are rejected", CheckMissingContext);

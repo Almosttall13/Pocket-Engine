@@ -11,6 +11,7 @@ public static class SessionIdentityTests
 {
     public static IEnumerable<(string, Action)> All()
     {
+        yield return ("SES-7 delivered snapshot collections are detached from engine state and subsequent reads", () => Run(DetachedSnapshot()));
         yield return ("SES-5 repeated seat queries and captures preserve snapshot, events, decision and recording RNG state", () => Run(QueryPurity()));
         yield return ("SES-1 session identities are process-unique under concurrency and restore never reuses an identity", () => Run(Identity()));
         yield return ("SES-2 decision tokens round-trip by value, remain stable on reads and change across decisions and viewers", () => Run(Decisions()));
@@ -22,6 +23,18 @@ public static class SessionIdentityTests
             foreach (string file in new[] { "PocketEngine.App/MatchController.cs", "PocketEngine.Client/MatchForm.cs", "PocketEngine.Client/DecisionPanel.cs", "PocketEngine.Client/ContextualActionPanel.cs" })
                 Check.True(!File.ReadAllText(Path.Combine(root, "src", file)).Contains("ReferenceEquals", StringComparison.Ordinal), file);
         });
+    }
+
+    private static async Task DetachedSnapshot()
+    {
+        await using var session = Start();
+        var seat = await Waiting(session);
+        string before = (await session.CaptureAsync()).ToJson();
+        string snapshot = JsonSerializer.Serialize(seat.View);
+        if (seat.View.Players is IDictionary<string, PocketEngine.Model.PlayerView> players && !players.IsReadOnly) players.Clear();
+        if (seat.Events is Array events) Array.Clear(events);
+        Check.Eq(snapshot, JsonSerializer.Serialize((await session.ReadSeatAsync("A")).View));
+        Check.Eq(before, (await session.CaptureAsync()).ToJson());
     }
 
     private static async Task QueryPurity()

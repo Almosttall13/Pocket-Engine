@@ -16,8 +16,8 @@ public static class SessionOutcomeTests
         yield return ("SES-21 SES-23 typed refusals distinguish incomplete, stale and illegal while preserving the current token and recording", () => Run(Refusals()));
         yield return ("SES-22 SES-23 SES-26 agent failure, cancellation, timeout and a misleading exception type are unchanged and safe for explicit retry", () => Run(Agent()));
         yield return ("SES-22 SES-23 engine resolution faults latch read-only state but preserve typed reads", () => Run(Engine()));
-        yield return ("SES-22 SES-23 ambiguous submission failure is never retryable or automatically resubmitted", () => Run(Ambiguous()));
-        yield return ("SES-21 SES-23 invalid read requests return scoped refusals without faulting the live match", () => Run(InvalidRead()));
+        yield return ("SES-25 SES-22 SES-23 ambiguous submission failure is never retryable or automatically resubmitted", () => Run(Ambiguous()));
+        yield return ("SES-17 SES-21 SES-23 invalid read requests return scoped refusals without faulting the live match", () => Run(InvalidRead()));
     }
     private static void Run(Task task) => task.WaitAsync(TimeSpan.FromSeconds(30)).GetAwaiter().GetResult();
     private static readonly Ruleset Rules = new() { RulesetId = "outcome-fixture", Deck = new DeckConfig { Size = 1, MaxCopiesPerCard = 1, StartingHandSize = 1 } };
@@ -130,7 +130,7 @@ public static class SessionOutcomeTests
     private static async Task InvalidRead()
     {
         await using var session = Start(); var update = await Waiting(session);
-        foreach (var outcome in new[] { (await session.ReadResultAsync("foreign")).Outcome, (await session.ReadResultAsync("A", -1)).Outcome })
+        foreach (var outcome in new[] { (await session.ReadResultAsync("foreign")).Outcome, (await session.ReadResultAsync("A", -1)).Outcome, (await session.ReadResultAsync("A", int.MaxValue)).Outcome })
         {
             Check.Eq(OutcomeKind.Refused, outcome.Kind); Check.Eq(FailureDomain.Request, outcome.Domain); Check.Eq(StateChange.Unchanged, outcome.StateChange);
         }

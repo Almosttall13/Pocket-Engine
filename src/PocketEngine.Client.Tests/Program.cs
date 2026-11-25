@@ -78,6 +78,7 @@ internal static class Program
             Console.WriteLine($"ok - desktop {kind} choice produces an engine-accepted response");
         }
         CheckOptionalChoices(cards);
+        CheckUnsupportedChoice();
         Console.WriteLine("ok - desktop choice guidance shows explicit ways to skip and counts optional allocations");
         CheckPresentation(cards, definitions[0]);
         Console.WriteLine("ok - desktop presentation uses the viewer's snapshot and projected history");
@@ -155,6 +156,22 @@ internal static class Program
         };
         Require(expected, $"wrong {kind} response");
         Require(projector.ProjectChoice(View("B", choice)) == null, "the other seat must not get a choice editor");
+    }
+
+    private static void CheckUnsupportedChoice()
+    {
+        var valid = new ChoicePresentation("context", ChoiceKindView.Confirm, "Question", 1, 1,
+            [new("yes", "Yes", null)], [], null);
+        foreach (var invalid in new[] { valid with { Kind = (ChoiceKindView)999 }, valid with { MinCount = -1 },
+            valid with { MaxCount = 0 }, valid with { ContextId = "" }, valid with { Options = default },
+            valid with { Options = [new("yes", "Yes", null), new("yes", "Duplicate", null)] },
+            valid with { Options = [null!] }, valid with { Candidates = [null!] },
+            valid with { Allocation = new AllocationView(-1) } })
+        {
+            using var editor = new ChoiceEditor(invalid);
+            Require(editor.ReadResponse() == null && editor.Controls.OfType<Label>().Any(), "unsupported request shows guidance and supplies no answer");
+        }
+        Console.WriteLine("ok - " + QuickFixCatalog.Unsupported);
     }
 
     private static void CheckOptionalChoices(CardDatabase cards)

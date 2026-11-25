@@ -12,6 +12,13 @@ public static class OperationMetricsTests
 {
     public static IEnumerable<(string, Action)> All()
     {
+        yield return ("LIF-15 nearest-rank quantiles omit tails below sufficient sample counts", () =>
+        {
+            Check.Eq(new MetricQuantiles(null, null, null), MetricQuantiles.From([]));
+            Check.Eq(new MetricQuantiles(3, null, null), MetricQuantiles.From([5, 1, 3]));
+            Check.Eq(new MetricQuantiles(10, 19, null), MetricQuantiles.From(Enumerable.Range(1, 20).Select(x => (double)x)));
+            Check.Eq(new MetricQuantiles(50, 95, 99), MetricQuantiles.From(Enumerable.Range(1, 100).Reverse().Select(x => (double)x)));
+        });
         yield return ("LIF-16 disabled instrumentation allocates nothing and can be switched on and off", () =>
         {
             var metrics = new OperationMetrics();

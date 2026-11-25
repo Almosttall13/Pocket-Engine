@@ -33,11 +33,13 @@ internal sealed class LocalCardArtwork : ICardArtwork, IAsyncDisposable
     private readonly object _cacheLock = new();
     private readonly LinkedList<Cached> _cache = new();
     private long _cacheBytes;
-    private bool _disposed;
+    private volatile bool _disposed;
     private readonly object _requestGate = new();
     private int _requests;
     private bool _stopping;
     private readonly TaskCompletionSource _requestsDrained = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly CancellationTokenSource _closing = new();
+    private Task? _cleanup;
 
     private sealed record Entry(string Path, string? Credit);
     private sealed record Cached(string Path, Size Bounds, Bitmap Image)
@@ -80,21 +82,30 @@ internal sealed class LocalCardArtwork : ICardArtwork, IAsyncDisposable
     }
 
     public Task<OwnedArtwork?> LoadAsync(string artworkKey, Size bounds, CancellationToken cancellation) =>
-        TrackAsync(() => LoadCardAsync(artworkKey, bounds, cancellation));
+        TrackAsync(token => LoadCardAsync(artworkKey, bounds, token), cancellation);
 
     public Task<OwnedArtwork?> LoadStatusAsync(string status, CancellationToken cancellation) =>
-        TrackAsync(() => LoadStatusCoreAsync(status, cancellation));
+        TrackAsync(token => LoadStatusCoreAsync(status, token), cancellation);
 
-    private async Task<OwnedArtwork?> TrackAsync(Func<Task<OwnedArtwork?>> load)
+    private async Task<OwnedArtwork?> TrackAsync(Func<CancellationToken, Task<OwnedArtwork?>> load, CancellationToken cancellation)
     {
+        CancellationTokenSource linked;
         lock (_requestGate)
         {
             if (_stopping) return null;
+            linked = CancellationTokenSource.CreateLinkedTokenSource(cancellation, _closing.Token);
             _requests++;
         }
-        try { return await load().ConfigureAwait(false); }
+        try
+        {
+            var image = await load(linked.Token).ConfigureAwait(false);
+            if (_disposed) { image?.Dispose(); return null; }
+            return image;
+        }
+        catch (OperationCanceledException) when (_disposed) { return null; }
         finally
         {
+            linked.Dispose();
             lock (_requestGate)
                 if (--_requests == 0 && _stopping) _requestsDrained.TrySetResult();
         }
@@ -279,22 +290,31 @@ internal sealed class LocalCardArtwork : ICardArtwork, IAsyncDisposable
     {
         lock (_requestGate)
         {
+            if (_stopping) return;
             _stopping = true;
+            _disposed = true;
+            _closing.Cancel();
             if (_requests == 0) _requestsDrained.TrySetResult();
+            _cleanup = ClearAfterDrainAsync();
         }
+    }
+
+    private async Task ClearAfterDrainAsync()
+    {
+        await _requestsDrained.Task.ConfigureAwait(false);
         lock (_cacheLock)
         {
-            _disposed = true;
             foreach (var entry in _cache) entry.Image.Dispose();
             _memory.Change(cache: -_cacheBytes, entries: -_cache.Count);
             _cache.Clear();
             _cacheBytes = 0;
         }
+        _closing.Dispose();
     }
 
     public ValueTask DisposeAsync()
     {
         Dispose();
-        return new(_requestsDrained.Task);
+        return new(_cleanup!);
     }
 }

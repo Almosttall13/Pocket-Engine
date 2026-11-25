@@ -57,6 +57,7 @@ internal static partial class MatchWindowChecks
     private static void RunWorkflows(CardDatabase cards)
     {
         CheckProcessShutdown(cards);
+        CheckPreferencePurity(cards);
         CheckDetachedLateResult(cards);
         CheckPublicationArtwork();
         CheckOutcomeRecovery(cards);
@@ -90,6 +91,7 @@ internal static partial class MatchWindowChecks
         CheckStadiumAndTools(cards, rules);
         Console.WriteLine("ok - Stadium and Tool names appear on the board and clear with the snapshot");
         CheckArtwork(cards, rules, decks);
+        Console.WriteLine("ok - " + QuickFixCatalog.MissingArt);
         CheckShippedArtwork(cards);
         Console.WriteLine("ok - the match window loads credited card art, scales it, and falls back for damaged or missing art");
         CheckResponsivePresentation(cards, rules, decks);
@@ -113,6 +115,7 @@ internal static partial class MatchWindowChecks
         CheckLiveChoiceFeedback(cards, rules, decks, stale: true);
         Console.WriteLine("ok - a stale pending choice refreshes the live match to the current decision");
         CheckStaleHandoff(cards, rules, decks);
+        Console.WriteLine("ok - " + QuickFixCatalog.Handoff);
         Console.WriteLine("ok - a stale hot-seat response returns to handoff and clears private feedback");
         CheckChoiceRoutes(cards, rules);
         CheckCompleteMatches(cards, decks);
