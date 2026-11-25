@@ -20,7 +20,9 @@
             "id": "fire-claws",
             "name": {
               "en": "Fire Claws",
-              "es": ""
+              "es": "Garras de Fuego",
+              "fr": "Griffes Enflammées",
+              "de": "Feuerkrallen"
             },
             "cost": [
               "fire",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Salazzle",
+        "es": "Salazzle",
+        "fr": "Malamandre",
+        "de": "Amfira"
       }
     }
   ]

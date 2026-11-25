@@ -20,7 +20,9 @@
             "id": "land-crush",
             "name": {
               "en": "Land Crush",
-              "es": ""
+              "es": "Aterrizaje",
+              "fr": "Écras'Terre",
+              "de": "Schollenbrecher"
             },
             "cost": [
               "fighting",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Onix",
+        "es": "Onix",
+        "fr": "Onix",
+        "de": "Onix"
       }
     }
   ]

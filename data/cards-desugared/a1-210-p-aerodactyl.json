@@ -20,7 +20,9 @@
             "id": "primal-wingbeat",
             "name": {
               "en": "Primal Wingbeat",
-              "es": ""
+              "es": "Aleteo Primigenio",
+              "fr": "Aile Primitive",
+              "de": "Antikschwinge"
             },
             "cost": [
               "colorless",
@@ -58,11 +60,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, your opponent shuffles their Active Pokémon back into their deck.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cara, tu rival pone su Pokémon Activo de nuevo en su baraja y baraja todas las cartas.",
+              "fr": "Lancez une pièce. Si c'est face, votre adversaire mélange son Pokémon Actif avec son deck.",
+              "de": "Wirf 1 Münze. Bei Kopf mischt dein Gegner sein Aktives Pokémon in sein Deck."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Aerodactyl",
+        "es": "Aerodactyl",
+        "fr": "Ptéra",
+        "de": "Aerodactyl"
       }
     }
   ]

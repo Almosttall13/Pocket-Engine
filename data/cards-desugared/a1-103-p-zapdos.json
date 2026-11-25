@@ -20,7 +20,9 @@
             "id": "raging-thunder",
             "name": {
               "en": "Raging Thunder",
-              "es": ""
+              "es": "Trueno Rabioso",
+              "fr": "Tonnerre Déchaîné",
+              "de": "Tosender Donner"
             },
             "cost": [
               "lightning",
@@ -55,11 +57,19 @@
             ],
             "text": {
               "en": "This attack also does 30 damage to 1 of your Benched Pokémon.",
-              "es": ""
+              "es": "Este ataque también hace 30\u00A0puntos de daño a 1 de tus Pokémon en Banca.",
+              "fr": "Cette attaque inflige aussi 30\u00A0dégâts à un de vos Pokémon de Banc.",
+              "de": "Diese Attacke fügt auch 1\u00A0Pokémon auf deiner Bank 30\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Zapdos",
+        "es": "Zapdos",
+        "fr": "Électhor",
+        "de": "Zapdos"
       }
     }
   ]

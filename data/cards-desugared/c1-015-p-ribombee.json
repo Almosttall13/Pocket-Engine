@@ -20,7 +20,9 @@
             "id": "bug-buzz",
             "name": {
               "en": "Bug Buzz",
-              "es": ""
+              "es": "Zumbido",
+              "fr": "Bourdon",
+              "de": "Käfergebrumm"
             },
             "cost": [
               "grass"
@@ -34,7 +36,10 @@
           {
             "id": "honey-gather",
             "name": {
-              "en": "Honey Gather"
+              "en": "Honey Gather",
+              "es": "Recogemiel",
+              "fr": "Cherche Miel",
+              "de": "Honigmaul"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -47,10 +52,18 @@
             ],
             "text": {
               "en": "Once during your turn, you may use this Ability. Put a rental card into your hand.",
-              "es": ""
+              "es": "Una vez durante tu turno, puedes usar esta habilidad. Pon 1 carta de préstamo Miel en tu mano.",
+              "fr": "Une fois pendant votre tour, vous pouvez utiliser ce talent. Ajoutez une\u00A0carte d'emprunt Miel à votre main.",
+              "de": "Einmal während deines Zuges kannst du diese Fähigkeit einsetzen. Nimm 1\u00A0Honig-Leihkarte auf deine Hand."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Ribombee",
+        "es": "Ribombee",
+        "fr": "Rubombelle",
+        "de": "Bandelby"
       }
     }
   ]

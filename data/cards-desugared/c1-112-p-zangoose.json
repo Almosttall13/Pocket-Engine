@@ -20,7 +20,9 @@
             "id": "claw-slash",
             "name": {
               "en": "Claw Slash",
-              "es": ""
+              "es": "Cuchillada Garra",
+              "fr": "Tranch'Griffe",
+              "de": "Klauenschlitzer"
             },
             "cost": [
               "colorless"
@@ -34,7 +36,10 @@
           {
             "id": "immunity",
             "name": {
-              "en": "Immunity"
+              "en": "Immunity",
+              "es": "Inmunidad",
+              "fr": "Vaccin",
+              "de": "Immunität"
             },
             "usage": "passive",
             "effects": [
@@ -49,10 +54,18 @@
             ],
             "text": {
               "en": "This Pokémon can't be affected by any Special Conditions.",
-              "es": ""
+              "es": "Este Pokémon no puede verse afectado por ninguna Condición Especial.",
+              "fr": "Ce Pokémon ne peut être affecté par aucun État Spécial.",
+              "de": "Dieses Pokémon kann nicht von Speziellen Zuständen betroffen werden."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Zangoose",
+        "es": "Zangoose",
+        "fr": "Mangriff",
+        "de": "Sengo"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "twilight-poison",
             "name": {
               "en": "Twilight Poison",
-              "es": ""
+              "es": "Veneno Ocaso",
+              "fr": "Poison Nocturne",
+              "de": "Dämmergift"
             },
             "cost": [
               "darkness"
@@ -40,11 +42,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Poisoned and Asleep.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado y Dormido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné et Endormi.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet und schläft."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Gengar",
+        "es": "Gengar",
+        "fr": "Ectoplasma",
+        "de": "Gengar"
       }
     }
   ]

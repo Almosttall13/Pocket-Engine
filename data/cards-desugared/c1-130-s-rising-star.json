@@ -40,8 +40,16 @@
         ],
         "text": {
           "en": "You can use this card only if you have 3 or more different Pokémon types in play. Switch your Active Pokémon with 1 of your Benched Pokémon.",
-          "es": ""
+          "es": "Puedes usar esta carta solo si tienes 3 o más Pokémon de diferentes tipos en juego.\n\nCambia tu Pokémon Activo por 1 de tus Pokémon en Banca.",
+          "fr": "Vous ne pouvez utiliser cette carte que si vous avez au moins 3\u00A0types de Pokémon différents en jeu.\n\nÉchangez votre Pokémon Actif contre un de vos Pokémon de Banc.",
+          "de": "Du kannst diese Karte nur einsetzen, wenn du 3 oder mehr Pokémon verschiedenen Typs im Spiel hast.\n\nTausche dein Aktives Pokémon gegen 1\u00A0Pokémon auf deiner Bank aus."
         }
+      },
+      "displayName": {
+        "en": "Rising Star",
+        "es": "Entrenadores Promesa",
+        "fr": "Dresseur et Dresseuse en Herbe",
+        "de": "Trainerhoffnung"
       }
     }
   ]

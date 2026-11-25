@@ -20,7 +20,9 @@
             "id": "poaching-fangs",
             "name": {
               "en": "Poaching Fangs",
-              "es": ""
+              "es": "Colmillos Acechantes",
+              "fr": "Crocs Extirpants",
+              "de": "Herausreißer"
             },
             "cost": [
               "darkness",
@@ -63,11 +65,19 @@
             ],
             "text": {
               "en": "Flip 3 coins. For each heads, a card is chosen at random from your opponent's hand. Your opponent reveals that card and shuffles it into their deck.",
-              "es": ""
+              "es": "Lanza 3\u00A0monedas. Por cada cara, se elige una carta aleatoria de la mano de tu rival. Tu rival enseña esa carta, la pone en su baraja y las baraja todas.",
+              "fr": "Lancez 3\u00A0pièces. Pour chaque côté face, une carte est choisie au hasard dans la main de votre adversaire. Votre adversaire montre la carte choisie et la mélange avec son deck.",
+              "de": "Wirf 3 Münzen. Wähle pro Kopf 1 zufällige Karte aus der Hand deines Gegners. Dein Gegner zeigt dir jene Karte und mischt sie in sein Deck."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Krookodile",
+        "es": "Krookodile",
+        "fr": "Crocorible",
+        "de": "Rabigator"
       }
     }
   ]

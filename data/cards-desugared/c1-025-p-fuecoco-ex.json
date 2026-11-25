@@ -20,7 +20,9 @@
             "id": "bite",
             "name": {
               "en": "Bite",
-              "es": ""
+              "es": "Mordisco",
+              "fr": "Morsure",
+              "de": "Biss"
             },
             "cost": [
               "fire"
@@ -33,7 +35,9 @@
             "id": "feisty-flames",
             "name": {
               "en": "Feisty Flames",
-              "es": ""
+              "es": "Llamas Iracundas",
+              "fr": "Flammes Furieuses",
+              "de": "Freche Flammen"
             },
             "cost": [
               "fire",
@@ -62,12 +66,20 @@
             ],
             "text": {
               "en": "If this Pokémon has damage on it, this attack does 70 more damage.",
-              "es": ""
+              "es": "Si este Pokémon ya tiene daño, este ataque hace 70\u00A0puntos de daño más.",
+              "fr": "Si ce Pokémon a subi des dégâts, cette attaque inflige 70\u00A0dégâts de plus.",
+              "de": "Wenn diesem Pokémon bereits Schaden zugefügt wurde, fügt diese Attacke 70\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Fuecoco ex",
+        "es": "Fuecoco ex",
+        "fr": "Chochodile-ex",
+        "de": "Krokel-ex"
       }
     }
   ]

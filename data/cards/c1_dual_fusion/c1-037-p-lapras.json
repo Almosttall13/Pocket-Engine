@@ -20,7 +20,9 @@
             "id": "ice-blade",
             "name": {
               "en": "Ice Blade",
-              "es": ""
+              "es": "Hoja Hielo",
+              "fr": "Lame de Glace",
+              "de": "Eisklinge"
             },
             "cost": [
               "water"
@@ -53,11 +55,19 @@
             ],
             "text": {
               "en": "This attack does 20 damage to 1 of your opponent's Pokémon.",
-              "es": ""
+              "es": "Este ataque hace 20 puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 20 dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 20 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Lapras",
+        "es": "Lapras",
+        "fr": "Lokhlass",
+        "de": "Lapras"
       }
     }
   ]

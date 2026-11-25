@@ -23,7 +23,9 @@
             "id": "moombahton",
             "name": {
               "en": "Moombahton",
-              "es": ""
+              "es": "Moombahton",
+              "fr": "Moombahton",
+              "de": "Moombahton"
             },
             "cost": [
               "colorless",
@@ -47,7 +49,9 @@
             ],
             "text": {
               "en": "Flip a coin. If tails, this attack does nothing.",
-              "es": ""
+              "es": "Lanza 1 moneda. Si sale cruz, este ataque no hace nada.",
+              "fr": "Lancez une pièce. Si c'est pile, cette attaque ne fait rien.",
+              "de": "Wirf 1 Münze. Bei Zahl hat diese Attacke keine Auswirkungen."
             }
           }
         ],
@@ -56,7 +60,9 @@
             "id": "ultra-thrusters",
             "name": {
               "en": "Ultra Thrusters",
-              "es": ""
+              "es": "Ultrapropulsores",
+              "fr": "Ultra-Propulseurs",
+              "de": "Ultradüsen"
             },
             "effects": [
               {
@@ -99,11 +105,19 @@
             ],
             "text": {
               "en": "Once during your turn, you may switch your Active Ultra Beast with 1 of your Benched Ultra Beasts.",
-              "es": ""
+              "es": "Una vez durante tu turno, puedes cambiar tu Ultraente Activo por 1 de tus Ultraentes en Banca.",
+              "fr": "Une fois pendant votre tour, vous pouvez échanger l'Ultra-Chimère sur votre Poste Actif avec une des Ultra-Chimères sur votre Banc.",
+              "de": "Einmal während deines Zuges kannst du deine Aktive Ultrabestie gegen 1 Ultrabestie auf deiner Bank austauschen."
             },
             "usage": "onceEachTurn"
           }
         ]
+      },
+      "displayName": {
+        "en": "Celesteela",
+        "es": "Celesteela",
+        "fr": "Bamboiselle",
+        "de": "Kaguron"
       }
     }
   ]

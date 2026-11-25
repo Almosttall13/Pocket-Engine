@@ -78,7 +78,7 @@ public static class LocalGameSessionTests
                 outOfTurnChoices++;
             if (viewer != previousSeat) handoffs++;
             previousSeat = viewer;
-            Check.Eq<string?>(null, await session.SubmitAsync(viewer, request.Id, action));
+            Check.Eq<string?>(null, await session.SubmitAsync(request.Token with { ViewerId = viewer }, action));
         }
 
         var end = await session.ReadSeatAsync(First);
@@ -111,10 +111,10 @@ public static class LocalGameSessionTests
     private static async Task CheckRefusals(LocalGameSession session, string viewer, string other,
         SeatUpdate before, LocalDecision request, PlayerAction valid)
     {
-        Check.True(await session.SubmitAsync(other, request.Id, valid) != null, "the other seat cannot answer");
-        Check.True((await session.SubmitDecisionAsync(viewer, request.Id + 1, valid))?.IsStale == true, "a stale request cannot answer");
+        Check.True(await session.SubmitAsync(request.Token with { ViewerId = other }, valid) != null, "the other seat cannot answer");
+        Check.True((await session.SubmitDecisionAsync(request.Token with { ViewerId = viewer, DecisionId = request.Id + 1 }, valid))?.IsStale == true, "a stale request cannot answer");
         var impossible = new SetupPlacementAction(viewer, "missing-card", []);
-        Check.True((await session.SubmitDecisionAsync(viewer, request.Id, impossible))?.IsStale == false,
+        Check.True((await session.SubmitDecisionAsync(request.Token with { ViewerId = viewer }, impossible))?.IsStale == false,
             "engine admission refuses an invalid placement without replacing the current request");
         var after = await session.ReadSeatAsync(viewer, before.NextEventSequence);
         Check.Eq(ViewJson(before.View), ViewJson(after.View));

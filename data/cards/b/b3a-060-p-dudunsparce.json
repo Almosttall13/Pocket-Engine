@@ -20,7 +20,9 @@
             "id": "sudden-drilling",
             "name": {
               "en": "Sudden Drilling",
-              "es": ""
+              "es": "Taladro Súbito",
+              "fr": "Perçage Soudain",
+              "de": "Abruptes Bohren"
             },
             "cost": [
               "colorless",
@@ -43,11 +45,19 @@
             ],
             "text": {
               "en": "If this Pokémon evolved from Dunsparce during this turn, discard 2 random Energy from your opponent's Active Pokémon.",
-              "es": ""
+              "es": "Si este Pokémon ha evolucionado de Dunsparce durante este turno, descarta 2 Energías aleatorias del Pokémon Activo de tu rival.",
+              "fr": "Si ce Pokémon a évolué de Insolourdo pendant ce tour, défaussez au hasard 2 Énergies attachées au Pokémon Actif de votre adversaire.",
+              "de": "Wenn sich dieses Pokémon während dieses Zuges aus Dummisel entwickelt hat, lege 2 zufällige Energien vom Aktiven Pokémon deines Gegners ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Dudunsparce",
+        "es": "Dudunsparce",
+        "fr": "Deusolourdo",
+        "de": "Dummimisel"
       }
     }
   ]

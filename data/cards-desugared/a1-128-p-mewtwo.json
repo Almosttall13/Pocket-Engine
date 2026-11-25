@@ -20,7 +20,9 @@
             "id": "power-blast",
             "name": {
               "en": "Power Blast",
-              "es": ""
+              "es": "Estallido Vigoroso",
+              "fr": "Violente Déflagration",
+              "de": "Powerschuss"
             },
             "cost": [
               "psychic",
@@ -41,11 +43,19 @@
             ],
             "text": {
               "en": "Discard 2 [P] Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 2 Energías\u00A0[P] de este Pokémon.",
+              "fr": "Défaussez 2 Énergies\u00A0[P] de ce Pokémon.",
+              "de": "Lege 2 [P]-Energien von diesem Pokémon ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Mewtwo",
+        "es": "Mewtwo",
+        "fr": "Mewtwo",
+        "de": "Mewtu"
       }
     }
   ]

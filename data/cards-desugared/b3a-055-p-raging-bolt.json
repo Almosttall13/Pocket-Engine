@@ -23,7 +23,9 @@
             "id": "baneful-boom",
             "name": {
               "en": "Baneful Boom",
-              "es": ""
+              "es": "Noqueo Agotador",
+              "fr": "Fracas Fatal",
+              "de": "K.O.-Donner"
             },
             "cost": [
               "water",
@@ -62,11 +64,19 @@
             ],
             "text": {
               "en": "Discard all Energy from this Pokémon. Knock Out your opponent's Active Pokémon.",
-              "es": ""
+              "es": "Descarta todas las Energías de este Pokémon. Deja Fuera de Combate al Pokémon Activo de tu rival.",
+              "fr": "Défaussez toutes les Énergies de ce Pokémon. Mettez K.O. le Pokémon Actif de votre adversaire.",
+              "de": "Lege alle Energien von diesem Pokémon ab und mache das Aktive Pokémon deines Gegners kampfunfähig."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Raging Bolt",
+        "es": "Electrofuria",
+        "fr": "Ire-Foudre",
+        "de": "Furienblitz"
       }
     }
   ]

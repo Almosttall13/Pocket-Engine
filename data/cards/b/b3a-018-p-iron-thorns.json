@@ -23,7 +23,9 @@
             "id": "binary-thunder",
             "name": {
               "en": "Binary Thunder",
-              "es": ""
+              "es": "Trueno Binario",
+              "fr": "Tonnerre Binaire",
+              "de": "Binärdonner"
             },
             "cost": [
               "lightning",
@@ -48,11 +50,19 @@
             ],
             "text": {
               "en": "If your opponent's Active Pokémon is a Pokémon ex, this attack does 40 more damage.",
-              "es": ""
+              "es": "Si el Pokémon Activo de tu rival es un Pokémon ex, este ataque hace 40 puntos de daño más.",
+              "fr": "Si le Pokémon Actif de votre adversaire est un Pokémon-ex, cette attaque inflige 40 dégâts supplémentaires.",
+              "de": "Wenn das Aktive Pokémon deines Gegners ein Pokémon-ex ist, fügt diese Attacke 40 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Iron Thorns",
+        "es": "Ferropúas",
+        "fr": "Épine-de-Fer",
+        "de": "Eisendorn"
       }
     }
   ]

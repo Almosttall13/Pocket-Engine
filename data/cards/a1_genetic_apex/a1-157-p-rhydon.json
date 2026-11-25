@@ -20,7 +20,9 @@
             "id": "horn-drill",
             "name": {
               "en": "Horn Drill",
-              "es": "Perforador"
+              "es": "Perforador",
+              "fr": "Empal'Korne",
+              "de": "Hornbohrer"
             },
             "cost": [
               "fighting",
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Rhydon",
+        "es": "Rhydon",
+        "fr": "Rhinoféros",
+        "de": "Rizeros"
       }
     }
   ]

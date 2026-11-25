@@ -20,7 +20,9 @@
             "id": "knuckle-punch",
             "name": {
               "en": "Knuckle Punch",
-              "es": ""
+              "es": "Puño con Nudillos",
+              "fr": "Coud'Phalange",
+              "de": "Knöchelhieb"
             },
             "cost": [
               "colorless",
@@ -35,6 +37,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Poliwhirl",
+        "es": "Poliwhirl",
+        "fr": "Têtarte",
+        "de": "Quaputzi"
       }
     }
   ]

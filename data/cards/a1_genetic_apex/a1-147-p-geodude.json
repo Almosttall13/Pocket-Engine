@@ -20,7 +20,9 @@
             "id": "tackle",
             "name": {
               "en": "Tackle",
-              "es": ""
+              "es": "Placaje",
+              "fr": "Charge",
+              "de": "Tackle"
             },
             "cost": [
               "fighting"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Geodude",
+        "es": "Geodude",
+        "fr": "Racaillou",
+        "de": "Kleinstein"
       }
     }
   ]

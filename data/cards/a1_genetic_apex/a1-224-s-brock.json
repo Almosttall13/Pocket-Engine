@@ -49,8 +49,16 @@
         ],
         "text": {
           "en": "Take a [F] Energy from your Energy Zone and attach it to Golem or Onix.",
-          "es": ""
+          "es": "Une 1 Energía [F] de tu área de Energía a tu Golem o a tu Onix.",
+          "fr": "Prenez une Énergie [F] de votre zone Énergie et attachez-la à Grolem ou Onix.",
+          "de": "Lege 1 [F]-Energie aus deinem Energiebereich an Geowaz oder Onix an."
         }
+      },
+      "displayName": {
+        "en": "Brock",
+        "es": "Brock",
+        "fr": "Pierre",
+        "de": "Rocko"
       }
     }
   ]

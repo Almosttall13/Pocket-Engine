@@ -20,7 +20,9 @@
             "id": "psychic-sphere",
             "name": {
               "en": "Psychic Sphere",
-              "es": ""
+              "es": "Esfera Psíquica",
+              "fr": "Sphère Psy",
+              "de": "Psychosphäre"
             },
             "cost": [
               "psychic",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Kadabra",
+        "es": "Kadabra",
+        "fr": "Kadabra",
+        "de": "Kadabra"
       }
     }
   ]

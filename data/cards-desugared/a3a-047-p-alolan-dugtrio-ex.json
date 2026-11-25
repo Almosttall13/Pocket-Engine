@@ -20,7 +20,9 @@
             "id": "triplet-headbutt",
             "name": {
               "en": "Triplet Headbutt",
-              "es": ""
+              "es": "Cabezazo Triple",
+              "fr": "Triple Coup d'Boule",
+              "de": "Dreier-Kopfnuss"
             },
             "cost": [
               "metal",
@@ -49,12 +51,20 @@
             ],
             "text": {
               "en": "Flip 3 coins. This attack does 60 damage for each heads.",
-              "es": ""
+              "es": "Lanza 3\u00A0monedas. Este ataque hace 60\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez 3\u00A0pièces. Cette attaque inflige 60\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 3\u00A0Münzen. Diese Attacke fügt 60\u00A0Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Alolan Dugtrio ex",
+        "es": "Dugtrio de Alola ex",
+        "fr": "Triopikeur d'Alola-ex",
+        "de": "Alola-Digdri-ex"
       }
     }
   ]

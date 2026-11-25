@@ -12,7 +12,10 @@
         "ability": {
           "id": "abandoned-station",
           "name": {
-            "en": "Abandoned Station"
+            "en": "Abandoned Station",
+            "es": "Estación Abandonada",
+            "fr": "Station Abandonnée",
+            "de": "Verlassene Raststätte"
           },
           "effects": [
             {
@@ -35,8 +38,16 @@
         },
         "text": {
           "en": "Once during each player's turn, that player may use this effect. Flip a coin. If heads, draw a card.",
-          "es": ""
+          "es": "Una vez durante el turno de cada jugador, ese jugador puede usar este efecto. Lanza 1\u00A0moneda. Si sale cara, roba 1 carta.",
+          "fr": "Une fois pendant le tour de chaque joueur, ce joueur peut utiliser cet effet. Lancez une pièce. Si c'est face, piochez une\u00A0carte.",
+          "de": "Einmal während des Zuges jedes Spielers kann jener Spieler diesen Effekt nutzen. Wirf 1\u00A0Münze. Ziehe bei Kopf 1\u00A0Karte."
         }
+      },
+      "displayName": {
+        "en": "Abandoned Station",
+        "es": "Estación Abandonada",
+        "fr": "Station Abandonnée",
+        "de": "Verlassene Raststätte"
       }
     }
   ]

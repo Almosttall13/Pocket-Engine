@@ -13,7 +13,9 @@
         "types": [
           "grass"
         ],
-        "tags": [ "ultra_beasts" ],
+        "tags": [
+          "ultra_beasts"
+        ],
         "weakness": "fire",
         "retreatCost": 1,
         "attacks": [
@@ -21,7 +23,9 @@
             "id": "jump-blues",
             "name": {
               "en": "Jump Blues",
-              "es": "Jump Blues"
+              "es": "Jump Blues",
+              "fr": "Jump Blues",
+              "de": "Jump Blues"
             },
             "cost": [
               "grass"
@@ -56,11 +60,19 @@
             ],
             "text": {
               "en": "This attack also does 20 damage to 1 of your opponent's Benched Pokémon.",
-              "es": "Este ataque también hace 20 puntos de daño a 1 de los Pokémon en Banca de tu rival."
+              "es": "Este ataque también hace 20 puntos de daño a 1 de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige aussi 20 dégâts à un des Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt auch 1 Pokémon auf der Bank deines Gegners 20 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pheromosa",
+        "es": "Pheromosa",
+        "fr": "Cancrelove",
+        "de": "Schabelle"
       }
     }
   ]

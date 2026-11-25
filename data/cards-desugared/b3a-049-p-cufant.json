@@ -20,7 +20,9 @@
             "id": "strength",
             "name": {
               "en": "Strength",
-              "es": ""
+              "es": "Fuerza",
+              "fr": "Force",
+              "de": "Stärke"
             },
             "cost": [
               "metal",
@@ -35,6 +37,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Cufant",
+        "es": "Cufant",
+        "fr": "Charibari",
+        "de": "Kupfanti"
       }
     }
   ]

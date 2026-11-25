@@ -20,7 +20,9 @@
             "id": "quick-attack",
             "name": {
               "en": "Quick Attack",
-              "es": ""
+              "es": "Ataque Rápido",
+              "fr": "Vive-Attaque",
+              "de": "Ruckzuckhieb"
             },
             "cost": [
               "darkness"
@@ -49,11 +51,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, this attack does 20 more damage.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cara, este ataque hace 20\u00A0puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 20\u00A0dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 20\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Sneasel",
+        "es": "Sneasel",
+        "fr": "Farfuret",
+        "de": "Sniebel"
       }
     }
   ]

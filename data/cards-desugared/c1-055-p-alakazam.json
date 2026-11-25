@@ -20,7 +20,9 @@
             "id": "mind-jack",
             "name": {
               "en": "Mind Jack",
-              "es": ""
+              "es": "Levantamente",
+              "fr": "Emprise Mentale",
+              "de": "Gedankenstoß"
             },
             "cost": [
               "psychic",
@@ -42,11 +44,19 @@
             ],
             "text": {
               "en": "This attack does 30 more damage for each of your opponent's Benched Pokémon.",
-              "es": ""
+              "es": "Este ataque hace 30\u00A0puntos de daño más por cada uno de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige 30\u00A0dégâts supplémentaires pour chaque Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt für jedes Pokémon auf der Bank deines Gegners 30\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Alakazam",
+        "es": "Alakazam",
+        "fr": "Alakazam",
+        "de": "Simsala"
       }
     }
   ]

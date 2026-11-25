@@ -20,7 +20,9 @@
             "id": "smack",
             "name": {
               "en": "Smack",
-              "es": "Arañazo"
+              "es": "Palmetazo",
+              "fr": "Claque",
+              "de": "Klatscher"
             },
             "cost": [
               "water"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Staryu",
+        "es": "Staryu",
+        "fr": "Stari",
+        "de": "Sterndu"
       }
     }
   ]

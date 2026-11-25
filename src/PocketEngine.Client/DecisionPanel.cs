@@ -101,7 +101,7 @@ internal sealed class DecisionPanel : UserControl
         _selectedHandCard = null;
         var request = _decision = update?.Decision;
         var placement = request?.Opening;
-        if (!ReferenceEquals(previous, request))
+        if (!(previous?.Token == request?.Token))
         {
             _choiceEditor?.Dispose();
             _choiceEditor = null;
@@ -172,7 +172,7 @@ internal sealed class DecisionPanel : UserControl
     public PlaceOpeningIntent? OpeningDraft => _decision?.Opening == null ? null : ReadIntent() as PlaceOpeningIntent;
 
     public bool CanPlaceOpening(DecisionPresentation request, string cardId, bool active) =>
-        !_blocked && ReferenceEquals(_decision, request) && request.Opening is { } opening
+        !_blocked && (_decision?.Token == request.Token) && request.Opening is { } opening
         && opening.Candidates.Any(card => card.InstanceId == cardId)
         && (active || _openingActive.SelectedItem is CardRow { Card.InstanceId: var activeId } && activeId != cardId
             && !_openingBench.CheckedItems.Cast<CardRow>().Any(row => row.Card!.InstanceId == cardId)

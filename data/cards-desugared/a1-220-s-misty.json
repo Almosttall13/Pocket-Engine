@@ -56,8 +56,16 @@
         ],
         "text": {
           "en": "Choose 1 of your Water Pokémon, and flip a coin until you get tails. For each heads, take a Water Energy from your Energy Zone and attach it to that Pokémon.",
-          "es": "Elige 1 de tus Pokémon Agua, y luego lanza 1 moneda hasta que salga cruz. Por cada cara, une 1 Energía Agua de tu área de Energía a ese Pokémon."
+          "es": "Elige 1 de tus Pokémon\u00A0[W], y luego lanza 1\u00A0moneda hasta que salga cruz. Por cada cara, une 1 Energía\u00A0[W] de tu área de Energía a ese Pokémon.",
+          "fr": "Choisissez un de vos Pokémon\u00A0[W] et lancez une pièce jusqu'à ce que vous obteniez pile. Pour chaque côté face, prenez une Énergie\u00A0[W] de votre zone Énergie et attachez-la à ce Pokémon.",
+          "de": "Wähle 1 deiner [W]-Pokémon und wirf anschließend so lange 1 Münze, bis sie Zahl zeigt. Lege pro Kopf 1\u00A0[W]-Energie aus deinem Energiebereich an jenes Pokémon an."
         }
+      },
+      "displayName": {
+        "en": "Misty",
+        "es": "Misty",
+        "fr": "Ondine",
+        "de": "Misty"
       }
     }
   ]

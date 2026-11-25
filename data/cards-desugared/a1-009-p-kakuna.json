@@ -20,7 +20,9 @@
             "id": "bug-bite",
             "name": {
               "en": "Bug Bite",
-              "es": ""
+              "es": "Picadura",
+              "fr": "Piqûre",
+              "de": "Käferbiss"
             },
             "cost": [
               "grass"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Kakuna",
+        "es": "Kakuna",
+        "fr": "Coconfort",
+        "de": "Kokuna"
       }
     }
   ]

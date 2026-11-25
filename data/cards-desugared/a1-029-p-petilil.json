@@ -20,7 +20,9 @@
             "id": "blot",
             "name": {
               "en": "Blot",
-              "es": "Absorción"
+              "es": "Absorción",
+              "fr": "Pâté",
+              "de": "Klecks"
             },
             "cost": [
               "grass"
@@ -37,11 +39,19 @@
             ],
             "text": {
               "en": "Heal 10 damage from this Pokémon.",
-              "es": "Cura 10 puntos de daños de este Pokémon."
+              "es": "Cura 10\u00A0puntos de daño a este Pokémon.",
+              "fr": "Soignez 10\u00A0dégâts de ce Pokémon.",
+              "de": "Heile 10\u00A0Schadenspunkte bei diesem Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Petilil",
+        "es": "Petilil",
+        "fr": "Chlorobule",
+        "de": "Lilminip"
       }
     }
   ]

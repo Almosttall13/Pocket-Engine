@@ -20,7 +20,9 @@
             "id": "giga-impact",
             "name": {
               "en": "Giga Impact",
-              "es": ""
+              "es": "Gigaimpacto",
+              "fr": "Giga Impact",
+              "de": "Gigastoß"
             },
             "cost": [
               "metal",
@@ -42,11 +44,19 @@
             ],
             "text": {
               "en": "During your next turn, this Pokémon can't attack.",
-              "es": ""
+              "es": "Durante tu próximo turno, este Pokémon no puede atacar.",
+              "fr": "Pendant votre prochain tour, ce Pokémon ne peut pas attaquer.",
+              "de": "Während deines nächsten Zuges kann dieses Pokémon nicht angreifen."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Aggron",
+        "es": "Aggron",
+        "fr": "Galeking",
+        "de": "Stolloss"
       }
     }
   ]

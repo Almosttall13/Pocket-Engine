@@ -20,7 +20,9 @@
             "id": "gnaw",
             "name": {
               "en": "Gnaw",
-              "es": "Roer"
+              "es": "Roer",
+              "fr": "Ronge",
+              "de": "Nagen"
             },
             "cost": [
               "lightning"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pikachu",
+        "es": "Pikachu",
+        "fr": "Pikachu",
+        "de": "Pikachu"
       }
     }
   ]

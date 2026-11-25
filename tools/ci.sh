@@ -7,6 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export POCKET_SMOKE_GAMES="${POCKET_SMOKE_GAMES:-1000}"
 export POCKET_SMOKE_SEED="${POCKET_SMOKE_SEED:-0}"
+node --test tools/localization/localize-cards.test.mjs
 dotnet build PocketEngine.sln -c Release --nologo   # warnings are errors: Directory.Build.props
 dotnet run --no-build -c Release --project src/PocketEngine.Tests | tee test-output.txt
 dotnet run --no-build -c Release --project tools/Mutate -- --self-test   # the mutation tool's scanner still tells code from comments and strings

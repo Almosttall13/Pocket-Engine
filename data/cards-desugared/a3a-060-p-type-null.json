@@ -20,7 +20,9 @@
             "id": "quick-blow",
             "name": {
               "en": "Quick Blow",
-              "es": ""
+              "es": "Golpe Rápido",
+              "fr": "Coup d'Poing Éclair",
+              "de": "Schnellschlag"
             },
             "cost": [
               "colorless"
@@ -49,11 +51,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, this attack does 20 more damage.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cara, este ataque hace 20\u00A0puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 20\u00A0dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 20\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Type: Null",
+        "es": "Código Cero",
+        "fr": "Type:0",
+        "de": "Typ:Null"
       }
     }
   ]

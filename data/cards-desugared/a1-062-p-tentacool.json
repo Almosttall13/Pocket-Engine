@@ -20,7 +20,9 @@
             "id": "gentle-slap",
             "name": {
               "en": "Gentle Slap",
-              "es": ""
+              "es": "Bofetada Gentil",
+              "fr": "Gifle Douce",
+              "de": "Sanfter Hieb"
             },
             "cost": [
               "water"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Tentacool",
+        "es": "Tentacool",
+        "fr": "Tentacool",
+        "de": "Tentacha"
       }
     }
   ]

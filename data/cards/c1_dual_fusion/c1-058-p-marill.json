@@ -20,7 +20,9 @@
             "id": "rollout",
             "name": {
               "en": "Rollout",
-              "es": ""
+              "es": "Rodar",
+              "fr": "Roulade",
+              "de": "Walzer"
             },
             "cost": [
               "psychic"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Marill",
+        "es": "Marill",
+        "fr": "Marill",
+        "de": "Marill"
       }
     }
   ]

@@ -43,6 +43,17 @@ internal sealed class ChoiceEditor : UserControl
         _choice = choice;
         Name = "ChoiceEditor";
         Dock = DockStyle.Fill;
+        if (!Enum.IsDefined(choice.Kind) || string.IsNullOrWhiteSpace(choice.ContextId)
+            || choice.MinCount < 0 || choice.MaxCount < choice.MinCount || choice.Options.IsDefault || choice.Candidates.IsDefault
+            || choice.Allocation is { Total: < 0 } or { PerTargetMax: < 0 }
+            || choice.Options.Any(option => option == null || string.IsNullOrWhiteSpace(option.Id))
+            || choice.Options.Select(option => option.Id).Distinct(StringComparer.Ordinal).Count() != choice.Options.Length
+            || choice.Candidates.Any(candidate => candidate == null || string.IsNullOrWhiteSpace(candidate.Id) || candidate.Limit < 0)
+            || choice.Candidates.Select(candidate => candidate.Id).Distinct(StringComparer.Ordinal).Count() != choice.Candidates.Length)
+        {
+            Controls.Add(new Label { Text = "The engine supplied an unsupported or malformed decision. You can still inspect the match.", AutoSize = true });
+            return;
+        }
         switch (choice.Kind)
         {
             case ChoiceKindView.Select when !choice.Candidates.IsEmpty && choice.Candidates.All(candidate => candidate.Limit == 1

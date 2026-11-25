@@ -24,8 +24,16 @@
         ],
         "text": {
           "en": "Put 2 random cards from among Super Potion, Max Repel, and Full Heal from your deck into your hand.",
-          "es": ""
+          "es": "Pon 2 cartas aleatorias de entre Superpoción, Repelente Máximo y Cura Total de tu baraja en tu mano.",
+          "fr": "Ajoutez 2 cartes au hasard parmi Super Potion, Repousse Max, et Total Soin de votre deck à votre main.",
+          "de": "Nimm von den Karten Supertrank, Top-Schutz und Hyperheiler 2 zufällige aus deinem Deck auf deine Hand."
         }
+      },
+      "displayName": {
+        "en": "Poké Mart Guy",
+        "es": "Chico de la Tienda Pokémon",
+        "fr": "Jeune Homme de la Boutique Pokémon",
+        "de": "Pokémon-Supermarkt-Händler"
       }
     }
   ]

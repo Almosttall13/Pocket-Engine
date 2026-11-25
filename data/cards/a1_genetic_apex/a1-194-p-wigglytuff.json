@@ -20,7 +20,9 @@
             "id": "hyper-voice",
             "name": {
               "en": "Hyper Voice",
-              "es": ""
+              "es": "Vozarrón",
+              "fr": "Mégaphone",
+              "de": "Schallwelle"
             },
             "cost": [
               "colorless",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Wigglytuff",
+        "es": "Wigglytuff",
+        "fr": "Grodoudou",
+        "de": "Knuddeluff"
       }
     }
   ]

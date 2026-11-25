@@ -20,7 +20,9 @@
             "id": "spacial-rend",
             "name": {
               "en": "Spacial Rend",
-              "es": ""
+              "es": "Corte Vacío",
+              "fr": "Spatio-Rift",
+              "de": "Raumschlag"
             },
             "cost": [
               "water",
@@ -55,11 +57,19 @@
             ],
             "text": {
               "en": "If your opponent has a Stadium in play, discard it.",
-              "es": ""
+              "es": "Si tu rival tiene un Estadio en juego, descártalo.",
+              "fr": "Si votre adversaire a une carte Stade en jeu, défaussez-la.",
+              "de": "Wenn dein Gegner eine Stadionkarte im Spiel hat, lege sie auf seinen Ablagestapel."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Palkia",
+        "es": "Palkia",
+        "fr": "Palkia",
+        "de": "Palkia"
       }
     }
   ]

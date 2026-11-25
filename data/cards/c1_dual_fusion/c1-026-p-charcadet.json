@@ -20,7 +20,9 @@
             "id": "will-o-wisp",
             "name": {
               "en": "Will-O-Wisp",
-              "es": ""
+              "es": "Fuego Fatuo",
+              "fr": "Feu Follet",
+              "de": "Irrlicht"
             },
             "cost": [
               "fire",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Charcadet",
+        "es": "Charcadet",
+        "fr": "Charbambin",
+        "de": "Knarbon"
       }
     }
   ]

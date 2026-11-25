@@ -20,7 +20,9 @@
             "id": "air-slash",
             "name": {
               "en": "Air Slash",
-              "es": ""
+              "es": "Tajo Aéreo",
+              "fr": "Lame d'Air",
+              "de": "Luftschnitt"
             },
             "cost": [
               "colorless",
@@ -39,11 +41,19 @@
             ],
             "text": {
               "en": "Discard a random Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 1\u00A0Energía aleatoria de este Pokémon.",
+              "fr": "Défaussez une Énergie au hasard de ce Pokémon.",
+              "de": "Lege 1 zufällige Energie von diesem Pokémon ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Masquerain",
+        "es": "Masquerain",
+        "fr": "Maskadra",
+        "de": "Maskeregen"
       }
     }
   ]

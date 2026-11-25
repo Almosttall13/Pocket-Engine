@@ -20,7 +20,9 @@
             "id": "self-destruct",
             "name": {
               "en": "Self-Destruct",
-              "es": ""
+              "es": "Autodestrucción",
+              "fr": "Destruction",
+              "de": "Finale"
             },
             "cost": [
               "colorless",
@@ -38,11 +40,19 @@
             ],
             "text": {
               "en": "This Pokémon also does 90 damage to itself.",
-              "es": ""
+              "es": "Este Pokémon también se hace 90 puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 90 dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 90 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Electrode",
+        "es": "Electrode",
+        "fr": "Électrode",
+        "de": "Lektrobal"
       }
     }
   ]

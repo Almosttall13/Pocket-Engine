@@ -20,7 +20,9 @@
             "id": "mach-bolt",
             "name": {
               "en": "Mach Bolt",
-              "es": ""
+              "es": "Rayo Mach",
+              "fr": "Éclair Fulgurant",
+              "de": "Flotter Sprung"
             },
             "cost": [
               "lightning"
@@ -34,7 +36,10 @@
           {
             "id": "electrocreation",
             "name": {
-              "en": "Electrocreation"
+              "en": "Electrocreation",
+              "es": "Electrocreación",
+              "fr": "Électrocréation",
+              "de": "Stromerzeugung"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -55,10 +60,18 @@
             ],
             "text": {
               "en": "Once during your turn, you may take a [L] Energy from your Energy Zone and attach it to the [L] Pokémon in the Active Spot.",
-              "es": ""
+              "es": "Una vez durante tu turno, puedes unir 1 Energía [L] de tu área de Energía al Pokémon [L] en el Puesto Activo.",
+              "fr": "Une fois pendant votre tour, vous pouvez prendre une  Énergie [L] de votre zone Énergie et l'attacher au Pokémon [L] sur le Poste Actif.",
+              "de": "Einmal während deines Zuges kannst du 1 [L]-Energie aus deinem Energiebereich an dein Aktives [L]-Pokémon anlegen."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Pawmot",
+        "es": "Pawmot",
+        "fr": "Pohmarmotte",
+        "de": "Pamomamo"
       }
     }
   ]

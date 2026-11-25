@@ -20,7 +20,9 @@
             "id": "blizzard",
             "name": {
               "en": "Blizzard",
-              "es": ""
+              "es": "Ventisca",
+              "fr": "Blizzard",
+              "de": "Blizzard"
             },
             "cost": [
               "water",
@@ -50,11 +52,19 @@
             ],
             "text": {
               "en": "This attack also does 20 damage to each of your opponent's Benched Pokémon.",
-              "es": ""
+              "es": "Este ataque también hace 20\u00A0puntos de daño a cada uno de los Pokémon en Banca de tu rival.",
+              "fr": "Cette attaque inflige aussi 20\u00A0dégâts à chaque Pokémon de Banc de votre adversaire.",
+              "de": "Diese Attacke fügt auch jedem Pokémon auf der Bank deines Gegners 20\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Cloyster",
+        "es": "Cloyster",
+        "fr": "Crustabri",
+        "de": "Austos"
       }
     }
   ]

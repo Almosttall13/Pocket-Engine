@@ -20,7 +20,9 @@
             "id": "spinning-attack",
             "name": {
               "en": "Spinning Attack",
-              "es": ""
+              "es": "Ataque Giratorio",
+              "fr": "Attaque Tournante",
+              "de": "Rundumangriff"
             },
             "cost": [
               "lightning",
@@ -38,7 +40,9 @@
             "id": "volt-charge",
             "name": {
               "en": "Volt Charge",
-              "es": ""
+              "es": "Carga Voltio",
+              "fr": "Charge Volt",
+              "de": "Voltladung"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -54,10 +58,18 @@
             ],
             "text": {
               "en": "Once during your turn, you may take a [L] Energy from your Energy Zone and attach it to this Pokémon.",
-              "es": ""
+              "es": "Una vez durante tu turno, puedes unir 1 Energía\u00A0[L] de tu área de Energía a este Pokémon.",
+              "fr": "Une fois pendant votre tour, vous pouvez prendre une\u00A0Énergie [L] de votre zone Énergie et l'attacher à ce Pokémon.",
+              "de": "Einmal während deines Zuges kannst du 1\u00A0[L]-Energie aus deinem Energiebereich an dieses Pokémon anlegen."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Magneton",
+        "es": "Magneton",
+        "fr": "Magnéton",
+        "de": "Magneton"
       }
     }
   ]

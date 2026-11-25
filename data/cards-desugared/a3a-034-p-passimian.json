@@ -20,7 +20,9 @@
             "id": "let-s-throw",
             "name": {
               "en": "Let’s Throw",
-              "es": ""
+              "es": "Pase Frontal",
+              "fr": "Lancer Groupé",
+              "de": "Gemeinsamer Wurf"
             },
             "cost": [
               "fighting",
@@ -48,11 +50,19 @@
             ],
             "text": {
               "en": "If Passimian is on your Bench, this attack does 40 more damage.",
-              "es": ""
+              "es": "Si Passimian está en tu Banca, este ataque hace 40\u00A0puntos de daño más.",
+              "fr": "Si Quartermac est sur votre Banc, cette attaque inflige 40\u00A0dégâts supplémentaires.",
+              "de": "Wenn sich Quartermak auf deiner Bank befindet, fügt diese Attacke 40\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Passimian",
+        "es": "Passimian",
+        "fr": "Quartermac",
+        "de": "Quartermak"
       }
     }
   ]

@@ -20,7 +20,10 @@
           {
             "id": "psychic-sphere",
             "name": {
-              "en": "Psychic Sphere"
+              "en": "Psychic Sphere",
+              "es": "Esfera Psíquica",
+              "fr": "Sphère Psy",
+              "de": "Psychosphäre"
             },
             "cost": [
               "psychic",
@@ -33,7 +36,10 @@
           {
             "id": "psydrive",
             "name": {
-              "en": "Psydrive"
+              "en": "Psydrive",
+              "es": "Guía Psi",
+              "fr": "Psykoforce",
+              "de": "Psycho-Antrieb"
             },
             "cost": [
               "psychic",
@@ -53,11 +59,20 @@
               }
             ],
             "text": {
-              "en": "Discard 2 Psychic Energy from this Pokémon."
+              "en": "Discard 2 Psychic Energy from this Pokémon.",
+              "es": "Descarta 2 Energías\u00A0[P] de este Pokémon.",
+              "fr": "Défaussez 2 Énergies\u00A0[P] de ce Pokémon.",
+              "de": "Lege 2 [P]-Energien von diesem Pokémon ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Mewtwo ex",
+        "es": "Mewtwo ex",
+        "fr": "Mewtwo-ex",
+        "de": "Mewtu-ex"
       }
     }
   ]

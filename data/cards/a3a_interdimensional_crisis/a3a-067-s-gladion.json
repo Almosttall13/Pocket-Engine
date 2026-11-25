@@ -23,8 +23,16 @@
         ],
         "text": {
           "en": "Put 1 random Type: Null or Silvally from your deck into your hand.",
-          "es": ""
+          "es": "Pon 1 carta aleatoria de entre Código Cero o Silvally de tu baraja en tu mano.",
+          "fr": "Ajoutez une carte au hasard parmi Type:0 et Silvallié de votre deck à votre main.",
+          "de": "Nimm von den Karten Typ:Null und Amigento 1 zufällige aus deinem Deck auf deine Hand."
         }
+      },
+      "displayName": {
+        "en": "Gladion",
+        "es": "Gladio",
+        "fr": "Gladio",
+        "de": "Gladio"
       }
     }
   ]

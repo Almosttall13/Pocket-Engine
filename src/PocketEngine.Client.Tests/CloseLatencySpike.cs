@@ -13,20 +13,24 @@ namespace PocketEngine.Client.Tests;
 
 internal static class CloseLatencySpike
 {
-    private static readonly string Output = Path.GetFullPath("TestResults/close-latency-spike");
+    private static string Output = Path.GetFullPath("TestResults/close-latency-spike");
     private sealed record ChildResult(string Mode, long CloseRequestTick, double WindowCloseMs, bool CleanupAtWindowClose,
         bool CleanupAtExit, bool? RetiredSessionCollected, long PrivateAtRequest, long PrivateAtWindowClose,
         long PrivateAfterCleanup, double CpuAfterWindowMs, double? CleanupAfterRequestMs, double ReplacementBoundaryMs,
         double IdleCpuMs, double CollectionProbeMs, double[] PreparationMs, double[] IterationMs, string[] ObservedErrors, string[] EscapedErrors,
-        string Runtime, string OS, string CPU, int Dpi, int LogicalProcessors, long Affinity);
+        string Runtime, string OS, string CPU, int Dpi, int LogicalProcessors, long Affinity,
+        double? ReadDuringSearchMs = null, string? JoinResult = null);
 
-    internal static int RunParent()
+    internal static int RunParent(bool production = false, bool bounded = false, bool nativeCpu = false)
     {
+        if (bounded) Output = Path.GetFullPath(Environment.GetEnvironmentVariable("POCKET_CLOSE_OUTPUT")
+            ?? Path.Combine("TestResults/phase2b/bounded-close", DateTimeOffset.UtcNow.ToString("yyyyMMdd-HHmmss")));
+        if (production) Output = Path.GetFullPath("TestResults/phase2a-journal-lifecycle/close");
         Directory.CreateDirectory(Output);
         CheckOwnership().GetAwaiter().GetResult();
         MatchWindowChecks.Run(CardDatabase.FromDirectory(Path.Combine("data", "cards")), closeSpikeChecksOnly: true);
         var results = new List<object>();
-        foreach (string mode in new[] { "wait", "detach-drain", "detach-exit" })
+        foreach (string mode in bounded ? new[] { "bounded" } : new[] { "wait", "detach-drain", "detach-exit" })
             for (int sample = 0; sample < 3; sample++)
             {
                 string path = Path.Combine(Output, $"{mode}-{sample}.json");
@@ -38,7 +42,9 @@ internal static class CloseLatencySpike
                 if (Path.GetFileNameWithoutExtension(Environment.ProcessPath!).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
                     start.ArgumentList.Add(typeof(CloseLatencySpike).Assembly.Location);
                 foreach (string argument in new[] { "--close-spike-child", mode, path }) start.ArgumentList.Add(argument);
-                start.Environment["DOTNET_PROCESSOR_COUNT"] = "2";
+                if (nativeCpu) start.Environment.Remove("DOTNET_PROCESSOR_COUNT");
+                else start.Environment["DOTNET_PROCESSOR_COUNT"] = "2";
+                start.Environment["POCKET_CLOSE_TWO_CPU"] = nativeCpu ? "0" : "1";
                 using var child = Process.Start(start)!;
                 var stdout = child.StandardOutput.ReadToEndAsync();
                 var stderr = child.StandardError.ReadToEndAsync();
@@ -51,14 +57,31 @@ internal static class CloseLatencySpike
                 double exitMs = Stopwatch.GetElapsedTime(data.CloseRequestTick, exitTick).TotalMilliseconds;
                 Require(data.EscapedErrors.Length == 0 && data.ObservedErrors.Length == 0, "no escaped or unexpected worker errors in measured games");
                 Require(data.IterationMs.Length > 0, "close happened during an actual searched MCTS decision");
+                if ((production || bounded) && mode != "wait")
+                {
+                    bool reference = data.CPU.Contains("i5-6600K", StringComparison.Ordinal) && data.OS.Contains("19045", StringComparison.Ordinal)
+                        && data.Runtime == ".NET 8.0.30" && data.Dpi == 96 && data.LogicalProcessors == 2 && data.Affinity == 3;
+                    if (reference)
+                    {
+                        Require(data.WindowCloseMs <= 250, "reference-host window close must complete within 250 ms");
+                        if (bounded) Require(data.ReadDuringSearchMs <= 50, "reference-host read during search must complete within 50 ms");
+                    }
+                    else Console.WriteLine("# Close timing is report-only: this is not the named reference configuration.");
+                }
+                if (bounded)
+                {
+                    Require(data.ReadDuringSearchMs != null, "read measured during actual search");
+                    Require(data.JoinResult == "Joined" && data.CleanupAtWindowClose, "cooperative worker and resources join before window close");
+                }
                 if (mode != "detach-exit") Require(data.CleanupAtExit && data.RetiredSessionCollected == true, "joined cleanup releases the retired session");
                 results.Add(new { Sample = sample, ProcessExitAfterRequestMs = exitMs, Data = data });
-                Console.WriteLine($"# {mode} {sample}: window {data.WindowCloseMs:F3} ms; process {exitMs:F3} ms; cleanup {data.CleanupAfterRequestMs:F3} ms; collected {data.RetiredSessionCollected}");
+                Console.WriteLine($"# {mode} {sample}: read {data.ReadDuringSearchMs:F3} ms; window {data.WindowCloseMs:F3} ms; process {exitMs:F3} ms; cleanup {data.CleanupAfterRequestMs:F3} ms; collected {data.RetiredSessionCollected}");
             }
         File.WriteAllText(Path.Combine(Output, "measurements.json"), JsonSerializer.Serialize(new
         {
-            SchemaVersion = 1, CapturedUtc = DateTimeOffset.UtcNow,
-            Workload = "pocket-v2, honey-gather / mega-greninja-ex, seed 4085175208534514763, default MCTS 200/8/40/1, first searched decision; 2 CPUs",
+            SchemaVersion = 2, Production = production || bounded, ReferenceWindowCloseBoundMs = production || bounded ? 250 : (int?)null, CapturedUtc = DateTimeOffset.UtcNow,
+            ReferenceReadBoundMs = bounded ? 50 : (int?)null, NativeCpu = nativeCpu,
+            Workload = "pocket-v2, honey-gather / mega-greninja-ex, seed 4085175208534514763, default MCTS 200/8/40/1, first searched decision",
             Results = results,
         }, new JsonSerializerOptions { WriteIndented = true }));
         return 0;
@@ -67,7 +90,7 @@ internal static class CloseLatencySpike
     internal static int RunChild(string mode, string path)
     {
         using var process = Process.GetCurrentProcess();
-        process.ProcessorAffinity = (IntPtr)3;
+        if (Environment.GetEnvironmentVariable("POCKET_CLOSE_TWO_CPU") != "0") process.ProcessorAffinity = (IntPtr)3;
         var cards = CardDatabase.FromDirectory(Path.Combine("data", "cards"));
         var rules = Ruleset.LoadFromFile(Path.Combine("data", "rulesets", "pocket-v2.json"));
         var decks = new[] { "honey-gather", "mega-greninja-ex" }.Select(id => DeckList.LoadFromFile(Path.Combine("data", "decks", id + ".json"))).ToArray();
@@ -84,7 +107,7 @@ internal static class CloseLatencySpike
         Application.ThreadException += (_, e) => escaped.Enqueue(e.Exception.ToString());
         TaskScheduler.UnobservedTaskException += (_, e) => { escaped.Enqueue(e.Exception.ToString()); e.SetObserved(); };
         var controller = new MatchController(cards, rules, () => 4085175208534514763)
-            { Metrics = metrics, DetachCloseForSpike = mode != "wait" };
+            { Metrics = metrics, WaitForCloseForTest = mode == "wait" };
         DetachedMatchSession? retired = null;
         WeakReference<IMatchSession>? weak = null;
         controller.SessionTransformForSpike = session =>
@@ -99,13 +122,27 @@ internal static class CloseLatencySpike
         TimeSpan cpuWindow = default;
         double windowMs = 0;
         bool cleanupAtWindow = false;
-        timer.Tick += (_, _) =>
+        double? readMs = null;
+        bool requested = false;
+        timer.Tick += async (_, _) =>
         {
-            if (Volatile.Read(ref armed) == 0 || requestTick != 0) return;
-            process.Refresh(); privateRequest = process.PrivateMemorySize64;
-            requestTick = Stopwatch.GetTimestamp();
-            form.Close();
-            form.Close(); // repeated close must share retirement/cleanup
+            if (Volatile.Read(ref armed) == 0 || requested || !controller.IsAiThinking) return;
+            requested = true;
+            try
+            {
+                if (mode == "bounded")
+                {
+                    long readTick = Stopwatch.GetTimestamp();
+                    var read = await retired!.ReadResultAsync("Player 1").WaitAsync(TimeSpan.FromSeconds(5));
+                    readMs = Stopwatch.GetElapsedTime(readTick).TotalMilliseconds;
+                    Require(read.Outcome.Succeeded && controller.IsAiThinking, "read completes while search is still active");
+                }
+                process.Refresh(); privateRequest = process.PrivateMemorySize64;
+                requestTick = Stopwatch.GetTimestamp();
+                form.Close();
+                form.Close(); // repeated close must share retirement/cleanup
+            }
+            catch (Exception error) { escaped.Enqueue(error.ToString()); form.Close(); }
         };
         form.FormClosed += (_, _) =>
         {
@@ -140,6 +177,8 @@ internal static class CloseLatencySpike
         Require(requestTick != 0, "timer requested close during search");
         double replacementMs = 0, idleCpu = 0, collectionProbeMs = 0;
         double? cleanupMs = mode == "detach-exit" ? null : windowMs;
+        if (mode == "bounded" && retired?.Cleanup?.IsCompletedSuccessfully == true)
+            cleanupMs = Stopwatch.GetElapsedTime(requestTick, retired.Cleanup.Result.CompletedTick).TotalMilliseconds;
         bool? collected = null;
         if (mode != "detach-exit")
         {
@@ -179,7 +218,7 @@ internal static class CloseLatencySpike
             cleanupMs, replacementMs, idleCpu, collectionProbeMs, preparations.ToArray(), iterations.ToArray(), observed.ToArray(), escaped.ToArray(),
             System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription, Environment.OSVersion.ToString(),
             Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString", "unknown")?.ToString() ?? "unknown",
-            form.DeviceDpi, Environment.ProcessorCount, process.ProcessorAffinity.ToInt64());
+            form.DeviceDpi, Environment.ProcessorCount, process.ProcessorAffinity.ToInt64(), readMs, controller.CloseJoinResult?.ToString());
         File.WriteAllText(path, JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
         return escaped.IsEmpty && observed.IsEmpty ? 0 : 1;
     }
@@ -210,12 +249,17 @@ internal static class CloseLatencySpike
 
     private sealed class DelayedSession : IMatchSession
     {
+        public SessionId SessionId { get; } = SessionIdentity.Create();
         internal TaskCompletionSource<SessionProgress> Pending { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal int Disposals;
         public Task<SessionProgress> AdvanceAsync() => Pending.Task;
         public Task<SeatUpdate> ReadSeatAsync(string playerId, int eventSequence = 0) => throw new NotSupportedException();
-        public Task<DecisionRefusal?> SubmitDecisionAsync(string playerId, long requestId, PlayerAction action) => throw new NotSupportedException();
+        public Task<DecisionRefusal?> SubmitDecisionAsync(DecisionToken token, PlayerAction action) => throw new NotSupportedException();
         public Task<LocalMatchFile> CaptureAsync() => throw new NotSupportedException();
+        public Task<SessionResult<SessionProgress>> AdvanceResultAsync() => SessionResults.CaptureLegacyAsync(AdvanceAsync, SessionResults.Progress);
+        public Task<SessionResult<SeatUpdate>> ReadResultAsync(string viewer, int cursor = 0) => SessionResults.CaptureLegacyAsync(() => ReadSeatAsync(viewer, cursor), _ => SessionResults.Success());
+        public Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => SessionResults.CaptureLegacyAsync(() => SubmitDecisionAsync(token, action), SessionResults.Refusal);
+        public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => SessionResults.CaptureLegacyAsync(CaptureAsync, _ => SessionResults.Success());
         public ValueTask DisposeAsync() { Disposals++; return ValueTask.FromException(new InvalidOperationException("disposal failure")); }
     }
 

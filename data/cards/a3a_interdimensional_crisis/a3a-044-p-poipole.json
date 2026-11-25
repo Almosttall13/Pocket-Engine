@@ -23,7 +23,9 @@
             "id": "2-step",
             "name": {
               "en": "2-Step",
-              "es": ""
+              "es": "2-Step",
+              "fr": "Two-Step",
+              "de": "2-Step"
             },
             "cost": [
               "darkness"
@@ -46,11 +48,19 @@
             ],
             "text": {
               "en": "Flip 2 coins. This attack does 20 damage for each heads.",
-              "es": ""
+              "es": "Lanza 2 monedas. Este ataque hace 20 puntos de daño por cada cara.",
+              "fr": "Lancez 2 pièces. Cette attaque inflige 20 dégâts pour chaque côté face.",
+              "de": "Wirf 2 Münzen. Diese Attacke fügt 20 Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Poipole",
+        "es": "Poipole",
+        "fr": "Vémini",
+        "de": "Venicro"
       }
     }
   ]

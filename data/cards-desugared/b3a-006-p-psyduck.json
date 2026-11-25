@@ -20,7 +20,9 @@
             "id": "ram",
             "name": {
               "en": "Ram",
-              "es": ""
+              "es": "Apisonar",
+              "fr": "Collision",
+              "de": "Ramme"
             },
             "cost": [
               "colorless"
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Psyduck",
+        "es": "Psyduck",
+        "fr": "Psykokwak",
+        "de": "Enton"
       }
     }
   ]

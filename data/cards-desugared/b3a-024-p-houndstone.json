@@ -20,7 +20,9 @@
             "id": "spooky-shot",
             "name": {
               "en": "Spooky Shot",
-              "es": ""
+              "es": "Disparo Embrujado",
+              "fr": "Tir Effrayant",
+              "de": "Spukschuss"
             },
             "cost": [
               "psychic",
@@ -35,6 +37,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Houndstone",
+        "es": "Houndstone",
+        "fr": "Tomberro",
+        "de": "Friedwuff"
       }
     }
   ]

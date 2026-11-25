@@ -20,7 +20,9 @@
             "id": "rollout",
             "name": {
               "en": "Rollout",
-              "es": ""
+              "es": "Rodar",
+              "fr": "Roulade",
+              "de": "Walzer"
             },
             "cost": [
               "fighting",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Graveler",
+        "es": "Graveler",
+        "fr": "Gravalanch",
+        "de": "Georok"
       }
     }
   ]

@@ -32,5 +32,19 @@ public sealed partial class MatchController
         ClearDecisionRefusalCore();
         return Task.CompletedTask;
     });
-    public Task CloseAsync() => ExecutionContext.InvokeAsync(CloseCoreAsync);
+    public Task CloseAsync() => ExecutionContext.InvokeAsync(CloseOnceAsync);
+
+    private Task CloseOnceAsync()
+    {
+        if (_closeCompletion != null) return _closeCompletion.Task;
+        var completion = _closeCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _ = CompleteAsync();
+        return completion.Task;
+
+        async Task CompleteAsync()
+        {
+            try { await CloseCoreAsync(); completion.TrySetResult(); }
+            catch (Exception error) { completion.TrySetException(error); }
+        }
+    }
 }

@@ -20,7 +20,9 @@
             "id": "gentle-slap",
             "name": {
               "en": "Gentle Slap",
-              "es": ""
+              "es": "Bofetada Gentil",
+              "fr": "Gifle Douce",
+              "de": "Sanfter Hieb"
             },
             "cost": [
               "colorless",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Chansey",
+        "es": "Chansey",
+        "fr": "Leveinard",
+        "de": "Chaneira"
       }
     }
   ]

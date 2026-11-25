@@ -20,7 +20,9 @@
             "id": "pierce",
             "name": {
               "en": "Pierce",
-              "es": ""
+              "es": "Perforar",
+              "fr": "Transpercement",
+              "de": "Durchbohren"
             },
             "cost": [
               "metal"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pawniard",
+        "es": "Pawniard",
+        "fr": "Scalpion",
+        "de": "Gladiantri"
       }
     }
   ]

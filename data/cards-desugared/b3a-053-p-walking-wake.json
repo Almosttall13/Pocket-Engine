@@ -23,7 +23,9 @@
             "id": "sweeping-billow",
             "name": {
               "en": "Sweeping Billow",
-              "es": ""
+              "es": "Oleada Impetuosa",
+              "fr": "Déferlante Démesurée",
+              "de": "Fegende Schwaden"
             },
             "cost": [
               "fire",
@@ -62,11 +64,19 @@
             ],
             "text": {
               "en": "Discard an Energy from this Pokémon, and this attack also does 20 damage to each of your opponent's Benched Pokémon.",
-              "es": ""
+              "es": "Descarta 1 Energía de este Pokémon, y este ataque también hace 20\u00A0puntos de daño a cada uno de los Pokémon en Banca de tu rival.",
+              "fr": "Défaussez une\u00A0Énergie de ce Pokémon. Cette attaque inflige aussi 20\u00A0dégâts à chaque Pokémon de Banc de votre adversaire.",
+              "de": "Lege 1\u00A0Energie von diesem Pokémon auf deinen Ablagestapel, und diese Attacke fügt auch jedem Pokémon auf der Bank deines Gegners 20\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Walking Wake",
+        "es": "Ondulagua",
+        "fr": "Serpente-Eau",
+        "de": "Windewoge"
       }
     }
   ]

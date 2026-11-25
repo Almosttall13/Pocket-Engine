@@ -20,7 +20,9 @@
             "id": "rock-throw",
             "name": {
               "en": "Rock Throw",
-              "es": ""
+              "es": "Lanzarrocas",
+              "fr": "Jet-Pierres",
+              "de": "Steinwurf"
             },
             "cost": [
               "fighting",
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Naclstack",
+        "es": "Naclstack",
+        "fr": "Amassel",
+        "de": "Sedisal"
       }
     }
   ]

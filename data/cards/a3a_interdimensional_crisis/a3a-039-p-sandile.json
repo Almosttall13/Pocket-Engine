@@ -20,7 +20,9 @@
             "id": "bite",
             "name": {
               "en": "Bite",
-              "es": ""
+              "es": "Mordisco",
+              "fr": "Morsure",
+              "de": "Biss"
             },
             "cost": [
               "darkness"
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Sandile",
+        "es": "Sandile",
+        "fr": "Mascaïman",
+        "de": "Ganovil"
       }
     }
   ]

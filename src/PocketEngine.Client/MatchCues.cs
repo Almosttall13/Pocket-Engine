@@ -57,7 +57,7 @@ internal sealed class MatchCues : UserControl
         _text.ForeColor = SystemColors.ControlText;
         BackColor = SystemInformation.HighContrast ? SystemColors.Control : color;
         _status.Visible = status != null && _artwork != null;
-        _ = _status.ShowAsync(status == null || _artwork == null ? null : token => _artwork.LoadStatusAsync(status, token));
+        _ = _status.ShowAsync(status == null || _artwork == null ? null : token => _artwork.LoadStatusAsync(status, token), isCurrent: ArtworkScope.Capture(_artwork));
         _timer.Start();
     }
 

@@ -40,8 +40,16 @@
         ],
         "text": {
           "en": "Heal 50 damage from 1 of your Grass Pokémon.",
-          "es": "Cura 50 puntos de daño a 1 de tus Pokémon Planta."
+          "es": "Cura 50\u00A0puntos de daño a 1 de tus Pokémon\u00A0[G].",
+          "fr": "Soignez 50\u00A0dégâts d'un de vos Pokémon\u00A0[G].",
+          "de": "Heile 50\u00A0Schadenspunkte bei 1 deiner \n[G]-Pokémon."
         }
+      },
+      "displayName": {
+        "en": "Erika",
+        "es": "Erika",
+        "fr": "Erika",
+        "de": "Erika"
       }
     }
   ]

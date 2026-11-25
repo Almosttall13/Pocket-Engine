@@ -154,10 +154,9 @@ internal sealed class BattlefieldProfile : IDisposable
         var stages = _stages.OrderBy(p => p.Key.Scenario, StringComparer.Ordinal).ThenBy(p => p.Key.Stage, StringComparer.Ordinal).Select(pair =>
         {
             var values = pair.Value.Values.Order().ToArray();
-            double Percentile(double p) => values[(int)Math.Ceiling(values.Length * p) - 1];
+            var quantiles = MetricQuantiles.From(values);
             return new { pair.Key.Scenario, pair.Key.Stage, pair.Key.Unit, pair.Value.Count, Retained = values.Length,
-                P50 = Percentile(.5), P95 = values.Length >= 20 ? Percentile(.95) : (double?)null,
-                P99 = values.Length >= 100 ? Percentile(.99) : (double?)null, pair.Value.Max };
+                quantiles.P50, quantiles.P95, quantiles.P99, pair.Value.Max };
         }).ToArray();
         foreach (var stage in stages)
             Console.WriteLine($"# stage: {stage.Scenario} / {stage.Stage}: n={stage.Count}, p50={stage.P50:F3}, p95={stage.P95:F3}, p99={stage.P99:F3}, max={stage.Max:F3} {stage.Unit}");

@@ -20,7 +20,9 @@
             "id": "second-strike",
             "name": {
               "en": "Second Strike",
-              "es": ""
+              "es": "Segundo Golpe",
+              "fr": "Deuxième Coup",
+              "de": "Sekundärschlag"
             },
             "cost": [
               "water",
@@ -49,11 +51,19 @@
             ],
             "text": {
               "en": "If your opponent’s Active Pokémon has damage on it, this attack does 60 more damage.",
-              "es": ""
+              "es": "Si el Pokémon Activo de tu rival ya tiene daño, este ataque hace 60\u00A0puntos de daño más.",
+              "fr": "Si le Pokémon Actif de votre adversaire a subi des dégâts, cette attaque inflige 60\u00A0dégâts de plus.",
+              "de": "Wenn dem Aktiven Pokémon deines Gegners bereits Schaden zugefügt wurde, fügt diese Attacke 60\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Bruxish",
+        "es": "Bruxish",
+        "fr": "Denticrisse",
+        "de": "Knirfish"
       }
     }
   ]

@@ -10,11 +10,13 @@ Turn input from any device into semantic intent, hold transient interaction stat
 
 ## 2. Rules
 
-**INT-1 [now]** All input modalities (mouse, keyboard, drag and drop) produce the same intents and take the same submission path.
+**INT-1 [next P3]** All input modalities (mouse, keyboard, drag and drop) produce the same intents and take the same submission path.
 **INT-2 [next P3]** Intents carry `ActionId`, `ChoiceContextId` or entity IDs. They never carry a built engine action and never a list position.
-**INT-3 [now]** Local checks may guide the user but are advisory; the engine's dry run (OFR-6) decides whether a draft is complete or legal.
+**INT-3 [next P3, E3]** Local checks may guide the user but are advisory; the engine's dry run (OFR-6) decides whether a draft is complete or legal.
 **INT-4 [next P3]** Interaction state is scoped to one session, viewer and decision token, and is discarded when the token changes.
 **INT-5 [now]** Focus, hover, pointer capture and animation belong to views, not to the model.
+
+Scope review, 2026-11-25: INT-1/INT-3 activate with Phase 3's T1–T6/E3 work. Current raw-action/index routes and local draft checks do not satisfy unified intents or engine response dry runs. Final engine admission and all current session/privacy guarantees remain mandatory; the phase-entry coverage test prevents treating this correction as completion.
 
 ## 3. Closing the transitional exceptions
 
@@ -23,8 +25,8 @@ Turn input from any device into semantic intent, hold transient interaction stat
 | T1 | `AttachToolIntent` makes `MatchController` build a `PlayTrainerAction` with a client-chosen target | E1: select the targeted Tool offer |
 | T2 | `BattlefieldProjector` computes `ToolTargets` from `toolsPerPokemon` | E1: derive targets from offers |
 | T3 | `SelectActionIntent(int Index)` indexes into `Request.Legal` | `ActionId` (interim App-derived or engine E2) |
-| T4 | `SubmitDecisionAsync(playerId, requestId, PlayerAction)` takes a client-held action | SES-6 |
-| T5 *(new)* | `ChoiceEditor` decides submittability by bounds checks and `Multisets.NormalizeAllocation` | E3 dry run drives "can submit" and guidance |
+| T4 | `SubmitResultAsync(DecisionToken, PlayerAction)` still takes a client-held action after P2a's token slice | SES-6 |
+| T5 *(new)* | `ChoiceEditor` decides submittability by bounds and projected distinct-type metadata checks | E3 dry run drives "can submit" and guidance |
 | T6 *(new)* | `MatchForm` holds selection, drag source and energy-targeting state | Move to `InteractionModel` in App |
 
 ## 4. Interaction model

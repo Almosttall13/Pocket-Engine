@@ -20,7 +20,9 @@
             "id": "surprise-attack",
             "name": {
               "en": "Surprise Attack",
-              "es": ""
+              "es": "Ataque Sorpresa",
+              "fr": "Attaque Surprise",
+              "de": "Überraschungsangriff"
             },
             "cost": [
               "colorless"
@@ -47,11 +49,19 @@
             ],
             "text": {
               "en": "Flip a coin. If tails, this attack does nothing.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cruz, este ataque no hace nada.",
+              "fr": "Lancez une pièce. Si c'est pile, cette attaque ne fait rien.",
+              "de": "Wirf 1 Münze. Bei Zahl hat diese Attacke keine Auswirkungen."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Skiddo",
+        "es": "Skiddo",
+        "fr": "Cabriolaine",
+        "de": "Mähikel"
       }
     }
   ]

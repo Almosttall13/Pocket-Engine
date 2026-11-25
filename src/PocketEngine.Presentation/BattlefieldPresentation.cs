@@ -46,6 +46,14 @@ public sealed record BattlefieldPresentation(string ViewerId, PlayerBoardPresent
     DecisionPresentation? Decision, EventCuePresentation Events)
 {
     public long Revision { get; init; }
+    public SessionId SessionId { get; init; }
+    public long ViewGeneration { get; init; }
+    public int EventCursor { get; init; }
+    public DecisionToken? Token => Decision?.Token;
+    public ViewScope Scope => new(SessionId, ViewerId, ViewGeneration);
+    public bool IsStale { get; init; }
+    public bool IsReadOnly { get; init; }
+    public OperationOutcome? DisplayFailure { get; init; }
 }
 
 public sealed record ActionPresentation(int Index, string Label, string? HandCardId, string? SourceCardId,
@@ -64,9 +72,11 @@ public sealed record ChoiceCandidatePresentation(string Id, string Label, int Li
 }
 public sealed record ChoicePresentation(string ContextId, ChoiceKindView Kind, string? Prompt, int MinCount, int MaxCount,
     ImmutableArray<ChoiceOptionPresentation> Options, ImmutableArray<ChoiceCandidatePresentation> Candidates, AllocationView? Allocation);
-public sealed record DecisionPresentation(string ViewerId, long RequestId, string Prompt, ImmutableArray<ActionPresentation> Actions,
+public sealed record DecisionPresentation(DecisionToken Token, string Prompt, ImmutableArray<ActionPresentation> Actions,
     OpeningPresentation? Opening, ChoicePresentation? Choice)
 {
+    public string ViewerId => Token.ViewerId;
+    public long RequestId => Token.DecisionId;
     public MessageRef PromptMessage { get; init; } = MessageRef.Empty;
 }
 

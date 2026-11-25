@@ -20,7 +20,9 @@
             "id": "psyshot",
             "name": {
               "en": "Psyshot",
-              "es": "Disparo Psi"
+              "es": "Disparo Psi",
+              "fr": "Piqûre Psy",
+              "de": "Psychoschuss"
             },
             "cost": [
               "psychic",
@@ -37,7 +39,9 @@
             "id": "psy-shadow",
             "name": {
               "en": "Psy Shadow",
-              "es": "Psicosombra"
+              "es": "Psicosombra",
+              "fr": "Ombre Psy",
+              "de": "Psischatten"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -72,10 +76,18 @@
             ],
             "text": {
               "en": "Once during your turn, you may take a Psychic Energy from your Energy Zone and attach it to the Psychic Pokemon in the Active Spot.",
-              "es": "Una vez durante tu turno, puedes unir 1 Energía Psíquica de tu área de Energía al Pokémon Psíquico en el Puesto Activo."
+              "es": "Una vez durante tu turno, puedes unir 1 Energía\u00A0[P] de tu área de Energía al Pokémon\u00A0[P] en el Puesto Activo.",
+              "fr": "Une fois pendant votre tour, vous pouvez prendre une\u00A0 Énergie [P] de votre zone Énergie et l'attacher au Pokémon [P] sur le Poste Actif.",
+              "de": "Einmal während deines Zuges kannst du 1\u00A0[P]-Energie aus deinem Energiebereich an dein Aktives [P]-Pokémon anlegen."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Gardevoir",
+        "es": "Gardevoir",
+        "fr": "Gardevoir",
+        "de": "Guardevoir"
       }
     }
   ]

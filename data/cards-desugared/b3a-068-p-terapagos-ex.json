@@ -20,7 +20,9 @@
             "id": "prism-impact",
             "name": {
               "en": "Prism Impact",
-              "es": ""
+              "es": "Impacto Prismático",
+              "fr": "Impact Prismatique",
+              "de": "Prisma-Einschlag"
             },
             "cost": [
               "colorless",
@@ -55,12 +57,20 @@
             ],
             "text": {
               "en": "This attack does 20 more damage for each type of Energy attached to this Pokémon.",
-              "es": ""
+              "es": "Este ataque hace 20\u00A0puntos de daño más por cada tipo de Energía diferente unida a este Pokémon.",
+              "fr": "Cette attaque inflige 20\u00A0dégâts supplémentaires pour chaque type d'Énergie attaché à ce Pokémon.",
+              "de": "Diese Attacke fügt für jeden an dieses Pokémon angelegten Energietyp 20\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Terapagos ex",
+        "es": "Terapagos ex",
+        "fr": "Terapagos-ex",
+        "de": "Terapagos-ex"
       }
     }
   ]

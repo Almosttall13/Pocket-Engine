@@ -20,7 +20,9 @@
             "id": "leaf-litter-tackle",
             "name": {
               "en": "Leaf Litter Tackle",
-              "es": ""
+              "es": "Placaje Hojarasca",
+              "fr": "Charge Amas de Feuilles",
+              "de": "Laubstreu-Tackle"
             },
             "cost": [
               "grass",
@@ -40,11 +42,19 @@
             ],
             "text": {
               "en": "Discard a [G] Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 1 Energía [G] de este Pokémon.",
+              "fr": "Défaussez une Énergie [G] de ce Pokémon.",
+              "de": "Lege 1 [G]-Energie von diesem Pokémon ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Sawsbuck",
+        "es": "Sawsbuck",
+        "fr": "Haydaim",
+        "de": "Kronjuwild"
       }
     }
   ]

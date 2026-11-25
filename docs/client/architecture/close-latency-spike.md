@@ -1,14 +1,28 @@
 # Interim close-latency spike
 
-Status: working opt-in prototype and initial measurements complete, 2026-11-17. Production retains wait-for-active-work close. This spike investigates the interim SES-13 policy; it does not complete SES-13/LIF-9 or enable detachment by default.
+Status: working opt-in prototype and initial measurements complete, 2026-11-17. The initial measurements below record the original opt-in spike. P2a subsequently integrated observed retirement into production (2026-11-21); SES-13/LIF-9 cancellation-first resource release remains P2b.
 
-Owner: Codex (Phase 0 spike); engine + App/client for the P2b integration.
+Owner: Codex (Phase 0 spike and P2a interim integration); engine + App/client for final P2b cancellation.
 
-## Ownership and the UI boundary
+
+## Production interim policy (P2a, 2026-11-21)
+
+The production controller now uses `MatchSessionLifetime` and `DetachedMatchSession` by default for installed matches, replacement and candidate construction. Close invalidates private views and stops the lifetime owner; it does not join UI command continuations. Construction that finishes after close is retired on a worker. Raw operation tasks and disposal are observed independently, including typed failures and a throwing reporter. A process-rooted cleanup registry retains the old session until work finishes and disposal runs, then removes that owner. At most two sessions are installed/preparing/retired per controller, and new preparation is refused while retired cleanup remains pending. Final process exit can interrupt managed cleanup; no successful drain is claimed for that case.
+
+Run the production checks after a Release Windows-test build:
+
+```powershell
+dotnet run --no-build -c Release --project src/PocketEngine.Client.Tests -- --interim-close-checks
+```
+
+This retains the three-sample wait/drain/exit comparison but writes separately under `TestResults/phase2a-journal-lifecycle/close/`, preserving the P0 evidence. The interim **window-close bound is 250 ms** only on the named reference configuration: i5-6600K, Windows 10 build 19045, .NET 8.0.30, two logical CPUs/affinity 0x3 and DPI 96. It gates all six detach samples there; on other configurations timing is report-only. Controlled held-work checks gate close independence and observed cleanup on any host, rather than asserting a hardware-independent performance limit. This window bound does not cover search completion, final resource release or arbitrary process-service teardown. Reference-machine MC-10 remains open; incomplete manual templates receive no credit.
+
+Production verification on the named reference host: all nine child processes and controlled ownership/UI checks passed with zero observed/escaped errors. The six production detach samples closed in **63.5–96.9 ms**, below the unchanged **250 ms** gate. Wait-mode window close took **7.82–11.70 s**; detach/drain cleanup still took **8.50–12.75 s**, and all six joined retired sessions were collectible. Immediate-exit process observations were **177.5–268.8 ms** with unfinished managed cleanup, not a successful drain. These are three observations per mode, not tail-percentile estimates. An initial run failed the window gate at **367.8 ms**; removing the closing empty-board redraw preceded the passing run. The failure is preserved in `close-before-close-render-fix/` and `close-checks-before-render-fix.txt`; final evidence is `close/measurements.json` and `close-checks.txt` under `TestResults/phase2a-journal-lifecycle/`.
+## Original spike ownership and the UI boundary
 
 `DetachedMatchSession` is an internal client-side prototype around the existing `IMatchSession`. It tracks the raw operation task, observes failures independently of a caller's UI continuation and rejects new operations once retired. `Retire()` transfers exclusive ownership to one background cleanup task and returns that same task on repeated calls. Cleanup joins all in-flight operations, then disposes the underlying session exactly once. The task owns the engine/determinizer indirectly through the session until then and clears its references afterwards. `DisposeAsync` still means join cleanup; the explicitly named `Retire` operation permits detaching.
 
-Only the harness sets `MatchController.SessionTransformForSpike` and `DetachCloseForSpike`. For an installed wrapped match, close marks the controller Closing, removes its session and retires it without waiting for its UI command continuation. Existing Closing guards discard late presentation results. A separate controlled UI test keeps the message loop alive, retires during a held raw operation, starts an independent replacement session and then releases the old operation. The old command completes without publishing and disposal occurs once.
+In the original spike only the harness enabled detachment. Production now owns the wrapper automatically; `WaitForCloseForTest` retains the old wait mode for measurement comparisons. For an installed wrapped match, close marks the controller Closing, removes its session and retires it without waiting for its UI command continuation. Existing Closing guards discard late presentation results. A separate controlled UI test keeps the message loop alive, retires during a held raw operation, starts an independent replacement session and then releases the old operation. The old command completes without publishing and disposal occurs once.
 
 Cleanup must not await the controller's UI-bound command: after the main message loop ends that continuation may never resume. The wrapper instead observes/joins raw session tasks using `ConfigureAwait(false)` and a thread-pool cleanup path. Fault tests cover an operation failure, disposal failure and a throwing reporter; none escapes the cleanup task.
 
@@ -55,9 +69,9 @@ Windows 10 build 19045, .NET 8.0.30, Intel Core i5-6600K, two logical CPUs, affi
 
 Detaching can separate window responsiveness from search completion. When the process stays alive, the old search still consumes CPU and retains its resources until joined cleanup. If Main returns while thread-pool search is unfinished, process exit can precede managed cleanup: OS process teardown is not evidence that the cleanup path ran. The replacement/drain case is the evidence for observed disposal and collectible session ownership.
 
-**Recommendation:** keep the interim implementation opt-in. Use D16's cancellable-agent/session migration for the final close policy. A fast window close alone is insufficient to claim graceful bounded shutdown, and a soft MCTS `TimeBudget` cannot supply that guarantee. If detachment is adopted for replacement, use an explicit retired-owner registry/join policy and bound the number/resources of retired sessions.
+**Original Phase 0 recommendation:** keep the interim implementation opt-in until identity/generation and lifetime ownership are integrated (now implemented in P2a). Use D16's cancellable-agent/session migration for the final close policy. A fast window close alone is insufficient to claim graceful bounded shutdown, and a soft MCTS `TimeBudget` cannot supply that guarantee. If detachment is adopted for replacement, use an explicit retired-owner registry/join policy and bound the number/resources of retired sessions.
 
-Production adoption would still need authoritative session/view-generation invalidation, a defined retirement-versus-process-exit policy, bounded replacement accumulation and full startup/load/candidate-preparation/artwork-service coverage. The spike is scoped to an installed match with a running search; it does not validate every close/replacement entry point. Real-machine MC-10 evidence, other hardware and worst-case preparation/iteration/fault coverage remain open. No manual template or final P2b requirement receives completion credit.
+The original adoption prerequisites were authoritative identity/generation invalidation, retirement-versus-process-exit policy and bounded replacement accumulation. P2a supplies those, with automated late-construction, load/replacement, private-view and artwork-completion checks. Process-owned artwork services are not used by detached engine work; general staged startup/service shutdown still belongs to P6/P2b. The spike is scoped to an installed match with a running search; it does not validate every close/replacement entry point. Real-machine MC-10 evidence, other hardware and worst-case preparation/iteration/fault coverage remain open. No manual template or final P2b requirement receives completion credit.
 
 ## Validation
 

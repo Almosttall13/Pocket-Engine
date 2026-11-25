@@ -20,7 +20,9 @@
             "id": "sharp-fang",
             "name": {
               "en": "Sharp Fang",
-              "es": ""
+              "es": "Colmillo Afilado",
+              "fr": "Croc Aiguisé",
+              "de": "Scharfe Fänge"
             },
             "cost": [
               "psychic"
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Greavard",
+        "es": "Greavard",
+        "fr": "Toutombe",
+        "de": "Gruff"
       }
     }
   ]

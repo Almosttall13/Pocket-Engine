@@ -20,7 +20,9 @@
             "id": "tongue-slap",
             "name": {
               "en": "Tongue Slap",
-              "es": "Bofetón Lengua"
+              "es": "Bofetón Lengua",
+              "fr": "Gros Coup de Langue",
+              "de": "Zungenschelle"
             },
             "cost": [
               "water"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Shellder",
+        "es": "Shellder",
+        "fr": "Kokiyas",
+        "de": "Muschas"
       }
     }
   ]

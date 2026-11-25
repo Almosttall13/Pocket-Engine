@@ -15,6 +15,7 @@ internal sealed class MatchForm : Form
     private readonly CardDatabase _cards;
     private readonly MatchController _controller;
     private readonly ICardArtwork? _artwork;
+    private readonly ViewPublicationGate _publications = new();
     private readonly DecisionPanel _decision;
     private readonly Func<string?> _pickMatchFile;
     private readonly Func<long, string?> _pickSaveFile;
@@ -25,6 +26,7 @@ internal sealed class MatchForm : Form
     private readonly ComboBox _mode = new() { Name = "PlayMode", DropDownStyle = ComboBoxStyle.DropDownList, Width = 135 };
     private readonly Button _start = new() { Name = "NewMatch", Text = "&New match", AutoSize = true };
     private readonly Button _save = new() { Name = "SaveMatch", Text = "Save &game…", AutoSize = true };
+    private readonly Button _retry = new() { Name = "RetryOperation", Text = "&Retry", AutoSize = true, Visible = false };
     private readonly Button _load = new() { Name = "ResumeMatch", Text = "&Resume match…", AutoSize = true };
     private readonly Button _replay = new() { Name = "OpenReplay", Text = "Open re&play…", AutoSize = true };
     private readonly Label _turn = new()
@@ -104,6 +106,7 @@ internal sealed class MatchForm : Form
         _closeMatch = closeMatch ?? _controller.CloseAsync;
         _reportError = reportError ?? ((error, operation) => Trace.TraceError("Client failure while {0}: {1}", operation, error));
         _artwork = artwork;
+        if (artwork != null) artwork = new ViewScopedArtwork(artwork, _publications);
         _opponentBoard = new PlayerBoardControl("OpponentBoard", "Opponent", acceptsDrops: false, benchSize: ruleset.Board.BenchSize);
         _playerBoard = new PlayerBoardControl("PlayerBoard", "Your", acceptsDrops: true, benchSize: ruleset.Board.BenchSize);
         _cardLists = [_hand, .. _playerBoard.CardLists, .. _opponentBoard.CardLists];
@@ -147,6 +150,7 @@ internal sealed class MatchForm : Form
         _controller.CommandStateChanged += UpdateControls;
         _start.Click += async (_, _) => await _controller.RunAsync(StartMatchAsync);
         _save.Click += async (_, _) => await _controller.RunAsync(SaveMatchAsync);
+        _retry.Click += async (_, _) => await _controller.RunAsync(_controller.RecoverAsync);
         _load.Click += async (_, _) => await _controller.RunAsync(LoadMatchAsync);
         _replay.Click += async (_, _) => await _controller.RunAsync(OpenReplayAsync);
         _replayResult.Click += async (_, _) => await _controller.RunAsync(OpenFinishedReplayAsync);
@@ -203,12 +207,12 @@ internal sealed class MatchForm : Form
         energyToken.DragStarted = drag => SetEnergyTargeting(drag.Request);
         energyToken.DragEnded = drag =>
         {
-            if (ReferenceEquals(_energyRequest, drag.Request)) SetEnergyTargeting(null);
+            if ((_energyRequest?.Token == drag.Request.Token)) SetEnergyTargeting(null);
         };
         energyToken.Click += (_, _) =>
         {
             var request = StartEnergyDrag()?.Request;
-            SetEnergyTargeting(ReferenceEquals(request, _energyRequest) ? null : request);
+            SetEnergyTargeting((request?.Token == _energyRequest?.Token) ? null : request);
         };
         _playerBoard.ReadDrag = data => _hand.ReadDrag(data) ?? energyToken.ReadDrag(data);
         _playerBoard.CanDropCard = (drag, row) => CanDropOpening(drag, row) || DropActions(drag, row).Length > 0;
@@ -267,7 +271,7 @@ internal sealed class MatchForm : Form
         var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
         toolbar.Controls.AddRange([Caption("Play &mode"), _mode, Caption("Player 1 deck"), _playerDeck, Caption("Player 2 deck"), _opponentDeck, _start]);
         var files = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
-        files.Controls.AddRange([_save, _load, _replay, _inspectToggle, _historyToggle, _saveState, _thinking, _reduceMotion, _systemMotion]);
+        files.Controls.AddRange([_save, _load, _replay, _retry, _inspectToggle, _historyToggle, _saveState, _thinking, _reduceMotion, _systemMotion]);
 
         var content = Grid(2);
         content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -370,14 +374,17 @@ internal sealed class MatchForm : Form
     private async Task OpenReplayAsync()
     {
         if (_pickMatchFile() is not { } path || _controller.Closing) return;
+        var scope = _controller.ViewScope;
         var (recording, viewer) = await _controller.ReadReplayAsync(path);
-        if (_controller.Closing) return;
+        if (_controller.Closing || IsDisposed || !_publications.IsCurrent(scope) || _controller.ViewScope != scope) return;
         ShowReplay(recording, viewer);
     }
 
     private async Task OpenFinishedReplayAsync()
     {
-        if (await _controller.ReadFinishedMatchAsync() is { } match && !_controller.Closing)
+        var scope = _controller.ViewScope;
+        if (await _controller.ReadFinishedMatchAsync() is { } match && !_controller.Closing && !IsDisposed
+            && _publications.IsCurrent(scope) && _controller.ViewScope == scope)
             ShowReplay(match.Recording, match.Viewer);
     }
 
@@ -389,6 +396,24 @@ internal sealed class MatchForm : Form
 
     private void Render()
     {
+        if (IsDisposed || Disposing) return;
+        if (InvokeRequired) throw new InvalidOperationException("Apply publications on the UI thread.");
+        if (_controller.Closing)
+        {
+            // Retired views cannot apply art/completions. Dispose will release controls and owned images;
+            // rebuilding an empty battlefield here would force layout while the window is closing.
+            _publications.Dispose();
+            _selectedCard = null;
+            _energyRequest = null;
+            _inspect.ShowCard(null);
+            _thinkingTimer.Stop();
+            Enabled = false;
+            Hide();
+            return;
+        }
+        _publications.Reset(_controller.ViewScope);
+        var publication = _controller.Presentation;
+        if (publication != null && !_publications.TryApply(publication)) return;
         using var timing = _controller.Metrics?.Measure("ui.render_layout") ?? default;
         _rendering = true;
         _layout.SuspendLayout();
@@ -398,7 +423,7 @@ internal sealed class MatchForm : Form
             _selectedCard = null;
             _benchSource = null;
             _trainerZone.BackColor = SystemColors.Control;
-            if (!ReferenceEquals(_energyRequest, update?.Decision)) _energyRequest = null;
+            if (!(_energyRequest?.Token == update?.Decision?.Token)) _energyRequest = null;
             _matchArea.Visible = _controller.NextViewer == null;
             _handoff.Visible = _controller.NextViewer != null;
             _handoffText.Text = _controller.NextViewer is { } next ? $"Pass the device to {next}. Select Ready to reveal your hand." : "";
@@ -431,6 +456,7 @@ internal sealed class MatchForm : Form
             _recent.Text = update.Events.Recent.Length == 0 && update.Decision is { Opening: null, Choice: null }
                 ? "Select a card to see its moves."
                 : update.Events.Recent;
+            if (update.IsStale) _turn.Text = "View out of date — gameplay input paused";
         }
         finally
         {
@@ -441,7 +467,13 @@ internal sealed class MatchForm : Form
 
     private void UpdateControls()
     {
+        if (IsDisposed || Disposing) return;
+        if (_controller.Closing) { Render(); return; }
         bool blocked = _controller.Busy || _controller.Closing;
+        bool inputBlocked = blocked || _controller.InputBlocked;
+        _retry.Visible = _controller.CanRetry;
+        _retry.Enabled = !blocked && _controller.CanRetry;
+        _retry.Text = _controller.ProjectionStale ? "&Retry view" : "&Continue";
         _start.Enabled = _load.Enabled = _replay.Enabled = !blocked;
         _save.Enabled = !blocked && _controller.CanSave;
         _saveState.Text = _save.Enabled
@@ -450,23 +482,23 @@ internal sealed class MatchForm : Form
         _replayResult.Enabled = !blocked && _controller.Presentation?.Result != null;
         _thinkingTimer.Enabled = blocked && !_controller.Closing;
         RefreshThinking();
-        _ready.Enabled = !blocked && _controller.NextViewer != null;
-        _decision.SetBlocked(blocked);
-        _context.SetBlocked(blocked);
+        _ready.Enabled = !inputBlocked && _controller.NextViewer != null;
+        _decision.SetBlocked(inputBlocked);
+        _context.SetBlocked(inputBlocked);
         RefreshEnergyToken();
-        _allMoves.Enabled = !blocked && _controller.Presentation?.Decision is { Opening: null, Choice: null };
-        _endTurn.Enabled = !blocked && _controller.Presentation?.Decision?.Actions.Any(action => action.Role == ActionRole.EndTurn) == true;
+        _allMoves.Enabled = !inputBlocked && _controller.Presentation?.Decision is { Opening: null, Choice: null };
+        _endTurn.Enabled = !inputBlocked && _controller.Presentation?.Decision?.Actions.Any(action => action.Role == ActionRole.EndTurn) == true;
         string? refusal = _controller.DecisionRefusal;
         _decision.ShowRefusal(refusal);
         UpdateDecisionDrawer();
         _message.Text = _controller.Message;
         _message.Visible = _message.Text.Length > 0;
         if (refusal == null) _focusedRefusal = null;
-        if (blocked) return;
+        if (inputBlocked) return;
 
         if (_controller.NextViewer != null) _ready.Select();
         else if (_controller.Presentation?.Decision is { } decision
-            && (!ReferenceEquals(_focusedDecision, decision) || _focusedRefusal != refusal))
+            && (!(_focusedDecision?.Token == decision?.Token) || _focusedRefusal != refusal))
         {
             _focusedDecision = decision;
             _focusedRefusal = refusal;
@@ -535,10 +567,10 @@ internal sealed class MatchForm : Form
         if (request.Choice != null) return row.Cue == "Choice";
         if (ownBoard && request.Opening != null && SelectedCard is { } basic)
             return CanDropOpening(new BattlefieldDrag(request, basic.InstanceId), row);
-        if (ReferenceEquals(request, _energyRequest))
+        if ((request.Token == _energyRequest?.Token))
             return ownBoard && row.Card is { } recipient
                 && request.Actions.Any(action => action.Role == ActionRole.AttachEnergy && action.TargetCardId == recipient.InstanceId);
-        if (ownBoard && row.IsNextBench && _benchSource is { } bench && ReferenceEquals(bench.Request, request)) return true;
+        if (ownBoard && row.IsNextBench && _benchSource is { } bench && (bench.Request.Token == request.Token)) return true;
         var source = SelectedCard;
         if (source == null) return false;
         return row.Card is { } target && request.Actions.Any(action => action.SourceCardId == source.InstanceId
@@ -590,11 +622,11 @@ internal sealed class MatchForm : Form
     }
 
     private string? ReadChoiceDrag(IDataObject? data) =>
-        !_controller.Busy && !_controller.Closing && _hand.ReadDrag(data) is { CardId: { } id } drag
-        && ReferenceEquals(drag.Request, _controller.Presentation?.Decision) && _decision.CanDragCard(id) ? id : null;
+        !_controller.Busy && !_controller.Closing && !_controller.InputBlocked && _hand.ReadDrag(data) is { CardId: { } id } drag
+        && (drag.Request.Token == _controller.Presentation?.Decision?.Token) && _decision.CanDragCard(id) ? id : null;
 
     private BattlefieldDrag? StartEnergyDrag() =>
-        !_controller.Busy && !_controller.Closing && _controller.Presentation?.Decision is { } request
+        !_controller.Busy && !_controller.Closing && !_controller.InputBlocked && _controller.Presentation?.Decision is { } request
         && request.Actions.Any(action => action.Role == ActionRole.AttachEnergy)
             ? new BattlefieldDrag(request, null) : null;
 
@@ -608,7 +640,7 @@ internal sealed class MatchForm : Form
 
     private void SetEnergyTargeting(DecisionPresentation? request)
     {
-        if (ReferenceEquals(request, _energyRequest)) return;
+        if ((request?.Token == _energyRequest?.Token)) return;
         _energyRequest = request;
         if (request != null) _benchSource = null;
         RefreshEnergyToken();
@@ -631,7 +663,7 @@ internal sealed class MatchForm : Form
     {
         if (_controller.Presentation?.Decision is not { } request || request.Choice != null || request.Opening != null)
             return null;
-        BattlefieldDrag? drag = ReferenceEquals(_energyRequest, request) ? new BattlefieldDrag(request, null)
+        BattlefieldDrag? drag = (_energyRequest?.Token == request.Token) ? new BattlefieldDrag(request, null)
             : row.IsNextBench ? _benchSource : null;
         if (drag == null || DropActions(drag, row).Length != 1) return null;
         return async () => await DropCardAsync(drag, row);
@@ -639,8 +671,8 @@ internal sealed class MatchForm : Form
 
     private ActionPresentation[] DropActions(BattlefieldDrag drag, CardRow row)
     {
-        if (_controller.Busy || _controller.Closing || !row.IsSlot
-            || !ReferenceEquals(_controller.Presentation?.Decision, drag.Request)) return [];
+        if (_controller.Busy || _controller.Closing || _controller.InputBlocked || !row.IsSlot
+            || !(_controller.Presentation?.Decision?.Token == drag.Request.Token)) return [];
         if (drag.IsEnergy)
             return row.Card is { } recipient
                 ? drag.Request.Actions.Where(action => action.Role == ActionRole.AttachEnergy && action.TargetCardId == recipient.InstanceId).ToArray()
@@ -657,12 +689,12 @@ internal sealed class MatchForm : Form
     }
 
     private bool CanDropOpening(BattlefieldDrag drag, CardRow row) =>
-        !_controller.Busy && !_controller.Closing && ReferenceEquals(drag.Request, _controller.Presentation?.Decision)
+        !_controller.Busy && !_controller.Closing && !_controller.InputBlocked && (drag.Request.Token == _controller.Presentation?.Decision?.Token)
         && drag.CardId is { } id && row.IsSlot && (row.BenchNumber == null || row.IsNextBench)
         && _decision.CanPlaceOpening(drag.Request, id, active: row.BenchNumber == null);
 
     private ActionPresentation? TrainerDropAction(BattlefieldDrag drag) =>
-        !_controller.Busy && !_controller.Closing && ReferenceEquals(drag.Request, _controller.Presentation?.Decision)
+        !_controller.Busy && !_controller.Closing && !_controller.InputBlocked && (drag.Request.Token == _controller.Presentation?.Decision?.Token)
         && drag.CardId != null
             ? drag.Request.Actions.SingleOrDefault(action => action.HandCardId == drag.CardId && action.Role == ActionRole.PlayTrainer)
             : null;
@@ -706,7 +738,7 @@ internal sealed class MatchForm : Form
 
     private Task SubmitDecisionAsync(DecisionPresentation request, MatchIntent intent) => _controller.RunAsync(() =>
     {
-        if (ReferenceEquals(request, _controller.Presentation?.Decision) && intent is SelectActionIntent selection
+        if ((request.Token == _controller.Presentation?.Decision?.Token) && intent is SelectActionIntent selection
             && request.Actions.Any(action => action.Index == selection.Index && action.Role == ActionRole.EndTurn) && !_confirmEndTurn())
             return Task.CompletedTask;
         return _controller.SubmitIntentAsync(request, intent);
@@ -807,6 +839,7 @@ internal sealed class MatchForm : Form
     {
         if (disposing)
         {
+            _publications.Dispose();
             _controller.ViewChanged -= Render;
             _controller.CommandStateChanged -= UpdateControls;
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;

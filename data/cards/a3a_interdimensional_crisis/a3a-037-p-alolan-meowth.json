@@ -20,7 +20,9 @@
             "id": "meddle",
             "name": {
               "en": "Meddle",
-              "es": ""
+              "es": "Entrometimiento",
+              "fr": "Intrusion",
+              "de": "Einmischer"
             },
             "cost": [
               "darkness"
@@ -56,11 +58,19 @@
             ],
             "text": {
               "en": "Discard a random Pokémon Tool card from your opponent's hand.",
-              "es": ""
+              "es": "Descarta 1 Herramienta Pokémon aleatoria de la mano de tu rival.",
+              "fr": "Défaussez au hasard une carte Outil Pokémon de la main de votre adversaire.",
+              "de": "Lege 1 zufällige Pokémon-Ausrüstungskarte aus der Hand deines Gegners auf seinen Ablagestapel."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Meowth",
+        "es": "Meowth de Alola",
+        "fr": "Miaouss d'Alola",
+        "de": "Alola-Mauzi"
       }
     }
   ]

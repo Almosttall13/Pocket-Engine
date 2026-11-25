@@ -23,7 +23,9 @@
             "id": "shaking-stomp",
             "name": {
               "en": "Shaking Stomp",
-              "es": ""
+              "es": "Pisotón Estremecedor",
+              "fr": "Trépignement Tremblant",
+              "de": "Bebender Stampfer"
             },
             "cost": [
               "fighting",
@@ -54,11 +56,19 @@
             ],
             "text": {
               "en": "This attack also does 20 damage to each of your Benched Pokémon.",
-              "es": ""
+              "es": "Este ataque también hace 20\u00A0puntos de daño a cada uno de tus Pokémon en Banca.",
+              "fr": "Cette attaque inflige aussi 20\u00A0dégâts à chacun de vos Pokémon de Banc.",
+              "de": "Diese Attacke fügt auch jedem Pokémon auf deiner Bank 20\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Great Tusk",
+        "es": "Colmilargo",
+        "fr": "Fort-Ivoire",
+        "de": "Riesenzahn"
       }
     }
   ]

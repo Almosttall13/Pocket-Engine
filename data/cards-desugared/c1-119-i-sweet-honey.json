@@ -48,8 +48,16 @@
         ],
         "text": {
           "en": "Choose 1 of your Pokémon, and then flip a coin until you get tails. For each heads, heal 20 damage from that Pokémon.",
-          "es": ""
+          "es": "Elige 1 de tus Pokémon, y luego lanza 1\u00A0moneda hasta que salga cruz. Por cada cara, cura 20\u00A0puntos de daño a ese Pokémon.",
+          "fr": "Choisissez un de vos Pokémon, puis lancez une pièce jusqu'à obtenir un côté pile. Pour chaque côté face, soignez 20\u00A0dégâts à ce Pokémon.",
+          "de": "Wähle 1 deiner Pokémon und wirf anschließend so lange 1 Münze, bis sie Zahl zeigt. Heile pro Kopf 20\u00A0Schadenspunkte bei jenem Pokémon."
         }
+      },
+      "displayName": {
+        "en": "Sweet Honey",
+        "es": "Miel",
+        "fr": "Miel",
+        "de": "Honig"
       }
     }
   ]

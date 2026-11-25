@@ -20,7 +20,9 @@
             "id": "tail-smack",
             "name": {
               "en": "Tail Smack",
-              "es": ""
+              "es": "Bofetón Cola",
+              "fr": "Coup de Queue",
+              "de": "Schweifschlag"
             },
             "cost": [
               "water",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Dragonair",
+        "es": "Dragonair",
+        "fr": "Draco",
+        "de": "Dragonir"
       }
     }
   ]

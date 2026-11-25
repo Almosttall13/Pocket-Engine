@@ -20,7 +20,9 @@
             "id": "jab",
             "name": {
               "en": "Jab",
-              "es": ""
+              "es": "Puya",
+              "fr": "Taquet",
+              "de": "Boxschlag"
             },
             "cost": [
               "fighting"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Hitmonchan",
+        "es": "Hitmonchan",
+        "fr": "Tygnon",
+        "de": "Nockchan"
       }
     }
   ]

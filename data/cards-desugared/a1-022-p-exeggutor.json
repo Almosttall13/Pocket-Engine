@@ -20,7 +20,9 @@
             "id": "stomp",
             "name": {
               "en": "Stomp",
-              "es": ""
+              "es": "Pisotón",
+              "fr": "Écrasement",
+              "de": "Stampfer"
             },
             "cost": [
               "grass"
@@ -49,11 +51,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, this attack does 30 more damage.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cara, este ataque hace 30\u00A0puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 30\u00A0dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 30\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Exeggutor",
+        "es": "Exeggutor",
+        "fr": "Noadkoko",
+        "de": "Kokowei"
       }
     }
   ]

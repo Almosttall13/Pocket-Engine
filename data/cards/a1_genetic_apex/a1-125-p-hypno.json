@@ -20,7 +20,9 @@
             "id": "psypunch",
             "name": {
               "en": "Psypunch",
-              "es": "Psicopuño"
+              "es": "Psicopuño",
+              "fr": "Coup de Poing Psy",
+              "de": "Psyhieb"
             },
             "cost": [
               "psychic",
@@ -37,7 +39,9 @@
             "id": "sleep-pendulum",
             "name": {
               "en": "Sleep Pendulum",
-              "es": "Péndulo de sueño"
+              "es": "Péndulo de sueño",
+              "fr": "Pendulo Dodo",
+              "de": "Schlafpendel"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -72,10 +76,18 @@
             ],
             "text": {
               "en": "Once during your turn, you may flip a coin. If heads, your opponent's Active Pokémon is now Asleep.",
-              "es": "Una vez durante tu turno, puedes lanzar 1 moneda. Si sale cara, el Pokémon Activo de tu rival pasa a estar Dormido."
+              "es": "Una vez durante tu turno, puedes lanzar 1 moneda. Si sale cara, el Pokémon Activo de tu rival pasa a estar Dormido.",
+              "fr": "Une fois pendant votre tour, vous pouvez lancer une pièce. Si c'est face, le Pokémon Actif de votre adversaire est maintenant Endormi.",
+              "de": "Einmal während deines Zuges kannst du 1 Münze werfen. Bei Kopf schläft das Aktive Pokémon jetzt."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Hypno",
+        "es": "Hypno",
+        "fr": "Hypnomade",
+        "de": "Hypno"
       }
     }
   ]

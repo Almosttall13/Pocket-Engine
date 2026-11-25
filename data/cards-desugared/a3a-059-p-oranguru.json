@@ -20,7 +20,9 @@
             "id": "hammer-in",
             "name": {
               "en": "Hammer In",
-              "es": ""
+              "es": "Martillear",
+              "fr": "Enfoncement",
+              "de": "Einhämmern"
             },
             "cost": [
               "colorless",
@@ -35,6 +37,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Oranguru",
+        "es": "Oranguru",
+        "fr": "Gouroutan",
+        "de": "Kommandutan"
       }
     }
   ]

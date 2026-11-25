@@ -20,7 +20,9 @@
             "id": "slash",
             "name": {
               "en": "Slash",
-              "es": ""
+              "es": "Cuchillada",
+              "fr": "Tranche",
+              "de": "Schlitzer"
             },
             "cost": [
               "darkness"
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pawniard",
+        "es": "Pawniard",
+        "fr": "Scalpion",
+        "de": "Gladiantri"
       }
     }
   ]

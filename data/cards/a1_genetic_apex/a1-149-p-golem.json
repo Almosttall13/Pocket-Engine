@@ -20,7 +20,9 @@
             "id": "double-edge",
             "name": {
               "en": "Double-Edge",
-              "es": ""
+              "es": "Doble Filo",
+              "fr": "Damoclès",
+              "de": "Risikotackle"
             },
             "cost": [
               "fighting",
@@ -40,11 +42,19 @@
             ],
             "text": {
               "en": "This Pokémon also does 50 damage to itself.",
-              "es": ""
+              "es": "Este Pokémon también se hace 50 puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 50 dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 50 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Golem",
+        "es": "Golem",
+        "fr": "Grolem",
+        "de": "Geowaz"
       }
     }
   ]

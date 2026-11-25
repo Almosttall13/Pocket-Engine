@@ -272,7 +272,7 @@ public static class NonInterferenceTests
             Check.False(Intended.ContainsKey("event seen by the actor: CardsRevealed"), "other public-reveal events receive no blanket exemption");
         });
 
-        yield return ("Hidden information: with the opponent's hand and deck dealt out differently, what a player sees, is offered and is told stays the same - at every decision of seeded real games", () =>
+        yield return ("OFR-9 Hidden information: with the opponent's hand and deck dealt out differently, what a player sees, is offered and is told stays the same - at every decision of seeded real games", () =>
         {
             int games = int.TryParse(Environment.GetEnvironmentVariable("POCKET_NI_GAMES"), out var g) ? g : 10;
             int stride = int.TryParse(Environment.GetEnvironmentVariable("POCKET_NI_STRIDE"), out var s) ? s : 3;

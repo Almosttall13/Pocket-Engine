@@ -1,0 +1,6 @@
+{
+  "id": "mcts-200-choices",
+  "kind": "mcts",
+  "description": "mcts-200 whose rollouts answer pending choices by the heuristic's scorer (promote the Pokemon with most Energy, target the weakest, say yes) instead of at random. Experimental.",
+  "mcts": { "iterations": 200, "determinizations": 8, "depth": 40, "rollout": "heuristic", "exploration": 1.0, "rolloutChoices": "heuristic" }
+}

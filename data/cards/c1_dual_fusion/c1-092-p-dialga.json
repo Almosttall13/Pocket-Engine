@@ -20,7 +20,9 @@
             "id": "roar-of-time",
             "name": {
               "en": "Roar of Time",
-              "es": ""
+              "es": "Distorsión",
+              "fr": "Hurle-Temps",
+              "de": "Zeitenlärm"
             },
             "cost": [
               "metal",
@@ -51,11 +53,19 @@
             ],
             "text": {
               "en": "Discard the top card of your opponent's deck.",
-              "es": ""
+              "es": "Descarta la primera carta de la baraja de tu rival.",
+              "fr": "Défaussez la première carte du dessus du deck de votre adversaire.",
+              "de": "Lege die oberste Karte vom Deck deines Gegners ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Dialga",
+        "es": "Dialga",
+        "fr": "Dialga",
+        "de": "Dialga"
       }
     }
   ]

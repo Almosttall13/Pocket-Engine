@@ -62,6 +62,8 @@ The second draft said agents "return proposals" and need "cancellation or a time
 2. `DecideAsync(prepared, CancellationToken)`: runs outside the lock on the prepared data only. Honours the token and `MctsOptions.TimeBudget`. Never touches the live engine.
 3. The session then re-validates the decision token and applies the result under the lock.
 
+Implementation follow-up (2026-11-23): `ITwoPhaseAgent`/`IPreparedAgentDecision` now expose the shared owned-input port. `MctsAgent` implements it natively; `AsTwoPhase` adapts bounded cheap agents constructed without a live action generator, using detached snapshot/offer copies. The production session performs prepare/decide/revalidate/apply itself; `GameDriver` retains its synchronous/async compatibility paths. Owned-handle, cancellation, source-state isolation and exact driver-recording parity tests cover this migration. Full reference-hardware and bounded UI shutdown acceptance remain P2b work.
+
 **Spike first.** D16 (the API shape) is prototyped against `MctsAgent` in Phase 0, before this requirement is fixed. The prototype replaces the size estimate for E7.
 
 **OFR-12 [next P2b]** The session, not `GameDriver`, owns the turn loop for live play. `GameDriver` remains the loop for tests, the CLI and simulation. Sharing the decide-then-apply order keeps replay determinism.

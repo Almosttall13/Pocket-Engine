@@ -20,7 +20,9 @@
             "id": "tail-smack",
             "name": {
               "en": "Tail Smack",
-              "es": ""
+              "es": "Bofetón Cola",
+              "fr": "Coup de Queue",
+              "de": "Schweifschlag"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Minccino",
+        "es": "Minccino",
+        "fr": "Chinchidou",
+        "de": "Picochilla"
       }
     }
   ]

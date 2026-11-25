@@ -23,7 +23,9 @@
             "id": "world-wrecker",
             "name": {
               "en": "World Wrecker",
-              "es": ""
+              "es": "Destructor de Mundos",
+              "fr": "Fracasse-Monde",
+              "de": "Weltenvernichter"
             },
             "cost": [
               "fighting",
@@ -56,7 +58,9 @@
             ],
             "text": {
               "en": "Discard the top card of your deck.",
-              "es": ""
+              "es": "Descarta la primera carta de tu baraja.",
+              "fr": "Défaussez la première carte du dessus de votre deck.",
+              "de": "Lege die oberste Karte deines Decks ab."
             }
           }
         ],
@@ -65,7 +69,9 @@
             "id": "legendary-drive",
             "name": {
               "en": "Legendary Drive",
-              "es": ""
+              "es": "Impulso Legendario",
+              "fr": "Propulsion Légendaire",
+              "de": "Legendärer Antrieb"
             },
             "effects": [
               {
@@ -112,13 +118,21 @@
             ],
             "text": {
               "en": "Once during your turn, when you put this Pokémon from your hand onto your Bench, you may switch it with your Active Pokémon. If you do, move all of your Energy in play to this Pokémon.",
-              "es": ""
+              "es": "Una vez durante tu turno, cuando juegas este Pokémon de tu mano a tu Banca, puedes cambiarlo por tu Pokémon Activo. Si lo haces, mueve toda tu Energía en juego a este Pokémon.",
+              "fr": "Une seule fois pendant votre tour, lorsque vous jouez ce Pokémon de votre main sur votre Banc, vous pouvez l'échanger avec votre Pokémon Actif. Dans ce cas, déplacez toute votre Énergie en jeu vers ce Pokémon.",
+              "de": "Einmal während deines Zuges, wenn du dieses Pokémon aus deiner Hand auf deine Bank spielst, kannst du es gegen dein Aktives Pokémon austauschen. Wenn du das machst, verschiebe alle deine Energien im Spiel auf dieses Pokémon."
             },
             "usage": "onceEachTurn",
             "trigger": "onBench"
           }
         ],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Koraidon ex",
+        "es": "Koraidon ex",
+        "fr": "Koraidon-ex",
+        "de": "Koraidon-ex"
       }
     }
   ]

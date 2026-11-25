@@ -20,7 +20,9 @@
             "id": "tail-whip",
             "name": {
               "en": "Tail Whip",
-              "es": ""
+              "es": "Látigo",
+              "fr": "Mimi-Queue",
+              "de": "Rutenschlag"
             },
             "cost": [
               "colorless"
@@ -58,11 +60,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, the Defending Pokémon can't attack during your opponent's next turn.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cara, el Pokémon Defensor no puede atacar durante el próximo turno de tu rival.",
+              "fr": "Lancez une pièce. Si c'est face, le Pokémon Défenseur ne peut pas attaquer pendant le prochain tour de votre adversaire.",
+              "de": "Wirf 1 Münze. Bei Kopf kann das Verteidigende Pokémon während des nächsten Zuges deines Gegners nicht angreifen."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Eevee",
+        "es": "Eevee",
+        "fr": "Évoli",
+        "de": "Evoli"
       }
     }
   ]

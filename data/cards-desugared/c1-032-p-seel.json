@@ -20,7 +20,9 @@
             "id": "waterfall",
             "name": {
               "en": "Waterfall",
-              "es": ""
+              "es": "Cascada",
+              "fr": "Cascade",
+              "de": "Kaskade"
             },
             "cost": [
               "water",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Seel",
+        "es": "Seel",
+        "fr": "Otaria",
+        "de": "Jurob"
       }
     }
   ]

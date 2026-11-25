@@ -20,7 +20,9 @@
             "id": "quick-attack",
             "name": {
               "en": "Quick Attack",
-              "es": ""
+              "es": "Ataque Rápido",
+              "fr": "Vive-Attaque",
+              "de": "Ruckzuckhieb"
             },
             "cost": [
               "colorless",
@@ -45,11 +47,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, this attack does 40 more damage.",
-              "es": ""
+              "es": "Lanza 1 moneda. Si sale cara, este ataque hace 40 puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 40 dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 40 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Heliolisk",
+        "es": "Heliolisk",
+        "fr": "Iguolta",
+        "de": "Elezard"
       }
     }
   ]

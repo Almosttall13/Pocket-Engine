@@ -25,12 +25,41 @@ internal static partial class MatchWindowChecks
             CheckAccountingFailures(root);
             CheckStaleOwnedPreview(root);
             CheckMaximumSource(root);
+            CheckProviderStop(root);
+            Console.WriteLine("ok - " + QuickFixCatalog.Artwork);
         }
         finally
         {
             Require(Path.GetFullPath(root).StartsWith(parent + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase), "fixture cleanup stays in its named directory");
             Directory.Delete(root, recursive: true);
         }
+    }
+
+    private static void CheckProviderStop(string root)
+    {
+        var provider = new LocalCardArtwork(root);
+        using (var owned = LoadOwned(provider)) { }
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        provider.DecodeReservedForTest = () => { entered.Set(); release.Wait(); };
+        var active = provider.LoadAsync("2", new Size(400, 560), CancellationToken.None);
+        Require(entered.Wait(TimeSpan.FromSeconds(5)), "provider decode entered");
+        var queued = provider.LoadAsync("3", new Size(400, 560), CancellationToken.None);
+        var close = provider.DisposeAsync().AsTask();
+        try
+        {
+            WaitForTask(queued, "provider shutdown cancels a queued request without caller cancellation");
+            Require(queued.Result == null && !close.IsCompleted && provider.MemoryUsage.CacheBytes > 0,
+                "unavailable queued result; native work and cache remain owned until drain");
+        }
+        finally { release.Set(); }
+        WaitForTask(active, "accepted native decode finishes safely");
+        WaitForTask(close, "cache released after active work");
+        Require(active.Result == null && provider.MemoryUsage.TotalBytes == 0 && provider.MemoryUsage.ActiveRequests == 0,
+            "retired native result discarded and all images released");
+        Require(ReferenceEquals(close, provider.DisposeAsync().AsTask()), "provider retirement is idempotent");
+        Require(provider.LoadAsync("1", new Size(10, 10), CancellationToken.None).GetAwaiter().GetResult() == null,
+            "closed provider returns unavailable");
     }
 
     private static OwnedArtwork LoadOwned(LocalCardArtwork provider, string key = "0", Size? size = null)

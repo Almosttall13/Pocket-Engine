@@ -20,7 +20,9 @@
             "id": "sharpen",
             "name": {
               "en": "Sharpen",
-              "es": ""
+              "es": "Afilar",
+              "fr": "Affûtage",
+              "de": "Schärfer"
             },
             "cost": [
               "colorless"
@@ -35,7 +37,9 @@
             "id": "data-scan",
             "name": {
               "en": "Data Scan",
-              "es": ""
+              "es": "Escaneo de Datos",
+              "fr": "Numérisation",
+              "de": "Daten-Scan"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -49,10 +53,18 @@
             ],
             "text": {
               "en": "Once during your turn, you may look at the top card of your deck.",
-              "es": ""
+              "es": "Una vez durante tu turno, puedes mirar la primera carta de tu baraja.",
+              "fr": "Une fois pendant votre tour, vous pouvez regarder la première\u00A0carte du dessus de votre deck.",
+              "de": "Einmal während deines Zuges kannst du dir die oberste Karte deines Decks anschauen."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Porygon",
+        "es": "Porygon",
+        "fr": "Porygon",
+        "de": "Porygon"
       }
     }
   ]

@@ -1,0 +1,6 @@
+{
+  "id": "mcts-200-prior-choices",
+  "kind": "mcts",
+  "description": "mcts-200-prior with heuristic choice answers in the rollouts. Experimental.",
+  "mcts": { "iterations": 200, "determinizations": 8, "depth": 40, "rollout": "heuristic", "prior": "heuristic", "priorWeight": 1.5, "firstPlayUrgency": 0.1, "priorTemperature": 20, "rolloutChoices": "heuristic" }
+}

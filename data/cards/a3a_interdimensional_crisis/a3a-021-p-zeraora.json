@@ -20,7 +20,9 @@
             "id": "lightning-claw",
             "name": {
               "en": "Lightning Claw",
-              "es": ""
+              "es": "Garra Relámpago",
+              "fr": "Griffe Éclair",
+              "de": "Blitzkrallen"
             },
             "cost": [
               "lightning",
@@ -38,7 +40,9 @@
             "id": "thunderclap-flash",
             "name": {
               "en": "Thunderclap Flash",
-              "es": ""
+              "es": "Destello Fulgurante",
+              "fr": "Flash Fulgurant",
+              "de": "Blendender Blitzsturm"
             },
             "effects": [
               {
@@ -64,11 +68,19 @@
             ],
             "text": {
               "en": "At the end of your first turn, take a [L] Energy from your Energy Zone and attach it to this Pokémon.",
-              "es": ""
+              "es": "Al final de tu primer turno, se unirá 1 Energía [L] de tu área de Energía a este Pokémon.",
+              "fr": "À la fin de votre premier tour, prenez une Énergie [L] de votre zone Énergie et attachez-la à ce Pokémon.",
+              "de": "Am Ende deines ersten Zuges lege 1 [L]-Energie aus deinem Energiebereich an dieses Pokémon an."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Zeraora",
+        "es": "Zeraora",
+        "fr": "Zeraora",
+        "de": "Zeraora"
       }
     }
   ]

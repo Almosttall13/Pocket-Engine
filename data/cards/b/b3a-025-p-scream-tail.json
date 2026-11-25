@@ -23,7 +23,9 @@
             "id": "shooing-shout",
             "name": {
               "en": "Shooing Shout",
-              "es": ""
+              "es": "Abucheo",
+              "fr": "Cri Chassant",
+              "de": "Verscheuchender Schrei"
             },
             "cost": [
               "psychic",
@@ -59,11 +61,19 @@
             ],
             "text": {
               "en": "Flip 2 coins. If both of them are heads, discard your opponent's Active Pokémon.",
-              "es": ""
+              "es": "Lanza 2 monedas. Si en todas sale cara, descarta el Pokémon Activo de tu rival.",
+              "fr": "Lancez 2 pièces. Si toutes sont côté face, défaussez le Pokémon Actif de votre adversaire.",
+              "de": "Wirf 2 Münzen. Zeigen alle Kopf, lege das Aktive Pokémon deines Gegners auf seinen Ablagestapel."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Scream Tail",
+        "es": "Colagrito",
+        "fr": "Hurle-Queue",
+        "de": "Brüllschweif"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "slash",
             "name": {
               "en": "Slash",
-              "es": ""
+              "es": "Cuchillada",
+              "fr": "Tranche",
+              "de": "Schlitzer"
             },
             "cost": [
               "grass",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Parasect",
+        "es": "Parasect",
+        "fr": "Parasect",
+        "de": "Parasek"
       }
     }
   ]

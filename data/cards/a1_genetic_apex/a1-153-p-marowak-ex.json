@@ -21,7 +21,9 @@
             "id": "bonemerang",
             "name": {
               "en": "Bonemerang",
-              "es": ""
+              "es": "Huesomerang",
+              "fr": "Osmerang",
+              "de": "Knochmerang"
             },
             "cost": [
               "fighting",
@@ -45,11 +47,19 @@
             ],
             "text": {
               "en": "Flip 2 coins. This attack does 80 damage for each heads.",
-              "es": ""
+              "es": "Lanza 2 monedas. Este ataque hace 80 puntos de daño por cada cara.",
+              "fr": "Lancez 2 pièces. Cette attaque inflige 80 dégâts pour chaque côté face.",
+              "de": "Wirf 2 Münzen. Diese Attacke fügt 80 Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Marowak ex",
+        "es": "Marowak ex",
+        "fr": "Ossatueur-ex",
+        "de": "Knogga-ex"
       }
     }
   ]

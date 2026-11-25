@@ -20,7 +20,9 @@
             "id": "brave-bird",
             "name": {
               "en": "Brave Bird",
-              "es": ""
+              "es": "Pájaro Osado",
+              "fr": "Rapace",
+              "de": "Sturzflug"
             },
             "cost": [
               "colorless",
@@ -39,11 +41,19 @@
             ],
             "text": {
               "en": "This Pokémon also does 20 damage to itself.",
-              "es": ""
+              "es": "Este Pokémon también se hace 20 puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 20 dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 20 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Braviary",
+        "es": "Braviary",
+        "fr": "Gueriaigle",
+        "de": "Washakwil"
       }
     }
   ]

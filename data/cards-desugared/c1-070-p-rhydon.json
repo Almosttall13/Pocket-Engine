@@ -20,7 +20,9 @@
             "id": "megahorn",
             "name": {
               "en": "Megahorn",
-              "es": ""
+              "es": "Megacuerno",
+              "fr": "Mégacorne",
+              "de": "Vielender"
             },
             "cost": [
               "fighting",
@@ -48,11 +50,19 @@
             ],
             "text": {
               "en": "Flip a coin. If tails, this attack does nothing.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cruz, este ataque no hace nada.",
+              "fr": "Lancez une pièce. Si c'est pile, cette attaque ne fait rien.",
+              "de": "Wirf 1 Münze. Bei Zahl hat diese Attacke keine Auswirkungen."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Rhydon",
+        "es": "Rhydon",
+        "fr": "Rhinoféros",
+        "de": "Rizeros"
       }
     }
   ]

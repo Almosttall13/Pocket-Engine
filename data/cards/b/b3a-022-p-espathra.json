@@ -20,7 +20,9 @@
             "id": "lumina-crash",
             "name": {
               "en": "Lumina Crash",
-              "es": ""
+              "es": "Fotocolisión",
+              "fr": "Lumino-Impact",
+              "de": "Lichteinschlag"
             },
             "cost": [
               "psychic",
@@ -39,11 +41,19 @@
             ],
             "text": {
               "en": "During your next turn, the Defending Pokémon takes +50 damage from attacks.",
-              "es": ""
+              "es": "Durante tu próximo turno, los ataques hacen +50 puntos de daño al Pokémon Defensor.",
+              "fr": "Pendant votre prochain tour, le Pokémon Défenseur subit + 50 dégâts provenant des attaques.",
+              "de": "Während deines nächsten Zuges werden dem Verteidigenden Pokémon durch Attacken + 50 Schadenspunkte zugefügt."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Espathra",
+        "es": "Espathra",
+        "fr": "Cléopsytra",
+        "de": "Psiopatra"
       }
     }
   ]

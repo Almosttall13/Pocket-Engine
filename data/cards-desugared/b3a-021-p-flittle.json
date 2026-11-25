@@ -20,7 +20,9 @@
             "id": "psy-bolt",
             "name": {
               "en": "Psy Bolt",
-              "es": ""
+              "es": "Rayo Psi",
+              "fr": "Choc Mental",
+              "de": "Mentale Blockade"
             },
             "cost": [
               "psychic"
@@ -58,11 +60,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, your opponent's Active Pokémon is now Paralyzed.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cara, el Pokémon Activo de tu rival pasa a estar Paralizado.",
+              "fr": "Lancez une pièce. Si c'est face, le Pokémon Actif de votre adversaire est maintenant Paralysé.",
+              "de": "Wirf 1 Münze. Bei Kopf ist das Aktive Pokémon deines Gegners jetzt paralysiert."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Flittle",
+        "es": "Flittle",
+        "fr": "Flotillon",
+        "de": "Flattutu"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "water-gun",
             "name": {
               "en": "Water Gun",
-              "es": ""
+              "es": "Pistola Agua",
+              "fr": "Pistolet à O",
+              "de": "Aquaknarre"
             },
             "cost": [
               "water",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Shellder",
+        "es": "Shellder",
+        "fr": "Kokiyas",
+        "de": "Muschas"
       }
     }
   ]

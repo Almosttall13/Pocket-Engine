@@ -20,7 +20,9 @@
             "id": "flap",
             "name": {
               "en": "Flap",
-              "es": ""
+              "es": "Aleteo",
+              "fr": "Battement",
+              "de": "Flattern"
             },
             "cost": [
               "grass"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Combee",
+        "es": "Combee",
+        "fr": "Apitrini",
+        "de": "Wadribie"
       }
     }
   ]

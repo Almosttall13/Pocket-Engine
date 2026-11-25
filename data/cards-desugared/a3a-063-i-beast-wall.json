@@ -37,8 +37,16 @@
         ],
         "text": {
           "en": "You can use this card only if your opponent hasn't gotten any points. During your opponent's next turn, all of your Ultra Beasts take −20 damage from attacks from your opponent's Pokémon.",
-          "es": ""
+          "es": "Puedes usar esta carta solo si tu rival no ha conseguido ningún punto.\n\nDurante el próximo turno de tu rival, los ataques de los Pokémon de tu rival hacen -20\u00A0puntos de daño a todos tus Ultraentes.",
+          "fr": "Vous ne pouvez utiliser cette carte que si votre adversaire n'a gagné aucun point.\n\nPendant le prochain tour de votre adversaire, toutes vos Ultra-Chimères subissent −\u00A020\u00A0dégâts provenant des attaques des Pokémon de votre adversaire.",
+          "de": "Du kannst diese Karte nur einsetzen, wenn dein Gegner noch keine Punkte erhalten hat.\n\nWährend des nächsten Zuges deines Gegners werden allen deinen Ultrabestien durch Attacken von Pokémon deines Gegners −\u00A020\u00A0Schadenspunkte zugefügt."
         }
+      },
+      "displayName": {
+        "en": "Beast Wall",
+        "es": "Muro Ente",
+        "fr": "Barrière Chimère",
+        "de": "Bestienwand"
       }
     }
   ]

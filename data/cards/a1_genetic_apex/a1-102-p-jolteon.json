@@ -20,7 +20,9 @@
             "id": "pin-missile",
             "name": {
               "en": "Pin Missile",
-              "es": ""
+              "es": "Pin Misil",
+              "fr": "Dard-Nuée",
+              "de": "Nadelrakete"
             },
             "cost": [
               "lightning",
@@ -44,11 +46,19 @@
             ],
             "text": {
               "en": "Flip 4 coins. This attack does 40 damage for each heads.",
-              "es": ""
+              "es": "Lanza 4 monedas. Este ataque hace 40 puntos de daño por cada cara.",
+              "fr": "Lancez 4 pièces. Cette attaque inflige 40 dégâts pour chaque côté face.",
+              "de": "Wirf 4 Münzen. Diese Attacke fügt 40 Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Jolteon",
+        "es": "Jolteon",
+        "fr": "Voltali",
+        "de": "Blitza"
       }
     }
   ]

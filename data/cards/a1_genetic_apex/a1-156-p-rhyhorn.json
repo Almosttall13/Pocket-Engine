@@ -20,12 +20,14 @@
             "id": "tackle",
             "name": {
               "en": "Tackle",
-              "es": "Placaje"
+              "es": "Placaje",
+              "fr": "Charge",
+              "de": "Tackle"
             },
             "cost": [
               "fighting",
-			  "fighting",
-			  "colorless"
+              "fighting",
+              "colorless"
             ],
             "damage": 60,
             "effects": [],
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Rhyhorn",
+        "es": "Rhyhorn",
+        "fr": "Rhinocorne",
+        "de": "Rihorn"
       }
     }
   ]

@@ -18,7 +18,7 @@ internal static partial class MatchWindowChecks
         Console.WriteLine("ok - a failed AI advance disables live controls and permits a fresh match");
         CheckCloseDuringAdvance(cards, rules, decks, replace: false);
         CheckCloseDuringAdvance(cards, rules, decks, replace: true);
-        Console.WriteLine("ok - closing during an advance drains it and disposes both live and replacement sessions");
+        Console.WriteLine("ok - LIF-8 interim close retires live and preparing sessions, then observes cleanup");
         CheckCloseDuringHumanRequest(cards, rules, decks);
         Console.WriteLine("ok - closing with an outstanding human decision disposes the waiting session");
         CheckReplayFailure(cards, rules, decks);
@@ -70,8 +70,10 @@ internal static partial class MatchWindowChecks
             start.PerformClick();
             WaitFor(() => start.Enabled, "new match to replace the original");
             var current = controller.Update!.Decision!;
-            Require(confirmations == 3 && sessions.Count == 2 && current.Id == original.Id && !ReferenceEquals(current, original),
+            Require(confirmations == 3 && sessions.Count == 2 && current.Id == original.Id
+                && current.Token.SessionId != original.Token.SessionId,
                 "the new session may reuse the old numeric request ID");
+            WaitForTask(controller.DrainRetiredSessionsAsync(), "replaced session cleanup");
             VerifyDisposed(originalSession);
             var stale = new PlaceOpeningIntent(originalPresentation.Opening!.Candidates[0].InstanceId, []);
             WaitForTask(controller.RunAsync(() => controller.SubmitIntentAsync(originalPresentation, stale)), "old response to be rejected");
@@ -131,23 +133,27 @@ internal static partial class MatchWindowChecks
             try
             {
                 WaitFor(() => advances == 2, "advance to be held");
-                var lastView = controller.Update;
+                long priorGeneration = controller.ViewScope.Generation;
                 form.Close();
-                Application.DoEvents();
-                Require(controller.Closing && controller.Busy && !form.IsDisposed && !start.Enabled && !submit.Enabled,
-                    "close waits without enabling commands while the operation is held");
+                WaitFor(() => form.IsDisposed, "bounded close while the UI command is held");
+                Require(controller.Closing && controller.Busy && form.IsDisposed,
+                    "close finishes while the command remains held");
+                Require(controller.ViewScope.Generation > priorGeneration && controller.Presentation == null,
+                    "close invalidates private-view completions before waiting for work");
                 bool submittedWhileClosing = false;
                 WaitForTask(controller.RunAsync(() => { submittedWhileClosing = true; return Task.CompletedTask; }), "closing command rejection");
-                Require(!submittedWhileClosing && Find<Label>(form, "MatchMessage").Text.Contains("closing"),
+                Require(!submittedWhileClosing,
                     "input during closing is visibly rejected without running a command");
                 form.Close();
                 release.SetResult();
                 WaitFor(() => form.IsDisposed, "queued close to finish");
-                Require(advances == 2 && ReferenceEquals(lastView, controller.Update), "closing publishes no late view and schedules no further step");
+                Require(advances == 2 && controller.Update == null && controller.Presentation == null,
+                    "closing clears the private view and accepts no late publication or further step");
             }
             finally { release.TrySetResult(); }
         }, confirmReplacement: () => true, controller: controller);
         Require(sessions.Count == (replace ? 2 : 1), "expected sessions were opened before closing");
+        WaitForTask(controller.DrainRetiredSessionsAsync(), "retired session cleanup");
         foreach (var session in sessions) VerifyDisposed(session);
     }
 
@@ -166,6 +172,7 @@ internal static partial class MatchWindowChecks
             form.Close();
             WaitFor(() => form.IsDisposed, "window to close with a pending request");
         }, controller: controller);
+        WaitForTask(controller.DrainRetiredSessionsAsync(), "waiting session cleanup");
         VerifyDisposed(waiting!);
     }
 

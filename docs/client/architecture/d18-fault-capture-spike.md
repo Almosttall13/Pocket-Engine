@@ -1,10 +1,10 @@
 # D18 journal-first fault-capture spike
 
-Status: working opt-in prototype, 2026-11-17. The session can preserve a faithful successful prefix and a separately identified failing submission without an engine diagnostic-export API. Production adoption remains Phase 2a; SES-24 and the diagnostic-bundle release requirements are not complete.
+Status: historical working opt-in prototype, 2026-11-17; production journal integrated 2026-11-21. The session can preserve a faithful successful prefix and a separately identified failing submission without an engine diagnostic-export API. The description below records the original spike. Every production session now creates this journal automatically; the former enable hook is only `ConfigureEngineForTest`. `ISessionDiagnostics` provides explicit in-memory capture, separate from resumable saves and player views. Production entries use actual session/decision tokens, revision and classified correlated outcomes. SES-24 has implementation and automated coverage; the packaged diagnostic-bundle release requirements remain P6.
 
 ## Capture boundary and ownership
 
-`SubmissionJournal` lives in `PocketEngine.App`. `LocalGameSession.EnableJournalSpike` is internal and used only by the spike tests, between operations. It captures one healthy `ExportRecording()` as its origin. That origin contains the opening players/decks, game ID, seed, RNG snapshot, rules mode, rules/card/RNG compatibility identity and recording/save versions. A restored session captures its complete existing recording as the origin, then appends only new successful submissions.
+`SubmissionJournal` lives in `PocketEngine.App`. The original `LocalGameSession.EnableJournalSpike` is internal and used only by the spike tests, between operations. It captures one healthy `ExportRecording()` as its origin. That origin contains the opening players/decks, game ID, seed, RNG snapshot, rules mode, rules/card/RNG compatibility identity and recording/save versions. A restored session captures its complete existing recording as the origin, then appends only new successful submissions.
 
 The driver has a small internal submission delegate, accessible to App through friend-assembly access. Every setup, action and pending-choice path passes the exact action through this boundary, including an EndTurn created when an agent returns no action. The ordinary driver still calls `PerformAction` directly when the delegate is absent. Public engine export behavior and normal client scheduling are unchanged.
 

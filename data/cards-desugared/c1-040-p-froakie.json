@@ -20,7 +20,9 @@
             "id": "pound",
             "name": {
               "en": "Pound",
-              "es": ""
+              "es": "Destructor",
+              "fr": "Écras'Face",
+              "de": "Klaps"
             },
             "cost": [
               "water"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Froakie",
+        "es": "Froakie",
+        "fr": "Grenousse",
+        "de": "Froxy"
       }
     }
   ]

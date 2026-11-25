@@ -20,7 +20,9 @@
             "id": "attach",
             "name": {
               "en": "Attach",
-              "es": ""
+              "es": "Pegarse",
+              "fr": "Accrochage",
+              "de": "Festkleben"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Cottonee",
+        "es": "Cottonee",
+        "fr": "Doudouvet",
+        "de": "Waumboll"
       }
     }
   ]

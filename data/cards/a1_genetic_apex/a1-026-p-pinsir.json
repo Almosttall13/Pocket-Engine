@@ -20,7 +20,9 @@
             "id": "double-horn",
             "name": {
               "en": "Double Horn",
-              "es": "Cornada Doble"
+              "es": "Cornada Doble",
+              "fr": "Double Corne",
+              "de": "Doppelhorn"
             },
             "cost": [
               "grass",
@@ -45,11 +47,19 @@
             ],
             "text": {
               "en": "Flip 2 coins. This attack does 50 damage for each heads.",
-              "es": "Lanza 2 monedas. Este ataque hace 50 puntos de daño por cada cara."
+              "es": "Lanza 2 monedas. Este ataque hace 50 puntos de daño por cada cara.",
+              "fr": "Lancez 2 pièces. Cette attaque inflige 50 dégâts pour chaque côté face.",
+              "de": "Wirf 2 Münzen. Diese Attacke fügt 50 Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pinsir",
+        "es": "Pinsir",
+        "fr": "Scarabrute",
+        "de": "Pinsir"
       }
     }
   ]

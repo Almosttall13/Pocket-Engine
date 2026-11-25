@@ -23,7 +23,9 @@
             "id": "thrash-metal",
             "name": {
               "en": "Thrash Metal",
-              "es": ""
+              "es": "Thrash Metal",
+              "fr": "Thrash Metal",
+              "de": "Thrash Metal"
             },
             "cost": [
               "grass"
@@ -36,6 +38,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Kartana",
+        "es": "Kartana",
+        "fr": "Katagami",
+        "de": "Katagami"
       }
     }
   ]

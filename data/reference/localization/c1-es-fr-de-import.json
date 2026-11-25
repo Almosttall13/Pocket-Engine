@@ -1,0 +1,4173 @@
+{
+  "version": 1,
+  "importedOn": "2026-11-23",
+  "provider": "Centro Pokemon public card JSON",
+  "languages": [
+    "es",
+    "fr",
+    "de"
+  ],
+  "cardCount": 131,
+  "displayFieldsPerLanguage": 349,
+  "verification": "Automated source matching and display-only diff verification; no independent language review recorded.",
+  "planSha256": "fd3eff876b0452471285db485cd2a62e9a755be1c65c01282b83ab7e0415241c",
+  "equivalences": [
+    {
+      "card": "C1-015",
+      "path": [
+        "pokemon",
+        "abilities",
+        0,
+        "text"
+      ],
+      "local": "Once during your turn, you may use this Ability. Put a rental card into your hand.",
+      "source": "Once during your turn, you may use this Ability. Put a Sweet Honey rental card into your hand.",
+      "reason": "The existing Honey Gather effect creates Sweet Honey with the rental tag. The source names that same card explicitly. Keep the existing English text; use the source's complete localized wording."
+    },
+    {
+      "card": "C1-051",
+      "path": [
+        "pokemon",
+        "attacks",
+        0,
+        "text"
+      ],
+      "local": "Your opponent's Active Pokémon is now Asleep. Your opponent flips 2 coins for this Special Condition, and if either of them is tails, that Pokémon is still Asleep.",
+      "source": "Your opponent’s Active Pokémon is now Asleep. Your opponent flips 2 coins for this Special Condition, and if any of them are tails, that Pokémon is still Asleep.",
+      "reason": "Both descriptions require two recovery coins and leave the Pokemon Asleep when at least one is tails. The existing ApplyStatus effect specifies recoveryCoins=2."
+    },
+    {
+      "card": "C1-118",
+      "path": [
+        "pokemon",
+        "attacks",
+        0,
+        "text"
+      ],
+      "local": "Flip 2 coins. If both of them are heads, this attack does 100 more damage.",
+      "source": "Flip 2 coins. If all of them are heads, this attack does 100 more damage.",
+      "reason": "For exactly two coins, both and all describe the same condition. The existing FlipCoins effect uses coins=2 and mode=all."
+    }
+  ],
+  "cards": [
+    {
+      "id": "C1-001",
+      "file": "data/cards/c1_dual_fusion/c1-001-p-bulbasaur.json",
+      "beforeSha256": "c5637103905c0b94dfb9f11b4b11bd33d1acebf90c0c99d54f8d9feb099e3780",
+      "afterSha256": "9505d08e3d230fe28d22d3ba15378e79649ccbb06e907c5098f1f723ff31bd2c",
+      "previousReview": {
+        "hash": "f03bbc459d7eb5f9",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-002",
+      "file": "data/cards/c1_dual_fusion/c1-002-p-ivysaur.json",
+      "beforeSha256": "fd9b54c697315a480483ee3c61490198177c49a3c5bce2e7e5d866fc722eb2df",
+      "afterSha256": "fa69233fccf1e967f5b52997fae4efd500ff578b41f5fdcf740e9bb9ce80e53a",
+      "previousReview": {
+        "hash": "51207d87c2c8ad01",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-003",
+      "file": "data/cards/c1_dual_fusion/c1-003-p-venusaur.json",
+      "beforeSha256": "4ae04843b94f3237968c4ad803c6deb307674d5071713085dd163dba04572b0b",
+      "afterSha256": "2cb80755d07964dc6e03a95f5ec96e7577cc0d8107c76d6e9360a5f78b3a8bc5",
+      "previousReview": {
+        "hash": "3d2098b926fdaf3c",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-004",
+      "file": "data/cards/c1_dual_fusion/c1-004-p-exeggcute.json",
+      "beforeSha256": "e8f95ec9ddb37c060697ce9e85a77abe054a00b9f9840a187136f450295eab2f",
+      "afterSha256": "dd8a563ef81d90271c7d5fabdef7f2bc1e3d492bdea8d8a177efc80fa1b8b954",
+      "previousReview": {
+        "hash": "cbdc9609962ad0ba",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-005",
+      "file": "data/cards/c1_dual_fusion/c1-005-p-alolan-exeggutor-ex.json",
+      "beforeSha256": "df10d1294a6794cced610c8eefaaee07ddb46c62a0931fa24a10cf8c2372de52",
+      "afterSha256": "4903e98bafb5c6f96ae436978492c129afba02e80e41b77187544a0d0c4e245f",
+      "previousReview": {
+        "hash": "c61c2575f5319567",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-006",
+      "file": "data/cards/c1_dual_fusion/c1-006-p-pinsir.json",
+      "beforeSha256": "24152d95d5ec96abd3710d3f7d663b6f4f0491e1bbe052ae0a40776a6c710fb7",
+      "afterSha256": "081244c06ec6a335b3e3d5b796498548e2f0809420449e82c4927da4e37ae556",
+      "previousReview": {
+        "hash": "49d095728c3bab38",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-007",
+      "file": "data/cards/c1_dual_fusion/c1-007-p-combee.json",
+      "beforeSha256": "86fc02de917cf8f7ee29a4549c82a1888961048b3c7b7e8751b132d237d6401b",
+      "afterSha256": "9a2959980653f3c4922683345e0382325e1928968c0b7de651110218c6a3fcaa",
+      "previousReview": {
+        "hash": "535fd637322f9e9f",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-008",
+      "file": "data/cards/c1_dual_fusion/c1-008-p-vespiquen.json",
+      "beforeSha256": "109be884fcf72ffada1bda021126ec385692af831b12cccda16b94e3bf5d49c3",
+      "afterSha256": "1aa11d4aa16181129527ef729e292a0785dc7096891dd06d31f8714abb9815cc",
+      "previousReview": {
+        "hash": "910ad34ffc264e7d",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-009",
+      "file": "data/cards/c1_dual_fusion/c1-009-p-deerling.json",
+      "beforeSha256": "fb54680ef58cbd99ce4fd4ec38faa9c03c63cb66b9c68c9addcdffc4ffa993c4",
+      "afterSha256": "7950316d563cf3690c431921f2ba463d8c21d419a99289dbc6de2f8012c32feb",
+      "previousReview": {
+        "hash": "08461a2a083ae5f5",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-010",
+      "file": "data/cards/c1_dual_fusion/c1-010-p-sawsbuck.json",
+      "beforeSha256": "660cdfaa369a7c3ea011fa2a1859b1c0e623ba92e00cccafba4925843fe4d8d7",
+      "afterSha256": "adc6472adbf054c7c0ea0893a09860bd03c66d5b9c7d81e3130ed9ec170b75f8",
+      "previousReview": {
+        "hash": "70b201429b71aa00",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-011",
+      "file": "data/cards/c1_dual_fusion/c1-011-p-foongus.json",
+      "beforeSha256": "761b0dadfc509b701151edf7d3d733d2cfb3effe31e241c95f40ce6f149c1b17",
+      "afterSha256": "2befb70359629ed438a2d14e201f7e8a1d152423064fbdf5ac2b10ef4b5db72f",
+      "previousReview": {
+        "hash": "3b90ca7469ddd391",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-012",
+      "file": "data/cards/c1_dual_fusion/c1-012-p-amoonguss.json",
+      "beforeSha256": "1e9c1c3cd22c1b111444a3cc8ad4d81fa06a21728f3b8a262b723478ee28a7ed",
+      "afterSha256": "e9f0d14583599b645002e315500df4fac804099748b6b78495805ceb97020275",
+      "previousReview": {
+        "hash": "35f1b2c52c103a4e",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-013",
+      "file": "data/cards/c1_dual_fusion/c1-013-p-genesect.json",
+      "beforeSha256": "dee1f123f369f356c139792dc3de1ee8850ef6ffc14063aa38fc019d14f47217",
+      "afterSha256": "1f632746b327ccdf230aca43d0dba47865bb8ddfb4de85b7af54b0bb1d7f2edb",
+      "previousReview": {
+        "hash": "23f1f86d447eefe7",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-014",
+      "file": "data/cards/c1_dual_fusion/c1-014-p-cutiefly.json",
+      "beforeSha256": "7f9628479db7eb6aec3ef3449450fbf25a906e168b7ee3d35e83c67d1ac78089",
+      "afterSha256": "1e101d9a0c957bbc0a93340c73084f3dbbe85f4d3dfa0ae00d77c93ddbc9b8f4",
+      "previousReview": {
+        "hash": "e0e8d2e513f66336",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-015",
+      "file": "data/cards/c1_dual_fusion/c1-015-p-ribombee.json",
+      "beforeSha256": "f34b640ea89328cea23c1be0f4c6f971a62336a384fdf9537e8f58cb4c8cdf57",
+      "afterSha256": "58126c7656860880f86bb2880d44766b2aeb9e68728b6d3fc42afa5ea110d07e",
+      "previousReview": {
+        "hash": "377e4e3df5eca457",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-016",
+      "file": "data/cards/c1_dual_fusion/c1-016-p-charmander.json",
+      "beforeSha256": "8f7fb32edf511c9381b0290baac8d6f86d09a127c5c4c9ebd08b4496a9b3625c",
+      "afterSha256": "2a521c45b3f465f3447b7cda88b7a01c5c3934f708b2483ec9ad09f0968ec578",
+      "previousReview": {
+        "hash": "597475c5141fe239",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-017",
+      "file": "data/cards/c1_dual_fusion/c1-017-p-charmeleon.json",
+      "beforeSha256": "32bd44cc6b356123013793076706cde0700322dec62fef60873ce4be5a9c8e53",
+      "afterSha256": "732fd6347538d02e4ce1213c1ac727b0c2bf533338fbcf8d606bb2098aee35d4",
+      "previousReview": {
+        "hash": "764f19cda7d54818",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-018",
+      "file": "data/cards/c1_dual_fusion/c1-018-p-charizard.json",
+      "beforeSha256": "c8b8cbc89b7ace49aaa20ede5aadb1c5d5d76a3754cf8822a0e2307168749dbd",
+      "afterSha256": "155dacf0ca46234fb9d2e86430cd8ccb0e945422c9aa152c98d415b9d3133d76",
+      "previousReview": {
+        "hash": "7185bc0f8ab7aa48",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-019",
+      "file": "data/cards/c1_dual_fusion/c1-019-p-volcanion.json",
+      "beforeSha256": "4b32079076f3a633d8c76aa11c587743c2d4dbff11172bc3172afe3db9b9c9a5",
+      "afterSha256": "20117daf97e7f906bdc666f2f92ba9879bb0d4a7c8749a7afdd2ae707cda9770",
+      "previousReview": {
+        "hash": "957f0dbeb383aca4",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-020",
+      "file": "data/cards/c1_dual_fusion/c1-020-p-salandit.json",
+      "beforeSha256": "5c54d23bf3c50e33d1fe63c431cbc95ff0f243fdce9091f483a674a050c33b8b",
+      "afterSha256": "3cb8672deacbc6516db707d9464daa5f98c161a25789c9a6c73c2fe88c1eba1e",
+      "previousReview": {
+        "hash": "9407fa81de385696",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-021",
+      "file": "data/cards/c1_dual_fusion/c1-021-p-salazzle.json",
+      "beforeSha256": "f29134a71a6adae9b4b339897898b27e637085c76c593ade50897738099a745c",
+      "afterSha256": "421a8f609725f6577050e8757fcb5f941711f74b7972e7154310d4a241e8fa93",
+      "previousReview": {
+        "hash": "beed32b0dced74a4",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-022",
+      "file": "data/cards/c1_dual_fusion/c1-022-p-scorbunny.json",
+      "beforeSha256": "e218205de55db14bcc6ce068eeb2b0b480d7f542cea0e53db12acc9021367d8c",
+      "afterSha256": "caa895d618d5d53296cc9a9e686f111fe233ac629f84e9acc7c099d07be67ef9",
+      "previousReview": {
+        "hash": "2461259e736d2291",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-023",
+      "file": "data/cards/c1_dual_fusion/c1-023-p-raboot.json",
+      "beforeSha256": "fb32898c5aee20a19e62da6dea681e3ab0cdc928da54c9c74086e94b1756a57f",
+      "afterSha256": "61865bf0dedc6ac091f3265fa76fd7f14cafd79bcecf34a95118d6e3617587e3",
+      "previousReview": {
+        "hash": "ad8813158726bc56",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-024",
+      "file": "data/cards/c1_dual_fusion/c1-024-p-cinderace.json",
+      "beforeSha256": "022e3d69c84c1a657cc2190e5b2a2be2acdb37295a17bae7e585dad45dd7bef3",
+      "afterSha256": "cdcd134e0bb64c1a5f10df6ec76da0fb7243483fe06267f9d8f05133b3818ad9",
+      "previousReview": {
+        "hash": "5f4e09dc122d071f",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-025",
+      "file": "data/cards/c1_dual_fusion/c1-025-p-fuecoco-ex.json",
+      "beforeSha256": "c09586b47289f6ad54041b6539a1249bfb6a0dcbaa225f320665143aed879864",
+      "afterSha256": "b1fc3edcbba8b30c77ded0a92a6663c12d9c6da39f4540d33ed61a15a400545e",
+      "previousReview": {
+        "hash": "a23c3ee5370f9cf8",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-026",
+      "file": "data/cards/c1_dual_fusion/c1-026-p-charcadet.json",
+      "beforeSha256": "bb294d1cfd3f7d759b6679134ba85b53b09c870b1e8bf4445cf1772d6993d30d",
+      "afterSha256": "e46f0cd83c57e5e968120a2f5c292ef878c488329273474d49cbf107d1e2b92d",
+      "previousReview": {
+        "hash": "346af0a436658d73",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-027",
+      "file": "data/cards/c1_dual_fusion/c1-027-p-armarouge.json",
+      "beforeSha256": "2324cab7e8758f28402d2ad2e7cbcf07318ed5ff6a24b4594fa83eb3278d1b7d",
+      "afterSha256": "3e3e6f11c9f8cb1c0c05eef5314d25489e1301b0ddbaed5859e359d8ebad77bf",
+      "previousReview": {
+        "hash": "5208118b8e3142a5",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-028",
+      "file": "data/cards/c1_dual_fusion/c1-028-p-ceruledge.json",
+      "beforeSha256": "f046f57fc5b25ed1338d9cf0faebcda953ae22a4dff6e34f7eb40cf63e4307b7",
+      "afterSha256": "439e5b7d906a5825d934c7c4f573ab4c185bd8a4a58e2759a3c65f775c4e6231",
+      "previousReview": {
+        "hash": "adffd60479b6969e",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-029",
+      "file": "data/cards/c1_dual_fusion/c1-029-p-squirtle.json",
+      "beforeSha256": "852784d32d0e6ff87e4767d91e33c367b6aedcaa157ee43d233b61ef80a646f7",
+      "afterSha256": "fd75745294219e056a615df8991dc6bbc05a4f9824dc23f34bd5bb4f2665601c",
+      "previousReview": {
+        "hash": "d7ff09a234d990b8",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-030",
+      "file": "data/cards/c1_dual_fusion/c1-030-p-wartortle.json",
+      "beforeSha256": "b7622482616cefa612342167282d4f9a45d6304ff38778a07d7ac1cee9295557",
+      "afterSha256": "f199dbe0f69c4ab5708505ea9982ac0f91df6b9577312197657c12366f9ee73d",
+      "previousReview": {
+        "hash": "4f0de5c1eb91f562",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-031",
+      "file": "data/cards/c1_dual_fusion/c1-031-p-blastoise.json",
+      "beforeSha256": "821a704dd709cd2ab1f89a8f7c2f98efe478036040ba8bed4919e6b93a1021f2",
+      "afterSha256": "f8c2b762bdce1cf49fc85d5a00831e35f47162857d3999173be4ae626ebe87e9",
+      "previousReview": {
+        "hash": "02de76f9b02c6047",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-032",
+      "file": "data/cards/c1_dual_fusion/c1-032-p-seel.json",
+      "beforeSha256": "c72b71ceb013e42b4f3555cd81726fda95e20f45f7447fbc4db73cbc21f3f543",
+      "afterSha256": "54117a41af1c95fb6171e93fcf52d5316236c63ba33cd387265fac0110dafdf3",
+      "previousReview": {
+        "hash": "a9f14dc0e7e305a8",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-033",
+      "file": "data/cards/c1_dual_fusion/c1-033-p-dewgong.json",
+      "beforeSha256": "84f864490e95050ede1081982af217e9cb1e4bd75ee48b4742a26873b3e36cc3",
+      "afterSha256": "371d19bae47b8c9d94c8e6984b9d2995de8faa529484f1f5cb8907c055e2221a",
+      "previousReview": {
+        "hash": "179c6124a7acd68e",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-034",
+      "file": "data/cards/c1_dual_fusion/c1-034-p-shellder.json",
+      "beforeSha256": "160fc2f3bf6dec31247f73a427ec9ba79f007d17475e7fcd65570675a0e13f91",
+      "afterSha256": "422d9107811c2b00f9c64e59472514efde7586c7b2c3b0698ee9047a8c3a09d2",
+      "previousReview": {
+        "hash": "b4aa687f63fca716",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-035",
+      "file": "data/cards/c1_dual_fusion/c1-035-p-cloyster.json",
+      "beforeSha256": "c904a7be509d6c6b4ff51d3ceae29972e3d43c92e347f36da6d43bc0fcdafce1",
+      "afterSha256": "b028968dd00f738433194b2a3455cc33296c80c03b5d8614308995f138621ca4",
+      "previousReview": {
+        "hash": "d143bd38c562be8d",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-036",
+      "file": "data/cards/c1_dual_fusion/c1-036-p-jynx.json",
+      "beforeSha256": "c5235dd7bcb6fa9017dd8d197faa0e1b330ff33fb24bcdd676e6652174638f75",
+      "afterSha256": "0856cbe851a9913e3bad32f891d27b755458a401503c36e4c792f69d1952a7a3",
+      "previousReview": {
+        "hash": "e2e4703996e80183",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-037",
+      "file": "data/cards/c1_dual_fusion/c1-037-p-lapras.json",
+      "beforeSha256": "db65ce52c6f2b98816bd150349120305469262fa6ce91c13ec767b20001cc962",
+      "afterSha256": "2eb140916446c2af582b2e0e714450beda159cde647951bca8bb04208dcffb46",
+      "previousReview": {
+        "hash": "61756131a04ef926",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-038",
+      "file": "data/cards/c1_dual_fusion/c1-038-p-palkia.json",
+      "beforeSha256": "e0623e7b2fcd6cb8da29bda4b8a520e085e14de218f3a5c3aa9dd937aaf33a10",
+      "afterSha256": "54f2a6667baa5dbc1dd40cdae6a358cd3970b711790e888eb5a3b190f8c67258",
+      "previousReview": {
+        "hash": "e8696b732c89b509",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-039",
+      "file": "data/cards/c1_dual_fusion/c1-039-p-basculin.json",
+      "beforeSha256": "3e55f95fa86ef020e42ae771286d4504e1ada0010e5e176e4d98bd9739bf3a41",
+      "afterSha256": "8b64825210c86f7b85baf5bd5b1ac32ab1452653b6dbe2ffa8163c25c1bd1dd8",
+      "previousReview": {
+        "hash": "2f49ae99f3f2c64c",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-040",
+      "file": "data/cards/c1_dual_fusion/c1-040-p-froakie.json",
+      "beforeSha256": "c964a52f4022b5677ad7b3d71df9fd1adb9e918e505cabd8cb34bc92c12fa984",
+      "afterSha256": "5f7d6c1c0ba597bc0b9de3ab22810071cf9c5ed5ff3a187401ea6add3588a015",
+      "previousReview": {
+        "hash": "5c5909fcdf3cf873",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-041",
+      "file": "data/cards/c1_dual_fusion/c1-041-p-frogadier.json",
+      "beforeSha256": "db0102de6b2618fe837b03d3c460fefc406ab2463b1d2fb019218774422f83b4",
+      "afterSha256": "a59075697a893dbbf0246549d9fc597edbe136cefad0415db9f75ce155e1b9de",
+      "previousReview": {
+        "hash": "2168f296abf27a3c",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-042",
+      "file": "data/cards/c1_dual_fusion/c1-042-p-mega-greninja-ex.json",
+      "beforeSha256": "2ef17179e9f367e5233628c531836e6c476bf1dd10ecce819b35a7a0c08c8a70",
+      "afterSha256": "997e1bd41b5eb064e07288826459ca18ddb3e94e09c729eff6cb5d9506da0051",
+      "previousReview": {
+        "hash": "778b198e5b6e21f3",
+        "reviewed": "2026-11-09",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-043",
+      "file": "data/cards/c1_dual_fusion/c1-043-p-pikachu-ex.json",
+      "beforeSha256": "3c8c874fcd8fe20b53e5000002086e50666ac66a4329cae7fd3a29d3599d8377",
+      "afterSha256": "db9d96dc49e14195d04ce5a65e3c0eed7eef14cf5b4b1d3b314ef51e4fb87899",
+      "previousReview": {
+        "hash": "f37841ae9717fa26",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-044",
+      "file": "data/cards/c1_dual_fusion/c1-044-p-voltorb.json",
+      "beforeSha256": "f342d461a6a6518162a4a02eb1b41c6483a62f9078b67c60d6c1b64038654b65",
+      "afterSha256": "6276c6ac7743044b7e2ce6aa82c12be1272de314f007cf27a542836b96bf4119",
+      "previousReview": {
+        "hash": "cb80f2e04a28a1b9",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-045",
+      "file": "data/cards/c1_dual_fusion/c1-045-p-electrode.json",
+      "beforeSha256": "5aeaba7f28d51097f8faeb6a87cddd627378e829c97d236966b213c45a3d501b",
+      "afterSha256": "cf891ec7996c5894e6b01c8de88f51df18e187ada01bf22939aab917ad785f4d",
+      "previousReview": {
+        "hash": "ff9c96eccf6a07dd",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-046",
+      "file": "data/cards/c1_dual_fusion/c1-046-p-stunfisk.json",
+      "beforeSha256": "52f1c09f3f106523418097db9cb6d94bc6d4343e825dfe1db8dd8b820a3c14d8",
+      "afterSha256": "53697ecb88c526bcd0730f7bbd32fb79d7ba8fd2e8627d555b6bf30b033327c2",
+      "previousReview": {
+        "hash": "e980d10d630d51a0",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-047",
+      "file": "data/cards/c1_dual_fusion/c1-047-p-zeraora.json",
+      "beforeSha256": "bbaab61827f26a6909f33b418bb98cd8702f499a897748452ee94f78c31cc3db",
+      "afterSha256": "603456789abfd09b3c1fee61aa4e992a8395a6d7374a187c605be40791ac6413",
+      "previousReview": {
+        "hash": "318a5941551b672a",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-048",
+      "file": "data/cards/c1_dual_fusion/c1-048-p-pawmi.json",
+      "beforeSha256": "cfb0a73e17e654f427e9b258f2ac21efa1dbd6285320c4880aca65b946339760",
+      "afterSha256": "ee4fefd9158e0ac2bcc4abe21440469715d326621511a48a4c9a2949559906ae",
+      "previousReview": {
+        "hash": "864087f9309f8df0",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-049",
+      "file": "data/cards/c1_dual_fusion/c1-049-p-pawmo.json",
+      "beforeSha256": "50bc76cb791cc5a5e5f3515b7311a976053a0bba08767142604902ec84797e9b",
+      "afterSha256": "b4e7903d591f4cb40bf234d89453eead1a603cb2415004e2a096011df57c280d",
+      "previousReview": {
+        "hash": "147bd207963e15ab",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-050",
+      "file": "data/cards/c1_dual_fusion/c1-050-p-pawmot.json",
+      "beforeSha256": "a8daf1f0d0ef0dfa30b4108b7afa4f9b8e847772051443f552ab17054a391631",
+      "afterSha256": "28e7cfee589dc2425fa05c19240b57e31c4c2fea3caa06bcc88c5f9fb6805950",
+      "previousReview": {
+        "hash": "7c38f5fdfe9e3eaa",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-051",
+      "file": "data/cards/c1_dual_fusion/c1-051-p-jigglypuff.json",
+      "beforeSha256": "7b129335e4b099b2767f4f8aa1678e74f2324bfa23fdf7be1affe4bec6fdebeb",
+      "afterSha256": "b74637971506ba2879ba945496a699181700f4d8e1939759cc9729fda0a84b2f",
+      "previousReview": {
+        "hash": "e223b42bfea0a042",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-052",
+      "file": "data/cards/c1_dual_fusion/c1-052-p-wigglytuff.json",
+      "beforeSha256": "257e72bb09bc45f5e79c64620b561b5412d54cf8193e6b728816845e5fd9605d",
+      "afterSha256": "8f43a9bd26e5e460cbd106a5b9df08917ada3df1b6084dde82c52cdff175b51d",
+      "previousReview": {
+        "hash": "0fcb631488386ab2",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-053",
+      "file": "data/cards/c1_dual_fusion/c1-053-p-abra.json",
+      "beforeSha256": "2cc73dad1844600c4d538959b0cd071a86936d269192996f5f48d45866cfd514",
+      "afterSha256": "c71a7e25c83b18c95433a524b678a896ec4c1c28f7547576dcfda434554fa2be",
+      "previousReview": {
+        "hash": "e9187d62bf19364d",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-054",
+      "file": "data/cards/c1_dual_fusion/c1-054-p-kadabra.json",
+      "beforeSha256": "cf3309b812af8c07a9d1ddcc7da2aa12e32abffa1740e3accc56d204dd557c57",
+      "afterSha256": "a195698f1e0bdd4b715b2aa773da81262320e68eb6321e8649f9668c41c7c441",
+      "previousReview": {
+        "hash": "fe1b8660fcf1f9d4",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-055",
+      "file": "data/cards/c1_dual_fusion/c1-055-p-alakazam.json",
+      "beforeSha256": "955511c0475b5c76568eb4657d88cf970249f089ccdc535944afe78156ee7ae1",
+      "afterSha256": "7623c28ab0c7b356fe9b5600b763e25eec737f0b252a5403b9b2aff0c1eafa0e",
+      "previousReview": {
+        "hash": "baa742524690ee95",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-056",
+      "file": "data/cards/c1_dual_fusion/c1-056-p-mega-mewtwo-x-ex.json",
+      "beforeSha256": "2993a1c4a0ead2ad48e4fefb8b280dc778117b188471bea6bc67cc75e6aeadab",
+      "afterSha256": "de37e19b96d35a2517814c7240450af108c76a85f6320727dde2651c08c0a341",
+      "previousReview": {
+        "hash": "9888aa01bf5c9952",
+        "reviewed": "2026-11-09",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-057",
+      "file": "data/cards/c1_dual_fusion/c1-057-p-mew-ex.json",
+      "beforeSha256": "96f7ff95160696afa53bc66bf389ec04b4fd113271f7de2fa20fe29f24bad77e",
+      "afterSha256": "ccf865fd5c3895069ccf1e2d38b8051eea9d0eb9e21900942ef22f9ae59d64f3",
+      "previousReview": {
+        "hash": "1c6219971ac41ffd",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-058",
+      "file": "data/cards/c1_dual_fusion/c1-058-p-marill.json",
+      "beforeSha256": "80fdc39ad88502c70b4de37651c7b58d80af6c8d42ccd3d9bc3ae016ad08075a",
+      "afterSha256": "312b94165d591af3a5f30a570d6a0b694a8b4c8e2cf1545273a1ac04a3b52961",
+      "previousReview": {
+        "hash": "e28017f6bf71f461",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-059",
+      "file": "data/cards/c1_dual_fusion/c1-059-p-azumarill.json",
+      "beforeSha256": "134df9b7795124d8d65065a329cf4d38fcf10f33d9f837c8fba227f97692b74d",
+      "afterSha256": "2b8a0da4387ed9186086c5cd5b361521743357bee177c0bd9af3d2131e72729a",
+      "previousReview": {
+        "hash": "bcbc3c74daf764c0",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-060",
+      "file": "data/cards/c1_dual_fusion/c1-060-p-espeon.json",
+      "beforeSha256": "5a5a68a2314844e8662002c143cd9a889852f42a9e269834d117285bfe23bb35",
+      "afterSha256": "d0e90c8d321b85758c8322e9990750cf070ce080f7ee491cef392f51abc8144a",
+      "previousReview": {
+        "hash": "16ff457d227ab492",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-061",
+      "file": "data/cards/c1_dual_fusion/c1-061-p-wobbuffet.json",
+      "beforeSha256": "2e11a8e3ed482d9b442c427661a4b3224c92322cce70f4156513288ccce5b824",
+      "afterSha256": "f03c0a62b9f820f053bcbe1a3d9f18bdbbcf39f891b4a6d41e583c0e2b9bdd19",
+      "previousReview": {
+        "hash": "df95799273dca260",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-062",
+      "file": "data/cards/c1_dual_fusion/c1-062-p-deoxys.json",
+      "beforeSha256": "58b9ae673a9f324795bef86c436e5f8bc3a603c1e232000b14ef7a0661fd7fd6",
+      "afterSha256": "1aa954f08f24026e8b7d79c675a39581a2c8b86846f769afb84245f5142f8379",
+      "previousReview": {
+        "hash": "a96f4d1234b9e411",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-063",
+      "file": "data/cards/c1_dual_fusion/c1-063-p-mimikyu.json",
+      "beforeSha256": "530675c9d04d0b136fecb1b3cdd8e1f807338ce60f98da8d40e9db4e4cf622c4",
+      "afterSha256": "ba8768ba691e37d4d3830b1adc6a1916551ad48b85fb0ccf536eea5215e73a4b",
+      "previousReview": {
+        "hash": "cc4ad03e448c8aa0",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-064",
+      "file": "data/cards/c1_dual_fusion/c1-064-p-cosmog.json",
+      "beforeSha256": "2e469df4bb298ab461bf65ff66f7e1bfc731017c8c6eff8733c7d151ac1dd1ac",
+      "afterSha256": "484e8f285919fc20eafd422db84a1e1e137896a1dbcdfb55ebf21489f51ba26f",
+      "previousReview": {
+        "hash": "b10f127666b7dbbe",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-065",
+      "file": "data/cards/c1_dual_fusion/c1-065-p-cosmoem.json",
+      "beforeSha256": "f42230d4825f2b5ba06b1c386fece29df942eb63b1872b549fd8f479dce71993",
+      "afterSha256": "b6bf08c20987966bcecb9fdf39779899fc1400ea95337eeca116e92182d65027",
+      "previousReview": {
+        "hash": "bdec172f3e557300",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-066",
+      "file": "data/cards/c1_dual_fusion/c1-066-p-lunala.json",
+      "beforeSha256": "3dd247b369f9fdefaedcc12c08a490409b9aa86211635813e1f8ee595cb3dc2b",
+      "afterSha256": "2e46ca3303240a3a59d88d849a84631b96e9f6caffcc8b61a86f45d0d0b30f5c",
+      "previousReview": {
+        "hash": "8007e9cc98add995",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-067",
+      "file": "data/cards/c1_dual_fusion/c1-067-p-diglett.json",
+      "beforeSha256": "ee070a75dad5f84b1e6cd186a13ab6cc3df7faaf116e5bde9b856377c796d480",
+      "afterSha256": "95eb84368dfe715941c1d04047ae18d7f7c94488bf4c4da4d204d84049d6e6b2",
+      "previousReview": {
+        "hash": "7aa9d5dac5ecd9f2",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-068",
+      "file": "data/cards/c1_dual_fusion/c1-068-p-dugtrio.json",
+      "beforeSha256": "5047bcc71947903059e6054c9d85cc7811f073bf538162184dbce01c0af93c05",
+      "afterSha256": "9c3d2c62c0ae97de0274ecd3538ee4d444611df0dc23bc4dd6b02e40eaee3c59",
+      "previousReview": {
+        "hash": "ffb8202f27cded9c",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-069",
+      "file": "data/cards/c1_dual_fusion/c1-069-p-rhyhorn.json",
+      "beforeSha256": "c3d66b3c319322c2aae85a29f698b68fff9d2f73968d0d90c0fa6ef39662fa5c",
+      "afterSha256": "47ab821bedfad1613278c859cbfc00981861cc9927d97b5328012bb486de6194",
+      "previousReview": {
+        "hash": "cbf88ada9ab2e6c9",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-070",
+      "file": "data/cards/c1_dual_fusion/c1-070-p-rhydon.json",
+      "beforeSha256": "02c92f90343f93b8f10f97749639c4307ce8450f2a0f4d8e6f65d7a0d8154a0c",
+      "afterSha256": "79208cdc4a04633b64e193444cb9e2a565e25862f36ab1e8b459ddaab722c2b0",
+      "previousReview": {
+        "hash": "e2a15eda6230fc28",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-071",
+      "file": "data/cards/c1_dual_fusion/c1-071-p-rhyperior.json",
+      "beforeSha256": "93adb4924e074204744312e4a41ebd725c190cae6b0799965b40c737c643d27e",
+      "afterSha256": "e43ead319727b23d9fea46c1783a380ad74841b1fe2f27e42e1f945f55b622ad",
+      "previousReview": {
+        "hash": "d2cd8b6a06ba53aa",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-072",
+      "file": "data/cards/c1_dual_fusion/c1-072-p-sudowoodo.json",
+      "beforeSha256": "f760a134043bb518024f6a84888ac8dcf064e83e17f496db666c930d76771cac",
+      "afterSha256": "9c423796fb81bd051d4c988f807a337115d6b36ff02585ece39633395d79e025",
+      "previousReview": {
+        "hash": "07560d5dcfe2b7b9",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-073",
+      "file": "data/cards/c1_dual_fusion/c1-073-p-paldean-wooper.json",
+      "beforeSha256": "33e3673ac0888ea3a19b4184506a06d491f9ed523b48cd886a089a540cc7541b",
+      "afterSha256": "711ad37976d80f1796cffd9bad8a24580292413adc232160c8882bb3c6bf4ff6",
+      "previousReview": {
+        "hash": "c90c5cb7347d4823",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-074",
+      "file": "data/cards/c1_dual_fusion/c1-074-p-paldean-clodsire.json",
+      "beforeSha256": "5af8c4a4ce5ed51af9cf2d3473efcd6eaa6d340302eefee6a30e3f239bd00c56",
+      "afterSha256": "f50cbb2785d8cb8641b70baad6c05a76be2d2114204ea16a20b95f293203cddc",
+      "previousReview": {
+        "hash": "26de9492c9c68c74",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-075",
+      "file": "data/cards/c1_dual_fusion/c1-075-p-larvitar.json",
+      "beforeSha256": "33cda9cfeb4785a0cc5c969d27714362d6052e6cfcfae9d2d405d2329f0e11f6",
+      "afterSha256": "3e9ff99f9b52c50cf1e3e188017e17b680479c2df9632d6b462dad3c331e1b41",
+      "previousReview": {
+        "hash": "316e5523dddbd7d7",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-076",
+      "file": "data/cards/c1_dual_fusion/c1-076-p-pupitar.json",
+      "beforeSha256": "dcaac7e60b6b30c36f764cc81012b915e9fee6439aa77d2424b805c03fee95fe",
+      "afterSha256": "736b6f906a150710b00e03114e84a4bc9392969ffd9aec7cfa5a912e6b114dbf",
+      "previousReview": {
+        "hash": "c1410bffd51eccd1",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-077",
+      "file": "data/cards/c1_dual_fusion/c1-077-p-barboach.json",
+      "beforeSha256": "86b7691980336f1019b69df51544177c9f4604236746082d04030117df12438e",
+      "afterSha256": "3879c4151c8d4ba06c3b24abe8812f48aac337eed91c19debf9ae6d7bc9e65e9",
+      "previousReview": {
+        "hash": "db8b37104b5ec3bb",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-078",
+      "file": "data/cards/c1_dual_fusion/c1-078-p-whiscash.json",
+      "beforeSha256": "3700040272b0277115ad2667209246b0bf15a2598a78d6312fae6c0ff0f47d51",
+      "afterSha256": "cdec76befb6ba65529a7304a4e831261e6dda945d6194912eeac5c905eea1461",
+      "previousReview": {
+        "hash": "441359998bfbc099",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-079",
+      "file": "data/cards/c1_dual_fusion/c1-079-p-rockruff.json",
+      "beforeSha256": "ff4aa1e659df802d53fcc1ee9b43c1a4a8629cd90802b8e5f7d946c5b47ecb1c",
+      "afterSha256": "bca729494132fd97dfa31602b1a38378e2ca81a23c086d88c4631d9bb475ebb3",
+      "previousReview": {
+        "hash": "1551c2c2ba2556b0",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-080",
+      "file": "data/cards/c1_dual_fusion/c1-080-p-lycanroc-ex.json",
+      "beforeSha256": "6f36038e8278f1a65faed149b591ffb0abf44bdc9845949052e051dd5a555aa3",
+      "afterSha256": "ac14c7f319af62c1cbc33bd71023a7a47ed57da6199fa174f8031fbb9e70f343",
+      "previousReview": {
+        "hash": "f1b26fae9b591d6c",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-081",
+      "file": "data/cards/c1_dual_fusion/c1-081-p-gastly.json",
+      "beforeSha256": "c9300549eae7bda6d4dc9585cc0fc6dbcd519d9fda310199aed1272337cb7bf7",
+      "afterSha256": "875f5152d1708507b37bfd4efe199d8b65877365f206a4b96948c71a6d018a55",
+      "previousReview": {
+        "hash": "7822bd1a5b6cf9af",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-082",
+      "file": "data/cards/c1_dual_fusion/c1-082-p-haunter.json",
+      "beforeSha256": "c9caed3aa6ccd20b12c1b254467870593ef8a63fc387c5fcbc5ad9b79603709d",
+      "afterSha256": "baa43ca6f168d160855e13acc6d83d8a19c4ce432a56d81a63acd09ff266a9f4",
+      "previousReview": {
+        "hash": "d816c73bfcffca6b",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-083",
+      "file": "data/cards/c1_dual_fusion/c1-083-p-gengar.json",
+      "beforeSha256": "99a64fec7e6ada40c01b5e0f2bdcb1c19f902f61d150db15c9df0e7007581a5e",
+      "afterSha256": "b5271ee0bfe5282e34773c6165fb6edc9fd6011ff06f6e5380d691bc16455b5d",
+      "previousReview": {
+        "hash": "2883b7c1bdcf06a8",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-084",
+      "file": "data/cards/c1_dual_fusion/c1-084-p-umbreon.json",
+      "beforeSha256": "aa3b2b0e01a0bffda832fa20dee8cdb0b2a8b0870c0d3556ff659e2690594ac5",
+      "afterSha256": "92d6742aaa33c8827dfc98396ccf3ec3d48630a9fd75a8c71d0d048c26646aa9",
+      "previousReview": {
+        "hash": "5f14fa969e9d80c3",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-085",
+      "file": "data/cards/c1_dual_fusion/c1-085-p-mega-tyranitar-ex.json",
+      "beforeSha256": "b10255a04de150408364570b2c54c6a05e947615c0762a3456b685a2ca18898e",
+      "afterSha256": "9cb203319bbcd1bf8bf805433b8f31e7547d9287a3058cfad25edbc460b43608",
+      "previousReview": {
+        "hash": "c4deaad44dbb2062",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-086",
+      "file": "data/cards/c1_dual_fusion/c1-086-p-seviper.json",
+      "beforeSha256": "303dc8c238632ff372867634cc3069034ae9c711374272e8246abaadbf07239d",
+      "afterSha256": "63da2cc86562b00b7111c3348b96048c2c2111eb8d334ad7c7eae396c4a810a3",
+      "previousReview": {
+        "hash": "57f339f7412d9ce2",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-087",
+      "file": "data/cards/c1_dual_fusion/c1-087-p-zorua.json",
+      "beforeSha256": "7a7ec601aa0f61fc3bef700a5b5880c96e9135defa36167f753b3ea6b22c1213",
+      "afterSha256": "0c623d40a9763b7460cc677a2b4ba6572d10dd9dd9659e2f07a61ac603c752e5",
+      "previousReview": {
+        "hash": "c134398b1ef5a968",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-088",
+      "file": "data/cards/c1_dual_fusion/c1-088-p-zoroark.json",
+      "beforeSha256": "8d75231f444d7f47144e387d24505d9c9b9a20f47d81232ce8a5b9b48ca3616d",
+      "afterSha256": "b089c7df89866b1360ee0497c95c946dc0644fa55c19ca0b32f921ce413730be",
+      "previousReview": {
+        "hash": "eccb0dfef5f1621f",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-089",
+      "file": "data/cards/c1_dual_fusion/c1-089-p-nickit.json",
+      "beforeSha256": "2d1608fe98296b8b9a1f840ff31ba0160d76ef80da1f50541a212bb6d0d50981",
+      "afterSha256": "47af79f6a218fa2bea1137f90b89344e1bdd0bbf091fe67f186de7d0efd20b60",
+      "previousReview": {
+        "hash": "dda9958640836378",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-090",
+      "file": "data/cards/c1_dual_fusion/c1-090-p-thievul.json",
+      "beforeSha256": "04c3c3643302607b0963aadbb22e480243d73e9eddb8d42558207372715c32c3",
+      "afterSha256": "afb7ec674040de08c20198328ea70fa530a3b63c4fba33d165abe6773797974c",
+      "previousReview": {
+        "hash": "57438eb957ee8a78",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-091",
+      "file": "data/cards/c1_dual_fusion/c1-091-p-mega-skarmory-ex.json",
+      "beforeSha256": "58948dbf2ba534930895486c4ed651990413f1a12d45e61672ba147749071147",
+      "afterSha256": "05fbfe9c93d2582f98ef254d3e5b3e32afae5d1d2b3f3809ede86fbf29038bd6",
+      "previousReview": {
+        "hash": "e99fe614c9898b63",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-092",
+      "file": "data/cards/c1_dual_fusion/c1-092-p-dialga.json",
+      "beforeSha256": "18c317544eee4120dba4cafe371a10ed7f46b02a5ef7dc637934274ee5988b41",
+      "afterSha256": "ee97e017100dab1e71edf2018fd4bb39f1b352694e75d3329984f05f87f73a0c",
+      "previousReview": {
+        "hash": "852c1374a30e959c",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-093",
+      "file": "data/cards/c1_dual_fusion/c1-093-p-ferroseed.json",
+      "beforeSha256": "327cccfc025baf707c6247a172fa1a884f160eae430f7603190e9083d2e3b882",
+      "afterSha256": "db85bd3c58a332567fbc44f194d870b4343b6de2039a0e7d3cbabaaba9f01391",
+      "previousReview": {
+        "hash": "c346913c6f679a70",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-094",
+      "file": "data/cards/c1_dual_fusion/c1-094-p-ferrothorn.json",
+      "beforeSha256": "0ad62e3983f0d2fec52bdefdeba2259df7e50475a26f76ea313d7ff56e0e6426",
+      "afterSha256": "29638d8a9d75e0c46469cc50b0fd9fe29254938a533f17f7ceca8d4a24963948",
+      "previousReview": {
+        "hash": "f5679740a2dc6f5e",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-095",
+      "file": "data/cards/c1_dual_fusion/c1-095-p-solgaleo.json",
+      "beforeSha256": "1b60b391b782b6b8710877ed1b632ce63fbf154ab2c0dca766d09bcc6150a1d1",
+      "afterSha256": "625d7f03dc5c75fadc54355f38282ce3fe8a5793e3c834c87de41f9f33f5f9f0",
+      "previousReview": {
+        "hash": "c785245972fc2d75",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-096",
+      "file": "data/cards/c1_dual_fusion/c1-096-p-meltan.json",
+      "beforeSha256": "cfada34d2a4c9af785846eb7e3650af34edf8e6f9f8c2f89e3153d65537aff32",
+      "afterSha256": "902195c24ae0433aff1fd0a6a67bd1d49f76a530133974615466bda33fb2561e",
+      "previousReview": {
+        "hash": "7f697c36ae590fbb",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-097",
+      "file": "data/cards/c1_dual_fusion/c1-097-p-melmetal.json",
+      "beforeSha256": "3baee4d056086402c9c594a5d63579f11570754e1b8f3991c36f2af8812edbba",
+      "afterSha256": "008c1a6392acea1b4df46830be8586089412b60b62e0817485ee8fb45f1fe5f9",
+      "previousReview": {
+        "hash": "ebc31b5a3e892bbe",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-098",
+      "file": "data/cards/c1_dual_fusion/c1-098-p-dratini.json",
+      "beforeSha256": "191373aab49b29976b9568f94285d159ce4e2cdfa3dcc1a1a31ee1e9e89c1532",
+      "afterSha256": "694e1dc594f2cc3dfde48fa7565ff39bf6e8020756bea8e73b485166e366616b",
+      "previousReview": {
+        "hash": "027d9bf671bb07a8",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-099",
+      "file": "data/cards/c1_dual_fusion/c1-099-p-dragonair.json",
+      "beforeSha256": "c2a1a76400a0164ea54a298069c9c031ce40ed1d5f4d1229f7de447fba32b801",
+      "afterSha256": "82166aefe45ab75820b8b673b1bd3c63672a1e2a44646ce817155b1bafc9e968",
+      "previousReview": {
+        "hash": "b647a50ee3bfa90f",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-100",
+      "file": "data/cards/c1_dual_fusion/c1-100-p-mega-dragonite-ex.json",
+      "beforeSha256": "a32d0d514ad202109f9a06462740fe8f6ece5b744c23ca4f92eaf78de1d4f45d",
+      "afterSha256": "ff7c6448a89794991eb526b497d2f001f887ff15466ba4e4f32594a72ad7d8d5",
+      "previousReview": {
+        "hash": "5bcfd7e20c212b73",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-101",
+      "file": "data/cards/c1_dual_fusion/c1-101-p-giratina-ex.json",
+      "beforeSha256": "1737bdb717b04e26d12dbdcfa6aa706c3ba08f0c64f64ab51468d1510d38e0f1",
+      "afterSha256": "09876b4b3a468b29d8f45b5f9760688bfd53122a84ac1dce2cfafb351f481ff6",
+      "previousReview": {
+        "hash": "76cdc1d16aed7c06",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-102",
+      "file": "data/cards/c1_dual_fusion/c1-102-p-pidgey.json",
+      "beforeSha256": "f70b5e051bf308d609d373321ce0bee57c82b8633241415dbe4eb6e4c8a38edb",
+      "afterSha256": "aafd791b69f3176f57aa95fac0582e050d167b3bdca5c3614db9e333425f612a",
+      "previousReview": {
+        "hash": "fd0a02e487e73ad2",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-103",
+      "file": "data/cards/c1_dual_fusion/c1-103-p-pidgeotto.json",
+      "beforeSha256": "cca7911bedd656c416ffcc768af1835e978cc4226da89adcf4c27aee13629154",
+      "afterSha256": "02a3de5bed1898ae4ac4c40c7d50b3b162f049bfb4dc2372299922f783cdec75",
+      "previousReview": {
+        "hash": "4b698e4ed690de2d",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-104",
+      "file": "data/cards/c1_dual_fusion/c1-104-p-pidgeot.json",
+      "beforeSha256": "f050433583678a8a6c9fe160ad96c8b072cdcb276d7c311d5f4f3e0f4fcbcae9",
+      "afterSha256": "4bd77aeebbdffa2d155472c5612c87bd41db1d654bc847a4519df1966dd58a87",
+      "previousReview": {
+        "hash": "9f0e6bea8e616675",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-105",
+      "file": "data/cards/c1_dual_fusion/c1-105-p-spearow.json",
+      "beforeSha256": "ed30c9c4b8427a771423c8a44e7ddefacd460c19bebe7a6b77b22742045eb3ed",
+      "afterSha256": "95234271d2a6574b849d849fa194c0d574ff86390e713a9ed5aa0a5f45ffb755",
+      "previousReview": {
+        "hash": "68298326a2b548e1",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-106",
+      "file": "data/cards/c1_dual_fusion/c1-106-p-fearow.json",
+      "beforeSha256": "b9be13d8441c3eced644a1a8f915b9b552611f06b4ae1be30740f086504049a9",
+      "afterSha256": "20ffb90358a473a514e0b94f10341c62b63a349678f6f187d37ab85cb5440643",
+      "previousReview": {
+        "hash": "1ff84988240d9967",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-107",
+      "file": "data/cards/c1_dual_fusion/c1-107-p-eevee.json",
+      "beforeSha256": "c212c071573e77e8fed1d5b918662e06844ad89d1571ae6f2abc5b187e470eea",
+      "afterSha256": "3d855997e4dab56d41bf0e9eff936dd682826b01d058d3b173e5279c7d100c69",
+      "previousReview": {
+        "hash": "fed9c2b740bb4f42",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-108",
+      "file": "data/cards/c1_dual_fusion/c1-108-p-porygon.json",
+      "beforeSha256": "fdd6355eb4aef96d273ead122c62e2d1284b391b0bf3a369b5f16b6a33836681",
+      "afterSha256": "d7f5fddf1a47c565a227f6c33292714968dcf1447266e0c2bd31d1b14514847f",
+      "previousReview": {
+        "hash": "e028366cbdc10c66",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-109",
+      "file": "data/cards/c1_dual_fusion/c1-109-p-porygon2.json",
+      "beforeSha256": "b1b4f932d4ff021610e7613c89c2be19d167814d8bdaf78968d5ed43a1924f7c",
+      "afterSha256": "098f7ce723aab1c81cec0e249780f8de6e39fda1461a8ceb1c7ae87f5f502b1b",
+      "previousReview": {
+        "hash": "e1d21b22632cf8d4",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-110",
+      "file": "data/cards/c1_dual_fusion/c1-110-p-porygon-z.json",
+      "beforeSha256": "23402e970285b7684b3b3695777b6cf2d3c9ce29b0dc51429fe9b9f3d5c46a4e",
+      "afterSha256": "c959620a14e38de2110ed3528a72b5c06572458d9cdb4bc35950ff457daf2e5a",
+      "previousReview": {
+        "hash": "448a669cbddbf60a",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-111",
+      "file": "data/cards/c1_dual_fusion/c1-111-p-snorlax.json",
+      "beforeSha256": "e26633bf465138fbe578eb62ec0c26fe8377dac4525e30e28378177667448081",
+      "afterSha256": "d7e5ab37f607a8eaca7107a6a4ab5abaae66564224fe64ff4d889df288279710",
+      "previousReview": {
+        "hash": "55fb8f2b1ac0fb94",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-112",
+      "file": "data/cards/c1_dual_fusion/c1-112-p-zangoose.json",
+      "beforeSha256": "570d327376bae79a6991d22648359b23f757a8a2da082f9ce40170721f6dc320",
+      "afterSha256": "c1140bebbaf2f78572c6e6954ca4f455d2492a6f92bf2d5b01e7850cea2f89df",
+      "previousReview": {
+        "hash": "5c5926995b9073f6",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-113",
+      "file": "data/cards/c1_dual_fusion/c1-113-p-bidoof.json",
+      "beforeSha256": "5efdcedb55c80268f97ec05966581771dbda1c7cf667ca5aee8b0eb57e907d53",
+      "afterSha256": "07cfa759f0dbe186bb476184e1287698afde6d54cd6aed403e0f081143488b76",
+      "previousReview": {
+        "hash": "6f4f85fdcbfe14cf",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-114",
+      "file": "data/cards/c1_dual_fusion/c1-114-p-bibarel.json",
+      "beforeSha256": "2a17b1540632676bc70db40fd19bfb618d94e883138a92b7048f91a3fc66fb7b",
+      "afterSha256": "5ba8059de06f4a40a59657494bc2e99cec10cf709e87c2b97850f1d42157c0ae",
+      "previousReview": {
+        "hash": "173fbcd1f37280a3",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-115",
+      "file": "data/cards/c1_dual_fusion/c1-115-p-buneary.json",
+      "beforeSha256": "dd87056b7b9d0f26804d19d0f9353f00337ac256dd0272b4a4dfdfeb44a8d67e",
+      "afterSha256": "afea1fb86911605faf7e1e4d61ec3887d58c532da51e8076ab17049008c1e3b5",
+      "previousReview": {
+        "hash": "9c4d8f899055361c",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-116",
+      "file": "data/cards/c1_dual_fusion/c1-116-p-lopunny.json",
+      "beforeSha256": "b1ee33ec255a5eff072b0e9acbdf1cf757aa99177c4cba95c890e0a64ea68433",
+      "afterSha256": "0ec971714c14d9fa38523d427d89621b02e00e9a0c64680a569797f7c692e332",
+      "previousReview": {
+        "hash": "57c97711365e1db5",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-117",
+      "file": "data/cards/c1_dual_fusion/c1-117-p-stufful.json",
+      "beforeSha256": "47c7540f64de5f259c89420d42e0933dddc89963f02104260d7fed07196d03a9",
+      "afterSha256": "a8bb7a8408c1a4ca579aaad193a1b460a203c601300c39befb241fbecdbd3e4a",
+      "previousReview": {
+        "hash": "56d87d382b7e7c79",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-118",
+      "file": "data/cards/c1_dual_fusion/c1-118-p-bewear-ex.json",
+      "beforeSha256": "9539e72d67099c17ef9848c22407c158191ff0a6249a2056496c1ad47378c941",
+      "afterSha256": "aa4a33e1ebbf72a64c0810ce5c8a6ed7289bf50b3fb4a1a24554662f8f628271",
+      "previousReview": {
+        "hash": "dea403333ce560da",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-119",
+      "file": "data/cards/c1_dual_fusion/c1-119-i-sweet-honey.json",
+      "beforeSha256": "6470a1a03a045a04a8525ca3cbbccf1df1dec1fb734f79e9aae7f0dbb96e512f",
+      "afterSha256": "275ae218ba4df717c7c085bd55c91cd6151c0fc7bc45058be122129eaea36bd9",
+      "previousReview": {
+        "hash": "466e6db886720e34",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-120",
+      "file": "data/cards/c1_dual_fusion/c1-120-i-super-potion.json",
+      "beforeSha256": "d458aa4482100d8549a2b975a19529065c1eebd136cfc573069cb915c6c05cc3",
+      "afterSha256": "3a27088229517b2ac6b720b4ae25ac7e532f0de2de085c84d89451de4aaedd76",
+      "previousReview": {
+        "hash": "403aff12e95cc806",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-121",
+      "file": "data/cards/c1_dual_fusion/c1-121-i-max-repel.json",
+      "beforeSha256": "814ed0aceadff1b18a43895927d9c919b08dfe0a700b5780471ed5ac93b4e406",
+      "afterSha256": "68724ec909263dc7bbd5bcd38f8d99897be3345da40e5148b592fa6fa12c37a4",
+      "previousReview": {
+        "hash": "b2aff8ee4eff3858",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-122",
+      "file": "data/cards/c1_dual_fusion/c1-122-i-full-heal.json",
+      "beforeSha256": "91e560c56f612c0d74026add1ba4bb053dade70a93b68c365eb297938e8b9d2d",
+      "afterSha256": "9800535299918f83eaee81ed04d4d119b8d35690e73d2b1c1f4fbe28d4dbe0e3",
+      "previousReview": {
+        "hash": "f38b988bf82ca6b0",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-123",
+      "file": "data/cards/c1_dual_fusion/c1-123-i-eviolite.json",
+      "beforeSha256": "bd084088bd77aaa9fc9a6937e3b3f9be26c82dfecc03d75f5a09f70f66220276",
+      "afterSha256": "b3c042f9507f731e189e7662380915349c1d52de9d0d68cb50326454c9894163",
+      "previousReview": {
+        "hash": "717df6a825f9cff7",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-124",
+      "file": "data/cards/c1_dual_fusion/c1-124-i-light-ball.json",
+      "beforeSha256": "5dedcd215f51d3048e2bf2c09aebf22c813327895fe2b958753e27f11083a203",
+      "afterSha256": "1a111aea68e389e48bff785482714953c1cc50531fa33e8872050dd5fba53246",
+      "previousReview": {
+        "hash": "84c1455037fbbcc5",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-125",
+      "file": "data/cards/c1_dual_fusion/c1-125-s-lorelei.json",
+      "beforeSha256": "8bd03be28acb67d23d468ed3202db18b2eb31180004b7990bd7247f9911c6aa9",
+      "afterSha256": "bd7532cc87b55797ccdb1cd84671ad7bfb1c0d099deafe0335c1fdd416481532",
+      "previousReview": {
+        "hash": "b5ff6bbe4dfaadef",
+        "reviewed": "2026-11-15",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-126",
+      "file": "data/cards/c1_dual_fusion/c1-126-s-blue-s-provocation.json",
+      "beforeSha256": "96f9e9ccccedd3ec610e209b13c91feea646427d2a0d889b1880f123e08e3bb3",
+      "afterSha256": "3741e240fd41585ae0577d446fde3baa7b362eab91767466ea068259a42abc9c",
+      "previousReview": {
+        "hash": "ce1d543471eb164d",
+        "reviewed": "2026-11-16",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-127",
+      "file": "data/cards/c1_dual_fusion/c1-127-s-serena-s-choice.json",
+      "beforeSha256": "04f5ddd01cadca2b6fd1122353edbdf81a41e969c834b7e315b9257028878c4f",
+      "afterSha256": "2e4e3aaab9192a788b372612dd934eeeac7f9ccb08c9d7a07ab7021472ca606d",
+      "previousReview": {
+        "hash": "1806ce720164f100",
+        "reviewed": "2026-11-02",
+        "by": "DJP"
+      }
+    },
+    {
+      "id": "C1-128",
+      "file": "data/cards/c1_dual_fusion/c1-128-s-rika.json",
+      "beforeSha256": "ba61aeab55752f4bf8bb90dd955724d37fe314f94805c14ed25b1ea7195adf35",
+      "afterSha256": "b86e2747cfe3f9884981101c9d950a1b932f0375244f849a94a78b053323feb5",
+      "previousReview": {
+        "hash": "2a375247174f9c61",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-129",
+      "file": "data/cards/c1_dual_fusion/c1-129-s-poke-mart-guy.json",
+      "beforeSha256": "342775fc95e8d4716e72679d87bb87a1157dcd8d9727dba886281a0cad80307f",
+      "afterSha256": "a3206277946f3489c4f942e5829bb9b754b87e49516288d469a85a2356037d50",
+      "previousReview": {
+        "hash": "29a396c18b459f55",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-130",
+      "file": "data/cards/c1_dual_fusion/c1-130-s-rising-star.json",
+      "beforeSha256": "669e33fcd5e69aa40219368a479aaea23e9615741dab2e227ff5b6a417f86662",
+      "afterSha256": "20197fd35f62ff4ff88ad07271f1aa5d771dd1dc1637008b59257a41c7d56cb5",
+      "previousReview": {
+        "hash": "62849c0c31ae9e1e",
+        "reviewed": "2026-11-16",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "C1-131",
+      "file": "data/cards/c1_dual_fusion/c1-131-st-abandoned-station.json",
+      "beforeSha256": "f4fbdd51a53b0505af11781068f12439ab56a85c4e4fc2cdb4eac93c3d9c5fb6",
+      "afterSha256": "8094d0dc9680e7260c6c343c2a4ae1135a96a3cf2aed373252d5d9bdb8beb2ac",
+      "previousReview": {
+        "hash": "c7539b0cdd842520",
+        "reviewed": "2026-11-14",
+        "by": "Codex"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_001_Bulbasaur.json",
+      "fetchedAt": "2026-11-23T23:03:47.055Z",
+      "sha256": "46cbac08b38b799b1933736887bd731b237a55ef7a3cb0e212ce31474e2fd27a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_002_Ivysaur.json",
+      "fetchedAt": "2026-11-23T23:12:08.407Z",
+      "sha256": "30d8a14804de6f7b74cca45b2282051e57f6e0cac6f8528c0ff0833444af2906"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_003_Venusaur.json",
+      "fetchedAt": "2026-11-23T23:12:08.696Z",
+      "sha256": "34f1f58cd97756b922981d52c693908121065a9a41705f85ee527585a37854b8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_004_Exeggcute.json",
+      "fetchedAt": "2026-11-23T23:12:08.949Z",
+      "sha256": "f355c4ebb9a4b13b3062cd2e88c77b8ceba8f7d1434833ffc9fb8a5685b53d7a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_005_Exeggutor_ex_Alora.json",
+      "fetchedAt": "2026-11-23T23:12:09.353Z",
+      "sha256": "32d674883ad2aecdcd93343c940e7c05abc2464b32cc3a8067ddae5591ed4616"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_006_Pinsir.json",
+      "fetchedAt": "2026-11-23T23:12:09.518Z",
+      "sha256": "4268a6c0299446011f2bf9780e8ad576e5ec3e6d735d6d2eca4868e0d8131dfd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_007_Combee.json",
+      "fetchedAt": "2026-11-23T23:12:09.906Z",
+      "sha256": "a8fdfe9e9c0203ce24e41a4e933d2b9d73f404f068f7cf9f68657098d2932dc3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_008_Vespiquen.json",
+      "fetchedAt": "2026-11-23T23:12:10.326Z",
+      "sha256": "adfe4288e7c7f7e5926e395ac29729cbf2eaa6115fdddfe900b8752a4760bf5b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_009_Deerling.json",
+      "fetchedAt": "2026-11-23T23:12:10.650Z",
+      "sha256": "da059bdbdfb6c13456057600931a9f45b399a524229c1776cea709dc592d2b11"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_010_Sawsbuck.json",
+      "fetchedAt": "2026-11-23T23:12:10.921Z",
+      "sha256": "07c549b9d7900bfcd91e1cac2623c8f4a0ac572d46523b03eebf0deab7d590da"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_011_Foongus.json",
+      "fetchedAt": "2026-11-23T23:12:11.455Z",
+      "sha256": "a3c0889c51cfe1e981d5414300db5ccac5622370b43a9a6e91b3e73db7fb1d94"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_012_Amoonguss.json",
+      "fetchedAt": "2026-11-23T23:12:11.773Z",
+      "sha256": "acefd0fb20e9f2f6865d9d8e97b9a7a7a21775c1d35acf6cfebe765e56e25953"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_013_Genesect.json",
+      "fetchedAt": "2026-11-23T23:12:12.099Z",
+      "sha256": "7d74faa4eccdc77760091a82ac327a4cee9e27969a1b8521176c88b5eaec5aad"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_014_Cutiefly.json",
+      "fetchedAt": "2026-11-23T23:12:12.404Z",
+      "sha256": "b6e173e111fe1f84d5aac85f3e9f2295bc7f299e185eb9b4783894639d4da28f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_015_Ribombee.json",
+      "fetchedAt": "2026-11-23T23:12:12.822Z",
+      "sha256": "390c3caa4b49d02bdba8740a0d4932722ed59b9933fd4acba5f77419cea2f97e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_016_Charmander.json",
+      "fetchedAt": "2026-11-23T23:12:13.200Z",
+      "sha256": "4f1208de4ac579a35300fedaba03b83495ed5cab72a3b07b71a0d0b8663a1d1b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_017_Charmeleon.json",
+      "fetchedAt": "2026-11-23T23:12:13.553Z",
+      "sha256": "4cfc354651b1f8fb47be106dcf958ed003137fe94cc891c04e3643ab5a9d2363"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_018_Charizard.json",
+      "fetchedAt": "2026-11-23T23:12:13.866Z",
+      "sha256": "fedb6585e0bf39c3bdc5e8104ea15ab9cc60e1b49bd10439ea582713d1e5b6bf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_019_Volcanion.json",
+      "fetchedAt": "2026-11-23T23:12:14.018Z",
+      "sha256": "8a7c19f6ba2bce0dae9e11e016f86b5d0d35ca82051d38e34eb560868f09eca7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_020_Salandit.json",
+      "fetchedAt": "2026-11-23T23:12:14.468Z",
+      "sha256": "3c68994d03b6095e34a7f93fe53fa3deabb5764caba5dcba4de262ddd8744f04"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_021_Salazzle.json",
+      "fetchedAt": "2026-11-23T23:12:14.847Z",
+      "sha256": "b4f30a5062a1f2b6a963905af0f857d8141ed9500f988781ab7ea2e7c596028c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_022_Scorbunny.json",
+      "fetchedAt": "2026-11-23T23:12:15.202Z",
+      "sha256": "ec999e72a3ed1b0175d3f2ce9cb2a48083bd4c40d78a9f052782946bb4e372e8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_023_Raboot.json",
+      "fetchedAt": "2026-11-23T23:12:15.498Z",
+      "sha256": "674f31c5ae197c5c86e2b0bcbc196f00929f403b4ebdf4c61d7282d2f3f6e17a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_024_Cinderace.json",
+      "fetchedAt": "2026-11-23T23:12:15.968Z",
+      "sha256": "b215c02437d17fb5d200c2bf214241f578642aab48697bf3095c0d74f192e8d7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_025_Fuecoco_ex.json",
+      "fetchedAt": "2026-11-23T23:12:16.399Z",
+      "sha256": "8f09033080e83f1856c03a0817514849c11624a963c78e821d6a455ff025ac41"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_026_Charcadet.json",
+      "fetchedAt": "2026-11-23T23:12:16.824Z",
+      "sha256": "f3ef7e6561917d494da7e34ccc192ce6d40272442ca263e9b4e4b8c0a448fa7f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_027_Armarouge.json",
+      "fetchedAt": "2026-11-23T23:12:17.176Z",
+      "sha256": "2ecb58276305a0c9477d1eba086761cc607ffdd07d4f7e784185181902c7c81a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_028_Ceruledge.json",
+      "fetchedAt": "2026-11-23T23:12:17.530Z",
+      "sha256": "feff819559a0b54a10834887a209ba3a4af134c51557f5594733123ec32c2ad5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_029_Squirtle.json",
+      "fetchedAt": "2026-11-23T23:12:17.779Z",
+      "sha256": "7f6692d53ff98be8379e63bbdee377895c8b7d7f5fc5d33d5d2f356871f8362a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_030_Wartortle.json",
+      "fetchedAt": "2026-11-23T23:12:18.143Z",
+      "sha256": "f7ca0c394694aead6d1fdb00b874befe311f688acb6991f3ebe6b56a8df9c0f1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_031_Blastoise.json",
+      "fetchedAt": "2026-11-23T23:12:18.485Z",
+      "sha256": "1b4988f99dcd7a87ecf27bccf5bfe653a4c2a0d60e73862bd504816dc1a9aa65"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_032_Seel.json",
+      "fetchedAt": "2026-11-23T23:12:18.760Z",
+      "sha256": "a94d3e690238d0eb4aa27b50685dff47fe56ec12999b118521b53891229d6ae9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_033_Dewgong.json",
+      "fetchedAt": "2026-11-23T23:12:18.980Z",
+      "sha256": "d88ab921da2be0dfb5a76d46af5e0e6114758e7651d722031508f125d266d40b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_034_Shellder.json",
+      "fetchedAt": "2026-11-23T23:12:19.405Z",
+      "sha256": "bc55f5ea7f203fab6a99285655d85743fe196ff0f664990c44ebbe5324ad93f2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_035_Cloyster.json",
+      "fetchedAt": "2026-11-23T23:12:19.742Z",
+      "sha256": "ff0ac515b7a3c26d519078c11c1a05f8379858acb7f7a6e76c2c22a266b2c988"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_036_Jynx.json",
+      "fetchedAt": "2026-11-23T23:12:19.911Z",
+      "sha256": "f9f4f771207b2a36e943b2aa0aa2e1f381c706be8110de009df0c6164db9999d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_037_Lapras.json",
+      "fetchedAt": "2026-11-23T23:12:20.293Z",
+      "sha256": "20a52abae42a5abf740a764db68bcb7ad1e7ee9f8eae1a7dc4feef2f69c13de6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_038_Palkia.json",
+      "fetchedAt": "2026-11-23T23:12:20.660Z",
+      "sha256": "8234d19eba634c0629c2836748efead64faf557d8bee11570f9abc425a4711ee"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_039_Basculin.json",
+      "fetchedAt": "2026-11-23T23:12:20.945Z",
+      "sha256": "983528386ad42813d0076c89ce7d834c530d3c8b1971fb2223f82f164fcfc0f6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_040_Froakie.json",
+      "fetchedAt": "2026-11-23T23:12:21.268Z",
+      "sha256": "626bc5e47a302e93809efdb0c38ae7ee0fee8fcb7fcdece8f17ae26dc3e40933"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_041_Frogadier.json",
+      "fetchedAt": "2026-11-23T23:12:21.582Z",
+      "sha256": "6b2494b17749183f71fe1942c2786ec83059637ee67ed7b41667b8495585570d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_042_Mega_Greninja_ex.json",
+      "fetchedAt": "2026-11-23T23:12:22.012Z",
+      "sha256": "ba72203dd9cdf9da1b4fbb466fc3fc5aacbb0e4a8320d3b624857860e07f1c7c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_043_Pikachu_ex.json",
+      "fetchedAt": "2026-11-23T23:12:22.305Z",
+      "sha256": "0375992b44f0d2868537ae939c51e5d48e2d789eb1a9db626d4a0905de9a5482"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_044_Voltorb.json",
+      "fetchedAt": "2026-11-23T23:12:22.763Z",
+      "sha256": "942656923fb0fd69cbe30cd76ecae4c653b1d3c05dbbe40c15e4b78490c20e7c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_045_Electrode.json",
+      "fetchedAt": "2026-11-23T23:12:22.989Z",
+      "sha256": "08418ec3cff2c8838d1079c9de0f6d8bfabf2490742693275e1c0f6af95c18b0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_046_Stunfisk.json",
+      "fetchedAt": "2026-11-23T23:12:23.389Z",
+      "sha256": "8432edfcfb17b03aa405ba544c97dce561ee7bab8255406ca257fd833507ecdf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_047_Zeraora.json",
+      "fetchedAt": "2026-11-23T23:12:23.904Z",
+      "sha256": "99a4c1ce90e9813ae98706e57987cef9ae95c319b6460519127fc77661ec52bd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_048_Pawmi.json",
+      "fetchedAt": "2026-11-23T23:12:24.127Z",
+      "sha256": "af74d373284b5c7e6d4c1d5a2b0d73ae3c8fbcf8b03ff80bd35d4d667c2fe2bd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_049_Pawmo.json",
+      "fetchedAt": "2026-11-23T23:12:24.597Z",
+      "sha256": "6f5958bbf5dd27e31079fc6878fb261a7387c4d863c2ddcb06147dc045a1e80f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_050_Pawmot.json",
+      "fetchedAt": "2026-11-23T23:12:24.896Z",
+      "sha256": "71dd26470678c2b9845f3d1b270b8c8310b0d778757da829bd24232e0da2389c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_051_Jigglypuff.json",
+      "fetchedAt": "2026-11-23T23:12:25.147Z",
+      "sha256": "e94d569f6b235026e430e385a5afc6a72b648e9f23fb7d750f75674bf4ec85bb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_052_Wigglytuff.json",
+      "fetchedAt": "2026-11-23T23:12:25.522Z",
+      "sha256": "26f1a688c97571153f9144dd94d68fc7aec68bdcff121ad61f8a209821b4fa18"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_053_Abra.json",
+      "fetchedAt": "2026-11-23T23:12:25.843Z",
+      "sha256": "eacc9dc985626d7ccba787b01f0498227cc0daade5915dd18c36d54542e79feb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_054_Kadabra.json",
+      "fetchedAt": "2026-11-23T23:12:26.153Z",
+      "sha256": "b565c292da349c67d972b26ee47eedd2be35635bee4fdce09c8e735ab18cc1a7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_055_Alakazam.json",
+      "fetchedAt": "2026-11-23T23:12:26.357Z",
+      "sha256": "83a50326d6565351057e73995d70b6d3fb2da70a56dd74ec243387ea14bd88ba"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_056_Mega_Mewtwo_X_ex.json",
+      "fetchedAt": "2026-11-23T23:12:26.744Z",
+      "sha256": "456464a381bbefb9ea165d48e5b057cda98bb937200adae647aae24ee2c81d86"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_057_Mew_ex.json",
+      "fetchedAt": "2026-11-23T23:12:27.196Z",
+      "sha256": "4d9e424d1fe55f2d496a1518457c6bd989b9c07a2f6fe3eb56fe9e536fbb3d92"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_058_Marill.json",
+      "fetchedAt": "2026-11-23T23:12:27.452Z",
+      "sha256": "4f7f549fa99c4453732ddc205c35416578cfff9ecdf9e9bf2d3194782ce4cc65"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_059_Azumarill.json",
+      "fetchedAt": "2026-11-23T23:12:27.780Z",
+      "sha256": "6c73a5f5b3715e3d9b382e1c6c2c98949bed0dfc494a8b69d47820ff8e7c0370"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_060_Espeon.json",
+      "fetchedAt": "2026-11-23T23:12:28.036Z",
+      "sha256": "45face33cd61181c8ea37545551e4a6b3ee3025a9ade3708806b731338585e5c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_061_Wobbuffet.json",
+      "fetchedAt": "2026-11-23T23:12:28.453Z",
+      "sha256": "c85cb6e5b85abc19fb1d5ad7ed57d894f23d6b212704dccfc60bfb5628e68e94"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_062_Deoxys.json",
+      "fetchedAt": "2026-11-23T23:12:28.718Z",
+      "sha256": "8534c3ba5efa02e073f3b53bd782e279656426bb480ae0e908bf07353c99439c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_063_Mimikyu.json",
+      "fetchedAt": "2026-11-23T23:12:29.053Z",
+      "sha256": "983f62eaaaa2cbbf0d251a1bf4cb344e31b9f7002ddfe27bcbf44d126e0cf715"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_064_Cosmog.json",
+      "fetchedAt": "2026-11-23T23:12:29.334Z",
+      "sha256": "1699fc1b0e14489226d2f092f10180d2c642587ed259273a6817a8063c08ca8a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_065_Cosmoem.json",
+      "fetchedAt": "2026-11-23T23:12:29.677Z",
+      "sha256": "8ac324dae8c77a8f31d54bac693d743f90427bed95d599956397a5e78fdfedc3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_066_Lunala.json",
+      "fetchedAt": "2026-11-23T23:12:30.039Z",
+      "sha256": "3dea3073570e1099dc56a77ddd0f15f6feaf64729aa864470923b2083d1f94d9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_067_Diglett.json",
+      "fetchedAt": "2026-11-23T23:12:30.279Z",
+      "sha256": "1f6ed6ef301fc4630e8cf7ae9d991b8cae59fec2bac83e32777ac23eb121e753"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_068_Dugtrio.json",
+      "fetchedAt": "2026-11-23T23:12:30.634Z",
+      "sha256": "8facb577b8ff84d9efa5af003a9ff31a0cd9b61a0cd64a7f8c033751e8cfa760"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_069_Rhyhorn.json",
+      "fetchedAt": "2026-11-23T23:12:30.934Z",
+      "sha256": "615b4699a75fa3967e0db3b92a47622efdc85e57b334aa392d347f67fffeb2d6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_070_Rhydon.json",
+      "fetchedAt": "2026-11-23T23:12:31.278Z",
+      "sha256": "6f0bd796672a9dfba85c0e90505522a97349e9346a00615708fd773795035b28"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_071_Rhyperior.json",
+      "fetchedAt": "2026-11-23T23:12:31.600Z",
+      "sha256": "5d08c3f10226c79a485fca60df3b89641d433f37cb1f6a33266aa57bb513d41f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_072_Sudowoodo.json",
+      "fetchedAt": "2026-11-23T23:12:31.857Z",
+      "sha256": "da1458f7416d362defc3d9fdcab4c7c88fc8edd312ec8c0f08de237a972a3bb0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_073_Wooper_Paldea.json",
+      "fetchedAt": "2026-11-23T23:12:32.301Z",
+      "sha256": "da4c49bcc3f3b352fef57c2b73c63f46404579b37ed62133c3d1f2b7ff5498f0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_074_Clodsire_Paldea.json",
+      "fetchedAt": "2026-11-23T23:12:32.469Z",
+      "sha256": "10ada463bbc891e896a3d9551a6b2db52ae7aa2876e7ae24916f744b95db19c9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_075_Larvitar.json",
+      "fetchedAt": "2026-11-23T23:12:32.919Z",
+      "sha256": "2254066867d4dddcc593435ef286af0519688a51a58a1cdef01099d3c0f4d52e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_076_Pupitar.json",
+      "fetchedAt": "2026-11-23T23:12:33.190Z",
+      "sha256": "2cf10341d84e40c88e87859b1ecb29efc32d3f8bbe5190beadaf3037a5084769"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_077_Barboach.json",
+      "fetchedAt": "2026-11-23T23:12:33.544Z",
+      "sha256": "b8234dcd57beedbc29e95ff449cae1cb683577cf6b669e59f3eecd40941abafa"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_078_Whiscash.json",
+      "fetchedAt": "2026-11-23T23:12:33.848Z",
+      "sha256": "7d29dbc1b6fe020b5eaa9f752415a54e64b31fdb8806e32f7535e2ec27c7aecc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_079_Rockruff.json",
+      "fetchedAt": "2026-11-23T23:12:34.160Z",
+      "sha256": "716b06f9a46bd67c77bc6ea3bcc185c3192f31cb99bff904f95d7a0023e657ab"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_080_Lycanroc_ex.json",
+      "fetchedAt": "2026-11-23T23:12:34.477Z",
+      "sha256": "d174940a8253d740b4024b425d3aca6675f29217e824882321e06fc48f8e0aa3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_081_Gastly.json",
+      "fetchedAt": "2026-11-23T23:12:34.853Z",
+      "sha256": "ede7cc7a3a6b485137e6dff225c5ecea98c037106bdf2f73aa340b3959400f43"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_082_Haunter.json",
+      "fetchedAt": "2026-11-23T23:12:35.251Z",
+      "sha256": "e5444b8ce5ad445d407293d2d9f8ea9e90307c4dda7de701794bcb0c0a607355"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_083_Gengar.json",
+      "fetchedAt": "2026-11-23T23:12:35.713Z",
+      "sha256": "89235e37d79614b665aaaff44f7ed4fcc560d5a911c7daccfa6c423c501fe0a8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_084_Umbreon.json",
+      "fetchedAt": "2026-11-23T23:12:36.018Z",
+      "sha256": "5c934eb86515c7974d49cd6ca6bad5bfea5f7533d2c665c982844a98842127ba"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_085_Mega_Tyranitar_ex.json",
+      "fetchedAt": "2026-11-23T23:12:36.357Z",
+      "sha256": "b5905a6fed6adac64aaedad7fca8c9f23d5e1c1e82d531d6bd0d06b1d31db80b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_086_Seviper.json",
+      "fetchedAt": "2026-11-23T23:12:36.702Z",
+      "sha256": "56c6ba199b4b49543a3200a16fa0ddd944d891d18af8c14991efcfda3b3fe2b5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_087_Zorua.json",
+      "fetchedAt": "2026-11-23T23:12:37.088Z",
+      "sha256": "d811e2fe1485af2ef483337845f2dd5518bdebefae85b0ee2a370eb1c7ee55a7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_088_Zoroark.json",
+      "fetchedAt": "2026-11-23T23:12:37.376Z",
+      "sha256": "0eb03d19fbd3c79cc007c3f4ee196c53f1dbee6dfb0a6e47167055bde52689d9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_089_Nickit.json",
+      "fetchedAt": "2026-11-23T23:12:37.709Z",
+      "sha256": "49d7ca108865750116867e6f962a4c109c5f8e4114e0271f39ffc56fdab94a96"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_090_Thievul.json",
+      "fetchedAt": "2026-11-23T23:12:38.019Z",
+      "sha256": "f8100223901f692b9d800ecccc023978598457dfceca25ca41f28b2e7dee5ae3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_091_Mega_Skarmory_ex.json",
+      "fetchedAt": "2026-11-23T23:12:38.339Z",
+      "sha256": "db4344140e6b46fd504b9c31eef5904b9a40217683858a317bf09ab8506294a5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_092_Dialga.json",
+      "fetchedAt": "2026-11-23T23:12:38.680Z",
+      "sha256": "02d7d7d79e9b6012afddcf5a50713c5481541edf0ade8b753788b25c4914d933"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_093_Ferroseed.json",
+      "fetchedAt": "2026-11-23T23:12:39.144Z",
+      "sha256": "841a542bf287ff87529cc36ee6785cb4413ad173c7faa078313f00931e8b97cf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_094_Ferrothorn.json",
+      "fetchedAt": "2026-11-23T23:12:39.510Z",
+      "sha256": "1f785b7c5465ae4d19943640d2f8d845acd52778963cb0dc0733b0665cd88d7f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_095_Solgaleo.json",
+      "fetchedAt": "2026-11-23T23:12:39.827Z",
+      "sha256": "6d1be0181db10e6918bedb58405aba3960a796de1c697abb71cd8ef232867de2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_096_Meltan.json",
+      "fetchedAt": "2026-11-23T23:12:40.152Z",
+      "sha256": "03fe779c534b6ddefb46250c78ecece5caf9ddfbe8ee186828bdb375d520cd44"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_097_Melmetal.json",
+      "fetchedAt": "2026-11-23T23:12:40.397Z",
+      "sha256": "3717c23a2577d42007676a252bd3b43f540d604281204974eee64433fb73ed56"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_098_Dratini.json",
+      "fetchedAt": "2026-11-23T23:12:40.771Z",
+      "sha256": "040549ba2729c13908497a4b0cc020d3bfadbf00d65aae0e574c396d8a1cfc1e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_099_Dragonair.json",
+      "fetchedAt": "2026-11-23T23:12:41.084Z",
+      "sha256": "0119ba3a405e470e60f9e4c1072bd8c2c47582be913a867413ed41a945b5043c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_100_Mega_Dragonite_ex.json",
+      "fetchedAt": "2026-11-23T23:12:41.283Z",
+      "sha256": "85ca67fadde1b87288b18989a29b996cecb6153d4d6f2d7a89cf8ab578b6c5b1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_101_Giratina_ex.json",
+      "fetchedAt": "2026-11-23T23:12:41.703Z",
+      "sha256": "c6e174b05ca5d2824b76650d3f27eb2c73c08632ed0f0c759b82df1c18ba1249"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_102_Pidgey.json",
+      "fetchedAt": "2026-11-23T23:12:42.058Z",
+      "sha256": "fcb898a25bffe692d966feb3924f4422476c45fded1bbd3fd5d7050a06031daf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_103_Pidgeotto.json",
+      "fetchedAt": "2026-11-23T23:12:42.519Z",
+      "sha256": "3439219aa0dcc10de256914fa95db1a292462656ee12a697f565de3757f08cf7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_104_Pidgeot.json",
+      "fetchedAt": "2026-11-23T23:12:42.811Z",
+      "sha256": "8c217be1a88f4c4896494059a27580d5f6241f5c74523359ead158091fd1a59c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_105_Spearow.json",
+      "fetchedAt": "2026-11-23T23:12:43.147Z",
+      "sha256": "8cc5bc70c64e9a89d9e63e3f4a0a13ab9faecb4946a51ad85de27631a2c3e8e3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_106_Fearow.json",
+      "fetchedAt": "2026-11-23T23:12:43.748Z",
+      "sha256": "d5426d9551a34fac2b4fa660b8cf05433865922ae720bd7ce11fda3f26d4b69f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_107_Eevee.json",
+      "fetchedAt": "2026-11-23T23:12:44.009Z",
+      "sha256": "77cfaf77bab0aec78f5cf6250f8505b8d618bc6c632eb5f822f95918838ad366"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_108_Porygon.json",
+      "fetchedAt": "2026-11-23T23:12:44.500Z",
+      "sha256": "5bc37b18d512df2d5f225fe88d87b0a59ff8523dd7f0cd9a9ad800e2512be1d8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_109_Porygon2.json",
+      "fetchedAt": "2026-11-23T23:12:44.895Z",
+      "sha256": "07d3820bc6b5641a2c2e10c5d20656b9970cbf50d73aa0ff202efae683c0c1e7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_110_Porygon_Z.json",
+      "fetchedAt": "2026-11-23T23:12:45.131Z",
+      "sha256": "06f5cdc87677075174c1c928c842427473a5639561c8c75dba5b5547572407e8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_111_Snorlax.json",
+      "fetchedAt": "2026-11-23T23:12:45.449Z",
+      "sha256": "bd50975cd515146c0d470e7762cf221c8f87abc78a94311179ebbc12363fac8b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_112_Zangoose.json",
+      "fetchedAt": "2026-11-23T23:12:45.847Z",
+      "sha256": "aa671d8d4b9f3aaa2076b4b9117fa26ef252a9dbd9fa8727e254b659ee3178a5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_113_Bidoof.json",
+      "fetchedAt": "2026-11-23T23:12:46.150Z",
+      "sha256": "083392faa1b31b37edee9c5632456973bbff277b9c24643de3e6110e400eb9c3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_114_Bibarel.json",
+      "fetchedAt": "2026-11-23T23:12:46.399Z",
+      "sha256": "a5c824a2638189c04443a6a23c619d96d49dcdf3b685c464adeac72c2cdb872b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_115_Buneary.json",
+      "fetchedAt": "2026-11-23T23:12:46.994Z",
+      "sha256": "e22f2d3124977a81e8011fb438e503eb4ca26bd8add727b1346c518b66e24e39"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_116_Lopunny.json",
+      "fetchedAt": "2026-11-23T23:12:47.355Z",
+      "sha256": "e5b45687be0e2dbd60dee3ceeaac869c28b4481b7965abf7bc0884bcbe76e2d1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_117_Stufful.json",
+      "fetchedAt": "2026-11-23T23:12:47.563Z",
+      "sha256": "ebcd87fc71fea7be68cebb0fad669540969248f72e7766ba1a857e754cb77269"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_118_Bewear_ex.json",
+      "fetchedAt": "2026-11-23T23:12:48.104Z",
+      "sha256": "89fcc8358bb8107304346ac067d10068b0f6fe91841c13fbb49c2b8dbba84079"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_119_Sweet_Honey.json",
+      "fetchedAt": "2026-11-23T23:12:48.460Z",
+      "sha256": "c1ce0d754042fc83bc3a8f0b373da7718555f93d5bd66d183b82bb33ddb42766"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_120_Super_Potion.json",
+      "fetchedAt": "2026-11-23T23:12:48.716Z",
+      "sha256": "b172699d179103614565cbe560810f4a7af25bd68770cd2113cfe283bd7c2635"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_121_Max_Repel.json",
+      "fetchedAt": "2026-11-23T23:12:49.024Z",
+      "sha256": "003003f6cda29a25aaf4ca61b692a9255f23a2d5806c0c2e69e173fb7e3b8262"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_122_Full_Heal.json",
+      "fetchedAt": "2026-11-23T23:12:49.383Z",
+      "sha256": "bf0a5f8f8975ef6b6822c1b6aa646a1af4eaffe7a7e6b6df8bef549623384edb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_123_Eviolite.json",
+      "fetchedAt": "2026-11-23T23:12:49.749Z",
+      "sha256": "0587b99f5a49c485c2fbc6ccf705732d51a43a275f09d9482e7740c8be4efbff"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_124_Light_Ball.json",
+      "fetchedAt": "2026-11-23T23:12:49.874Z",
+      "sha256": "02b5b5bca1690ddff2f1acf85094ea89c9524c88b5852055c97413ca3ee7207d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_125_Lorelei.json",
+      "fetchedAt": "2026-11-23T23:12:50.337Z",
+      "sha256": "050ea9594a1cc4ac5869db0a3c323e90a60d120933a47f0ddfbea99a05463e34"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_126_Blues_Provocation.json",
+      "fetchedAt": "2026-11-23T23:12:50.646Z",
+      "sha256": "8602c6287694fc5e3a4786608b1a60a62f67c6ea24a1c7c2cd41de224d1ab77e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_127_Serenas_Choice.json",
+      "fetchedAt": "2026-11-23T23:12:50.911Z",
+      "sha256": "e5e39ed9aedceca9a2d006fea186e820c81829ce3388bdc81c3d0642d4b4223b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_128_Rika.json",
+      "fetchedAt": "2026-11-23T23:12:51.350Z",
+      "sha256": "78bbb64aea5ae8d3eae4428a7a06392496c220b3ace6e72e58edf8656259129e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_129_Poke_Mart_Guy.json",
+      "fetchedAt": "2026-11-23T23:12:51.637Z",
+      "sha256": "13b08977c8bd110b37df978f11b73d33b685e9829de5eac1491b13951c40c817"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_130_Rising_Star.json",
+      "fetchedAt": "2026-11-23T23:12:51.990Z",
+      "sha256": "22248093f6e86d8263e634016d8d780ce453bafc9f6f45ef2b78940989496a49"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/C1_131_Abandoned_Station.json",
+      "fetchedAt": "2026-11-23T23:12:52.302Z",
+      "sha256": "bdd3a53bb030def06d9979ecbf37f31df2c8e885fb5bb5c9ee05163cefb36776"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/de_DE/catalog.json",
+      "fetchedAt": "2026-11-23T23:03:46.458Z",
+      "sha256": "e8bbd7acda553321d2c6fdb44eba199abceb4d0f84c9d6caa1ed453053bcde50"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_001_Bulbasaur.json",
+      "fetchedAt": "2026-11-23T22:50:23.351Z",
+      "sha256": "9bf26b8c0bd76bf208f8485ec864f5084ed2edd39330e0810bf0b6b30081c5e3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_002_Ivysaur.json",
+      "fetchedAt": "2026-11-23T22:58:44.465Z",
+      "sha256": "d06807b3e79a7fca0a293d6eb727f96836d0b764e4d85f5d333e8920e401444a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_003_Venusaur.json",
+      "fetchedAt": "2026-11-23T22:50:23.582Z",
+      "sha256": "8e2b5e85df9c531b5c8a88bf7d0c74d92557960d452764924b077f800c83bdf5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_004_Exeggcute.json",
+      "fetchedAt": "2026-11-23T22:58:46.083Z",
+      "sha256": "9b3ce10c7c24129ca9c9ca1d0447c03e9bb92f3b56f711d5d4d61b435084d556"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_005_Exeggutor_ex_Alora.json",
+      "fetchedAt": "2026-11-23T22:58:47.281Z",
+      "sha256": "98ae9b8f0f5002e6e00944477d34f72fd2569397221661593ae69c7b52580356"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_006_Pinsir.json",
+      "fetchedAt": "2026-11-23T22:58:48.172Z",
+      "sha256": "42ec086c3568cef19258d4f50255aa3c566cc0b05b400ec036164bd657d0ba81"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_007_Combee.json",
+      "fetchedAt": "2026-11-23T22:58:49.297Z",
+      "sha256": "dff3fa078bc653756151d5fadcee6f53c2f7e7c2dd73b49fa5d12abb1692ea17"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_008_Vespiquen.json",
+      "fetchedAt": "2026-11-23T22:58:50.528Z",
+      "sha256": "c32effceb45a866ce9253cbf7333f10c8758ff768294ecf924da6fda5e09cd71"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_009_Deerling.json",
+      "fetchedAt": "2026-11-23T22:58:51.410Z",
+      "sha256": "2342d6e282ead8b24ae36a6c158e4b7fc3ef9985012c5b3e05856d20c808b017"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_010_Sawsbuck.json",
+      "fetchedAt": "2026-11-23T22:58:52.655Z",
+      "sha256": "995623a5ecd30aff9523913ed930f972bc0f599118c700307e84d7f29bd2dac7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_011_Foongus.json",
+      "fetchedAt": "2026-11-23T22:58:53.925Z",
+      "sha256": "1b1177dca2281cdc473530ad841a0e72272456353fdd0bebefd342089453180d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_012_Amoonguss.json",
+      "fetchedAt": "2026-11-23T22:58:54.925Z",
+      "sha256": "84c630833aa8d23aed822fb0593804de64398c57ad1f4a1f2cae650756d4158e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_013_Genesect.json",
+      "fetchedAt": "2026-11-23T22:58:56.005Z",
+      "sha256": "fe7f508388932aca8b71d1a23090da2727f5b1d6f5cf416fcd59a7ed3bc28432"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_014_Cutiefly.json",
+      "fetchedAt": "2026-11-23T22:58:57.032Z",
+      "sha256": "d3adb8dec01d79e356bdfbbccad6fd5077262f3efc9ee47c6638a9d178ab2046"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_015_Ribombee.json",
+      "fetchedAt": "2026-11-23T22:58:57.990Z",
+      "sha256": "20f70725178121d4014bd641fe7d5cfca9819b7cd238f53f2c5b4e12192ce6c4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_016_Charmander.json",
+      "fetchedAt": "2026-11-23T22:58:58.976Z",
+      "sha256": "16f19aa054f67d6eb80097fcc581bc675359ae228abf325aff74aae90117664e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_017_Charmeleon.json",
+      "fetchedAt": "2026-11-23T22:59:00.026Z",
+      "sha256": "fc06360bf63f15b2d2743a99f3a9e7181a679ec968453c33294052b9c419da57"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_018_Charizard.json",
+      "fetchedAt": "2026-11-23T22:59:01.198Z",
+      "sha256": "cb0975b29035c01da6b141ebb65e076fecf0a0ba3aff23416e2966dd887b2b40"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_019_Volcanion.json",
+      "fetchedAt": "2026-11-23T22:59:02.047Z",
+      "sha256": "61495c249cdafcd3f2b1a985a05431d96530fc102b3bd6b6ec2bffbb6538fd91"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_020_Salandit.json",
+      "fetchedAt": "2026-11-23T22:59:03.027Z",
+      "sha256": "6c8815683d4bc8f0922e081b68bb214e0c4cc36f8b30b916eef4c0b1291ffe32"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_021_Salazzle.json",
+      "fetchedAt": "2026-11-23T22:59:04.021Z",
+      "sha256": "29aaa95987aa0f5bdd3476628844ede9bf1163b28e3d6231a8d8b19da4616f31"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_022_Scorbunny.json",
+      "fetchedAt": "2026-11-23T22:59:05.100Z",
+      "sha256": "30f8c8fbe770c06897b46f446f841c42678ddd2b3ee4b72c25b3e0c84f8773cf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_023_Raboot.json",
+      "fetchedAt": "2026-11-23T22:59:05.927Z",
+      "sha256": "f6d9f8963450a44a006136ce8d99758a7424a791f93052b86994007577752b25"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_024_Cinderace.json",
+      "fetchedAt": "2026-11-23T22:59:07.143Z",
+      "sha256": "de3a492e8bbe81b2faa9a57e94494b5ba17a3bdf10143e974bc4dc1566ae5fba"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_025_Fuecoco_ex.json",
+      "fetchedAt": "2026-11-23T22:59:08.049Z",
+      "sha256": "b49881a5f81bf0d9b7d0f236028ad127511430db826f19eb37230ddfdf47ce53"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_026_Charcadet.json",
+      "fetchedAt": "2026-11-23T22:59:09.059Z",
+      "sha256": "b0bc4a8f1583a843ce345cb752613fa5ea5361c827f8dc417fcdf3f90fbe9926"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_027_Armarouge.json",
+      "fetchedAt": "2026-11-23T22:59:10.078Z",
+      "sha256": "1dfdea409478f318bca56f4bb8ccd5511831143cd605b90e9edd4326bb462850"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_028_Ceruledge.json",
+      "fetchedAt": "2026-11-23T22:59:11.256Z",
+      "sha256": "63556da2e78e97be9754b6e882eb67500da5b067643fee90552c30eefc8631ab"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_029_Squirtle.json",
+      "fetchedAt": "2026-11-23T22:59:12.109Z",
+      "sha256": "718f0e625b4a14e67a7c057368e6b9aa464e30cf2008b0ee574cd2ec5be9581b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_030_Wartortle.json",
+      "fetchedAt": "2026-11-23T22:59:13.253Z",
+      "sha256": "3c6afd7262d6cfda92c1a4e1746b3538ab05a9c3165472143a15a9edba155fa3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_031_Blastoise.json",
+      "fetchedAt": "2026-11-23T22:59:14.270Z",
+      "sha256": "0ee3ac5881d2f1dac2e3d535feabd3b906858248ec319bf078b2882d7c98f173"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_032_Seel.json",
+      "fetchedAt": "2026-11-23T22:59:15.348Z",
+      "sha256": "b02fe7b7bead0f88aee6711343ff3d009935a09b8b7110ffcbbdf873ff08a830"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_033_Dewgong.json",
+      "fetchedAt": "2026-11-23T22:59:16.223Z",
+      "sha256": "f2762ebf599ff8de73864a39a3f80d04693a2492f6d0c9bd220b06aab6756957"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_034_Shellder.json",
+      "fetchedAt": "2026-11-23T22:59:17.363Z",
+      "sha256": "483d6e7b36d7ac09eddb5d7abb250a4e10191a60a0c765143a0102cdeee609db"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_035_Cloyster.json",
+      "fetchedAt": "2026-11-23T22:59:18.868Z",
+      "sha256": "aece6e5fbe3e481329c959ff1f86d977a2262e94a6f7d7586a5200e30688460b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_036_Jynx.json",
+      "fetchedAt": "2026-11-23T22:59:19.768Z",
+      "sha256": "8c9389e078816ea49e5ad8c1bf2422551068b6168695c7e0100cd5e1faabd168"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_037_Lapras.json",
+      "fetchedAt": "2026-11-23T22:59:20.826Z",
+      "sha256": "f2de47261efd1da49716425e7d9d0e55be7e25d57240cfd1ce0c7bbf5a32904d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_038_Palkia.json",
+      "fetchedAt": "2026-11-23T22:59:21.854Z",
+      "sha256": "54f16b07c637dbd75e08acdbfcd05d3d9cbae033c4da293904950b5332eeadc8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_039_Basculin.json",
+      "fetchedAt": "2026-11-23T22:59:22.805Z",
+      "sha256": "b4b25c8845c01e6fc8e30d14f2180504360e4e6538b3c3bfa961a058ef8c30e8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_040_Froakie.json",
+      "fetchedAt": "2026-11-23T22:59:23.705Z",
+      "sha256": "2ddbc96e214512df9630ada9258445fd9f9a544fe1d9debb5f6ec8c857e1b557"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_041_Frogadier.json",
+      "fetchedAt": "2026-11-23T22:59:24.558Z",
+      "sha256": "1315dabc8d3a1cdf82b8cab2ae2bad51469caae6da1ec82b443a9115c92ab0a8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_042_Mega_Greninja_ex.json",
+      "fetchedAt": "2026-11-23T22:59:25.771Z",
+      "sha256": "84bcb7a637262ec5402b0557c37ca49a3f6873478a262fd0a92fda3c511a9052"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_043_Pikachu_ex.json",
+      "fetchedAt": "2026-11-23T22:59:27.000Z",
+      "sha256": "cce0dc38b515550556b461269628596f1578e4877a1f56285cdf6beb606a075a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_044_Voltorb.json",
+      "fetchedAt": "2026-11-23T22:59:27.981Z",
+      "sha256": "ec77aeac440d807421e7a90fad6bfc167f3365828156b9cecc561e79d4382ca1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_045_Electrode.json",
+      "fetchedAt": "2026-11-23T22:59:29.206Z",
+      "sha256": "4435dd8decdfd72392f0fbe394ef39b1cb0616e9fc5af40705f5c6e5c721d9f3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_046_Stunfisk.json",
+      "fetchedAt": "2026-11-23T22:59:30.393Z",
+      "sha256": "5b2944f395fbc55ead1a87fc4b9e2cbb069db70062f43c1e3c2a0b362c97706c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_047_Zeraora.json",
+      "fetchedAt": "2026-11-23T22:59:31.505Z",
+      "sha256": "3c8d21a67bbd0dd9990deeb8eb69c4a7fe2ecca2e4e6cc6c3f5b7c44c13721ae"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_048_Pawmi.json",
+      "fetchedAt": "2026-11-23T22:59:32.405Z",
+      "sha256": "b2b6b66a002d1290d5842f3d380822425e5344ec924b19103f9c0f0b02ede60a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_049_Pawmo.json",
+      "fetchedAt": "2026-11-23T22:59:33.545Z",
+      "sha256": "87d47f49f0b55c6208770fa51f7821ddee5e32adab8d37b18186f8872032f789"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_050_Pawmot.json",
+      "fetchedAt": "2026-11-23T22:59:34.670Z",
+      "sha256": "b48b4941e357c37ddf1f26e239929583aaa0a95e93eeacb4dc097dde8554801a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_051_Jigglypuff.json",
+      "fetchedAt": "2026-11-23T22:59:35.580Z",
+      "sha256": "6b6c015692ed7bbf9dacc7e8a258fa0276e59c1257ea427a08f491a9f9aff7d8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_052_Wigglytuff.json",
+      "fetchedAt": "2026-11-23T22:59:36.540Z",
+      "sha256": "6c07111cd4573999cbda8a5a140c662e52f65d17aae83b684c83edd8d4c43eef"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_053_Abra.json",
+      "fetchedAt": "2026-11-23T22:59:37.482Z",
+      "sha256": "158f91ade7664295fd99ff39c886af5f25c8928743adfb4e93536f1a76b3783e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_054_Kadabra.json",
+      "fetchedAt": "2026-11-23T22:59:38.603Z",
+      "sha256": "07fbd304d37b05199c1939e08b56610294bf712576972f66817966a1e28797c8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_055_Alakazam.json",
+      "fetchedAt": "2026-11-23T22:59:39.504Z",
+      "sha256": "ae13eafb041c07369e77253abda1b2b0c5d2cae1eef8df05461d51ffc9cb8711"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_056_Mega_Mewtwo_X_ex.json",
+      "fetchedAt": "2026-11-23T22:50:24.058Z",
+      "sha256": "553facbaec8530043b6a549ce15c198b43c3d957d738ecdb7b568a5809a5a54c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_057_Mew_ex.json",
+      "fetchedAt": "2026-11-23T22:59:41.348Z",
+      "sha256": "40d9eedc2c15d82ec378a7d40445411ec5dffa5e7c0180730bb529279158effa"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_058_Marill.json",
+      "fetchedAt": "2026-11-23T22:59:42.386Z",
+      "sha256": "097f30eca251479cb2665574fe0f9d3169552520a0888191bef7ae27422999dc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_059_Azumarill.json",
+      "fetchedAt": "2026-11-23T22:59:43.187Z",
+      "sha256": "d598e3b9567d32fcf05f2dffb43683552dcaaba76d7438a0dd28261bb352304f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_060_Espeon.json",
+      "fetchedAt": "2026-11-23T22:59:44.157Z",
+      "sha256": "72e2501526036cd541623c8255af1398ae681f44827ce90c0fcc0887d8cc5f33"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_061_Wobbuffet.json",
+      "fetchedAt": "2026-11-23T22:59:45.003Z",
+      "sha256": "97136c5a099861d00549a88ffdc1179fda1f8b4db1b453c864ac8e10696f328a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_062_Deoxys.json",
+      "fetchedAt": "2026-11-23T22:59:46.105Z",
+      "sha256": "2964cdc4bd3fbfa72cd31f7fe4b148dde2280890e49459025e8490b5355f77c9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_063_Mimikyu.json",
+      "fetchedAt": "2026-11-23T22:59:47.061Z",
+      "sha256": "6569eba6a4ba14fe03ba8349e4d657c77c2901f18243dfbf8f4571d723a7ca5d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_064_Cosmog.json",
+      "fetchedAt": "2026-11-23T22:59:47.899Z",
+      "sha256": "7827f5a5a16e136a7553fa2e92043cb358ee52d63fe3866e069e5099774a5416"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_065_Cosmoem.json",
+      "fetchedAt": "2026-11-23T22:59:49.203Z",
+      "sha256": "bbc0712c9734a19da24376faa359ddfef2f02991fde5e06153fbf41d7cb02774"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_066_Lunala.json",
+      "fetchedAt": "2026-11-23T22:59:50.239Z",
+      "sha256": "225d23658384441e001bdd1276f0925b00023275ec6029d46916bb9467f481cd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_067_Diglett.json",
+      "fetchedAt": "2026-11-23T22:59:51.134Z",
+      "sha256": "ff95634fa3876395af8a3de4db4e2d26ad4f8cd6f7b6dbd747ec204954f6fe7d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_068_Dugtrio.json",
+      "fetchedAt": "2026-11-23T22:59:52.103Z",
+      "sha256": "e997ca9cec4d148fd5fa7c0ab71afc036d060799c561d7b59c11685b33a91ed5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_069_Rhyhorn.json",
+      "fetchedAt": "2026-11-23T22:59:53.330Z",
+      "sha256": "34dbc41ec11ee6431256d7e17c67412f2c952f62726ab0c5821d46ddc4d185a5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_070_Rhydon.json",
+      "fetchedAt": "2026-11-23T22:59:54.234Z",
+      "sha256": "1781fe4cae530c571ace00d345ec6dcda38aa4663c59d1d19f79647336357d42"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_071_Rhyperior.json",
+      "fetchedAt": "2026-11-23T22:59:55.275Z",
+      "sha256": "0676d743d950b5c2539ebc9bf65b3abe93e5a554c7b714272e21df05743ea81a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_072_Sudowoodo.json",
+      "fetchedAt": "2026-11-23T22:59:56.203Z",
+      "sha256": "cb7493f6e619dc3a347562e0a14277a9bce2f8fc0a89cb1fc06344c4521c1aac"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_073_Wooper_Paldea.json",
+      "fetchedAt": "2026-11-23T22:59:57.274Z",
+      "sha256": "3f1eecdc6bbeefe6cf92306b51340b6ada850d7a75140a9f20cb74e579b69024"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_074_Clodsire_Paldea.json",
+      "fetchedAt": "2026-11-23T22:59:58.251Z",
+      "sha256": "a3a7a60d2978a82efd324dfb73267b0c11a3472379654a599a67b2ecfe248441"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_075_Larvitar.json",
+      "fetchedAt": "2026-11-23T22:59:59.142Z",
+      "sha256": "fd7522df93107fd69b259b04ea23a7a2fc4b360ea01a1aef7d5a84c1980b471f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_076_Pupitar.json",
+      "fetchedAt": "2026-11-23T23:00:00.186Z",
+      "sha256": "4caa1fb98e3abb9413fb5240b5364c85109d294d50a95abcf9e39ed2caf602d6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_077_Barboach.json",
+      "fetchedAt": "2026-11-23T23:00:01.144Z",
+      "sha256": "f18844e342c12d5e4bfdf767093def2ce97c72fc333d17cb8e6ba15a9d8b67e6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_078_Whiscash.json",
+      "fetchedAt": "2026-11-23T23:00:02.132Z",
+      "sha256": "68219d443d527dcce93bf2c6c9e9108991d0be4f86e0d0d2e6ac85be5e3ddabb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_079_Rockruff.json",
+      "fetchedAt": "2026-11-23T23:00:03.081Z",
+      "sha256": "e376079923064e96211a30e5e868d1fea81568d0c7573d563a6b47b1d34bb95a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_080_Lycanroc_ex.json",
+      "fetchedAt": "2026-11-23T23:00:04.112Z",
+      "sha256": "782b37dc1db67e5b215e89cd842504b513649db7370a273b8dc399384add443c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_081_Gastly.json",
+      "fetchedAt": "2026-11-23T23:00:05.099Z",
+      "sha256": "550ee4b501ab81aab33d63da2adf63333cb808cf69d3daf3899ec1ff332ed510"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_082_Haunter.json",
+      "fetchedAt": "2026-11-23T23:00:06.159Z",
+      "sha256": "f09133b59373ef2a63e6409ed85334a018615d14f8963504321d2dc3c09adb62"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_083_Gengar.json",
+      "fetchedAt": "2026-11-23T23:00:07.069Z",
+      "sha256": "266d72af068e2ccc3c51c4e94f0f74429c13811bfd40232455029f49636a3140"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_084_Umbreon.json",
+      "fetchedAt": "2026-11-23T23:00:08.138Z",
+      "sha256": "db3748bc5679e377e37d183150dc888ef05c61066a0eed38cfae3e61b5cde5bd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_085_Mega_Tyranitar_ex.json",
+      "fetchedAt": "2026-11-23T23:00:09.024Z",
+      "sha256": "b00990b934b58b325e14cb0206f116ffb8042ec0aea625bc75c71a60cf99c648"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_086_Seviper.json",
+      "fetchedAt": "2026-11-23T23:00:10.162Z",
+      "sha256": "9e3f4ed8a84d6c05c8ecb7856c932c72c92ebe435307e7555b6af0fc3d10455a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_087_Zorua.json",
+      "fetchedAt": "2026-11-23T23:00:11.057Z",
+      "sha256": "650a55a0409eabdfc9fa4b8d3d898ec2915256c7db60a45c37c23f06d2f19a40"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_088_Zoroark.json",
+      "fetchedAt": "2026-11-23T23:00:12.189Z",
+      "sha256": "3d3ded459f7310a20ea0fd8fcb73e34017ca08ceee377666154e258edabb9191"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_089_Nickit.json",
+      "fetchedAt": "2026-11-23T23:00:13.164Z",
+      "sha256": "2ca47412a37002f0bfca37e3a0f04aa30f5bbc52fa9167fb7c7b53acd9f451b4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_090_Thievul.json",
+      "fetchedAt": "2026-11-23T23:00:14.100Z",
+      "sha256": "914fdff8bfdf5a9fe727c5dca0c2466c10590dfb4ce803b218b1c8ff71a56826"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_091_Mega_Skarmory_ex.json",
+      "fetchedAt": "2026-11-23T23:00:14.985Z",
+      "sha256": "6e720b91ece8f99904116d35632867e46d567875fbc30f049b70b185c343e255"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_092_Dialga.json",
+      "fetchedAt": "2026-11-23T23:00:15.837Z",
+      "sha256": "d3b22805728b226ed94efa3496ecc1e65d036323b6782f17703b242db0e38051"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_093_Ferroseed.json",
+      "fetchedAt": "2026-11-23T23:00:16.780Z",
+      "sha256": "6dbf89c0418ad82bd7dcb19cdf6e1e27bb0946ed55323e4d87eb838c5607fce4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_094_Ferrothorn.json",
+      "fetchedAt": "2026-11-23T23:00:17.905Z",
+      "sha256": "371bf92eba929e049032a73510aabcb11f4834ac7a41365fb00d111e6a250e6f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_095_Solgaleo.json",
+      "fetchedAt": "2026-11-23T23:00:18.792Z",
+      "sha256": "9fde2b5e76b7001753ffe922571fe92b9bf1cb5ec85eededb0bfa143e29b192b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_096_Meltan.json",
+      "fetchedAt": "2026-11-23T23:00:19.848Z",
+      "sha256": "e881a0533db31b30807a77bbc4fd0e20c020904a57f26d26eddec51449489e4c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_097_Melmetal.json",
+      "fetchedAt": "2026-11-23T23:00:20.967Z",
+      "sha256": "a2da77b090b991472680ef1c2d0576585e8ea9a824264f29ed2f449c8138b4da"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_098_Dratini.json",
+      "fetchedAt": "2026-11-23T23:00:22.012Z",
+      "sha256": "8b2720738aab8294267597d0d89394bf372190b2ba7b1827217a3eb1329f9a8f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_099_Dragonair.json",
+      "fetchedAt": "2026-11-23T23:00:22.899Z",
+      "sha256": "565664556c8bdec686bfd96e46740e86f69a125260190f46e3d00aa04b2e770b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_100_Mega_Dragonite_ex.json",
+      "fetchedAt": "2026-11-23T23:00:24.060Z",
+      "sha256": "ce220143a3717ec11a35bb96d026ed1408489418e848d652e2ba6b42b32ccb58"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_101_Giratina_ex.json",
+      "fetchedAt": "2026-11-23T23:00:25.154Z",
+      "sha256": "74b3e09b1413b0da41b0d9e766324cede211a0b8a498a4549514dffc37629e87"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_102_Pidgey.json",
+      "fetchedAt": "2026-11-23T23:00:26.377Z",
+      "sha256": "61dba86cd269e6568fc9bdbb99915e6b47d46e9c8842b753c3b296b82badd692"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_103_Pidgeotto.json",
+      "fetchedAt": "2026-11-23T23:00:27.367Z",
+      "sha256": "b6d2c47aa10ac9c1490e933b767148e384b3e7203e7879590bb199e059e60f81"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_104_Pidgeot.json",
+      "fetchedAt": "2026-11-23T23:00:28.321Z",
+      "sha256": "f6a739a1f09980a638a828a5aa6917ee80449855dd723816f586e2aa2e3442c1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_105_Spearow.json",
+      "fetchedAt": "2026-11-23T23:00:29.247Z",
+      "sha256": "9f586b6531620ff3a0c8b76c31d56ec71699169bcd560eb527007d4256f98884"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_106_Fearow.json",
+      "fetchedAt": "2026-11-23T23:00:30.538Z",
+      "sha256": "e4e866a4c2de0c477e4bd78aeeb565a6e70ddc75b67f11e1268e564fe4469b9b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_107_Eevee.json",
+      "fetchedAt": "2026-11-23T23:00:31.608Z",
+      "sha256": "00d053dbf3dc9329ee20df9d10c6ed24a7938f488ce378d005a109b1c79e25a1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_108_Porygon.json",
+      "fetchedAt": "2026-11-23T23:00:32.567Z",
+      "sha256": "ce6cb10a743ffd6f0db2fd1e591befd900568a6d720adafd041140dd83c23756"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_109_Porygon2.json",
+      "fetchedAt": "2026-11-23T23:00:33.778Z",
+      "sha256": "0f506eb16cbef7b93faa73da75baecb31d796220a63760fbd58ce12ecf9e23f8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_110_Porygon_Z.json",
+      "fetchedAt": "2026-11-23T23:00:34.862Z",
+      "sha256": "612d83321c1cbb5245371cef14d8af4d565a277915150a27aad32fae0161697d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_111_Snorlax.json",
+      "fetchedAt": "2026-11-23T23:00:35.722Z",
+      "sha256": "ca8dec2ac7f6105c9241d8515f00adb7762395e2b3a56e17ce3ad3aecca0d654"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_112_Zangoose.json",
+      "fetchedAt": "2026-11-23T23:00:36.756Z",
+      "sha256": "16828ca704968fc51f892c33619d2b7d89dd27c5d64bda8b67b8994ae3d010e2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_113_Bidoof.json",
+      "fetchedAt": "2026-11-23T23:00:37.850Z",
+      "sha256": "4809d1c52cd807cff338d335d779e247b893bbf5850382596cefc01c621fac13"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_114_Bibarel.json",
+      "fetchedAt": "2026-11-23T23:00:38.963Z",
+      "sha256": "677743ddbb8236ece4efd8e4ad97386bc156bd3374f61d273745cdb6d556d51e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_115_Buneary.json",
+      "fetchedAt": "2026-11-23T23:00:40.039Z",
+      "sha256": "443b228263604dad267135a53b9643be28945d954d122b55726fc06aef6df784"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_116_Lopunny.json",
+      "fetchedAt": "2026-11-23T23:00:40.920Z",
+      "sha256": "5be55bd6c32107a4ce247514247d92d3e69b02b5ed486afd6bab77bd97040204"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_117_Stufful.json",
+      "fetchedAt": "2026-11-23T23:00:41.870Z",
+      "sha256": "d1c09ee1714510e8046d3d061efcea6222cf0c153a4e22e2aecac46baca32cbd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_118_Bewear_ex.json",
+      "fetchedAt": "2026-11-23T23:00:42.883Z",
+      "sha256": "da79cbd63afaa5197b7188cd964513d0ca5d854cac55d940550d03ba4eee6fed"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_119_Sweet_Honey.json",
+      "fetchedAt": "2026-11-23T22:50:24.370Z",
+      "sha256": "51fedd12f917579c927ca89ea7570563587d8fc4ae61e9051f15f08b5a6499cb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_120_Super_Potion.json",
+      "fetchedAt": "2026-11-23T23:00:44.863Z",
+      "sha256": "6fe0a1df844941e55977a418bec2692be65c28ef502692b9f40a5127fc3b1231"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_121_Max_Repel.json",
+      "fetchedAt": "2026-11-23T23:00:45.789Z",
+      "sha256": "f49208ee0f057b212700db93035fb4d7e8f67a5e0022e21635b95883821236b3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_122_Full_Heal.json",
+      "fetchedAt": "2026-11-23T23:00:46.584Z",
+      "sha256": "a671029fa76e2b5249010c5487c63513e059ae5eb705e0402ca508f0ea29e0d0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_123_Eviolite.json",
+      "fetchedAt": "2026-11-23T23:00:47.652Z",
+      "sha256": "c615bea53e4978002b142e8edcc92bdbe5c41583895bd6e82f6683ed940d2c59"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_124_Light_Ball.json",
+      "fetchedAt": "2026-11-23T23:00:48.490Z",
+      "sha256": "e8155b737c161c48ed031e938997169592ee4fbd7385d49ac17c30f75376e56f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_125_Lorelei.json",
+      "fetchedAt": "2026-11-23T23:00:49.637Z",
+      "sha256": "14e5b5a43c234d57c31e0c6da96b9450a1eebb04903eedc1d83779093a32e8af"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_126_Blues_Provocation.json",
+      "fetchedAt": "2026-11-23T23:00:50.649Z",
+      "sha256": "92029ee369d5d905baa89e6ee36b618275ba6e0773cba7fc5975e6fa2faaa893"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_127_Serenas_Choice.json",
+      "fetchedAt": "2026-11-23T23:00:51.704Z",
+      "sha256": "5bf4ee1b4d45af00d2e5ab5076bfd94eda2b2d152c688b8ca36aca7b75561af3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_128_Rika.json",
+      "fetchedAt": "2026-11-23T23:00:52.641Z",
+      "sha256": "64c9ca50b6d41ff4dace1209b0f1a19e092ccaef9461e3eaa0f3c5dd56419b1f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_129_Poke_Mart_Guy.json",
+      "fetchedAt": "2026-11-23T23:00:53.570Z",
+      "sha256": "4ad8403845fc496c3285090ba9f33faf1942b2f3e5402ec354b3f2261e20824a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_130_Rising_Star.json",
+      "fetchedAt": "2026-11-23T23:00:54.479Z",
+      "sha256": "6d087c4d778d093ac7216e1d904ec3667793dd3cb4d44de81d4becec58ad3409"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/C1_131_Abandoned_Station.json",
+      "fetchedAt": "2026-11-23T22:50:24.683Z",
+      "sha256": "9b2ba57c28e05d5a4c537c654c7d3e3ac82c6d7eb13589d147279acafb7db6b5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/en_US/catalog.json",
+      "fetchedAt": "2026-11-23T22:50:23.009Z",
+      "sha256": "463092e346838a54ceaf69614deade77e475a128aa02809c46d50025a13fda99"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_001_Bulbasaur.json",
+      "fetchedAt": "2026-11-23T22:58:43.575Z",
+      "sha256": "f2dc0b837d22f0ba0a2d37a596e65dc5d4deed0dfacaf2686caaa125e3f9484a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_002_Ivysaur.json",
+      "fetchedAt": "2026-11-23T22:58:44.753Z",
+      "sha256": "b7bf8d5c1bb9b869bf35bcf414b0093a2c6fe871e46fbf96f051e0b3a25a4764"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_003_Venusaur.json",
+      "fetchedAt": "2026-11-23T22:58:45.394Z",
+      "sha256": "ca3b20f3f0a65865c05e4b39441d9f2c37bda8ed3f99ed27e89b60fe54bcd003"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_004_Exeggcute.json",
+      "fetchedAt": "2026-11-23T22:58:46.628Z",
+      "sha256": "4a425ae6cfeffe86a1bc5372e59d44ead49e00e40859bea582e94efbc08402a5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_005_Exeggutor_ex_Alora.json",
+      "fetchedAt": "2026-11-23T22:58:47.644Z",
+      "sha256": "57c7486bf2ea531f586df961ff598dc3336d8a2a7667e4d6be73a1f8840d0ec7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_006_Pinsir.json",
+      "fetchedAt": "2026-11-23T22:58:48.462Z",
+      "sha256": "a935d80488ac62a4fbb51d79f3f417247d705c4f254e0046d9695993043c7ce0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_007_Combee.json",
+      "fetchedAt": "2026-11-23T22:58:49.575Z",
+      "sha256": "dae66bbec4cb6cfbd8a96ce846cdffd278c4c356fc8045005028fd551207dacd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_008_Vespiquen.json",
+      "fetchedAt": "2026-11-23T22:58:50.875Z",
+      "sha256": "9de3fb062ba7f8e8909877e16e983e6d3854d4960e194efc2017a161909d9d0c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_009_Deerling.json",
+      "fetchedAt": "2026-11-23T22:58:51.823Z",
+      "sha256": "000b2f2d6aea6b32841ee2526ff376ab355a18463c7fce5957cd6ab5837c82e7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_010_Sawsbuck.json",
+      "fetchedAt": "2026-11-23T22:58:53.161Z",
+      "sha256": "6096d63191de5594dbc624ac1f52448e0f72006ce33798cbfe5c0951b31867c7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_011_Foongus.json",
+      "fetchedAt": "2026-11-23T22:58:54.322Z",
+      "sha256": "0ccbab694448908021442e1193754152893905b7397aba9a892dc39b075d6079"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_012_Amoonguss.json",
+      "fetchedAt": "2026-11-23T22:58:55.359Z",
+      "sha256": "a0d90a36ee892bf2f06ac0295f0e0ccfae88642801210dc3465041d765330456"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_013_Genesect.json",
+      "fetchedAt": "2026-11-23T22:58:56.388Z",
+      "sha256": "1270ccd506155de853e46745c4683dce5b5eee1843c8c4ed19ea3840e458517e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_014_Cutiefly.json",
+      "fetchedAt": "2026-11-23T22:58:57.518Z",
+      "sha256": "378023c7bbc0e24a1f1e104d309f390bfeac5e7bd7034aaf0e7507562f950caa"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_015_Ribombee.json",
+      "fetchedAt": "2026-11-23T22:58:58.477Z",
+      "sha256": "4798fe873ee366a3aaf1ef4f095eaa4cda97df8bc638e780533087fc18243205"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_016_Charmander.json",
+      "fetchedAt": "2026-11-23T22:58:59.419Z",
+      "sha256": "70b53b583d87261c027c5a071320cf59dcb8ea38f7e8b7ff8c5ecad9b190be9d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_017_Charmeleon.json",
+      "fetchedAt": "2026-11-23T22:59:00.449Z",
+      "sha256": "d33fe1065dd1905294218dcf689c96fc8a4ab236d70c3d4e11eac613d8e4e027"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_018_Charizard.json",
+      "fetchedAt": "2026-11-23T22:59:01.408Z",
+      "sha256": "3f6b3017fa58751eb912af0aed226d06cf2ffdee5d34345ff46cc2caca4f8610"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_019_Volcanion.json",
+      "fetchedAt": "2026-11-23T22:59:02.489Z",
+      "sha256": "83545c1a30409d7ac0c3cae920b0f97d28e0cfc8e16243463e3ffd2c8252cce8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_020_Salandit.json",
+      "fetchedAt": "2026-11-23T22:59:03.370Z",
+      "sha256": "7d5a13bc3d423ed8744eeea2b5ad90771dd8be8141843d60eb075011f3a0139b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_021_Salazzle.json",
+      "fetchedAt": "2026-11-23T22:59:04.353Z",
+      "sha256": "3f5ffa158f3366c8b1e14dff7c4577d16ea60b7770a172829376b19abb3721cd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_022_Scorbunny.json",
+      "fetchedAt": "2026-11-23T22:59:05.451Z",
+      "sha256": "02190297cd3d1f9782944fa11acab35ae996cc8b585b803f75cfc0b602c5cb51"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_023_Raboot.json",
+      "fetchedAt": "2026-11-23T22:59:06.316Z",
+      "sha256": "dabb6925b3883a28d8f9bd98bab7a019a40d4e717e8b0590d3ae5bcafe5ce0c8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_024_Cinderace.json",
+      "fetchedAt": "2026-11-23T22:59:07.484Z",
+      "sha256": "31c03aa32222e5ca4165176e10227e69c3961f19be10b7ec92d32b27bf73c808"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_025_Fuecoco_ex.json",
+      "fetchedAt": "2026-11-23T22:59:08.430Z",
+      "sha256": "d2af8de00dd74f118024b5a3e900ee3b902f33e0936fa1f6745f2c90901a0102"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_026_Charcadet.json",
+      "fetchedAt": "2026-11-23T22:59:09.302Z",
+      "sha256": "5576d02fef5de7a4d3fbbda20dbb2c0f758058736782dd4ddb56f0c9e9b65fa9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_027_Armarouge.json",
+      "fetchedAt": "2026-11-23T22:59:10.299Z",
+      "sha256": "4063f8eeba0ccb6ba1417797e1174365b9fa41eab4bce9f2471e4dfba6dab694"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_028_Ceruledge.json",
+      "fetchedAt": "2026-11-23T22:59:11.535Z",
+      "sha256": "bb232bd9d86686ffbe88d979de6abe4cbfb27a5b1d833ea96f3d41baa0a5c746"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_029_Squirtle.json",
+      "fetchedAt": "2026-11-23T22:59:12.597Z",
+      "sha256": "acb5deb63e96cc166e6a26010c4a3f3bb9e32fe7629320dd2f4eb5267873c126"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_030_Wartortle.json",
+      "fetchedAt": "2026-11-23T22:59:13.598Z",
+      "sha256": "5705e07ca05a31d27388a892b19fb26757f6c057e512fc00f62383f281e8acca"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_031_Blastoise.json",
+      "fetchedAt": "2026-11-23T22:59:14.708Z",
+      "sha256": "7dd567bb68b8e919e21a563cddc7f2d2dd822456be559d07ca6da4b0d795e03d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_032_Seel.json",
+      "fetchedAt": "2026-11-23T22:59:15.728Z",
+      "sha256": "63407b2552a4e68851a4a3adaa1d38f40549be802a63f493f1ae4447484233c5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_033_Dewgong.json",
+      "fetchedAt": "2026-11-23T22:59:16.705Z",
+      "sha256": "a78e4115d256054c652b1e1a23b2c2f6c2c97c1110956962e34cdbbceb1b0598"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_034_Shellder.json",
+      "fetchedAt": "2026-11-23T22:59:17.971Z",
+      "sha256": "b7ddcba166c1f98abc17763dcd0643b3e9f6b3b42443b3025d9e4c357f903c3c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_035_Cloyster.json",
+      "fetchedAt": "2026-11-23T22:59:19.179Z",
+      "sha256": "540e519c2f3a080a67919db8896eefbfcc19be3c6b523803976cbc766ed18b76"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_036_Jynx.json",
+      "fetchedAt": "2026-11-23T22:59:20.105Z",
+      "sha256": "c32c1b81ca48e3daf889a611b0b7a5684b69f8a617bf83b422cd1f2f3787deaf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_037_Lapras.json",
+      "fetchedAt": "2026-11-23T22:59:21.253Z",
+      "sha256": "b50f33b41ce8d86015cb19f5fb2a0b6f33f324e86d36589978392e791f3c3e23"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_038_Palkia.json",
+      "fetchedAt": "2026-11-23T22:59:22.228Z",
+      "sha256": "a8a91cec11ea9e5cd0abb701977e86d8fa6820c1ab2dee3dd88025c97668699c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_039_Basculin.json",
+      "fetchedAt": "2026-11-23T22:59:23.139Z",
+      "sha256": "55c6cd3224837946f266f08dbcaa8d4880309e7eaef15da87538ff452e5cc265"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_040_Froakie.json",
+      "fetchedAt": "2026-11-23T22:59:23.982Z",
+      "sha256": "2fe3870a37411b860df1ae000243558f4132813ae99c8c6ac66dde88e53f0c2b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_041_Frogadier.json",
+      "fetchedAt": "2026-11-23T22:59:24.876Z",
+      "sha256": "27127357930ebdce94bb1f4dc1684db0d7cc01cd11aee89081bda56f8978b15f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_042_Mega_Greninja_ex.json",
+      "fetchedAt": "2026-11-23T22:59:26.135Z",
+      "sha256": "1670c262d7bb000f105601b3723c1253fac627e99bfaf4b8975a233ea085ba80"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_043_Pikachu_ex.json",
+      "fetchedAt": "2026-11-23T22:59:27.353Z",
+      "sha256": "96c20ef4d795a87aa92656338cf1b57d362faf182482bf23bc68719b64332587"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_044_Voltorb.json",
+      "fetchedAt": "2026-11-23T22:59:28.282Z",
+      "sha256": "e13a2d4376b9d640ba1c3decdfed9b642015cd4e68d1bbfa174a7778f4bf9782"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_045_Electrode.json",
+      "fetchedAt": "2026-11-23T22:59:29.521Z",
+      "sha256": "d8626ac31ff91c9abda11927be5564cb3b319aa8594864e7f4ab66c2265d5ddf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_046_Stunfisk.json",
+      "fetchedAt": "2026-11-23T22:59:30.796Z",
+      "sha256": "e7d3d62d9ea1c3d5dbbca38a00ec915f44f70ca842a0a35ee801a516632bc409"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_047_Zeraora.json",
+      "fetchedAt": "2026-11-23T22:59:31.673Z",
+      "sha256": "3e50b97b3b96115a7ba30e2c0e97c042e1f01b50cb2598bdbe3f4309946bde37"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_048_Pawmi.json",
+      "fetchedAt": "2026-11-23T22:59:32.916Z",
+      "sha256": "0bacc1f14713ac0d43fd484db9ee1254b9446c1a0562fd69483f4c0b1a3cc772"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_049_Pawmo.json",
+      "fetchedAt": "2026-11-23T22:59:34.039Z",
+      "sha256": "800f916bc8efe474549c3bd3edbc6c046259d74eb72fc9dd6684106391b58473"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_050_Pawmot.json",
+      "fetchedAt": "2026-11-23T22:59:34.952Z",
+      "sha256": "e01730e7cc3b99e6cce1989df719acc2556959bdb34f530e06056482e5763c4f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_051_Jigglypuff.json",
+      "fetchedAt": "2026-11-23T22:59:35.941Z",
+      "sha256": "38f60138a5f55b56c335d7be093550763b6381c940a685b2d33ad8580f742f25"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_052_Wigglytuff.json",
+      "fetchedAt": "2026-11-23T22:59:36.893Z",
+      "sha256": "8f2f06aada843266026d12246bab7eebf8048012007ed0b66fcb52df416d02e2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_053_Abra.json",
+      "fetchedAt": "2026-11-23T22:59:37.855Z",
+      "sha256": "a71f4fdb00bbd16d481c305daec9f162b62b951a0a6c56526b28f7f556451888"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_054_Kadabra.json",
+      "fetchedAt": "2026-11-23T22:59:38.897Z",
+      "sha256": "2c055970674b552dfd2109e2f6004a8f0b32d7b26814cdad36dbbde4ff144313"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_055_Alakazam.json",
+      "fetchedAt": "2026-11-23T22:59:39.747Z",
+      "sha256": "8ce00d8617345a461d5a1c10548631123ffd59d6544b5fe869ad74c346e9c5ee"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_056_Mega_Mewtwo_X_ex.json",
+      "fetchedAt": "2026-11-23T22:59:40.473Z",
+      "sha256": "87e8bb805a557821f2815b4fbc343e6e542dd83826310ce00d87b6f1687a11bb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_057_Mew_ex.json",
+      "fetchedAt": "2026-11-23T22:59:41.660Z",
+      "sha256": "5f9f17d83ad28c6e90ca2cabee69d4c23d36770bfeed41d50f6931f25e4b0288"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_058_Marill.json",
+      "fetchedAt": "2026-11-23T22:59:42.579Z",
+      "sha256": "da48ffad2c8e2e4dfd6dae1307fec318bd81c1b6054d3f3b8c46a5d0befc0bb7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_059_Azumarill.json",
+      "fetchedAt": "2026-11-23T22:59:43.440Z",
+      "sha256": "708883e21b255178fb2a36174ea4d8601794f87cb1876bf974d12b4b7c81cdea"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_060_Espeon.json",
+      "fetchedAt": "2026-11-23T22:59:44.499Z",
+      "sha256": "b5b08484d26e1f64551ceeede6d27c18ee9b946007b9b4e744ce5dcb3611eec9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_061_Wobbuffet.json",
+      "fetchedAt": "2026-11-23T22:59:45.368Z",
+      "sha256": "da3c69ed4fbbd6c3703d1e68b6588e7377938a3948a8377fcaba2fb062c89e12"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_062_Deoxys.json",
+      "fetchedAt": "2026-11-23T22:59:46.387Z",
+      "sha256": "df8a82328c023e1bb6b22dbf5858a7ac19ebae8dc834db8ed89c58035d075fb6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_063_Mimikyu.json",
+      "fetchedAt": "2026-11-23T22:59:47.251Z",
+      "sha256": "e46762ea41c21d759b64eef6fd5422847ecf2cbe5475c5df23d6dec198c18b86"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_064_Cosmog.json",
+      "fetchedAt": "2026-11-23T22:59:48.235Z",
+      "sha256": "4b4258ffca02c2becb725b3ff960919f3dd490e5c2303a3ee5779bc30d090f58"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_065_Cosmoem.json",
+      "fetchedAt": "2026-11-23T22:59:49.498Z",
+      "sha256": "7621be735a8b3c1c7a1a81d243a9088c39f4ed85fabe869e84d7e94c081da9bc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_066_Lunala.json",
+      "fetchedAt": "2026-11-23T22:59:50.414Z",
+      "sha256": "e909b3c746dbae7a6ae31723be32f56ce2c5b2672635f114b70ff921f33755f5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_067_Diglett.json",
+      "fetchedAt": "2026-11-23T22:59:51.480Z",
+      "sha256": "ed3ebf86d69493e88432e4c9fe553bc0e96241d7acc8a18ac7f7377040ea0779"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_068_Dugtrio.json",
+      "fetchedAt": "2026-11-23T22:59:52.570Z",
+      "sha256": "6eb529020cfcd5681686679ccf12585418de7fccc899046cabe4490f9c9251b2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_069_Rhyhorn.json",
+      "fetchedAt": "2026-11-23T22:59:53.508Z",
+      "sha256": "7feac2570ad1bd7d7d756b286d0fa72550d97773db65f1a3143a72bf07c59464"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_070_Rhydon.json",
+      "fetchedAt": "2026-11-23T22:59:54.487Z",
+      "sha256": "74a708b60c4634b5f08b08a97aff3c5066ff78793b9f7d6e610ed717e619ed72"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_071_Rhyperior.json",
+      "fetchedAt": "2026-11-23T22:59:55.673Z",
+      "sha256": "59d720401a6f9b1e69fa48cb18c7328ba98e82b4210ba94eefc512eaf3f59d81"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_072_Sudowoodo.json",
+      "fetchedAt": "2026-11-23T22:59:56.589Z",
+      "sha256": "8c96ddf3ab663b059a91cf2d2f3a3b5ed63962980f8406081bfb38dce5553327"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_073_Wooper_Paldea.json",
+      "fetchedAt": "2026-11-23T22:59:57.560Z",
+      "sha256": "842d707bd317a29564d1365b6163bc27724f9f99efd2ee67f2db9601ca074af6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_074_Clodsire_Paldea.json",
+      "fetchedAt": "2026-11-23T22:59:58.579Z",
+      "sha256": "eb651e221a94eed701caa58d09e51693da166671772545f9f8d09cc1ca8ac053"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_075_Larvitar.json",
+      "fetchedAt": "2026-11-23T22:59:59.538Z",
+      "sha256": "a22bb154be8028b0a22b72a09d29d72f8ad775f03681d32f94ff69630cc341ff"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_076_Pupitar.json",
+      "fetchedAt": "2026-11-23T23:00:00.557Z",
+      "sha256": "6b18a488ae17c2a6d858fd1fa755029dc87355c6e6397c1ea800faf626a6e3cc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_077_Barboach.json",
+      "fetchedAt": "2026-11-23T23:00:01.498Z",
+      "sha256": "4abf6ba80bf5d9ec0fa22dca23513aab2b5e1437c98d0e86cea931ba21823fb6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_078_Whiscash.json",
+      "fetchedAt": "2026-11-23T23:00:02.342Z",
+      "sha256": "b11c50585b1e24ef2222c5d86da6b88cc03a53e1582c05f200f7eac412a50671"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_079_Rockruff.json",
+      "fetchedAt": "2026-11-23T23:00:03.255Z",
+      "sha256": "04f912bbfa9a7f7d7ba5ca9bb6b07127445c05cedad317133b55d6dc20e06bb6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_080_Lycanroc_ex.json",
+      "fetchedAt": "2026-11-23T23:00:04.548Z",
+      "sha256": "afdb97476bb70a41e5e0fa16d2de91969f516d91ead8604ea5eb0886fded8dde"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_081_Gastly.json",
+      "fetchedAt": "2026-11-23T23:00:05.313Z",
+      "sha256": "f348229f3e57b98236fdc55756b4d72ee64e5857fcef4666fc1e876f189a933d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_082_Haunter.json",
+      "fetchedAt": "2026-11-23T23:00:06.482Z",
+      "sha256": "3fe49990d48c654696933739071ee9bb1a9dbc03948ec2344ee00d4ca42563e2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_083_Gengar.json",
+      "fetchedAt": "2026-11-23T23:00:07.397Z",
+      "sha256": "6148db33da0972a94607a46f59de10fb474cca47800d06765c12cc15b153a3f2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_084_Umbreon.json",
+      "fetchedAt": "2026-11-23T23:00:08.253Z",
+      "sha256": "90029eb2f7571edabedf4064290a2c7911b2d1648aff7b79bbb32f15574ff4b8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_085_Mega_Tyranitar_ex.json",
+      "fetchedAt": "2026-11-23T23:00:09.524Z",
+      "sha256": "4774686506cd5d799cf2990778a46bed4d0705c0b27266ccf5107204b2e497a6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_086_Seviper.json",
+      "fetchedAt": "2026-11-23T23:00:10.305Z",
+      "sha256": "7cdad859d099668fade7b0dc08dac4e561b210894d781ba0117667fa3a233b38"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_087_Zorua.json",
+      "fetchedAt": "2026-11-23T23:00:11.274Z",
+      "sha256": "f43e0793600d2e2eb9c54eceb9a56f02a47fababaf8301f489166eddf00acad0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_088_Zoroark.json",
+      "fetchedAt": "2026-11-23T23:00:12.509Z",
+      "sha256": "3fa7a55524e2b824338ff7e9b008093366debf6efaa8fcfc2fbd581b8bfc7dd5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_089_Nickit.json",
+      "fetchedAt": "2026-11-23T23:00:13.318Z",
+      "sha256": "33e34ba291e7e2565617f4c702e40d4671b648ba73e111b6b2717a60d12485f5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_090_Thievul.json",
+      "fetchedAt": "2026-11-23T23:00:14.353Z",
+      "sha256": "25f05b1b828203c5f0cf70482c3a025f68481bc0fbe1915dc922eb89ff401415"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_091_Mega_Skarmory_ex.json",
+      "fetchedAt": "2026-11-23T23:00:15.330Z",
+      "sha256": "081afcff46be5b3e0044a3f788686364dff44ef4a26776c358b8c99b34e8b663"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_092_Dialga.json",
+      "fetchedAt": "2026-11-23T23:00:16.227Z",
+      "sha256": "4a13c2717f01b69aaef3eb6fa30de3c44319c7616ce88bd9cb135729b0591c0a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_093_Ferroseed.json",
+      "fetchedAt": "2026-11-23T23:00:17.198Z",
+      "sha256": "a9a55b6453ce5e80234ed692727c1c024fa60562a9449c11b011ff5d77762347"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_094_Ferrothorn.json",
+      "fetchedAt": "2026-11-23T23:00:18.229Z",
+      "sha256": "8a8d14d453824302773726af270ad5893a789f6a1b7984583778b1c58273b46d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_095_Solgaleo.json",
+      "fetchedAt": "2026-11-23T23:00:19.069Z",
+      "sha256": "819607a2c18366a70213234db03f905e79ed67af97b1096de710d9e314ea156b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_096_Meltan.json",
+      "fetchedAt": "2026-11-23T23:00:20.245Z",
+      "sha256": "6598348102325656a3326660254b223d849035d029836b66454273b69bb7a590"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_097_Melmetal.json",
+      "fetchedAt": "2026-11-23T23:00:21.113Z",
+      "sha256": "7fc67c7f7397afa85b03f914555fdde40db14a3e3f044b719ab8c8798cdb3eef"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_098_Dratini.json",
+      "fetchedAt": "2026-11-23T23:00:22.167Z",
+      "sha256": "ed76afde2162cef8abf0b2c889047464b2116dfa9319346328f021021183759b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_099_Dragonair.json",
+      "fetchedAt": "2026-11-23T23:00:23.333Z",
+      "sha256": "c5854954bdf5547fba258caf9bf4c8b5fc63581bbbc8edad48a3f0f0433d28db"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_100_Mega_Dragonite_ex.json",
+      "fetchedAt": "2026-11-23T23:00:24.453Z",
+      "sha256": "a50e225af47f6857812bb8b44e500cc90f3200899a1e58acb4bf4d30053160de"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_101_Giratina_ex.json",
+      "fetchedAt": "2026-11-23T23:00:25.358Z",
+      "sha256": "d156b96a30bf0aa78fe51ec2754f9070d0420a9f395ec5d9bb55f0ba95042931"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_102_Pidgey.json",
+      "fetchedAt": "2026-11-23T23:00:26.734Z",
+      "sha256": "ab2946db414e4ce6ba9846404b1f5f05f2369bbe3e8985f95d7c55f88ae14efd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_103_Pidgeotto.json",
+      "fetchedAt": "2026-11-23T23:00:27.603Z",
+      "sha256": "a69c9438abe64bee71858ebe12bb71b14900deac2afc29dbf216365ce85703f7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_104_Pidgeot.json",
+      "fetchedAt": "2026-11-23T23:00:28.606Z",
+      "sha256": "100536b4d33d24208c0da541181f90b1f985b71b753a8cd266f6ba43b19e2f97"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_105_Spearow.json",
+      "fetchedAt": "2026-11-23T23:00:29.664Z",
+      "sha256": "47aced5e7e6be09c38ae063d1842ad66f34e0f319456e0f2e313a20aab9437e0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_106_Fearow.json",
+      "fetchedAt": "2026-11-23T23:00:30.799Z",
+      "sha256": "831faca7318e3729f6daf5dd6837d44b84ad1a42cdaac8b9ff0e2b78c82a0d3f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_107_Eevee.json",
+      "fetchedAt": "2026-11-23T23:00:31.796Z",
+      "sha256": "a6c5da4c72c8fe400e5c9de3e3128584d282d880bd1a3010607f1499fd55bff3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_108_Porygon.json",
+      "fetchedAt": "2026-11-23T23:00:32.879Z",
+      "sha256": "22ca1fba37688bfc53844357c59ed874ef13f53120be366563856166c185fdaf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_109_Porygon2.json",
+      "fetchedAt": "2026-11-23T23:00:34.078Z",
+      "sha256": "5c03be7b140a614df0359324a2b103552dca7641a4cf6c4b51473eebb06c6f88"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_110_Porygon_Z.json",
+      "fetchedAt": "2026-11-23T23:00:35.157Z",
+      "sha256": "63262169bb1203a28fafc67a5b9b7441079c188b90eb3c6c7b3e9a059b0d9855"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_111_Snorlax.json",
+      "fetchedAt": "2026-11-23T23:00:36.209Z",
+      "sha256": "187be862db237b4d70a410bbc67a8918daef04202a58f0d4c2c3b0e936810173"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_112_Zangoose.json",
+      "fetchedAt": "2026-11-23T23:00:37.142Z",
+      "sha256": "1bc601724aa7a868b1c0c7c3a994252b428ebdb4422d3d0358156db54b453c25"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_113_Bidoof.json",
+      "fetchedAt": "2026-11-23T23:00:37.984Z",
+      "sha256": "8a0069bcfbea088d7897713e91dc105f7603b09464e2e3d5aba6b51ded88786d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_114_Bibarel.json",
+      "fetchedAt": "2026-11-23T23:00:39.290Z",
+      "sha256": "23262a3ddfff87f6cd8f07286c33df4e08a8f51f431929a6d894f73cc6d070c2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_115_Buneary.json",
+      "fetchedAt": "2026-11-23T23:00:40.217Z",
+      "sha256": "cb0521eb6e36f9c74d3db4d760969116eb093e3e71e6920f7067571f9dd26a3d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_116_Lopunny.json",
+      "fetchedAt": "2026-11-23T23:00:41.090Z",
+      "sha256": "73a0b61d9a5a24cdf962dbfe7f21f2b529f361fe56ae25cdfd161be5835772d4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_117_Stufful.json",
+      "fetchedAt": "2026-11-23T23:00:42.025Z",
+      "sha256": "ee51a114619b0c005851ea5ac8e4f75bf9b4625839a1a7dd5ebc48ef96a327bc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_118_Bewear_ex.json",
+      "fetchedAt": "2026-11-23T23:00:43.282Z",
+      "sha256": "d4a342e1cda29729cb73178e458c52e27265bd098eb6f2b42d1fd669a74edd86"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_119_Sweet_Honey.json",
+      "fetchedAt": "2026-11-23T23:00:43.871Z",
+      "sha256": "e50e8278c2049e0c9e38ca8ab00c7dac2c910c9a62ab60e3780f64ec0d40ccac"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_120_Super_Potion.json",
+      "fetchedAt": "2026-11-23T23:00:45.134Z",
+      "sha256": "752fb1e665da19a7be27186ce8a252ee6ffce91f0347af0818064a2a4ed49ac2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_121_Max_Repel.json",
+      "fetchedAt": "2026-11-23T23:00:46.040Z",
+      "sha256": "d7d6b3659c3021fd744ca27b1a36e47226cdf32e60179b5a7f8ad88ece76dd72"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_122_Full_Heal.json",
+      "fetchedAt": "2026-11-23T23:00:47.028Z",
+      "sha256": "ab81d90a7fae8c4bee735e5d371cc203ab15d910b6a4e615e14b590db7539383"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_123_Eviolite.json",
+      "fetchedAt": "2026-11-23T23:00:47.803Z",
+      "sha256": "c57fd1b7d051fdfe0d1650c73daef2d700edf6932345d075e09ba9b50f6e34e7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_124_Light_Ball.json",
+      "fetchedAt": "2026-11-23T23:00:48.750Z",
+      "sha256": "25ed8edbec0b8b0898c317ea00ffc80d550cabc8921d33b9a75e06b26b5cd309"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_125_Lorelei.json",
+      "fetchedAt": "2026-11-23T23:00:49.845Z",
+      "sha256": "f4a50ce3e843f6299a33061c71f8c59564aca41d9abafc837a00add516b8a638"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_126_Blues_Provocation.json",
+      "fetchedAt": "2026-11-23T23:00:50.814Z",
+      "sha256": "9c92fb0a5f51ff6e93ff6a3898b8973ddf709d92563ec7b5a851e2de2d10602d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_127_Serenas_Choice.json",
+      "fetchedAt": "2026-11-23T23:00:51.906Z",
+      "sha256": "9611daa55c53dd042c1bcf24cd4c6b6d8bd1c249ce7f57a185c419965fdac284"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_128_Rika.json",
+      "fetchedAt": "2026-11-23T23:00:52.872Z",
+      "sha256": "3fd44017e0d42f502553ac0d30d8b293305d11691b98da714d5165df1805b2e6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_129_Poke_Mart_Guy.json",
+      "fetchedAt": "2026-11-23T23:00:53.870Z",
+      "sha256": "5bf25444ad9618b246b1711d2cb3d18249204a2ffbd3815203e6a09375604c4b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_130_Rising_Star.json",
+      "fetchedAt": "2026-11-23T23:00:54.848Z",
+      "sha256": "64de9a0bbe0a1fd6a5957d0c797447f32674d62a7abaac11d0fcb2ef5f0dc417"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/C1_131_Abandoned_Station.json",
+      "fetchedAt": "2026-11-23T23:00:55.388Z",
+      "sha256": "6ed94278009595fc85bbf7527beabf6745ee92d7ed6f2b6994367ab6b9320be9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/es_ES/catalog.json",
+      "fetchedAt": "2026-11-23T22:58:43.342Z",
+      "sha256": "cb0c6d839aa9148f74a8f557e70263e1e8f58bac3ee78d0896e35ad2028fb813"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_001_Bulbasaur.json",
+      "fetchedAt": "2026-11-23T22:58:44.098Z",
+      "sha256": "456b76d204653597afba3862c2fde4348d362b30f69e6bedc6061109d8b397f0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_002_Ivysaur.json",
+      "fetchedAt": "2026-11-23T22:58:45.193Z",
+      "sha256": "fed513054861d0b93e95c873aefaf3cfa6e572e62eea70a11d92a0bff023d69a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_003_Venusaur.json",
+      "fetchedAt": "2026-11-23T22:58:45.871Z",
+      "sha256": "16b4b7ddacd2b38f32f0fc393ec184746de9e6eeb60abd41a85110476319830a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_004_Exeggcute.json",
+      "fetchedAt": "2026-11-23T22:58:47.061Z",
+      "sha256": "bca7707e7226cdf124e4e89f86855b2e7fc5c12ec47cb6b0fd9f0f6b28cd20ab"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_005_Exeggutor_ex_Alora.json",
+      "fetchedAt": "2026-11-23T22:58:47.917Z",
+      "sha256": "2b35f031049f571f60047fcbefbd821cf4f65712623d3e3a2a92bbea9c8a6828"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_006_Pinsir.json",
+      "fetchedAt": "2026-11-23T22:58:49.107Z",
+      "sha256": "053b3dcff568b3bce893432e83b8eac0661c9a5498d360a438b8d0dc55ebc032"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_007_Combee.json",
+      "fetchedAt": "2026-11-23T22:58:50.337Z",
+      "sha256": "4973cc1637782fb09e3f06437bf0c3ad738ca39f4cfd6d64c7fc185934860ce0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_008_Vespiquen.json",
+      "fetchedAt": "2026-11-23T22:58:51.171Z",
+      "sha256": "7b7194789dc08a74f65d5936b8e9b50b2c00e241257bb143fedb25bebea2ae40"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_009_Deerling.json",
+      "fetchedAt": "2026-11-23T22:58:52.523Z",
+      "sha256": "8d9e0dcf23109d7cb3f0232a0da23563f51b44c9ebc3fd44b9f48406e4391abc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_010_Sawsbuck.json",
+      "fetchedAt": "2026-11-23T22:58:53.770Z",
+      "sha256": "6cd540dd18dc0f55c7c0c01ba2715adb43818d44b00e8233fc8219df5e08bf4c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_011_Foongus.json",
+      "fetchedAt": "2026-11-23T22:58:54.751Z",
+      "sha256": "193aacbd6222409992f6156141d16f1699cd7eefaa6052025fab5647ab3f967f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_012_Amoonguss.json",
+      "fetchedAt": "2026-11-23T22:58:55.840Z",
+      "sha256": "ef73fcfa49f9c8e6569b016dd2ad22ca04f54afbc96a171337564c22d3d98825"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_013_Genesect.json",
+      "fetchedAt": "2026-11-23T22:58:56.836Z",
+      "sha256": "80473470ba1335d9de49df9ce06786e45f876acc1a9d2354262e7f1bb4232a59"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_014_Cutiefly.json",
+      "fetchedAt": "2026-11-23T22:58:57.854Z",
+      "sha256": "f61975e00b51c720a2e70773fafe97f69d40df06c84086930ab777fd55b104ad"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_015_Ribombee.json",
+      "fetchedAt": "2026-11-23T22:58:58.738Z",
+      "sha256": "c805a756b05baf52ccbafa35412266e097825cc7603851934727dbe1aa07c7e3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_016_Charmander.json",
+      "fetchedAt": "2026-11-23T22:58:59.859Z",
+      "sha256": "ab459ba3fb4900f13d85267bb004e06118f9623f5d4648eb42e3bdad3ff524a8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_017_Charmeleon.json",
+      "fetchedAt": "2026-11-23T22:59:00.913Z",
+      "sha256": "8a3fe9ed4e7e4922c5c12ae2659ffa14d6e1e606d7a6160c3707c96b4082c859"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_018_Charizard.json",
+      "fetchedAt": "2026-11-23T22:59:01.854Z",
+      "sha256": "7779d23a49c97e91691bfecb0ccef98d92a1b95fd8163e088bbf02cbde3414d7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_019_Volcanion.json",
+      "fetchedAt": "2026-11-23T22:59:02.768Z",
+      "sha256": "3affb97f58686a88659c13321b2dd6b8315fb9d74cc984815364d4a2cad6d1e7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_020_Salandit.json",
+      "fetchedAt": "2026-11-23T22:59:03.748Z",
+      "sha256": "60b5c213ac7469abc4aa807cc8ed91244cc2277fc3f240c20f55d0f1649cd54b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_021_Salazzle.json",
+      "fetchedAt": "2026-11-23T22:59:04.646Z",
+      "sha256": "8e3fe52e096679c765513cacd1b6665b0c17a9415e1efc71fe2a253ae048af47"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_022_Scorbunny.json",
+      "fetchedAt": "2026-11-23T22:59:05.662Z",
+      "sha256": "34e6a6049287e972265f60ee06bffc1669d59d2e980836f7aa805d0b548fb182"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_023_Raboot.json",
+      "fetchedAt": "2026-11-23T22:59:06.830Z",
+      "sha256": "f4bc79cc0f7586461ea61dd9f0070d6416022c4b75e4b389ff5951fe53d6fe4a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_024_Cinderace.json",
+      "fetchedAt": "2026-11-23T22:59:07.843Z",
+      "sha256": "37500628559d952e5e48d03ae4f618acac62a6ee398078e25a14c1b17e77416d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_025_Fuecoco_ex.json",
+      "fetchedAt": "2026-11-23T22:59:08.814Z",
+      "sha256": "75138c2b34d0876980a63707849173964c6655a36af45c082a6a3d9ceaaeeff4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_026_Charcadet.json",
+      "fetchedAt": "2026-11-23T22:59:09.713Z",
+      "sha256": "c1a727ab2f41b057a71aee9ca7f7b12fa28b066c61311d6318199e7def4ddeda"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_027_Armarouge.json",
+      "fetchedAt": "2026-11-23T22:59:10.921Z",
+      "sha256": "bacc4503e884257c0bc1e1687a2bddca16c2378203adaaaa2cc4fcdd1b82f547"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_028_Ceruledge.json",
+      "fetchedAt": "2026-11-23T22:59:11.944Z",
+      "sha256": "dfd15200e66fdd03e0e14dc0a83e408ee51d7cf453282e64ea4752b83dac3a8d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_029_Squirtle.json",
+      "fetchedAt": "2026-11-23T22:59:12.954Z",
+      "sha256": "a755f27dc195a0456effdfa9a0be20585814cb11c06bf454c115ccdffdbd496a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_030_Wartortle.json",
+      "fetchedAt": "2026-11-23T22:59:13.995Z",
+      "sha256": "c816d435dc86dfbc926d2dc8601df3993ec6d76ebca4562566d852a27fc08b0a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_031_Blastoise.json",
+      "fetchedAt": "2026-11-23T22:59:15.100Z",
+      "sha256": "f66da259c5be51958af6a94c3f423a759d37a383f24e8d9a0558b410b2e4bfff"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_032_Seel.json",
+      "fetchedAt": "2026-11-23T22:59:16.065Z",
+      "sha256": "244057d5086adaeb313a5b69e77db4dba662adb2f1f3d47abb7c473b34dd0661"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_033_Dewgong.json",
+      "fetchedAt": "2026-11-23T22:59:16.994Z",
+      "sha256": "3c97af47e72b0cb6d26eec79d67586e8dca1a50ac7b85205977d375559d50fdd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_034_Shellder.json",
+      "fetchedAt": "2026-11-23T22:59:18.528Z",
+      "sha256": "8d301d8837314e692b4e024981cc357b6af33998aadd97326c4daab00803db1b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_035_Cloyster.json",
+      "fetchedAt": "2026-11-23T22:59:19.459Z",
+      "sha256": "4564b57cbff2dc140403a52a4a0f1cb47a7671c38df22f053813de141822064d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_036_Jynx.json",
+      "fetchedAt": "2026-11-23T22:59:20.468Z",
+      "sha256": "b7d097ce13c1daac550a2e6ac25754421cd4f3c46683af094cadb5c1e55daa12"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_037_Lapras.json",
+      "fetchedAt": "2026-11-23T22:59:21.611Z",
+      "sha256": "51fdedbf562f3679109a5c06bb90c366194c51ed25afaa2a1c96b89c88a8c594"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_038_Palkia.json",
+      "fetchedAt": "2026-11-23T22:59:22.484Z",
+      "sha256": "7e163c75ec6964ef3a00f4bdf07f2e4505d46fa4f466d906d845a6c665501e2a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_039_Basculin.json",
+      "fetchedAt": "2026-11-23T22:59:23.405Z",
+      "sha256": "f77258fe722ba5796b55528116e844665d6727a850871b28eb6d0749e05bc8fc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_040_Froakie.json",
+      "fetchedAt": "2026-11-23T22:59:24.441Z",
+      "sha256": "819ee99400bdbcfbb5b0c83c424504b1cae680bb57aa51c243a6b5abc1fa3101"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_041_Frogadier.json",
+      "fetchedAt": "2026-11-23T22:59:25.431Z",
+      "sha256": "4c93290e31159ced06091a14cd77e4f8a1f242222f4a19c9a1ea25152b5336f0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_042_Mega_Greninja_ex.json",
+      "fetchedAt": "2026-11-23T22:59:26.681Z",
+      "sha256": "9d7a1674867491646ad18402be88f85a8780812e90227178c3a56cc230db76c0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_043_Pikachu_ex.json",
+      "fetchedAt": "2026-11-23T22:59:27.699Z",
+      "sha256": "58d94d1df4d752c38f38fd96211dc9dac67a9808f758f6936eea86874c1c0236"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_044_Voltorb.json",
+      "fetchedAt": "2026-11-23T22:59:28.995Z",
+      "sha256": "d858a5d6f78a2205dbd04f18f14fb590025e7e9274142fa9e9616b537cd4da19"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_045_Electrode.json",
+      "fetchedAt": "2026-11-23T22:59:30.070Z",
+      "sha256": "9b5557a6bcbd7f7b96ce79cc3baa12532e6ab152c4e8922d1a133e69fe0b4cb7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_046_Stunfisk.json",
+      "fetchedAt": "2026-11-23T22:59:31.154Z",
+      "sha256": "642e955fe70f1a739b9862eec45eca356eede71cc45adcab76208ffc652944ef"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_047_Zeraora.json",
+      "fetchedAt": "2026-11-23T22:59:32.213Z",
+      "sha256": "35d384a6e74d6eba4a72f756d5b4595733db279de6b5c461f59a6bd7c68dfd78"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_048_Pawmi.json",
+      "fetchedAt": "2026-11-23T22:59:33.243Z",
+      "sha256": "81e4201765e00184f03d0fa61f75cbc31a78f72a2a59ea26cf45bfe9128c6157"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_049_Pawmo.json",
+      "fetchedAt": "2026-11-23T22:59:34.359Z",
+      "sha256": "7da1ee7695a8055e4d7cd455d7b9b51b0b09f269fbf14d569490a3563c238ad0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_050_Pawmot.json",
+      "fetchedAt": "2026-11-23T22:59:35.332Z",
+      "sha256": "d3b726195115fc50c0cdcce86dfefa8fbd13a3eb20c2b4982c0f14e29baa44a4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_051_Jigglypuff.json",
+      "fetchedAt": "2026-11-23T22:59:36.282Z",
+      "sha256": "4af7c0da6948e83e87d4ba142d2990973a80b9ec216080ef0c1074cbfec14763"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_052_Wigglytuff.json",
+      "fetchedAt": "2026-11-23T22:59:37.283Z",
+      "sha256": "91ba1fdbd8c9fbc1064f2b3c72d287c24846b6f56140dfd95f554f67b085dd89"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_053_Abra.json",
+      "fetchedAt": "2026-11-23T22:59:38.285Z",
+      "sha256": "dd526c4fcd6247a021258bf730cf526f8b0205207cefd8c3c9d22a1a115f6266"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_054_Kadabra.json",
+      "fetchedAt": "2026-11-23T22:59:39.238Z",
+      "sha256": "9413cc6e06e778ff1fcb48254fb94fe4881fb6d535ed4a8be7fbb4461290863f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_055_Alakazam.json",
+      "fetchedAt": "2026-11-23T22:59:40.064Z",
+      "sha256": "5a1cbb9845458ed0e0938bdeb4598677371e9cb6b4e93376b9915da8f82174f3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_056_Mega_Mewtwo_X_ex.json",
+      "fetchedAt": "2026-11-23T22:59:40.926Z",
+      "sha256": "9f1f90bb208fcaf029df91fa73df06bed4086042a579189011b4ebd25a1445e2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_057_Mew_ex.json",
+      "fetchedAt": "2026-11-23T22:59:41.909Z",
+      "sha256": "8a4203110c3699783e06520dcda03a78abe6033c8f94a812b2cb22d91aaedd8b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_058_Marill.json",
+      "fetchedAt": "2026-11-23T22:59:42.942Z",
+      "sha256": "a994b023779fc38f53368b33b5f8ed5b122189c26f4cb5d9cbd1e98ef1f06c68"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_059_Azumarill.json",
+      "fetchedAt": "2026-11-23T22:59:43.722Z",
+      "sha256": "38cc361ef052cb57955bb65e9e36304a90de26ebb0d79d664a47c37b7d8d0970"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_060_Espeon.json",
+      "fetchedAt": "2026-11-23T22:59:44.720Z",
+      "sha256": "e0c7de48a85ae8dcd931933e2c1f365637391b2e4f5067515193cae2dc236e52"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_061_Wobbuffet.json",
+      "fetchedAt": "2026-11-23T22:59:45.542Z",
+      "sha256": "88a663f24fa62966f90af088814088e658b2cd95a8648daaadeea9dc5907b4c2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_062_Deoxys.json",
+      "fetchedAt": "2026-11-23T22:59:46.653Z",
+      "sha256": "24ce8db2e429a23b7251f46fdeb17d68dc7af0eebacc4a4954a5928af0634989"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_063_Mimikyu.json",
+      "fetchedAt": "2026-11-23T22:59:47.629Z",
+      "sha256": "9d31144ea06ad34650fe904134dd9347bff5015a8793b2d0607f51586f342880"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_064_Cosmog.json",
+      "fetchedAt": "2026-11-23T22:59:48.898Z",
+      "sha256": "4238e4b37b1323762a89cbaa5aa1f3b9ce90af1b60a50b71339e39785ca7cf12"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_065_Cosmoem.json",
+      "fetchedAt": "2026-11-23T22:59:49.817Z",
+      "sha256": "a0c0c599250cb0dc0bfcf281301e06bcdeb1ef1828480e470c9452c4c4b9b169"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_066_Lunala.json",
+      "fetchedAt": "2026-11-23T22:59:50.867Z",
+      "sha256": "6e4d3b0f578f94726b0a011a87cf1afb1b528b9cd55fb1a3b5e0baee7e03b318"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_067_Diglett.json",
+      "fetchedAt": "2026-11-23T22:59:51.830Z",
+      "sha256": "34d4d43447ea7706bae236eaafa6e89939b99146b7ced5a53ea5b24792a851c3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_068_Dugtrio.json",
+      "fetchedAt": "2026-11-23T22:59:52.968Z",
+      "sha256": "36916b0fa84bd164035bb07e9d9284628ea6a39d5846c3eee46e70fd0fb93600"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_069_Rhyhorn.json",
+      "fetchedAt": "2026-11-23T22:59:53.842Z",
+      "sha256": "8d3be14ed573e82c72774a835aae592c422bed55b90133a45ccfc5aa98a19323"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_070_Rhydon.json",
+      "fetchedAt": "2026-11-23T22:59:54.995Z",
+      "sha256": "7cb4ec1c1ea2ba1e8fd8bdc17868d0fc0d21a54292bf7f73de6764848e4b895c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_071_Rhyperior.json",
+      "fetchedAt": "2026-11-23T22:59:55.927Z",
+      "sha256": "e47c47166042ceb1283102b20d7348a5c5954e5631874a43f0da424f831f1d14"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_072_Sudowoodo.json",
+      "fetchedAt": "2026-11-23T22:59:56.996Z",
+      "sha256": "7d39266613b8ffa0d0b755c9bf53e93d7a9fac2462d6d220ffa661d138925db2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_073_Wooper_Paldea.json",
+      "fetchedAt": "2026-11-23T22:59:57.986Z",
+      "sha256": "71baf8b75e5a5c8585e16cdd01afe9e13ff401b8454d9fc3771a155431117633"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_074_Clodsire_Paldea.json",
+      "fetchedAt": "2026-11-23T22:59:58.769Z",
+      "sha256": "f0a59f03f26251ffdb3275ba68235651452c39f2f73178adc777de56c11b3e85"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_075_Larvitar.json",
+      "fetchedAt": "2026-11-23T22:59:59.885Z",
+      "sha256": "3e0122b390ba079cd6f304a6a98fde39759216305d914ca0c4f720df6cb6e5a7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_076_Pupitar.json",
+      "fetchedAt": "2026-11-23T23:00:00.907Z",
+      "sha256": "b8a38a17a5b4ca803afe928f7190a181266ec5d31df60dda0159d756ce955e20"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_077_Barboach.json",
+      "fetchedAt": "2026-11-23T23:00:01.750Z",
+      "sha256": "1ea55dbb9213c35ea2d757cef0f8d1778ecef494d2e10bebcde5dfec7589be45"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_078_Whiscash.json",
+      "fetchedAt": "2026-11-23T23:00:02.698Z",
+      "sha256": "e8207b079f141ec574e5a65e533d192073cb612554f38a9a0e36f9acab43ef4b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_079_Rockruff.json",
+      "fetchedAt": "2026-11-23T23:00:03.751Z",
+      "sha256": "e11fe86ca6865d21dd19dbed5f8185a2d9ccffcdd72e04daa31a6df9cb434449"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_080_Lycanroc_ex.json",
+      "fetchedAt": "2026-11-23T23:00:04.862Z",
+      "sha256": "f5b9a0e6d7b927ad3fac02bdb6cd9a26c2a89f99f244ca9c3d34283df4c33334"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_081_Gastly.json",
+      "fetchedAt": "2026-11-23T23:00:05.855Z",
+      "sha256": "f537e1a6b7501bf69cd4c259fd0bb1f4dd65f1df3610ff7eadadf0613a541214"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_082_Haunter.json",
+      "fetchedAt": "2026-11-23T23:00:06.757Z",
+      "sha256": "f7b667d3c4c64b4c0372fe52104563c9850fca2dad2d9316d8f1a3bd5328e1b7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_083_Gengar.json",
+      "fetchedAt": "2026-11-23T23:00:07.575Z",
+      "sha256": "82f8181141152562c66150d081259307dfb879105cb8e0d7348a8b1e3d1e3e44"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_084_Umbreon.json",
+      "fetchedAt": "2026-11-23T23:00:08.822Z",
+      "sha256": "1f781e02fad5a2cb072853534cf91b83e279edad2fedd465eb1f14713c9ec7ee"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_085_Mega_Tyranitar_ex.json",
+      "fetchedAt": "2026-11-23T23:00:09.859Z",
+      "sha256": "d5768879d3c68a1e785cc0e16423bba2526a75f843dce6f6d408d37e8836830e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_086_Seviper.json",
+      "fetchedAt": "2026-11-23T23:00:10.771Z",
+      "sha256": "9f4dc5db0121ee02f1bde8900472d713c0cdd69740eb708a078f654e031f3146"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_087_Zorua.json",
+      "fetchedAt": "2026-11-23T23:00:11.885Z",
+      "sha256": "9e7a3df225fd17e9fc209fb84a6fc74b8cfb09e9d4a01b223e89661cd9f82459"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_088_Zoroark.json",
+      "fetchedAt": "2026-11-23T23:00:12.832Z",
+      "sha256": "f284b169043069b862deb37c4c70ee4fa8abcbb2a2cfd7c506e21c664ec5af85"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_089_Nickit.json",
+      "fetchedAt": "2026-11-23T23:00:13.814Z",
+      "sha256": "6e902bd3d84d52a8370457889e4f40ce7e96128b06e51f217f8dfd06ea01d4ba"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_090_Thievul.json",
+      "fetchedAt": "2026-11-23T23:00:14.659Z",
+      "sha256": "7f4ee0508d61a91fc8d41368727d86d36a7eda9fcf51aa67643d5c18cfd978b6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_091_Mega_Skarmory_ex.json",
+      "fetchedAt": "2026-11-23T23:00:15.674Z",
+      "sha256": "6c47ebf26fbdf3290c025a22a260c7a0e50d403060459407a97ab65266aaf0db"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_092_Dialga.json",
+      "fetchedAt": "2026-11-23T23:00:16.621Z",
+      "sha256": "d56ca181790986cca007fd46a7580fd1852a5104fd0b46fc881ddf2b8ff6b0fe"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_093_Ferroseed.json",
+      "fetchedAt": "2026-11-23T23:00:17.517Z",
+      "sha256": "f63ad6101afc1dc4a5febcf2dc34fd571d8a0e10bec55b860070ebe0e2af217a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_094_Ferrothorn.json",
+      "fetchedAt": "2026-11-23T23:00:18.494Z",
+      "sha256": "2518f0cfa5faf16b9a489d9b1681bc4fb1430eb104752277f417a8842968b661"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_095_Solgaleo.json",
+      "fetchedAt": "2026-11-23T23:00:19.505Z",
+      "sha256": "3c318c6d5990adaaf6e3ad19ea9c57dde99a99922e2891276f8b47e222ed94f9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_096_Meltan.json",
+      "fetchedAt": "2026-11-23T23:00:20.636Z",
+      "sha256": "dc06153dd3a2ea2a1c3deded742843e137ee18892b6f9eb603c77d38f17baa9f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_097_Melmetal.json",
+      "fetchedAt": "2026-11-23T23:00:21.536Z",
+      "sha256": "44e3d79783ec18ac9ff00cdffa3c405b0d8d27ac3685f3fdbe190cc6724eb740"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_098_Dratini.json",
+      "fetchedAt": "2026-11-23T23:00:22.731Z",
+      "sha256": "a1f3b54be186dd82fd4c5731882f22796f29dc2e4ac4b38af07fd5d40bf53a91"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_099_Dragonair.json",
+      "fetchedAt": "2026-11-23T23:00:23.651Z",
+      "sha256": "31f345c1c58d2f64b46cb4368d725f8f301f53661959a48b57e04894b9d88a2f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_100_Mega_Dragonite_ex.json",
+      "fetchedAt": "2026-11-23T23:00:24.764Z",
+      "sha256": "d4d07c076714bfcf1a94830332bab5d1caa0de98d74fe499bdb3b78d947f8b76"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_101_Giratina_ex.json",
+      "fetchedAt": "2026-11-23T23:00:25.975Z",
+      "sha256": "d645517cf806c713dfe0e4b69f9b129c16c6f3d721bdd660ca0e08c2d5ba71d3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_102_Pidgey.json",
+      "fetchedAt": "2026-11-23T23:00:27.018Z",
+      "sha256": "1c08caf01a141c1afd1d86799879d379777d381d90c989c0242c7c5d0094e175"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_103_Pidgeotto.json",
+      "fetchedAt": "2026-11-23T23:00:27.898Z",
+      "sha256": "b21724ec1f72f2cf7148ad99e43877b3226fe7f1f54ba2887b913db541de8af5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_104_Pidgeot.json",
+      "fetchedAt": "2026-11-23T23:00:28.868Z",
+      "sha256": "4a2314cc960ad95d72c0f3cbde7533d00c23ef82e4d0357446ae3846dab23f86"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_105_Spearow.json",
+      "fetchedAt": "2026-11-23T23:00:29.964Z",
+      "sha256": "5724713bab4237b694b4be604024e1826e7e4b3d8594d76996b06dce1578c127"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_106_Fearow.json",
+      "fetchedAt": "2026-11-23T23:00:31.149Z",
+      "sha256": "5cc36408fb7d29f27e580d4f9f66ee109565d06207ffab0da6f4e8ad92d55a60"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_107_Eevee.json",
+      "fetchedAt": "2026-11-23T23:00:32.217Z",
+      "sha256": "4e5312f52cc43aa7a0c2d282c6da9989c7b02e383c5be412a8fc0451aba3d449"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_108_Porygon.json",
+      "fetchedAt": "2026-11-23T23:00:33.301Z",
+      "sha256": "114a0cc60786f9b90b9ae8a9b49f31cc9e0516c1573ae96d5db8964c14bc7c8e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_109_Porygon2.json",
+      "fetchedAt": "2026-11-23T23:00:34.377Z",
+      "sha256": "c7f31b5d954a32ab13b95f4326abb3a408a4d312efebe037e92a508feecd4445"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_110_Porygon_Z.json",
+      "fetchedAt": "2026-11-23T23:00:35.543Z",
+      "sha256": "70628d7c303e249c4cf2d6981676b8a1740cb8ec76d95cd92a5cdc42bf6152ba"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_111_Snorlax.json",
+      "fetchedAt": "2026-11-23T23:00:36.512Z",
+      "sha256": "88fbcd42787e8597c80b7ba6cce9152553cc590d9dafc605d469d724cd40d1d2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_112_Zangoose.json",
+      "fetchedAt": "2026-11-23T23:00:37.409Z",
+      "sha256": "bc56dd7173164fcb38a2c26e36d144fb69383cba722af1ba3ecd1a1d6a1194b1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_113_Bidoof.json",
+      "fetchedAt": "2026-11-23T23:00:38.442Z",
+      "sha256": "fbe23efd907a7560130398465c2dda885715ba0cb982cc7822a37d8d304c3f7f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_114_Bibarel.json",
+      "fetchedAt": "2026-11-23T23:00:39.592Z",
+      "sha256": "19f5e250602e1086853e746da7847abdfd4ce5b94459ab774c801df402b5886a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_115_Buneary.json",
+      "fetchedAt": "2026-11-23T23:00:40.639Z",
+      "sha256": "9516dd69e5c08cd0e87260001af97b5f1ebff917c26ef5a9bd3f4327e424d7fb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_116_Lopunny.json",
+      "fetchedAt": "2026-11-23T23:00:41.536Z",
+      "sha256": "aa42d606e3d205ab7d233c466f4941db26f47311c4e25ae70ab07eb4a9e2f8c0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_117_Stufful.json",
+      "fetchedAt": "2026-11-23T23:00:42.537Z",
+      "sha256": "79504524d43a90fc18c4875156a081c36444401087ab201c80b33e20b4510ad1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_118_Bewear_ex.json",
+      "fetchedAt": "2026-11-23T23:00:43.559Z",
+      "sha256": "91af8d3ddc570ff64545bc6bc92d7478c96e4c033a8a9639309a3bc08d1368b6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_119_Sweet_Honey.json",
+      "fetchedAt": "2026-11-23T23:00:44.316Z",
+      "sha256": "e0e39701ba48718a2c79840c176d996e13cbd63c6a0ed0d56d701185ab4f7ede"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_120_Super_Potion.json",
+      "fetchedAt": "2026-11-23T23:00:45.388Z",
+      "sha256": "2dff6e05cd493aed07a4b7f946ccac35de3048e72719840dd2d1509943cfede4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_121_Max_Repel.json",
+      "fetchedAt": "2026-11-23T23:00:46.433Z",
+      "sha256": "80d7875d7f9dae0486ac4daa37865b8c088990762a59093f76f5e0a7006c1a03"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_122_Full_Heal.json",
+      "fetchedAt": "2026-11-23T23:00:47.337Z",
+      "sha256": "c2abd48f8c6a997b3e963fce64932788a8c947e278c8f8db8b914d3d10d68e61"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_123_Eviolite.json",
+      "fetchedAt": "2026-11-23T23:00:48.256Z",
+      "sha256": "b5c53eb3b2ef0b1a5bb196e8d99fe6ca2d8e458bf23a60b7b11c821b1f7f6163"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_124_Light_Ball.json",
+      "fetchedAt": "2026-11-23T23:00:49.410Z",
+      "sha256": "b4d501b4e1aebadd862e0497d1e9b9d91fb457a72ab9f0d7f6a5dfc8c1864ad6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_125_Lorelei.json",
+      "fetchedAt": "2026-11-23T23:00:50.289Z",
+      "sha256": "b793ece4d7131068fdcfbd326a418b1a6c61bef8b3509141cfab48d0e831bf8a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_126_Blues_Provocation.json",
+      "fetchedAt": "2026-11-23T23:00:51.265Z",
+      "sha256": "5c77d7de51f59207fa098f448933eb038a950d2ea5e3a153bede6b822933a3c7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_127_Serenas_Choice.json",
+      "fetchedAt": "2026-11-23T23:00:52.266Z",
+      "sha256": "b0ef3898c0f533490bf1c1dce1adfe12f3778b611cb76a08061e8fdaf3e9e64e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_128_Rika.json",
+      "fetchedAt": "2026-11-23T23:00:53.150Z",
+      "sha256": "dd9eb3afe15a454be3152a11e40bfc413bb64e76e4f8533b3b76bb83bceb9fbd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_129_Poke_Mart_Guy.json",
+      "fetchedAt": "2026-11-23T23:00:54.110Z",
+      "sha256": "311ce6c1dfa2eb7d9d31c1a9535cea9cad6d3cfa3c154c9051f5cbefe5e1fa84"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_130_Rising_Star.json",
+      "fetchedAt": "2026-11-23T23:00:55.187Z",
+      "sha256": "633478d4ba11263bd091a3700a232ea60cd8d1ddb819556124863d5653f82c27"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/C1_131_Abandoned_Station.json",
+      "fetchedAt": "2026-11-23T23:00:55.989Z",
+      "sha256": "145daa4139cfc839720a62d944400e1c2bcd1ccdafed8ed1e5844fa21c893473"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C1_Dual_Fusion/fr_FR/catalog.json",
+      "fetchedAt": "2026-11-23T22:58:43.858Z",
+      "sha256": "66b8baf8d60516aa95d920f6c0c0e7770902ac9e371510c65d19869a1b937da5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/catalog.json",
+      "fetchedAt": "2026-11-23T22:50:22.820Z",
+      "sha256": "256aa9fae9b1f4e93b73a4ecb604f04c14acb8e4ebc35bc8ad5a85f030d2f8b2"
+    }
+  ],
+  "coverage": {
+    "es": {
+      "cards": 131,
+      "fields": 349,
+      "installed": 349,
+      "translated": 349,
+      "missing": 0,
+      "conflicts": 0,
+      "unavailableCards": 0
+    },
+    "fr": {
+      "cards": 131,
+      "fields": 349,
+      "installed": 349,
+      "translated": 349,
+      "missing": 0,
+      "conflicts": 0,
+      "unavailableCards": 0
+    },
+    "de": {
+      "cards": 131,
+      "fields": 349,
+      "installed": 349,
+      "translated": 349,
+      "missing": 0,
+      "conflicts": 0,
+      "unavailableCards": 0
+    }
+  },
+  "remainingPatches": 0,
+  "unresolvedIssues": 0
+}

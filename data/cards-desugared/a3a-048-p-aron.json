@@ -20,7 +20,9 @@
             "id": "headbutt",
             "name": {
               "en": "Headbutt",
-              "es": ""
+              "es": "Golpe Cabeza",
+              "fr": "Coup d'Boule",
+              "de": "Kopfnuss"
             },
             "cost": [
               "metal",
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Aron",
+        "es": "Aron",
+        "fr": "Galekid",
+        "de": "Stollunior"
       }
     }
   ]

@@ -1,10 +1,12 @@
 # D16 cancellable-agent spike
 
-Status: working prototype and initial measurements complete, 2026-11-17. This validates the accepted preparation/decision direction. Production session integration remains Phase 2b.
+Status: working prototype and initial measurements complete, 2026-11-17. This validates the accepted preparation/decision direction. The first production session/port integration was implemented in the working tree on 2026-11-23. The measurements below remain historical P0 evidence; final bounded UI shutdown and reference acceptance remain P2b.
 
 ## Patch integration before the spike
 
 The two user-supplied root patches were applied: `0006-Phase-1-step-4-search-telemetry-per-decision-stats-p.patch` and `wave1-items-tools.patch`. Documentation hunks were remapped to the reorganized engine/cards/simulation folders. The card patch's conflicting reference-data section was merged as 19 new entries, retaining current entries and metadata. Original patch files were preserved; adapted copies and initial focused-test output are under `TestResults/d16-spike/`. The initial 55 patch checks passed before the prototype was added.
+
+Production follow-up: `ITwoPhaseAgent` and its owned input are now shared ports. The live session uses native MCTS preparation and snapshot-only cheap adapters, searches outside its engine gate, and revalidates proposals before admission. Controlled fairness/cancellation and heuristic/default/prior-MCTS driver-parity tests supplement this historical spike. The explicit `--d16-spike` command now writes follow-up data under `TestResults/phase2b/d16-followup/` and uses typed current-session reads/cancelling close; it does not overwrite the P0 measurements or establish a release bound.
 
 ## Prototype API and boundaries
 
@@ -59,3 +61,7 @@ This spike does not complete OFR-11/OFR-12 or SES-8–SES-13. The detached inter
 ## Verification
 
 All **2,225 portable tests passed**, including the default 120-game randomized invariant sweep. The seven `mcts-prepared` checks cover one/multiple-thread parity, cancellation and reproducible retry, isolation from a live mutation, ownership/stale/single-use/disposal rules, queued deadlines, setup/forced decisions and real pending choices. The full Windows workflow suite passed, including Human/Heuristic/MCTS play, save, resume and replay. All 678 regenerated card files match `data/cards-desugared`; the mutation-tool self-test passed. Logs are under `TestResults/d16-spike/`.
+
+## Production-loop follow-up, 2026-11-23
+
+On the same i5-6600K / Windows 10 build 19045 / .NET 8.0.30 / two-CPU affinity 0x3 reference, all ten legacy/prepared parity samples and ten cancellation/read samples passed. One actual production-session sample read during a real searched decision in 0.0343 ms and cancelled/joined its worker and resources in 14.0264 ms, with ApplicationShutdown classified explicitly. A 50 ms prepared deadline expired after 58.0661 ms, during decision, with live state unchanged. The run is descriptive and does not establish UI/process shutdown or read-performance acceptance. Original P0 files are preserved; the updated harness writes under TestResults/phase2b/d16-followup/. Full integration verification: 2,496 portable tests, 42 focused checks and complete Windows workflows pass. Final bounded controller join and reference-machine/low-memory acceptance remain open.

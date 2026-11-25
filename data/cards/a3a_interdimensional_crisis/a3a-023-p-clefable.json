@@ -20,7 +20,9 @@
             "id": "moon-kick",
             "name": {
               "en": "Moon Kick",
-              "es": ""
+              "es": "Patada Lunar",
+              "fr": "Coup d'Pied Lunaire",
+              "de": "Mondkick"
             },
             "cost": [
               "psychic",
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Clefable",
+        "es": "Clefable",
+        "fr": "Mélodelfe",
+        "de": "Pixi"
       }
     }
   ]

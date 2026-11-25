@@ -20,7 +20,9 @@
             "id": "lunge-out",
             "name": {
               "en": "Lunge Out",
-              "es": ""
+              "es": "Arremeter",
+              "fr": "Allonger",
+              "de": "Sprungangriff"
             },
             "cost": [
               "fighting"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Rhyhorn",
+        "es": "Rhyhorn",
+        "fr": "Rhinocorne",
+        "de": "Rihorn"
       }
     }
   ]

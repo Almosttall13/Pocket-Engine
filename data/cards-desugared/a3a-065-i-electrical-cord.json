@@ -50,8 +50,16 @@
         ],
         "text": {
           "en": "If the [ L ] Pokémon this card is attached to is in the Active Spot and is Knocked Out by damage from an attack from your opponent's Pokémon, move 2 [ L ] Energy from that Pokémon and attach 1 Energy each to 2 of your Benched Pokémon.",
-          "es": ""
+          "es": "Si el Pokémon\u00A0[L] al que está unida esta carta está en el Puesto Activo y queda Fuera de Combate por el daño de un ataque de los Pokémon de tu rival, mueve 2 Energías\u00A0[L] de este Pokémon y une a 2 de tus Pokémon en Banca 1 Energía a cada uno.",
+          "fr": "Si le Pokémon [L] auquel cette carte est attachée est sur le Poste Actif et qu'il est mis K.O. par les dégâts d'une attaque d'un Pokémon de votre adversaire, déplacez 2\u00A0Énergies\u00A0[L] de ce Pokémon et attachez une\u00A0Énergie à 2 de vos Pokémon de Banc.",
+          "de": "Wenn das [L]-Pokémon, an das diese Karte angelegt ist, in der Aktiven Position ist und durch Schaden einer Attacke von Pokémon deines Gegners kampfunfähig wird, verschiebe 2\u00A0[L]-Energien von diesem Pokémon und lege jeweils 1\u00A0Energie an 2 der Pokémon auf deiner Bank an."
         }
+      },
+      "displayName": {
+        "en": "Electrical Cord",
+        "es": "Cable Eléctrico",
+        "fr": "Câble Électrique",
+        "de": "Elektrokabel"
       }
     }
   ]

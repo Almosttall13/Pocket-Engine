@@ -20,7 +20,9 @@
             "id": "hyper-beam",
             "name": {
               "en": "Hyper Beam",
-              "es": ""
+              "es": "Hiperrayo",
+              "fr": "Ultralaser",
+              "de": "Hyperstrahl"
             },
             "cost": [
               "water",
@@ -39,11 +41,19 @@
             ],
             "text": {
               "en": "Discard a random Energy from your opponent’s Active Pokémon.",
-              "es": ""
+              "es": "Descarta 1 Energía aleatoria del Pokémon Activo de tu rival.",
+              "fr": "Défaussez au hasard une Énergie du Pokémon Actif de votre adversaire.",
+              "de": "Lege 1 zufällige Energie vom Aktiven Pokémon deines Gegners ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Gyarados",
+        "es": "Gyarados",
+        "fr": "Léviator",
+        "de": "Garados"
       }
     }
   ]

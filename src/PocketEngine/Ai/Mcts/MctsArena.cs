@@ -161,5 +161,6 @@ public static class MctsArena
         {
             Iterations = options.Iterations, Determinizations = options.Determinizations, Exploration = options.Exploration, RolloutDepth = options.RolloutDepth, Rollout = options.Rollout,
             Threads = options.Threads, TimeBudget = options.TimeBudget, Seed = options.Seed ^ seed, PointsToWin = options.PointsToWin, VerifyInvariants = options.VerifyInvariants,
+            Prior = options.Prior, PriorWeight = options.PriorWeight, FirstPlayUrgency = options.FirstPlayUrgency, PriorTemperature = options.PriorTemperature, RolloutChoices = options.RolloutChoices,
         }, observer);
 }

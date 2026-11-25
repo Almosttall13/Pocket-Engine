@@ -20,7 +20,9 @@
             "id": "shredding-claw",
             "name": {
               "en": "Shredding Claw",
-              "es": ""
+              "es": "Garra Trituradora",
+              "fr": "Griffe Déchiquetante",
+              "de": "Schredderkrallen"
             },
             "cost": [
               "metal",
@@ -46,12 +48,20 @@
             ],
             "text": {
               "en": "Flip a coin until you get tails. This attack does 50 more damage for each heads.",
-              "es": ""
+              "es": "Lanza 1 moneda hasta que salga cruz. Este ataque hace 50 puntos de daño más por cada cara.",
+              "fr": "Lancez une pièce jusqu'à ce que vous obteniez pile. Cette attaque inflige 50 dégâts supplémentaires pour chaque côté face.",
+              "de": "Wirf so lange 1 Münze, bis sie Zahl zeigt. Diese Attacke fügt 50 Schadenspunkte mehr pro Kopf zu."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Skarmory ex",
+        "es": "Mega-Skarmory ex",
+        "fr": "Méga-Airmure-ex",
+        "de": "Mega-Panzaeron-ex"
       }
     }
   ]

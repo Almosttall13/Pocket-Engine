@@ -17,8 +17,16 @@
         ],
         "text": {
           "en": "Your Active Pokémon recovers from all Special Conditions.",
-          "es": ""
+          "es": "Tu Pokémon Activo se recupera de todas las Condiciones Especiales.",
+          "fr": "Votre Pokémon Actif guérit de tous les États Spéciaux.",
+          "de": "Dein Aktives Pokémon erholt sich von allen Speziellen Zuständen."
         }
+      },
+      "displayName": {
+        "en": "Full Heal",
+        "es": "Cura Total",
+        "fr": "Total Soin",
+        "de": "Hyperheiler"
       }
     }
   ]

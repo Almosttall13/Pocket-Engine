@@ -20,7 +20,9 @@
             "id": "spiral-kick",
             "name": {
               "en": "Spiral Kick",
-              "es": ""
+              "es": "Patada Espiral",
+              "fr": "Coup'd Pied en Spirale",
+              "de": "Drehtritt"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Mienshao",
+        "es": "Mienshao",
+        "fr": "Shaofouine",
+        "de": "Wie-Shu"
       }
     }
   ]

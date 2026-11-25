@@ -20,7 +20,9 @@
             "id": "super-psy-bolt",
             "name": {
               "en": "Super Psy Bolt",
-              "es": "Superrayo Psi"
+              "es": "Superrayo Psi",
+              "fr": "Super Psy",
+              "de": "Super-Psischlag"
             },
             "cost": [
               "psychic",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Kadabra",
+        "es": "Kadabra",
+        "fr": "Kadabra",
+        "de": "Kadabra"
       }
     }
   ]

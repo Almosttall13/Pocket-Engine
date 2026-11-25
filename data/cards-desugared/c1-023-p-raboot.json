@@ -20,7 +20,9 @@
             "id": "headbutt",
             "name": {
               "en": "Headbutt",
-              "es": ""
+              "es": "Golpe Cabeza",
+              "fr": "Coup d'Boule",
+              "de": "Kopfnuss"
             },
             "cost": [
               "colorless"
@@ -34,7 +36,10 @@
           {
             "id": "jumping-coach",
             "name": {
-              "en": "Jumping Coach"
+              "en": "Jumping Coach",
+              "es": "Entrenador de Salto",
+              "fr": "Entraînement au Bond",
+              "de": "Sprungtrainer"
             },
             "usage": "passive",
             "effects": [
@@ -47,10 +52,18 @@
             ],
             "text": {
               "en": "As long as this Pokémon is in play, flip 3 more coins for the Rabbit Jumping attack used by your Pokémon.",
-              "es": ""
+              "es": "Mientras este Pokémon esté en juego, lanza 3\u00A0monedas más para el ataque Brinconejo de tus Pokémon.",
+              "fr": "Tant que ce Pokémon est en jeu, lancez 3\u00A0pièces supplémentaires lorsque l'attaque Bond de Lapin est utilisée par vos Pokémon.",
+              "de": "Solange dieses Pokémon im Spiel ist, wirf 3\u00A0Münzen mehr, wenn deine Pokémon die Attacke Hasensprung einsetzen."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Raboot",
+        "es": "Raboot",
+        "fr": "Lapyro",
+        "de": "Kickerlo"
       }
     }
   ]

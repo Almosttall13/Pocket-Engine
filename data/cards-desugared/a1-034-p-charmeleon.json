@@ -20,7 +20,9 @@
             "id": "fire-claws",
             "name": {
               "en": "Fire Claws",
-              "es": "Garras de Fuego"
+              "es": "Garras de Fuego",
+              "fr": "Griffes Enflammées",
+              "de": "Feuerkrallen"
             },
             "cost": [
               "fire",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Charmeleon",
+        "es": "Charmeleon",
+        "fr": "Reptincel",
+        "de": "Glutexo"
       }
     }
   ]

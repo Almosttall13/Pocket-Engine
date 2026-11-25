@@ -33,8 +33,16 @@
         ],
         "text": {
           "en": "During this turn, attacks used by your Ninetales, Rapidash, or Magmar do +30 damage to your opponent’s Active Pokémon.",
-          "es": ""
+          "es": "Durante este turno, los ataques de tu Ninetales, tu Rapidash o tu Magmar hacen +30 puntos de daño al Pokémon Activo de tu rival.",
+          "fr": "Pendant ce tour, les attaques de votre Feunard, votre Galopa ou votre Magmar infligent +\u00A030 dégâts au Pokémon Actif de votre adversaire.",
+          "de": "Während dieses Zuges fügen die Attacken deines Vulnona, Gallopa oder Magmar dem Aktiven Pokémon deines Gegners +\u00A030\u00A0Schadenspunkte zu."
         }
+      },
+      "displayName": {
+        "en": "Blaine",
+        "es": "Blaine",
+        "fr": "Auguste",
+        "de": "Pyro"
       }
     }
   ]

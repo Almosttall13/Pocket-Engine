@@ -20,7 +20,9 @@
             "id": "astonish",
             "name": {
               "en": "Astonish",
-              "es": ""
+              "es": "Impresionar",
+              "fr": "Étonnement",
+              "de": "Erstauner"
             },
             "cost": [
               "grass",
@@ -51,11 +53,19 @@
             ],
             "text": {
               "en": "Look at a random card from your opponent's hand and shuffle it into their deck.",
-              "es": ""
+              "es": "Mira 1 carta aleatoria de la mano de tu rival, ponla de nuevo en su baraja y baraja todas las cartas.",
+              "fr": "Regardez une\u00A0carte au hasard de la main de votre adversaire et mélangez-la à son deck.",
+              "de": "Schau dir 1\u00A0zufällige Karte aus der Hand deines Gegners an und mische sie in sein Deck."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Amoonguss",
+        "es": "Amoonguss",
+        "fr": "Gaulet",
+        "de": "Hutsassa"
       }
     }
   ]

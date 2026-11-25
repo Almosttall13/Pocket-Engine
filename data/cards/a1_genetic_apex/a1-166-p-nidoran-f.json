@@ -20,7 +20,9 @@
             "id": "call-for-family",
             "name": {
               "en": "Call for Family",
-              "es": ""
+              "es": "Llamar a la Familia",
+              "fr": "Appel à la Famille",
+              "de": "Familienruf"
             },
             "cost": [
               "darkness"
@@ -37,11 +39,19 @@
             ],
             "text": {
               "en": "Put 1 random Nidoran♂ from your deck onto your Bench.",
-              "es": ""
+              "es": "Pon 1 Nidoran♂ aleatorio de tu baraja en tu Banca.",
+              "fr": "Placez une carte Nidoran♂ au hasard de votre deck sur votre Banc.",
+              "de": "Lege 1 zufälliges Nidoran♂ aus deinem Deck auf deine Bank."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Nidoran♀",
+        "es": "Nidoran♀",
+        "fr": "Nidoran♀",
+        "de": "Nidoran♀"
       }
     }
   ]

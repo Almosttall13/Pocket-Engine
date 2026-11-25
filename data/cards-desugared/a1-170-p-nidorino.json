@@ -20,7 +20,9 @@
             "id": "horn-attack",
             "name": {
               "en": "Horn Attack",
-              "es": ""
+              "es": "Cornada",
+              "fr": "Koud'Korne",
+              "de": "Hornattacke"
             },
             "cost": [
               "darkness",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Nidorino",
+        "es": "Nidorino",
+        "fr": "Nidorino",
+        "de": "Nidorino"
       }
     }
   ]
