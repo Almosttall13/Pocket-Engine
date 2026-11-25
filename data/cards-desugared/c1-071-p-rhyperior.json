@@ -20,7 +20,9 @@
             "id": "earthen-press",
             "name": {
               "en": "Earthen Press",
-              "es": ""
+              "es": "Presión Terrestre",
+              "fr": "Pression Tellurique",
+              "de": "Bodenpresse"
             },
             "cost": [
               "fighting",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Rhyperior",
+        "es": "Rhyperior",
+        "fr": "Rhinastoc",
+        "de": "Rihornior"
       }
     }
   ]

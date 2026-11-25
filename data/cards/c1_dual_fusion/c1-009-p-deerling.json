@@ -20,7 +20,9 @@
             "id": "flop",
             "name": {
               "en": "Flop",
-              "es": ""
+              "es": "Vuelta",
+              "fr": "Flop",
+              "de": "Plumps"
             },
             "cost": [
               "grass",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Deerling",
+        "es": "Deerling",
+        "fr": "Vivaldaim",
+        "de": "Sesokitz"
       }
     }
   ]

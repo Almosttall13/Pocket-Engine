@@ -20,7 +20,9 @@
             "id": "super-psy-bolt",
             "name": {
               "en": "Super Psy Bolt",
-              "es": ""
+              "es": "Superrayo Psi",
+              "fr": "Super Psy",
+              "de": "Super-Psischlag"
             },
             "cost": [
               "psychic",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Slowbro",
+        "es": "Slowbro",
+        "fr": "Flagadoss",
+        "de": "Lahmus"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "sandy-shot",
             "name": {
               "en": "Sandy Shot",
-              "es": ""
+              "es": "Disparo Arenoso",
+              "fr": "Tir Sableux",
+              "de": "Sandschuss"
             },
             "cost": [
               "fighting",
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Sandygast",
+        "es": "Sandygast",
+        "fr": "Bacabouh",
+        "de": "Sankabuh"
       }
     }
   ]

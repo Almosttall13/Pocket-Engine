@@ -20,7 +20,9 @@
             "id": "seed-bomb",
             "name": {
               "en": "Seed Bomb",
-              "es": ""
+              "es": "Bomba Germen",
+              "fr": "Canon Graine",
+              "de": "Samenbomben"
             },
             "cost": [
               "grass"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Exeggcute",
+        "es": "Exeggcute",
+        "fr": "Noeunoeuf",
+        "de": "Owei"
       }
     }
   ]

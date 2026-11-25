@@ -20,7 +20,9 @@
             "id": "dual-blizzard",
             "name": {
               "en": "Dual Blizzard",
-              "es": ""
+              "es": "Ventisca Doble",
+              "fr": "Double Blizzard",
+              "de": "Doppelsturm"
             },
             "cost": [
               "water",
@@ -63,11 +65,19 @@
             ],
             "text": {
               "en": "Discard 2 [W] Energy from this Pokémon, and this attack does 60 damage to 2 of your opponent's Pokémon.",
-              "es": ""
+              "es": "Descarta 2 Energías [W] de este Pokémon. Este ataque hace 60 puntos de daño a 2 de los Pokémon de tu rival.",
+              "fr": "Défaussez 2 Énergies [W] de ce Pokémon. Cette attaque inflige 60 dégâts à 2 des Pokémon de votre adversaire.",
+              "de": "Lege 2 [W]-Energien von diesem Pokémon ab und diese Attacke fügt 2 Pokémon deines Gegners 60 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Dewgong",
+        "es": "Dewgong",
+        "fr": "Lamantine",
+        "de": "Jugong"
       }
     }
   ]

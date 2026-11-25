@@ -20,7 +20,9 @@
             "id": "mega-punch",
             "name": {
               "en": "Mega Punch",
-              "es": ""
+              "es": "Megapuño",
+              "fr": "Ultimapoing",
+              "de": "Megahieb"
             },
             "cost": [
               "water",
@@ -40,7 +42,9 @@
             "id": "counterattack",
             "name": {
               "en": "Counterattack",
-              "es": ""
+              "es": "Contragolpe",
+              "fr": "Contre-Attaque",
+              "de": "Gegenangriff"
             },
             "effects": [
               {
@@ -69,11 +73,19 @@
             ],
             "text": {
               "en": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent’s Pokémon, do 20 damage to the Attacking Pokémon.",
-              "es": ""
+              "es": "Si este Pokémon está en el Puesto Activo y resulta dañado por un ataque de los Pokémon de tu rival, el Pokémon Atacante sufre 20 puntos de daño.",
+              "fr": "Si ce Pokémon est sur le Poste Actif et subit les dégâts d'une attaque d'un Pokémon de votre adversaire, le Pokémon Attaquant subit 20 dégâts.",
+              "de": "Wenn dieses Pokémon in der Aktiven Position ist und durch eine Attacke von Pokémon deines Gegners Schaden erhält, füge dem Angreifenden Pokémon 20 Schadenspunkte zu."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Poliwrath",
+        "es": "Poliwrath",
+        "fr": "Tartard",
+        "de": "Quappo"
       }
     }
   ]

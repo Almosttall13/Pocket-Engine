@@ -9,22 +9,35 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
 {
     private readonly EnglishTextResolver _resolver = new(culture ?? System.Globalization.CultureInfo.InvariantCulture);
     private readonly List<PresentedEvent> _presented = [];
+    private readonly HashSet<int> _sequences = [];
     private long _revision;
     public MessageRef RecentMessage { get; private set; } = MessageRef.Empty;
     private readonly Dictionary<string, string> _names = new(StringComparer.Ordinal);
     private readonly List<string> _entries = [];
     private readonly List<HistoryRowPresentation> _rows = [];
-    private (string Game, string Viewer)? _seat;
+    private (SessionId Session, string Game, string Viewer)? _seat;
     private MatchCuePresentation? _cue;
     public IReadOnlyList<string> Entries => _entries;
     public IReadOnlyList<HistoryRowPresentation> Rows => _rows;
     public string Recent { get; private set; } = "";
 
+    internal MatchHistory Fork()
+    {
+        var copy = new MatchHistory(cards, _resolver.Culture)
+        {
+            _revision = _revision, _seat = _seat, _cue = _cue, Recent = Recent, RecentMessage = RecentMessage,
+        };
+        foreach (var pair in _names) copy._names.Add(pair.Key, pair.Value);
+        copy._presented.AddRange(_presented); copy._entries.AddRange(_entries); copy._rows.AddRange(_rows);
+        copy._sequences.UnionWith(_sequences);
+        return copy;
+    }
+
     public EventCuePresentation Snapshot() => new(_entries.ToImmutableArray(), Recent) { Cue = _cue, Rows = _rows.ToImmutableArray(), PresentedEvents = _presented.ToImmutableArray(), RecentMessage = RecentMessage };
 
     public void Add(SeatUpdate update, long? revision = null)
     {
-        var seat = (update.View.GameId, BattlefieldProjector.RequireViewer(update.View));
+        var seat = (update.SessionId, update.View.GameId, BattlefieldProjector.RequireViewer(update.View));
         if (_seat is { } prior && prior != seat)
             throw new ArgumentException("History belongs to one match and viewer.", nameof(update));
         _seat = seat;
@@ -37,6 +50,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         MatchCuePresentation? cue = null;
         foreach (var evt in update.Events)
         {
+            if (!_sequences.Add(evt.Seq)) continue;
             int sequence = evt.Seq;
             if (Describe(evt) is not { } message) continue;
             string line = _resolver.Resolve(message);

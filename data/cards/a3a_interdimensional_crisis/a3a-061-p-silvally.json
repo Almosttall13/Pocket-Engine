@@ -20,7 +20,9 @@
             "id": "brave-buddies",
             "name": {
               "en": "Brave Buddies",
-              "es": ""
+              "es": "Colegas Osados",
+              "fr": "Copains Courageux",
+              "de": "Kühne Kumpel"
             },
             "cost": [
               "colorless",
@@ -45,11 +47,19 @@
             ],
             "text": {
               "en": "If you played a Supporter card from your hand during this turn, this attack does 50 more damage.",
-              "es": ""
+              "es": "Si has jugado 1 carta de Partidario de tu mano durante este turno, este ataque hace 50 puntos de daño más.",
+              "fr": "Si vous avez joué une carte Supporter de votre main pendant ce tour, cette attaque inflige 50 dégâts supplémentaires.",
+              "de": "Wenn du eine Unterstützerkarte während dieses Zuges aus deiner Hand gespielt hast, fügt diese Attacke 50 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Silvally",
+        "es": "Silvally",
+        "fr": "Silvallié",
+        "de": "Amigento"
       }
     }
   ]

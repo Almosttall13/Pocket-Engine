@@ -40,7 +40,9 @@ Define what a viewer may see and how it is described: platform-neutral models, h
 | **L2** | Pseudo-localization/layout validation, plural/select rules and incremental translated content | Validate layout in Phase 4 independently of translation completeness. `es` C1 content is delegated to another team; `ja`, `it`, `de` content reviewed after the first Spanish C1 batch. Regional variants are excluded |
 
 **PRS-9 [next P1b, L0]** App-authored player-facing text is produced through `MessageRef` and one resolver. No sentence is built by concatenating fragments, and display strings are never parsed, compared or used as keys.
-**PRS-10 [now]** Display text is never part of identity: not in event IDs, action IDs, tokens, saves or recordings.
+**PRS-10 [next P6, D4]** Display text is never part of identity: not in event IDs, action IDs, tokens, saves or recordings.
+
+Scope review, 2026-11-25: the broad saves/recordings guarantee activates with the already-planned D4 identity migration in P6. Current full-database compatibility hashes still include display fields (MFL-11); they are not silently reinterpreted. Culture-independent tokens, entity IDs and projection/recording purity remain enforced now. See the adoption scope review for phase-entry checks.
 **PRS-11 [next P4]** Localization plumbing supports incremental catalogs, explicit culture, validated templates, missing-key reporting and English fallback for unavailable translations. Card names and rules text come from the content catalog; app narration and platform chrome use their respective text domains. Existing English-only engine prompts remain usable as fallback. Broad migration of engine prompts/options to localizable keys requires separately specified data batches; full language or card-set coverage does not block the plumbing or the polish milestone. Exact locales and translation order remain content decisions under D3.
 
 Five text domains and owners (unchanged from the earlier draft): card data text (content catalog); engine prompts and option labels (engine data plus catalog); game narration and action labels (application catalog); platform chrome (Windows resources); diagnostics (culture-invariant, English acceptable).
@@ -57,11 +59,11 @@ The user explicitly deferred the small legacy A1 Spanish audit and delegated C1 
 **PRS-13 [next P5]** Announcement intent is separate from history. Opponent turns are summarized, not narrated action by action, unless the player asks. Delivery to Windows UI Automation is a client adapter.
 **PRS-14 [now]** History is explanatory; current state comes from the snapshot.
 
-P1b implementation: `PresentedEvent.EventSequence` copies `GameEvent.Seq` (zero-based), scoped to the owning match/viewer history; text never contributes to identity. Category/severity are semantic values, and `Revision` records the local controller publication in which the event appeared. This revision is not P2a's session identity or decision token. Existing history rows/cues retain rendered English while exposing message references; redacted events build messages only from the viewer-visible update. Message JSON is for tests/diagnostics, not a new persistence format.
+`PresentedEvent.EventSequence` copies `GameEvent.Seq` (zero-based), scoped to the owning match/viewer history; text never contributes to identity. Category/severity are semantic values. P1b used a local controller publication counter; P2a's publication slice now records the session revision of the publication in which an event first appears. Existing history rows/cues retain rendered English while exposing message references; redacted events build messages only from the viewer-visible update. Message/publication JSON is for tests/diagnostics, not a new persistence format.
 
 ## 7. Hidden information across surfaces
 
-**PRS-15 [now]** Hidden identity, deck order, private hand contents and unrevealed choices appear on no player-facing surface: controls, accessible names and descriptions, tooltips, history, announcements, clipboard, export, player-visible diagnostics.
+**PRS-15 [now]** Hidden identity, deck order, private hand contents and unrevealed choices appear on no player-facing surface: controls, accessible names and descriptions, tooltips, history, announcements, clipboard, redacted presentation export, player-visible diagnostics. Intentionally unredacted executable match files (MFL-2) and explicit privileged diagnostics (SES-24) are separate capabilities, not redacted player exports.
 **PRS-16 [now]** Hot-seat hand-off clears the previous viewer's presentation, inspector, previews and pending image completions **before** the next viewer's private state is rendered.
 
 ## 8. Serialization
@@ -71,6 +73,8 @@ Presentation models are serializable for tests and diagnostics. That is not a sa
 ## 9. Projection failure
 
 **PRS-17 [next P2a]** A failure returns a typed projection failure with correlation data and publishes nothing partial (SES-18).
+
+P2a implementation: history/cursors and the complete model are staged together. Projection failures carry a safe `OperationOutcome` and correlation ID; a same-viewer last-good snapshot may be shown only with `IsStale` and input blocked. A new viewer never receives the preceding viewer's fallback model. Explicit recovery reads and projects fresh state before clearing staleness. `IsReadOnly` marks session-fault inspection, and the UI does not present its outcome as a verified win/loss. These model flags and messages are presentation metadata, not engine rules or persistence identity.
 
 ## 10. Required tests
 

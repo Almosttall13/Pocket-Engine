@@ -20,7 +20,9 @@
             "id": "leech-life",
             "name": {
               "en": "Leech Life",
-              "es": ""
+              "es": "Chupavidas",
+              "fr": "Vampirisme",
+              "de": "Blutsauger"
             },
             "cost": [
               "fighting"
@@ -40,11 +42,19 @@
             ],
             "text": {
               "en": "Heal from this Pokémon the same amount of damage you did to your opponent’s Active Pokémon.",
-              "es": ""
+              "es": "Cura a este Pokémon el mismo número de puntos de daño que hayas infligido al Pokémon Activo de tu rival.",
+              "fr": "Soignez ce Pokémon du nombre de dégâts que vous avez infligés au Pokémon Actif de votre adversaire.",
+              "de": "Heile bei diesem Pokémon genauso viel Schaden, wie du dem Aktiven Pokémon deines Gegners zugefügt hast."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Kabutops",
+        "es": "Kabutops",
+        "fr": "Kabutops",
+        "de": "Kabutops"
       }
     }
   ]

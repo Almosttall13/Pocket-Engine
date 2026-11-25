@@ -17,6 +17,26 @@ public static class ClientContractCoverageTests
 
     public static IEnumerable<(string, Action)> All()
     {
+        yield return ("adoption scope corrections are enforced at their existing roadmap phase and P2b needs no baseline", () =>
+        {
+            var input = ClientContractCoverage.ReadRepository(World.RepoRoot());
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var completed = input with { Roadmap = input.Roadmap.Replace("| P2b | Started |", "| P2b | Done |", StringComparison.Ordinal) };
+            Check.True(ClientContractCoverage.Evaluate(completed, today).Passed, "all current adoption obligations must be verified");
+            var isolated = input with
+            {
+                Contracts = input.Contracts.ToDictionary(pair => pair.Key, pair => string.Join("\n", pair.Value.Split('\n')
+                    .Where(line => System.Text.RegularExpressions.Regex.IsMatch(line, @"^\*\*(?:INT-1|INT-3|IMG-14|PRS-10) ")))),
+                ManualChecks = "", Exceptions = "", TestNames = [],
+            };
+            foreach (var (phase, ids) in new[] { ("P3", new[] { "INT-1", "INT-3" }), ("P4", new[] { "IMG-14" }), ("P6", new[] { "PRS-10" }) })
+            {
+                var active = isolated with { Roadmap = System.Text.RegularExpressions.Regex.Replace(input.Roadmap,
+                    $@"(?m)^\| {phase} \| [^|]+\|\r?$", $"| {phase} | Started |") };
+                var report = ClientContractCoverage.Evaluate(active, today);
+                foreach (string id in ids) Check.True(report.Uncovered.Any(requirement => requirement.Id == id), "phase entry must fail until " + id + " is implemented and verified");
+            }
+        });
         yield return ("client contracts have real coverage or dated exceptions for all active requirements", () =>
         {
             string root = World.RepoRoot();

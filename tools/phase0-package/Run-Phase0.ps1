@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('All','Checks','Profile','Info','Diagnostics')][string]$Mode = 'All',
+    [ValidateSet('All','Checks','Profile','Info','Diagnostics','BoundedClose','ShutdownAcceptance')][string]$Mode = 'All',
     [ValidatePattern('^[A-Za-z0-9_-]{1,64}$')][string]$MachineLabel = 'reference',
     [ValidateRange(0,400)][int]$ExpectedScale = 0,
     [ValidateRange(1,7200)][int]$TimeoutSeconds = 1200,
@@ -17,7 +17,7 @@ $steps = New-Object 'System.Collections.Generic.List[object]'
 $summary = [ordered]@{ SchemaVersion=1; Mode=$Mode; MachineLabel=$MachineLabel; ExpectedScale=$ExpectedScale;
     StartedUtc=[DateTimeOffset]::UtcNow.ToString('o'); FinishedUtc=$null; PackageId=$null; PackageName=$null;
     Status='Running'; Completed=$false; ArchiveStatus='Pending'; ManualChecks='Not performed'; Error=$null; Steps=$steps;
-    DiagnosticOnly=($Mode -eq 'Diagnostics'); DiagnosticFindings=@() }
+    DiagnosticOnly=($Mode -in @('Diagnostics','BoundedClose','ShutdownAcceptance')); DiagnosticFindings=@() }
 function Save-Summary { [IO.File]::WriteAllText((Join-Path $run 'run.json'), ($summary | ConvertTo-Json -Depth 12), $utf8) }
 function Contained-Path([string]$Relative) {
     if ([IO.Path]::IsPathRooted($Relative)) { throw "Rooted manifest path: $Relative" }
@@ -40,6 +40,8 @@ function Invoke-TestProcess([string]$Name, [string[]]$TestArguments, [string]$Pr
     $start.EnvironmentVariables['DOTNET_ROOT'] = Join-Path $root 'runtime'
     $start.EnvironmentVariables['DOTNET_MULTILEVEL_LOOKUP'] = '0'
     $start.EnvironmentVariables['POCKET_PROFILE_TIER'] = $MachineLabel
+    if ($Mode -eq 'BoundedClose') { $start.EnvironmentVariables['POCKET_CLOSE_OUTPUT'] = Join-Path $run 'bounded-close' }
+    if ($Mode -eq 'ShutdownAcceptance') { $start.EnvironmentVariables['POCKET_SHUTDOWN_OUTPUT'] = Join-Path $run 'shutdown' }
     if ($ProfilePath) { $start.EnvironmentVariables['POCKET_PROFILE_OUTPUT'] = $ProfilePath }
     if ($GdiPath) { $start.EnvironmentVariables['POCKET_GDI_OUTPUT'] = $GdiPath }
     $process = New-Object Diagnostics.Process
@@ -102,6 +104,28 @@ try {
         throw "Scale mismatch: requested $ExpectedScale%, measured $($machine.ObservedScalePercent)%. Check primary-display scaling and rerun."
     }
     if ($Mode -eq 'All' -or $Mode -eq 'Checks') { Invoke-TestProcess -Name 'windows-checks' -TestArguments @() }
+    if ($Mode -eq 'ShutdownAcceptance') {
+        Invoke-TestProcess -Name 'shutdown' -TestArguments @('--shutdown-acceptance','--native-cpu')
+        $shutdown = Get-Content -LiteralPath (Join-Path $run 'shutdown/measurements.json') -Raw | ConvertFrom-Json
+        if ($shutdown.SchemaVersion -ne 1 -or -not $shutdown.NativeCpu -or @($shutdown.Results).Count -ne 20) { throw 'Incomplete shutdown matrix.' }
+        $groups = @($shutdown.Results | Group-Object { $_.Data.Case })
+        if ($groups.Count -ne 10 -or @($groups | Where-Object { $_.Count -ne 2 }).Count -ne 0) { throw 'Missing shutdown case samples.' }
+        foreach ($sample in $shutdown.Results) {
+            $d = $sample.Data
+            if (-not $d.CleanupAtExit -or @($d.Escaped).Count -ne 0 -or $d.ServiceDisposals -ne 1 -or $d.SettingsSaves -ne 1 -or
+                $d.Artwork.TotalBytes -ne 0 -or $d.Artwork.ActiveRequests -ne 0 -or $d.Artwork.ActiveDecodes -ne 0 -or $d.Artwork.QueuedRequests -ne 0) { throw 'Shutdown ownership or fault assertions incomplete.' }
+        }
+        $summary.DiagnosticFindings += 'Twenty fresh-process shutdown cases complete; OS caches uncontrolled. Native-machine timing needs engineering review. Deferred cases are ownership fallbacks, not healthy shutdown passes.'
+    }
+    if ($Mode -eq 'BoundedClose') {
+        Invoke-TestProcess -Name 'bounded-close' -TestArguments @('--bounded-close-checks','--native-cpu')
+        $closeReport = Get-Content -LiteralPath (Join-Path $run 'bounded-close/measurements.json') -Raw | ConvertFrom-Json
+        if ($closeReport.SchemaVersion -ne 2 -or -not $closeReport.NativeCpu -or @($closeReport.Results).Count -ne 3) { throw 'Incomplete bounded-close report.' }
+        foreach ($sample in $closeReport.Results) {
+            if ($sample.Data.JoinResult -ne 'Joined' -or -not $sample.Data.CleanupAtWindowClose -or $null -eq $sample.Data.ReadDuringSearchMs) { throw 'Search did not join before window close, or its read was not measured.' }
+        }
+        $summary.DiagnosticFindings += 'Fresh-process bounded-close samples complete. Named-machine timing acceptance requires engineering review; this does not complete all Phase 2b gates.'
+    }
     if ($Mode -eq 'Diagnostics') {
         $gdiPath = Join-Path $run 'gdi-inspection.json'
         Invoke-TestProcess -Name 'gdi-inspection' -TestArguments @('--gdi-inspection-checks') -GdiPath $gdiPath

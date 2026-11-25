@@ -20,7 +20,9 @@
             "id": "mega-drain",
             "name": {
               "en": "Mega Drain",
-              "es": "Megaagotar"
+              "es": "Megaagotar",
+              "fr": "Méga-Sangsue",
+              "de": "Megasauger"
             },
             "cost": [
               "grass",
@@ -40,11 +42,19 @@
             ],
             "text": {
               "en": "Heal 30 damage from this Pokémon.",
-              "es": "Cura 30 puntos de daño a este Pokémon."
+              "es": "Cura 30 puntos de daño a este Pokémon.",
+              "fr": "Soignez 30\u00A0dégâts de ce Pokémon.",
+              "de": "Heile 30\u00A0Schadenspunkte bei diesem Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Venusaur",
+        "es": "Venusaur",
+        "fr": "Florizarre",
+        "de": "Bisaflor"
       }
     }
   ]

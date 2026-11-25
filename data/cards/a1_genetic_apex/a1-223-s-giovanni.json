@@ -22,8 +22,16 @@
         ],
         "text": {
           "en": "During this turn, attacks used by your Pokémon do +10 damage to your opponent's Active Pokémon.",
-          "es": "Durante este turno, los ataques de tus Pokémon hacen +10 puntos de daño al Pokémon Activo de tu rival."
+          "es": "Durante este turno, los ataques de tus Pokémon hacen +10 puntos de daño al Pokémon Activo de tu rival.",
+          "fr": "Pendant ce tour, les attaques de vos Pokémon infligent + 10 dégâts au Pokémon Actif de votre adversaire.",
+          "de": "Während dieses Zuges fügen die Attacken deiner Pokémon dem Aktiven Pokémon deines Gegners + 10 Schadenspunkte zu."
         }
+      },
+      "displayName": {
+        "en": "Giovanni",
+        "es": "Giovanni",
+        "fr": "Giovanni",
+        "de": "Giovanni"
       }
     }
   ]

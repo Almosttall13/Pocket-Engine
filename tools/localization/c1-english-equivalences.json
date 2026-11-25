@@ -1,0 +1,23 @@
+[
+  {
+    "card": "C1-015",
+    "path": ["pokemon", "abilities", 0, "text"],
+    "local": "Once during your turn, you may use this Ability. Put a rental card into your hand.",
+    "source": "Once during your turn, you may use this Ability. Put a Sweet Honey rental card into your hand.",
+    "reason": "The existing Honey Gather effect creates Sweet Honey with the rental tag. The source names that same card explicitly. Keep the existing English text; use the source's complete localized wording."
+  },
+  {
+    "card": "C1-051",
+    "path": ["pokemon", "attacks", 0, "text"],
+    "local": "Your opponent's Active Pokémon is now Asleep. Your opponent flips 2 coins for this Special Condition, and if either of them is tails, that Pokémon is still Asleep.",
+    "source": "Your opponent’s Active Pokémon is now Asleep. Your opponent flips 2 coins for this Special Condition, and if any of them are tails, that Pokémon is still Asleep.",
+    "reason": "Both descriptions require two recovery coins and leave the Pokemon Asleep when at least one is tails. The existing ApplyStatus effect specifies recoveryCoins=2."
+  },
+  {
+    "card": "C1-118",
+    "path": ["pokemon", "attacks", 0, "text"],
+    "local": "Flip 2 coins. If both of them are heads, this attack does 100 more damage.",
+    "source": "Flip 2 coins. If all of them are heads, this attack does 100 more damage.",
+    "reason": "For exactly two coins, both and all describe the same condition. The existing FlipCoins effect uses coins=2 and mode=all."
+  }
+]

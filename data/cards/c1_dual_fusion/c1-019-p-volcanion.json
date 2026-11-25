@@ -20,7 +20,9 @@
             "id": "dynamite-steam",
             "name": {
               "en": "Dynamite Steam",
-              "es": ""
+              "es": "Vapor Dinamita",
+              "fr": "Vapeur Explosive",
+              "de": "Dynamitdampf"
             },
             "cost": [
               "fire",
@@ -46,11 +48,19 @@
             ],
             "text": {
               "en": "Flip 2 coins. This attack does 110 damage for each heads.",
-              "es": ""
+              "es": "Lanza 2 monedas. Este ataque hace 110 puntos de daño por cada cara.",
+              "fr": "Lancez 2 pièces. Cette attaque inflige 110 dégâts pour chaque côté face.",
+              "de": "Wirf 2 Münzen. Diese Attacke fügt 110 Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Volcanion",
+        "es": "Volcanion",
+        "fr": "Volcanion",
+        "de": "Volcanion"
       }
     }
   ]

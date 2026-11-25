@@ -41,6 +41,10 @@ public sealed record SearchSummary
     public double ChosenMeanSum { get; init; }
     public double ValueGapSum { get; init; }
     public double ResultSum { get; init; }
+    /// <summary>The decisions made with a prior, and the sums of the prior of the chosen action and of the prior's entropy over them (see <see cref="MctsSearchStats"/>).</summary>
+    public long PriorDecisions { get; init; }
+    public double PriorOfChosenSum { get; init; }
+    public double PriorEntropySum { get; init; }
     public double SamplingMs { get; init; }
     public double ForkMs { get; init; }
     public double TreeMs { get; init; }
@@ -66,6 +70,7 @@ public sealed record SearchSummary
             RolloutBranchingSum = RolloutBranchingSum + st.RolloutBranchingSum, RolloutBranchingCount = RolloutBranchingCount + st.RolloutBranchingCount, States = States + r.States, Merges = Merges + r.Merges,
             ChosenShareSum = ChosenShareSum + st.ChosenShare, VisitEntropySum = VisitEntropySum + st.VisitEntropy, AgreementSum = AgreementSum + st.Agreement, ChosenMeanSum = ChosenMeanSum + st.ChosenMean,
             ValueGapSum = ValueGapSum + st.ValueGap, ResultSum = ResultSum + st.ResultSum,
+            PriorDecisions = PriorDecisions + (st.PriorEntropy > 0 || st.PriorOfChosen > 0 ? 1 : 0), PriorOfChosenSum = PriorOfChosenSum + st.PriorOfChosen, PriorEntropySum = PriorEntropySum + st.PriorEntropy,
             SamplingMs = SamplingMs + st.Time.SamplingMs, ForkMs = ForkMs + st.Time.ForkMs, TreeMs = TreeMs + st.Time.TreeMs, RolloutMs = RolloutMs + st.Time.RolloutMs,
             EvaluationMs = EvaluationMs + st.Time.EvaluationMs, WallMs = WallMs + st.Time.WallMs,
         };
@@ -82,6 +87,7 @@ public sealed record SearchSummary
         RolloutBranchingSum = RolloutBranchingSum + o.RolloutBranchingSum, RolloutBranchingCount = RolloutBranchingCount + o.RolloutBranchingCount, States = States + o.States, Merges = Merges + o.Merges,
         ChosenShareSum = ChosenShareSum + o.ChosenShareSum, VisitEntropySum = VisitEntropySum + o.VisitEntropySum, AgreementSum = AgreementSum + o.AgreementSum, ChosenMeanSum = ChosenMeanSum + o.ChosenMeanSum,
         ValueGapSum = ValueGapSum + o.ValueGapSum, ResultSum = ResultSum + o.ResultSum,
+        PriorDecisions = PriorDecisions + o.PriorDecisions, PriorOfChosenSum = PriorOfChosenSum + o.PriorOfChosenSum, PriorEntropySum = PriorEntropySum + o.PriorEntropySum,
         SamplingMs = SamplingMs + o.SamplingMs, ForkMs = ForkMs + o.ForkMs, TreeMs = TreeMs + o.TreeMs, RolloutMs = RolloutMs + o.RolloutMs, EvaluationMs = EvaluationMs + o.EvaluationMs, WallMs = WallMs + o.WallMs,
     };
 
@@ -89,8 +95,8 @@ public sealed record SearchSummary
     public SearchSummary WithoutTiming() => this with { SamplingMs = 0, ForkMs = 0, TreeMs = 0, RolloutMs = 0, EvaluationMs = 0, WallMs = 0 };
 }
 
-/// <summary>One root action of a logged decision: the action as the wire format writes it, how often the search visited it and its mean value for the searching player.</summary>
-public sealed record SearchLogRoot(string Action, int Visits, double Mean);
+/// <summary>One root action of a logged decision: the action as the wire format writes it, how often the search visited it, its mean value for the searching player and, with a prior, the prior's probability for it.</summary>
+public sealed record SearchLogRoot(string Action, int Visits, double Mean, double Prior = 0);
 
 /// <summary>
 /// One decision of a search agent, as one line of `search.jsonl` (written with `tournament run --search-log`): which game, seat and decision it was, what was asked, the answer, and what the search found.
@@ -114,7 +120,7 @@ public sealed record SearchLogLine(string Game, string Seat, string Agent, int D
     public static SearchLogLine From(string game, string seat, string agent, MctsDecisionRecord d)
     {
         var top = d.Report == null ? new List<SearchLogRoot>()
-            : d.Report.Root.OrderByDescending(x => x.Visits).ThenByDescending(x => x.MeanValue).Take(TopRoots).Select(x => new SearchLogRoot(ActionJson.Serialize(x.Action), x.Visits, x.MeanValue)).ToList();
+            : d.Report.Root.OrderByDescending(x => x.Visits).ThenByDescending(x => x.MeanValue).Take(TopRoots).Select(x => new SearchLogRoot(ActionJson.Serialize(x.Action), x.Visits, x.MeanValue, x.Prior)).ToList();
         return new SearchLogLine(game, seat, agent, d.Decision, d.Turn, d.Source, d.ChoiceKind, d.Legal, d.Chosen == null ? null : ActionJson.Serialize(d.Chosen),
             d.Report?.Iterations ?? 0, d.Report?.Failed ?? 0, d.Report?.States ?? 0, d.Report?.Merges ?? 0, d.Report?.Stats, top);
     }

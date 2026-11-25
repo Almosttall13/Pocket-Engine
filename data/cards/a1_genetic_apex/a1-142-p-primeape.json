@@ -20,7 +20,9 @@
             "id": "fight-back",
             "name": {
               "en": "Fight Back",
-              "es": ""
+              "es": "Devolver Golpe",
+              "fr": "Rendre les Coups",
+              "de": "Zur Wehr setzen"
             },
             "cost": [
               "fighting",
@@ -49,11 +51,19 @@
             ],
             "text": {
               "en": "If this Pokémon has damage on it, this attack does 60 more damage.",
-              "es": ""
+              "es": "Si este Pokémon ya tiene daño, este ataque hace 60 puntos de daño más.",
+              "fr": "Si ce Pokémon a subi des dégâts, cette attaque inflige 60 dégâts de plus.",
+              "de": "Wenn diesem Pokémon bereits Schaden zugefügt wurde, fügt diese Attacke 60 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Primeape",
+        "es": "Primeape",
+        "fr": "Colossinge",
+        "de": "Rasaff"
       }
     }
   ]

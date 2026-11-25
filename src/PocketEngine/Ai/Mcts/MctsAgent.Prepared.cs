@@ -13,8 +13,12 @@ internal readonly record struct SearchControl(CancellationToken Cancellation, lo
     }
 }
 
-public sealed partial class MctsAgent
+public sealed partial class MctsAgent : ITwoPhaseAgent
 {
+    IPreparedAgentDecision ITwoPhaseAgent.Prepare(DecisionRequest request, CancellationToken cancellation) => Prepare(request, cancellation);
+    Task<PlayerAction?> ITwoPhaseAgent.DecideAsync(IPreparedAgentDecision prepared, CancellationToken cancellation) =>
+        DecideAsync(prepared as PreparedMctsDecision ?? throw new ArgumentException("Expected an MCTS prepared decision.", nameof(prepared)), cancellation);
+
     private readonly Guid _ownerId = Guid.NewGuid();
     private long _epoch;
     private int _deciding;
@@ -25,7 +29,7 @@ public sealed partial class MctsAgent
     }
 
     /// <summary>
-    /// D16 prototype. Called while the host serializes access to the live engine. Copies offers and samples forks here only.
+    /// Called while the host serializes access to the live engine. Copies offers and samples forks here only.
     /// Calls to Prepare and synchronous decisions on one agent must be serialized by the host. The caller owns the returned handle.
     /// </summary>
     public PreparedMctsDecision Prepare(DecisionRequest request, CancellationToken cancellation = default)
@@ -60,7 +64,7 @@ public sealed partial class MctsAgent
     }
 
     /// <summary>
-    /// D16 prototype. Searches prepared forks on a worker without reading the live engine or determinizer. Never applies its proposal.
+    /// Searches prepared forks on a worker without reading the live engine or determinizer. Never applies its proposal.
     /// The host must revalidate its decision token and offer before admission. Cancellation/timeout discard partial trees and publish no report.
     /// </summary>
     public async Task<PlayerAction?> DecideAsync(PreparedMctsDecision prepared, CancellationToken cancellation = default)
@@ -97,7 +101,7 @@ public sealed partial class MctsAgent
     }
 
     /// <summary>Single-use detached search payload: forked engines/trees and copied offers. Contains no live engine, sampler, or view.</summary>
-    public sealed class PreparedMctsDecision : IDisposable
+    public sealed class PreparedMctsDecision : IPreparedAgentDecision
     {
         internal Guid Owner { get; }
         internal long Epoch { get; }

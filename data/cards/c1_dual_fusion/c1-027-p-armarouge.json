@@ -20,7 +20,9 @@
             "id": "boundless-power",
             "name": {
               "en": "Boundless Power",
-              "es": ""
+              "es": "Poder Ilimitado",
+              "fr": "Puissance Illimitée",
+              "de": "Unbegrenzte Kraft"
             },
             "cost": [
               "fire",
@@ -38,11 +40,19 @@
             ],
             "text": {
               "en": "During your next turn, this Pokémon can't attack.",
-              "es": ""
+              "es": "Durante tu próximo turno, este Pokémon no puede atacar.",
+              "fr": "Pendant votre prochain tour, ce Pokémon ne peut pas attaquer.",
+              "de": "Während deines nächsten Zuges kann dieses Pokémon nicht angreifen."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Armarouge",
+        "es": "Armarouge",
+        "fr": "Carmadura",
+        "de": "Crimanzo"
       }
     }
   ]

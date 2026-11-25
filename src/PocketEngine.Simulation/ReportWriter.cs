@@ -93,6 +93,12 @@ public static class ReportWriter
             Line();
             Table(new[] { "agent", "chosen share of visits", "visit entropy", "trees agreeing", "value gap", "mean value", "failed" },
                 r.Search.Select(x => new[] { $"`{x.Agent}`", Pct(x.ChosenShareMean), Num(x.VisitEntropyMean, "F2"), Pct(x.AgreementMean), Num(x.ValueGapMean, "F3"), Num(x.ResultMean, "F3"), x.Failed.ToString(Inv) }));
+            if (r.Search.Any(x => !double.IsNaN(x.PriorOfChosenMean)))
+            {
+                Table(new[] { "agent", "prior of the chosen action", "prior entropy" }, r.Search.Where(x => !double.IsNaN(x.PriorOfChosenMean)).Select(x => new[] { $"`{x.Agent}`", Pct(x.PriorOfChosenMean), Num(x.PriorEntropyMean, "F2") }));
+                Line("With a prior: the probability the prior gave the action the search finally chose (the higher, the more the search agreed with the prior), and the entropy of the prior over the root's actions (0 is all on one action, 1 is even).");
+                Line();
+            }
             Line("**Visit entropy** runs from 0 (every visit on one action) to 1 (spread evenly). **Trees agreeing** is how many of a decision's trees had the chosen action as their own most visited. **Value gap** is the best mean value among visited root actions minus the second best.");
             Line();
             Table(new[] { "agent", "decision (ms)", "sampling", "fork", "tree", "rollout", "evaluation", "per iteration (µs)" },
@@ -116,7 +122,7 @@ public static class ReportWriter
         x.Agent, x.Games.ToString(Inv), x.Decisions.ToString(Inv), x.Forced.ToString(Inv), D(x.ChoiceShare), D(x.LegalMean), D(x.IterationsPerDecision), D(x.IterationsPerTree), D(x.RootTriedShare),
         D(x.RootExpansionShare), D(x.ExpansionShare), D(x.TerminalShare), D(x.ExpansionDepthMean), x.MaxDepth.ToString(Inv), D(x.BranchingMean), D(x.RolloutLengthMean), D(x.CutoffShare),
         D(x.RolloutBranchingMean), D(x.ChosenShareMean), D(x.VisitEntropyMean), D(x.AgreementMean), D(x.ValueGapMean), D(x.ResultMean), D(x.StatesPerTree), D(x.MergeShare), x.Failed.ToString(Inv),
-        D(x.DecisionMs), D(x.SamplingShare), D(x.ForkShare), D(x.TreeShare), D(x.RolloutShare), D(x.EvaluationShare), D(x.IterationMicros),
+        D(x.DecisionMs), D(x.SamplingShare), D(x.ForkShare), D(x.TreeShare), D(x.RolloutShare), D(x.EvaluationShare), D(x.IterationMicros), D(x.PriorOfChosenMean), D(x.PriorEntropyMean),
     });
     private const string TallyHead = "games,wins,losses,draws,score,low,high";
 
@@ -137,7 +143,7 @@ public static class ReportWriter
             ["turns.csv"] = Join("turns,games", r.TurnHistogram.Select(h => Csv(new[] { h.Turns, h.Games.ToString(Inv) }))),
         };
         if (r.Search.Count > 0)
-            files["search.csv"] = Join("agent,games,decisions,forced,choiceShare,legalMean,iterationsPerDecision,iterationsPerTree,rootTriedShare,rootExpansionShare,expansionShare,terminalShare,expansionDepthMean,maxDepth,branchingMean,rolloutLengthMean,cutoffShare,rolloutBranchingMean,chosenShareMean,visitEntropyMean,agreementMean,valueGapMean,resultMean,statesPerTree,mergeShare,failed,decisionMs,samplingShare,forkShare,treeShare,rolloutShare,evaluationShare,iterationMicros",
+            files["search.csv"] = Join("agent,games,decisions,forced,choiceShare,legalMean,iterationsPerDecision,iterationsPerTree,rootTriedShare,rootExpansionShare,expansionShare,terminalShare,expansionDepthMean,maxDepth,branchingMean,rolloutLengthMean,cutoffShare,rolloutBranchingMean,chosenShareMean,visitEntropyMean,agreementMean,valueGapMean,resultMean,statesPerTree,mergeShare,failed,decisionMs,samplingShare,forkShare,treeShare,rolloutShare,evaluationShare,iterationMicros,priorOfChosenMean,priorEntropyMean",
                 r.Search.Select(SearchCsvRow));
         return files;
     }

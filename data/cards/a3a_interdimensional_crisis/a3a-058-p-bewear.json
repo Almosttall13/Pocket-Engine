@@ -20,7 +20,9 @@
             "id": "superpowered-hug",
             "name": {
               "en": "Superpowered Hug",
-              "es": ""
+              "es": "Abrazo Superpoderoso",
+              "fr": "Câlin Surpuissant",
+              "de": "Superstarke Umarmung"
             },
             "cost": [
               "colorless",
@@ -42,11 +44,19 @@
             ],
             "text": {
               "en": "Flip 2 coins. If both of them are heads, your opponent's Active Pokémon is Knocked Out.",
-              "es": ""
+              "es": "Lanza 2 monedas. Si en todas sale cara, el Pokémon Activo de tu rival queda Fuera de Combate.",
+              "fr": "Lancez 2 pièces. Si elles tombent toutes sur face, le Pokémon Actif de votre adversaire est mis K.O.",
+              "de": "Wirf 2 Münzen. Zeigen alle Münzen Kopf, ist das Aktive Pokémon deines Gegners kampfunfähig."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Bewear",
+        "es": "Bewear",
+        "fr": "Chelours",
+        "de": "Kosturso"
       }
     }
   ]

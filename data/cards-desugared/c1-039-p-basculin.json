@@ -20,7 +20,9 @@
             "id": "rock-head",
             "name": {
               "en": "Rock Head",
-              "es": ""
+              "es": "Cabeza Roca",
+              "fr": "Tête de Roc",
+              "de": "Steinhaupt"
             },
             "cost": [
               "water",
@@ -41,11 +43,19 @@
             ],
             "text": {
               "en": "During your opponent's next turn, this Pokémon takes -30 damage from attacks.",
-              "es": ""
+              "es": "Durante el próximo turno de tu rival, los ataques hacen -30\u00A0puntos de daño a este Pokémon.",
+              "fr": "Pendant le prochain tour de votre adversaire, ce Pokémon subit −\u00A030\u00A0dégâts provenant des attaques.",
+              "de": "Während des nächsten Zuges deines Gegners werden diesem Pokémon durch Attacken −\u00A030\u00A0Schadenspunkte zugefügt."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Basculin",
+        "es": "Basculin",
+        "fr": "Bargantua",
+        "de": "Barschuft"
       }
     }
   ]

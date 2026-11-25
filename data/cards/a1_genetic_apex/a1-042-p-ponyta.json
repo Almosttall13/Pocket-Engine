@@ -20,7 +20,9 @@
             "id": "flare",
             "name": {
               "en": "Flare",
-              "es": ""
+              "es": "Llama",
+              "fr": "Flamboiement",
+              "de": "Flackern"
             },
             "cost": [
               "fire"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Ponyta",
+        "es": "Ponyta",
+        "fr": "Ponyta",
+        "de": "Ponita"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "spinning-attack",
             "name": {
               "en": "Spinning Attack",
-              "es": ""
+              "es": "Ataque Giratorio",
+              "fr": "Attaque Tournante",
+              "de": "Rundumangriff"
             },
             "cost": [
               "colorless",
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Baltoy",
+        "es": "Baltoy",
+        "fr": "Balbuto",
+        "de": "Puppance"
       }
     }
   ]

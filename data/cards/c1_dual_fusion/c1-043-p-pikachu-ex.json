@@ -20,7 +20,9 @@
             "id": "pika-punch",
             "name": {
               "en": "Pika Punch",
-              "es": ""
+              "es": "Pika Puño",
+              "fr": "Pika-Poing",
+              "de": "Pikahieb"
             },
             "cost": [
               "lightning"
@@ -33,7 +35,9 @@
             "id": "thundertail",
             "name": {
               "en": "Thundertail",
-              "es": ""
+              "es": "Cola Relámpago",
+              "fr": "Queue Tonnerre",
+              "de": "Donnerschweif"
             },
             "cost": [
               "lightning",
@@ -53,12 +57,20 @@
             ],
             "text": {
               "en": "Discard 2 [L] Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 2 Energías [L] de este Pokémon.",
+              "fr": "Défaussez 2 Énergies [L] de ce Pokémon.",
+              "de": "Lege 2 [L]-Energien von diesem Pokémon ab."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Pikachu ex",
+        "es": "Pikachu ex",
+        "fr": "Pikachu-ex",
+        "de": "Pikachu-ex"
       }
     }
   ]

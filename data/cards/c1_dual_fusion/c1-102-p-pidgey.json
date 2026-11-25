@@ -20,7 +20,9 @@
             "id": "find-a-friend",
             "name": {
               "en": "Find a Friend",
-              "es": ""
+              "es": "Encontrar un Amigo",
+              "fr": "Trouver un Ami",
+              "de": "Freunde finden"
             },
             "cost": [
               "colorless"
@@ -38,11 +40,19 @@
             ],
             "text": {
               "en": "Put 1 random [C] Pokémon from your deck into your hand.",
-              "es": ""
+              "es": "Pon 1 Pokémon [C] aleatorio de tu baraja en tu mano.",
+              "fr": "Ajoutez au hasard un Pokémon [C] de votre deck à votre main.",
+              "de": "Nimm 1 zufälliges [C]-Pokémon aus deinem Deck auf deine Hand."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pidgey",
+        "es": "Pidgey",
+        "fr": "Roucool",
+        "de": "Taubsi"
       }
     }
   ]

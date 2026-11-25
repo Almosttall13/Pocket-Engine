@@ -20,7 +20,9 @@
             "id": "pound",
             "name": {
               "en": "Pound",
-              "es": ""
+              "es": "Destructor",
+              "fr": "Écras'Face",
+              "de": "Klaps"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Mienfoo",
+        "es": "Mienfoo",
+        "fr": "Kungfouine",
+        "de": "Lin-Fu"
       }
     }
   ]

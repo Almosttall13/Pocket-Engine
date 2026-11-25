@@ -20,7 +20,9 @@
             "id": "heat-blast",
             "name": {
               "en": "Heat Blast",
-              "es": ""
+              "es": "Explosión de Calor",
+              "fr": "Explosion de Chaleur",
+              "de": "Hitzestoß"
             },
             "cost": [
               "fire",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Salazzle",
+        "es": "Salazzle",
+        "fr": "Malamandre",
+        "de": "Amfira"
       }
     }
   ]

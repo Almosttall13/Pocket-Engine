@@ -2,1360 +2,1134 @@
   "version": 1,
   "entries": {
     "A1-001": {
-      "hash": "d90b3291425c0b38",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "f47fe4f22f198926",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-002": {
-      "hash": "1dafe301ccc976a8",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "e4e9f337911ec9a4",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-003": {
-      "hash": "a6280bda5fe26078",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "9dcc9e5c77a6e960",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-004": {
-      "hash": "b7d728dba07cfe54",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "9e1933ae024de762",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-005": {
-      "hash": "ec7a073053474dc3",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "67a8f46a4616dc4b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-006": {
-      "hash": "4ff940d55aede044",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "05a56ef44c5da7b5",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-007": {
-      "hash": "f40f479e30480cdb",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "5e9a20b728587f16",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-008": {
-      "hash": "dbcbe22c832fe3e3",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "1ac7897d24593609",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-009": {
-      "hash": "05e4769e3fb7272d",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "e3c5c0faf334d63f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-010": {
-      "hash": "1c73ba809cdf92a3",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "2a20469a2f7f18d2",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-011": {
-      "hash": "f157e8a2d6023c81",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "ff84d00a872abf82",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-012": {
-      "hash": "622810e1a0e1616b",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "12461d51cbea30b6",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-013": {
-      "hash": "639b23a896c88913",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c49a80b14121585a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-014": {
-      "hash": "dae97ad6f43e2278",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "eb6acf7cb6086b8a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-015": {
-      "hash": "d46e7f4793d5cf90",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "5848902bbacb5ddf",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-016": {
-      "hash": "a057d987af671c56",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "8e55e6d79e36353a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-017": {
-      "hash": "43febec319347b00",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "3b4a96797c46e032",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-018": {
-      "hash": "58c8f0287b6ce008",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "6322dc5efc99e5f3",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-019": {
-      "hash": "c5bce57b1ec8c73d",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "9136ad0b55cbd654",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-020": {
-      "hash": "837d7d110698f1cf",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "466457698d6a2fc9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-021": {
-      "hash": "f93ad518f6e21c0c",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "57d856445bf6625a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-022": {
-      "hash": "1f995ef6583d8e82",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "3774424296e4d05e",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-023": {
-      "hash": "e319049dfbb26be5",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "b76033439b84fe44",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-024": {
-      "hash": "bb5b70446da0ff5f",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "eb037ae4d2a0d0b2",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-025": {
-      "hash": "2ccd3e634b6d4321",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "8eaff724d8d598a3",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-026": {
-      "hash": "bb0f8d45dcd2729a",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "3317a4f6c47656ff",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-027": {
-      "hash": "6f8dff336a8433e8",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "82560f252b2f2dc6",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-028": {
-      "hash": "11c4c9ad8d8e3e42",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c39d37d1877da70f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-029": {
-      "hash": "a5d1d2aa2e29ea5c",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "b6455dfcc515810c",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-030": {
-      "hash": "6c1bb63cb3deb1ae",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "3f5bfebd13683b79",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-031": {
-      "hash": "6cd5abb1a47c138b",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "d4826de812a8086e",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-032": {
-      "hash": "3e3adbf738f927f4",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "cc4166a611ca8ed3",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-033": {
-      "hash": "8b2af76254462559",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "bfa16340db63b6e5",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-034": {
-      "hash": "fe7b8f2056a39d6b",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "0f4ba1c23519b06a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-035": {
-      "hash": "6edf724e4be16151",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "31e21edd1c605ebb",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-036": {
-      "hash": "c5b099a22e66ffc5",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "3a460b9ea0a422f1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-037": {
-      "hash": "79d6bfe29be537c5",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c8df5a7f9dd33e81",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-038": {
-      "hash": "11b3b6c442b0c3fd",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "bd8c749fec26aadd",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-039": {
-      "hash": "5e86c332a3466b26",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "eb2ede5af1c41dde",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-040": {
-      "hash": "bd94c589ef9965a6",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "8bb550f209627ddb",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-041": {
-      "hash": "407de3e64030393f",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "f74e2d04b8eb5ed3",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-042": {
-      "hash": "7af7478b025efb91",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "bdbd4cb40d38675f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-043": {
-      "hash": "6cc58c9ec4027437",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c2d7f43b34c89876",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-044": {
-      "hash": "fa79b2720423b807",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "28a8047e93ea2f85",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-045": {
-      "hash": "d112a67b02f438be",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "ae76c6f3eade5c38",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-046": {
-      "hash": "c33afe900b41eb11",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "8d8077ea031532c0",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-047": {
-      "hash": "aa7659bbd006dfe3",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "412d7abba4d0d485",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-048": {
-      "hash": "4d10ef7d45bc9edd",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "4a2082694ac7aa23",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-049": {
-      "hash": "a07a0c45ee704b1b",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "dbbdbdfa304f3221",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-050": {
-      "hash": "05ff2eee774bb8f4",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "1dea9244bb0260f8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-051": {
-      "hash": "799253e04f51756d",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "3e32625b97a9a7e9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-052": {
-      "hash": "ff72180b864b65f0",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "1cc358de98379896",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-053": {
-      "hash": "bf06c5b59c4da7a7",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "b36b54dd1b473176",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-054": {
-      "hash": "4e953c808cadf7f4",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "ce42d19b96c2f5c0",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-055": {
-      "hash": "6fb9ba5a94837d26",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "e86f0670226fca56",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-056": {
-      "hash": "69ab02277287dbf1",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "02fa0555b02f8c55",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-057": {
-      "hash": "28294c4681b77e69",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "5d39ee755bb5ad0d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-058": {
-      "hash": "3a63e64bc1385753",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c5ba8c319578272b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-059": {
-      "hash": "c49d380948df350c",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "1a0b93486daed0cb",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-060": {
-      "hash": "46443398f3390546",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c5e373a5e5b29906",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-061": {
-      "hash": "852e5ccdd91f1f8e",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "95b2dea5cc4080ef",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-062": {
-      "hash": "dbf2d2a98c11c46e",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "718bc58e831c04b9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-063": {
-      "hash": "a2b325da0a15e73d",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "9c5d58879f4450be",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-064": {
-      "hash": "180966bdcbe01c74",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "f280a1e18d905e65",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-065": {
-      "hash": "737661a74bc821e7",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "a144d831871f8398",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-066": {
-      "hash": "a6f1ce9141e42f81",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "500b73e0b7789dc3",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-067": {
-      "hash": "7331aa29a22e0672",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "cfa337486b9e912d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-068": {
-      "hash": "10432f40e372b626",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "0385338907a256b7",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-069": {
-      "hash": "c51dd3025cef9473",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "8ce524ef5f000b7d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-070": {
-      "hash": "0a603cd8dbebfb5c",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "519446ce7216f7e8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-071": {
-      "hash": "8e56d7f727f8678e",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "d546b49e0d34dbba",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-072": {
-      "hash": "8f03de5d953ff3f4",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "57a7f8bd77e539f3",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-073": {
-      "hash": "4e8d9447f1f69452",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "fd0747d9cd4340b6",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-074": {
-      "hash": "e37e9f1b728c9520",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "4b35e9d57d30ed19",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-075": {
-      "hash": "a6db31908c86c0c5",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "d412dcd3094a30bf",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-076": {
-      "hash": "78a7afbbe865c9ca",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "cbc1fd2be6d06c59",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-077": {
-      "hash": "f386b2d20fe2f6c0",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "9778aec6511655e4",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-078": {
-      "hash": "20b125a36a6cecf3",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "f05d19397e54eed4",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-079": {
-      "hash": "28889e2de7f02503",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "4a57fd9b17a31b16",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-080": {
-      "hash": "26c6416f8a8453b3",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "fbcd02afea04b1c1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-081": {
-      "hash": "6485b0b2073df456",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "38bbf1a67311d63d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-082": {
-      "hash": "6c37154a496d875c",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "88b508c03f46d000",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-083": {
-      "hash": "34c99b3cd23c8012",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "cd50044fa57b2364",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-084": {
-      "hash": "89dab0c2a64606fe",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "dbea8d2ce113fa46",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-085": {
-      "hash": "ac13da371a3fb19e",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "e38b0a2360ed165c",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-086": {
-      "hash": "6f34f1926f33a589",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "276d87508ef44d9b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-087": {
-      "hash": "92b650f3325a1eef",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "34c41d0d13acecb6",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-088": {
-      "hash": "2d105d66c0811c77",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c654b0b16778ec3c",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-089": {
-      "hash": "cd1a0724da23f345",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "4f65dd5c129d99e2",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-090": {
-      "hash": "bd3e03297c259fc0",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "a63db081311bd948",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-091": {
-      "hash": "5428644b1c81be9b",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "960ee1ee7a5996fe",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-092": {
-      "hash": "89445d080ee9839d",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "3450ed58723ddcc3",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-093": {
-      "hash": "6b4846a630c7bae3",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "d20b33b90aef4890",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-094": {
-      "hash": "aaeb85e665a39067",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c24a0a5f7e3c1a09",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-095": {
-      "hash": "515804f22a53f8fd",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "1d8adee7481a4878",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-096": {
-      "hash": "7a22df8d874bbc0b",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "874445c797b890d1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-097": {
-      "hash": "4776b29a9454020e",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "d9608f73213cabc5",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-098": {
-      "hash": "ce0af86c7e1f57ea",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "f3b896076ce89692",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-099": {
-      "hash": "c775d24d41f23a1c",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "e0baa46258fdbf5b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-100": {
-      "hash": "dc46c116091edad7",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "4ee7df50a2cfeafd",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-101": {
-      "hash": "845a3036116a465d",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "37ed45de6e266197",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-102": {
-      "hash": "b010f394bd770bb1",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c856df0f4ae9d744",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-103": {
-      "hash": "106c6667e5a6de8a",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "b889507162cd42cd",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-104": {
-      "hash": "10962294caedda83",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "4a85e69340b30a1b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-105": {
-      "hash": "d922be58273f8a70",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c8c98aab07075db0",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-106": {
-      "hash": "86d7e08d47ad1433",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "00cf240741acf14f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-107": {
-      "hash": "9e9af5f600cbde9c",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "cdccfdaf1cc0f350",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-108": {
-      "hash": "e7159c3e28a73aa6",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "ae1dda03f0d62a7d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-109": {
-      "hash": "d7c5069485a0e231",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "fa4568de32cf34aa",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-110": {
-      "hash": "9787fb8eeea7fc23",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "0598dc937ab828ac",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-111": {
-      "hash": "6d9452222a6144a7",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "f54bc82aeace5900",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-112": {
-      "hash": "aa5f316c34a6154b",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "7164b324089a75c6",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-113": {
-      "hash": "e4232ca2a150a47d",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "ae99fe28034e94cf",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-114": {
-      "hash": "f967ee1af97e0732",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "6c973cebcb601ec6",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-115": {
-      "hash": "9b1ffd31a809a8d5",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "a6de4c7ebf665a22",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-116": {
-      "hash": "fdedd909efe49e46",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "93d7795117cbf89e",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-117": {
-      "hash": "1a89b83e12532e94",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "949ef2b661f2ee39",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-118": {
-      "hash": "3c866696763ed157",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "e2825355ef08a28d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-119": {
-      "hash": "8531fd046bda5196",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "24b49a12b6d3b7d1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-120": {
-      "hash": "7093834f6cbdc4db",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "b6be155293dc3fe1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-121": {
-      "hash": "da6c3aaaf0a4d549",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "6ab63c227f2201d2",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-122": {
-      "hash": "4c0c12767896d331",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "757239602bdc53dc",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-123": {
-      "hash": "bb41745922a93b32",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "3b7908c897b38af8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-124": {
-      "hash": "2d188f59f8a62cc5",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "22a9a0d72df82f7d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-125": {
-      "hash": "e6f0c3ba57ce86cd",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "4cb48d7564e4ca7b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-126": {
-      "hash": "a79f4bddbe85815c",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "a4713babf865da44",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-127": {
-      "hash": "c52ee161899502d4",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "421c42f3fbb32254",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-128": {
-      "hash": "6564a731415ebfa9",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "92589977b6923df9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-129": {
-      "hash": "ccffe95312a0db73",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "5f8bd7bf7ba8fe23",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-130": {
-      "hash": "fc50f1f95a7afcdd",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "94ac30bf6ba4b5e8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-131": {
-      "hash": "3658178be0c94e71",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "e71da45d2aaffb45",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-132": {
-      "hash": "9a2d83838380eee5",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "906018ba5f415096",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-133": {
-      "hash": "50719a03cde7a822",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "a06c4b4ab53140e0",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-134": {
-      "hash": "45129dbcb536a6ff",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "9d0ca2791986e5fc",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-135": {
-      "hash": "1384516bb22ef631",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "73c5ef953cdd07aa",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-136": {
-      "hash": "56ae33b489d0333d",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "aace9b587b53adae",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-137": {
-      "hash": "734562bf43fb5d73",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "0e88bbd4c68a605b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-138": {
-      "hash": "b7a3d15f66848ee5",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "83dbd3b0e6811f1e",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-139": {
-      "hash": "7865cfcde52a1c98",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "011d4d3c41e9a6d5",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-140": {
-      "hash": "cb675ae81119d836",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "4bf7e1862bfe0176",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-141": {
-      "hash": "3644abaa3fdf4b25",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "8496f31c06053e22",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-142": {
-      "hash": "ee898ea11d5cc3a7",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "e930821320fb2397",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-143": {
-      "hash": "3f5c51e4b5e4255b",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "08394bbe3819ed54",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-144": {
-      "hash": "2a5ce38ddb56d30a",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "1bea4f16096247c3",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-145": {
-      "hash": "2e7949d32337b2d2",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "ee6bcd7cb4bcd0f2",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-146": {
-      "hash": "900ae4afdcb50bfd",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "bc8cef24867e1bbd",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-147": {
-      "hash": "db3d0f03eaa3be17",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "420bfe015d3b1432",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-148": {
-      "hash": "7aa908c4dfd1f30d",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "59bd53ad9492a34c",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-149": {
-      "hash": "38387cee2e86e256",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "82c95398f75e3a8e",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-150": {
-      "hash": "f5978189852e67c7",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "553ad8392eb2778d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-151": {
-      "hash": "dac5467efd8be47c",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "3593f9cd24b3a21b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-152": {
-      "hash": "ad70970ac7ba2326",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "31f6c189a0cb9f34",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-153": {
-      "hash": "b69901df83749ea5",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "099eb9ab9c5afb0f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-154": {
-      "hash": "9470c32d8c4e4ab5",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "5c478942b90b70ce",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-155": {
-      "hash": "c496572a22f8c9e7",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c4122cd179262b13",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-156": {
-      "hash": "25424a3c36f00b18",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "5427065799e8a9ce",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-157": {
-      "hash": "86ff64e19a7e80b9",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "4b0673a29120a5ce",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-158": {
-      "hash": "71e4148ae4b22c9a",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "a3c8170548cee657",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-159": {
-      "hash": "b9bae304ae3e7db9",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "edac0da4c6595fed",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-160": {
-      "hash": "37a7701fdcdfee08",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "82fbee31369a5b96",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-161": {
-      "hash": "f06e21f83605c4a2",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "ae73bd520c3889a1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-162": {
-      "hash": "d92c14633de8583b",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "bdec53e9d5cc77cf",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-163": {
-      "hash": "9be3b50c97006565",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "26dcae779fed2c93",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-164": {
-      "hash": "bc1d36858ba69fe1",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "8b5b2bcc9122ffe8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-165": {
-      "hash": "f15b88a11d0f94b1",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "6e648e53faa80d49",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-166": {
-      "hash": "fbc39e4d37dce8f7",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c3c77c10f99910c9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-167": {
-      "hash": "b6aa70b0762bb5c3",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "5ee226e594be8f5c",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-168": {
-      "hash": "7d554ddb9cceaa61",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "397534e5dcbd6ecd",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-169": {
-      "hash": "e82d881ee9b3ed87",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "470073bd415bae29",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-170": {
-      "hash": "f626755a8880620e",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "6ac4ad6bba756262",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-171": {
-      "hash": "d084e7c2cfe3f0d3",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "87282f4ca03ae71f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-172": {
-      "hash": "7d2e28620a70c6d4",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "cfd7d366290c8a7e",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-173": {
-      "hash": "0b2d3416d1c9639f",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c7ddf5f3f95cd5ab",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-174": {
-      "hash": "9c29e972e72e97aa",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "9e525b71f9419be4",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-175": {
-      "hash": "86c0aa7d68ba9c98",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "1f61c55be2fdb20d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-176": {
-      "hash": "7b0ec17e832b83b4",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "81f86730f1d7b771",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-177": {
-      "hash": "88f2c96e1f4877b6",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "232d5b4e1545107b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-178": {
-      "hash": "114474fa0277a7bb",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "b16339aef00053f8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-179": {
-      "hash": "1abfeae7446bb4e8",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "01c3576dcbca72f9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-180": {
-      "hash": "ca06a7202673f7d7",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c9f6a8a3e611c388",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-181": {
-      "hash": "fb01076408a9e864",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "9efe8e64368610e2",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-182": {
-      "hash": "49e52bbd7eba980b",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "fdac293ecf866ab4",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-183": {
-      "hash": "59eae29b346c5fdb",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "7b8a60fd5e425def",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-184": {
-      "hash": "c6a3b7fc088b5e33",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "6bf5d1603112793f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-185": {
-      "hash": "5caa474e465ccfdf",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "ac6a5d7739b3b936",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-186": {
-      "hash": "4b132afb753b76bb",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "f0c5a5ebe033df54",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-187": {
-      "hash": "944916d0029c2c8e",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "74e716c0471d30e4",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-188": {
-      "hash": "83708949be52c51d",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "171e9d711e5652c5",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-189": {
-      "hash": "71382ed4f0c2b63c",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "15f9c5b6b62468bd",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-190": {
-      "hash": "09307f31370b29ac",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "9b1bb567cf41c940",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-191": {
-      "hash": "48b84d733d60b29a",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "17168d0d59b5c652",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-192": {
-      "hash": "ba20a64b03871c73",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "a2a94ecefc6fbef9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-193": {
-      "hash": "459176cab2071a69",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "6c9d380f247f1417",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-194": {
-      "hash": "c78c92977cc403a0",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "9dddd2fc6ab39e7a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-195": {
-      "hash": "d5a0660997257e33",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "61fb3a9e24ce5144",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-196": {
-      "hash": "2caa914b68bbc7d6",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "030087b747617b1f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-197": {
-      "hash": "0462b2ac3efe2546",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "b11b7a25ce207bbd",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-198": {
-      "hash": "c3ec0836da435705",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "823c6e3a30f53c34",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-199": {
-      "hash": "7421c50f16d14fbb",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "47214c5d03b74379",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-200": {
-      "hash": "c64a499833e37589",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "92f4db60100348ce",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-201": {
-      "hash": "3ce058dcb0172f9e",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "c945fe1562bdc947",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-202": {
-      "hash": "79adc3d361095d73",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "dae8262cd8552f15",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-203": {
-      "hash": "2312b1b5460729f8",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "725c7b643c4566d8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-204": {
-      "hash": "ceebab3f3048727c",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "123f8071869471d3",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-205": {
-      "hash": "8c46759279b0c307",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "23f7b8492b1effcd",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-206": {
-      "hash": "d3ebf98a594c4c21",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "41dd3d782f660134",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-207": {
-      "hash": "035f99b70054db03",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "83764ae1b50b89d7",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-208": {
-      "hash": "11acb6ad992a2f6b",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "80afd762947f6996",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-209": {
-      "hash": "934122c0d2ac71aa",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "0381ee4759da53b8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-210": {
-      "hash": "51da859eb7950edb",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "4f92a73c00d77d33",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-211": {
-      "hash": "df6c088f665d99a5",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "b7b63337de95325f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-212": {
-      "hash": "2b8fac6150f5fbc7",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "76f772d2cce735ed",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-213": {
-      "hash": "b8728ed79ca53617",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "141e84deb69da898",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-214": {
-      "hash": "f9a92813e1e83187",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "9afa5a3ba59c36c1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-215": {
-      "hash": "a5a0594ff831b236",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "b99cdc78c45bd62a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-216": {
-      "hash": "94fde0a88b9d7ae6",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "d08c4108bd930dbe",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-217": {
-      "hash": "b479cb3d7aab7cf8",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "f18f7beb27901655",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-218": {
-      "hash": "f6069e9963173aba",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "63915e9edda53af1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-219": {
-      "hash": "5240fe030de69c04",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "9f9d25b0aa27f9d1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-220": {
-      "hash": "dcfa66986908ee6f",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "3e7fc67f1081b57c",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-221": {
-      "hash": "67e660a37ebb6831",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "54a5d125efc0658a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-222": {
-      "hash": "7310d431aa3f49fb",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "00dff62dadba61d0",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-223": {
-      "hash": "7c568938b9693267",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "81afba26e135fbd2",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-224": {
-      "hash": "4d7f852ca3876efa",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "757889c11f704b86",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-225": {
-      "hash": "f4255296d5b5a792",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "559ff0c85e0019b0",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1-226": {
-      "hash": "0d87dceec9d91cf8",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "f23a3c0777eb617f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A1A-063": {
       "hash": "71183f2296c8d112",
@@ -1971,349 +1745,349 @@
       "by": "Codex"
     },
     "A3a-001": {
-      "hash": "280e156abbcf1bb3",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "58cce5415872b992",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-002": {
-      "hash": "cdabdfd4074ef9c5",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "3af176635e270361",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-003": {
-      "hash": "32ae83123968163b",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "d9ebe073c16acbf4",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-004": {
-      "hash": "fd485db05ab7eb30",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "34f07f7d6236a421",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-005": {
-      "hash": "3591a007a5e76617",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "4d6f221628b62d70",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-006": {
-      "hash": "883b4b80cd13526a",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "356758309bfd59ff",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-007": {
-      "hash": "f64fb3b9bc9d3db1",
-      "reviewed": "2026-11-09",
-      "by": "DJP"
+      "hash": "5b305d1a64fedc14",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-008": {
-      "hash": "6b9f6283a5eca7a2",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "70e6501a0c932d3a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-009": {
-      "hash": "f88133d52d19f470",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "1a0cfcad0b57fc61",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-010": {
-      "hash": "d4a891031848afcb",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "5bd6e7ee75f97f87",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-011": {
-      "hash": "081cf5d611fd0a92",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "596e11f93e3b4a12",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-012": {
-      "hash": "2e1a55cd229314b8",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "25fe0a08603bbfb4",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-013": {
-      "hash": "85dc0daaeb0ad769",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "9022fd412aec5093",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-014": {
-      "hash": "5aa510c8c3f35c2e",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "75ba96b4c229c203",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-015": {
-      "hash": "d3d80f634569bca8",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "3f76d598516bbd7d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-016": {
-      "hash": "ffa2d1d66485e923",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "7d757b3b2164e9a1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-017": {
-      "hash": "645adc7a8643ace2",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "51891f343e6bc8dd",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-018": {
-      "hash": "61be4c535f84a69b",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "63d469b85287a52d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-019": {
-      "hash": "4a884184c22a6ffa",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "ccb578f763dd43b9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-020": {
-      "hash": "f9371fa8cb5c16b5",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "7e6f5b6fcedbd229",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-021": {
-      "hash": "61d28495d2085dad",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "9b4c2e1c4bccf3b8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-022": {
-      "hash": "eb9598fdaf326eb8",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "1a7a9e40b85c673d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-023": {
-      "hash": "3a95527ada7f4731",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "7e3d13e9ac218db6",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-024": {
-      "hash": "cb6c8e3c883efd15",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "8385b5e0bfe17d60",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-025": {
-      "hash": "96999a159309cf52",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "251d3dccd70ff129",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-026": {
-      "hash": "e401c10f1cd1277d",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "621c22e2cf7e0e56",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-027": {
-      "hash": "5fbad87fb1262766",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "edf323b69e701ef1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-028": {
-      "hash": "7f6977707f3ff46d",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "3bbf0790b07c1fce",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-029": {
-      "hash": "fd763218deff6fd7",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "8d07245e173e495d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-030": {
-      "hash": "6b5dccea55b3241e",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "7b4f7292b940de26",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-031": {
-      "hash": "74864c81d74789ba",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "c5995b78c3bf9e14",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-032": {
-      "hash": "8e6389c6ef2a2e95",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "2ed8a1d208bd92f9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-033": {
-      "hash": "216ef85276a9a45a",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "efa3c8c7dbdfebfa",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-034": {
-      "hash": "617d762fc047ba18",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "3fe3fc790ebf3f4a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-035": {
-      "hash": "7e3d677ccac98344",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "5b4a59e845d72c00",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-036": {
-      "hash": "8888a9bd444c0eff",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "f5b0469212d18114",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-037": {
-      "hash": "2a8c42003bdb1a3b",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "4efc9f4d02de144b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-038": {
-      "hash": "3a5d6c1c23d30fde",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "50440a6d5ae60b93",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-039": {
-      "hash": "18d19d8bd12a376d",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "ad4e13ec026ffa06",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-040": {
-      "hash": "057a1d604cb34c20",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "43d37ab937234e81",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-041": {
-      "hash": "48531a9ec3794d8d",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "7eedc69bba9e7351",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-042": {
-      "hash": "6a70add3f3730354",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "f239ea565c674ab9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-043": {
-      "hash": "17309a364a323d34",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "e5c1fb98c4a2d560",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-044": {
-      "hash": "9c4f60cf28f4925f",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "fd83acc3f683935e",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-045": {
-      "hash": "da535301ea0d2ab1",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "54231b5be1c649cf",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-046": {
-      "hash": "6f1db0b84223d1de",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "735fa40c4e93be13",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-047": {
-      "hash": "dce84920c3f795a4",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "abbedbad4062ee3a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-048": {
-      "hash": "c186390424829bce",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "b6dfd0dcbfb4d7c3",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-049": {
-      "hash": "869040dba40b2d33",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "f1ade03f7985ac39",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-050": {
-      "hash": "e16bf69c9e373b3c",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "46e198f8259fca99",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-051": {
-      "hash": "6208689cb4fc3f79",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "4f95e88492b28c75",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-052": {
-      "hash": "fe5f0d03c23b3ef0",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "d7c37e68f61f46ca",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-053": {
-      "hash": "99a92f6f85112f92",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "7d3dc5e0240907a1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-054": {
-      "hash": "0a6c9e75975da971",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "55fe7d31b4039acf",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-055": {
-      "hash": "0aa0a19962294507",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "e1a9d577efb3cf2b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-056": {
-      "hash": "2b940280a1dfbbc4",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "f6b5f9a0f655b6ba",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-057": {
-      "hash": "5f8d6b7af895e895",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "b7168c38aed8b772",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-058": {
-      "hash": "cdfd7b8b53cf3e5f",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "441cb2d7f9a8557b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-059": {
-      "hash": "2070e8e3c1ae303c",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "678b3449e6badf34",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-060": {
-      "hash": "ce57d154a500261c",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "f344432d3a835a5a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-061": {
-      "hash": "1db83750195e2bb2",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "497c61cd5139c5f5",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-062": {
-      "hash": "8403c61c942044ff",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "195df99051e9d8ea",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-063": {
-      "hash": "6f2260a7cff4d0d6",
-      "reviewed": "2026-11-16",
-      "by": "Codex"
+      "hash": "9b4e91713d7037c2",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-064": {
-      "hash": "dc2359acac17d101",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "1e6abbc7b49c6000",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-065": {
-      "hash": "e1dc63bc4c4e8db8",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "9921a6e59076589a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-066": {
-      "hash": "408951538b6753af",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "3137eb28c06911ef",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-067": {
-      "hash": "6ff156a888122bd3",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "65f1f4535d50bf35",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-068": {
-      "hash": "cee206d5ab955065",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "c22d0c97cf84a974",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A3a-069": {
-      "hash": "271985c2c397fa77",
-      "reviewed": "2026-11-16",
-      "by": "Codex"
+      "hash": "51083a136ce60840",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "A4-062": {
       "hash": "965dfb698fa462ce",
@@ -3049,10 +2823,9 @@
       "by": "Codex"
     },
     "B3A-074": {
-      "hash": "aa5dc57c18dc002e",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "d6e8dedb09aec7f0",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3B-035": {
       "hash": "5f1433283eb7d0dc",
@@ -3086,369 +2859,369 @@
       "note": "released before the ledger existed"
     },
     "B3a-001": {
-      "hash": "003c0e6a055d47e9",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "2957434dd1ef352e",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-002": {
-      "hash": "c2bc542c2c24dc20",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "0e3a7a16b68c6335",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-003": {
-      "hash": "418d4f08c2cbe4b9",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "49119a412b4fbacf",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-004": {
-      "hash": "c74e9b62eba64ffa",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "d019e849f5cc2d1f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-005": {
-      "hash": "674628d28e0395f1",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "cbf44df3d8f5fc33",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-006": {
-      "hash": "57ce359cd4d48d11",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "82109bc5206ac77b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-007": {
-      "hash": "96720901fd48ea23",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "3812de808ed3f883",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-008": {
-      "hash": "894a653b14d8593a",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "6cd91a722f358749",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-009": {
-      "hash": "b2e3a67fd24cb291",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "ba6c06bc755e6913",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-010": {
-      "hash": "e1239920eb175b72",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "143b347e5113b38e",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-011": {
-      "hash": "9c45cfd16bb68e49",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "ca0d67baeac0359d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-012": {
-      "hash": "a4a247bd34aee49e",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "0d9d07043f75efca",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-013": {
-      "hash": "da9a1b85c2cbb8fd",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "774fb48f496a60e8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-014": {
-      "hash": "ebd84c85b2623218",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "e64c512a90832aa1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-015": {
-      "hash": "8c9668f5f1e0b982",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "3508875910821166",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-016": {
-      "hash": "353f5f2f130c3aa6",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "e15651b40b6db39e",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-017": {
-      "hash": "c4fc26df8de9e329",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "a8280fff55025dc0",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-018": {
-      "hash": "48edaa7187232e52",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "8e09c0b1f672729c",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-019": {
-      "hash": "10728e25c4934f6d",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "c3dc61736d9d13cf",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-020": {
-      "hash": "588ed8f94a75c9ef",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "41066a7048b859a5",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-021": {
-      "hash": "269c186362af7ea5",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "20245d30c64871ce",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-022": {
-      "hash": "4ec8db22f30dac77",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "432838dde3708e66",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-023": {
-      "hash": "1c3a22ac8009ac46",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "b7aeb25c626daad5",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-024": {
-      "hash": "fa59f325d86e6fce",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "0f6589c1ff2dfffe",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-025": {
-      "hash": "5f5f217cce536812",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "a9f366f400d441f9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-026": {
-      "hash": "62d98ad19405533a",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "4bbb3ac74b3b85cb",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-027": {
-      "hash": "86b384162211e044",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "78dfd700120160c9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-028": {
-      "hash": "3f45657461ff109e",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "7203d117b06f3e2d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-029": {
-      "hash": "9e720d9e92f39d71",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "08174d4d186bb79a",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-030": {
-      "hash": "5c71869bd6d0ec2f",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "082c83a33575d46f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-031": {
-      "hash": "5e21755fb81308cc",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "5a25c5d3829b845c",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-032": {
-      "hash": "444ed882a5418156",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "8314b3e8e1227ac8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-033": {
-      "hash": "fb6fd3b069c8ce8a",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "919c30ee36ccb824",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-034": {
-      "hash": "156ec4a89b9f043e",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "15eb59f1a3cc12ed",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-035": {
-      "hash": "731f7461e901c241",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "9c73c1ffa84b57c7",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-036": {
-      "hash": "e7dee6a38c3c1d6d",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "c5b9108cb5a7aa06",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-037": {
-      "hash": "cee6df052abc803d",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "93c7572a3f0c3fcf",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-038": {
-      "hash": "f0b90d781ecef463",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "fc9f873d04f19705",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-039": {
-      "hash": "d60032f090d65c29",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "76efda60cd7fa6d8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-040": {
-      "hash": "597961219e181da8",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "a40628826ec17d9f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-041": {
-      "hash": "49ca4e064daede5f",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "502736597169bc78",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-042": {
-      "hash": "fae6788e19dce3f0",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "87712a2c7c99b16f",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-043": {
-      "hash": "bf0f817edc70cad5",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "53c6622c15cc6f18",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-044": {
-      "hash": "2b8b99af40222631",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "8cd4c3df49a361c8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-045": {
-      "hash": "bd230521563e8465",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "c356296b2a62845d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-046": {
-      "hash": "c575753d301dcb17",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "dc5e48d293bf0f4e",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-047": {
-      "hash": "d3925616cbc97c89",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "07ab79d6c507d1ee",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-048": {
-      "hash": "07cdffa51947e67f",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "29d3fcfd3c0fe793",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-049": {
-      "hash": "233361a56194912e",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "7b0ee4b75143b10d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-050": {
-      "hash": "c015a450aa71a80c",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "ad882dccad918d66",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-051": {
-      "hash": "f23bfd579fefdfd0",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "9e0bd6f252e64731",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-052": {
-      "hash": "00fbb34eb62461eb",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "e4de781a3fa7deff",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-053": {
-      "hash": "b1cadf169d86b737",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "386ccb71b09704c8",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-054": {
-      "hash": "b77bb35e2d74a8cd",
-      "reviewed": "2026-11-11",
-      "by": "DJP"
+      "hash": "f2a49f5fbfea2890",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-055": {
-      "hash": "4ea28f8d9abe36ce",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "5f82530b16dd726b",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-056": {
-      "hash": "8bad7d4b000fc97c",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "f51369193c800195",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-057": {
-      "hash": "e61ee900437f9388",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "1e68c263d26d754d",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-058": {
-      "hash": "654a7f814d4383a3",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "ebaa22479008dbd4",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-059": {
-      "hash": "1fe040eb6c6d3ffc",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "e2e0afc411b39699",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-060": {
-      "hash": "de41c7f26552375a",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "7d379e79a979c7f1",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-061": {
-      "hash": "2ecb09919360d6d6",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "121a3af1b8d0e502",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-062": {
-      "hash": "bec4b97a485f1ab6",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "c8e9e971dceca472",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-063": {
-      "hash": "aca414a031f91cb2",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "3788d87a54eae9d9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-064": {
-      "hash": "eb0d36532343420c",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "ec4b6f9c4f5d7495",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-065": {
-      "hash": "3315fc40e645e268",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "d0fbd501fd6fda73",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-066": {
-      "hash": "a2b4e799544e682a",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "5e611e0d4b601a95",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-067": {
-      "hash": "64d3d460c2041cef",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "f34dab13a24921e9",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-068": {
-      "hash": "61307ae1c186facc",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "c00c01ec083f28eb",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-069": {
-      "hash": "f9678df490617b2e",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "2c9b05ea30fc15c2",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-070": {
-      "hash": "ddc183def7e7aeda",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "35a718f087df3df0",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-071": {
-      "hash": "b5b20482e239556e",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "b4cba6a04376c0a6",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-072": {
-      "hash": "a8b8ebc31c6557c4",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "963eac0abec8f433",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3a-073": {
-      "hash": "aea18805b188be11",
-      "reviewed": "2026-11-10",
-      "by": "DJP"
+      "hash": "176e65e18919e29c",
+      "reviewed": "2026-11-24",
+      "by": "Codex (automated localization import)"
     },
     "B3b-066": {
       "hash": "05224ebe5fdfe5c3",
@@ -3984,659 +3757,659 @@
       "note": "identical to B2-155"
     },
     "C1-001": {
-      "hash": "f03bbc459d7eb5f9",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "fbf26d9539ae73e1",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-002": {
-      "hash": "51207d87c2c8ad01",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "20ef8be0dcb8914c",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-003": {
-      "hash": "3d2098b926fdaf3c",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "26b18fa20d4f149e",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-004": {
-      "hash": "cbdc9609962ad0ba",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "7a4488f2111d3c2e",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-005": {
-      "hash": "c61c2575f5319567",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "0d04ea1b7e460afe",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-006": {
-      "hash": "49d095728c3bab38",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "bafe3c482b19fd6a",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-007": {
-      "hash": "535fd637322f9e9f",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "b01e5b7fa31993bc",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-008": {
-      "hash": "910ad34ffc264e7d",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "2ebfa7f657c1e8e7",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-009": {
-      "hash": "08461a2a083ae5f5",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "9d730186ad4587f3",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-010": {
-      "hash": "70b201429b71aa00",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "cfefc5280447256f",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-011": {
-      "hash": "3b90ca7469ddd391",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "ba9b0018841f5024",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-012": {
-      "hash": "35f1b2c52c103a4e",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "2f7c6a8f1577735d",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-013": {
-      "hash": "23f1f86d447eefe7",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "c64cc18c4590276c",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-014": {
-      "hash": "e0e8d2e513f66336",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "e08ab451c55fc8b5",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-015": {
-      "hash": "377e4e3df5eca457",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "18655b67b9c14a4c",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-016": {
-      "hash": "597475c5141fe239",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "616426ca29d8e18a",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-017": {
-      "hash": "764f19cda7d54818",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "d1b89fca57834687",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-018": {
-      "hash": "7185bc0f8ab7aa48",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "125cad3176490679",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-019": {
-      "hash": "957f0dbeb383aca4",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "74bef0d6938fdc73",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-020": {
-      "hash": "9407fa81de385696",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "18cbf367d55c028f",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-021": {
-      "hash": "beed32b0dced74a4",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "2592b7479d0b68b4",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-022": {
-      "hash": "2461259e736d2291",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "86630f64ac221f8e",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-023": {
-      "hash": "ad8813158726bc56",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "58b56187320c2db2",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-024": {
-      "hash": "5f4e09dc122d071f",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "9e85710f50c51f21",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-025": {
-      "hash": "a23c3ee5370f9cf8",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "07aa8d07023a720d",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-026": {
-      "hash": "346af0a436658d73",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "2a8cddeed4b83f19",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-027": {
-      "hash": "5208118b8e3142a5",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "585c2a03b06df1e5",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-028": {
-      "hash": "adffd60479b6969e",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "9f52c6e79166fdd3",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-029": {
-      "hash": "d7ff09a234d990b8",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "24dd70cbeff1d3c8",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-030": {
-      "hash": "4f0de5c1eb91f562",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "2ca5c30b015fd593",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-031": {
-      "hash": "02de76f9b02c6047",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "e7104a7350af8a86",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-032": {
-      "hash": "a9f14dc0e7e305a8",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "5e88f1f54046d184",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-033": {
-      "hash": "179c6124a7acd68e",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "68763dfb4187369c",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-034": {
-      "hash": "b4aa687f63fca716",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "8210975371258dba",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-035": {
-      "hash": "d143bd38c562be8d",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "731abdeeedf1b878",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-036": {
-      "hash": "e2e4703996e80183",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "1f84c8e23747a97f",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-037": {
-      "hash": "61756131a04ef926",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "d2648d724f9043e4",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-038": {
-      "hash": "e8696b732c89b509",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "52988f87e488e277",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-039": {
-      "hash": "2f49ae99f3f2c64c",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "04583fbe28af6b41",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-040": {
-      "hash": "5c5909fcdf3cf873",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "e2c24578c62fb1d7",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-041": {
-      "hash": "2168f296abf27a3c",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "d30c272a03674477",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-042": {
-      "hash": "778b198e5b6e21f3",
-      "reviewed": "2026-11-09",
-      "by": "DJP"
+      "hash": "3fdfee80f8bf3181",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-043": {
-      "hash": "f37841ae9717fa26",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "f0894ab6d099541f",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-044": {
-      "hash": "cb80f2e04a28a1b9",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "2cb38ed566a8cac9",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-045": {
-      "hash": "ff9c96eccf6a07dd",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "a65d1f65eb53769b",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-046": {
-      "hash": "e980d10d630d51a0",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "3df15f42f488870a",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-047": {
-      "hash": "318a5941551b672a",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "e0218384d8b9e48c",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-048": {
-      "hash": "864087f9309f8df0",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "4bd5b18076a4b74b",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-049": {
-      "hash": "147bd207963e15ab",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "db3b66622b8f3739",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-050": {
-      "hash": "7c38f5fdfe9e3eaa",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "082e5edc69ac9e2e",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-051": {
-      "hash": "e223b42bfea0a042",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "c9bfac1a14a8c36e",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-052": {
-      "hash": "0fcb631488386ab2",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "cbc4de29eea59569",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-053": {
-      "hash": "e9187d62bf19364d",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "a5572ab7d9e701bb",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-054": {
-      "hash": "fe1b8660fcf1f9d4",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "83f9bbca1c54ce0c",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-055": {
-      "hash": "baa742524690ee95",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "6ed32eb09c48d2c2",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-056": {
-      "hash": "9888aa01bf5c9952",
-      "reviewed": "2026-11-09",
-      "by": "DJP"
+      "hash": "41563c177196ad1b",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-057": {
-      "hash": "1c6219971ac41ffd",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "a4bcec5e4eb928aa",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-058": {
-      "hash": "e28017f6bf71f461",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "7586b3cb8e96469b",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-059": {
-      "hash": "bcbc3c74daf764c0",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "7984a98831e69543",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-060": {
-      "hash": "16ff457d227ab492",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "1dccbfbedc1e2d2f",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-061": {
-      "hash": "df95799273dca260",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "87eec5104ea275ae",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-062": {
-      "hash": "a96f4d1234b9e411",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "8a6a8317096aeb08",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-063": {
-      "hash": "cc4ad03e448c8aa0",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "b8bff9c0313eaeae",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-064": {
-      "hash": "b10f127666b7dbbe",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "e3511f7a90539d62",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-065": {
-      "hash": "bdec172f3e557300",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "9d4e5633a9ab0c90",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-066": {
-      "hash": "8007e9cc98add995",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "a16a8479084d6597",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-067": {
-      "hash": "7aa9d5dac5ecd9f2",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "b93a5726dae5b1d8",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-068": {
-      "hash": "ffb8202f27cded9c",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "739909126ecb9ffa",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-069": {
-      "hash": "cbf88ada9ab2e6c9",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "d073e91de389239d",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-070": {
-      "hash": "e2a15eda6230fc28",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "5f8307cf53b87b0c",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-071": {
-      "hash": "d2cd8b6a06ba53aa",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "c66b545da515a7c6",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-072": {
-      "hash": "07560d5dcfe2b7b9",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "10164864cab1e5f9",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-073": {
-      "hash": "c90c5cb7347d4823",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "721510150f059910",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-074": {
-      "hash": "26de9492c9c68c74",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "09373c25ff85580c",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-075": {
-      "hash": "316e5523dddbd7d7",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "abaf7d99297efeb6",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-076": {
-      "hash": "c1410bffd51eccd1",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "757494713828e93d",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-077": {
-      "hash": "db8b37104b5ec3bb",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "b7ad9e28a5996f14",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-078": {
-      "hash": "441359998bfbc099",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "22cdb41ad8b3889a",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-079": {
-      "hash": "1551c2c2ba2556b0",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "8987bf871509a77a",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-080": {
-      "hash": "f1b26fae9b591d6c",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "7178cd39a9d9dde2",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-081": {
-      "hash": "7822bd1a5b6cf9af",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "3a1ca54b936e8f8e",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-082": {
-      "hash": "d816c73bfcffca6b",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "ab355aae520bd63a",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-083": {
-      "hash": "2883b7c1bdcf06a8",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "96af836ad9922d7f",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-084": {
-      "hash": "5f14fa969e9d80c3",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "9c226decb91560a0",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-085": {
-      "hash": "c4deaad44dbb2062",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "8d9d26299a12cfcc",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-086": {
-      "hash": "57f339f7412d9ce2",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "097cc3417dcbeca2",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-087": {
-      "hash": "c134398b1ef5a968",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "b4085e7b418477b5",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-088": {
-      "hash": "eccb0dfef5f1621f",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "d6534a62f47e40c0",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-089": {
-      "hash": "dda9958640836378",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "92a8864475de359b",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-090": {
-      "hash": "57438eb957ee8a78",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "660b8e608fa90cb6",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-091": {
-      "hash": "e99fe614c9898b63",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "542fad282723833d",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-092": {
-      "hash": "852c1374a30e959c",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "e89d942e9ada0297",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-093": {
-      "hash": "c346913c6f679a70",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "54c0d4235e164fb5",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-094": {
-      "hash": "f5679740a2dc6f5e",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "54aa2da8ebb19fae",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-095": {
-      "hash": "c785245972fc2d75",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "681ef00c0af1f6ae",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-096": {
-      "hash": "7f697c36ae590fbb",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "ff5efb2302f3ae64",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-097": {
-      "hash": "ebc31b5a3e892bbe",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "b8c0bad02cf15943",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-098": {
-      "hash": "027d9bf671bb07a8",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "c6caadc4f3fd2ed1",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-099": {
-      "hash": "b647a50ee3bfa90f",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "1cde7575f4027d1a",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-100": {
-      "hash": "5bcfd7e20c212b73",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "3eb84ba0f8addf1d",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-101": {
-      "hash": "76cdc1d16aed7c06",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "0a8206f55d73b088",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-102": {
-      "hash": "fd0a02e487e73ad2",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "12533f91bdd3f033",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-103": {
-      "hash": "4b698e4ed690de2d",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "ae37518e5fa5fcaf",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-104": {
-      "hash": "9f0e6bea8e616675",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "33a1b58576947a9e",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-105": {
-      "hash": "68298326a2b548e1",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "e47d2e055f1da198",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-106": {
-      "hash": "1ff84988240d9967",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "d4912fd01daf00db",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-107": {
-      "hash": "fed9c2b740bb4f42",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "87d42666a4d1ab13",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-108": {
-      "hash": "e028366cbdc10c66",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "5f8748ecfc23d8d5",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-109": {
-      "hash": "e1d21b22632cf8d4",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "af7f056fe1ecfbcc",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-110": {
-      "hash": "448a669cbddbf60a",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "9cbae458643cb63d",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-111": {
-      "hash": "55fb8f2b1ac0fb94",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "ec3f7e8e7f0931b0",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-112": {
-      "hash": "5c5926995b9073f6",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "e5e86256d3ee70e2",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-113": {
-      "hash": "6f4f85fdcbfe14cf",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "936fa5360f6ae77e",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-114": {
-      "hash": "173fbcd1f37280a3",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "607fd646537997ec",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-115": {
-      "hash": "9c4d8f899055361c",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "a668b2d29fc8086c",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-116": {
-      "hash": "57c97711365e1db5",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "18eb1b383ef5500d",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-117": {
-      "hash": "56d87d382b7e7c79",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "21137069b360cb7a",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-118": {
-      "hash": "dea403333ce560da",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "db99353e4895f26f",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-119": {
-      "hash": "466e6db886720e34",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "d792f44022572fdf",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-120": {
-      "hash": "403aff12e95cc806",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "9560def297b6ba98",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-121": {
-      "hash": "b2aff8ee4eff3858",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "a617f19025dcc0ff",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-122": {
-      "hash": "f38b988bf82ca6b0",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "a923d8c04bda31b3",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-123": {
-      "hash": "717df6a825f9cff7",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "b12da5f935fdeb5d",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-124": {
-      "hash": "84c1455037fbbcc5",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "705de38f1276b8ae",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-125": {
-      "hash": "b5ff6bbe4dfaadef",
-      "reviewed": "2026-11-15",
-      "by": "Codex"
+      "hash": "12a1757374a4f3e8",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-126": {
-      "hash": "ce1d543471eb164d",
-      "reviewed": "2026-11-16",
-      "by": "Codex"
+      "hash": "3cb68a76571a01e6",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-127": {
-      "hash": "1806ce720164f100",
-      "reviewed": "2026-11-02",
-      "by": "DJP"
+      "hash": "0b2718037e8a0053",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-128": {
-      "hash": "2a375247174f9c61",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "aa64ca6a42cbad38",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-129": {
-      "hash": "29a396c18b459f55",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "2fb5dcbece60be86",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-130": {
-      "hash": "62849c0c31ae9e1e",
-      "reviewed": "2026-11-16",
-      "by": "Codex"
+      "hash": "e0cbcafe59814c32",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "C1-131": {
-      "hash": "c7539b0cdd842520",
-      "reviewed": "2026-11-14",
-      "by": "Codex"
+      "hash": "4de45fa61a0f8076",
+      "reviewed": "2026-11-23",
+      "by": "Codex (automated localization import)"
     },
     "P-A-001": {
       "hash": "322ecd5322de0b86",

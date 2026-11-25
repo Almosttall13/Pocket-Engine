@@ -23,7 +23,9 @@
             "id": "punch",
             "name": {
               "en": "Punch",
-              "es": ""
+              "es": "Puño",
+              "fr": "Koud'Poing",
+              "de": "Boxhieb"
             },
             "cost": [
               "colorless",
@@ -39,7 +41,9 @@
             "id": "big-beat",
             "name": {
               "en": "Big Beat",
-              "es": ""
+              "es": "Big Beat",
+              "fr": "Breakbeat",
+              "de": "Big Beat"
             },
             "cost": [
               "grass",
@@ -58,12 +62,20 @@
             ],
             "text": {
               "en": "During your next turn, this Pokémon can't use Big Beat.",
-              "es": ""
+              "es": "Durante tu próximo turno, este Pokémon no puede usar Big Beat.",
+              "fr": "Pendant votre prochain tour, ce Pokémon ne peut pas utiliser Breakbeat.",
+              "de": "Während deines nächsten Zuges kann dieses Pokémon Big Beat nicht einsetzen."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Buzzwole ex",
+        "es": "Buzzwole ex",
+        "fr": "Mouscoto-ex",
+        "de": "Masskito-ex"
       }
     }
   ]

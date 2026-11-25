@@ -20,7 +20,9 @@
             "id": "rain-splash",
             "name": {
               "en": "Rain Splash",
-              "es": ""
+              "es": "Golpe de Lluvia",
+              "fr": "Pluie Éclaboussante",
+              "de": "Regenplatscher"
             },
             "cost": [
               "water"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pyukumuku",
+        "es": "Pyukumuku",
+        "fr": "Concombaffe",
+        "de": "Gufa"
       }
     }
   ]

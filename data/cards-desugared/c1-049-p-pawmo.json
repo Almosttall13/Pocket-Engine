@@ -20,7 +20,9 @@
             "id": "electric-punch",
             "name": {
               "en": "Electric Punch",
-              "es": ""
+              "es": "Puño Eléctrico",
+              "fr": "Poing Électrique",
+              "de": "Elektroschlag"
             },
             "cost": [
               "lightning"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pawmo",
+        "es": "Pawmo",
+        "fr": "Pohmotte",
+        "de": "Pamamo"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "head-bolt",
             "name": {
               "en": "Head Bolt",
-              "es": ""
+              "es": "Rayo de Cabeza",
+              "fr": "Éclair Frontal",
+              "de": "Kopf-Blitz"
             },
             "cost": [
               "lightning",
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Zebstrika",
+        "es": "Zebstrika",
+        "fr": "Zéblitz",
+        "de": "Zebritz"
       }
     }
   ]

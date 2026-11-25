@@ -24,8 +24,16 @@
         ],
         "text": {
           "en": "The Ancient Pokémon this card is attached to gets +40 HP.",
-          "es": ""
+          "es": "El Pokémon del pasado al que esté unida esta carta obtiene 40 PS más.",
+          "fr": "Cette carte octroie + 40 PV au Pokémon Temps passé auquel elle est attachée.",
+          "de": "Das Pokémon aus der Vergangenheit, an das diese Karte angelegt ist, erhält + 40 KP."
         }
+      },
+      "displayName": {
+        "en": "Ancient Booster Energy Capsule",
+        "es": "Tanque de Energía Potenciadora del Pasado",
+        "fr": "Capsule Énergie Booster Temps Passé",
+        "de": "Energiekapsel aus der Vergangenheit"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "metal-claw",
             "name": {
               "en": "Metal Claw",
-              "es": ""
+              "es": "Garra Metal",
+              "fr": "Griffe Acier",
+              "de": "Metallklaue"
             },
             "cost": [
               "metal",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Bisharp",
+        "es": "Bisharp",
+        "fr": "Scalproie",
+        "de": "Caesurio"
       }
     }
   ]

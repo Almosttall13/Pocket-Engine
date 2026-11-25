@@ -20,7 +20,9 @@
             "id": "rabbit-jumping",
             "name": {
               "en": "Rabbit Jumping",
-              "es": ""
+              "es": "Brinconejo",
+              "fr": "Bond de Lapin",
+              "de": "Hasensprung"
             },
             "cost": [
               "psychic",
@@ -44,11 +46,19 @@
             ],
             "text": {
               "en": "Flip 2 coins. This attack does 60 damage for each heads.",
-              "es": ""
+              "es": "Lanza 2 monedas. Este ataque hace 60 puntos de daño por cada cara.",
+              "fr": "Lancez 2 pièces. Cette attaque inflige 60 dégâts pour chaque côté face.",
+              "de": "Wirf 2 Münzen. Diese Attacke fügt 60 Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Azumarill",
+        "es": "Azumarill",
+        "fr": "Azumarill",
+        "de": "Azumarill"
       }
     }
   ]

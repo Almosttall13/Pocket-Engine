@@ -20,7 +20,9 @@
             "id": "rollout",
             "name": {
               "en": "Rollout",
-              "es": ""
+              "es": "Rodar",
+              "fr": "Roulade",
+              "de": "Walzer"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Voltorb",
+        "es": "Voltorb",
+        "fr": "Voltorbe",
+        "de": "Voltobal"
       }
     }
   ]

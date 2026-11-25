@@ -20,7 +20,9 @@
             "id": "slashing-claw",
             "name": {
               "en": "Slashing Claw",
-              "es": ""
+              "es": "Garra Cuchillazo",
+              "fr": "Griffe Taillante",
+              "de": "Schlitzende Klaue"
             },
             "cost": [
               "fighting",
@@ -35,7 +37,10 @@
           {
             "id": "reflexive-retaliation",
             "name": {
-              "en": "Reflexive Retaliation"
+              "en": "Reflexive Retaliation",
+              "es": "Venganza Meditada",
+              "fr": "Contre-Offensive",
+              "de": "Reflex-Vergeltung"
             },
             "usage": "passive",
             "effects": [
@@ -63,11 +68,19 @@
             ],
             "text": {
               "en": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, do 30 damage to the Attacking Pokémon.",
-              "es": ""
+              "es": "Si este Pokémon está en el Puesto Activo y resulta dañado por un ataque de los Pokémon de tu rival, el Pokémon Atacante sufre 30 puntos de daño.",
+              "fr": "Si ce Pokémon est sur le Poste Actif et subit les dégâts d'une attaque d'un Pokémon de votre adversaire, le Pokémon Attaquant subit 30 dégâts.",
+              "de": "Wenn dieses Pokémon in der Aktiven Position ist und durch eine Attacke von Pokémon deines Gegners Schaden erhält, füge dem Angreifenden Pokémon 30 Schadenspunkte zu."
             }
           }
         ],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Lycanroc ex",
+        "es": "Lycanroc ex",
+        "fr": "Lougaroc-ex",
+        "de": "Wolwerock-ex"
       }
     }
   ]

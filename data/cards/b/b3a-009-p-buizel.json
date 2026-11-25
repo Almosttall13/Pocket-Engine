@@ -20,7 +20,9 @@
             "id": "surf",
             "name": {
               "en": "Surf",
-              "es": ""
+              "es": "Surf",
+              "fr": "Surf",
+              "de": "Surfer"
             },
             "cost": [
               "water",
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Buizel",
+        "es": "Buizel",
+        "fr": "Mustébouée",
+        "de": "Bamelin"
       }
     }
   ]

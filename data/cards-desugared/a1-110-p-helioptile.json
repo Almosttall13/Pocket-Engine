@@ -20,7 +20,9 @@
             "id": "tail-whap",
             "name": {
               "en": "Tail Whap",
-              "es": ""
+              "es": "Coletón",
+              "fr": "Queue Battoir",
+              "de": "Schweifvertrimmer"
             },
             "cost": [
               "lightning"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Helioptile",
+        "es": "Helioptile",
+        "fr": "Galvaran",
+        "de": "Eguana"
       }
     }
   ]

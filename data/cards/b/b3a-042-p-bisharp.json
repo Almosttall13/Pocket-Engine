@@ -20,7 +20,9 @@
             "id": "dark-cutter",
             "name": {
               "en": "Dark Cutter",
-              "es": ""
+              "es": "Cuchilla Oscura",
+              "fr": "Tranch'Obscur",
+              "de": "Dunkler Zerschneider"
             },
             "cost": [
               "darkness"
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Bisharp",
+        "es": "Bisharp",
+        "fr": "Scalproie",
+        "de": "Caesurio"
       }
     }
   ]

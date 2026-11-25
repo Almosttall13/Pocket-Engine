@@ -20,7 +20,9 @@
             "id": "lunge-out",
             "name": {
               "en": "Lunge Out",
-              "es": ""
+              "es": "Arremeter",
+              "fr": "Allonger",
+              "de": "Sprungangriff"
             },
             "cost": [
               "metal",
@@ -35,6 +37,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Lairon",
+        "es": "Lairon",
+        "fr": "Galegon",
+        "de": "Stollrak"
       }
     }
   ]

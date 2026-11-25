@@ -20,7 +20,9 @@
             "id": "seismic-toss",
             "name": {
               "en": "Seismic Toss",
-              "es": ""
+              "es": "Sísmico",
+              "fr": "Frappe Atlas",
+              "de": "Geowurf"
             },
             "cost": [
               "fighting",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Machamp",
+        "es": "Machamp",
+        "fr": "Mackogneur",
+        "de": "Machomei"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "seed-bomb",
             "name": {
               "en": "Seed Bomb",
-              "es": ""
+              "es": "Bomba Germen",
+              "fr": "Canon Graine",
+              "de": "Samenbomben"
             },
             "cost": [
               "grass"
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Petilil",
+        "es": "Petilil",
+        "fr": "Chlorobule",
+        "de": "Lilminip"
       }
     }
   ]

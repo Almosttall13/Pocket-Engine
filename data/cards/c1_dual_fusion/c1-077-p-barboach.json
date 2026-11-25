@@ -20,7 +20,9 @@
             "id": "vibration",
             "name": {
               "en": "Vibration",
-              "es": ""
+              "es": "Vibración",
+              "fr": "Vibration",
+              "de": "Schwingung"
             },
             "cost": [
               "fighting"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Barboach",
+        "es": "Barboach",
+        "fr": "Barloche",
+        "de": "Schmerbe"
       }
     }
   ]

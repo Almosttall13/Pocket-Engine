@@ -20,7 +20,9 @@
             "id": "dizzy-punch",
             "name": {
               "en": "Dizzy Punch",
-              "es": ""
+              "es": "Puño Mareo",
+              "fr": "Uppercut",
+              "de": "Irrschlag"
             },
             "cost": [
               "colorless"
@@ -48,11 +50,19 @@
             ],
             "text": {
               "en": "Flip 2 coins. This attack does 30 damage for each heads.",
-              "es": ""
+              "es": "Lanza 2\u00A0monedas. Este ataque hace 30\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez 2\u00A0pièces. Cette attaque inflige 30\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 2\u00A0Münzen. Diese Attacke fügt 30\u00A0Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Kangaskhan",
+        "es": "Kangaskhan",
+        "fr": "Kangourex",
+        "de": "Kangama"
       }
     }
   ]

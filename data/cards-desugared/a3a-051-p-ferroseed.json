@@ -20,7 +20,9 @@
             "id": "spike-sting",
             "name": {
               "en": "Spike Sting",
-              "es": ""
+              "es": "Picotazo Púas",
+              "fr": "Pic Piquant",
+              "de": "Stachelstich"
             },
             "cost": [
               "metal",
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Ferroseed",
+        "es": "Ferroseed",
+        "fr": "Grindur",
+        "de": "Kastadur"
       }
     }
   ]

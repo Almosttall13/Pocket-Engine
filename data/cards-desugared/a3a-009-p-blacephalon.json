@@ -23,7 +23,9 @@
             "id": "beat-punk",
             "name": {
               "en": "Beat Punk",
-              "es": ""
+              "es": "Beat Punk",
+              "fr": "Punk Pop",
+              "de": "Beat Punk"
             },
             "cost": [
               "fire",
@@ -42,11 +44,19 @@
             ],
             "text": {
               "en": "This Pokémon also does 70 damage to itself.",
-              "es": ""
+              "es": "Este Pokémon también se hace 70\u00A0puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 70\u00A0dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 70\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Blacephalon",
+        "es": "Blacephalon",
+        "fr": "Pierroteknik",
+        "de": "Kopplosio"
       }
     }
   ]

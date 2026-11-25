@@ -20,7 +20,9 @@
             "id": "smack",
             "name": {
               "en": "Smack",
-              "es": "Palmetazo"
+              "es": "Palmetazo",
+              "fr": "Claque",
+              "de": "Klatscher"
             },
             "cost": [
               "psychic",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Kirlia",
+        "es": "Kirlia",
+        "fr": "Kirlia",
+        "de": "Kirlia"
       }
     }
   ]

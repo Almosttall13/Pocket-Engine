@@ -20,7 +20,9 @@
             "id": "tackle",
             "name": {
               "en": "Tackle",
-              "es": ""
+              "es": "Placaje",
+              "fr": "Charge",
+              "de": "Tackle"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Eevee",
+        "es": "Eevee",
+        "fr": "Évoli",
+        "de": "Evoli"
       }
     }
   ]

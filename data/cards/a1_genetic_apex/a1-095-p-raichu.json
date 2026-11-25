@@ -20,7 +20,9 @@
             "id": "thunderbolt",
             "name": {
               "en": "Thunderbolt",
-              "es": "Rayo"
+              "es": "Rayo",
+              "fr": "Tonnerre",
+              "de": "Donnerblitz"
             },
             "cost": [
               "lightning",
@@ -40,11 +42,19 @@
             ],
             "text": {
               "en": "Discard all Energy from this Pokémon.",
-              "es": "Descarta todas las Energías de este Pokémon."
+              "es": "Descarta todas las Energías de este Pokémon.",
+              "fr": "Défaussez toutes les Énergies de ce Pokémon.",
+              "de": "Lege alle Energien von diesem Pokémon ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Raichu",
+        "es": "Raichu",
+        "fr": "Raichu",
+        "de": "Raichu"
       }
     }
   ]

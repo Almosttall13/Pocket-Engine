@@ -20,7 +20,9 @@
             "id": "aqua-edge",
             "name": {
               "en": "Aqua Edge",
-              "es": ""
+              "es": "Filo Agua",
+              "fr": "Aqua-Dague",
+              "de": "Aquaschneide"
             },
             "cost": [
               "water",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Golduck",
+        "es": "Golduck",
+        "fr": "Akwakwak",
+        "de": "Entoron"
       }
     }
   ]

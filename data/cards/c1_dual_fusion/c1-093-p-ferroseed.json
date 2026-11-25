@@ -20,7 +20,9 @@
             "id": "pierce",
             "name": {
               "en": "Pierce",
-              "es": ""
+              "es": "Perforar",
+              "fr": "Transpercement",
+              "de": "Durchbohren"
             },
             "cost": [
               "metal",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Ferroseed",
+        "es": "Ferroseed",
+        "fr": "Grindur",
+        "de": "Kastadur"
       }
     }
   ]

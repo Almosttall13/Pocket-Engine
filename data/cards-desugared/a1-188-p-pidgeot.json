@@ -20,7 +20,9 @@
             "id": "wing-attack",
             "name": {
               "en": "Wing Attack",
-              "es": ""
+              "es": "Ataque Ala",
+              "fr": "Cru-Ailes",
+              "de": "Flügelschlag"
             },
             "cost": [
               "colorless",
@@ -36,7 +38,9 @@
             "id": "drive-off",
             "name": {
               "en": "Drive Off",
-              "es": ""
+              "es": "Ahuyentar",
+              "fr": "Déroute",
+              "de": "Wegtreiben"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -62,10 +66,18 @@
             ],
             "text": {
               "en": "Once during your turn, you may switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
-              "es": ""
+              "es": "Una vez durante tu turno, puedes mover el Pokémon Activo de tu rival a la Banca. (Tu rival elige el nuevo Pokémon Activo).",
+              "fr": "Une fois pendant votre tour, vous pouvez échanger le Pokémon Actif de votre adversaire contre l'un de ses Pokémon de Banc. (Votre adversaire choisit le nouveau Pokémon Actif.)",
+              "de": "Einmal während deines Zuges kannst du das Aktive Pokémon deines Gegners auf seine Bank auswechseln. (Dein Gegner wählt das neue Aktive Pokémon.)"
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Pidgeot",
+        "es": "Pidgeot",
+        "fr": "Roucarnage",
+        "de": "Tauboss"
       }
     }
   ]

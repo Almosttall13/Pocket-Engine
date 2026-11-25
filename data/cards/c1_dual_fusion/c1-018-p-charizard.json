@@ -20,7 +20,9 @@
             "id": "fire-wing",
             "name": {
               "en": "Fire Wing",
-              "es": ""
+              "es": "Ala Ígnea",
+              "fr": "Aile de Feu",
+              "de": "Feuerflügel"
             },
             "cost": [
               "fire",
@@ -36,7 +38,10 @@
           {
             "id": "flame-aura",
             "name": {
-              "en": "Flame Aura"
+              "en": "Flame Aura",
+              "es": "Aura Llameante",
+              "fr": "Aura Enflammée",
+              "de": "Flammende Aura"
             },
             "usage": "passive",
             "effects": [
@@ -60,10 +65,18 @@
             ],
             "text": {
               "en": "Whenever you attach a [R] Energy from your Energy Zone to this Pokémon, do 30 damage to your opponent's Active Pokémon.",
-              "es": ""
+              "es": "Cada vez que unas una Energía [R] de tu área de Energía a este Pokémon, haz 30 puntos de daño al Pokémon Activo de tu rival.",
+              "fr": "Chaque fois que vous attachez une Énergie [R] de votre zone Énergie à ce Pokémon, infligez 30 dégâts au Pokémon Actif de votre adversaire.",
+              "de": "Füge jedes Mal, wenn du 1 [R]-Energie aus dem Energiebereich an dieses Pokémon anlegst, dem Aktiven Pokémon deines Gegners 30 Schadenspunkte zu."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Charizard",
+        "es": "Charizard",
+        "fr": "Dracaufeu",
+        "de": "Glurak"
       }
     }
   ]

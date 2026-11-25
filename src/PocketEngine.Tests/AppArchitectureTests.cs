@@ -12,7 +12,7 @@ public static class AppArchitectureTests
             var references = project.Descendants("ProjectReference").Select(e => e.Attribute("Include")!.Value);
             Check.True(!references.Any(), "the engine may depend on .NET only");
         });
-        yield return ("APP-3 App project and source have no WinForms or System.Drawing dependency", () =>
+        yield return ("APP-3 APP-9 App project and source have no WinForms or System.Drawing dependency", () =>
         {
             string root = Path.Combine(World.RepoRoot(), "src/PocketEngine.App");
             var project = XDocument.Load(Path.Combine(root, "PocketEngine.App.csproj"));

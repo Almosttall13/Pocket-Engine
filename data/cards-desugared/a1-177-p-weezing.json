@@ -20,7 +20,9 @@
             "id": "tackle",
             "name": {
               "en": "Tackle",
-              "es": ""
+              "es": "Placaje",
+              "fr": "Charge",
+              "de": "Tackle"
             },
             "cost": [
               "darkness"
@@ -38,7 +40,9 @@
             "id": "gas-leak",
             "name": {
               "en": "Gas Leak",
-              "es": ""
+              "es": "Escape de Gas",
+              "fr": "Fuite de Gaz",
+              "de": "Gasleck"
             },
             "effects": [
               {
@@ -63,7 +67,9 @@
             ],
             "text": {
               "en": "Once during your turn, if this Pokémon is in the Active Spot, you may make your opponent’s Active Pokémon Poisoned.",
-              "es": ""
+              "es": "Una vez durante tu turno, si este Pokémon está en el Puesto Activo, puedes dejar al Pokémon Activo de tu rival Envenenado.",
+              "fr": "Une fois pendant votre tour, si ce Pokémon est sur le Poste Actif, vous pouvez laisser le Pokémon Actif de votre adversaire Empoisonné.",
+              "de": "Einmal während deines Zuges, wenn dieses Pokémon in der Aktiven Position ist, kannst du entscheiden, ob das Aktive Pokémon deines Gegners nun vergiftet ist."
             },
             "usage": "onceEachTurn",
             "condition": [
@@ -77,6 +83,12 @@
             ]
           }
         ]
+      },
+      "displayName": {
+        "en": "Weezing",
+        "es": "Weezing",
+        "fr": "Smogogo",
+        "de": "Smogmog"
       }
     }
   ]

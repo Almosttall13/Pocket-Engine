@@ -20,7 +20,9 @@
             "id": "water-gun",
             "name": {
               "en": "Water Gun",
-              "es": "Pistola Agua"
+              "es": "Pistola Agua",
+              "fr": "Pistolet à O",
+              "de": "Aquaknarre"
             },
             "cost": [
               "water"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Omanyte",
+        "es": "Omanyte",
+        "fr": "Amonita",
+        "de": "Amonitas"
       }
     }
   ]

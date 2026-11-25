@@ -20,7 +20,9 @@
             "id": "sniping-arrow",
             "name": {
               "en": "Sniping Arrow",
-              "es": ""
+              "es": "Flecha Certera",
+              "fr": "Flèche de Précision",
+              "de": "Präzisionspfeil"
             },
             "cost": [
               "grass",
@@ -54,11 +56,19 @@
             ],
             "text": {
               "en": "This attack does 70 damage to 1 of your opponent's Pokémon.",
-              "es": ""
+              "es": "Este ataque hace 70\u00A0puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 70\u00A0dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 70\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Decidueye",
+        "es": "Decidueye",
+        "fr": "Archéduc",
+        "de": "Silvarro"
       }
     }
   ]

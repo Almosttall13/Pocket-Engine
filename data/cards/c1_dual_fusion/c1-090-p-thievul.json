@@ -20,7 +20,9 @@
             "id": "claw-slash",
             "name": {
               "en": "Claw Slash",
-              "es": ""
+              "es": "Cuchillada Garra",
+              "fr": "Tranch'Griffe",
+              "de": "Klauenschlitzer"
             },
             "cost": [
               "darkness",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Thievul",
+        "es": "Thievul",
+        "fr": "Roublenard",
+        "de": "Gaunux"
       }
     }
   ]

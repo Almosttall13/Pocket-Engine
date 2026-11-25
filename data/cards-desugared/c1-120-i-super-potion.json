@@ -61,8 +61,16 @@
         ],
         "text": {
           "en": "Heal 40 damage from 1 of your Pokémon that has any Energy attached. If you healed any damage in this way, discard a random Energy from that Pokémon.",
-          "es": ""
+          "es": "Cura 40\u00A0puntos de daño a 1 de tus Pokémon que tenga alguna Energía unida a él. Si has curado algún punto de daño de esta manera, descarta 1 Energía aleatoria de ese Pokémon.",
+          "fr": "Soignez 40\u00A0dégâts d'un de vos Pokémon auquel de l'Énergie est attachée. Si des dégâts sont ainsi soignés, défaussez une\u00A0Énergie au hasard de ce Pokémon.",
+          "de": "Heile 40\u00A0Schadenspunkte bei 1 deiner Pokémon, an das mindestens 1 Energie angelegt ist. Wenn du auf diese Weise Schaden geheilt hast, lege 1\u00A0zufällige Energie von jenem Pokémon ab."
         }
+      },
+      "displayName": {
+        "en": "Super Potion",
+        "es": "Superpoción",
+        "fr": "Super Potion",
+        "de": "Supertrank"
       }
     }
   ]

@@ -21,7 +21,9 @@
             "id": "tropical-swing",
             "name": {
               "en": "Tropical Swing",
-              "es": ""
+              "es": "Golpe Tropical",
+              "fr": "Coup Tropical",
+              "de": "Tropenschwung"
             },
             "cost": [
               "grass"
@@ -50,11 +52,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, this attack does 40 more damage.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cara, este ataque hace 40\u00A0puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 40\u00A0dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 40\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Exeggutor ex",
+        "es": "Exeggutor ex",
+        "fr": "Noadkoko-ex",
+        "de": "Kokowei-ex"
       }
     }
   ]

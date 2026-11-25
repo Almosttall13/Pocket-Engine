@@ -20,7 +20,9 @@
             "id": "poison-horn",
             "name": {
               "en": "Poison Horn",
-              "es": ""
+              "es": "Cuerno Veneno",
+              "fr": "Corne Empoisonnée",
+              "de": "Gifthorn"
             },
             "cost": [
               "darkness",
@@ -37,11 +39,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Poisoned.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Nidoking",
+        "es": "Nidoking",
+        "fr": "Nidoking",
+        "de": "Nidoking"
       }
     }
   ]

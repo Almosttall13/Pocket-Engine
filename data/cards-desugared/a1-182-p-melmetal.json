@@ -20,7 +20,9 @@
             "id": "heavy-impact",
             "name": {
               "en": "Heavy Impact",
-              "es": "Impacto Pesado"
+              "es": "Impacto Pesado",
+              "fr": "Gros Impact",
+              "de": "Schwerer Einschlag"
             },
             "cost": [
               "metal",
@@ -38,7 +40,9 @@
             "id": "hard-coat",
             "name": {
               "en": "Hard Coat",
-              "es": "Capa Resistente"
+              "es": "Capa Resistente",
+              "fr": "Strate Dure",
+              "de": "Schutzschicht"
             },
             "effects": [
               {
@@ -54,11 +58,19 @@
             ],
             "text": {
               "en": "This Pokémon takes -20 damage from attacks.",
-              "es": "Los ataques hacen -20 puntos de daño a este Pokémon."
+              "es": "Los ataques hacen -20 puntos de daño a este Pokémon.",
+              "fr": "Ce Pokémon subit −\u00A020 dégâts provenant des attaques.",
+              "de": "Diesem Pokémon werden durch Attacken −\u00A020\u00A0Schadenspunkte zugefügt."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Melmetal",
+        "es": "Melmetal",
+        "fr": "Melmetal",
+        "de": "Melmetal"
       }
     }
   ]

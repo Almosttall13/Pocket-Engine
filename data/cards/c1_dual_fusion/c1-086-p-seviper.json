@@ -20,7 +20,9 @@
             "id": "venomous-fang",
             "name": {
               "en": "Venomous Fang",
-              "es": ""
+              "es": "Colmillo Nocivo",
+              "fr": "Croc-Poison",
+              "de": "Gifthauer"
             },
             "cost": [
               "darkness",
@@ -36,11 +38,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Poisoned.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Seviper",
+        "es": "Seviper",
+        "fr": "Séviper",
+        "de": "Vipitis"
       }
     }
   ]

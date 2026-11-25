@@ -20,7 +20,9 @@
             "id": "scratch",
             "name": {
               "en": "Scratch",
-              "es": ""
+              "es": "Arañazo",
+              "fr": "Griffe",
+              "de": "Kratzer"
             },
             "cost": [
               "grass",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Paras",
+        "es": "Paras",
+        "fr": "Paras",
+        "de": "Paras"
       }
     }
   ]

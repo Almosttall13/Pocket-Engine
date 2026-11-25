@@ -20,7 +20,9 @@
             "id": "rabbit-jumping",
             "name": {
               "en": "Rabbit Jumping",
-              "es": ""
+              "es": "Brinconejo",
+              "fr": "Bond de Lapin",
+              "de": "Hasensprung"
             },
             "cost": [
               "colorless"
@@ -48,11 +50,19 @@
             ],
             "text": {
               "en": "Flip 2 coins. This attack does 20 damage for each heads.",
-              "es": ""
+              "es": "Lanza 2\u00A0monedas. Este ataque hace 20\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez 2\u00A0pièces. Cette attaque inflige 20\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 2\u00A0Münzen. Diese Attacke fügt 20\u00A0Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Buneary",
+        "es": "Buneary",
+        "fr": "Laporeille",
+        "de": "Haspiror"
       }
     }
   ]

@@ -23,7 +23,9 @@
             "id": "spellbinding-start",
             "name": {
               "en": "Spellbinding Start",
-              "es": ""
+              "es": "Inicio Hechizante",
+              "fr": "Exorde Envoûtant",
+              "de": "Fesselnder Start"
             },
             "cost": [
               "psychic",
@@ -82,12 +84,20 @@
             ],
             "text": {
               "en": "If this is the first time this Pokémon has used an attack after coming into play, during your opponent's next turn, they can't use any Trainer cards from their hand.",
-              "es": ""
+              "es": "Si es la primera vez que este Pokémon usa un ataque tras entrar en juego, tu rival no puede jugar ninguna carta de Entrenador de su mano durante su próximo turno.",
+              "fr": "Si c'est la première fois que ce Pokémon a utilisé une attaque après être entré en jeu, votre adversaire ne peut pas utiliser de carte Dresseur de sa main pendant son prochain tour.",
+              "de": "Wenn dieses Pokémon zum ersten Mal eine Attacke einsetzt, nachdem es ins Spiel gebracht wurde, kann dein Gegner während seines nächsten Zuges keine Trainerkarten aus seiner Hand spielen."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Flutter Mane ex",
+        "es": "Melenaleteo ex",
+        "fr": "Flotte-Mèche-ex",
+        "de": "Flatterhaar-ex"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "spinning-attack",
             "name": {
               "en": "Spinning Attack",
-              "es": ""
+              "es": "Ataque Giratorio",
+              "fr": "Attaque Tournante",
+              "de": "Rundumangriff"
             },
             "cost": [
               "water",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Wartortle",
+        "es": "Wartortle",
+        "fr": "Carabaffe",
+        "de": "Schillok"
       }
     }
   ]

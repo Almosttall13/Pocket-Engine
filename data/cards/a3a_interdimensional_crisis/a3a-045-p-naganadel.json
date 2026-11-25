@@ -23,7 +23,9 @@
             "id": "electro-house",
             "name": {
               "en": "Electro House",
-              "es": ""
+              "es": "Electro House",
+              "fr": "Acid House",
+              "de": "Electro House"
             },
             "cost": [
               "darkness"
@@ -38,11 +40,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Poisoned.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Naganadel",
+        "es": "Naganadel",
+        "fr": "Mandrillon",
+        "de": "Agoyon"
       }
     }
   ]

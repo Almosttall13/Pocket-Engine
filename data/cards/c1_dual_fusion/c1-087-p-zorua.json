@@ -20,7 +20,9 @@
             "id": "scratch",
             "name": {
               "en": "Scratch",
-              "es": ""
+              "es": "Arañazo",
+              "fr": "Griffe",
+              "de": "Kratzer"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Zorua",
+        "es": "Zorua",
+        "fr": "Zorua",
+        "de": "Zorua"
       }
     }
   ]

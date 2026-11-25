@@ -20,7 +20,9 @@
             "id": "hypnoblast",
             "name": {
               "en": "Hypnoblast",
-              "es": ""
+              "es": "Hipnorrayo",
+              "fr": "Hypnoblast",
+              "de": "Hypnoschuss"
             },
             "cost": [
               "psychic"
@@ -49,11 +51,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Asleep.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Dormido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Endormi.",
+              "de": "Das Aktive Pokémon deines Gegners schläft jetzt."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Espeon",
+        "es": "Espeon",
+        "fr": "Mentali",
+        "de": "Psiana"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "jeweled-gift",
             "name": {
               "en": "Jeweled Gift",
-              "es": ""
+              "es": "Regalo Precioso",
+              "fr": "Cadeau Joyau",
+              "de": "Juwelengeschenk"
             },
             "cost": [
               "colorless"
@@ -54,11 +56,19 @@
             ],
             "text": {
               "en": "Take a random Energy from among [G], [R], [W], [L], [P], [F], [D], and [M] Energy from your Energy Zone and attach it to 1 of your Benched Pokémon.",
-              "es": ""
+              "es": "Une 1 Energía aleatoria de entre los tipos [G], [R], [W], [L], [P], [F], [D] y [M] de tu área de Energía a 1 de tus Pokémon en Banca.",
+              "fr": "Prenez une Énergie au hasard parmi les Énergies [G], [R], [W], [L], [P], [F], [D] et [M] de votre zone Énergie et attachez-la à un de vos Pokémon de Banc.",
+              "de": "Lege 1 zufällige [G]-, [R]-, [W]-, [L]-, [P]-, [F]-, [D]- oder [M]-Energie aus deinem Energiebereich an 1\u00A0Pokémon auf deiner Bank an."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Sableye",
+        "es": "Sableye",
+        "fr": "Ténéfix",
+        "de": "Zobiris"
       }
     }
   ]

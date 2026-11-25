@@ -20,7 +20,9 @@
             "id": "hammer-in",
             "name": {
               "en": "Hammer In",
-              "es": ""
+              "es": "Martillear",
+              "fr": "Enfoncement",
+              "de": "Einhämmern"
             },
             "cost": [
               "metal",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Ferrothorn",
+        "es": "Ferrothorn",
+        "fr": "Noacier",
+        "de": "Tentantel"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "ko-crab",
             "name": {
               "en": "KO Crab",
-              "es": ""
+              "es": "Pinza Letal",
+              "fr": "Crabe Fatal",
+              "de": "K.O.-Krabbe"
             },
             "cost": [
               "water",
@@ -52,11 +54,19 @@
             ],
             "text": {
               "en": "Flip 2 coins. If both of them are heads, this attack does 80 more damage.",
-              "es": ""
+              "es": "Lanza 2\u00A0monedas. Si en todas sale cara, este ataque hace 80\u00A0puntos de daño más.",
+              "fr": "Lancez 2\u00A0pièces. Si toutes sont côté face, cette attaque inflige 80\u00A0dégâts de plus.",
+              "de": "Wirf 2\u00A0Münzen. Zeigen alle Münzen Kopf, fügt diese Attacke 80\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Kingler",
+        "es": "Kingler",
+        "fr": "Krabboss",
+        "de": "Kingler"
       }
     }
   ]

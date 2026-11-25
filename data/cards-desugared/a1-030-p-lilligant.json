@@ -20,7 +20,9 @@
             "id": "leaf-supply",
             "name": {
               "en": "Leaf Supply",
-              "es": "Aprovisionamiento Hoja"
+              "es": "Aprovisionamiento Hoja",
+              "fr": "Provision de Feuillage",
+              "de": "Blättervorrat"
             },
             "cost": [
               "grass",
@@ -61,11 +63,19 @@
             ],
             "text": {
               "en": "Take a Plant Energy from your Energy Zone and attach it to 1 of your Benched Plant Pokémon.",
-              "es": "Une 1 Energía tipo Planta de tu área de Energía a 1 de tus Pokémon tipo Planta en Banca."
+              "es": "Une 1 Energía\u00A0[G] de tu área de Energía a 1 de tus Pokémon\u00A0[G] en Banca.",
+              "fr": "Prenez une\u00A0Énergie\u00A0[G] de votre zone Énergie et attachez-la à l'un de vos Pokémon\u00A0[G] de Banc.",
+              "de": "Lege 1\u00A0[G]-Energie aus deinem Energiebereich an 1\u00A0[G]-Pokémon auf deiner Bank an."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Lilligant",
+        "es": "Lilligant",
+        "fr": "Fragilady",
+        "de": "Dressella"
       }
     }
   ]

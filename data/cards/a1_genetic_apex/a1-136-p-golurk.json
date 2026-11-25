@@ -20,7 +20,9 @@
             "id": "double-lariat",
             "name": {
               "en": "Double Lariat",
-              "es": ""
+              "es": "Doble Lazo",
+              "fr": "Double Lasso",
+              "de": "Doppel-Lasso"
             },
             "cost": [
               "psychic",
@@ -46,11 +48,19 @@
             ],
             "text": {
               "en": "Flip 2 coins. This attack does 100 damage for each heads.",
-              "es": ""
+              "es": "Lanza 2 monedas. Este ataque hace 100 puntos de daño por cada cara.",
+              "fr": "Lancez 2 pièces. Cette attaque inflige 100 dégâts pour chaque côté face.",
+              "de": "Wirf 2 Münzen. Diese Attacke fügt 100 Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Golurk",
+        "es": "Golurk",
+        "fr": "Golemastoc",
+        "de": "Golgantes"
       }
     }
   ]

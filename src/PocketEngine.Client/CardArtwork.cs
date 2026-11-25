@@ -10,13 +10,15 @@ namespace PocketEngine.Client;
 
 internal interface ICardArtwork : IDisposable
 {
+    ViewScope? Scope => null;
+    bool IsCurrent(ViewScope? scope) => true;
     string? Credit(string artworkKey);
     Task<OwnedArtwork?> LoadAsync(string artworkKey, Size bounds, CancellationToken cancellation);
     Task<OwnedArtwork?> LoadStatusAsync(string status, CancellationToken cancellation);
 }
 
 /// <summary>Decodes requested PNGs off the UI thread and returns caller-owned bitmaps.</summary>
-internal sealed class LocalCardArtwork : ICardArtwork
+internal sealed class LocalCardArtwork : ICardArtwork, IAsyncDisposable
 {
     internal const long DecodedCacheLimit = 16 * 1024 * 1024;
     private readonly ArtworkMemory _memory = new();
@@ -31,7 +33,13 @@ internal sealed class LocalCardArtwork : ICardArtwork
     private readonly object _cacheLock = new();
     private readonly LinkedList<Cached> _cache = new();
     private long _cacheBytes;
-    private bool _disposed;
+    private volatile bool _disposed;
+    private readonly object _requestGate = new();
+    private int _requests;
+    private bool _stopping;
+    private readonly TaskCompletionSource _requestsDrained = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly CancellationTokenSource _closing = new();
+    private Task? _cleanup;
 
     private sealed record Entry(string Path, string? Credit);
     private sealed record Cached(string Path, Size Bounds, Bitmap Image)
@@ -73,7 +81,37 @@ internal sealed class LocalCardArtwork : ICardArtwork
         get { lock (_cacheLock) return (_cacheBytes, _cache.Count); }
     }
 
-    public async Task<OwnedArtwork?> LoadAsync(string artworkKey, Size bounds, CancellationToken cancellation)
+    public Task<OwnedArtwork?> LoadAsync(string artworkKey, Size bounds, CancellationToken cancellation) =>
+        TrackAsync(token => LoadCardAsync(artworkKey, bounds, token), cancellation);
+
+    public Task<OwnedArtwork?> LoadStatusAsync(string status, CancellationToken cancellation) =>
+        TrackAsync(token => LoadStatusCoreAsync(status, token), cancellation);
+
+    private async Task<OwnedArtwork?> TrackAsync(Func<CancellationToken, Task<OwnedArtwork?>> load, CancellationToken cancellation)
+    {
+        CancellationTokenSource linked;
+        lock (_requestGate)
+        {
+            if (_stopping) return null;
+            linked = CancellationTokenSource.CreateLinkedTokenSource(cancellation, _closing.Token);
+            _requests++;
+        }
+        try
+        {
+            var image = await load(linked.Token).ConfigureAwait(false);
+            if (_disposed) { image?.Dispose(); return null; }
+            return image;
+        }
+        catch (OperationCanceledException) when (_disposed) { return null; }
+        finally
+        {
+            linked.Dispose();
+            lock (_requestGate)
+                if (--_requests == 0 && _stopping) _requestsDrained.TrySetResult();
+        }
+    }
+
+    private async Task<OwnedArtwork?> LoadCardAsync(string artworkKey, Size bounds, CancellationToken cancellation)
     {
         _memory.Change(requests: 1);
         try
@@ -85,7 +123,7 @@ internal sealed class LocalCardArtwork : ICardArtwork
         finally { _memory.Change(requests: -1); }
     }
 
-    public async Task<OwnedArtwork?> LoadStatusAsync(string status, CancellationToken cancellation)
+    private async Task<OwnedArtwork?> LoadStatusCoreAsync(string status, CancellationToken cancellation)
     {
         string? icon = status.ToLowerInvariant() switch
         {
@@ -250,13 +288,33 @@ internal sealed class LocalCardArtwork : ICardArtwork
 
     public void Dispose()
     {
+        lock (_requestGate)
+        {
+            if (_stopping) return;
+            _stopping = true;
+            _disposed = true;
+            _closing.Cancel();
+            if (_requests == 0) _requestsDrained.TrySetResult();
+            _cleanup = ClearAfterDrainAsync();
+        }
+    }
+
+    private async Task ClearAfterDrainAsync()
+    {
+        await _requestsDrained.Task.ConfigureAwait(false);
         lock (_cacheLock)
         {
-            _disposed = true;
             foreach (var entry in _cache) entry.Image.Dispose();
             _memory.Change(cache: -_cacheBytes, entries: -_cache.Count);
             _cache.Clear();
             _cacheBytes = 0;
         }
+        _closing.Dispose();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        Dispose();
+        return new(_cleanup!);
     }
 }

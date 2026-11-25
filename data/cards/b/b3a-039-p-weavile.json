@@ -20,7 +20,9 @@
             "id": "raid",
             "name": {
               "en": "Raid",
-              "es": ""
+              "es": "Raid Oscuro",
+              "fr": "Razzia Obscure",
+              "de": "Überfall"
             },
             "cost": [
               "darkness"
@@ -44,11 +46,19 @@
             ],
             "text": {
               "en": "If this Pokémon evolved from Sneasel during this turn, this attack does 20 more damage.",
-              "es": ""
+              "es": "Si este Pokémon ha evolucionado de Sneasel durante este turno, este ataque hace 20 puntos de daño más.",
+              "fr": "Si ce Pokémon a évolué de Farfuret pendant ce tour, cette attaque inflige 20 dégâts supplémentaires.",
+              "de": "Wenn sich dieses Pokémon während dieses Zuges aus Sniebel entwickelt hat, fügt diese Attacke 20 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Weavile",
+        "es": "Weavile",
+        "fr": "Dimoret",
+        "de": "Snibunna"
       }
     }
   ]

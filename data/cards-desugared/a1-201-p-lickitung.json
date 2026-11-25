@@ -20,7 +20,9 @@
             "id": "continuous-lick",
             "name": {
               "en": "Continuous Lick",
-              "es": ""
+              "es": "Lengüetazo Incesante",
+              "fr": "Langue Sans Fin",
+              "de": "Dauerschlecker"
             },
             "cost": [
               "colorless",
@@ -50,11 +52,19 @@
             ],
             "text": {
               "en": "Flip a coin until you get tails. This attack does 60 damage for each heads.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda hasta que salga cruz. Este ataque hace 60\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez une pièce jusqu'à ce que vous obteniez pile. Cette attaque inflige 60\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf so lange 1 Münze, bis sie Zahl zeigt. Diese Attacke fügt 60\u00A0Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Lickitung",
+        "es": "Lickitung",
+        "fr": "Excelangue",
+        "de": "Schlurp"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "thunder-spear",
             "name": {
               "en": "Thunder Spear",
-              "es": "Lanza de Trueno"
+              "es": "Lanza del Trueno",
+              "fr": "Lance-Éclair",
+              "de": "Donnerspeer"
             },
             "cost": [
               "lightning"
@@ -55,11 +57,19 @@
             ],
             "text": {
               "en": "This attack does 30 damage to 1 of your opponent's Pokémon.",
-              "es": "Este ataque hace 30 puntos de daño a 1 de los Pokémon de tu rival."
+              "es": "Este ataque hace 30 puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 30\u00A0dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 30\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Zebstrika",
+        "es": "Zebstrika",
+        "fr": "Zéblitz",
+        "de": "Zebritz"
       }
     }
   ]

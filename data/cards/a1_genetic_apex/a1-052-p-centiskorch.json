@@ -20,7 +20,9 @@
             "id": "fire-blast",
             "name": {
               "en": "Fire Blast",
-              "es": ""
+              "es": "Llamarada",
+              "fr": "Déflagration",
+              "de": "Feuersturm"
             },
             "cost": [
               "fire",
@@ -41,11 +43,19 @@
             ],
             "text": {
               "en": "Discard a [R] Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 1 Energía [R] de este Pokémon.",
+              "fr": "Défaussez une Énergie [R] de ce Pokémon.",
+              "de": "Lege 1 [R]-Energie von diesem Pokémon ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Centiskorch",
+        "es": "Centiskorch",
+        "fr": "Scolocendre",
+        "de": "Infernopod"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "elbow-strike",
             "name": {
               "en": "Elbow Strike",
-              "es": ""
+              "es": "Codazo",
+              "fr": "Coup de Coude",
+              "de": "Ellbogenstoß"
             },
             "cost": [
               "colorless",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Sudowoodo",
+        "es": "Sudowoodo",
+        "fr": "Simularbre",
+        "de": "Mogelbaum"
       }
     }
   ]

@@ -9,6 +9,24 @@ public enum RolloutPolicy
     Heuristic,
 }
 
+/// <summary>Where a search gets its first guess of which actions are best (and so which to try first).</summary>
+public enum PriorKind
+{
+    /// <summary>None: an action not yet tried from a position is tried in random order, every one of them once before any is tried again (UCB1).</summary>
+    None,
+    /// <summary>The heuristic's preferences (<see cref="ActionScorer"/>) as a probability for each action: the actions it likes are tried first and more often, and an unpromising action may not be tried at all in a small budget (PUCT).</summary>
+    Heuristic,
+}
+
+/// <summary>How a rollout (with <see cref="RolloutPolicy.Heuristic"/>) answers the questions an effect asks, which the heuristic's priority list has no rule for.</summary>
+public enum ChoicePolicy
+{
+    /// <summary>At random.</summary>
+    Random,
+    /// <summary>By <see cref="ActionScorer.ScoreChoices"/> where it can tell the answers apart (promote the Pokemon with the most Energy, target the weakest opponent's, say yes to an offer, the hardest-hitting attack), at random among equals and where it cannot tell.</summary>
+    Heuristic,
+}
+
 /// <summary>
 /// How hard <see cref="MctsAgent"/> thinks, and how. The one knob that matters for strength is <see cref="Iterations"/>: a named difficulty level is just a set of these.
 /// Everything is a plain value. The defaults were picked from a first sweep against <see cref="HeuristicAgent"/> (see docs/agents-and-replay.md): heuristic rollouts clearly beat uniform ones, and the other settings could not be told apart at 50 games each, so they are starting points to tune with <c>MctsArena</c>, not measured optima.
@@ -28,6 +46,21 @@ public sealed class MctsOptions
     public int RolloutDepth { get; init; } = 40;
 
     public RolloutPolicy Rollout { get; init; } = RolloutPolicy.Heuristic;
+
+    /// <summary>Where the first guess of which actions are best comes from. With a prior, selection is PUCT (value plus prior x sqrt(visits) / (1 + visits of the action)) instead of UCB1, and <see cref="Exploration"/> is not used.</summary>
+    public PriorKind Prior { get; init; } = PriorKind.None;
+
+    /// <summary>PUCT's exploration weight: how much the prior is worth against what playouts have shown. Only with a prior.</summary>
+    public double PriorWeight { get; init; } = 1.5;
+
+    /// <summary>How much less than its parent's average value an action not yet tried is assumed to be worth, so that the first visits go to actions the prior favours rather than to everything once. 0 is "as good as the average". Only with a prior.</summary>
+    public double FirstPlayUrgency { get; init; } = 0.1;
+
+    /// <summary>The softmax temperature of the prior over the scores (0-100 scale: a tier of the heuristic's list is 10 to 30 points): higher is flatter. Only with a prior.</summary>
+    public double PriorTemperature { get; init; } = 20;
+
+    /// <summary>How rollouts answer pending choices (only with <see cref="RolloutPolicy.Heuristic"/>; uniform rollouts answer at random).</summary>
+    public ChoicePolicy RolloutChoices { get; init; } = ChoicePolicy.Random;
 
     /// <summary>Threads to search on (root parallelism: each determinization is searched whole on one thread). With an iteration budget the result is the same for any number of threads.</summary>
     public int Threads { get; init; } = 1;
@@ -55,5 +88,8 @@ public sealed class MctsOptions
         if (!Enum.IsDefined(Rollout)) throw new ArgumentOutOfRangeException(nameof(Rollout));
         if (PointsToWin < 1) throw new ArgumentOutOfRangeException(nameof(PointsToWin));
         if (TimeBudget is { } t && t <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(TimeBudget));
+        if (!(PriorWeight > 0)) throw new ArgumentOutOfRangeException(nameof(PriorWeight), "Above 0");
+        if (FirstPlayUrgency < 0) throw new ArgumentOutOfRangeException(nameof(FirstPlayUrgency));
+        if (!(PriorTemperature > 0)) throw new ArgumentOutOfRangeException(nameof(PriorTemperature), "Above 0");
     }
 }

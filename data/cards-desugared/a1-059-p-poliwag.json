@@ -20,7 +20,9 @@
             "id": "razor-fin",
             "name": {
               "en": "Razor Fin",
-              "es": ""
+              "es": "Aleta Afilada",
+              "fr": "Aileron-Rasoir",
+              "de": "Rasierflosse"
             },
             "cost": [
               "colorless"
@@ -34,6 +36,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Poliwag",
+        "es": "Poliwag",
+        "fr": "Ptitard",
+        "de": "Quapsel"
       }
     }
   ]

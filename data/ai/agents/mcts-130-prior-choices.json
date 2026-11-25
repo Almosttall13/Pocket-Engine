@@ -1,0 +1,6 @@
+{
+  "id": "mcts-130-prior-choices",
+  "kind": "mcts",
+  "description": "mcts-200-prior-choices with 128 iterations (8 x 16) instead of 200: roughly the same time per decision as mcts-200 (the prior costs about 1.56x per decision at equal iterations), for the equal-wall-clock half of the acceptance bar. Experimental.",
+  "mcts": { "iterations": 128, "determinizations": 8, "depth": 40, "rollout": "heuristic", "prior": "heuristic", "priorWeight": 1.5, "firstPlayUrgency": 0.1, "priorTemperature": 20, "rolloutChoices": "heuristic" }
+}

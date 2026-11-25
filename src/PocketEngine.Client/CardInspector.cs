@@ -14,6 +14,7 @@ internal sealed class CardInspector : UserControl
     private readonly Button _enlarge = new() { Name = "EnlargeCardArtwork", Text = "&View card…", AutoSize = true, Enabled = false };
     private readonly ICardArtwork? _artwork;
     private CardPresentation? _card;
+    private Form? _expanded;
 
     public CardInspector(ICardArtwork? artwork)
     {
@@ -36,6 +37,7 @@ internal sealed class CardInspector : UserControl
 
     public void ShowCard(CardPresentation? card)
     {
+        if (card == null) _expanded?.Close();
         string? previousKey = _card?.ArtworkKey;
         _card = card;
         _details.Text = card?.Description ?? "";
@@ -43,7 +45,7 @@ internal sealed class CardInspector : UserControl
         if (card?.ArtworkKey == previousKey) return;
         _credit.Text = card == null ? "" : _artwork?.Credit(card.ArtworkKey) ?? "";
         _ = _preview.ShowAsync(card == null || _artwork == null ? null
-            : cancellation => _artwork.LoadAsync(card.ArtworkKey, new Size(96, 136), cancellation), card?.Name);
+            : cancellation => _artwork.LoadAsync(card.ArtworkKey, new Size(96, 136), cancellation), card?.Name, ArtworkScope.Capture(_artwork));
     }
 
     private void OpenCard()
@@ -58,6 +60,7 @@ internal sealed class CardInspector : UserControl
             ShowInTaskbar = false,
         };
         var preview = new ArtworkPreview("FullCardArtwork", showFallback: true);
+        var valid = ArtworkScope.Capture(_artwork);
         var description = new TextBox
         {
             Dock = DockStyle.Fill, AccessibleName = "Card details", Text = card.Description,
@@ -78,8 +81,10 @@ internal sealed class CardInspector : UserControl
         dialog.Controls.Add(layout);
         dialog.CancelButton = close;
         dialog.Shown += (_, _) => _ = preview.ShowAsync(_artwork == null ? null :
-            cancellation => _artwork.LoadAsync(card.ArtworkKey, new Size(744, 1039), cancellation), card.Name);
-        dialog.ShowDialog(owner);
+            cancellation => _artwork.LoadAsync(card.ArtworkKey, new Size(744, 1039), cancellation), card.Name, valid);
+        _expanded = dialog;
+        try { dialog.ShowDialog(owner); }
+        finally { _expanded = null; }
     }
 }
 
@@ -98,7 +103,7 @@ internal sealed class ArtworkPreview : PictureBox
         Dock = DockStyle.Fill;
     }
 
-    public async Task ShowAsync(Func<CancellationToken, Task<OwnedArtwork?>>? load, string? fallback = null)
+    public async Task ShowAsync(Func<CancellationToken, Task<OwnedArtwork?>>? load, string? fallback = null, Func<bool>? isCurrent = null)
     {
         _request?.Cancel();
         _request = null;
@@ -112,7 +117,7 @@ internal sealed class ArtworkPreview : PictureBox
         try
         {
             var image = await load(request.Token);
-            if (_request == request && !IsDisposed) ReplaceImage(image);
+            if (_request == request && !IsDisposed && (isCurrent?.Invoke() ?? true)) ReplaceImage(image);
             else image?.Dispose();
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }

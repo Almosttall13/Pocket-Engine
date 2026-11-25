@@ -20,7 +20,9 @@
             "id": "ram",
             "name": {
               "en": "Ram",
-              "es": "Apisonar"
+              "es": "Apisonar",
+              "fr": "Collision",
+              "de": "Ramme"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Ralts",
+        "es": "Ralts",
+        "fr": "Tarsal",
+        "de": "Trasla"
       }
     }
   ]

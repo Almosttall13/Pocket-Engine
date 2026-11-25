@@ -20,7 +20,9 @@
             "id": "pay-day",
             "name": {
               "en": "Pay Day",
-              "es": "Día de Pago"
+              "es": "Día de Pago",
+              "fr": "Jackpot",
+              "de": "Zahltag"
             },
             "cost": [
               "colorless"
@@ -37,11 +39,19 @@
             ],
             "text": {
               "en": "Draw a card.",
-              "es": "Roba una carta."
+              "es": "Roba 1\u00A0carta.",
+              "fr": "Piochez une\u00A0carte.",
+              "de": "Ziehe 1 Karte."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Meowth",
+        "es": "Meowth",
+        "fr": "Miaouss",
+        "de": "Mauzi"
       }
     }
   ]

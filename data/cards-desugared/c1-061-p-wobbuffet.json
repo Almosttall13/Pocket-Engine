@@ -20,7 +20,9 @@
             "id": "headbutt-bounce",
             "name": {
               "en": "Headbutt Bounce",
-              "es": ""
+              "es": "Bote Cabezazo",
+              "fr": "Culbute Surprise",
+              "de": "Abrupter Kopfstoß"
             },
             "cost": [
               "psychic"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Wobbuffet",
+        "es": "Wobbuffet",
+        "fr": "Qulbutoké",
+        "de": "Woingenau"
       }
     }
   ]

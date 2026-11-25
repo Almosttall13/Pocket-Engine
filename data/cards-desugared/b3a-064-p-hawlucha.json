@@ -20,7 +20,9 @@
             "id": "acrobatics",
             "name": {
               "en": "Acrobatics",
-              "es": ""
+              "es": "Acróbata",
+              "fr": "Acrobatie",
+              "de": "Akrobatik"
             },
             "cost": [
               "colorless"
@@ -49,11 +51,19 @@
             ],
             "text": {
               "en": "Flip 2 coins. This attack does 20 more damage for each heads.",
-              "es": ""
+              "es": "Lanza 2\u00A0monedas. Este ataque hace 20\u00A0puntos de daño más por cada cara.",
+              "fr": "Lancez 2\u00A0pièces. Cette attaque inflige 20\u00A0dégâts supplémentaires pour chaque côté face.",
+              "de": "Wirf 2 Münzen. Diese Attacke fügt 20\u00A0Schadenspunkte mehr pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Hawlucha",
+        "es": "Hawlucha",
+        "fr": "Brutalibré",
+        "de": "Resladero"
       }
     }
   ]

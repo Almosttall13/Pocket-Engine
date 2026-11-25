@@ -9,8 +9,17 @@
       "trainer": {
         "kind": "item",
         "playCondition": [
-          { "subject": "activeOpponent", "check": "stage", "value": "stage2" },
-          { "subject": "opponent", "check": "benchSize", "operator": ">=", "value": 1 }
+          {
+            "subject": "activeOpponent",
+            "check": "stage",
+            "value": "stage2"
+          },
+          {
+            "subject": "opponent",
+            "check": "benchSize",
+            "operator": ">=",
+            "value": 1
+          }
         ],
         "effects": [
           {
@@ -22,8 +31,16 @@
         ],
         "text": {
           "en": "Switch out your opponent's Active Stage 2 Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
-          "es": ""
+          "es": "Mueve el Pokémon de Fase 2 Activo de tu rival a la Banca. (Tu rival elige el nuevo Pokémon Activo).",
+          "fr": "Échangez le Pokémon de Niveau 2 Actif de votre adversaire avec un de ses Pokémon de Banc. (Votre adversaire choisit le nouveau Pokémon Actif.)",
+          "de": "Wechsle das Aktive Phase-2-Pokémon deines Gegners auf seine Bank aus. (Dein Gegner wählt das neue Aktive Pokémon.)"
         }
+      },
+      "displayName": {
+        "en": "Max Repel",
+        "es": "Repelente Máximo",
+        "fr": "Repousse Max",
+        "de": "Top-Schutz"
       }
     }
   ]

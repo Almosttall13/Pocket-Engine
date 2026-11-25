@@ -20,7 +20,9 @@
             "id": "gnaw",
             "name": {
               "en": "Gnaw",
-              "es": "Roer"
+              "es": "Roer",
+              "fr": "Ronge",
+              "de": "Nagen"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Rattata",
+        "es": "Rattata",
+        "fr": "Rattata",
+        "de": "Rattfratz"
       }
     }
   ]

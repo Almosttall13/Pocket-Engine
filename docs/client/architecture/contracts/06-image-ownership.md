@@ -38,8 +38,10 @@ Ownership, lifetime, disposal, caching, sizing and memory accounting for decoded
 
 ## 5. Lifecycle
 
-**IMG-14 [now]** Match replacement, hot-seat hand-off, replay restart/seek and window close cancel outstanding requests and release component-owned images (and, once view generations exist, advance the generation: SES-20). Hand-off clears the previous seat's tiles, inspector, previews and pending completions before the next seat is shown.
-**IMG-15 [now]** Provider shutdown cancels decodes, disposes cache entries exactly once after active work has stopped, and returns "unavailable" afterwards instead of throwing.
+**IMG-14 [next P4]** Match replacement, hot-seat hand-off, replay restart/seek and window close cancel outstanding requests and release component-owned images (and, once view generations exist, advance the generation: SES-20). Hand-off clears the previous seat's tiles, inspector, previews and pending completions before the next seat is shown.
+**IMG-15 [now]** Provider shutdown cancels queued and cooperative managed decode work, retains any non-preemptible native decode until it finishes, disposes cache entries exactly once after accepted work has stopped, and returns "unavailable" afterwards instead of throwing. Native image codecs are not forcibly aborted.
+
+Scope review, 2026-11-25: IMG-14's comprehensive request cancellation across all surfaces/seek belongs to P4, alongside IMG-6–IMG-13. Existing stale-generation rejection, caller-owned result disposal and private handoff clearing remain current obligations under IMG-5, SES-20 and PRS-16. This correction does not permit a stale image to be assigned while future request-lifecycle work is outstanding.
 
 ## 6. Required tests
 

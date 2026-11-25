@@ -21,7 +21,9 @@
             "id": "surf",
             "name": {
               "en": "Surf",
-              "es": ""
+              "es": "Surf",
+              "fr": "Surf",
+              "de": "Surfer"
             },
             "cost": [
               "water",
@@ -35,7 +37,9 @@
             "id": "hydro-bazooka",
             "name": {
               "en": "Hydro Bazooka",
-              "es": ""
+              "es": "Hidrobazuca",
+              "fr": "Aquazooka",
+              "de": "Hydro-Bazooka"
             },
             "cost": [
               "water",
@@ -66,11 +70,19 @@
             ],
             "text": {
               "en": "If this Pokémon has at least 2 extra [W] Energy attached, this attack does 60 more damage.",
-              "es": ""
+              "es": "Si este Pokémon tiene por lo menos 2 Energías\u00A0[W] adicionales unidas a él, este ataque hace 60\u00A0puntos de daño más.",
+              "fr": "Si ce Pokémon a au moins 2\u00A0Énergies\u00A0[W] de plus, cette attaque inflige 60\u00A0dégâts supplémentaires.",
+              "de": "Wenn an dieses Pokémon mindestens 2 extra [W]-Energien angelegt sind, fügt diese Attacke 60\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Blastoise ex",
+        "es": "Blastoise ex",
+        "fr": "Tortank-ex",
+        "de": "Turtok-ex"
       }
     }
   ]

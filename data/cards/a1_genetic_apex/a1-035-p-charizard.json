@@ -20,7 +20,9 @@
             "id": "fire-spin",
             "name": {
               "en": "Fire Spin",
-              "es": "Giro de Fuego"
+              "es": "Giro Fuego",
+              "fr": "Danse Flammes",
+              "de": "Feuerwirbel"
             },
             "cost": [
               "fire",
@@ -41,11 +43,19 @@
             ],
             "text": {
               "en": "Discard 2 Fire Energy from this Pokémon.",
-              "es": "Descarta 2 Energía Fuego de este Pokémon."
+              "es": "Descarta 2 Energías [R] de este Pokémon.",
+              "fr": "Défaussez 2 Énergies [R] de ce Pokémon.",
+              "de": "Lege 2 [R]-Energien von diesem Pokémon ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Charizard",
+        "es": "Charizard",
+        "fr": "Dracaufeu",
+        "de": "Glurak"
       }
     }
   ]

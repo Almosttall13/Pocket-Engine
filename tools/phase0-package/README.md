@@ -1,4 +1,16 @@
-# Phase 0 Windows reference tests
+# Windows reference tests
+
+## Phase 2b cold/fault and process shutdown follow-up
+
+Run **Run-Shutdown.cmd** on `low-memory-win10` and `win11-16gb` and return each `Results/...zip`. This is the follow-up to the accepted bounded-close runs. It uses the bundled runtime and checks 20 fresh processes: startup with no match, close during construction, construction/disposal/service/settings/reporter failures, held workers/services, and real MCTS cancellation. Match and artwork cleanup must finish before services/settings, and all resources must drain at the reported endpoint. Injected failures and deferred timeouts are expected and classified; they do not count as clean shutdowns.
+
+The run takes several minutes on slower machines. Leave its windows alone; the outer watchdog is one hour and each child has a 60-second watchdog. Those are functional safeguards, not performance thresholds. It records true process-exit observations without the previous GC/idle probes, plus monotonic stage timestamps. The timestamped payload is unchanged by the test; results are written under `Results`. Fresh-process/JIT-cold means no application prewarming; OS disk caches are uncontrolled. Physical-machine timing still needs engineering review. No preference file is written: the settings stage currently tests ordering/fault handling with an in-memory callback; preference persistence remains later roadmap work.
+
+## Phase 2b bounded close follow-up
+
+For a **Phase2b** package, run **Run-BoundedClose.cmd** first, using `low-memory-win10` or `win11-16gb` as the machine label. It records machine/DPI information, checks UI responsiveness and timeout ownership, then measures a read during real MCTS and joined window close in three fresh processes at the machine's native CPU settings. Keep the resulting `Results/...zip`, including any failure. Timing on these machines needs engineering review; a successful runner does not close all Phase 2b gates. These are fresh-process runs, not proof of cold disk caches or tail latency. Process-exit times include diagnostic collection/idle probes.
+
+The other launchers below remain available for comparison with Phase 0, especially `Run-Diagnostics.cmd` for the low-memory MCTS workflow. The normal ten-second workflow watchdog and production search defaults are unchanged. Manual templates remain unperformed until filled by an operator.
 
 Internal test package for **64-bit Windows 10/11**. The .NET runtime and test content are included; no SDK, runtime installation, administrator access or network connection is needed. Extract the entire ZIP to a writable folder before running. Do not run from inside the ZIP.
 

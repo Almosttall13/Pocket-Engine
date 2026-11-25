@@ -20,7 +20,9 @@
             "id": "power-press",
             "name": {
               "en": "Power Press",
-              "es": ""
+              "es": "Constricción Poderosa",
+              "fr": "Étau Puissant",
+              "de": "Powerdruck"
             },
             "cost": [
               "fighting"
@@ -49,11 +51,19 @@
             ],
             "text": {
               "en": "If this Pokémon has at least 3 extra [F] Energy attached, this attack does 60 more damage.",
-              "es": ""
+              "es": "Si este Pokémon tiene por lo menos 3 Energías [F] adicionales unidas a él, este ataque hace 60 puntos de daño más.",
+              "fr": "Si ce Pokémon a au moins 3 Énergies [F] de plus, cette attaque inflige 60 dégâts supplémentaires.",
+              "de": "Wenn an dieses Pokémon mindestens 3 extra [F]-Energien angelegt sind, fügt diese Attacke 60 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Whiscash",
+        "es": "Whiscash",
+        "fr": "Barbicha",
+        "de": "Welsar"
       }
     }
   ]

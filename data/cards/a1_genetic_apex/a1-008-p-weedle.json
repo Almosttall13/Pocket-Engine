@@ -20,7 +20,9 @@
             "id": "sting",
             "name": {
               "en": "Sting",
-              "es": ""
+              "es": "Aguijonazo",
+              "fr": "Dard",
+              "de": "Einstich"
             },
             "cost": [
               "grass"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Weedle",
+        "es": "Weedle",
+        "fr": "Aspicot",
+        "de": "Hornliu"
       }
     }
   ]

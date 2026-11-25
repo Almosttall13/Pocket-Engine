@@ -20,7 +20,9 @@
             "id": "bother",
             "name": {
               "en": "Bother",
-              "es": ""
+              "es": "Chinchar",
+              "fr": "Supplice",
+              "de": "Tortur"
             },
             "cost": [
               "psychic"
@@ -52,11 +54,19 @@
             ],
             "text": {
               "en": "Your opponent can’t use any Supporter cards from their hand during their next turn.",
-              "es": ""
+              "es": "Tu rival no puede jugar ninguna carta de Partidario de su mano durante su próximo turno.",
+              "fr": "Votre adversaire ne peut pas jouer de carte Supporter de sa main pendant son prochain tour.",
+              "de": "Dein Gegner kann während seines nächsten Zuges keine Unterstützerkarten aus seiner Hand spielen."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Gengar",
+        "es": "Gengar",
+        "fr": "Ectoplasma",
+        "de": "Gengar"
       }
     }
   ]

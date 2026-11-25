@@ -23,7 +23,9 @@
             "id": "slicing-blade",
             "name": {
               "en": "Slicing Blade",
-              "es": ""
+              "es": "Cuchilla Cortante",
+              "fr": "Lame Tranchante",
+              "de": "Schwertschneide"
             },
             "cost": [
               "psychic",
@@ -41,7 +43,9 @@
             "id": "future-system",
             "name": {
               "en": "Future System",
-              "es": ""
+              "es": "Sistema Futuro",
+              "fr": "Système Futur",
+              "de": "Zukunftssystem"
             },
             "effects": [
               {
@@ -64,11 +68,19 @@
             ],
             "text": {
               "en": "Attacks used by your Future Pokémon cost 1 less [C] Energy.",
-              "es": ""
+              "es": "Los ataques de tus Pokémon del futuro cuestan 1 Energía\u00A0[C] menos.",
+              "fr": "Les attaques utilisées par vos Pokémon Temps futur coûtent 1\u00A0Énergie\u00A0[C] de moins.",
+              "de": "Die Kosten der Attacken von Pokémon aus der Zukunft verringern sich um 1\u00A0[C]-Energie."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Iron Valiant",
+        "es": "Ferropaladín",
+        "fr": "Garde-de-Fer",
+        "de": "Eisenkrieger"
       }
     }
   ]

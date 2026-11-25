@@ -20,7 +20,9 @@
             "id": "drool",
             "name": {
               "en": "Drool",
-              "es": ""
+              "es": "Babeo",
+              "fr": "Gluant",
+              "de": "Sabbern"
             },
             "cost": [
               "grass",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Gloom",
+        "es": "Gloom",
+        "fr": "Ortide",
+        "de": "Duflor"
       }
     }
   ]

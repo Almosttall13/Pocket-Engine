@@ -20,7 +20,9 @@
             "id": "venomous-hit",
             "name": {
               "en": "Venomous Hit",
-              "es": ""
+              "es": "Golpe Venenoso",
+              "fr": "Frappe Venimeuse",
+              "de": "Giftiger Schlag"
             },
             "cost": [
               "darkness"
@@ -49,7 +51,9 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Poisoned.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
             }
           }
         ],
@@ -58,7 +62,9 @@
             "id": "shattering-crystal",
             "name": {
               "en": "Shattering Crystal",
-              "es": ""
+              "es": "Cristal Demoledor",
+              "fr": "Cristal Brisant",
+              "de": "Zersplitternder Kristall"
             },
             "effects": [
               {
@@ -83,11 +89,19 @@
             ],
             "text": {
               "en": "When this Pokémon is Knocked Out, flip a coin. If heads, your opponent can't get any points for it.",
-              "es": ""
+              "es": "Cuando este Pokémon quede Fuera de Combate, lanza 1\u00A0moneda. Si sale cara, tu rival no puede obtener ningún punto por ello.",
+              "fr": "Lorsque ce Pokémon est mis K.O., lancez une pièce. Si c'est face, votre adversaire n'obtiendra aucun point.",
+              "de": "Wenn dieses Pokémon kampfunfähig wird, wirf 1 Münze. Bei Kopf erhält dein Gegner dafür keine Punkte."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Glimmora",
+        "es": "Glimmora",
+        "fr": "Floréclat",
+        "de": "Lumiflora"
       }
     }
   ]

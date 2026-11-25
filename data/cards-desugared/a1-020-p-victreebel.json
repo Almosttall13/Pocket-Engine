@@ -20,7 +20,9 @@
             "id": "vine-whip",
             "name": {
               "en": "Vine Whip",
-              "es": ""
+              "es": "Látigo Cepa",
+              "fr": "Fouet Lianes",
+              "de": "Rankenhieb"
             },
             "cost": [
               "grass",
@@ -36,7 +38,9 @@
             "id": "fragrance-trap",
             "name": {
               "en": "Fragrance Trap",
-              "es": ""
+              "es": "Trampa Fragancia",
+              "fr": "Piège Parfumé",
+              "de": "Aromafalle"
             },
             "usage": "onceEachTurn",
             "condition": [
@@ -96,10 +100,18 @@
             ],
             "text": {
               "en": "If this Pokémon is in the Active Spot, once during your turn, you may switch in 1 of your opponent's Benched Basic Pokémon to the Active Spot.",
-              "es": ""
+              "es": "Una vez durante tu turno, si este Pokémon está en el Puesto Activo, puedes cambiar 1 de los Pokémon Básicos en Banca de tu rival por su Pokémon Activo.",
+              "fr": "Si ce Pokémon est sur le Poste Actif, une fois pendant votre tour, vous pouvez échanger l'un des Pokémon de base sur le Banc de votre adversaire contre son Pokémon Actif.",
+              "de": "Einmal während deines Zuges, wenn dieses Pokémon in der Aktiven Position ist, kannst du 1 Basis-Pokémon von der Bank deines Gegners in die Aktive Position einwechseln."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Victreebel",
+        "es": "Victreebel",
+        "fr": "Empiflor",
+        "de": "Sarzenia"
       }
     }
   ]

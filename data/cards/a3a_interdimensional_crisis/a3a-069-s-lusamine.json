@@ -52,8 +52,16 @@
         ],
         "text": {
           "en": "You can use this card only if your opponent has gotten at least 1 point. Choose 1 of your Ultra Beasts. Attach 2 random Energy from your discard pile to that Pokémon.",
-          "es": ""
+          "es": "Puedes usar esta carta solo si tu rival ha conseguido al menos 1 punto.\n\nElige 1 de tus Ultraentes. Une 2 Energías aleatorias de tu pila de descartes a ese Pokémon.",
+          "fr": "Vous ne pouvez utiliser cette carte que si votre adversaire a gagné au moins un point.\n\nChoisissez une de vos Ultra-Chimères. Attachez 2 Énergies au hasard de votre pile de défausse à ce Pokémon.",
+          "de": "Du kannst diese Karte nur einsetzen, wenn dein Gegner mindestens 1 Punkt erhalten hat.\n\nWähle 1 deiner Ultrabestien. Lege 2 zufällige Energien aus deinem Ablagestapel an jenes Pokémon an."
         }
+      },
+      "displayName": {
+        "en": "Lusamine",
+        "es": "Samina",
+        "fr": "Elsa-Mina",
+        "de": "Samantha"
       }
     }
   ]

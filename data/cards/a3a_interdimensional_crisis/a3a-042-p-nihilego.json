@@ -23,7 +23,9 @@
             "id": "new-wave",
             "name": {
               "en": "New Wave",
-              "es": ""
+              "es": "New Wave",
+              "fr": "New Wave",
+              "de": "New Wave"
             },
             "cost": [
               "darkness",
@@ -39,7 +41,9 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Poisoned.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
             }
           }
         ],
@@ -48,7 +52,9 @@
             "id": "more-poison",
             "name": {
               "en": "More Poison",
-              "es": ""
+              "es": "Veneno Plus",
+              "fr": "Poison Sans Fin",
+              "de": "Giftschub"
             },
             "effects": [
               {
@@ -60,11 +66,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon takes +10 damage from being Poisoned.",
-              "es": ""
+              "es": "La Condición Especial Envenenado hace +10 puntos de daño al Pokémon Activo de tu rival.",
+              "fr": "Le Pokémon Actif de votre adversaire subit + 10 dégâts lorsqu'il est Empoisonnés.",
+              "de": "Dem Aktiven Pokémon deines Gegners werden + 10 Schadenspunkte zugefügt, wenn es vergiftet ist."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Nihilego",
+        "es": "Nihilego",
+        "fr": "Zéroïd",
+        "de": "Anego"
       }
     }
   ]

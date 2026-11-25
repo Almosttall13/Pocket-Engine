@@ -20,7 +20,9 @@
             "id": "headbutt",
             "name": {
               "en": "Headbutt",
-              "es": ""
+              "es": "Golpe Cabeza",
+              "fr": "Coup d'Boule",
+              "de": "Kopfnuss"
             },
             "cost": [
               "fighting"
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Nacli",
+        "es": "Nacli",
+        "fr": "Selutin",
+        "de": "Geosali"
       }
     }
   ]

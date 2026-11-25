@@ -20,7 +20,9 @@
             "id": "slash",
             "name": {
               "en": "Slash",
-              "es": ""
+              "es": "Cuchillada",
+              "fr": "Tranche",
+              "de": "Schlitzer"
             },
             "cost": [
               "colorless",
@@ -34,7 +36,9 @@
             "id": "dragon-impact",
             "name": {
               "en": "Dragon Impact",
-              "es": ""
+              "es": "Impacto Dragón",
+              "fr": "Impact du Dragon",
+              "de": "Dracheneinschlag"
             },
             "cost": [
               "grass",
@@ -54,12 +58,20 @@
             ],
             "text": {
               "en": "Discard 2 random Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 2\u00A0Energías aleatorias de este Pokémon.",
+              "fr": "Défaussez 2 Énergies au hasard de ce Pokémon.",
+              "de": "Lege 2 zufällige Energien von diesem Pokémon ab."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Giratina ex",
+        "es": "Giratina ex",
+        "fr": "Giratina-ex",
+        "de": "Giratina-ex"
       }
     }
   ]

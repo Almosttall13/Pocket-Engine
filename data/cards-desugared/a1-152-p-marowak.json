@@ -20,7 +20,9 @@
             "id": "bone-beatdown",
             "name": {
               "en": "Bone Beatdown",
-              "es": "Derribo Óseo"
+              "es": "Derribo Óseo",
+              "fr": "Dérouillée d'Os",
+              "de": "Knochenprügel"
             },
             "cost": [
               "fighting"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Marowak",
+        "es": "Marowak",
+        "fr": "Ossatueur",
+        "de": "Knogga"
       }
     }
   ]

@@ -23,7 +23,9 @@
             "id": "blasting-wind",
             "name": {
               "en": "Blasting Wind",
-              "es": ""
+              "es": "Vientos Explosivos",
+              "fr": "Vent Impitoyable",
+              "de": "Peitschender Wind"
             },
             "cost": [
               "darkness",
@@ -42,7 +44,9 @@
             "id": "automated-combat",
             "name": {
               "en": "Automated Combat",
-              "es": ""
+              "es": "Combate Automatizado",
+              "fr": "Combat Automatisé",
+              "de": "Automatisierter Angriff"
             },
             "effects": [
               {
@@ -71,11 +75,19 @@
             ],
             "text": {
               "en": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, do 20 damage to the Attacking Pokémon.",
-              "es": ""
+              "es": "Si este Pokémon está en el Puesto Activo y resulta dañado por un ataque de los Pokémon de tu rival, el Pokémon Atacante sufre 20\u00A0puntos de daño.",
+              "fr": "Si ce Pokémon est sur le Poste Actif et subit les dégâts d'une attaque d'un Pokémon de votre adversaire, le Pokémon Attaquant subit 20\u00A0dégâts.",
+              "de": "Wenn dieses Pokémon in der Aktiven Position ist und durch eine Attacke von Pokémon deines Gegners Schaden erhält, füge dem Angreifenden Pokémon 20\u00A0Schadenspunkte zu."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Iron Jugulis",
+        "es": "Ferrocuello",
+        "fr": "Têtes-de-Fer",
+        "de": "Eisenhals"
       }
     }
   ]

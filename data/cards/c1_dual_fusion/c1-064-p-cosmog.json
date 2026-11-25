@@ -20,7 +20,9 @@
             "id": "dust-gathering",
             "name": {
               "en": "Dust Gathering",
-              "es": ""
+              "es": "Concentración de Polvo",
+              "fr": "Ramasse Poussière",
+              "de": "Staubfänger"
             },
             "cost": [
               "colorless"
@@ -34,11 +36,19 @@
             ],
             "text": {
               "en": "Draw a card.",
-              "es": ""
+              "es": "Roba 1 carta.",
+              "fr": "Piochez une carte.",
+              "de": "Ziehe 1 Karte."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Cosmog",
+        "es": "Cosmog",
+        "fr": "Cosmog",
+        "de": "Cosmog"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "static-shock",
             "name": {
               "en": "Static Shock",
-              "es": ""
+              "es": "Impacto Estático",
+              "fr": "Choc Statique",
+              "de": "Statischer Schock"
             },
             "cost": [
               "lightning"
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Emolga",
+        "es": "Emolga",
+        "fr": "Emolga",
+        "de": "Emolga"
       }
     }
   ]

@@ -24,7 +24,10 @@ internal sealed class ClientErrorReporter : IDisposable
     internal ClientDiagnostic[] Entries { get { lock (_entries) return _entries.ToArray(); } }
     internal void BindContext(SynchronizationContext context) => _context = context;
 
-    internal void Report(Exception error, string operation)
+    internal void Report(Exception error, string operation) => Record(error, operation, notify: true);
+    internal void ReportShutdown(Exception error, string operation) => Record(error, operation, notify: false);
+
+    private void Record(Exception error, string operation, bool notify)
     {
         string id = Guid.NewGuid().ToString("N");
         lock (_entries)
@@ -33,8 +36,13 @@ internal sealed class ClientErrorReporter : IDisposable
             if (_entries.Count == 64) _entries.Dequeue();
             _entries.Enqueue(new(id, operation, error));
         }
-        try { Trace.TraceError("Client error {0}, operation {1}: {2}", id, operation, error); }
+        try
+        {
+            if (notify) Trace.TraceError("Client error {0}, operation {1}: {2}", id, operation, error);
+            else Trace.TraceError("Client shutdown error {0}, operation {1}, type {2}", id, operation, error.GetType().Name);
+        }
         catch (Exception) { /* A failing diagnostic listener must not escape an exception boundary. */ }
+        if (!notify) return; // Shutdown diagnostics must not open a modal dialog that stalls close.
         string message = operation == "starting the application"
             ? $"Pocket Engine could not start. Check that this release's data folder is available, then relaunch. Reference: {id}"
             : $"Pocket Engine encountered a problem while {operation}. Restart the application if the problem continues. Reference: {id}";

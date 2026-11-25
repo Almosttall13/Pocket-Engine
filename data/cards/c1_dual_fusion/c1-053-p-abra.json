@@ -20,7 +20,9 @@
             "id": "beam",
             "name": {
               "en": "Beam",
-              "es": ""
+              "es": "Transmisión",
+              "fr": "Rayon",
+              "de": "Strahl"
             },
             "cost": [
               "psychic"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Abra",
+        "es": "Abra",
+        "fr": "Abra",
+        "de": "Abra"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "scratch",
             "name": {
               "en": "Scratch",
-              "es": "Arañazo"
+              "es": "Arañazo",
+              "fr": "Griffe",
+              "de": "Kratzer"
             },
             "cost": [
               "fighting"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Sandshrew",
+        "es": "Sandshrew",
+        "fr": "Sabelette",
+        "de": "Sandan"
       }
     }
   ]

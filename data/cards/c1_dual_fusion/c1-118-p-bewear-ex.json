@@ -20,7 +20,9 @@
             "id": "hyper-lariat",
             "name": {
               "en": "Hyper Lariat",
-              "es": ""
+              "es": "Hiperlazo",
+              "fr": "Hyper Lasso",
+              "de": "Hyperlasso"
             },
             "cost": [
               "colorless",
@@ -47,12 +49,20 @@
             ],
             "text": {
               "en": "Flip 2 coins. If both of them are heads, this attack does 100 more damage.",
-              "es": ""
+              "es": "Lanza 2 monedas. Si en todas sale cara, este ataque hace 100 puntos de daño más.",
+              "fr": "Lancez 2 pièces. Si toutes sont côté face, cette attaque inflige 100 dégâts de plus.",
+              "de": "Wirf 2 Münzen. Zeigen alle Münzen Kopf, fügt diese Attacke 100 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Bewear ex",
+        "es": "Bewear ex",
+        "fr": "Chelours-ex",
+        "de": "Kosturso-ex"
       }
     }
   ]

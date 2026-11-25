@@ -20,7 +20,9 @@
             "id": "magma-punch",
             "name": {
               "en": "Magma Punch",
-              "es": ""
+              "es": "Puño de Magma",
+              "fr": "Poing Magma",
+              "de": "Magmahieb"
             },
             "cost": [
               "fire",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Magmar",
+        "es": "Magmar",
+        "fr": "Magmar",
+        "de": "Magmar"
       }
     }
   ]

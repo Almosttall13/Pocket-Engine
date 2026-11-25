@@ -20,7 +20,9 @@
             "id": "long-neck-hammering",
             "name": {
               "en": "Long-Neck Hammering",
-              "es": ""
+              "es": "Martilleo Cuellilargo",
+              "fr": "Long Cou Martelleur",
+              "de": "Langhalshammer"
             },
             "cost": [
               "grass",
@@ -52,12 +54,20 @@
             ],
             "text": {
               "en": "1 of your opponent's Benched Pokémon is chosen at random. This attack also does 50 damage to it.",
-              "es": ""
+              "es": "Se elige a un Pokémon en Banca aleatorio de tu rival. Este ataque también le hace 50\u00A0puntos de daño.",
+              "fr": "Un des Pokémon de Banc de votre adversaire est choisi au hasard. Cette attaque lui inflige aussi 50\u00A0dégâts.",
+              "de": "1 Pokémon von der Bank deines Gegners wird zufällig ausgewählt. Diese Attacke fügt auch diesem Pokémon 50\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Alolan Exeggutor ex",
+        "es": "Exeggutor de Alola ex",
+        "fr": "Noadkoko d'Alola-ex",
+        "de": "Alola-Kokowei-ex"
       }
     }
   ]

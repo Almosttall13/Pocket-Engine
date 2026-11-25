@@ -24,7 +24,9 @@
             "id": "splash-of-darkness",
             "name": {
               "en": "Splash of Darkness",
-              "es": ""
+              "es": "Salpicadura Siniestra",
+              "fr": "Éclaboussure Ténébreuse",
+              "de": "Spritzer der Finsternis"
             },
             "cost": [
               "water",
@@ -55,12 +57,20 @@
             ],
             "text": {
               "en": "During your opponent's next turn, the Defending Pokémon can't retreat.",
-              "es": ""
+              "es": "Durante el próximo turno de tu rival, el Pokémon Defensor no puede retirarse.",
+              "fr": "Pendant le prochain tour de votre adversaire, le Pokémon Défenseur ne peut pas battre en retraite.",
+              "de": "Während des nächsten Zuges deines Gegners kann sich das Verteidigende Pokémon nicht zurückziehen."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Greninja ex",
+        "es": "Mega-Greninja ex",
+        "fr": "Méga-Amphinobi-ex",
+        "de": "Mega-Quajutsu-ex"
       }
     }
   ]

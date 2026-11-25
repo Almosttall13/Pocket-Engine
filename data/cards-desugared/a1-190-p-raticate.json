@@ -20,7 +20,9 @@
             "id": "bite",
             "name": {
               "en": "Bite",
-              "es": "Mordisco"
+              "es": "Mordisco",
+              "fr": "Morsure",
+              "de": "Biss"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Raticate",
+        "es": "Raticate",
+        "fr": "Rattatac",
+        "de": "Rattikarl"
       }
     }
   ]

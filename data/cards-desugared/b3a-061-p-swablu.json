@@ -20,7 +20,9 @@
             "id": "fury-attack",
             "name": {
               "en": "Fury Attack",
-              "es": ""
+              "es": "Ataque Furia",
+              "fr": "Furie",
+              "de": "Furienschlag"
             },
             "cost": [
               "colorless"
@@ -48,11 +50,19 @@
             ],
             "text": {
               "en": "Flip 3 coins. This attack does 10 damage for each heads.",
-              "es": ""
+              "es": "Lanza 3\u00A0monedas. Este ataque hace 10\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez 3\u00A0pièces. Cette attaque inflige 10\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 3\u00A0Münzen. Diese Attacke fügt 10\u00A0Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Swablu",
+        "es": "Swablu",
+        "fr": "Tylton",
+        "de": "Wablu"
       }
     }
   ]

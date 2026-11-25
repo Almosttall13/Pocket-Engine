@@ -21,7 +21,9 @@
             "id": "peck",
             "name": {
               "en": "Peck",
-              "es": ""
+              "es": "Picotazo",
+              "fr": "Picpic",
+              "de": "Pikser"
             },
             "cost": [
               "lightning"
@@ -34,7 +36,9 @@
             "id": "thundering-hurricane",
             "name": {
               "en": "Thundering Hurricane",
-              "es": ""
+              "es": "Huracán Atronador",
+              "fr": "Rafale d'Éclairs",
+              "de": "Donnernder Orkan"
             },
             "cost": [
               "lightning",
@@ -64,11 +68,19 @@
             ],
             "text": {
               "en": "Flip 4 coins. This attack does 50 damage for each heads.",
-              "es": ""
+              "es": "Lanza 4\u00A0monedas. Este ataque hace 50\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez 4\u00A0pièces. Cette attaque inflige 50\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 4\u00A0Münzen. Diese Attacke fügt 50\u00A0Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Zapdos ex",
+        "es": "Zapdos ex",
+        "fr": "Électhor-ex",
+        "de": "Zapdos-ex"
       }
     }
   ]

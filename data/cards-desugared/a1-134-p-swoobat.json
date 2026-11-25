@@ -20,7 +20,9 @@
             "id": "heart-stamp",
             "name": {
               "en": "Heart Stamp",
-              "es": ""
+              "es": "Arrumaco",
+              "fr": "Crève-Cœur",
+              "de": "Herzstempel"
             },
             "cost": [
               "psychic",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Swoobat",
+        "es": "Swoobat",
+        "fr": "Rhinolove",
+        "de": "Fletiamo"
       }
     }
   ]

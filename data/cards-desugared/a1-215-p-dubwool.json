@@ -20,7 +20,9 @@
             "id": "rolling-tackle",
             "name": {
               "en": "Rolling Tackle",
-              "es": ""
+              "es": "Placaje Giro",
+              "fr": "Roulé-Boulé",
+              "de": "Rolltackle"
             },
             "cost": [
               "colorless",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Dubwool",
+        "es": "Dubwool",
+        "fr": "Moumouflon",
+        "de": "Zwollock"
       }
     }
   ]

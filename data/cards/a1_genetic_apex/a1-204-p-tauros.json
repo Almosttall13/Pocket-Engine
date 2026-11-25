@@ -20,7 +20,9 @@
             "id": "horn-attack",
             "name": {
               "en": "Horn Attack",
-              "es": ""
+              "es": "Cornada",
+              "fr": "Koud'Korne",
+              "de": "Hornattacke"
             },
             "cost": [
               "colorless",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Tauros",
+        "es": "Tauros",
+        "fr": "Tauros",
+        "de": "Tauros"
       }
     }
   ]

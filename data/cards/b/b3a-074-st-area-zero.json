@@ -11,12 +11,17 @@
         "effects": [],
         "text": {
           "en": "Once during each player's turn, that player may shuffle a Basic Pokémon from their hand into their deck. If they do, they draw a card.",
-          "es": ""
+          "es": "Una vez durante el turno de cada jugador, ese jugador puede poner 1 Pokémon Básico de su mano en su baraja y barajar todas las cartas. Si lo hace, roba 1 carta.",
+          "fr": "Une fois pendant le tour de chaque joueur, ce joueur peut mélanger un Pokémon de base de sa main avec son deck. Dans ce cas, il pioche une carte.",
+          "de": "Einmal während des Zuges jedes Spielers kann jener Spieler 1 Basis-Pokémon aus seiner Hand in sein Deck mischen. Wenn er das macht, zieht er 1 Karte."
         },
         "ability": {
           "id": "zero",
           "name": {
-            "en": "zero"
+            "en": "zero",
+            "es": "Área Cero",
+            "fr": "Zone Zéro",
+            "de": "Zone Null"
           },
           "effects": [
             {
@@ -67,9 +72,17 @@
           ],
           "text": {
             "en": "Once during each player's turn, that player may shuffle a Basic Pokémon from their hand into their deck. If they do, they draw a card.",
-            "es": ""
+            "es": "Una vez durante el turno de cada jugador, ese jugador puede poner 1 Pokémon Básico de su mano en su baraja y barajar todas las cartas. Si lo hace, roba 1 carta.",
+            "fr": "Une fois pendant le tour de chaque joueur, ce joueur peut mélanger un Pokémon de base de sa main avec son deck. Dans ce cas, il pioche une carte.",
+            "de": "Einmal während des Zuges jedes Spielers kann jener Spieler 1 Basis-Pokémon aus seiner Hand in sein Deck mischen. Wenn er das macht, zieht er 1 Karte."
           }
         }
+      },
+      "displayName": {
+        "en": "Area Zero",
+        "es": "Área Cero",
+        "fr": "Zone Zéro",
+        "de": "Zone Null"
       }
     }
   ]

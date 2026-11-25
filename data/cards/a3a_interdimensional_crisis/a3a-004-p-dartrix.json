@@ -20,7 +20,9 @@
             "id": "skill-dive",
             "name": {
               "en": "Skill Dive",
-              "es": ""
+              "es": "Técnica de Buceo",
+              "fr": "Plongeon Contrôlé",
+              "de": "Geübter Sturzflug"
             },
             "cost": [
               "grass"
@@ -53,11 +55,19 @@
             ],
             "text": {
               "en": "This attack does 20 damage to 1 of your opponent's Pokémon.",
-              "es": ""
+              "es": "Este ataque hace 20 puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 20 dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 20 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Dartrix",
+        "es": "Dartrix",
+        "fr": "Efflèche",
+        "de": "Arboretoss"
       }
     }
   ]

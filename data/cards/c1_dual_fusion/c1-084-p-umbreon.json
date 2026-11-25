@@ -20,7 +20,9 @@
             "id": "moonlit-raid",
             "name": {
               "en": "Moonlit Raid",
-              "es": ""
+              "es": "Incursión de Luz Lunar",
+              "fr": "Raid Lunaire",
+              "de": "Überfall im Mondschein"
             },
             "cost": [
               "darkness"
@@ -47,11 +49,19 @@
             ],
             "text": {
               "en": "If your opponent's Active Pokémon is a Basic Pokémon, this attack does 50 more damage.",
-              "es": ""
+              "es": "Si el Pokémon Activo de tu rival es un Pokémon Básico, este ataque hace 50 puntos de daño más.",
+              "fr": "Si le Pokémon Actif de votre adversaire est un Pokémon de base, cette attaque inflige 50 dégâts supplémentaires.",
+              "de": "Wenn das Aktive Pokémon deines Gegners ein Basis-Pokémon ist, fügt diese Attacke 50 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Umbreon",
+        "es": "Umbreon",
+        "fr": "Noctali",
+        "de": "Nachtara"
       }
     }
   ]

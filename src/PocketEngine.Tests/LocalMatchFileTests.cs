@@ -15,13 +15,43 @@ public static class LocalMatchFileTests
 {
     public static IEnumerable<(string Name, Action Body)> All()
     {
-        yield return ("Local match file: reads, resumes, and replays the version 1 compatibility fixture",
+        yield return ("MFL-8 atomic overwrite and failed replacement preserve existing data and leave no temporary files",
+            () => AtomicWrites().GetAwaiter().GetResult());
+        yield return ("MFL-1 MFL-14 Local match file: reads, resumes, and replays the version 1 compatibility fixture",
             () => VersionOneFixture().GetAwaiter().GetResult());
-        yield return ("Local match file: rejects malformed envelopes, versions, controllers, and search options", InvalidEnvelope);
-        yield return ("Local match file: rejects malformed and incomplete recordings", InvalidRecording);
-        yield return ("Local match file: distinguishes compatibility failures from replay divergence", CompatibilityAndDivergence);
+        yield return ("MFL-13 Local match file: rejects malformed envelopes, versions, controllers, and search options", InvalidEnvelope);
+        yield return ("MFL-2 MFL-7 Local match file: rejects malformed and incomplete recordings", InvalidRecording);
+        yield return ("MFL-11 Local match file: distinguishes compatibility failures from replay divergence", CompatibilityAndDivergence);
         yield return ("Local match file: resumes an unanswered private deck choice and replays the continued match",
             () => ResumePendingChoice().GetAwaiter().GetResult());
+    }
+
+    private static async Task AtomicWrites()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "pocket-atomic-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        string target = Path.Combine(root, "match.pocketmatch");
+        string blocked = Path.Combine(root, "blocked");
+        Directory.CreateDirectory(blocked);
+        string sentinel = Path.Combine(blocked, "previous.pocketmatch");
+        var file = Fixture();
+        try
+        {
+            await File.WriteAllTextAsync(target, "previous content");
+            await file.WriteAsync(target);
+            Check.Eq(file.ToJson(), await File.ReadAllTextAsync(target));
+            await File.WriteAllTextAsync(sentinel, file.ToJson());
+            var (rules, cards) = FixtureData();
+            await using var session = LocalGameSession.Restore(rules, cards, file);
+            string before = (await session.CaptureAsync()).ToJson();
+            try { await file.WriteAsync(blocked); throw new Exception("Expected atomic replacement failure"); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+            Check.Eq(file.ToJson(), await File.ReadAllTextAsync(sentinel));
+            Check.Eq(file.ToJson(), await File.ReadAllTextAsync(target));
+            Check.Eq(before, (await session.CaptureAsync()).ToJson());
+            Check.Eq(0, Directory.GetFiles(root, "*.tmp").Length);
+        }
+        finally { File.Delete(target); File.Delete(sentinel); Directory.Delete(blocked); Directory.Delete(root); }
     }
 
     private static (Ruleset Rules, CardDatabase Cards) FixtureData()
@@ -189,13 +219,13 @@ public static class LocalMatchFileTests
             Seat("honey-gather", viewer, SeatController.Human), Seat("mega-greninja-ex", opponent, SeatController.Heuristic));
         await original.AdvanceAsync();
         var opening = (await original.ReadSeatAsync(viewer)).Decision!;
-        Check.Eq<string?>(null, await original.SubmitAsync(viewer, opening.Id,
+        Check.Eq<string?>(null, await original.SubmitAsync(opening.Token with { ViewerId = viewer },
             new SetupPlacementAction(viewer, opening.Opening!.Candidates[0].InstanceId, [])));
         await original.AdvanceAsync(); // heuristic opening placement
         await original.AdvanceAsync(); // player's first action
         var turn = await original.ReadSeatAsync(viewer);
         var serena = turn.View.Player(viewer).Hand.Single(c => cards.Get(c.DefinitionKey).Name == "Serena's Choice");
-        Check.Eq<string?>(null, await original.SubmitAsync(viewer, turn.Decision!.Id, new PlayTrainerAction(viewer, serena.InstanceId)));
+        Check.Eq<string?>(null, await original.SubmitAsync(turn.Decision!.Token with { ViewerId = viewer }, new PlayTrainerAction(viewer, serena.InstanceId)));
         await original.AdvanceAsync();
         var paused = await original.ReadSeatAsync(viewer);
         Check.True(paused.View.PendingChoice?.Options?.Count == 3, "the player sees the three offered cards");
@@ -216,7 +246,7 @@ public static class LocalMatchFileTests
         Check.True((await restored.ReadSeatAsync(opponent)).View.PendingChoice?.Options == null, "the other seat cannot see the offered cards");
 
         var response = resumed.Decision!.Request.Legal.OfType<SubmitChoiceAction>().First();
-        Check.Eq<string?>(null, await restored.SubmitAsync(viewer, resumed.Decision.Id, response));
+        Check.Eq<string?>(null, await restored.SubmitAsync(resumed.Decision.Token with { ViewerId = viewer }, response));
         Check.True((await restored.ReadSeatAsync(viewer)).View.PendingChoice == null);
         Check.Eq(file.ReadRecording().Actions.Count + 1, (await restored.CaptureAsync()).ReadRecording().Actions.Count);
 
@@ -232,7 +262,7 @@ public static class LocalMatchFileTests
             var action = decision.Request.Kind == DecisionKind.PendingChoice
                 ? script.DecidePendingChoice(update.View, decision.Request.Legal.OfType<SubmitChoiceAction>().ToArray())
                 : script.DecideAction(update.View, decision.Request.Legal) ?? new EndTurnAction(viewer);
-            Check.Eq<string?>(null, await restored.SubmitAsync(viewer, decision.Id, action));
+            Check.Eq<string?>(null, await restored.SubmitAsync(decision.Token with { ViewerId = viewer }, action));
         }
         var after = await restored.ReadSeatAsync(viewer);
         Check.Eq(GameStatus.Finished, after.View.Status);

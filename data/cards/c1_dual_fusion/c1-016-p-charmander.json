@@ -20,7 +20,9 @@
             "id": "ember",
             "name": {
               "en": "Ember",
-              "es": ""
+              "es": "Ascuas",
+              "fr": "Flammèche",
+              "de": "Glut"
             },
             "cost": [
               "fire",
@@ -39,11 +41,19 @@
             ],
             "text": {
               "en": "Discard a [R] Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 1 Energía [R] de este Pokémon.",
+              "fr": "Défaussez une Énergie [R] de ce Pokémon.",
+              "de": "Lege 1 [R]-Energie von diesem Pokémon ab."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Charmander",
+        "es": "Charmander",
+        "fr": "Salamèche",
+        "de": "Glumanda"
       }
     }
   ]

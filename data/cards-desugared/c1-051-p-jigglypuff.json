@@ -20,7 +20,9 @@
             "id": "soothing-lullaby",
             "name": {
               "en": "Soothing Lullaby",
-              "es": ""
+              "es": "Nana Sedante",
+              "fr": "Berceuse Apaisante",
+              "de": "Beruhigendes Wiegenlied"
             },
             "cost": [
               "psychic",
@@ -51,11 +53,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Asleep. Your opponent flips 2 coins for this Special Condition, and if either of them is tails, that Pokémon is still Asleep.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Dormido. Tu rival lanza 2\u00A0monedas por esta Condición Especial y, si sale cruz en alguna de ellas, ese Pokémon sigue Dormidos.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Endormi. Votre adversaire lance 2 pièces pour cet État Spécial. S'il y a au moins un côté pile, ce Pokémon reste Endormis.",
+              "de": "Das Aktive Pokémon deines Gegners schläft jetzt. Dein Gegner wirft 2\u00A0Münzen für diesen Speziellen Zustand. Zeigt mindestens 1\u00A0Zahl, schläft jenes Pokémon weiter."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Jigglypuff",
+        "es": "Jigglypuff",
+        "fr": "Rondoudou",
+        "de": "Pummeluff"
       }
     }
   ]

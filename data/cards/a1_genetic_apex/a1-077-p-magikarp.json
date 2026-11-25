@@ -20,7 +20,9 @@
             "id": "splash",
             "name": {
               "en": "Splash",
-              "es": ""
+              "es": "Salpicadura",
+              "fr": "Trempette",
+              "de": "Platscher"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Magikarp",
+        "es": "Magikarp",
+        "fr": "Magicarpe",
+        "de": "Karpador"
       }
     }
   ]

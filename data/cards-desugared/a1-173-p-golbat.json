@@ -20,7 +20,9 @@
             "id": "wing-attack",
             "name": {
               "en": "Wing Attack",
-              "es": ""
+              "es": "Ataque Ala",
+              "fr": "Cru-Ailes",
+              "de": "Flügelschlag"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Golbat",
+        "es": "Golbat",
+        "fr": "Nosferalto",
+        "de": "Golbat"
       }
     }
   ]

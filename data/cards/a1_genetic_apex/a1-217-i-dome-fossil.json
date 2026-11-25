@@ -22,7 +22,9 @@
               "id": "discard-from-play",
               "name": {
                 "en": "Discard from play",
-                "es": "Descartar del juego"
+                "es": "Descartar del juego",
+                "fr": "Défausser",
+                "de": "Ablegen"
               },
               "effects": [
                 {
@@ -34,13 +36,26 @@
               ],
               "text": {
                 "en": "At any time during your turn, you may discard this card from play.",
-                "es": "En cualquier momento durante tu turno, puedes descartar esta carta del juego."
+                "es": "En cualquier momento durante tu turno, puedes descartar esta carta del juego.",
+                "fr": "N'importe quand pendant votre tour, vous pouvez défausser cette carte du jeu.",
+                "de": "Du kannst diese Karte jederzeit während deines Zuges aus dem Spiel nehmen und auf deinen Ablagestapel legen."
               }
             }
           ]
         },
         "effects": [],
-        "text": "Play this card as if it were a 40-HP Basic [C] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+        "text": {
+          "en": "Play this card as if it were a 40-HP Basic [C] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat.",
+          "es": "Juega esta carta como si fuera un Pokémon [C] Básico de 40 PS. En cualquier momento durante tu turno, puedes descartar esta carta del juego.\nEsta carta no puede retirarse.",
+          "fr": "Jouez cette carte comme si c'était un Pokémon [C] de base avec 40 PV. N'importe quand pendant votre tour, vous pouvez défausser cette carte du jeu. Cette carte ne peut pas battre en retraite.",
+          "de": "Spiele diese Karte, als ob sie ein Basis-[C]-Pokémon mit 40 KP wäre. Du kannst diese Karte jederzeit während deines Zuges aus dem Spiel nehmen und auf deinen Ablagestapel legen.\nDiese Karte kann sich nicht zurückziehen."
+        }
+      },
+      "displayName": {
+        "en": "Dome Fossil",
+        "es": "Fósil Domo",
+        "fr": "Fossile Dôme",
+        "de": "Domfossil"
       }
     }
   ]

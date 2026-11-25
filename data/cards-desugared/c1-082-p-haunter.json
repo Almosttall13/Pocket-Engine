@@ -20,7 +20,9 @@
             "id": "suffocating-gas",
             "name": {
               "en": "Suffocating Gas",
-              "es": ""
+              "es": "Gas Sofocante",
+              "fr": "Gaz Suffocant",
+              "de": "Würgegas"
             },
             "cost": [
               "darkness"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Haunter",
+        "es": "Haunter",
+        "fr": "Spectrum",
+        "de": "Alpollo"
       }
     }
   ]

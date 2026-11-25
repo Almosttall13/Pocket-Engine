@@ -20,7 +20,9 @@
             "id": "growl",
             "name": {
               "en": "Growl",
-              "es": "Gruñido"
+              "es": "Gruñido",
+              "fr": "Rugissement",
+              "de": "Heuler"
             },
             "cost": [
               "colorless"
@@ -52,11 +54,19 @@
             ],
             "text": {
               "en": "During your opponent's next turn, attacks used by the Defending Pokémon do -20 damage.",
-              "es": "Durante el próximo turno de tu rival, los ataques del Pokémon Defensor hacen -20 puntos de daño."
+              "es": "Durante el próximo turno de tu rival, los ataques del Pokémon Defensor hacen -20 puntos de daño.",
+              "fr": "Pendant le prochain tour de votre adversaire, les attaques utilisées par le Pokémon Défenseur infligent − 20 dégâts.",
+              "de": "Während des nächsten Zuges deines Gegners fügen die Attacken des Verteidigenden Pokémon − 20 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Cubone",
+        "es": "Cubone",
+        "fr": "Osselait",
+        "de": "Tragosso"
       }
     }
   ]

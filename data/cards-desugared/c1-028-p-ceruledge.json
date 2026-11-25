@@ -20,7 +20,9 @@
             "id": "rally-back",
             "name": {
               "en": "Rally Back",
-              "es": ""
+              "es": "Apoyo Vengativo",
+              "fr": "Répercussions",
+              "de": "Aufholjagd"
             },
             "cost": [
               "fire",
@@ -48,11 +50,19 @@
             ],
             "text": {
               "en": "If any of your Pokémon were Knocked Out by damage from an attack during your opponent's last turn, this attack does 70 more damage.",
-              "es": ""
+              "es": "Si alguno de tus Pokémon quedó Fuera de Combate por el daño de un ataque durante el último turno de tu rival, este ataque hace 70\u00A0puntos de daño más.",
+              "fr": "Si au moins l'un de vos Pokémon a été mis K.O. par les dégâts d'une attaque pendant le dernier tour de votre adversaire, cette attaque inflige 70\u00A0dégâts supplémentaires.",
+              "de": "Wenn mindestens 1\u00A0deiner Pokémon während des letzten Zuges deines Gegners durch Schaden einer Attacke kampfunfähig wurde, fügt diese Attacke 70\u00A0Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Ceruledge",
+        "es": "Ceruledge",
+        "fr": "Malvalame",
+        "de": "Azugladis"
       }
     }
   ]

@@ -20,7 +20,9 @@
             "id": "leek-slap",
             "name": {
               "en": "Leek Slap",
-              "es": "Bofetada de Puerro"
+              "es": "Bofetada de Puerro",
+              "fr": "Coup d'Oignon",
+              "de": "Lauchschlag"
             },
             "cost": [
               "colorless"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Farfetch'd",
+        "es": "Farfetch'd",
+        "fr": "Canarticho",
+        "de": "Porenta"
       }
     }
   ]

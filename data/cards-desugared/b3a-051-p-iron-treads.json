@@ -23,7 +23,9 @@
             "id": "roll-and-release",
             "name": {
               "en": "Roll and Release",
-              "es": ""
+              "es": "Giro Desenfrenado",
+              "fr": "Roulée Roulante",
+              "de": "Rollen und Entfesseln"
             },
             "cost": [
               "metal",
@@ -54,11 +56,19 @@
             ],
             "text": {
               "en": "Flip a coin until you get tails. This attack does 30 more damage for each heads.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda hasta que salga cruz. Este ataque hace 30\u00A0puntos de daño más por cada cara.",
+              "fr": "Lancez une pièce jusqu'à ce que vous obteniez pile. Cette attaque inflige 30\u00A0dégâts supplémentaires pour chaque côté face.",
+              "de": "Wirf so lange 1 Münze, bis sie Zahl zeigt. Diese Attacke fügt 30\u00A0Schadenspunkte mehr pro Kopf zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Iron Treads",
+        "es": "Ferrodada",
+        "fr": "Roue-de-Fer",
+        "de": "Eisenrad"
       }
     }
   ]

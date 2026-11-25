@@ -21,7 +21,9 @@
             "id": "circle-circuit",
             "name": {
               "en": "Circle Circuit",
-              "es": ""
+              "es": "Circuito Circular",
+              "fr": "Cercle Électrik",
+              "de": "Rundparcours"
             },
             "cost": [
               "lightning",
@@ -43,11 +45,19 @@
             ],
             "text": {
               "en": "This attack does 30 damage for each of your Benched [L] Pokémon.",
-              "es": ""
+              "es": "Este ataque hace 30 puntos de daño por cada uno de tus Pokémon [L] en Banca.",
+              "fr": "Cette attaque inflige 30 dégâts pour chaque Pokémon [L] sur votre Banc.",
+              "de": "Diese Attacke fügt für jedes [L]-Pokémon auf deiner Bank 30 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pikachu ex",
+        "es": "Pikachu ex",
+        "fr": "Pikachu-ex",
+        "de": "Pikachu-ex"
       }
     }
   ]

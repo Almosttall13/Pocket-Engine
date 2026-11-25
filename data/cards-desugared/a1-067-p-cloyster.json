@@ -20,7 +20,9 @@
             "id": "surf",
             "name": {
               "en": "Surf",
-              "es": "Surf"
+              "es": "Surf",
+              "fr": "Surf",
+              "de": "Surfer"
             },
             "cost": [
               "water",
@@ -37,7 +39,9 @@
             "id": "shell-armor",
             "name": {
               "en": "Shell Armor",
-              "es": "Caparazón"
+              "es": "Caparazón",
+              "fr": "Coque Armure",
+              "de": "Panzerhaut"
             },
             "effects": [
               {
@@ -53,11 +57,19 @@
             ],
             "text": {
               "en": "This Pokémon takes -10 damage from attacks.",
-              "es": "Los ataques hacen -10 puntos de daño a este Pokémon."
+              "es": "Los ataques hacen -10 puntos de daño a este Pokémon.",
+              "fr": "Ce Pokémon subit −\u00A010 dégâts provenant des attaques.",
+              "de": "Diesem Pokémon werden durch Attacken −\u00A010\u00A0Schadenspunkte zugefügt."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Cloyster",
+        "es": "Cloyster",
+        "fr": "Crustabri",
+        "de": "Austos"
       }
     }
   ]

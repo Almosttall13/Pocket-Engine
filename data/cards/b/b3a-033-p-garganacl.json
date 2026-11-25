@@ -20,7 +20,9 @@
             "id": "land-crush",
             "name": {
               "en": "Land Crush",
-              "es": ""
+              "es": "Aterrizaje",
+              "fr": "Écras'Terre",
+              "de": "Schollenbrecher"
             },
             "cost": [
               "fighting",
@@ -39,7 +41,9 @@
             "id": "blessed-salt",
             "name": {
               "en": "Blessed Salt",
-              "es": ""
+              "es": "Sal Bendita",
+              "fr": "Sel Bienfaisant",
+              "de": "Gesegnetes Salz"
             },
             "effects": [
               {
@@ -72,11 +76,19 @@
             ],
             "text": {
               "en": "During Pokémon Checkup, heal 10 damage from each of your Pokémon.",
-              "es": ""
+              "es": "Durante el Chequeo Pokémon, cura 10 puntos de daño a cada uno de tus Pokémon.",
+              "fr": "Pendant le Contrôle Pokémon, soignez 10 dégâts de chacun de vos Pokémon.",
+              "de": "Heile beim Pokémon-Check 10 Schadenspunkte bei jedem deiner Pokémon."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Garganacl",
+        "es": "Garganacl",
+        "fr": "Gigansel",
+        "de": "Saltigant"
       }
     }
   ]

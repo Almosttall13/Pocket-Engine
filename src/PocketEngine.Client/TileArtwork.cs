@@ -6,10 +6,19 @@ internal sealed class TileArtwork : IDisposable
     private readonly Dictionary<string, OwnedArtwork?> _images = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CancellationTokenSource> _pending = new(StringComparer.Ordinal);
     private HashSet<string> _keys = new(StringComparer.Ordinal);
+    private ViewScope? _scope;
     public ICardArtwork? Provider { get; set; }
 
     public void Keep(IEnumerable<string> keys)
     {
+        if (_scope != Provider?.Scope)
+        {
+            _scope = Provider?.Scope;
+            foreach (var image in _images.Values) image?.Dispose();
+            _images.Clear();
+            foreach (var pending in _pending.Values) pending.Cancel();
+            _pending.Clear();
+        }
         _keys = keys.ToHashSet(StringComparer.Ordinal);
         foreach (string key in _images.Keys.Where(key => !_keys.Contains(key)).ToArray())
         {
@@ -45,10 +54,11 @@ internal sealed class TileArtwork : IDisposable
     {
         using var request = new CancellationTokenSource();
         _pending.Add(key, request);
+        var scope = provider.Scope;
         try
         {
             var image = await provider.LoadAsync(key, new Size(232, 152), request.Token);
-            if (request.IsCancellationRequested || owner.IsDisposed) image?.Dispose();
+            if (request.IsCancellationRequested || owner.IsDisposed || !provider.IsCurrent(scope)) image?.Dispose();
             else
             {
                 _images[key] = image;

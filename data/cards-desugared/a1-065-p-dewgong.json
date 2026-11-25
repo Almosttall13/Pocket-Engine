@@ -20,7 +20,9 @@
             "id": "surf",
             "name": {
               "en": "Surf",
-              "es": ""
+              "es": "Surf",
+              "fr": "Surf",
+              "de": "Surfer"
             },
             "cost": [
               "water",
@@ -33,6 +35,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Dewgong",
+        "es": "Dewgong",
+        "fr": "Lamantine",
+        "de": "Jugong"
       }
     }
   ]

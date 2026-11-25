@@ -20,7 +20,9 @@
             "id": "tail-whap",
             "name": {
               "en": "Tail Whap",
-              "es": ""
+              "es": "Coletón",
+              "fr": "Queue Battoir",
+              "de": "Schweifvertrimmer"
             },
             "cost": [
               "psychic",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Slowpoke",
+        "es": "Slowpoke",
+        "fr": "Ramoloss",
+        "de": "Flegmon"
       }
     }
   ]

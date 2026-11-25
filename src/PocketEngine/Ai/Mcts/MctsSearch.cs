@@ -7,7 +7,8 @@ using PocketEngine.Util;
 namespace PocketEngine.Ai.Mcts;
 
 /// <summary>What one search found at the root: an action, how often it was tried, and how well it did for the searching player (0..1).</summary>
-public sealed record MctsRootStat(PlayerAction Action, int Visits, double MeanValue);
+/// <param name="Prior">With a prior: the probability the prior gave this action at the root (as the first tree saw it); 0 without one.</param>
+public sealed record MctsRootStat(PlayerAction Action, int Visits, double MeanValue, double Prior = 0);
 
 /// <summary>What a decision cost and found (<see cref="MctsAgent.LastSearch"/>). `States` is how many different positions the trees held; `Merges` how often two routes met at one position.</summary>
 /// <remarks>`Stats` says how the iterations were spent and how the search went (see <see cref="MctsSearchStats"/>).</remarks>
@@ -41,6 +42,8 @@ internal sealed class MctsSearch
         public Dictionary<string, Edge> Edges { get; } = new();
         /// <summary>The (position, action) pairs this position has been reached by: more than one means two routes met here.</summary>
         public HashSet<(ulong From, string Action)> Via { get; } = new();
+        /// <summary>The prior of each legal action (by key), worked out the first time the position is visited; only with a prior.</summary>
+        public Dictionary<string, double>? Priors;
     }
 
     /// <summary>A guard against a position that does not change under an action (there should be none: the turn counter moves on): the tree part of an iteration is at most this long.</summary>
@@ -55,6 +58,7 @@ internal sealed class MctsSearch
     private readonly Dictionary<ulong, Position> _table = new();
     private readonly ulong _rootKey;
     private readonly Dictionary<string, HeuristicAgent>? _heuristics;
+    private readonly ActionScorer _scorer;
 
     internal TreeStats Stats { get; } = new();
     private IterationStats _it;
@@ -70,6 +74,7 @@ internal sealed class MctsSearch
     {
         _metrics = metrics;
         _origin = sampledGame; _root = rootPlayer; _options = options; _db = db; _rng = new Rng(seed);
+        _scorer = new ActionScorer(db);
         _rootKey = StateFingerprint.Of(sampledGame.State);
         _table[_rootKey] = new Position();
         if (options.Rollout == RolloutPolicy.Heuristic)
@@ -78,6 +83,9 @@ internal sealed class MctsSearch
 
     /// <summary>The root's actions with their counts, keyed by <see cref="Key"/>.</summary>
     public IEnumerable<(string Key, PlayerAction Action, int Visits, double Value)> RootStats() => _table[_rootKey].Edges.Values.Select(e => (e.Key, e.Action, e.Visits, e.Value));
+
+    /// <summary>The prior of each of the root's legal actions by key (null without a prior, or before the first iteration).</summary>
+    public IReadOnlyDictionary<string, double>? RootPriors() => _table[_rootKey].Priors;
 
     public static string Key(PlayerAction action) => ActionJson.Serialize(action);
 
@@ -126,6 +134,24 @@ internal sealed class MctsSearch
             if (legal.Count == 0) { _it.TerminalInTree = true; break; }
             _it.BranchingSum += legal.Count; _it.BranchingCount++;
             var keyed = legal.Select(a => (Action: a, Key: Key(a))).ToList();
+            if (_options.Prior != PriorKind.None)
+            {
+                // PUCT: every legal action competes, tried or not; an untried one is worth a little less than the average, and its prior says how much exploring it deserves.
+                var chosen = PickByPrior(game, who, position, keyed);
+                if (!position.Edges.TryGetValue(chosen.Key, out var existing))
+                {
+                    var created = new Edge { Key = chosen.Key, Action = chosen.Action, Chooser = who };
+                    position.Edges[chosen.Key] = created;
+                    Play(game, chosen.Action);
+                    path.Add(created);
+                    _it.Expanded = true; _it.ExpandDepth = depth;
+                    break;
+                }
+                Play(game, existing.Action);
+                path.Add(existing);
+                arrivedBy = (key, existing.Key);
+                continue;
+            }
             var fresh = keyed.Where(k => !position.Edges.ContainsKey(k.Key)).ToList();
             if (fresh.Count > 0)
             {
@@ -171,6 +197,41 @@ internal sealed class MctsSearch
             throw new InvalidOperationException($"A legal action was refused in a simulated game: {Key(action)}: {refusal}");
     }
 
+    /// <summary>PUCT's choice among the legal actions of a position: the best of value (the action's own average, or for one not yet tried its parent's average less the first-play urgency) plus the prior's share of the exploration.</summary>
+    private (PlayerAction Action, string Key) PickByPrior(RulesEngine game, string who, Position position, List<(PlayerAction Action, string Key)> keyed)
+    {
+        if (position.Priors == null)
+        {
+            var p = _scorer.Priors(game.ViewFor(who), who, keyed.Select(k => k.Action).ToList(), _options.PriorTemperature);
+            position.Priors = new Dictionary<string, double>(keyed.Count);
+            for (int i = 0; i < keyed.Count; i++) position.Priors[keyed[i].Key] = p[i];
+        }
+        long total = 0; double sum = 0;
+        foreach (var k in keyed)
+            if (position.Edges.TryGetValue(k.Key, out var e)) { total += e.Visits; sum += e.Value; }
+        double untried = total > 0 ? Math.Max(0, sum / total - _options.FirstPlayUrgency) : 0.5;
+        double spread = _options.PriorWeight * Math.Sqrt(Math.Max(1, total));
+        (PlayerAction Action, string Key) best = keyed[0]; double bestScore = double.NegativeInfinity;
+        foreach (var k in keyed)
+        {
+            position.Edges.TryGetValue(k.Key, out var e);
+            int n = e?.Visits ?? 0;
+            double score = (n > 0 ? e!.Value / n : untried) + spread * position.Priors[k.Key] / (1 + n);
+            if (score > bestScore) { bestScore = score; best = k; }
+        }
+        return best;
+    }
+
+    /// <summary>A rollout's answer to a pending choice: at random, or (with <see cref="ChoicePolicy.Heuristic"/>) at random among the best-scored answers, which is all of them when the scorer cannot tell them apart.</summary>
+    private PlayerAction AnswerChoice(RulesEngine game, string who, IReadOnlyList<PlayerAction> legal)
+    {
+        if (_options.RolloutChoices != ChoicePolicy.Heuristic) return legal[_rng.IntRange(legal.Count)];
+        var scores = _scorer.ScoreChoices(game.ViewFor(who), who, legal.Cast<SubmitChoiceAction>().ToList());
+        double top = scores.Max();
+        var best = Enumerable.Range(0, legal.Count).Where(i => scores[i] == top).ToList();
+        return legal[best[_rng.IntRange(best.Count)]];
+    }
+
     /// <summary>Plays the game on from the edge of the tree (up to <see cref="MctsOptions.RolloutDepth"/> decisions) and returns how it stands for the root player.</summary>
     private double Rollout(RulesEngine game, SearchControl control)
     {
@@ -184,7 +245,7 @@ internal sealed class MctsSearch
             _it.RolloutSteps++; _it.RolloutBranchingSum += legal.Count; _it.RolloutBranchingCount++;
             PlayerAction action;
             if (_heuristics == null) action = legal[_rng.IntRange(legal.Count)];
-            else if (game.State.PendingChoice != null) action = legal[_rng.IntRange(legal.Count)];
+            else if (game.State.PendingChoice != null) action = AnswerChoice(game, who, legal);
             else action = _heuristics[who].DecideAction(game.ViewFor(who), legal) ?? new EndTurnAction(who);
             Play(game, action);
         }

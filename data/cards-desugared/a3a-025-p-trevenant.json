@@ -20,7 +20,9 @@
             "id": "wrack-down",
             "name": {
               "en": "Wrack Down",
-              "es": ""
+              "es": "Desmoronar",
+              "fr": "Réduire en Poussière",
+              "de": "Niederschleudern"
             },
             "cost": [
               "psychic",
@@ -35,6 +37,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Trevenant",
+        "es": "Trevenant",
+        "fr": "Desséliande",
+        "de": "Trombork"
       }
     }
   ]

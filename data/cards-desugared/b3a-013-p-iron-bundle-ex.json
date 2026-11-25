@@ -23,7 +23,9 @@
             "id": "cold-start",
             "name": {
               "en": "Cold Start",
-              "es": ""
+              "es": "Arranque Gélido",
+              "fr": "Démarrage à Froid",
+              "de": "Eisiger Start"
             },
             "cost": [
               "water",
@@ -76,12 +78,20 @@
             ],
             "text": {
               "en": "If this is the first time this Pokémon has used an attack after coming into play, this attack does 20 more damage, and your opponent's Active Pokémon is now Paralyzed.",
-              "es": ""
+              "es": "Si es la primera vez que este Pokémon usa un ataque tras entrar en juego, hace 20\u00A0puntos de daño más, y el Pokémon Activo de tu rival pasa a estar Paralizados.",
+              "fr": "Si c'est la première fois que ce Pokémon a utilisé une attaque après être entré en jeu, cette attaque inflige 20\u00A0dégâts supplémentaires, et le Pokémon Actif de votre adversaire est maintenant Paralysés.",
+              "de": "Wenn dieses Pokémon zum ersten Mal eine Attacke einsetzt, nachdem es ins Spiel gebracht wurde, fügt diese Attacke 20\u00A0Schadenspunkte mehr zu, und das Aktive Pokémon deines Gegners ist jetzt paralysiert."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Iron Bundle ex",
+        "es": "Ferrosaco ex",
+        "fr": "Hotte-de-Fer-ex",
+        "de": "Eisenbündel-ex"
       }
     }
   ]

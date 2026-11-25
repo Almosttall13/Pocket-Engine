@@ -22,8 +22,16 @@
         ],
         "text": {
           "en": "Look at the top 3 cards of your deck and put 1 of them into your hand. Shuffle back into your deck.",
-          "es": ""
+          "es": "Mira las 3 primeras cartas de tu baraja y pon 1 de ellas en tu mano. Pon el resto de nuevo en tu baraja y barájalas todas.",
+          "fr": "Regardez les 3\u00A0premières cartes du dessus de votre deck, puis ajoutez une\u00A0d'entre elles à votre main. Mélangez les autres cartes avec votre deck.",
+          "de": "Schau dir die obersten 3\u00A0Karten deines Decks an und nimm 1 von ihnen auf deine Hand. Mische den Rest zurück in dein Deck."
         }
+      },
+      "displayName": {
+        "en": "Serena's Choice",
+        "es": "Elección de Serena",
+        "fr": "Choix de Serena",
+        "de": "Serenas Wahl"
       }
     }
   ]

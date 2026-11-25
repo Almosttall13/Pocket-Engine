@@ -20,7 +20,9 @@
             "id": "amass",
             "name": {
               "en": "Amass",
-              "es": ""
+              "es": "Amasar",
+              "fr": "Amas",
+              "de": "Anhäufen"
             },
             "cost": [
               "colorless"
@@ -38,11 +40,19 @@
             ],
             "text": {
               "en": "Take 2 [F] Energy from your Energy Zone and attach it to this Pokémon.",
-              "es": ""
+              "es": "Une 2 Energías\u00A0[F] de tu área de Energía a este Pokémon.",
+              "fr": "Prenez 2\u00A0Énergies\u00A0[F] de votre zone Énergie et attachez-les à ce Pokémon.",
+              "de": "Lege 2 [F]-Energien aus deinem Energiebereich an dieses Pokémon an."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pupitar",
+        "es": "Pupitar",
+        "fr": "Ymphect",
+        "de": "Pupitar"
       }
     }
   ]

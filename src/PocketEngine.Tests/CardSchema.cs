@@ -83,6 +83,7 @@ public static class CardSchema
               "properties": {
                 "id": { "type": "string", "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*-[0-9]+$" },
                 "name": { "type": "string", "minLength": 1 },
+                "displayName": { "$ref": "#/$defs/localizedText" },
                 "cardType": { "enum": ["pokemon", "trainer"] },
                 "pokemon": { "$ref": "#/$defs/pokemon" },
                 "trainer": { "$ref": "#/$defs/trainer" }

@@ -20,7 +20,9 @@
             "id": "trip-over",
             "name": {
               "en": "Trip Over",
-              "es": ""
+              "es": "Tropezón",
+              "fr": "Croche-Pied",
+              "de": "Stolperer"
             },
             "cost": [
               "fighting"
@@ -44,11 +46,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, this attack does 20 more damage.",
-              "es": ""
+              "es": "Lanza 1 moneda. Si sale cara, este ataque hace 20 puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 20 dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 20 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Meditite",
+        "es": "Meditite",
+        "fr": "Méditikka",
+        "de": "Meditie"
       }
     }
   ]

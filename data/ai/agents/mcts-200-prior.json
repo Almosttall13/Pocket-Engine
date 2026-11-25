@@ -1,0 +1,6 @@
+{
+  "id": "mcts-200-prior",
+  "kind": "mcts",
+  "description": "mcts-200 with the heuristic's preferences as priors (PUCT): promising actions are tried first and more often. Experimental: not the default until it passes the acceptance bar.",
+  "mcts": { "iterations": 200, "determinizations": 8, "depth": 40, "rollout": "heuristic", "prior": "heuristic", "priorWeight": 1.5, "firstPlayUrgency": 0.1, "priorTemperature": 20 }
+}

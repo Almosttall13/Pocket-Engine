@@ -20,7 +20,9 @@
             "id": "electro-ball",
             "name": {
               "en": "Electro Ball",
-              "es": ""
+              "es": "Bola Voltio",
+              "fr": "Boule Élek",
+              "de": "Elektroball"
             },
             "cost": [
               "lightning",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Electrode",
+        "es": "Electrode",
+        "fr": "Électrode",
+        "de": "Lektrobal"
       }
     }
   ]

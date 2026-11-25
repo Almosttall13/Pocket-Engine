@@ -20,7 +20,9 @@
             "id": "hook",
             "name": {
               "en": "Hook",
-              "es": ""
+              "es": "Garfio",
+              "fr": "Crochet",
+              "de": "Haken"
             },
             "cost": [
               "colorless",
@@ -32,6 +34,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Dratini",
+        "es": "Dratini",
+        "fr": "Minidraco",
+        "de": "Dratini"
       }
     }
   ]
