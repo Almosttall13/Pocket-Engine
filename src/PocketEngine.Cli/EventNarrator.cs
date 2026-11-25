@@ -128,6 +128,7 @@ public sealed class EventNarrator
             StadiumDiscarded e => $"  -> {DefName(e.DefinitionKey)} is discarded (replaced by another Stadium).",
             AbilityUsed e => $"{e.PlayerId}'s {Mon(e.PlayerId, e.InstanceId)} uses its ability.",
 
+            CardTaken e => $"  -> {e.PlayerId} takes {DefName(e.DefinitionKey)} from {e.FromPlayerId}'s discard pile.",
             SearchResolved e when !MayKnow(e.Audience) => $"  -> {e.PlayerId} finds {e.Count} card(s) in their deck.",
             SearchResolved { Found: IEnumerable<string> found } e when found.Any() => $"  -> {e.PlayerId} finds {Names(e.PlayerId, found)}.",
             SearchResolved e => $"  -> {e.PlayerId} finds nothing.",
