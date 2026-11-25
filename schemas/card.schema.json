@@ -367,6 +367,9 @@
         "id": {
           "type": "string"
         },
+        "includesAbilityDamage": {
+          "type": "boolean"
+        },
         "mode": {},
         "multiplier": {
           "type": "integer"

@@ -402,7 +402,12 @@ internal static class BuiltInPrimitives
             // "Outgoing" voids the attack's own damage and must be known before any damage is computed (Moltres).
             PhaseOf = e => e.Direction == Direction.Outgoing ? AttackPhase.PreDamage : AttackPhase.Immediate,
             PassiveChannel = e => e.Direction is null or Direction.Incoming ? ModifierChannel.DamageImmunity : null,
-            Validate = (e, path, errors) => ValidatePrevention(e, path, errors, allowOutgoing: true),
+            Validate = (e, path, errors) =>
+            {
+                ValidatePrevention(e, path, errors, allowOutgoing: true);
+                if (e.IncludesAbilityDamage == true && (e.Direction == Direction.Outgoing || e.Duration != Duration.Permanent))
+                    errors.Add($"{path}: `includesAbilityDamage` belongs on an incoming, permanent prevention (a Tool or passive Ability that prevents damage while it is in play)");
+            },
         };
 
         yield return new EffectPrimitive

@@ -1,0 +1,52 @@
+{
+  "setId": "B4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4B-387",
+      "name": "Skyla",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Switch",
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "active"
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                }
+              }
+            },
+            "chooser": "controller"
+          }
+        ],
+        "playCondition": [
+          {
+            "subject": "activeSelf",
+            "check": "stage",
+            "value": "stage1"
+          },
+          {
+            "subject": "benchSelf",
+            "check": "zone",
+            "value": "bench",
+            "quantifier": "any"
+          }
+        ],
+        "text": {
+          "en": "Switch your Active Stage 1 Pokémon with 1 of your Benched Pokémon.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

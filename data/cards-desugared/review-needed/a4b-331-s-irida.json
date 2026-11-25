@@ -1,0 +1,49 @@
+{
+  "setId": "A4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4B-331",
+      "name": "Irida",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "Heal",
+            "amount": 40,
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active",
+                    "bench"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "energyAttached",
+                    "operator": ">=",
+                    "value": 1,
+                    "energyType": "water"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "all"
+                }
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Heal 40 damage from each of your Pokémon that has any [ W ] Energy attached.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

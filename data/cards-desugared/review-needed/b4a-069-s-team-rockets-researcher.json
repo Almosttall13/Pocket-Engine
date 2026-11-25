@@ -1,0 +1,38 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-069",
+      "name": "Team Rocket's Researcher",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "FlipCoins",
+            "target": {
+              "type": "self"
+            },
+            "coins": "untilTails",
+            "perHeads": [
+              {
+                "type": "SearchRandom",
+                "filter": {
+                  "cardType": "pokemon",
+                  "nameContains": "Team Rocket"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Flip a coin until you get tails. For each heads, put a random Pokémon that has “Team Rocket” in its name from your deck into your hand.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}

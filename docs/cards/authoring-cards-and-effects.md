@@ -158,7 +158,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `CreateCard` | `card`, `tag`, `destination`, `target` |
 | `Damage` | `amount`, `target`, `chance` |
 | `DamageModifier` | `amount`, `appliesToBench`, `appliesWhen`, `attackId`, `binding`, `direction`, `duration`, `nonStackingGroup`, `target` |
-| `DamagePrevention` | `direction`, `duration`, `target` |
+| `DamagePrevention` | `direction`, `duration`, `includesAbilityDamage`, `target` |
 | `Denial` | `attackId`, `binding`, `deny`, `duration`, `gate`, `pick`, `scope`, `statuses`, `target` |
 | `Devolve` | `target` |
 | `Discard` | `target`, `filter`, `destination` |
@@ -540,7 +540,7 @@ This is the whole contract for effects that depend on one another, in one place.
 | `DamageModifier` | Adds/subtracts from damage dealt or received. | `direction`, `binding`, `target`, `amount`, `duration`, `condition` |
 | `VariableDamage` | Scales damage by a board-state count: `amount` is a rate (20 more for each), or `amounts` is a table indexed by the count (a bonus that does not grow evenly). | `target`, `amount` or `amounts`, `per` |
 | `CostModifier` | Changes an attack's or retreat's Energy cost. | `costType`, `target`, `amount`, `duration` |
-| `DamagePrevention` | Reduces damage to 0. | `direction`, `target`, `duration` |
+| `DamagePrevention` | Reduces damage to 0. | `direction`, `target`, `duration`, `includesAbilityDamage` |
 | `EffectPrevention` | The opponent's attacks apply none of their non-damage effects to the target. | `direction`, `target`, `duration` |
 | `Denial` | A standing "can't": attack, retreat, abilities, evolve, Energy Zone attach, Supporters, Items. See `docs/denial-schema.md`. | `deny`, `target`, `duration`, `scope`, `gate` |
 | `FlipCoins` | Randomizes; branches into `onHeads`/`onTails` effect lists. | `coins`, `target`, `onHeads`, `onTails` |
@@ -783,6 +783,12 @@ choosing; Night Nurse: heal at the end of your turn). The schema is in `reaction
 **Unknown members, notes and lenient loading.** A `condition` entry (and the `anyOf` / `allOf` inside it) or a query `filters` entry with a member the loader does not read is refused at load, naming the member, where it is and the likely intent (`filter` inside `energyAttached` -> `energyType`; `quantifer` -> `quantifier`). Before, a query filter dropped such a member silently, so the condition checked something other than the card text. To leave a note for yourself or a reviewer, start the member name with `_` or `x-` (`"_note": "try +60?"`): it is allowed and ignored. For experiments and play testing a host may load leniently, `CardDatabase.FromFiles(paths, tags, lenientMembers: true)` or `new CardDatabase { LenientMembers = true }`: the card then loads, and every unknown member is a line in `db.Warnings` (path included). CI, the review gate and `ReviewCards promote` always load strictly, so a card with an unknown member cannot be promoted.
 
 A search `filter` key `notName` ("except any Team Rocket's Thieving Machine": `{ "cardType": "item", "notName": "Team Rocket's Thieving Machine" }`; a name or a list of names, none of which the card may have). A search always reads YOUR OWN deck or discard pile: an opponent-side `target` on `Search`/`SearchRandom` is refused at load (it used to be ignored).
+
+A search `filter` key `nameContains` ("a Pokémon that has "Team Rocket" in its name", Team Rocket's Researcher: `{ "cardType": "pokemon", "nameContains": "Team Rocket" }`): the card's printed name contains the text, case-sensitive; several texts separated by `|` match a name that contains any of them. An empty value is refused at load.
+
+**A Switch that needs a particular Active (Skyla: "Switch your Active Stage 1 Pokémon...").** `Switch` ignores a filter, so the restriction is a `playCondition` on the Trainer (not an effect `condition`, which would leave the card playable and spend the Supporter for nothing): `"playCondition": [ { "subject": "activeSelf", "check": "stage", "value": "stage1" }, { "subject": "benchSelf", "check": "zone", "value": "bench", "quantifier": "any" } ]` (a Stage 1 Active and at least one Benched Pokémon).
+
+**Prevention that also covers Abilities (Protective Poncho).** An Ability's damage is subject to no modifier or prevention, by design. A passive, incoming, permanent `DamagePrevention` with `"includesAbilityDamage": true` is the one exception: it also stops damage that the OPPONENT's Abilities do to its holder (never your own Ability's, never a Trainer's). `{ "type": "DamagePrevention", "direction": "incoming", "target": "self", "duration": "permanent", "includesAbilityDamage": true, "condition": [ { "subject": "self", "check": "zone", "value": "bench" } ] }`. Refused at load on an outgoing or non-permanent prevention.
 
 Related Phase 1b additions: a search `filter` key `hpAtMost` ("a Basic Pokemon with 50 HP or less": `{ "cardType": "pokemon", "stage": "basic", "hpAtMost": "50" }`, Lisia); the check `playedThisTurn` ("a Pokemon that was put into play this turn"; `negate` for "was not", Quick-Grow Extract); `CopyAttack` `copyFrom: "ownBench"` (the attacks of your Benched Pokemon, except any Pokemon ex; with `onUnpayable: "nothing"` - Ditto, Copy a Friend); and a selection cardinality that reads an earlier effect's count - `"cardinality": { "mode": "exactly", "value": { "ref": "found" } }` ("for each Pokemon you put into your hand in this way, choose a Pokemon to shuffle back": May).
 
