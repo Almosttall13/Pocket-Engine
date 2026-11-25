@@ -1,6 +1,6 @@
 # Phase 2b bounded shutdown and timing follow-up
 
-**Current status — 2026-11-25:** named-reference read, cold/fault and current process/service shutdown acceptance are complete. SES-10, SES-13 and LIF-9 temporary exceptions are retired through the scoped MC-13/MC-10 evidence reviews. Phase 2b remains Started pending adoption-baseline remediation, hosted CI and phase-exit review. Earlier sections retain the sequence of implementation and measurements.
+**Current status — 2026-11-25:** Phase 2b is Done following the User-authorized formal exit. Named-reference read, cold/fault and current process/service shutdown acceptance are complete. SES-10, SES-13 and LIF-9 temporary exceptions are retired through MC-13/MC-10; the adoption baseline has no active exception. Implementation commit `400ccf6513ae2e9735c100d3eccb19159e3b8513` passed Ubuntu/Windows CI including native client workflows. See the adoption review for exact-revision CI and scope. Earlier sections retain historical Started/pending milestones; they do not reopen the completed engineering exit.
 
 ## Implementation — 2026-11-24
 

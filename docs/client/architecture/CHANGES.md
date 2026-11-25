@@ -1,5 +1,10 @@
 # Client Architecture Changes
 
+## 2026-11-25 — Formal Phase 2b engineering exit
+
+- User authorized the formal exit after adoption remediation and reference-evidence acceptance. Marked P2b Done in the coverage-enforced roadmap. The implementation revision is `400ccf6513ae2e9735c100d3eccb19159e3b8513`; [hosted CI](https://github.com/Almosttall13/Pocket-Engine/actions/runs/45656865476) passed Ubuntu and Windows, including full native client workflows. Local focused checks, complete Windows workflows and the current 20-case development shutdown matrix also pass; MC-10/MC-13 preserve scoped physical-reference acceptance and raw provenance.
+- No active exception remains. All 45 adoption rows have explicit dispositions: 41 current requirements verified, four unimplemented obligations assigned to their already-approved P3/P4/P6 phases and enforced at phase entry. This documentation-only exit record does not claim those future implementations, new hardware measurements, PR integration with newer main, release approval or CI for another revision. Historical Started milestones remain as measurement history.
+
 ## 2026-11-25 — Remaining adoption obligations resolved and scope reconciled
 
 - Dispositioned the remaining 30 rows: 26 current obligations have enforcing portable/native checks and four erroneous current tags now match their approved delivery phases. INT-1/INT-3 activate in P3 with modality intents/E3 dry runs; IMG-14 activates in P4 for comprehensive per-surface request cancellation; PRS-10 activates in P6 with the D4 identity migration already listed there. Those four remain unimplemented and uncredited. Existing admission, privacy, handoff and generation guarantees stay mandatory. Added a repository-based test that accepts P2b with no baseline and rejects each future phase until its scheduled obligations are verified; no review dates were extended or exception reasons renamed.

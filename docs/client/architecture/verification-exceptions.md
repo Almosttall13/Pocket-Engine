@@ -1,6 +1,6 @@
 # Verification Exceptions
 
-**Status:** Active, 2026-11-17. The coverage check reads these explicit exceptions until their review date. An exception records a verification gap; it is not evidence that the implementation satisfies the requirement.
+**Status:** No active exceptions, 2026-11-25. Phase 2b adoption remediation and formal engineering exit are complete. Historical entries below preserve the original review/deadline record. An exception records a verification gap; it is not evidence that the implementation satisfies the requirement.
 
 An exception is a recorded decision not to cover a requirement yet. It needs a reason, a named owner and a review date. An expired exception fails the check.
 

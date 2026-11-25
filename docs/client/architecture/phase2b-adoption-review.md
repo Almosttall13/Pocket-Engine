@@ -1,6 +1,6 @@
 # Phase 2b adoption-exception review
 
-Review date: 2026-11-25. All 45 adoption rows now have explicit dispositions: 41 current obligations have enforcing evidence; four conflicting current tags are corrected to their already-approved P3/P4/P6 delivery phases. Those four remain unimplemented and receive no coverage credit. No exception deadline was extended. Phase 2b remains Started for exact-commit CI and final exit review.
+Review date: 2026-11-25. All 45 adoption rows now have explicit dispositions: 41 current obligations have enforcing evidence; four conflicting current tags are corrected to their already-approved P3/P4/P6 delivery phases. Those four remain unimplemented and receive no coverage credit. No exception deadline was extended. Phase 2b is Done following exact-commit CI and the User-authorized formal engineering exit.
 
 Existing tests received requirement IDs only after their assertions were inspected. New failure-path and query-purity checks close actual verification gaps. The table distinguishes verified coverage from open verification; an open row does not itself prove an implementation defect.
 
@@ -54,7 +54,7 @@ Existing tests received requirement IDs only after their assertions were inspect
 
 ## Exit review
 
-Shutdown/read reference acceptance is complete through MC-10/MC-13. The adoption baseline is fully dispositioned and has no remaining exception rows. A repository-level regression test checks that P2b can satisfy coverage with no baseline, and that starting each corrected future phase fails until the scheduled requirements are actually verified. Exact-commit hosted CI and final exit review remain; the phase is not marked Done by this document alone.
+Shutdown/read reference acceptance is complete through MC-10/MC-13. The adoption baseline is fully dispositioned and has no remaining exception rows. A repository-level regression test checks that P2b satisfies coverage with no baseline, and that starting each corrected future phase fails until the scheduled requirements are actually verified. [Hosted CI](https://github.com/Almosttall13/Pocket-Engine/actions/runs/45656865476) passed Ubuntu and Windows, including native client workflows, for implementation commit `400ccf6513ae2e9735c100d3eccb19159e3b8513`. The User authorized the formal exit on 2026-11-25; the roadmap now records P2b Done. This exit record changes documentation only. CI for its recording commit and the PR merge result is reported separately; prior evidence is not attributed to a different revision.
 
 Local and hosted results are recorded in the architecture change log. Preserve incomplete manual templates and historical failed measurements; do not regenerate the baseline or change its reason to bypass the Phase 2b completion guard.
 
