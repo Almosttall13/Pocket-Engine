@@ -38,7 +38,7 @@ public static class BattlefieldPresentationTests
             Check.Eq("A drew a card.", other.Events.History.Single());
         });
 
-        yield return ("Battlefield presentation: rejects full-table views and hides requests from other seats", () =>
+        yield return ("PRS-2 PRS-6 Battlefield presentation: rejects full-table views and hides requests from other seats", () =>
         {
             var (projector, view, _, drawn) = Fixture();
             Check.Throws<ArgumentException>(() => projector.Project(new SeatUpdate(view with { ViewerId = null }, [], 0, null)));

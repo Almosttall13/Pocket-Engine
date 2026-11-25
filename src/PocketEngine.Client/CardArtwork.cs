@@ -18,7 +18,7 @@ internal interface ICardArtwork : IDisposable
 }
 
 /// <summary>Decodes requested PNGs off the UI thread and returns caller-owned bitmaps.</summary>
-internal sealed class LocalCardArtwork : ICardArtwork
+internal sealed class LocalCardArtwork : ICardArtwork, IAsyncDisposable
 {
     internal const long DecodedCacheLimit = 16 * 1024 * 1024;
     private readonly ArtworkMemory _memory = new();
@@ -34,6 +34,10 @@ internal sealed class LocalCardArtwork : ICardArtwork
     private readonly LinkedList<Cached> _cache = new();
     private long _cacheBytes;
     private bool _disposed;
+    private readonly object _requestGate = new();
+    private int _requests;
+    private bool _stopping;
+    private readonly TaskCompletionSource _requestsDrained = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private sealed record Entry(string Path, string? Credit);
     private sealed record Cached(string Path, Size Bounds, Bitmap Image)
@@ -75,7 +79,28 @@ internal sealed class LocalCardArtwork : ICardArtwork
         get { lock (_cacheLock) return (_cacheBytes, _cache.Count); }
     }
 
-    public async Task<OwnedArtwork?> LoadAsync(string artworkKey, Size bounds, CancellationToken cancellation)
+    public Task<OwnedArtwork?> LoadAsync(string artworkKey, Size bounds, CancellationToken cancellation) =>
+        TrackAsync(() => LoadCardAsync(artworkKey, bounds, cancellation));
+
+    public Task<OwnedArtwork?> LoadStatusAsync(string status, CancellationToken cancellation) =>
+        TrackAsync(() => LoadStatusCoreAsync(status, cancellation));
+
+    private async Task<OwnedArtwork?> TrackAsync(Func<Task<OwnedArtwork?>> load)
+    {
+        lock (_requestGate)
+        {
+            if (_stopping) return null;
+            _requests++;
+        }
+        try { return await load().ConfigureAwait(false); }
+        finally
+        {
+            lock (_requestGate)
+                if (--_requests == 0 && _stopping) _requestsDrained.TrySetResult();
+        }
+    }
+
+    private async Task<OwnedArtwork?> LoadCardAsync(string artworkKey, Size bounds, CancellationToken cancellation)
     {
         _memory.Change(requests: 1);
         try
@@ -87,7 +112,7 @@ internal sealed class LocalCardArtwork : ICardArtwork
         finally { _memory.Change(requests: -1); }
     }
 
-    public async Task<OwnedArtwork?> LoadStatusAsync(string status, CancellationToken cancellation)
+    private async Task<OwnedArtwork?> LoadStatusCoreAsync(string status, CancellationToken cancellation)
     {
         string? icon = status.ToLowerInvariant() switch
         {
@@ -252,6 +277,11 @@ internal sealed class LocalCardArtwork : ICardArtwork
 
     public void Dispose()
     {
+        lock (_requestGate)
+        {
+            _stopping = true;
+            if (_requests == 0) _requestsDrained.TrySetResult();
+        }
         lock (_cacheLock)
         {
             _disposed = true;
@@ -260,5 +290,11 @@ internal sealed class LocalCardArtwork : ICardArtwork
             _cache.Clear();
             _cacheBytes = 0;
         }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        Dispose();
+        return new(_requestsDrained.Task);
     }
 }

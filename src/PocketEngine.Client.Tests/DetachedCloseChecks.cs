@@ -31,8 +31,18 @@ internal static partial class MatchWindowChecks
             try
             {
                 closed = true;
+                using var heartbeat = new System.Windows.Forms.Timer { Interval = 10 };
+                int ticks = 0;
+                heartbeat.Tick += (_, _) => ticks++;
+                heartbeat.Start();
                 form.Close(); form.Close();
-                WaitFor(() => form.IsDisposed, "detached close without waiting for active work");
+                var firstClose = controller.CloseAsync();
+                var secondClose = controller.CloseAsync();
+                Require(!firstClose.IsCompleted && !secondClose.IsCompleted, "repeated close waits for the same outstanding join");
+                WaitFor(() => form.IsDisposed, "bounded close with held raw work");
+                Require(controller.CloseJoinResult == SessionJoinResult.TimedOut, "unfinished raw work is explicitly timed out");
+                Require(ticks > 0 && firstClose.IsCompletedSuccessfully && secondClose.IsCompletedSuccessfully,
+                    "the UI pumps while both close requests await the bounded join");
                 Require(owned.Disposals == 0 && !retired!.Cleanup!.IsCompleted, "retirement retains active resources");
                 // Replacement uses a new owner while the old session's raw operation is still held.
                 var replacement = LocalGameSession.Start(rules, cards, "replacement-check", 1122,
@@ -46,7 +56,7 @@ internal static partial class MatchWindowChecks
             WaitForTask(command, "old command UI continuation");
             Require(latePublications == 0 && owned.Disposals == 1, "late completion publishes no private state and resources dispose once");
         }, controller: controller);
-        Console.WriteLine("ok - LIF-8 production detached close, live replacement, late UI completion suppression and single resource disposal");
+        Console.WriteLine("ok - bounded close timeout, repeated join, UI heartbeat, live replacement, late UI suppression and single disposal");
     }
 
     private sealed class GatedCloseSession(IMatchSession inner) : IMatchSession

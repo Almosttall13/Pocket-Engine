@@ -135,7 +135,7 @@ internal static partial class MatchWindowChecks
                 WaitFor(() => advances == 2, "advance to be held");
                 long priorGeneration = controller.ViewScope.Generation;
                 form.Close();
-                Application.DoEvents();
+                WaitFor(() => form.IsDisposed, "bounded close while the UI command is held");
                 Require(controller.Closing && controller.Busy && form.IsDisposed,
                     "close finishes while the command remains held");
                 Require(controller.ViewScope.Generation > priorGeneration && controller.Presentation == null,

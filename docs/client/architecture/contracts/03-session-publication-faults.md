@@ -66,7 +66,7 @@ Production-loop implementation (2026-11-23): `RunMutationAsync` reserves the ser
 
 The default player-query surface keeps its original read overload and adds a cancellation-token overload. Local sessions cancel their gate wait; the owner wrapper forwards that token and tracks the operation. Compatibility wrappers may cancel only their caller wait through the default interface method. A closed production session reports Closed; an otherwise cancelled read reports Cancelled/ReadCancellation without mutation. Time budgets use the prepared MCTS deadline starting at Prepare, including preparation and worker scheduling; synchronous tools retain the existing budget semantics.
 
-Controller bounded join/order and named-hardware read/close acceptance remain open (LIF-9, SES-10, SES-13); the functional tests and descriptive profile do not complete those gates.
+Controller bounded join is implemented as of 2026-11-24, with a 250 ms asynchronous wait policy and explicit timeout ownership. MC-13 records SES-10 read acceptance. MC-10's 2026-11-25 physical-reference review accepts the fresh-process cold/fault and current shutdown/service-order fixture for LIF-9/SES-13; both temporary exceptions are retired. See [bounded shutdown evidence](../phase2b-bounded-shutdown.md) for recorded configurations, timing bounds and deferred-case scope. Functional watchdogs do not replace measured performance acceptance; phase-exit/CI review remains separate.
 ## 7. Atomicity
 
 Replace "an action applies completely or not at all" with:

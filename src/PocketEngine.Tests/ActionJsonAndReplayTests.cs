@@ -80,7 +80,7 @@ public static class ActionJsonAndReplayTests
             Check.True(n > 300, $"round-tripped {n} actions");
         });
 
-        yield return ("Action JSON: text that is not a well-formed action is refused with a reason - an unknown type, an unknown field, a missing field, the wrong kind of value, null", () =>
+        yield return ("MFL-5 Action JSON: text that is not a well-formed action is refused with a reason - an unknown type, an unknown field, a missing field, the wrong kind of value, null", () =>
         {
             foreach (var bad in new[]
             {

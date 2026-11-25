@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$OutputRoot = '', [string]$DotnetRoot = '')
+param([string]$OutputRoot = '', [string]$DotnetRoot = '', [ValidateSet('Phase0','Phase2b')][string]$Purpose = 'Phase0')
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $repo = Split-Path -Parent $PSScriptRoot
@@ -14,7 +14,7 @@ if ($version.Count -ne 1) { throw 'Install matching .NET 8 core and Windows Desk
 $runtimeVersion = $version[0].Name
 $fxr = Join-Path $DotnetRoot ('host/fxr/' + $runtimeVersion)
 if (-not (Test-Path -LiteralPath $fxr)) { throw "Missing host/fxr/$runtimeVersion on the build machine." }
-$name = 'PocketEngine-Phase0-Windows-x64-' + [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,6)
+$name = 'PocketEngine-' + $Purpose + '-Windows-x64-' + [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,6)
 $package = Join-Path $OutputRoot $name
 [void][IO.Directory]::CreateDirectory($package)
 
@@ -78,7 +78,7 @@ try {
     $description = [ordered]@{
         SchemaVersion = 1; Name = $name; CreatedUtc = [DateTimeOffset]::UtcNow.ToString('o'); Architecture = 'x64'
         RuntimeVersion = $runtimeVersion; SourceCommit = $commit; WorktreeDirty = $dirty; SourceSnapshotSHA256 = $sourceHash
-        Scope = 'Internal Phase 0 Windows checks/profile and manual client; no SDK required; no network upload'
+        Scope = "Internal $Purpose Windows checks/profile and manual client; no SDK required; no network upload"
         Files = $files
     }
     [IO.File]::WriteAllText((Join-Path $package 'package-manifest.json'), ($description | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding $false))

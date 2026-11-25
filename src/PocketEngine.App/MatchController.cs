@@ -8,8 +8,14 @@ using PocketEngine.Util;
 
 namespace PocketEngine.App;
 
+public sealed record MatchShutdownStatus(bool Joined, int CleanupFailures);
+public interface IShutdownDiagnostics
+{
+    event Action<Exception> CleanupFailure;
+}
+
 public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset, Func<long> nextSeed,
-    Func<IMatchSession, Task<SessionProgress>>? advance = null, Ruleset? previousRuleset = null, System.Globalization.CultureInfo? culture = null)
+    Func<IMatchSession, Task<SessionProgress>>? advance = null, Ruleset? previousRuleset = null, System.Globalization.CultureInfo? culture = null) : IShutdownDiagnostics
 {
     private const string FirstPlayer = "Player 1";
     private const string SecondPlayer = "Player 2";
@@ -37,8 +43,23 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     public OperationMetrics? Metrics { get; internal set; }
     internal Func<IMatchSession, IMatchSession>? SessionTransformForSpike { get; set; }
     internal bool WaitForCloseForTest { get; set; }
+    // The wait policy is bounded; healthy-close acceptance is measured separately on named hardware.
+    internal TimeSpan CloseJoinBudget { get; set; } = TimeSpan.FromMilliseconds(250);
+    internal SessionJoinResult? CloseJoinResult { get; private set; }
+    private TaskCompletionSource? _closeCompletion;
     private readonly MatchSessionLifetime _lifetime = new();
     internal Task DrainRetiredSessionsAsync() => _lifetime.DrainAsync();
+    internal int RetiredCleanupFailures => _lifetime.Failures;
+    public MatchShutdownStatus? ShutdownStatus => CloseJoinResult is { } result
+        ? new(result == SessionJoinResult.Joined, _lifetime.Failures) : null;
+    event Action<Exception> IShutdownDiagnostics.CleanupFailure
+    {
+        add => _lifetime.FailureObserved += value;
+        remove => _lifetime.FailureObserved -= value;
+    }
+    /// <summary>Observe retained cleanup after CloseAsync; completion never needs a UI continuation.</summary>
+    public Task DrainShutdownAsync() => Closing ? _lifetime.DrainAsync()
+        : Task.FromException(new InvalidOperationException("Close the controller before draining shutdown cleanup."));
     private IMatchSession ConfigureSession(IMatchSession session)
     {
         if (session is LocalGameSession local) local.Metrics = Metrics;
@@ -382,13 +403,26 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         _views.Dispose();
         NextViewer = null;
         if (!WaitForCloseForTest) _lifetime.Stop();
-        PublishView();
-        SetMessage(R("controller.closing"));
-        if (WaitForCloseForTest && _command is { } command) await command.Task;
-        var session = _session;
-        SetOwned(ref _session, null);
-        if (!WaitForCloseForTest) _lifetime.Retire(session);
-        else await DisposeSessionAsync(session);
+        try
+        {
+            PublishView();
+            SetMessage(R("controller.closing"));
+        }
+        finally
+        {
+            if (WaitForCloseForTest && _command is { } command) await command.Task;
+            var session = _session;
+            SetOwned(ref _session, null);
+            if (!WaitForCloseForTest)
+            {
+                CloseJoinResult = await _lifetime.StopAndJoinAsync(CloseJoinBudget);
+                Metrics?.Record("client.shutdown_join_timeout", CloseJoinResult == SessionJoinResult.TimedOut ? CloseJoinBudget.TotalMilliseconds : 0,
+                    MetricUnit.Milliseconds);
+                if (CloseJoinResult == SessionJoinResult.TimedOut)
+                    Trace.TraceWarning("Match shutdown join budget expired; unfinished work remains owned until cleanup completes.");
+            }
+            else await DisposeSessionAsync(session);
+        }
     }
 
     private async Task ReplaceAsync(IMatchSession candidate, long seed, string firstSeatId, string? viewer, long attempt)

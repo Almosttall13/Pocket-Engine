@@ -130,7 +130,7 @@ public static class BoundaryAndHiddenInformationTests
             Check.True(withChannel > 20, $"{withChannel} cards feed a channel");
         });
 
-        yield return ("P1-b the generator and admission agree in BOTH directions, at every step of seeded real games: generated => admitted, and a candidate is generated iff it is admitted", () =>
+        yield return ("OFR-1 P1-b the generator and admission agree in BOTH directions, at every step of seeded real games: generated => admitted, and a candidate is generated iff it is admitted", () =>
         {
             int steps = 0, generated = 0, candidatesRefused = 0;
             for (int seed = 1; seed <= 8; seed++)

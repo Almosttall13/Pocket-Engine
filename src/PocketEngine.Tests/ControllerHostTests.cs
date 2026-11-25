@@ -12,6 +12,7 @@ public static class ControllerHostTests
 {
     public static IEnumerable<(string, Action)> All()
     {
+        yield return ("controller shutdown joins after a throwing notification and shares reentrant close failure", () => Complete(CheckCloseNotificationFailure()));
         yield return ("SES-24 explicit controller diagnostics capture an engine fault without exposing it through player views", () => Complete(CheckDiagnosticCapture()));
         yield return ("APP-6 portable controller host plays a match through offered intents and verifies its saved replay", () => Complete(PlayMatch()));
         yield return ("SES-2 SES-3 controller accepts copied tokens, uses current offers and rejects tokens from a replaced match", () => Complete(CheckTokens()));
@@ -36,6 +37,34 @@ public static class ControllerHostTests
             Check.Eq(RendererTreatment.Dedicated, DecisionTreatments.Decisions[DecisionKind.Setup].Treatment);
             Check.Eq(RendererTreatment.Generic, DecisionTreatments.Decisions[DecisionKind.PendingChoice].Treatment);
         });
+    }
+
+    private static async Task CheckCloseNotificationFailure()
+    {
+        using var host = new SingleThreadHost();
+        var (cards, rules, deck) = Fixture();
+        IMatchSession? session = null;
+        Task? reentrant = null;
+        var controller = await host.On(() => new MatchController(cards, rules, () => 1122)
+            { SessionTransformForSpike = value => session = value });
+        await controller.RunAsync(() => controller.StartAsync(deck[0], deck[1], SeatController.Human));
+        await host.On(() =>
+        {
+            controller.ViewChanged += () =>
+            {
+                if (!controller.Closing) return;
+                reentrant = controller.CloseAsync();
+                throw new InvalidOperationException("shutdown notification failure");
+            };
+            return true;
+        });
+        try { await controller.CloseAsync(); throw new Exception("Expected notification failure"); }
+        catch (InvalidOperationException error) { Check.Eq("shutdown notification failure", error.Message); }
+        Check.True(reentrant != null && reentrant.IsCompleted);
+        try { await reentrant!; throw new Exception("Expected shared notification failure"); }
+        catch (InvalidOperationException error) { Check.Eq("shutdown notification failure", error.Message); }
+        Check.Eq(SessionJoinResult.Joined, (await host.On(() => controller.CloseJoinResult))!.Value);
+        Check.Eq(OutcomeKind.Closed, (await session!.CaptureResultAsync()).Outcome.Kind);
     }
 
     private static void Complete(Task task) => task.WaitAsync(TimeSpan.FromSeconds(40)).GetAwaiter().GetResult();

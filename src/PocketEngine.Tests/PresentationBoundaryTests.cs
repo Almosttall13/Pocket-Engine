@@ -18,7 +18,7 @@ public static class PresentationBoundaryTests
 {
     public static IEnumerable<(string, Action)> All()
     {
-        yield return ("APP-2 PRS-1 Presentation assembly and all model properties are engine-free and platform-neutral", () =>
+        yield return ("APP-2 APP-9 PRS-1 Presentation assembly and all model properties are engine-free and platform-neutral", () =>
         {
             var assembly = typeof(BattlefieldPresentation).Assembly;
             Check.Eq("PocketEngine.Presentation", assembly.GetName().Name);
@@ -111,7 +111,7 @@ public static class PresentationBoundaryTests
                 Check.Eq(error.Message, resolver.Resolve(reference));
             }
         });
-        yield return ("PRS-9 PRS-12 culture-independent projection preserves engine state, requests and recordings and scopes messages to visible data", () =>
+        yield return ("PRS-3 PRS-9 PRS-12 culture-independent projection preserves engine state, requests and recordings and scopes messages to visible data", () =>
             CheckCulture().WaitAsync(TimeSpan.FromSeconds(30)).GetAwaiter().GetResult());
         yield return ("PRS-12 event identity uses engine sequence and publication revision, with typed category, severity and redacted messages", CheckEvents);
     }

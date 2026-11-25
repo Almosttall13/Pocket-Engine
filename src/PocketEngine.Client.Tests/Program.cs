@@ -15,10 +15,20 @@ internal static class Program
     {
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         Control.CheckForIllegalCrossThreadCalls = true;
-        if (args.FirstOrDefault() is "--battlefield-profile" or "--machine-info" or "--gdi-inspection-checks") Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+        if (args.FirstOrDefault() is "--battlefield-profile" or "--machine-info" or "--gdi-inspection-checks" or "--bounded-close-checks" or "--close-spike-child" or "--shutdown-acceptance" or "--shutdown-child") Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
         if (args.Length == 2 && args[0] == "--machine-info") return ReferenceMachineInfo.Write(args[1]);
+        if (args.SequenceEqual(new[] { "--shutdown-acceptance" })) return ShutdownAcceptanceChecks.Run(nativeCpu: false);
+        if (args.SequenceEqual(new[] { "--shutdown-acceptance", "--native-cpu" })) return ShutdownAcceptanceChecks.Run(nativeCpu: true);
+        if (args.Length == 3 && args[0] == "--shutdown-child")
+        {
+            using var shutdownContext = new WindowsFormsSynchronizationContext();
+            SynchronizationContext.SetSynchronizationContext(shutdownContext);
+            return ShutdownAcceptanceChecks.Child(args[1], args[2]);
+        }
         if (args.SequenceEqual(new[] { "--interim-close-checks" })) return CloseLatencySpike.RunParent(production: true);
+        if (args.SequenceEqual(new[] { "--bounded-close-checks" })) return CloseLatencySpike.RunParent(bounded: true);
+        if (args.SequenceEqual(new[] { "--bounded-close-checks", "--native-cpu" })) return CloseLatencySpike.RunParent(bounded: true, nativeCpu: true);
         if (args.SequenceEqual(new[] { "--close-latency-spike" })) return CloseLatencySpike.RunParent();
         if (args.Length == 3 && args[0] == "--close-spike-child")
         {

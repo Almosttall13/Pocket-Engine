@@ -11,6 +11,7 @@ public static class SessionIdentityTests
 {
     public static IEnumerable<(string, Action)> All()
     {
+        yield return ("SES-5 repeated seat queries and captures preserve snapshot, events, decision and recording RNG state", () => Run(QueryPurity()));
         yield return ("SES-1 session identities are process-unique under concurrency and restore never reuses an identity", () => Run(Identity()));
         yield return ("SES-2 decision tokens round-trip by value, remain stable on reads and change across decisions and viewers", () => Run(Decisions()));
         yield return ("SES-3 stale, foreign-session, wrong-viewer, default and consumed tokens leave state events and recording unchanged", () => Run(Refusals()));
@@ -21,6 +22,24 @@ public static class SessionIdentityTests
             foreach (string file in new[] { "PocketEngine.App/MatchController.cs", "PocketEngine.Client/MatchForm.cs", "PocketEngine.Client/DecisionPanel.cs", "PocketEngine.Client/ContextualActionPanel.cs" })
                 Check.True(!File.ReadAllText(Path.Combine(root, "src", file)).Contains("ReferenceEquals", StringComparison.Ordinal), file);
         });
+    }
+
+    private static async Task QueryPurity()
+    {
+        await using var session = Start();
+        var seat = await Waiting(session);
+        string before = (await session.CaptureAsync()).ToJson();
+        string snapshot = JsonSerializer.Serialize(seat.View);
+        string events = JsonSerializer.Serialize(seat.Events);
+        for (int i = 0; i < 20; i++)
+        {
+            var read = await session.ReadSeatAsync(seat.View.ViewerId!);
+            Check.Eq(snapshot, JsonSerializer.Serialize(read.View));
+            Check.Eq(events, JsonSerializer.Serialize(read.Events));
+            Check.Eq(seat.NextEventSequence, read.NextEventSequence);
+            Check.Eq(seat.Decision!.Token, read.Decision!.Token);
+            Check.Eq(before, (await session.CaptureAsync()).ToJson());
+        }
     }
 
     private static void Run(Task task) => task.WaitAsync(TimeSpan.FromSeconds(30)).GetAwaiter().GetResult();

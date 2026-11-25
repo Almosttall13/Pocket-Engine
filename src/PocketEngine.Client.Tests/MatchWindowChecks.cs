@@ -56,6 +56,7 @@ internal static partial class MatchWindowChecks
 
     private static void RunWorkflows(CardDatabase cards)
     {
+        CheckProcessShutdown(cards);
         CheckDetachedLateResult(cards);
         CheckPublicationArtwork();
         CheckOutcomeRecovery(cards);

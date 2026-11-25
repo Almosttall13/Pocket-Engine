@@ -3,6 +3,8 @@ using System.Diagnostics;
 
 namespace PocketEngine.App;
 
+internal enum SessionJoinResult { Joined, TimedOut }
+
 /// <summary>Owns installed/preparing sessions and retired raw work independently of a UI message loop.</summary>
 internal sealed class MatchSessionLifetime
 {
@@ -10,14 +12,18 @@ internal sealed class MatchSessionLifetime
     private readonly HashSet<DetachedMatchSession> _owners = [];
     private bool _stopped;
     private int _preparing;
-    private readonly Action<Exception> _report;
-    internal MatchSessionLifetime(Action<Exception>? report = null) => _report = report ?? (error => Trace.TraceError("Retired match cleanup: {0}", error));
+    private int _failures;
+    internal int Failures => Volatile.Read(ref _failures);
+    private TaskCompletionSource _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly Action<Exception>? _report;
+    internal event Action<Exception>? FailureObserved;
+    internal MatchSessionLifetime(Action<Exception>? report = null) => _report = report;
 
     internal Task<IMatchSession> PrepareAsync(Func<IMatchSession> create)
     {
         lock (_gate)
         {
-            _owners.RemoveWhere(owner => owner.Cleanup?.IsCompleted == true);
+            HarvestCompleted();
             if (_stopped) throw new ObjectDisposedException(nameof(MatchSessionLifetime));
             if (_owners.Any(owner => owner.Cleanup != null) || _owners.Count + _preparing >= 2)
                 throw MessageErrors.Invalid(MessageRef.Create("controller.cleanup.pending"));
@@ -29,7 +35,7 @@ internal sealed class MatchSessionLifetime
             try
             {
                 var created = create();
-                var owner = created as DetachedMatchSession ?? new DetachedMatchSession(created, _report);
+                var owner = created as DetachedMatchSession ?? new DetachedMatchSession(created, Report);
                 lock (_gate)
                 {
                     _owners.Add(owner);
@@ -37,17 +43,27 @@ internal sealed class MatchSessionLifetime
                 }
                 return owner;
             }
-            finally { lock (_gate) _preparing--; }
+            catch (Exception error) { Interlocked.Increment(ref _failures); Report(new AggregateException(error)); throw; }
+            finally { lock (_gate) { _preparing--; SignalChanged(); } }
         });
         _ = preparation.ContinueWith(failed =>
         {
             // A factory can fail after the UI loop has stopped, before there is a session to retire.
-            var error = failed.Exception!;
-            try { _report(error); }
-            catch (Exception) { /* Reporting must not fault the independent observer. */ }
+            _ = failed.Exception; // reporting finished before the preparation completion signal
         }, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
             TaskScheduler.Default);
         return preparation;
+    }
+
+    private void Report(Exception error)
+    {
+        try { _report?.Invoke(error); }
+        catch (Exception) { }
+        if (FailureObserved is { } observers)
+            foreach (Action<Exception> observer in observers.GetInvocationList())
+                try { observer(error); } catch (Exception) { }
+        else if (_report == null)
+            try { Trace.TraceError("Retired match cleanup: {0}", error); } catch (Exception) { }
     }
 
     internal void Retire(IMatchSession? session)
@@ -59,7 +75,7 @@ internal sealed class MatchSessionLifetime
     private void RetireLocked(DetachedMatchSession owner, CancellationReason reason = CancellationReason.MatchReplacement)
     {
         var cleanup = owner.Retire(reason);
-        _ = cleanup.ContinueWith(_ => { lock (_gate) _owners.Remove(owner); }, CancellationToken.None,
+        _ = cleanup.ContinueWith(_ => { lock (_gate) { HarvestCompleted(); SignalChanged(); } }, CancellationToken.None,
             TaskContinuationOptions.None, TaskScheduler.Default);
     }
 
@@ -73,20 +89,49 @@ internal sealed class MatchSessionLifetime
         }
     }
 
-    // Diagnostic/test join only. Window close never waits for this operation.
+    internal async Task<SessionJoinResult> StopAndJoinAsync(TimeSpan budget)
+    {
+        if (budget <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(budget));
+        Stop(); // Cancellation precedes the first wait, including for late factory results.
+        try
+        {
+            await DrainAsync().WaitAsync(budget).ConfigureAwait(false);
+            return SessionJoinResult.Joined;
+        }
+        catch (TimeoutException) { return SessionJoinResult.TimedOut; }
+    }
+
+    private void SignalChanged()
+    {
+        var changed = _changed;
+        _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        changed.TrySetResult();
+    }
+
+    private void HarvestCompleted()
+    {
+        foreach (var owner in _owners.Where(owner => owner.Cleanup?.IsCompleted == true).ToArray())
+        {
+            var cleanup = owner.Cleanup!;
+            Interlocked.Add(ref _failures, cleanup.IsCompletedSuccessfully
+                ? cleanup.Result.OperationFailures + cleanup.Result.DisposalFailures : 1);
+            _ = cleanup.Exception;
+            _owners.Remove(owner);
+        }
+    }
+
     internal async Task DrainAsync()
     {
         while (true)
         {
-            Task[] pending;
+            Task changed;
             lock (_gate)
             {
-                _owners.RemoveWhere(owner => owner.Cleanup?.IsCompleted == true);
-                pending = _owners.Select(owner => (Task?)owner.Cleanup).OfType<Task>().ToArray();
-                if (_preparing == 0 && pending.Length == 0) return;
+                HarvestCompleted();
+                if (_preparing == 0 && !_owners.Any(owner => owner.Cleanup != null)) return;
+                changed = _changed.Task;
             }
-            if (pending.Length > 0) await Task.WhenAll(pending).ConfigureAwait(false);
-            else await Task.Delay(1).ConfigureAwait(false);
+            await changed.ConfigureAwait(false);
         }
     }
 }

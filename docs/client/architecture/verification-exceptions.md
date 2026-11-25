@@ -6,14 +6,10 @@ An exception is a recorded decision not to cover a requirement yet. It needs a r
 
 | Requirement ID | Reason | Owner | Review by | Added |
 |---|---|---|---|---|
-| LIF-9 | P2b staged integration: controller still uses interim retirement; bounded cancellation-first join and process-service shutdown remain | Codex | 2026-12-01 | 2026-11-23 |
-| SES-10 | P2b staged verification: concurrent-read functional watchdogs pass; named-reference production read bound and target-machine measurements remain | Codex | 2026-12-01 | 2026-11-23 |
-| SES-13 | P2b staged verification: real session search cancellation is tested; actual-window/process close bound and cold/fault reference matrix remain | Codex | 2026-12-01 | 2026-11-23 |
 | APP-10 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | APP-11 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | APP-5 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | APP-7 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| APP-9 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | IMG-1 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | IMG-14 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | IMG-15 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
@@ -24,20 +20,10 @@ An exception is a recorded decision not to cover a requirement yet. It needs a r
 | INT-15 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | INT-3 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | INT-5 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| LIF-10 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | LIF-12 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | LIF-15 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | LIF-3 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | LIF-6 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| MFL-1 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| MFL-11 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| MFL-13 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| MFL-14 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| MFL-2 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| MFL-5 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| MFL-7 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| MFL-8 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| OFR-1 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | OFR-14 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | OFR-4 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | OFR-9 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
@@ -45,14 +31,10 @@ An exception is a recorded decision not to cover a requirement yet. It needs a r
 | PRS-14 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | PRS-15 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | PRS-16 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| PRS-2 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| PRS-3 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| PRS-6 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | SES-15 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | SES-17 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | SES-19 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | SES-25 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
-| SES-5 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 | SES-7 | adoption baseline | Codex (bootstrap) | 2026-12-01 | 2026-11-17 |
 
 <!-- adoption-baseline:generated -->
@@ -70,3 +52,9 @@ Review is due on **2026-12-01 or before P2b completes, whichever comes first**. 
 P2a journal/lifecycle follow-up, 2026-11-21: retired SES-24 and LIF-8 after production integration and portable/native checks. No temporary P2a implementation exception remains. The 45 adoption-baseline entries and their dates are unchanged; hosted CI and real-machine/manual evidence are separate gates.
 
 P2b production-loop slice, 2026-11-23: three staged exceptions (LIF-9, SES-10, SES-13) cover the still-unimplemented bounded controller join and still-unaccepted timing gates. Concurrent-read/fairness and session cancellation tests are functional coverage, not measured UI/process release acceptance. Review is due 2026-12-01 or before P2b exit, whichever is earlier. The adoption baseline remains 45 entries with unchanged dates.
+
+P2b physical reference review, 2026-11-24: SES-10 is accepted through MC-13's verified six-sample named-hardware evidence and portable stable-snapshot/concurrency coverage; its exception is retired. Healthy cancellation/join and window-close samples pass on both machines. LIF-9 and SES-13 remain for full process/service-order and cold/fault timing acceptance, due December 1 or P2b exit. All 45 adoption-baseline entries and dates are unchanged. Broad MC-10 and unfilled manual templates receive no credit.
+
+P2b shutdown reference review, 2026-11-25: all 40 returned cold/fault/process cases satisfy the reviewed timing, ordering, failure classification and ownership assertions. Completed scoped MC-10 evidence review and retired LIF-9/SES-13. No temporary P2b implementation/measurement exception remains. The 45 adoption-baseline entries and deadlines are unchanged; adoption remediation, hosted CI and phase-exit review remain. OS caches and future settings/services are outside this finite fixture acceptance.
+
+Adoption remediation, 2026-11-25: retired 15 rows after assertion review and new atomic-write/query-purity checks. Thirty original rows retain their original reasons and dates. See [the itemized review](phase2b-adoption-review.md). No tags or deadlines changed; Phase 2b remains Started.
