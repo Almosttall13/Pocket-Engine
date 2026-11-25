@@ -22,6 +22,9 @@ internal static class FilterVocabulary
         ["name"] = new(Array.Empty<string>(), (def, value) => FilterConverter.Split(value).Contains(def.Name)),
         // "except any Team Rocket's Thieving Machine": the card's name is NONE of these. Any card name.
         ["notName"] = new(Array.Empty<string>(), (def, value) => !FilterConverter.Split(value).Contains(def.Name)),
+        // "a Pokemon that has "Team Rocket" in its name" (Team Rocket's Researcher): the card's name contains this text (case-sensitive, as printed). Any text; a list matches a name that contains any of them.
+        ["nameContains"] = new(Array.Empty<string>(), (def, value) => FilterConverter.Split(value).Any(v => v.Length > 0 && def.Name.Contains(v, StringComparison.Ordinal)),
+            value => FilterConverter.Split(value).Any(v => v.Length > 0) ? null : "expected some text the name contains"),
         // "a card that evolves from Eevee". Any Pokemon name.
         ["evolvesFrom"] = new(Array.Empty<string>(), (def, value) => def.Pokemon?.EvolvesFrom is { } from && FilterConverter.Split(value).Contains(from)),
         // "a Mega Evolution Pokemon ex" (Serena): `"isMega": "true"`. The same test as the `isMega` check that Calem's count reads (see IsMegaEx).

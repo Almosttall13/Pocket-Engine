@@ -293,7 +293,7 @@ Every one of these is a real card a player can hold; a deck list that names `a4b
 | 3 Build the gaps | not started |
 | 4 Encode in waves | not started (Copycat first) |
 | 5 Reprints | **done 2026-11-23** (PR #17; 120 prints, `ReviewCards clone-prints`) |
-| 6 Close | **run 2026-11-24; exit criterion 7 NOT met** (section 13) |
+| 6 Close | **run 2026-11-24; criterion 7 met on 2026-11-24 once the six names landed** (section 13) |
 
 ---
 
@@ -431,4 +431,6 @@ Run on `main` after PR #18 (all promotions merged).
 **Found while closing.** PR #16 (Thieving Machine) was opened against `g3-weakness`, which had already been merged, so the engine change and card never reached `main`. Re-applied as PR #19. Until it merges, B4A-067 counts as unencoded on `main` (15 prints).
 
 The survey now prints this Trainer coverage section (`tools/survey/survey.py`), and its two closed gaps (a choice after a coin flip; Weakness / effect bypass) are marked DONE.
+
+**Update, same day: the six names are encoded.** Irida, Silver, Skyla, Protective Poncho, Dark Pendant and Team Rocket's Researcher (14 prints) are in `review-needed/`; the survey now reads 305 of 305 Trainer prints with a card file, 0 unencoded. All six loaded with their probe encodings; two needed something new. (1) Filter key `nameContains` for the Researcher (the explicit list would have named 33 Pokemon and gone stale). (2) `DamagePrevention.includesAbilityDamage` for Protective Poncho: an Ability's damage is subject to no prevention by design, and this opt-in on a passive, incoming, permanent prevention covers the OPPONENT's Abilities (decided by the owner, 2026-11-24). Skyla's Stage 1 and Bench restrictions are a `playCondition`. Tests: `SixNamesCardTests` (13); mutation on the new code: no survivors that are not equivalent. The cards await promotion.
 

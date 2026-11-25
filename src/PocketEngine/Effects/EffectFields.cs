@@ -75,7 +75,7 @@ public static class EffectFields
         ["CostModifier"] = new[] { "amount", "appliesWhen", "attackId", "binding", "costType", "duration", "energyType", "target" },
         ["RetreatCost"] = new[] { "amount", "appliesWhen", "attackId", "binding", "costType", "duration", "energyType", "target" },
         ["DamageModifier"] = new[] { "amount", "appliesToBench", "appliesWhen", "attackId", "binding", "direction", "duration", "nonStackingGroup", "target" },
-        ["DamagePrevention"] = new[] { "direction", "duration", "target" },
+        ["DamagePrevention"] = new[] { "direction", "duration", "includesAbilityDamage", "target" },
         ["EffectPrevention"] = new[] { "direction", "duration", "target" },
         ["Denial"] = new[] { "attackId", "binding", "deny", "duration", "gate", "pick", "scope", "statuses", "target" },
         ["Reaction"] = new[] { "binding", "duration", "on", "target", "then" },

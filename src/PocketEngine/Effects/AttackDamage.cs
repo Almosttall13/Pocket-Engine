@@ -34,7 +34,9 @@ public static class AttackDamage
 
     public static int Apply(ResolutionContext ctx, CardInstance target, int amount)
     {
-        if (!ctx.IsAttack) return amount;
+        // An Ability's damage is subject to no modifier, with one exception: a passive prevention that says it covers Abilities too (Protective Poncho), against the opponent's Ability only.
+        if (!ctx.IsAttack)
+            return ctx.Origin == EffectOrigin.Ability && target.OwnerId != ctx.ActingPlayerId && Modifiers.PreventsAbilityDamage(ctx, target) ? 0 : amount;
         if (ctx.OutgoingDamageVoided.Value) return 0;
         if (amount <= 0) return Math.Max(0, amount);
         if (target.OwnerId == ctx.ActingPlayerId) return amount;

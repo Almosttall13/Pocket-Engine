@@ -1,0 +1,52 @@
+{
+  "setId": "A4B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4B-336",
+      "name": "Silver",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "RevealHand",
+            "target": "allOpponent",
+            "public": true
+          },
+          {
+            "type": "ShuffleIntoDeck",
+            "public": true,
+            "target": {
+              "query": {
+                "entity": "card",
+                "zone": {
+                  "location": "hand"
+                },
+                "owner": "opponent",
+                "filters": [
+                  {
+                    "check": "cardType",
+                    "value": "supporter"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller"
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Your opponent reveals their hand. Choose a Supporter card you find there and shuffle it into your opponent's deck.",
+          "es": ""
+        }
+      }
+    }
+  ]
+}
