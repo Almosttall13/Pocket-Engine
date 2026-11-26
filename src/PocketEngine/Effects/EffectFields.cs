@@ -5,25 +5,19 @@ using PocketEngine.Model;
 namespace PocketEngine.Effects;
 
 /// <summary>
-/// Which fields of <see cref="EffectData"/> each primitive reads. EffectData is one flexible record for every primitive (on purpose: a new effect's shape is a JSON decision, not a type), so
-/// nothing in the type says that `Draw` has no `energyType`. Without this table a field a primitive ignores loads fine and quietly does nothing - the card reads as correct and plays wrong.
+/// Which fields of <see cref="EffectData"/> each primitive reads, stated by the primitive itself as <see cref="EffectPrimitive.Reads"/>. EffectData is one flexible record for every primitive (on purpose: a new effect's shape is a JSON decision, not a type), so
+/// nothing in the type says that `Draw` has no `energyType`. Without a declared list a field a primitive ignores loads fine and quietly does nothing - the card reads as correct and plays wrong.
 ///
-/// A primitive listed here accepts the fields <see cref="Common"/> plus the ones named; the loader refuses any other field on it, naming the ones it does take. A primitive NOT listed is not
-/// checked (nobody has audited it yet), so adding an entry is how a primitive is brought under the rule. `FieldAuditTests` keeps the table honest from the other side: every field real card
-/// data sets on a listed primitive must be in its row, and every row names only primitives and fields that exist.
+/// A primitive that states `Reads` accepts the fields <see cref="Common"/> plus the ones named; the loader refuses any other field on it, naming the ones it does take. A primitive with no `Reads`
+/// (null) is not checked (nobody has audited it yet; this is also the default for a primitive registered from outside the engine), so stating `Reads` is how a primitive is brought under the rule.
+/// `FieldAuditTests` keeps the lists honest from the other side: every field real card data sets on an audited primitive must be in its `Reads`, and every `Reads` names only fields that exist.
 ///
-/// The names are the JSON names (camelCase). To use a new field on a listed primitive, add it to its row in the same change that makes the primitive read it.
+/// The names are the JSON names (camelCase). To use a new field on an audited primitive, add it to its `Reads` in the same change that makes the primitive read it.
 /// </summary>
 public static class EffectFields
 {
     /// <summary>What every effect may carry whatever its type: its name, the `id` its result is stored under (the toolkit does that) and the `condition` the engine checks before running it.</summary>
     public static readonly IReadOnlySet<string> Common = new HashSet<string> { "type", "id", "condition" };
-
-    public static readonly IReadOnlyDictionary<string, string[]> Declared = new Dictionary<string, string[]>
-    {
-        // Added in Milestone 3 (plan step 3.1): the primitives that produce or read results and are most often composed. Each row is what the code reads plus what real card data sets.
-        // The standing effects (they produce the Pokemon they stand on, so an id can name it). `binding` is the passive-ability binding; `appliesWhen` the passive's own condition.
-    };
 
     private static readonly (string Json, PropertyInfo Property)[] Properties = typeof(EffectData).GetProperties(BindingFlags.Public | BindingFlags.Instance)
         .Select(p => (JsonNamingPolicy.CamelCase.ConvertName(p.Name), p)).ToArray();
@@ -34,14 +28,8 @@ public static class EffectFields
     /// <summary>Every JSON field name EffectData has.</summary>
     public static IEnumerable<string> AllFields => Properties.Select(p => p.Json);
 
-    /// <summary>
-    /// The fields the primitive named `type` reads, or null when it is not audited. The primitive's own <see cref="EffectPrimitive.Reads"/> wins; a primitive that has none uses its row in
-    /// <see cref="Declared"/> (the rows not yet moved onto the descriptors).
-    /// </summary>
-    public static string[]? RowFor(EffectRegistry registry, string type) =>
-        registry.TryGet(type, out var primitive) && primitive.Reads != null ? primitive.Reads
-        : primitive != null ? Declared.GetValueOrDefault(type)       // a registered primitive that does not state `Reads` (Replace takes the replacement as it is: see EffectPrimitive.Reads)
-        : null;
+    /// <summary>The fields the primitive named `type` reads (its <see cref="EffectPrimitive.Reads"/>), or null when it is not registered or not audited.</summary>
+    public static string[]? RowFor(EffectRegistry registry, string type) => registry.TryGet(type, out var primitive) ? primitive.Reads : null;
 
     /// <summary>The fields this effect sets that its primitive does not read (empty if the primitive is not audited).</summary>
     public static List<string> Unread(EffectRegistry registry, EffectData e)

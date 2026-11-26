@@ -35,20 +35,12 @@ public static class FieldAuditTests
         {
             var registry = new CardDatabase().Registries.Effects;
             var known = EffectFields.AllFields.ToHashSet();
-            foreach (var type in EffectFields.Declared.Keys)
-                Check.True(registry.TryGet(type, out _), $"EffectFields lists '{type}', which is not a primitive");
             foreach (var type in registry.Types)
             {
                 if (EffectFields.RowFor(registry, type) is not { } fields) continue;
                 foreach (var f in fields) Check.True(known.Contains(f), $"the field row of {type} names '{f}', which is not an EffectData field");
                 Check.True(fields.Distinct().Count() == fields.Length, $"the field row of {type} repeats a field");
             }
-        });
-
-        yield return ("Fields: a primitive states its fields in one place - `Reads` on the descriptor or a row in EffectFields.Declared, never both", () =>
-        {
-            var both = new CardDatabase().Registries.Effects.All.Where(p => p.Reads != null && EffectFields.Declared.ContainsKey(p.Type)).Select(p => p.Type).OrderBy(t => t).ToList();
-            Check.True(both.Count == 0, "primitives with `Reads` and a row in EffectFields.Declared: " + string.Join(", ", both));
         });
 
         yield return ("Fields: Replace takes the replacement's `Reads` as it stands - a replacement that states none is unaudited, one that states some is checked against them", () =>
@@ -66,14 +58,14 @@ public static class FieldAuditTests
         {
             var registry = new CardDatabase().Registries.Effects;
             var unaudited = registry.All.Where(p => p.Produces != ResultKinds.None && EffectFields.RowFor(registry, p.Type) == null).Select(p => p.Type).OrderBy(t => t).ToList();
-            Check.True(unaudited.Count == 0, "primitives that produce a result but have no row in EffectFields.Declared: " + string.Join(", ", unaudited));
+            Check.True(unaudited.Count == 0, "primitives that produce a result but state no `Reads`: " + string.Join(", ", unaudited));
         });
 
         yield return ("Fields: a primitive with no row is passive-only, so it never runs and cannot read a result (register U11 refuses a reference there)", () =>
         {
             var registry = new CardDatabase().Registries.Effects;
             var loose = registry.All.Where(p => EffectFields.RowFor(registry, p.Type) == null && !p.PassiveOnly).Select(p => p.Type).OrderBy(t => t).ToList();
-            Check.True(loose.Count == 0, "primitives that run, can read a result, and have no row in EffectFields.Declared: " + string.Join(", ", loose));
+            Check.True(loose.Count == 0, "primitives that run, can read a result, and state no `Reads`: " + string.Join(", ", loose));
         });
 
         yield return ("Fields: every field the real cards set on an audited primitive is in its row (data is not refused by the new rule)", () =>
