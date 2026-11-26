@@ -34,14 +34,7 @@ public static class FrozenTablesTests
             Check.True(generated == frozen, "the field table differs from the frozen copy at " + FirstDifference(frozen, generated));
         });
 
-        yield return ("Frozen: the generated pause table is the frozen copy (frozen/pause-table.md), byte for byte", () =>
-        {
-            var generated = PauseDocs.Markdown() + "\n";
-            var frozen = Frozen("pause-table.md");
-            Check.True(generated == frozen, "the pause table differs from the frozen copy at " + FirstDifference(frozen, generated));
-        });
-
-        yield return ("Frozen: the pause table generated from the primitives' own PauseDoc is the frozen copy (frozen/pause-table.md), byte for byte", () =>
+        yield return ("Frozen: the generated pause table (built from the primitives' own PauseDoc) is the frozen copy (frozen/pause-table.md), byte for byte", () =>
         {
             var generated = PauseDocs.Markdown(new CardDatabase().Registries.Effects) + "\n";
             var frozen = Frozen("pause-table.md");
