@@ -37,6 +37,32 @@ public static class DocsTests
 
     public static IEnumerable<(string, Action)> All()
     {
+        yield return ("Docs: every built-in primitive has a PauseDoc, whose `Asks` is set exactly when it MayPause, and the table positions are all different", () =>
+        {
+            var registry = new CardDatabase().Registries.Effects;
+            var wrong = new List<string>();
+            foreach (var p in registry.All)
+            {
+                if (p.PauseDoc == null) { wrong.Add($"{p.Type}: no PauseDoc"); continue; }
+                if ((p.PauseDoc.Asks != null) != p.MayPause) wrong.Add($"{p.Type}: MayPause = {p.MayPause}, but PauseDoc.Asks is {(p.PauseDoc.Asks == null ? "not set" : "set")}");
+            }
+            foreach (var group in registry.All.Where(p => p.PauseDoc != null).GroupBy(p => p.PauseDoc!.Order).Where(g => g.Count() > 1))
+                wrong.Add($"table position {group.Key} is used by {string.Join(", ", group.Select(p => p.Type))}");
+            Check.True(wrong.Count == 0, "PauseDoc is out of step with the primitives:\n  " + string.Join("\n  ", wrong));
+        });
+
+        yield return ("Docs (transitional): the rows built from the primitives' PauseDoc are PauseDocs.Rows, name for name, note for note, ask for ask", () =>
+        {
+            var built = PauseDocs.RowsFrom(new CardDatabase().Registries.Effects);
+            Check.Eq(PauseDocs.Rows.Count, built.Count);
+            for (int i = 0; i < built.Count; i++)
+            {
+                var (expected, actual) = (PauseDocs.Rows[i], built[i]);
+                Check.True(expected.CanPause == actual.CanPause && expected.Asks == actual.Asks && expected.Primitives.SequenceEqual(actual.Primitives),
+                    $"row {i + 1} differs: expected {string.Join(", ", expected.Primitives.Select(p => p.Name))} / {expected.Asks}; got {string.Join(", ", actual.Primitives.Select(p => p.Name))} / {actual.Asks}");
+            }
+        });
+
         yield return ("Docs: the pause table in effect-contract.md is the one PauseDocs generates, and every primitive is in a row that agrees with its MayPause", () =>
         {
             var registry = new CardDatabase().Registries.Effects;
