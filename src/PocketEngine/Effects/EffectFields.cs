@@ -21,21 +21,11 @@ public static class EffectFields
 
     public static readonly IReadOnlyDictionary<string, string[]> Declared = new Dictionary<string, string[]>
     {
-        ["ShuffleHandIntoDeck"] = new[] { "target" },
-        ["ShuffleDeck"] = new[] { "target" },
-        ["LookAtDeck"] = new[] { "target", "count", "take", "destination", "remainder", "filter" },
-        ["CopyAttack"] = new[] { "copyFrom", "onUnpayable", "requireCost" },
         ["PutOnBench"] = new[] { "target" },
         ["ArrangeDeckTop"] = new[] { "count", "per", "target" },
-        ["Devolve"] = new[] { "target" },
-        ["EvolveFromHand"] = new[] { "target", "skipStage" },
-        ["ReturnPokemon"] = new[] { "target", "destination" },
-        ["KnockOut"] = new[] { "target" },
-        ["MoveDamage"] = new[] { "target", "destination", "amount" },
         // Added in Milestone 3 (plan step 3.1): the primitives that produce or read results and are most often composed. Each row is what the code reads plus what real card data sets.
         ["FlipCoins"] = new[] { "coins", "mode", "onHeads", "onTails", "perHeads", "target" },
         ["VariableDamage"] = new[] { "amount", "amounts", "per", "target", "direction" },
-        ["EvolveFromDeck"] = new[] { "target", "filter" },
         // The standing effects (they produce the Pokemon they stand on, so an id can name it). `binding` is the passive-ability binding; `appliesWhen` the passive's own condition.
         ["CostModifier"] = new[] { "amount", "appliesWhen", "attackId", "binding", "costType", "duration", "energyType", "target" },
         ["RetreatCost"] = new[] { "amount", "appliesWhen", "attackId", "binding", "costType", "duration", "energyType", "target" },
