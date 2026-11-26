@@ -392,7 +392,7 @@ internal static class BuiltInPrimitives
             reads: new[] { "target", "destination", "amount" });
         yield return new EffectPrimitive
         {
-            Type = "PutOnBench", Produces = ResultKinds.Targets | ResultKinds.Count, Execute = CardEffects.PutOnBench, MayPause = true, CanResolve = PokemonEffects.PutOnBenchCanResolve,
+            Type = "PutOnBench", Reads = new[] { "target" }, Produces = ResultKinds.Targets | ResultKinds.Count, Execute = CardEffects.PutOnBench, MayPause = true, CanResolve = PokemonEffects.PutOnBenchCanResolve,
             Validate = (e, path, errors) => { if (e.Target?.Spec is not QueryTarget { Query.Entity: "card" }) errors.Add($"{path}: PutOnBench needs a canonical `target`: a `card` query (e.g. over a discard pile)"); },
         };
         yield return Plain("ArrangeDeckTop", CardEffects.ArrangeDeckTop, (e, path, errors) =>
@@ -402,11 +402,12 @@ internal static class BuiltInPrimitives
             // Whose deck: a player keyword. A Pokemon query would name no deck.
             if (e.Target != null && e.Target.Keyword is not ("self" or "allOpponent"))
                 errors.Add($"{path}: ArrangeDeckTop `target` is a player keyword: 'self' (default) or 'allOpponent' - whose deck is looked at");
-        }, mayPause: true, asks: _ => true, produces: ResultKinds.Count);
+        }, mayPause: true, asks: _ => true, produces: ResultKinds.Count,
+            reads: new[] { "count", "per", "target" });
 
         yield return new EffectPrimitive
         {
-            Type = "DamageModifier", Produces = ResultKinds.Targets,
+            Type = "DamageModifier", Reads = new[] { "amount", "appliesToBench", "appliesWhen", "attackId", "binding", "direction", "duration", "nonStackingGroup", "target" }, Produces = ResultKinds.Targets,
             CarriesAppliesWhen = e => e.Duration is not (null or Duration.Instant),
             Execute = StandingEffects.DamageModifier,
             MayPause = true,
@@ -426,7 +427,7 @@ internal static class BuiltInPrimitives
 
         yield return new EffectPrimitive
         {
-            Type = "DamagePrevention", Produces = ResultKinds.Targets,
+            Type = "DamagePrevention", Reads = new[] { "direction", "duration", "includesAbilityDamage", "target" }, Produces = ResultKinds.Targets,
             Execute = StandingEffects.DamagePrevention,
             MayPause = true,
             // "Outgoing" voids the attack's own damage and must be known before any damage is computed (Moltres).
@@ -442,7 +443,7 @@ internal static class BuiltInPrimitives
 
         yield return new EffectPrimitive
         {
-            Type = "EffectPrevention", Produces = ResultKinds.Targets,
+            Type = "EffectPrevention", Reads = new[] { "direction", "duration", "target" }, Produces = ResultKinds.Targets,
             Execute = StandingEffects.EffectPrevention,
             MayPause = true,
             PassiveChannel = e => e.Direction is null or Direction.Incoming ? ModifierChannel.EffectImmunity : null,
@@ -451,7 +452,7 @@ internal static class BuiltInPrimitives
 
         yield return new EffectPrimitive
         {
-            Type = "VariableDamage", Produces = ResultKinds.Targets,
+            Type = "VariableDamage", Reads = new[] { "amount", "amounts", "per", "target", "direction" }, Produces = ResultKinds.Targets,
             Execute = DamageEffects.VariableDamage,
             Validate = (e, path, errors) =>
             {
@@ -467,7 +468,7 @@ internal static class BuiltInPrimitives
 
         yield return new EffectPrimitive
         {
-            Type = "FlipCoins", Produces = ResultKinds.Targets | ResultKinds.Count | ResultKinds.Verdict,
+            Type = "FlipCoins", Reads = new[] { "coins", "mode", "onHeads", "onTails", "perHeads", "target" }, Produces = ResultKinds.Targets | ResultKinds.Count | ResultKinds.Verdict,
             Execute = FlowEffects.FlipCoins,
             MayPause = true,
             Validate = (e, path, errors) =>
@@ -484,7 +485,7 @@ internal static class BuiltInPrimitives
 
         yield return new EffectPrimitive
         {
-            Type = "Denial", Produces = ResultKinds.Targets,
+            Type = "Denial", Reads = new[] { "attackId", "binding", "deny", "duration", "gate", "pick", "scope", "statuses", "target" }, Produces = ResultKinds.Targets,
             Execute = StandingEffects.Denial,
             MayPause = true,
             PassiveChannel = _ => ModifierChannel.Denial,
@@ -495,7 +496,7 @@ internal static class BuiltInPrimitives
 
         var costModifier = new EffectPrimitive
         {
-            Type = "CostModifier", Produces = ResultKinds.Targets,
+            Type = "CostModifier", Reads = new[] { "amount", "appliesWhen", "attackId", "binding", "costType", "duration", "energyType", "target" }, Produces = ResultKinds.Targets,
             CarriesAppliesWhen = e => e.CostType == CostKind.Attack && e.Duration is not (null or Duration.Instant),
             Execute = StandingEffects.CostModifier,
             MayPause = true,
@@ -522,7 +523,8 @@ internal static class BuiltInPrimitives
             },
         };
         yield return costModifier;
-        yield return Plain("RetreatCost", StandingEffects.CostModifier, mayPause: true, produces: ResultKinds.Targets); // deprecated alias from an earlier card batch
+        yield return Plain("RetreatCost", StandingEffects.CostModifier, mayPause: true, produces: ResultKinds.Targets,
+            reads: new[] { "amount", "appliesWhen", "attackId", "binding", "costType", "duration", "energyType", "target" }); // deprecated alias from an earlier card batch
     }
 
     /// <summary>MoveEnergy: some Energy type must be named, `source` / `destination` must be selectors the engine knows, and `destination` is required.</summary>
