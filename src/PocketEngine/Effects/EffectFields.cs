@@ -21,18 +21,8 @@ public static class EffectFields
 
     public static readonly IReadOnlyDictionary<string, string[]> Declared = new Dictionary<string, string[]>
     {
-        ["PutOnBench"] = new[] { "target" },
-        ["ArrangeDeckTop"] = new[] { "count", "per", "target" },
         // Added in Milestone 3 (plan step 3.1): the primitives that produce or read results and are most often composed. Each row is what the code reads plus what real card data sets.
-        ["FlipCoins"] = new[] { "coins", "mode", "onHeads", "onTails", "perHeads", "target" },
-        ["VariableDamage"] = new[] { "amount", "amounts", "per", "target", "direction" },
         // The standing effects (they produce the Pokemon they stand on, so an id can name it). `binding` is the passive-ability binding; `appliesWhen` the passive's own condition.
-        ["CostModifier"] = new[] { "amount", "appliesWhen", "attackId", "binding", "costType", "duration", "energyType", "target" },
-        ["RetreatCost"] = new[] { "amount", "appliesWhen", "attackId", "binding", "costType", "duration", "energyType", "target" },
-        ["DamageModifier"] = new[] { "amount", "appliesToBench", "appliesWhen", "attackId", "binding", "direction", "duration", "nonStackingGroup", "target" },
-        ["DamagePrevention"] = new[] { "direction", "duration", "includesAbilityDamage", "target" },
-        ["EffectPrevention"] = new[] { "direction", "duration", "target" },
-        ["Denial"] = new[] { "attackId", "binding", "deny", "duration", "gate", "pick", "scope", "statuses", "target" },
     };
 
     private static readonly (string Json, PropertyInfo Property)[] Properties = typeof(EffectData).GetProperties(BindingFlags.Public | BindingFlags.Instance)
