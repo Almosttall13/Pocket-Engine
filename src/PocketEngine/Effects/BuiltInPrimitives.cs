@@ -227,9 +227,11 @@ internal static class BuiltInPrimitives
             // `destination: "hand"` returns Tools to their owner's hand (Elesa); nothing else can be "returned" by a Discard.
             if (e.Destination != null && (e.Destination.Keyword != "hand" || e.Target?.Spec is not QueryTarget { Query: { Entity: "tool", AlsoEntities.Count: 0 } }))
                 errors.Add($"{path}: Discard reads `destination` only as \"hand\" over a query whose `entity` is \"tool\" (return Pokemon Tools to their owner's hand)");
-        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
+        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count,
+            reads: new[] { "target", "filter", "destination" });
         yield return new EffectPrimitive { Type = "MoveEnergy", FilterIsPokemonChecks = true, Reads = new[] { "amount", "source", "target", "destination", "energyType", "energyTypes", "filter", "distribution", "pool", "perRecipient" }, ValidatesOwnPool = true, Produces = ResultKinds.Targets | ResultKinds.Count, SourceMayBeReference = true, Execute = EnergyEffects.MoveEnergy, MayPause = true, AsksPlayer = PauseAnalysis.MoveEnergyAsks, DependentChoices = PauseAnalysis.MoveEnergyDependentChoices, Validate = ValidateMoveEnergy, CanResolve = EnergyEffects.MoveEnergyCanResolve };
-        yield return Plain("AttachTool", CardEffects.AttachTool, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
+        yield return Plain("AttachTool", CardEffects.AttachTool, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count,
+            reads: new[] { "target" });
         yield return new EffectPrimitive
         {
             Type = "HpModifier", Produces = ResultKinds.None,
@@ -245,7 +247,7 @@ internal static class BuiltInPrimitives
         };
         yield return new EffectPrimitive
         {
-            Type = "StatusDamageModifier", Produces = ResultKinds.None,
+            Type = "StatusDamageModifier", Reads = new[] { "amount", "binding", "status" }, Produces = ResultKinds.None,
             // Read live when the Checkup deals Poison or Burn damage; there is nothing to "run" (Nihilego's More Poison).
             Execute = (_, e) => throw new InvalidOperationException("StatusDamageModifier is passive-only and is never executed"),
             PassiveOnly = true,
@@ -259,7 +261,7 @@ internal static class BuiltInPrimitives
         };
         yield return new EffectPrimitive
         {
-            Type = "WeaknessMultiplier", Produces = ResultKinds.None,
+            Type = "WeaknessMultiplier", Reads = new[] { "amount", "binding" }, Produces = ResultKinds.None,
             // Read live when an attack is declared and its Weakness is applied; there is nothing to "run" (Bounded Field). A Stadium effect: its `condition` is about the ATTACKER.
             Execute = (_, e) => throw new InvalidOperationException("WeaknessMultiplier is passive-only and is never executed"),
             PassiveOnly = true,
@@ -272,7 +274,7 @@ internal static class BuiltInPrimitives
         };
         yield return new EffectPrimitive
         {
-            Type = "Reaction", Produces = ResultKinds.Targets, IsReaction = true,
+            Type = "Reaction", Reads = new[] { "binding", "duration", "on", "target", "then" }, Produces = ResultKinds.Targets, IsReaction = true,
             Execute = StandingEffects.Reaction,
             MayPause = true,
             OwnsCondition = true,
@@ -295,10 +297,14 @@ internal static class BuiltInPrimitives
                 if (e.Binding is { } _b && !Enum.IsDefined(_b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}'");
             },
         };
-        yield return Plain("ReduceDamage", InterceptEffects.ReduceDamage, InterceptEffects.ValidateReduceDamage, produces: ResultKinds.None, answersEvents: InterceptEffects.ReduceDamageEvents);
-        yield return Plain("SurviveKnockout", InterceptEffects.SurviveKnockout, InterceptEffects.ValidateSurviveKnockout, produces: ResultKinds.None, answersEvents: InterceptEffects.SurviveKnockoutEvents);
-        yield return Plain("KnockoutDestination", InterceptEffects.KnockoutDestination, InterceptEffects.ValidateKnockoutDestination, produces: ResultKinds.None, answersEvents: InterceptEffects.KnockoutDestinationEvents);
-        yield return Plain("KnockoutPoints", InterceptEffects.KnockoutPoints, InterceptEffects.ValidateKnockoutPoints, produces: ResultKinds.None, answersEvents: InterceptEffects.KnockoutPointsEvents);
+        yield return Plain("ReduceDamage", InterceptEffects.ReduceDamage, InterceptEffects.ValidateReduceDamage, produces: ResultKinds.None, answersEvents: InterceptEffects.ReduceDamageEvents,
+            reads: new[] { "amount" });
+        yield return Plain("SurviveKnockout", InterceptEffects.SurviveKnockout, InterceptEffects.ValidateSurviveKnockout, produces: ResultKinds.None, answersEvents: InterceptEffects.SurviveKnockoutEvents,
+            reads: new[] { "amount" });
+        yield return Plain("KnockoutDestination", InterceptEffects.KnockoutDestination, InterceptEffects.ValidateKnockoutDestination, produces: ResultKinds.None, answersEvents: InterceptEffects.KnockoutDestinationEvents,
+            reads: new[] { "destination" });
+        yield return Plain("KnockoutPoints", InterceptEffects.KnockoutPoints, InterceptEffects.ValidateKnockoutPoints, produces: ResultKinds.None, answersEvents: InterceptEffects.KnockoutPointsEvents,
+            reads: new[] { "amount" });
         yield return Plain("Switch", FlowEffects.Switch, (e, path, errors) =>
         {
             // `target` names whose Active is switched out; the replacement comes from THAT player's Bench. A `destination` query that reads the other player's Bench loaded fine and ended in an
@@ -309,10 +315,11 @@ internal static class BuiltInPrimitives
                 if (replacement.Query.Owner != side)
                     errors.Add($"{path}.destination: the replacement comes from the Bench of the player whose Active is switched ({side}), but this query reads the {replacement.Query.Owner}'s Bench: set its `owner` to \"{side}\"");
             }
-        }, mayPause: true, asks: _ => true, produces: ResultKinds.Targets);
+        }, mayPause: true, asks: _ => true, produces: ResultKinds.Targets,
+            reads: new[] { "target", "destination", "chooser" });
         // A reveal is settled before any damage is dealt: Honey Rush shows its Sweet Honey first, even when its damage then knocks the Defending Pokemon out.
-        yield return new() { Type = "RevealHand", Execute = InformationEffects.RevealHand, Produces = ResultKinds.None, PhaseOf = _ => AttackPhase.PreDamage, Validate = (e, path, errors) => errors.AddRange(FilterVocabulary.Problems(e.Filter, path)) };
-        yield return new() { Type = "RevealDeck", Execute = InformationEffects.RevealDeck, Produces = ResultKinds.None, PhaseOf = _ => AttackPhase.PreDamage, Validate = (e, path, errors) =>
+        yield return new() { Type = "RevealHand", Reads = new[] { "target", "filter", "public" }, Execute = InformationEffects.RevealHand, Produces = ResultKinds.None, PhaseOf = _ => AttackPhase.PreDamage, Validate = (e, path, errors) => errors.AddRange(FilterVocabulary.Problems(e.Filter, path)) };
+        yield return new() { Type = "RevealDeck", Reads = new[] { "target", "filter", "public" }, Execute = InformationEffects.RevealDeck, Produces = ResultKinds.None, PhaseOf = _ => AttackPhase.PreDamage, Validate = (e, path, errors) =>
         {
             errors.AddRange(FilterVocabulary.Problems(e.Filter, path));
             if (e.Public != true) errors.Add($"{path}: RevealDeck is always shown to both players: write \"public\": true");

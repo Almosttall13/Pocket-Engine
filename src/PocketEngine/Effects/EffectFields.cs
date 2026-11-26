@@ -21,10 +21,6 @@ public static class EffectFields
 
     public static readonly IReadOnlyDictionary<string, string[]> Declared = new Dictionary<string, string[]>
     {
-        ["ReduceDamage"] = new[] { "amount" },
-        ["SurviveKnockout"] = new[] { "amount" },
-        ["KnockoutPoints"] = new[] { "amount" },
-        ["KnockoutDestination"] = new[] { "destination" },
         ["ShuffleHandIntoDeck"] = new[] { "target" },
         ["ShuffleDeck"] = new[] { "target" },
         ["LookAtDeck"] = new[] { "target", "count", "take", "destination", "remainder", "filter" },
@@ -32,20 +28,13 @@ public static class EffectFields
         ["PutOnBench"] = new[] { "target" },
         ["ArrangeDeckTop"] = new[] { "count", "per", "target" },
         ["Devolve"] = new[] { "target" },
-        ["RevealHand"] = new[] { "target", "filter", "public" },
-        ["RevealDeck"] = new[] { "target", "filter", "public" },
         ["EvolveFromHand"] = new[] { "target", "skipStage" },
         ["ReturnPokemon"] = new[] { "target", "destination" },
         ["KnockOut"] = new[] { "target" },
-        ["StatusDamageModifier"] = new[] { "amount", "binding", "status" },
-        ["WeaknessMultiplier"] = new[] { "amount", "binding" },
         ["MoveDamage"] = new[] { "target", "destination", "amount" },
-        ["AttachTool"] = new[] { "target" },
         // Added in Milestone 3 (plan step 3.1): the primitives that produce or read results and are most often composed. Each row is what the code reads plus what real card data sets.
         ["FlipCoins"] = new[] { "coins", "mode", "onHeads", "onTails", "perHeads", "target" },
-        ["Switch"] = new[] { "target", "destination", "chooser" },
         ["VariableDamage"] = new[] { "amount", "amounts", "per", "target", "direction" },
-        ["Discard"] = new[] { "target", "filter", "destination" },
         ["EvolveFromDeck"] = new[] { "target", "filter" },
         // The standing effects (they produce the Pokemon they stand on, so an id can name it). `binding` is the passive-ability binding; `appliesWhen` the passive's own condition.
         ["CostModifier"] = new[] { "amount", "appliesWhen", "attackId", "binding", "costType", "duration", "energyType", "target" },
@@ -54,7 +43,6 @@ public static class EffectFields
         ["DamagePrevention"] = new[] { "direction", "duration", "includesAbilityDamage", "target" },
         ["EffectPrevention"] = new[] { "direction", "duration", "target" },
         ["Denial"] = new[] { "attackId", "binding", "deny", "duration", "gate", "pick", "scope", "statuses", "target" },
-        ["Reaction"] = new[] { "binding", "duration", "on", "target", "then" },
     };
 
     private static readonly (string Json, PropertyInfo Property)[] Properties = typeof(EffectData).GetProperties(BindingFlags.Public | BindingFlags.Instance)
