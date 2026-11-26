@@ -94,7 +94,8 @@ internal static class BuiltInPrimitives
             // The card taken is one random card; there is nothing to aim, count or place. `filter` says which cards may be taken.
             errors.AddRange(FilterVocabulary.Problems(e.Filter, path));
             if (e.Count is { } n && n != 1) errors.Add($"{path}: TakeRandomFromOpponentDiscard takes exactly one card; leave out `count`");
-        }, produces: ResultKinds.Count, canResolve: CardEffects.TakeRandomFromOpponentDiscardCanResolve);
+        }, produces: ResultKinds.Count, canResolve: CardEffects.TakeRandomFromOpponentDiscardCanResolve,
+            reads: new[] { "count", "filter" });
         yield return new EffectPrimitive
         {
             Type = "AttachEnergy", FilterIsPokemonChecks = true, Reads = new[] { "amount", "target", "energyType", "source", "filter", "distribution", "pool", "differentTypes", "perRecipient" }, Produces = ResultKinds.Targets | ResultKinds.Count, Execute = EnergyEffects.AttachEnergy,
@@ -154,12 +155,13 @@ internal static class BuiltInPrimitives
         };
         yield return Plain("ChangeEnergyType", EnergyEffects.ChangeEnergyType, mayPause: true, asks: e => PauseAnalysis.Chooses(e.Target, "activeOpponent"), produces: ResultKinds.Targets | ResultKinds.Count,
             reads: new[] { "target" });
-        yield return Plain("ForceNextCoin", FlowEffects.ForceNextCoin, produces: ResultKinds.None);
-        yield return new EffectPrimitive { Type = "ReturnTrainerToHand", Execute = (ctx, _) => { ctx.Outcome.TrainerToHand = true; return EffectResult.None; }, Produces = ResultKinds.None };
+        yield return Plain("ForceNextCoin", FlowEffects.ForceNextCoin, produces: ResultKinds.None,
+            reads: Array.Empty<string>());
+        yield return new EffectPrimitive { Type = "ReturnTrainerToHand", Reads = Array.Empty<string>(), Execute = (ctx, _) => { ctx.Outcome.TrainerToHand = true; return EffectResult.None; }, Produces = ResultKinds.None };
         // "Your turn ends." (Kiawe). A marker: it does nothing where it stands, and the Trainer's follow-up ends the turn once the card is in the discard pile.
         yield return new EffectPrimitive
         {
-            Type = "EndTurn", Execute = (_, _) => EffectResult.None, Produces = ResultKinds.None, EndsTurn = true,
+            Type = "EndTurn", Reads = Array.Empty<string>(), Execute = (_, _) => EffectResult.None, Produces = ResultKinds.None, EndsTurn = true,
             Validate = (e, path, errors) =>
             {
                 if (e.Condition != null) errors.Add($"{path}: EndTurn must be unconditional");
@@ -179,15 +181,17 @@ internal static class BuiltInPrimitives
                 if (e.Binding is { } b && !Enum.IsDefined(b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}'");
             },
         };
-        yield return new EffectPrimitive { Type = "RerollNextEnergy", Execute = EnergyEffects.RerollNextEnergy, CanResolve = EnergyEffects.RerollNextEnergyCanResolve, Produces = ResultKinds.None };
-        yield return Plain("ChangeNextEnergy", EnergyEffects.ChangeNextEnergy, produces: ResultKinds.None);
+        yield return new EffectPrimitive { Type = "RerollNextEnergy", Reads = Array.Empty<string>(), Execute = EnergyEffects.RerollNextEnergy, CanResolve = EnergyEffects.RerollNextEnergyCanResolve, Produces = ResultKinds.None };
+        yield return Plain("ChangeNextEnergy", EnergyEffects.ChangeNextEnergy, produces: ResultKinds.None,
+            reads: new[] { "target", "energyTypes" });
         yield return Plain("CopySupporter", CardEffects.CopySupporter, (e, path, errors) =>
         {
             if (e.Source is not ("opponentDeck" or "opponentHand")) errors.Add($"{path}: CopySupporter needs `source`: 'opponentDeck' (Penny) or 'opponentHand' (Smeargle)");
-        }, produces: ResultKinds.None, copies: CopyKind.Supporter);
+        }, produces: ResultKinds.None, copies: CopyKind.Supporter,
+            reads: new[] { "source" });
         yield return new EffectPrimitive
         {
-            Type = "Choose", Produces = ResultKinds.None, Execute = FlowEffects.Choose, MayPause = true, ChoosesOption = true,
+            Type = "Choose", Reads = new[] { "options" }, Produces = ResultKinds.None, Execute = FlowEffects.Choose, MayPause = true, ChoosesOption = true,
             // It asks only when two or more options are on offer, which depends on the board; it is a question the engine can raise in an Item or Supporter, never inside a branch (the loader checks).
             AsksPlayer = e => (e.Options?.Count ?? 0) > 1,
             Validate = (e, path, errors) =>
@@ -208,12 +212,14 @@ internal static class BuiltInPrimitives
         yield return Plain("ShuffleIntoDeck", CardEffects.ShuffleIntoDeck, (e, path, errors) =>
         {
             if (e.Target?.Spec == null) errors.Add($"{path}: ShuffleIntoDeck needs a canonical `target` ({{\"query\": ..., \"selection\": ...}}) selecting cards in a hand or discard pile, as Discard does");
-        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
+        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count,
+            reads: new[] { "target", "public" });
         yield return Plain("SwapWithDeck", CardEffects.SwapWithDeck, (e, path, errors) =>
         {
             if (e.Target?.Spec == null) errors.Add($"{path}: SwapWithDeck needs a canonical `target` ({{\"query\": ..., \"selection\": ...}}) choosing the card in your hand to send, as ShuffleIntoDeck does");
             errors.AddRange(FilterVocabulary.Problems(e.Filter, path));
-        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
+        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count,
+            reads: new[] { "filter", "target" });
         yield return Plain("Discard", CardEffects.Discard, (e, path, errors) =>
         {
             // The runtime reads the canonical form only: a bare keyword or a reference would throw when the card is played.
