@@ -12,8 +12,8 @@ internal static class BuiltInPrimitives
 {
     private static EffectPrimitive Plain(string type, Func<ResolutionContext, EffectData, EffectResult> execute,
         Action<EffectData, string, List<string>>? validate = null, bool mayPause = false, Func<EffectData, bool>? asks = null, ResultKinds? produces = null,
-        string[]? answersEvents = null, CopyKind copies = CopyKind.None, Func<EffectData, string?>? dependentChoices = null, Func<ResolutionContext, EffectData, bool>? canResolve = null) =>
-        new() { CanResolve = canResolve, Type = type, Execute = execute, Validate = validate, MayPause = mayPause, AsksPlayer = asks, Produces = produces, AnswersEvents = answersEvents, Copies = copies, DependentChoices = dependentChoices };
+        string[]? answersEvents = null, CopyKind copies = CopyKind.None, Func<EffectData, string?>? dependentChoices = null, Func<ResolutionContext, EffectData, bool>? canResolve = null, string[]? reads = null) =>
+        new() { Reads = reads, CanResolve = canResolve, Type = type, Execute = execute, Validate = validate, MayPause = mayPause, AsksPlayer = asks, Produces = produces, AnswersEvents = answersEvents, Copies = copies, DependentChoices = dependentChoices };
 
     /// <summary>
     /// A deck search moves the cards it finds to `destination` ("hand" or "bench"); a destination it does not know would take the card out of the deck and put it
@@ -90,7 +90,7 @@ internal static class BuiltInPrimitives
         }, produces: ResultKinds.Count, canResolve: CardEffects.TakeRandomFromOpponentDiscardCanResolve);
         yield return new EffectPrimitive
         {
-            Type = "AttachEnergy", FilterIsPokemonChecks = true, Produces = ResultKinds.Targets | ResultKinds.Count, Execute = EnergyEffects.AttachEnergy,
+            Type = "AttachEnergy", FilterIsPokemonChecks = true, Reads = new[] { "amount", "target", "energyType", "source", "filter", "distribution", "pool", "differentTypes", "perRecipient" }, Produces = ResultKinds.Targets | ResultKinds.Count, Execute = EnergyEffects.AttachEnergy,
             Validate = (e, path, errors) =>
             {
                 // Without an `energyType` there is nothing to attach (the runtime quietly does nothing). A type, or a keyword: "any" lets whoever plays the card name the type.
@@ -113,7 +113,8 @@ internal static class BuiltInPrimitives
         {
             // Left out, the runtime does not discard "nothing": it selects ALL the Energy attached. A card that discards some Energy says which kind (`"any"` / `"all"` when it truly means any).
             if (EffectToolkit.NamesNoEnergy(e)) errors.Add($"{path}: EnergyDiscard needs an `energyType` (a type such as \"fire\", or \"any\" / \"all\" / \"random\") or a list of `energyTypes`");
-        }, mayPause: true, asks: PauseAnalysis.EnergyDiscardAsks, produces: ResultKinds.Targets | ResultKinds.Count, dependentChoices: PauseAnalysis.EnergyDiscardDependentChoices);
+        }, mayPause: true, asks: PauseAnalysis.EnergyDiscardAsks, produces: ResultKinds.Targets | ResultKinds.Count, dependentChoices: PauseAnalysis.EnergyDiscardDependentChoices,
+            reads: new[] { "target", "energyType", "amount" });
         yield return new EffectPrimitive
         {
             Type = "CoinModifier", Produces = ResultKinds.None,
@@ -212,7 +213,7 @@ internal static class BuiltInPrimitives
             if (e.Destination != null && (e.Destination.Keyword != "hand" || e.Target?.Spec is not QueryTarget { Query: { Entity: "tool", AlsoEntities.Count: 0 } }))
                 errors.Add($"{path}: Discard reads `destination` only as \"hand\" over a query whose `entity` is \"tool\" (return Pokemon Tools to their owner's hand)");
         }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
-        yield return new EffectPrimitive { Type = "MoveEnergy", FilterIsPokemonChecks = true, ValidatesOwnPool = true, Produces = ResultKinds.Targets | ResultKinds.Count, SourceMayBeReference = true, Execute = EnergyEffects.MoveEnergy, MayPause = true, AsksPlayer = PauseAnalysis.MoveEnergyAsks, DependentChoices = PauseAnalysis.MoveEnergyDependentChoices, Validate = ValidateMoveEnergy, CanResolve = EnergyEffects.MoveEnergyCanResolve };
+        yield return new EffectPrimitive { Type = "MoveEnergy", FilterIsPokemonChecks = true, Reads = new[] { "amount", "source", "target", "destination", "energyType", "energyTypes", "filter", "distribution", "pool", "perRecipient" }, ValidatesOwnPool = true, Produces = ResultKinds.Targets | ResultKinds.Count, SourceMayBeReference = true, Execute = EnergyEffects.MoveEnergy, MayPause = true, AsksPlayer = PauseAnalysis.MoveEnergyAsks, DependentChoices = PauseAnalysis.MoveEnergyDependentChoices, Validate = ValidateMoveEnergy, CanResolve = EnergyEffects.MoveEnergyCanResolve };
         yield return Plain("AttachTool", CardEffects.AttachTool, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
         yield return new EffectPrimitive
         {

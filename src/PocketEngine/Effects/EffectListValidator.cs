@@ -272,8 +272,8 @@ public static class EffectListValidator
             }
             else
             {
-                var unread = EffectFields.Unread(e);
-                if (unread.Count > 0) errors.Add($"{path}: {e.Type} does not read {string.Join(", ", unread.Select(f => $"`{f}`"))} (it takes {EffectFields.TakenBy(e.Type)}); the field would be ignored");
+                var unread = EffectFields.Unread(reg.Effects, e);
+                if (unread.Count > 0) errors.Add($"{path}: {e.Type} does not read {string.Join(", ", unread.Select(f => $"`{f}`"))} (it takes {EffectFields.TakenBy(reg.Effects, e.Type)}); the field would be ignored");
                 if (e.NonStackingGroup != null && (!passive || string.IsNullOrWhiteSpace(e.NonStackingGroup) || e.Amount?.Number == null))
                     errors.Add($"{path}: nonStackingGroup needs a nonempty name and a numeric amount on a passive DamageModifier");
                 if (e.AppliesToBench != null && (passive || e.Duration == Duration.Instant || e.Direction == Direction.Incoming))

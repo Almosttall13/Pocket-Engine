@@ -28,7 +28,8 @@ public static class FrozenTablesTests
     {
         yield return ("Frozen: the generated field table is the frozen copy (frozen/field-table.md), byte for byte", () =>
         {
-            var generated = EffectFields.Markdown(new CardDatabase().Registries.Effects.Types);
+            var effects = new CardDatabase().Registries.Effects;
+            var generated = EffectFields.Markdown(effects, effects.Types);
             var frozen = Frozen("field-table.md");
             Check.True(generated == frozen, "the field table differs from the frozen copy at " + FirstDifference(frozen, generated));
         });
@@ -43,7 +44,7 @@ public static class FrozenTablesTests
         yield return ("Frozen: the primitives with no field row (\"not audited yet\") are exactly the five passive-only ones, so one leaving or joining that set is a visible change", () =>
         {
             var registry = new CardDatabase().Registries.Effects;
-            var unaudited = registry.All.Where(p => !EffectFields.Declared.ContainsKey(p.Type)).Select(p => p.Type).OrderBy(t => t, StringComparer.Ordinal).ToList();
+            var unaudited = registry.All.Where(p => EffectFields.RowFor(registry, p.Type) == null).Select(p => p.Type).OrderBy(t => t, StringComparer.Ordinal).ToList();
             var expected = new[] { "CoinModifier", "CoinReroll", "EnergyMultiplier", "HpModifier", "PreviousEvolutionAttacks" };
             Check.True(unaudited.SequenceEqual(expected), "unaudited primitives are now: " + string.Join(", ", unaudited) + " (expected " + string.Join(", ", expected) + ")");
         });
