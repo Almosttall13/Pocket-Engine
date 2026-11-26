@@ -55,12 +55,14 @@ internal static class BuiltInPrimitives
         yield return Plain("Damage", DamageEffects.Damage, (e, path, errors) =>
         {
             if (e.Amount?.Number == null) errors.Add($"{path}: Damage needs a numeric `amount`");
-        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
+        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count,
+            reads: new[] { "amount", "target", "chance" });
         yield return Plain("Heal", DamageEffects.Heal, (e, path, errors) =>
         {
             // Without an amount a Heal loads and heals nothing (the runtime reads it as 0), which is never what a card means. (`amount: 0` is how a selection-only step is written.)
             if (e.Amount == null || (e.Amount.Number == null && !e.Amount.IsComputed)) errors.Add($"{path}: Heal needs an `amount`: a number, a reference to an earlier result ({{\"ref\": id, \"of\": \"count\"}}), a measure or an arithmetic expression");
-        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count); // Count: the damage actually healed (0 when there was none to heal)
+        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count,
+            reads: new[] { "amount", "target", "filter", "chance" }); // Count: the damage actually healed (0 when there was none to heal)
         yield return Plain("ApplyStatus", DamageEffects.ApplyStatus, (e, path, errors) =>
         {
             if (e.Pick is not (null or "random")) errors.Add($"{path}: ApplyStatus `pick` can only be \"random\" (got '{e.Pick}')");
@@ -68,20 +70,25 @@ internal static class BuiltInPrimitives
             else if (e.Status is null) errors.Add($"{path}: ApplyStatus needs a `status` (or `pick: \"random\"` with an optional list of `statuses`)");
             if (e.Pick != "random" && e.Statuses != null) errors.Add($"{path}: `statuses` only applies with `pick: \"random\"`");
             if (e.RecoveryCoins != null && (e.Status != StatusCondition.Asleep || e.RecoveryCoins is < 2 or > 10)) errors.Add($"{path}: `recoveryCoins` (2 to 10) only goes with `status: \"asleep\"`; one coin is the default");
-        }, mayPause: true, produces: ResultKinds.Targets);
+        }, mayPause: true, produces: ResultKinds.Targets,
+            reads: new[] { "target", "status", "statuses", "pick", "recoveryCoins", "chance" });
         yield return Plain("RemoveStatus", DamageEffects.RemoveStatus, (e, path, errors) =>
         {
             if (e.Pick is not (null or "random")) errors.Add($"{path}: RemoveStatus `pick` can only be \"random\" (got '{e.Pick}')");
             else if (e.Pick == "random" && e.Status != null) errors.Add($"{path}: `pick: \"random\"` removes one of the conditions the Pokemon has; leave `status` out (it names the one condition to remove)");
-        }, mayPause: true, produces: ResultKinds.Targets);
+        }, mayPause: true, produces: ResultKinds.Targets,
+            reads: new[] { "target", "status", "pick" });
         yield return Plain("Draw", CardEffects.Draw, (e, path, errors) =>
         {
             // Without either, a Draw loads and draws nothing (the runtime reads the missing amount as 0).
             if (e.Amount == null && e.Per == null) errors.Add($"{path}: Draw needs an `amount` (a number, a reference or an arithmetic expression) or a `per` to scale");
             else if (e.Amount?.Keyword != null) errors.Add($"{path}: Draw's `amount` is a number, not the word '{e.Amount.Keyword}'");
-        }, produces: ResultKinds.Count);
-        yield return Plain("Search", CardEffects.Search, ValidateSearch, mayPause: true, asks: _ => true, produces: ResultKinds.Count);
-        yield return Plain("SearchRandom", CardEffects.SearchRandom, ValidateSearch, produces: ResultKinds.Count);
+        }, produces: ResultKinds.Count,
+            reads: new[] { "amount", "per", "target" });
+        yield return Plain("Search", CardEffects.Search, ValidateSearch, mayPause: true, asks: _ => true, produces: ResultKinds.Count,
+            reads: new[] { "count", "destination", "filter", "source", "target" });
+        yield return Plain("SearchRandom", CardEffects.SearchRandom, ValidateSearch, produces: ResultKinds.Count,
+            reads: new[] { "count", "destination", "filter", "source", "target" });
         yield return Plain("TakeRandomFromOpponentDiscard", CardEffects.TakeRandomFromOpponentDiscard, (e, path, errors) =>
         {
             // The card taken is one random card; there is nothing to aim, count or place. `filter` says which cards may be taken.
@@ -132,10 +139,11 @@ internal static class BuiltInPrimitives
             if (string.IsNullOrWhiteSpace(e.AttackId)) errors.Add($"{path}: ExtraRandomPick needs `attackId`, the attack whose random pick it adds to");
             if (e.Amount?.Number is not { } n || n < 1 || n != Math.Floor(n)) errors.Add($"{path}: ExtraRandomPick needs `amount`, a whole number of extra picks (1 or more)");
             if (e.Duration != null && e.Duration != Duration.ThisTurn) errors.Add($"{path}: ExtraRandomPick lasts this turn; `duration` can only be \"thisTurn\"");
-        }, produces: ResultKinds.None);
+        }, produces: ResultKinds.None,
+            reads: new[] { "amount", "attackId", "duration" });
         yield return new EffectPrimitive
         {
-            Type = "CreateCard", Execute = CardEffects.CreateCard, CanResolve = CardEffects.CreateCardCanResolve, Produces = ResultKinds.Count,
+            Type = "CreateCard", Reads = new[] { "card", "tag", "destination", "target" }, Execute = CardEffects.CreateCard, CanResolve = CardEffects.CreateCardCanResolve, Produces = ResultKinds.Count,
             Validate = (e, path, errors) =>
             {
                 if (string.IsNullOrWhiteSpace(e.Card)) errors.Add($"{path}: CreateCard needs `card`, the name of the card to make");
@@ -144,7 +152,8 @@ internal static class BuiltInPrimitives
                 if (EffectTargets.SideOf(e.Target, "self") != "self") errors.Add($"{path}: CreateCard makes the card for the player who plays it; `target` can only be \"self\"");
             },
         };
-        yield return Plain("ChangeEnergyType", EnergyEffects.ChangeEnergyType, mayPause: true, asks: e => PauseAnalysis.Chooses(e.Target, "activeOpponent"), produces: ResultKinds.Targets | ResultKinds.Count);
+        yield return Plain("ChangeEnergyType", EnergyEffects.ChangeEnergyType, mayPause: true, asks: e => PauseAnalysis.Chooses(e.Target, "activeOpponent"), produces: ResultKinds.Targets | ResultKinds.Count,
+            reads: new[] { "target" });
         yield return Plain("ForceNextCoin", FlowEffects.ForceNextCoin, produces: ResultKinds.None);
         yield return new EffectPrimitive { Type = "ReturnTrainerToHand", Execute = (ctx, _) => { ctx.Outcome.TrainerToHand = true; return EffectResult.None; }, Produces = ResultKinds.None };
         // "Your turn ends." (Kiawe). A marker: it does nothing where it stands, and the Trainer's follow-up ends the turn once the card is in the discard pile.
