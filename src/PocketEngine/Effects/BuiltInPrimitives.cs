@@ -324,17 +324,22 @@ internal static class BuiltInPrimitives
             errors.AddRange(FilterVocabulary.Problems(e.Filter, path));
             if (e.Public != true) errors.Add($"{path}: RevealDeck is always shown to both players: write \"public\": true");
         } };
-        yield return Plain("LookAtDeck", InformationEffects.LookAtDeck, ValidateLookAtDeck, mayPause: true, asks: e => e.Take != null, produces: ResultKinds.None);
-        yield return Plain("ShuffleHandIntoDeck", InformationEffects.ShuffleHandIntoDeck, produces: ResultKinds.Count);
-        yield return Plain("ShuffleDeck", InformationEffects.ShuffleDeck, produces: ResultKinds.Count);
-        yield return Plain("KnockOut", PokemonEffects.KnockOut, mayPause: true, produces: ResultKinds.Targets);
+        yield return Plain("LookAtDeck", InformationEffects.LookAtDeck, ValidateLookAtDeck, mayPause: true, asks: e => e.Take != null, produces: ResultKinds.None,
+            reads: new[] { "target", "count", "take", "destination", "remainder", "filter" });
+        yield return Plain("ShuffleHandIntoDeck", InformationEffects.ShuffleHandIntoDeck, produces: ResultKinds.Count,
+            reads: new[] { "target" });
+        yield return Plain("ShuffleDeck", InformationEffects.ShuffleDeck, produces: ResultKinds.Count,
+            reads: new[] { "target" });
+        yield return Plain("KnockOut", PokemonEffects.KnockOut, mayPause: true, produces: ResultKinds.Targets,
+            reads: new[] { "target" });
         yield return Plain("ReturnPokemon", PokemonEffects.ReturnPokemon, (e, path, errors) =>
         {
             if (e.Destination is not { IsRef: false, Spec: null, Keyword: "hand" or "deck" }) errors.Add($"{path}: ReturnPokemon needs `destination` 'hand' or 'deck'");
-        }, mayPause: true, produces: ResultKinds.Targets, canResolve: PokemonEffects.ReturnPokemonCanResolve);
+        }, mayPause: true, produces: ResultKinds.Targets, canResolve: PokemonEffects.ReturnPokemonCanResolve,
+            reads: new[] { "target", "destination" });
         yield return new EffectPrimitive
         {
-            Type = "EvolveFromDeck", Produces = ResultKinds.Targets | ResultKinds.Count, Execute = PokemonEffects.EvolveFromDeck, MayPause = true,
+            Type = "EvolveFromDeck", Reads = new[] { "target", "filter" }, Produces = ResultKinds.Targets | ResultKinds.Count, Execute = PokemonEffects.EvolveFromDeck, MayPause = true,
             AsksPlayer = e => PauseAnalysis.Chooses(e.Target), CanResolve = PokemonEffects.EvolveFromDeckCanResolve,
             Validate = (e, path, errors) =>
             {
@@ -344,7 +349,7 @@ internal static class BuiltInPrimitives
         };
         yield return new EffectPrimitive
         {
-            Type = "EvolveFromHand", Produces = ResultKinds.Targets | ResultKinds.Count, Execute = PokemonEffects.EvolveFromHand, MayPause = true,
+            Type = "EvolveFromHand", Reads = new[] { "target", "skipStage" }, Produces = ResultKinds.Targets | ResultKinds.Count, Execute = PokemonEffects.EvolveFromHand, MayPause = true,
             AsksPlayer = e => PauseAnalysis.Chooses(e.Target), CanResolve = PokemonEffects.EvolveFromHandCanResolve,
             Validate = (e, path, errors) =>
             {
@@ -352,10 +357,11 @@ internal static class BuiltInPrimitives
                 if (e.Filter != null) errors.Add($"{path}: EvolveFromHand has no `filter`: put the conditions on the Pokemon in the `target` query (the `evolutionInHand` check)");
             },
         };
-        yield return Plain("Devolve", PokemonEffects.Devolve, mayPause: true, produces: ResultKinds.Targets);
+        yield return Plain("Devolve", PokemonEffects.Devolve, mayPause: true, produces: ResultKinds.Targets,
+            reads: new[] { "target" });
         yield return new EffectPrimitive
         {
-            Type = "CopyAttack", Produces = ResultKinds.None, Execute = AttackEffects.CopyAttack, MayPause = true, Copies = CopyKind.Attack,
+            Type = "CopyAttack", Reads = new[] { "copyFrom", "onUnpayable", "requireCost" }, Produces = ResultKinds.None, Execute = AttackEffects.CopyAttack, MayPause = true, Copies = CopyKind.Attack,
             // Choosing among the attacks on offer is a decision; only "opponentHandAndDeck" picks at random and asks nobody.
             AsksPlayer = e => e.CopyFrom != CopySource.OpponentHandAndDeck,
             // Which attack is used decides everything about the attack (its damage included), so it is settled before any damage is computed.
@@ -382,7 +388,8 @@ internal static class BuiltInPrimitives
             if (e.Amount != null && e.Amount.Number is not > 0) errors.Add($"{path}: MoveDamage `amount` is a positive number (how much of the damage moves); leave it out to move all of it");
             // Chosen whether written as a canonical object or as a keyword such as "chooseOwn".
             if (PauseAnalysis.Chooses(e.Destination)) errors.Add($"{path}.destination: the Pokemon that receives the damage is fixed ('self' or a ref), not chosen - a second choice in one effect cannot be resumed");
-        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count);
+        }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count,
+            reads: new[] { "target", "destination", "amount" });
         yield return new EffectPrimitive
         {
             Type = "PutOnBench", Produces = ResultKinds.Targets | ResultKinds.Count, Execute = CardEffects.PutOnBench, MayPause = true, CanResolve = PokemonEffects.PutOnBenchCanResolve,
