@@ -41,6 +41,13 @@ public static class FrozenTablesTests
             Check.True(generated == frozen, "the pause table differs from the frozen copy at " + FirstDifference(frozen, generated));
         });
 
+        yield return ("Frozen: the pause table generated from the primitives' own PauseDoc is the frozen copy (frozen/pause-table.md), byte for byte", () =>
+        {
+            var generated = PauseDocs.Markdown(new CardDatabase().Registries.Effects) + "\n";
+            var frozen = Frozen("pause-table.md");
+            Check.True(generated == frozen, "the pause table built from the descriptors differs from the frozen copy at " + FirstDifference(frozen, generated));
+        });
+
         yield return ("Frozen: the primitives with no field row (\"not audited yet\") are exactly the five passive-only ones, so one leaving or joining that set is a visible change", () =>
         {
             var registry = new CardDatabase().Registries.Effects;

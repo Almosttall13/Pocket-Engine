@@ -183,7 +183,17 @@ public sealed class EffectPrimitive
     /// means the primitive reads no field at all. <see cref="EffectRegistry.Replace"/> takes the replacement's `Reads` as it stands: a replacement that leaves it out is unaudited.
     /// </summary>
     public string[]? Reads { get; init; }
+
+    /// <summary>
+    /// Where and how this primitive appears in the pause table of docs/engine/effect-contract.md (generated; see <see cref="PauseDocs"/>): its position in the table, what it asks a player when it
+    /// pauses, and an optional note printed after its name. Primitives with the same `Asks` that are next to each other share a row; a primitive that never pauses has no `Asks` and goes in the
+    /// "never pauses" row. `Asks` is set exactly when <see cref="MayPause"/> is (DocsTests). A primitive registered from outside the engine may leave this null: it is then not part of the page.
+    /// </summary>
+    public PauseDocEntry? PauseDoc { get; init; }
 }
+
+/// <summary>A primitive's entry in the generated pause table: its place (<paramref name="Order"/>, ascending across the whole table), what it asks (null: never pauses) and a note shown after its name.</summary>
+public sealed record PauseDocEntry(int Order, string? Asks = null, string? Note = null);
 
 /// <summary>
 /// The one table of effect primitives. Populated with the built-ins on first use; anything can add more via <see cref="Register"/>.

@@ -36,11 +36,35 @@ internal static class PauseDocs
         new(new (string, string?)[] { ("Draw", null), ("ReturnTrainerToHand", null), ("KnockoutDestination", null), ("SearchRandom", null), ("TakeRandomFromOpponentDiscard", null), ("RevealDeck", null), ("VariableDamage", null), ("HpModifier", null), ("StatusDamageModifier", null), ("WeaknessMultiplier", null), ("EnergyMultiplier", null), ("CopySupporter", null), ("ForceNextCoin", null), ("EndTurn", null), ("CoinReroll", null), ("CoinModifier", null), ("ExtraRandomPick", null), ("CreateCard", null), ("RerollNextEnergy", null), ("ChangeNextEnergy", null), ("PreviousEvolutionAttacks", null), ("RevealHand", null), ("ShuffleHandIntoDeck", null), ("ShuffleDeck", null), ("ReduceDamage", null), ("SurviveKnockout", null), ("KnockoutPoints", null) }, false, "-"),
     };
 
-    /// <summary>The markdown table, header first.</summary>
-    public static string Markdown()
+    /// <summary>
+    /// The rows worked out from the primitives' own <see cref="EffectPrimitive.PauseDoc"/>: primitives in table order, neighbours with the same `Asks` sharing a row, those that never pause
+    /// (no `Asks`) in the last row. A primitive with no `PauseDoc` (registered from outside the engine) is not part of the page.
+    /// </summary>
+    public static IReadOnlyList<Row> RowsFrom(EffectRegistry registry)
+    {
+        var rows = new List<Row>();
+        var ordered = registry.All.Where(p => p.PauseDoc != null).OrderBy(p => p.PauseDoc!.Order).ToList();
+        for (int i = 0; i < ordered.Count;)
+        {
+            var asks = ordered[i].PauseDoc!.Asks;
+            int j = i;
+            while (j < ordered.Count && ordered[j].PauseDoc!.Asks == asks) j++;
+            rows.Add(new(ordered.Skip(i).Take(j - i).Select(p => (p.Type, p.PauseDoc!.Note)).ToArray(), asks != null, asks ?? "-"));
+            i = j;
+        }
+        return rows;
+    }
+
+    /// <summary>The markdown table, header first, from the static <see cref="Rows"/>.</summary>
+    public static string Markdown() => Markdown(Rows);
+
+    /// <summary>The markdown table, header first, from the primitives' own <see cref="EffectPrimitive.PauseDoc"/>.</summary>
+    public static string Markdown(EffectRegistry registry) => Markdown(RowsFrom(registry));
+
+    private static string Markdown(IEnumerable<Row> rows)
     {
         var lines = new List<string> { "| Primitive | Can pause? | What it asks |", "|---|---|---|" };
-        foreach (var (primitives, canPause, asks) in Rows)
+        foreach (var (primitives, canPause, asks) in rows)
             lines.Add($"| {string.Join(", ", primitives.Select(p => p.Note == null ? $"`{p.Name}`" : $"`{p.Name}` ({p.Note})"))} | {(canPause ? "yes" : "no")} | {asks} |");
         return string.Join("\n", lines);
     }
