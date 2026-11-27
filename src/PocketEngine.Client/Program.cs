@@ -30,7 +30,7 @@ internal static class Program
             var controller = new MatchController(cards, ruleset, Random.Shared.NextInt64, previousRuleset: previousRuleset);
             lifetime = new ClientProcessLifetime(controller, [("artwork", artwork.DisposeAsync)], errors.ReportShutdown,
                 disposeDiagnostics: errors.Dispose);
-            using var form = new MatchForm(cards, ruleset, decks, controller: controller, artwork: artwork,
+            using var form = new MatchForm(new ContentCatalog(cards, ruleset, decks), controller: controller, artwork: artwork,
                 closeMatch: lifetime.CloseAsync, reportError: errors.Report);
             errors.BindContext(SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext());
             Application.Run(form);

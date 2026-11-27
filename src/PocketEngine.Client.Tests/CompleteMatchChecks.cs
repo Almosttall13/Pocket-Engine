@@ -165,14 +165,22 @@ internal static partial class MatchWindowChecks
         var bench = Find<CheckedListBox>(form, "OpeningBench");
         var submit = Find<Button>(form, "Submit");
         int duplicate = active.SelectedIndex;
+        long revision = controller.Presentation!.Revision;
+        controller.Interaction.Cancel();
+        RenderSameFrame(form);
+        Require(controller.Interaction.IsDraftCancelled && controller.Interaction.Draft == null && active.SelectedIndex == -1
+            && bench.CheckedItems.Count == 0 && !submit.Enabled, "opening cancellation stays authoritative across rendering");
+        active.SelectedIndex = duplicate;
+        WaitFor(() => submit.Enabled && !controller.Interaction.IsDraftCancelled, "explicit Active selection after cancellation");
         bench.SetItemChecked(duplicate, true);
+        WaitFor(() => controller.Interaction.Validation?.Status == ResponseStatus.Illegal, "engine validation of the duplicate opening draft");
         submit.PerformClick();
-        WaitForMatch(form, controller, "the engine to refuse the duplicate opening selection");
         var feedback = Find<Label>(form, "DecisionFeedback");
-        Require(ReferenceEquals(controller.Update?.Decision, decision) && active.SelectedIndex == duplicate
-            && bench.GetItemChecked(duplicate) && feedback.Visible && controller.DecisionRefusal != null,
-            "the refused placement preserves the selected Active and Bench");
+        Require(controller.Update?.Decision?.Token == decision.Token && controller.Presentation!.Revision == revision
+            && active.SelectedIndex == duplicate && bench.GetItemChecked(duplicate) && feedback.Visible && !submit.Enabled,
+            "engine validation disables the invalid placement without consuming the token or losing the Active and Bench draft");
         bench.SetItemChecked(duplicate, false);
+        WaitFor(() => submit.Enabled && controller.Interaction.Validation?.Status == ResponseStatus.Ok, "corrected opening validation");
         Require(!feedback.Visible && submit.Enabled, "correcting the visible Bench selection clears the refusal");
     }
 
@@ -194,7 +202,7 @@ internal static partial class MatchWindowChecks
             Require(form.FocusBattlefieldArea(Keys.F5), "the full action list opens for an ordinary action");
             var actions = Find<ListBox>(form, "LegalActions");
             int index = decision.Request.Legal.ToList().FindIndex(offered => offered == action);
-            actions.SelectedIndex = Array.FindIndex(actions.Items.Cast<DecisionPanel.ActionRow>().ToArray(), row => row.Action.Index == index);
+            actions.SelectedIndex = Array.FindIndex(actions.Items.Cast<DecisionPanel.ActionRow>().ToArray(), row => row.Action.Id == ActionIdentity.For(decision.Request.Legal[index]));
         }
     }
 

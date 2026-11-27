@@ -101,7 +101,7 @@ internal sealed class ContextualActionPanel : UserControl
         AddButton(new DecisionPanel.ActionRow(action).ToString(),
             () =>
             {
-                if ((request.Token == _request?.Token)) Submitted?.Invoke(request, new SelectActionIntent(action.Index));
+                if ((request.Token == _request?.Token)) Submitted?.Invoke(request, new SelectActionIntent(action.Id));
             });
     }
 

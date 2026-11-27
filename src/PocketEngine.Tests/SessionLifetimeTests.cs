@@ -5,7 +5,7 @@ namespace PocketEngine.Tests;
 
 public static class SessionLifetimeTests
 {
-    private sealed class HeldSession : IMatchSession
+    private sealed class HeldSession : IMatchSession, ILegacyActionSubmission
     {
         public SessionId SessionId { get; } = SessionIdentity.Create();
         internal readonly TaskCompletionSource<SessionResult<SessionProgress>> Pending = new(TaskCreationOptions.RunContinuationsAsynchronously);

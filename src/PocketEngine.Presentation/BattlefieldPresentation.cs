@@ -56,11 +56,11 @@ public sealed record BattlefieldPresentation(string ViewerId, PlayerBoardPresent
     public OperationOutcome? DisplayFailure { get; init; }
 }
 
-public sealed record ActionPresentation(int Index, string Label, string? HandCardId, string? SourceCardId,
+public readonly record struct ActionId(string Value);
+public sealed record ActionPresentation(ActionId Id, string Label, string? HandCardId, string? SourceCardId,
     string? TargetCardId, bool TargetsEmptyBench, string? EnergyCost, ActionRole Role = ActionRole.Unknown)
 {
 
-    public ImmutableArray<string> ToolTargets { get; init; } = [];
     public MessageRef Message { get; init; } = MessageRef.Empty;
 }
 public sealed record OpeningPresentation(ImmutableArray<CardPresentation> Candidates, int BenchLimit);
@@ -82,7 +82,6 @@ public sealed record DecisionPresentation(DecisionToken Token, string Prompt, Im
 
 /// <summary>Input for a displayed request. The host may refuse a stale request or an action the engine cannot admit.</summary>
 public abstract record MatchIntent;
-public sealed record SelectActionIntent(int Index) : MatchIntent;
-public sealed record AttachToolIntent(int Index, string TargetCardId) : MatchIntent;
+public sealed record SelectActionIntent(ActionId Id) : MatchIntent;
 public sealed record PlaceOpeningIntent(string ActiveId, ImmutableArray<string> BenchIds) : MatchIntent;
 public sealed record AnswerChoiceIntent(ChoiceAnswer Response) : MatchIntent;

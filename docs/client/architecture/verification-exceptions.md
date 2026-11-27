@@ -1,14 +1,49 @@
 # Verification Exceptions
 
-**Status:** No active exceptions, 2026-11-25. Phase 2b adoption remediation and formal engineering exit are complete. Historical entries below preserve the original review/deadline record. An exception records a verification gap; it is not evidence that the implementation satisfies the requirement.
+**Status:** No active implementation exceptions. P3-EXIT-3's explicit-empty initialization defect was repaired and locally verified on 2026-11-26. INT-8's restored original row is retired after the retained native regression, real controller fallback/recovery tests and expanded choice checks pass. Final formal re-review records P3 Done on local engineering evidence. Hosted CI remains unavailable/deferred; no deadline extension, baseline regeneration or release approval is claimed.
 
 An exception is a recorded decision not to cover a requirement yet. It needs a reason, a named owner and a review date. An expired exception fails the check.
 
 | Requirement ID | Reason | Owner | Review by | Added |
 |---|---|---|---|---|
-| *(none yet)* | | | | |
+
+*(none yet)*
 
 <!-- adoption-baseline:generated -->
+
+## Final formal exit re-review — 2026-11-26
+
+[Formal re-review](phase3-exit-review.md#final-formal-exit-re-review--2026-11-26) verifies all 18 assigned requirements and T1–T6 after confirming exact source/evidence identity. P3-EXIT-1/2/3 are resolved with retained passing regressions; no implementation exception is restored or extended. P3 is Done locally. Hosted CI remains unavailable/deferred for the eventual scoped commit, with no new Linux/hosted pass, release approval or manual-template credit claimed.
+
+## Explicit-empty initialization repair verified — 2026-11-26
+
+P3-EXIT-3 is repaired with an App-owned DraftLifecycle (Uninitialized, Edited, Cancelled) independent of nullable payload. Only Uninitialized may consume an initial widget default. An Edited null remains authoritative through renders and validation suspension; cancellation remains protected. Views project empty state silently and do not select the first offer for an initialized draft. The retained live regression now passes, with explicit-empty/render/restart checks for every supported choice kind. A real portable controller test supplies a valid fallback deliberately and asserts it is ignored after an empty edit, including recovery, cancel-then-empty and new-token initialization. Complete Windows workflows pass all 67 checkpoints; 36 initial focused portable checks pass, with final docs/exit checks recorded in TestResults/phase3-empty-draft/. Retire only the restored INT-8 implementation row with unchanged original deadline. P3 stays Started pending formal exit re-review; hosted CI remains unavailable/deferred.
+
+## Formal review after cancellation repair — 2026-11-26
+
+Historical finding (repaired above): [formal review](phase3-exit-review.md#formal-review-after-cancellation-repair--2026-11-26) confirmed the cancellation marker/field-feedback repairs, but adds P3-EXIT-3. Clearing the action ListBox creates an explicit null/incomplete model draft; a same-token render chooses the first widget offer and RefreshDraftAsync treats null as uninitialized, validating the default as new input. The retained native regression fails. Restore only INT-8's original staged row with unchanged deadline; INT-7 stays retired. T6 integration remains partial for explicit empty state, so P3 cannot exit. Passing narrower test names/catalog coverage do not override the failed native assertion or this completion-blocking row. No production fix is made in this review.
+
+## Cancellation/render repair verified — 2026-11-26
+
+P3-EXIT-2 is repaired. App InteractionModel retains a token-scoped IsDraftCancelled marker; same-token publications and suspended validation preserve it, explicit edits/new decisions clear it, and late validation cannot revive canceled work. Controller RefreshDraftAsync owns render bootstrap/revalidation and refuses it while canceled. Native views silently clear canceled widgets and suppress edit events throughout ShowUpdate, while explicit reset of an empty editor still starts a new draft. The retained live-window regression passes after repeated frame rebuilds and suspended validation. Opening placement, action offers and every supported choice editor verify cancellation/re-render and explicit restart. Native workflows: 67 passing checkpoints, including Human/Heuristic/MCTS completion/save/resume/replay. Focused portable checks: 84 pass from the 2,696-test catalog. Both staged rows are retired without changing their original deadlines. P3 stays Started for the next formal exit review; CI remains unavailable/deferred. Evidence: TestResults/phase3-cancel-render/.
+
+## Repeated Phase 3 exit review — 2026-11-26
+
+Historical finding (repaired above): [repeated review](phase3-exit-review.md#repeated-exit-review--2026-11-26) found P3-EXIT-2: after InteractionModel.Cancel clears the draft, MatchForm's render path falls back to DecisionPanel.CurrentDraft and validates the old widget answer. The new live-window regression fails after a deliberate same-frame rebuild. INT-7 cancellation and INT-8 render purity are partial; restore their original staged exceptions without deadline changes. Existing narrower test names can still reference these IDs, so catalog coverage alone is insufficient: the failing native assertion and these completion-blocking exceptions govern exit. A zero-uncovered report is not a passing native suite or a completion claim. No production fix is made by this review.
+
+## Phase 3 affected-field remediation and exit — 2026-11-26
+
+Historical checkpoint (superseded for overall exit by P3-EXIT-2 above): [exit re-review](phase3-exit-review.md) resolved P3-EXIT-1. Engine-derived validation codes map in App to immutable ResponseField data; native views display category-specific bordered text next to affected Active/Bench/choice controls, without deciding legality. FieldFeedbackChecks verifies real engine validation data, full draft/visible-control retention for both categories, field reassignment, correction/cancel/accept/stale/handoff clearing and cleared accessibility descriptions. All eight supported choice kinds verify indication/correction through their native routes. The shared QuickFixCatalog credits INT-7 only when those native assertions execute successfully. ResponseValidationTests verifies routing, unknown-code fallback, JSON and localizable category text. Complete Windows suite: 67 passing checkpoints. The original row is retired without extending its deadline or weakening INT-7. P3 is Done as a local engineering milestone; hosted CI remains a separate deferred operational follow-up before claiming hosted validation of a scoped commit.
+
+## Phase 3 formal exit review — 2026-11-26
+
+Historical first disposition (superseded by the remediation above): [criterion review](phase3-exit-review.md) verified the architectural exit criteria and 17 of 18 assigned requirements; INT-7 was partial. DecisionPanel renders a general MessageRef but does not identify affected controls from validation data. Restored the single original staged row with unchanged owner/deadline; the adoption baseline is not regenerated. Removed INT-7 from the draft-retention test's name because its assertions establish only that part of the contract. Coverage names must not overstate assertion coverage. Completion remains blocked by the existing staged-exception guard. Hosted CI is a separate deferred verification follow-up, not a claimed pass or a new blanket exception.
+
+## Phase 3 staged implementation — 2026-11-25
+
+Historical entry: the initial offer/boundary slice implemented APP-4, OFR-2/OFR-3 and INT-2. Fourteen staged rows covered the remaining active P3 obligations with review due December 1 or P3 exit. The coverage checker rejects any `Pn implementation pending` exception when its owning phase is Done, even before its review date.
+
+Retirement review, 2026-11-26: `ResponseValidationTests` enforce OFR-5/OFR-6/OFR-8 and SES-6 through real engine/session queries, admission agreement, state/RNG/event purity, all eight response kinds, typed data and the public API boundary. `InteractionModelTests` enforce INT-1/INT-3/INT-4/INT-6/INT-7/INT-8/INT-9/INT-10/INT-11 and PRS-4 through transition/token/generation checks, incomplete/illegal draft retention, issued-ID correlation, duplicate-input guards, uncertain-failure blocking and engine-controlled submission. Native workflows additionally verify click/key/drop routes, actual re-render retention of source/Energy targeting, correction, stale decisions, handoff privacy and complete Human/Heuristic/MCTS save/resume/replay. All 14 staged rows are retired without changing their deadlines or reasons. Evidence: `TestResults/phase3/typed-interaction-focused.txt` and `interaction-windows-final.txt`. No manual template receives credit; hosted CI and formal P3 exit remain pending.
 
 ## Adoption baseline
 

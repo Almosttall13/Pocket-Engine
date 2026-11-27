@@ -1,11 +1,11 @@
 using PocketEngine.App.Presentation;
-using PocketEngine.Util;
+using PocketEngine.App;
 
 namespace PocketEngine.Client;
 
 internal class BattlefieldCardList : ListBox
 {
-    internal OperationMetrics? Metrics { get; set; }
+    internal ClientMetrics? Metrics { get; set; }
     public BattlefieldCardList(string name, string accessibleName)
     {
         Name = name;
@@ -234,6 +234,7 @@ internal sealed class PlayerBoardControl : UserControl
             slots.ReadDrag = data => ReadDrag?.Invoke(data);
             slots.CanDropCard = (drag, row) => CanDropCard?.Invoke(drag, row) == true;
             slots.CardDropped = (drag, row) => CardDropped?.Invoke(drag, row);
+            slots.DropRejected = drag => DropRejected?.Invoke(drag);
             slots.IsHighlightedTarget = row => IsHighlightedTarget?.Invoke(row) == true;
             if (acceptsDrops) slots.DirectMove = row => DirectMove?.Invoke(row);
         }
@@ -269,6 +270,7 @@ internal sealed class PlayerBoardControl : UserControl
     public Func<BattlefieldDrag, CardRow, bool>? CanDropCard { get; set; }
     public Func<IDataObject?, BattlefieldDrag?>? ReadDrag { get; set; }
     public Action<BattlefieldDrag, CardRow>? CardDropped { get; set; }
+    public Action<BattlefieldDrag>? DropRejected { get; set; }
     public Func<CardRow, bool>? IsHighlightedTarget { get; set; }
     public Func<CardRow, Action?>? DirectMove { get; set; }
     public Func<string, bool>? IsInChoiceTray
@@ -349,6 +351,7 @@ internal sealed class BoardCardList(string name, string accessibleName, int colu
     public Func<BattlefieldDrag, CardRow, bool>? CanDropCard { get; set; }
     public Func<IDataObject?, BattlefieldDrag?>? ReadDrag { get; set; }
     public Action<BattlefieldDrag, CardRow>? CardDropped { get; set; }
+    public Action<BattlefieldDrag>? DropRejected { get; set; }
     public Func<CardRow, bool>? IsHighlightedTarget { get; set; }
     public Func<CardRow, Action?>? DirectMove { get; set; }
     public Func<string, bool>? IsInChoiceTray { get; set; }
@@ -531,7 +534,8 @@ internal sealed class BoardCardList(string name, string accessibleName, int colu
 
     internal bool TryDrop(BattlefieldDrag drag, CardRow row)
     {
-        if (!Accepts(drag, row)) return false;
+        if (!Items.Contains(row)) return false;
+        if (!Accepts(drag, row)) { DropRejected?.Invoke(drag); return false; }
         CardDropped?.Invoke(drag, row);
         return true;
     }

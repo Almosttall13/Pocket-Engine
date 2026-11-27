@@ -6,7 +6,7 @@ namespace PocketEngine.App;
 internal sealed record DetachedCleanupResult(int OperationFailures, int DisposalFailures, long CompletedTick);
 
 /// <summary>Production interim close owner. Retires a session now; owns and observes its raw operations until disposal completes.</summary>
-internal sealed class DetachedMatchSession(IMatchSession inner, Action<Exception> report) : IMatchSession, ISessionDiagnostics
+internal sealed class DetachedMatchSession(IMatchSession inner, Action<Exception> report) : IMatchSession, ILegacyActionSubmission, ISessionDiagnostics
 {
     private static readonly HashSet<Task> Retired = [];
     private readonly object _gate = new();
@@ -18,13 +18,17 @@ internal sealed class DetachedMatchSession(IMatchSession inner, Action<Exception
     public bool IsAiThinking { get { lock (_gate) return _inner?.IsAiThinking == true; } }
     public Task<SessionProgress> AdvanceAsync() => Run(s => s.AdvanceAsync());
     public Task<SeatUpdate> ReadSeatAsync(string playerId, int eventSequence = 0) => Run(s => s.ReadSeatAsync(playerId, eventSequence));
-    public Task<DecisionRefusal?> SubmitDecisionAsync(DecisionToken token, PlayerAction action) => Run(s => s.SubmitDecisionAsync(token, action));
+    internal Task<DecisionRefusal?> SubmitDecisionAsync(DecisionToken token, PlayerAction action) => Run(s => s.SubmitDecisionAsync(token, action));
     public Task<LocalMatchFile> CaptureAsync() => Run(s => s.CaptureAsync());
     public Task<SessionResult<SessionProgress>> AdvanceResultAsync() => Typed(s => s.AdvanceResultAsync());
     public Task<SessionResult<SeatUpdate>> ReadResultAsync(string viewer, int cursor = 0) => Typed(s => s.ReadResultAsync(viewer, cursor));
     public Task<SessionResult<SeatUpdate>> ReadResultAsync(string viewer, int cursor, CancellationToken cancellation) =>
         Typed(s => s.ReadResultAsync(viewer, cursor, cancellation));
-    public Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => Typed(s => s.SubmitResultAsync(token, action));
+    internal Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => Typed(s => s.SubmitResultAsync(token, action));
+    Task<SessionResult<DecisionRefusal?>> ILegacyActionSubmission.SubmitResultAsync(DecisionToken token, PlayerAction action) => SubmitResultAsync(token, action);
+    public Task<SessionResult<DecisionRefusal?>> SubmitOfferResultAsync(DecisionToken token, ActionId actionId) => Typed(s => s.SubmitOfferResultAsync(token, actionId));
+    public Task<SessionResult<ResponseValidation>> ValidateResponseResultAsync(DecisionToken token, MatchIntent? draft) => Typed(s => s.ValidateResponseResultAsync(token, draft));
+    public Task<SessionResult<DecisionRefusal?>> SubmitResponseResultAsync(DecisionToken token, MatchIntent? response) => Typed(s => s.SubmitResponseResultAsync(token, response));
     public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => Typed(s => s.CaptureResultAsync());
     public Task<SessionResult<DiagnosticJournal>> CaptureDiagnosticResultAsync() => Typed(s => s is ISessionDiagnostics diagnostics
         ? diagnostics.CaptureDiagnosticResultAsync() : Task.FromResult(new SessionResult<DiagnosticJournal>(SessionResults.Failure(

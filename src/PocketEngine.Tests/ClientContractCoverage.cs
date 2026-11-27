@@ -104,8 +104,9 @@ internal static class ClientContractCoverage
             if (review < today) { errors.Add($"Expired exception {id} (review by {review:yyyy-MM-dd})"); continue; }
             if (row[1] == "adoption baseline" && phaseStatus.GetValueOrDefault("P2b") == "Done")
             { errors.Add("Adoption baseline must be retired by P2b completion: " + id); continue; }
-            if (row[1].StartsWith("P0 implementation pending", StringComparison.Ordinal) && phaseStatus.GetValueOrDefault("P0") == "Done")
-            { errors.Add("Pending P0 work cannot remain at P0 completion: " + id); continue; }
+            var pendingPhase = Regex.Match(row[1], @"^(P\d[ab]?) implementation pending\b");
+            if (pendingPhase.Success && phaseStatus.GetValueOrDefault(pendingPhase.Groups[1].Value) == "Done")
+            { errors.Add("Pending " + pendingPhase.Groups[1].Value + " work cannot remain at phase completion: " + id); continue; }
             if (covered.Contains(id)) warnings.Add("Exception is redundant; requirement now covered: " + id);
             covered.Add(id);
         }

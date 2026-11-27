@@ -4,6 +4,8 @@
 
 Each check needs an owner, an environment, steps, an expected result and an evidence location. Until those are filled in, a row does not count as coverage.
 
+The [post-Phase 2b release checklist review](post-phase2b-release-review.md) records evidence, remaining work, phase checkpoints and accountable owners for each release item. MC-1 through MC-9 remain incomplete; the review does not fill their templates or grant coverage. MC-10 through MC-13 retain their scoped completed evidence.
+
 | Check | Requirement IDs | Owner | Environment | Steps | Expected result | Evidence location |
 |---|---|---|---|---|---|---|
 | MC-1 Full match: setup, attach Energy, play a Trainer, evolve, retreat, attack, every supported decision shape, end turn, result | INT-1, INT-16 | TBD | TBD | Roadmap §7 | Match completes with no developer panels | TBD |

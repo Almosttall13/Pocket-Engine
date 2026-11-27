@@ -20,7 +20,7 @@ Say which code lives where, which way dependencies point, and how that is checke
 **APP-1 [now]** The engine MUST NOT reference App, Presentation or Client.
 **APP-2 [next P1b]** `PocketEngine.Presentation` MUST NOT reference the engine, WinForms or `System.Drawing`. This is the one assembly split the draft requires, because it is the only way to make "presentation exposes no engine types and no hidden data" true by construction instead of by convention.
 **APP-3 [now]** `PocketEngine.App` MUST NOT reference WinForms or `System.Drawing`.
-**APP-4 [next P3]** `PocketEngine.Client` MUST NOT reference engine namespaces outside the composition root (`Program.cs` and one `CompositionRoot` type). P1b's source check allows only existing namespaces in `MatchForm` (Engine/Model/Util), `ReplayForm` (Engine/Model), and the pre-existing instrumentation consumers `CardArtwork`, `ArtworkMemory`, `BattlefieldControls` (Util only). `Program.cs` is exempt as the composition root. The file/namespace allow-list may only shrink; unused entries fail the check. `ChoiceEditor`, `DecisionPanel` and `MatchRenderer` no longer use engine types. The checker removes all non-root allowances when P3 starts, when this requirement becomes mandatory. To avoid the composition root loading engine types directly, `App` SHOULD offer a `ContentCatalog` that loads cards, rulesets and decks and returns app-level handles.
+**APP-4 [next P3]** `PocketEngine.Client` MUST NOT reference engine namespaces outside the composition root (`Program.cs` and one `CompositionRoot` type). The file/namespace allow-list may only shrink. At P3 entry (2026-11-25) it is empty: `MatchForm` takes App `ContentCatalog`/`DeckHandle` values; `ReplayForm` takes App `ReplayContent`; instrumentation uses the App `ClientMetrics` port over the existing sink. `Program.cs` remains the concrete composition root and loads engine content. The source check rejects all non-root engine namespaces, including instrumentation references. `ChoiceEditor`, `DecisionPanel` and `MatchRenderer` do not use engine types. App content handles keep definition/recording interpretation in App; they do not authorize client-owned rules.
 
 No further assemblies are required. Do not add one for a layer unless a dependency rule cannot be enforced otherwise.
 
@@ -35,7 +35,7 @@ No further assemblies are required. Do not add one for a layer unless a dependen
 
 **APP-5 [now]** Only the session submits actions or responses to the engine.
 **APP-6 [next P1a]** A portable test host MUST be able to create a session, read presentation, submit an offered action or response, and observe the next publication without referencing WinForms. This is the acceptance test for the move of `MatchController`.
-**APP-7 [now]** Interfaces are used only for real boundaries (session, artwork provider, settings store, clock) or test seams. No dependency-injection framework, mediator or MVVM framework.
+**APP-7 [now]** Interfaces are used only for real boundaries (session, artwork provider, settings store, clock) or test seams. No dependency-injection framework, mediator or MVVM framework. The internal `ILegacyActionSubmission` seam preserves raw-action fixtures/spikes while the public player port is typed; architecture tests require that seam to remain non-public.
 
 ## 4. Threading
 

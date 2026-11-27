@@ -12,6 +12,7 @@ public static class ControllerHostTests
 {
     public static IEnumerable<(string, Action)> All()
     {
+        yield return ("INT-8 controller render refresh initializes once per token and preserves explicit empty drafts across validation recovery", () => Complete(CheckDraftInitialization()));
         yield return ("controller shutdown joins after a throwing notification and shares reentrant close failure", () => Complete(CheckCloseNotificationFailure()));
         yield return ("SES-24 explicit controller diagnostics capture an engine fault without exposing it through player views", () => Complete(CheckDiagnosticCapture()));
         yield return ("APP-6 portable controller host plays a match through offered intents and verifies its saved replay", () => Complete(PlayMatch()));
@@ -37,6 +38,46 @@ public static class ControllerHostTests
             Check.Eq(RendererTreatment.Dedicated, DecisionTreatments.Decisions[DecisionKind.Setup].Treatment);
             Check.Eq(RendererTreatment.Generic, DecisionTreatments.Decisions[DecisionKind.PendingChoice].Treatment);
         });
+    }
+
+    private static async Task CheckDraftInitialization()
+    {
+        using var host = new SingleThreadHost();
+        var (cards, rules, decks) = Fixture();
+        var controller = await host.On(() => new MatchController(cards, rules, () => 1122));
+        try
+        {
+            await controller.StartAsync(decks[0], decks[1], SeatController.Heuristic);
+            var decision = await host.On(() => controller.Presentation!.Decision!);
+            var initial = new PlaceOpeningIntent(decision.Opening!.Candidates[0].InstanceId, []);
+            Check.True(await host.On(() => !controller.Interaction.HasInitializedDraft));
+            await controller.RefreshDraftAsync(decision.Token, initial);
+            Check.True(await host.On(() => controller.Interaction.CanSubmit && controller.Interaction.HasInitializedDraft));
+            await controller.UpdateDraftAsync(decision.Token, null);
+            var generation = await host.On(() => controller.Interaction.Generation);
+            await controller.RefreshDraftAsync(decision.Token, initial); // Supply a valid fallback deliberately; it must be ignored.
+            Check.True(await host.On(() => controller.Interaction.DraftState == DraftLifecycle.Edited
+                && controller.Interaction.Draft == null && !controller.Interaction.CanSubmit && controller.Interaction.Generation == generation));
+            await host.On(() => { controller.Interaction.SuspendValidation(); return true; });
+            await controller.RefreshDraftAsync(decision.Token, initial);
+            Check.True(await host.On(() => controller.Interaction.Draft == null && !controller.Interaction.CanSubmit
+                && controller.Interaction.Validation?.Status == ResponseStatus.Incomplete));
+            await controller.UpdateDraftAsync(decision.Token, initial);
+            Check.True(await host.On(() => controller.Interaction.CanSubmit));
+            await host.On(() => { controller.Interaction.Cancel(); return true; });
+            await controller.RefreshDraftAsync(decision.Token, initial);
+            Check.True(await host.On(() => controller.Interaction.IsDraftCancelled && controller.Interaction.Draft == null));
+            await controller.UpdateDraftAsync(decision.Token, null);
+            await controller.RefreshDraftAsync(decision.Token, initial);
+            Check.True(await host.On(() => controller.Interaction.DraftState == DraftLifecycle.Edited
+                && controller.Interaction.Draft == null && !controller.Interaction.CanSubmit));
+            await controller.StartAsync(decks[0], decks[1], SeatController.Heuristic);
+            var next = await host.On(() => controller.Presentation!.Decision!);
+            Check.True(next.Token != decision.Token && await host.On(() => !controller.Interaction.HasInitializedDraft));
+            await controller.RefreshDraftAsync(next.Token, new PlaceOpeningIntent(next.Opening!.Candidates[0].InstanceId, []));
+            Check.True(await host.On(() => controller.Interaction.CanSubmit));
+        }
+        finally { await controller.CloseAsync(); }
     }
 
     private static async Task CheckCloseNotificationFailure()
@@ -152,7 +193,7 @@ public static class ControllerHostTests
                 controller.ProjectForTest = (_, _, _) => throw new OutOfMemoryException("simulated projection resource failure");
                 return true;
             });
-            await controller.SubmitIntentAsync(current, new SelectActionIntent(current.Actions.First(action => action.Role == ActionRole.EndTurn).Index));
+            await controller.SubmitIntentAsync(current, new SelectActionIntent(current.Actions.First(action => action.Role == ActionRole.EndTurn).Id));
             Check.True(await host.On(() => controller.ProjectionStale && !controller.CanRetry && controller.InputBlocked && !controller.Faulted
                 && controller.LastOutcome!.Domain == FailureDomain.Infrastructure), "an unsafe display failure takes precedence over an otherwise retryable agent failure");
         }
@@ -204,7 +245,7 @@ public static class ControllerHostTests
         finally { await controller.CloseAsync(); }
     }
 
-    private sealed class HeldReadSession(IMatchSession inner) : IMatchSession
+    private sealed class HeldReadSession(IMatchSession inner) : IMatchSession, ILegacyActionSubmission
     {
         public SessionId SessionId => inner.SessionId;
         internal bool Hold;
@@ -218,6 +259,8 @@ public static class ControllerHostTests
             return update;
         }
         public Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => inner.SubmitResultAsync(token, action);
+        public Task<SessionResult<ResponseValidation>> ValidateResponseResultAsync(DecisionToken token, MatchIntent? draft) => inner.ValidateResponseResultAsync(token, draft);
+        public Task<SessionResult<DecisionRefusal?>> SubmitResponseResultAsync(DecisionToken token, MatchIntent? response) => inner.SubmitResponseResultAsync(token, response);
         public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => inner.CaptureResultAsync();
         public ValueTask DisposeAsync() => inner.DisposeAsync();
     }
@@ -291,7 +334,7 @@ public static class ControllerHostTests
             await controller.StartAsync(decks[0], decks[1], SeatController.Heuristic);
             var opening = await host.On(() => controller.Presentation!.Decision!);
             await host.On(() => { held!.Hold = true; return true; });
-            oldRead = controller.SubmitIntentAsync(opening with { Token = opening.Token with { DecisionId = 999 } }, new SelectActionIntent(0));
+            oldRead = controller.SubmitIntentAsync(opening with { Token = opening.Token with { DecisionId = 999 } }, new SelectActionIntent(default));
             await held!.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
             await host.On(() => { held.Hold = false; return true; });
             await controller.SubmitIntentAsync(opening, new PlaceOpeningIntent(opening.Opening!.Candidates[0].InstanceId, []));
@@ -392,7 +435,7 @@ public static class ControllerHostTests
                 {
                     SetupPlacementAction setup => new PlaceOpeningIntent(setup.ActiveInstanceId, [.. setup.BenchInstanceIds]),
                     SubmitChoiceAction choice => new AnswerChoiceIntent(PresentationAdapter.ToView(choice.Response)),
-                    _ => new SelectActionIntent(request.Request.Legal.ToList().FindIndex(offered => offered == action)),
+                    _ => new SelectActionIntent(ActionIdentity.For(action)),
                 };
                 int before = await host.On(() => publications.Count);
                 await controller.RunAsync(() => controller.SubmitIntentAsync(decision, intent));

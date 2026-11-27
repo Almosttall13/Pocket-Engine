@@ -130,7 +130,7 @@ internal static class ShutdownAcceptanceChecks
             Interlocked.Increment(ref saves);
             if (scenario == "settings-fault") throw new IOException("expected.settings");
         }, disposeDiagnostics: errors.Dispose);
-        using var form = new MatchForm(cards, rules, decks, controller: controller, artwork: artwork,
+        using var form = new MatchForm(new ContentCatalog(cards, rules, decks), controller: controller, artwork: artwork,
             closeMatch: lifetime.CloseAsync, reportError: (error, _) => escaped.Enqueue(error.ToString())) { ShowInTaskbar = false };
         using var timer = new System.Windows.Forms.Timer { Interval = 5 };
         long request = 0;
@@ -243,7 +243,7 @@ internal static class ShutdownAcceptanceChecks
         finally { SynchronizationContext.SetSynchronizationContext(previous); }
     }
 
-    private sealed class ProbeSession(IMatchSession inner, string scenario, TaskCompletionSource release, Action entered) : IMatchSession
+    private sealed class ProbeSession(IMatchSession inner, string scenario, TaskCompletionSource release, Action entered) : IMatchSession, ILegacyActionSubmission
     {
         internal int Disposals;
         public SessionId SessionId => inner.SessionId;
@@ -256,6 +256,8 @@ internal static class ShutdownAcceptanceChecks
         }
         public Task<SessionResult<SeatUpdate>> ReadResultAsync(string viewer, int cursor = 0) => inner.ReadResultAsync(viewer, cursor);
         public Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => inner.SubmitResultAsync(token, action);
+        public Task<SessionResult<ResponseValidation>> ValidateResponseResultAsync(DecisionToken token, MatchIntent? draft) => inner.ValidateResponseResultAsync(token, draft);
+        public Task<SessionResult<DecisionRefusal?>> SubmitResponseResultAsync(DecisionToken token, MatchIntent? response) => inner.SubmitResponseResultAsync(token, response);
         public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => inner.CaptureResultAsync();
         public async ValueTask DisposeAsync()
         {

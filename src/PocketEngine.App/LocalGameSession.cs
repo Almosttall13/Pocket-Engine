@@ -23,6 +23,7 @@ public sealed record LocalDecision(DecisionToken Token, DecisionRequest Request,
 /// <summary>A rejected submission. A stale request requires a fresh decision from the session.</summary>
 public sealed record DecisionRefusal(string Message, bool IsStale = false)
 {
+    public ResponseValidation? Validation { get; init; }
     public MessageRef? MessageReference { get; init; }
     internal static DecisionRefusal FromMessage(string key, bool stale = false)
     {
@@ -42,7 +43,7 @@ public sealed record SeatUpdate(GameView View, IReadOnlyList<GameEvent> Events, 
 }
 
 /// <summary>Owns one local match. Callers read updates between steps and answer only through the waiting human seat.</summary>
-public sealed partial class LocalGameSession : IMatchSession
+public sealed partial class LocalGameSession : IMatchSession, ILegacyActionSubmission
 {
     private readonly RulesEngine _engine;
     private readonly EventBus _events;
@@ -155,11 +156,11 @@ public sealed partial class LocalGameSession : IMatchSession
     }
 
     /// <summary>Returns a refusal message for an invalid response, or null once the driver has applied it.</summary>
-    public async Task<string?> SubmitAsync(DecisionToken token, PlayerAction action) =>
+    internal async Task<string?> SubmitAsync(DecisionToken token, PlayerAction action) =>
         (await SubmitDecisionAsync(token, action).ConfigureAwait(false))?.Message;
 
     /// <summary>Distinguishes a stale request from a refusal of the current decision.</summary>
-    private async Task<DecisionRefusal?> SubmitCoreAsync(DecisionToken token, PlayerAction action)
+    private async Task<DecisionRefusal?> SubmitCoreAsync(DecisionToken token, PlayerAction? action, ActionId? offer = null, MatchIntent? response = null, bool typedResponse = false)
     {
 
         using var timing = Metrics?.Measure("session.submit") ?? default;
@@ -170,10 +171,21 @@ public sealed partial class LocalGameSession : IMatchSession
             RequireOperation(mutation: true);
             if (_waiting is not { } waiting || waiting.Decision.Token != token)
                 return DecisionRefusal.FromMessage("session.stale", stale: true);
-            if (action == null) return DecisionRefusal.FromMessage("session.incomplete");
+            if (typedResponse)
+            {
+                action = ResolveResponse(waiting.Decision, response);
+                if (action == null && response != null) return ResponseValidationAdapter.Refusal(ActionValidation.Illegal("response.selection"));
+            }
+            if (offer is { } id)
+            {
+                var matches = waiting.Decision.Request.Legal.Where(candidate => candidate.PlayerId == token.ViewerId && ActionIdentity.For(candidate) == id).ToArray();
+                if (matches.Length != 1) return DecisionRefusal.FromMessage("session.offer.unknown");
+                action = matches[0];
+            }
+            if (action == null) return ResponseValidationAdapter.Refusal(ActionValidation.Incomplete("response.required"));
             if (action.PlayerId != token.ViewerId) return DecisionRefusal.FromMessage("session.foreign");
-            if (!_engine.WouldAdmit(action, out var refusal))
-                return refusal == null ? DecisionRefusal.FromMessage("session.refused") : new DecisionRefusal(refusal);
+            var validation = _engine.DryRun(token.ViewerId, action);
+            if (validation.Status != ValidationStatus.Ok) return ResponseValidationAdapter.Refusal(validation);
 
             _journalHumanRequestId = token.DecisionId;
             _waiting = null;
@@ -200,9 +212,19 @@ public sealed partial class LocalGameSession : IMatchSession
             GameEvent[] events;
             using (Metrics?.Measure("session.event_projection") ?? default)
                 events = _events.GetLogSince(eventSequence).Select(e => e.ProjectFor(playerId)).ToArray();
-            var decision = _waiting is { } waiting && waiting.PlayerId == playerId ? waiting.Decision : null;
             GameView view;
             using (Metrics?.Measure("session.snapshot_read") ?? default) view = _engine.ViewFor(playerId);
+            LocalDecision? decision = null;
+            if (_waiting is { } waiting && waiting.PlayerId == playerId)
+            {
+                var issued = waiting.Decision;
+                var request = issued.Request with { View = view, Legal = issued.Request.Legal.Select(action => ActionJson.Deserialize(ActionJson.Serialize(action))).ToArray() };
+                var opening = issued.Opening is { } setup ? setup with
+                {
+                    Candidates = setup.Candidates.Select(card => view.Player(playerId).Hand.Single(candidate => candidate.InstanceId == card.InstanceId)).ToArray(),
+                } : null;
+                decision = issued with { Request = request, Opening = opening };
+            }
             return new SeatUpdate(view, events, _events.Count, decision) { SessionId = SessionId, Revision = _revision };
         }
         catch (OperationCanceledException error) when (cancellation.IsCancellationRequested)

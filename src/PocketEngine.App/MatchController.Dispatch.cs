@@ -25,7 +25,7 @@ public sealed partial class MatchController
     public Task RevealAsync() => ExecutionContext.InvokeAsync(RevealCoreAsync);
     public Task SubmitIntentAsync(DecisionPresentation decision, MatchIntent intent) =>
         ExecutionContext.InvokeAsync(() => SubmitIntentCoreAsync(decision, intent));
-    public Task SubmitAsync(LocalDecision decision, PlayerAction action) =>
+    internal Task SubmitAsync(LocalDecision decision, PlayerAction action) =>
         ExecutionContext.InvokeAsync(() => SubmitCoreAsync(decision, action));
     public Task ClearDecisionRefusalAsync() => ExecutionContext.InvokeAsync(() =>
     {

@@ -11,5 +11,6 @@ public enum SessionState { Running, WaitingForDecision, Completed, Faulted, Clos
 public sealed record OperationOutcome(OutcomeKind Kind, string Code, FailureDomain Domain, StateChange StateChange,
     TokenValidity TokenValidity, bool RetrySafe, MessageRef? Message = null, string? CorrelationId = null, CancellationReason Cancellation = CancellationReason.None)
 {
+    public ResponseValidation? Validation { get; init; }
     public bool Succeeded => Kind is OutcomeKind.Progressed or OutcomeKind.WaitingForDecision or OutcomeKind.Completed;
 }

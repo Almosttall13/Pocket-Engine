@@ -43,6 +43,9 @@ The [current Windows client roadmap](client/roadmap/windows-client-roadmap.md) a
 
 - [Client Architecture Changes](client/architecture/CHANGES.md)
 - [Phase 2b adoption-exception review](client/architecture/phase2b-adoption-review.md)
+- [Phase 2a exit review](client/architecture/phase2a-exit-review.md)
+- [Phase 3 exit review](client/architecture/phase3-exit-review.md)
+- [Post-Phase 2b release checklist review](client/architecture/post-phase2b-release-review.md)
 - [1. Application Architecture and Dependency Contract](client/architecture/contracts/01-application-architecture.md)
 - [2. Engine–Client Offers and Responses Contract](client/architecture/contracts/02-engine-client-offers.md)
 - [3. Session, Publication and Fault Contract](client/architecture/contracts/03-session-publication-faults.md)

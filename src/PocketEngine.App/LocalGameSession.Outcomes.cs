@@ -90,10 +90,13 @@ public sealed partial class LocalGameSession
         try { return await Result(() => ReadCoreAsync(viewer, cursor, cancellation), _ => SessionResults.Success()).ConfigureAwait(false); }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { return new(SessionQueries.CancelledRead()); }
     }
-    public Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => Result(() => RunMutationAsync(() => SubmitCoreAsync(token, action)), SessionResults.Refusal);
+    internal Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => Result(() => RunMutationAsync(() => SubmitCoreAsync(token, action)), SessionResults.Refusal);
+    Task<SessionResult<DecisionRefusal?>> ILegacyActionSubmission.SubmitResultAsync(DecisionToken token, PlayerAction action) => SubmitResultAsync(token, action);
+    public Task<SessionResult<DecisionRefusal?>> SubmitOfferResultAsync(DecisionToken token, ActionId actionId) =>
+        Result(() => RunMutationAsync(() => SubmitCoreAsync(token, null, actionId)), SessionResults.Refusal);
     public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => Result(CaptureCoreAsync, _ => SessionResults.Success());
     public async Task<SessionProgress> AdvanceAsync() => SessionResults.Legacy(await AdvanceResultAsync().ConfigureAwait(false));
     public async Task<SeatUpdate> ReadSeatAsync(string viewer, int cursor = 0) => SessionResults.Legacy(await ReadResultAsync(viewer, cursor).ConfigureAwait(false));
-    public async Task<DecisionRefusal?> SubmitDecisionAsync(DecisionToken token, PlayerAction action) => SessionResults.Legacy(await SubmitResultAsync(token, action).ConfigureAwait(false));
+    internal async Task<DecisionRefusal?> SubmitDecisionAsync(DecisionToken token, PlayerAction action) => SessionResults.Legacy(await SubmitResultAsync(token, action).ConfigureAwait(false));
     public async Task<LocalMatchFile> CaptureAsync() => SessionResults.Legacy(await CaptureResultAsync().ConfigureAwait(false));
 }

@@ -194,7 +194,7 @@ internal static partial class MatchWindowChecks
             .Select(card => new SetupPlacementAction("A", card.InstanceId, []))
             .First(action => engine.WouldAdmit(action, out _));
         var recording = engine.ExportRecording() with { Actions = [placement, new EndTurnAction("A")] };
-        using var replay = new ReplayForm(recording, rules, cards, "A") { ShowInTaskbar = false };
+        using var replay = new ReplayForm(new ReplayContent(recording, rules, cards, "A")) { ShowInTaskbar = false };
         replay.Show();
         var next = Find<Button>(replay, "ReplayNext");
         var play = Find<Button>(replay, "ReplayPlay");

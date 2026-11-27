@@ -16,18 +16,18 @@ Turn input from any device into semantic intent, hold transient interaction stat
 **INT-4 [next P3]** Interaction state is scoped to one session, viewer and decision token, and is discarded when the token changes.
 **INT-5 [now]** Focus, hover, pointer capture and animation belong to views, not to the model.
 
-Scope review, 2026-11-25: INT-1/INT-3 activate with Phase 3's T1–T6/E3 work. Current raw-action/index routes and local draft checks do not satisfy unified intents or engine response dry runs. Final engine admission and all current session/privacy guarantees remain mandatory; the phase-entry coverage test prevents treating this correction as completion.
+Implementation review, 2026-11-26: all player click/key/drop routes use Presentation intents and the typed session port. App owns interaction state; engine dry runs supply draft validation. Final admission repeats validation under the session gate. The assertions below and native workflows cover the migration. The [formal P3 review](../phase3-exit-review.md) initially found missing affected-field feedback; remediation now maps engine results in App to ResponseField values and renders category-specific bordered field guidance. Those checks verify affected-field feedback, but the repeated review reproduced a canceled draft being restored by a same-token render (P3-EXIT-2). P3-EXIT-2 is repaired with authoritative App cancellation and silent widget projection. Formal re-review found P3-EXIT-3: explicit empty drafts are still treated as uninitialized during rendering. P3-EXIT-3 is now repaired with an explicit draft lifecycle and locally verified by controller/native regressions. Final formal re-review verifies all P3 interaction requirements and closes T1–T6 locally; hosted CI remains unavailable/deferred.
 
 ## 3. Closing the transitional exceptions
 
 | ID | Current code | Closure |
 |---|---|---|
-| T1 | `AttachToolIntent` makes `MatchController` build a `PlayTrainerAction` with a client-chosen target | E1: select the targeted Tool offer |
-| T2 | `BattlefieldProjector` computes `ToolTargets` from `toolsPerPokemon` | E1: derive targets from offers |
-| T3 | `SelectActionIntent(int Index)` indexes into `Request.Legal` | `ActionId` (interim App-derived or engine E2) |
-| T4 | `SubmitResultAsync(DecisionToken, PlayerAction)` still takes a client-held action after P2a's token slice | SES-6 |
-| T5 *(new)* | `ChoiceEditor` decides submittability by bounds and projected distinct-type metadata checks | E3 dry run drives "can submit" and guidance |
-| T6 *(new)* | `MatchForm` holds selection, drag source and energy-targeting state | Move to `InteractionModel` in App |
+| T1 | Closed 2026-11-25: `AttachToolIntent` removed; all Tool inputs select an engine-issued per-target offer | E1 implemented; session resolves the offer ID |
+| T2 | Closed 2026-11-25: projected `ToolTargets` and projector Tool-capacity calculation removed | Target highlighting/drop routing correlate offered target IDs |
+| T3 | Closed 2026-11-25: `SelectActionIntent(ActionId)` replaces action positions | Canonical App-derived IDs scoped by the token |
+| T4 | Closed 2026-11-26: public session submission accepts an offer ID or typed response | Raw actions remain only in an internal test/spike compatibility seam; SES-6 reflection checks enforce the public boundary |
+| T5 | Closed 2026-11-26: editors produce drafts, including incomplete/illegal ones | Engine validation alone enables submission and supplies semantic guidance |
+| T6 | Repair verified, 2026-11-26: App owns Uninitialized/Edited/Cancelled draft lifecycle; an Edited draft may be null | Default initialization is permitted only in Uninitialized; native projection preserves empty selection; retained P3-EXIT-3 regression passes; T6 closed by final formal re-review |
 
 ## 4. Interaction model
 
@@ -44,7 +44,28 @@ State: session and token, selected offer/source/target IDs, response draft, mode
 
 **INT-6 [next P3]** Transitions are explicit methods or a reducer, with a documented table and tests for invalid transitions. Transitions: select, update draft, dry-run result, submit, accepted, refused, cancel, new publication, hand-off, replacement, fault.
 **INT-7 [next P3]** A new token or session resets all decision-scoped state. A refusal of any kind keeps the draft while the token is unchanged. The refusal category (`Incomplete` or `Illegal`, once E3 and E5 provide it) changes the message and which fields are highlighted, not whether the draft survives. A draft is discarded only when the token changes, the player cancels, or the session reports the decision stale. This preserves today's behaviour, which has tests ("preserves a refused choice draft and submits the corrected answer"; the refused opening placement keeps the selected Active and Bench).
-**INT-8 [next P3]** Rendering never resets semantic state; a render triggered by a publication is not a state transition. This is not true today: `MatchForm.Render()` clears the selected card, the bench source and the inspector on every publication. It becomes true when the interaction model owns that state (T6).
+**INT-8 [next P3]** Rendering never resets semantic state; a render triggered by a publication is not a state transition. `MatchForm` must restore source selection, targeting and drafts from the App model; same-token publications must preserve them. Rendering must not recreate a canceled draft or replace an explicitly empty draft with widget defaults. Both retained regressions now pass. DraftLifecycle distinguishes an uninitialized editor from an explicit empty edit or cancellation, and controller refresh respects that distinction.
+
+Implementation transition table (2026-11-26). Calls run on the controller owner context. `Allows` describes event eligibility; each method also checks token/generation and validation. Rejected semantic inputs publish a reason.
+
+| Input | Allowed state / guard | Result |
+|---|---|---|
+| Publish same non-null token | Any | Replace offered presentation metadata; preserve semantic state |
+| Publish new token, handoff, replacement or cleared/faulted view | Any | Clear draft, selection, targeting, validation; increment generation |
+| Select source / target mode | Any except Submitting; current token | Update IDs/targeting; Idle becomes Selecting |
+| Edit draft | Any except Submitting; matching token; changed payload or suspended validation | Store typed draft; increment generation; Validating |
+| Dry-run result | Validating; matching token and generation | Apply typed result; Selecting for an offer or EditingResponse for a response; late results discarded |
+| Submit | Selecting / EditingResponse / Refused; matching token and engine Ok | Submitting; duplicate submission/edit/cancel gets busy guidance |
+| Accepted / stale / invalid-token submission | Submitting; matching token | Clear decision-scoped state; await a fresh publication |
+| Recoverable refusal | Submitting; matching token | Refused; retain draft and selection; category controls guidance |
+| Uncertain failure | Submitting; matching token | Retain draft but invalidate validation; controller blocks unsafe commands |
+| Cancel | Any except Submitting | Clear semantic state and invalidate outstanding dry runs; retain token plus IsDraftCancelled until explicit edit/new decision |
+| Projection failure | Current view | Suspend validation, preserve draft/selection/cancellation, increment generation; refresh cannot restart a canceled draft |
+| Stale validation query | Current view | Return StaleToken without mutation; controller clears stale draft and refreshes authoritative decision/handoff |
+
+Render refresh uses controller RefreshDraftAsync rather than treating widget values as an explicit edit. DraftLifecycle is Uninitialized on a new token, Edited after any explicit edit/first initialization (including a null payload), and Cancelled after cancellation. Refresh may consume initial widget defaults only in Uninitialized; Edited revalidates its exact model value and Cancelled refuses reinitialization. Same-token publication and validation suspension preserve lifecycle; new-token publication resets it. Cancel projects cleared controls silently (no focus jump or draft event); explicit Reset still emits an edit when the editor is already empty.
+
+`ResponseValidationTests` exercise every engine choice kind, opening purity and token-scoped query/submission. `InteractionModelTests` enforce generation, transition and retention guards. Windows workflows exercise actual click/key/drop routes, complete matches, correction, stale/handoff clearing and forced re-render retention. Broader P4/P5 accessibility/focus/playtest obligations remain phased.
 
 ## 5. Submission
 

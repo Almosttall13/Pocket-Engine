@@ -39,6 +39,8 @@ Drag Items, Supporters, and Stadiums to **Drop Trainer here**. Drag a Tool direc
 
 New matches use Pocket Ruleset v3, which allows an opening-turn attack if its Energy cost is met. Compatible v2 saves and replays still use their original rules.
 
+Submit becomes available when your current answer is complete and valid. Bordered guidance beside the affected Active, Bench, or choice-answer field explains what to change and distinguishes incomplete from invalid answers. An incomplete or refused answer keeps your selections so you can correct it; a new decision or seat clears them.
+
 ## Save, resume, and replay
 
 - The toolbar shows when the match is saveable. Use **Save game** while a decision is waiting, or after the result. Enter a filename and save it as a `.pocketmatch` file.
@@ -56,7 +58,7 @@ dotnet run -c Release --project src/PocketEngine.Tests
 dotnet run -c Release --project src/PocketEngine.Client.Tests
 ```
 
-The desktop suite drives the actual match window through full games in all three modes. It supplies file paths and confirmation responses at the dialog boundary. It also drives all seven choice kinds through the decision controls with fixed fixtures and plays live decisions through the session host.
+The desktop suite drives the actual match window through full games in all three modes. It supplies file paths and confirmation responses at the dialog boundary. It also drives all eight choice kinds through the decision controls with fixed fixtures and plays live decisions through the session host.
 
 ### Native dialog smoke test
 

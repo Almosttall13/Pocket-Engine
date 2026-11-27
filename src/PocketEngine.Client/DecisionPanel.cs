@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using PocketEngine.App.Presentation;
+using PocketEngine.App;
 
 namespace PocketEngine.Client;
 
@@ -18,12 +19,78 @@ internal sealed class DecisionPanel : UserControl
     private readonly TableLayoutPanel _layout = Grid();
     private readonly ComboBox _openingActive = new() { Name = "OpeningActive", Dock = DockStyle.Top, DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly CheckedListBox _openingBench = new() { Name = "OpeningBench", Dock = DockStyle.Fill, CheckOnClick = true };
+    private readonly Label _activeValidation = FieldMarker("OpeningActiveValidation", "Active Pokémon validation");
+    private readonly Label _benchValidation = FieldMarker("OpeningBenchValidation", "Bench Pokémon validation");
+    private readonly Label _actionValidation = FieldMarker("ActionValidation", "Offered action validation");
     private readonly ICardArtwork? _artwork;
     private readonly Func<IDataObject?, string?>? _readChoiceDrag;
     private DecisionPresentation? _decision;
     private ChoiceEditor? _choiceEditor;
     private string? _selectedHandCard;
     private bool _blocked;
+    private bool _restoringDraft;
+    private ItemCheckEventArgs? _pendingBenchCheck;
+    private InteractionModel? _interaction;
+    private Func<MessageRef, string>? _renderMessage;
+    public MatchIntent? CurrentDraft => ReadIntent();
+
+    public void BindInteraction(InteractionModel model, Func<MessageRef, string> renderMessage)
+    {
+        if (_interaction != null) _interaction.Changed -= RefreshValidation;
+        _interaction = model;
+        _renderMessage = renderMessage;
+        model.Changed += RefreshValidation;
+        RefreshValidation();
+    }
+
+    private void RefreshValidation()
+    {
+        if (IsDisposed) return;
+        if (!_restoringDraft && _decision != null && _interaction?.Token == _decision.Token
+            && _interaction.HasInitializedDraft && _interaction.Draft == null)
+        {
+            _restoringDraft = true;
+            try
+            {
+                _openingActive.SelectedIndex = -1;
+                for (int index = 0; index < _openingBench.Items.Count; index++) _openingBench.SetItemChecked(index, false);
+                _actions.ClearSelected();
+                _choiceEditor?.ClearDraft(focus: false);
+            }
+            finally { _restoringDraft = false; }
+        }
+        string message = _decision != null && _interaction?.Token == _decision.Token && _interaction != null && _renderMessage != null
+            ? _renderMessage(_interaction.Feedback) : "";
+        _feedback.Text = message;
+        _feedback.Visible = message.Length != 0;
+        RefreshFields(_decision != null && _interaction?.Token == _decision.Token ? _interaction.Validation : null);
+        UpdateSubmit();
+    }
+
+    private void RefreshFields(ResponseValidation? validation)
+    {
+        string message = validation is { Status: not ResponseStatus.Ok } && _decision != null && _renderMessage != null
+            ? _renderMessage(validation.FieldMessage) : "";
+        var fields = validation?.Fields ?? [];
+        bool whole = fields.IsDefaultOrEmpty || fields.Contains(ResponseField.Response);
+        ShowMarker(_activeValidation, _decision?.Opening != null && (whole || fields.Contains(ResponseField.OpeningActive)) ? message : "");
+        ShowMarker(_benchValidation, _decision?.Opening != null && (whole || fields.Contains(ResponseField.OpeningBench)) ? message : "");
+        ShowMarker(_actionValidation, _decision is { Opening: null, Choice: null } ? message : "");
+        _choiceEditor?.ShowFieldFeedback(message);
+    }
+
+    internal static Label FieldMarker(string name, string accessibleName) => new()
+    {
+        Name = name, AccessibleName = accessibleName, AutoSize = true, Dock = DockStyle.Fill,
+        MaximumSize = new Size(290, 0), BorderStyle = BorderStyle.FixedSingle, Padding = new Padding(4), Visible = false,
+    };
+
+    private static void ShowMarker(Label label, string message)
+    {
+        label.Text = message;
+        label.AccessibleDescription = message;
+        label.Visible = message.Length > 0;
+    }
 
     internal sealed record ActionRow(ActionPresentation Action)
     {
@@ -44,11 +111,15 @@ internal sealed class DecisionPanel : UserControl
         opening.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         opening.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         opening.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        opening.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         opening.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        opening.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         opening.Controls.Add(new Label { Text = "Active Pokémon", AutoSize = true }, 0, 0);
         opening.Controls.Add(_openingActive, 0, 1);
-        opening.Controls.Add(new Label { Text = "Bench Pokémon", AutoSize = true }, 0, 2);
-        opening.Controls.Add(_openingBench, 0, 3);
+        opening.Controls.Add(_activeValidation, 0, 2);
+        opening.Controls.Add(new Label { Text = "Bench Pokémon", AutoSize = true }, 0, 3);
+        opening.Controls.Add(_openingBench, 0, 4);
+        opening.Controls.Add(_benchValidation, 0, 5);
         _openingPanel.Controls.Add(opening);
 
         var body = new Panel { Dock = DockStyle.Fill };
@@ -59,11 +130,13 @@ internal sealed class DecisionPanel : UserControl
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.Controls.Add(_prompt, 0, 0);
         layout.Controls.Add(_filter, 0, 1);
         layout.Controls.Add(body, 0, 2);
-        layout.Controls.Add(_feedback, 0, 3);
-        layout.Controls.Add(_submit, 0, 4);
+        layout.Controls.Add(_actionValidation, 0, 3);
+        layout.Controls.Add(_feedback, 0, 4);
+        layout.Controls.Add(_submit, 0, 5);
         Controls.Add(layout);
 
         _submit.Click += (_, _) => Submit();
@@ -72,13 +145,15 @@ internal sealed class DecisionPanel : UserControl
         _openingActive.SelectedIndexChanged += (_, _) =>
         {
             OnDraftChanged();
-            OpeningPreviewChanged?.Invoke();
+            if (!_restoringDraft) OpeningPreviewChanged?.Invoke();
         };
-        _openingBench.ItemCheck += (_, _) =>
+        _openingBench.ItemCheck += (_, change) =>
         {
-            OnDraftChanged();
+            _pendingBenchCheck = change;
+            try { OnDraftChanged(); }
+            finally { _pendingBenchCheck = null; }
             // CheckedItems changes after ItemCheck returns.
-            if (IsHandleCreated) BeginInvoke(new Action(() => OpeningPreviewChanged?.Invoke()));
+            if (!_restoringDraft && IsHandleCreated) BeginInvoke(new Action(() => OpeningPreviewChanged?.Invoke()));
         };
         _filter.CheckedChanged += (_, _) => RenderActions();
     }
@@ -87,18 +162,22 @@ internal sealed class DecisionPanel : UserControl
     {
         _layout.SuspendLayout();
         _choicePanel.SuspendLayout();
+        bool restoring = _restoringDraft;
+        _restoringDraft = true;
         try { RenderUpdate(update, faulted); }
         finally
         {
+            _restoringDraft = restoring;
             _choicePanel.ResumeLayout();
             _layout.ResumeLayout();
         }
+        RefreshValidation();
     }
 
     private void RenderUpdate(BattlefieldPresentation? update, bool faulted)
     {
         var previous = _decision;
-        _selectedHandCard = null;
+        _selectedHandCard = _interaction?.SelectedHandId;
         var request = _decision = update?.Decision;
         var placement = request?.Opening;
         if (!(previous?.Token == request?.Token))
@@ -120,6 +199,21 @@ internal sealed class DecisionPanel : UserControl
                 _openingBench.Items.AddRange(options);
                 if (options.Length > 0) _openingActive.SelectedIndex = 0;
             }
+            bool restoring = _restoringDraft;
+            _restoringDraft = true;
+            try
+            {
+                if (_interaction?.Token == request?.Token)
+                {
+                    if (_interaction?.Draft is AnswerChoiceIntent answer) _choiceEditor?.LoadDraft(answer.Response);
+                    if (_interaction?.Draft is PlaceOpeningIntent setup)
+                    {
+                        _openingActive.SelectedIndex = _openingActive.Items.Cast<CardRow>().ToList().FindIndex(row => row.Card?.InstanceId == setup.ActiveId);
+                        for (int i = 0; i < _openingBench.Items.Count; i++) _openingBench.SetItemChecked(i, setup.BenchIds.Contains(((CardRow)_openingBench.Items[i]).Card!.InstanceId));
+                    }
+                }
+            }
+            finally { _restoringDraft = restoring; }
         }
 
         _openingPanel.Visible = placement != null;
@@ -149,10 +243,14 @@ internal sealed class DecisionPanel : UserControl
         UpdateSubmit();
     }
 
-    public void ShowRefusal(string? message)
+    public void ShowRefusal(string? message, ResponseValidation? validation = null)
     {
+        if (message == null) { RefreshValidation(); return; }
         _feedback.Text = message == null ? "" : $"Response refused. {message} Edit your answer and try again.";
         _feedback.Visible = message != null;
+        // A retained host outcome must not revive field text after model cancellation or token retirement.
+        RefreshFields(_decision != null && _interaction?.Token == _decision.Token
+            && _interaction.Draft != null && _interaction.Validation != null ? validation ?? _interaction.Validation : null);
     }
 
     public void FocusDecision()
@@ -172,11 +270,7 @@ internal sealed class DecisionPanel : UserControl
     public PlaceOpeningIntent? OpeningDraft => _decision?.Opening == null ? null : ReadIntent() as PlaceOpeningIntent;
 
     public bool CanPlaceOpening(DecisionPresentation request, string cardId, bool active) =>
-        !_blocked && (_decision?.Token == request.Token) && request.Opening is { } opening
-        && opening.Candidates.Any(card => card.InstanceId == cardId)
-        && (active || _openingActive.SelectedItem is CardRow { Card.InstanceId: var activeId } && activeId != cardId
-            && !_openingBench.CheckedItems.Cast<CardRow>().Any(row => row.Card!.InstanceId == cardId)
-            && _openingBench.CheckedItems.Count < opening.BenchLimit);
+        !_blocked && (_decision?.Token == request.Token) && _interaction?.CanPlaceOpening(request.Token, cardId, active) == true;
 
     public void PlaceOpening(DecisionPresentation request, string cardId, bool active)
     {
@@ -225,6 +319,7 @@ internal sealed class DecisionPanel : UserControl
 
     private void OnDraftChanged()
     {
+        if (_restoringDraft) return;
         UpdateSubmit();
         DraftChanged?.Invoke();
     }
@@ -240,7 +335,10 @@ internal sealed class DecisionPanel : UserControl
                 var actions = decision.Actions.Where(action =>
                     !_filter.Checked || _selectedHandCard == null || action.HandCardId == _selectedHandCard);
                 _actions.Items.AddRange(actions.Select(action => new ActionRow(action)).ToArray());
-                if (_actions.Items.Count > 0) _actions.SelectedIndex = 0;
+                var selected = (_interaction?.Draft as SelectActionIntent)?.Id;
+                int index = _actions.Items.Cast<ActionRow>().ToList().FindIndex(row => row.Action.Id == selected);
+                if (index >= 0) _actions.SelectedIndex = index;
+                else if (_actions.Items.Count > 0 && _interaction?.HasInitializedDraft != true) _actions.SelectedIndex = 0;
             }
         }
         finally { _actions.EndUpdate(); }
@@ -249,8 +347,9 @@ internal sealed class DecisionPanel : UserControl
 
     private void Submit()
     {
-        if (!_blocked && _decision is { } decision && ReadIntent() is { } action)
+        if (!_blocked && _interaction?.CanSubmit == true && _decision is { } decision && _interaction.Token == decision.Token && _interaction.Draft is { } action)
             Submitted?.Invoke(decision, action);
+        else _interaction?.Explain(_blocked ? "interaction.busy" : "interaction.validate");
     }
 
     private MatchIntent? ReadIntent()
@@ -258,16 +357,25 @@ internal sealed class DecisionPanel : UserControl
         if (_decision == null) return null;
         if (_decision.Opening != null)
         {
-            if (_openingActive.SelectedItem is not CardRow { Card: { } active }) return null;
-            var bench = _openingBench.CheckedItems.Cast<CardRow>().Select(row => row.Card!.InstanceId).ToImmutableArray();
-            return new PlaceOpeningIntent(active.InstanceId, bench);
+            string active = (_openingActive.SelectedItem as CardRow)?.Card?.InstanceId ?? "";
+            var bench = _openingBench.Items.Cast<CardRow>().Select((row, index) => (row, index))
+                .Where(item => _pendingBenchCheck is { } change && change.Index == item.index
+                    ? change.NewValue == CheckState.Checked : _openingBench.GetItemChecked(item.index))
+                .Select(item => item.row.Card!.InstanceId).ToImmutableArray();
+            return new PlaceOpeningIntent(active, bench);
         }
         if (_choiceEditor != null)
             return _choiceEditor.ReadResponse() is { } response ? new AnswerChoiceIntent(response) : null;
-        return _actions.SelectedItem is ActionRow row ? new SelectActionIntent(row.Action.Index) : null;
+        return _actions.SelectedItem is ActionRow row ? new SelectActionIntent(row.Action.Id) : null;
     }
 
-    private void UpdateSubmit() => _submit.Enabled = !_blocked && ReadIntent() != null;
+    private void UpdateSubmit() => _submit.Enabled = !_blocked && _interaction?.CanSubmit == true && _interaction.Token == _decision?.Token;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && _interaction != null) _interaction.Changed -= RefreshValidation;
+        base.Dispose(disposing);
+    }
 
     private static TableLayoutPanel Grid() => new() { Dock = DockStyle.Fill, ColumnCount = 1 };
 }

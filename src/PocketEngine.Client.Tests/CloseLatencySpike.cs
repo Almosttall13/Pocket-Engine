@@ -115,7 +115,7 @@ internal static class CloseLatencySpike
             weak = new(session);
             return mode == "wait" ? session : retired = new DetachedMatchSession(session, e => observed.Enqueue(e.ToString()));
         };
-        using var form = new MatchForm(cards, rules, decks, controller: controller, reportError: (e, _) => escaped.Enqueue(e.ToString()))
+        using var form = new MatchForm(new ContentCatalog(cards, rules, decks), controller: controller, reportError: (e, _) => escaped.Enqueue(e.ToString()))
             { ShowInTaskbar = false };
         using var timer = new System.Windows.Forms.Timer { Interval = 5 };
         long requestTick = 0, privateRequest = 0, privateWindow = 0;
@@ -247,7 +247,7 @@ internal static class CloseLatencySpike
         Console.WriteLine("ok - detached ownership, repeated retirement, post-close rejection, operation/disposal/reporting faults");
     }
 
-    private sealed class DelayedSession : IMatchSession
+    private sealed class DelayedSession : IMatchSession, ILegacyActionSubmission
     {
         public SessionId SessionId { get; } = SessionIdentity.Create();
         internal TaskCompletionSource<SessionProgress> Pending { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
