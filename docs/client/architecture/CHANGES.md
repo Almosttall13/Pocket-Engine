@@ -1,5 +1,12 @@
 # Client Architecture Changes
 
+## 2026-11-26 — Prepared Phase 3 draft PR and verified newer-main integration
+
+- Committed the 85 reviewed Phase 3 source/documentation files as `c2edc936fb7162e38db663b1695550d624a0fc63` on codex/phase3-interaction, preserving unrelated local README/deck-code/art/media/diagnostic-package work. Included prerequisite P2a exit/post-P2b checklist records required by the existing documentation links. Merged current main `4c717302afe7dafe3ab38b5f4bc42713b4d37eed` (effect-descriptor consolidation) cleanly; combined tested code commit `ca5ff7911d202569b6ec46ea71a09314adab1e01`. No additional production/fixture edits were needed.
+- Fresh combined-branch checks pass: 2,700 portable tests, 1,000-game invariant sweep (seed offset 0, golden updates disabled), all 67 complete Windows workflow checkpoints, 16 Node localization tests and mutation-tool self-test. All 883 regenerated desugared card files match byte-for-byte. Both Release builds have zero warnings/errors. Evidence: TestResults/phase3-pr/ and [integration record](phase3-exit-review.md#pr-integration-verification--2026-11-26).
+- Draft PR documents per-target Tools, canonical IDs, typed engine validation/refusals, platform-neutral interaction lifecycle and retained regressions, plus independently audited Tool fixture provenance. P3 remains Done locally; hosted CI unavailable/deferred, no new Ubuntu/physical/release acceptance and no P4 start. Earlier no-commit/no-push statements are historical checkpoints.
+
+
 ## 2026-11-26 — Final Phase 3 formal exit re-review complete
 
 - User requested formal re-review after the explicit-empty lifecycle repair. Verified all 444 source/project/fixture/workflow hashes and all four saved verification-log hashes against the successful repair snapshot: no drift/mismatch. No production/test source changes in this review. Re-reviewed the 18 assigned requirements, architectural criteria and T1–T6 assertions, including initialization, edited nonempty, edited null, cancellation, recovery and late-result scope/generation guards.

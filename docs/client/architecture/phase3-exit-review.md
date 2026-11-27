@@ -34,6 +34,14 @@ Fresh solution/native Release builds have zero warnings/errors. **All 85 focused
 
 **No remaining P3 engineering blocker found.** Record all 18 assigned requirements and T1–T6 verified, no active exceptions, and P3 Done locally. The unavailable hosted Ubuntu/Windows jobs remain a separate deferred validation follow-up for the eventual scoped commit. This disposition does not waive release checks or claim new Linux execution. P4 remains Not started; User retains product/release approval.
 
+## PR integration verification — 2026-11-26
+
+To prepare the Phase 3 draft PR, committed the reviewed patch as `c2edc936fb7162e38db663b1695550d624a0fc63` and merged newer main `4c717302afe7dafe3ab38b5f4bc42713b4d37eed` (effect-descriptor consolidation) without conflicts. The tested combined code commit is `ca5ff7911d202569b6ec46ea71a09314adab1e01`. The PR diff is scoped to 85 Phase 3 source/documentation files, including the prerequisite P2a exit and post-P2b checklist records already referenced here. Separate local root README, deck-code, artwork/media and diagnostic-package files are excluded.
+
+Fresh combined-branch verification: **2,700/2,700 portable checks pass**, including the **1,000-game invariant sweep from seed offset 0 with golden updates disabled**; all **67 complete Windows workflow checkpoints pass**, including Human/Heuristic/MCTS completion, save/resume/replay and retained interaction regressions. Release solution/native builds have zero warnings/errors. Also passed all 16 Node localization tests, mutation-tool self-test, and byte-for-byte regeneration comparison of all 883 desugared card files with zero differences. Existing approved Tool fixture expectations were verified, not regenerated. No production code or fixture change was needed for integration.
+
+Evidence: `TestResults/phase3-pr/` (verification-result.json, full-portable.txt, windows-workflows.txt, solution-build.txt, windows-build.txt, localization-tests.txt, mutation-self-test.txt and desugar-verification.json). These local integration results supplement the original formal exit evidence; they do not claim a hosted/Ubuntu run, fresh physical timing acceptance or product/release approval. Hosted CI remains unavailable/deferred for the published PR branch. P3 stays Done locally; P4 remains Not started.
+
 ## Architectural exit criteria
 
 | Criterion | Implementation and enforcing evidence | Result |
