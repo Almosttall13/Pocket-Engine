@@ -3,6 +3,7 @@ using PocketEngine.Actions;
 using PocketEngine.App;
 using PocketEngine.App.Presentation;
 using PocketEngine.Events;
+using PocketEngine.Engine;
 using PocketEngine.Model;
 using PocketEngine.Targeting;
 
@@ -108,9 +109,9 @@ internal static class Program
             case ChoiceKind.Select:
                 var tray = Children<CardChoiceTray>(editor).Single();
                 var picks = choice.Candidates!.Select(candidate => (Button)tray.Controls.Find(candidate.Id, true).Single()).ToArray();
-                Require(editor.ReadResponse() == null, "required selection must begin incomplete");
+                Require(!EngineCanSubmit(editor, pending), "required selection must begin incomplete");
                 picks[1].PerformClick();
-                Require(editor.ReadResponse() == null && ChoiceProgress(editor).Contains("Choose 1 more."), "guidance shows the shortfall");
+                Require(!EngineCanSubmit(editor, pending) && ChoiceProgress(editor).Contains("Choose 1 more."), "guidance shows the shortfall");
                 picks[2].PerformClick();
                 picks[0].PerformClick();
                 Require(Answer(editor).Selected!.Count == 2, "a full tray does not accept an extra card");
@@ -119,16 +120,16 @@ internal static class Program
                 var amounts = Children<ChoiceAmount>(editor).ToArray();
                 AddUnit(amounts[0]);
                 AddUnit(amounts[1]);
-                Require(editor.ReadResponse() == null && ChoiceProgress(editor).Contains("1 still required."), "an incomplete exact allocation cannot be submitted");
+                Require(!EngineCanSubmit(editor, pending) && ChoiceProgress(editor).Contains("1 still required."), "an incomplete exact allocation cannot be submitted");
                 AddUnit(amounts[0]);
                 AddUnit(amounts[1]);
-                Require(editor.ReadResponse() == null && ChoiceProgress(editor).Contains("Remove 1"), "an over-allocation cannot be submitted");
+                Require(!EngineCanSubmit(editor, pending) && ChoiceProgress(editor).Contains("Remove 1"), "an over-allocation cannot be submitted");
                 RemoveUnit(amounts[0]);
                 break;
             case ChoiceKind.Instance:
                 var checks = Children<CheckedListBox>(editor).Single();
                 checks.SetItemChecked(0, true);
-                Require(editor.ReadResponse() == null && ChoiceProgress(editor).Contains("Choose 1 more."), "one checked item is incomplete");
+                Require(!EngineCanSubmit(editor, pending) && ChoiceProgress(editor).Contains("Choose 1 more."), "one checked item is incomplete");
                 checks.SetItemChecked(2, true);
                 break;
             case ChoiceKind.Order:
@@ -227,13 +228,13 @@ internal static class Program
         Require(targets[0].AccessibleName!.Contains("Fire Energy to"), "assignment labels show the Energy type");
         AddUnit(targets[0]);
         AddUnit(targets[1]);
-        Require(distinctEditor.ReadResponse() == null && ChoiceProgress(distinctEditor).Contains("Use each Energy type once."),
+        Require(!EngineCanSubmit(distinctEditor, Pending(distinct)),
             "a complete allocation still shows duplicate-type feedback");
         RemoveUnit(targets[1]);
         AddUnit(targets[2]);
         Require(Answer(distinctEditor).Allocations!.SequenceEqual([fireFirst, waterSecond]), "the corrected allocation preserves candidate IDs");
         distinctEditor.ClearDraft();
-        Require(distinctEditor.ReadResponse() == null && targets.All(target => target.Value == 0), "reset clears each allocation");
+        Require(!EngineCanSubmit(distinctEditor, Pending(distinct)) && targets.All(target => target.Value == 0), "reset clears each allocation");
     }
 
     private static void AddUnit(ChoiceAmount amount) => ((Button)amount.Controls["AddUnit"]!).PerformClick();
@@ -288,6 +289,16 @@ internal static class Program
                 ["A"] = new("A", [EnergyType.Grass], 0, active, [], hand ?? [], 1, 19, [], [], null, true, []),
                 ["B"] = new("B", [EnergyType.Grass], 0, null, [], [], 0, 20, [], [], null, true, []),
             }, choice);
+
+    internal static bool EngineCanSubmit(ChoiceEditor editor, PendingChoice pending) =>
+        ChoiceResolver.DryRun(pending, editor.ReadResponse() is { } draft ? PresentationAdapter.ToEngine(draft) : null).Status == ValidationStatus.Ok;
+
+    internal static PendingChoice Pending(PendingChoiceView choice) => new()
+    {
+        PlayerId = choice.PlayerId, ContextId = choice.ContextId,
+        Kind = choice.Kind == ChoiceKind.EnergyType ? "energyType" : choice.Kind.ToString().ToLowerInvariant(),
+        Options = choice.Options ?? [], Candidates = choice.Candidates ?? [], MinCount = choice.MinCount, MaxCount = choice.MaxCount, Cardinality = choice.Cardinality,
+    };
 
     private static ChoiceResponse Answer(ChoiceEditor editor) =>
         PresentationAdapter.ToEngine(editor.ReadResponse() ?? throw new InvalidOperationException("The editor did not produce an answer."));

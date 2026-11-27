@@ -63,6 +63,8 @@ internal static partial class MatchWindowChecks
         CheckOutcomeRecovery(cards);
         CheckArtworkMemory();
         CheckQuickFixes(cards);
+        CheckFieldFeedback(cards);
+        Console.WriteLine("ok - " + QuickFixCatalog.FieldFeedback);
         var rules = Ruleset.LoadFromFile(Path.Combine("data", "rulesets", "pocket-v2.json"));
         var decks = new[] { "honey-gather", "mega-greninja-ex" }
             .Select(id => DeckList.LoadFromFile(Path.Combine("data", "decks", id + ".json"))).ToArray();
@@ -99,7 +101,7 @@ internal static partial class MatchWindowChecks
         RunWindow(cards, rules, decks, CheckCardDrop);
         Console.WriteLine("ok - hand drops accept a legal Bench target and reject occupied, opponent, and stale targets");
         RunWindow(cards, rules, decks, CheckDirectBoardMoves);
-        Console.WriteLine("ok - clicking a highlighted Bench slot and dropping Energy use their exact legal targets");
+        Console.WriteLine("ok - INT-1 INT-8 clicking and dropping use issued targets and retain selection/targeting across re-render");
         CheckOpeningAndTrainerDrops(cards);
         Console.WriteLine("ok - setup drops, first-turn Wynaut, and Item, Supporter, and Tool drops reach the engine");
         CheckEndTurnConfirmation(cards, rules, decks);
@@ -241,9 +243,11 @@ internal static partial class MatchWindowChecks
         var snapshot = new BattlefieldProjector(cards, rules.Board.BenchSize).Project(new SeatUpdate(view, [], 0, decision));
         using var form = new Form { ShowInTaskbar = false, Location = new Point(-32000, -32000), StartPosition = FormStartPosition.Manual };
         var panel = new DecisionPanel();
+        var validate = DecisionPanelFixture.Bind(panel, snapshot.Decision!);
         form.Controls.Add(panel);
         form.Show();
         panel.ShowUpdate(snapshot, faulted: false);
+        validate();
         var editor = Find<ChoiceEditor>(panel, "ChoiceEditor");
         var tray = Find<CardChoiceTray>(editor, "CardChoiceTray");
         var submit = Find<Button>(panel, "Submit");
@@ -272,9 +276,11 @@ internal static partial class MatchWindowChecks
         var snapshot = new BattlefieldProjector(cards, rules.Board.BenchSize).Project(new SeatUpdate(view, [], 0, request));
         using var form = new Form { ShowInTaskbar = false, Location = new Point(-32000, -32000), StartPosition = FormStartPosition.Manual };
         using var panel = new DecisionPanel(readChoiceDrag: data => data?.GetData("ChoiceCard", false) as string);
+        var validate = DecisionPanelFixture.Bind(panel, snapshot.Decision!);
         form.Controls.Add(panel);
         form.Show();
         panel.ShowUpdate(snapshot, faulted: false);
+        validate();
         var tray = Find<CardChoiceTray>(panel, "CardChoiceTray");
         var submit = Find<Button>(panel, "Submit");
         Require(snapshot.Decision!.Choice!.Candidates.All(candidate => candidate.ArtworkKey == pokemon.Key),
@@ -353,7 +359,7 @@ internal static partial class MatchWindowChecks
         var decision = match.Decision!;
         var active = new CardRow("Active", match.Player.Active.Pokemon, IsSlot: true);
         var moves = MatchForm.CardActions(decision, active, ownBoard: true);
-        Require(moves.Select(move => legal[move.Index]).SequenceEqual(new PlayerAction[] { retreat, attach, attack }),
+        Require(moves.Select(move => legal.Single(action => ActionIdentity.For(action) == move.Id)).SequenceEqual(new PlayerAction[] { retreat, attach, attack }),
             "Suicune's moves contain its attack and retreat plus its separate Energy attachment");
         var hand = match.Hand.Cards.Single(card => card.InstanceId == froakie.InstanceId);
         Require(MatchForm.CardActions(decision, new CardRow(hand.Name, hand), ownBoard: false).Single().Label == "Bench Froakie",
@@ -376,7 +382,7 @@ internal static partial class MatchWindowChecks
         context.Submitted += (actual, intent) =>
         {
             Require(ReferenceEquals(actual, decision), "the named move carries the displayed decision");
-            sent.Add(legal[intent.Index]);
+            sent.Add(legal.Single(action => ActionIdentity.For(action) == intent.Id));
         };
         context.ShowActions(decision, moves);
         var buttons = Program.Children<Button>(context).ToArray();
@@ -421,6 +427,11 @@ internal static partial class MatchWindowChecks
         var active = Find<BoardCardList>(form, "PlayerBoardActive");
         var token = Find<EnergyZoneToken>(form, "EnergyZoneToken");
         hand.SelectedItem = hand.Items.Cast<CardRow>().First(row => row.Card?.Name == "Combee");
+        string selectedId = ((CardRow)hand.SelectedItem!).Card!.InstanceId;
+        RenderSameFrame(form);
+        Require(((CardRow?)hand.SelectedItem)?.Card?.InstanceId == selectedId
+            && board.IsHighlightedTarget?.Invoke(bench.Items.Cast<CardRow>().First(row => row.IsNextBench)) == true,
+            "rendering the same decision retains its selected source and Bench targeting");
         ClickSlot(bench, 0);
         WaitFor(() => ContainsRow(bench, "Bench 1: Combee") && Find<Button>(form, "EndTurn").Enabled,
             "clicking the highlighted Bench slot to place Combee");
@@ -434,9 +445,11 @@ internal static partial class MatchWindowChecks
         var empty = bench.Items.Cast<CardRow>().First(row => row.IsNextBench);
         var foe = opponent.Rows.First(row => row.IsSlot);
         token.PerformClick();
+        RenderSameFrame(form);
         Require(board.IsHighlightedTarget?.Invoke(recipient) == true && board.IsHighlightedTarget?.Invoke(empty) == false
             && opponent.IsHighlightedTarget?.Invoke(foe) == false, "the token highlights only offered recipients on your board");
         Require(!board.TryDrop(energy, empty) && !opponent.TryDrop(energy, foe), "Energy drops reject empty and opposing slots");
+        Require(Find<Label>(form, "DecisionFeedback").Text.Length > 0, "a rejected drop explains why it was ignored");
         int before = recipient.Card!.AttachedEnergy.Length;
         Require(board.TryDrop(energy, recipient), "the Energy drop accepts the selected recipient");
         WaitFor(() => bench.Items.Cast<CardRow>().Any(row => row.Card?.InstanceId == recipient.Card.InstanceId
@@ -450,6 +463,15 @@ internal static partial class MatchWindowChecks
         ClickSlot(active, 0);
         WaitFor(() => active.Items.Cast<CardRow>().FirstOrDefault()?.Card?.AttachedEnergy.Length == priorActive + 1,
             "selecting the Energy token and clicking Active to attach");
+    }
+
+    private static void RenderSameFrame(MatchForm form)
+    {
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        // Permit an actual rebuild of the already approved frame; do not forge a newer engine publication.
+        var gate = (ViewPublicationGate)typeof(MatchForm).GetField("_publications", flags)!.GetValue(form)!;
+        gate.Reset(default);
+        typeof(MatchForm).GetMethod("Render", flags)!.Invoke(form, null);
     }
 
     private static void CheckOpeningAndTrainerDrops(CardDatabase cards)
@@ -563,6 +585,19 @@ internal static partial class MatchWindowChecks
             submit.PerformClick();
             WaitFor(() => submit.Enabled && actions.Items.Count > 0, "first action");
             Require(form.FocusBattlefieldArea(Keys.F5), "the full action list opens before choosing a Trainer");
+            actions.ClearSelected();
+            WaitFor(() => controller.Interaction.State != InteractionState.Validating, "explicitly cleared action draft to settle");
+            Require(controller.Interaction.Draft == null && !submit.Enabled, "clearing the offered-action selection leaves an empty draft");
+            RenderSameFrame(form);
+            controller.Interaction.SuspendValidation();
+            RenderSameFrame(form);
+            WaitFor(() => controller.Interaction.State != InteractionState.Validating, "empty action draft render to settle");
+            Require(controller.Interaction.DraftState == DraftLifecycle.Edited && controller.Interaction.Draft == null && actions.SelectedIndex == -1 && !submit.Enabled,
+                "INT-8 rendering must not initialize an explicitly cleared draft from a default widget selection");
+            controller.Interaction.Cancel();
+            RenderSameFrame(form);
+            Require(controller.Interaction.IsDraftCancelled && controller.Interaction.Draft == null && actions.SelectedIndex == -1 && !submit.Enabled,
+                "action-list rendering cannot reselect and bootstrap an offer after cancellation");
             Select(actions, "Play Serena's Choice");
             var allMoves = Find<CheckBox>(form, "ShowLegalActions");
             submit.PerformClick();
@@ -584,7 +619,7 @@ internal static partial class MatchWindowChecks
                 var accepted = session!.SubmitDecisionAsync(request.Token with { ViewerId = viewer }, new SubmitChoiceAction(viewer, PresentationAdapter.ToEngine(editor.ReadResponse()!)));
                 WaitForTask(accepted, "the host to consume the old choice");
                 Require(accepted.Result == null, "the competing response is accepted by the host");
-                submit.PerformClick();
+                options.SelectedIndex = 1; // A pure validation query detects staleness before another submit.
                 WaitFor(() => !controller.Busy && controller.Update?.Decision is { } current && current.Id != request.Id,
                     "the old choice to refresh to the current decision");
                 Require(editor.IsDisposed && submit.Enabled && !feedback.Visible
@@ -597,11 +632,25 @@ internal static partial class MatchWindowChecks
             WaitForTask(controller.RunAsync(() => controller.SubmitAsync(request, invalid)), "the engine to refuse the response");
             Require(ReferenceEquals(editor, Find<ChoiceEditor>(form, "ChoiceEditor")) && options.SelectedIndex == 0 && submit.Enabled,
                 "the refusal keeps the same decision editor and draft");
-            Require(feedback.Visible && feedback.Text.Contains("Response refused.") && feedback.Text.Contains("offered options"),
-                "the editor displays the engine's reason");
+            Require(feedback.Visible && feedback.Text.Contains("Response refused.")
+                && controller.LastOutcome?.Validation is { Status: ResponseStatus.Illegal, Code: "response.selection" },
+                "the editor renders the engine's typed refusal rather than parsing diagnostic prose");
+            Require(Find<Label>(editor, "ChoiceValidation").Visible && Find<Label>(editor, "ChoiceValidation").Text.StartsWith("Invalid answer:"),
+                "the live session refusal identifies the affected choice field");
+            controller.Interaction.Cancel();
+            Require(controller.Interaction.Draft == null && Find<Label>(editor, "ChoiceValidation").Text.Length == 0
+                && Find<Label>(editor, "ChoiceValidation").AccessibleDescription?.Length == 0,
+                "a retained host refusal cannot restore field feedback after model cancellation");
+            for (int repeat = 0; repeat < 2; repeat++) RenderSameFrame(form);
+            controller.Interaction.SuspendValidation();
+            RenderSameFrame(form);
+            WaitFor(() => controller.Interaction.State != InteractionState.Validating, "cancelled decision re-render to settle");
+            Require(controller.Interaction.IsDraftCancelled && controller.Interaction.Draft == null && options.SelectedIndex == -1 && !submit.Enabled,
+                "INT-7 cancellation remains final across a same-token re-render; rendering must not restore the cancelled draft or re-enable submission");
             var panel = Find<DecisionPanel>(form, "Decisions");
             Require(panel.HandleChoiceShortcut(Keys.Control | Keys.Back), "the reset shortcut reaches the active choice");
-            Require(!feedback.Visible && !submit.Enabled, "editing clears the refusal and restores incomplete-input guidance");
+            Require(controller.DecisionRefusal == null && feedback.Visible && !submit.Enabled
+                && controller.Interaction.Validation?.Status == ResponseStatus.Incomplete, "editing clears the refusal and restores engine incomplete-input guidance");
             options.SelectedIndex = 1;
             Require(panel.HandleChoiceShortcut(Keys.Control | Keys.Enter), "the submit shortcut reaches the active choice");
             WaitFor(() => editor.IsDisposed && submit.Enabled && actions.Items.Count > 0, "the corrected response to advance play");
@@ -641,6 +690,9 @@ internal static partial class MatchWindowChecks
             Require(controller.NextViewer == "Player 2" && Find<ListBox>(form, "Hand").Items.Count == 0 && feedback.Text.Length == 0
                 && Find<Label>(form, "MatchMessage").Text.Length == 0 && !submit.Enabled,
                 "handoff clears the former seat's hand, request, and messages");
+            foreach (string name in new[] { "OpeningActiveValidation", "OpeningBenchValidation" })
+                Require(Find<Label>(form, name).Text.Length == 0 && Find<Label>(form, name).AccessibleDescription?.Length == 0,
+                    "live stale handoff clears field feedback and accessibility text");
             ready.PerformClick();
             WaitFor(() => submit.Enabled && controller.Update?.View.ViewerId == "Player 2", "second seat to reveal its decision");
             Require(!feedback.Visible, "the second seat does not see the first seat's refusal");
@@ -652,7 +704,7 @@ internal static partial class MatchWindowChecks
         Func<long, string?>? pickSaveFile = null, Func<bool>? confirmEndTurn = null, ICardArtwork? artwork = null,
         Func<bool>? readSystemReduceMotion = null, Func<Task>? closeMatch = null, Action<Exception, string>? reportError = null)
     {
-        using var form = new MatchForm(cards, rules, decks, () => WorkflowSeed, pickMatchFile, confirmReplacement, controller, pickSaveFile,
+        using var form = new MatchForm(new ContentCatalog(cards, rules, decks), () => WorkflowSeed, pickMatchFile, confirmReplacement, controller, pickSaveFile,
             confirmEndTurn ?? (() => true), artwork, readSystemReduceMotion, closeMatch, reportError)
         {
             ShowInTaskbar = false,

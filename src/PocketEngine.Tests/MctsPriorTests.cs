@@ -46,10 +46,12 @@ public static class MctsPriorTests
 
     public static IEnumerable<(string, Action)> All()
     {
-        yield return ("Mcts prior: with the new modes off, the search plays the games it played before they existed (12 games pinned from the previous build)", () =>
+        yield return ("Mcts prior: with the new modes off, 12 games match the pre-prior engine with the approved targeted Tool offers", () =>
         {
             // Independently reproduced from archived source AND data at pre-prior commit
-            // ada60e311407651ec45cbb7cb4a09af6a9856788 (not generated from the new scorer/search).
+            // ada60e311407651ec45cbb7cb4a09af6a9856788 plus only P3 Tool offer/admission changes.
+            // Independently matched against current search; original fixtures remain in git history.
+            // See docs/simulation/simulation-baselines.md for the controlled comparison.
             // Gauntlet: mcts-tiny vs heuristic, unordered pikachu-ex/honey-gather/rabbit-jumping,
             // one pair, master seed 9; 16 iterations / 4 determinizations / depth 12 / one thread,
             // maxSteps 1500, pocket-v2, all cards. Fingerprints exclude timing and floating-point values.
@@ -59,11 +61,11 @@ public static class MctsPriorTests
                 ("mcts-tiny|heuristic|honey-gather|honey-gather#0.1", 2831969460955879, "-", 30, 0, 1, "B", 101, "37d2ea9576102102a2c5199750189ed97224b6c5fd0b1e3a29d3f23d22685c38"),
                 ("mcts-tiny|heuristic|honey-gather|rabbit-jumping#0.0", 413390517280657, "heuristic", 19, 0, 3, "B", 42, "ecc76c01ef2131f7345f76e3be3b83e8dc9cd4cd04fed9ed50a37f2b5834eebb"),
                 ("mcts-tiny|heuristic|honey-gather|rabbit-jumping#0.1", 413390517280657, "mcts-tiny", 29, 2, 3, "B", 53, "7452558e29606cd0adaf608b384c22ea4139252cbf6372e0b6ddf6d7e565c15d"),
-                ("mcts-tiny|heuristic|pikachu-ex|honey-gather#0.0", 6184187600249681, "mcts-tiny", 7, 2, 0, "A", 14, "179708a20c41b5cbb5194822736fed081cc0fcbd5d071f3ec82207374e21e9fa"),
+                ("mcts-tiny|heuristic|pikachu-ex|honey-gather#0.0", 6184187600249681, "mcts-tiny", 7, 2, 0, "A", 14, "83407708d535ebf57de6ad3f3a6cac01a1e1183b3ae0ca6a857b8281686af91c"),
                 ("mcts-tiny|heuristic|pikachu-ex|honey-gather#0.1", 6184187600249681, "heuristic", 13, 3, 0, "A", 36, "dc3762298ca5cf00730accc4d355f138e224be554e225278968dfa3af8fcbba7"),
-                ("mcts-tiny|heuristic|pikachu-ex|pikachu-ex#0.0", 5505441440214852, "heuristic", 10, 0, 3, "A", 29, "791eb9f1bbbc6c521beb0f59d150ad933f97b45cd50a0adc08e28ea56f8cb3f2"),
-                ("mcts-tiny|heuristic|pikachu-ex|pikachu-ex#0.1", 5505441440214852, "heuristic", 9, 3, 0, "A", 20, "b3735f0ab3cbb606ce26bceef2788f843a3b2ebc23476ce033e149fe7f1fd30a"),
-                ("mcts-tiny|heuristic|pikachu-ex|rabbit-jumping#0.0", 167903156124630, "heuristic", 7, 1, 2, "B", 12, "e75dd37f7929684be3d873bbc18897fbc1bb17e6844e8d221fa00c046374a317"),
+                ("mcts-tiny|heuristic|pikachu-ex|pikachu-ex#0.0", 5505441440214852, "heuristic", 8, 0, 3, "A", 13, "8c97ebd3e22aeeb429b3c9ca7410c4fa43c900d3896294d0da57ad7fa324ca36"),
+                ("mcts-tiny|heuristic|pikachu-ex|pikachu-ex#0.1", 5505441440214852, "heuristic", 9, 3, 0, "A", 21, "2ec6d097fcfff843d47c1cb8c1de962c97122d532c711ee24bf90b4d7e0591c5"),
+                ("mcts-tiny|heuristic|pikachu-ex|rabbit-jumping#0.0", 167903156124630, "heuristic", 7, 1, 2, "B", 12, "84572c06b6afcc6a934561416d0e38aa79af581795672cc2636eb1121766ab22"),
                 ("mcts-tiny|heuristic|pikachu-ex|rabbit-jumping#0.1", 167903156124630, "heuristic", 18, 3, 0, "B", 42, "a113e3ffbdaeff6e87eac8789961867c61d032653c3d020281ddfa93e6ac7e0a"),
                 ("mcts-tiny|heuristic|rabbit-jumping|rabbit-jumping#0.0", 5400548583488633, "heuristic", 5, 0, 2, "B", 3, "aded877a7434a79cf1517a918dc50f861aea45796b959301ae52b438eae561b3"),
                 ("mcts-tiny|heuristic|rabbit-jumping|rabbit-jumping#0.1", 5400548583488633, "mcts-tiny", 23, 2, 3, "B", 48, "cac5dd9c543e199dfce6805c00e7ce16d15e60b744f9615e5ba18a5a339d7aa6"),

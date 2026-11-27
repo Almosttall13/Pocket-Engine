@@ -28,6 +28,7 @@ public sealed partial class MatchController
         _views.Advance(scope.SessionId, scope.ViewerId);
         _publishedRevision = -1; // A fresh read may legitimately have the same session revision.
         ProjectionStale = true;
+        Interaction.SuspendValidation();
         _displayRetrySafe = failure.RetrySafe;
         Presentation = old != null && old.SessionId == scope.SessionId && old.ViewerId == scope.ViewerId
             ? old with { IsStale = true, DisplayFailure = failure, ViewGeneration = ViewScope.Generation } : null;

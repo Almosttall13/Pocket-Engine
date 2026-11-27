@@ -30,16 +30,8 @@ public static class PresentationBoundaryTests
                 foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance)) VerifyProperty(property.PropertyType, assembly);
             Check.Eq(typeof(ChoiceAnswer), typeof(AnswerChoiceIntent).GetProperty("Response")!.PropertyType);
         });
-        yield return ("APP-4 Client engine-namespace allow-list shrinks and cannot silently gain new files", () =>
+        yield return ("APP-4 Client engine namespaces are restricted to the composition root with zero transitional allowances", () =>
         {
-            var allowed = new Dictionary<string, string[]>(StringComparer.Ordinal)
-            {
-                ["MatchForm.cs"] = ["Engine", "Model", "Util"], ["ReplayForm.cs"] = ["Engine", "Model"],
-                ["CardArtwork.cs"] = ["Util"], ["ArtworkMemory.cs"] = ["Util"], ["BattlefieldControls.cs"] = ["Util"],
-            };
-            string roadmap = File.ReadAllText(Path.Combine(World.RepoRoot(), "docs/client/roadmap/windows-client-roadmap.md"));
-            if (Regex.IsMatch(roadmap, @"(?m)^\|\s*P3\s*\|\s*(Started|Done)\s*\|")) allowed.Clear();
-            var used = new HashSet<string>(StringComparer.Ordinal);
             string root = Path.Combine(World.RepoRoot(), "src/PocketEngine.Client");
             foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
                 .Where(f => !Path.GetRelativePath(root, f).Split(Path.DirectorySeparatorChar).Any(p => p is "bin" or "obj")))
@@ -47,12 +39,10 @@ public static class PresentationBoundaryTests
                 string relative = Path.GetRelativePath(root, file).Replace('\\', '/');
                 foreach (Match match in Regex.Matches(File.ReadAllText(file), @"\bPocketEngine\.(Engine|Model|Actions|Ai|Events|Targeting|Effects|Util)\b"))
                 {
-                    used.Add(relative);
-                    Check.True(relative == "Program.cs" || allowed.TryGetValue(relative, out var namespaces) && namespaces.Contains(match.Groups[1].Value),
+                    Check.True(relative == "Program.cs",
                         "New client engine reference: " + relative + " / " + match.Value);
                 }
             }
-            Check.True(allowed.Keys.All(used.Contains), "Remove obsolete allow-list entries rather than keeping unused exceptions");
         });
         yield return ("PRS-7 PRS-8 semantic values map explicitly and answers preserve IDs, multiplicity and malformed fields for engine admission", () =>
         {
@@ -155,7 +145,9 @@ public static class PresentationBoundaryTests
         var second = es.Project(update, revision: 7);
         Check.Eq(JsonSerializer.Serialize(first), JsonSerializer.Serialize(second), "L0 English fallback renders the same snapshot independent of selected language");
         Check.Eq(recording, (await session.CaptureAsync()).ToJson()); Check.Eq(snapshot, JsonSerializer.Serialize(update.View));
-        Check.True(ReferenceEquals(update.Decision, (await session.ReadSeatAsync(viewer)).Decision));
+        var repeated = (await session.ReadSeatAsync(viewer)).Decision;
+        Check.Eq(JsonSerializer.Serialize(update.Decision), JsonSerializer.Serialize(repeated));
+        Check.True(!ReferenceEquals(update.Decision, repeated), "delivered decisions are owned copies with stable values");
         Check.True(first.Decision!.PromptMessage.Key == "decision.opening" && first.Hand.Cards.All(card => card.DescriptionMessage.Key == "card.description"));
         Check.Eq(7L, first.Revision);
         var original = CultureInfo.CurrentCulture;

@@ -99,7 +99,11 @@ public static class SessionConcurrencyTests
             new(new("A", ["fire"], [new("t:Concurrent Basic", 1)]), SeatController.Mcts),
             new(new("B", ["fire"], [new("t:Concurrent Basic", 1)]), SeatController.Human),
             new MctsOptions { TimeBudget = TimeSpan.FromMilliseconds(1), Seed = 17 });
-        session.BeforeAgentDecisionForTest = () => Task.Delay(10);
+        session.BeforeAgentDecisionForTest = async () =>
+        {
+            long started = System.Diagnostics.Stopwatch.GetTimestamp();
+            while (System.Diagnostics.Stopwatch.GetElapsedTime(started) < TimeSpan.FromMilliseconds(20)) await Task.Delay(5);
+        };
         var result = await session.AdvanceResultAsync();
         Check.Eq(OutcomeKind.TimedOut, result.Outcome.Kind);
         Check.Eq(CancellationReason.AgentTimeBudget, result.Outcome.Cancellation);

@@ -10,13 +10,13 @@ namespace PocketEngine.App.Presentation;
 public sealed class BattlefieldProjector
 {
     private readonly CardDatabase cards;
-    private readonly int benchSize, toolsPerPokemon;
+    private readonly int benchSize;
     private readonly MatchText _text;
     private readonly EnglishTextResolver _resolver;
     public System.Globalization.CultureInfo Culture => _resolver.Culture;
-    public BattlefieldProjector(CardDatabase cards, int benchSize, int toolsPerPokemon = 1, System.Globalization.CultureInfo? culture = null)
+    public BattlefieldProjector(CardDatabase cards, int benchSize, System.Globalization.CultureInfo? culture = null)
     {
-        this.cards = cards; this.benchSize = benchSize; this.toolsPerPokemon = toolsPerPokemon;
+        this.cards = cards; this.benchSize = benchSize;
         _resolver = new(culture ?? System.Globalization.CultureInfo.InvariantCulture);
         _text = new(cards, _resolver);
     }
@@ -66,9 +66,8 @@ public sealed class BattlefieldProjector
             return new DecisionPresentation(decision.Token, prompt, [], null, choice) { PromptMessage = string.IsNullOrWhiteSpace(choice.Prompt) ? MessageRef.Create("decision.answer") : MessageRef.Create("content.text", new TextArgument("text", choice.Prompt)) };
         }
 
-        var actions = decision.Request.Legal.Select((action, index) => (action, index))
-            .Where(entry => entry.action.PlayerId == viewer)
-            .Select(entry => Action(view, entry.action, entry.index))
+        var actions = decision.Request.Legal.Where(action => action.PlayerId == viewer)
+            .Select(action => Action(view, action))
             .ToImmutableArray();
         return new DecisionPresentation(decision.Token, _resolver.Text("decision.action"), actions, null, null) { PromptMessage = MessageRef.Create("decision.action") };
     }
@@ -167,7 +166,7 @@ public sealed class BattlefieldProjector
         return view.Players.Values.Any(player => player.Find(card) != null) ? card : null;
     }
 
-    private ActionPresentation Action(GameView view, PlayerAction action, int index)
+    private ActionPresentation Action(GameView view, PlayerAction action)
     {
         var player = view.Player(action.PlayerId);
         string? hand = HandCard(action);
@@ -198,7 +197,7 @@ public sealed class BattlefieldProjector
         if (visibleTarget != null && action is PlayTrainerAction or UseAbilityAction or AttackAction)
             message = MessageRef.Create("action.target", new NestedMessageArgument("action", message), new TextArgument("target", _text.VisibleName(view, visibleTarget)));
         var trainer = action is PlayTrainerAction && player.Find(hand) is { } handCard ? cards.Get(handCard.DefinitionKey).Trainer : null;
-        return new ActionPresentation(index, _resolver.Resolve(message), hand, source, visibleTarget,
+        return new ActionPresentation(ActionIdentity.For(action), _resolver.Resolve(message), hand, source, visibleTarget,
             action is PlayBasicPokemonAction || trainer?.PlayAsPokemon != null, cost,
             Role: action switch
             {
@@ -216,10 +215,6 @@ public sealed class BattlefieldProjector
             })
         {
             Message = message,
-            ToolTargets = trainer?.Kind == TrainerKind.Tool
-                ? player.AllBoardPokemon().Where(card => card.AttachedTools.Count < toolsPerPokemon)
-                    .Select(card => card.InstanceId).ToImmutableArray()
-                : [],
         };
     }
 

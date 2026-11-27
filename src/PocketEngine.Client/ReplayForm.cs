@@ -1,16 +1,12 @@
 using System.Diagnostics;
 using PocketEngine.App;
 using PocketEngine.App.Presentation;
-using PocketEngine.Engine;
-using PocketEngine.Model;
 
 namespace PocketEngine.Client;
 
 internal sealed class ReplayForm : Form
 {
-    private readonly RecordedGame _recording;
-    private readonly Ruleset _ruleset;
-    private readonly CardDatabase _cards;
+    private readonly ReplayContent _content;
     private readonly string _viewer;
     private readonly BattlefieldProjector _projector;
     private readonly Label _position = new() { Name = "ReplayPosition", AutoSize = true };
@@ -37,23 +33,21 @@ internal sealed class ReplayForm : Form
     private bool _failed;
     private readonly ViewPublicationGate _publications = new();
 
-    public ReplayForm(RecordedGame recording, Ruleset ruleset, CardDatabase cards, string viewer, ICardArtwork? artwork = null)
+    public ReplayForm(ReplayContent content, ICardArtwork? artwork = null)
     {
-        _recording = recording;
-        _ruleset = ruleset;
-        _cards = cards;
-        _viewer = viewer;
+        _content = content;
+        _viewer = content.Viewer;
         if (artwork != null) artwork = new ViewScopedArtwork(artwork, _publications);
-        _playerBoard = new PlayerBoardControl("PlayerBoard", "Viewer", acceptsDrops: false, benchSize: ruleset.Board.BenchSize);
-        _opponentBoard = new PlayerBoardControl("OpponentBoard", "Opponent", acceptsDrops: false, benchSize: ruleset.Board.BenchSize);
+        _playerBoard = new PlayerBoardControl("PlayerBoard", "Viewer", acceptsDrops: false, benchSize: content.BenchSize);
+        _opponentBoard = new PlayerBoardControl("OpponentBoard", "Opponent", acceptsDrops: false, benchSize: content.BenchSize);
         _inspector = new CardInspector(artwork);
         _hand.UseArtwork(artwork);
         _playerBoard.UseArtwork(artwork);
         _opponentBoard.UseArtwork(artwork);
-        _projector = new BattlefieldProjector(cards, ruleset.Board.BenchSize);
+        _projector = content.CreateProjector();
         _replay = Begin();
         _publications.Advance(_replay.SessionId, _viewer);
-        _log = new MatchHistory(cards);
+        _log = content.CreateHistory();
         Text = "Match replay";
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96, 96);
@@ -118,7 +112,7 @@ internal sealed class ReplayForm : Form
         base.Dispose(disposing);
     }
 
-    private LocalMatchReplay Begin() => new(_recording, _ruleset, _cards, _viewer);
+    private LocalMatchReplay Begin() => _content.Begin();
 
     private void SetPlaying(bool playing)
     {
@@ -144,10 +138,10 @@ internal sealed class ReplayForm : Form
             Trace.TraceError("Replay failed after displaying action {0}: {1}", _verifiedPosition, error);
             _failed = true;
             SetPlaying(false);
-            _position.Text = error is ReplayDivergedException divergence
-                ? divergence.ActionIndex == _replay.Count
-                    ? $"Replay final state did not match after action {divergence.ActionIndex}."
-                    : $"Replay diverged at action {divergence.ActionIndex + 1}."
+            _position.Text = ReplayContent.DivergenceAction(error) is { } divergence
+                ? divergence == _replay.Count
+                    ? $"Replay final state did not match after action {divergence}."
+                    : $"Replay diverged at action {divergence + 1}."
                 : actionNumber is { } number ? $"Replay stopped at action {number}." : "Replay could not restart.";
             _next.Enabled = false;
             _play.Enabled = false;
@@ -163,7 +157,7 @@ internal sealed class ReplayForm : Form
         if (!_publications.TryApply(view)) return;
         _outcome.Text = view.Result is { } result ? MatchRenderer.Result(result) : MatchRenderer.TurnTitle(view.Turn);
 
-        var log = restart ? new MatchHistory(_cards) : _log;
+        var log = restart ? _content.CreateHistory() : _log;
         int priorCount = log.Entries.Count;
         log.Add(update);
         if (restart) _log = log;

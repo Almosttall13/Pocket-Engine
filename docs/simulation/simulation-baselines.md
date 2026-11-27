@@ -257,3 +257,27 @@ The archived and current runs matched all 12 outcomes and all 12 SHA-256 decisio
 Local reproduction evidence is under `TestResults/mcts-compatibility-fix/`: archived source/data, the standalone `Probe.cs` and project files, and `baseline-games.jsonl`/`current-games.jsonl`. To reproduce independently, use `git archive` at the pinned commit for `src/PocketEngine`, `src/PocketEngine.Simulation`, build configuration and `data/cards`, `data/decks`, `data/rulesets`, `data/vocabulary`; build those projects in an isolated directory and replay the schedule above with `GamePlayer.Play(searchLog: true)`. Apply the test's fingerprint function to each game's search log before comparing with the current build.
 
 Verification: all 11 focused MCTS/scorer checks and all 2,478 portable tests passed after the fixture correction; Release solution build passed with zero warnings/errors. This repairs the compatibility fixture and makes no new AI-strength or default-adoption claim.
+
+## Targeted Tool offer fixture revision (Phase 3, 2026-11-25)
+
+Approved engine work E1 changes Tool enumeration from one untargeted action to one admitted `(Tool, own Pokémon)` action per target. Targeted actions do not need the former separate Tool-target choice. This changes candidate counts, random-action selection, search branches and some event transcripts. It is an intentional offer-representation change, not evidence of greater AI strength. No search policy, scorer, iteration count or strength parameter was changed. Reproduce older published measurements from their original checkout; do not compare them as if the candidate sets were identical.
+
+The replacement fixtures were independently reproduced from the pre-prior source/data at `ada60e311407651ec45cbb7cb4a09af6a9856788`, with only these engine edits applied:
+
+- `Engine/ActionGenerator.cs`: enumerate the hand Tool against each own board Pokémon, retaining engine admission as the filter.
+- `Engine/TrainerResolver.cs`: reject explicit Tool targets outside the owner's board or at the ruleset's Tool capacity. Untargeted legacy submissions retain their existing semantics.
+
+A source-tree comparison confirms these are the only changed engine source files in the historical build. The independent build contains neither the newer scorer nor prior modes. It and the current build match all 12 game outcomes, decision counts and fingerprints under the preceding gauntlet protocol. Four transcripts change relative to the old fixture: Pikachu / Honey Gather `#0.0`, Pikachu mirror `#0.0` and `#0.1`, and Pikachu / Rabbit Jumping `#0.0`. The other eight are unchanged. `MctsPriorTests` now pins the independently reproduced values. Original expectations remain in the historical commit and the retained local comparison output.
+
+The same controlled comparison verifies the legacy arena's six-pair heuristic-versus-uniform fixture (400 steps, pocket-v2): master seed 3 changes from 7 wins / 4 losses / 1 draw to **6 / 3 / 3**; seed 7 remains **9 / 1 / 2**. These are candidate-set compatibility fixtures, not field-wide strength measurements.
+
+The event/refusal fixtures use their existing 24 seeds, baseline deck order, pocket-v1 rules, shared engine/agent RNG and periodic random-action interjection. A separate historical probe reproduces every updated event line and every expanded refusal line, including legend expansion. LF-normalized UTF-8 hashes, including the final newline:
+
+| Fixture | Lines | SHA-256 |
+|---|---:|---|
+| Full event log | 5,387 | `74cea21ae0add3b08c528c0f6ddeed2d8d3ef001bd476cbd2f078cbc7a1fca05` |
+| Expanded refusal log | 145,047 | `f3c6b4c8495fa0a095e442c2a2bd9c8f68a5b8d8956583f2dbeb3b7d64b61f63` |
+
+The packed refusal golden retains its legend format. Fixture generation was explicitly enabled only for these two reviewed golden tests; ordinary runs must verify without updating. Event names and payload formats were not revised. Earlier failed comparisons and original goldens remain preserved; no automatic fixture replacement is introduced.
+
+Reproduction artifacts are under `TestResults/phase3/`: `historical-offer-probe/`, `current-offer-probe/`, `Probe.cs`, both probe outputs, `verified-offer-fixtures.jsonl`, `historical-goldens/` and `baseline-verification.json`. To rebuild elsewhere, archive the same source/data/build configuration as the previous provenance section, apply just the two E1 edits, and execute the unchanged gauntlet and arena schedules. For the event/refusal comparison, use `EventGoldenTests.PlayGame`'s seed/interjection protocol and `RefusalTests.Hostile` plus `ExtractionParityTests.Probe`; compare expanded lines rather than packed legend indices. Original pre-E1 fixtures are retained at merged commit `0e226aa40d643390ae906bf53e43b62e2fc9ea38`.

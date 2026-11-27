@@ -40,9 +40,9 @@ public static class SessionResults
         TokenValidity token = TokenValidity.NotApplicable) => new(kind, "operation.ok", FailureDomain.None, change, token, false);
     public static OperationOutcome Refusal(DecisionRefusal? refusal) => refusal == null ? Success(change: StateChange.Changed, token: TokenValidity.Consumed)
         : new(refusal.IsStale ? OutcomeKind.StaleToken : OutcomeKind.Refused, refusal.IsStale ? "decision.stale"
-            : refusal.MessageReference?.Key == "session.incomplete" ? "response.incomplete" : "response.illegal",
+            : refusal.Validation?.Status == ResponseStatus.Incomplete || refusal.MessageReference?.Key == "session.incomplete" ? "response.incomplete" : "response.illegal",
             FailureDomain.Request, StateChange.Unchanged, refusal.IsStale ? TokenValidity.Invalid : TokenValidity.Valid, false,
-            refusal.MessageReference ?? MessageRef.Create("content.text", new TextArgument("text", refusal.Message)));
+            refusal.MessageReference ?? MessageRef.Create("content.text", new TextArgument("text", refusal.Message))) { Validation = refusal.Validation };
     internal static OperationOutcome Failure(OutcomeKind kind, string code, FailureDomain domain, StateChange change,
         TokenValidity token, bool retry, string message) => new(kind, code, domain, change, token, retry,
             MessageRef.Create(message), Guid.NewGuid().ToString("N"));
@@ -55,7 +55,7 @@ public static class SessionCompatibility
         SessionResults.Legacy(await session.AdvanceResultAsync().ConfigureAwait(false));
     public static async Task<SeatUpdate> ReadSeatAsync(this IMatchSession session, string viewer, int cursor = 0) =>
         SessionResults.Legacy(await session.ReadResultAsync(viewer, cursor).ConfigureAwait(false));
-    public static async Task<DecisionRefusal?> SubmitDecisionAsync(this IMatchSession session, DecisionToken token, PlayerAction action) =>
+    internal static async Task<DecisionRefusal?> SubmitDecisionAsync(this IMatchSession session, DecisionToken token, PlayerAction action) =>
         SessionResults.Legacy(await session.SubmitResultAsync(token, action).ConfigureAwait(false));
     public static async Task<LocalMatchFile> CaptureAsync(this IMatchSession session) =>
         SessionResults.Legacy(await session.CaptureResultAsync().ConfigureAwait(false));

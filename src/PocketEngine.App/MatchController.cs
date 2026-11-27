@@ -28,7 +28,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
 
     private readonly Dictionary<string, int> _eventCursors = new();
     private readonly Dictionary<string, MatchHistory> _histories = new();
-    private readonly BattlefieldProjector _projector = new(cards, ruleset.Board.BenchSize, ruleset.Board.EffectiveToolsPerPokemon, culture);
+    private readonly BattlefieldProjector _projector = new(cards, ruleset.Board.BenchSize, culture);
     private IMatchSession? _session;
     private LocalDecision? _projectedDecision;
     private string? _viewer;
@@ -40,7 +40,13 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
 
     public event Action? ViewChanged;
     internal Action<string, TimeSpan>? ProfileTiming { get; set; }
-    public OperationMetrics? Metrics { get; internal set; }
+    private OperationMetrics? _metrics;
+    public OperationMetrics? Metrics
+    {
+        get => _metrics;
+        internal set { _metrics = value; ClientMetrics = value is { } metrics ? (ClientMetrics)metrics : null; }
+    }
+    public ClientMetrics? ClientMetrics { get; private set; }
     internal Func<IMatchSession, IMatchSession>? SessionTransformForSpike { get; set; }
     internal bool WaitForCloseForTest { get; set; }
     // The wait policy is bounded; healthy-close acceptance is measured separately on named hardware.
@@ -325,23 +331,13 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
             return;
         }
 
-        decision = current;
-        PlayerAction? action = intent switch
-        {
-            SelectActionIntent selection when decision.Actions.Any(action => action.Index == selection.Index) =>
-                request.Request.Legal[selection.Index],
-            AttachToolIntent tool when decision.Actions.Any(action => action.Index == tool.Index && action.ToolTargets.Contains(tool.TargetCardId))
-                && request.Request.Legal[tool.Index] is PlayTrainerAction trainer =>
-                trainer with { Choice = new ChoiceData { TargetInstanceId = tool.TargetCardId } },
-            PlaceOpeningIntent placement when decision.Opening != null =>
-                new SetupPlacementAction(viewer, placement.ActiveId, placement.BenchIds),
-            AnswerChoiceIntent answer when decision.Choice != null => new SubmitChoiceAction(viewer, PresentationAdapter.ToEngine(answer.Response)),
-            _ => null,
-        };
-        if (action != null) await SubmitAsync(request, action);
+        long? generation = await ValidateDraftCoreAsync(current.Token, intent);
+        if (generation == null || generation != Interaction.Generation || Closing || InputBlocked) return;
+        if (!Interaction.BeginSubmit(current.Token)) return;
+        await SubmitCoreAsync(request, null, response: intent, typedResponse: true);
     }
 
-    private Task SubmitCoreAsync(LocalDecision decision, PlayerAction action) => RunSessionOperationAsync(R("operation.apply"), async () =>
+    private Task SubmitCoreAsync(LocalDecision decision, PlayerAction? action, ActionId? offer = null, MatchIntent? response = null, bool typedResponse = false) => RunSessionOperationAsync(R("operation.apply"), async () =>
     {
         if (Closing || InputBlocked || _viewer is not { } viewer || _session == null) return;
         if (Update?.Decision?.Token != decision.Token)
@@ -353,9 +349,12 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         if (MessageReference.Key != "empty") SetMessage(MessageRef.Empty);
         var session = _session;
         var scope = ViewScope;
-        var submission = await session.SubmitResultAsync(decision.Token, action);
+        var submission = typedResponse ? await session.SubmitResponseResultAsync(decision.Token, response) : offer is { } id
+            ? await session.SubmitOfferResultAsync(decision.Token, id)
+            : await session.SubmitResultAsync(decision.Token, action!);
         if (!IsCurrent(session, scope)) return;
         LastOutcome = submission.Outcome;
+        if (typedResponse) Interaction.Complete(decision.Token, submission.Outcome);
         if (submission.Outcome.Kind is OutcomeKind.Refused or OutcomeKind.StaleToken)
         {
             if (submission.Outcome.Kind == OutcomeKind.StaleToken) await RefreshDecisionAsync(viewer);
@@ -573,6 +572,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         ExecutionContext.VerifyAccess();
         if (candidate == null)
         {
+            Interaction.Publish(null);
             Presentation = null;
             ViewChanged?.Invoke();
             return;
@@ -619,6 +619,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         _eventCursors[candidate.View.ViewerId!] = candidate.NextEventSequence;
         Update = candidate;
         Presentation = next;
+        Interaction.Publish(next.Decision);
         SetOwned(ref _projectedDecision, candidate.Decision);
         _publishedRevision = candidate.Revision;
         bool wasStale = ProjectionStale;
@@ -639,6 +640,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     {
         ExecutionContext.VerifyAccess();
         _views.Advance(sessionId, viewer);
+        Interaction.Publish(null);
         _publishedRevision = -1;
         Update = null;
         Presentation = null;

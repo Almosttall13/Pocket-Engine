@@ -17,6 +17,16 @@ public static class ClientContractCoverageTests
 
     public static IEnumerable<(string, Action)> All()
     {
+        yield return ("staged implementation exceptions cannot complete their owning phase even before their review date", () =>
+        {
+            foreach (string phase in new[] { "P0", "P1a", "P1b", "P2a", "P2b", "P3", "P4", "P5", "P6" })
+            {
+                string reason = phase + " implementation pending: staged work";
+                string definition = "**APP-1 [next " + phase + "]** invariant";
+                Check.True(ClientContractCoverage.Evaluate(Fixture(definition, "Started", exceptions: ExceptionRow("APP-1", reason: reason)), Today).Passed);
+                Check.False(ClientContractCoverage.Evaluate(Fixture(definition, "Done", exceptions: ExceptionRow("APP-1", reason: reason)), Today).Passed);
+            }
+        });
         yield return ("adoption scope corrections are enforced at their existing roadmap phase and P2b needs no baseline", () =>
         {
             var input = ClientContractCoverage.ReadRepository(World.RepoRoot());

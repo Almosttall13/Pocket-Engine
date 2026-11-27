@@ -52,13 +52,13 @@ public static class BattlefieldPresentationTests
             Check.True(projector.ProjectChoice(current) == null);
         });
 
-        yield return ("Battlefield presentation: keeps the original action index and choice identifiers", () =>
+        yield return ("Battlefield presentation: keeps canonical action identity and choice identifiers", () =>
         {
             var (projector, view, _, drawn) = Fixture();
             var offered = new LocalDecision(new DecisionToken(new SessionId(1), 3, view.ViewerId!), new DecisionRequest(DecisionKind.Action, view,
                 [new EndTurnAction("B"), new PlayBasicPokemonAction("A", drawn.InstanceId)]));
             var action = projector.Project(new SeatUpdate(view, [], 0, offered)).Decision!.Actions.Single();
-            Check.Eq(1, action.Index);
+            Check.Eq(ActionIdentity.For(offered.Request.Legal[1]), action.Id);
             Check.Eq(drawn.InstanceId, action.HandCardId);
             var id = CandidateIds.Pokemon("active");
             var allocation = new DistributeCardinality(3, 2);

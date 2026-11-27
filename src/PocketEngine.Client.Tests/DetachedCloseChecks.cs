@@ -59,7 +59,7 @@ internal static partial class MatchWindowChecks
         Console.WriteLine("ok - bounded close timeout, repeated join, UI heartbeat, live replacement, late UI suppression and single disposal");
     }
 
-    private sealed class GatedCloseSession(IMatchSession inner) : IMatchSession
+    private sealed class GatedCloseSession(IMatchSession inner) : IMatchSession, ILegacyActionSubmission
     {
         public SessionId SessionId => inner.SessionId;
         internal bool Hold;
@@ -74,6 +74,8 @@ internal static partial class MatchWindowChecks
         }
         public Task<SessionResult<SeatUpdate>> ReadResultAsync(string playerId, int eventSequence = 0) => inner.ReadResultAsync(playerId, eventSequence);
         public Task<SessionResult<DecisionRefusal?>> SubmitResultAsync(DecisionToken token, PlayerAction action) => inner.SubmitResultAsync(token, action);
+        public Task<SessionResult<ResponseValidation>> ValidateResponseResultAsync(DecisionToken token, MatchIntent? draft) => inner.ValidateResponseResultAsync(token, draft);
+        public Task<SessionResult<DecisionRefusal?>> SubmitResponseResultAsync(DecisionToken token, MatchIntent? response) => inner.SubmitResponseResultAsync(token, response);
         public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => inner.CaptureResultAsync();
         public ValueTask DisposeAsync() { Disposals++; return inner.DisposeAsync(); }
     }

@@ -122,23 +122,23 @@ public sealed partial class RulesEngine
             return new Refusal($"Unknown player '{action.PlayerId}'", "UNKNOWN_PLAYER");
         if (player.SetupReady) return new Refusal($"{player.PlayerId} has already placed their opening board", "SETUP_ALREADY_SUBMITTED");
 
-        if (string.IsNullOrEmpty(action.ActiveInstanceId)) return new Refusal("Setup needs exactly one Active Pokemon", "SETUP_NO_ACTIVE");
+        if (string.IsNullOrEmpty(action.ActiveInstanceId)) return new Refusal("Setup needs exactly one Active Pokemon", "SETUP_NO_ACTIVE", ActionValidation.Incomplete("response.active.required"));
         var bench = action.BenchInstanceIds;
-        if (bench == null) return new Refusal("Setup needs a Bench list (it may be empty)", "SETUP_INVALID");
+        if (bench == null) return new Refusal("Setup needs a Bench list (it may be empty)", "SETUP_INVALID", ActionValidation.Incomplete("response.bench.required"));
         if (bench.Count > _ruleset.Board.BenchSize)
-            return new Refusal($"Setup places {bench.Count} Benched Pokemon; the Bench holds at most {_ruleset.Board.BenchSize}", "SETUP_BENCH_TOO_LARGE");
+            return new Refusal($"Setup places {bench.Count} Benched Pokemon; the Bench holds at most {_ruleset.Board.BenchSize}", "SETUP_BENCH_TOO_LARGE", ActionValidation.Illegal("response.bench.limit", new ValidationNumber("maximum", _ruleset.Board.BenchSize), new ValidationNumber("actual", bench.Count)));
 
         var chosenIds = new List<string> { action.ActiveInstanceId };
         chosenIds.AddRange(bench);
         var duplicate = chosenIds.GroupBy(id => id, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
-        if (duplicate != null) return new Refusal($"Card {duplicate.Key} is placed more than once", "SETUP_DUPLICATE_CARD");
+        if (duplicate != null) return new Refusal($"Card {duplicate.Key} is placed more than once", "SETUP_DUPLICATE_CARD", ActionValidation.Illegal("response.duplicate"));
 
         foreach (var id in chosenIds)
         {
             var card = player.Hand.FirstOrDefault(c => c.InstanceId == id);
-            if (card == null) return new Refusal($"Card {id} not in hand", "SETUP_CARD_NOT_IN_HAND");
+            if (card == null) return new Refusal($"Card {id} not in hand", "SETUP_CARD_NOT_IN_HAND", ActionValidation.Illegal("response.card"));
             if (_cardDB.Get(card.DefinitionKey).Pokemon?.Stage != PokemonStage.Basic)
-                return new Refusal($"Only Basic Pokemon may be placed at setup ({_cardDB.Get(card.DefinitionKey).Name} is not)", "SETUP_NOT_BASIC");
+                return new Refusal($"Only Basic Pokemon may be placed at setup ({_cardDB.Get(card.DefinitionKey).Name} is not)", "SETUP_NOT_BASIC", ActionValidation.Illegal("response.basic.required"));
         }
         return null;
     }

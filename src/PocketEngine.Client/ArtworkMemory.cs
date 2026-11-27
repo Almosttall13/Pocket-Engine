@@ -1,4 +1,4 @@
-using PocketEngine.Util;
+using PocketEngine.App;
 
 namespace PocketEngine.Client;
 
@@ -31,7 +31,7 @@ internal sealed class ArtworkMemory
 {
     private readonly object _gate = new();
     private ArtworkMemorySnapshot _usage;
-    internal OperationMetrics? Metrics { get; set; }
+    internal ClientMetrics? Metrics { get; set; }
     internal ArtworkMemorySnapshot Snapshot { get { lock (_gate) return _usage; } }
     internal void Change(long cache = 0, long caller = 0, long flight = 0, int entries = 0, int images = 0,
         int decodes = 0, int queued = 0, int requests = 0, long evictions = 0)
@@ -60,9 +60,9 @@ internal sealed class ArtworkMemory
             _usage = next;
         }
         if ((cache == 0 && caller == 0 && flight == 0) || Metrics?.Enabled != true) return;
-        Metrics.Record("artwork.cache_bytes", next.CacheBytes, MetricUnit.Bytes);
-        Metrics.Record("artwork.outstanding_bytes", next.OutstandingBytes, MetricUnit.Bytes);
-        Metrics.Record("artwork.inflight_reserved_bytes", next.InFlightBytes, MetricUnit.Bytes);
-        Metrics.Record("artwork.total_pixel_bytes", next.TotalBytes, MetricUnit.Bytes);
+        Metrics.Record("artwork.cache_bytes", next.CacheBytes, ClientMetricUnit.Bytes);
+        Metrics.Record("artwork.outstanding_bytes", next.OutstandingBytes, ClientMetricUnit.Bytes);
+        Metrics.Record("artwork.inflight_reserved_bytes", next.InFlightBytes, ClientMetricUnit.Bytes);
+        Metrics.Record("artwork.total_pixel_bytes", next.TotalBytes, ClientMetricUnit.Bytes);
     }
 }

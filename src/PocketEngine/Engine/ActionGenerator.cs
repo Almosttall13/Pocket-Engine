@@ -52,7 +52,15 @@ internal sealed class ActionGenerator : IActionGenerator
 
         foreach (var boardCard in player.AllBoardPokemon()) yield return new AttachEnergyAction(playerId, boardCard.InstanceId);
 
-        foreach (var card in player.Hand) yield return new PlayTrainerAction(playerId, card.InstanceId);
+        foreach (var card in player.Hand)
+        {
+            if (_cardDB.Get(card.DefinitionKey).Trainer?.Kind == TrainerKind.Tool)
+            {
+                foreach (var target in player.AllBoardPokemon())
+                    yield return new PlayTrainerAction(playerId, card.InstanceId, new ChoiceData { TargetInstanceId = target.InstanceId });
+            }
+            else yield return new PlayTrainerAction(playerId, card.InstanceId);
+        }
 
         foreach (var boardCard in player.AllBoardPokemon())
             foreach (var ability in _cardDB.Get(boardCard.DefinitionKey).InPlayPokemon?.Abilities ?? new())

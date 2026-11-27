@@ -4,7 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Text.Json;
-using PocketEngine.Util;
+using PocketEngine.App;
 
 namespace PocketEngine.Client;
 
@@ -22,7 +22,7 @@ internal sealed class LocalCardArtwork : ICardArtwork, IAsyncDisposable
 {
     internal const long DecodedCacheLimit = 16 * 1024 * 1024;
     private readonly ArtworkMemory _memory = new();
-    internal OperationMetrics? Metrics { get => _memory.Metrics; set => _memory.Metrics = value; }
+    internal ClientMetrics? Metrics { get => _memory.Metrics; set => _memory.Metrics = value; }
     internal ArtworkMemorySnapshot MemoryUsage => _memory.Snapshot;
     internal Action? DecodeReservedForTest { get; set; }
     internal Action? BeforeCloneForTest { get; set; }
@@ -257,7 +257,7 @@ internal sealed class LocalCardArtwork : ICardArtwork, IAsyncDisposable
             long sourceBytes = (long)width * height * 8;
             long destinationBytes = (long)targetWidth * targetHeight * 4;
             _memory.Change(flight: sourceBytes + destinationBytes, decodes: 1);
-            Metrics?.Record("artwork.decode_estimated_pixel_bytes", sourceBytes + destinationBytes, MetricUnit.Bytes);
+            Metrics?.Record("artwork.decode_estimated_pixel_bytes", sourceBytes + destinationBytes, ClientMetricUnit.Bytes);
             Bitmap? result = null;
             bool returned = false;
             try

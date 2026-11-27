@@ -9,10 +9,14 @@ public sealed class Refusal
 {
     public string Code { get; }
     public string Message { get; }
+    /// <summary>Structured protocol result. Message/ToString remain legacy English diagnostics only.</summary>
+    private readonly ActionValidation? _validation;
+    public ActionValidation Validation { get => _validation ?? ActionValidation.Illegal(Code); init => _validation = value; }
     /// <summary>When one refusal has several causes (a deck with three problems), each of them; empty otherwise.</summary>
     public IReadOnlyList<string> Details { get; init; } = Array.Empty<string>();
 
-    public Refusal(string message, string code = "RULE_VIOLATION") { Message = message; Code = code; }
+    public Refusal(string message, string code = "RULE_VIOLATION", ActionValidation? validation = null)
+    { Message = message; Code = code; _validation = validation; }
 
     public RuleViolation ToException() => new(Message, Code) { Details = Details };
     public override string ToString() => $"{Code}: {Message}";

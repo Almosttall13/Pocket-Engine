@@ -29,6 +29,7 @@ internal sealed class ChoiceAmount : FlowLayoutPanel
     public bool FocusInput() => (_plus.Enabled ? _plus : _minus).Focus();
 
     public void Clear() => SetValue(0);
+    public void ShowValue(int value) => SetValue(value);
 
     private void SetValue(int value)
     {

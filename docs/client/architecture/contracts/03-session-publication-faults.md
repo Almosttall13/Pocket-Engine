@@ -44,7 +44,7 @@ Commands: submit an offered action by `ActionId` and token; submit a typed respo
 Queries: current viewer snapshot, offers and spec, events after a cursor, status, diagnostic capture.
 
 **SES-5 [now]** Queries never advance the engine, run an agent, consume randomness or apply a command.
-**SES-6 [next P3]** The engine-action submission API is removed. After the P2a token slice it is `IMatchSession.SubmitResultAsync(DecisionToken, PlayerAction)`; callers must instead submit `ActionId` or a typed response (closes T4).
+**SES-6 [next P3]** The public engine-action submission API is removed. Player callers use `SubmitOfferResultAsync(token, ActionId)` or `SubmitResponseResultAsync(token, MatchIntent)`; `ValidateResponseResultAsync` is a pure query. App converts typed responses and resolves retained offers under the engine gate. Full-token mismatch returns StaleToken, including for validation queries. The internal `ILegacyActionSubmission` seam supports existing tests/spikes only; reflection checks reject public raw-action submissions on session/controller types (closes T4).
 **SES-7 [now]** Mutable engine collections are never exposed across the session boundary.
 
 ## 6. Concurrency and agents

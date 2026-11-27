@@ -9,6 +9,22 @@ internal sealed class ChoiceEditor : UserControl
     private Func<ChoiceAnswer?> _read = () => null;
     private Control? _firstInput;
     private Action? _clear;
+    private Action<ChoiceAnswer>? _restore;
+    private bool _restoring;
+    private readonly Label _validation = DecisionPanel.FieldMarker("ChoiceValidation", "Choice answer validation");
+    public void ShowFieldFeedback(string message)
+    {
+        _validation.Text = message;
+        _validation.AccessibleDescription = message;
+        _validation.Visible = message.Length > 0;
+    }
+    public void LoadDraft(ChoiceAnswer response)
+    {
+        if (response.ContextId != _choice.ContextId) return;
+        _restoring = true;
+        try { _restore?.Invoke(response); }
+        finally { _restoring = false; }
+    }
     private readonly Dictionary<string, Action> _cardInputs = new(StringComparer.Ordinal);
     private Func<string, bool>? _pickSingleCard;
     private CardChoiceTray? _tray;
@@ -24,11 +40,13 @@ internal sealed class ChoiceEditor : UserControl
     public bool IsInTray(string instanceId) => _tray?.IsSelected(instanceId) == true;
     public bool UsesCardTray => _tray != null;
 
-    public void ClearDraft()
+    public void ClearDraft(bool focus = true)
     {
         if (_clear == null) return;
         _clear();
-        FocusInput();
+        // Reset is explicit input even when the controls were already empty after model cancellation.
+        NotifyChanged();
+        if (focus) FocusInput();
     }
 
     public bool FocusCard(string instanceId)
@@ -100,10 +118,15 @@ internal sealed class ChoiceEditor : UserControl
         _read = () =>
         {
             var picks = tray.Selected.Select(candidate => new ChoiceQuantity(candidate.Id)).ToArray();
-            return WithinBounds(picks.Length, _choice.MinCount, _choice.MaxCount)
-                ? ChoiceAnswer.ForSelected(_choice.ContextId, picks) : null;
+            return ChoiceAnswer.ForSelected(_choice.ContextId, picks);
         };
         _clear = tray.Clear;
+        _restore = response =>
+        {
+            tray.Clear();
+            foreach (var pick in response.Selected ?? [])
+                if (_choice.Candidates.FirstOrDefault(candidate => candidate.Id == pick.Id)?.CardId is { } card) tray.PickCard(card);
+        };
         tray.Changed += NotifyChanged;
         string instruction = readDrag == null ? "Click a card to choose it." : "Click a card or drag it from your hand.";
         ShowEditor(tray, $"{BoundsText(_choice.MinCount, _choice.MaxCount)} {instruction}",
@@ -118,6 +141,11 @@ internal sealed class ChoiceEditor : UserControl
         list.Items.AddRange(_choice.Candidates.Select(candidate => candidate.Label).ToArray());
         _firstInput = list;
         _clear = list.ClearSelected;
+        _restore = response =>
+        {
+            var id = response.Selected?.FirstOrDefault().Id;
+            list.SelectedIndex = id == null ? offset == 1 ? 0 : -1 : _choice.Candidates.ToList().FindIndex(candidate => candidate.Id == id) + offset;
+        };
         _read = () => list.SelectedIndex < 0 ? null : ChoiceAnswer.ForSelected(_choice.ContextId,
             list.SelectedIndex < offset ? [] : [new ChoiceQuantity(_choice.Candidates[list.SelectedIndex - offset].Id)]);
         _pickSingleCard = id =>
@@ -160,6 +188,11 @@ internal sealed class ChoiceEditor : UserControl
             };
             _firstInput = list;
             _clear = list.ClearSelected;
+            _restore = response =>
+            {
+                string? id = _choice.Kind == ChoiceKindView.EnergyType ? response.EnergyOptionId : response.InstanceIds?.FirstOrDefault();
+                list.SelectedIndex = list.Items.Cast<Option>().ToList().FindIndex(option => option.Id == (id ?? ""));
+            };
             list.SelectedIndexChanged += (_, _) => NotifyChanged();
             string instruction = _choice.MinCount == 0 && _choice.Kind != ChoiceKindView.EnergyType
                 ? "Choose one option or choose none to skip."
@@ -178,10 +211,12 @@ internal sealed class ChoiceEditor : UserControl
             list.Items.AddRange(options);
             MapOptions(list, 0);
             var selected = new HashSet<Option>();
+            _restore = response =>
+            {
+                for (int index = 0; index < options.Length; index++) list.SetItemChecked(index, response.InstanceIds?.Contains(options[index].Id) == true);
+            };
             var total = TotalLabel();
-            _read = () => WithinBounds(selected.Count, _choice.MinCount, _choice.MaxCount)
-                ? ChoiceAnswer.ForInstances(_choice.ContextId, options.Where(selected.Contains).Select(item => item.Id).ToArray())
-                : null;
+            _read = () => ChoiceAnswer.ForInstances(_choice.ContextId, options.Where(selected.Contains).Select(item => item.Id).ToArray());
             _firstInput = options.Length > 0 ? list : null;
             if (options.Length > 0)
                 _clear = () =>
@@ -228,6 +263,11 @@ internal sealed class ChoiceEditor : UserControl
         rows.ResumeLayout(performLayout: false);
         scroll.Controls.Add(rows);
 
+        _restore = draft =>
+        {
+            var picks = allocation == null ? draft.Selected : draft.Allocations;
+            foreach (var (id, input) in inputs) input.ShowValue(picks?.Where(pick => pick.Id == id).Sum(pick => pick.Count) ?? 0);
+        };
         ChoiceAnswer? response = null;
         _read = () => response;
         if (inputs.Count > 0)
@@ -256,22 +296,8 @@ internal sealed class ChoiceEditor : UserControl
                 count += amount;
                 if (amount > 0) picks.Add(new ChoiceQuantity(id, amount));
             }
-            bool complete = WithinBounds(count, min, max);
-            bool conflicting = false;
-            if (complete && allocation is { DistinctTypes: true })
-            {
-                var groups = picks.Select(p => _choice.Candidates.Single(c => c.Id == p.Id).AllocationEnergy).ToArray();
-                conflicting = groups.Any(type => type == null) || groups.Distinct().Count() != picks.Count;
-            }
-            response = complete && !conflicting
-                ? allocation == null
-                    ? ChoiceAnswer.ForSelected(_choice.ContextId, picks)
-                    : ChoiceAnswer.ForAllocations(_choice.ContextId, picks)
-                : null;
-            total.Text = allocation == null
-                ? SelectionProgress(count, min, max)
-                : conflicting ? $"Use each Energy type once. {count} of {max} allocated."
-                : AllocationProgress(count, allocation.Total, allocation.Exact);
+            response = allocation == null ? ChoiceAnswer.ForSelected(_choice.ContextId, picks) : ChoiceAnswer.ForAllocations(_choice.ContextId, picks);
+            total.Text = allocation == null ? SelectionProgress(count, min, max) : AllocationProgress(count, allocation.Total, allocation.Exact);
             NotifyChanged();
         }
     }
@@ -309,6 +335,14 @@ internal sealed class ChoiceEditor : UserControl
                 NotifyChanged();
             };
         _read = () => ChoiceAnswer.ForInstances(_choice.ContextId, list.Items.Cast<Option>().Select(item => item.Id).ToArray());
+        _restore = response =>
+        {
+            if (response.InstanceIds is not { } ids || ids.Length != _choice.Options.Length) return;
+            var ordered = ids.Select(id => _choice.Options.FirstOrDefault(option => option.Id == id)).ToArray();
+            if (ordered.Any(option => option == null)) return;
+            list.Items.Clear();
+            list.Items.AddRange(ordered.Select(option => new Option(option!.Id, option.Label)).ToArray());
+        };
         ShowEditor(list, $"Arrange every item ({_choice.Options.Length}). The first item is on top. Ctrl+↑/↓ moves an item.", buttons);
         list.SelectedIndexChanged += (_, _) => UpdateButtons();
         if (list.Items.Count > 0) list.SelectedIndex = 0;
@@ -354,9 +388,11 @@ internal sealed class ChoiceEditor : UserControl
         layout.SuspendLayout();
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.Controls.Add(new Label { Name = "ChoiceInstruction", Text = instruction, Dock = DockStyle.Fill, AutoSize = true }, 0, 0);
-        layout.Controls.Add(body, 0, 1);
+        layout.Controls.Add(_validation, 0, 1);
+        layout.Controls.Add(body, 0, 2);
         bool hasFooter = footer != null || (showReset && _clear != null);
         if (hasFooter)
         {
@@ -369,7 +405,7 @@ internal sealed class ChoiceEditor : UserControl
                 clear.Click += (_, _) => ClearDraft();
                 controls.Controls.Add(clear);
             }
-            layout.Controls.Add(controls, 0, 2);
+            layout.Controls.Add(controls, 0, 3);
         }
         if (showShortcuts)
         {
@@ -378,7 +414,7 @@ internal sealed class ChoiceEditor : UserControl
             {
                 AutoSize = true, Dock = DockStyle.Fill, Text = _clear == null ? "Ctrl+Enter submits the answer."
                     : "Ctrl+Enter submits • Ctrl+Backspace resets.",
-            }, 0, hasFooter ? 3 : 2);
+            }, 0, hasFooter ? 4 : 3);
         }
         layout.ResumeLayout(performLayout: false);
         Controls.Add(layout);
@@ -388,9 +424,8 @@ internal sealed class ChoiceEditor : UserControl
 
     private static Label TotalLabel() => new() { Name = "ChoiceProgress", Dock = DockStyle.Fill, AutoSize = true };
 
-    private void NotifyChanged() => ResponseChanged?.Invoke(this, EventArgs.Empty);
+    private void NotifyChanged() { if (!_restoring) ResponseChanged?.Invoke(this, EventArgs.Empty); }
 
-    private static bool WithinBounds(long count, int min, int max) => count >= min && count <= max;
 
     private static string SelectionProgress(long count, int min, int max) => $"{count} selected. " + (count < min
         ? $"Choose {min - count} more."

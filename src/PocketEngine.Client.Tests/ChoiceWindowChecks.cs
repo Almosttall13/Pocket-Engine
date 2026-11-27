@@ -39,6 +39,29 @@ internal static partial class MatchWindowChecks
                 ClientSize = new Size(320, 400),
             };
             var panel = new DecisionPanel();
+            var interaction = new InteractionModel();
+            DecisionPresentation? current = null;
+            var resolver = new EnglishTextResolver(System.Globalization.CultureInfo.InvariantCulture);
+            panel.BindInteraction(interaction, resolver.Resolve);
+            panel.DraftChanged += ValidateDraft;
+            void ValidateDraft()
+            {
+                if (current == null) return;
+                var request = interaction.Edit(current.Token, panel.CurrentDraft);
+                if (request is not { } ticket) return;
+                var validation = panel.CurrentDraft is AnswerChoiceIntent answer
+                    ? ChoiceResolver.DryRun(pending, PresentationAdapter.ToEngine(answer.Response))
+                    : panel.CurrentDraft is SelectActionIntent selected && current.Actions.Any(action => action.Id == selected.Id)
+                        ? ActionValidation.Ok : ActionValidation.Incomplete("response.required");
+                interaction.Apply(ticket, ResponseValidationAdapter.ToView(validation));
+            }
+            void Show(BattlefieldPresentation frame)
+            {
+                current = frame.Decision;
+                interaction.Publish(current);
+                panel.ShowUpdate(frame, faulted: false);
+                ValidateDraft();
+            }
             form.Controls.Add(panel);
             form.Show();
             try
@@ -47,8 +70,11 @@ internal static partial class MatchWindowChecks
                 var view = Program.View(choice.PlayerId, choice);
                 var decision = new LocalDecision(new DecisionToken(new SessionId(1), 42, view.ViewerId!), new DecisionRequest(DecisionKind.PendingChoice, view, []));
                 var presentation = projector.Project(new SeatUpdate(view, [], 0, decision));
-                panel.ShowUpdate(presentation, faulted: false);
+                Show(presentation);
                 var editor = Find<ChoiceEditor>(form, "ChoiceEditor");
+                var marker = Find<Label>(editor, "ChoiceValidation");
+                if (interaction.Validation?.Status is ResponseStatus.Incomplete or ResponseStatus.Illegal)
+                    Require(marker.Visible && marker.Text.Length > 0, "typed validation identifies the choice answer field");
                 if (optional)
                     Require(!submit.Enabled && Find<ListBox>(editor, "ChoiceOptions").Items[0]!.ToString() == "Choose none",
                         "an optional single choice offers an explicit empty answer");
@@ -63,16 +89,47 @@ internal static partial class MatchWindowChecks
                         $"{kind} submits the draft entered in the window");
                     var next = view with { PendingChoice = null };
                     var nextDecision = new LocalDecision(new DecisionToken(new SessionId(1), 43, next.ViewerId!), new DecisionRequest(DecisionKind.Action, next, [new EndTurnAction(choice.PlayerId)]));
-                    panel.ShowUpdate(projector.Project(new SeatUpdate(next, [], 0, nextDecision)), faulted: false);
+                    Show(projector.Project(new SeatUpdate(next, [], 0, nextDecision)));
                 };
                 EnterChoice(editor, choice, response);
                 string draft = System.Text.Json.JsonSerializer.Serialize(editor.ReadResponse());
                 presentation = presentation with { Decision = presentation.Decision! with { } };
-                panel.ShowUpdate(presentation, faulted: false);
+                Show(presentation);
                 Require(ReferenceEquals(editor, Find<ChoiceEditor>(form, "ChoiceEditor"))
                     && draft == System.Text.Json.JsonSerializer.Serialize(editor.ReadResponse()),
                     "a copied decision with an equal token preserves the existing editor and draft");
                 Require(submit.Enabled && submit.Text.Contains("answer"), $"{kind} enables Submit answer");
+                Require(!marker.Visible && marker.Text.Length == 0, $"{kind} clears field feedback after a valid correction");
+                foreach (var result in new[] { ChoiceResolver.DryRun(pending, null),
+                    ChoiceResolver.DryRun(pending, new ChoiceResponse { ContextId = "obsolete-choice" }) })
+                {
+                    // A late typed refusal must never erase the composed answer, for any supported renderer.
+                    string composed = System.Text.Json.JsonSerializer.Serialize(interaction.Draft, interaction.Draft!.GetType());
+                    Require(interaction.BeginSubmit(current!.Token), $"{kind} begins a single submission");
+                    var validation = ResponseValidationAdapter.ToView(result);
+                    interaction.Complete(current.Token, new(OutcomeKind.Refused, "response.refused", FailureDomain.Request,
+                        StateChange.Unchanged, TokenValidity.Valid, false, validation.Message) { Validation = validation });
+                    Require(marker.Visible && marker.Text == resolver.Resolve(validation.FieldMessage)
+                        && composed == System.Text.Json.JsonSerializer.Serialize(interaction.Draft, interaction.Draft!.GetType())
+                        && draft == System.Text.Json.JsonSerializer.Serialize(editor.ReadResponse()),
+                        $"{kind} identifies the affected field for {validation.Status} without changing model or visible draft");
+                    interaction.SuspendValidation(); ValidateDraft();
+                    Require(!marker.Visible && marker.Text.Length == 0, $"{kind} clears the {validation.Status} indication after fresh successful validation");
+                }
+                var empty = interaction.Edit(current!.Token, null)!.Value;
+                interaction.Apply(empty, ResponseValidationAdapter.ToView(ChoiceResolver.DryRun(pending, null)));
+                panel.ShowUpdate(presentation, faulted: false);
+                Require(interaction.DraftState == DraftLifecycle.Edited && interaction.HasInitializedDraft
+                    && interaction.Draft == null && !submit.Enabled,
+                    $"{kind} rendering preserves an explicitly empty draft even when widgets can compose a non-null default");
+                EnterChoice(editor, choice, response);
+                Require(submit.Enabled, $"{kind} deliberate input resumes after an explicitly empty draft");
+                interaction.Cancel();
+                panel.ShowUpdate(presentation, faulted: false);
+                Require(interaction.IsDraftCancelled && interaction.Draft == null && !submit.Enabled && marker.Text.Length == 0,
+                    $"{kind} rendering cannot turn cleared widgets into a new draft or restore field feedback");
+                EnterChoice(editor, choice, response);
+                Require(!interaction.IsDraftCancelled && submit.Enabled, $"{kind} explicit input starts a new draft after cancellation");
                 submit.PerformClick();
                 Require(editor.IsDisposed && submit.Enabled && ContainsRow(Find<ListBox>(form, "LegalActions"), "End turn"),
                     $"{kind} gives way to the next decision");

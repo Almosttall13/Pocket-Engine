@@ -41,9 +41,9 @@ Success: a full match is playable by keyboard and mouse; the client constructs n
 | P0 | Done |
 | P1a | Done |
 | P1b | Done |
-| P2a | Started |
+| P2a | Done |
 | P2b | Done |
-| P3 | Not started |
+| P3 | Done |
 | P4 | Not started |
 | P5 | Not started |
 | P6 | Not started |
@@ -120,6 +120,8 @@ Allowed values: Not started, Started, Done. A `[next Pn]` requirement becomes ma
 
 ### Phase 2a — Session identity and faults (medium, App only)
 
+- **Formal engineering exit — 2026-11-25:** Done after User-authorized review of merged `main` commit `0e226aa40d643390ae906bf53e43b62e2fc9ea38`. Value-based admission, typed faults, atomic projection recovery, production diagnostic journal and identity-based replacement satisfy the exit criteria; accepted final P2b shutdown evidence supersedes the interim close policy. [Merged Windows/Ubuntu CI](https://github.com/Almosttall13/Pocket-Engine/actions/runs/45668105672) passed, including native client workflows. No active exception remains. See the [criterion-by-criterion review](../architecture/phase2a-exit-review.md). Earlier Started/CI-pending entries below are historical milestones; packaged diagnostic export remains P6.
+
 - `SessionId`, `DecisionToken`, revisions and view generations (SES-1 to SES-3, SES-14, SES-16, SES-20); remove `ReferenceEquals` staleness.
 - Typed results and fault classification replacing the catch-all (SES-21 to SES-23); projection failure publishes nothing partial (SES-18, PRS-17).
 - Session-side journal per D18 (SES-24; E8 only if the spike establishes a blocker), with the successful prefix and failing submission preserved, so an engine-faulted match can be exported.
@@ -155,11 +157,30 @@ Allowed values: Not started, Started, Done. A `[next Pn]` requirement becomes ma
 
 ### Phase 3 — Offers and the interaction model (after 2a)
 
+- **Offer/boundary slice — 2026-11-25:** Started. The Client engine-namespace allow-list is empty outside `Program.cs`; App content/replay/metrics adapters preserve existing hosts and instrumentation. Canonical `ActionId`s replace action indexes in Presentation, click/key/drop routes and session offer resolution, scoped by the current decision token. Tools are offered per admitted own target; projected `ToolTargets` and `AttachToolIntent` are removed, closing T1–T3. E3/E5 response validation, typed response-only session admission and the full interaction model remain subsequent slices. Explicit staged verification exceptions are due December 1 or before P3 exit; none is an adoption-baseline extension. P3 remains Started until all assigned behavior and exit checks are verified.
+- **Slice verification — 2026-11-25:** all 2,684 portable checks pass, including the 1,000-game invariant sweep with fixture updates disabled; complete Windows workflows pass for Human/Heuristic/MCTS, supported choices, save/resume/replay and lifecycle cases. Native Release build has zero warnings/errors. Updated Tool-dependent golden/search fixtures were independently reproduced from the historical pre-prior engine plus only E1's offer/admission edits; see [baseline provenance](../../simulation/simulation-baselines.md#targeted-tool-offer-fixture-revision-phase-3-2026-11-25). Local evidence is under `TestResults/phase3/`; no hosted CI or new physical timing run is claimed. APP-4, OFR-2/OFR-3 and INT-2 are verified; 14 staged requirements remain, and Phase 3 stays Started. Next: E3/E5 response dry runs/typed refusals, then typed response submission and InteractionModel extraction.
+
+- **Response/model slice — 2026-11-26:** E3/E5 implemented with pure viewer/token-scoped dry runs, Incomplete/Illegal/Ok data and localizable typed arguments; legacy engine prose remains diagnostic only. Public player session submission accepts IDs or typed responses; raw-action compatibility is internal to tests/spikes. App InteractionModel owns selection, Bench/Energy targeting, drafts and validation generations. Explicit transitions prevent duplicate submissions, preserve refused drafts and discard stale results; views restore model state during rendering. Editors no longer decide legality or completeness. T4–T6 are closed and all 14 staged P3 exceptions retired after assertion review and complete native workflows, including actual re-render retention and full Human/Heuristic/MCTS completion/save/resume/replay. All 2,694 portable checks pass, including the 1,000-game invariant sweep with golden updates disabled. Hosted CI and formal P3 exit remain pending; P3 stays Started.
+
+- **Formal exit review — 2026-11-26:** [Review recorded](../architecture/phase3-exit-review.md). Architectural exit criteria and 17 of 18 assigned requirements are verified locally. INT-7 draft retention passes, but affected-field validation/refusal feedback is missing; restored its original staged exception (December 1 or P3 exit, unchanged). The earlier all-rows-retired checkpoint is superseded. P3 stays Started until this implementation/verification gap is closed. Hosted CI is unavailable and deferred; existing Windows/local portable evidence does not establish a new Ubuntu run. No release approval or P4 start is implied.
+
+- **Remediation / local engineering exit — 2026-11-26:** [Re-review complete](../architecture/phase3-exit-review.md). INT-7 now identifies affected Active/Bench/choice fields using engine-derived typed data, with category text and draft-preserving indications; correction, cancel, acceptance, stale and handoff clear text and accessibility descriptions. Portable routing/template/JSON checks and all 67 Windows workflow checkpoints pass, including all eight supported choice kinds and complete Human/Heuristic/MCTS matches. All 18 assigned requirements and T1–T6 are verified; no staged exception remains. Mark P3 Done as a local engineering milestone. Hosted Ubuntu/Windows CI is unavailable/deferred for the eventual scoped commit; no new Linux or hosted pass, release approval or P4 start is claimed.
+
+- **Repeated exit review — 2026-11-26:** [P3-EXIT-2 reproduced](../architecture/phase3-exit-review.md#repeated-exit-review--2026-11-26). Canceling a live choice clears the model, but rendering the same token rehydrates the old widget answer and can enable submission. The new native regression fails; this supersedes the preceding local Done checkpoint. INT-7/INT-8 are partial, T6's model/view integration remains incomplete, and P3 returns to Started. Restored only those two original staged rows, with unchanged December 1/P3-exit deadlines. Affected-field feedback itself remains implemented. Hosted CI stays unavailable/deferred; P4 stays Not started.
+
+- **P3-EXIT-2 repair verified — 2026-11-26:** App now distinguishes cancellation from an uninitialized draft. Its token-scoped marker survives same-token rendering and suspended validation; explicit edits or new decisions restart drafts. Controller owns render refresh; views silently clear canceled controls and suppress rendering-induced edit events. The retained live-window regression passes, with expanded opening/action/all-choice cancellation and explicit-restart checks. All 67 native checkpoints and 84 focused portable checks pass; Release builds are clean. Retired INT-7/INT-8's restored implementation exceptions without deadline changes. P3 remains Started pending formal exit re-review; hosted CI remains unavailable/deferred and P4 remains Not started. Evidence: TestResults/phase3-cancel-render/.
+
+- **Formal review after cancellation repair — 2026-11-26:** [P3-EXIT-3 reproduced](../architecture/phase3-exit-review.md#formal-review-after-cancellation-repair--2026-11-26). Cancellation protection is confirmed, but clearing an action selection leaves an explicit empty draft that same-token rendering can replace with the first widget offer and validate. A new native regression fails. INT-7/P3-EXIT-2 remain resolved; INT-8 and T6 integration are partial. Restore only INT-8's original staged exception, due December 1 or P3 exit unchanged. P3 stays Started; hosted CI remains unavailable/deferred and P4 Not started.
+
+- **P3-EXIT-3 repair verified — 2026-11-26:** App now owns an explicit Uninitialized/Edited/Cancelled draft lifecycle. Edited may contain a null payload; render refresh preserves it instead of consuming a default. Widgets reflect empty state without selecting the first offer, while new tokens initialize normally and deliberate edits/reset restart drafting. Retained native failure now passes, including validation recovery; a portable real-controller test proves a supplied valid fallback is ignored after an empty edit. All 67 native workflow checkpoints and initial focused portable checks pass; final docs/coverage evidence is under TestResults/phase3-empty-draft/. INT-8 implementation exception retired without extending its original deadline. P3 remains Started pending formal exit re-review; CI unavailable/deferred, P4 Not started.
+
+- **Formal exit re-review complete — 2026-11-26:** [Final disposition](../architecture/phase3-exit-review.md#final-formal-exit-re-review--2026-11-26). All 18 assigned requirements and T1–T6 are verified; P3-EXIT-1/2/3 are resolved and no implementation exception remains. Review confirmed all 444 source/project/fixture/workflow hashes and all four saved evidence hashes match the successful repair snapshot. Draft lifecycle preserves nonempty, explicit-empty and canceled state across same-token renders/recovery, while new decisions initialize and deliberate edits restart normally. Accepted the exact-source 67-checkpoint native suite; all 85 fresh focused portable/architecture/coverage checks pass under P3 Done. Both Release builds and whitespace are clean; coverage has zero uncovered active rows and no exceptions. Record P3 Done as a local engineering milestone. Hosted CI remains unavailable/deferred for the eventual scoped commit; no new Ubuntu/hosted run, release approval, broad manual acceptance or P4 start is claimed.
+
 - E1 (Tool offers), interim `ActionId` (unique within the token), E3 (response dry runs), E5 (typed refusal arguments). Close T1 to T6.
 - `InteractionModel` in App with an explicit transition table (INT-6); a refusal keeps the draft while the token is unchanged (INT-7).
 - `ChoiceEditor` and `DecisionPanel` stop deciding submittability; they show dry-run guidance. The Client engine-namespace allow-list reaches zero (APP-4).
 - **Exit:** no client-built action or position-based intent; `MatchForm` holds no semantic selection or targeting state; rendering does not reset semantic state (INT-8); engine and app parity tests pass.
-- **Coverage required at exit:** APP-4, INT-2, INT-4, INT-6, INT-7, INT-8, INT-9, INT-10, INT-11, OFR-2, OFR-3, OFR-5, OFR-6, OFR-8, PRS-4, SES-6
+- **Coverage required at exit:** APP-4, INT-1, INT-2, INT-3, INT-4, INT-6, INT-7, INT-8, INT-9, INT-10, INT-11, OFR-2, OFR-3, OFR-5, OFR-6, OFR-8, PRS-4, SES-6
 
 ### Phase 4 — Views, battlefield UX and image lifecycle (after 3)
 
@@ -263,7 +284,9 @@ Report p50/p95/p99 where samples allow; separate cold from warm; keep hardware m
 
 ## 7. Release checklist
 
-Run the complete release checklist after P2b, P5 and P6. Individual checks may run earlier for feedback. Public distribution additionally requires the D5 licensing or replacement-art condition; internal polish testing is not public distribution.
+Run and review this checklist at the post-P2b, P5 and P6 checkpoints. Record completed checks with their evidence and scope; checks awaiting later-phase features remain explicitly pending, with no completion or manual coverage credit. Pending items remain required before release approval, and phase-specific exit gates remain unchanged. Individual checks may run earlier for feedback. Public distribution additionally requires the D5 licensing or replacement-art condition; internal polish testing is not public distribution.
+
+**Post-P2b checkpoint — 2026-11-25:** [Every item is dispositioned](../architecture/post-phase2b-release-review.md). Merged CI, current automated architecture/session/privacy checks and scoped reference shutdown/read acceptance pass. MC-1 through MC-9 remain incomplete; future interaction, layout, accessibility, file-format and packaged diagnostic-export work stays assigned to P3–P6. This review completes the checkpoint, not the release checklist or product/release approval.
 
 - Full match: setup, attach Energy, play a Trainer, evolve, retreat and attack, every supported decision shape, end turn, result.
 - First-time-player tasks (Phase 4).
