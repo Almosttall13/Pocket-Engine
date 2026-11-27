@@ -37,25 +37,23 @@ public static class DocsTests
 
     public static IEnumerable<(string, Action)> All()
     {
-        yield return ("Docs: the pause table in effect-contract.md is the one PauseDocs generates, and every primitive is in a row that agrees with its MayPause", () =>
+        yield return ("Docs: every built-in primitive has a PauseDoc, whose `Asks` is set exactly when it MayPause, and the table positions are all different", () =>
         {
             var registry = new CardDatabase().Registries.Effects;
-            var documented = new Dictionary<string, bool>();
-            foreach (var (primitives, canPause, _) in PauseDocs.Rows)
-                foreach (var (name, _) in primitives)
-                {
-                    Check.True(!documented.ContainsKey(name), $"'{name}' appears once in PauseDocs");
-                    documented[name] = canPause;
-                }
             var wrong = new List<string>();
-            foreach (var type in registry.Types)
+            foreach (var p in registry.All)
             {
-                if (!documented.TryGetValue(type, out var yes)) { wrong.Add($"{type}: has no row in PauseDocs"); continue; }
-                if (yes != registry.Get(type).MayPause) wrong.Add($"{type}: PauseDocs says {(yes ? "yes" : "no")}, the descriptor says MayPause = {registry.Get(type).MayPause}");
+                if (p.PauseDoc == null) { wrong.Add($"{p.Type}: no PauseDoc"); continue; }
+                if ((p.PauseDoc.Asks != null) != p.MayPause) wrong.Add($"{p.Type}: MayPause = {p.MayPause}, but PauseDoc.Asks is {(p.PauseDoc.Asks == null ? "not set" : "set")}");
             }
-            foreach (var name in documented.Keys.Where(n => !registry.TryGet(n, out _))) wrong.Add($"{name}: in PauseDocs, but no such primitive");
-            Check.True(wrong.Count == 0, "PauseDocs is out of step with the primitives:\n  " + string.Join("\n  ", wrong));
+            foreach (var group in registry.All.Where(p => p.PauseDoc != null).GroupBy(p => p.PauseDoc!.Order).Where(g => g.Count() > 1))
+                wrong.Add($"table position {group.Key} is used by {string.Join(", ", group.Select(p => p.Type))}");
+            Check.True(wrong.Count == 0, "PauseDoc is out of step with the primitives:\n  " + string.Join("\n  ", wrong));
+        });
 
+        yield return ("Docs: the pause table in effect-contract.md is the one PauseDocs generates from the primitives' PauseDoc", () =>
+        {
+            var registry = new CardDatabase().Registries.Effects;
             // The page itself: regenerate with POCKET_UPDATE_DOCS=1.
             const string Begin = "<!-- pause-table:begin", End = "<!-- pause-table:end -->";
             var path = Path.Combine(World.RepoRoot(), "docs", "engine", "effect-contract.md");
@@ -63,12 +61,21 @@ public static class DocsTests
             int from = text.IndexOf(Begin, StringComparison.Ordinal), to = text.IndexOf(End, StringComparison.Ordinal);
             Check.True(from >= 0 && to > from, "effect-contract.md has the pause-table markers");
             int bodyStart = text.IndexOf('\n', from) + 1;
-            var generated = PauseDocs.Markdown() + "\n";
+            var generated = PauseDocs.Markdown(registry) + "\n";
             if (text.Substring(bodyStart, to - bodyStart) != generated)
             {
                 if (Environment.GetEnvironmentVariable("POCKET_UPDATE_DOCS") == "1") File.WriteAllText(path, text[..bodyStart] + generated + text[to..]);
                 else Check.True(false, "the pause table in docs/engine/effect-contract.md is stale; run the tests with POCKET_UPDATE_DOCS=1 to rewrite it");
             }
+        });
+
+        yield return ("Docs: a primitive registered from outside the engine, with no PauseDoc, is not on the pause table and does not change it", () =>
+        {
+            var db = new CardDatabase();
+            var before = PauseDocs.Markdown(db.Registries.Effects);
+            db.Registries.Effects.Register(new EffectPrimitive { Type = "ExternalPausing", Execute = (_, _) => EffectResult.None, MayPause = true });
+            Check.True(PauseDocs.Markdown(db.Registries.Effects) == before, "the page is the same with an external primitive registered");
+            Check.True(!before.Contains("ExternalPausing"), "an external primitive is not on the page");
         });
 
         yield return ("Docs: the field table in authoring-cards-and-effects.md matches EffectFields (POCKET_UPDATE_DOCS=1 rewrites it)", () =>
@@ -79,7 +86,8 @@ public static class DocsTests
             int from = text.IndexOf(Begin, StringComparison.Ordinal), to = text.IndexOf(End, StringComparison.Ordinal);
             Check.True(from >= 0 && to > from, "authoring-cards-and-effects.md has the field-table markers");
             int bodyStart = text.IndexOf('\n', from) + 1;
-            var generated = EffectFields.Markdown(new CardDatabase().Registries.Effects.Types);
+            var effects = new CardDatabase().Registries.Effects;
+            var generated = EffectFields.Markdown(effects, effects.Types);
             if (text.Substring(bodyStart, to - bodyStart) != generated)
             {
                 if (Environment.GetEnvironmentVariable("POCKET_UPDATE_DOCS") == "1") File.WriteAllText(path, text[..bodyStart] + generated + text[to..]);
@@ -102,6 +110,7 @@ public static class DocsTests
         {
             var bad = new List<string>();
             int examples = 0;
+            var fieldRegistry = new CardDatabase().Registries.Effects;
             foreach (var file in MarkdownFiles())
             {
                 var lines = File.ReadAllLines(file);
@@ -114,7 +123,7 @@ public static class DocsTests
                     using (doc)
                     {
                         var type = doc.RootElement.GetProperty("type").GetString()!;
-                        if (!EffectFields.Declared.TryGetValue(type, out var row)) continue;
+                        if (EffectFields.RowFor(fieldRegistry, type) is not { } row) continue;
                         examples++;
                         foreach (var key in doc.RootElement.EnumerateObject().Select(p => p.Name))
                             if (!row.Contains(key) && !EffectFields.Common.Contains(key) && !NearRegisterRow(lines, i)) bad.Add($"{Path.GetFileName(file)}:{i + 1}: {type} shows `{key}`, which it does not read");

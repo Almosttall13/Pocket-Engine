@@ -176,7 +176,24 @@ public sealed class EffectPrimitive
 
     /// <summary>Appends a message for every problem in this effect's own fields. `path` already names the card and effect ("A1:A1-140/dig.effects[0](EffectPrevention)").</summary>
     public Action<EffectData, string, List<string>>? Validate { get; init; }
+
+    /// <summary>
+    /// The JSON names of the <see cref="EffectData"/> fields this primitive reads, besides <see cref="EffectFields.Common"/> (`type`, `id`, `condition`). The loader refuses any other field set on
+    /// the effect. <c>null</c> means "not audited": any field loads (the default, so a primitive registered from outside the engine, or built by hand in a test, behaves as before). An empty array
+    /// means the primitive reads no field at all. <see cref="EffectRegistry.Replace"/> takes the replacement's `Reads` as it stands: a replacement that leaves it out is unaudited.
+    /// </summary>
+    public string[]? Reads { get; init; }
+
+    /// <summary>
+    /// Where and how this primitive appears in the pause table of docs/engine/effect-contract.md (generated; see <see cref="PauseDocs"/>): its position in the table, what it asks a player when it
+    /// pauses, and an optional note printed after its name. Primitives with the same `Asks` that are next to each other share a row; a primitive that never pauses has no `Asks` and goes in the
+    /// "never pauses" row. `Asks` is set exactly when <see cref="MayPause"/> is (DocsTests). A primitive registered from outside the engine may leave this null: it is then not part of the page.
+    /// </summary>
+    public PauseDocEntry? PauseDoc { get; init; }
 }
+
+/// <summary>A primitive's entry in the generated pause table: its place (<paramref name="Order"/>, ascending across the whole table), what it asks (null: never pauses) and a note shown after its name.</summary>
+public sealed record PauseDocEntry(int Order, string? Asks = null, string? Note = null);
 
 /// <summary>
 /// The one table of effect primitives. Populated with the built-ins on first use; anything can add more via <see cref="Register"/>.
