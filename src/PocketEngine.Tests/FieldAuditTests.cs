@@ -54,6 +54,39 @@ public static class FieldAuditTests
             Check.True(EffectFields.Unread(db.Registries.Effects, effect).SequenceEqual(new[] { "duration" }));
         });
 
+        yield return ("Registry: Replace bumps Version, so the cached passive-channel masks (StandingChannels) are recomputed with the replacement", () =>
+        {
+            var db = CardDatabase.FromDirectory(Path.Combine(World.RepoRoot(), "data", "cards")); // its own copy: the shared databases are never modified
+            var registry = db.Registries.Effects;
+            // a card whose passive channel comes from a primitive
+            string? type = null; string? key = null; ulong before = 0;
+            foreach (var card in db.All())
+            {
+                var effects = (card.InPlayPokemon?.Abilities ?? new()).Where(a => a.Usage == AbilityUsage.Passive).SelectMany(a => a.Effects).Concat(card.Trainer?.Effects ?? new());
+                foreach (var e in effects)
+                    if (registry.TryGet(e.Type, out var p) && p.PassiveChannel?.Invoke(e) != null) { type = e.Type; key = card.Key; break; }
+                if (type != null) break;
+            }
+            Check.True(type != null && key != null, "some card feeds a passive channel");
+            before = db.StandingChannels(key!);
+            Check.True(before != 0, "its mask is set before the Replace (and now cached)");
+            int version = registry.Version;
+            var original = registry.Get(type!);
+            var silent = (EffectPrimitive)typeof(object).GetMethod("MemberwiseClone", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(original, null)!;
+            typeof(EffectPrimitive).GetProperty(nameof(EffectPrimitive.PassiveChannel))!.SetValue(silent, null);
+            registry.Replace(silent);
+            Check.True(registry.Version > version, "Replace bumps Version");
+            Check.True(db.StandingChannels(key!) != before, "the cached mask follows the replacement instead of staying stale");
+        });
+
+        yield return ("Registry: every pausing primitive sorts before every primitive that never pauses (the pause table's rows stay contiguous)", () =>
+        {
+            var documented = new CardDatabase().Registries.Effects.All.Where(p => p.PauseDoc != null).ToList();
+            var lastPausing = documented.Where(p => p.PauseDoc!.Asks != null).Max(p => p.PauseDoc!.Order);
+            var firstQuiet = documented.Where(p => p.PauseDoc!.Asks == null).Min(p => p.PauseDoc!.Order);
+            Check.True(lastPausing < firstQuiet, $"a pausing primitive (order {lastPausing}) sorts after one that never pauses (order {firstQuiet})");
+        });
+
         yield return ("Fields: every primitive that produces a result (so can be composed through id/ref) has a field row: none is left \"not audited yet\"", () =>
         {
             var registry = new CardDatabase().Registries.Effects;

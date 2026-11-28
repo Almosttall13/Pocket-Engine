@@ -428,6 +428,7 @@ public sealed class CardDatabase
 
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, ulong> _standingChannels = new();
     private int _standingVersion = -1;
+    private readonly object _standingGate = new();
 
     /// <summary>
     /// Which passive modifier channels the card `key` can ever feed, one bit per <see cref="ModifierChannel"/>: the passive abilities of a Pokemon and the effects of a Tool. Read on every
@@ -437,7 +438,7 @@ public sealed class CardDatabase
     internal ulong StandingChannels(string key)
     {
         int version = Registries.Effects.Version;
-        if (_standingVersion != version) { _standingChannels.Clear(); _standingVersion = version; }
+        lock (_standingGate) if (_standingVersion != version) { _standingChannels.Clear(); _standingVersion = version; }
         if (_standingChannels.TryGetValue(key, out var cached)) return cached;
         ulong mask = 0;
         var def = Get(key);
