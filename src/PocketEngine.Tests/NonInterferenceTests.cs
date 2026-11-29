@@ -1,6 +1,7 @@
 using System.Text.Json;
 using PocketEngine.Actions;
 using PocketEngine.Ai;
+using PocketEngine.Effects;
 using PocketEngine.Engine;
 using PocketEngine.Events;
 using PocketEngine.Model;
@@ -23,8 +24,6 @@ public static class NonInterferenceTests
     private static readonly Dictionary<string, string> Intended = new()
     {
         ["event seen by the actor: HandRevealed"] = "the point of Hand Scope / Psy Report: the acting player is shown the opponent's hand",
-        ["Absol public hand reveal"] = "B1-150 Ominous Claw on heads explicitly reveals the opponent's hand, then discards a Supporter. Only this exact attack with a CardsRevealed event for the opposing hand in BOTH twins permits the revealed cards and resulting choice to differ; CardsRevealed from other actions is still checked",
-        ["Silver public hand reveal"] = "A4-158 / A4B-336 / A4B-337 Silver: 'Your opponent reveals their hand. Choose a Supporter card you find there and shuffle it into your opponent's deck.' The card's own text reveals the hand (RevealHand, public), so the revealed cards, and the Supporters then offered, depend on that hand by design. Only a Silver played from the hand, with a CardsRevealed event for the opposing hand in BOTH twins, permits the revealed cards and resulting choice to differ; CardsRevealed from anything else is still checked",
         ["event seen by the actor: DeckRevealed"] = "the point of Looker: both players are shown which Supporters are in the opponent's deck",
         ["event seen by the actor: TargetsSelected"] = "Alolan Meowth's Meddle: the random Tool card taken from the opponent's hand is discarded face up, so which card it was (or that there was none) is shown to the actor. The view after the action is not excused separately: an explained event skips that check, so the discard pile shown is covered by this entry too. NOTE: keyed by event type, so this also hides a leak through any other TargetsSelected event - the 150-game sweep is where to look for one",
         ["event seen by the actor: CardsShuffledIntoDeck"] = "Prank Spinner (and Krookodile, Amoonguss): a card chosen at random from the opponent's hand is REVEALED to the other player as it is shuffled into its owner's deck - which card it was is shown to the actor by the card's own text",
@@ -84,17 +83,57 @@ public static class NonInterferenceTests
         return privateReveal || publicReveal ? offered : none;
     }
 
+    /// <summary>Absol's exact attack (the card B1-150 Ominous Claw): the one that, on heads, reveals the opposing hand. Decided from the action and the card alone, before it is played.</summary>
+    private static bool IsAbsolAttack(PlayerAction action, string? attackerKey) => attackerKey == "B1:B1-150" && action is AttackAction { AttackId: "ominous-claw" };
+
     private static bool IsAbsolReveal(PlayerAction action, string? attackerKey, IEnumerable<GameEvent> events, string handOwner) =>
-        attackerKey == "B1:B1-150" && action is AttackAction { AttackId: "ominous-claw" }
-        && events.Any(e => e.Data is CardsRevealed r && r.PlayerId == handOwner);
+        IsAbsolAttack(action, attackerKey) && events.Any(e => e.Data is CardsRevealed r && r.PlayerId == handOwner);
 
     /// <summary>Every printing of Silver (key = set:id): the Supporter whose text is "Your opponent reveals their hand", then one Supporter found there is shuffled into their deck.</summary>
     private static readonly HashSet<string> SilverKeys = new() { "A4:A4-158", "A4B:A4B-336", "A4B:A4B-337" };
 
+    /// <summary>A Silver played from the hand (`playedKey` is the definition key of the Trainer). Decided from the action and the card alone, before it is played.</summary>
+    private static bool IsSilverPlay(PlayerAction action, string? playedKey) => action is PlayTrainerAction && playedKey != null && SilverKeys.Contains(playedKey);
+
     /// <summary>Silver's reveal: a Trainer played from the hand (`playedKey` is its definition key) that is one of <see cref="SilverKeys"/>, with a CardsRevealed event for the hand's owner.</summary>
     private static bool IsSilverReveal(PlayerAction action, string? playedKey, IEnumerable<GameEvent> events, string handOwner) =>
-        action is PlayTrainerAction && playedKey != null && SilverKeys.Contains(playedKey)
-        && events.Any(e => e.Data is CardsRevealed r && r.PlayerId == handOwner);
+        IsSilverPlay(action, playedKey) && events.Any(e => e.Data is CardsRevealed r && r.PlayerId == handOwner);
+
+    /// <summary>The cards (id, definition) a player holds in hand right now.</summary>
+    private static List<(string Id, string Key)> HandOf(RulesEngine engine, string owner) => engine.State.Player(owner).Hand.Select(c => (c.InstanceId, c.DefinitionKey)).ToList();
+
+    /// <summary>
+    /// What a permitted hand reveal (Absol, Silver) is allowed to show, checked in the world the events came from: every CardsRevealed for the hand's owner carries exactly the fields it should
+    /// (`playerId`, `cards`, `count`; per card `instanceId`, `definitionKey`) and shows exactly the cards that were in that hand when the action began - not one more (a deck card, say), not one fewer,
+    /// each with its own definition. Null when it does; otherwise what is wrong. The twins differ in what those cards are, so the reveal cannot be compared between worlds; this is what stands in for it.
+    /// </summary>
+    private static string? CheckReveal(IEnumerable<GameEvent> events, string owner, IReadOnlyList<(string Id, string Key)> handBefore)
+    {
+        var reveals = events.Where(e => e.Data is CardsRevealed r && r.PlayerId == owner).ToList();
+        if (reveals.Count == 0) return "no CardsRevealed for the opposing hand";
+        foreach (var e in reveals)
+        {
+            var fields = string.Join(",", e.Payload.Keys.OrderBy(k => k, StringComparer.Ordinal));
+            if (fields != "cards,count,playerId") return $"the reveal carries the fields [{fields}]";
+            var r = (CardsRevealed)e.Data!;
+            if (r.Cards is not IEnumerable<Dictionary<string, string>> cards) return "the revealed cards are not a list of cards";
+            var shown = cards.ToList();
+            foreach (var card in shown)
+            {
+                var cardFields = string.Join(",", card.Keys.OrderBy(k => k, StringComparer.Ordinal));
+                if (cardFields != "definitionKey,instanceId") return $"a revealed card carries the fields [{cardFields}]";
+            }
+            if (r.Count != shown.Count) return $"the reveal says {r.Count} cards but lists {shown.Count}";
+            var got = shown.Select(c => (Id: c["instanceId"], Key: c["definitionKey"])).OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
+            var want = handBefore.OrderBy(c => c.Id, StringComparer.Ordinal).ToList();
+            if (!got.SequenceEqual(want))
+            {
+                var extra = got.Except(want).Select(c => $"{c.Id}={c.Key}").ToList(); var missing = want.Except(got).Select(c => $"{c.Id}={c.Key}").ToList();
+                return $"the reveal is not the hand: shows [{string.Join(", ", extra)}] that the hand did not hold as shown, leaves out [{string.Join(", ", missing)}]";
+            }
+        }
+        return null;
+    }
 
     /// <summary>
     /// Morty ("look at the top cards of your opponent's deck and put them back in any order"): while the actor's open `order` choice offers ONLY cards from the opponent's deck, the actor is looking at
@@ -181,10 +220,15 @@ public static class NonInterferenceTests
 
     private sealed record Finding(string What, string Detail);
 
+    /// <summary>With POCKET_NI_VERBOSE set, what a view difference was made of: the open choice, the events, and both views.</summary>
+    private static string VerboseView(RulesEngine engine, StateTransition real, StateTransition twin) =>
+        Environment.GetEnvironmentVariable("POCKET_NI_VERBOSE") == null ? "" :
+            "\n  pending " + (engine.State.PendingChoice?.Prompt ?? "-") + " | events " + string.Join(",", real.Events.Select(e => e.Type)) + "\n  real " + CanonShow(real.ResultingState) + "\n  twin " + CanonShow(twin.ResultingState);
+
     /// <summary>One seeded game, every decision checked; returns what differed.</summary>
-    private static (List<Finding> Findings, int Checked) Play(long seed, int maxSteps, int stride, bool randomDecks)
+    private static (List<Finding> Findings, int Checked, int Reveals) Play(long seed, int maxSteps, int stride, bool randomDecks, CardDatabase? database = null)
     {
-        var db = TestData.All;
+        var db = database ?? TestData.All;
         var rng = new Rng(seed);
         PlayerSetup SetupOf(string id, int n)
         {
@@ -198,7 +242,7 @@ public static class NonInterferenceTests
         var agents = new Dictionary<string, HeuristicAgent> { ["A"] = new("A", db, GameDriver.AgentRng(seed), engine), ["B"] = new("B", db, GameDriver.AgentRng(seed + 1), engine) };
         foreach (var (id, agent) in agents) engine.PerformAction(agent.DecideSetup(engine.ViewFor(id)));
 
-        var findings = new List<Finding>(); int checkedSteps = 0;
+        var findings = new List<Finding>(); int checkedSteps = 0, revealsChecked = 0;
         void Differ(string what, string detail) => findings.Add(new Finding(what, $"seed {seed}: {detail}"));
 
         for (int step = 0; step < maxSteps && engine.State.Status == GameStatus.InProgress; step++)
@@ -235,26 +279,41 @@ public static class NonInterferenceTests
                 // 3. The same action in both worlds: the actor sees the same events and the same table, and so does the opponent when only the actor's DECK differs.
                 var seqBefore = bus.Count;
                 var twin3 = Clone(engine, out _); Rehide(twin3, foe, hand: true, salt: step * 13 + 1, shownByReveal);
+                var handBefore = HandOf(engine, foe); // the opposing hand as the action begins: all a permitted reveal may show
+                bool candidate = IsAbsolAttack(action, attackerKey) || IsSilverPlay(action, playedKey);
+                // A candidate reveal is checked in a twin that KEEPS the opposing hand and rearranges only the decks: what the reveal shows is then fixed, so every other event and the whole resulting view must match exactly (no masks).
+                StateTransition? t3b = null; RulesEngine? twin3b = null;
+                if (candidate) { twin3b = Clone(engine, out _); Rehide(twin3b, foe, hand: false, salt: step * 13 + 2); }
                 var twin4 = Clone(engine, out var bus4); Rehide(twin4, actor, hand: false, salt: step * 11 + 5);
                 StateTransition? real = null, t3 = null, t4 = null;
                 try { t3 = twin3.PerformAction(action); } catch (RuleViolation ex) { Differ("action refused in a twin", $"step {step}: {desc} - {ex.Message}"); }
                 try { t4 = twin4.PerformAction(action); } catch (RuleViolation ex) { Differ("action refused in a twin", $"step {step}: {desc} - {ex.Message}"); }
+                if (twin3b != null) { try { t3b = twin3b.PerformAction(action); } catch (RuleViolation ex) { Differ("action refused in a twin", $"step {step}: {desc} - {ex.Message}"); } }
                 real = engine.PerformAction(action);
                 bool explainedActor = OpponentDeckLookedAt(engine.State, actor, foe).Count > 0, explainedFoe = false, lookedAtDeck = false; // Morty: the order choice just opened offers the opponent's top cards to the actor
-                if (t3 != null)
+                bool permitted = false;
+                if (t3b != null && (IsAbsolReveal(action, attackerKey, real.Events, foe) || IsSilverReveal(action, playedKey, real.Events, foe)) && (IsAbsolReveal(action, attackerKey, t3b.Events, foe) || IsSilverReveal(action, playedKey, t3b.Events, foe)))
                 {
-                    bool absolReveal = IsAbsolReveal(action, attackerKey, real.Events, foe) && IsAbsolReveal(action, attackerKey, t3.Events, foe);
-                    bool silverReveal = IsSilverReveal(action, playedKey, real.Events, foe) && IsSilverReveal(action, playedKey, t3.Events, foe);
-                    bool publicHandReveal = absolReveal || silverReveal;
-                    var ea = Canon(Lines(real.Events)); var eb = Canon(Lines(t3.Events));
+                    // A permitted reveal is not exempt: in each world it must show exactly the opposing hand (CheckReveal); then everything else, the events after it and the resulting view included, is compared in full.
+                    permitted = true; revealsChecked++;
+                    var fault = CheckReveal(real.Events, foe, handBefore) is { } f1 ? "real world: " + f1 : CheckReveal(t3b.Events, foe, handBefore) is { } f2 ? "twin: " + f2 : null;
+                    if (fault != null) { Differ("permitted reveal shows more than the authorized hand", $"step {step}: {desc} - {fault}"); explainedActor = true; }
+                }
+                var cmp = permitted ? t3b : t3;
+                if (cmp != null)
+                {
+                    var ea = Canon(Lines(real.Events)); var eb = Canon(Lines(cmp.Events));
                     for (int i = 0; i < Math.Max(ea.Count, eb.Count); i++)
                         if ((i < ea.Count ? ea[i] : "") != (i < eb.Count ? eb[i] : ""))
                         {
                             var what = "event seen by the actor: " + (i < ea.Count ? ea[i] : eb[i]).Split(' ')[0];
-                            if (publicHandReveal && what == "event seen by the actor: CardsRevealed") what = absolReveal ? "Absol public hand reveal" : "Silver public hand reveal";
-                            explainedActor = Intended.ContainsKey(what); Differ(what, $"step {step}: {desc}"); break;
+                            explainedActor = Intended.ContainsKey(what); Differ(what, $"step {step}: {desc}{(Environment.GetEnvironmentVariable("POCKET_NI_VERBOSE") != null ? "\n  real " + string.Join(" | ", ea) + "\n  twin " + string.Join(" | ", eb) : "")}"); break;
                         }
-                    if (!explainedActor && !publicHandReveal && (real.Events.Any(e => e.Type == "CardsDiscarded") ? CanonShowNoDiscards(real.ResultingState) != CanonShowNoDiscards(t3.ResultingState) : CanonShow(real.ResultingState) != CanonShow(t3.ResultingState))) Differ("view of the actor after the action", $"step {step}: {desc}{(Environment.GetEnvironmentVariable("POCKET_NI_VERBOSE") != null ? "\n  pending " + (engine.State.PendingChoice?.Prompt ?? "-") + " | events " + string.Join(",", real.Events.Select(e => e.Type)) + "\n  real " + CanonShow(real.ResultingState) + "\n  twin " + CanonShow(t3.ResultingState) : "")}");
+                    if (!explainedActor)
+                    {
+                        bool noDiscards = real.Events.Any(e => e.Type == "CardsDiscarded");
+                        if (noDiscards ? CanonShowNoDiscards(real.ResultingState) != CanonShowNoDiscards(cmp.ResultingState) : CanonShow(real.ResultingState) != CanonShow(cmp.ResultingState)) Differ("view of the actor after the action", $"step {step}: {desc}{VerboseView(engine, real, cmp)}");
+                    }
                 }
                 if (t4 != null)
                 {
@@ -267,7 +326,7 @@ public static class NonInterferenceTests
             }
             else engine.PerformAction(action);
         }
-        return (findings, checkedSteps);
+        return (findings, checkedSteps, revealsChecked);
     }
 
     public static IEnumerable<(string, Action)> All()
@@ -316,12 +375,38 @@ public static class NonInterferenceTests
             }
         });
 
+        yield return ("Hidden information: a permitted reveal that also discloses the opponent's deck is caught (mutant: a public RevealHand adds the deck's top card)", () =>
+        {
+            const int seed = 56; // reaches Silver's public reveal
+            var clean = Play(seed, 400, 1, randomDecks: seed % 2 == 0);
+            Check.True(clean.Reveals > 0, "the seed reaches a permitted reveal, so the check below means something");
+            Check.True(!clean.Findings.Any(f => f.What.StartsWith("permitted reveal")), "the real RevealHand shows exactly the hand");
+
+            // A copy of the card data and registry: the shared databases are never modified.
+            var mutantDb = CardDatabase.FromDirectory(Path.Combine(World.RepoRoot(), "data", "cards"), CardDatabase.Unreleased.ReviewNeeded | CardDatabase.Unreleased.WorkInProgress);
+            var original = mutantDb.Registries.Effects.Get("RevealHand");
+            var leaking = (EffectPrimitive)typeof(object).GetMethod("MemberwiseClone", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(original, null)!;
+            Func<ResolutionContext, EffectData, EffectResult> execute = (ctx, effect) =>
+            {
+                if (effect.Public != true) return original.Execute(ctx, effect);
+                var owner = EffectToolkit.ResolvePlayerTarget(ctx, effect.Target, "self");
+                var shown = owner.Hand.Where(c => CardEffects.MatchesFilter(ctx.CardDB.Get(c.DefinitionKey), effect.Filter)).Concat(owner.Deck.Take(1)).ToList(); // the leak: a deck card rides along
+                ctx.Events.Emit(CardsRevealed.Of(owner.PlayerId, InformationEffects.Describe(shown)));
+                return EffectResult.ForCount(shown.Count);
+            };
+            typeof(EffectPrimitive).GetProperty(nameof(EffectPrimitive.Execute))!.SetValue(leaking, execute);
+            mutantDb.Registries.Effects.Replace(leaking);
+
+            var mutant = Play(seed, 400, 1, randomDecks: seed % 2 == 0, mutantDb);
+            Check.True(mutant.Findings.Any(f => f.What == "permitted reveal shows more than the authorized hand"), "the disclosure inside a permitted reveal is flagged: " + string.Join("; ", mutant.Findings.Select(f => f.What).Distinct()));
+        });
+
         yield return ("OFR-9 Hidden information: with the opponent's hand and deck dealt out differently, what a player sees, is offered and is told stays the same - at every decision of seeded real games", () =>
         {
             int games = int.TryParse(Environment.GetEnvironmentVariable("POCKET_NI_GAMES"), out var g) ? g : 10;
             int stride = int.TryParse(Environment.GetEnvironmentVariable("POCKET_NI_STRIDE"), out var s) ? s : 3;
             var all = new List<Finding>(); int decisions = 0;
-            for (int seed = 1; seed <= games; seed++) { var (found, n) = Play(seed, 400, stride, randomDecks: seed % 2 == 0); all.AddRange(found); decisions += n; }
+            for (int seed = 1; seed <= games; seed++) { var (found, n, _) = Play(seed, 400, stride, randomDecks: seed % 2 == 0); all.AddRange(found); decisions += n; }
             Console.WriteLine($"# non-interference: {decisions} decisions checked in {games} games (every {stride}), {all.Count} differences");
             Check.True(decisions > 100, "the games are long enough to mean something");
             var leaks = all.Where(f => !Intended.ContainsKey(f.What)).ToList();
