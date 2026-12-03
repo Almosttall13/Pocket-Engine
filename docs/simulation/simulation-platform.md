@@ -37,7 +37,7 @@ Reading is strict: an unknown member, an unknown kind or rollout, a number where
 
 `BehaviorHash` is the SHA-256 of the canonical behaviour (a setting that does nothing in a configuration is left out, and a feature that is off is not mentioned, so a spec written before the feature existed keeps its form and hash): `{"kind":...,"mcts":{...}}` with every setting written, in a fixed order, so the id, the description, the order of keys and a spec that spells out the defaults all hash the same as one that leaves them out. A run records the hash with each agent, and a later step refuses to continue a run under an agent whose hash has changed.
 
-Shipped specs: `heuristic`, `uniform`, `mcts-200` (the arena's default search player) and `mcts-50` (a cheap proxy for experiments that need many games; confirmed at `mcts-200` before a claim is made); and the experimental `mcts-200-prior`, `mcts-200-choices`, `mcts-200-prior-choices` and `mcts-130-prior-choices` (see "Priors and choice answers").
+Shipped specs: `heuristic`, `uniform`, `mcts-200` (the arena's default search player) and `mcts-50` (a cheap proxy for experiments that need many games; confirmed at `mcts-200` before a claim is made); and the experimental `mcts-200-prior`, `mcts-200-choices`, `mcts-200-prior-choices` (see "Priors and choice answers").
 
 ## Priors and choice answers
 

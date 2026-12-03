@@ -81,7 +81,7 @@ A new library **`src/PocketEngine.Simulation`** (references the engine; the engi
 
 Order matters: each step is measured against the Phase 0 baseline with Phase 1's tools before the next starts. Defaults change only when a step passes the acceptance bar below; until then new behaviour is behind `MctsOptions` flags.
 
-**2a. Action scoring and priors (M) - implemented behind flags; adoption waits for the confirmation run in `simulation-baselines.md`.**
+**2a. Action scoring and priors (M) - done and confirmed, behind flags (`simulation-confirmation-2a.md`: `mcts-200-prior-choices` scores 62.6%, 95% interval 57.9 to 67.1, over 420 games against `mcts-200`, at 1.05x the time per decision; 78.8% against the heuristic over 210). Making it the default is the maintainers' choice and is not done.**
 - Extract `HeuristicAgent`'s priority list into a reusable `ActionScorer` (action + view → score and reason). `HeuristicAgent` keeps its exact decisions (goldens prove it); the scorer is a second consumer.
 - Use the scores as **priors**: expand untried actions best-first instead of at random, and add a prior term to selection (PUCT-style), with first-play urgency so the root does not burn the budget on obviously poor actions. End-turn gets a low prior while useful actions remain.
 - Use the same scorer for rollouts and for answering pending choices in rollouts instead of random.
