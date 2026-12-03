@@ -73,6 +73,7 @@ The [current Windows client roadmap](client/roadmap/windows-client-roadmap.md) a
 ## Simulation
 
 - [Simulation baselines and measurement protocol](simulation/simulation-baselines.md)
+- [Phase 2a confirmation: heuristic priors and heuristic choice answers](simulation/simulation-confirmation-2a.md)
 - [Simulation Platform and AI Roadmap](simulation/simulation-platform-roadmap.md)
 - [The simulation platform](simulation/simulation-platform.md)
 
