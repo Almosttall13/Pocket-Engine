@@ -206,12 +206,13 @@ public sealed class EffectRegistry
     private readonly object Gate = new();
 
     /// <summary>Counts Register and Replace calls, so a cache built from the primitives (<see cref="CardDatabase.StandingChannels"/>) knows when it is stale.</summary>
-    internal int Version { get; private set; }
+    internal int Version { get { lock (Gate) return _version; } }
+    private int _version;
 
     internal EffectRegistry(IEnumerable<EffectPrimitive> builtIns)
     {
         foreach (var primitive in builtIns) Primitives[primitive.Type] = primitive;
-            Version++;
+        _version++;
     }
 
     /// <summary>
@@ -224,7 +225,7 @@ public sealed class EffectRegistry
         {
             if (!Primitives.TryAdd(primitive.Type, primitive))
                 throw new InvalidOperationException($"An effect primitive named '{primitive.Type}' is already registered; Register adds new ones. Use Replace to override it on purpose.");
-            Version++;
+            _version++;
         }
     }
 
@@ -235,11 +236,12 @@ public sealed class EffectRegistry
         {
             if (!Primitives.ContainsKey(primitive.Type)) throw new InvalidOperationException($"No effect primitive named '{primitive.Type}' is registered to replace; use Register to add one.");
             Primitives[primitive.Type] = primitive;
+            _version++;
         }
     }
 
-    /// <summary>Every registered primitive (for audits: which ones produce results, which are described by EffectFields).</summary>
-    public IEnumerable<EffectPrimitive> All => Primitives.Values;
+    /// <summary>A snapshot of every registered primitive, for callers that need them all: the generated tables, the pause order, the field and passive-channel lookups and the tests that audit them.</summary>
+    public IReadOnlyList<EffectPrimitive> All { get { lock (Gate) return Primitives.Values.ToList(); } }
 
     public bool TryGet(string type, out EffectPrimitive primitive)
     {
