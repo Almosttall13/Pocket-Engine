@@ -147,7 +147,10 @@ public sealed class BattlefieldProjector
             .ToImmutableArray();
         return new PlayerBoardPresentation(player.PlayerId, player.Points, player.HandCount, player.DeckCount, player.SetupReady,
             openingHidden, active, bench,
-            new EnergyZonePresentation(player.NextEnergy is { } next ? PresentationAdapter.ToView(next) : null, player.QueuedEnergy.Select(PresentationAdapter.ToView).ToImmutableArray(), player.EnergyDiscard.Select(PresentationAdapter.ToView).ToImmutableArray()),
+            new EnergyZonePresentation(player.NextEnergy is { } next ? PresentationAdapter.ToView(next) : null, player.QueuedEnergy.Select(PresentationAdapter.ToView).ToImmutableArray(), player.EnergyDiscard.Select(PresentationAdapter.ToView).ToImmutableArray())
+            {
+                Preview = player.EnergyPreview is { } preview ? PresentationAdapter.ToView(preview) : null,
+            },
             player.Discard.Select(Card).ToImmutableArray(), player.StandingEffects.Select(effect => MatchText.Effect(effect, _resolver)).ToImmutableArray());
     }
 

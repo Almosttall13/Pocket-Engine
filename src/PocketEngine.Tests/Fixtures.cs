@@ -106,6 +106,17 @@ public sealed class World
 
     public static Ruleset LoadRuleset() => Ruleset.LoadFromFile(Path.Combine(RepoRoot(), "data", "rulesets", "pocket-v1.json"));
 
+    /// <summary>
+    /// The ruleset the randomized sweeps (invariants, non-interference, the determinizer) play under: pocket-v1, or pocket-v1 with the Energy Preview on when
+    /// POCKET_SWEEP_ENERGY_PREVIEW=1, so the gate can run the same sweeps under both rules without a second copy of them.
+    /// </summary>
+    public static Ruleset LoadSweepRuleset()
+    {
+        var ruleset = LoadRuleset();
+        if (Environment.GetEnvironmentVariable("POCKET_SWEEP_ENERGY_PREVIEW") == "1") ruleset.Turn.EnergyPreview = true;
+        return ruleset;
+    }
+
     public static string K(string name) => "t:" + name;
     public static EffectTarget RefTarget(string id, string of = "target") => new() { RefId = id, RefOf = of };
 

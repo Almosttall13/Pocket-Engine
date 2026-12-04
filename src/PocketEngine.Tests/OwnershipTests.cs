@@ -25,6 +25,7 @@ internal static class OwnershipTests
         new("A card enters a hand (the hand limit is checked there)", @"\.Hand\.(Add|AddRange|Insert)\(", new[] { "Model/GameState.cs" /* PlayerState.AddToHand */ }),
         new("A rental card is kept out of a deck (rental.handToDeck is decided in one place)", @"\.RentalsLeaveHandToDiscard\b|\.Rental\??\.HandToDeck|RentalConfig\.Discard\b",
             new[] { "Effects/CardEffects.cs" /* RentalGoesToDiscardInstead */, "Engine/RulesEngine.cs" /* the port that reads the ruleset */, "Engine/Determinizer.cs" /* where a hidden rental can be: reads the same port */, "Model/Ruleset.cs" }),
+        new("A player's Energy Preview is rolled or changed (EnergyPreview =)", @"\.EnergyPreview\s*=[^=]", new[] { "Engine/EnergyZone.cs" }),
         new("A Pokemon enters, leaves or swaps a slot (Active / Bench)", @"\.Active\s*=[^=]|\.Bench\.(Add|Insert|Remove\w*|Clear)\(|\.Bench\s*=[^=]",
             new[] { "Engine/KnockoutResolver.cs", "Engine/RulesEngine.Setup.cs", "Engine/RulesEngine.HandActions.cs", "Engine/TrainerResolver.cs", "Engine/RulesEngine.Retreat.cs",
                     "Effects/CardEffects.cs" /* documented exception: an effect that puts a Pokemon from the deck onto the Bench */,
@@ -81,6 +82,7 @@ internal static class OwnershipTests
                 ("player.Hand.Add(card);", "A card enters a hand (the hand limit is checked there)"),
                 ("owner.Hand.AddRange(cards);", "A card enters a hand (the hand limit is checked there)"),
                 ("if (ctx.Engine.RentalsLeaveHandToDiscard) {}", "A rental card is kept out of a deck (rental.handToDeck is decided in one place)"),
+                ("player.EnergyPreview = x;", "A player's Energy Preview is rolled or changed (EnergyPreview =)"),
                 ("player.Bench.Add(x);", "A Pokemon enters, leaves or swaps a slot (Active / Bench)"),
                 ("player.Active = x;", "A Pokemon enters, leaves or swaps a slot (Active / Bench)"),
             };

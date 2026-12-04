@@ -28,7 +28,7 @@ public static class DeterminizerTests
         var db = TestData.All;
         PlayerSetup Setup(string id, int n) { var (cards, energy) = NonInterferenceTests.RandomDeck(new Rng(seed * 101 + n), db); return new(id, energy, cards); }
         var bus = new EventBus();
-        var engine = new RulesEngine(World.LoadRuleset(), db, bus, new Rng(seed)) { VerifyInvariants = true, AllowScenarios = true };
+        var engine = new RulesEngine(World.LoadSweepRuleset(), db, bus, new Rng(seed)) { VerifyInvariants = true, AllowScenarios = true };
         var (a, b) = (new Determinizer(engine, "A"), new Determinizer(engine, "B")); // before the game starts, so they see all of it
         engine.StartGameState("g", new() { Setup("A", 0), Setup("B", 1) }, seed, DeckRules.Scenario);
         var driver = new GameDriver(engine, db, GameDriver.AgentRng(seed), new[] { "A", "B" });

@@ -83,6 +83,13 @@ public sealed class PlayerState
     /// <summary>"Change the type of the next Energy that will be generated for your opponent" (Porygon-Z): the type the Zone makes at the start of this player's next turn instead of a random one. Used up when it is generated.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? NextEnergyOverride { get; set; }
+    /// <summary>
+    /// The Energy Preview (ruleset `turn.energyPreview`): the type of the Energy this player's Zone will generate at the start of their next turn. Rolled when it is first shown (at the end of
+    /// setup) and again each time the Zone generates, so the type after it is never decided early; public to both players. Null when the rule is off, before setup ends, or
+    /// for a hand-built scenario that never set one (the Zone then rolls when it generates). Written only by <c>EnergyZone</c>.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? EnergyPreview { get; set; }
     /// <summary>"The next coin flip this turn has its first coin definitely heads" (Will): the turn number it was set on. Used up by the next FlipCoins; stale once the turn is over.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? NextCoinHeadsTurn { get; set; }

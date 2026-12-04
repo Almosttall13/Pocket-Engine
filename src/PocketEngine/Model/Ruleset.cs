@@ -204,6 +204,14 @@ public sealed class TurnConfig
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? MaxTurns { get; set; }
+    /// <summary>
+    /// The Energy Preview (Pokemon TCG Pocket): each player's Energy Zone shows, ahead of time, the type of the Energy it will generate at the start of that player's next
+    /// turn. The type is rolled once when it is shown (uniform over the deck's declared Energy types), used when the Zone next generates, and a new one is rolled then.
+    /// False (the default) is the older rule: the Zone rolls a type at the moment it generates. The default is left out of the ruleset hash, so every ruleset written
+    /// before the field existed keeps its identity.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EnergyPreview { get; set; }
     // Evolution rules. Polarity is "can", so the shipped rule (no) is the type default (false): a field left at false is
     // left out of Ruleset.Identity, which keeps the hash of every ruleset written before the field existed unchanged.
     /// <summary>If true, a player may evolve on their own first turn (the Pocket rule is no).</summary>

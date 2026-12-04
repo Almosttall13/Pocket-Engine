@@ -179,6 +179,8 @@ public sealed record EnergyTypeChanged(string PlayerId, string InstanceId, strin
 public sealed record EnergyZoneRerolled(string PlayerId, string Discarded, string? EnergyType) : GameEventData;
 /// <summary>The type of the next Energy a player's Zone will generate was set (Porygon-Z). `PlayerId` is the player whose Zone it is.</summary>
 public sealed record NextEnergyChanged(string PlayerId, string EnergyType) : GameEventData;
+/// <summary>The Energy Preview was rolled (ruleset `turn.energyPreview`): `PlayerId`'s Zone will generate `EnergyType` next. `Cause`: "setup" (the first one, before turn 1), "generated" (the Zone just generated, so the next one is shown) or "rainbowCave". Public. Porygon-Z's change is a `NextEnergyChanged`.</summary>
+public sealed record EnergyPreviewUpdated(string PlayerId, string EnergyType, string Cause) : GameEventData;
 /// <summary>A card's effect is being used as the effect of another card or Ability (Penny, Smeargle). `FromPlayerId` owns the Supporter; `Zone` is where it was ("deck" | "hand").</summary>
 public sealed record NextCoinForced(string PlayerId) : GameEventData;
 public sealed record CoinsRerolled(string PlayerId, string HolderInstanceId) : GameEventData;

@@ -237,7 +237,7 @@ public static class NonInterferenceTests
             return new(id, deck.EnergyTypes, deck.Resolve(db));
         }
         var bus = new EventBus();
-        var engine = new RulesEngine(World.LoadRuleset(), db, bus, rng) { VerifyInvariants = true, AllowScenarios = true };
+        var engine = new RulesEngine(World.LoadSweepRuleset(), db, bus, rng) { VerifyInvariants = true, AllowScenarios = true };
         engine.StartGameState("g", new() { SetupOf("A", 0), SetupOf("B", 1) }, seed, DeckRules.Scenario);
         var agents = new Dictionary<string, HeuristicAgent> { ["A"] = new("A", db, GameDriver.AgentRng(seed), engine), ["B"] = new("B", db, GameDriver.AgentRng(seed + 1), engine) };
         foreach (var (id, agent) in agents) engine.PerformAction(agent.DecideSetup(engine.ViewFor(id)));

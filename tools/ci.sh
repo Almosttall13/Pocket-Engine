@@ -13,6 +13,10 @@ dotnet run --no-build -c Release --project src/PocketEngine.Tests | tee test-out
 dotnet run --no-build -c Release --project tools/Mutate -- --self-test   # the mutation tool's scanner still tells code from comments and strings
 grep -q '^# fail 0$' test-output.txt || { echo "CI: tests failed"; exit 1; }
 grep -q 'invariant-smoke\] CI gate: randomized' test-output.txt || { echo "CI: the invariant sweep did not run"; exit 1; }
+# The same randomized sweeps (invariants, hidden information, the search player's samples) once more with the Energy Preview on: World.LoadSweepRuleset reads this variable.
+POCKET_SWEEP_ENERGY_PREVIEW=1 dotnet run --no-build -c Release --project src/PocketEngine.Tests -- --filter '[invariant-smoke]' --filter '[non-interference]' --filter '[determinizer]' | tee test-output-preview.txt
+grep -q '^# fail 0$' test-output-preview.txt || { echo "CI: the sweeps failed with the Energy Preview on"; exit 1; }
+grep -q 'invariant-smoke\] CI gate: randomized' test-output-preview.txt || { echo "CI: the invariant sweep did not run with the Energy Preview on"; exit 1; }
 # Generated data must be current: regenerate data/cards-desugared into a scratch dir and diff it against what is committed.
 desugared="$(mktemp -d)"; trap 'rm -rf "$desugared"' EXIT
 dotnet run -c Release --project tools/DesugarCards -- data/cards "$desugared" >/dev/null

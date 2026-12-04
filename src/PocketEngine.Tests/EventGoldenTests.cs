@@ -24,13 +24,13 @@ public static class EventGoldenTests
     private static readonly SortedSet<string> TypesSeen = new(StringComparer.Ordinal);
 
     /// <summary>Plays one seeded real game to its end (or 600 steps), exactly as the golden hashes were made. `beforeStep` sees the engine before each step's action is chosen (reads only).</summary>
-    internal static RulesEngine PlayGame(long seed, EventBus bus, Action<RulesEngine>? beforeStep = null)
+    internal static RulesEngine PlayGame(long seed, EventBus bus, Action<RulesEngine>? beforeStep = null, Ruleset? ruleset = null)
     {
         var db = TestData.All;
         var decks = Decks.Value;
         var (a, b) = (decks[(int)(seed % decks.Count)], decks[(int)((seed * 5 + 1) % decks.Count)]);
         var rng = new Rng(seed);
-        var engine = new RulesEngine(World.LoadRuleset(), db, bus, rng);
+        var engine = new RulesEngine(ruleset ?? World.LoadRuleset(), db, bus, rng);
         var state = engine.StartGameState("g", new() { new("A", a.EnergyTypes, a.Resolve(db)), new("B", b.EnergyTypes, b.Resolve(db)) }, seed);
         // The agents share the engine's generator here ON PURPOSE: the goldens were recorded that way, and giving them their own would change every game.
         var driver = new GameDriver(engine, db, rng, new[] { "A", "B" });
@@ -46,10 +46,10 @@ public static class EventGoldenTests
     }
 
     /// <summary>Every event of one seeded game, one line each: "seq type payload-json".</summary>
-    private static List<string> EventLinesOfGame(long seed)
+    private static List<string> EventLinesOfGame(long seed, Ruleset? ruleset = null)
     {
         var bus = new EventBus();
-        PlayGame(seed, bus);
+        PlayGame(seed, bus, ruleset: ruleset);
         foreach (var e in bus.GetLog()) TypesSeen.Add(e.Type);
         return bus.GetLog().Select(e => $"{e.Seq} {e.Type} {JsonSerializer.Serialize(e.Payload)}").ToList();
     }
@@ -61,6 +61,18 @@ public static class EventGoldenTests
             var lines = new List<string>();
             foreach (var seed in Seeds) { lines.Add($"== seed {seed}"); lines.AddRange(EventLinesOfGame(long.Parse(seed))); }
             GoldenFiles.Verify("event-log.txt", lines, "the event log");
+        });
+
+        yield return ("Event log golden (pocket-v4, Energy Preview on): the full event log of the same 24 seeded games under pocket-v4 is byte-for-byte what it was", () =>
+        {
+            var lines = new List<string>();
+            foreach (var seed in Seeds)
+            {
+                lines.Add($"== seed {seed}");
+                lines.AddRange(EventLinesOfGame(long.Parse(seed), Ruleset.LoadFromFile(Path.Combine(World.RepoRoot(), "data", "rulesets", "pocket-v4.json"))));
+            }
+            Check.True(lines.Any(l => l.Contains(" EnergyPreviewUpdated ")), "the preview shows up in the log");
+            GoldenFiles.Verify("event-log-v4.txt", lines, "the pocket-v4 event log");
         });
 
         yield return ("Event log golden: a missing golden file fails the test (it is never written silently), and a change is reported at the first event that differs", () =>

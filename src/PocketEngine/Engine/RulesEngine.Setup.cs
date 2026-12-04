@@ -169,6 +169,7 @@ public sealed partial class RulesEngine
             {
                 ["playerId"] = p.PlayerId, ["activeInstanceId"] = p.Active!.InstanceId, ["benchInstanceIds"] = p.Bench.Select(b => b.InstanceId).ToList(),
             }).ToList()));
+            if (_ruleset.Turn.EnergyPreview) EnergyZone.RollInitial(State, _rng, _events); // both Zones show their first Energy before turn 1
             _ctx.Turns.StartTurn(State.TurnOrder[0]);
         }
     }

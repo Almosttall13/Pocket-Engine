@@ -100,7 +100,8 @@ public sealed class BoardRenderer
     private string PlayerHeader(PlayerView p, string title, int toWin)
     {
         return $" {_style.Bold(title)}  points {_style.Yellow($"{p.Points}/{toWin}")}  hand {p.HandCount}  deck {p.DeckCount}  discard {p.Discard.Count}"
-               + $"  energy zone: {string.Join("/", p.EnergyTypes.Select(t => _style.Energy(t)))}";
+               + $"  energy zone: {string.Join("/", p.EnergyTypes.Select(t => _style.Energy(t)))}"
+               + (p.EnergyPreview is { } preview ? $"  preview: {_style.Energy(preview)}" : ""); // the Energy Preview is public: both players' headers show it
     }
 
     /// <param name="pointsToWin">The ruleset's points needed to win.</param>

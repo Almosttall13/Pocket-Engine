@@ -30,7 +30,7 @@ public static class InvariantSmokeTests
         var (a, b) = (Decks.Value[(int)(seed % Decks.Value.Count)], Decks.Value[(int)((seed * 5 + 1) % Decks.Value.Count)]);
         var matchup = $"{a.DeckId} vs {b.DeckId}";
         var rng = new Rng(seed); var events = new EventBus();
-        var engine = new RulesEngine(World.LoadRuleset(), Db.Value, events, rng) { VerifyInvariants = true }; // AllowScenarios stays off
+        var engine = new RulesEngine(World.LoadSweepRuleset(), Db.Value, events, rng) { VerifyInvariants = true }; // AllowScenarios stays off
         int steps = 0, refused = 0, saves = 0, offered = 0;
         try
         {

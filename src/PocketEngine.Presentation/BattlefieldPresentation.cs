@@ -10,7 +10,11 @@ public sealed record CardPresentation(string InstanceId, string DefinitionKey, s
 }
 
 public sealed record PokemonSlotPresentation(int? BenchNumber, CardPresentation? Pokemon);
-public sealed record EnergyZonePresentation(EnergyType? Next, ImmutableArray<EnergyType> Queue, ImmutableArray<EnergyType> Discard);
+public sealed record EnergyZonePresentation(EnergyType? Next, ImmutableArray<EnergyType> Queue, ImmutableArray<EnergyType> Discard)
+{
+    /// <summary>The type this Zone will generate at the start of its owner's next turn (ruleset `turn.energyPreview`); null when the rule is off.</summary>
+    public EnergyType? Preview { get; init; }
+}
 public sealed record PlayerBoardPresentation(string PlayerId, int Points, int HandCount, int DeckCount, bool SetupReady, bool OpeningHidden,
     PokemonSlotPresentation Active, ImmutableArray<PokemonSlotPresentation> Bench, EnergyZonePresentation EnergyZone,
     ImmutableArray<CardPresentation> Discard, ImmutableArray<string> StandingEffects);

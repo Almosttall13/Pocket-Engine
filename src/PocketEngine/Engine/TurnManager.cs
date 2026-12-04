@@ -36,11 +36,28 @@ internal sealed class TurnManager : ITurnFlow
         player.SupportersPlayedThisTurn = 0;
         player.StadiumsPlayedThisTurn = 0;
         bool generatesEnergy = State.TurnNumber > 1 || _ruleset.Turn.FirstTurnGeneratesEnergy;
-        player.NextEnergy = generatesEnergy && player.EnergyTypes.Count > 0 ? player.NextEnergyOverride ?? _rng.Pick(player.EnergyTypes) : null;
-        if (generatesEnergy) player.NextEnergyOverride = null; // (used up by the Energy it changed)
-        player.QueuedEnergy.Clear();
-        if (player.NextEnergy != null)
-            for (int i = 1; i < _ruleset.Turn.EnergyPerTurn; i++) player.QueuedEnergy.Add(_rng.Pick(player.EnergyTypes));
+        bool previewAdvanced = false;
+        if (_ruleset.Turn.EnergyPreview)
+        {
+            // The Zone makes what its preview showed, then the preview is rolled again (EnergyZone). A turn that generates nothing (the first player's turn 1) leaves it as it was.
+            // Each extra Energy of an `energyPerTurn` above 1 is made the same way, so the preview that is left is the one after the last.
+            player.NextEnergy = null;
+            player.QueuedEnergy.Clear();
+            if (generatesEnergy && player.EnergyTypes.Count > 0)
+            {
+                player.NextEnergy = EnergyZone.Take(player, _rng);
+                for (int i = 1; i < _ruleset.Turn.EnergyPerTurn; i++) player.QueuedEnergy.Add(EnergyZone.Take(player, _rng)!);
+                previewAdvanced = true;
+            }
+        }
+        else
+        {
+            player.NextEnergy = generatesEnergy && player.EnergyTypes.Count > 0 ? player.NextEnergyOverride ?? _rng.Pick(player.EnergyTypes) : null;
+            if (generatesEnergy) player.NextEnergyOverride = null; // (used up by the Energy it changed)
+            player.QueuedEnergy.Clear();
+            if (player.NextEnergy != null)
+                for (int i = 1; i < _ruleset.Turn.EnergyPerTurn; i++) player.QueuedEnergy.Add(_rng.Pick(player.EnergyTypes));
+        }
         foreach (var instance in player.AllBoardPokemon())
         {
             instance.AbilitiesUsedThisTurn.Clear();
@@ -49,6 +66,7 @@ internal sealed class TurnManager : ITurnFlow
         }
         State.Phase = TurnPhase.Draw;
         _events.Emit(new TurnStarted(PlayerId: playerId, TurnNumber: State.TurnNumber, EnergyGenerated: player.NextEnergy, ExtraEnergyGenerated: player.QueuedEnergy.Count > 0 ? player.QueuedEnergy.ToList() : null));
+        if (previewAdvanced) EnergyZone.Announce(player, _events, EnergyZone.CauseGenerated);
 
         bool skipDraw = State.TurnNumber == 1 && !_ruleset.Turn.FirstPlayerDrawsOnFirstTurn;
         if (!skipDraw) DrawCard(playerId);
