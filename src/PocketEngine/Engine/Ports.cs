@@ -65,6 +65,8 @@ public interface IEffectHost
     int? HandLimit { get; }
     /// <summary>The ruleset's `rental.handToDeck` is "discard": a rental card an effect would put from the hand into the deck goes to the discard pile instead.</summary>
     bool RentalsLeaveHandToDiscard { get; }
+    /// <summary>The ruleset's `turn.energyPreview` is on: each Energy Zone shows the type of the Energy it will generate next, and Porygon-Z / Rainbow Cave act on that preview (see <c>EnergyZone</c>).</summary>
+    bool EnergyPreviewEnabled { get; }
     /// <summary>The ruleset's points needed to win (a player's "remaining points" is this minus their points).</summary>
     int PointsToWin { get; }
     double CoinHeadsChance { get; }

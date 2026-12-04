@@ -173,6 +173,10 @@ public static class GameInvariants
             foreach (var e in p.EnergyDiscard) if (!EnergyTypes.IsKnown(e)) Bad($"{who}'s Energy discard pile holds '{e}', which is not an Energy type");
             if (p.NextEnergy != null && !EnergyTypes.IsKnown(p.NextEnergy)) Bad($"{who}'s next Energy is '{p.NextEnergy}', which is not an Energy type");
             if (p.NextEnergyOverride != null && !EnergyTypes.IsKnown(p.NextEnergyOverride)) Bad($"{who}'s changed next Energy is '{p.NextEnergyOverride}', which is not an Energy type");
+            // The preview may be any known Energy type (Porygon-Z picks from its own list, which need not be the deck's). It exists only under the rule, and from the end of setup on a real game always has one.
+            if (p.EnergyPreview != null && !EnergyTypes.IsKnown(p.EnergyPreview)) Bad($"{who}'s Energy Preview is '{p.EnergyPreview}', which is not an Energy type");
+            if (p.EnergyPreview != null && !rules.Turn.EnergyPreview) Bad($"{who} has an Energy Preview ({p.EnergyPreview}) but the ruleset has none");
+            if (rules.Turn.EnergyPreview && !s.Scenario && s.Status != GameStatus.Setup && p.EnergyPreview == null && p.EnergyTypes.Count > 0) Bad($"{who} has no Energy Preview, but setup is over and the ruleset shows one");
             foreach (var e in p.QueuedEnergy) if (!EnergyTypes.IsKnown(e)) Bad($"{who}'s queued Energy holds '{e}', which is not an Energy type");
             if (p.QueuedEnergy.Count > 0 && p.NextEnergy == null) Bad($"{who} has Energy queued in the Energy Zone but none ready to attach");
             if (p.EnergyAttachedThisTurn < 0 || p.EnergyAttachedThisTurn > rules.Turn.EnergyPerTurn) Bad($"{who} has attached {p.EnergyAttachedThisTurn} Energy this turn (limit {rules.Turn.EnergyPerTurn})");

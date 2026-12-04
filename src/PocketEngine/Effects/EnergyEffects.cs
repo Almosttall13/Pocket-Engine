@@ -1,3 +1,4 @@
+using PocketEngine.Engine;
 using PocketEngine.Events;
 using System.Text.Json;
 using PocketEngine.Actions;
@@ -305,8 +306,10 @@ internal static class EnergyEffects
     {
         var player = ResolvePlayerTarget(ctx, effect.Target, "allOpponent");
         var types = ChangeableTypes(effect);
-        player.NextEnergyOverride = types[ctx.Rng.IntRange(types.Count)];
-        ctx.Events.Emit(new NextEnergyChanged(PlayerId: player.PlayerId, EnergyType: player.NextEnergyOverride));
+        var type = types[ctx.Rng.IntRange(types.Count)];
+        // With an Energy Preview the type to change IS the preview: both players see the new value and the Zone makes it at that player's next turn. Without one, it is held as an override.
+        if (ctx.Engine.EnergyPreviewEnabled) EnergyZone.Set(player, type); else player.NextEnergyOverride = type;
+        ctx.Events.Emit(new NextEnergyChanged(PlayerId: player.PlayerId, EnergyType: type));
         return EffectResult.None;
     }
 
@@ -319,9 +322,12 @@ internal static class EnergyEffects
         var player = ctx.State.Player(ctx.ActingPlayerId);
         if (player.NextEnergy == null) return EffectResult.None;
         var discarded = player.NextEnergy;
+        bool previewRolled = false;
         if (player.QueuedEnergy.Count > 0) { player.NextEnergy = player.QueuedEnergy[0]; player.QueuedEnergy.RemoveAt(0); }
+        else if (ctx.Engine.EnergyPreviewEnabled) { player.NextEnergy = EnergyZone.Take(player, ctx.Rng); previewRolled = true; } // the next Energy is the previewed one, then a new preview is shown
         else player.NextEnergy = player.EnergyTypes.Count > 0 ? ctx.Rng.Pick(player.EnergyTypes) : null;
         ctx.Events.Emit(new EnergyZoneRerolled(PlayerId: player.PlayerId, Discarded: discarded, EnergyType: player.NextEnergy));
+        if (previewRolled) EnergyZone.Announce(player, ctx.Events, EnergyZone.CauseRainbowCave);
         return EffectResult.None;
     }
 

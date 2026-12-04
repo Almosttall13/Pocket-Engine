@@ -33,7 +33,7 @@ Run options (run, resume):
     --out <dir>        run: the run directory (default sim-results/<date-time>; must not already hold a run)
     --games-parallel <n>  games played at the same time (default: the number of cores)
     --limit <n>        play at most n games in this call, then stop (the run can be resumed)
-    --ruleset <id>     run: pocket-v1 | pocket-v2 (default pocket-v2: it has a turn limit, so no game goes on for ever)
+    --ruleset <id>     run: pocket-v1 | pocket-v2 | pocket-v3 | pocket-v4 (default pocket-v2: it has a turn limit, so no game goes on for ever)
     --max-steps <n>    run: decisions after which a game counts as a draw (default 1500)
     --search-log       also write every decision of the search agents to search.jsonl (what was asked, the answer, the root actions' visits, how the search went);
                        the per-game search summaries in games.jsonl, and the report's search tables, are always there. Also for compare

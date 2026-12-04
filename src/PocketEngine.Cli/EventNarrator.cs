@@ -160,6 +160,8 @@ public sealed class EventNarrator
             PokemonKnockedOut e => $"*** {DefName(e.DefinitionKey)} ({e.PlayerId}) was knocked out! ***",
             PointAwarded e => $"{e.PlayerId} now has {e.Points} point(s).",
             ActivePromoted e => $"{e.PlayerId} promotes {Mon(e.PlayerId, e.InstanceId)} to Active.",
+            EnergyPreviewUpdated e => $"  {e.PlayerId}'s Energy Zone will generate {Text.Cap(e.EnergyType)} next.",
+            NextEnergyChanged e => $"  {e.PlayerId}'s next Energy is changed to {Text.Cap(e.EnergyType)}.",
             TurnEnded => null, // implied by the next TurnStarted
             GameEnded { WinnerId: null } e => $"\n*** GAME OVER: a draw ({e.Reason.Wire()}) ***",
             GameEnded e => $"\n*** GAME OVER: {e.WinnerId} wins ({e.Reason.Wire()}) ***",

@@ -31,6 +31,8 @@ public sealed record PlayerView(
     IReadOnlyList<CardView> Deck)
 {
     public IReadOnlyList<EnergyType> QueuedEnergy { get; init; } = Array.Empty<EnergyType>();
+    /// <summary>The type this player's Energy Zone will generate at the start of their next turn (ruleset `turn.energyPreview`); null when the rule is off. Public: both players see both.</summary>
+    public EnergyType? EnergyPreview { get; init; }
     public IReadOnlyList<StandingEffectView> StandingEffects { get; init; } = Array.Empty<StandingEffectView>();
     /// <summary>The card with this id wherever the viewer can see it: the board, the hand (their own), the discard pile, and - in the whole-table view only - the deck.</summary>
     public CardView? Find(string? instanceId) => instanceId == null ? null
@@ -81,6 +83,7 @@ public sealed record GameView(
                 viewerId == null ? p.Deck.Select(CardOf).ToList()! : Array.Empty<CardView>())
             {
                 QueuedEnergy = p.QueuedEnergy.Select(Energy).ToArray(),
+                EnergyPreview = p.EnergyPreview == null ? null : Energy(p.EnergyPreview),
                 StandingEffects = Modifiers("Team attack damage", p.TeamOutgoingDamageModifiers, state.TurnNumber)
                     .Concat(Modifiers("Team damage taken", p.TeamIncomingDamageModifiers, state.TurnNumber))
                     .Concat(Modifiers("Team attack cost", p.TeamAttackCostModifiers, state.TurnNumber))

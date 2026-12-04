@@ -20,7 +20,7 @@ Options:
   --records <file>     with --matchups all: also write one CSV line per game
   --seed <n>           the seed the games derive from (default 1)
   --games-parallel <n> games played at the same time (default: the number of cores)
-  --ruleset <id>       pocket-v1 | pocket-v2 (default pocket-v2: it has a turn limit, so no game goes on for ever)
+  --ruleset <id>       pocket-v1 | pocket-v2 | pocket-v3 | pocket-v4 (default pocket-v2: it has a turn limit, so no game goes on for ever)
   --max-steps <n>      decisions after which a game counts as a draw (default 1500)
   Search settings of the challenger (and, with an `opp-` prefix, of an mcts opponent):
   --iterations <n> (200)   --determinizations <n> (8)   --rollout <uniform|heuristic> (heuristic)   --depth <n> (40)   --exploration <x> (1.0)";

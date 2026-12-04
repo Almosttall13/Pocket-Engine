@@ -55,6 +55,18 @@ Turn Structure consists of three phases:
 
 Energy is not produced by the Energy Zone on Turn 1. In Pocket Ruleset v3, the starting player can attack if they can pay the attack's cost, including attacks that cost no Energy. Neither player can evolve a Pokémon on their first turn.
 
+# Energy Preview
+
+*Engine note - `turn.energyPreview` (optional; false = off, and left out of the ruleset hash; on in `pocket-v4`).* With the rule on, each player's Energy Zone shows, ahead of time, the type of the Energy it will generate at the start of that player's next turn. Both players see both previews.
+
+- **Setup.** When both boards are placed, and before Turn 1, each Zone rolls its first preview (the first player's, then the second's): one uniform pick among the Energy types the deck declares.
+- **Generating.** At the start of a turn that generates Energy, the Zone makes the type its preview showed, and only then rolls the next preview. A type is never decided early. Each player has their own preview, and only the player whose turn it is advances theirs.
+- **Turn 1.** If `turn.firstTurnGeneratesEnergy` is false, the first player's Turn 1 generates nothing and their preview stays as it was; they generate from it on Turn 3. The second player's Turn 2 generates from the preview rolled at setup. (With `energyPerTurn` above 1, each Energy a turn makes uses the preview and rolls a new one, in order.)
+- **Porygon-Z** changes the type of the opponent's preview, so both players see the new value; the opponent's Zone makes it at the start of their next turn. A second change replaces the first.
+- **Rainbow Cave** discards the Energy in the user's Zone and generates a new Energy of the previewed type, then a new preview is rolled. It cannot be used when the Zone holds no Energy.
+
+With the rule off (every ruleset before `pocket-v4`) the Zone rolls a type at the moment it generates, and Porygon-Z holds its change as a one-shot override.
+
 # Special Conditions
 
 Somtimes a Pokémon can become Asleep, Burned, Confused, Paralyzed or Poisoned; these are called "Special Conditions". 
