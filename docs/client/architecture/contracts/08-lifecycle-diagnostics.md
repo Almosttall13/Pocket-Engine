@@ -1,5 +1,8 @@
 # 8. Application Lifecycle and Diagnostics Contract
 
+**Migration scope — 2026-12-04:** D19/D20 and the [cross-platform roadmap](../../roadmap/cross-platform-client-roadmap.md) govern the new Avalonia UI. Existing engine/App/Presentation authority/privacy/token invariants remain. WinForms controls, Bitmap/GDI ownership and UIA evidence below describe the legacy adapter. Apply [the packet's shared contracts](../../../../pocket-engine-client-design-package/docs/index.md) for the new renderer, platform lifecycle, exact fonts and artwork budgets; screen-reader/full-keyboard/announcement obligations are deferred without dropping cancellation, state clarity or semantic test identities.
+
+
 **Status:** Approved working baseline, 2026-11-17; implementation and remaining decisions stay phased
 **Owner:** Windows client team; engine team supplies engine diagnostics
 **Replaces:** Application lifecycle and settings, Diagnostics and verification (second draft). Verification moved to [verification.md](../verification.md).

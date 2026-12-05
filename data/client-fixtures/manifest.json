@@ -1,0 +1,38 @@
+{
+  "03-choice": {
+    "File": "03-choice.pocketmatch",
+    "SHA256": "c67d0a21542d2ac549e2238ce1905fac571b10943c7356df55743dae00cee21a",
+    "Seed": 1,
+    "Step": 1,
+    "Turn": 1,
+    "Human": "Player 1",
+    "Choice": "Instance",
+    "Ruleset": "pocket-v4",
+    "BothPublicPreviewsPresent": true,
+    "ReplayAndProductionRestoreVerified": true
+  },
+  "01-card-energy": {
+    "File": "01-card-energy.pocketmatch",
+    "SHA256": "788a03301cf603c3d10c78f3b5081eeb77e56d9d5e0aac989a19fbb70d154a61",
+    "Seed": 1,
+    "Step": 6,
+    "Turn": 3,
+    "Human": "Player 1",
+    "Choice": null,
+    "Ruleset": "pocket-v4",
+    "BothPublicPreviewsPresent": true,
+    "ReplayAndProductionRestoreVerified": true
+  },
+  "02-attack": {
+    "File": "02-attack.pocketmatch",
+    "SHA256": "bf0b7663e1058f92167aa4b397a4f124fded297b66a03154b8deb4b1f0deb30e",
+    "Seed": 1,
+    "Step": 8,
+    "Turn": 3,
+    "Human": "Player 1",
+    "Choice": null,
+    "Ruleset": "pocket-v4",
+    "BothPublicPreviewsPresent": true,
+    "ReplayAndProductionRestoreVerified": true
+  }
+}

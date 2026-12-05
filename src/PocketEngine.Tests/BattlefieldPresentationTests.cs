@@ -12,6 +12,52 @@ public static class BattlefieldPresentationTests
 {
     public static IEnumerable<(string Name, Action Body)> All()
     {
+        yield return ("Battlefield presentation: disclosed raw choice cards are inspectable only by the requested viewer", () =>
+        {
+            var (projector, view, _, _) = Fixture();
+            var pending = new PendingChoiceView("A", "disclosed", ChoiceKind.Instance, "Choose a card", ["hidden-card"], 1, 1,
+                CardKeys: new Dictionary<string, string> { ["hidden-card"] = World.K("Sample") });
+            var current = view with { PendingChoice = pending };
+            var card = projector.ProjectChoice(current)!.Options.Single().Card;
+            Check.Eq("hidden-card", card!.InstanceId);
+            Check.Eq(World.K("Sample"), card.DefinitionKey);
+            Check.True(projector.ProjectChoice(view with { PendingChoice = pending with { PlayerId = "B" } }) == null);
+            Check.True(projector.ProjectChoice(current with { PendingChoice = pending with { CardKeys = null } })!.Options.Single().Card == null);
+        });
+
+        yield return ("Battlefield presentation: typed card faces localize with English fallback and copy printed data without inventing offers", () =>
+        {
+            var (_, view, _, _) = Fixture();
+            var printed = new CardDefinition
+            {
+                Id = "Sample", Name = "Sample", CardType = CardType.Pokemon,
+                DisplayName = new(new Dictionary<string, string> { ["en"] = "Sample name", ["es"] = "Nombre acentuado" }),
+                Pokemon = new PokemonDefinition
+                {
+                    Hp = 90, Types = ["fire"], Weakness = "water", RetreatCost = 2,
+                    Attacks = [new AttackDefinition { Id = "printed", Name = new(new Dictionary<string, string> { ["en"] = "English move", ["es"] = "Ataque" }),
+                        Text = LocalizedText.FromPlainString("English fallback rules"), Cost = ["fire", "colorless"], Damage = 30 }],
+                },
+            };
+            var database = new CardDatabase().Add(printed);
+            var projected = new BattlefieldProjector(database, 3, System.Globalization.CultureInfo.GetCultureInfo("es"), 8)
+                .Project(new SeatUpdate(view, [], 0, null));
+            var card = projected.Player.Active.Pokemon!;
+            Check.Eq("Nombre acentuado", card.Face!.Name);
+            Check.Eq("Ataque", card.Face.Attacks.Single().Name);
+            Check.Eq("English fallback rules", card.Face.Attacks.Single().Text);
+            Check.Eq<int?>(90, card.Face.PrintedHp);
+            Check.Eq<int?>(100, card.MaxHp);
+            Check.Eq(30, card.Damage);
+            Check.Eq<int?>(8, projected.PointsToWin);
+            Check.True(projected.Decision == null, "printed rows never manufacture executable offers");
+            printed.Pokemon.Attacks[0].Cost.Add("water");
+            Check.Eq(2, card.Face.Attacks[0].Cost.Length, "projection owns an immutable copy of definition lists");
+            var fallback = new BattlefieldProjector(database, 3, System.Globalization.CultureInfo.GetCultureInfo("fr"))
+                .Project(new SeatUpdate(view, [], 0, null));
+            Check.Eq("Sample name", fallback.Hand.Cards.Single().Face!.Name);
+        });
+
         yield return ("Battlefield presentation: projects board, hand, inspection, and projected events from supplied data", () =>
         {
             var (projector, view, active, drawn) = Fixture();
@@ -82,6 +128,7 @@ public static class BattlefieldPresentationTests
             Check.Eq(2, actions.Length, "an attack present in the definition does not add an action to the request");
             Check.Eq(active.InstanceId, actions[0].SourceCardId);
             Check.Eq("fire, colorless", actions[0].EnergyCost);
+            Check.Eq("attack:sample-hit", actions[0].DisplayRowId);
             Check.Eq(active.InstanceId, actions[1].TargetCardId);
             Check.Eq(drawn.InstanceId, actions[1].HandCardId);
         });

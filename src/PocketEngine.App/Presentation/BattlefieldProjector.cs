@@ -7,16 +7,18 @@ using PocketEngine.Targeting;
 namespace PocketEngine.App.Presentation;
 
 /// <summary>Copies one seat's snapshot into display data. A full-table view is invalid input.</summary>
-public sealed class BattlefieldProjector
+public sealed partial class BattlefieldProjector
 {
     private readonly CardDatabase cards;
     private readonly int benchSize;
     private readonly MatchText _text;
     private readonly EnglishTextResolver _resolver;
+    private readonly int? _pointsToWin;
     public System.Globalization.CultureInfo Culture => _resolver.Culture;
-    public BattlefieldProjector(CardDatabase cards, int benchSize, System.Globalization.CultureInfo? culture = null)
+    public BattlefieldProjector(CardDatabase cards, int benchSize, System.Globalization.CultureInfo? culture = null, int? pointsToWin = null)
     {
         this.cards = cards; this.benchSize = benchSize;
+        _pointsToWin = pointsToWin;
         _resolver = new(culture ?? System.Globalization.CultureInfo.InvariantCulture);
         _text = new(cards, _resolver);
     }
@@ -38,6 +40,7 @@ public sealed class BattlefieldProjector
         {
             SessionId = update.SessionId, Revision = revision ?? update.Revision,
             ViewGeneration = viewGeneration, EventCursor = update.NextEventSequence,
+            PointsToWin = _pointsToWin,
         };
     }
 
@@ -84,14 +87,22 @@ public sealed class BattlefieldProjector
         if (view.PendingChoice is not { Options: not null } pending || pending.PlayerId != viewer) return null;
         var allocation = pending.Cardinality as DistributeCardinality;
         return new ChoicePresentation(pending.ContextId, PresentationAdapter.ToView(pending.Kind), pending.Prompt, pending.MinCount, pending.MaxCount,
-            pending.Options.Select((id, index) => pending.Kind == ChoiceKind.Mode
+            pending.Options.Select((id, index) => (pending.Kind == ChoiceKind.Mode
                 ? new ChoiceOptionPresentation(id, pending.OptionLabels?.ElementAtOrDefault(index) ?? id, null)
-                : new ChoiceOptionPresentation(id, ChoiceLabel(pending.Kind, view, id), VisibleCardId(view, id))).ToImmutableArray(),
+                : new ChoiceOptionPresentation(id, ChoiceLabel(pending.Kind, view, id), VisibleCardId(view, id))) with { Card = ChoiceCard(view, id) }).ToImmutableArray(),
             (pending.Candidates ?? []).Select(candidate => new ChoiceCandidatePresentation(candidate.Id,
                 _text.CandidateName(view, candidate.Id), allocation == null
                     ? candidate.Count : Math.Min(allocation.Total, Multisets.Capacity(candidate, allocation)),
-                VisibleCardId(view, candidate.Id), ChoiceArtwork(view, candidate.Id)) { IsCardSelection = CandidateIds.TryCard(candidate.Id, out _) || CandidateIds.TryPokemon(candidate.Id, out _), AllocationEnergy = CandidateIds.TryEnergyAssign(candidate.Id, out _, out var energy) ? PresentationAdapter.ToView(EnergyTypes.Parse(energy)) : null }).ToImmutableArray(),
+                VisibleCardId(view, candidate.Id), ChoiceArtwork(view, candidate.Id)) { Card = ChoiceCard(view, candidate.Id), IsCardSelection = CandidateIds.TryCard(candidate.Id, out _) || CandidateIds.TryPokemon(candidate.Id, out _), AllocationEnergy = CandidateIds.TryEnergyAssign(candidate.Id, out _, out var energy) ? PresentationAdapter.ToView(EnergyTypes.Parse(energy)) : null }).ToImmutableArray(),
             PresentationAdapter.ToView(allocation));
+    }
+
+    private CardPresentation? ChoiceCard(GameView view, string id)
+    {
+        if (ChoiceArtwork(view, id) is not { } key) return null;
+        string instance = CandidateIds.ToRaw(id);
+        var visible = view.Players.Values.Select(player => player.Find(instance)).FirstOrDefault(card => card != null);
+        return visible != null ? Card(visible) : Card(instance, key);
     }
 
     private string ChoiceLabel(ChoiceKind kind, GameView view, string id) => kind switch
@@ -105,7 +116,12 @@ public sealed class BattlefieldProjector
 
     private string? ChoiceArtwork(GameView view, string id)
     {
-        if (!CandidateIds.TryCard(id, out string instanceId) && !CandidateIds.TryPokemon(id, out instanceId)) return null;
+        if (!CandidateIds.TryCard(id, out string instanceId) && !CandidateIds.TryPokemon(id, out instanceId))
+        {
+            // Instance choices use raw ids. Only the viewer's explicit disclosure may resolve a hidden card.
+            if (view.PendingChoice?.CardKeys?.ContainsKey(id) != true) return null;
+            instanceId = id;
+        }
         return view.Players.Values.Select(player => player.Find(instanceId)?.DefinitionKey).FirstOrDefault(key => key != null)
             ?? (view.PendingChoice?.CardKeys is { } keys
                 ? keys.GetValueOrDefault(instanceId) ?? keys.GetValueOrDefault(id)
@@ -156,10 +172,10 @@ public sealed class BattlefieldProjector
 
     private CardPresentation Card(CardView card) => new(card.InstanceId, card.DefinitionKey, _text.Name(card.DefinitionKey), card.DefinitionKey,
         _text.Describe(card.DefinitionKey, card), card.MaxHp, card.Damage, card.AttachedEnergy.Select(PresentationAdapter.ToView).ToImmutableArray(), card.StatusConditions.Select(PresentationAdapter.ToView).ToImmutableArray(),
-        card.AttachedTools.Select(_text.Name).ToImmutableArray(), card.StandingEffects.Select(effect => MatchText.Effect(effect, _resolver)).ToImmutableArray()) { DescriptionMessage = _text.DescribeMessage(card.DefinitionKey, card) };
+        card.AttachedTools.Select(_text.Name).ToImmutableArray(), card.StandingEffects.Select(effect => MatchText.Effect(effect, _resolver)).ToImmutableArray()) { DescriptionMessage = _text.DescribeMessage(card.DefinitionKey, card), Face = Face(card.DefinitionKey, card) };
 
     private CardPresentation Card(string instance, string key) =>
-        new(instance, key, _text.Name(key), key, _text.Describe(key, null), null, 0, [], [], [], []) { DescriptionMessage = _text.DescribeMessage(key, null) };
+        new(instance, key, _text.Name(key), key, _text.Describe(key, null), null, 0, [], [], [], []) { DescriptionMessage = _text.DescribeMessage(key, null), Face = Face(key, null) };
 
     private static string? VisibleCardId(GameView view, string id)
     {
@@ -218,6 +234,12 @@ public sealed class BattlefieldProjector
             })
         {
             Message = message,
+            DisplayRowId = action switch
+            {
+                AttackAction attackRow => "attack:" + attackRow.AttackId,
+                UseAbilityAction abilityRow => "ability:" + abilityRow.AbilityId,
+                _ => null,
+            },
         };
     }
 

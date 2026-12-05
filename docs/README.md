@@ -1,8 +1,8 @@
 # Documentation index
 
-Pocket Engine is a headless, data-driven rules engine with a Windows client. Start with the [project README](../README.md) for build and test commands. The shipped rulesets are `pocket-v1`, `pocket-v2` and `pocket-v3`; the Windows client defaults to v3.
+Pocket Engine is a headless, data-driven rules engine with a Windows client. Start with the [project README](../README.md) for build and test commands. The shipped rulesets are `pocket-v1` through `pocket-v4`; the legacy Windows client defaults to v3, and the new slice requires v4 Energy Preview.
 
-The [current Windows client roadmap](client/roadmap/windows-client-roadmap.md) and [decision register](client/architecture/decision-register.md) govern client work. Earlier client roadmaps retain implementation and measurement history.
+The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/cross-platform-client-roadmap.md) and [decision register](client/architecture/decision-register.md) govern the Avalonia migration. A0–A4 are Done, including real-engine Windows/Android turns, functional lifecycle and input/resource checks. A5 is Started; [current measurements](../clients/a5-evidence.json) distinguish device results from open startup, Windows VM, CI and owner-acceptance gates. The [Windows roadmap](client/roadmap/windows-client-roadmap.md) retains legacy history; portable contracts remain in force.
 
 ## Overview
 

@@ -7,6 +7,7 @@ public sealed record CardPresentation(string InstanceId, string DefinitionKey, s
     ImmutableArray<string> AttachedTools, ImmutableArray<string> StandingEffects)
 {
     public MessageRef DescriptionMessage { get; init; } = MessageRef.Empty;
+    public CardFacePresentation? Face { get; init; }
 }
 
 public sealed record PokemonSlotPresentation(int? BenchNumber, CardPresentation? Pokemon);
@@ -58,6 +59,7 @@ public sealed record BattlefieldPresentation(string ViewerId, PlayerBoardPresent
     public bool IsStale { get; init; }
     public bool IsReadOnly { get; init; }
     public OperationOutcome? DisplayFailure { get; init; }
+    public int? PointsToWin { get; init; }
 }
 
 public readonly record struct ActionId(string Value);
@@ -66,13 +68,18 @@ public sealed record ActionPresentation(ActionId Id, string Label, string? HandC
 {
 
     public MessageRef Message { get; init; } = MessageRef.Empty;
+    public string? DisplayRowId { get; init; }
 }
 public sealed record OpeningPresentation(ImmutableArray<CardPresentation> Candidates, int BenchLimit);
-public sealed record ChoiceOptionPresentation(string Id, string Label, string? CardId);
+public sealed record ChoiceOptionPresentation(string Id, string Label, string? CardId)
+{
+    public CardPresentation? Card { get; init; }
+}
 public sealed record ChoiceCandidatePresentation(string Id, string Label, int Limit, string? CardId, string? ArtworkKey = null)
 {
     public bool IsCardSelection { get; init; }
     public EnergyType? AllocationEnergy { get; init; }
+    public CardPresentation? Card { get; init; }
 }
 public sealed record ChoicePresentation(string ContextId, ChoiceKindView Kind, string? Prompt, int MinCount, int MaxCount,
     ImmutableArray<ChoiceOptionPresentation> Options, ImmutableArray<ChoiceCandidatePresentation> Candidates, AllocationView? Allocation);

@@ -1,5 +1,10 @@
 # Verification: Requirement IDs and the Check That Enforces Them
 
+**Migration disposition — 2026-12-04:** retain legacy IDs/results as dated scope. D19/D20 move new client acceptance to the [Windows/Android roadmap](../roadmap/cross-platform-client-roadmap.md); UIA/Narrator/full-keyboard and CJK walkthroughs are not first-slice gates. Portable authority/privacy/resource invariants remain; new target checks require their own executed evidence. Never mark an old manual row completed merely because its feature is deferred.
+
+The active roadmap defines A0–A5 success criteria and required evidence. These are separate from the P0–P6 statuses consumed by the legacy coverage checker below. Do not rename that table or mark legacy IDs/manual rows passed to represent Avalonia progress. For a new phase exit, review its executed tests, target walkthroughs and artifacts together; coverage-name presence alone is insufficient. A1's Android setup-screen launch/resume proves host behavior, while live-session lifecycle remains A4 and reference performance/CI/owner acceptance remains A5.
+
+
 The second draft proposed a hand-maintained matrix. A hand-written table drifts. This repository already solves the same problem for docs (`DocsTests` checks that facts a page repeats still match the code), so use the same pattern.
 
 ## Rules

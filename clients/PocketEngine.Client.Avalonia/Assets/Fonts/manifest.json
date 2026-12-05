@@ -1,0 +1,20 @@
+[
+  {
+    "File": "Heavy/GillSansNovaHeavy.ttf",
+    "Archive": "gill-sans-nova.zip",
+    "Entry": "gillsansnova_heavy.ttf",
+    "SHA256": "fc44536dd21acabc821ef55db7e90536eafaa4394f79573c0db6ec8b944030a0"
+  },
+  {
+    "File": "Book/GillSansNovaBook.ttf",
+    "Archive": "gill-sans-nova.zip",
+    "Entry": "gillsansnova_book.ttf",
+    "SHA256": "26d8aed181355e3aa217e8c503ca8a7de3c6c27e836184279bd0dc50ac51d3ce"
+  },
+  {
+    "File": "Numbers/FuturaHeavy.otf",
+    "Archive": "futura-heavy.zip",
+    "Entry": "Futura Heavy/Futura Heavy.otf",
+    "SHA256": "b88b55aff2c52c0490208f828aa52ffee4aef65a1fa969e010c3e2863f222213"
+  }
+]

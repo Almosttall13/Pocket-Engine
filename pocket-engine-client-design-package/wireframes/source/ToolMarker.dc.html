@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tool marker placements</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f1e1b}
+.pg{width:1280px;height:820px;box-sizing:border-box;background:#FAF9F5;padding:24px 32px;display:flex;flex-direction:column;gap:14px}
+.pg h1{margin:0;font-size:22px}
+.pg p{margin:0;font-size:13px;line-height:1.45;color:#4a483f;max-width:1100px}
+.cols{display:flex;gap:28px}
+.col{flex:1;display:flex;flex-direction:column;gap:12px;border:1.5px solid #cfcbbe;border-radius:10px;padding:14px 14px 16px;background:#fff}
+.col h2{margin:0;font-size:15px}
+.col .row{display:flex;gap:22px;align-items:flex-end}
+.cap{font-size:11px;color:#4a483f;margin-top:4px}
+.cd{position:relative;background:#2f7fb0;border:3px solid #dcdcdc;box-sizing:border-box;flex:none}
+.cd.big{width:230px;height:196px;border-radius:12px}
+.cd.sm{width:130px;height:111px;border-radius:8px;border-width:2px}
+.cd i,.cd b,.cd span{position:absolute;font-style:normal;box-sizing:border-box}
+.pl{left:6%;top:3%;height:12%;width:56%;background:#e9e9e9;border-radius:4px;font-size:10px;font-weight:700;padding:2px 6px;line-height:1.2;white-space:nowrap;overflow:hidden}
+.sm .pl{font-size:15px;padding:0 5px;line-height:1.3}
+.ty{right:6%;top:2%;width:13%;height:15%;border-radius:50%;background:#1b4f78;border:2px solid #e9e9e9}
+.hp{right:21%;top:3%;font-size:11px;color:#fff;background:#1b4f78;border-radius:8px;padding:0 5px;line-height:1.5}
+.sm .hp{font-size:15px;right:22%;line-height:1.3}
+.art{left:6%;top:19%;width:88%;height:58%;background:#f1f1f1;border:1.5px solid #fff;color:#8a877d;font-size:11px;display:flex;align-items:center;justify-content:center}
+.art{display:flex}
+.bar{left:6%;bottom:4%;width:88%;height:13%;background:#e3e3e3;border-radius:5px;display:flex;align-items:center;gap:3px;padding:0 5px}
+.bar u{width:14px;height:14px;border-radius:50%;background:#5aa05a;border:1.5px solid #2b2a27;display:block;flex:none}
+.sm .bar u{width:16px;height:16px}
+.sm .bar{gap:2px;padding:0 3px}
+.tools{display:flex;gap:3px}
+.chip{display:flex;align-items:center;justify-content:center;width:26px;height:22px;background:#C9A227;border:1.5px solid #2b2a27;border-radius:5px;font-size:10px;font-weight:700;flex:none}
+.sm .chip{width:28px;height:28px;font-size:13px}
+.chip svg{width:14px;height:14px}
+.t1{left:8%;top:22%;flex-direction:column}
+.t2{right:4%;top:50%;transform:translateY(-50%)}
+.t3{left:-17px;top:28%;flex-direction:column}
+.sm .t3{left:-20px}
+.pro{font-size:12px;line-height:1.45;margin:0;padding-left:16px}
+.pro li{margin-bottom:3px}
+.rec{background:#e8f1e4;border:1.5px solid #3e7a36;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;align-self:flex-start}
+</style>
+</helmet>
+<div class="pg">
+<h1>E &middot; Tool marker placement on the Board-tier card</h1>
+<p>Board tier = the 745 x 635 frame without attack rows. The real game overlays Tools on the Pok&eacute;mon's art. Each option is shown enlarged with 1 Tool and 5 Energy, enlarged with 3 Tools, and at phone size (65 dp wide, drawn at 2x; the Tool chip stays 14 dp, name and HP stay readable, Energy icons 8 dp). Tools sit on the screen's left for both players, never rotated.</p>
+<div class="cols">
+
+<div class="col">
+<h2>1 &middot; Overlay on the art, left side</h2>
+<span class="rec">Recommended</span>
+<div class="row">
+<div><div class="cd big"><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art">art</i>
+<span class="tools t1"><span class="chip"><svg viewBox="0 0 16 16"><path d="M3 13l6-6M10 3a3 3 0 1 0 3 3" stroke="#1f1e1b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></span></span>
+<span class="bar"><u></u><u></u><u></u><u></u><u></u></span></div><div class="cap">1 Tool, 5 Energy</div></div>
+<div><div class="cd big"><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art">art</i>
+<span class="tools t1"><span class="chip">T</span><span class="chip">T</span><span class="chip">T</span></span>
+<span class="bar"><u></u><u></u><u></u></span></div><div class="cap">3 Tools, 3 Energy</div></div>
+</div>
+<div class="cd sm"><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art"></i>
+<span class="tools t1"><span class="chip">T</span></span>
+<span class="bar"><u></u><u></u><u></u><u></u><u></u></span></div>
+<ul class="pro"><li>Matches the real game and the earlier decision (left edge of the slot).</li><li>Does not compete with Energy for the bar, which has no upper limit.</li><li>Covers some art, which is the least useful part of a card at this size.</li><li>3 or more Tools: show 2 chips and a "+n" chip.</li></ul>
+</div>
+
+<div class="col">
+<h2>2 &middot; In the bottom bar</h2>
+<div class="row">
+<div><div class="cd big"><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art">art</i>
+<span class="bar"><u></u><u></u><u></u><u></u><u></u><span class="tools t2" style="right:3px;top:50%"><span class="chip">T</span></span></span></div><div class="cap">1 Tool, 5 Energy: the chip overlaps</div></div>
+<div><div class="cd big"><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art">art</i>
+<span class="bar"><u></u><u></u><u></u><span class="tools t2" style="right:3px;top:50%"><span class="chip">+3</span></span></span></div><div class="cap">3 Tools collapse to one chip</div></div>
+</div>
+<div class="cd sm"><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art"></i>
+<span class="bar"><u></u><u></u><u></u><u></u><span class="tools t2" style="right:2px;top:50%"><span class="chip">T</span></span></span></div>
+<ul class="pro"><li>Keeps the art clear.</li><li>Bar is full at 5 Energy at phone size, so a Tool and Energy collide.</li><li>Needs Energy to collapse into counts earlier.</li><li>Tool identity is hard to read; tapping is the only way.</li></ul>
+</div>
+
+<div class="col">
+<h2>3 &middot; Tab outside the left edge</h2>
+<div class="row" style="padding-left:20px">
+<div><div class="cd big"><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art">art</i>
+<span class="tools t3"><span class="chip">T</span></span>
+<span class="bar"><u></u><u></u><u></u><u></u><u></u></span></div><div class="cap">1 Tool, 5 Energy</div></div>
+<div><div class="cd big"><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art">art</i>
+<span class="tools t3"><span class="chip">T</span><span class="chip">T</span><span class="chip">T</span></span>
+<span class="bar"><u></u><u></u><u></u></span></div><div class="cap">3 Tools stack down the edge</div></div>
+</div>
+<div style="padding-left:20px"><div class="cd sm"><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art"></i>
+<span class="tools t3"><span class="chip">T</span></span>
+<span class="bar"><u></u><u></u><u></u><u></u><u></u></span></div></div>
+<ul class="pro"><li>Keeps both art and bar clear; stacks cleanly for any count.</li><li>Hangs outside the card, so it needs about 20 dp of margin per slot and can collide with a neighbour in a tight Bench row.</li><li>Not like the real game.</li></ul>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
