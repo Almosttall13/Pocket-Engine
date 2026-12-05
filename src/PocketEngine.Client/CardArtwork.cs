@@ -60,9 +60,12 @@ internal sealed class LocalCardArtwork : ICardArtwork, IAsyncDisposable
                     !card.Value.TryGetProperty("images", out var images) || images.ValueKind != JsonValueKind.Object ||
                     !images.TryGetProperty("png", out var png) || png.ValueKind != JsonValueKind.String) continue;
                 string relative = png.GetString()!;
+                // Set folders are valid; empty/dot segments, Win32 normalization,
+                // alternate streams and rooted paths must not escape the art pack.
                 if (!relative.StartsWith("png/", StringComparison.Ordinal) ||
-                    relative[4..].IndexOfAny(['/', '\\', ':']) >= 0 ||
-                    !relative.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) continue;
+                    !relative.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                    !relative[4..^4].Split('/').All(segment => segment.Length > 0
+                        && segment.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))) continue;
                 string? credit = card.Value.TryGetProperty("credit", out var label) && label.ValueKind == JsonValueKind.String
                     ? label.GetString() : null;
                 _entries.TryAdd(card.Name, new Entry(relative, credit));

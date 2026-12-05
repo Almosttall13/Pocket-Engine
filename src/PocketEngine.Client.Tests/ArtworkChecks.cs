@@ -41,20 +41,38 @@ internal static partial class MatchWindowChecks
     {
         string root = Path.Combine(Path.GetTempPath(), $"pocket-engine-artwork-{Guid.NewGuid():N}");
         Directory.CreateDirectory(Path.Combine(root, "png"));
+        Directory.CreateDirectory(Path.Combine(root, "png", "c1"));
         Directory.CreateDirectory(Path.Combine(root, "assets"));
         try
         {
             using (var image = new Bitmap(200, 280))
+            {
                 image.Save(Path.Combine(root, "png", "combee.png"), System.Drawing.Imaging.ImageFormat.Png);
+                image.Save(Path.Combine(root, "png", "c1", "combee.png"), System.Drawing.Imaging.ImageFormat.Png);
+                image.Save(Path.Combine(root, "outside.png"), System.Drawing.Imaging.ImageFormat.Png);
+            }
             using (var fallback = new Bitmap(200, 100))
                 fallback.Save(Path.Combine(root, "assets", "asset-missing.png"), System.Drawing.Imaging.ImageFormat.Png);
             File.WriteAllText(Path.Combine(root, "png", "bad.png"), "not a PNG");
-            File.WriteAllText(Path.Combine(root, "artwork.json"), JsonSerializer.Serialize(new Dictionary<string, object>
+            var entries = new Dictionary<string, object>
             {
                 ["A2:A2-017"] = new { images = new { png = "png/combee.png" }, credit = "Illustration by Yukiko Baba" },
+                ["nested"] = new { images = new { png = "png/c1/combee.png" }, credit = "Nested credit" },
                 ["bad"] = new { images = new { png = "png/bad.png" } },
-            }));
+            };
+            string[] unsafePaths = ["png/../outside.png", "png/c1/../../outside.png", "png/.. /outside.png",
+                "png/c1//combee.png", "png/c1\\combee.png", "C:/outside.png", "/png/combee.png", "png/combee.png:stream"];
+            for (int i = 0; i < unsafePaths.Length; i++)
+                entries["unsafe" + i] = new { images = new { png = unsafePaths[i] }, credit = "Rejected credit" };
+            File.WriteAllText(Path.Combine(root, "artwork.json"), JsonSerializer.Serialize(entries));
             using var artwork = new LocalCardArtwork(root);
+            Require(artwork.Credit("nested") == "Nested credit", "safe set folders retain artwork attribution");
+            var nestedLoad = artwork.LoadAsync("nested", new Size(40, 56), CancellationToken.None);
+            WaitForTask(nestedLoad, "loading artwork from a set folder");
+            using (var nested = nestedLoad.Result)
+                Require(nested?.Size == new Size(40, 56), "safe set-folder art decodes instead of using the fallback");
+            for (int i = 0; i < unsafePaths.Length; i++)
+                Require(artwork.Credit("unsafe" + i) == null, "unsafe artwork path is rejected: " + unsafePaths[i]);
             RunWindow(cards, rules, decks, form =>
             {
                 OpenBattlefield(form);
@@ -71,7 +89,7 @@ internal static partial class MatchWindowChecks
                     "the live hand, Active, and Bench show artwork tiles");
                 Require(Find<Label>(form, "SaveAvailability").Text.Contains("Save available"), "the decision is marked saveable");
                 CheckFullArtwork(form, new Size(200, 280));
-                foreach (string key in new[] { "bad", "unknown" })
+                foreach (string key in new[] { "bad", "unknown", "unsafe0" })
                 {
                     var load = artwork.LoadAsync(key, new Size(40, 56), CancellationToken.None);
                     WaitForTask(load, "loading the fallback card frame");
