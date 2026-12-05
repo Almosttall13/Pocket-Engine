@@ -1,0 +1,135 @@
+using System.Collections.Immutable;
+using System.Globalization;
+using PocketEngine.App;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Avalonia;
+
+public readonly record struct DisplayStamp(ViewScope Scope, long Revision, int EventCursor, DecisionToken? Token)
+{
+    public static DisplayStamp Of(BattlefieldPresentation model) => new(model.Scope, model.Revision, model.EventCursor, model.Token);
+}
+
+/// <summary>Thin UI adapter over the existing App controller. One survives Android activity recreation.</summary>
+public sealed class ClientSession
+{
+    private readonly PreparedMatchCatalog _catalog;
+    private readonly TimeProvider _clock;
+    private DisplayStamp? _displayed;
+    private long _surface, _pendingSince;
+    private bool _active, _sending, _validating, _starting;
+    private BattlefieldPresentation? _english, _spanish;
+    public MatchController Controller { get; }
+    public bool Started { get; private set; }
+    public string Scenario { get; private set; } = "01-card-energy";
+    public bool Peeking { get; private set; }
+    public int WatchdogActivations { get; private set; }
+    public event Action? Changed;
+    public bool Busy => _sending || _validating || _starting || Controller.Busy;
+    public bool Active => _active;
+    public string Feedback => Controller.DecisionRefusal ?? Controller.Message;
+    public string ValidationText => Controller.Interaction.Validation is { CanSubmit: false } validation
+        ? new PocketEngine.App.Presentation.EnglishTextResolver(Controller.Culture).Resolve(validation.Message) : "";
+    public BattlefieldPresentation? Project(bool spanish) => spanish ? _spanish : _english;
+    public ClientSession(PreparedMatchCatalog catalog, TimeProvider? clock = null)
+    {
+        _catalog = catalog; _clock = clock ?? TimeProvider.System; Controller = catalog.CreateController();
+        Controller.ViewChanged += () =>
+        {
+            _english = Controller.ProjectLocale(CultureInfo.GetCultureInfo("en"));
+            _spanish = Controller.ProjectLocale(CultureInfo.GetCultureInfo("es")); Notify();
+        };
+        Controller.CommandStateChanged += Notify; Controller.Interaction.Changed += Notify;
+    }
+    private void Notify() { _displayed = null; _pendingSince = _clock.GetTimestamp(); Changed?.Invoke(); }
+    public long AttachSurface() { _active = true; _displayed = null; _pendingSince = _clock.GetTimestamp(); return ++_surface; }
+    public void DetachSurface(long surface) { if (surface == _surface) { _active = false; _displayed = null; } }
+    public void Acknowledge(long surface, DisplayStamp stamp)
+    {
+        if (surface == _surface && _active && Controller.Presentation is { } current && DisplayStamp.Of(current) == stamp) _displayed = stamp;
+    }
+    public bool CanAdmit(DisplayStamp stamp) => Started && _active && !Busy && !Peeking && !Controller.Closing && !Controller.InputBlocked
+        && Controller.Presentation is { IsReadOnly: false, IsStale: false } current && DisplayStamp.Of(current) == stamp && _displayed == stamp;
+    public bool IsTargeting => Controller.Interaction.SelectedHandId != null || Controller.Interaction.EnergyTargeting;
+    public string? TargetingCard => Controller.Interaction.SelectedHandId;
+    public Task SelectSourceAsync(DisplayStamp stamp, string instance) => Controller.ExecutionContext.InvokeAsync(() =>
+    {
+        if (CanAdmit(stamp) && Controller.Presentation?.Decision?.Actions.Any(a => a.HandCardId == instance) == true) Controller.Interaction.SelectSource(instance, fromHand: true);
+        return Task.CompletedTask;
+    });
+    public Task SelectEnergyAsync(DisplayStamp stamp) => Controller.ExecutionContext.InvokeAsync(() =>
+    { if (CanAdmit(stamp)) Controller.Interaction.SetEnergyTargeting(true); return Task.CompletedTask; });
+    public ImmutableArray<ActionPresentation> Targets(string? instance, bool emptyBench)
+    {
+        var interaction = Controller.Interaction;
+        return Controller.Presentation?.Decision is { } d
+            ? interaction.DropOffers(d.Token, interaction.SelectedHandId, interaction.EnergyTargeting, instance, emptyBench) : [];
+    }
+    public Task CancelTargetAsync() => Controller.ExecutionContext.InvokeAsync(() =>
+    {
+        if (!Busy && Controller.Presentation?.Decision?.Choice == null) Controller.Interaction.Cancel();
+        return Task.CompletedTask;
+    });
+    public void Peek(bool enabled) { Peeking = enabled; Notify(); }
+    public Task StartAsync(string scenario) => Controller.ExecutionContext.InvokeAsync(() => StartCoreAsync(scenario));
+    private async Task StartCoreAsync(string scenario)
+    {
+        if (Busy || Controller.Closing) return;
+        var startup = System.Diagnostics.Stopwatch.StartNew();
+        StartupTrace.Mark("start-requested");
+        _starting = true; Peeking = false; Notify();
+        var previous = Controller.Presentation?.SessionId;
+        try
+        {
+            await _catalog.RestoreAsync(Controller, scenario);
+            if (Controller.Presentation is { } model && model.SessionId != previous) { Scenario = scenario; Started = true; }
+        }
+        finally { _starting = false; Notify(); StartupTrace.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
+    }
+    public Task<bool> SubmitAsync(DisplayStamp stamp, ActionId id) => Controller.ExecutionContext.InvokeAsync(() => SubmitCoreAsync(stamp, id));
+    private async Task<bool> SubmitCoreAsync(DisplayStamp stamp, ActionId id)
+    {
+        if (!CanAdmit(stamp) || Controller.Presentation?.Decision is not { } decision || decision.Actions.Count(a => a.Id == id) != 1) return false;
+        _sending = true; Notify();
+        try { await Controller.SubmitIntentAsync(decision, new SelectActionIntent(id)); return true; }
+        finally { _sending = false; Notify(); }
+    }
+    public Task EditChoiceAsync(DisplayStamp stamp, ChoiceAnswer answer) => Controller.ExecutionContext.InvokeAsync(() => EditChoiceCoreAsync(stamp, answer));
+    private async Task EditChoiceCoreAsync(DisplayStamp stamp, ChoiceAnswer answer)
+    {
+        if (!CanAdmit(stamp) || Controller.Presentation?.Decision is not { Choice: { } choice } decision || choice.ContextId != answer.ContextId) return;
+        _validating = true;
+        try { await Controller.UpdateDraftAsync(decision.Token, new AnswerChoiceIntent(answer)); }
+        finally { _validating = false; Notify(); }
+    }
+    public Task<bool> SubmitChoiceAsync(DisplayStamp stamp) => Controller.ExecutionContext.InvokeAsync(() => SubmitChoiceCoreAsync(stamp));
+    private async Task<bool> SubmitChoiceCoreAsync(DisplayStamp stamp)
+    {
+        if (!CanAdmit(stamp) || Controller.Presentation?.Decision is not { Choice: not null } decision
+            || !Controller.Interaction.CanSubmit || Controller.Interaction.Draft is not AnswerChoiceIntent draft) return false;
+        _sending = true; Notify();
+        try { await Controller.SubmitIntentAsync(decision, draft); return true; }
+        finally { _sending = false; Notify(); }
+    }
+    public void Suspend(long surface)
+    {
+        if (surface != _surface) return;
+        _active = false; _displayed = null; Peeking = false;
+    }
+    public Task ResumeAsync(long surface) => Controller.ExecutionContext.InvokeAsync(() => ResumeCoreAsync(surface));
+    private async Task ResumeCoreAsync(long surface)
+    {
+        if (surface != _surface) return;
+        _active = true; Notify();
+        if (Started && !Busy) await Controller.SynchronizeAsync();
+        Notify();
+    }
+    public bool CheckWatchdog()
+    {
+        if (!_active || !Started || Busy || _displayed != null || _clock.GetElapsedTime(_pendingSince) < TimeSpan.FromSeconds(3)) return false;
+        WatchdogActivations++; _pendingSince = _clock.GetTimestamp();
+        Console.WriteLine("PocketEngine display watchdog activated; gameplay remains gated until publication acknowledgement.");
+        Changed?.Invoke(); return true;
+    }
+    public Task CloseAsync() => Controller.CloseAsync();
+}

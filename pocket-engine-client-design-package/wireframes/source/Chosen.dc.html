@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chosen Board-tier layout</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f1e1b}
+.pg{width:1280px;height:640px;box-sizing:border-box;background:#FAF9F5;padding:24px 32px;display:flex;flex-direction:column;gap:16px}
+.pg h1{margin:0;font-size:22px}
+.pg p{margin:0;font-size:13px;line-height:1.45;color:#4a483f;max-width:1100px}
+.row{display:flex;gap:40px;align-items:flex-start}
+.box{border:1.5px solid #cfcbbe;border-radius:10px;background:#fff;padding:14px 16px 18px;display:flex;flex-direction:column;gap:10px}
+.box h2{margin:0;font-size:14px}
+.cap{font-size:11px;color:#4a483f;max-width:260px;line-height:1.4}
+.cd{position:relative;background:#2f7fb0;border:3px solid #dcdcdc;box-sizing:border-box;flex:none}
+.cd.big{width:230px;height:196px;border-radius:12px}
+.cd.sm{width:130px;height:111px;border-radius:8px;border-width:2px}
+.cd.bn{width:112px;height:96px;border-radius:8px;border-width:2px}
+.cd i,.cd b,.cd span{position:absolute;font-style:normal;box-sizing:border-box}
+.pl{left:6%;top:3%;height:12%;width:56%;background:#e9e9e9;border-radius:4px;font-size:10px;font-weight:700;padding:2px 6px;line-height:1.2;white-space:nowrap;overflow:hidden}
+.sm .pl,.bn .pl{font-size:14px;padding:0 5px;line-height:1.35}
+.ty{right:6%;top:2%;width:13%;height:15%;border-radius:50%;background:#1b4f78;border:2px solid #e9e9e9}
+.hp{right:21%;top:3%;font-size:11px;color:#fff;background:#1b4f78;border-radius:8px;padding:0 5px;line-height:1.5}
+.sm .hp,.bn .hp{font-size:14px;right:22%;line-height:1.35}
+.art{left:6%;top:19%;width:88%;height:58%;background:#f1f1f1;border:1.5px solid #fff;color:#8a877d;font-size:11px;display:flex;align-items:center;justify-content:center}
+.bar{left:6%;bottom:4%;width:88%;height:13%;background:#e3e3e3;border-radius:5px}
+.edge{left:8%;bottom:-8px;display:flex;gap:2px}
+.edge u{width:14px;height:14px;border-radius:50%;background:#5aa05a;border:1.5px solid #2b2a27;display:block;flex:none}
+.sm .edge u,.bn .edge u{width:16px;height:16px}
+.sm .edge,.bn .edge{bottom:-9px}
+.tools{left:-17px;top:28%;display:flex;flex-direction:column;gap:3px}
+.sm .tools,.bn .tools{left:-19px}
+.chip{display:flex;align-items:center;justify-content:center;width:26px;height:22px;background:#C9A227;border:1.5px solid #2b2a27;border-radius:5px;font-size:10px;font-weight:700;flex:none}
+.sm .chip,.bn .chip{width:28px;height:28px;font-size:13px}
+.bench{display:flex;gap:24px;padding:0 32px;width:720px;box-sizing:border-box;background:#E9E6DB;border-radius:6px;padding-top:14px;padding-bottom:26px;position:relative}
+.dim{position:absolute;font-size:11px;color:#a02a1f;font-weight:700}
+</style>
+</helmet>
+<div class="pg">
+<h1>F &middot; Chosen Board-tier layout: Tools in a tab outside the left edge, Energy on the bottom edge</h1>
+<p>Owner decisions: Tools use the outside tab (option 3). Attached Energy sits at the bottom of the card, straddling its lower edge to save margin, and no longer covers the weakness and retreat bar (the Board tier shows no printed weakness or retreat). Left: the card enlarged and at phone size (65 dp wide, shown at 2x). Right: five Bench slots on a 360 dp phone, shown at 2x, with the margin each tab and the Energy overhang need.</p>
+<div class="row">
+<div class="box">
+<h2>Card, 1 Tool and 5 Energy</h2>
+<div class="row" style="gap:44px;padding-left:22px;padding-bottom:12px">
+<div class="cd big"><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art">art</i><span class="bar"></span>
+<span class="tools"><span class="chip">T</span></span>
+<span class="edge"><u></u><u></u><u></u><u></u><u></u></span></div>
+<div class="cd sm"><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art"></i><span class="bar"></span>
+<span class="tools"><span class="chip">T</span><span class="chip">T</span></span>
+<span class="edge"><u></u><u></u><u></u><u></u><u></u></span></div>
+</div>
+<div class="cap">Left: enlarged. Right: phone size with 2 Tools. The Energy row overhangs the bottom edge by about 4 dp; the tab hangs about 10 dp outside the left edge.</div>
+</div>
+<div class="box">
+<h2>Five Bench slots at 360 dp (drawn at 2x)</h2>
+<div class="bench">
+<div class="cd bn"><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art"></i><span class="bar"></span><span class="tools"><span class="chip">T</span></span><span class="edge"><u></u><u></u><u></u></span></div>
+<div class="cd bn"><i class="pl">Combee</i><i class="ty"></i><b class="hp">50</b><i class="art"></i><span class="bar"></span><span class="edge"><u></u></span></div>
+<div class="cd bn"><i class="pl">Eevee</i><i class="ty"></i><b class="hp">60</b><i class="art"></i><span class="bar"></span><span class="tools"><span class="chip">T</span><span class="chip">T</span></span><span class="edge"><u></u><u></u><u></u><u></u></span></div>
+<div class="cd bn"><i class="pl">Gastly</i><i class="ty"></i><b class="hp">60</b><i class="art"></i><span class="bar"></span><span class="edge"></span></div>
+<div class="cd bn"><i class="pl">Nickit</i><i class="ty"></i><b class="hp">60</b><i class="art"></i><span class="bar"></span><span class="tools"><span class="chip">T</span></span><span class="edge"><u></u><u></u></span></div>
+</div>
+<div class="cap" style="max-width:700px">Slot 56 dp wide, gap 12 dp, side margin 16 dp: 5 x 56 + 4 x 12 = 328 dp of 360. A gap of 12 dp holds the neighbour's tab (about 10 dp); the first slot's tab sits in the 16 dp side margin. The row needs about 4 dp of extra height below the cards for the Energy overhang.</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":640}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

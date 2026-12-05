@@ -1,0 +1,611 @@
+{
+  "Date": "2026-12-05",
+  "Base": "8dc56f5",
+  "Branch": "codex/avalonia-first-playable",
+  "RuntimeSourceSHA256": "651e756069223d8dd9b3671ab50a5a3c880d8e98397961f15e329320f6a444a6",
+  "Scope": "A4 functional input/resource/lifecycle exit; A5 reference performance, hosted CI and owner acceptance pending",
+  "Phases": {
+    "A0": "Done",
+    "A1": "Done",
+    "A2": "Done",
+    "A3": "Done",
+    "A4": "Done",
+    "A5": "Not started"
+  },
+  "Builds": {
+    "DesktopRelease": "Passed, zero warnings/errors",
+    "AndroidRelease": "Passed, zero warnings/errors",
+    "AndroidEnableMarshalMethods": false,
+    "PublishTrimmed": false,
+    "RunAOTCompilation": false,
+    "OrdinaryPackageHasRecreationInstrumentation": false
+  },
+  "Windows": {
+    "NativeLaunch": true,
+    "ClientViewport": "360x640 logical",
+    "Inspection": true,
+    "EscapeReturnsToBoard": true,
+    "CleanClose": true,
+    "EnergyAttachment": true,
+    "ListChoiceValidatedAndSubmitted": true,
+    "EndTurnAndHeuristicResponse": true,
+    "DisclosedChoiceInspection": true,
+    "ContinuousTargetChoiceTurn": "Observed in native Windows host, including hand drag and choice peek/Escape",
+    "ReferenceVMPerformance": "Not run"
+  },
+  "Android": {
+    "Status": "Physical gameplay, live-session recreation, background/resume and explicit process-loss restart observed",
+    "CurrentOrdinaryAPK": {
+      "Bytes": 85278123,
+      "SHA256": "20735ee61b432d94947cd66f2057af66da7cf64c9f563530fd715a7af3247d4a",
+      "InstalledOrLaunched": true
+    },
+    "Gameplay": {
+      "Date": "2026-12-05",
+      "Scope": "A4 physical functional walkthrough; performance and five-minute pressure acceptance separate",
+      "VerificationAPK": "c3905bb110cd5428ad94a92a520a40dd9e4eab9eadc224e07866a66a3021e258",
+      "OrdinaryAPK": "20735ee61b432d94947cd66f2057af66da7cf64c9f563530fd715a7af3247d4a",
+      "SameRuntimeSourceInBothBuilds": true,
+      "ContinuousTurn": {
+        "Fixture": "01-card-energy",
+        "BenchByTouch": true,
+        "EnergyToBenchedCutiefly": true,
+        "InspectSerena": true,
+        "PlaySerena": true,
+        "ListChoice": true,
+        "EndTurn": true,
+        "HeuristicResponse": true,
+        "TurnBefore": 3,
+        "TurnAfter": 5,
+        "BothPublicPreviews": true,
+        "FinalScreenshot": "artifacts/android-a4-continuous-turn.png"
+      },
+      "ScreenLock": {
+        "SameProcess": true,
+        "MatchPreserved": true,
+        "EnergyDraftCancelled": true,
+        "FreshActionAfterUnlock": true,
+        "Screenshot": "artifacts/android-a4-lock-resumed.png"
+      },
+      "LiveChoiceLifecycle": {
+        "SameSessionAfterRecreation": true,
+        "SelectedDraftRetained": true,
+        "BackCannotAbandonRequiredChoice": true,
+        "BackgroundResumeSameProcess": true,
+        "Lifecycle": [
+          "I/PocketEngineHostCheck(26551): Created activity 1; saved state: False",
+          "I/PocketEngineHostCheck(26551): Destroyed activity",
+          "I/PocketEngineHostCheck(26551): Created activity 2; saved state: True",
+          "I/DOTNET  (26551): PocketEngine.Session bound: 2; revision: 2",
+          "I/PocketEngineHostCheck(26551): Recreating requested live activity",
+          "I/PocketEngineHostCheck(26551): Destroyed activity",
+          "I/DOTNET  (26551): PocketEngine.Session bound: 2; revision: 8",
+          "I/PocketEngineHostCheck(26551): Created activity 3; saved state: True"
+        ],
+        "Screenshot": "artifacts/android-a4-choice-recreated.png"
+      },
+      "FinalOrdinaryChecks": {
+        "EnergyAttachment": true,
+        "NoRecreationInstrumentation": true,
+        "Screenshot": "artifacts/android-a4-regular-energy-applied.png"
+      },
+      "ProcessLoss": {
+        "Scope": "Force-stop simulates process loss; not a low-memory kill",
+        "NewProcess": true,
+        "NoAutomaticSession": true,
+        "ExplicitStartOpenedNewPreparedTurn": true,
+        "Screenshot": "artifacts/android-a4-regular-process-loss.png",
+        "ReadyScreenshot": "artifacts/android-a4-regular-ready.png"
+      },
+      "FatalMessages": 0,
+      "UnexpectedWatchdogActivations": 0,
+      "PriorA3PhysicalReadability": "2026-12-04 checkpoint: English/Spanish and 1.5x rules/credit; current headless gallery retains coverage",
+      "Remaining": [
+        "A5 reference VM/emulator timing/memory and five-minute pressure survival",
+        "Hosted CI and owner acceptance"
+      ]
+    },
+    "HostSceneObservations": {
+      "Scope": "Current ordinary host scene; verification APK separately identified",
+      "Model": "moto g power (2022)",
+      "OS": "12",
+      "ABI": "arm64-v8a",
+      "SceneInstalledLog": [
+        "I/DOTNET  (28289): PocketEngine.Scene installed; resources/projection: 9534 ms"
+      ],
+      "ActivityStartObservation": [
+        "Starting: Intent { cmp=org.pocketengine.client/crc648ef6f6fc5141e328.MainActivity }",
+        "Status: timeout",
+        "LaunchState: UNKNOWN (-1)",
+        "Activity: org.pocketengine.client/crc648ef6f6fc5141e328.MainActivity",
+        "WaitTime: 10233",
+        "Complete"
+      ],
+      "ActivityRecreation": {
+        "Verified": true,
+        "Lifecycle": [
+          "I/PocketEngineHostCheck(26551): Created activity 1; saved state: False",
+          "I/PocketEngineHostCheck(26551): Destroyed activity",
+          "I/PocketEngineHostCheck(26551): Created activity 2; saved state: True"
+        ],
+        "VerificationAPK": "c3905bb110cd5428ad94a92a520a40dd9e4eab9eadc224e07866a66a3021e258"
+      },
+      "BackgroundResumeSameProcess": true,
+      "FatalProcessLogMessages": 0,
+      "OrdinaryAPK": {
+        "Bytes": 85278123,
+        "SHA256": "20735ee61b432d94947cd66f2057af66da7cf64c9f563530fd715a7af3247d4a"
+      },
+      "Screenshot": "artifacts/android-scene-regular.png",
+      "PriorA3Readability": "2026-12-04 physical English/Spanish inspection and Back at app text scale 1.5; OS font scale unchanged. Current headless gallery retains coverage",
+      "PriorSpanishScreenshot": "artifacts/android-scene-es-150.png",
+      "TimingScope": "Single untrimmed observations only. Activity launch is not usable-board readiness; scene loading remains above target."
+    }
+  },
+  "PortableTests": {
+    "Passed": 61,
+    "Failed": 0,
+    "CatalogSize": 2723,
+    "FullSuiteRun": false,
+    "Filters": [
+      "Battlefield presentation:",
+      "presentation-boundary",
+      "APP-",
+      "Energy Preview:",
+      "Docs:",
+      "client-contract-coverage"
+    ]
+  },
+  "FinalDocumentationChecks": {
+    "Passed": 24,
+    "Failed": 0,
+    "Filters": [
+      "Docs:",
+      "client-contract-coverage"
+    ],
+    "ArtworkResourceManifest": "158 entries verified",
+    "WhitespaceCheck": "git diff --check passed"
+  },
+  "SceneSmoke": {
+    "Scope": "A3 presentation gallery; live gameplay verified separately",
+    "BothPublicPreviews": true,
+    "ResourceAndProjectionMilliseconds": 1118,
+    "CoalescedRaster": true,
+    "BudgetDenialBeforeAllocation": true,
+    "RetainedDrawSurvivesCacheDisposal": true,
+    "TeardownZero": true,
+    "Captures": [
+      {
+        "Id": "battlefield-en-360x640",
+        "Width": 360,
+        "Height": 640,
+        "Locale": "en",
+        "TextScale": 1,
+        "RenderScale": 1,
+        "SyntheticPresentation": false,
+        "Metrics": {
+          "OwnedBytes": 187392,
+          "ReservedBytes": 0,
+          "PeakBytes": 1165952,
+          "Entries": 9,
+          "LiveLeases": 16,
+          "Denials": 0,
+          "Queued": 0,
+          "CacheBytes": 20480,
+          "LeasedBytes": 166912,
+          "RetiringBytes": 0,
+          "Running": 0,
+          "PeakQueued": 7,
+          "Evictions": 0,
+          "Cancellations": 0,
+          "WorkerFailures": 0,
+          "NegativeEntries": 0
+        },
+        "Scope": "Read-only scene capture"
+      },
+      {
+        "Id": "battlefield-en-150-360x640",
+        "Width": 360,
+        "Height": 640,
+        "Locale": "en",
+        "TextScale": 1.5,
+        "RenderScale": 1,
+        "SyntheticPresentation": false,
+        "Metrics": {
+          "OwnedBytes": 172032,
+          "ReservedBytes": 0,
+          "PeakBytes": 1150592,
+          "Entries": 8,
+          "LiveLeases": 16,
+          "Denials": 0,
+          "Queued": 0,
+          "CacheBytes": 0,
+          "LeasedBytes": 172032,
+          "RetiringBytes": 0,
+          "Running": 0,
+          "PeakQueued": 7,
+          "Evictions": 0,
+          "Cancellations": 1,
+          "WorkerFailures": 0,
+          "NegativeEntries": 0
+        },
+        "Scope": "Read-only scene capture"
+      },
+      {
+        "Id": "battlefield-en-360x780",
+        "Width": 360,
+        "Height": 780,
+        "Locale": "en",
+        "TextScale": 1,
+        "RenderScale": 1,
+        "SyntheticPresentation": false,
+        "Metrics": {
+          "OwnedBytes": 166912,
+          "ReservedBytes": 0,
+          "PeakBytes": 1145472,
+          "Entries": 8,
+          "LiveLeases": 16,
+          "Denials": 0,
+          "Queued": 0,
+          "CacheBytes": 0,
+          "LeasedBytes": 166912,
+          "RetiringBytes": 0,
+          "Running": 0,
+          "PeakQueued": 8,
+          "Evictions": 0,
+          "Cancellations": 1,
+          "WorkerFailures": 0,
+          "NegativeEntries": 0
+        },
+        "Scope": "Read-only scene capture"
+      },
+      {
+        "Id": "battlefield-es-150-360x640",
+        "Width": 360,
+        "Height": 640,
+        "Locale": "es",
+        "TextScale": 1.5,
+        "RenderScale": 1,
+        "SyntheticPresentation": false,
+        "Metrics": {
+          "OwnedBytes": 172032,
+          "ReservedBytes": 0,
+          "PeakBytes": 1150592,
+          "Entries": 8,
+          "LiveLeases": 16,
+          "Denials": 0,
+          "Queued": 0,
+          "CacheBytes": 0,
+          "LeasedBytes": 172032,
+          "RetiringBytes": 0,
+          "Running": 0,
+          "PeakQueued": 8,
+          "Evictions": 0,
+          "Cancellations": 1,
+          "WorkerFailures": 0,
+          "NegativeEntries": 0
+        },
+        "Scope": "Read-only scene capture"
+      },
+      {
+        "Id": "battlefield-es-150-render2",
+        "Width": 360,
+        "Height": 640,
+        "Locale": "es",
+        "TextScale": 1.5,
+        "RenderScale": 2,
+        "SyntheticPresentation": false,
+        "Metrics": {
+          "OwnedBytes": 757760,
+          "ReservedBytes": 0,
+          "PeakBytes": 1796608,
+          "Entries": 16,
+          "LiveLeases": 16,
+          "Denials": 0,
+          "Queued": 0,
+          "CacheBytes": 172032,
+          "LeasedBytes": 585728,
+          "RetiringBytes": 0,
+          "Running": 0,
+          "PeakQueued": 8,
+          "Evictions": 0,
+          "Cancellations": 4,
+          "WorkerFailures": 0,
+          "NegativeEntries": 0
+        },
+        "Scope": "Read-only scene capture"
+      },
+      {
+        "Id": "battlefield-wide",
+        "Width": 1200,
+        "Height": 800,
+        "Locale": "en",
+        "TextScale": 1,
+        "RenderScale": 1,
+        "SyntheticPresentation": false,
+        "Metrics": {
+          "OwnedBytes": 224256,
+          "ReservedBytes": 0,
+          "PeakBytes": 1202816,
+          "Entries": 9,
+          "LiveLeases": 18,
+          "Denials": 0,
+          "Queued": 0,
+          "CacheBytes": 0,
+          "LeasedBytes": 224256,
+          "RetiringBytes": 0,
+          "Running": 0,
+          "PeakQueued": 8,
+          "Evictions": 0,
+          "Cancellations": 0,
+          "WorkerFailures": 0,
+          "NegativeEntries": 0
+        },
+        "Scope": "Read-only scene capture"
+      },
+      {
+        "Id": "inspection-es-150",
+        "Width": 360,
+        "Height": 640,
+        "Locale": "es",
+        "TextScale": 1.5,
+        "RenderScale": 1,
+        "SyntheticPresentation": false,
+        "Metrics": {
+          "OwnedBytes": 438272,
+          "ReservedBytes": 0,
+          "PeakBytes": 1693696,
+          "Entries": 9,
+          "LiveLeases": 18,
+          "Denials": 0,
+          "Queued": 0,
+          "CacheBytes": 0,
+          "LeasedBytes": 438272,
+          "RetiringBytes": 0,
+          "Running": 0,
+          "PeakQueued": 8,
+          "Evictions": 0,
+          "Cancellations": 1,
+          "WorkerFailures": 0,
+          "NegativeEntries": 0
+        },
+        "Scope": "Read-only scene capture"
+      },
+      {
+        "Id": "battlefield-stress-es-150",
+        "Width": 360,
+        "Height": 640,
+        "Locale": "es",
+        "TextScale": 1.5,
+        "RenderScale": 1,
+        "SyntheticPresentation": true,
+        "Metrics": {
+          "OwnedBytes": 131072,
+          "ReservedBytes": 0,
+          "PeakBytes": 1109632,
+          "Entries": 8,
+          "LiveLeases": 32,
+          "Denials": 0,
+          "Queued": 0,
+          "CacheBytes": 0,
+          "LeasedBytes": 131072,
+          "RetiringBytes": 0,
+          "Running": 0,
+          "PeakQueued": 7,
+          "Evictions": 0,
+          "Cancellations": 11,
+          "WorkerFailures": 0,
+          "NegativeEntries": 0
+        },
+        "Scope": "Read-only scene capture"
+      },
+      {
+        "Id": "inspection-long-rows",
+        "Width": 360,
+        "Height": 640,
+        "Locale": "es",
+        "TextScale": 1.5,
+        "RenderScale": 1,
+        "SyntheticPresentation": true,
+        "Metrics": {
+          "OwnedBytes": 397312,
+          "ReservedBytes": 0,
+          "PeakBytes": 1652736,
+          "Entries": 9,
+          "LiveLeases": 32,
+          "Denials": 0,
+          "Queued": 0,
+          "CacheBytes": 266240,
+          "LeasedBytes": 131072,
+          "RetiringBytes": 0,
+          "Running": 0,
+          "PeakQueued": 7,
+          "Evictions": 0,
+          "Cancellations": 13,
+          "WorkerFailures": 0,
+          "NegativeEntries": 0
+        },
+        "Scope": "Read-only scene capture"
+      },
+      {
+        "Id": "inspection-unknown-missing-art",
+        "Width": 360,
+        "Height": 640,
+        "Locale": "en",
+        "TextScale": 1.5,
+        "RenderScale": 1,
+        "SyntheticPresentation": true,
+        "Metrics": {
+          "OwnedBytes": 28672,
+          "ReservedBytes": 0,
+          "PeakBytes": 1036480,
+          "Entries": 1,
+          "LiveLeases": 2,
+          "Denials": 0,
+          "Queued": 0,
+          "CacheBytes": 0,
+          "LeasedBytes": 28672,
+          "RetiringBytes": 0,
+          "Running": 0,
+          "PeakQueued": 1,
+          "Evictions": 0,
+          "Cancellations": 0,
+          "WorkerFailures": 0,
+          "NegativeEntries": 0
+        },
+        "Scope": "Read-only scene capture"
+      }
+    ]
+  },
+  "PlayableSmoke": {
+    "RealEngine": true,
+    "EnergyAttachment": true,
+    "EndTurnAndHeuristicResponse": true,
+    "RepresentativeListChoice": true,
+    "Attack": true,
+    "DuplicateAndStaleDiscard": true,
+    "SelectionCancellationNoMutation": true,
+    "SameTokenDraftSurvivesInspection": true,
+    "TeardownZero": true,
+    "ContinuousPreparedTurnWithChoice": true,
+    "WatchdogDeadlineAndGatedRecovery": true,
+    "Scope": "Initial A4 command flow; full gesture/lifecycle/pressure and performance acceptance still separate"
+  },
+  "GestureSmoke": {
+    "HandExpansionAndSecondHold": true,
+    "HoldPreservesParkedDraft": true,
+    "OffTargetPark": true,
+    "BackdropCancellationNoMutation": true,
+    "ValidDragToBench": true,
+    "TouchTapToEmptyBench": true,
+    "BackgroundAdmissionGate": true,
+    "SurvivingSessionResumeNoMutation": true,
+    "TeardownZero": true,
+    "Scope": "Headless mouse/touch events against real App session; physical-host acceptance is separate"
+  },
+  "InteractionSmoke": {
+    "Scope": "Real-engine mouse/touch interaction edge cases; physical screen-lock/reference performance remain separate",
+    "MovementCancelsHold": true,
+    "HorizontalPanDoesNotDrag": true,
+    "HoverPreservesFocusAndTargets": true,
+    "EmptySlotNonColorCues": true,
+    "OutsideStageAndEscapeCancel": true,
+    "SecondPointerAndCancellationDoNotDrop": true,
+    "ExpandedEligibleTarget": true,
+    "AmbiguityNeedsExplicitChoice": true,
+    "BusyAndCatchupDiscard": true,
+    "ScopeReplacementRetiresCaptureAndControls": true,
+    "PeekInspectionAndDraftRetention": true,
+    "RequiredChoiceEscape": true,
+    "TeardownZero": true
+  },
+  "ResourceSmoke": {
+    "Scope": "Controlled real-codec scheduling, failure, capacity, stale authority and render-lease checks; reference-device performance remains separate",
+    "Checks": [
+      {
+        "Id": "bounded-priority-cancellation",
+        "PeakQueued": 32,
+        "Cancellations": 33,
+        "TeardownZero": true
+      },
+      {
+        "Id": "cancel-and-dispose-during-codec",
+        "ReservationWhileCancelled": 1110528,
+        "TeardownZero": true
+      },
+      {
+        "Id": "source-worker-and-allocation-faults",
+        "WorkerFailures": 1,
+        "Denials": 2,
+        "TeardownZero": true
+      },
+      {
+        "Id": "pinned-pressure-and-capacity-renewal",
+        "Budget": 1110528,
+        "PeakBytes": 1110528,
+        "Denials": 1,
+        "NoPaintRetry": true,
+        "TeardownZero": true
+      },
+      {
+        "Id": "retired-scope-late-completion",
+        "PriorSurfaceRevived": false,
+        "TeardownZero": true
+      },
+      {
+        "Id": "40-board-one-full-scroll-scale",
+        "TextScales": [
+          1,
+          1.5
+        ],
+        "RenderScales": [
+          1,
+          2,
+          1.25
+        ],
+        "Metrics": {
+          "OwnedBytes": 3776512,
+          "ReservedBytes": 0,
+          "PeakBytes": 6420992,
+          "Entries": 59,
+          "LiveLeases": 0,
+          "Denials": 0,
+          "Queued": 0,
+          "CacheBytes": 3776512,
+          "LeasedBytes": 0,
+          "RetiringBytes": 0,
+          "Running": 0,
+          "PeakQueued": 32,
+          "Evictions": 192,
+          "Cancellations": 3270,
+          "WorkerFailures": 0,
+          "NegativeEntries": 0
+        },
+        "TeardownZero": true
+      },
+      {
+        "Id": "denied-art-real-engine-input",
+        "Metrics": {
+          "OwnedBytes": 0,
+          "ReservedBytes": 0,
+          "PeakBytes": 0,
+          "Entries": 0,
+          "LiveLeases": 0,
+          "Denials": 62,
+          "Queued": 0,
+          "CacheBytes": 0,
+          "LeasedBytes": 0,
+          "RetiringBytes": 0,
+          "Running": 0,
+          "PeakQueued": 9,
+          "Evictions": 0,
+          "Cancellations": 1,
+          "WorkerFailures": 0,
+          "NegativeEntries": 0
+        },
+        "TargetedAction": true,
+        "TeardownZero": true
+      }
+    ]
+  },
+  "TextCacheSmoke": {
+    "Scope": "Bounded application shaped-run cache; framework line layouts/glyph atlases are separately owned overhead",
+    "EquivalentTextReuse": true,
+    "LocaleAndScaleKeying": true,
+    "PeakEntries": 256,
+    "PeakEstimatedBytes": 471552,
+    "OversizedVisibleRunUncached": true,
+    "LiveLayoutSurvivesEviction": true,
+    "FinalCacheEntries": 0,
+    "FinalEstimatedBytes": 0
+  },
+  "SharedProcessArtworkLedger": true,
+  "SelectedRegisteredArtwork": 158,
+  "PNGOnlyArtwork": 6,
+  "HostedCI": "Workflow extended, not executed here",
+  "LocalArtifacts": "clients/artifacts is ignored; CI uploads gallery captures when run",
+  "Pending": [
+    "A5: reference VM/emulator, repeatable timing/memory, five-minute emulator pressure survival, hosted CI and owner acceptance",
+    "Android startup remains above target; latest ordinary activity-start timed out before scene readiness, then rendered successfully"
+  ]
+}

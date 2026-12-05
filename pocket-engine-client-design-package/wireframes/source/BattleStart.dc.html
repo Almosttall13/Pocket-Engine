@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>T &middot; Battle start</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f1e1b}
+.fr{display:flex;width:1280px;height:800px;background:#CFCBBE}
+.pn{width:340px;height:800px;box-sizing:border-box;background:#FAF9F5;padding:16px;display:flex;flex-direction:column;gap:11px;font-size:13px;line-height:1.4;position:relative;overflow:hidden}
+.pn h2{margin:0;font-size:18px}
+.pn h3{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#4a483f}
+.pn ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.pn .sub{color:#4a483f}
+.cb{position:absolute;top:16px;width:26px;height:26px;border:1.5px solid #2b2a27;background:#fff;border-radius:6px;font-size:14px;line-height:1;padding:0}
+.stage{position:relative;width:600px;height:800px;background:#E9E6DB;overflow:hidden}
+.cd{position:absolute;box-sizing:border-box;background:#2f7fb0;border:2px solid #dcdcdc;border-radius:8px}
+.cd i,.cd b,.cd span{position:absolute;font-style:normal;box-sizing:border-box}
+.pl{left:6%;top:4%;height:17%;width:60%;background:#e9e9e9;border-radius:4px;font-size:12px;font-weight:700;padding:0 5px;line-height:1.45;white-space:nowrap;overflow:hidden}
+.ty{right:5%;top:3%;width:15%;height:19%;border-radius:50%;background:#1b4f78;border:2px solid #e9e9e9}
+.hp{right:22%;top:4%;font-size:12px;color:#fff;background:#1b4f78;border-radius:8px;padding:0 5px;line-height:1.45}
+.art{left:6%;top:25%;width:88%;height:52%;background:#f1f1f1;border:1.5px solid #fff}
+.bar{left:6%;bottom:4%;width:88%;height:12%;background:#e3e3e3;border-radius:4px}
+.edge{left:7%;bottom:-8px;display:flex;gap:2px}
+.edge u{width:15px;height:15px;border-radius:50%;background:#5aa05a;border:1.5px solid #2b2a27;display:block;flex:none}
+.tools{left:-15px;top:28%;display:flex;flex-direction:column;gap:3px}
+.chip{display:flex;align-items:center;justify-content:center;width:22px;height:22px;background:#C9A227;border:1.5px solid #2b2a27;border-radius:5px;font-size:11px;font-weight:700;flex:none}
+.gl{box-shadow:0 0 0 3px #4aa3ff,0 0 14px 4px rgba(74,163,255,.7)}
+.bd{left:-5px;top:-5px;width:13px;height:13px;border-radius:50%;background:#1f6fd1;color:#fff;font-size:8px;line-height:13px;text-align:center;z-index:2}
+.bk{position:absolute;box-sizing:border-box;background:#2f5d8a;border:1.5px solid #1c3b5a;border-radius:5px;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center}
+.gr{filter:grayscale(1);opacity:.65}
+.z{position:absolute;box-sizing:border-box;border:1.5px dashed #6f6c62;border-radius:6px;font-size:11px;color:#4a483f;padding:4px;text-align:center}
+.mini{position:absolute;box-sizing:border-box;background:#fff;border:1.5px solid #2b2a27;border-radius:6px;font-size:11px;font-weight:700;padding:4px}
+.hud{position:absolute;display:flex;align-items:center;gap:8px;background:#3b3a36;color:#fff;font-size:11px;padding:0 10px;box-sizing:border-box}
+.pt{width:11px;height:11px;border-radius:50%;border:2px solid #7fe0e8;box-sizing:border-box;display:inline-block}
+.pt.f{background:#7fe0e8}
+.orb{position:absolute;width:38px;height:38px;border-radius:50%;border:2px solid #2b2a27;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;background:#8fd18f;text-align:center;line-height:1}
+.btn{position:absolute;box-sizing:border-box;border:2px solid #2b2a27;background:#fff;border-radius:18px;font-size:12px;font-weight:700;padding:0}
+.btn.off{border-color:#8a877d;color:#8a877d;background:#eceae2}
+.key{display:flex;align-items:center;gap:8px;font-size:12px}
+.sw{display:inline-block;width:18px;height:14px;border:1.5px solid #2b2a27;border-radius:3px;background:#fff;flex:none}
+.dimr{position:absolute;left:0;top:0;width:600px;height:800px;background:rgba(20,20,18,.58);z-index:5}
+.fc{position:absolute;box-sizing:border-box;background:#2f7fb0;border:4px solid #dcdcdc;border-radius:14px;z-index:8;box-shadow:0 8px 28px rgba(0,0,0,.4);color:#1f1e1b}
+.fc i,.fc b,.fc span,.fc div{position:absolute;font-style:normal;box-sizing:border-box}
+.fc .st{left:4%;top:2.5%;background:#e9e9e9;border-radius:5px;font-size:10px;font-weight:700;padding:1px 8px}
+.fc .nm{left:30%;top:2.2%;font-size:14px;font-weight:800;color:#fff}
+.fc .fhp{right:16%;top:2.4%;font-size:13px;font-weight:800;color:#fff}
+.fc .fty{right:4%;top:1.8%;width:9%;height:6.5%;border-radius:50%;background:#1b4f78;border:2px solid #e9e9e9}
+.fc .fa{left:4%;top:10%;width:92%;height:38%;background:#f1f1f1;border:2px solid #fff;color:#8a877d;font-size:12px;display:flex;align-items:center;justify-content:center}
+.fc .ab{left:4%;top:51%;width:92%;font-size:11px;font-weight:700;color:#7a0d0d}
+.fc .ab em{background:#7a0d0d;color:#fff;border-radius:4px;padding:1px 7px;margin-right:8px;font-style:normal;font-size:10px}
+.fc .at{left:4%;width:92%;font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px}
+.fc .at u{width:14px;height:14px;border-radius:50%;background:#5aa05a;border:1.5px solid #2b2a27;display:block;flex:none}
+.fc .at s{margin-left:auto;text-decoration:none}
+.fc .ft{left:4%;bottom:2.5%;width:92%;height:6%;display:flex;gap:6px}
+.fc .ft div{position:relative;flex:1;background:#e3e3e3;border-radius:5px;font-size:10px;padding:2px 8px;line-height:1.7}
+.hv{outline:2px dashed #1f6fd1;outline-offset:4px}
+.close{position:absolute;right:-12px;top:-12px;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #2b2a27;font-size:14px;line-height:22px;text-align:center;z-index:9;padding:0}
+.note{position:absolute;font-size:11px;font-weight:700;color:#fff;background:#1f6fd1;border-radius:4px;padding:2px 7px;z-index:9;white-space:nowrap}
+.ph{position:absolute;box-sizing:border-box;background:#E9E6DB;overflow:hidden;border:2px solid #2b2a27;border-radius:22px}
+.tab{position:absolute;width:18px;height:56px;background:#fff;border:1.5px solid #2b2a27;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:4;padding:0}
+
+.gl{z-index:6}
+.banner{position:absolute;left:24px;top:124px;width:552px;height:60px;border-radius:30px;background:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;z-index:7;box-shadow:0 2px 10px rgba(0,0,0,.25);text-align:center;line-height:1.2;padding:0 24px;box-sizing:border-box}
+.eye{position:absolute;left:12px;top:730px;width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid #2b2a27;z-index:7;display:flex;align-items:center;justify-content:center;padding:0}
+.park{position:absolute;box-sizing:border-box;background:#fff;border:2px solid #2b2a27;border-radius:8px;z-index:7;font-size:11px;font-weight:700;padding:5px;box-shadow:0 0 0 4px #fff,0 0 16px 6px rgba(255,255,255,.9)}
+.park i{display:block;font-style:normal;font-size:9px;color:#b35a00;margin-bottom:2px}
+.xc{position:absolute;z-index:8}
+.xf{position:absolute;left:0;top:0;width:300px;height:400px;box-sizing:border-box;background:#6fbf3f;border:4px solid #dcdcdc;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.4)}
+.xf .st{position:absolute;left:12px;top:8px;background:#e9e9e9;border-radius:5px;font-size:10px;font-weight:700;padding:1px 8px}
+.xf .nm{position:absolute;left:84px;top:6px;font-size:16px;font-weight:800}
+.xf .hp{position:absolute;right:46px;top:6px;font-size:15px;font-weight:800;background:none;color:#1f1e1b;padding:0}
+.xf .fa{position:absolute;left:12px;top:36px;width:276px;height:150px;background:#f1f1f1;border:2px solid #fff;color:#8a877d;font-size:12px;display:flex;align-items:center;justify-content:center}
+.xr{position:absolute;box-sizing:border-box;border-radius:10px;font-size:12px;display:flex;align-items:center;gap:8px;padding:0 12px}
+.xr.ab{left:-34px;top:206px;width:368px;height:92px;background:#b9dc3c;border:3px solid #f2c200;box-shadow:0 0 0 4px rgba(255,214,0,.55),0 0 16px 6px rgba(255,214,0,.6);flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;line-height:1.35}
+.xr.ab em{background:#7a0d0d;color:#fff;border-radius:4px;padding:1px 8px;font-style:normal;font-size:10px;font-weight:700;margin-right:8px}
+.xr.ab b{color:#7a0d0d;font-size:15px}
+.xr.at{left:-34px;top:308px;width:368px;height:40px;background:#e3e3e3;border:2px solid #1f6fd1;font-weight:800;font-size:14px}
+.xr.at s{margin-left:auto;text-decoration:none}
+.xr.rt{left:80px;top:356px;width:254px;height:34px;background:#e3e3e3;border:2px solid #8a877d;color:#4a483f;font-weight:700;justify-content:space-between}
+.eu{width:15px;height:15px;border-radius:50%;background:#5aa05a;border:1.5px solid #2b2a27;display:inline-block;flex:none}
+.eu.c{background:#e3e3e3}
+.pointer{position:absolute;z-index:9}
+</style>
+</helmet>
+<div class="fr">
+<div class="pn"><button class="cb" style="right:8px" aria-label="Collapse left panel">&#8249;</button>
+<h2>T &middot; Battle start</h2><div class="sub">Choosing an opponent and a deck.</div>
+<h3>Observed in the real game</h3><ul>
+<li>A sheet slides up over the menu: the mode name, the opponent as a card back with an "AI" tag, rewards and a task (not used here), the chosen deck, a Battle! button, a close button and an Auto toggle.</li>
+<li>The ranked home screen above it (rank, points, deck, Battle!, navigation bar) is online play and is not drawn.</li></ul>
+<h3>Adapted</h3><ul><li>Opponent: the existing Human, Heuristic and MCTS choices.</li><li>Rewards and task are dropped.</li><li>Rules name comes from the ruleset; the deck must pass validation before Battle! enables.</li><li>Validation, loading and error messages appear in the deck tile and the right panel.</li></ul>
+<h3>Open</h3><div class="sub">Deck preview and rematch defaults are still undecided. Both are mine, not observed.</div>
+</div>
+<div class="stage"><div style="position:absolute;inset:0;background:linear-gradient(180deg,#8fb0ec,#c9d9f3 60%,#eaf0fa)"></div><div style="position:absolute;left:0;top:200px;width:600px;height:600px;background:#f2f5fb;border-radius:28px 28px 0 0"></div><div style="position:absolute;left:0;top:200px;width:600px;height:56px;border-radius:28px 28px 0 0;background:linear-gradient(90deg,#f3d8e6,#d8e6f6,#dff3e6);display:flex;align-items:center;justify-content:center;font-size:20px">Local match</div><div class="bk" style2="" style="left:40px;top:280px;width:180px;height:250px">AI</div><div style="position:absolute;left:250px;top:280px;width:310px;display:flex;flex-direction:column;gap:8px;font-size:14px"><b>Opponent</b><div style="border:2px solid #cfcbbe;border-radius:10px;background:#fff;padding:10px 12px">Human (hot-seat)</div><div style="border:2px solid #1f6fd1;border-radius:10px;background:#fff;padding:10px 12px">Heuristic AI</div><div style="border:2px solid #cfcbbe;border-radius:10px;background:#fff;padding:10px 12px">Search AI (MCTS)</div><b style="margin-top:6px">Rules</b><div style="border:2px solid #cfcbbe;border-radius:10px;background:#fff;padding:10px 12px">Standard: 3 points, 20 cards</div></div><div class="mini" style="left:196px;top:560px;width:130px;height:150px;font-weight:600;text-align:center;padding-top:60px">Deck name<br>20 cards<br>valid</div><button class="btn" style="left:130px;top:724px;width:340px;height:46px;border-radius:23px;background:#6fd6f2;border-color:#fff;font-size:20px;color:#fff">Battle!</button><button class="btn" style="left:60px;top:726px;width:44px;height:44px;border-radius:50%;font-size:20px">&times;</button><div style="position:absolute;left:480px;top:728px;width:90px;height:38px;border:2px dashed #8a877d;border-radius:19px;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center">Auto Off<br>(deferred)</div></div>
+<div class="pn"><button class="cb" style="left:8px" aria-label="Collapse right panel">&#8250;</button>
+<h2 style="padding-left:34px">Right panel</h2><h3>Validation</h3><ul><li>Deck: 20 cards, valid</li><li>Ruleset: standard</li></ul><div class="sub">Errors and loading text show here, with a retry.</div><h3>Setup</h3><div class="sub">Who goes first, then the opening Active and Bench placement, are the next screens (not drawn yet).</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

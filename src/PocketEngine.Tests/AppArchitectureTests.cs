@@ -30,5 +30,37 @@ public static class AppArchitectureTests
                     "App source has no UI namespaces: " + Path.GetFileName(file));
             }
         });
+        yield return ("APP-2 APP-3 APP-4 D19 new UI packages and shared Scene preserve portable boundaries", () =>
+        {
+            string clients = Path.Combine(World.RepoRoot(), "clients");
+            var allowed = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "Avalonia", "Avalonia.Themes.Fluent", "Avalonia.Desktop", "Avalonia.Android",
+                "Avalonia.Headless", "Avalonia.Skia", "SkiaSharp",
+            };
+            var projectDirectories = Directory.GetDirectories(clients, "PocketEngine.Client.*");
+            foreach (string projectFile in projectDirectories.SelectMany(directory => Directory.EnumerateFiles(directory, "*.csproj", SearchOption.TopDirectoryOnly)))
+            {
+                var project = XDocument.Load(projectFile);
+                foreach (var package in project.Descendants("PackageReference"))
+                {
+                    Check.True(allowed.Contains(package.Attribute("Include")?.Value ?? ""), "unreviewed UI dependency: " + projectFile);
+                    string version = package.Attribute("Version")?.Value ?? "";
+                    Check.True(version.Length > 0 && !version.Contains('*'), "pin direct UI package versions: " + projectFile);
+                }
+                if (Path.GetFileName(projectFile) == "PocketEngine.Client.Avalonia.csproj")
+                    Check.True(project.Descendants("ProjectReference").All(reference =>
+                        (reference.Attribute("Include")?.Value ?? "").Replace('\\', '/').EndsWith("/PocketEngine.App/PocketEngine.App.csproj", StringComparison.Ordinal)),
+                        "shared Scene references App, not engine internals");
+            }
+            foreach (string source in projectDirectories.SelectMany(directory => Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories))
+                .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj")))
+            {
+                if (Path.GetFileName(source) is "Program.cs" or "AndroidApp.cs" or "CompositionRoot.cs") continue;
+                Check.True(!System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(source),
+                    @"\bPocketEngine\.(?:Engine|Model|Actions|Ai|Events|Effects|Targeting|Util)\b"),
+                    "shared Scene/view cannot consume engine types: " + source);
+            }
+        });
     }
 }

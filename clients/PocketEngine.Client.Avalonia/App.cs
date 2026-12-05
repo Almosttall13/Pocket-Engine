@@ -1,0 +1,109 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Themes.Fluent;
+using Avalonia.Threading;
+
+namespace PocketEngine.Client.Avalonia;
+
+public sealed class App : Application
+{
+    private static readonly ArtworkCache ProcessArtwork = OperatingSystem.IsAndroid()
+        ? new(16 * 1024 * 1024, 4 * 1024 * 1024) : new(64 * 1024 * 1024, 16 * 1024 * 1024);
+    private static ClientSession? ProcessSession;
+    private static DispatcherTimer? ResourceTimer;
+    public static event Action<bool>? SurfaceStateChanged;
+    public static bool SurfaceActive { get; private set; } = true;
+    public static void SetSurfaceActive(bool active) { SurfaceActive = active; SurfaceStateChanged?.Invoke(active); }
+    // Explicit diagnostic request only; no card identities, offers or private text.
+    public static void ReportResources()
+    {
+        var model = ProcessSession?.Project(false);
+        Console.WriteLine("PocketEngine.Resources " + System.Text.Json.JsonSerializer.Serialize(new
+        {
+            UTC = DateTimeOffset.UtcNow.ToString("o"), Artwork = ProcessArtwork.Metrics,
+            ArtworkBudgetBytes = ProcessArtwork.BudgetBytes, Text = SceneTextBlock.Metrics, SurfaceActive,
+            SessionStarted = ProcessSession?.Started == true,
+            InputAdmitted = model != null && ProcessSession!.CanAdmit(DisplayStamp.Of(model)),
+        }));
+    }
+    public static void SetResourceSampling(bool enabled)
+    {
+        Dispatcher.UIThread.VerifyAccess();
+        if (!enabled) { ResourceTimer?.Stop(); return; }
+        ResourceTimer ??= new DispatcherTimer(TimeSpan.FromSeconds(10), DispatcherPriority.Background, (_, _) => ReportResources());
+        ResourceTimer.Start(); ReportResources();
+    }
+    public override void Initialize() => Styles.Add(new FluentTheme());
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.MainWindow = CreateDesktopWindow();
+            desktop.Exit += (_, _) => { ResourceTimer?.Stop(); ProcessArtwork.Dispose(); SceneTextBlock.ClearCache(); };
+        }
+        else if (ApplicationLifetime is IActivityApplicationLifetime android)
+            android.MainViewFactory = CreateBattlefieldView;
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    public static Control CreateBattlefieldView() => new BattlefieldView(artwork: ProcessArtwork,
+        liveFactory: scenes => ProcessSession ??= new ClientSession(scenes.Catalog ?? throw new InvalidOperationException("Prepared content missing.")));
+    // Start desktop development at the phone reference size; wider windows remain resizable.
+    public static Window CreateDesktopWindow()
+    {
+        var window = new Window { Title = "Pocket Engine", Width = 360, Height = 640, MinWidth = 360, MinHeight = 640, Content = CreateBattlefieldView() };
+        window.Deactivated += (_, _) => SetSurfaceActive(false);
+        window.Activated += (_, _) => SetSurfaceActive(true);
+        bool closing = false;
+        window.Closing += async (_, e) =>
+        {
+            if (ProcessSession == null || closing) return;
+            e.Cancel = true; closing = true;
+            try { await ProcessSession.CloseAsync(); }
+            catch (Exception error) { Console.WriteLine("Client shutdown: " + error.GetType().Name); }
+            finally { window.Close(); }
+        };
+        return window;
+    }
+
+    public static Control CreateBootstrapView() => new Border
+    {
+        Background = Brush.Parse("#E9E6DB"),
+        Padding = new Thickness(24),
+        Child = new StackPanel
+        {
+            Spacing = 16,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                new TextBlock
+                {
+                    Text = "Pocket Engine",
+                    FontFamily = ClientFonts.Names,
+                    FontWeight = FontWeight.ExtraBold,
+                    FontSize = 28,
+                    TextAlignment = TextAlignment.Center,
+                },
+                new TextBlock
+                {
+                    Text = "Battlefield client setup",
+                    FontFamily = ClientFonts.Prose,
+                    FontSize = 18,
+                    TextAlignment = TextAlignment.Center,
+                },
+                new TextBlock
+                {
+                    Text = "120   +30",
+                    FontFamily = ClientFonts.Numbers,
+                    FontWeight = FontWeight.Black,
+                    FontSize = 24,
+                    TextAlignment = TextAlignment.Center,
+                },
+            },
+        },
+    };
+}

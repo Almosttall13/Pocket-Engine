@@ -1,0 +1,168 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.VisualTree;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Avalonia;
+
+public sealed partial class BattlefieldView
+{
+    private IPointer? _dragPointer;
+    private CardPresentation? _dragCard;
+    private DisplayStamp? _dragStamp;
+    private Point _dragPoint;
+    private Canvas? _dragLayer;
+    private Control? _ghost;
+    private Grid? _previewLayer;
+    private string? _previewCard;
+    private bool _handExpanded;
+    private Control? _parked;
+    private readonly HashSet<CardTile> _gestureTiles = [];
+    private readonly HashSet<int> _suppressedPointers = [];
+    public bool HandExpanded => _handExpanded;
+    public bool Dragging => _dragPointer != null;
+    public Control? PassivePreview => _previewLayer?.Children.FirstOrDefault();
+
+    private void InitializeGestures()
+    {
+        AddHandler(PointerMovedEvent, DragMoved, RoutingStrategies.Tunnel);
+        AddHandler(PointerReleasedEvent, DragReleased, RoutingStrategies.Tunnel);
+        AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            if (_suppressedPointers.Contains(e.Pointer.Id)) { e.Handled = true; return; }
+            if (_dragPointer != null && _dragPointer.Id != e.Pointer.Id)
+            { _suppressedPointers.Add(_dragPointer.Id); _suppressedPointers.Add(e.Pointer.Id); CancelDrag(); e.Handled = true; }
+            if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed) { CancelLocal(); e.Handled = true; }
+        }, RoutingStrategies.Tunnel);
+        AddHandler(PointerReleasedEvent, (_, e) =>
+        {
+            if (_session?.IsTargeting == true && _overlay?.IsVisible != true)
+            { RunFlow(_session.CancelTargetAsync); e.Handled = true; }
+        }, RoutingStrategies.Bubble);
+        PointerCaptureLost += (_, e) => { if (_dragPointer?.Id == e.Pointer.Id && e.Pointer.Captured != this) CancelDrag(); };
+        LostFocus += (_, e) => { if (ReferenceEquals(e.Source, this) && _dragPointer != null) CancelDrag(); };
+    }
+    private void BuildGestureLayers(Grid root)
+    {
+        _gestureTiles.Clear();
+        _previewLayer = new Grid { IsHitTestVisible = false };
+        Grid.SetRowSpan(_previewLayer, 4); root.Children.Add(_previewLayer);
+        _dragLayer = new Canvas { IsHitTestVisible = false };
+        Grid.SetRowSpan(_dragLayer, 4); root.Children.Add(_dragLayer);
+        BindCardGestures(root);
+        if (_dragPointer != null) DrawGhost();
+        else if (_session?.IsTargeting == true && _session.TargetingCard is { } id && _model?.Hand.Cards.FirstOrDefault(c => c.InstanceId == id) is { } source && _scenes != null)
+        {
+            var stamp = DisplayStamp.Of(_model);
+            _parked = new CardTile(source, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(source.ArtworkKey),
+                () => _model != null && DisplayStamp.Of(_model) == stamp && _session.IsTargeting, Inspect)
+            { Name = "parked_card", Width = 48, Height = 68, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsVisible = false };
+            Grid.SetRowSpan(_parked, 4); root.Children.Add(_parked);
+        }
+        else _parked = null;
+    }
+    private void BindCardGestures(Grid root)
+    {
+        foreach (var tile in root.GetVisualDescendants().OfType<CardTile>().ToArray())
+        {
+            if (!_gestureTiles.Add(tile)) continue;
+            bool hand = tile.Name != "parked_card" && _model?.Hand.Cards.Any(c => c.InstanceId == tile.Card.InstanceId) == true;
+            long generation = _generation;
+            tile.CanDrag = () => hand && generation == _generation && _model != null && _session?.CanAdmit(DisplayStamp.Of(_model)) == true
+                && _model.Decision?.Actions.Any(a => a.HandCardId == tile.Card.InstanceId) == true;
+            tile.PreferHorizontalScroll = hand;
+            tile.DragRequested += BeginDrag;
+            tile.PreviewRequested += (card, open, touch) =>
+            {
+                if (generation != _generation && open) return;
+                if (!open) { if (_previewCard == card.Card.InstanceId) { _previewLayer?.Children.Clear(); _previewCard = null; } return; }
+                if (touch && hand && !_handExpanded) { _handExpanded = true; Build(); return; }
+                ShowPassivePreview(card.Card);
+            };
+        }
+    }
+    private void PositionParked()
+    {
+        if (_parked == null || Stage == null) return;
+        if (_overlay?.IsVisible == true || _suspended) { _parked.IsVisible = false; return; }
+        var ownActive = Stage.LayoutSnapshot.FirstOrDefault(p => p.Id == _model?.Player.PlayerId + ":active");
+        double top = (ownActive?.Bounds.Center.Y ?? Stage.Bounds.Height * .625) - 34;
+        var point = Stage.TranslatePoint(new Point(0, top), this);
+        if (point == null) return;
+        _parked.Margin = new Thickness(Math.Max(0, point.Value.X), Math.Max(0, point.Value.Y), 0, 0); _parked.IsVisible = true;
+    }
+    private void ShowPassivePreview(CardPresentation card)
+    {
+        if (_previewLayer == null || _scenes == null || Stage == null || _suspended || _dragPointer != null
+            || _overlay?.IsVisible == true && _session?.Peeking != true) return;
+        var origin = Stage.TranslatePoint(default, this);
+        if (origin == null) return;
+        var occupied = Stage.TargetSnapshot.Where(t => _session?.IsTargeting == true && !_session.Targets(t.CardId, t.EmptyBench).IsEmpty)
+            .Select(t => t.Bounds.Inflate(24).Intersect(new Rect(Stage.Bounds.Size))).OrderBy(r => r.Top).ToArray();
+        double cursor = 4, bestTop = 4, bestHeight = 0;
+        foreach (var rect in occupied.Append(new Rect(0, Stage.Bounds.Height, 0, 0)))
+        {
+            double gap = rect.Top - cursor - 4;
+            if (gap > bestHeight) { bestTop = cursor; bestHeight = gap; }
+            cursor = Math.Max(cursor, rect.Bottom + 4);
+        }
+        if (bestHeight < 48) return;
+        long generation = _generation; _previewCard = card.InstanceId;
+        var preview = new CardInspection(card, _spanish, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey),
+            () => _attached && generation == _generation, () => { }, passive: true)
+        { IsHitTestVisible = false, Height = Math.Min(360, bestHeight), Width = Math.Min(440, Math.Max(1, Bounds.Width - 24)),
+            VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(12, origin.Value.Y + bestTop, 12, 0) };
+        _previewLayer.Children.Clear(); _previewLayer.Children.Add(preview);
+    }
+    private void BeginDrag(CardTile tile, PointerEventArgs e)
+    {
+        if (_session == null || _model == null || !_session.CanAdmit(DisplayStamp.Of(_model))) return;
+        _dragPointer = e.Pointer; _dragCard = tile.Card; _dragStamp = DisplayStamp.Of(_model); _dragPoint = e.GetPosition(this);
+        e.Pointer.Capture(this); _previewLayer?.Children.Clear();
+        RunFlow(() => _session.SelectSourceAsync(_dragStamp.Value, tile.Card.InstanceId));
+        DrawGhost();
+    }
+    private void DrawGhost()
+    {
+        if (_dragLayer == null || _dragCard == null || _scenes == null) return;
+        _dragLayer.Children.Clear();
+        _ghost = new CardTile(_dragCard, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(_dragCard.ArtworkKey),
+            () => _dragStamp.HasValue && _model != null && _dragStamp == DisplayStamp.Of(_model), _ => { }) { Width = 88, Height = 110, IsHitTestVisible = false };
+        _dragLayer.Children.Add(_ghost); MoveGhost();
+    }
+    private void MoveGhost()
+    {
+        if (_ghost == null) return;
+        Canvas.SetLeft(_ghost, _dragPoint.X - 44); Canvas.SetTop(_ghost, _dragPoint.Y - 55);
+    }
+    private void DragMoved(object? sender, PointerEventArgs e)
+    {
+        if (_dragPointer?.Id != e.Pointer.Id) return;
+        _dragPoint = e.GetPosition(this); MoveGhost(); e.Handled = true;
+    }
+    private void DragReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_suppressedPointers.Remove(e.Pointer.Id)) { e.Handled = true; return; }
+        if (_dragPointer?.Id != e.Pointer.Id) return;
+        var stamp = _dragStamp; var stage = Stage; var point = stage == null ? default : e.GetPosition(stage);
+        var pointer = _dragPointer; _dragPointer = null; _dragCard = null; _dragStamp = null; _ghost = null; _dragLayer?.Children.Clear(); pointer.Capture(null); e.Handled = true;
+        if (stamp == null || stage == null || _session?.CanAdmit(stamp.Value) != true) { if (_session != null) RunFlow(_session.CancelTargetAsync); return; }
+        if (!new Rect(stage.Bounds.Size).Contains(point)) { RunFlow(_session.CancelTargetAsync); return; }
+        var targets = stage.HitTargets(point, target => !_session.Targets(target.CardId, target.EmptyBench).IsEmpty)
+            .SelectMany(target => _session.Targets(target.CardId, target.EmptyBench)).DistinctBy(a => a.Id).ToArray();
+        if (targets.Length == 1) RunFlow(() => _session.SubmitAsync(stamp.Value, targets[0].Id));
+        else if (targets.Length > 1) ShowOfferChooser([.. targets], stamp.Value);
+        else Build(); // Replace the drag ghost with the parked draft's visible Mini.
+    }
+    private void CancelDrag()
+    {
+        var pointer = _dragPointer; var stamp = _dragStamp;
+        _dragPointer = null; _dragCard = null; _dragStamp = null; _ghost = null;
+        _dragLayer?.Children.Clear(); pointer?.Capture(null);
+        if (pointer != null && stamp.HasValue && _session?.Project(_spanish)?.Scope == stamp.Value.Scope) RunFlow(_session.CancelTargetAsync);
+    }
+}

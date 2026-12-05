@@ -1,0 +1,102 @@
+name: client-acceptance
+on:
+  push:
+  pull_request:
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.404
+      - name: Build desktop and check exact bundled fonts
+        working-directory: clients
+        shell: pwsh
+        run: |
+          ./tools/Prepare-ArtworkResources.ps1 -Check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet restore PocketEngine.Client.Desktop/PocketEngine.Client.Desktop.csproj --configfile NuGet.Config
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet build PocketEngine.Client.Desktop/PocketEngine.Client.Desktop.csproj -c Release --no-restore
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet run --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify v4 fixture generation
+        run: dotnet run --project tools/PrepareClientFixtures -c Release
+      - name: Verify portable client boundaries and documentation
+        run: dotnet run --project src/PocketEngine.Tests -c Release -- --filter "Battlefield presentation:" --filter presentation-boundary --filter APP- --filter "Energy Preview:" --filter "Docs:" --filter client-contract-coverage
+      - name: Package Windows reference client
+        working-directory: clients
+        shell: pwsh
+        run: ./tools/Package-DesktopReference.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-reference-client
+          path: |
+            clients/artifacts/windows-reference-*.zip
+            clients/artifacts/windows-reference-package.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bootstrap-font-proof
+          path: |
+            clients/artifacts/bootstrap-fonts.png
+            clients/artifacts/battlefield-*.png
+            clients/artifacts/inspection-*.png
+            clients/artifacts/scene-evidence.json
+            clients/artifacts/semantic-icons.png
+            clients/artifacts/playable-*.png
+            clients/artifacts/playable-evidence.json
+            clients/artifacts/gesture-evidence.json
+            clients/artifacts/interaction-evidence.json
+            clients/artifacts/resource-evidence.json
+            clients/artifacts/text-cache-evidence.json
+            clients/artifacts/artwork-*.png
+          if-no-files-found: error
+  android:
+    name: android (${{ matrix.mode }}, ${{ matrix.abi }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: Baseline
+            abi: android-arm64
+          - mode: FullAot
+            abi: android-arm64
+          - mode: FullAot
+            abi: android-x64
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.404
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android workload
+        working-directory: clients
+        run: dotnet workload install android --source https://api.nuget.org/v3/index.json --skip-manifest-update
+      - name: Install SDK dependencies and build candidate APK
+        working-directory: clients
+        run: |
+          dotnet build PocketEngine.Client.Android/PocketEngine.Client.Android.csproj -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$RUNNER_TEMP/pocketengine-android" -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSDKLicenses=True
+          dotnet build PocketEngine.Client.Android/PocketEngine.Client.Android.csproj -c Release --configfile NuGet.Config -p:AndroidSdkDirectory="$RUNNER_TEMP/pocketengine-android" -p:JavaSdkDirectory="$JAVA_HOME" -p:ClientAndroidMode=${{ matrix.mode }} -p:ClientAndroidAbi=${{ matrix.abi }}
+      - name: Record candidate package identity
+        working-directory: clients
+        run: sha256sum PocketEngine.Client.Android/bin/Release/net10.0-android/${{ matrix.abi }}/*-Signed.apk > candidate-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.mode }}-${{ matrix.abi }}
+          path: |
+            clients/PocketEngine.Client.Android/bin/Release/**/*.apk
+            clients/candidate-sha256.txt
+          if-no-files-found: error

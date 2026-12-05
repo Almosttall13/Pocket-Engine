@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Reflection;
+using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -143,7 +144,8 @@ public static class PresentationBoundaryTests
         string snapshot = JsonSerializer.Serialize(update.View);
         var first = en.Project(update, revision: 7);
         var second = es.Project(update, revision: 7);
-        Check.Eq(JsonSerializer.Serialize(first), JsonSerializer.Serialize(second), "L0 English fallback renders the same snapshot independent of selected language");
+        Check.Eq(JsonSerializer.Serialize(InvariantFaceFields(first)), JsonSerializer.Serialize(InvariantFaceFields(second)),
+            "English message fallback and every nonlocalized face field stay invariant; only printed names/rules may translate");
         Check.Eq(recording, (await session.CaptureAsync()).ToJson()); Check.Eq(snapshot, JsonSerializer.Serialize(update.View));
         var repeated = (await session.ReadSeatAsync(viewer)).Decision;
         Check.Eq(JsonSerializer.Serialize(update.Decision), JsonSerializer.Serialize(repeated));
@@ -153,6 +155,34 @@ public static class PresentationBoundaryTests
         var original = CultureInfo.CurrentCulture;
         try { CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ja"); Check.Eq(JsonSerializer.Serialize(first), JsonSerializer.Serialize(en.Project(update, revision: 7))); }
         finally { CultureInfo.CurrentCulture = original; }
+    }
+
+    private static BattlefieldPresentation InvariantFaceFields(BattlefieldPresentation model)
+    {
+        CardPresentation Card(CardPresentation card) => card.Face is not { } face ? card : card with
+        {
+            Face = face with
+            {
+                Name = "", RulesText = "",
+                Attacks = face.Attacks.Select(row => row with { Name = "", Text = "" }).ToImmutableArray(),
+                Abilities = face.Abilities.Select(row => row with { Name = "", Text = "" }).ToImmutableArray(),
+                Tools = face.Tools.Select(tool => tool with { Name = "", Text = "" }).ToImmutableArray(),
+            },
+        };
+        PokemonSlotPresentation Slot(PokemonSlotPresentation slot) => slot with { Pokemon = slot.Pokemon is { } card ? Card(card) : null };
+        PlayerBoardPresentation Board(PlayerBoardPresentation board) => board with
+        {
+            Active = Slot(board.Active), Bench = board.Bench.Select(Slot).ToImmutableArray(), Discard = board.Discard.Select(Card).ToImmutableArray(),
+        };
+        return model with
+        {
+            Player = Board(model.Player), Opponent = Board(model.Opponent), Hand = new(model.Hand.Cards.Select(Card).ToImmutableArray()),
+            Stadium = model.Stadium is { } stadium ? stadium with { Card = Card(stadium.Card) } : null,
+            Decision = model.Decision is { } decision ? decision with
+            {
+                Opening = decision.Opening is { } opening ? opening with { Candidates = opening.Candidates.Select(Card).ToImmutableArray() } : null,
+            } : null,
+        };
     }
 
     private static void CheckEvents()

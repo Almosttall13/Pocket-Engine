@@ -22,3 +22,7 @@ test-output.txt
 test-output-preview.txt
 # Simulation run output (tournament run; see docs/simulation-platform.md)
 sim-results/
+
+# Supplied source font archives; selected faces are tracked under clients/
+/gill-sans-nova.zip
+/futura-heavy.zip

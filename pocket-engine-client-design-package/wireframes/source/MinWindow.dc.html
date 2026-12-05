@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Minimum window wireframe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f1e1b}
+.fr{display:flex;width:1280px;height:800px;background:#CFCBBE}
+.pn{width:340px;height:800px;box-sizing:border-box;background:#FAF9F5;padding:16px;display:flex;flex-direction:column;gap:11px;font-size:13px;line-height:1.4;position:relative;overflow:hidden}
+.pn h2{margin:0;font-size:18px}
+.pn h3{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#4a483f}
+.pn ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.pn .sub{color:#4a483f}
+.cb{position:absolute;top:16px;width:26px;height:26px;border:1.5px solid #2b2a27;background:#fff;border-radius:6px;font-size:14px;line-height:1;padding:0}
+.stage{position:relative;width:600px;height:800px;background:#E9E6DB;overflow:hidden}
+.cd{position:absolute;box-sizing:border-box;background:#2f7fb0;border:2px solid #dcdcdc;border-radius:8px}
+.cd i,.cd b,.cd span{position:absolute;font-style:normal;box-sizing:border-box}
+.pl{left:6%;top:4%;height:17%;width:60%;background:#e9e9e9;border-radius:4px;font-size:12px;font-weight:700;padding:0 5px;line-height:1.45;white-space:nowrap;overflow:hidden}
+.ty{right:5%;top:3%;width:15%;height:19%;border-radius:50%;background:#1b4f78;border:2px solid #e9e9e9}
+.hp{right:22%;top:4%;font-size:12px;color:#fff;background:#1b4f78;border-radius:8px;padding:0 5px;line-height:1.45}
+.art{left:6%;top:25%;width:88%;height:52%;background:#f1f1f1;border:1.5px solid #fff}
+.bar{left:6%;bottom:4%;width:88%;height:12%;background:#e3e3e3;border-radius:4px}
+.edge{left:7%;bottom:-8px;display:flex;gap:2px}
+.edge u{width:15px;height:15px;border-radius:50%;background:#5aa05a;border:1.5px solid #2b2a27;display:block;flex:none}
+.tools{left:-15px;top:28%;display:flex;flex-direction:column;gap:3px}
+.chip{display:flex;align-items:center;justify-content:center;width:22px;height:22px;background:#C9A227;border:1.5px solid #2b2a27;border-radius:5px;font-size:11px;font-weight:700;flex:none}
+.gl{box-shadow:0 0 0 3px #4aa3ff,0 0 14px 4px rgba(74,163,255,.7)}
+.bd{left:-5px;top:-5px;width:13px;height:13px;border-radius:50%;background:#1f6fd1;color:#fff;font-size:8px;line-height:13px;text-align:center;z-index:2}
+.bk{position:absolute;box-sizing:border-box;background:#2f5d8a;border:1.5px solid #1c3b5a;border-radius:5px;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center}
+.gr{filter:grayscale(1);opacity:.65}
+.z{position:absolute;box-sizing:border-box;border:1.5px dashed #6f6c62;border-radius:6px;font-size:11px;color:#4a483f;padding:4px;text-align:center}
+.mini{position:absolute;box-sizing:border-box;background:#fff;border:1.5px solid #2b2a27;border-radius:6px;font-size:11px;font-weight:700;padding:4px}
+.hud{position:absolute;display:flex;align-items:center;gap:8px;background:#3b3a36;color:#fff;font-size:11px;padding:0 10px;box-sizing:border-box}
+.pt{width:11px;height:11px;border-radius:50%;border:2px solid #7fe0e8;box-sizing:border-box;display:inline-block}
+.pt.f{background:#7fe0e8}
+.orb{position:absolute;width:38px;height:38px;border-radius:50%;border:2px solid #2b2a27;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;background:#8fd18f;text-align:center;line-height:1}
+.btn{position:absolute;box-sizing:border-box;border:2px solid #2b2a27;background:#fff;border-radius:18px;font-size:12px;font-weight:700;padding:0}
+.btn.off{border-color:#8a877d;color:#8a877d;background:#eceae2}
+.key{display:flex;align-items:center;gap:8px;font-size:12px}
+.sw{display:inline-block;width:18px;height:14px;border:1.5px solid #2b2a27;border-radius:3px;background:#fff;flex:none}
+.dimr{position:absolute;left:0;top:0;width:600px;height:800px;background:rgba(20,20,18,.58);z-index:5}
+.fc{position:absolute;box-sizing:border-box;background:#2f7fb0;border:4px solid #dcdcdc;border-radius:14px;z-index:8;box-shadow:0 8px 28px rgba(0,0,0,.4);color:#1f1e1b}
+.fc i,.fc b,.fc span,.fc div{position:absolute;font-style:normal;box-sizing:border-box}
+.fc .st{left:4%;top:2.5%;background:#e9e9e9;border-radius:5px;font-size:10px;font-weight:700;padding:1px 8px}
+.fc .nm{left:30%;top:2.2%;font-size:14px;font-weight:800;color:#fff}
+.fc .fhp{right:16%;top:2.4%;font-size:13px;font-weight:800;color:#fff}
+.fc .fty{right:4%;top:1.8%;width:9%;height:6.5%;border-radius:50%;background:#1b4f78;border:2px solid #e9e9e9}
+.fc .fa{left:4%;top:10%;width:92%;height:38%;background:#f1f1f1;border:2px solid #fff;color:#8a877d;font-size:12px;display:flex;align-items:center;justify-content:center}
+.fc .ab{left:4%;top:51%;width:92%;font-size:11px;font-weight:700;color:#7a0d0d}
+.fc .ab em{background:#7a0d0d;color:#fff;border-radius:4px;padding:1px 7px;margin-right:8px;font-style:normal;font-size:10px}
+.fc .at{left:4%;width:92%;font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px}
+.fc .at u{width:14px;height:14px;border-radius:50%;background:#5aa05a;border:1.5px solid #2b2a27;display:block;flex:none}
+.fc .at s{margin-left:auto;text-decoration:none}
+.fc .ft{left:4%;bottom:2.5%;width:92%;height:6%;display:flex;gap:6px}
+.fc .ft div{position:relative;flex:1;background:#e3e3e3;border-radius:5px;font-size:10px;padding:2px 8px;line-height:1.7}
+.hv{outline:2px dashed #1f6fd1;outline-offset:4px}
+.close{position:absolute;right:-12px;top:-12px;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #2b2a27;font-size:14px;line-height:22px;text-align:center;z-index:9;padding:0}
+.note{position:absolute;font-size:11px;font-weight:700;color:#fff;background:#1f6fd1;border-radius:4px;padding:2px 7px;z-index:9;white-space:nowrap}
+.ph{position:absolute;box-sizing:border-box;background:#E9E6DB;overflow:hidden;border:2px solid #2b2a27;border-radius:22px}
+.tab{position:absolute;width:18px;height:56px;background:#fff;border:1.5px solid #2b2a27;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:4;padding:0}
+
+.pg{width:820px;height:900px;box-sizing:border-box;background:#FAF9F5;padding:20px 24px;position:relative}
+.pg h1{margin:0 0 6px;font-size:20px}
+.pg p{margin:0;font-size:12px;line-height:1.45;color:#4a483f;max-width:760px}
+.ph .pl,.ph .hp{font-size:9px;padding:0 4px;line-height:1.5}
+.ph .edge u{width:9px;height:9px;border-width:1px}
+.ph .edge{bottom:-5px}
+.ph .tools{left:-9px}
+.ph .chip{width:15px;height:15px;font-size:8px;border-width:1px;border-radius:3px}
+.ph .hud{font-size:9px;gap:5px;padding:0 6px}
+.ph .pt{width:8px;height:8px;border-width:1.5px}
+.ph .orb{width:30px;height:30px;font-size:7px}
+.ph .bk,.ph .z,.ph .mini{font-size:8px;padding:1px;line-height:1.2}
+.ph .btn{font-size:11px}
+.cap2{position:absolute;font-size:12px;font-weight:700}
+.sheet{position:absolute;box-sizing:border-box;background:#fff;border:1.5px solid #2b2a27;border-radius:12px 12px 0 0;z-index:3}
+.sheet .gp{width:36px;height:4px;background:#8a877d;border-radius:2px;margin:6px auto 4px}
+.sheet h4{margin:0 12px 6px;font-size:12px}
+.sheet .ch{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px}
+.sheet .ch b{font-size:11px;border:1.5px solid #2b2a27;border-radius:14px;padding:4px 10px;background:#eef5ff;font-weight:700}
+.callout{position:absolute;font-size:11px;font-weight:700;color:#fff;background:#1f6fd1;border-radius:4px;padding:2px 7px;z-index:9;white-space:nowrap}
+</style>
+</helmet>
+<div class="pg"><h1>D &middot; Minimum window and phone, both panels collapsed</h1>
+<p>Phones are portrait-only at first. Both panels are drawers (edge tabs). Left drawer: events and history. Right drawer: status and settings. There is no bottom move sheet: the real game puts actions on the enlarged card (C1), so attacks, abilities and retreat need no list. The right drawer keeps status, settings and the text alternatives for keyboard and screen readers. The board is the same size on both phones; the extra height goes to the hand and spacing. Minimum client area 360 x 640 dp; the second phone is 360 x 780 dp, about the height of the floor phones.</p>
+<div class="cap2" style="left:24px;top:92px">360 x 640 dp (minimum)</div>
+<div class="cap2" style="left:436px;top:92px">360 x 780 dp</div>
+<div class="ph" style="left:24px;top:116px;width:360px;height:640px;border-radius:26px"><div style="position:absolute;left:0;top:0;width:360px;height:24px;background:#cfcbbe;font-size:9px;text-align:center;line-height:24px;color:#4a483f">status bar (safe area)</div><div class="bk" style="left:116px;top:26px;width:26px;height:32px"></div><div class="bk" style="left:140px;top:26px;width:26px;height:32px"></div><div class="bk" style="left:164px;top:26px;width:26px;height:32px"></div><div class="bk" style="left:188px;top:26px;width:26px;height:32px"></div><div class="bk" style="left:212px;top:26px;width:26px;height:32px"></div><div class="hud" style="left:238px;top:28px;width:122px;height:18px"><span>P2</span><span>18:43</span><span class="pt f"></span><span class="pt f"></span><span class="pt"></span></div><div class="orb" style="left:80px;top:32px;background:#d9a3d9">Psy</div><div style="position:absolute;left:104px;top:56px;width:14px;height:14px;border-radius:50%;background:#d9a3d9;border:1px solid #2b2a27"></div><div class="cd" style="left:68px;top:70px;width:64px;height:55px"><i class="pl">Eevee</i><i class="ty"></i><b class="hp">60</b><i class="art"></i><span class="bar"></span><span class="edge"><u></u></span></div><div class="cd" style="left:148px;top:70px;width:64px;height:55px"><i class="pl">Gastly</i><i class="ty"></i><b class="hp">60</b><i class="art"></i><span class="bar"></span><span class="tools"><span class="chip">T</span></span></div><div class="z" style="left:228px;top:70px;width:64px;height:55px">empty</div><div class="bk gr" style="left:6px;top:120px;width:44px;height:38px">Disc 3</div><div class="bk" style="left:6px;top:164px;width:44px;height:38px">Deck 14</div><div class="cd" style="left:132px;top:150px;width:96px;height:82px"><i class="pl">Nickit</i><i class="ty"></i><b class="hp">60</b><i class="art"></i><span class="bar"></span><span class="tools"><span class="chip">T</span></span><span class="edge"><u></u><u></u></span></div><div class="z" style="left:306px;top:150px;width:48px;height:44px">Stadium</div><button class="btn" style="left:234px;top:250px;width:100px;height:26px">End Turn</button><div class="z" style="left:6px;top:300px;width:48px;height:44px">Stadium</div><div class="cd gl" style="left:132px;top:292px;width:96px;height:82px"><span class="bd">&#9679;</span><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">10</b><i class="art"></i><span class="bar"></span><span class="edge"><u></u><u></u></span></div><div class="bk" style="left:306px;top:290px;width:48px;height:40px">Deck 12</div><div class="bk gr" style="left:306px;top:336px;width:48px;height:40px">Disc 4</div><div class="cd gl" style="left:68px;top:396px;width:64px;height:55px"><span class="bd">&#9679;</span><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art"></i><span class="bar"></span><span class="edge"><u></u></span></div><div class="cd" style="left:148px;top:396px;width:64px;height:55px"><i class="pl">Exeggcute</i><i class="ty"></i><b class="hp">60</b><i class="art"></i><span class="bar"></span></div><div class="cd" style="left:228px;top:396px;width:64px;height:55px"><i class="pl">Combee</i><i class="ty"></i><b class="hp">50</b><i class="art"></i><span class="bar"></span><span class="tools"><span class="chip">T</span></span></div><button class="btn" style="left:8px;top:404px;width:34px;height:34px;border-radius:50%;background:#8a877d;color:#fff" aria-label="Menu">&#8801;</button><div class="orb" style="left:318px;top:404px">Grass<br>now</div><div style="position:absolute;left:342px;top:430px;width:14px;height:14px;border-radius:50%;background:#8fd18f;border:1px solid #2b2a27"></div><div class="z" style="left:136px;top:458px;width:56px;height:14px;padding:0;border-style:solid;background:#fff;font-weight:700;font-size:8px;line-height:12px">Hand 5</div><div class="mini gl" style="left:76px;top:482px;width:52px;height:72px;transform:rotate(-6deg)">Sweet Honey</div><div class="mini" style="left:116px;top:482px;width:52px;height:72px;transform:rotate(-3deg)">X Speed</div><div class="mini gl" style="left:156px;top:482px;width:52px;height:72px;transform:rotate(0deg)">Ribombee</div><div class="mini" style="left:196px;top:482px;width:52px;height:72px;transform:rotate(3deg)">Combee</div><div class="mini" style="left:236px;top:482px;width:52px;height:72px;transform:rotate(6deg)">Cutiefly</div><div class="hud" style="left:0;top:618px;width:150px;height:22px"><span>P1</span><span>18:55</span><span class="pt f"></span><span class="pt"></span><span class="pt"></span></div><button class="tab" style="left:0;top:250px;border-radius:0 6px 6px 0" aria-label="Open left drawer">&#8250;</button><button class="tab" style="right:0;top:250px;border-radius:6px 0 0 6px" aria-label="Open right drawer">&#8249;</button></div>
+<div class="ph" style="left:436px;top:116px;width:360px;height:780px;border-radius:26px"><div style="position:absolute;left:0;top:0;width:360px;height:24px;background:#cfcbbe;font-size:9px;text-align:center;line-height:24px;color:#4a483f">status bar (safe area)</div><div class="bk" style="left:116px;top:26px;width:26px;height:32px"></div><div class="bk" style="left:140px;top:26px;width:26px;height:32px"></div><div class="bk" style="left:164px;top:26px;width:26px;height:32px"></div><div class="bk" style="left:188px;top:26px;width:26px;height:32px"></div><div class="bk" style="left:212px;top:26px;width:26px;height:32px"></div><div class="hud" style="left:238px;top:28px;width:122px;height:18px"><span>P2</span><span>18:43</span><span class="pt f"></span><span class="pt f"></span><span class="pt"></span></div><div class="orb" style="left:80px;top:32px;background:#d9a3d9">Psy</div><div style="position:absolute;left:104px;top:56px;width:14px;height:14px;border-radius:50%;background:#d9a3d9;border:1px solid #2b2a27"></div><div class="cd" style="left:68px;top:70px;width:64px;height:55px"><i class="pl">Eevee</i><i class="ty"></i><b class="hp">60</b><i class="art"></i><span class="bar"></span><span class="edge"><u></u></span></div><div class="cd" style="left:148px;top:70px;width:64px;height:55px"><i class="pl">Gastly</i><i class="ty"></i><b class="hp">60</b><i class="art"></i><span class="bar"></span><span class="tools"><span class="chip">T</span></span></div><div class="z" style="left:228px;top:70px;width:64px;height:55px">empty</div><div class="bk gr" style="left:6px;top:120px;width:44px;height:38px">Disc 3</div><div class="bk" style="left:6px;top:164px;width:44px;height:38px">Deck 14</div><div class="cd" style="left:132px;top:150px;width:96px;height:82px"><i class="pl">Nickit</i><i class="ty"></i><b class="hp">60</b><i class="art"></i><span class="bar"></span><span class="tools"><span class="chip">T</span></span><span class="edge"><u></u><u></u></span></div><div class="z" style="left:306px;top:150px;width:48px;height:44px">Stadium</div><button class="btn" style="left:234px;top:250px;width:100px;height:26px">End Turn</button><div class="z" style="left:6px;top:300px;width:48px;height:44px">Stadium</div><div class="cd gl" style="left:132px;top:292px;width:96px;height:82px"><span class="bd">&#9679;</span><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">10</b><i class="art"></i><span class="bar"></span><span class="edge"><u></u><u></u></span></div><div class="bk" style="left:306px;top:290px;width:48px;height:40px">Deck 12</div><div class="bk gr" style="left:306px;top:336px;width:48px;height:40px">Disc 4</div><div class="cd gl" style="left:68px;top:396px;width:64px;height:55px"><span class="bd">&#9679;</span><i class="pl">Cutiefly</i><i class="ty"></i><b class="hp">30</b><i class="art"></i><span class="bar"></span><span class="edge"><u></u></span></div><div class="cd" style="left:148px;top:396px;width:64px;height:55px"><i class="pl">Exeggcute</i><i class="ty"></i><b class="hp">60</b><i class="art"></i><span class="bar"></span></div><div class="cd" style="left:228px;top:396px;width:64px;height:55px"><i class="pl">Combee</i><i class="ty"></i><b class="hp">50</b><i class="art"></i><span class="bar"></span><span class="tools"><span class="chip">T</span></span></div><button class="btn" style="left:8px;top:404px;width:34px;height:34px;border-radius:50%;background:#8a877d;color:#fff" aria-label="Menu">&#8801;</button><div class="orb" style="left:318px;top:404px">Grass<br>now</div><div style="position:absolute;left:342px;top:430px;width:14px;height:14px;border-radius:50%;background:#8fd18f;border:1px solid #2b2a27"></div><div class="z" style="left:136px;top:458px;width:56px;height:14px;padding:0;border-style:solid;background:#fff;font-weight:700;font-size:8px;line-height:12px">Hand 5</div><div class="mini gl" style="left:70px;top:500px;width:60px;height:100px;transform:rotate(-6deg)">Sweet Honey</div><div class="mini" style="left:112px;top:500px;width:60px;height:100px;transform:rotate(-3deg)">X Speed</div><div class="mini gl" style="left:154px;top:500px;width:60px;height:100px;transform:rotate(0deg)">Ribombee</div><div class="mini" style="left:196px;top:500px;width:60px;height:100px;transform:rotate(3deg)">Combee</div><div class="mini" style="left:238px;top:500px;width:60px;height:100px;transform:rotate(6deg)">Cutiefly</div><div class="callout" style="left:40px;top:582px">Extra height: larger hand and more room between rows, not larger cards</div><div class="hud" style="left:0;top:758px;width:150px;height:22px"><span>P1</span><span>18:55</span><span class="pt f"></span><span class="pt"></span><span class="pt"></span></div><button class="tab" style="left:0;top:250px;border-radius:0 6px 6px 0" aria-label="Open left drawer">&#8250;</button><button class="tab" style="right:0;top:250px;border-radius:6px 0 0 6px" aria-label="Open right drawer">&#8249;</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":820,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+using Avalonia;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+
+namespace PocketEngine.Client.Avalonia;
+
+public enum ArtworkResultKind { Ready, Missing, BudgetUnavailable, QueueFull, Retired, WorkerFailed }
+public enum ArtworkPriority { Full, Board, Hand, Speculative }
+public readonly record struct ArtworkAvailability(long Memory, long Queue);
+public sealed record ArtworkResult(ArtworkResultKind Kind, ArtworkLease? Lease = null, ArtworkAvailability Availability = default);
+public sealed record ArtworkMetrics(long OwnedBytes, long ReservedBytes, long PeakBytes, int Entries, int LiveLeases, int Denials, int Queued)
+{
+    public long CacheBytes { get; init; }
+    public long LeasedBytes { get; init; }
+    // A subset of leased bytes: only deferred draws remain, or the provider is closing.
+    public long RetiringBytes { get; init; }
+    public int Running { get; init; }
+    public int PeakQueued { get; init; }
+    public int Evictions { get; init; }
+    public int Cancellations { get; init; }
+    public int WorkerFailures { get; init; }
+    public int NegativeEntries { get; init; }
+}
+
+/// <summary>One serialized decoder and one ledger. Every compositor draw retains its own lease.</summary>
+public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cacheTargetBytes = 4 * 1024 * 1024,
+    Func<ArtworkSource, Stream>? sourceOpener = null) : IDisposable
+{
+    private readonly object _gate = new();
+    private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Work> _pending = new(StringComparer.Ordinal);
+    private readonly List<Work> _queue = [];
+    private readonly HashSet<string> _missing = new(StringComparer.Ordinal);
+    private long _owned, _reserved, _peak, _clock, _sequence, _memoryVersion, _queueVersion;
+    private int _denials, _evictions, _cancellations, _failures, _peakQueued;
+    private bool _disposed, _workerActive;
+    private Work? _running;
+    private Task _worker = Task.CompletedTask;
+    public event Action? CapacityChanged;
+    public long BudgetBytes => budgetBytes;
+    public ArtworkAvailability Availability { get { lock (_gate) return AvailabilityCore; } }
+    private ArtworkAvailability AvailabilityCore => new(_memoryVersion, _queueVersion);
+    public ArtworkMetrics Metrics
+    {
+        get
+        {
+            lock (_gate) return new(_owned, _reserved, _peak, _entries.Count, _entries.Values.Sum(e => e.Consumers), _denials, _queue.Count)
+            {
+                CacheBytes = _entries.Values.Where(e => e.Consumers == 0).Sum(e => e.Bytes),
+                LeasedBytes = _entries.Values.Where(e => e.Consumers > 0).Sum(e => e.Bytes),
+                RetiringBytes = _entries.Values.Where(e => _disposed || e.Consumers > 0 && e.Consumers == e.DrawConsumers).Sum(e => e.Bytes),
+                Running = _running == null ? 0 : 1, PeakQueued = _peakQueued, Evictions = _evictions,
+                Cancellations = _cancellations, WorkerFailures = _failures,
+                NegativeEntries = _missing.Count,
+            };
+        }
+    }
+
+    public Task<ArtworkResult> RequestAsync(ArtworkSource source, double physicalWidth, CancellationToken cancellation = default,
+        ArtworkPriority priority = ArtworkPriority.Board)
+    {
+        int bucket = Math.Clamp((int)Math.Ceiling(Math.Clamp(physicalWidth, 1, 2048) / 16) * 16, 16, 2048);
+        string key = source.Revision + ":" + source.Path + ":" + bucket;
+        Work work;
+        var waiter = new Waiter();
+        lock (_gate)
+        {
+            if (_disposed || cancellation.IsCancellationRequested) return Task.FromResult(new ArtworkResult(ArtworkResultKind.Retired, Availability: AvailabilityCore));
+            if (_entries.TryGetValue(key, out var hit)) return Task.FromResult(new ArtworkResult(ArtworkResultKind.Ready, Lease(hit), AvailabilityCore));
+            if (_missing.Contains(source.Revision + ":" + source.Path)) return Task.FromResult(new ArtworkResult(ArtworkResultKind.Missing, Availability: AvailabilityCore));
+            if (!_pending.TryGetValue(key, out work!))
+            {
+                if (_queue.Count >= 32 && priority != ArtworkPriority.Speculative
+                    && _queue.LastOrDefault(w => w.Priority == ArtworkPriority.Speculative) is { } speculative)
+                    RetireQueued(speculative);
+                if (_queue.Count >= 32) return Task.FromResult(new ArtworkResult(ArtworkResultKind.QueueFull, Availability: AvailabilityCore));
+                work = new Work(key, source, bucket, priority, ++_sequence);
+                _pending.Add(key, work);
+                _queue.Add(work); _peakQueued = Math.Max(_peakQueued, _queue.Count);
+            }
+            else if (priority < work.Priority) work.Priority = priority;
+            work.Waiters.Add(waiter);
+            if (!_workerActive) { _workerActive = true; _worker = Task.Run(ProcessQueue); }
+        }
+        return AwaitResultAsync(work, waiter, cancellation);
+    }
+
+    private async Task<ArtworkResult> AwaitResultAsync(Work work, Waiter waiter, CancellationToken cancellation)
+    {
+        using var registration = cancellation.Register(() => Cancel(work, waiter));
+        var result = await waiter.Completion.Task.ConfigureAwait(false);
+        if (!cancellation.IsCancellationRequested) return result;
+        result.Lease?.Dispose();
+        return new(ArtworkResultKind.Retired, Availability: result.Availability);
+    }
+    private void Cancel(Work work, Waiter waiter)
+    {
+        lock (_gate)
+        {
+            if (!work.Waiters.Remove(waiter)) return;
+            _cancellations++;
+            waiter.Completion.TrySetResult(new(ArtworkResultKind.Retired, Availability: AvailabilityCore));
+            if (work.Waiters.Count == 0 && !ReferenceEquals(_running, work)) RetireQueued(work);
+        }
+        NotifyCapacity();
+    }
+    private void RetireQueued(Work work)
+    {
+        _queue.Remove(work); _pending.Remove(work.Key); _queueVersion++;
+        foreach (var waiter in work.Waiters) waiter.Completion.TrySetResult(new(ArtworkResultKind.Retired, Availability: AvailabilityCore));
+        _cancellations += work.Waiters.Count; work.Waiters.Clear();
+    }
+    private void ProcessQueue()
+    {
+        while (true)
+        {
+            Work work;
+            lock (_gate)
+            {
+                if (_queue.Count == 0) { _workerActive = false; _running = null; return; }
+                work = _queue.OrderBy(w => w.Priority).ThenBy(w => w.Sequence).First();
+                _queue.Remove(work); _queueVersion++; _running = work;
+            }
+            NotifyCapacity();
+            var result = Decode(work);
+            lock (_gate)
+            {
+                _pending.Remove(work.Key); _running = null;
+                // Pin before completing any waiter, so a subsequent decode cannot evict their result.
+                foreach (var waiter in work.Waiters)
+                    waiter.Completion.TrySetResult(result == ArtworkResultKind.Ready && _entries.TryGetValue(work.Key, out var entry)
+                        ? new(result, Lease(entry), AvailabilityCore) : new(result, Availability: AvailabilityCore));
+                work.Waiters.Clear();
+            }
+            NotifyCapacity();
+        }
+    }
+    private ArtworkResultKind Decode(Work work)
+    {
+        long reservation = 0;
+        WriteableBitmap? pixels = null;
+        try
+        {
+            lock (_gate) if (_disposed || work.Waiters.Count == 0) return ArtworkResultKind.Retired;
+            using var stream = sourceOpener?.Invoke(work.Source) ?? AssetLoader.Open(new Uri(work.Source.Path));
+            var (width, height) = SourceSize(stream);
+            int contentWidth = Math.Max(1, Math.Min(Math.Min(work.Bucket, width), (int)Math.Floor(2048d * width / height)));
+            int contentHeight = Math.Max(1, (int)Math.Ceiling((double)height * contentWidth / width));
+            int paddedWidth = (contentWidth + 15) / 16 * 16, paddedHeight = (contentHeight + 15) / 16 * 16;
+            // Reserve full-source codec staging plus decoder output plus padded CPU raster.
+            long planned = checked((long)width * height * 4 + (long)contentWidth * contentHeight * 4 + (long)(paddedWidth * 4 + 256) * paddedHeight);
+            lock (_gate)
+            {
+                EvictUntil(planned, budgetBytes);
+                if (_disposed || work.Waiters.Count == 0) return ArtworkResultKind.Retired;
+                if (_owned + _reserved + planned > budgetBytes) { _denials++; return ArtworkResultKind.BudgetUnavailable; }
+                _reserved += reservation = planned; Peak();
+            }
+            using (var decoded = Bitmap.DecodeToWidth(stream, contentWidth, BitmapInterpolationMode.HighQuality))
+            {
+                pixels = new WriteableBitmap(new(paddedWidth, paddedHeight), new(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+                using var buffer = pixels.Lock();
+                decoded.CopyPixels(buffer);
+                long bytes = checked((long)buffer.RowBytes * paddedHeight);
+                if (bytes > (long)(paddedWidth * 4 + 256) * paddedHeight) throw new InvalidDataException("Unexpected raster stride.");
+                lock (_gate)
+                {
+                    if (_disposed || work.Waiters.Count == 0) return ArtworkResultKind.Retired;
+                    // Decoder/staging stays reserved until its using scope has actually ended.
+                    _reserved -= bytes; reservation -= bytes;
+                    _owned += bytes;
+                    var entry = new Entry(work.Key, pixels, new Rect(0, 0, decoded.PixelSize.Width, decoded.PixelSize.Height), bytes) { Used = ++_clock };
+                    _entries.Add(work.Key, entry); pixels = null; Peak();
+                }
+            }
+            return ArtworkResultKind.Ready;
+        }
+        catch (Exception error) when (error is IOException or ArgumentException or InvalidOperationException or NotSupportedException)
+        {
+            lock (_gate)
+            {
+                if (_missing.Count >= 128) _missing.Clear();
+                _missing.Add(work.Source.Revision + ":" + work.Source.Path);
+            }
+            return ArtworkResultKind.Missing;
+        }
+        catch (OutOfMemoryException)
+        {
+            // Native/process pressure can exceed the artwork ledger. Keep text/input available and allow renewal.
+            lock (_gate) _denials++;
+            return ArtworkResultKind.BudgetUnavailable;
+        }
+        catch (Exception)
+        {
+            // A worker failure is transient, not a missing-source cache entry or an unobserved task fault.
+            lock (_gate) _failures++;
+            return ArtworkResultKind.WorkerFailed;
+        }
+        finally
+        {
+            pixels?.Dispose();
+            lock (_gate) { _reserved -= reservation; if (reservation > 0) _memoryVersion++; }
+        }
+    }
+
+    // Read dimensions before any codec allocation, including registered PNG-only art.
+    private static (int Width, int Height) SourceSize(Stream stream)
+    {
+        Span<byte> header = stackalloc byte[30];
+        stream.ReadExactly(header); stream.Position = 0;
+        int w, h;
+        if (header[0] == 0xff && header[1] == 0xd8)
+        {
+            stream.Position = 2; w = h = 0;
+            while (stream.Position < stream.Length)
+            {
+                if (stream.ReadByte() != 0xff) throw new InvalidDataException("Invalid JPEG marker.");
+                int marker; do { marker = stream.ReadByte(); } while (marker == 0xff);
+                if (marker is 0xd9 or 0xda or -1) break;
+                if (marker is >= 0xd0 and <= 0xd8 or 0x01) continue;
+                int length = (stream.ReadByte() << 8) | stream.ReadByte();
+                if (length < 2 || stream.Position + length - 2 > stream.Length) throw new InvalidDataException("Invalid JPEG segment.");
+                if (marker is 0xc0 or 0xc1 or 0xc2)
+                { stream.ReadByte(); h = (stream.ReadByte() << 8) | stream.ReadByte(); w = (stream.ReadByte() << 8) | stream.ReadByte(); break; }
+                stream.Seek(length - 2, SeekOrigin.Current);
+            }
+            stream.Position = 0;
+        }
+        else if (header[..8].SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }))
+        { w = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header.Slice(16, 4)); h = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header.Slice(20, 4)); }
+        else if (!header[..4].SequenceEqual("RIFF"u8) || !header.Slice(8, 4).SequenceEqual("WEBP"u8)) throw new InvalidDataException("Expected PNG or WebP art.");
+        else if (header.Slice(12, 4).SequenceEqual("VP8X"u8))
+        { w = 1 + header[24] + (header[25] << 8) + (header[26] << 16); h = 1 + header[27] + (header[28] << 8) + (header[29] << 16); }
+        else if (header.Slice(12, 4).SequenceEqual("VP8 "u8))
+        { w = (header[26] | header[27] << 8) & 0x3fff; h = (header[28] | header[29] << 8) & 0x3fff; }
+        else if (header.Slice(12, 4).SequenceEqual("VP8L"u8) && header[20] == 0x2f)
+        { w = 1 + header[21] + ((header[22] & 0x3f) << 8); h = 1 + (header[22] >> 6) + (header[23] << 2) + ((header[24] & 0xf) << 10); }
+        else throw new InvalidDataException("Unsupported WebP header.");
+        if (w < 1 || h < 1 || (long)w * h > 4_000_000) throw new InvalidDataException("Art exceeds the source pixel limit.");
+        return (w, h);
+    }
+
+    private ArtworkLease Lease(Entry entry, bool draw = false) { entry.Consumers++; if (draw) entry.DrawConsumers++; entry.Used = ++_clock; return new(this, entry, draw); }
+    internal ArtworkLease Retain(Entry entry) { lock (_gate) { if (entry.Consumers == 0 && !_entries.ContainsKey(entry.Key)) throw new ObjectDisposedException(nameof(ArtworkLease)); return Lease(entry, draw: true); } }
+    internal void Release(Entry entry, bool draw)
+    {
+        lock (_gate)
+        {
+            entry.Consumers--; if (draw) entry.DrawConsumers--;
+            if (entry.Consumers == 0) _memoryVersion++;
+            if (_disposed && entry.Consumers == 0) Remove(entry);
+            else EvictUntil(0, cacheTargetBytes);
+        }
+        NotifyCapacity();
+    }
+    private void EvictUntil(long addition, long ceiling)
+    {
+        foreach (var entry in _entries.Values.Where(e => e.Consumers == 0).OrderBy(e => e.Used).ToArray())
+        {
+            if (_owned + _reserved + addition <= ceiling) break;
+            Remove(entry);
+        }
+    }
+    private void Remove(Entry entry) { if (_entries.Remove(entry.Key)) { _owned -= entry.Bytes; _evictions++; _memoryVersion++; entry.Pixels.Dispose(); } }
+    private void Peak() => _peak = Math.Max(_peak, _owned + _reserved);
+    public void CancelSpeculative()
+    {
+        lock (_gate) foreach (var work in _queue.Where(w => w.Priority == ArtworkPriority.Speculative).ToArray()) RetireQueued(work);
+        NotifyCapacity();
+    }
+    public Task WhenIdleAsync() { lock (_gate) return _worker; }
+    private void NotifyCapacity()
+    {
+        if (CapacityChanged is not { } handlers) return;
+        foreach (Action handler in handlers.GetInvocationList())
+            try { handler(); } catch (Exception) { Console.WriteLine("Artwork capacity observer failed."); }
+    }
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            _disposed = true;
+            foreach (var work in _queue.ToArray()) RetireQueued(work);
+            if (_running is { } running)
+            {
+                foreach (var waiter in running.Waiters) waiter.Completion.TrySetResult(new(ArtworkResultKind.Retired, Availability: AvailabilityCore));
+                _cancellations += running.Waiters.Count; running.Waiters.Clear();
+            }
+            foreach (var entry in _entries.Values.Where(e => e.Consumers == 0).ToArray()) Remove(entry);
+        }
+        NotifyCapacity();
+    }
+    private sealed class Work(string key, ArtworkSource source, int bucket, ArtworkPriority priority, long sequence)
+    {
+        public string Key { get; } = key;
+        public ArtworkSource Source { get; } = source;
+        public int Bucket { get; } = bucket;
+        public ArtworkPriority Priority { get; set; } = priority;
+        public long Sequence { get; } = sequence;
+        public List<Waiter> Waiters { get; } = [];
+    }
+    private sealed class Waiter
+    {
+        public TaskCompletionSource<ArtworkResult> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+    internal sealed class Entry(string key, Bitmap pixels, Rect content, long bytes)
+    {
+        public string Key { get; } = key;
+        public Bitmap Pixels { get; } = pixels;
+        public Rect Content { get; } = content;
+        public long Bytes { get; } = bytes;
+        public int Consumers { get; set; }
+        public int DrawConsumers { get; set; }
+        public long Used { get; set; }
+    }
+}
+
+public sealed class ArtworkLease : IDisposable
+{
+    private ArtworkCache? _owner;
+    private readonly ArtworkCache.Entry _entry;
+    private readonly bool _draw;
+    internal ArtworkLease(ArtworkCache owner, ArtworkCache.Entry entry, bool draw) { _owner = owner; _entry = entry; _draw = draw; }
+    public Bitmap Pixels => _owner != null ? _entry.Pixels : throw new ObjectDisposedException(nameof(ArtworkLease));
+    public Rect Content => _entry.Content;
+    public ArtworkLease Retain() => (_owner ?? throw new ObjectDisposedException(nameof(ArtworkLease))).Retain(_entry);
+    public void Dispose() => Interlocked.Exchange(ref _owner, null)?.Release(_entry, _draw);
+}
