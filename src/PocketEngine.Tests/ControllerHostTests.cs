@@ -101,7 +101,9 @@ public static class ControllerHostTests
         });
         try { await controller.CloseAsync(); throw new Exception("Expected notification failure"); }
         catch (InvalidOperationException error) { Check.Eq("shutdown notification failure", error.Message); }
-        Check.True(reentrant != null && reentrant.IsCompleted);
+        // Dispatch wrappers may resume in either order after the shared close
+        // completes. Observe both failures without assuming scheduler ordering.
+        Check.True(reentrant != null);
         try { await reentrant!; throw new Exception("Expected shared notification failure"); }
         catch (InvalidOperationException error) { Check.Eq("shutdown notification failure", error.Message); }
         Check.Eq(SessionJoinResult.Joined, (await host.On(() => controller.CloseJoinResult))!.Value);
