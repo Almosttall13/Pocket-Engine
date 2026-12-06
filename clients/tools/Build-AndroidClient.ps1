@@ -1,7 +1,8 @@
 param(
     [ValidateSet('Baseline','ProfiledAot','FullAot')][string]$Mode='Baseline',
     [ValidateSet('android-arm64','android-x64')][string]$Abi='android-arm64',
-    [string]$AndroidSdkDirectory='', [string]$JavaSdkDirectory=''
+    [string]$AndroidSdkDirectory='', [string]$JavaSdkDirectory='',
+    [ValidatePattern('^[a-z0-9-]*$')][string]$Tag=''
 )
 $ErrorActionPreference='Stop'
 $clientRoot=Split-Path $PSScriptRoot
@@ -32,6 +33,7 @@ $apk=Join-Path $clientRoot "PocketEngine.Client.Android/bin/Release/net10.0-andr
 if(-not(Test-Path -LiteralPath $apk)){throw 'Expected signed APK was not produced.'}
 $artifactRoot=Join-Path $clientRoot 'artifacts'; [IO.Directory]::CreateDirectory($artifactRoot)|Out-Null
 $name="android-$($Mode.ToLowerInvariant())-$Abi"
+if($Tag){$name+='-'+$Tag}
 $copy=Join-Path $artifactRoot "$name.apk"
 if(Test-Path -LiteralPath $copy){
     $oldHash=(Get-FileHash $copy).Hash.ToLowerInvariant()

@@ -22,10 +22,11 @@ foreach($pair in @(@($phone,$phoneStartup.APK.SHA256),@($phone,$phoneFrames.APK)
 }
 $result=[ordered]@{
     Date='2026-12-05';UTC=[DateTimeOffset]::UtcNow.ToString('o');Phase='A5';Status='Started';
-    WorkState='Resumed; recorded hosted CI passes, startup and remaining native/reference acceptance remain open';
+    WorkState='Earlier content loading improves paired startup trials; unchanged target and remaining acceptance gates stay open';
     Base='8dc56f5';Branch='codex/avalonia-first-playable';
     Phases=[ordered]@{A0='Done';A1='Done';A2='Done';A3='Done';A4='Done';A5='Started'};
     CurrentCandidates=[ordered]@{Phone=$phone;Emulator=$emulator;
+        Role='Established measurement baseline. The newer startup-overlap builds below do not inherit its native frame/memory observations.';
         SourceScope='Runtime sources were frozen across the two current builds; source-guard metadata was added to the build tool before the phone build';
         BuildPolicy='FullAot is an explicit candidate mode. Baseline remains the default. Portable Engine/App/Presentation stay net8 and UI-free'};
     PhoneStartupBaseline=$prior.PhoneStartupBaseline;
@@ -42,6 +43,7 @@ $result=[ordered]@{
         Portable='61/61 selected checks from 2723; not a full-suite run';ArtworkResources=158;NewParkedCardRegression='Failed before repair; passes after repair';
         ResourceSmoke=(ReadArtifact 'resource-evidence');TextCacheSmoke=(ReadArtifact 'text-cache-evidence');
         StartupHostDiagnostic=(ReadArtifact 'startup-host-profile')};
+    StartupOverlap=(ReadArtifact 'early-load-experiment');
     EarlierStudies=[ordered]@{ProfiledAotBuild=$profiledAot;InitialFullAotStartup=(ReadArtifact 'android-startup-fullaot-initial');
         InitialPhoneFrames=(ReadArtifact 'phone-fullaot-drag-five');EmulatorSoftwareProbe=(ReadArtifact 'emulator-fullaot-drag-probe');
         EmulatorHardwareWithBuildLoad=(ReadArtifact 'emulator-hardware-drag-five');
@@ -57,7 +59,8 @@ $result=[ordered]@{
         'Driver SDK package was unavailable; official signed Google release installed successfully after an explicit elevated working directory fixed the INF path',
         'Phone disconnected during candidate installation; hung ADB command was stopped and the phone was reconnected. New ADB wrappers bound waits to 60 seconds',
         'Memory survival uses normal-art inspection/locale/scale/scroll churn. Deliberate denied-art workload is separately verified headlessly',
-        'Startup is a layout/admission marker, not a GPU-present timestamp, and includes explicit Start plus polling/settling latency'))|Select-Object -Unique);
+        'Startup is a layout/admission marker, not a GPU-present timestamp, and includes explicit Start plus polling/settling latency',
+        'The first early-loading phone attempt ran behind a locked screen and produced no live-input milestone. Its raw/partial evidence is retained and excluded; the harness now rejects locked screens before each sample'))|Select-Object -Unique);
     HostedCI=[ordered]@{Policy='Exact-commit clean builds/checks required; see branch workflow runs for current status';
         Workflow='.github/workflows/client-bootstrap.yml';Matrix='Desktop/font/gallery/fixture/portable checks; Android Baseline arm64, FullAot arm64 and FullAot x64';
         Runs='https://github.com/Almosttall13/Pocket-Engine/actions/workflows/client-bootstrap.yml';

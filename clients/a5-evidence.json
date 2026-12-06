@@ -1,9 +1,9 @@
 {
   "Date": "2026-12-05",
-  "UTC": "2026-12-06T02:16:21.2402930+00:00",
+  "UTC": "2026-12-06T03:03:30.5472690+00:00",
   "Phase": "A5",
   "Status": "Started",
-  "WorkState": "Resumed; recorded hosted CI passes, startup and remaining native/reference acceptance remain open",
+  "WorkState": "Earlier content loading improves paired startup trials; unchanged target and remaining acceptance gates stay open",
   "Base": "8dc56f5",
   "Branch": "codex/avalonia-first-playable",
   "Phases": {
@@ -46,6 +46,7 @@
       "Bytes": 33574534,
       "APK": "artifacts/android-fullaot-android-x64.apk"
     },
+    "Role": "Established measurement baseline. The newer startup-overlap builds below do not inherit its native frame/memory observations.",
     "SourceScope": "Runtime sources were frozen across the two current builds; source-guard metadata was added to the build tool before the phone build",
     "BuildPolicy": "FullAot is an explicit candidate mode. Baseline remains the default. Portable Engine/App/Presentation stay net8 and UI-free"
   },
@@ -15175,7 +15176,7 @@
           "Metrics": {
             "OwnedBytes": 3776512,
             "ReservedBytes": 0,
-            "PeakBytes": 7010816,
+            "PeakBytes": 6420992,
             "Entries": 59,
             "LiveLeases": 0,
             "Denials": 0,
@@ -15185,8 +15186,8 @@
             "RetiringBytes": 0,
             "Running": 0,
             "PeakQueued": 32,
-            "Evictions": 188,
-            "Cancellations": 4296,
+            "Evictions": 192,
+            "Cancellations": 3920,
             "WorkerFailures": 0,
             "NegativeEntries": 0
           },
@@ -15310,6 +15311,1980 @@
         "Allocated bytes are whole-process allocation deltas, not retained memory or the artwork ledger"
       ]
     }
+  },
+  "StartupOverlap": {
+    "UTC": "2026-12-05T20:34:24.0850739-06:00",
+    "BaselineRevision": "85f9bcd641a7dc3422d488bec0ef337572c81222",
+    "BaselineCI": "Passed client acceptance and Windows/Ubuntu general workflows",
+    "Status": "Comparison completed; keep early loading in source, target remains open",
+    "BaselinePhoneAPK": "292c4f44add31f24d68c958bdb9e2576dc4f1a256c306f81fc5511861c21966a",
+    "BaselineMedianMs": 12746.4191,
+    "TargetMs": 4000,
+    "Experiment": "Start shared SceneResources task in App.Initialize after adding the Fluent theme, overlapping platform/window setup",
+    "Rules": "Unchanged: full released catalog, v4 fixtures, replay/compatibility validation and explicit Start/live-input endpoint",
+    "ArtifactTag": "early-load",
+    "CandidatePolicy": "Tagged builds remain separately identified. Regular baseline APK is restored on the phone. Final acceptance needs its own remaining native/reference matrix and exact-revision CI.",
+    "RejectedAttempt": {
+      "Tag": "phone-early-load",
+      "Reason": "Phone locked during build; policy showing=true and mIsShowing=true; no preview-layout/live-input milestone",
+      "Raw": "artifacts/android-startup-phone-early-load-1.log",
+      "Partial": "artifacts/android-startup-phone-early-load-incomplete.json",
+      "ExcludedFromTiming": true
+    },
+    "APK": "artifacts/android-fullaot-android-arm64-early-load.apk",
+    "SHA256": "89e72433ab06d34ea273a490d27cb7ea96830def2081446811d5e54b44603175",
+    "Phone": {
+      "Early": {
+        "Date": "2026-12-05",
+        "Tag": "phone-early-load-unlocked",
+        "Environment": {
+          "Model": "moto g power (2022)",
+          "OS": "12",
+          "Build": "S3RQS32.20-42-10-9-12",
+          "ABI": "arm64-v8a",
+          "Display": "Physical size: 720x1600",
+          "Density": "Physical density: 280",
+          "OSFontScale": "1.15",
+          "AirplaneMode": "0",
+          "Battery": [
+            "AC powered: false",
+            "USB powered: true",
+            "Wireless powered: false",
+            "status: 2",
+            "level: 45",
+            "temperature: 248"
+          ]
+        },
+        "APK": {
+          "SHA256": "89e72433ab06d34ea273a490d27cb7ea96830def2081446811d5e54b44603175",
+          "Bytes": 32543427,
+          "InstalledByHarness": true,
+          "Configuration": "Full Mono AOT, partial trim, dynamic JNI; early shared resource load in App.Initialize"
+        },
+        "Endpoint": "Android process-start monotonic clock to authorized live publication laid out and input admitted; includes automated explicit Start. Physical presentation/readability and normal-art completion verified separately.",
+        "Conditions": "Force-stopped new process each run; app/OS filesystem caches retained, no reboot/data clear; English 1x; 700 ms native-input settling delay included; USB charging/network state recorded; no device settings changed",
+        "TargetMs": 4000,
+        "Samples": [
+          {
+            "Sample": 1,
+            "ProcessToLiveInputMs": 12546.1289,
+            "ProcessToPreviewLayoutMs": 10906.5391,
+            "StartToLiveInputMs": 389.827299999999,
+            "HostObservedMs": 12872.3767,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 464.0526
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 246.7218
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2894.2297999999955
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 476.2836000000002
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3496.8986
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 288.3892
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 282.1116
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2711.2273
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 79.2252
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 14.2651
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 307.3904
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 37.7295
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 7545.3776
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 10906.5391
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 12156.3016
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 206.5175
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 12546.1289
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-early-load-unlocked-1.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 45",
+              "temperature: 253"
+            ]
+          },
+          {
+            "Sample": 2,
+            "ProcessToLiveInputMs": 11765.2485,
+            "ProcessToPreviewLayoutMs": 10109.8603,
+            "StartToLiveInputMs": 384.96489999999903,
+            "HostObservedMs": 12136.5317,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 440.48949999999996
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 222.0369
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2643.8389000000066
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 366.04419999999925
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3120.5307
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 242.9855
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 284.3372
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2735.26
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 112.2834
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 17.0899
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 259.3948
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 42.999
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 7099.8273
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 10109.8603
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 11380.2836
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 203.5455
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 11765.2485
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-early-load-unlocked-2.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 45",
+              "temperature: 253"
+            ]
+          },
+          {
+            "Sample": 3,
+            "ProcessToLiveInputMs": 11689.198699999999,
+            "ProcessToPreviewLayoutMs": 10159.8073,
+            "StartToLiveInputMs": 398.52449999999953,
+            "HostObservedMs": 11952.155,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 451.85560000000004
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 241.0932
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2665.3599000000036
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 360.4736000000001
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3146.0443
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 250.8751
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 292.108
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2720.3307
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 107.2925
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 13.9563
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 269.5243
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 42.9536
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 7156.5625
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 10159.8073
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 11290.6742
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 210.2073
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 11689.198699999999
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-early-load-unlocked-3.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 45",
+              "temperature: 253"
+            ]
+          },
+          {
+            "Sample": 4,
+            "ProcessToLiveInputMs": 11649.765800000001,
+            "ProcessToPreviewLayoutMs": 10044.989300000001,
+            "StartToLiveInputMs": 390.0492000000013,
+            "HostObservedMs": 12020.1741,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 445.7849
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 229.372
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2648.1957999999986
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 357.0757000000004
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3114.7376
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 242.8805
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 282.2786
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2740.213
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 92.6812
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 14.4593
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 253.7843
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 36.736
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 7067.3222
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 10044.989300000001
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 11259.7166
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 201.7227
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 11649.765800000001
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-early-load-unlocked-4.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 45",
+              "temperature: 253"
+            ]
+          },
+          {
+            "Sample": 5,
+            "ProcessToLiveInputMs": 11660.1628,
+            "ProcessToPreviewLayoutMs": 9962.159300000001,
+            "StartToLiveInputMs": 395.0437000000002,
+            "HostObservedMs": 12032.4269,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 443.636
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 229.2516
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2613.5018999999993
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 353.7486999999995
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3080.7873
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 242.0022
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 281.8695
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2726.9351
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 67.0568
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 13.7856
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 248.1765
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 36.4353
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 6989.7328
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 9962.159300000001
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 11265.1191
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 210.983
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 11660.1628
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-early-load-unlocked-5.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 45",
+              "temperature: 253"
+            ]
+          }
+        ],
+        "MedianMs": 11689.198699999999,
+        "MeetsTimingTarget": false,
+        "Limitations": [
+          "Layout/admission milestone is not a GPU-present timestamp",
+          "Start injection includes ADB polling latency",
+          "No reference drag/memory/emulator or owner acceptance implied"
+        ]
+      },
+      "Control": {
+        "Date": "2026-12-05",
+        "Tag": "phone-control-after-early-load",
+        "Environment": {
+          "Model": "moto g power (2022)",
+          "OS": "12",
+          "Build": "S3RQS32.20-42-10-9-12",
+          "ABI": "arm64-v8a",
+          "Display": "Physical size: 720x1600",
+          "Density": "Physical density: 280",
+          "OSFontScale": "1.15",
+          "AirplaneMode": "0",
+          "Battery": [
+            "AC powered: false",
+            "USB powered: true",
+            "Wireless powered: false",
+            "status: 2",
+            "level: 45",
+            "temperature: 253"
+          ]
+        },
+        "APK": {
+          "SHA256": "292c4f44add31f24d68c958bdb9e2576dc4f1a256c306f81fc5511861c21966a",
+          "Bytes": 32214899,
+          "InstalledByHarness": true,
+          "Configuration": "Recorded A5 FullAot ARM64 baseline 292c4f44; control measured after early-load experiment"
+        },
+        "Endpoint": "Android process-start monotonic clock to authorized live publication laid out and input admitted; includes automated explicit Start. Physical presentation/readability and normal-art completion verified separately.",
+        "Conditions": "Force-stopped new process each run; app/OS filesystem caches retained, no reboot/data clear; English 1x; 700 ms native-input settling delay included; USB charging/network state recorded; no device settings changed",
+        "TargetMs": 4000,
+        "Samples": [
+          {
+            "Sample": 1,
+            "ProcessToLiveInputMs": 13108.8055,
+            "ProcessToPreviewLayoutMs": 11242.291000000001,
+            "StartToLiveInputMs": 385.10519999999997,
+            "HostObservedMs": 13522.2001,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 465.8578
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 222.1577
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2344.5569000000023
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 343.28780000000063
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 2830.9706
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 243.957
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 280.6436
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2760.2588
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 99.62
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 14.1597
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 253.4981
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 37.4937
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 6809.2415
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 11242.291000000001
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 12723.7003
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 200.5196
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 13108.8055
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-control-after-early-load-1.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 45",
+              "temperature: 253"
+            ]
+          },
+          {
+            "Sample": 2,
+            "ProcessToLiveInputMs": 12025.366199999999,
+            "ProcessToPreviewLayoutMs": 10459.6901,
+            "StartToLiveInputMs": 389.6196999999993,
+            "HostObservedMs": 12379.1673,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 425.544
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 205.8495
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2188.9548
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 340.61090000000013
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 2640.6323
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 236.4756
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 288.5833
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2697.6929
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 89.804
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 13.6329
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 265.5833
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 36.1996
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 6533.6547
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 10459.6901
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 11635.7465
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 202.2353
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 12025.366199999999
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-control-after-early-load-2.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 45",
+              "temperature: 253"
+            ]
+          },
+          {
+            "Sample": 3,
+            "ProcessToLiveInputMs": 12443.5269,
+            "ProcessToPreviewLayoutMs": 10779.9077,
+            "StartToLiveInputMs": 385.8919999999998,
+            "HostObservedMs": 12820.3554,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 490.7718
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 213.0102
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2250.673400000003
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 355.62210000000033
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 2715.225
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 237.4243
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 289.9923
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2726.1363
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 118.519
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 15.7446
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 252.8336
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 37.2341
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 6661.164
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 10779.9077
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 12057.634900000001
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 200.729
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 12443.5269
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-control-after-early-load-3.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 45",
+              "temperature: 253"
+            ]
+          },
+          {
+            "Sample": 4,
+            "ProcessToLiveInputMs": 12348.181999999999,
+            "ProcessToPreviewLayoutMs": 10695.040099999998,
+            "StartToLiveInputMs": 387.0185999999994,
+            "HostObservedMs": 12719.9043,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 436.606
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 205.5984
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2240.821400000005
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 347.3958000000002
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 2694.6015
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 242.2849
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 281.9544
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2722.86
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 116.6323
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 15.3673
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 270.8495
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 37.622
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 6643.7409
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 10695.040099999998
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 11961.1634
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 200.3585
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 12348.181999999999
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-control-after-early-load-4.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 45",
+              "temperature: 256"
+            ]
+          },
+          {
+            "Sample": 5,
+            "ProcessToLiveInputMs": 12339.1534,
+            "ProcessToPreviewLayoutMs": 10636.523,
+            "StartToLiveInputMs": 401.97040000000015,
+            "HostObservedMs": 12728.254,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 444.751
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 205.1683
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2247.284600000001
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 336.1254999999998
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 2691.0913
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 241.3548
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 281.7027
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2712.2929
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 71.8583
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 13.9196
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 272.1689
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 37.595
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 6584.4582
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 10636.523
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 11937.182999999999
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 213.9473
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 12339.1534
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-control-after-early-load-5.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 45",
+              "temperature: 256"
+            ]
+          }
+        ],
+        "MedianMs": 12348.181999999999,
+        "MeetsTimingTarget": false,
+        "Limitations": [
+          "Layout/admission milestone is not a GPU-present timestamp",
+          "Start injection includes ADB polling latency",
+          "No reference drag/memory/emulator or owner acceptance implied"
+        ]
+      },
+      "DifferenceMs": 658.9832999999999,
+      "PercentLower": 5.336682760263818,
+      "Order": "Early then unchanged control; five force-stopped new processes per series, caches retained; environments and per-run battery/temperature recorded",
+      "TargetPassed": false
+    },
+    "Emulator": {
+      "Early": {
+        "Date": "2026-12-05",
+        "Tag": "emulator-early-load",
+        "Environment": {
+          "Model": "Android SDK built for x86_64",
+          "OS": "12",
+          "Build": "sdk_phone64_x86_64-userdebug 12 SE1A.220826.006.A1 10064458 test-keys",
+          "ABI": "x86_64",
+          "Display": "Physical size: 720x1600",
+          "Density": "Physical density: 320",
+          "OSFontScale": "null",
+          "AirplaneMode": "0",
+          "Battery": [
+            "AC powered: true",
+            "USB powered: false",
+            "Wireless powered: false",
+            "status: 2",
+            "level: 100",
+            "temperature: 250"
+          ]
+        },
+        "APK": {
+          "SHA256": "152882ffc43fa9e26625e0c543ed8a3622d347862e763e2d276f305bffc1f80f",
+          "Bytes": 33907158,
+          "InstalledByHarness": true,
+          "Configuration": "Full Mono AOT x64; early shared resource load; 2 GiB/2 vCPU host GPU"
+        },
+        "Endpoint": "Android process-start monotonic clock to authorized live publication laid out and input admitted; includes automated explicit Start. Physical presentation/readability and normal-art completion verified separately.",
+        "Conditions": "Force-stopped new process each run; app/OS filesystem caches retained, no reboot/data clear; English 1x; 700 ms native-input settling delay included; USB charging/network state recorded; no device settings changed",
+        "TargetMs": 4000,
+        "Samples": [
+          {
+            "Sample": 1,
+            "ProcessToLiveInputMs": 14427.8084,
+            "ProcessToPreviewLayoutMs": 13007.0428,
+            "StartToLiveInputMs": 300.96659999999974,
+            "HostObservedMs": 14704.3232,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 423.14419999999996
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 139.3368
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 3940.2086000000013
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 356.40579999999994
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 4462.4417
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 367.8334
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 507.8344
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 4045.3142
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 73.867
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 9.999
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 234.4726
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 50.3494
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 9965.5511
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 13007.0428
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 14126.8418
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 223.1748
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 14427.8084
+              }
+            ],
+            "Log": "artifacts/android-startup-emulator-early-load-1.log",
+            "Battery": [
+              "AC powered: true",
+              "USB powered: false",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 100",
+              "temperature: 250"
+            ]
+          },
+          {
+            "Sample": 2,
+            "ProcessToLiveInputMs": 14786.6229,
+            "ProcessToPreviewLayoutMs": 13376.049,
+            "StartToLiveInputMs": 271.3639999999996,
+            "HostObservedMs": 15212.7932,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 503.1392
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 170.0045
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 4082.9239999999986
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 338.3430999999999
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 4578.5638
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 364.2191
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 501.4177
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 3965.9552
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 60.4762
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 6.9587
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 211.4525
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 54.128
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 9992.5323
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 13376.049
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 14515.2589
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 198.3643
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 14786.6229
+              }
+            ],
+            "Log": "artifacts/android-startup-emulator-early-load-2.log",
+            "Battery": [
+              "AC powered: true",
+              "USB powered: false",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 100",
+              "temperature: 250"
+            ]
+          },
+          {
+            "Sample": 3,
+            "ProcessToLiveInputMs": 14513.549,
+            "ProcessToPreviewLayoutMs": 13064.8935,
+            "StartToLiveInputMs": 263.7272000000012,
+            "HostObservedMs": 14805.9104,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 478.2023
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 123.2516
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 3930.7914000000033
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 352.00520000000046
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 4446.4167
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 349.5358
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 486.9917
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 3916.4925
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 59.5672
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 7.4318
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 222.8095
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 53.6872
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 9752.8277
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 13064.8935
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 14249.8218
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 190.4903
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 14513.549
+              }
+            ],
+            "Log": "artifacts/android-startup-emulator-early-load-3.log",
+            "Battery": [
+              "AC powered: true",
+              "USB powered: false",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 100",
+              "temperature: 250"
+            ]
+          },
+          {
+            "Sample": 4,
+            "ProcessToLiveInputMs": 14417.9687,
+            "ProcessToPreviewLayoutMs": 13145.6454,
+            "StartToLiveInputMs": 244.89439999999922,
+            "HostObservedMs": 14907.9512,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 462.14979999999997
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 124.4249
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 4028.0803
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 352.3591999999986
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 4527.4048
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 371.4453
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 508.392
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 3960.9793
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 59.2452
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 6.2451
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 216.7039
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 53.0023
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 9917.5154
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 13145.6454
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 14173.0743
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 164.8625
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 14417.9687
+              }
+            ],
+            "Log": "artifacts/android-startup-emulator-early-load-4.log",
+            "Battery": [
+              "AC powered: true",
+              "USB powered: false",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 100",
+              "temperature: 250"
+            ]
+          },
+          {
+            "Sample": 5,
+            "ProcessToLiveInputMs": 14852.5022,
+            "ProcessToPreviewLayoutMs": 13560.6173,
+            "StartToLiveInputMs": 264.02109999999993,
+            "HostObservedMs": 15189.1005,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 515.1219
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 130.0162
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 4459.363199999997
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 341.7896999999999
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 4932.3106
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 345.4713
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 496.4156
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 3938.6073
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 66.1715
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 6.387
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 214.8351
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 59.4341
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 10299.9881
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 13560.6173
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 14588.4811
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 194.0569
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 14852.5022
+              }
+            ],
+            "Log": "artifacts/android-startup-emulator-early-load-5.log",
+            "Battery": [
+              "AC powered: true",
+              "USB powered: false",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 100",
+              "temperature: 250"
+            ]
+          }
+        ],
+        "MedianMs": 14513.549,
+        "MeetsTimingTarget": false,
+        "Limitations": [
+          "Layout/admission milestone is not a GPU-present timestamp",
+          "Start injection includes ADB polling latency",
+          "No reference drag/memory/emulator or owner acceptance implied"
+        ]
+      },
+      "Control": {
+        "Date": "2026-12-05",
+        "Tag": "emulator-control-after-early-load",
+        "Environment": {
+          "Model": "Android SDK built for x86_64",
+          "OS": "12",
+          "Build": "sdk_phone64_x86_64-userdebug 12 SE1A.220826.006.A1 10064458 test-keys",
+          "ABI": "x86_64",
+          "Display": "Physical size: 720x1600",
+          "Density": "Physical density: 320",
+          "OSFontScale": "null",
+          "AirplaneMode": "0",
+          "Battery": [
+            "AC powered: true",
+            "USB powered: false",
+            "Wireless powered: false",
+            "status: 2",
+            "level: 100",
+            "temperature: 250"
+          ]
+        },
+        "APK": {
+          "SHA256": "cbbb107dc1bb26debd841a405f8ca4deae2f3e982993f4275e7623b6611071c8",
+          "Bytes": 33574534,
+          "InstalledByHarness": true,
+          "Configuration": "Recorded A5 FullAot x64 baseline cbbb107d; control after early-load experiment"
+        },
+        "Endpoint": "Android process-start monotonic clock to authorized live publication laid out and input admitted; includes automated explicit Start. Physical presentation/readability and normal-art completion verified separately.",
+        "Conditions": "Force-stopped new process each run; app/OS filesystem caches retained, no reboot/data clear; English 1x; 700 ms native-input settling delay included; USB charging/network state recorded; no device settings changed",
+        "TargetMs": 4000,
+        "Samples": [
+          {
+            "Sample": 1,
+            "ProcessToLiveInputMs": 15992.294300000001,
+            "ProcessToPreviewLayoutMs": 14589.8614,
+            "StartToLiveInputMs": 262.95900000000074,
+            "HostObservedMs": 16362.4846,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 473.1477
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 380.7351
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 3596.088800000005
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 367.64870000000013
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 4151.4854
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 373.7861
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 516.8458
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 4206.1499
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 65.1159
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 6.4962
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 235.6204
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 64.0387
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 10089.1786
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 14589.8614
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 15729.3353
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 185.3739
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 15992.294300000001
+              }
+            ],
+            "Log": "artifacts/android-startup-emulator-control-after-early-load-1.log",
+            "Battery": [
+              "AC powered: true",
+              "USB powered: false",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 100",
+              "temperature: 250"
+            ]
+          },
+          {
+            "Sample": 2,
+            "ProcessToLiveInputMs": 16356.2377,
+            "ProcessToPreviewLayoutMs": 14991.5744,
+            "StartToLiveInputMs": 280.40649999999914,
+            "HostObservedMs": 16753.713,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 564.1638999999999
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 403.7488
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 3675.508800000002
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 357.2063
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 4245.4682
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 369.319
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 522.061
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 4248.7607
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 71.8478
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 6.0896
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 219.9647
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 48.8417
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 10256.7887
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 14991.5744
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 16075.8312
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 200.5845
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 16356.2377
+              }
+            ],
+            "Log": "artifacts/android-startup-emulator-control-after-early-load-2.log",
+            "Battery": [
+              "AC powered: true",
+              "USB powered: false",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 100",
+              "temperature: 250"
+            ]
+          },
+          {
+            "Sample": 3,
+            "ProcessToLiveInputMs": 16517.706,
+            "ProcessToPreviewLayoutMs": 15107.761199999999,
+            "StartToLiveInputMs": 278.434299999999,
+            "HostObservedMs": 16832.3307,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 664.2432
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 338.8962
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 3585.919699999999
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 352.8091999999997
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 4142.136
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 366.0233
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 523.4192
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 4217.5841
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 64.3107
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 6.2109
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 234.5304
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 58.3922
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 10110.5929
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 15107.761199999999
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 16239.2717
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 205.8216
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 16517.706
+              }
+            ],
+            "Log": "artifacts/android-startup-emulator-control-after-early-load-3.log",
+            "Battery": [
+              "AC powered: true",
+              "USB powered: false",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 100",
+              "temperature: 250"
+            ]
+          },
+          {
+            "Sample": 4,
+            "ProcessToLiveInputMs": 16361.867,
+            "ProcessToPreviewLayoutMs": 14841.195099999999,
+            "StartToLiveInputMs": 279.59640000000036,
+            "HostObservedMs": 16749.0485,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 501.1373
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 306.0322
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 3725.2453999999957
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 364.9160000000006
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 4284.4579
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 366.678
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 525.4218
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 4233.7588
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 65.9224
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 7.5665
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 229.0801
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 58.7115
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 10230.7611
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 14841.195099999999
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 16082.2706
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 184.8695
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 16361.867
+              }
+            ],
+            "Log": "artifacts/android-startup-emulator-control-after-early-load-4.log",
+            "Battery": [
+              "AC powered: true",
+              "USB powered: false",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 100",
+              "temperature: 250"
+            ]
+          },
+          {
+            "Sample": 5,
+            "ProcessToLiveInputMs": 16178.8606,
+            "ProcessToPreviewLayoutMs": 14776.2585,
+            "StartToLiveInputMs": 274.1040000000012,
+            "HostObservedMs": 17029.55,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 581.193
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 308.3354
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 3641.125299999997
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 375.9461999999995
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 4273.3786
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 366.7392
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 503.9356
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 4184.4198
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 77.8286
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 9.5124
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 252.9745
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 45.5633
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 10164.2489
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 14776.2585
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 15904.756599999999
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 198.3696
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 16178.8606
+              }
+            ],
+            "Log": "artifacts/android-startup-emulator-control-after-early-load-5.log",
+            "Battery": [
+              "AC powered: true",
+              "USB powered: false",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 100",
+              "temperature: 250"
+            ]
+          }
+        ],
+        "MedianMs": 16356.2377,
+        "MeetsTimingTarget": false,
+        "Limitations": [
+          "Layout/admission milestone is not a GPU-present timestamp",
+          "Start injection includes ADB polling latency",
+          "No reference drag/memory/emulator or owner acceptance implied"
+        ]
+      },
+      "DifferenceMs": 1842.6886999999988,
+      "PercentLower": 11.265969190457527,
+      "Order": "Early then unchanged control; five force-stopped new processes per series, caches retained; environments and per-run battery/temperature recorded",
+      "TargetPassed": false
+    },
+    "Builds": {
+      "Phone": {
+        "UTC": "2026-12-05T20:37:46.0340356-06:00",
+        "Mode": "FullAot",
+        "ABI": "android-arm64",
+        "RuntimeSourceSHA256": "bcddf1e9a46e136b13b56e0c4db3561bf7b96450d64df294923e63fde5012ed7",
+        "RuntimeSourceScope": "Engine, App, Presentation and all three UI hosts; cs/csproj/props excluding bin/obj",
+        "FixtureManifestSHA256": "ebc647aff32b8bc8d9213478fea8c295683192e2f99630c41ebe18325717c2df",
+        "ArtworkManifestSHA256": "8220f9a0d1443db0fd1a0a326750d85ef777fdeda169f1e2c8863a63bc8a5013",
+        "FontManifestSHA256": "9388deb4affc8c3513924cca63ce9ffb288eadc0ae4a6dd950b7c3209ce611bc",
+        "PublishTrimmed": true,
+        "TrimMode": "partial",
+        "RunAOTCompilation": true,
+        "AndroidEnableProfiledAot": false,
+        "AndroidEnableMarshalMethods": false,
+        "SHA256": "89e72433ab06d34ea273a490d27cb7ea96830def2081446811d5e54b44603175",
+        "Bytes": 32543427,
+        "APK": "artifacts/android-fullaot-android-arm64-early-load.apk"
+      },
+      "Emulator": {
+        "UTC": "2026-12-05T20:50:22.5392259-06:00",
+        "Mode": "FullAot",
+        "ABI": "android-x64",
+        "RuntimeSourceSHA256": "bcddf1e9a46e136b13b56e0c4db3561bf7b96450d64df294923e63fde5012ed7",
+        "RuntimeSourceScope": "Engine, App, Presentation and all three UI hosts; cs/csproj/props excluding bin/obj",
+        "FixtureManifestSHA256": "ebc647aff32b8bc8d9213478fea8c295683192e2f99630c41ebe18325717c2df",
+        "ArtworkManifestSHA256": "8220f9a0d1443db0fd1a0a326750d85ef777fdeda169f1e2c8863a63bc8a5013",
+        "FontManifestSHA256": "9388deb4affc8c3513924cca63ce9ffb288eadc0ae4a6dd950b7c3209ce611bc",
+        "PublishTrimmed": true,
+        "TrimMode": "partial",
+        "RunAOTCompilation": true,
+        "AndroidEnableProfiledAot": false,
+        "AndroidEnableMarshalMethods": false,
+        "SHA256": "152882ffc43fa9e26625e0c543ed8a3622d347862e763e2d276f305bffc1f80f",
+        "Bytes": 33907158,
+        "APK": "artifacts/android-fullaot-android-x64-early-load.apk"
+      }
+    },
+    "Decision": "Retain overlap: medians improve on both targets without changing content, replay/compatibility validation, previews or the live-input endpoint. Both still fail 4000 ms.",
+    "Scope": "Startup-only comparison plus complete headless suite and separately recorded native action/lifecycle probes. Prior drag and five-minute memory results remain attached to their original APKs; do not transfer those observations to these tagged builds.",
+    "Limitations": [
+      "Five launches per series in fixed early/control order; no randomized or statistical significance claim",
+      "Logical layout/admission endpoint includes automated Start and polling; not GPU presentation",
+      "No relaxed startup target; no new native pressure/gallery or Windows VM acceptance"
+    ],
+    "NativeEmulatorChecks": {
+      "APK": "152882ffc43fa9e26625e0c543ed8a3622d347862e763e2d276f305bffc1f80f",
+      "EnergyAttachment": "Grass Energy attached to Ditto; board and next-Energy preview observed",
+      "SameProcessHomeResume": true,
+      "ColdLoadHomeResume": "Backgrounded 600 ms after launch; no live admission before explicit Start; waited for preview-layout-ready and observed read-only Start screen, then explicit Start admitted live input",
+      "FaultMarkers": 0,
+      "Captures": [
+        "artifacts/emulator-early-functional-energy.png",
+        "artifacts/emulator-early-functional-resume.png",
+        "artifacts/emulator-early-cold-resume-ready-before-start.png",
+        "artifacts/emulator-early-cold-resume-ready-live.png"
+      ],
+      "CaptureNote": "An initial post-resume capture showed the transient Paused frame. It is retained; the follow-up probe waits for actual layout readiness before capture."
+    },
+    "Headless": "Complete exact-font, scene, playable, gestures, interactions, resources and text-cache suite passed on early-load source; expected fake-clock watchdog test only"
   },
   "EarlierStudies": {
     "ProfiledAotBuild": {
@@ -25581,7 +27556,8 @@
     "Driver SDK package was unavailable; official signed Google release installed successfully after an explicit elevated working directory fixed the INF path",
     "Phone disconnected during candidate installation; hung ADB command was stopped and the phone was reconnected. New ADB wrappers bound waits to 60 seconds",
     "Memory survival uses normal-art inspection/locale/scale/scroll churn. Deliberate denied-art workload is separately verified headlessly",
-    "Startup is a layout/admission marker, not a GPU-present timestamp, and includes explicit Start plus polling/settling latency"
+    "Startup is a layout/admission marker, not a GPU-present timestamp, and includes explicit Start plus polling/settling latency",
+    "The first early-loading phone attempt ran behind a locked screen and produced no live-input milestone. Its raw/partial evidence is retained and excluded; the harness now rejects locked screens before each sample"
   ],
   "HostedCI": {
     "Policy": "Exact-commit clean builds/checks required; see branch workflow runs for current status",
