@@ -22,6 +22,15 @@ public static class InteractionChecks
         var view = new BattlefieldView(scenes, liveFactory: _ => session);
         var host = new Window { Width = 360, Height = 640, Content = view }; host.Show(); Pump();
         Start();
+        // Compact startup leaves dock content unbuilt. Resizing must still make
+        // the real scenario controls usable, with current publication authority.
+        host.Width = 1200; Pump();
+        Button? scenarioButton = null;
+        Until(() => (scenarioButton = view.GetVisualDescendants().OfType<Button>()
+            .SingleOrDefault(b => b.Content is TextBlock text && text.Text == "Choice scenario"))?.Bounds.Width > 0);
+        Tap(scenarioButton!);
+        Until(() => Admitted() && view.Presentation?.Decision?.Choice != null);
+        host.Width = 360; Pump(); Start();
         var basic = view.Presentation!.Decision!.Actions.First(a => a.Role == ActionRole.Bench);
         string before = Snapshot();
 
@@ -159,7 +168,7 @@ public static class InteractionChecks
             MovementCancelsHold = true, HorizontalPanDoesNotDrag = true, HoverPreservesFocusAndTargets = true,
             EmptySlotNonColorCues = true, OutsideStageAndEscapeCancel = true, SecondPointerAndCancellationDoNotDrop = true,
             ExpandedEligibleTarget = true, AmbiguityNeedsExplicitChoice = true, BusyAndCatchupDiscard = true, ScopeReplacementRetiresCaptureAndControls = true,
-            PeekInspectionAndDraftRetention = true, RequiredChoiceEscape = true, TeardownZero = true,
+            PeekInspectionAndDraftRetention = true, RequiredChoiceEscape = true, ResponsiveScenarioControls = true, TeardownZero = true,
         }, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine("Hold/pan/hover, candidate cues, cancellation, expanded drop, busy/catch-up, peeking and old-scope control checks passed.");
 

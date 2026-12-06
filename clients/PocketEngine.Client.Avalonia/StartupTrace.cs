@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Buffers;
+using System.Text;
 using System.Text.Json;
 
 namespace PocketEngine.Client.Avalonia;
@@ -13,7 +15,24 @@ public static class StartupTrace
         _processOffset = millisecondsSinceProcessStart - Clock.Elapsed.TotalMilliseconds;
         Mark("host-entry");
     }
-    public static void Stage(string stage, double milliseconds) => Write(new { Stage = stage, Milliseconds = milliseconds });
-    public static void Mark(string milestone) => Write(new { Milestone = milestone, ProcessMilliseconds = Clock.Elapsed.TotalMilliseconds + _processOffset });
-    private static void Write<T>(T value) => Console.WriteLine("PocketEngine.Startup " + JsonSerializer.Serialize(value));
+    public static void Stage(string stage, double milliseconds) => Write(writer =>
+    {
+        writer.WriteString("Stage", stage); writer.WriteNumber("Milliseconds", milliseconds);
+    });
+    public static void Mark(string milestone) => Write(writer => writer.WriteString("Milestone", milestone));
+    public static void Layout(string phase, double measure, double arrange, int measures, int arranges) => Write(writer =>
+    {
+        writer.WriteString("Layout", phase); writer.WriteNumber("MeasureMilliseconds", measure); writer.WriteNumber("ArrangeMilliseconds", arrange);
+        writer.WriteNumber("MeasureCount", measures); writer.WriteNumber("ArrangeCount", arranges);
+    });
+    private static void Write(Action<Utf8JsonWriter> fields)
+    {
+        double elapsed = Clock.Elapsed.TotalMilliseconds + _processOffset;
+        // Startup diagnostics should not initialize reflection contracts for each
+        // anonymous event shape before the actual application has initialized.
+        var buffer = new ArrayBufferWriter<byte>(256);
+        using var writer = new Utf8JsonWriter(buffer);
+        writer.WriteStartObject(); fields(writer); writer.WriteNumber("ProcessMilliseconds", elapsed); writer.WriteEndObject(); writer.Flush();
+        Console.WriteLine("PocketEngine.Startup " + Encoding.UTF8.GetString(buffer.WrittenSpan));
+    }
 }

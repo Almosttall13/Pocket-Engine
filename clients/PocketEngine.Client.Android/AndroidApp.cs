@@ -16,6 +16,9 @@ public sealed class AndroidApp(IntPtr javaReference, JniHandleOwnership transfer
         double elapsed = OperatingSystem.IsAndroidVersionAtLeast(24)
             ? global::Android.OS.SystemClock.ElapsedRealtime() - global::Android.OS.Process.StartElapsedRealtime : 0;
         global::PocketEngine.Client.Avalonia.StartupTrace.Initialize(elapsed);
+        global::PocketEngine.Client.Avalonia.StartupTrace.Mark("catalog-reader-early-request");
+        _ = PocketEngine.App.PreparedMatchCatalog.PrepareReaderAsync();
         base.OnCreate();
+        global::PocketEngine.Client.Avalonia.StartupTrace.Mark("android-application-created");
     }
 }

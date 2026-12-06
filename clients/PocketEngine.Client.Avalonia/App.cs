@@ -10,6 +10,22 @@ namespace PocketEngine.Client.Avalonia;
 
 public sealed class App : Application
 {
+    private static readonly Lazy<Task> CatalogReader = new(PrepareCatalogReaderCoreAsync);
+    public static Task PrepareCatalogReaderAsync() => CatalogReader.Value;
+    private static async Task PrepareCatalogReaderCoreAsync()
+    {
+        StartupTrace.Mark("catalog-reader-requested");
+        try
+        {
+            await PocketEngine.App.PreparedMatchCatalog.PrepareReaderAsync().ConfigureAwait(false);
+            StartupTrace.Mark("catalog-reader-ready");
+        }
+        catch (Exception error)
+        {
+            // Load observes the same task and presents its normal failure UI.
+            Console.WriteLine("PocketEngine catalog reader preparation failed: " + error.GetType().Name);
+        }
+    }
     private static readonly ArtworkCache ProcessArtwork = OperatingSystem.IsAndroid()
         ? new(16 * 1024 * 1024, 4 * 1024 * 1024) : new(64 * 1024 * 1024, 16 * 1024 * 1024);
     private static ClientSession? ProcessSession;
@@ -38,14 +54,20 @@ public sealed class App : Application
     }
     public override void Initialize()
     {
+        StartupTrace.Mark("app-initialize-enter");
+        _ = PrepareCatalogReaderAsync();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         Styles.Add(new FluentTheme());
+        StartupTrace.Stage("framework.theme", clock.Elapsed.TotalMilliseconds);
         // Overlap packaged content preparation with platform/window setup.
         // BattlefieldView observes the shared task and presents any load failure.
         _ = SceneResources.LoadAsync();
+        StartupTrace.Mark("app-initialize-exit");
     }
 
     public override void OnFrameworkInitializationCompleted()
     {
+        StartupTrace.Mark("framework-initialization-enter");
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = CreateDesktopWindow();
@@ -54,6 +76,7 @@ public sealed class App : Application
         else if (ApplicationLifetime is IActivityApplicationLifetime android)
             android.MainViewFactory = CreateBattlefieldView;
         base.OnFrameworkInitializationCompleted();
+        StartupTrace.Mark("framework-initialization-exit");
     }
 
     public static Control CreateBattlefieldView() => new BattlefieldView(artwork: ProcessArtwork,

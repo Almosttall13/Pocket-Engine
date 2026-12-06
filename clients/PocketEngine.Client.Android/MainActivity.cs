@@ -8,6 +8,18 @@ namespace PocketEngine.Client.Android;
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode)]
 public sealed class MainActivity : AvaloniaMainActivity
 {
+    protected override void OnCreate(global::Android.OS.Bundle? savedInstanceState)
+    {
+        global::PocketEngine.Client.Avalonia.StartupTrace.Mark("android-activity-create-enter");
+        base.OnCreate(savedInstanceState);
+        global::PocketEngine.Client.Avalonia.StartupTrace.Mark("android-activity-create-exit");
+#if VERIFY_ACTIVITY_RECREATION
+        int count = Interlocked.Increment(ref _created);
+        global::Android.Util.Log.Info("PocketEngineHostCheck", $"Created activity {count}; saved state: {savedInstanceState != null}");
+        if (count == 1)
+            new global::Android.OS.Handler(global::Android.OS.Looper.MainLooper!).PostDelayed(Recreate, 2000);
+#endif
+    }
     protected override void OnPause()
     {
         global::Avalonia.Threading.Dispatcher.UIThread.Post(() => global::PocketEngine.Client.Avalonia.App.SetSurfaceActive(false));
@@ -34,15 +46,6 @@ public sealed class MainActivity : AvaloniaMainActivity
     }
 #if VERIFY_ACTIVITY_RECREATION
     private static int _created;
-    protected override void OnCreate(global::Android.OS.Bundle? savedInstanceState)
-    {
-        base.OnCreate(savedInstanceState);
-        int count = Interlocked.Increment(ref _created);
-        global::Android.Util.Log.Info("PocketEngineHostCheck", $"Created activity {count}; saved state: {savedInstanceState != null}");
-        if (count == 1)
-            new global::Android.OS.Handler(global::Android.OS.Looper.MainLooper!).PostDelayed(Recreate, 2000);
-    }
-
     protected override void OnDestroy()
     {
         global::Android.Util.Log.Info("PocketEngineHostCheck", "Destroyed activity");
