@@ -17,6 +17,7 @@ public sealed partial class BattlefieldView : UserControl
     private bool _attached;
     private Grid? _root, _overlay;
     private StackPanel? _leftDock, _rightDock;
+    private bool _docksPopulated;
     private Grid? _columns;
     private TopLevel? _topLevel;
     private Control? _returnFocus;
@@ -29,6 +30,9 @@ public sealed partial class BattlefieldView : UserControl
     private int _drawerMode;
     private bool _loggedReady;
     private SessionId? _boundSession;
+    private readonly double[] _startupMeasures = new double[3], _startupArranges = new double[3], _startupBuilds = new double[3];
+    private readonly int[] _startupMeasureCounts = new int[3], _startupArrangeCounts = new int[3];
+    private int StartupPhase => _model == null ? 0 : _session?.Started == true ? 2 : 1;
     public ArtworkCache Artwork { get; }
     public BattlefieldStage? Stage { get; private set; }
     public ScrollViewer? HandScroll { get; private set; }
@@ -38,6 +42,7 @@ public sealed partial class BattlefieldView : UserControl
     public BattlefieldView(PreparedScenes? scenes = null, bool spanish = false, double textScale = 1, ArtworkCache? artwork = null,
         Func<PreparedScenes, ClientSession>? liveFactory = null)
     {
+        StartupTrace.Mark("view-constructor-enter");
         Artwork = artwork ?? new(); _ownsArtwork = artwork == null;
         _liveFactory = liveFactory;
         _scenes = scenes; _spanish = spanish; _textScale = textScale;
@@ -47,10 +52,31 @@ public sealed partial class BattlefieldView : UserControl
         SizeChanged += (_, _) => UpdateDocking();
         LayoutUpdated += (_, _) => AcknowledgeLayout();
         InitializeGestures();
+        StartupTrace.Mark("view-constructor-exit");
+    }
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        if (_startupLiveLogged) return base.MeasureOverride(availableSize);
+        int phase = StartupPhase; long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        try { return base.MeasureOverride(availableSize); }
+        finally { _startupMeasures[phase] += System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds; _startupMeasureCounts[phase]++; }
+    }
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        if (_startupLiveLogged) return base.ArrangeOverride(finalSize);
+        int phase = StartupPhase; long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        try { return base.ArrangeOverride(finalSize); }
+        finally { _startupArranges[phase] += System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds; _startupArrangeCounts[phase]++; }
+    }
+    private void ReportStartupLayout(int phase, string name)
+    {
+        StartupTrace.Stage("scene." + name + ".build", _startupBuilds[phase]);
+        StartupTrace.Layout(name, _startupMeasures[phase], _startupArranges[phase], _startupMeasureCounts[phase], _startupArrangeCounts[phase]);
     }
     protected override async void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e); _attached = true;
+        StartupTrace.Mark("view-attached");
         _topLevel = TopLevel.GetTopLevel(this);
         if (_topLevel != null)
         {
@@ -61,6 +87,7 @@ public sealed partial class BattlefieldView : UserControl
         try
         {
             _scenes ??= await SceneResources.LoadAsync();
+            StartupTrace.Mark("view-content-observed");
             if (_attached && loadingGeneration == _generation)
             {
                 _session = _liveFactory?.Invoke(_scenes);
@@ -103,6 +130,7 @@ public sealed partial class BattlefieldView : UserControl
     private void Build()
     {
         if (_scenes == null) return;
+        long buildStart = _startupLiveLogged ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();
         var model = _session?.Started == true ? _session.Project(_spanish) : _spanish ? _scenes.Spanish : _scenes.English;
         if (model == null) return;
         var priorInspection = Inspection?.Card;
@@ -128,8 +156,9 @@ public sealed partial class BattlefieldView : UserControl
         Tool(_textScale > 1 ? "Aa+" : "Aa", 3, () => { _textScale = _textScale > 1 ? 1 : 1.5; Build(); });
         Tool("i", 4, () => OpenDrawer(false)); root.Children.Add(toolbar);
         var columns = _columns = new Grid { ColumnDefinitions = new ColumnDefinitions("0,*,0") };
-        _leftDock = PanelContent(true); columns.Children.Add(_leftDock);
-        _rightDock = PanelContent(false); Grid.SetColumn(_rightDock, 2); columns.Children.Add(_rightDock);
+        _docksPopulated = false;
+        _leftDock = new StackPanel(); columns.Children.Add(_leftDock);
+        _rightDock = new StackPanel(); Grid.SetColumn(_rightDock, 2); columns.Children.Add(_rightDock);
         var stamp = DisplayStamp.Of(model);
         Stage = new BattlefieldStage(model, _spanish, _textScale, Artwork, _scenes.Artwork, Authorized, CardTap,
             _session == null ? null : () => RunFlow(() => EndTurnAsync(stamp)),
@@ -174,11 +203,18 @@ public sealed partial class BattlefieldView : UserControl
         if (!_loggedReady) { _loggedReady = true; Console.WriteLine($"PocketEngine.Scene installed; resources/projection: {_scenes.ResourceAndProjectionMilliseconds} ms"); }
         if (_session?.Started == true && _boundSession != model.SessionId)
         { _boundSession = model.SessionId; Console.WriteLine($"PocketEngine.Session bound: {model.SessionId.Value}; revision: {model.Revision}"); }
+        if (buildStart != 0) _startupBuilds[StartupPhase] += System.Diagnostics.Stopwatch.GetElapsedTime(buildStart).TotalMilliseconds;
     }
     private void UpdateDocking()
     {
         if (_columns == null || _leftDock == null || _rightDock == null) return;
         bool wide = Bounds.Width >= 900;
+        if (wide && !_docksPopulated)
+        {
+            _docksPopulated = true;
+            _leftDock.Children.Add(PanelContent(true));
+            _rightDock.Children.Add(PanelContent(false));
+        }
         _columns.ColumnDefinitions[0].Width = new GridLength(wide ? 200 : 0);
         _columns.ColumnDefinitions[2].Width = new GridLength(wide ? 200 : 0);
         _leftDock.IsVisible = _rightDock.IsVisible = wide;

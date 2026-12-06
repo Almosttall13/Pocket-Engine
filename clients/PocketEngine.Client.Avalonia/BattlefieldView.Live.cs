@@ -46,7 +46,7 @@ public sealed partial class BattlefieldView
         if (_suspended || _renderPending || _model == null || Stage?.IsArrangeValid != true || _session == null) return;
         var stamp = DisplayStamp.Of(_model);
         if (!_startupPreviewLogged && !_session.Started)
-        { _startupPreviewLogged = true; StartupTrace.Mark("preview-layout-ready"); }
+        { _startupPreviewLogged = true; ReportStartupLayout(0, "loading"); ReportStartupLayout(1, "preview"); StartupTrace.Mark("preview-layout-ready"); }
         if (_root != null) BindCardGestures(_root);
         _session.Acknowledge(_surface, stamp);
         PositionParked();
@@ -60,7 +60,7 @@ public sealed partial class BattlefieldView
             tile.SetAvailability(offered, _session.TargetingCard == tile.Card.InstanceId, target);
         }
         if (!_startupLiveLogged && admitted && _model.Player.EnergyZone.Preview != null && _model.Opponent.EnergyZone.Preview != null)
-        { _startupLiveLogged = true; StartupTrace.Mark("live-input-ready"); }
+        { _startupLiveLogged = true; ReportStartupLayout(2, "live"); StartupTrace.Mark("live-input-ready"); }
         _watchdog ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => _session?.CheckWatchdog());
         if (!_watchdog.IsEnabled) _watchdog.Start();
     }
