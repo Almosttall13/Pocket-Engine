@@ -49,7 +49,7 @@ Settled: exact font roles/bundling permission, Android process-loss fixture rest
 
 ## Implementation and evidence still pending
 
-Cold startup remains above target: current five-run medians are 12,746 ms on the phone and 15,952 ms on the emulator, including explicit Start/settling/polling. Current phone/emulator drag intervals meet the target; both complete five-minute normal-art resource workloads with bounded artwork/text caches. Deliberate denied-art pressure and the 40-Board-plus-one-Full gallery retain separate headless coverage, with target-specific observations still required. The Windows reference VM, outstanding reference-specific workloads, exact-commit hosted CI and owner acceptance remain separate gates. See the roadmap and [A5 evidence](../../clients/a5-evidence.json) for scopes and retained failures.
+Cold startup remains above target. Newer early-loading builds measure 11,689 ms on the phone and 14,514 ms on the emulator, compared with same-sitting controls at 12,348/16,356 ms; both fail 4 seconds. The established baseline APKs pass drag intervals and five-minute normal-art resource workloads with bounded artwork/text caches. Those frame/memory observations do not transfer automatically to the newer startup builds. Deliberate denied-art pressure and the 40-Board-plus-one-Full gallery retain separate headless coverage, with target-specific observations still required. The Windows reference VM, outstanding reference-specific workloads, exact-commit hosted CI and owner acceptance remain separate gates. See the roadmap and [A5 evidence](../../clients/a5-evidence.json) for APK scopes and retained failures.
 
 ## Approved 2026-12-04 decisions
 

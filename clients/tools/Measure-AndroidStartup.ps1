@@ -21,6 +21,12 @@ $device=$devices[0]
 function Adb([string[]]$Arguments){
     return @(Invoke-ClientAdb -AdbPath $adb -Device $device -Arguments $Arguments)
 }
+function RequireUnlocked(){
+    $policy=(Adb @('shell','dumpsys','window','policy')) -join "`n"
+    if($policy -match '(?m)^\s*(?:showing|mIsShowing|mShowingLockscreen)=true\b'){
+        throw 'Unlock the device before measuring startup; a locked screen is not a usable-board timing sample.'
+    }
+}
 function Property([string]$Name){return ((Adb @('shell','getprop',$Name)) -join '').Trim()}
 $activity=((Adb @('shell','cmd','package','resolve-activity','--brief',$package)) | Select-Object -Last 1).Trim()
 if($activity -notmatch '^org\.pocketengine\.client/[A-Za-z0-9_.]+$'){throw 'Unexpected activity.'}
@@ -38,6 +44,7 @@ $environment=[ordered]@{
 $artifactRoot=Join-Path $clientRoot 'artifacts'; [IO.Directory]::CreateDirectory($artifactRoot) | Out-Null
 $runs=[Collections.Generic.List[object]]::new()
 for($sample=1;$sample -le $Samples;$sample++){
+    RequireUnlocked
     Adb @('shell','am','force-stop',$package) | Out-Null
     $hostClock=[Diagnostics.Stopwatch]::StartNew()
     Adb @('shell','am','start','-n',$activity) | Out-Null

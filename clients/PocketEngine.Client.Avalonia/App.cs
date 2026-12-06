@@ -36,7 +36,13 @@ public sealed class App : Application
         ResourceTimer ??= new DispatcherTimer(TimeSpan.FromSeconds(10), DispatcherPriority.Background, (_, _) => ReportResources());
         ResourceTimer.Start(); ReportResources();
     }
-    public override void Initialize() => Styles.Add(new FluentTheme());
+    public override void Initialize()
+    {
+        Styles.Add(new FluentTheme());
+        // Overlap packaged content preparation with platform/window setup.
+        // BattlefieldView observes the shared task and presents any load failure.
+        _ = SceneResources.LoadAsync();
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {
