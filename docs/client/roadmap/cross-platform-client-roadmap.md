@@ -142,6 +142,10 @@ The phone also completes 304.9 seconds/73 cycles in the same process, with 23 ad
 
 The native drag workload exposed a missing parked Mini after release. The new regression fails before the repair and passes afterwards; release now rebuilds the parked presentation. Repeated unchanged availability/target cues no longer allocate brushes during layout updates. A generated JSON-reader experiment failed semantic compatibility checks and was removed; established readers and recording identities remain intact. Both FullAot ABIs build without warnings/errors; the complete headless suite and 61 focused portable checks pass. Baseline remains the default build mode.
 
+Clean [client CI](https://github.com/Almosttall13/Pocket-Engine/actions/runs/47596495211) and [general Windows/Ubuntu CI](https://github.com/Almosttall13/Pocket-Engine/actions/runs/47596495274) pass at `116f068`. The retained Windows loader accepts safe set-folder artwork while rejecting path escapes. The portable shutdown check now awaits both shared failures without requiring dispatcher-wrapper completion order; joined cleanup and closed-session checks remain. Later revisions require their own CI results.
+
+The host-only startup diagnostic separates card loading, first/cached content identity, recording parsing and replay/final-state verification, with a warmed production restore and required previews. Its 868-card catalog and first identity measurement help attribute work; host timings and allocation deltas do not pass Android or Windows reference targets. CI retains the diagnostic report.
+
 The Windows 10 reference VM is unavailable; the owner expects it later. A self-contained x64 reference ZIP with payload hashes is prepared. The current 24 GB Windows host is diagnostic only. Exact-commit hosted CI and owner acceptance remain explicit gates. Continue startup profiling, outstanding reference-specific workloads and the VM matrix; do not lower targets or retire WinForms by inference. Preserve A4's source/APK-bound checkpoint as historical evidence; later A5 binary identities are separate.
 
 ## Dependency and verification policy
