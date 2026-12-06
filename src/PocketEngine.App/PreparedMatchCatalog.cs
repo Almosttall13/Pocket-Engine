@@ -53,7 +53,7 @@ public sealed class PreparedMatchCatalog
         Action<string, double>? timing = null)
     {
         var clock = Stopwatch.StartNew();
-        await using var session = LocalGameSession.Restore(_rules, _cards, _matches[scenario]);
+        await using var session = LocalGameSession.Restore(_rules, _cards, _matches[scenario], out _, timing);
         timing?.Invoke("preview.restore", clock.Elapsed.TotalMilliseconds); clock.Restart();
         var progress = await session.AdvanceResultAsync().ConfigureAwait(false);
         if (!progress.Outcome.Succeeded || progress.Value?.WaitingPlayerId is not { } viewer) throw new InvalidDataException("Prepared match has no human decision.");

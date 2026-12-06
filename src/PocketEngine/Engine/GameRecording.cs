@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Diagnostics;
 using PocketEngine.Actions;
 using PocketEngine.Events;
 using PocketEngine.Model;
@@ -103,21 +104,34 @@ public sealed class ReplaySession
     }
 
     /// <summary>Plays what is left, then checks the game ended as recorded. Returns the engine.</summary>
-    public RulesEngine Finish()
+    public RulesEngine Finish() => Finish(null);
+
+    /// <summary>Finishes the same verified replay, reporting durations only when requested.</summary>
+    public RulesEngine Finish(Action<string, double>? timing)
     {
+        var clock = timing == null ? null : Stopwatch.StartNew();
         while (!AtEnd) Next();
-        VerifyOutcome();
+        timing?.Invoke("replay.actions", clock!.Elapsed.TotalMilliseconds);
+        VerifyOutcome(timing);
         return Engine;
     }
 
     /// <summary>At the end of the recording: the game's status, winner and final state are the recorded ones. Throws <see cref="ReplayDivergedException"/> otherwise.</summary>
-    public void VerifyOutcome()
+    public void VerifyOutcome() => VerifyOutcome(null);
+
+    private void VerifyOutcome(Action<string, double>? timing)
     {
+        var clock = timing == null ? null : Stopwatch.StartNew();
         if (!AtEnd) throw new InvalidOperationException("The replay has not reached its end");
         var view = Engine.ViewFor(null); var want = Recording.Outcome;
         if (view.Status != want.Status || view.WinnerId != want.WinnerId || view.WinReason != want.WinReason || view.TurnNumber != want.TurnNumber)
             throw new ReplayDivergedException(Count, $"the replay ended as {view.Status} (winner {view.WinnerId ?? "none"}, {view.WinReason?.ToString() ?? "no reason"}, turn {view.TurnNumber}) but was recorded as {want.Status} (winner {want.WinnerId ?? "none"}, {want.WinReason?.ToString() ?? "no reason"}, turn {want.TurnNumber})");
-        if (RecordedOutcome.Hash(Engine.Save()) != want.FinalStateSha256)
+        timing?.Invoke("verification.status", clock!.Elapsed.TotalMilliseconds); clock?.Restart();
+        string save = Engine.Save();
+        timing?.Invoke("verification.save", clock!.Elapsed.TotalMilliseconds); clock?.Restart();
+        string hash = RecordedOutcome.Hash(save);
+        timing?.Invoke("verification.sha256", clock!.Elapsed.TotalMilliseconds);
+        if (hash != want.FinalStateSha256)
             throw new ReplayDivergedException(Count, "the replay reached the recorded status, but its final state is not the recorded one (a different draw, damage or card somewhere along the way)");
     }
 }
@@ -131,11 +145,19 @@ public static class GameReplay
     /// (default: the engine's own, <see cref="Rng"/>); its position is set from the recording. Events go to `events` (default: a new bus).
     /// </summary>
     public static ReplaySession Begin(RecordedGame recording, Ruleset ruleset, CardDatabase cards, IRandomProvider? rng = null, EventBus? events = null, bool verifyInvariants = false, bool recordActions = false)
+        => Begin(recording, ruleset, cards, rng, events, verifyInvariants, recordActions, null);
+
+    /// <summary>Begins the same compatibility-checked replay with optional duration-only diagnostics.</summary>
+    public static ReplaySession Begin(RecordedGame recording, Ruleset ruleset, CardDatabase cards, IRandomProvider? rng,
+        EventBus? events, bool verifyInvariants, bool recordActions, Action<string, double>? timing)
     {
         rng ??= new Rng();
-        var differences = recording.Compatibility.Differences(SaveCompatibility.Of(ruleset, cards, rng));
+        var current = SaveCompatibility.Of(ruleset, cards, rng, timing);
+        var clock = timing == null ? null : Stopwatch.StartNew();
+        var differences = recording.Compatibility.Differences(current);
         if (recording.SaveVersion != SaveGame.CurrentVersion) differences.Add($"save format: recorded with version {recording.SaveVersion}, this engine writes version {SaveGame.CurrentVersion}");
         if (differences.Count > 0) throw new SaveIncompatibleException(differences);
+        timing?.Invoke("compatibility.compare", clock!.Elapsed.TotalMilliseconds); clock?.Restart();
 
         var engine = new RulesEngine(ruleset, cards, events ?? new EventBus(), rng)
         {
@@ -151,6 +173,7 @@ public static class GameReplay
             catch (RuleViolation ex) { throw new InvalidDataException("The recorded opening setup is invalid. " + ex.Message, ex); }
             catch (OverflowException ex) { throw new InvalidDataException("The recorded opening setup has a deck count that is too large.", ex); }
         }
+        timing?.Invoke("replay.initialize", clock!.Elapsed.TotalMilliseconds);
         return new ReplaySession(engine, recording);
     }
 

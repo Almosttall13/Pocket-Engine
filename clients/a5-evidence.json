@@ -1,9 +1,9 @@
 {
-  "Date": "2026-12-05",
-  "UTC": "2026-12-06T03:03:30.5472690+00:00",
+  "Date": "2026-12-06",
+  "UTC": "2026-12-06T13:47:39.1115040+00:00",
   "Phase": "A5",
   "Status": "Started",
-  "WorkState": "Earlier content loading improves paired startup trials; unchanged target and remaining acceptance gates stay open",
+  "WorkState": "Startup experiments are recorded separately from established native measurements; unchanged target and remaining acceptance gates stay open",
   "Base": "8dc56f5",
   "Branch": "codex/avalonia-first-playable",
   "Phases": {
@@ -46,7 +46,7 @@
       "Bytes": 33574534,
       "APK": "artifacts/android-fullaot-android-x64.apk"
     },
-    "Role": "Established measurement baseline. The newer startup-overlap builds below do not inherit its native frame/memory observations.",
+    "Role": "Established measurement baseline. The newer startup-overlap and serialization builds below do not inherit its native frame/memory observations.",
     "SourceScope": "Runtime sources were frozen across the two current builds; source-guard metadata was added to the build tool before the phone build",
     "BuildPolicy": "FullAot is an explicit candidate mode. Baseline remains the default. Portable Engine/App/Presentation stay net8 and UI-free"
   },
@@ -15122,6 +15122,7 @@
     "ReferenceAcceptance": "Pending"
   },
   "LocalChecks": {
+    "Scope": "Historical build/selected-check summaries retained; headless resource/text-cache artifacts can be refreshed independently and imply no native APK acceptance. Later experiment checks are scoped within their own records",
     "DesktopRelease": "Passed, zero warnings/errors",
     "AndroidFullAotArm64": "Passed, zero warnings/errors",
     "AndroidFullAotX64": "Passed, zero warnings/errors",
@@ -15186,8 +15187,8 @@
             "RetiringBytes": 0,
             "Running": 0,
             "PeakQueued": 32,
-            "Evictions": 192,
-            "Cancellations": 3920,
+            "Evictions": 190,
+            "Cancellations": 1816,
             "WorkerFailures": 0,
             "NegativeEntries": 0
           },
@@ -15201,15 +15202,15 @@
             "PeakBytes": 0,
             "Entries": 0,
             "LiveLeases": 0,
-            "Denials": 63,
+            "Denials": 58,
             "Queued": 0,
             "CacheBytes": 0,
             "LeasedBytes": 0,
             "RetiringBytes": 0,
             "Running": 0,
-            "PeakQueued": 2,
+            "PeakQueued": 9,
             "Evictions": 0,
-            "Cancellations": 0,
+            "Cancellations": 4,
             "WorkerFailures": 0,
             "NegativeEntries": 0
           },
@@ -17285,6 +17286,4452 @@
       "CaptureNote": "An initial post-resume capture showed the transient Paused frame. It is retained; the follow-up probe waits for actual layout readiness before capture."
     },
     "Headless": "Complete exact-font, scene, playable, gestures, interactions, resources and text-cache suite passed on early-load source; expected fake-clock watchdog test only"
+  },
+  "StartupSerialization": {
+    "UTC": "2026-12-06T07:43:06.3871304-06:00",
+    "BaselineRevision": "f980cdcc9ef6ced2ec6792919fcf9097e7ea28aa",
+    "Status": "Retained after corrected two-target comparison, full portable/headless suites and native action/lifecycle probes",
+    "DiagnosticBaseline": "artifacts/android-startup-phone-startup-breakdown.json",
+    "Attribution": {
+      "CardJsonMedianMs": 2620.7989,
+      "RecordingJsonMedianMs": 467.22,
+      "CardIdentityMedianMs": 684.1747,
+      "ReplayActionsMedianMs": 200.9055,
+      "SaveSerializationMedianMs": 1041.2569,
+      "VerificationSha256MedianMs": 0.5526
+    },
+    "Change": "Writer-only generated metadata; existing reader/options/defaults retained, private CardInstance JSON constructor retained via nested partial context",
+    "Guard": "Byte-identical reflection/generation output across continued real games, pending choices, Unicode and extension data; compatibility and tampered-state refusal checks pass",
+    "Scope": "Startup-only comparison of corrected writer metadata and same-source reflection controls. Readers, catalog, compatibility checks, replay, final-state hashes, explicit Start and the live-input endpoint remain unchanged. Earlier frame/memory observations stay pinned to their original APKs.",
+    "CompatibilityFindings": [
+      "Generated metadata initially rejected private CardInstance constructor; nesting preserves its private visibility",
+      "Writer-only EffectCondition default creation prevents init-only extension-data constructor binding; readers unchanged",
+      "LocalizedText converter requires explicit IReadOnlyDictionary<string,string> writer contract; regression reproduced missing-contract failure and contract is now registered",
+      "SelectedTargets converter requires an explicit IReadOnlyList<Candidate> contract; continuation regression covers it"
+    ],
+    "PhonePrototype": {
+      "Candidate": {
+        "Date": "2026-12-05",
+        "Tag": "phone-save-writer",
+        "Environment": {
+          "Model": "moto g power (2022)",
+          "OS": "12",
+          "Build": "S3RQS32.20-42-10-9-12",
+          "ABI": "arm64-v8a",
+          "Display": "Physical size: 720x1600",
+          "Density": "Physical density: 280",
+          "OSFontScale": "1.15",
+          "AirplaneMode": "0",
+          "Battery": [
+            "AC powered: false",
+            "USB powered: true",
+            "Wireless powered: false",
+            "status: 2",
+            "level: 60",
+            "temperature: 249"
+          ]
+        },
+        "APK": {
+          "SHA256": "6a2032eec05ca9b758cc5b87defa91201a3520af46aae6a4ec5257cc5a678b6a",
+          "Bytes": 32752323,
+          "InstalledByHarness": true,
+          "Configuration": "FullAot early-load plus writer-only generated save metadata; detailed profiling enabled"
+        },
+        "Endpoint": "Android process-start monotonic clock to authorized live publication laid out and input admitted; includes automated explicit Start. Physical presentation/readability and normal-art completion verified separately.",
+        "Conditions": "Force-stopped new process each run; app/OS filesystem caches retained, no reboot/data clear; English 1x; 700 ms native-input settling delay included; USB charging/network state recorded; no device settings changed",
+        "TargetMs": 4000,
+        "Samples": [
+          {
+            "Sample": 1,
+            "ProcessToLiveInputMs": 11356.7539,
+            "ProcessToPreviewLayoutMs": 9785.6413,
+            "StartToLiveInputMs": 370.5605999999989,
+            "HostObservedMs": 11841.857,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 518.8952
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 233.7843
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2647.3392000000017
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 383.7404999999996
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3148.5597
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 246.796
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 281.3901
+              },
+              {
+                "Stage": "restore.recording-json",
+                "Milliseconds": 464.4056
+              },
+              {
+                "Stage": "restore.seats",
+                "Milliseconds": 2.9796
+              },
+              {
+                "Stage": "compatibility.rules-identity",
+                "Milliseconds": 66.0329
+              },
+              {
+                "Stage": "compatibility.cards-identity",
+                "Milliseconds": 713.8024
+              },
+              {
+                "Stage": "compatibility.compare",
+                "Milliseconds": 0.0845
+              },
+              {
+                "Stage": "replay.initialize",
+                "Milliseconds": 157.9605
+              },
+              {
+                "Stage": "replay.actions",
+                "Milliseconds": 199.6325
+              },
+              {
+                "Stage": "verification.status",
+                "Milliseconds": 0.4495
+              },
+              {
+                "Stage": "verification.save",
+                "Milliseconds": 572.8636
+              },
+              {
+                "Stage": "verification.sha256",
+                "Milliseconds": 0.7111
+              },
+              {
+                "Stage": "restore.session",
+                "Milliseconds": 44.3058
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2234.8406
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 88.7409
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 14.3597
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 210.8018
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 37.9676
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 6565.6166
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 9785.6413
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 10986.1933
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 191.92
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 11356.7539
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-save-writer-1.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 60",
+              "temperature: 249"
+            ]
+          },
+          {
+            "Sample": 2,
+            "ProcessToLiveInputMs": 11046.1652,
+            "ProcessToPreviewLayoutMs": 9549.8917,
+            "StartToLiveInputMs": 369.11079999999856,
+            "HostObservedMs": 11358.2302,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 418.4292
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 228.2163
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2675.7299000000016
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 356.55400000000014
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3145.5015
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 246.2056
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 287.1587
+              },
+              {
+                "Stage": "restore.recording-json",
+                "Milliseconds": 473.7781
+              },
+              {
+                "Stage": "restore.seats",
+                "Milliseconds": 3.0068
+              },
+              {
+                "Stage": "compatibility.rules-identity",
+                "Milliseconds": 64.6068
+              },
+              {
+                "Stage": "compatibility.cards-identity",
+                "Milliseconds": 712.0537
+              },
+              {
+                "Stage": "compatibility.compare",
+                "Milliseconds": 0.0852
+              },
+              {
+                "Stage": "replay.initialize",
+                "Milliseconds": 162.4643
+              },
+              {
+                "Stage": "replay.actions",
+                "Milliseconds": 205.0258
+              },
+              {
+                "Stage": "verification.status",
+                "Milliseconds": 0.5006
+              },
+              {
+                "Stage": "verification.save",
+                "Milliseconds": 533.127
+              },
+              {
+                "Stage": "verification.sha256",
+                "Milliseconds": 0.474
+              },
+              {
+                "Stage": "restore.session",
+                "Milliseconds": 37.8246
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2204.8971
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 118.4221
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 15.0419
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 214.2563
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 38.0624
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 6560.9382
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 9549.8917
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 10677.0544
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 225.8534
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 11046.1652
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-save-writer-2.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 60",
+              "temperature: 254"
+            ]
+          },
+          {
+            "Sample": 3,
+            "ProcessToLiveInputMs": 11146.4381,
+            "ProcessToPreviewLayoutMs": 9561.6606,
+            "StartToLiveInputMs": 367.91959999999926,
+            "HostObservedMs": 11422.5508,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 434.62859999999995
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 238.5206
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2673.033399999996
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 358.4551
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3143.8373
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 248.3091
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 292.7239
+              },
+              {
+                "Stage": "restore.recording-json",
+                "Milliseconds": 478.0452
+              },
+              {
+                "Stage": "restore.seats",
+                "Milliseconds": 3.1135
+              },
+              {
+                "Stage": "compatibility.rules-identity",
+                "Milliseconds": 64.964
+              },
+              {
+                "Stage": "compatibility.cards-identity",
+                "Milliseconds": 729.3083
+              },
+              {
+                "Stage": "compatibility.compare",
+                "Milliseconds": 0.0813
+              },
+              {
+                "Stage": "replay.initialize",
+                "Milliseconds": 159.1578
+              },
+              {
+                "Stage": "replay.actions",
+                "Milliseconds": 199.8396
+              },
+              {
+                "Stage": "verification.status",
+                "Milliseconds": 0.4615
+              },
+              {
+                "Stage": "verification.save",
+                "Milliseconds": 530.707
+              },
+              {
+                "Stage": "verification.sha256",
+                "Milliseconds": 0.479
+              },
+              {
+                "Stage": "restore.session",
+                "Milliseconds": 42.6691
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2218.871
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 60.5351
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 15.5073
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 204.7775
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 38.5846
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 6533.7836
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 9561.6606
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 10778.5185
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 225.6859
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 11146.4381
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-save-writer-3.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 60",
+              "temperature: 254"
+            ]
+          },
+          {
+            "Sample": 4,
+            "ProcessToLiveInputMs": 11464.6586,
+            "ProcessToPreviewLayoutMs": 9735.4115,
+            "StartToLiveInputMs": 371.9532999999992,
+            "HostObservedMs": 11748.6053,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 443.03150000000005
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 229.8893
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2801.4352000000044
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 373.97220000000004
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3294.4295
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 243.4996
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 292.9147
+              },
+              {
+                "Stage": "restore.recording-json",
+                "Milliseconds": 474.9277
+              },
+              {
+                "Stage": "restore.seats",
+                "Milliseconds": 4.0468
+              },
+              {
+                "Stage": "compatibility.rules-identity",
+                "Milliseconds": 71.1978
+              },
+              {
+                "Stage": "compatibility.cards-identity",
+                "Milliseconds": 711.527
+              },
+              {
+                "Stage": "compatibility.compare",
+                "Milliseconds": 0.0898
+              },
+              {
+                "Stage": "replay.initialize",
+                "Milliseconds": 167.5828
+              },
+              {
+                "Stage": "replay.actions",
+                "Milliseconds": 198.2033
+              },
+              {
+                "Stage": "verification.status",
+                "Milliseconds": 0.6101
+              },
+              {
+                "Stage": "verification.save",
+                "Milliseconds": 536.1614
+              },
+              {
+                "Stage": "verification.sha256",
+                "Milliseconds": 0.463
+              },
+              {
+                "Stage": "restore.session",
+                "Milliseconds": 37.1526
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2212.5883
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 97.2916
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 14.0368
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 214.2058
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 42.8374
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 6708.6132
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 9735.4115
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 11092.705300000001
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 226.8658
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 11464.6586
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-save-writer-4.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 60",
+              "temperature: 254"
+            ]
+          },
+          {
+            "Sample": 5,
+            "ProcessToLiveInputMs": 11198.9145,
+            "ProcessToPreviewLayoutMs": 9697.3892,
+            "StartToLiveInputMs": 367.39969999999994,
+            "HostObservedMs": 11490.2111,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 446.4231
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 233.3932
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2798.021199999997
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 349.6275000000004
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3258.9179
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 243.1165
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 291.5243
+              },
+              {
+                "Stage": "restore.recording-json",
+                "Milliseconds": 469.4178
+              },
+              {
+                "Stage": "restore.seats",
+                "Milliseconds": 3.1717
+              },
+              {
+                "Stage": "compatibility.rules-identity",
+                "Milliseconds": 66.0386
+              },
+              {
+                "Stage": "compatibility.cards-identity",
+                "Milliseconds": 707.0073
+              },
+              {
+                "Stage": "compatibility.compare",
+                "Milliseconds": 0.0932
+              },
+              {
+                "Stage": "replay.initialize",
+                "Milliseconds": 170.8674
+              },
+              {
+                "Stage": "replay.actions",
+                "Milliseconds": 199.06
+              },
+              {
+                "Stage": "verification.status",
+                "Milliseconds": 0.6985
+              },
+              {
+                "Stage": "verification.save",
+                "Milliseconds": 527.1533
+              },
+              {
+                "Stage": "verification.sha256",
+                "Milliseconds": 0.4741
+              },
+              {
+                "Stage": "restore.session",
+                "Milliseconds": 41.1123
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2194.9307
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 87.1116
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 14.2076
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 212.2068
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 37.9166
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 6635.8067
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 9697.3892
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 10831.5148
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 222.2545
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 11198.9145
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-save-writer-5.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 60",
+              "temperature: 254"
+            ]
+          }
+        ],
+        "MedianMs": 11198.9145,
+        "MeetsTimingTarget": false,
+        "Limitations": [
+          "Layout/admission milestone is not a GPU-present timestamp",
+          "Start injection includes ADB polling latency",
+          "No reference drag/memory/emulator or owner acceptance implied"
+        ]
+      },
+      "Control": {
+        "Date": "2026-12-05",
+        "Tag": "phone-save-writer-control",
+        "Environment": {
+          "Model": "moto g power (2022)",
+          "OS": "12",
+          "Build": "S3RQS32.20-42-10-9-12",
+          "ABI": "arm64-v8a",
+          "Display": "Physical size: 720x1600",
+          "Density": "Physical density: 280",
+          "OSFontScale": "1.15",
+          "AirplaneMode": "0",
+          "Battery": [
+            "AC powered: false",
+            "USB powered: true",
+            "Wireless powered: false",
+            "status: 2",
+            "level: 60",
+            "temperature: 254"
+          ]
+        },
+        "APK": {
+          "SHA256": "d87dc45207bd8b515451fdee4f8b0cbb25ba600d4c7462661d7b5a619e07e6fc",
+          "Bytes": 32218995,
+          "InstalledByHarness": true,
+          "Configuration": "FullAot early-load instrumented reflection save writer; unchanged control after generated-writer trial"
+        },
+        "Endpoint": "Android process-start monotonic clock to authorized live publication laid out and input admitted; includes automated explicit Start. Physical presentation/readability and normal-art completion verified separately.",
+        "Conditions": "Force-stopped new process each run; app/OS filesystem caches retained, no reboot/data clear; English 1x; 700 ms native-input settling delay included; USB charging/network state recorded; no device settings changed",
+        "TargetMs": 4000,
+        "Samples": [
+          {
+            "Sample": 1,
+            "ProcessToLiveInputMs": 11910.6785,
+            "ProcessToPreviewLayoutMs": 10353.1315,
+            "StartToLiveInputMs": 431.08980000000156,
+            "HostObservedMs": 12144.0507,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 461.6976
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 238.8437
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2711.759599999999
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 374.19789999999915
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3210.6696
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 248.1685
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 287.6636
+              },
+              {
+                "Stage": "restore.recording-json",
+                "Milliseconds": 464.8708
+              },
+              {
+                "Stage": "restore.seats",
+                "Milliseconds": 3.2076
+              },
+              {
+                "Stage": "compatibility.rules-identity",
+                "Milliseconds": 66.8236
+              },
+              {
+                "Stage": "compatibility.cards-identity",
+                "Milliseconds": 672.0862
+              },
+              {
+                "Stage": "compatibility.compare",
+                "Milliseconds": 0.08
+              },
+              {
+                "Stage": "replay.initialize",
+                "Milliseconds": 160.3866
+              },
+              {
+                "Stage": "replay.actions",
+                "Milliseconds": 199.4093
+              },
+              {
+                "Stage": "verification.status",
+                "Milliseconds": 0.5446
+              },
+              {
+                "Stage": "verification.save",
+                "Milliseconds": 1113.6703
+              },
+              {
+                "Stage": "verification.sha256",
+                "Milliseconds": 0.5363
+              },
+              {
+                "Stage": "restore.session",
+                "Milliseconds": 45.254
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2737.6615
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 107.9581
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 15.135
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 250.911
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 39.9056
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 7207.6291
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 10353.1315
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 11479.588699999998
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 203.2513
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 11910.6785
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-save-writer-control-1.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 60",
+              "temperature: 257"
+            ]
+          },
+          {
+            "Sample": 2,
+            "ProcessToLiveInputMs": 12717.428600000001,
+            "ProcessToPreviewLayoutMs": 11152.5221,
+            "StartToLiveInputMs": 478.1207000000013,
+            "HostObservedMs": 13203.626,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 491.36429999999996
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 229.8873
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 3166.7391000000084
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 369.3464999999997
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3651.0243
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 252.6261
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 281.8587
+              },
+              {
+                "Stage": "restore.recording-json",
+                "Milliseconds": 462.9969
+              },
+              {
+                "Stage": "restore.seats",
+                "Milliseconds": 2.9236
+              },
+              {
+                "Stage": "compatibility.rules-identity",
+                "Milliseconds": 63.201
+              },
+              {
+                "Stage": "compatibility.cards-identity",
+                "Milliseconds": 889.1157
+              },
+              {
+                "Stage": "compatibility.compare",
+                "Milliseconds": 0.0846
+              },
+              {
+                "Stage": "replay.initialize",
+                "Milliseconds": 171.0516
+              },
+              {
+                "Stage": "replay.actions",
+                "Milliseconds": 235.3273
+              },
+              {
+                "Stage": "verification.status",
+                "Milliseconds": 0.7065
+              },
+              {
+                "Stage": "verification.save",
+                "Milliseconds": 1168.2414
+              },
+              {
+                "Stage": "verification.sha256",
+                "Milliseconds": 0.5316
+              },
+              {
+                "Stage": "restore.session",
+                "Milliseconds": 42.8643
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 3046.2326
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 69.3159
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 17.6613
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 286.5329
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 40.3849
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 7939.355
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 11152.5221
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 12239.3079
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 272.4834
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 12717.428600000001
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-save-writer-control-2.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 60",
+              "temperature: 257"
+            ]
+          },
+          {
+            "Sample": 3,
+            "ProcessToLiveInputMs": 12080.0286,
+            "ProcessToPreviewLayoutMs": 10306.0787,
+            "StartToLiveInputMs": 386.197900000001,
+            "HostObservedMs": 12454.0993,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 494.804
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 230.684
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2663.0971999999992
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 393.82250000000016
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3171.8683
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 241.043
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 281.8851
+              },
+              {
+                "Stage": "restore.recording-json",
+                "Milliseconds": 463.0929
+              },
+              {
+                "Stage": "restore.seats",
+                "Milliseconds": 3.06
+              },
+              {
+                "Stage": "compatibility.rules-identity",
+                "Milliseconds": 67.6631
+              },
+              {
+                "Stage": "compatibility.cards-identity",
+                "Milliseconds": 726.1694
+              },
+              {
+                "Stage": "compatibility.compare",
+                "Milliseconds": 0.084
+              },
+              {
+                "Stage": "replay.initialize",
+                "Milliseconds": 164.4999
+              },
+              {
+                "Stage": "replay.actions",
+                "Milliseconds": 191.2633
+              },
+              {
+                "Stage": "verification.status",
+                "Milliseconds": 0.4385
+              },
+              {
+                "Stage": "verification.save",
+                "Milliseconds": 1105.123
+              },
+              {
+                "Stage": "verification.sha256",
+                "Milliseconds": 0.5274
+              },
+              {
+                "Stage": "restore.session",
+                "Milliseconds": 53.7108
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2839.2615
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 74.425
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 13.1485
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 249.4766
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 36.9064
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 7203.9455
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 10306.0787
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 11693.830699999999
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 207.6458
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 12080.0286
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-save-writer-control-3.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 60",
+              "temperature: 257"
+            ]
+          },
+          {
+            "Sample": 4,
+            "ProcessToLiveInputMs": 12374.884600000001,
+            "ProcessToPreviewLayoutMs": 10679.1136,
+            "StartToLiveInputMs": 391.1710000000021,
+            "HostObservedMs": 12669.6615,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 1038.5053
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 228.4292
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2665.921400000001
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 373.1084000000005
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3152.0516
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 241.3452
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 287.272
+              },
+              {
+                "Stage": "restore.recording-json",
+                "Milliseconds": 459.4443
+              },
+              {
+                "Stage": "restore.seats",
+                "Milliseconds": 3.1974
+              },
+              {
+                "Stage": "compatibility.rules-identity",
+                "Milliseconds": 63.0535
+              },
+              {
+                "Stage": "compatibility.cards-identity",
+                "Milliseconds": 712.7649
+              },
+              {
+                "Stage": "compatibility.compare",
+                "Milliseconds": 0.0824
+              },
+              {
+                "Stage": "replay.initialize",
+                "Milliseconds": 166.1427
+              },
+              {
+                "Stage": "replay.actions",
+                "Milliseconds": 203.8462
+              },
+              {
+                "Stage": "verification.status",
+                "Milliseconds": 0.464
+              },
+              {
+                "Stage": "verification.save",
+                "Milliseconds": 1069.3102
+              },
+              {
+                "Stage": "verification.sha256",
+                "Milliseconds": 0.5302
+              },
+              {
+                "Stage": "restore.session",
+                "Milliseconds": 39.1886
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2727.112
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 102.6467
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 14.3363
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 267.8021
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 37.5388
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 7121.5298
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 10679.1136
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 11983.7136
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 206.499
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 12374.884600000001
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-save-writer-control-4.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 60",
+              "temperature: 257"
+            ]
+          },
+          {
+            "Sample": 5,
+            "ProcessToLiveInputMs": 11897.0394,
+            "ProcessToPreviewLayoutMs": 10329.5394,
+            "StartToLiveInputMs": 393.27360000000044,
+            "HostObservedMs": 12178.1879,
+            "Events": [
+              {
+                "Milestone": "host-entry",
+                "ProcessMilliseconds": 452.535
+              },
+              {
+                "Stage": "resources.read",
+                "Milliseconds": 236.9911
+              },
+              {
+                "Stage": "content.cards-json",
+                "Milliseconds": 2647.404800000007
+              },
+              {
+                "Stage": "content.cards-validation",
+                "Milliseconds": 456.89319999999987
+              },
+              {
+                "Stage": "content.cards",
+                "Milliseconds": 3218.0095
+              },
+              {
+                "Stage": "content.rules-validation",
+                "Milliseconds": 246.916
+              },
+              {
+                "Stage": "content.fixture-json",
+                "Milliseconds": 294.9648
+              },
+              {
+                "Stage": "restore.recording-json",
+                "Milliseconds": 488.6111
+              },
+              {
+                "Stage": "restore.seats",
+                "Milliseconds": 3.1123
+              },
+              {
+                "Stage": "compatibility.rules-identity",
+                "Milliseconds": 65.3504
+              },
+              {
+                "Stage": "compatibility.cards-identity",
+                "Milliseconds": 673.5111
+              },
+              {
+                "Stage": "compatibility.compare",
+                "Milliseconds": 0.0846
+              },
+              {
+                "Stage": "replay.initialize",
+                "Milliseconds": 161.5054
+              },
+              {
+                "Stage": "replay.actions",
+                "Milliseconds": 201.2077
+              },
+              {
+                "Stage": "verification.status",
+                "Milliseconds": 0.433
+              },
+              {
+                "Stage": "verification.save",
+                "Milliseconds": 1126.0966
+              },
+              {
+                "Stage": "verification.sha256",
+                "Milliseconds": 1.0031
+              },
+              {
+                "Stage": "restore.session",
+                "Milliseconds": 54.9972
+              },
+              {
+                "Stage": "preview.restore",
+                "Milliseconds": 2786.1704
+              },
+              {
+                "Stage": "preview.advance",
+                "Milliseconds": 107.036
+              },
+              {
+                "Stage": "preview.read",
+                "Milliseconds": 15.1497
+              },
+              {
+                "Stage": "preview.project",
+                "Milliseconds": 253.9156
+              },
+              {
+                "Stage": "resources.art-manifest",
+                "Milliseconds": 37.5671
+              },
+              {
+                "Stage": "resources.total",
+                "Milliseconds": 7258.9805
+              },
+              {
+                "Milestone": "preview-layout-ready",
+                "ProcessMilliseconds": 10329.5394
+              },
+              {
+                "Milestone": "start-requested",
+                "ProcessMilliseconds": 11503.7658
+              },
+              {
+                "Stage": "session.start",
+                "Milliseconds": 209.4464
+              },
+              {
+                "Milestone": "live-input-ready",
+                "ProcessMilliseconds": 11897.0394
+              }
+            ],
+            "Log": "artifacts/android-startup-phone-save-writer-control-5.log",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 60",
+              "temperature: 259"
+            ]
+          }
+        ],
+        "MedianMs": 12080.0286,
+        "MeetsTimingTarget": false,
+        "Limitations": [
+          "Layout/admission milestone is not a GPU-present timestamp",
+          "Start injection includes ADB polling latency",
+          "No reference drag/memory/emulator or owner acceptance implied"
+        ]
+      },
+      "CandidateBuild": {
+        "UTC": "2026-12-05T22:15:39.3493392-06:00",
+        "Mode": "FullAot",
+        "ABI": "android-arm64",
+        "RuntimeSourceSHA256": "c7fbb5c955e1e23ac585132c68829413af1a0b5b8221a08ffbad11fbd3ca4b3e",
+        "RuntimeSourceScope": "Engine, App, Presentation and all three UI hosts; cs/csproj/props excluding bin/obj",
+        "FixtureManifestSHA256": "ebc647aff32b8bc8d9213478fea8c295683192e2f99630c41ebe18325717c2df",
+        "ArtworkManifestSHA256": "8220f9a0d1443db0fd1a0a326750d85ef777fdeda169f1e2c8863a63bc8a5013",
+        "FontManifestSHA256": "9388deb4affc8c3513924cca63ce9ffb288eadc0ae4a6dd950b7c3209ce611bc",
+        "PublishTrimmed": true,
+        "TrimMode": "partial",
+        "RunAOTCompilation": true,
+        "AndroidEnableProfiledAot": false,
+        "AndroidEnableMarshalMethods": false,
+        "SHA256": "6a2032eec05ca9b758cc5b87defa91201a3520af46aae6a4ec5257cc5a678b6a",
+        "Bytes": 32752323,
+        "APK": "artifacts/android-fullaot-android-arm64-save-writer.apk"
+      },
+      "ControlBuild": {
+        "UTC": "2026-12-05T21:55:44.7726569-06:00",
+        "Mode": "FullAot",
+        "ABI": "android-arm64",
+        "RuntimeSourceSHA256": "601e1b0c318ac43455761b3d047615b804322b369d66030bb46cca43689f4a57",
+        "RuntimeSourceScope": "Engine, App, Presentation and all three UI hosts; cs/csproj/props excluding bin/obj",
+        "FixtureManifestSHA256": "ebc647aff32b8bc8d9213478fea8c295683192e2f99630c41ebe18325717c2df",
+        "ArtworkManifestSHA256": "8220f9a0d1443db0fd1a0a326750d85ef777fdeda169f1e2c8863a63bc8a5013",
+        "FontManifestSHA256": "9388deb4affc8c3513924cca63ce9ffb288eadc0ae4a6dd950b7c3209ce611bc",
+        "PublishTrimmed": true,
+        "TrimMode": "partial",
+        "RunAOTCompilation": true,
+        "AndroidEnableProfiledAot": false,
+        "AndroidEnableMarshalMethods": false,
+        "SHA256": "d87dc45207bd8b515451fdee4f8b0cbb25ba600d4c7462661d7b5a619e07e6fc",
+        "Bytes": 32218995,
+        "APK": "artifacts/android-fullaot-android-arm64-startup-breakdown.apk"
+      },
+      "MedianDifferenceMs": 881.1140999999989,
+      "PercentLower": 7.293973625194885,
+      "Scope": "Prototype timing only; localized-reaction and selected-target metadata contract registrations were added afterwards, requiring final rebuild and retiming"
+    },
+    "Final": {
+      "Phone": {
+        "Candidate": {
+          "Date": "2026-12-06",
+          "Tag": "phone-save-writer-final",
+          "Environment": {
+            "Model": "moto g power (2022)",
+            "OS": "12",
+            "Build": "S3RQS32.20-42-10-9-12",
+            "ABI": "arm64-v8a",
+            "Display": "Physical size: 720x1600",
+            "Density": "Physical density: 280",
+            "OSFontScale": "1.15",
+            "AirplaneMode": "0",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 67",
+              "temperature: 244"
+            ]
+          },
+          "APK": {
+            "SHA256": "cfd8a757cab5a66c7e43349e283542d643388e474b9be8662ff74c5db0aba967",
+            "Bytes": 32756419,
+            "InstalledByHarness": true,
+            "Configuration": "FullAot early-load; corrected writer-only generated save metadata; detailed timing"
+          },
+          "Endpoint": "Android process-start monotonic clock to authorized live publication laid out and input admitted; includes automated explicit Start. Physical presentation/readability and normal-art completion verified separately.",
+          "Conditions": "Force-stopped new process each run; app/OS filesystem caches retained, no reboot/data clear; English 1x; 700 ms native-input settling delay included; USB charging/network state recorded; no device settings changed",
+          "TargetMs": 4000,
+          "Samples": [
+            {
+              "Sample": 1,
+              "ProcessToLiveInputMs": 12013.764,
+              "ProcessToPreviewLayoutMs": 10415.7911,
+              "StartToLiveInputMs": 363.90269999999873,
+              "HostObservedMs": 12360.123,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 524.8751
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 235.281
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 2730.6936000000046
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 390.7727000000005
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3238.4242
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 244.6593
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 285.663
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 468.0983
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 3.0538
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 71.943
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 664.9959
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.1017
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 185.199
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 209.6888
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.4553
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 587.6225
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.496
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 39.0363
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2241.0923
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 90.8954
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 15.4139
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 264.3141
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 38.0496
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 6719.3963
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 10415.7911
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 11649.8613
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 181.7642
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 12013.764
+                }
+              ],
+              "Log": "artifacts/android-startup-phone-save-writer-final-1.log",
+              "Battery": [
+                "AC powered: false",
+                "USB powered: true",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 67",
+                "temperature: 244"
+              ]
+            },
+            {
+              "Sample": 2,
+              "ProcessToLiveInputMs": 11028.571,
+              "ProcessToPreviewLayoutMs": 9384.2501,
+              "StartToLiveInputMs": 361.3873000000003,
+              "HostObservedMs": 11326.4817,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 440.27320000000003
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 227.9916
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 2619.8960000000015
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 354.6461000000006
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3092.9837
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 242.1476
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 288.6263
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 464.1905
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 3.2113
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 64.9914
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 668.3153
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.0824
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 160.7068
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 198.1002
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.4458
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 560.5089
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.5547
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 48.1139
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2180.92
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 98.9123
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 13.5716
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 210.7903
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 38.0662
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 6456.555
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 9384.2501
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 10667.1837
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 178.1153
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 11028.571
+                }
+              ],
+              "Log": "artifacts/android-startup-phone-save-writer-final-2.log",
+              "Battery": [
+                "AC powered: false",
+                "USB powered: true",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 67",
+                "temperature: 244"
+              ]
+            },
+            {
+              "Sample": 3,
+              "ProcessToLiveInputMs": 11205.612799999999,
+              "ProcessToPreviewLayoutMs": 9765.7434,
+              "StartToLiveInputMs": 370.5733999999993,
+              "HostObservedMs": 11468.916,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 443.56739999999996
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 243.7818
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 2660.0952000000016
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 357.6938000000001
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3146.4079
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 244.622
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 291.6765
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 489.144
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 3.107
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 65.3242
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 665.276
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.1534
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 157.9886
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 197.8462
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.4462
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 575.9074
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.608
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 50.1667
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2218.0123
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 110.4063
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 15.5193
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 210.9266
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 37.8203
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 6590.1439
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 9765.7434
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 10835.0394
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 187.0427
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 11205.612799999999
+                }
+              ],
+              "Log": "artifacts/android-startup-phone-save-writer-final-3.log",
+              "Battery": [
+                "AC powered: false",
+                "USB powered: true",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 67",
+                "temperature: 244"
+              ]
+            },
+            {
+              "Sample": 4,
+              "ProcessToLiveInputMs": 11149.0547,
+              "ProcessToPreviewLayoutMs": 9524.4474,
+              "StartToLiveInputMs": 381.0493999999999,
+              "HostObservedMs": 11398.5053,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 452.729
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 230.9114
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 2672.245999999995
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 371.04789999999986
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3157.6627
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 254.3805
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 287.827
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 463.4022
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 3.0384
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 64.8988
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 671.5046
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.082
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 159.9185
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 199.3723
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.5378
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 566.7046
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 1.3252
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 49.543
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2191.6373
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 97.4655
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 13.3726
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 206.9218
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 37.413
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 6538.5723
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 9524.4474
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 10768.0053
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 192.791
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 11149.0547
+                }
+              ],
+              "Log": "artifacts/android-startup-phone-save-writer-final-4.log",
+              "Battery": [
+                "AC powered: false",
+                "USB powered: true",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 67",
+                "temperature: 244"
+              ]
+            },
+            {
+              "Sample": 5,
+              "ProcessToLiveInputMs": 11215.9917,
+              "ProcessToPreviewLayoutMs": 9522.4979,
+              "StartToLiveInputMs": 364.5784999999996,
+              "HostObservedMs": 11524.0322,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 435.5077
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 225.9292
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 2660.7477999999987
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 373.91139999999893
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3151.9895
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 249.4236
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 283.5025
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 467.4193
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 3.8179
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 67.3556
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 675.9757
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.0803
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 162.6708
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 199.8895
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.4526
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 574.0603
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.5258
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 54.0498
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2215.1876
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 107.817
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 14.264
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 211.1922
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 37.5575
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 6562.5891
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 9522.4979
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 10851.4132
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 180.8504
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 11215.9917
+                }
+              ],
+              "Log": "artifacts/android-startup-phone-save-writer-final-5.log",
+              "Battery": [
+                "AC powered: false",
+                "USB powered: true",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 67",
+                "temperature: 244"
+              ]
+            }
+          ],
+          "MedianMs": 11205.612799999999,
+          "MeetsTimingTarget": false,
+          "Limitations": [
+            "Layout/admission milestone is not a GPU-present timestamp",
+            "Start injection includes ADB polling latency",
+            "No reference drag/memory/emulator or owner acceptance implied"
+          ]
+        },
+        "Control": {
+          "Date": "2026-12-06",
+          "Tag": "phone-save-writer-control-final",
+          "Environment": {
+            "Model": "moto g power (2022)",
+            "OS": "12",
+            "Build": "S3RQS32.20-42-10-9-12",
+            "ABI": "arm64-v8a",
+            "Display": "Physical size: 720x1600",
+            "Density": "Physical density: 280",
+            "OSFontScale": "1.15",
+            "AirplaneMode": "0",
+            "Battery": [
+              "AC powered: false",
+              "USB powered: true",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 67",
+              "temperature: 245"
+            ]
+          },
+          "APK": {
+            "SHA256": "2e6055ebb1befc54481115197727fa6aa69f050adf06211227fd2a41b31204d5",
+            "Bytes": 32427891,
+            "InstalledByHarness": true,
+            "Configuration": "FullAot early-load; same-source reflection save control; detailed timing"
+          },
+          "Endpoint": "Android process-start monotonic clock to authorized live publication laid out and input admitted; includes automated explicit Start. Physical presentation/readability and normal-art completion verified separately.",
+          "Conditions": "Force-stopped new process each run; app/OS filesystem caches retained, no reboot/data clear; English 1x; 700 ms native-input settling delay included; USB charging/network state recorded; no device settings changed",
+          "TargetMs": 4000,
+          "Samples": [
+            {
+              "Sample": 1,
+              "ProcessToLiveInputMs": 11749.8384,
+              "ProcessToPreviewLayoutMs": 10126.6846,
+              "StartToLiveInputMs": 406.4861000000001,
+              "HostObservedMs": 11978.4897,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 461.64099999999996
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 228.157
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 2640.9377000000086
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 363.9294000000002
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3117.2448
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 246.1412
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 284.2783
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 470.2021
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 3.1819
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 67.812
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 711.2769
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.0889
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 161.9608
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 200.674
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.4445
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 1064.768
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.4698
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 38.1408
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2730.1837
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 88.8422
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 15.164
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 281.187
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 36.4602
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 7092.6938
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 10126.6846
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 11343.3523
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 217.9055
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 11749.8384
+                }
+              ],
+              "Log": "artifacts/android-startup-phone-save-writer-control-final-1.log",
+              "Battery": [
+                "AC powered: false",
+                "USB powered: true",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 67",
+                "temperature: 245"
+              ]
+            },
+            {
+              "Sample": 2,
+              "ProcessToLiveInputMs": 11654.821,
+              "ProcessToPreviewLayoutMs": 10115.4185,
+              "StartToLiveInputMs": 391.34649999999965,
+              "HostObservedMs": 11917.3854,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 431.06649999999996
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 233.4959
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 2671.5373000000054
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 359.7918999999997
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3141.2546
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 243.7713
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 283.8864
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 473.4996
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 3.2825
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 64.7504
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 713.1768
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.0867
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 163.3228
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 201.7563
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.4467
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 1075.6018
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.527
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 37.9027
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2743.7385
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 81.7172
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 12.3748
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 272.5206
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 37.0775
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 7112.3357
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 10115.4185
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 11263.4745
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 208.5548
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 11654.821
+                }
+              ],
+              "Log": "artifacts/android-startup-phone-save-writer-control-final-2.log",
+              "Battery": [
+                "AC powered: false",
+                "USB powered: true",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 67",
+                "temperature: 245"
+              ]
+            },
+            {
+              "Sample": 3,
+              "ProcessToLiveInputMs": 11820.9071,
+              "ProcessToPreviewLayoutMs": 10291.2446,
+              "StartToLiveInputMs": 404.3845000000001,
+              "HostObservedMs": 12092.9503,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 440.0195
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 238.8196
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 2682.1334000000033
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 363.07030000000015
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3174.3852
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 246.3156
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 283.9336
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 469.0935
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 3.2917
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 67.8753
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 709.7021
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.084
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 159.8023
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 202.568
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.4468
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 1077.9706
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.4339
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 37.8889
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2738.756
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 102.1545
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 15.4836
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 266.3573
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 36.4293
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 7172.0686
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 10291.2446
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 11416.5226
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 219.1956
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 11820.9071
+                }
+              ],
+              "Log": "artifacts/android-startup-phone-save-writer-control-final-3.log",
+              "Battery": [
+                "AC powered: false",
+                "USB powered: true",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 67",
+                "temperature: 245"
+              ]
+            },
+            {
+              "Sample": 4,
+              "ProcessToLiveInputMs": 11618.8973,
+              "ProcessToPreviewLayoutMs": 10068.6428,
+              "StartToLiveInputMs": 392.52740000000085,
+              "HostObservedMs": 11888.399,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 430.0976
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 228.1533
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 2660.899300000005
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 353.0338000000007
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3122.8351
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 247.9051
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 288.3913
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 471.5276
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 3.3331
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 70.4382
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 662.2695
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.0818
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 156.3414
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 202.6067
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.4572
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 1128.5646
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.8342
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 45.2833
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2752.5928
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 80.2902
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 12.8105
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 253.568
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 36.6313
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 7084.9431
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 10068.6428
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 11226.3699
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 211.5186
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 11618.8973
+                }
+              ],
+              "Log": "artifacts/android-startup-phone-save-writer-control-final-4.log",
+              "Battery": [
+                "AC powered: false",
+                "USB powered: true",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 67",
+                "temperature: 245"
+              ]
+            },
+            {
+              "Sample": 5,
+              "ProcessToLiveInputMs": 11664.2077,
+              "ProcessToPreviewLayoutMs": 10130.9052,
+              "StartToLiveInputMs": 393.5425000000014,
+              "HostObservedMs": 11907.4425,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 431.4655
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 227.7
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 2645.441600000005
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 360.57060000000087
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3123.4626
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 249.6008
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 286.0815
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 477.425
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 4.0151
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 66.2089
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 709.7248
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.082
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 175.6252
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 202.9673
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.4415
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 1077.8756
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.9633
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 39.4628
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2764.8369
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 109.1334
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 16.7563
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 272.479
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 37.96
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 7151.6172
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 10130.9052
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 11270.6652
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 207.5414
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 11664.2077
+                }
+              ],
+              "Log": "artifacts/android-startup-phone-save-writer-control-final-5.log",
+              "Battery": [
+                "AC powered: false",
+                "USB powered: true",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 67",
+                "temperature: 247"
+              ]
+            }
+          ],
+          "MedianMs": 11664.2077,
+          "MeetsTimingTarget": false,
+          "Limitations": [
+            "Layout/admission milestone is not a GPU-present timestamp",
+            "Start injection includes ADB polling latency",
+            "No reference drag/memory/emulator or owner acceptance implied"
+          ]
+        },
+        "CandidateBuild": {
+          "UTC": "2026-12-05T22:54:31.5909858-06:00",
+          "Mode": "FullAot",
+          "ABI": "android-arm64",
+          "RuntimeSourceSHA256": "7bad489338a021e3489556d3ee9a4b7c5a087c3f72c3d61638682262f4303a0f",
+          "RuntimeSourceScope": "Engine, App, Presentation and all three UI hosts; cs/csproj/props excluding bin/obj",
+          "FixtureManifestSHA256": "ebc647aff32b8bc8d9213478fea8c295683192e2f99630c41ebe18325717c2df",
+          "ArtworkManifestSHA256": "8220f9a0d1443db0fd1a0a326750d85ef777fdeda169f1e2c8863a63bc8a5013",
+          "FontManifestSHA256": "9388deb4affc8c3513924cca63ce9ffb288eadc0ae4a6dd950b7c3209ce611bc",
+          "PublishTrimmed": true,
+          "TrimMode": "partial",
+          "RunAOTCompilation": true,
+          "AndroidEnableProfiledAot": false,
+          "AndroidEnableMarshalMethods": false,
+          "SHA256": "cfd8a757cab5a66c7e43349e283542d643388e474b9be8662ff74c5db0aba967",
+          "Bytes": 32756419,
+          "APK": "artifacts/android-fullaot-android-arm64-save-writer-final.apk"
+        },
+        "ControlBuild": {
+          "UTC": "2026-12-05T22:51:21.4393681-06:00",
+          "Mode": "FullAot",
+          "ABI": "android-arm64",
+          "RuntimeSourceSHA256": "d32ae9c9f7bfe2a7f5f0241e652a7b3a56d8c3bb2b2a8d58a83c28c0d9405acd",
+          "RuntimeSourceScope": "Engine, App, Presentation and all three UI hosts; cs/csproj/props excluding bin/obj",
+          "FixtureManifestSHA256": "ebc647aff32b8bc8d9213478fea8c295683192e2f99630c41ebe18325717c2df",
+          "ArtworkManifestSHA256": "8220f9a0d1443db0fd1a0a326750d85ef777fdeda169f1e2c8863a63bc8a5013",
+          "FontManifestSHA256": "9388deb4affc8c3513924cca63ce9ffb288eadc0ae4a6dd950b7c3209ce611bc",
+          "PublishTrimmed": true,
+          "TrimMode": "partial",
+          "RunAOTCompilation": true,
+          "AndroidEnableProfiledAot": false,
+          "AndroidEnableMarshalMethods": false,
+          "SHA256": "2e6055ebb1befc54481115197727fa6aa69f050adf06211227fd2a41b31204d5",
+          "Bytes": 32427891,
+          "APK": "artifacts/android-fullaot-android-arm64-save-writer-control-final.apk"
+        },
+        "MedianDifferenceMs": 458.59490000000187,
+        "PercentLower": 3.9316420951592095,
+        "Stages": [
+          {
+            "Stage": "content.cards-json",
+            "CandidateMedianMs": 2660.7477999999987,
+            "ControlMedianMs": 2660.899300000005
+          },
+          {
+            "Stage": "restore.recording-json",
+            "CandidateMedianMs": 467.4193,
+            "ControlMedianMs": 471.5276
+          },
+          {
+            "Stage": "compatibility.rules-identity",
+            "CandidateMedianMs": 65.3242,
+            "ControlMedianMs": 67.812
+          },
+          {
+            "Stage": "compatibility.cards-identity",
+            "CandidateMedianMs": 668.3153,
+            "ControlMedianMs": 709.7248
+          },
+          {
+            "Stage": "replay.initialize",
+            "CandidateMedianMs": 160.7068,
+            "ControlMedianMs": 161.9608
+          },
+          {
+            "Stage": "replay.actions",
+            "CandidateMedianMs": 199.3723,
+            "ControlMedianMs": 202.568
+          },
+          {
+            "Stage": "verification.status",
+            "CandidateMedianMs": 0.4526,
+            "ControlMedianMs": 0.4467
+          },
+          {
+            "Stage": "verification.save",
+            "CandidateMedianMs": 574.0603,
+            "ControlMedianMs": 1077.8756
+          },
+          {
+            "Stage": "verification.sha256",
+            "CandidateMedianMs": 0.5547,
+            "ControlMedianMs": 0.527
+          }
+        ],
+        "StageScope": "Nested attribution timings overlap enclosing stages; do not sum them into the process total"
+      },
+      "Emulator": {
+        "Candidate": {
+          "Date": "2026-12-06",
+          "Tag": "emulator-save-writer-final",
+          "Environment": {
+            "Model": "Android SDK built for x86_64",
+            "OS": "12",
+            "Build": "sdk_phone64_x86_64-userdebug 12 SE1A.220826.006.A1 10064458 test-keys",
+            "ABI": "x86_64",
+            "Display": "Physical size: 720x1600",
+            "Density": "Physical density: 320",
+            "OSFontScale": "null",
+            "AirplaneMode": "0",
+            "Battery": [
+              "AC powered: true",
+              "USB powered: false",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 100",
+              "temperature: 250"
+            ]
+          },
+          "APK": {
+            "SHA256": "e04687086d9355609c272a84b8d697e543e4f56b981c1ebf8702a72af1720f9d",
+            "Bytes": 33812102,
+            "InstalledByHarness": true,
+            "Configuration": "FullAot early-load; corrected writer-only generated save metadata; detailed timing"
+          },
+          "Endpoint": "Android process-start monotonic clock to authorized live publication laid out and input admitted; includes automated explicit Start. Physical presentation/readability and normal-art completion verified separately.",
+          "Conditions": "Force-stopped new process each run; app/OS filesystem caches retained, no reboot/data clear; English 1x; 700 ms native-input settling delay included; USB charging/network state recorded; no device settings changed",
+          "TargetMs": 4000,
+          "Samples": [
+            {
+              "Sample": 1,
+              "ProcessToLiveInputMs": 11950.277399999999,
+              "ProcessToPreviewLayoutMs": 10645.3217,
+              "StartToLiveInputMs": 266.493199999999,
+              "HostObservedMs": 12241.1052,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 367.1936
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 159.7004
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 3461.9508000000005
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 324.0476000000001
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3922.8783
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 320.2345
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 446.5343
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 655.9681
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 1.0826
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 134.0727
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 746.0209
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.0691
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 152.7075
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 229.4301
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.2582
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 646.4081
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.4673
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 34.473
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2607.4127
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 62.023
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 7.0395
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 175.8995
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 54.8854
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 7836.7089
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 10645.3217
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 11683.7842
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 187.2957
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 11950.277399999999
+                }
+              ],
+              "Log": "artifacts/android-startup-emulator-save-writer-final-1.log",
+              "Battery": [
+                "AC powered: true",
+                "USB powered: false",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 100",
+                "temperature: 250"
+              ]
+            },
+            {
+              "Sample": 2,
+              "ProcessToLiveInputMs": 12226.160899999999,
+              "ProcessToPreviewLayoutMs": 10826.999500000002,
+              "StartToLiveInputMs": 240.9359000000004,
+              "HostObservedMs": 12621.0325,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 464.1317
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 140.997
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 3503.929999999994
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 315.1992000000002
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3981.1331
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 326.6596
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 446.8079
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 663.2372
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 1.0935
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 135.3236
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 764.2522
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.0641
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 146.7561
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 242.1195
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.1899
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 650.5127
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.3224
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 40.4677
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2654.6902
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 65.4593
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 6.1643
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 177.3211
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 43.7318
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 7906.1149
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 10826.999500000002
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 11985.224999999999
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 156.5907
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 12226.160899999999
+                }
+              ],
+              "Log": "artifacts/android-startup-emulator-save-writer-final-2.log",
+              "Battery": [
+                "AC powered: true",
+                "USB powered: false",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 100",
+                "temperature: 250"
+              ]
+            },
+            {
+              "Sample": 3,
+              "ProcessToLiveInputMs": 12321.8489,
+              "ProcessToPreviewLayoutMs": 11093.2724,
+              "StartToLiveInputMs": 223.3094000000001,
+              "HostObservedMs": 12621.9479,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 465.1284
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 120.7325
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 3727.1821999999956
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 313.78159999999974
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 4184.4477
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 329.5859
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 459.1935
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 670.0383
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 1.3487
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 141.8699
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 775.2754
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.0722
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 154.1382
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 231.6477
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.26
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 678.3598
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.2507
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 34.0415
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2695.9929
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 55.8405
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 7.5005
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 175.7268
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 57.0607
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 8150.0501
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 11093.2724
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 12098.5395
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 134.3926
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 12321.8489
+                }
+              ],
+              "Log": "artifacts/android-startup-emulator-save-writer-final-3.log",
+              "Battery": [
+                "AC powered: true",
+                "USB powered: false",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 100",
+                "temperature: 250"
+              ]
+            },
+            {
+              "Sample": 4,
+              "ProcessToLiveInputMs": 12265.3029,
+              "ProcessToPreviewLayoutMs": 10933.3913,
+              "StartToLiveInputMs": 251.54140000000007,
+              "HostObservedMs": 12665.6573,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 412.1188
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 144.0465
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 3503.299799999997
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 306.1910999999996
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3947.1068
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 327.7956
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 444.9286
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 667.352
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 1.1113
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 126.1569
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 898.5323
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.0707
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 151.7916
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 257.9397
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.2506
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 672.3856
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.2601
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 48.7585
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 2832.7234
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 58.5542
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 6.6935
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 181.4028
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 45.0119
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 8053.7359
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 10933.3913
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 12013.7615
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 159.5898
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 12265.3029
+                }
+              ],
+              "Log": "artifacts/android-startup-emulator-save-writer-final-4.log",
+              "Battery": [
+                "AC powered: true",
+                "USB powered: false",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 100",
+                "temperature: 250"
+              ]
+            },
+            {
+              "Sample": 5,
+              "ProcessToLiveInputMs": 13985.6525,
+              "ProcessToPreviewLayoutMs": 12559.1879,
+              "StartToLiveInputMs": 237.6265999999996,
+              "HostObservedMs": 14325.8538,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 447.1327
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 134.9353
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 4187.602699999995
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 334.14720000000085
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 4672.9154
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 477.2544
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 767.0194
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 872.124
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 1.5005
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 147.8952
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 870.6452
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.0786
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 163.2778
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 271.0752
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.2573
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 687.8683
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.2854
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 39.7009
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 3061.7972
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 55.4896
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 6.5548
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 189.5926
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 58.2368
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 9494.3891
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 12559.1879
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 13748.0259
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 147.3356
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 13985.6525
+                }
+              ],
+              "Log": "artifacts/android-startup-emulator-save-writer-final-5.log",
+              "Battery": [
+                "AC powered: true",
+                "USB powered: false",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 100",
+                "temperature: 250"
+              ]
+            }
+          ],
+          "MedianMs": 12265.3029,
+          "MeetsTimingTarget": false,
+          "Limitations": [
+            "Layout/admission milestone is not a GPU-present timestamp",
+            "Start injection includes ADB polling latency",
+            "No reference drag/memory/emulator or owner acceptance implied"
+          ]
+        },
+        "Control": {
+          "Date": "2026-12-06",
+          "Tag": "emulator-save-writer-control-final",
+          "Environment": {
+            "Model": "Android SDK built for x86_64",
+            "OS": "12",
+            "Build": "sdk_phone64_x86_64-userdebug 12 SE1A.220826.006.A1 10064458 test-keys",
+            "ABI": "x86_64",
+            "Display": "Physical size: 720x1600",
+            "Density": "Physical density: 320",
+            "OSFontScale": "null",
+            "AirplaneMode": "0",
+            "Battery": [
+              "AC powered: true",
+              "USB powered: false",
+              "Wireless powered: false",
+              "status: 2",
+              "level: 100",
+              "temperature: 250"
+            ]
+          },
+          "APK": {
+            "SHA256": "a5536d7008f22e87a4ca9e18829af4423d260d1c460169dc838b012c206acb55",
+            "Bytes": 34140630,
+            "InstalledByHarness": true,
+            "Configuration": "FullAot early-load; same-source reflection save control; detailed timing"
+          },
+          "Endpoint": "Android process-start monotonic clock to authorized live publication laid out and input admitted; includes automated explicit Start. Physical presentation/readability and normal-art completion verified separately.",
+          "Conditions": "Force-stopped new process each run; app/OS filesystem caches retained, no reboot/data clear; English 1x; 700 ms native-input settling delay included; USB charging/network state recorded; no device settings changed",
+          "TargetMs": 4000,
+          "Samples": [
+            {
+              "Sample": 1,
+              "ProcessToLiveInputMs": 14094.5946,
+              "ProcessToPreviewLayoutMs": 12676.555100000001,
+              "StartToLiveInputMs": 315.4367999999995,
+              "HostObservedMs": 14330.7714,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 400.1413
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 110.4952
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 3501.6735000000003
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 341.2776000000004
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3960.9925
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 374.7768
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 479.3438
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 820.3839
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 1.1599
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 141.5044
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 804.4769
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.079
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 167.9575
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 286.6358
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.2153
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 2162.0993
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.3911
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 46.1192
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 4439.3795
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 56.2505
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 6.4208
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 205.8582
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 43.3447
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 9757.8986
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 12676.555100000001
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 13779.1578
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 241.1089
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 14094.5946
+                }
+              ],
+              "Log": "artifacts/android-startup-emulator-save-writer-control-final-1.log",
+              "Battery": [
+                "AC powered: true",
+                "USB powered: false",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 100",
+                "temperature: 250"
+              ]
+            },
+            {
+              "Sample": 2,
+              "ProcessToLiveInputMs": 13857.408099999999,
+              "ProcessToPreviewLayoutMs": 12498.171499999999,
+              "StartToLiveInputMs": 258.41829999999936,
+              "HostObservedMs": 14244.2744,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 434.2622
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 131.451
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 3559.9724999999953
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 338.80999999999995
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 4043.4448
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 397.2202
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 590.5762
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 808.8365
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 1.2898
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 151.8824
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 867.8752
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.0657
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 152.5806
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 232.8802
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.1977
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 1703.1603
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.7499
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 36.6433
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 3964.183
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 55.5832
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 6.458
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 205.7771
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 47.3979
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 9523.2795
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 12498.171499999999
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 13598.9898
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 185.9574
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 13857.408099999999
+                }
+              ],
+              "Log": "artifacts/android-startup-emulator-save-writer-control-final-2.log",
+              "Battery": [
+                "AC powered: true",
+                "USB powered: false",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 100",
+                "temperature: 250"
+              ]
+            },
+            {
+              "Sample": 3,
+              "ProcessToLiveInputMs": 14567.5733,
+              "ProcessToPreviewLayoutMs": 13326.5353,
+              "StartToLiveInputMs": 238.35499999999956,
+              "HostObservedMs": 14987.1821,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 465.11859999999996
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 154.604
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 4512.875699999999
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 368.12550000000056
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 5039.7282
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 332.6286
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 462.7384
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 750.3983
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 1.2817
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 155.4562
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 785.7041
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.0685
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 169.469
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 244.2576
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.5949
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 1677.3252
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.4793
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 48.933
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 3847.3199
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 56.2498
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 6.2572
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 195.7865
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 47.0674
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 10214.9948
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 13326.5353
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 14329.2183
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 144.4185
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 14567.5733
+                }
+              ],
+              "Log": "artifacts/android-startup-emulator-save-writer-control-final-3.log",
+              "Battery": [
+                "AC powered: true",
+                "USB powered: false",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 100",
+                "temperature: 250"
+              ]
+            },
+            {
+              "Sample": 4,
+              "ProcessToLiveInputMs": 14409.1819,
+              "ProcessToPreviewLayoutMs": 12913.8139,
+              "StartToLiveInputMs": 255.61759999999958,
+              "HostObservedMs": 14817.0967,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 486.11949999999996
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 131.9496
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 3443.6144999999997
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 316.05949999999945
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 3889.703
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 362.3195
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 454.0577
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 735.2176
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 1.3073
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 283.6003
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 922.1698
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.0641
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 165.8483
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 247.2263
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.2563
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 2076.4539
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.269
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 52.1545
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 4493.5144
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 60.6831
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 6.367
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 216.3955
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 60.4845
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 9745.659
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 12913.8139
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 14153.5643
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 165.2929
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 14409.1819
+                }
+              ],
+              "Log": "artifacts/android-startup-emulator-save-writer-control-final-4.log",
+              "Battery": [
+                "AC powered: true",
+                "USB powered: false",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 100",
+                "temperature: 250"
+              ]
+            },
+            {
+              "Sample": 5,
+              "ProcessToLiveInputMs": 13937.3618,
+              "ProcessToPreviewLayoutMs": 12447.4663,
+              "StartToLiveInputMs": 316.76600000000144,
+              "HostObservedMs": 14810.0236,
+              "Events": [
+                {
+                  "Milestone": "host-entry",
+                  "ProcessMilliseconds": 463.2245
+                },
+                {
+                  "Stage": "resources.read",
+                  "Milliseconds": 135.1866
+                },
+                {
+                  "Stage": "content.cards-json",
+                  "Milliseconds": 3623.153799999995
+                },
+                {
+                  "Stage": "content.cards-validation",
+                  "Milliseconds": 350.5807000000001
+                },
+                {
+                  "Stage": "content.cards",
+                  "Milliseconds": 4131.6938
+                },
+                {
+                  "Stage": "content.rules-validation",
+                  "Milliseconds": 326.0003
+                },
+                {
+                  "Stage": "content.fixture-json",
+                  "Milliseconds": 480.9946
+                },
+                {
+                  "Stage": "restore.recording-json",
+                  "Milliseconds": 709.0129
+                },
+                {
+                  "Stage": "restore.seats",
+                  "Milliseconds": 1.2463
+                },
+                {
+                  "Stage": "compatibility.rules-identity",
+                  "Milliseconds": 139.5817
+                },
+                {
+                  "Stage": "compatibility.cards-identity",
+                  "Milliseconds": 815.2859
+                },
+                {
+                  "Stage": "compatibility.compare",
+                  "Milliseconds": 0.1246
+                },
+                {
+                  "Stage": "replay.initialize",
+                  "Milliseconds": 166.4665
+                },
+                {
+                  "Stage": "replay.actions",
+                  "Milliseconds": 251.3449
+                },
+                {
+                  "Stage": "verification.status",
+                  "Milliseconds": 0.2527
+                },
+                {
+                  "Stage": "verification.save",
+                  "Milliseconds": 1764.9787
+                },
+                {
+                  "Stage": "verification.sha256",
+                  "Milliseconds": 0.3681
+                },
+                {
+                  "Stage": "restore.session",
+                  "Milliseconds": 50.9835
+                },
+                {
+                  "Stage": "preview.restore",
+                  "Milliseconds": 3908.5908
+                },
+                {
+                  "Stage": "preview.advance",
+                  "Milliseconds": 64.5948
+                },
+                {
+                  "Stage": "preview.read",
+                  "Milliseconds": 7.4758
+                },
+                {
+                  "Stage": "preview.project",
+                  "Milliseconds": 219.1703
+                },
+                {
+                  "Stage": "resources.art-manifest",
+                  "Milliseconds": 46.5902
+                },
+                {
+                  "Stage": "resources.total",
+                  "Milliseconds": 9386.2747
+                },
+                {
+                  "Milestone": "preview-layout-ready",
+                  "ProcessMilliseconds": 12447.4663
+                },
+                {
+                  "Milestone": "start-requested",
+                  "ProcessMilliseconds": 13620.5958
+                },
+                {
+                  "Stage": "session.start",
+                  "Milliseconds": 194.872
+                },
+                {
+                  "Milestone": "live-input-ready",
+                  "ProcessMilliseconds": 13937.3618
+                }
+              ],
+              "Log": "artifacts/android-startup-emulator-save-writer-control-final-5.log",
+              "Battery": [
+                "AC powered: true",
+                "USB powered: false",
+                "Wireless powered: false",
+                "status: 2",
+                "level: 100",
+                "temperature: 250"
+              ]
+            }
+          ],
+          "MedianMs": 14094.5946,
+          "MeetsTimingTarget": false,
+          "Limitations": [
+            "Layout/admission milestone is not a GPU-present timestamp",
+            "Start injection includes ADB polling latency",
+            "No reference drag/memory/emulator or owner acceptance implied"
+          ]
+        },
+        "CandidateBuild": {
+          "UTC": "2026-12-05T22:56:00.1025617-06:00",
+          "Mode": "FullAot",
+          "ABI": "android-x64",
+          "RuntimeSourceSHA256": "7bad489338a021e3489556d3ee9a4b7c5a087c3f72c3d61638682262f4303a0f",
+          "RuntimeSourceScope": "Engine, App, Presentation and all three UI hosts; cs/csproj/props excluding bin/obj",
+          "FixtureManifestSHA256": "ebc647aff32b8bc8d9213478fea8c295683192e2f99630c41ebe18325717c2df",
+          "ArtworkManifestSHA256": "8220f9a0d1443db0fd1a0a326750d85ef777fdeda169f1e2c8863a63bc8a5013",
+          "FontManifestSHA256": "9388deb4affc8c3513924cca63ce9ffb288eadc0ae4a6dd950b7c3209ce611bc",
+          "PublishTrimmed": true,
+          "TrimMode": "partial",
+          "RunAOTCompilation": true,
+          "AndroidEnableProfiledAot": false,
+          "AndroidEnableMarshalMethods": false,
+          "SHA256": "e04687086d9355609c272a84b8d697e543e4f56b981c1ebf8702a72af1720f9d",
+          "Bytes": 33812102,
+          "APK": "artifacts/android-fullaot-android-x64-save-writer-final.apk"
+        },
+        "ControlBuild": {
+          "UTC": "2026-12-05T22:52:57.2156783-06:00",
+          "Mode": "FullAot",
+          "ABI": "android-x64",
+          "RuntimeSourceSHA256": "d32ae9c9f7bfe2a7f5f0241e652a7b3a56d8c3bb2b2a8d58a83c28c0d9405acd",
+          "RuntimeSourceScope": "Engine, App, Presentation and all three UI hosts; cs/csproj/props excluding bin/obj",
+          "FixtureManifestSHA256": "ebc647aff32b8bc8d9213478fea8c295683192e2f99630c41ebe18325717c2df",
+          "ArtworkManifestSHA256": "8220f9a0d1443db0fd1a0a326750d85ef777fdeda169f1e2c8863a63bc8a5013",
+          "FontManifestSHA256": "9388deb4affc8c3513924cca63ce9ffb288eadc0ae4a6dd950b7c3209ce611bc",
+          "PublishTrimmed": true,
+          "TrimMode": "partial",
+          "RunAOTCompilation": true,
+          "AndroidEnableProfiledAot": false,
+          "AndroidEnableMarshalMethods": false,
+          "SHA256": "a5536d7008f22e87a4ca9e18829af4423d260d1c460169dc838b012c206acb55",
+          "Bytes": 34140630,
+          "APK": "artifacts/android-fullaot-android-x64-save-writer-control-final.apk"
+        },
+        "MedianDifferenceMs": 1829.2916999999998,
+        "PercentLower": 12.978675527141446,
+        "Stages": [
+          {
+            "Stage": "content.cards-json",
+            "CandidateMedianMs": 3503.929999999994,
+            "ControlMedianMs": 3559.9724999999953
+          },
+          {
+            "Stage": "restore.recording-json",
+            "CandidateMedianMs": 667.352,
+            "ControlMedianMs": 750.3983
+          },
+          {
+            "Stage": "compatibility.rules-identity",
+            "CandidateMedianMs": 135.3236,
+            "ControlMedianMs": 151.8824
+          },
+          {
+            "Stage": "compatibility.cards-identity",
+            "CandidateMedianMs": 775.2754,
+            "ControlMedianMs": 815.2859
+          },
+          {
+            "Stage": "replay.initialize",
+            "CandidateMedianMs": 152.7075,
+            "ControlMedianMs": 166.4665
+          },
+          {
+            "Stage": "replay.actions",
+            "CandidateMedianMs": 242.1195,
+            "ControlMedianMs": 247.2263
+          },
+          {
+            "Stage": "verification.status",
+            "CandidateMedianMs": 0.2573,
+            "ControlMedianMs": 0.2527
+          },
+          {
+            "Stage": "verification.save",
+            "CandidateMedianMs": 672.3856,
+            "ControlMedianMs": 1764.9787
+          },
+          {
+            "Stage": "verification.sha256",
+            "CandidateMedianMs": 0.2854,
+            "ControlMedianMs": 0.3911
+          }
+        ],
+        "StageScope": "Nested attribution timings overlap enclosing stages; do not sum them into the process total"
+      },
+      "Method": "Five force-stopped new-process launches per build, candidate then control on each target, no host builds/tests during timing. All samples including the first retained. OS/file caches retained, no data clear or reboot between series. Fixed-order descriptive comparison, no randomized or statistical-significance claim.",
+      "Control": "Identical corrected sources except SaveGameJson.Serialize uses the existing reflection Options. Generated context remains present; APK/source identities are recorded.",
+      "LocalChecks": {
+        "Portable": "2725/2725 full suite passed; 1000 smoke games, seed 0",
+        "PortableLog": "artifacts/save-writer-full-tests.log",
+        "SaveParity": "Exact reflection/generated bytes across continued games, pending choices, Unicode, undefined JsonElement, extension data, localized reaction labels and selected-target continuation results",
+        "Replay": "Duration instrumentation preserves state and refuses incompatible content and tampered final-state hashes",
+        "AndroidBuilds": "Both ABIs, control and candidate: zero warnings/errors",
+        "Headless": "Complete exact-font, gallery, playable, gestures, interactions, resource ownership/pressure and text-cache suite passed from clients .NET 10 SDK scope; expected fake-clock watchdog case only",
+        "HeadlessLog": "artifacts/save-writer-headless.log",
+        "InvocationNote": "Initial root-directory invocation selected Engine .NET 8 SDK and failed NETSDK1045 before running; rerun from clients SDK scope passed",
+        "Fixtures": "All three pocket-v4 fixtures regenerated: replay, production restore, intended human decisions and both public Energy previews verified; no content diff; manifest SHA matches measured APK metadata",
+        "Documentation": "24/24 documentation and client-contract checks passed from 2725"
+      },
+      "TimingTargetMs": 4000,
+      "MeetsTimingTarget": false,
+      "Limitations": [
+        "Logical layout/admission marker includes explicit Start, settling and ADB polling; not GPU presentation",
+        "Does not inherit prior APK drag, memory or denied-art observations",
+        "Windows reference VM and owner acceptance remain pending",
+        "The reference emulator was booting during the first physical-phone candidate launches; separate device, possible host polling contention, all samples retained",
+        "One-sample functional launches are separate from the five-sample timing series; no acceptance inferred from them"
+      ],
+      "NativeChecks": {
+        "phone": {
+          "UTC": "2026-12-06T07:43:53.4029075-06:00",
+          "APK": "cfd8a757cab5a66c7e43349e283542d643388e474b9be8662ff74c5db0aba967",
+          "EnergyAttachment": "Visually confirmed one Grass Energy on Ditto, Now empty and Next Grass; preserved across same-process Home/resume",
+          "SameProcessHomeResume": true,
+          "ColdLoadHomeResume": "Backgrounded 600 ms after launch; same process retained; preview-layout-ready observed with no Start/live marker; explicit Start then admitted live input",
+          "FaultMarkers": 0,
+          "Captures": [
+            "artifacts/phone-save-writer-energy.png",
+            "artifacts/phone-save-writer-resume.png",
+            "artifacts/phone-save-writer-cold-before-start.png",
+            "artifacts/phone-save-writer-cold-live.png"
+          ],
+          "ColdPreviewVisual": "Start visible before admission; End Turn and legal action cues visible after explicit Start",
+          "FaultScope": "No fault marker during the cold-load resume probe; startup harness also rejected faults during each timing sample"
+        },
+        "emulator": {
+          "UTC": "2026-12-06T07:44:40.197171-06:00",
+          "APK": "e04687086d9355609c272a84b8d697e543e4f56b981c1ebf8702a72af1720f9d",
+          "EnergyAttachment": "Visually confirmed one Grass Energy on Ditto, Now empty and Next Grass; preserved across same-process Home/resume",
+          "SameProcessHomeResume": true,
+          "ColdLoadHomeResume": "Backgrounded 600 ms after launch; same process retained; preview-layout-ready observed with no Start/live marker; explicit Start then admitted live input",
+          "FaultMarkers": 0,
+          "Captures": [
+            "artifacts/emulator-save-writer-energy.png",
+            "artifacts/emulator-save-writer-resume.png",
+            "artifacts/emulator-save-writer-cold-before-start.png",
+            "artifacts/emulator-save-writer-cold-live.png"
+          ],
+          "ColdPreviewVisual": "Start visible before admission; End Turn and legal action cues visible after explicit Start",
+          "FaultScope": "No fault marker during the cold-load resume probe; startup harness also rejected faults during each timing sample"
+        }
+      },
+      "DeviceCleanup": {
+        "UTC": "2026-12-06T07:45:38.0398625-06:00",
+        "PhoneInstalledSHA256": "292c4f44add31f24d68c958bdb9e2576dc4f1a256c306f81fc5511861c21966a",
+        "Role": "Established regular measurement baseline restored after startup experiment"
+      },
+      "HostedCI": "Exact-commit hosted results are recorded separately after commit; local/native observations do not imply hosted success"
+    },
+    "Decision": "Retain writer-only generated metadata: measured save writing and process-to-live medians improve on both Android targets without changing saved bytes, readers or validation. Neither target meets 4000 ms."
   },
   "EarlierStudies": {
     "ProfiledAotBuild": {
