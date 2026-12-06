@@ -2,6 +2,8 @@
 
 `RulesEngine.Save()` writes `{ Version, Compatibility, State, RngState }`. `Save()` is a **pure read**: it serializes exactly what is there and changes nothing (not the game, the card register, the invariant monitor or the RNG).
 
+The writer uses generated JSON metadata with the existing converters and byte-for-byte reflection parity checks. The reader retains its established reflection contracts and default-value behavior. This is an implementation change, with no schema/version or recorded-state hash change. New converters that delegate serialization to another type must include that nested contract in the write context; localized labels and selected-target arrays have explicit registrations. The context is nested under the partial `CardInstance` solely to preserve access to its private JSON constructor. Its writer-only options avoid init-only constructor binding for `EffectCondition`; they must not be reused for reading saves.
+
 | Field | Meaning |
 |---|---|
 | `Version` | Save schema version (currently 4). Any other version is refused by name: v1 predates compatibility metadata; v2 identified cards by definition only (no instance-level register); v3 kept the cards under a Pokemon and its attached Tools as parallel lists of keys and ids. |

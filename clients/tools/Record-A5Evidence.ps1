@@ -21,12 +21,12 @@ foreach($pair in @(@($phone,$phoneStartup.APK.SHA256),@($phone,$phoneFrames.APK)
     if($pair[1] -and $pair[0].SHA256 -ne $pair[1]){throw 'Current candidate and measured APK identities disagree.'}
 }
 $result=[ordered]@{
-    Date='2026-12-05';UTC=[DateTimeOffset]::UtcNow.ToString('o');Phase='A5';Status='Started';
-    WorkState='Earlier content loading improves paired startup trials; unchanged target and remaining acceptance gates stay open';
+    Date='2026-12-06';UTC=[DateTimeOffset]::UtcNow.ToString('o');Phase='A5';Status='Started';
+    WorkState='Startup experiments are recorded separately from established native measurements; unchanged target and remaining acceptance gates stay open';
     Base='8dc56f5';Branch='codex/avalonia-first-playable';
     Phases=[ordered]@{A0='Done';A1='Done';A2='Done';A3='Done';A4='Done';A5='Started'};
     CurrentCandidates=[ordered]@{Phone=$phone;Emulator=$emulator;
-        Role='Established measurement baseline. The newer startup-overlap builds below do not inherit its native frame/memory observations.';
+        Role='Established measurement baseline. The newer startup-overlap and serialization builds below do not inherit its native frame/memory observations.';
         SourceScope='Runtime sources were frozen across the two current builds; source-guard metadata was added to the build tool before the phone build';
         BuildPolicy='FullAot is an explicit candidate mode. Baseline remains the default. Portable Engine/App/Presentation stay net8 and UI-free'};
     PhoneStartupBaseline=$prior.PhoneStartupBaseline;
@@ -38,12 +38,13 @@ $result=[ordered]@{
     Windows=[ordered]@{ReferenceVM='Unavailable; owner expects Windows 10 / 4 GB / 2 vCPUs later';
         CurrentHost='Windows 10 Pro 19045, approximately 24 GB RAM and 4 logical processors; diagnostic only';
         ReferencePackage=(ReadArtifact 'windows-reference-package');ReferenceAcceptance='Pending'};
-    LocalChecks=[ordered]@{DesktopRelease='Passed, zero warnings/errors';AndroidFullAotArm64='Passed, zero warnings/errors';
+    LocalChecks=[ordered]@{Scope='Historical build/selected-check summaries retained; headless resource/text-cache artifacts can be refreshed independently and imply no native APK acceptance. Later experiment checks are scoped within their own records';DesktopRelease='Passed, zero warnings/errors';AndroidFullAotArm64='Passed, zero warnings/errors';
         AndroidFullAotX64='Passed, zero warnings/errors';Headless='Exact fonts, gallery, playable, gestures, interaction, resources and text cache passed';
         Portable='61/61 selected checks from 2723; not a full-suite run';ArtworkResources=158;NewParkedCardRegression='Failed before repair; passes after repair';
         ResourceSmoke=(ReadArtifact 'resource-evidence');TextCacheSmoke=(ReadArtifact 'text-cache-evidence');
         StartupHostDiagnostic=(ReadArtifact 'startup-host-profile')};
     StartupOverlap=(ReadArtifact 'early-load-experiment');
+    StartupSerialization=(ReadArtifact 'save-writer-experiment');
     EarlierStudies=[ordered]@{ProfiledAotBuild=$profiledAot;InitialFullAotStartup=(ReadArtifact 'android-startup-fullaot-initial');
         InitialPhoneFrames=(ReadArtifact 'phone-fullaot-drag-five');EmulatorSoftwareProbe=(ReadArtifact 'emulator-fullaot-drag-probe');
         EmulatorHardwareWithBuildLoad=(ReadArtifact 'emulator-hardware-drag-five');

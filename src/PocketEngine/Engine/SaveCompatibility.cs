@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Diagnostics;
 using PocketEngine.Model;
 
 namespace PocketEngine.Engine;
@@ -19,9 +20,16 @@ public sealed record SaveCompatibility(string RulesetId, string RulesetHash, str
     [property: JsonRequired] int RngVersion)
 {
     /// <summary>The identity of the engine configuration that would write a save now.</summary>
-    public static SaveCompatibility Of(Ruleset ruleset, CardDatabase cards, Util.IRandomProvider rng)
+    public static SaveCompatibility Of(Ruleset ruleset, CardDatabase cards, Util.IRandomProvider rng) => Of(ruleset, cards, rng, null);
+
+    /// <summary>The same identity, with optional duration-only diagnostics. No content is reported.</summary>
+    public static SaveCompatibility Of(Ruleset ruleset, CardDatabase cards, Util.IRandomProvider rng, Action<string, double>? timing)
     {
-        var r = ruleset.Identity; var c = cards.Identity;
+        var clock = timing == null ? null : Stopwatch.StartNew();
+        var r = ruleset.Identity;
+        timing?.Invoke("compatibility.rules-identity", clock!.Elapsed.TotalMilliseconds); clock?.Restart();
+        var c = cards.Identity;
+        timing?.Invoke("compatibility.cards-identity", clock!.Elapsed.TotalMilliseconds);
         return new SaveCompatibility(r.Id, r.Hash, c.Id, c.Hash, rng.Algorithm, rng.AlgorithmVersion);
     }
 

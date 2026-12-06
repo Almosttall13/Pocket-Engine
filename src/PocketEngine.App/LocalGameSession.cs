@@ -6,6 +6,7 @@ using PocketEngine.Events;
 using PocketEngine.Model;
 using PocketEngine.Util;
 using PocketEngine.App.Presentation;
+using System.Diagnostics;
 
 namespace PocketEngine.App;
 
@@ -132,12 +133,24 @@ public sealed partial class LocalGameSession : IMatchSession, ILegacyActionSubmi
 
     /// <summary>Restores the match and returns the validated recording used to rebuild it.</summary>
     public static LocalGameSession Restore(Ruleset ruleset, CardDatabase cards, LocalMatchFile file, out RecordedGame recording)
+        => Restore(ruleset, cards, file, out recording, null);
+
+    /// <summary>Restores with the same validation, optionally reporting startup stage durations.</summary>
+    public static LocalGameSession Restore(Ruleset ruleset, CardDatabase cards, LocalMatchFile file, out RecordedGame recording,
+        Action<string, double>? timing)
     {
+        var clock = timing == null ? null : Stopwatch.StartNew();
         recording = file.ReadRecording();
+        timing?.Invoke("restore.recording-json", clock!.Elapsed.TotalMilliseconds); clock?.Restart();
         var seats = recording.Players!.Select((setup, index) => new LocalSeat(setup, file.Controllers[index])).ToArray();
         var events = new EventBus();
-        var engine = GameReplay.Begin(recording, ruleset, cards, events: events, recordActions: true).Finish();
-        return new LocalGameSession(ruleset, cards, recording.Seed, seats, file.SearchOptions, events, null, engine);
+        timing?.Invoke("restore.seats", clock!.Elapsed.TotalMilliseconds);
+        var engine = GameReplay.Begin(recording, ruleset, cards, rng: null, events: events, verifyInvariants: false,
+            recordActions: true, timing: timing).Finish(timing);
+        clock?.Restart();
+        var session = new LocalGameSession(ruleset, cards, recording.Seed, seats, file.SearchOptions, events, null, engine);
+        timing?.Invoke("restore.session", clock!.Elapsed.TotalMilliseconds);
+        return session;
     }
 
     /// <summary>Captures a match at a decision boundary, including an unanswered choice.</summary>

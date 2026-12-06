@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using PocketEngine.Actions;
 using PocketEngine.Effects;
 using PocketEngine.Model;
@@ -28,7 +29,21 @@ internal static class SaveGameJson
         Converters = { new DefaultableJsonElementConverter() },
     };
 
-    public static string Serialize(SaveGame save) => JsonSerializer.Serialize(save, Options);
+    public static string Serialize(SaveGame save) => JsonSerializer.Serialize(save, WriteOptions.Value);
+
+    private static readonly Lazy<JsonSerializerOptions> WriteOptions = new(() =>
+    {
+        var context = new CardInstance.SaveWriteContext(new JsonSerializerOptions(Options));
+        return new JsonSerializerOptions(Options)
+        {
+            TypeInfoResolver = context.WithAddedModifier(info =>
+            {
+                // Writer-only metadata needs no init-only constructor binding.
+                // The reflection reader and its defaults are unchanged.
+                if (info.Type == typeof(EffectCondition)) info.CreateObject = () => new EffectCondition();
+            }),
+        };
+    });
 
     public static SaveGame Deserialize(string json)
     {
