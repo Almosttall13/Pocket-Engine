@@ -22,7 +22,7 @@ foreach($pair in @(@($phone,$phoneStartup.APK.SHA256),@($phone,$phoneFrames.APK)
 }
 $result=[ordered]@{
     Date='2026-12-05';UTC=[DateTimeOffset]::UtcNow.ToString('o');Phase='A5';Status='Started';
-    WorkState='Device measurement round; startup, Windows VM and owner acceptance remain open';
+    WorkState='Resumed; recorded hosted CI passes, startup and remaining native/reference acceptance remain open';
     Base='8dc56f5';Branch='codex/avalonia-first-playable';
     Phases=[ordered]@{A0='Done';A1='Done';A2='Done';A3='Done';A4='Done';A5='Started'};
     CurrentCandidates=[ordered]@{Phone=$phone;Emulator=$emulator;
@@ -40,7 +40,8 @@ $result=[ordered]@{
     LocalChecks=[ordered]@{DesktopRelease='Passed, zero warnings/errors';AndroidFullAotArm64='Passed, zero warnings/errors';
         AndroidFullAotX64='Passed, zero warnings/errors';Headless='Exact fonts, gallery, playable, gestures, interaction, resources and text cache passed';
         Portable='61/61 selected checks from 2723; not a full-suite run';ArtworkResources=158;NewParkedCardRegression='Failed before repair; passes after repair';
-        ResourceSmoke=(ReadArtifact 'resource-evidence');TextCacheSmoke=(ReadArtifact 'text-cache-evidence')};
+        ResourceSmoke=(ReadArtifact 'resource-evidence');TextCacheSmoke=(ReadArtifact 'text-cache-evidence');
+        StartupHostDiagnostic=(ReadArtifact 'startup-host-profile')};
     EarlierStudies=[ordered]@{ProfiledAotBuild=$profiledAot;InitialFullAotStartup=(ReadArtifact 'android-startup-fullaot-initial');
         InitialPhoneFrames=(ReadArtifact 'phone-fullaot-drag-five');EmulatorSoftwareProbe=(ReadArtifact 'emulator-fullaot-drag-probe');
         EmulatorHardwareWithBuildLoad=(ReadArtifact 'emulator-hardware-drag-five');
@@ -59,11 +60,12 @@ $result=[ordered]@{
         'Startup is a layout/admission marker, not a GPU-present timestamp, and includes explicit Start plus polling/settling latency'))|Select-Object -Unique);
     HostedCI=[ordered]@{Policy='Exact-commit clean builds/checks required; see branch workflow runs for current status';
         Workflow='.github/workflows/client-bootstrap.yml';Matrix='Desktop/font/gallery/fixture/portable checks; Android Baseline arm64, FullAot arm64 and FullAot x64';
-        Runs='https://github.com/Almosttall13/Pocket-Engine/actions/workflows/client-bootstrap.yml'};
+        Runs='https://github.com/Almosttall13/Pocket-Engine/actions/workflows/client-bootstrap.yml';
+        RecordedResult=(ReadArtifact 'hosted-ci-evidence')};
     OpenGates=@('Android cold startup remains above 4 seconds; continue catalog/replay/framework initialization profiling',
         'Windows reference VM timing, memory, text and lifecycle observations',
         'Owner task acceptance and retirement decision; WinForms remains available',
-        'Complete remaining reference-specific workloads and exact-commit hosted CI; do not infer missing observations from local tests');
+        'Complete remaining reference-specific workloads; exact-revision CI results are recorded separately, without inferring native acceptance');
     ArtifactPolicy='Raw logs, captures, APKs and reference ZIPs are under ignored clients/artifacts; structured samples and identities are retained here';
     A4Checkpoint='scene-evidence.json remains historical A4 source/APK evidence and is not regenerated for later A5 binaries';
 }

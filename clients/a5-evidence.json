@@ -1,9 +1,9 @@
 {
   "Date": "2026-12-05",
-  "UTC": "2026-12-05T22:20:12.3276429+00:00",
+  "UTC": "2026-12-06T02:16:21.2402930+00:00",
   "Phase": "A5",
   "Status": "Started",
-  "WorkState": "Device measurement round; startup, Windows VM and owner acceptance remain open",
+  "WorkState": "Resumed; recorded hosted CI passes, startup and remaining native/reference acceptance remain open",
   "Base": "8dc56f5",
   "Branch": "codex/avalonia-first-playable",
   "Phases": {
@@ -15227,6 +15227,88 @@
       "LiveLayoutSurvivesEviction": true,
       "FinalCacheEntries": 0,
       "FinalEstimatedBytes": 0
+    },
+    "StartupHostDiagnostic": {
+      "UTC": "2026-12-05T20:11:13.4772265-06:00",
+      "Runtime": ".NET 8.0.30",
+      "OS": "Microsoft Windows 10.0.19045",
+      "Architecture": "X64",
+      "LogicalProcessors": 4,
+      "Cards": 868,
+      "RecordedActions": 8,
+      "CardIdentity": {
+        "Id": "A1@1,A1A@1,A1a@1,A2@1,A2B@1,A2a@1,A2b@1,A3@1,A3B@1,A3a@1,A4@1,A4B@1,A4a@1,B1@1,B1a@1,B2@1,B2A@1,B2B@1,B2a@1,B2b@1,B3@1,B3A@1,B3B@1,B3a@1,B3b@1,B4@1,B4A@1,B4B@1,C1@1,P-A@1,P-C@1",
+        "Hash": "ad2827060880660021ec745311fc03f4e6c9360b08e41a2b299710289d7199f8"
+      },
+      "RulesIdentity": {
+        "Id": "pocket-v4",
+        "Hash": "14ca017b547571e4d7bbb14ece37b5709810f68b0f10da52202d6d798a2aedb1"
+      },
+      "ReplayAndProductionRestoreVerified": true,
+      "BothPublicPreviewsPresent": true,
+      "Stages": [
+        {
+          "Stage": "cards.read-parse-validate",
+          "Milliseconds": 1053.5521,
+          "ProcessAllocatedBytes": 32431440
+        },
+        {
+          "Stage": "rules.read-parse-validate",
+          "Milliseconds": 43.4693,
+          "ProcessAllocatedBytes": 383584
+        },
+        {
+          "Stage": "fixture.read-outer-json",
+          "Milliseconds": 46.769,
+          "ProcessAllocatedBytes": 203112
+        },
+        {
+          "Stage": "fixture.recording-json-first",
+          "Milliseconds": 68.0909,
+          "ProcessAllocatedBytes": 982912
+        },
+        {
+          "Stage": "cards.identity-first",
+          "Milliseconds": 209.4029,
+          "ProcessAllocatedBytes": 16261968
+        },
+        {
+          "Stage": "cards.identity-cached",
+          "Milliseconds": 0.0292,
+          "ProcessAllocatedBytes": 40
+        },
+        {
+          "Stage": "rules.identity-first",
+          "Milliseconds": 16.3859,
+          "ProcessAllocatedBytes": 83520
+        },
+        {
+          "Stage": "rules.identity-repeat",
+          "Milliseconds": 0.1608,
+          "ProcessAllocatedBytes": 13960
+        },
+        {
+          "Stage": "replay.begin-after-identity",
+          "Milliseconds": 75.5683,
+          "ProcessAllocatedBytes": 292072
+        },
+        {
+          "Stage": "replay.actions-and-final-hash",
+          "Milliseconds": 178.0223,
+          "ProcessAllocatedBytes": 1884968
+        },
+        {
+          "Stage": "app.restore-after-replay-warmup",
+          "Milliseconds": 28.8252,
+          "ProcessAllocatedBytes": 1015704
+        }
+      ],
+      "Scope": "Host-side diagnostic, not Android or Windows reference acceptance. Each stage runs in the order listed in one new process.",
+      "Limitations": [
+        "Identity and recording stages deliberately warm metadata before replay; do not sum these into a cold restore or compare warmed restore to native startup",
+        "No Avalonia, packaged-resource, device, layout, artwork or live-input timing is included",
+        "Allocated bytes are whole-process allocation deltas, not retained memory or the artwork ledger"
+      ]
     }
   },
   "EarlierStudies": {
@@ -25505,13 +25587,62 @@
     "Policy": "Exact-commit clean builds/checks required; see branch workflow runs for current status",
     "Workflow": ".github/workflows/client-bootstrap.yml",
     "Matrix": "Desktop/font/gallery/fixture/portable checks; Android Baseline arm64, FullAot arm64 and FullAot x64",
-    "Runs": "https://github.com/Almosttall13/Pocket-Engine/actions/workflows/client-bootstrap.yml"
+    "Runs": "https://github.com/Almosttall13/Pocket-Engine/actions/workflows/client-bootstrap.yml",
+    "RecordedResult": {
+      "UTC": "2026-12-06T02:15:02.448Z",
+      "Revision": "116f068e44e66388efb5692f1b4b09830c3e7621",
+      "Status": "Passed",
+      "Runs": [
+        {
+          "URL": "https://github.com/Almosttall13/Pocket-Engine/actions/runs/47596495211",
+          "Jobs": [
+            {
+              "Name": "android (FullAot, android-x64)",
+              "Conclusion": "success"
+            },
+            {
+              "Name": "android (Baseline, android-arm64)",
+              "Conclusion": "success"
+            },
+            {
+              "Name": "desktop",
+              "Conclusion": "success"
+            },
+            {
+              "Name": "android (FullAot, android-arm64)",
+              "Conclusion": "success"
+            }
+          ]
+        },
+        {
+          "URL": "https://github.com/Almosttall13/Pocket-Engine/actions/runs/47596495274",
+          "Jobs": [
+            {
+              "Name": "test (ubuntu-latest)",
+              "Conclusion": "success"
+            },
+            {
+              "Name": "test (windows-latest)",
+              "Conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "PriorFailures": [
+        {
+          "Revision": "3d3669d",
+          "URL": "https://github.com/Almosttall13/Pocket-Engine/actions/runs/47578797937",
+          "Reason": "Ubuntu shutdown test asserted completion ordering of dispatch wrappers; corrected to await both failures while retaining join/session-closed checks. Eighteen controller-host checks and clean Windows/Ubuntu CI passed after correction."
+        }
+      ],
+      "Scope": "Exact recorded revision only. Later revisions require their own hosted checks; native A5 timing/memory and owner acceptance remain separate."
+    }
   },
   "OpenGates": [
     "Android cold startup remains above 4 seconds; continue catalog/replay/framework initialization profiling",
     "Windows reference VM timing, memory, text and lifecycle observations",
     "Owner task acceptance and retirement decision; WinForms remains available",
-    "Complete remaining reference-specific workloads and exact-commit hosted CI; do not infer missing observations from local tests"
+    "Complete remaining reference-specific workloads; exact-revision CI results are recorded separately, without inferring native acceptance"
   ],
   "ArtifactPolicy": "Raw logs, captures, APKs and reference ZIPs are under ignored clients/artifacts; structured samples and identities are retained here",
   "A4Checkpoint": "scene-evidence.json remains historical A4 source/APK evidence and is not regenerated for later A5 binaries"
