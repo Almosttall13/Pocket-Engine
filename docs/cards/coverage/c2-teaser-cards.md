@@ -4,9 +4,9 @@ The 21 cards shown in the C2 teaser trailer (2026-12), encoded from press covera
 
 ## What is confirmed and what is not
 
-The owner's spreadsheet of the trailer cards (2026-12-07) is the source for **types, stage, HP, weakness, retreat, rarity, attack names, energy costs, damage and effect text, Trainer text** of all 21 cards; every card file was compared with it field by field. Still **not** confirmed:
+The owner's spreadsheet of the trailer cards (2026-12-07) is the source for **types, stage, HP, weakness, retreat, rarity, attack names, energy costs, damage and effect text, Trainer text** of all 21 cards; every card file was compared with it field by field. Confirmed by the owner afterwards: Sandygast's attack. Still **not** confirmed:
 
-- **Sandygast's attack.** The sheet gives its cost (Fighting, Colorless, Colorless) but no name or damage. `Hook` 50 comes from press coverage and is unconfirmed.
+- **Sandygast's attack** was blank in the sheet; the owner confirmed it is `Hook`, 50 (Fighting, Colorless, Colorless).
 - **Evolution lines** (the sheet has no "evolves from"): Braixen, Staryu, Gloom, Drakloak, Pikachu, Tynamo, Seadra are the natural lines.
 - **Card numbers.** `C2-001`...`C2-021` follow the sheet's row order, not the set. Rarity is in the sheet but not stored in card files.
 - Kingdra's attack is spelled **Agua Burst** as in the sheet (id `agua-burst`).
