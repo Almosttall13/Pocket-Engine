@@ -16,13 +16,14 @@ $phoneSurvival=ReadArtifact 'phone-a5-survival'
 $emulatorStartup=ReadArtifact 'android-startup-emulator-current-startup'
 $emulatorFrames=ReadArtifact 'emulator-current-drag'
 $emulatorSurvival=ReadArtifact 'emulator-a5-survival'
+$nativeResources=ReadArtifact 'native-resource-workloads'
 foreach($pair in @(@($phone,$phoneStartup.APK.SHA256),@($phone,$phoneFrames.APK),@($phone,$phoneSurvival.APK),
     @($emulator,$emulatorStartup.APK.SHA256),@($emulator,$emulatorFrames.APK),@($emulator,$emulatorSurvival.APK))){
     if($pair[1] -and $pair[0].SHA256 -ne $pair[1]){throw 'Current candidate and measured APK identities disagree.'}
 }
 $result=[ordered]@{
     Date='2026-12-06';UTC=[DateTimeOffset]::UtcNow.ToString('o');Phase='A5';Status='Started';
-    WorkState='Startup experiments are recorded separately from established native measurements; unchanged target and remaining acceptance gates stay open';
+    WorkState=if($nativeResources.Pass){'Native gallery, denied-art and pinned-raster survival/renewal accepted on separately identified verification APKs; ordinary isolation checked. Startup, Windows reference, exact-revision CI and owner gates remain separate.'}else{'Startup experiments remain separate from established native measurements; native resource workloads and other acceptance gates require their own evidence.'};
     Base='8dc56f5';Branch='codex/avalonia-first-playable';
     Phases=[ordered]@{A0='Done';A1='Done';A2='Done';A3='Done';A4='Done';A5='Started'};
     CurrentCandidates=[ordered]@{Phone=$phone;Emulator=$emulator;
@@ -46,12 +47,13 @@ $result=[ordered]@{
     StartupOverlap=(ReadArtifact 'early-load-experiment');
     StartupSerialization=(ReadArtifact 'save-writer-experiment');
     StartupCatalogLayout=(ReadArtifact 'catalog-layout-experiment');
+    NativeResourceWorkloads=$nativeResources;
     EarlierStudies=[ordered]@{ProfiledAotBuild=$profiledAot;InitialFullAotStartup=(ReadArtifact 'android-startup-fullaot-initial');
         InitialPhoneFrames=(ReadArtifact 'phone-fullaot-drag-five');EmulatorSoftwareProbe=(ReadArtifact 'emulator-fullaot-drag-probe');
         EmulatorHardwareWithBuildLoad=(ReadArtifact 'emulator-hardware-drag-five');
         InitialPhoneFunctional='Earlier full-AOT APK 8f4670de0de0a905f05020389b896e79943ccfa7afac484dae4c4325e755b7a4 completed Bench placement, Energy attachment, inspection/list choice and End Turn/Heuristic response, turn 3 to 5';
         InitialPhoneScreenshot='artifacts/android-a5-fullaot-continuous-turn.png'};
-    FailuresAndLimitations=@((@($prior.FailuresAndLimitations)+@(
+    FailuresAndLimitations=@((@($prior.FailuresAndLimitations|Where-Object {$_ -ne 'Memory survival uses normal-art inspection/locale/scale/scroll churn. Deliberate denied-art workload is separately verified headlessly'})+@(
         'Profiled AOT retained most catalog/replay startup cost. Full AOT improved timing but does not meet 4 seconds',
         'Generated JSON-reader experiment failed extension-data/default-value compatibility checks and was removed; established readers remain in use',
         'Native drag exposed a missing parked Mini; regression reproduced it and the release path now rebuilds the visible parked draft',
@@ -60,14 +62,15 @@ $result=[ordered]@{
         'SwiftShader emulator probe and hardware runs overlapping compilation are retained separately; current measurements use host GPU after builds',
         'Driver SDK package was unavailable; official signed Google release installed successfully after an explicit elevated working directory fixed the INF path',
         'Phone disconnected during candidate installation; hung ADB command was stopped and the phone was reconnected. New ADB wrappers bound waits to 60 seconds',
-        'Memory survival uses normal-art inspection/locale/scale/scroll churn. Deliberate denied-art workload is separately verified headlessly',
+        'Established baseline survival uses normal-art churn. NativeResourceWorkloads records separate verification-APK gallery, explicit denial and pinned artwork-budget pressure; this is not OS-wide low-memory/LMK simulation or ordinary startup/frame acceptance',
         'Startup is a layout/admission marker, not a GPU-present timestamp, and includes explicit Start plus polling/settling latency',
         'The first early-loading phone attempt ran behind a locked screen and produced no live-input milestone. Its raw/partial evidence is retained and excluded; the harness now rejects locked screens before each sample'))|Select-Object -Unique);
     HostedCI=[ordered]@{Policy='Exact-commit clean builds/checks required; see branch workflow runs for current status';
-        Workflow='.github/workflows/client-bootstrap.yml';Matrix='Desktop/font/gallery/fixture/portable checks; Android Baseline arm64, FullAot arm64 and FullAot x64';
+        Workflow='.github/workflows/client-bootstrap.yml';Matrix='Desktop/font/gallery/fixture/portable/resource-harness checks; ordinary Android Baseline arm64 and FullAot arm64/x64, plus opt-in FullAot resource-verification arm64/x64 with package-role checks';
         Runs='https://github.com/Almosttall13/Pocket-Engine/actions/workflows/client-bootstrap.yml';
         RecordedResult=(ReadArtifact 'hosted-ci-evidence')};
     OpenGates=@('Android cold startup remains above 4 seconds; continue catalog/replay/framework initialization profiling',
+        'Final ordinary candidate requires its own five-launch timing, drag/frame and reference observations; prior APK results do not transfer',
         'Windows reference VM timing, memory, text and lifecycle observations',
         'Owner task acceptance and retirement decision; WinForms remains available',
         'Complete remaining reference-specific workloads; exact-revision CI results are recorded separately, without inferring native acceptance');

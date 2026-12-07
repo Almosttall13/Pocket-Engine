@@ -18,6 +18,7 @@
     <RunAOTCompilation>false</RunAOTCompilation>
     <!-- Opt-in local host verification only; absent from ordinary packages. -->
     <DefineConstants Condition="'$(VerifyActivityRecreation)' == 'true'">$(DefineConstants);VERIFY_ACTIVITY_RECREATION</DefineConstants>
+    <DefineConstants Condition="'$(VerifyResourceWorkload)' == 'true'">$(DefineConstants);VERIFY_RESOURCE_WORKLOAD</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(ClientAndroidMode)' == 'ProfiledAot' or '$(ClientAndroidMode)' == 'FullAot'">
     <PublishTrimmed>true</PublishTrimmed>
@@ -38,5 +39,8 @@
   <ItemGroup>
     <ProjectReference Include="../PocketEngine.Client.Avalonia/PocketEngine.Client.Avalonia.csproj" />
     <PackageReference Include="Avalonia.Android" Version="12.2.1" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(VerifyResourceWorkload)' == 'true'">
+    <ProjectReference Include="../PocketEngine.Client.ResourceProbe/PocketEngine.Client.ResourceProbe.csproj" />
   </ItemGroup>
 </Project>

@@ -18,6 +18,7 @@ public sealed class LeasedArtwork(ArtworkCache cache, ArtworkSource? source, Fun
     private ArtworkAvailability _availability;
     public ArtworkResultKind? LastResult { get; private set; }
     public bool HasArtwork => _image != null;
+    public bool HasSource => source != null;
     public bool IsInViewport => _attached && _inViewport;
     public event Action? ResultChanged;
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -58,13 +59,16 @@ public sealed class LeasedArtwork(ArtworkCache cache, ArtworkSource? source, Fun
         {
             Interlocked.Exchange(ref _renewPosted, 0);
             var availability = cache.Availability;
-            if (_attached && _inViewport && authorized() &&
+            if (Volatile.Read(ref _renewable) != 0 && _attached && _inViewport && authorized() &&
                 (LastResult == ArtworkResultKind.BudgetUnavailable && availability.Memory > _availability.Memory
                 || LastResult == ArtworkResultKind.QueueFull && availability.Queue > _availability.Queue)) _ = RefreshAsync();
         }, DispatcherPriority.Background);
     }
     private async Task RefreshAsync()
     {
+        // Capacity notifications must not cancel the renewal they already
+        // started. A denied result enables retries again after this request ends.
+        Volatile.Write(ref _renewable, 0);
         _request?.Cancel(); _request?.Dispose();
         var request = _request = new CancellationTokenSource();
         if (!_attached || !_inViewport || source == null || Bounds.Width <= 0 || !authorized())

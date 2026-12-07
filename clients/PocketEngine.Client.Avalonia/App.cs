@@ -79,7 +79,10 @@ public sealed class App : Application
         StartupTrace.Mark("framework-initialization-exit");
     }
 
-    public static Control CreateBattlefieldView() => new BattlefieldView(artwork: ProcessArtwork,
+    // Hosts can explicitly substitute a verification surface. Ordinary hosts
+    // leave this unset and retain the existing match/cache lifetime.
+    public static Func<Control>? ViewFactoryOverride { get; set; }
+    public static Control CreateBattlefieldView() => ViewFactoryOverride?.Invoke() ?? new BattlefieldView(artwork: ProcessArtwork,
         liveFactory: scenes => ProcessSession ??= new ClientSession(scenes.Catalog ?? throw new InvalidOperationException("Prepared content missing.")));
     // Start desktop development at the phone reference size; wider windows remain resizable.
     public static Window CreateDesktopWindow()

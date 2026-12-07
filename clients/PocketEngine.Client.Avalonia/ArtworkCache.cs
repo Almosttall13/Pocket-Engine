@@ -68,14 +68,14 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
             if (_disposed || cancellation.IsCancellationRequested) return Task.FromResult(new ArtworkResult(ArtworkResultKind.Retired, Availability: AvailabilityCore));
             if (_entries.TryGetValue(key, out var hit)) return Task.FromResult(new ArtworkResult(ArtworkResultKind.Ready, Lease(hit), AvailabilityCore));
             if (_missing.Contains(source.Revision + ":" + source.Path)) return Task.FromResult(new ArtworkResult(ArtworkResultKind.Missing, Availability: AvailabilityCore));
-            if (!_pending.TryGetValue(key, out work!))
+            if (!_pending.TryGetValue(key, out work!) || work.Abandoned)
             {
                 if (_queue.Count >= 32 && priority != ArtworkPriority.Speculative
                     && _queue.LastOrDefault(w => w.Priority == ArtworkPriority.Speculative) is { } speculative)
                     RetireQueued(speculative);
                 if (_queue.Count >= 32) return Task.FromResult(new ArtworkResult(ArtworkResultKind.QueueFull, Availability: AvailabilityCore));
                 work = new Work(key, source, bucket, priority, ++_sequence);
-                _pending.Add(key, work);
+                _pending[key] = work;
                 _queue.Add(work); _peakQueued = Math.Max(_peakQueued, _queue.Count);
             }
             else if (priority < work.Priority) work.Priority = priority;
@@ -100,13 +100,17 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
             if (!work.Waiters.Remove(waiter)) return;
             _cancellations++;
             waiter.Completion.TrySetResult(new(ArtworkResultKind.Retired, Availability: AvailabilityCore));
-            if (work.Waiters.Count == 0 && !ReferenceEquals(_running, work)) RetireQueued(work);
+            if (work.Waiters.Count == 0)
+            {
+                if (ReferenceEquals(_running, work)) work.Abandoned = true;
+                else RetireQueued(work);
+            }
         }
         NotifyCapacity();
     }
     private void RetireQueued(Work work)
     {
-        _queue.Remove(work); _pending.Remove(work.Key); _queueVersion++;
+        _queue.Remove(work); RemovePending(work); _queueVersion++;
         foreach (var waiter in work.Waiters) waiter.Completion.TrySetResult(new(ArtworkResultKind.Retired, Availability: AvailabilityCore));
         _cancellations += work.Waiters.Count; work.Waiters.Clear();
     }
@@ -125,15 +129,30 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
             var result = Decode(work);
             lock (_gate)
             {
-                _pending.Remove(work.Key); _running = null;
+                RemovePending(work); _running = null;
                 // Pin before completing any waiter, so a subsequent decode cannot evict their result.
                 foreach (var waiter in work.Waiters)
-                    waiter.Completion.TrySetResult(result == ArtworkResultKind.Ready && _entries.TryGetValue(work.Key, out var entry)
+                    waiter.Completion.TrySetResult(result == ArtworkResultKind.Ready && work.CompletedEntry is { } entry
                         ? new(result, Lease(entry), AvailabilityCore) : new(result, Availability: AvailabilityCore));
                 work.Waiters.Clear();
+                if (work.CompletedEntry is { } completed)
+                {
+                    // The decoder owns this pin until every waiting consumer
+                    // has its lease. Concurrent releases cannot evict the handoff.
+                    work.CompletedEntry = null; completed.Consumers--;
+                    if (completed.Consumers == 0) _memoryVersion++;
+                    if (_disposed && completed.Consumers == 0) Remove(completed);
+                    else EvictUntil(0, cacheTargetBytes);
+                }
             }
             NotifyCapacity();
         }
+    }
+    private void RemovePending(Work work)
+    {
+        // A new request can be queued for the same key while an abandoned,
+        // uninterruptible decoder finishes retiring its previous generation.
+        if (_pending.TryGetValue(work.Key, out var current) && ReferenceEquals(current, work)) _pending.Remove(work.Key);
     }
     private ArtworkResultKind Decode(Work work)
     {
@@ -156,22 +175,25 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
                 if (_owned + _reserved + planned > budgetBytes) { _denials++; return ArtworkResultKind.BudgetUnavailable; }
                 _reserved += reservation = planned; Peak();
             }
+            long bytes; Rect content;
             using (var decoded = Bitmap.DecodeToWidth(stream, contentWidth, BitmapInterpolationMode.HighQuality))
             {
                 pixels = new WriteableBitmap(new(paddedWidth, paddedHeight), new(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
                 using var buffer = pixels.Lock();
                 decoded.CopyPixels(buffer);
-                long bytes = checked((long)buffer.RowBytes * paddedHeight);
+                bytes = checked((long)buffer.RowBytes * paddedHeight);
                 if (bytes > (long)(paddedWidth * 4 + 256) * paddedHeight) throw new InvalidDataException("Unexpected raster stride.");
-                lock (_gate)
-                {
-                    if (_disposed || work.Waiters.Count == 0) return ArtworkResultKind.Retired;
-                    // Decoder/staging stays reserved until its using scope has actually ended.
-                    _reserved -= bytes; reservation -= bytes;
-                    _owned += bytes;
-                    var entry = new Entry(work.Key, pixels, new Rect(0, 0, decoded.PixelSize.Width, decoded.PixelSize.Height), bytes) { Used = ++_clock };
-                    _entries.Add(work.Key, entry); pixels = null; Peak();
-                }
+                content = new Rect(0, 0, decoded.PixelSize.Width, decoded.PixelSize.Height);
+            }
+            // Publish only after the pixel lock and native decoder have ended.
+            // A temporary worker pin protects the completed raster until handoff.
+            lock (_gate)
+            {
+                if (_disposed || work.Waiters.Count == 0) return ArtworkResultKind.Retired;
+                var entry = new Entry(work.Key, pixels, content, bytes) { Used = ++_clock, Consumers = 1 };
+                _entries.Add(work.Key, entry);
+                _reserved -= bytes; reservation -= bytes; _owned += bytes;
+                work.CompletedEntry = entry; pixels = null; Peak();
             }
             return ArtworkResultKind.Ready;
         }
@@ -296,6 +318,8 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
         public ArtworkSource Source { get; } = source;
         public int Bucket { get; } = bucket;
         public ArtworkPriority Priority { get; set; } = priority;
+        public bool Abandoned { get; set; }
+        public Entry? CompletedEntry { get; set; }
         public long Sequence { get; } = sequence;
         public List<Waiter> Waiters { get; } = [];
     }

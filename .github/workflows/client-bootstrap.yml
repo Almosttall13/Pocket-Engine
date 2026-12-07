@@ -59,19 +59,35 @@ jobs:
             clients/artifacts/text-cache-evidence.json
             clients/artifacts/startup-host-profile.json
             clients/artifacts/artwork-*.png
+            clients/artifacts/resource-workload-*.png
+            clients/artifacts/resource-workload-headless.json
           if-no-files-found: error
   android:
-    name: android (${{ matrix.mode }}, ${{ matrix.abi }})
+    name: android (${{ matrix.mode }}, ${{ matrix.abi }}, ${{ matrix.role }})
     strategy:
       fail-fast: false
       matrix:
         include:
           - mode: Baseline
             abi: android-arm64
+            probe: false
+            role: ordinary
           - mode: FullAot
             abi: android-arm64
+            probe: false
+            role: ordinary
           - mode: FullAot
             abi: android-x64
+            probe: false
+            role: ordinary
+          - mode: FullAot
+            abi: android-arm64
+            probe: true
+            role: resource-verification
+          - mode: FullAot
+            abi: android-x64
+            probe: true
+            role: resource-verification
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -92,14 +108,22 @@ jobs:
         working-directory: clients
         run: |
           dotnet build PocketEngine.Client.Android/PocketEngine.Client.Android.csproj -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$RUNNER_TEMP/pocketengine-android" -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSDKLicenses=True
-          dotnet build PocketEngine.Client.Android/PocketEngine.Client.Android.csproj -c Release --configfile NuGet.Config -p:AndroidSdkDirectory="$RUNNER_TEMP/pocketengine-android" -p:JavaSdkDirectory="$JAVA_HOME" -p:ClientAndroidMode=${{ matrix.mode }} -p:ClientAndroidAbi=${{ matrix.abi }}
+          dotnet build PocketEngine.Client.Android/PocketEngine.Client.Android.csproj -c Release --configfile NuGet.Config -p:AndroidSdkDirectory="$RUNNER_TEMP/pocketengine-android" -p:JavaSdkDirectory="$JAVA_HOME" -p:ClientAndroidMode=${{ matrix.mode }} -p:ClientAndroidAbi=${{ matrix.abi }} -p:VerifyResourceWorkload=${{ matrix.probe }}
       - name: Record candidate package identity
         working-directory: clients
-        run: sha256sum PocketEngine.Client.Android/bin/Release/net10.0-android/${{ matrix.abi }}/*-Signed.apk > candidate-sha256.txt
+        run: |
+          apk=(PocketEngine.Client.Android/bin/Release/net10.0-android/${{ matrix.abi }}/*-Signed.apk)
+          sha256sum "${apk[@]}" > candidate-sha256.txt
+          if [ "${{ matrix.mode }}" = "FullAot" ]; then
+            unzip -Z1 "${apk[0]}" > candidate-package-entries.txt
+            if grep -q 'libaot-PocketEngine.Client.ResourceProbe.dll.so' candidate-package-entries.txt; then present=true; else present=false; fi
+            test "$present" = "${{ matrix.probe }}"
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: android-${{ matrix.mode }}-${{ matrix.abi }}
+          name: android-${{ matrix.mode }}-${{ matrix.abi }}-${{ matrix.role }}
           path: |
             clients/PocketEngine.Client.Android/bin/Release/**/*.apk
             clients/candidate-sha256.txt
+            clients/candidate-package-entries.txt
           if-no-files-found: error
