@@ -33,6 +33,11 @@ public sealed class MainActivity : AvaloniaMainActivity
     protected override void OnNewIntent(global::Android.Content.Intent? intent)
     {
         base.OnNewIntent(intent);
+#if VERIFY_RESOURCE_WORKLOAD
+        if (intent?.GetStringExtra("pocketengine.verify.resources") is { } command)
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(() => ResourceProbe.ResourceWorkloadBridge.Request(command),
+                global::Avalonia.Threading.DispatcherPriority.Background);
+#endif
         if (intent?.HasExtra("pocketengine.diagnostics.resources") == true)
         {
             bool enabled = intent.GetBooleanExtra("pocketengine.diagnostics.resources", false);

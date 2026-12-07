@@ -17,6 +17,22 @@ dotnet build PocketEngine.Client.Android/PocketEngine.Client.Android.csproj -c R
 
 Use the same AndroidSdkDirectory/JavaSdkDirectory for dependency installation and builds; the example paths are configurable. Android ARM64 is the physical-phone target; x64 is for the emulator. APK build success is separate from device installation/launch evidence. No SDK license is accepted except through the explicitly invoked installation target.
 
+## Native resource verification
+
+`PocketEngine.Client.ResourceProbe` is an opt-in verification surface over the production renderer, decoder, cache and App controller. Ordinary Android packages do not reference this assembly or handle its workload intent. The build helper and hosted FullAot matrix check the assembly's presence/absence in the APK. Verification builds require a tag and never replace the established measurement-baseline files.
+
+```powershell
+./tools/Build-AndroidClient.ps1 -Mode FullAot -Abi android-arm64 -Tag native-resources-probe -ResourceWorkload
+./tools/Measure-AndroidResourceWorkloads.ps1 -Device <adb-device> -ApkPath artifacts/android-fullaot-android-arm64-native-resources-probe.apk -Tag phone-resource-workloads -StartY 650
+# For the reference emulator, build android-x64 and use -StartY 620.
+```
+
+The normal 16 MiB gallery visits forty distinct Board samples and one Full, including a registered PNG, in English/Spanish at 1x/1.5x text and the device's actual render scale. Separate tests exercise real Energy/End Turn input with a 1 KiB denial budget, then five minutes of inspection/locale/scale/scroll churn while real raster leases pin the normal 16 MiB ledger. Pins release internally after 330 seconds of admitted-session time; the same denied Full inspection must renew without a new intent, surface transition or control rebuild. Every mode must retire to zero owned/reserved artwork, including decoder and compositor consumers. A process-wide gate prevents replacement verification surfaces from allocating a second ledger before retirement. The ordinary App cache remains unused and is sampled separately to exclude hidden extra artwork allocations.
+
+This measures artwork-budget pressure on the named device, not an OS-wide low-memory/LMK simulation. Process/graphics/font/runtime memory is reported separately from the artwork ledger; no overall process-memory cap is invented. Native raw logs, captures and `dumpsys meminfo` samples remain under `artifacts`. The headless harness uses a five-second release timer for functional checks and cannot establish the native five-minute survival result. Run native observations without concurrent host builds/tests, and keep diagnostic APK results separate from ordinary startup/frame/memory acceptance.
+
+The harness exposed three races. A fresh consumer could join abandoned running work and receive its `Retired` result; fresh requests now queue a separate generation and pending removal checks object identity. Capacity notifications could repeatedly cancel an in-flight renewal; retry eligibility stays disabled until that request completes, including posted callbacks. Finally, a decoded raster could be evicted before waiting consumers received leases; a worker pin now protects that handoff, and publication follows native decoder/pixel-lock disposal. Gated regressions reproduce each defect before its repair. Pressured Full renewal and replacement-surface retirement also run in headless CI at 2x render scale. Native telemetry uses bounded fragments because Android truncates long managed-console records; the reader reconstructs complete records before checking them and requires a fresh inspection epoch after every open.
+
 Generate v4 fixtures from the repository root:
 
 ```powershell

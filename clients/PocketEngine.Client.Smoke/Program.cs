@@ -30,6 +30,7 @@ window.Close();
 Console.WriteLine("Three exact bundled font roles resolve in headless Avalonia/Skia and cover the required Latin/numeric samples.");
 
 var scenes = SceneResources.LoadAsync().GetAwaiter().GetResult();
+if (args.Contains("--resource-workloads-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run(); return; }
 if (args.Contains("--gestures-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.GestureChecks.Run(scenes); return; }
 if (args.Contains("--playable-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.PlayableChecks.Run(scenes); return; }
 if (args.Contains("--resources-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ResourceChecks.Run(scenes); return; }
@@ -78,6 +79,7 @@ PocketEngine.Client.Smoke.GestureChecks.Run(scenes);
 PocketEngine.Client.Smoke.InteractionChecks.Run(scenes);
 PocketEngine.Client.Smoke.ResourceChecks.Run(scenes);
 PocketEngine.Client.Smoke.TextCacheChecks.Run();
+PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run();
 
 void Capture(string id, PreparedScenes data, bool spanish, double scale, int width, int height, bool inspect = false, bool scrollHand = false, bool stress = false, double renderScale = 1)
 {

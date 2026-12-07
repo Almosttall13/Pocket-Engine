@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PocketEngine.Client.Avalonia/PocketEngine.Client.Avalonia.csproj" />
+  </ItemGroup>
+</Project>

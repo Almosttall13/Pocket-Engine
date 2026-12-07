@@ -18,6 +18,9 @@ public sealed class AndroidApp(IntPtr javaReference, JniHandleOwnership transfer
         global::PocketEngine.Client.Avalonia.StartupTrace.Initialize(elapsed);
         global::PocketEngine.Client.Avalonia.StartupTrace.Mark("catalog-reader-early-request");
         _ = PocketEngine.App.PreparedMatchCatalog.PrepareReaderAsync();
+#if VERIFY_RESOURCE_WORKLOAD
+        ClientApplication.ViewFactoryOverride = ResourceProbe.ResourceWorkloadBridge.CreateRoot;
+#endif
         base.OnCreate();
         global::PocketEngine.Client.Avalonia.StartupTrace.Mark("android-application-created");
     }
