@@ -35,7 +35,7 @@ internal interface IChoiceIds { string NextChoiceContextId(); }
 /// <summary>Dealing damage, which may Knock a Pokemon Out (provided by <see cref="KnockoutResolver"/>). Returns true if it did.</summary>
 internal interface IDamageSink
 {
-    bool ApplyDamage(string playerId, string instanceId, int amount, string? sourceInstanceId = null, bool fromAttack = false);
+    bool ApplyDamage(string playerId, string instanceId, int amount, string? sourceInstanceId = null, bool fromAttack = false, DamageReason reason = DamageReason.Other, int weaknessBonus = 0);
 }
 
 /// <summary>The turn's boundaries (provided by <see cref="TurnManager"/>).</summary>
@@ -71,7 +71,7 @@ public interface IEffectHost
     int PointsToWin { get; }
     double CoinHeadsChance { get; }
     string NextChoiceContextId();
-    bool ApplyDamage(string playerId, string instanceId, int amount, string? sourceInstanceId = null, bool fromAttack = false);
+    bool ApplyDamage(string playerId, string instanceId, int amount, string? sourceInstanceId = null, bool fromAttack = false, DamageReason reason = DamageReason.Other, int weaknessBonus = 0);
     void DrawCard(string playerId);
     void RecheckKnockout(string playerId, string instanceId);
     void RecheckAllKnockouts();

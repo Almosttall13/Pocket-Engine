@@ -253,7 +253,7 @@ internal static class Program
         string before = JsonSerializer.Serialize(first, ActionJson.Options);
         var events = new EventBus();
         events.Emit(CardDrawn.Of("A", drawn.InstanceId));
-        events.Emit(new DamageApplied("A", active.InstanceId, 20, null));
+        events.Emit(new DamageApplied("A", active.InstanceId, 20, null, DamageReason.Other));
         var firstHistory = new MatchHistory(cards);
         var secondHistory = new MatchHistory(cards);
         firstHistory.Add(new SeatUpdate(first, events.GetLogFor("A"), events.Count, null));

@@ -38,6 +38,8 @@ public sealed record ResolutionContext
 
     /// <summary>Set by the engine for each kind of action that runs effects. Left unset by scripted callers, in which case a context that carries an attack cost is treated as an attack (see <see cref="Origin"/>).</summary>
     public EffectOrigin? DeclaredOrigin { get; init; }
+    /// <summary>What to report as the reason for damage this context deals, when the origin alone would say the wrong thing (a Reaction runs as an Ability, a Stadium's end-of-turn effect too). Not part of what is saved: a Reaction's list never pauses.</summary>
+    public DamageReason? ReasonOverride { get; init; }
 
     /// <summary>What this effect chain came from. Ability and Trainer effects are never "attacks", even when they deal damage.</summary>
     public EffectOrigin Origin => DeclaredOrigin ?? (CurrentAttackCost != null ? EffectOrigin.Attack : EffectOrigin.Other);

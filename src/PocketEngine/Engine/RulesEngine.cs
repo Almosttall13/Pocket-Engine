@@ -108,7 +108,7 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     bool IEffectHost.EnergyPreviewEnabled => _ruleset.Turn.EnergyPreview;
     int IEffectHost.PointsToWin => _ruleset.Win.PointsToWin;
     double IEffectHost.CoinHeadsChance => _ruleset.CoinHeadsChance;
-    bool IEffectHost.ApplyDamage(string playerId, string instanceId, int amount, string? sourceInstanceId, bool fromAttack) => _ctx.Knockouts.ApplyDamage(playerId, instanceId, amount, sourceInstanceId, fromAttack);
+    bool IEffectHost.ApplyDamage(string playerId, string instanceId, int amount, string? sourceInstanceId, bool fromAttack, DamageReason reason, int weaknessBonus) => _ctx.Knockouts.ApplyDamage(playerId, instanceId, amount, sourceInstanceId, fromAttack, reason, weaknessBonus);
     bool IEffectHost.InNestedEffects => _ctx.Knockouts.InNestedEffects;
     void IEffectHost.BeginNestedEffects() => _ctx.Knockouts.BeginNestedEffects();
     void IEffectHost.EndNestedEffects(bool completed) => _ctx.Knockouts.EndNestedEffects(completed);
