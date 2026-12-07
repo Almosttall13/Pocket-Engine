@@ -1,0 +1,42 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-018",
+      "name": "Wimpod",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "ram",
+            "name": {
+              "en": "Ram"
+            },
+            "cost": [
+              "water",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {
+              "en": ""
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wimpod"
+      }
+    }
+  ]
+}

@@ -458,7 +458,7 @@ internal static class BuiltInPrimitives
 
         yield return new EffectPrimitive
         {
-            Type = "DamagePrevention", PauseDoc = new(8, "which Pokémon (a `choose...` target)", "incoming"), Reads = new[] { "direction", "duration", "includesAbilityDamage", "target" }, Produces = ResultKinds.Targets,
+            Type = "DamagePrevention", PauseDoc = new(8, "which Pokémon (a `choose...` target)", "incoming"), Reads = new[] { "binding", "direction", "duration", "includesAbilityDamage", "target" }, Produces = ResultKinds.Targets,
             Execute = StandingEffects.DamagePrevention,
             MayPause = true,
             // "Outgoing" voids the attack's own damage and must be known before any damage is computed (Moltres).
@@ -467,6 +467,9 @@ internal static class BuiltInPrimitives
             Validate = (e, path, errors) =>
             {
                 ValidatePrevention(e, path, errors, allowOutgoing: true);
+                // `binding` is read for one reason: a Stadium writes `binding: "global"` on every standing effect (EffectListValidator.ValidateStadiumEffects), Sunken Temple's included.
+                if (e.Binding != null && e.Binding != Binding.Global)
+                    errors.Add($"{path}: a DamagePrevention's `binding` can only be \"global\" (a Stadium's standing effect); a Pokemon's own prevention acts on itself");
                 if (e.IncludesAbilityDamage == true && (e.Direction == Direction.Outgoing || e.Duration != Duration.Permanent))
                     errors.Add($"{path}: `includesAbilityDamage` belongs on an incoming, permanent prevention (a Tool or passive Ability that prevents damage while it is in play)");
             },

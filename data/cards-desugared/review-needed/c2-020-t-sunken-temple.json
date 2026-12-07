@@ -1,0 +1,36 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-020",
+      "name": "Sunken Temple",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [
+          {
+            "type": "DamagePrevention",
+            "direction": "incoming",
+            "binding": "global",
+            "duration": "permanent",
+            "includesAbilityDamage": true,
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": "bench"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Prevent all damage done to Benched Pokémon by attacks and Abilities."
+        }
+      },
+      "displayName": {
+        "en": "Sunken Temple"
+      }
+    }
+  ]
+}

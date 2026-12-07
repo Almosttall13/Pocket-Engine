@@ -160,6 +160,12 @@ public sealed class MeasureRegistry
     public static string? FilterProblem(EffectPer per)
     {
         if (per.Filter is not { Count: > 0 } filter) return null;
+        // "for each Item card in your discard pile" (Rotom) / "the Trainer cards in the revealed hand": a side's `handSize` or `discardSize` narrowed by CARD filters (cardType, name).
+        if (per.Subject is "player" or "opponent" && per.Count is "handSize" or "discardSize")
+        {
+            var unknownCard = filter.Keys.FirstOrDefault(k => k is not ("cardType" or "name"));
+            return unknownCard == null ? null : $"unknown `filter` key '{unknownCard}' on a {per.Count} count (expected one of: cardType, name)";
+        }
         if (IsPlayerSubject(per.Subject) && per.Count is "benchSize" or "boardSize")
         {
             // A misspelt key would otherwise count every Pokemon: only the keys the query engine reads for a Pokemon are allowed.

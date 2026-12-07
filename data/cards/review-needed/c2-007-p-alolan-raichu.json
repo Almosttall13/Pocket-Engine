@@ -1,0 +1,54 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-007",
+      "name": "Alolan Raichu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pikachu",
+        "hp": 110,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "zip-zap-surfing",
+            "name": {
+              "en": "Zip-Zap Surfing"
+            },
+            "cost": [
+              "lightning",
+              "psychic"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "paralyzed",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "movedToActiveThisTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon moved from your Bench to the Active Spot this turn, your opponent's Active Pokémon is now Paralyzed."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Raichu"
+      }
+    }
+  ]
+}

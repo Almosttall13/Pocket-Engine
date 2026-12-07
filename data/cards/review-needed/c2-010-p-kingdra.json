@@ -1,0 +1,56 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-010",
+      "name": "Kingdra",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Seadra",
+        "hp": 150,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "aqua-burst",
+            "name": {
+              "en": "Aqua Burst"
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 30,
+                "per": {
+                  "subject": "activeSelf",
+                  "count": "energyAttached",
+                  "filter": {
+                    "type": "water"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 damage for each [W] Energy attached to this Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Kingdra"
+      }
+    }
+  ]
+}

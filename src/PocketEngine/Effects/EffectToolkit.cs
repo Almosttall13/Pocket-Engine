@@ -459,7 +459,7 @@ public static class EffectToolkit
 
     /// <summary>Resolves an EffectPer count (used by VariableDamage). Same engine as SelectionSpec's `exactly.per`.</summary>
     public static int ResolveCount(ResolutionContext ctx, EffectPer? per) =>
-        per == null ? 0 : per.Ref != null ? ProducedBy(ctx, per.Ref, per.Of) : per.Filter is { Count: > 0 } ? (MeasureRegistry.IsPlayerSubject(per.Subject) ? FilteredBenchCount(ctx, per) : TypedEnergyCount(ctx, per)) : CountOf(ctx, per.Subject, per.Count);
+        per == null ? 0 : per.Ref != null ? ProducedBy(ctx, per.Ref, per.Of) : per.Filter is { Count: > 0 } ? (per.Count is "handSize" or "discardSize" ? FilteredCardCount(ctx, per) : MeasureRegistry.IsPlayerSubject(per.Subject) ? FilteredBenchCount(ctx, per) : TypedEnergyCount(ctx, per)) : CountOf(ctx, per.Subject, per.Count);
 
     /// <summary>How many of the Energy attached to the Pokemon a keyword names are of the `per.filter` type(s): "for each [P] Energy attached to this Pokemon". 0 when there is no such Pokemon.</summary>
     private static int TypedEnergyCount(ResolutionContext ctx, EffectPer per)
@@ -468,6 +468,19 @@ public static class EffectToolkit
         if (resolution.Instance == null) return 0;
         var types = FilterConverter.Split(per.Filter!["type"]);
         return resolution.Instance.AttachedEnergy.Count(e => types.Contains(e));
+    }
+
+    /// <summary>How many cards in a side's hand (`handSize`) or discard pile (`discardSize`) match a `per.filter` - read through the one query engine, so `cardType` ("item", "trainer", "pokemon") and `name` mean what they mean everywhere else.</summary>
+    private static int FilteredCardCount(ResolutionContext ctx, EffectPer per)
+    {
+        var query = new TargetQuery
+        {
+            Entity = "card",
+            Zone = new ZoneSpec(new[] { per.Count == "handSize" ? Zones.Hand : Zones.Discard }),
+            Owner = per.Subject == "opponent" ? "opponent" : "self",
+            Filters = TargetSpecs.DeckFilters(per.Filter),
+        };
+        return TargetSelector.Evaluate(query, EnvOf(ctx)).TotalMultiplicity;
     }
 
     /// <summary>How many of a side's Benched Pokemon match a `per.filter` - read through the one query engine, so `type`, `stage` and `name` mean what they mean everywhere else.</summary>

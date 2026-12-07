@@ -1,0 +1,39 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-021",
+      "name": "Young Expeditioner",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "incoming",
+            "binding": "team",
+            "target": {
+              "type": "self"
+            },
+            "amount": -20,
+            "duration": "opponentNextTurn",
+            "appliesWhen": [
+              {
+                "subject": "self",
+                "check": "stage",
+                "value": "basic"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "During your opponent's next turn, your Basic Pokémon take -20 damage from attacks."
+        }
+      },
+      "displayName": {
+        "en": "Young Expeditioner"
+      }
+    }
+  ]
+}

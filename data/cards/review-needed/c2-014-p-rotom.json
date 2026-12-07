@@ -1,0 +1,55 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-014",
+      "name": "Rotom",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "junk-spark",
+            "name": {
+              "en": "Junk Spark"
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 10,
+                "per": {
+                  "subject": "player",
+                  "count": "discardSize",
+                  "filter": {
+                    "cardType": "item"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 10 more damage for each Item card in your discard pile."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Rotom"
+      }
+    }
+  ]
+}

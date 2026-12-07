@@ -158,7 +158,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `CreateCard` | `card`, `tag`, `destination`, `target` |
 | `Damage` | `amount`, `target`, `chance` |
 | `DamageModifier` | `amount`, `appliesToBench`, `appliesWhen`, `attackId`, `binding`, `direction`, `duration`, `nonStackingGroup`, `target` |
-| `DamagePrevention` | `direction`, `duration`, `includesAbilityDamage`, `target` |
+| `DamagePrevention` | `binding`, `direction`, `duration`, `includesAbilityDamage`, `target` |
 | `Denial` | `attackId`, `binding`, `deny`, `duration`, `gate`, `pick`, `scope`, `statuses`, `target` |
 | `Devolve` | `target` |
 | `Discard` | `target`, `filter`, `destination` |
@@ -938,6 +938,12 @@ used any time on your turn; discarding is not a knockout.
 | "During this turn, attacks used by your X and Y cost 2 less [C]" (Barry) | `CostModifier` `costType: "attack"`, `binding: "team"`, `duration: "thisTurn"`, `appliesWhen` on the name |
 | "If this Pokémon has damage on it, this attack can be used for 1 [L]" (Boltund, Veluza) | on the attack: `"alternateCosts": [{ "cost": ["lightning"], "condition": [...] }]`. The attacker may pay the printed cost or any alternative whose condition holds; modifiers apply to whichever is paid |
 | Retreat cost of other Pokémon (Shaymin, Bombirdier, Beldum, the Balloons, Ariados, Goo-zooka) | the same effect with `costType: "retreat"` (or none) and the same `binding` / `appliesWhen` forms |
+
+**Counting cards in a hand or discard pile by kind** ("10 more damage for each Item card in your discard pile", Rotom; "times the number of Trainer cards in your opponent's hand"): `per` with `count: "handSize"` or `"discardSize"` takes a `filter` of CARD keys, `cardType` (`item`, `supporter`, `trainer`, `pokemon`...) and `name`. `{ "type": "VariableDamage", "target": "activeOpponent", "amount": 10, "per": { "subject": "player", "count": "discardSize", "filter": { "cardType": "item" } } }`. Any other key (a Pokemon one such as `isMega`) is refused at load, naming it. Energy in the Energy discard pile is not a card there and is not counted.
+
+**Preventing Bench damage from a Stadium (Sunken Temple).** A Stadium writes `binding: "global"` on every effect, `DamagePrevention` included: `{ "type": "DamagePrevention", "direction": "incoming", "binding": "global", "duration": "permanent", "includesAbilityDamage": true, "condition": [ { "subject": "self", "check": "zone", "value": "bench" } ] }`. Use this, not a `DamageModifier` of -9999, whenever the card says "or Abilities": an Ability's damage ignores modifiers. `binding` on `DamagePrevention` can only be `global`.
+
+**Picking the Pokemon a timed modifier reaches (Young Expeditioner, Adaman).** A Trainer's `DamageModifier` / `CostModifier` with `binding: "team"` and a `duration` chooses its Pokemon with `appliesWhen` (read every time the modifier is used, with `self` = the Pokemon asked about), not `condition` (read once, when the card is played): `"appliesWhen": [ { "subject": "self", "check": "stage", "value": "basic" } ]`.
 
 Conditions about the player's own counts are available too: `"subject": "player"` (or `"opponent"`) with `check` one of `handSize`, `deckSize`, `discardSize`, `benchSize`, `points`, `pointsNeeded`, `distinctTypes` (the distinct Pokémon types in play, Rising Star) and `energyTypesInPlay` (the distinct types of Energy attached over the Active and Bench, Juggler: 3 Fire Energy is 1; not `distinctTypes`) and an `operator` and `value` ("if you have no cards in your deck": `deckSize == 0`). An attack's `energyAttachedBeyondCost` still counts against the PRINTED cost. Example cards: `examples/cost-modifiers.json`.
 

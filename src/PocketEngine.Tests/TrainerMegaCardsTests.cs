@@ -70,7 +70,9 @@ public static class TrainerMegaCardsTests
             Check.Eq("", Load("\"subject\": \"bothPlayers\", \"count\": \"boardSize\""), "unfiltered loads");
             Check.Eq("", Load("\"subject\": \"player\", \"count\": \"boardSize\", \"filter\": { \"isMega\": \"true\" }"), "one side, filtered, loads");
             Check.True(Load("\"subject\": \"bothPlayers\", \"count\": \"handSize\"").Contains("unknown count 'handSize'"), "handSize across both sides is refused");
-            Check.True(Load("\"subject\": \"player\", \"count\": \"handSize\", \"filter\": { \"isMega\": \"true\" }").Contains("`filter` only applies"), "a filter on handSize is refused");
+            Check.True(Load("\"subject\": \"player\", \"count\": \"handSize\", \"filter\": { \"isMega\": \"true\" }").Contains("unknown `filter` key 'isMega' on a handSize count"), "a Pokemon filter on handSize is refused (a count of CARDS takes card filters)");
+            Check.Eq("", Load("\"subject\": \"player\", \"count\": \"discardSize\", \"filter\": { \"cardType\": \"item\" }"), "a card-type filter on discardSize loads (Rotom)");
+            Check.Eq("", Load("\"subject\": \"opponent\", \"count\": \"handSize\", \"filter\": { \"cardType\": \"trainer\" }"), "a card-type filter on handSize loads (R13)");
             var typo = Load("\"subject\": \"bothPlayers\", \"count\": \"boardSize\", \"filter\": { \"isMegaa\": \"true\" }");
             Check.True(typo.Length > 0, "a misspelt filter key is refused, not read as 'every Pokemon': " + typo);
         });

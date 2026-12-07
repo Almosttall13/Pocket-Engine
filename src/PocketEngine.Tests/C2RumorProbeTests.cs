@@ -51,9 +51,9 @@ public static class C2RumorProbeTests
         new("R07", "Trainer", "Flip a coin. If heads, your [list of Pokemon] do +[damage] to the opponent's Active Pokemon this turn.",
             Trainer("item", """{ "type": "FlipCoins", "coins": 1, "onHeads": [ { "type": "DamageModifier", "direction": "outgoing", "binding": "team", "target": "activeOpponent", "amount": 20, "duration": "thisTurn", "condition": [ { "subject": "self", "check": "name", "value": ["Pikachu", "Raichu"] } ] } ] }"""), null),
         new("R08", "Trainer", "Attacks do [number] less damage to your Basic Pokemon during the opponent's next turn.",
-            Trainer("item", """{ "type": "DamageModifier", "direction": "incoming", "binding": "team", "target": "allSelf", "amount": -20, "duration": "opponentNextTurn", "condition": [ { "subject": "self", "check": "stage", "value": "basic" } ] }"""), null),
+            Trainer("item", """{ "type": "DamageModifier", "direction": "incoming", "binding": "team", "target": "allSelf", "amount": -20, "duration": "opponentNextTurn", "appliesWhen": [ { "subject": "self", "check": "stage", "value": "basic" } ] }"""), null),
         new("R09", "Trainer", "Reduce the cost of attacks for [Pokemon 1] and [Pokemon 2] by [number] [Energy type].",
-            Trainer("item", """{ "type": "CostModifier", "costType": "attack", "binding": "team", "target": "allSelf", "amount": -1, "energyType": "fire", "duration": "thisTurn", "condition": [ { "subject": "self", "check": "name", "value": ["Pikachu", "Raichu"] } ] }"""), null),
+            Trainer("item", """{ "type": "CostModifier", "costType": "attack", "binding": "team", "target": "allSelf", "amount": -1, "energyType": "fire", "duration": "thisTurn", "appliesWhen": [ { "subject": "self", "check": "name", "value": ["Pikachu", "Raichu"] } ] }"""), null),
 
         // ================= Tool effects =================
         new("R10", "Tool", "Attach to 1 of your Pokemon; discard it at the end of your opponent's turn. (the self-discarding half; reading: `self` here is the HOLDER, not the Tool - it loads, and would discard the wrong card)",
@@ -67,7 +67,7 @@ public static class C2RumorProbeTests
         new("R12", "Attack", "Damage multiplied by the number of [Energy type] Energy attached.",
             Mon(attacks: Atk("""{ "type": "VariableDamage", "target": "activeOpponent", "amount": 20, "per": { "subject": "activeSelf", "count": "energyAttached", "filter": { "type": "fire" } } }""", "0")), null),
         new("R13", "Attack", "Reveals your opponent's hand. Damage is [damage] times the number of Trainer cards in it.",
-            Mon(attacks: Atk("""{ "type": "RevealHand", "target": "allOpponent" }, { "type": "VariableDamage", "target": "activeOpponent", "amount": 20, "per": { "subject": "opponent", "count": "handSize", "filter": { "cardType": "trainer" } } }""", "0")), "*"),
+            Mon(attacks: Atk("""{ "type": "RevealHand", "target": "allOpponent" }, { "type": "VariableDamage", "target": "activeOpponent", "amount": 20, "per": { "subject": "opponent", "count": "handSize", "filter": { "cardType": "trainer" } } }""", "0")), null), // was "*" (refused) until the C2 teaser Rotom needed the same filtered card count on discardSize; built once for both
         new("R14", "Attack", "Deals an additional [damage] to [number] selected opponent's Pokemon.",
             Mon(attacks: Atk($$"""{ "type": "Damage", "amount": 20, "target": {{Pick("pokemon", "[\"active\", \"bench\"]", "opponent", "", 2)}} }""", "30")), null),
         new("R15", "Attack", "If this Pokemon moved from your Bench to the Active Spot this turn, apply [condition] to your opponent's Active Pokemon.",

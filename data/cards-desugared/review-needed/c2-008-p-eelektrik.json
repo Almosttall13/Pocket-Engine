@@ -1,0 +1,42 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-008",
+      "name": "Eelektrik",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Tynamo",
+        "hp": 80,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "static-shock",
+            "name": {
+              "en": "Static Shock"
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {
+              "en": ""
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Eelektrik"
+      }
+    }
+  ]
+}

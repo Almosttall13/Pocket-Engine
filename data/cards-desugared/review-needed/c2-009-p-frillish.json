@@ -1,0 +1,41 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-009",
+      "name": "Frillish",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "rain-splash",
+            "name": {
+              "en": "Rain Splash"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {
+              "en": ""
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Frillish"
+      }
+    }
+  ]
+}

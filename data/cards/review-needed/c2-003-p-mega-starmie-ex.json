@@ -1,0 +1,50 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-003",
+      "name": "Mega Starmie ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Staryu",
+        "hp": 190,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "galaxy-knuckle",
+            "name": {
+              "en": "Galaxy Knuckle"
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 150,
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 20,
+                "target": "self"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 20 damage to itself."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Starmie ex"
+      }
+    }
+  ]
+}

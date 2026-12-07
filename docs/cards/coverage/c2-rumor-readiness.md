@@ -9,7 +9,7 @@ A probe says only that the most natural encoding **loads** through the real load
 | Verdict | Templates |
 |---|---|
 | **Load today** (17) | R01-R09, R12, R14-R20 |
-| **Need engine work** (2) | the Tool (R10 loads; its half R11, the damage threshold, is refused), R13 (count Trainer cards in the revealed hand) |
+| **Need engine work** (2; R13 built since, see below) | the Tool (R10 loads; its half R11, the damage threshold, is refused), R13 (count Trainer cards in the revealed hand) |
 | Engine work: none new. Decisions or checks: see the table | |
 
 ## Owner decisions (2026-11-12)
@@ -21,9 +21,10 @@ A probe says only that the most natural encoding **loads** through the real load
 | R04 | A denial only blocks attaching; Tools already attached stay (encoded). |
 | R09 | Most likely this turn (encoded), **but the door stays open for a passive**: probe R09b writes the same reduction as a passive Ability (`duration: permanent`) and loads. |
 | R10 | A behavior test is wanted: **done**, `C2ToolBehaviorTests` plays the Tool-discards-itself encoding (R10b): it stays through the end of the owner's own turn, leaves at the end of the opponent's turn, and the holder stays. Use R10b, not R10 (`self` is the holder). |
-| R11, R13 | Agreed: build the two small pieces when the real card text needs them, not now. |
+| R11, R13 | Agreed: build the two small pieces when the real card text needs them, not now. **R13 is built** (2026-12): the C2 teaser Rotom ("for each Item card in your discard pile") needed the same card-type filter on a card-zone count, so `per.filter` now narrows `handSize` and `discardSize` by `cardType` / `name`. R11 is still open. |
 | R15 | The condition is a placeholder by design: the encoding takes any condition the real card names. |
-| R20 | Accepted as the global Bench `DamageModifier`; the "Abilities" half is checked when the real card exists. |
+| R20 | Accepted as the global Bench `DamageModifier`; the "Abilities" half is checked when the real card exists. **Checked against the teaser Sunken Temple (2026-12):** a `DamageModifier` does not stop Ability damage, so the card is a global `DamagePrevention` with `includesAbilityDamage`, which needed `binding` readable on `DamagePrevention` (a Stadium must write `binding: "global"`). Built. |
+| R05, R08, R09 | **Correction (2026-12):** these probes only proved the file LOADS. The teaser Young Expeditioner (= R08) failed its play test with `condition` (which is checked once, about the card's holder) and passes with `appliesWhen`, which is how Adaman, Cheren and Barry pick the Pokemon a timed modifier reaches. R08 and R09 are rewritten that way; R05 needs a `playCondition` for "your Active X" or the card stays playable with no target. |
 
 ## Template by template
 

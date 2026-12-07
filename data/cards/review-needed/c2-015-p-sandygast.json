@@ -1,0 +1,42 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-015",
+      "name": "Sandygast",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "hook",
+            "name": {
+              "en": "Hook"
+            },
+            "cost": [
+              "fighting",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {
+              "en": ""
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Sandygast"
+      }
+    }
+  ]
+}

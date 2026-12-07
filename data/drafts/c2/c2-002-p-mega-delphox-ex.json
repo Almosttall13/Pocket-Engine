@@ -1,0 +1,59 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-002",
+      "name": "Mega Delphox ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Braixen",
+        "hp": 210,
+        "types": [
+          "fire",
+          "psychic"
+        ],
+        "tags": [
+          "dual_type"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "mystic-flare",
+            "name": {
+              "en": "Mystic Flare"
+            },
+            "cost": [
+              "fire",
+              "psychic",
+              "colorless"
+            ],
+            "damage": 110,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "burned"
+              },
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "confused"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Burned and Confused."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Delphox ex"
+      }
+    }
+  ]
+}
