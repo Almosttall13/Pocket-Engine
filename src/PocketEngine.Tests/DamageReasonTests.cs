@@ -1,4 +1,5 @@
 using PocketEngine.Actions;
+using DamageReason = PocketEngine.Model.DamageReason;
 using PocketEngine.Engine;
 using PocketEngine.Events;
 using PocketEngine.Model;

@@ -59,6 +59,18 @@ public static class PresentationAdapter
         WinReason.Concede => PocketEngine.Presentation.WinReason.Concede,
         _ => throw new ArgumentOutOfRangeException(nameof(value)),
     };
+    public static PocketEngine.Presentation.DamageReason ToView(PocketEngine.Model.DamageReason value) => value switch
+    {
+        PocketEngine.Model.DamageReason.Attack => PocketEngine.Presentation.DamageReason.Attack,
+        PocketEngine.Model.DamageReason.Recoil => PocketEngine.Presentation.DamageReason.Recoil,
+        PocketEngine.Model.DamageReason.Ability => PocketEngine.Presentation.DamageReason.Ability,
+        PocketEngine.Model.DamageReason.Trainer => PocketEngine.Presentation.DamageReason.Trainer,
+        PocketEngine.Model.DamageReason.Reaction => PocketEngine.Presentation.DamageReason.Reaction,
+        PocketEngine.Model.DamageReason.Poison => PocketEngine.Presentation.DamageReason.Poison,
+        PocketEngine.Model.DamageReason.Burn => PocketEngine.Presentation.DamageReason.Burn,
+        PocketEngine.Model.DamageReason.Other => PocketEngine.Presentation.DamageReason.Other,
+        _ => throw new ArgumentOutOfRangeException(nameof(value)),
+    };
     public static PocketEngine.Presentation.EnergyType ToView(EnergyType value) => value switch
     {
         EnergyType.Grass => PocketEngine.Presentation.EnergyType.Grass, EnergyType.Fire => PocketEngine.Presentation.EnergyType.Fire,

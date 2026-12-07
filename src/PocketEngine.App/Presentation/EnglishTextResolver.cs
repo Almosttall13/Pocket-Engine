@@ -183,7 +183,14 @@ public sealed partial class EnglishTextResolver
         Add("history.ability", "{player} used an Ability on {card}.", ("player", T), ("card", T)); Add("history.stadium", "{player} used the Stadium Ability.", ("player", T));
         Add("history.attack", "{player} used {attack}.", ("player", T), ("attack", T));
         Add("history.coin", "{player} flipped {heads} heads and {tails} tails.", ("player", T), ("heads", N), ("tails", N));
-        Add("history.damage", "{card} took {amount} damage.", ("card", T), ("amount", N)); Add("history.healed", "{card} healed {amount} damage.", ("card", T), ("amount", N));
+        Add("history.damage", "{card} took {amount} damage.", ("card", T), ("amount", N));
+        Add("history.damage.weakness", "{card} took {amount} damage (including {bonus} from Weakness).", ("card", T), ("amount", N), ("bonus", N));
+        Add("history.damage.recoil", "{card} took {amount} recoil damage.", ("card", T), ("amount", N));
+        Add("history.damage.poison", "{card} took {amount} damage from Poison.", ("card", T), ("amount", N));
+        Add("history.damage.burn", "{card} took {amount} damage from Burn.", ("card", T), ("amount", N));
+        Add("history.damage.ability", "{card} took {amount} damage from an Ability.", ("card", T), ("amount", N));
+        Add("history.damage.trainer", "{card} took {amount} damage from a Trainer card.", ("card", T), ("amount", N));
+        Add("history.damage.reaction", "{card} took {amount} damage from a reaction.", ("card", T), ("amount", N)); Add("history.healed", "{card} healed {amount} damage.", ("card", T), ("amount", N));
         Add("history.status", "{card} became {status}.", ("card", T), ("status", S)); Add("history.recovered", "{card} recovered from {status}.", ("card", T), ("status", S));
         Add("history.status.removed", "{card} recovered from a Special Condition.", ("card", T)); Add("history.choice", "{player} was asked to choose.", ("player", T));
         return templates.ToFrozenDictionary(StringComparer.Ordinal);

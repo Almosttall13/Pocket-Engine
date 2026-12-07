@@ -44,6 +44,10 @@ public sealed record HistoryRowPresentation(string Text, MatchCueKind? Kind)
 public sealed record MatchCuePresentation(int EventSequence, MatchCueKind Kind, string Text, StatusCondition? Status = null)
 {
     public MessageRef Message { get; init; } = MessageRef.Empty;
+    /// <summary>For a damage cue: where the damage came from, so the board can label it ("Poison", "Burn") without reading the text.</summary>
+    public DamageReason? DamageReason { get; init; }
+    /// <summary>For a damage cue: what Weakness added to the hit, when it did (the board's "Weakness" label); null otherwise.</summary>
+    public int? WeaknessBonus { get; init; }
 }
 
 public sealed record BattlefieldPresentation(string ViewerId, PlayerBoardPresentation Player, PlayerBoardPresentation Opponent,

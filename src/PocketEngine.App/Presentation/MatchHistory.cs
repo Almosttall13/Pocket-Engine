@@ -64,7 +64,12 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
             _presented.Add(new PresentedEvent(sequence, message, category, category == EventCategory.Knockout || evt.Type == nameof(GameEnded) ? EventSeverity.Important : EventSeverity.Information, _revision));
             if (evt.Type is not (nameof(TurnStarted) or nameof(TurnEnded) or nameof(ChoicePending))) recent.Add(message);
             if (CueKind(evt.Type) is { } kind && (cue == null || Priority(kind) >= Priority(cue.Kind)))
-                cue = new MatchCuePresentation(sequence, kind, line, evt.Data is StatusApplied applied && Enum.TryParse<PocketEngine.Presentation.StatusCondition>(applied.Status, true, out var status) ? status : null) { Message = message };
+                cue = new MatchCuePresentation(sequence, kind, line, evt.Data is StatusApplied applied && Enum.TryParse<PocketEngine.Presentation.StatusCondition>(applied.Status, true, out var status) ? status : null)
+                {
+                    Message = message,
+                    DamageReason = evt.Data is DamageApplied damage ? PresentationAdapter.ToView(damage.Reason) : null,
+                    WeaknessBonus = (evt.Data as DamageApplied)?.WeaknessBonus,
+                };
         }
         if (recent.Count > 0)
         {
@@ -116,6 +121,23 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     private static NumberArgument N(string name, long value) => new(name, value);
     private static EnergyArgument E(string? value) => new("energy", value == null ? null : PresentationAdapter.ToView(EnergyTypes.Parse(value)));
     private static StatusArgument S(string? value) => new("status", value == null ? null : PresentationAdapter.ToView(Enum.Parse<StatusCondition>(value, true)));
+    /// <summary>A hit says where it came from; a hit that Weakness added to says so. A plain attack hit keeps the original wording.</summary>
+    private MessageRef DescribeDamage(DamageApplied e)
+    {
+        var card = T("card", Mon(e.InstanceId)); var amount = N("amount", e.Amount);
+        if (e.WeaknessBonus is { } bonus) return R("history.damage.weakness", card, amount, N("bonus", bonus));
+        return e.Reason switch
+        {
+            PocketEngine.Model.DamageReason.Recoil => R("history.damage.recoil", card, amount),
+            PocketEngine.Model.DamageReason.Poison => R("history.damage.poison", card, amount),
+            PocketEngine.Model.DamageReason.Burn => R("history.damage.burn", card, amount),
+            PocketEngine.Model.DamageReason.Ability => R("history.damage.ability", card, amount),
+            PocketEngine.Model.DamageReason.Trainer => R("history.damage.trainer", card, amount),
+            PocketEngine.Model.DamageReason.Reaction => R("history.damage.reaction", card, amount),
+            _ => R("history.damage", card, amount),
+        };
+    }
+
     private MessageRef? Describe(GameEvent evt) => evt.Data switch
     {
         GameStarted e => R("history.started", T("player", e.FirstPlayer)),
@@ -143,7 +165,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         StadiumAbilityUsed e => R("history.stadium", T("player", e.PlayerId)),
         AttackDeclared e => R("history.attack", T("player", e.PlayerId), T("attack", Attack(e.AttackId, e.AttackerInstanceId, e.FromCardKey))),
         CoinsFlipped e => R("history.coin", T("player", e.PlayerId), N("heads", e.Heads), N("tails", e.Coins - e.Heads)),
-        DamageApplied e => R("history.damage", T("card", Mon(e.InstanceId)), N("amount", e.Amount)),
+        DamageApplied e => DescribeDamage(e),
         DamageHealed e => R("history.healed", T("card", Mon(e.InstanceId)), N("amount", e.Amount)),
         StatusApplied e => R("history.status", T("card", Mon(e.InstanceId)), S(e.Status)),
         StatusCleared e => R("history.recovered", T("card", Mon(e.InstanceId)), S(e.Status)),
