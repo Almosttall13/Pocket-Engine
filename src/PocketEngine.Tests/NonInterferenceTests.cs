@@ -99,6 +99,10 @@ public static class NonInterferenceTests
     private static bool IsSilverReveal(PlayerAction action, string? playedKey, IEnumerable<GameEvent> events, string handOwner) =>
         IsSilverPlay(action, playedKey) && events.Any(e => e.Data is CardsRevealed r && r.PlayerId == handOwner);
 
+    /// <summary>Penny copying Silver: Penny's text uses the effect of a Supporter chosen at random from the opponent's deck, so when that Supporter is a Silver the opposing hand is revealed publicly by the copied card's own text. Which Supporter it is cannot be known before the action, so unlike Silver itself this is decided from the events: a played Penny, a SupporterCopied naming a Silver, and a CardsRevealed for the hand's owner.</summary>
+    private static bool IsPennySilverReveal(PlayerAction action, bool playedIsPenny, IEnumerable<GameEvent> events, string handOwner) =>
+        action is PlayTrainerAction && playedIsPenny && events.Any(e => e.Data is SupporterCopied c && SilverKeys.Contains(c.DefinitionKey)) && events.Any(e => e.Data is CardsRevealed r && r.PlayerId == handOwner);
+
     /// <summary>The cards (id, definition) a player holds in hand right now.</summary>
     private static List<(string Id, string Key)> HandOf(RulesEngine engine, string owner) => engine.State.Player(owner).Hand.Select(c => (c.InstanceId, c.DefinitionKey)).ToList();
 
@@ -255,12 +259,14 @@ public static class NonInterferenceTests
 
             // What the action is, for a finding: its type, the card it plays or the Pokemon that uses it, and its JSON. ("PlayTrainerAction" alone does not say which Trainer leaked.)
             string desc;
+            bool playedIsPenny = false;
             string? playedKey = null; // the definition key of the Trainer a PlayTrainerAction plays (Silver's allowance is by card)
             {
                 var id = (action.GetType().GetProperty("HandCardInstanceId") ?? action.GetType().GetProperty("InstanceId"))?.GetValue(action) as string;
                 var card = id == null ? engine.State.Player(actor).Active : engine.State.Player(actor).Hand.FirstOrDefault(c => c.InstanceId == id) ?? engine.State.Player(actor).FindInstance(id);
                 desc = $"{action.GetType().Name} [{(card == null ? "?" : db.Get(card.DefinitionKey).Name)}] {Show(action)}";
                 if (action is PlayTrainerAction) playedKey = card?.DefinitionKey;
+                playedIsPenny = action is PlayTrainerAction && card != null && db.Get(card.DefinitionKey).Name == "Penny";
             }
             if (step % stride == 0)
             {
@@ -280,19 +286,30 @@ public static class NonInterferenceTests
                 var seqBefore = bus.Count;
                 var twin3 = Clone(engine, out _); Rehide(twin3, foe, hand: true, salt: step * 13 + 1, shownByReveal);
                 var handBefore = HandOf(engine, foe); // the opposing hand as the action begins: all a permitted reveal may show
-                bool candidate = IsAbsolAttack(action, attackerKey) || IsSilverPlay(action, playedKey);
+                bool candidate = IsAbsolAttack(action, attackerKey) || IsSilverPlay(action, playedKey) || playedIsPenny;
                 // A candidate reveal is checked in a twin that KEEPS the opposing hand and rearranges only the decks: what the reveal shows is then fixed, so every other event and the whole resulting view must match exactly (no masks).
                 StateTransition? t3b = null; RulesEngine? twin3b = null;
                 if (candidate) { twin3b = Clone(engine, out _); Rehide(twin3b, foe, hand: false, salt: step * 13 + 2); }
+                // Penny picks its Supporter at random, so a twin whose deck order differs may copy another one and reveal nothing. Spare twins (same hand, other deck orders) let the check below find one that copies the SAME Silver as the real game.
+                var pennyTwins = new List<RulesEngine>();
+                if (playedIsPenny) for (int i = 1; i <= 40; i++) { var spare = Clone(engine, out _); Rehide(spare, foe, hand: false, salt: step * 13 + 2 + 101 * i); pennyTwins.Add(spare); }
                 var twin4 = Clone(engine, out var bus4); Rehide(twin4, actor, hand: false, salt: step * 11 + 5);
                 StateTransition? real = null, t3 = null, t4 = null;
                 try { t3 = twin3.PerformAction(action); } catch (RuleViolation ex) { Differ("action refused in a twin", $"step {step}: {desc} - {ex.Message}"); }
                 try { t4 = twin4.PerformAction(action); } catch (RuleViolation ex) { Differ("action refused in a twin", $"step {step}: {desc} - {ex.Message}"); }
                 if (twin3b != null) { try { t3b = twin3b.PerformAction(action); } catch (RuleViolation ex) { Differ("action refused in a twin", $"step {step}: {desc} - {ex.Message}"); } }
                 real = engine.PerformAction(action);
+                if (playedIsPenny && real.Events.Select(e => e.Data).OfType<SupporterCopied>().FirstOrDefault() is { } copied && SilverKeys.Contains(copied.DefinitionKey)
+                    && !(t3b != null && t3b.Events.Select(e => e.Data).OfType<SupporterCopied>().Any(c => c.DefinitionKey == copied.DefinitionKey)))
+                    foreach (var spare in pennyTwins)
+                    {
+                        StateTransition? attempt = null;
+                        try { attempt = spare.PerformAction(action); } catch (RuleViolation) { continue; }
+                        if (attempt.Events.Select(e => e.Data).OfType<SupporterCopied>().Any(c => c.DefinitionKey == copied.DefinitionKey)) { t3b = attempt; break; }
+                    }
                 bool explainedActor = OpponentDeckLookedAt(engine.State, actor, foe).Count > 0, explainedFoe = false, lookedAtDeck = false; // Morty: the order choice just opened offers the opponent's top cards to the actor
                 bool permitted = false;
-                if (t3b != null && (IsAbsolReveal(action, attackerKey, real.Events, foe) || IsSilverReveal(action, playedKey, real.Events, foe)) && (IsAbsolReveal(action, attackerKey, t3b.Events, foe) || IsSilverReveal(action, playedKey, t3b.Events, foe)))
+                if (t3b != null && (IsAbsolReveal(action, attackerKey, real.Events, foe) || IsSilverReveal(action, playedKey, real.Events, foe) || IsPennySilverReveal(action, playedIsPenny, real.Events, foe)) && (IsAbsolReveal(action, attackerKey, t3b.Events, foe) || IsSilverReveal(action, playedKey, t3b.Events, foe) || IsPennySilverReveal(action, playedIsPenny, t3b.Events, foe)))
                 {
                     // A permitted reveal is not exempt: in each world it must show exactly the opposing hand (CheckReveal); then everything else, the events after it and the resulting view included, is compared in full.
                     permitted = true; revealsChecked++;
@@ -358,6 +375,25 @@ public static class NonInterferenceTests
             Check.False(IsSilverReveal(play, "A4:A4-158", bus.GetLog(), "A"), "the reveal must be of the opposing hand");
             Check.False(IsSilverReveal(play, "A4:A4-158", Array.Empty<GameEvent>(), "B"), "no reveal event, no allowance");
             Check.False(IsAbsolReveal(new AttackAction("A", "ominous-claw"), "A4:A4-158", bus.GetLog(), "B"), "Silver's key does not open Absol's allowance");
+            Check.False(Intended.ContainsKey("event seen by the actor: CardsRevealed"), "other public-reveal events receive no blanket exemption");
+        });
+
+        yield return ("Hidden information: Penny's public reveal allowance requires a played Penny that copied a Silver and the opposing hand's public event", () =>
+        {
+            var bus = new EventBus();
+            bus.Emit(new SupporterCopied("A", "B", "A4:A4-158", "deck"));
+            bus.Emit(CardsRevealed.Of("B", new List<Dictionary<string, string>>()));
+            var play = new PlayTrainerAction("A", "ci-9");
+            Check.True(IsPennySilverReveal(play, true, bus.GetLog(), "B"));
+            Check.False(IsPennySilverReveal(play, false, bus.GetLog(), "B"), "only Penny copies a Supporter");
+            Check.False(IsPennySilverReveal(new AttackAction("A", "ominous-claw"), true, bus.GetLog(), "B"), "an attack is not a played Trainer");
+            Check.False(IsPennySilverReveal(play, true, bus.GetLog(), "A"), "the reveal must be of the opposing hand");
+            var other = new EventBus();
+            other.Emit(new SupporterCopied("A", "B", "A1:A1-225", "deck")); // some other Supporter, even one that reveals nothing
+            other.Emit(CardsRevealed.Of("B", new List<Dictionary<string, string>>()));
+            Check.False(IsPennySilverReveal(play, true, other.GetLog(), "B"), "a copied Supporter that is not a Silver earns no allowance");
+            var noReveal = new EventBus(); noReveal.Emit(new SupporterCopied("A", "B", "A4:A4-158", "deck"));
+            Check.False(IsPennySilverReveal(play, true, noReveal.GetLog(), "B"), "no reveal event, no allowance");
             Check.False(Intended.ContainsKey("event seen by the actor: CardsRevealed"), "other public-reveal events receive no blanket exemption");
         });
 

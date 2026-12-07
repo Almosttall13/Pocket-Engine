@@ -31,3 +31,11 @@ A probe that says "loads" is not a result: three of these only became true behav
 
 1. `per.filter` on `handSize` / `discardSize` (`cardType`, `name`): Rotom, and the old R13.
 2. `DamagePrevention` reads `binding` (only `global`), so a Stadium can prevent damage including Ability damage: Sunken Temple. One line changed in `frozen/field-table.md`, for review.
+
+## The 150-game non-interference sweep (found while adding these cards)
+
+With the C2 cards in the pool, `POCKET_NI_GAMES=150 POCKET_NI_STRIDE=1` failed on two Penny plays (seeds 70 and 112). **Young Expeditioner was not involved**: adding any card reshuffles which games are played, and these seeds happened to have Penny copy **Silver**. Silver's own text reveals the opponent's hand publicly, so the reveal is by design, and the engine behaved correctly. The sweep only knew a reveal as "a Silver played from the hand" or "Absol's attack", both decided before the action; Penny's copied Supporter is chosen at random during it, so the reveal looked like a leak. Fixed in the harness only:
+
+- `IsPennySilverReveal` recognises a played Penny whose events show a `SupporterCopied` naming a Silver and a `CardsRevealed` for the opposing hand (unit-tested, with the negative cases).
+- The hand-kept twin must copy the same Silver to be comparable, but its reordered deck makes Penny pick at random, so up to 40 spare twins (same hand, other deck orders) are tried to find one that does.
+- Penny copying any other Supporter is unchanged: `SupporterCopied` stays in the `Intended` list, as before.
