@@ -11,9 +11,9 @@
         "evolvesFrom": null,
         "hp": 60,
         "types": [
-          "darkness"
+          "water"
         ],
-        "weakness": "fighting",
+        "weakness": "water",
         "retreatCost": 1,
         "attacks": [
           {
@@ -22,7 +22,7 @@
               "en": "Peck"
             },
             "cost": [
-              "darkness"
+              "water"
             ],
             "damage": 20,
             "effects": [],

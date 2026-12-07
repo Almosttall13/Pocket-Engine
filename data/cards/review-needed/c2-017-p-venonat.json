@@ -22,7 +22,7 @@
               "en": "Beam"
             },
             "cost": [
-              "grass",
+              "colorless",
               "colorless"
             ],
             "damage": 30,

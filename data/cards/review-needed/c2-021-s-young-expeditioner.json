@@ -28,7 +28,7 @@
           }
         ],
         "text": {
-          "en": "During your opponent's next turn, your Basic Pokémon take -20 damage from attacks."
+          "en": "During your opponent's next turn, all of your Basic Pokémon take -20 damage from all attacks from your opponent's Pokémon."
         }
       },
       "displayName": {

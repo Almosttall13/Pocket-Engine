@@ -14,7 +14,7 @@
           "lightning"
         ],
         "weakness": "fighting",
-        "retreatCost": 1,
+        "retreatCost": 2,
         "attacks": [
           {
             "id": "zip-zap-surfing",
@@ -23,7 +23,8 @@
             },
             "cost": [
               "lightning",
-              "psychic"
+              "lightning",
+              "lightning"
             ],
             "damage": 80,
             "effects": [
@@ -54,7 +55,7 @@
               }
             ],
             "text": {
-              "en": "If this Pokémon moved from your Bench to the Active Spot this turn, your opponent's Active Pokémon is now Paralyzed."
+              "en": "During this turn, if this Pokémon moved from your Bench to the Active Spot, your opponent's Active Pokémon is now Paralyzed."
             }
           }
         ],

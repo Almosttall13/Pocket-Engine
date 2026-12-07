@@ -22,8 +22,7 @@
               "en": "Static Shock"
             },
             "cost": [
-              "lightning",
-              "colorless"
+              "lightning"
             ],
             "damage": 30,
             "effects": [],

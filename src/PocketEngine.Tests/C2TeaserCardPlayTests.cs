@@ -57,7 +57,7 @@ public static class C2TeaserCardPlayTests
         });
         Test("C2 Mega Delphox ex: Mystic Flare does 110 and leaves the Active Burned and Confused; it is worth 3 points", () =>
         {
-            var (w, me, foe) = SetupDraft("c2-002-p-mega-delphox-ex.json", "Braixen", K(2), new[] { "fire", "psychic", "colorless" });
+            var (w, me, foe) = SetupDraft("c2-002-p-mega-delphox-ex.json", "Braixen", K(2), new[] { "fire", "fire", "colorless" });
             Attack(w, "mystic-flare");
             // 110 printed + 20 from the Burn at the Checkup that follows the attack (the Burn may then be cured by its coin, so Burned is proven by that 20, Confused stays on the card)
             Assert.Equal(110 + 20, foe.Damage); Assert.True(foe.StatusConditions.Contains(StatusCondition.Confused));
@@ -65,7 +65,7 @@ public static class C2TeaserCardPlayTests
         });
         Test("C2 Mega Starmie ex: Galaxy Knuckle does 150 and 20 to itself", () =>
         {
-            var (w, me, foe) = Setup(3, new[] { "water", "water", "colorless" });
+            var (w, me, foe) = Setup(3, new[] { "water", "water", "water" });
             Attack(w, "galaxy-knuckle");
             Assert.Equal(150, foe.Damage); Assert.Equal(20, me.Damage);
         });
@@ -95,21 +95,21 @@ public static class C2TeaserCardPlayTests
         {
             foreach (bool moved in new[] { false, true })
             {
-                var (w, me, foe) = Setup(7, new[] { "lightning", "psychic" });
+                var (w, me, foe) = Setup(7, new[] { "lightning", "lightning", "lightning" });
                 if (moved) me.MovedToActiveOnTurn = w.S.TurnNumber;
                 Attack(w, "zip-zap-surfing");
                 Assert.Equal(80, foe.Damage); Assert.Equal(moved, foe.StatusConditions.Contains(StatusCondition.Paralyzed));
             }
         });
-        Test("C2 Kingdra: Aqua Burst does 30 for each Water Energy attached to it, and nothing for other types", () =>
+        Test("C2 Kingdra: Agua Burst does 30 for each Water Energy attached to it, and nothing for other types", () =>
         {
             var (w, me, foe) = Setup(10, new[] { "water", "water", "water", "fire" });
-            Attack(w, "aqua-burst");
+            Attack(w, "agua-burst");
             Assert.Equal(90, foe.Damage);
         });
         Test("C2 Rotom: Junk Spark does 10 plus 10 for each Item card in the discard pile (not other cards, not the opponent's)", () =>
         {
-            var (w, me, foe) = Setup(14, new[] { "lightning", "colorless" });
+            var (w, me, foe) = Setup(14, new[] { "lightning", "lightning" });
             Real(w, "p1", K(19), "discard"); Real(w, "p1", K(19), "discard"); Real(w, "p1", K(21), "discard"); Real(w, "p1", "t:Dummy", "discard"); Real(w, "p2", K(19), "discard");
             w.Engine.RebaselineInvariants();
             Attack(w, "junk-spark");
@@ -117,7 +117,7 @@ public static class C2TeaserCardPlayTests
         });
         Test("C2 Relicanth: Dive does 50, and on heads prevents damage during the opponent's next turn", () =>
         {
-            var (w, me, foe) = Setup(13, new[] { "water", "colorless" });
+            var (w, me, foe) = Setup(13, new[] { "water", "colorless", "colorless" });
             Attack(w, "dive");
             Assert.Equal(50, foe.Damage);
         });

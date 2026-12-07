@@ -37,7 +37,7 @@ public static class C2TeaserProbeTests
             Mon(attacks: Atk("""{ "type": "Damage", "amount": 60, "target": { "query": { "entity": "pokemon", "zone": { "location": ["active", "bench"] }, "owner": "opponent" }, "selection": { "cardinality": { "mode": "exactly", "value": 2 }, "selectionMode": "choose", "chooser": "controller" } } }""", "0")), null),
         new("T07", "Alolan Raichu / Zip-Zap Surfing: Paralyzed if this Pokemon moved from the Bench to the Active Spot this turn",
             Mon(attacks: Atk("""{ "type": "ApplyStatus", "target": "activeOpponent", "status": "paralyzed", "condition": [ { "subject": "self", "check": "movedToActiveThisTurn" } ] }""", "80")), null),
-        new("T08", "Kingdra / Aqua Burst: 30 damage for each Water Energy attached to this Pokemon",
+        new("T08", "Kingdra / Agua Burst: 30 damage for each Water Energy attached to this Pokemon",
             Mon(attacks: Atk("""{ "type": "VariableDamage", "target": "activeOpponent", "amount": 30, "per": { "subject": "activeSelf", "count": "energyAttached", "filter": { "type": "water" } } }""", "0")), null),
         new("T09", "Rotom / Junk Spark: 10 more damage for each Item card in your discard pile",
             Mon(attacks: Atk("""{ "type": "VariableDamage", "target": "activeOpponent", "amount": 10, "per": { "subject": "player", "count": "discardSize", "filter": { "cardType": "item" } } }""", "10")), null),

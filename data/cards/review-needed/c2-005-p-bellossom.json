@@ -23,8 +23,7 @@
             },
             "cost": [
               "grass",
-              "grass",
-              "colorless"
+              "grass"
             ],
             "damage": 0,
             "effects": [

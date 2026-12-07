@@ -23,7 +23,7 @@
             },
             "cost": [
               "lightning",
-              "colorless"
+              "lightning"
             ],
             "damage": 10,
             "effects": [

@@ -23,6 +23,7 @@
             },
             "cost": [
               "fighting",
+              "colorless",
               "colorless"
             ],
             "damage": 50,

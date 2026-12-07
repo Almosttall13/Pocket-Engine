@@ -22,8 +22,7 @@
               "en": "Bratty Bubble"
             },
             "cost": [
-              "water",
-              "colorless"
+              "water"
             ],
             "damage": 40,
             "effects": [

@@ -27,7 +27,7 @@
             },
             "cost": [
               "fire",
-              "psychic",
+              "fire",
               "colorless"
             ],
             "damage": 110,

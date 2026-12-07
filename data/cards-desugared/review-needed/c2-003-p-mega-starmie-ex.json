@@ -14,7 +14,7 @@
           "water"
         ],
         "weakness": "lightning",
-        "retreatCost": 0,
+        "retreatCost": 1,
         "attacks": [
           {
             "id": "galaxy-knuckle",
@@ -24,7 +24,7 @@
             "cost": [
               "water",
               "water",
-              "colorless"
+              "water"
             ],
             "damage": 150,
             "effects": [

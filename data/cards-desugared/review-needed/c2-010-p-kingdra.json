@@ -14,17 +14,15 @@
           "water"
         ],
         "weakness": "lightning",
-        "retreatCost": 2,
+        "retreatCost": 1,
         "attacks": [
           {
-            "id": "aqua-burst",
+            "id": "agua-burst",
             "name": {
-              "en": "Aqua Burst"
+              "en": "Agua Burst"
             },
             "cost": [
-              "water",
-              "water",
-              "colorless"
+              "water"
             ],
             "damage": 0,
             "effects": [

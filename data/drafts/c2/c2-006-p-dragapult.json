@@ -21,8 +21,8 @@
               "en": "Dragon Darts"
             },
             "cost": [
-              "psychic",
               "fire",
+              "psychic",
               "colorless"
             ],
             "damage": 0,

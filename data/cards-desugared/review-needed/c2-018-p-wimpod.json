@@ -11,10 +11,10 @@
         "evolvesFrom": null,
         "hp": 70,
         "types": [
-          "water"
+          "grass"
         ],
-        "weakness": "lightning",
-        "retreatCost": 1,
+        "weakness": "fire",
+        "retreatCost": 2,
         "attacks": [
           {
             "id": "ram",
@@ -22,7 +22,7 @@
               "en": "Ram"
             },
             "cost": [
-              "water",
+              "grass",
               "colorless"
             ],
             "damage": 40,

@@ -11,10 +11,10 @@
         "evolvesFrom": null,
         "hp": 90,
         "types": [
-          "water"
+          "fighting"
         ],
         "weakness": "grass",
-        "retreatCost": 2,
+        "retreatCost": 1,
         "attacks": [
           {
             "id": "dive",
@@ -22,7 +22,8 @@
               "en": "Dive"
             },
             "cost": [
-              "water",
+              "colorless",
+              "colorless",
               "colorless"
             ],
             "damage": 50,
@@ -47,7 +48,7 @@
               }
             ],
             "text": {
-              "en": "Flip a coin. If heads, during your opponent's next turn, prevent all damage from and effects of attacks done to this Pokémon."
+              "en": "Flip a coin. If heads, during your opponent's next turn prevent all damage from—and effects of—attacks done to this Pokémon."
             }
           }
         ],

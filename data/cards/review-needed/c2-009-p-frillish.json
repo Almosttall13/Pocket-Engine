@@ -11,9 +11,9 @@
         "evolvesFrom": null,
         "hp": 60,
         "types": [
-          "water"
+          "psychic"
         ],
-        "weakness": "lightning",
+        "weakness": "darkness",
         "retreatCost": 1,
         "attacks": [
           {
@@ -22,7 +22,8 @@
               "en": "Rain Splash"
             },
             "cost": [
-              "water"
+              "colorless",
+              "colorless"
             ],
             "damage": 30,
             "effects": [],

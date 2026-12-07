@@ -4,13 +4,12 @@ The 21 cards shown in the C2 teaser trailer (2026-12), encoded from press covera
 
 ## What is confirmed and what is not
 
-| Confirmed by the trailer coverage | NOT confirmed: every one is a placeholder to check against the card |
-| --- | --- |
-| Names, HP, attack names, damage numbers, attack text, Trainer text; Eelektrik's weakness and retreat; Dragapult having no weakness; Mega Delphox ex / Mega Starmie ex being 3-point Mega ex | **Energy costs** (all attacks; Sea Guardian's Storm is only "4 Energy"), **weaknesses** and **retreat costs** (except the two above), the **types** of Mareanie, Oranguru, Sandygast, Sinistea, Venonat, Alolan Raichu, Piplup ex's weakness, **evolution lines** (Pikachu, Tynamo, Seadra, Gloom, Staryu), the card **numbers** (`C2-001`...`C2-021` are in the order of this list, not the set), rarities |
+The owner's spreadsheet of the trailer cards (2026-12-07) is the source for **types, stage, HP, weakness, retreat, rarity, attack names, energy costs, damage and effect text, Trainer text** of all 21 cards; every card file was compared with it field by field. Still **not** confirmed:
 
-Run `dotnet run --project tools/ReviewCards -- sheet` once `data/reference/cards.json` has the set (`fetch`), and compare each card with its face before `promote`.
-
-Not encoded: **Grimsley** (named in a spoiler list; no text seen), and the unconfirmed Goomy / Komala.
+- **Sandygast's attack.** The sheet gives its cost (Fighting, Colorless, Colorless) but no name or damage. `Hook` 50 comes from press coverage and is unconfirmed.
+- **Evolution lines** (the sheet has no "evolves from"): Braixen, Staryu, Gloom, Drakloak, Pikachu, Tynamo, Seadra are the natural lines.
+- **Card numbers.** `C2-001`...`C2-021` follow the sheet's row order, not the set. Rarity is in the sheet but not stored in card files.
+- Kingdra's attack is spelled **Agua Burst** as in the sheet (id `agua-burst`).
 
 ## Two cards wait outside the tree
 
