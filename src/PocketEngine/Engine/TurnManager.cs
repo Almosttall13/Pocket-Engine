@@ -102,6 +102,9 @@ internal sealed class TurnManager : ITurnFlow
                 if (State.Status == GameStatus.Finished) return;
                 Reactions.Fire(_contexts.Read(State, p.PlayerId, pokemon.InstanceId), new ReactionEvent(eventName, pokemon.InstanceId, TurnPlayerId: turnPlayerId));
             }
+        if (State.Status == GameStatus.Finished) return;
+        // Then the reactions left on a spot (Meowscarada ex, Armaldo): they hear the same turn-boundary events, on whoever is in the spot now.
+        Reactions.FireSpots(_contexts.Read(State, turnPlayerId), eventName, turnPlayerId);
     }
 
     /// <summary>The frame that starts the next turn: a game decided during the last turn does not start another.</summary>

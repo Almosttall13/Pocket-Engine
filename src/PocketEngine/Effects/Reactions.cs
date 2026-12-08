@@ -110,6 +110,58 @@ public static class Reactions
         }
     }
 
+    /// <summary>The turn-boundary events a Reaction left on a spot (`anchor: "spot"`) may answer: they are announced to the whole board, not to one Pokemon, so a spot can hear them whoever is in it.</summary>
+    public static readonly string[] SpotEvents = { ReactionEvents.EndOfTurn, ReactionEvents.PokemonCheckup, ReactionEvents.StartOfTurn };
+
+    /// <summary>
+    /// Runs the Reactions left on SPOTS (`anchor: "spot"`) that answer this turn-boundary event: each acts on the Pokemon in its spot NOW, as `holder`, and runs as the player who left it
+    /// (Meowscarada ex: "at the end of your opponent's next turn, do 70 damage to the Pokemon in the spot you chose"). An empty spot does nothing. Called by the turn manager after the
+    /// Pokemon have answered, players in turn order; a tag whose turn has passed is dropped here.
+    /// </summary>
+    public static void FireSpots(ResolutionContext baseCtx, string eventName, string turnPlayerId)
+    {
+        int turn = baseCtx.State.TurnNumber;
+        foreach (var playerId in baseCtx.State.TurnOrder)
+        {
+            var player = baseCtx.State.Players[playerId];
+            player.SpotReactions.RemoveAll(t => t.Lifetime.IsExpired(turn));
+            // Collect first, then run: a reaction can Knock a Pokemon Out and must not change which reactions answer.
+            foreach (var tag in player.SpotReactions.Where(t => t.Effect.On?.Camel() == eventName && t.Lifetime.IsValidNow(turn)).ToList())
+            {
+                if (baseCtx.State.Status == GameStatus.Finished) return;
+                var occupant = tag.Position == "active" ? player.Active : tag.BenchIndex < player.Bench.Count ? player.Bench[tag.BenchIndex] : null;
+                if (occupant == null)
+                {
+                    baseCtx.Events.Emit(new SpotReactionTriggered(PlayerId: playerId, Spot: tag.SpotName, InstanceId: null, Event: eventName, SourcePlayerId: tag.SourcePlayerId));
+                    continue;
+                }
+                var ev = new ReactionEvent(eventName, occupant.InstanceId, TurnPlayerId: turnPlayerId);
+                var ctx = baseCtx with { TriggerEvent = ev, ActingPlayerId = tag.SourcePlayerId, SourceInstanceId = tag.SourceInstanceId };
+                if (!ConditionEvaluator.EvaluateConditions(ctx, tag.Effect.Condition)) continue;
+                if (_depth >= MaxReactionDepth) throw new InvalidOperationException($"Reactions are nested more than {MaxReactionDepth} deep (last: '{eventName}' on {playerId}'s {tag.SpotName} spot).");
+                _depth++;
+                try
+                {
+                    baseCtx.Events.Emit(new SpotReactionTriggered(PlayerId: playerId, Spot: tag.SpotName, InstanceId: occupant.InstanceId, Event: eventName, SourcePlayerId: tag.SourcePlayerId));
+                    var run = ctx with
+                    {
+                        DeclaredOrigin = EffectOrigin.Ability, Choice = ChoiceData.Empty, ChoiceConsumed = new ChoiceConsumption(),
+                        Results = new Dictionary<string, ResolvedResult> { [HolderId] = Seed(occupant) },
+                        CurrentAttackCost = null, CurrentAttackId = null, AttackWeakness = null, Outcome = new AttackOutcome(),
+                    };
+                    EffectResult last; IReadOnlyList<EffectData>? remaining;
+                    run.Engine.BeginNestedEffects();
+                    try { (last, remaining) = EffectRunner.RunEffectsResumable(run, tag.Effect.Then ?? new List<EffectData>()); }
+                    catch { run.Engine.EndNestedEffects(completed: false); throw; }
+                    run.Engine.EndNestedEffects(completed: true);
+                    if (last.IsPaused || remaining is { Count: > 0 })
+                        throw new NotSupportedException("A Reaction left on a spot cannot ask for a choice: it runs between turns. Use fixed or random targets.");
+                }
+                finally { _depth--; }
+            }
+        }
+    }
+
     /// <summary>Does the reaction's `then` list ask a player to choose something?</summary>
     public static bool AsksPlayer(ResolutionContext ctx, EffectData reaction) => (reaction.Then ?? new List<EffectData>()).Any(t => PauseAnalysis.Asks(ctx.Registries, t));
 

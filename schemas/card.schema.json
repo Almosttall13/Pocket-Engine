@@ -318,6 +318,7 @@
       "properties": {
         "amount": {},
         "amounts": {},
+        "anchor": {},
         "appliesToBench": {
           "type": "boolean"
         },

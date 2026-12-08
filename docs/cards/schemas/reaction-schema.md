@@ -59,6 +59,31 @@ your first turn" adds `{"subject": "player", "check": "turnsTaken", "operator": 
 `binding` (instance by default) says whose events it hears. A reaction cannot ask anyone to choose, except a standing Reaction on a Knockout (`on: "knockedOut"`), which runs as its own effect frame ahead of the Knockout. Firing a new event = one `Reactions.Fire` call at the
 place it happens plus a name in `ReactionEvents`.
 
+### Spot Reactions (`anchor: "spot"`)
+
+"Choose a spot from among your opponent's Active Spot and Bench. At the end of your opponent's next turn, do 70 damage to the Pokémon in the spot you chose"
+(Meowscarada ex, B2a-003; Armaldo, B4-082, Knocks it Out instead). A timed Reaction left by an attack normally lives on the Pokemon its `target` names, follows that
+Pokemon and is lost with it. With `"anchor": "spot"` it is left on the **spot** that Pokemon is in when the Reaction is made (the Active Spot, or a Bench position):
+
+```json
+{ "type": "Reaction", "anchor": "spot", "on": "endOfTurn", "duration": "opponentNextTurn",
+  "target": { "query": { "entity": "pokemon", "zone": { "location": ["active", "bench"] }, "owner": "opponent" },
+              "selection": { "cardinality": { "mode": "exactly", "value": 1 }, "selectionMode": "choose", "chooser": "controller" } },
+  "then": [ { "type": "Damage", "amount": 70, "target": { "ref": "holder" } } ] }
+```
+
+* The player picks a Pokemon; the engine remembers its spot (`PlayerState.SpotReactions`, on the spot owner's side, in the save) and announces it (`SpotMarked`).
+* When the event comes, `holder` inside `then` is **whichever Pokemon is in the spot then** - after a retreat or a switch that is the new one - and the `then` list runs as
+  the player who made the attack, so a Knockout's points are theirs. An empty spot does nothing (`SpotReactionTriggered` with no Pokemon).
+* It outlives the Pokemon that left it: it is the player's, not the attacker's, so Meowscarada ex being Knocked Out does not cancel it.
+* The loader requires a `duration` of `thisTurn`, `opponentNextTurn` or `yourNextTurn`, an `on` that is announced to the whole board (`endOfTurn`, `pokemonCheckup`,
+  `startOfTurn`), no `binding`, and a `target` that picks one Pokemon. Like every timed Reaction, its `then` cannot ask anyone to choose.
+* The views show it as a standing effect of the player, "Spot reaction", with the spot ("active", "bench 2") as its detail.
+
+**Rules decisions to confirm.** (1) Only spots with a Pokemon in them are offered: the choice is a Pokemon choice, so an empty Bench spot cannot be picked. (2) A Bench spot
+is a position in the Bench as the engine keeps it, and the engine closes up the Bench when a Pokemon leaves it, so a Pokemon that moves up into the remembered position is
+the one hit.
+
 ## Pokemon Tools
 
 A card of kind `tool` is played by attaching it to one of your Pokemon with no Tool (the engine runs the `AttachTool` primitive; the card stays in hand until

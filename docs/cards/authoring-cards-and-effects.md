@@ -182,7 +182,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `MoveEnergy` | `amount`, `source`, `target`, `destination`, `energyType`, `energyTypes`, `filter`, `distribution`, `pool`, `perRecipient` |
 | `PreviousEvolutionAttacks` | not audited yet: any field loads, so check its section of this guide |
 | `PutOnBench` | `target` |
-| `Reaction` | `binding`, `duration`, `on`, `target`, `then` |
+| `Reaction` | `anchor`, `binding`, `duration`, `on`, `target`, `then` |
 | `ReduceDamage` | `amount` |
 | `RemoveStatus` | `target`, `status`, `pick` |
 | `RerollNextEnergy` | none |

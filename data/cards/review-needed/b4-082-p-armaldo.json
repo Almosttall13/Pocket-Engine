@@ -1,0 +1,84 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-082",
+      "name": "Armaldo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Anorith",
+        "hp": 150,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "abyssal-drop",
+            "name": {
+              "en": "Abyssal Drop",
+              "es": ""
+            },
+            "cost": [
+              "fighting",
+              "colorless",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "self",
+                "energyType": "all",
+                "amount": "all"
+              },
+              {
+                "type": "Reaction",
+                "anchor": "spot",
+                "on": "endOfTurn",
+                "duration": "opponentNextTurn",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": "Choose a spot from among your opponent's Active Spot and Bench"
+                  }
+                },
+                "then": [
+                  {
+                    "type": "KnockOut",
+                    "target": {
+                      "ref": "holder"
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Discard all Energy from this Pokémon. Choose a spot from among your opponent's Active Spot and Bench. At the end of your opponent's next turn, Knock Out the Pokémon in the spot you chose.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

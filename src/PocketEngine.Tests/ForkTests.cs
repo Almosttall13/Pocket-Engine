@@ -99,7 +99,7 @@ public static class ForkTests
         "ContinuationStack.Frames", "GameState.Continuations", "GameState.Players", "GameState.StadiumInPlay", "GameState.TurnOrder", "PlayerState.Active",
         "PlayerState.AttackUseTurns", "PlayerState.AttackUseTurnsSaved", "PlayerState.Bench", "PlayerState.CardRegister", "PlayerState.Deck", "PlayerState.Denials", "PlayerState.RentalRegister", "PlayerState.TakenCards", "PlayerState.GivenAwayCardIds",
         "PlayerState.Discard", "PlayerState.EnergyDiscard", "PlayerState.EnergyTypes", "PlayerState.Hand", "PlayerState.KnockedOutByAttackTypes",
-        "PlayerState.KnockedOutByAttackTypesSaved", "PlayerState.QueuedEnergy", "PlayerState.TeamAttackCostModifiers", "PlayerState.TeamIncomingDamageModifiers",
+        "PlayerState.KnockedOutByAttackTypesSaved", "PlayerState.QueuedEnergy", "PlayerState.SpotReactions", "PlayerState.SpotReactionsSaved", "PlayerState.TeamAttackCostModifiers", "PlayerState.TeamIncomingDamageModifiers",
         "PlayerState.TeamExtraPicks", "PlayerState.TeamExtraPicksSaved", "PlayerState.TeamOutgoingDamageModifiers", "StadiumInPlay.AbilityUsedOnTurn",
     };
 

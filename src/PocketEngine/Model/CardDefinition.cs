@@ -545,6 +545,8 @@ public sealed record EffectData
     public ReactionTrigger? On { get; init; }
     /// <summary>For Reaction: what to do when it fires. Inside it `{"ref": "holder"}` is the Pokemon the reaction belongs to and `{"ref": "attacker"}` the Pokemon that attacked it.</summary>
     public List<EffectData>? Then { get; init; }
+    /// <summary>For a timed Reaction: "spot" leaves it on the spot (Active, or a Bench position) of the Pokemon its `target` picks rather than on that Pokemon; inside `then`, `holder` is whichever Pokemon is in the spot when it fires. Omitted: "pokemon".</summary>
+    public ReactionAnchor? Anchor { get; init; }
 
     // --- Choose ---
     /// <summary>For Choose ("Choose 1: ① ... ② ..."): two to four options, one of which the player picks. See <see cref="EffectOption"/>.</summary>
