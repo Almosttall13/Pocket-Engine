@@ -33,11 +33,14 @@ public sealed class CardTile : Border
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 3 };
         var name = SceneText.Name(card.Face?.Name ?? card.Name, 11 * textScale);
+        // On the board the HP number shares the line, so a long name (or large text) takes a second line before it is cut short.
+        if (!mini) { name.TextWrapping = TextWrapping.Wrap; name.MaxLines = 2; }
         header.Children.Add(name);
         int? hp = card.MaxHp ?? card.Face?.PrintedHp;
         if (!mini && hp.HasValue)
         {
-            var value = SceneText.Number(Math.Max(0, hp.Value - card.Damage).ToString(System.Globalization.CultureInfo.InvariantCulture), 12 * textScale);
+            var value = SceneText.Number(Math.Max(0, hp.Value - card.Damage).ToString(System.Globalization.CultureInfo.InvariantCulture), 11 * textScale);
+            value.VerticalAlignment = VerticalAlignment.Top;
             Grid.SetColumn(value, 1); header.Children.Add(value);
         }
         grid.Children.Add(header);

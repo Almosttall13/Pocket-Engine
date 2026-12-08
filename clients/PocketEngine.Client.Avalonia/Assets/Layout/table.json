@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "Where each zone of the table sits. Each form covers a range of stage aspect ratios (width / height); the stage uses the form whose range holds the space it is given, or the nearest one. Every rect is one player's half: x and y are the centre as fractions of the stage width and height, w and h are fractions of the stage width. The opponent's half is the same rects turned about the stage centre. Bench slots are generated from the ruleset's Bench size: up to bench.columns per row, and when the Bench needs more rows the crowded block replaces the zones and bench values it names.",
+  "_comment": "Where each zone of the table sits. Phones use the portrait form; a wide desktop window uses landscape, whose Bench stays one row and narrows its slots instead of crowding. Each form covers a range of stage aspect ratios (width / height); the stage uses the form whose range holds the space it is given, or the nearest one. Every rect is one player's half: x and y are the centre as fractions of the stage width and height, w and h are fractions of the stage width. The opponent's half is the same rects turned about the stage centre. Bench slots are generated from the ruleset's Bench size: up to bench.columns per row, and when the Bench needs more rows the crowded block replaces the zones and bench values it names.",
   "forms": [
     {
       "name": "portrait",
@@ -28,6 +28,23 @@
         },
         "bench": { "y": 0.73, "h": 0.15, "rows": 2, "rowStep": 0.13 }
       }
+    },
+    {
+      "name": "landscape",
+      "minAspect": 1.0,
+      "maxAspect": 1.45,
+      "zones": {
+        "active":       { "x": 0.5,   "y": 0.64,  "w": 0.16,  "h": 0.135 },
+        "deck":         { "x": 0.92,  "y": 0.62,  "w": 0.055, "h": 0.07 },
+        "discard":      { "x": 0.92,  "y": 0.76,  "w": 0.055, "h": 0.07 },
+        "energy":       { "x": 0.905, "y": 0.91,  "w": 0.13,  "h": 0.05, "style": "strip" },
+        "points":       { "x": 0.12,  "y": 0.965, "w": 0.20,  "h": 0.03 },
+        "stadium":      { "x": 0.28,  "y": 0.64,  "w": 0.09,  "h": 0.08 },
+        "endTurn":      { "x": 0.70,  "y": 0.5,   "w": 0.12,  "h": 0.045 },
+        "attachEnergy": { "x": 0.30,  "y": 0.5,   "w": 0.12,  "h": 0.045 },
+        "opponentHand": { "x": 0.5,   "y": 0.035, "w": 0.20,  "h": 0.03 }
+      },
+      "bench": { "x": 0.5, "y": 0.855, "columns": 8, "columnStep": 0.165, "span": 0.68, "gap": 0.03, "w": 0.13, "h": 0.11, "rows": 1, "rowStep": 0 }
     }
   ]
 }
