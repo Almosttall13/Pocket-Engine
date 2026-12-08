@@ -11,7 +11,7 @@ The engine separates card data from rules execution: card and ruleset definition
 
 ## Quick start
 
-Build everything: `dotnet build PocketEngine.sln`
+Build the portable solution: `dotnet build PocketEngine.sln`
 Run the CLI demo games: `dotnet run --project src/PocketEngine.Cli`
 Run the test suite: `dotnet run --project src/PocketEngine.Tests`
 
@@ -19,7 +19,20 @@ Play a game yourself against the AI: `dotnet run --project src/PocketEngine.Cli 
 
 The CLI uses randomized seeds by default and prints the seed used for each run. Pass `--seed <n>` to reproduce a deterministic run.
 
-See the [documentation index](docs/README.md) for the organized guides and [current Windows client roadmap](docs/client/roadmap/windows-client-roadmap.md).
+See the [documentation index](docs/README.md) for the organized guides and [current Windows/Android client roadmap and phase success criteria](docs/client/roadmap/cross-platform-client-roadmap.md). The [Windows roadmap](docs/client/roadmap/windows-client-roadmap.md) retains legacy implementation history.
+
+## Cross-platform client migration
+
+The approved next client targets Windows and Android with Avalonia/SkiaSharp and pocket-v4 Energy Preview. See [the migration roadmap](docs/client/roadmap/cross-platform-client-roadmap.md) and [bootstrap instructions](clients/README.md). Bootstrap is not first-playable acceptance; the legacy commands below remain available until the owner's retirement gate passes.
+
+The repository holds two independent builds:
+
+| Folder | SDK | Packages | Entry point |
+| --- | --- | --- | --- |
+| repository root (`src/`, `tools/`) | .NET 8 (`global.json`) | none; `NuGet.Config` clears every source | `PocketEngine.sln` |
+| `clients/` | .NET 10 (`clients/global.json`) | Avalonia 12.2.1 from nuget.org (`clients/NuGet.Config`) | `clients/PocketEngine.Clients.slnx` |
+
+Engine, CLI, simulation and test work never needs the .NET 10 SDK, the Android workload or network access. The APP-12 architecture test keeps it that way: it fails if a project under `src/` or `tools/` takes a package, targets anything but .NET 8, or references `clients/`. The `client-acceptance` workflow runs only when files the clients build from change.
 
 ## Windows playable client
 
@@ -39,7 +52,9 @@ See the [Review-Needed coverage plan](docs/cards/review-needed-coverage-plan.md)
 
 ## A note on NuGet
 
-This repo intentionally has **zero third-party package dependencies** - `System.Text.Json` ships with the .NET runtime. The root `NuGet.Config` pins an empty package source list (`<clear />`) so `dotnet build`/`dotnet run` never try to contact `nuget.org`. This matters if you're building in a network-restricted environment (e.g. a sandbox or CI runner with an allow-list of domains) where `api.nuget.org` isn't reachable - the build simply never asks for anything from it.
+The Avalonia projects under clients/ use their own SDK pin and NuGet.Config for the approved graphics packages. The root offline policy below remains for the portable solution; it is not a claim that the new UI has no packages.
+
+The portable engine/tool solution intentionally has **zero third-party package dependencies** - `System.Text.Json` ships with the .NET runtime. The root `NuGet.Config` pins an empty package source list (`<clear />`) so `dotnet build`/`dotnet run` never try to contact `nuget.org`. This matters if you're building in a network-restricted environment (e.g. a sandbox or CI runner with an allow-list of domains) where `api.nuget.org` isn't reachable - the build simply never asks for anything from it.
 
 One consequence: `src/PocketEngine.Tests` is **not** an xUnit/NUnit/MSTest project. It's a small (~220-line) hand-rolled runner (`TestRunner.cs`) that gives the same "list of named tests, pass/fail summary, non-zero exit on failure" contract the original `npm test` (Node's built-in test runner) had - built that way specifically so the whole solution restores and builds with no package feed at all. If your environment does have NuGet access, swapping `PocketEngine.Tests` for a real xUnit project is a mechanical change: add
 the `Microsoft.NET.Test.Sdk`, `xunit`, and `xunit.runner.visualstudio` package references, rename `Test(...)` calls to `[Fact]`-attributed methods, and replace the `Assert` helper class with `Xunit.Assert`. The test *bodies* themselves don't need to change.

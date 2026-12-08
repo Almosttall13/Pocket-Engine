@@ -1,5 +1,8 @@
 # 1. Application Architecture and Dependency Contract
 
+**Migration scope — 2026-12-04:** D19/D20 and the [cross-platform roadmap](../../roadmap/cross-platform-client-roadmap.md) govern the new Avalonia UI. Existing engine/App/Presentation authority/privacy/token invariants remain. WinForms controls, Bitmap/GDI ownership and UIA evidence below describe the legacy adapter. Apply [the packet's shared contracts](../../../../pocket-engine-client-design-package/docs/index.md) for the new renderer, platform lifecycle, exact fonts and artwork budgets; screen-reader/full-keyboard/announcement obligations are deferred without dropping cancellation, state clarity or semantic test identities.
+
+
 **Status:** Approved working baseline, 2026-11-17; implementation remains phased
 **Owner:** Application/client team; engine team reviews the engine boundary
 **Related:** all other contracts
@@ -21,8 +24,9 @@ Say which code lives where, which way dependencies point, and how that is checke
 **APP-2 [next P1b]** `PocketEngine.Presentation` MUST NOT reference the engine, WinForms or `System.Drawing`. This is the one assembly split the draft requires, because it is the only way to make "presentation exposes no engine types and no hidden data" true by construction instead of by convention.
 **APP-3 [now]** `PocketEngine.App` MUST NOT reference WinForms or `System.Drawing`.
 **APP-4 [next P3]** `PocketEngine.Client` MUST NOT reference engine namespaces outside the composition root (`Program.cs` and one `CompositionRoot` type). The file/namespace allow-list may only shrink. At P3 entry (2026-11-25) it is empty: `MatchForm` takes App `ContentCatalog`/`DeckHandle` values; `ReplayForm` takes App `ReplayContent`; instrumentation uses the App `ClientMetrics` port over the existing sink. `Program.cs` remains the concrete composition root and loads engine content. The source check rejects all non-root engine namespaces, including instrumentation references. `ChoiceEditor`, `DecisionPanel` and `MatchRenderer` do not use engine types. App content handles keep definition/recording interpretation in App; they do not authorize client-owned rules.
+**APP-12 [now]** Projects under `src/` and `tools/` MUST target .NET 8 only, MUST NOT take NuGet packages and MUST NOT reference `clients/`. The root `global.json` pins the .NET 8 SDK, the root `NuGet.Config` clears every package source and `PocketEngine.sln` holds no `clients/` project. The .NET 10 SDK pin, the nuget.org feed and the Avalonia packages live only in `clients/`.
 
-No further assemblies are required. Do not add one for a layer unless a dependency rule cannot be enforced otherwise.
+D19 explicitly authorizes one shared Avalonia UI project and thin Desktop/Android host projects under clients/. Other splits still need a dependency reason. Engine/App/Presentation remain UI-free; graphics packages belong only to the new UI/host verification projects.
 
 ## 3. Component responsibilities
 
@@ -66,4 +70,4 @@ Checks, all in the portable suite where possible:
 
 ## 7. Non-goals
 
-MVVM, CQRS, plugin systems, a second UI framework, one assembly per logical box, or network transport.
+MVVM, CQRS, plugin systems, one assembly per logical box, and network transport remain non-goals. D19 supersedes the former prohibition on a replacement UI framework and adds only the specified shared UI/platform hosts.

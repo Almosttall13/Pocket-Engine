@@ -1,0 +1,97 @@
+{
+  "Date": "2026-12-04",
+  "Branch": "codex/avalonia-first-playable",
+  "Base": "8dc56f5",
+  "Scope": "Platform/font bootstrap; not a playable battlefield",
+  "ClientSdk": "10.0.404",
+  "Avalonia": "12.2.1",
+  "PortableTarget": "net8.0",
+  "AndroidWorkload": "36.1.2/10.0.100 (SDK feature band 10.0.400)",
+  "Java": "Microsoft OpenJDK 17.0.14",
+  "AndroidPlatform": "android-36",
+  "AndroidBuildTools": "36.0.0",
+  "DesktopBuild": {
+    "Configuration": "Release",
+    "Passed": true,
+    "Warnings": 0,
+    "Errors": 0
+  },
+  "AndroidBuild": {
+    "Configuration": "Release",
+    "Passed": true,
+    "Warnings": 0,
+    "Errors": 0,
+    "PublishTrimmed": false,
+    "RunAOTCompilation": false,
+    "RuntimeIdentifiers": [
+      "android-arm64",
+      "android-x64"
+    ],
+    "AndroidEnableMarshalMethods": false
+  },
+  "FontSmoke": {
+    "Passed": true,
+    "Names": "Gill Sans Nova Heavy",
+    "NamesWeight": 800,
+    "Prose": "Gill Sans Nova Book",
+    "ProseWeight": 400,
+    "Numbers": "Futura Heavy (legacy family Futura Medium)",
+    "NumbersWeight": 900,
+    "SyntheticStyles": false,
+    "LatinNumericSamples": true,
+    "RenderedProof": "artifacts/bootstrap-fonts.png"
+  },
+  "Fixtures": {
+    "Manifest": "../data/client-fixtures/manifest.json",
+    "Count": 3,
+    "Ruleset": "pocket-v4",
+    "RealActionRecordings": true,
+    "ReplayVerified": true,
+    "ProductionRestoreVerified": true,
+    "BothPublicPreviewsVerified": true
+  },
+  "FocusedTests": {
+    "Passed": 55,
+    "Failed": 0,
+    "CatalogSize": 2721,
+    "Filters": [
+      "Docs:",
+      "APP-",
+      "Energy Preview:",
+      "client-contract-coverage",
+      "presentation-boundary"
+    ],
+    "FullSuiteRun": false
+  },
+  "AndroidDevices": [
+    {
+      "Model": "moto g power (2022)",
+      "Android": "12",
+      "ABI": "arm64-v8a",
+      "Installed": true,
+      "ColdLaunch": "Passed",
+      "BackgroundResume": "Passed",
+      "SameProcessAfterResume": true,
+      "FatalMessagesInCurrentProcess": 0,
+      "Screenshot": "artifacts/android-bootstrap.png",
+      "AdbColdTotalTimeMs": 5630,
+      "AdbHotTotalTimeMs": 111,
+      "TimingScope": "Single untrimmed bootstrap observation; 4-second target not met; no performance acceptance",
+      "StartupFix": "AndroidEnableMarshalMethods=false; concrete application OnCreate entry point; explicit AppCompat activity theme"
+    }
+  ],
+  "PhysicalLaunch": "Android reference phone passed install, cold launch, visible font sample and same-process background/resume; physical Windows launch pending",
+  "HostedCi": "Workflow added, not run",
+  "Pending": [
+    "Playable battlefield and typed rendering projection",
+    "Long-text/crowded-hand scene checks",
+    "Interaction and render-resource ownership checks",
+    "Physical Windows launch and playable-task acceptance on both platforms",
+    "Reference timing/memory and normal-art/pressure-fallback evidence"
+  ],
+  "AndroidArtifact": {
+    "Path": "PocketEngine.Client.Android/bin/Release/net10.0-android/org.pocketengine.client-Signed.apk",
+    "Bytes": 66239915,
+    "SHA256": "f035a8593e23fe6c78bdafdbdf1ab63fc550377b17c5d6fad72721bfb6b7e3be"
+  }
+}

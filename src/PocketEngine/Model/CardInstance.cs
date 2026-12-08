@@ -101,7 +101,7 @@ public sealed class DenialTag
 /// only holds a reference (DefinitionKey) plus whatever mutable state the
 /// rules need: damage taken, attached energy, status conditions, etc.
 /// </summary>
-public sealed class CardInstance
+public sealed partial class CardInstance
 {
     // Ids for cards built by hand (tests, tools). The engine never uses this: its cards get their ids from GameState.NewCard, one counter per game, so the
     // two id spaces cannot collide - "ci-t7" is hand-built, "ci-7" belongs to a game.

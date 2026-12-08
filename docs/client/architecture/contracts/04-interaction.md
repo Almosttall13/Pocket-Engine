@@ -1,5 +1,8 @@
 # 4. Interaction Contract
 
+**Migration scope — 2026-12-04:** D19/D20 and the [cross-platform roadmap](../../roadmap/cross-platform-client-roadmap.md) govern the new Avalonia UI. Existing engine/App/Presentation authority/privacy/token invariants remain. WinForms controls, Bitmap/GDI ownership and UIA evidence below describe the legacy adapter. Apply [the packet's shared contracts](../../../../pocket-engine-client-design-package/docs/index.md) for the new renderer, platform lifecycle, exact fonts and artwork budgets; screen-reader/full-keyboard/announcement obligations are deferred without dropping cancellation, state clarity or semantic test identities.
+
+
 **Status:** Approved working baseline, 2026-11-17; implementation remains phased
 **Owner:** Application team
 **Related:** Offers (2), Session (3), Presentation (5)
@@ -76,8 +79,8 @@ Render refresh uses controller RefreshDraftAsync rather than treating widget val
 ## 6. Selection, focus, cancellation
 
 **INT-12 [next P4]** Selection is distinct from keyboard focus and hover. The model owns selection; the view owns focus.
-**INT-13 [next P5]** Focus restoration is defined for: source disappears, action completes, decision completes, dialog closes, hot-seat hand-off, replay seek, match replacement. Focus is never restored into a disposed or previous-generation control.
-**INT-14 [next P5]** Escape is layered: cancel the most local gesture or draft, then close a transient panel, and never submit or concede.
+**INT-13 [next P5]** Restore ordinary control focus safely after applicable source/action/decision/dialog/handoff/seek/replacement transitions; never target a disposed or previous-generation control. D20 defers the full keyboard/accessibility walkthrough, not this safety property. The new slice follows its shared interaction table.
+**INT-14 [next P5]** Escape/Back cancels the nearest unsubmitted gesture/draft or closes a transient panel, and never submits or concedes. Required engine choices are not undone. D20 does not defer this ordinary cancellation behavior.
 
 ## 7. Decision treatment
 
@@ -87,7 +90,7 @@ Every `ChoiceKind` and `DecisionKind` has a declared treatment (OFR-13): dedicat
 
 ## 8. Keyboard and accessibility
 
-**INT-16 [next P5]** Every action and decision is operable by keyboard alone, and selection, validity, disabled and error states do not rely on colour alone.
+**INT-16 [next P5]** Selection, validity, disabled and error states do not rely on colour alone. Full keyboard-only completion of every action/decision is deferred by D20 and is not a P5 or first-slice acceptance obligation. New touch/pointer paths retain state clarity.
 **INT-17 [next P4]** Interactive controls expose a stable UI Automation `AutomationId`. These IDs serve the accessibility adapter **and** the Windows workflow tests, which today locate controls by `Name` strings (R15). One naming scheme, treated as a test API.
 
 ## 9. "All moves"

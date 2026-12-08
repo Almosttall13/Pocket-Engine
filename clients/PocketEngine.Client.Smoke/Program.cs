@@ -1,0 +1,184 @@
+using System.Text;
+using System.Collections.Immutable;
+using System.Diagnostics;
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Headless;
+using Avalonia.Controls;
+using Avalonia.Threading;
+using Avalonia.Media;
+using Avalonia.VisualTree;
+using PocketEngine.Client.Avalonia;
+using PocketEngine.Presentation;
+using ClientApplication = PocketEngine.Client.Avalonia.App;
+
+AppBuilder.Configure<ClientApplication>().UseSkia()
+    .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+Check("names", ClientFonts.Names, FontWeight.ExtraBold, "Inter", "Pokémon Energía Habilidad ñ é");
+Check("prose", ClientFonts.Prose, FontWeight.Normal, "Inter", "Roba una carta. Durante tu próximo turno, este Pokémon hace más daño.");
+Check("numbers", ClientFonts.Numbers, FontWeight.Black, "Jost", "0123456789 +−×%");
+var window = new Window { Width = 360, Height = 640, Content = ClientApplication.CreateBootstrapView() };
+window.Show();
+Dispatcher.UIThread.RunJobs();
+AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+using (var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No headless rendered frame."))
+{
+    Directory.CreateDirectory("artifacts");
+    frame.Save("artifacts/bootstrap-fonts.png", Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+}
+window.Close();
+Console.WriteLine("Three exact bundled font roles resolve in headless Avalonia/Skia and cover the required Latin/numeric samples.");
+
+var scenes = SceneResources.LoadAsync().GetAwaiter().GetResult();
+if (args.Contains("--resource-workloads-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run(); return; }
+if (args.Contains("--gestures-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.GestureChecks.Run(scenes); return; }
+if (args.Contains("--playable-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.PlayableChecks.Run(scenes); return; }
+if (args.Contains("--resources-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ResourceChecks.Run(scenes); return; }
+if (args.Contains("--interactions-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.InteractionChecks.Run(scenes); return; }
+if (args.Contains("--text-cache-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.TextCacheChecks.Run(); return; }
+if (scenes.English.Player.EnergyZone.Preview == null || scenes.English.Opponent.EnergyZone.Preview == null)
+    throw new InvalidOperationException("Both public Energy previews are required.");
+if (!scenes.English.IsReadOnly || scenes.English.Hand.Cards.Any(c => c.Face == null)) throw new InvalidOperationException("Missing typed scene projection.");
+var source = scenes.Artwork[scenes.English.Player.Active.Pokemon!.ArtworkKey];
+using (var denied = new ArtworkCache(1024, 1024))
+{
+    var result = denied.RequestAsync(source, 160).GetAwaiter().GetResult();
+    if (result.Kind != ArtworkResultKind.BudgetUnavailable || denied.Metrics.OwnedBytes != 0 || denied.Metrics.ReservedBytes != 0)
+        throw new InvalidOperationException("Denied decode allocated or leaked pixels.");
+}
+var ownership = new ArtworkCache();
+var pair = Task.WhenAll(ownership.RequestAsync(source, 160), ownership.RequestAsync(source, 160)).GetAwaiter().GetResult();
+if (pair.Any(r => r.Lease == null) || !ReferenceEquals(pair[0].Lease!.Pixels, pair[1].Lease!.Pixels)) throw new InvalidOperationException("Raster requests did not coalesce.");
+var retainedDraw = pair[0].Lease!.Retain();
+ownership.Dispose(); pair[0].Lease!.Dispose(); pair[1].Lease!.Dispose();
+if (ownership.Metrics.OwnedBytes == 0) throw new InvalidOperationException("Disposed art while a deferred draw retained it.");
+retainedDraw.Dispose();
+if (ownership.Metrics.OwnedBytes != 0 || ownership.Metrics.ReservedBytes != 0) throw new InvalidOperationException("Artwork teardown leaked ownership.");
+
+var captures = new List<object>();
+Capture("battlefield-en-360x640", scenes, false, 1, 360, 640);
+Capture("battlefield-en-150-360x640", scenes, false, 1.5, 360, 640);
+Capture("battlefield-en-360x780", scenes, false, 1, 360, 780);
+Capture("battlefield-es-150-360x640", scenes, true, 1.5, 360, 640);
+Capture("battlefield-es-150-render2", scenes, true, 1.5, 360, 640, renderScale: 2);
+Capture("battlefield-wide", scenes, false, 1, 1200, 800);
+Capture("inspection-es-150", scenes, true, 1.5, 360, 640, inspect: true);
+var synthetic = Stress(scenes);
+Capture("battlefield-stress-es-150", synthetic, true, 1.5, 360, 640, scrollHand: true, stress: true);
+Capture("inspection-long-rows", synthetic, true, 1.5, 360, 640, inspect: true, stress: true);
+var unknownCard = scenes.English.Hand.Cards[0] with { Face = null, Name = "Unknown template", Description = string.Join(" ", Enumerable.Repeat("Complete neutral details remain readable without a decorative template.", 30)) };
+var unknownModel = scenes.English with { Hand = new HandPresentation([unknownCard]) };
+Capture("inspection-unknown-missing-art", scenes with { English = unknownModel, Spanish = unknownModel, Artwork = ImmutableDictionary<string, ArtworkSource>.Empty }, false, 1.5, 360, 640, inspect: true, stress: true);
+CheckIcons();
+File.WriteAllText("artifacts/scene-evidence.json", JsonSerializer.Serialize(new { Scope = "A3 presentation gallery; live gameplay verified separately", BothPublicPreviews = true,
+    ResourceAndProjectionMilliseconds = scenes.ResourceAndProjectionMilliseconds,
+    CoalescedRaster = true, BudgetDenialBeforeAllocation = true, RetainedDrawSurvivesCacheDisposal = true, TeardownZero = true, Captures = captures }, new JsonSerializerOptions { WriteIndented = true }));
+Console.WriteLine("Read-only prepared scene, both previews, raster denial/coalescing/deferred-draw ownership and gallery captures passed.");
+PocketEngine.Client.Smoke.PlayableChecks.Run(scenes);
+PocketEngine.Client.Smoke.GestureChecks.Run(scenes);
+PocketEngine.Client.Smoke.InteractionChecks.Run(scenes);
+PocketEngine.Client.Smoke.ResourceChecks.Run(scenes);
+PocketEngine.Client.Smoke.TextCacheChecks.Run();
+PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run();
+
+void Capture(string id, PreparedScenes data, bool spanish, double scale, int width, int height, bool inspect = false, bool scrollHand = false, bool stress = false, double renderScale = 1)
+{
+    var view = new BattlefieldView(data, spanish, scale);
+    var host = new Window { Width = width, Height = height, Content = view };
+    host.Show(); Pump();
+    host.SetRenderScaling(renderScale); Pump();
+    if (view.Stage == null || view.Presentation == null) throw new InvalidOperationException("Scene failed to load.");
+    var visible = view.Presentation.Hand.Cards[0];
+    view.Inspect(visible with { InstanceId = "not-authorized" });
+    if (view.Inspection != null) throw new InvalidOperationException("Unpublished card opened in inspection.");
+    view.Inspect(visible with { Name = "FORGED DISPLAY DATA", Face = visible.Face is { } face ? face with { Name = "FORGED DISPLAY DATA" } : null });
+    if (view.Inspection!.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "FORGED DISPLAY DATA"))
+        throw new InvalidOperationException("Inspection trusted caller data instead of the current publication.");
+    view.CloseOverlay(); Pump();
+    var stage = view.Stage.LayoutSnapshot;
+    var a = stage.Single(p => p.Id == view.Presentation.Player.PlayerId + ":active").Bounds;
+    var b = stage.Single(p => p.Id == view.Presentation.Opponent.PlayerId + ":active").Bounds;
+    if (a.Size != b.Size || Math.Abs(a.Center.X + b.Center.X - view.Stage.Bounds.Width) > .1
+        || Math.Abs(a.Center.Y + b.Center.Y - view.Stage.Bounds.Height) > .1) throw new InvalidOperationException("Stage symmetry failed.");
+    var slots = stage.Where(p => p.Id.Contains(":bench:", StringComparison.Ordinal) || p.Id.EndsWith(":active", StringComparison.Ordinal)).ToArray();
+    for (int i = 0; i < slots.Length; i++)
+        for (int j = i + 1; j < slots.Length; j++)
+            if (slots[i].Bounds.Intersects(slots[j].Bounds)) throw new InvalidOperationException("Stage card collision: " + slots[i].Id + " / " + slots[j].Id);
+    foreach (var slot in slots)
+        foreach (var hud in stage.Where(p => p.Id.EndsWith(":energy", StringComparison.Ordinal) || p.Id.EndsWith(":deck", StringComparison.Ordinal) || p.Id.EndsWith(":discard", StringComparison.Ordinal)))
+            if (slot.Bounds.Intersects(hud.Bounds)) throw new InvalidOperationException("Stage card/HUD collision: " + slot.Id + " / " + hud.Id);
+    if (scrollHand && view.HandScroll is { } hand) { hand.Offset = new Vector(Math.Max(0, hand.Extent.Width - hand.Viewport.Width), 0); Pump(); }
+    var tiles = view.GetVisualDescendants().OfType<CardTile>().ToArray();
+    foreach (var tile in tiles.Where(t => t.Artwork.IsInViewport && data.Artwork.ContainsKey(t.Card.ArtworkKey)))
+        if (!tile.Artwork.HasArtwork) throw new InvalidOperationException("Registered art did not load: " + tile.Card.ArtworkKey + " / " + tile.Artwork.LastResult);
+    if (scrollHand && view.HandScroll is { } crowded && (crowded.Extent.Width <= crowded.Viewport.Width || crowded.Offset.X <= 0))
+        throw new InvalidOperationException("Crowded hand's last card is unreachable.");
+    if (inspect)
+    {
+        view.Inspect(view.Presentation.Hand.Cards.FirstOrDefault(c => c.Face?.Attacks.Length > 0 || c.Face?.RulesText.Length > 0) ?? view.Presentation.Hand.Cards[0]); Pump();
+        var details = view.Inspection!.DetailsScroll;
+        details.Offset = new Vector(0, Math.Max(0, details.Extent.Height - details.Viewport.Height)); Pump();
+        if (details.Extent.Height > details.Viewport.Height && details.Offset.Y <= 0) throw new InvalidOperationException("Full rules/credit cannot be reached.");
+    }
+    using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("Scene has no rendered frame."))
+    {
+        if (frame.PixelSize.Width != (int)(width * renderScale) || frame.PixelSize.Height != (int)(height * renderScale)) throw new InvalidOperationException("Render-scale capture has incorrect physical dimensions.");
+        frame.Save("artifacts/" + id + ".png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    }
+    var metrics = view.Artwork.Metrics;
+    if (metrics.PeakBytes > 16 * 1024 * 1024) throw new InvalidOperationException("Artwork budget exceeded.");
+    captures.Add(new { Id = id, Width = width, Height = height, Locale = spanish ? "es" : "en", TextScale = scale, RenderScale = renderScale,
+        SyntheticPresentation = stress, Metrics = metrics, Scope = "Read-only scene capture" });
+    host.Close(); Pump();
+    if (view.Artwork.Metrics.OwnedBytes != 0 || view.Artwork.Metrics.ReservedBytes != 0)
+        throw new InvalidOperationException("Scene close left artwork ownership: " + id);
+}
+
+void Pump()
+{
+    var clock = Stopwatch.StartNew();
+    do { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(20); }
+    while (clock.ElapsedMilliseconds < 600);
+}
+
+PreparedScenes Stress(PreparedScenes original)
+{
+    var basis = original.Spanish.Player.Active.Pokemon!;
+    var face = basis.Face! with { Name = "Pokémon de nombre extraordinariamente largo", RulesText = string.Join(" ", Enumerable.Repeat("Durante tu próximo turno, inspecciona esta carta para leer todas sus reglas y efectos.", 12)),
+        Attacks = [new("attack:long", "Nombre de ataque extraordinariamente largo para comprobar el ajuste", string.Join(" ", Enumerable.Repeat("Roba una carta y aplica el efecto descrito durante tu próximo turno.", 18)), [EnergyType.Grass, EnergyType.Colorless], 120)],
+        Abilities = [new("ability:long", "Habilidad de descripción extraordinariamente larga", string.Join(" ", Enumerable.Repeat("Esta habilidad conserva todo su texto en los detalles desplazables.", 18)), [], null)], EvolutionStackCount = 3,
+        Tools = [new("tool1", "Herramienta 1", "Texto"), new("tool2", "Herramienta 2", "Texto"), new("tool3", "Herramienta 3", "Texto"), new("tool4", "Herramienta 4", "Texto")] };
+    CardPresentation Card(int i) => basis with { InstanceId = "gallery-" + i, Face = face, StandingEffects = ["Attack damage +10"], StatusConditions = i == 0 ? [StatusCondition.Burned, StatusCondition.Poisoned] : [] };
+    var board = original.Spanish.Player with { Active = new PokemonSlotPresentation(null, Card(0)), Points = 4, Bench = Enumerable.Range(1, 6).Select(i => new PokemonSlotPresentation(i, Card(i))).ToImmutableArray() };
+    var model = original.Spanish with { PointsToWin = 8, Player = board, Hand = new HandPresentation(Enumerable.Range(10, 15).Select(Card).ToImmutableArray()) };
+    return original with { English = model, Spanish = model };
+}
+
+void CheckIcons()
+{
+    if (SemanticIcons.EnergyGlyphs.Count != Enum.GetValues<EnergyType>().Length || SemanticIcons.ConditionFiles.Count != Enum.GetValues<StatusCondition>().Length
+        || SemanticIcons.EnergyGlyphs.Values.Select(g => g.Letter).Distinct(StringComparer.Ordinal).Count() != SemanticIcons.EnergyGlyphs.Count)
+        throw new InvalidOperationException("Semantic icon mapping is incomplete or ambiguous.");
+    using var cache = new ArtworkCache();
+    var icons = new WrapPanel { Width = 400 };
+    foreach (var energy in Enum.GetValues<EnergyType>()) icons.Children.Add(SemanticIcons.Energy(energy, 56));
+    foreach (var condition in Enum.GetValues<StatusCondition>()) icons.Children.Add(SemanticIcons.Condition(condition, 56, cache, () => true));
+    var host = new Window { Width = 400, Height = 240, Content = icons }; host.Show(); Pump();
+    if (icons.GetVisualDescendants().OfType<LeasedArtwork>().Any(icon => !icon.HasArtwork)) throw new InvalidOperationException("A condition icon failed to decode.");
+    using (var frame = host.CaptureRenderedFrame()!) frame.Save("artifacts/semantic-icons.png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    host.Close(); Pump();
+}
+
+static void Check(string role, FontFamily family, FontWeight weight, string expectedFamily, string sample)
+{
+    if (!FontManager.Current.TryGetGlyphTypeface(new Typeface(family, FontStyle.Normal, weight), out var glyph))
+        throw new InvalidOperationException("No bundled typeface for " + role);
+    Console.WriteLine($"{role}: {glyph.FamilyName}");
+    if (!glyph.FamilyName.Contains(expectedFamily, StringComparison.OrdinalIgnoreCase))
+        throw new InvalidOperationException("Unexpected font fallback for " + role);
+    if (glyph.Weight != weight || glyph.FontSimulations != FontSimulations.None)
+        throw new InvalidOperationException("Unexpected font weight or synthetic style for " + role);
+    foreach (var rune in sample.EnumerateRunes())
+        if (!Rune.IsWhiteSpace(rune) && (!glyph.CharacterToGlyphMap.TryGetGlyph(rune.Value, out var index) || index == 0))
+            throw new InvalidOperationException($"Missing U+{rune.Value:X4} in {role}");
+}

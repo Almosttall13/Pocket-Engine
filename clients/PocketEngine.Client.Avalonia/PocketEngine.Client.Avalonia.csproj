@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AvaloniaVersion>12.2.1</AvaloniaVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <ProjectReference Include="../../src/PocketEngine.App/PocketEngine.App.csproj" />
+    <AvaloniaResource Include="Assets/**" />
+    <AvaloniaResource Include="../../data/cards/**/*.json" Exclude="../../data/cards/review-needed/**;../../data/cards/work-in-progress/**" Link="Assets/Data/Cards/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../../data/rulesets/pocket-v4.json" Link="Assets/Data/pocket-v4.json" />
+    <AvaloniaResource Include="../../data/client-fixtures/*.pocketmatch" Link="Assets/Data/Fixtures/%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../../data/images/artwork.json" Link="Assets/Art/artwork.json" />
+    <AvaloniaResource Include="../../data/images/assets/asset-status-*.png" Link="Assets/Icons/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

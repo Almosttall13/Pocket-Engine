@@ -1,5 +1,8 @@
 # 6. Image Ownership Contract
 
+**Migration scope — 2026-12-04:** D19/D20 and the [cross-platform roadmap](../../roadmap/cross-platform-client-roadmap.md) govern the new Avalonia UI. Existing engine/App/Presentation authority/privacy/token invariants remain. WinForms controls, Bitmap/GDI ownership and UIA evidence below describe the legacy adapter. Apply [the packet's shared contracts](../../../../pocket-engine-client-design-package/docs/index.md) for the new renderer, platform lifecycle, exact fonts and artwork budgets; screen-reader/full-keyboard/announcement obligations are deferred without dropping cancellation, state clarity or semantic test identities.
+
+
 **Status:** Approved working baseline, 2026-11-17; D6 shared 64 MiB provisional target/degradation policy accepted 2026-11-18; enforcement and reference validation remain
 **Owner:** Windows client team
 **Related:** Application architecture (1), Presentation (5), Lifecycle (8)

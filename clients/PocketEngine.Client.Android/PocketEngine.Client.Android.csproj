@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>23.0</SupportedOSPlatformVersion>
+    <ApplicationId>org.pocketengine.client</ApplicationId>
+    <ApplicationTitle>Pocket Engine</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
+    <!-- Generated JNI marshal methods failed at Application.OnCreate on the Android 12 reference phone. -->
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <!-- Keep experiment properties local to this host. Passing trimming/RID as
+         global MSBuild properties contaminates portable net8 project restores. -->
+    <ClientAndroidMode Condition="'$(ClientAndroidMode)' == ''">Baseline</ClientAndroidMode>
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <!-- Opt-in local host verification only; absent from ordinary packages. -->
+    <DefineConstants Condition="'$(VerifyActivityRecreation)' == 'true'">$(DefineConstants);VERIFY_ACTIVITY_RECREATION</DefineConstants>
+    <DefineConstants Condition="'$(VerifyResourceWorkload)' == 'true'">$(DefineConstants);VERIFY_RESOURCE_WORKLOAD</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ClientAndroidMode)' == 'ProfiledAot' or '$(ClientAndroidMode)' == 'FullAot'">
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <AndroidEnableProfiledAot Condition="'$(ClientAndroidMode)' == 'ProfiledAot'">true</AndroidEnableProfiledAot>
+    <AndroidEnableProfiledAot Condition="'$(ClientAndroidMode)' == 'FullAot'">false</AndroidEnableProfiledAot>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ClientAndroidAbi)' != ''">
+    <!-- The Android SDK clears singular RID when both forms are populated. -->
+    <RuntimeIdentifiers />
+    <RuntimeIdentifier>$(ClientAndroidAbi)</RuntimeIdentifier>
+  </PropertyGroup>
+  <Target Name="ValidateClientAndroidMode" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(ClientAndroidMode)' != 'Baseline' and '$(ClientAndroidMode)' != 'ProfiledAot' and '$(ClientAndroidMode)' != 'FullAot'" Text="Unknown ClientAndroidMode. Use Baseline, ProfiledAot or FullAot." />
+  </Target>
+  <ItemGroup>
+    <ProjectReference Include="../PocketEngine.Client.Avalonia/PocketEngine.Client.Avalonia.csproj" />
+    <PackageReference Include="Avalonia.Android" Version="12.2.1" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(VerifyResourceWorkload)' == 'true'">
+    <ProjectReference Include="../PocketEngine.Client.ResourceProbe/PocketEngine.Client.ResourceProbe.csproj" />
+  </ItemGroup>
+</Project>

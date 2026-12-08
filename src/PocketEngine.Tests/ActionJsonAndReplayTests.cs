@@ -1,6 +1,7 @@
 using System.Text.Json;
 using PocketEngine.Actions;
 using PocketEngine.Ai;
+using PocketEngine.Continuations;
 using PocketEngine.Engine;
 using PocketEngine.Events;
 using PocketEngine.Model;
@@ -133,6 +134,80 @@ public static class ActionJsonAndReplayTests
             var replayed = GameReplay.Run(rec, World.LoadRuleset(), TestData.All);
             Check.Eq(engine.Save(), replayed.Save());
             _ = full; _ = fresh;
+        });
+
+        yield return ("Save writer: generated metadata preserves exact save bytes through real games and pending choices", () =>
+        {
+            int snapshots = 0, choices = 0;
+            foreach (long seed in new long[] { 4, 13, 21 })
+            {
+                var rules = World.LoadRuleset();
+                var engine = new RulesEngine(rules, TestData.All, new EventBus(), new Rng(seed));
+                var decks = TestData.LoadBaselineDecks();
+                engine.StartGame("writer-parity", new() { new("A", decks[0].EnergyTypes, decks[0].Resolve(TestData.All)),
+                    new("B", decks[1].EnergyTypes, decks[1].Resolve(TestData.All)) }, seed);
+                var driver = new GameDriver(engine, TestData.All, GameDriver.AgentRng(seed));
+                driver.Setup();
+                for (int step = 0; step < 120; step++)
+                {
+                    string actual = engine.Save();
+                    var save = SaveGameJson.Deserialize(actual);
+                    Check.Eq(JsonSerializer.Serialize(save, SaveGameJson.Options), actual);
+                    snapshots++;
+                    if (engine.State!.PendingChoice != null) choices++;
+                    if (!driver.Step(step)) break;
+                }
+            }
+            Check.True(snapshots >= 30 && choices > 0, "Writer parity must include continued games and paused choices.");
+            var (sample, _) = PlayRecorded(13, steps: 40);
+            var extended = SaveGameJson.Deserialize(sample.Save());
+            extended.State.Players.Values.First().TeamOutgoingDamageModifiers.Add(new()
+            {
+                Amount = 7, Permanent = true, AppliesWhen = new() { new()
+                {
+                    Unread = new() { ["future-field"] = JsonSerializer.SerializeToElement(new { text = "Pokémon ñ 🌿", values = new[] { -1, 0, 12 } }) },
+                } },
+            });
+            extended.State.Players.Values.First().Active!.Reactions.Add(new()
+            {
+                Lifetime = new() { Amount = 0, Permanent = true },
+                Effect = new() { Type = "Choose", Options = new() { new()
+                {
+                    Id = "localized", Label = new LocalizedText(new Dictionary<string, string>
+                        { ["en"] = "Choose Pokémon", ["es"] = "Elige Pokémon" }),
+                } } },
+            });
+            extended.State.Continuations.Frames.Add(new EffectsFrame(
+                new(EffectListKind.Trainer, "writer-parity"), 0, FollowUp.None,
+                new ResolutionSnapshot { ActingPlayerId = "A", Results = new()
+                {
+                    ["selected"] = new() { Targets = new SelectedTargets(new[] { new Candidate("pokemon:ci-1", 2) }) },
+                } }));
+            Check.Eq(JsonSerializer.Serialize(extended, SaveGameJson.Options), SaveGameJson.Serialize(extended));
+        });
+
+        yield return ("Replay: startup timing preserves state, compatibility refusal and final-hash verification", () =>
+        {
+            var (engine, _) = PlayRecorded(4, steps: 60);
+            var recording = engine.ExportRecording();
+            var rules = World.LoadRuleset();
+            var stages = new List<string>();
+            void Timing(string name, double duration)
+            {
+                Check.True(double.IsFinite(duration) && duration >= 0);
+                stages.Add(name);
+            }
+            ReplaySession Begin(RecordedGame value) => GameReplay.Begin(value, rules, TestData.All,
+                rng: null, events: null, verifyInvariants: true, recordActions: false, timing: Timing);
+            var replayed = Begin(recording).Finish(Timing);
+            Check.Eq(engine.Save(), replayed.Save());
+            Check.True(stages.SequenceEqual(new[] { "compatibility.rules-identity", "compatibility.cards-identity",
+                "compatibility.compare", "replay.initialize", "replay.actions", "verification.status",
+                "verification.save", "verification.sha256" }));
+            Check.Throws<SaveIncompatibleException>(() => Begin(recording with
+                { Compatibility = recording.Compatibility with { CardDbHash = "wrong" } }));
+            Check.Throws<ReplayDivergedException>(() => Begin(recording with
+                { Outcome = recording.Outcome with { FinalStateSha256 = new string('0', 64) } }).Finish(Timing));
         });
 
         yield return ("Replay: a session steps one action at a time, and an export mid-game keeps recording", () =>

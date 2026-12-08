@@ -1,5 +1,8 @@
 # 5. Presentation and Localization Contract
 
+**Migration scope — 2026-12-04:** D19/D20 and the [cross-platform roadmap](../../roadmap/cross-platform-client-roadmap.md) govern the new Avalonia UI. Existing engine/App/Presentation authority/privacy/token invariants remain. WinForms controls, Bitmap/GDI ownership and UIA evidence below describe the legacy adapter. Apply [the packet's shared contracts](../../../../pocket-engine-client-design-package/docs/index.md) for the new renderer, platform lifecycle, exact fonts and artwork budgets; screen-reader/full-keyboard/announcement obligations are deferred without dropping cancellation, state clarity or semantic test identities.
+
+
 **Status:** Approved working baseline, 2026-11-17; D3 `es`/English fallback, C1 focus and language-independent engine/protocol direction accepted 2026-11-18
 **Owner:** Application/client team
 **Replaces:** Platform-neutral presentation, Localization (second draft)
@@ -56,7 +59,7 @@ The user explicitly deferred the small legacy A1 Spanish audit and delegated C1 
 ## 6. Events, history, announcements
 
 **PRS-12 [next P1b]** `PresentedEvent` has a stable identity (the engine event sequence within the session), a `MessageRef`, a category and severity, and the revision it appeared in.
-**PRS-13 [next P5]** Announcement intent is separate from history. Opponent turns are summarized, not narrated action by action, unless the player asks. Delivery to Windows UI Automation is a client adapter.
+**PRS-13 [next P5]** Announcement intent stays separate from history if later implemented; the announcement/UI Automation adapter and screen-reader acceptance are deferred by D20, not mandatory P5 or first-slice work. Retain this ID for historical coverage without implying implementation.
 **PRS-14 [now]** History is explanatory; current state comes from the snapshot.
 
 `PresentedEvent.EventSequence` copies `GameEvent.Seq` (zero-based), scoped to the owning match/viewer history; text never contributes to identity. Category/severity are semantic values. P1b used a local controller publication counter; P2a's publication slice now records the session revision of the publication in which an event first appears. Existing history rows/cues retain rendered English while exposing message references; redacted events build messages only from the viewer-visible update. Message/publication JSON is for tests/diagnostics, not a new persistence format.
