@@ -101,7 +101,10 @@ public static class ControllerHostTests
         });
         try { await controller.CloseAsync(); throw new Exception("Expected notification failure"); }
         catch (InvalidOperationException error) { Check.Eq("shutdown notification failure", error.Message); }
-        Check.True(reentrant != null && reentrant.IsCompleted);
+        // The reentrant close shares the first close's completion, whose continuations run asynchronously (and InvokeAsync wraps it in one more async step),
+        // so it finishes just after the outer await resumes rather than at that instant: wait for it, bounded, instead of reading IsCompleted at once.
+        Check.True(reentrant != null);
+        Check.True(await Task.WhenAny(reentrant!, Task.Delay(TimeSpan.FromSeconds(10))) == reentrant, "the reentrant close completes with the first one");
         try { await reentrant!; throw new Exception("Expected shared notification failure"); }
         catch (InvalidOperationException error) { Check.Eq("shutdown notification failure", error.Message); }
         Check.Eq(SessionJoinResult.Joined, (await host.On(() => controller.CloseJoinResult))!.Value);
