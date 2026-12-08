@@ -25,6 +25,15 @@ See the [documentation index](docs/README.md) for the organized guides and [curr
 
 The approved next client targets Windows and Android with Avalonia/SkiaSharp and pocket-v4 Energy Preview. See [the migration roadmap](docs/client/roadmap/cross-platform-client-roadmap.md) and [bootstrap instructions](clients/README.md). Bootstrap is not first-playable acceptance; the legacy commands below remain available until the owner's retirement gate passes.
 
+The repository holds two independent builds:
+
+| Folder | SDK | Packages | Entry point |
+| --- | --- | --- | --- |
+| repository root (`src/`, `tools/`) | .NET 8 (`global.json`) | none; `NuGet.Config` clears every source | `PocketEngine.sln` |
+| `clients/` | .NET 10 (`clients/global.json`) | Avalonia 12.2.1 from nuget.org (`clients/NuGet.Config`) | `clients/PocketEngine.Clients.slnx` |
+
+Engine, CLI, simulation and test work never needs the .NET 10 SDK, the Android workload or network access. The APP-12 architecture test keeps it that way: it fails if a project under `src/` or `tools/` takes a package, targets anything but .NET 8, or references `clients/`. The `client-acceptance` workflow runs only when files the clients build from change.
+
 ## Windows playable client
 
 Run `dotnet run --project src/PocketEngine.Client` from the checkout with the .NET 8 SDK and Windows Desktop targeting pack. Select **Heuristic AI**, **MCTS AI**, or **Two humans**. In hot-seat play, pass the device and select **Ready** to reveal the next seat's view.

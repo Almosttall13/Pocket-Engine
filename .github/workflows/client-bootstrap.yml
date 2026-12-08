@@ -1,7 +1,44 @@
 name: client-acceptance
+# Runs only when something the clients build from changes. Engine-only work
+# (simulation, CLI, card review tools, docs outside docs/client) never needs
+# the .NET 10 SDK, the Android workload or nuget.org.
 on:
   push:
+    paths:
+      - 'clients/**'
+      - 'src/PocketEngine/**'
+      - 'src/PocketEngine.App/**'
+      - 'src/PocketEngine.Presentation/**'
+      - 'src/PocketEngine.Tests/**'
+      - 'tools/PrepareClientFixtures/**'
+      - 'tools/ProfileClientStartup/**'
+      - 'data/**'
+      - 'docs/client/**'
+      - 'global.json'
+      - 'NuGet.Config'
+      - 'Directory.Build.props'
+      - '.github/workflows/client-bootstrap.yml'
   pull_request:
+    paths:
+      - 'clients/**'
+      - 'src/PocketEngine/**'
+      - 'src/PocketEngine.App/**'
+      - 'src/PocketEngine.Presentation/**'
+      - 'src/PocketEngine.Tests/**'
+      - 'tools/PrepareClientFixtures/**'
+      - 'tools/ProfileClientStartup/**'
+      - 'data/**'
+      - 'docs/client/**'
+      - 'global.json'
+      - 'NuGet.Config'
+      - 'Directory.Build.props'
+      - '.github/workflows/client-bootstrap.yml'
+  schedule:
+    - cron: "41 4 * * *"   # nightly: adds the opt-in Android resource-verification builds
+  workflow_dispatch:
+concurrency:
+  group: client-acceptance-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   desktop:
     runs-on: windows-latest
@@ -80,6 +117,53 @@ jobs:
             abi: android-x64
             probe: false
             role: ordinary
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.404
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android workload
+        working-directory: clients
+        run: dotnet workload install android --source https://api.nuget.org/v3/index.json --skip-manifest-update
+      - name: Install SDK dependencies and build candidate APK
+        working-directory: clients
+        run: |
+          dotnet build PocketEngine.Client.Android/PocketEngine.Client.Android.csproj -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$RUNNER_TEMP/pocketengine-android" -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSDKLicenses=True
+          dotnet build PocketEngine.Client.Android/PocketEngine.Client.Android.csproj -c Release --configfile NuGet.Config -p:AndroidSdkDirectory="$RUNNER_TEMP/pocketengine-android" -p:JavaSdkDirectory="$JAVA_HOME" -p:ClientAndroidMode=${{ matrix.mode }} -p:ClientAndroidAbi=${{ matrix.abi }} -p:VerifyResourceWorkload=${{ matrix.probe }}
+      - name: Record candidate package identity
+        working-directory: clients
+        run: |
+          apk=(PocketEngine.Client.Android/bin/Release/net10.0-android/${{ matrix.abi }}/*-Signed.apk)
+          sha256sum "${apk[@]}" > candidate-sha256.txt
+          if [ "${{ matrix.mode }}" = "FullAot" ]; then
+            unzip -Z1 "${apk[0]}" > candidate-package-entries.txt
+            if grep -q 'libaot-PocketEngine.Client.ResourceProbe.dll.so' candidate-package-entries.txt; then present=true; else present=false; fi
+            test "$present" = "${{ matrix.probe }}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.mode }}-${{ matrix.abi }}-${{ matrix.role }}
+          path: |
+            clients/PocketEngine.Client.Android/bin/Release/**/*.apk
+            clients/candidate-sha256.txt
+            clients/candidate-package-entries.txt
+          if-no-files-found: error
+  android-resource-verification:
+    # Opt-in probe APKs: nightly and on manual runs, not on every push.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    name: android (${{ matrix.mode }}, ${{ matrix.abi }}, ${{ matrix.role }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
           - mode: FullAot
             abi: android-arm64
             probe: true

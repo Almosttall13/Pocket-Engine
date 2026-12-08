@@ -62,5 +62,39 @@ public static class AppArchitectureTests
                     "shared Scene/view cannot consume engine types: " + source);
             }
         });
+        yield return ("APP-12 portable solution stays on .NET 8 with no packages; clients/ keeps its own SDK and feed", () =>
+        {
+            string repo = World.RepoRoot();
+            var projects = new[] { "src", "tools" }
+                .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(repo, folder), "*.csproj", SearchOption.AllDirectories))
+                .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+                .ToList();
+            Check.True(projects.Count > 0, "found the portable projects");
+            foreach (string projectFile in projects)
+            {
+                var project = XDocument.Load(projectFile);
+                string name = Path.GetRelativePath(repo, projectFile);
+                Check.True(!project.Descendants().Any(e => e.Name.LocalName is "PackageReference" or "PackageVersion"),
+                    "portable projects take no NuGet packages: " + name);
+                var frameworks = project.Descendants()
+                    .Where(e => e.Name.LocalName is "TargetFramework" or "TargetFrameworks")
+                    .SelectMany(e => e.Value.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    .ToList();
+                Check.True(frameworks.Count > 0 && frameworks.All(f => f is "net8.0" or "net8.0-windows"),
+                    "portable projects target .NET 8 only: " + name);
+                Check.True(project.Descendants("ProjectReference").All(reference =>
+                        !(reference.Attribute("Include")?.Value ?? "").Replace('\\', '/').Contains("/clients/", StringComparison.Ordinal)),
+                    "portable projects never reference clients/: " + name);
+            }
+            Check.True(!File.Exists(Path.Combine(repo, "Directory.Packages.props")), "no central package management at the root");
+            var feeds = XDocument.Load(Path.Combine(repo, "NuGet.Config")).Descendants("packageSources").Single();
+            Check.True(feeds.Elements("clear").Any() && !feeds.Elements("add").Any(), "root NuGet.Config clears every package source");
+            using var globalJson = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(repo, "global.json")));
+            string sdk = globalJson.RootElement.GetProperty("sdk").GetProperty("version").GetString() ?? "";
+            Check.True(sdk.StartsWith("8.", StringComparison.Ordinal), "root global.json pins the .NET 8 SDK");
+            string solution = File.ReadAllText(Path.Combine(repo, "PocketEngine.sln"));
+            Check.True(!solution.Contains("clients\\", StringComparison.Ordinal) && !solution.Contains("clients/", StringComparison.Ordinal),
+                "PocketEngine.sln holds no clients/ project");
+        });
     }
 }
