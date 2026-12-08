@@ -102,7 +102,8 @@ public sealed class BattlefieldStage : Panel
         var handCount = SceneText.Number(model.Opponent.HandCount.ToString(System.Globalization.CultureInfo.InvariantCulture), 12 * textScale);
         handCount.VerticalAlignment = VerticalAlignment.Center; hand.Children.Add(handCount);
         AddZone(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = hand }, "opponentHand", false, "opponent-hand-count");
-        var end = EndTurnButton = ClientTheme.Primary(new Button { Content = ButtonLabel(start ? SceneText.T(spanish, "start") : SceneText.T(spanish, "end-turn"), 12 * textScale),
+        var end = EndTurnButton = ClientTheme.Primary(new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
+                Child = ButtonLabel(start ? SceneText.T(spanish, "start") : SceneText.T(spanish, "end-turn"), 12 * textScale) },
             IsEnabled = endTurn != null, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 40, Padding = new Thickness(4, 0) });
         end.Click += (_, _) => { if (authorized()) endTurn?.Invoke(); };
         AddZone(end, "endTurn", false, "end-turn");

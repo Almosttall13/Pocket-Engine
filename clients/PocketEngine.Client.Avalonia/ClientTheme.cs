@@ -112,7 +112,18 @@ public static class ClientTheme
         button.Resources["ButtonBorderBrushPointerOver"] = Brush("primaryPressed");
         button.Resources["ButtonBorderBrushPressed"] = Brush("primaryPressed");
         button.Resources["ButtonBorderBrushDisabled"] = Brush("primaryPressed");
-        if (button.Content is TextBlock label) label.Foreground = Brush("primaryInk");
+        // The label may sit inside a Viewbox or a panel; every text in it takes the primary ink.
+        static void Ink(object? content)
+        {
+            switch (content)
+            {
+                case TextBlock text: text.Foreground = Brush("primaryInk"); break;
+                case Viewbox box: Ink(box.Child); break;
+                case Decorator decorator: Ink(decorator.Child); break;
+                case Panel panel: foreach (var child in panel.Children) Ink(child); break;
+            }
+        }
+        Ink(button.Content);
         return button;
     }
 
