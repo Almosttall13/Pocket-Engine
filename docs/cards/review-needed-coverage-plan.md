@@ -45,6 +45,24 @@ The 150-game hidden-information sweep also exercised Absol's public hand reveal.
 
 Final validation: the full run passed 2,623 other tests, including the 1,000-game invariant sweep. After the harness correction, both hidden-information tests passed over 15,874 decisions in 150 games at stride 1 (37 intended differences, none unexplained). Together these passing runs cover all 2,625 registered tests. Release build: zero warnings/errors. All 16 localization tests, `ReviewCards check`, the mutation scanner self-test, and the byte comparison of all 868 generated card files pass. All 22 promoted source files retain their original content; only Morty's generated target needed correction.
 
+## Last six Trainer names and Thieving Machine — 2026-12-08
+
+The final 15 prints in the queue were reviewed and promoted with `ReviewCards promote --by Claude`, with no check waivers or untested exceptions. Their printed text matches the pinned reference and the English card entries below. A clause-by-clause review found no encoding corrections were needed. Both the source and generated review queues are now empty.
+
+| Reviewed prints | Printed entries | Gameplay evidence |
+| --- | --- | --- |
+| A2a-072, A4b-330, A4b-331 Irida | [Irida](https://pocket.limitlesstcg.com/cards/A2a/72) (lists both A4b reprints) | `Round6PromotedCardTests`, per print: played from hand, heals 40 from Active and Benched Pokémon with any [W] Energy, never below 0, not Pokémon without [W] or the opponent's. |
+| A4-158, A4b-336, A4b-337 Silver | [Silver](https://pocket.limitlesstcg.com/cards/A4/158) (lists both A4b reprints) | Per print: public reveal of the whole hand, the Silver player chooses, only Supporters offered, wrong card and wrong chooser refused, save/resume, still playable with no Supporter. `NonInterferenceTests` already allows the reveal for all three keys. |
+| B4-152, B4b-221, B4b-387 Skyla | [Skyla](https://pocket.limitlesstcg.com/cards/B4/152) (lists both B4b reprints) | Per print: Stage 1 Active switches with the chosen Benched Pokémon, chooser and invalid answers, save/resume; not playable with a Basic Active or empty Bench, and stays in hand. |
+| B2-147, B4b-209, B4b-375 Protective Poncho | [Protective Poncho](https://pocket.limitlesstcg.com/cards/B2/147) (lists both B4b reprints) | Per print, played from hand: prevents the opponent's attack and Ability damage on the Bench, prevents nothing in the Active Spot. `SixNamesCardTests` covers the holder's own Ability damage still landing. |
+| A4-154 Dark Pendant | [Dark Pendant](https://pocket.limitlesstcg.com/cards/A4/154) | Played from hand: one random opposing hand card is shown to both players and shuffled in; no effect on a Benched or non-[D] holder, from Ability damage, or with an empty hand. |
+| B4a-069 Team Rocket's Researcher | [Team Rocket's Researcher](https://pocket.limitlesstcg.com/cards/B4a/69) | `SixNamesCardTests` (until-tails count, tails first, fewer matches than heads) plus a Round 6 case where a Team Rocket Item and a plain Pokémon in the deck are never taken. |
+| B4a-067 Team Rocket's Thieving Machine | [Thieving Machine](https://pocket.limitlesstcg.com/cards/B4a/67) | `ThievingMachineTests` plays B4A-067: owner transfer, excluded cards, unplayable with no Item, save/load and invariants. |
+
+One ruling is not confirmed by an official source. When Dark Pendant's [D] holder is Knocked Out by the attack, the engine still triggers it, because the `damaged` reaction fires before the Knock Out, the same way it does for Rocky Helmet. A test pins this reading. Change it if an official ruling says otherwise.
+
+The full-art versions listed on those pages (A2a-087, A4-198, B2-234, B4-192, B4a-085) are not in the card pool and were not part of this queue.
+
 ## Workflow for each batch
 
 1. Run `dotnet run -c Release --project tools/ReviewCards -- sheet <ids>`. Compare the exact set and collector number with the English card image in Pokémon TCG Pocket. Check the [official Pocket battle rules FAQ](https://support.pokemon.com/hc/en-us/articles/38906248102292-Pok%C3%A9mon-TCG-Pocket-Battle-Rules-FAQ) for timing or rules interactions. Use the image and applicable rulings to determine whether to edit the card JSON, correct the pinned reference, or record a narrowly sourced exception. Keep a source and decision for each of the nine discrepancies.

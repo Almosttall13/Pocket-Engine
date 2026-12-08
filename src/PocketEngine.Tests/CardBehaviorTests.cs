@@ -57,7 +57,7 @@ public static class CardBehaviorTests
         return byName[0].Key;
     }
     /// <summary>Every promoted set, newest last, including the remaining Round 5 mechanic prints.</summary>
-    private static IEnumerable<(string Key, string Name, bool Trainer)> Promoted => C1PromotedCardTests.Cards.Concat(Round3PromotedCardTests.Cards).Concat(Round4PromotedCardTests.Cards).Concat(Round5PromotedCardTests.Cards);
+    private static IEnumerable<(string Key, string Name, bool Trainer)> Promoted => C1PromotedCardTests.Cards.Concat(Round3PromotedCardTests.Cards).Concat(Round4PromotedCardTests.Cards).Concat(Round5PromotedCardTests.Cards).Concat(Round6PromotedCardTests.Cards);
     /// <summary>Energy that pays for `attack` of `mon` exactly: its own types, and Grass for each Colorless.</summary>
     private static string[] Pay(string mon, string attack) => TestData.All.Get(KeyOf(mon)).Pokemon!.Attacks.First(a => a.Id == attack).Cost.Select(t => t == "colorless" ? "grass" : t).ToArray();
     /// <summary>`tool` (a real card) attached to the Active Pokemon of the duel, as if it had been played.</summary>
@@ -2046,6 +2046,23 @@ public static class CardBehaviorTests
         Elsewhere("B4B-365", "play", "B4B:B4B-365 Electric Generator: heads with several");
         Elsewhere("B4B-396", "play", "B4B:B4B-396 Bounded Field: doubles the attacker's other bonuses");
         Elsewhere("P-A-095", "luring-glow", "Chinchou: heads with several Benched Pokemon asks AFTER the flip");
+
+        // ---- The last Review-Needed prints - Round 6 (2026-12-08). Each link plays this exact print from the hand.
+        Elsewhere("A2A-072", "play", "A2A:A2A-072 Irida: played from the hand");
+        Elsewhere("A4B-330", "play", "A4B:A4B-330 Irida: played from the hand");
+        Elsewhere("A4B-331", "play", "A4B:A4B-331 Irida: played from the hand");
+        Elsewhere("A4-158", "play", "A4:A4-158 Silver: the opponent's hand is revealed");
+        Elsewhere("A4B-336", "play", "A4B:A4B-336 Silver: the opponent's hand is revealed");
+        Elsewhere("A4B-337", "play", "A4B:A4B-337 Silver: the opponent's hand is revealed");
+        Elsewhere("B4-152", "play", "B4:B4-152 Skyla: a Stage 1 Active switches");
+        Elsewhere("B4B-221", "play", "B4B:B4B-221 Skyla: a Stage 1 Active switches");
+        Elsewhere("B4B-387", "play", "B4B:B4B-387 Skyla: a Stage 1 Active switches");
+        Elsewhere("B2-147", "play", "B2:B2-147 Protective Poncho: played onto a Benched Pokemon");
+        Elsewhere("B4B-209", "play", "B4B:B4B-209 Protective Poncho: played onto a Benched Pokemon");
+        Elsewhere("B4B-375", "play", "B4B:B4B-375 Protective Poncho: played onto a Benched Pokemon");
+        Elsewhere("A4-154", "play", "A4:A4-154 Dark Pendant: played onto an Active [D] Pokemon");
+        Elsewhere("B4A-069", "play", "Team Rocket's Researcher: flips until tails and puts one random Pokemon");
+        Elsewhere("B4A-067", "play", "Thieving Machine: takes an Item from the opponent's discard pile into your hand");
 
         // ---- Trainer Coverage - Round 4, step 4-0
         Row("Copycat", "play", "your hand (not Copycat itself) is shuffled into your deck, then you draw one card per card in the opponent's hand; the opponent's hand is untouched", () =>

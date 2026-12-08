@@ -1521,6 +1521,11 @@
       "by": "baseline",
       "note": "released before the ledger existed"
     },
+    "A2A-072": {
+      "hash": "7e1861e7d715a2fe",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
+    },
     "A2B-069": {
       "hash": "5b845b3824a7cf3f",
       "reviewed": "2026-11-17",
@@ -2129,6 +2134,11 @@
       "reviewed": "2026-11-17",
       "by": "Codex"
     },
+    "A4-154": {
+      "hash": "d0c804901d60104d",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
+    },
     "A4-155": {
       "hash": "041a141dddd6e4b8",
       "reviewed": "2026-11-17",
@@ -2143,6 +2153,11 @@
       "hash": "3e088b3084bf1c64",
       "reviewed": "2026-11-21",
       "by": "Codex"
+    },
+    "A4-158": {
+      "hash": "5a9ef5ae49bfdb97",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
     },
     "A4-159": {
       "hash": "b994d9ebf5eaf36c",
@@ -2291,6 +2306,16 @@
       "by": "ClonePrints",
       "note": "identical to A1-219"
     },
+    "A4B-330": {
+      "hash": "8e3b43cb24f95aef",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
+    },
+    "A4B-331": {
+      "hash": "1cdfcbe2a60a9e71",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
+    },
     "A4B-332": {
       "hash": "3814e9438199dd5b",
       "reviewed": "2026-11-23",
@@ -2314,6 +2339,16 @@
       "reviewed": "2026-11-23",
       "by": "ClonePrints",
       "note": "identical to A1-223"
+    },
+    "A4B-336": {
+      "hash": "b62a7fb1e0abaf0b",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
+    },
+    "A4B-337": {
+      "hash": "0f21b3ed00faf2dd",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
     },
     "A4B-338": {
       "hash": "a9880548521bd8d6",
@@ -2636,6 +2671,11 @@
       "hash": "9812b68b9ffaa65c",
       "reviewed": "2026-11-21",
       "by": "Codex"
+    },
+    "B2-147": {
+      "hash": "3a3cc7b08773cddd",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
     },
     "B2-148": {
       "hash": "403159f92b139edf",
@@ -3278,6 +3318,11 @@
       "reviewed": "2026-11-17",
       "by": "Codex"
     },
+    "B4-152": {
+      "hash": "8baeeb0411ee89a4",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
+    },
     "B4-153": {
       "hash": "79e9d7f5e8f94bcd",
       "reviewed": "2026-11-02",
@@ -3295,10 +3340,20 @@
       "by": "baseline",
       "note": "released before the ledger existed"
     },
+    "B4A-067": {
+      "hash": "c482cfee72e9839b",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
+    },
     "B4A-068": {
       "hash": "4c2775fbba030dd5",
       "reviewed": "2026-11-21",
       "by": "Codex"
+    },
+    "B4A-069": {
+      "hash": "692b184bda6acd79",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
     },
     "B4A-070": {
       "hash": "29af234d884007e6",
@@ -3381,6 +3436,11 @@
       "by": "ClonePrints",
       "note": "identical to B3a-070"
     },
+    "B4B-209": {
+      "hash": "7ac2eec65a8938cf",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
+    },
     "B4B-210": {
       "hash": "5234eff5807a9d4b",
       "reviewed": "2026-11-23",
@@ -3446,6 +3506,11 @@
       "reviewed": "2026-11-23",
       "by": "ClonePrints",
       "note": "identical to B1-223"
+    },
+    "B4B-221": {
+      "hash": "38fa9e302e9f1923",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
     },
     "B4B-222": {
       "hash": "82de418628d5567f",
@@ -3601,6 +3666,11 @@
       "by": "ClonePrints",
       "note": "identical to B3a-070"
     },
+    "B4B-375": {
+      "hash": "13787f32162b91cb",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
+    },
     "B4B-376": {
       "hash": "e0ebc4301f16437e",
       "reviewed": "2026-11-23",
@@ -3666,6 +3736,11 @@
       "reviewed": "2026-11-23",
       "by": "ClonePrints",
       "note": "identical to B1-223"
+    },
+    "B4B-387": {
+      "hash": "a29754efcc2de607",
+      "reviewed": "2026-12-08",
+      "by": "Claude"
     },
     "B4B-388": {
       "hash": "31d4bd7e23e72288",
