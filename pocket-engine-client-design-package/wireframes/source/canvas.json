@@ -1,0 +1,212 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "ActionCard.dc.html": {
+      "h": 800,
+      "title": "C1 \u00b7 Active card: ability, attack, retreat",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "ChoiceDrag.dc.html": {
+      "h": 800,
+      "title": "C3 \u00b7 Choose a target: drag onto it",
+      "w": 1280,
+      "x": 5440,
+      "y": 0
+    },
+    "ChoiceParked.dc.html": {
+      "h": 800,
+      "title": "C2 \u00b7 Choose a target: card parked aside",
+      "w": 1280,
+      "x": 4080,
+      "y": 0
+    },
+    "Chosen.dc.html": {
+      "h": 640,
+      "title": "F \u00b7 Chosen Board-tier layout",
+      "w": 1280,
+      "x": 2380,
+      "y": 920
+    },
+    "HoverPreview.dc.html": {
+      "h": 800,
+      "title": "B \u00b7 Hover preview",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 800,
+      "title": "A \u00b7 Default view",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "MinWindow.dc.html": {
+      "h": 900,
+      "title": "D \u00b7 Minimum window, panels collapsed",
+      "w": 820,
+      "x": 0,
+      "y": 920
+    },
+    "ToolMarker.dc.html": {
+      "h": 820,
+      "title": "E \u00b7 Tool marker placement",
+      "w": 1280,
+      "x": 1020,
+      "y": 920
+    },
+    "ConfirmEffect.dc.html": {
+      "h": 800,
+      "title": "G1 \u00b7 Confirm an effect",
+      "w": 1280,
+      "x": 3740,
+      "y": 920
+    },
+    "HandPick.dc.html": {
+      "h": 800,
+      "title": "G2 \u00b7 Choose cards from the hand",
+      "w": 1280,
+      "x": 5100,
+      "y": 920
+    },
+    "TurnBanner.dc.html": {
+      "h": 800,
+      "title": "H \u00b7 Your turn banner",
+      "w": 1280,
+      "x": 0,
+      "y": 1840
+    },
+    "AttackOwn.dc.html": {
+      "h": 800,
+      "title": "I1 \u00b7 Your attack",
+      "w": 1280,
+      "x": 1360,
+      "y": 1840
+    },
+    "AttackOpp.dc.html": {
+      "h": 800,
+      "title": "I2 \u00b7 Opponent's attack",
+      "w": 1280,
+      "x": 2720,
+      "y": 1840
+    },
+    "Damage.dc.html": {
+      "h": 800,
+      "title": "J \u00b7 Damage and weakness",
+      "w": 1280,
+      "x": 4080,
+      "y": 1840
+    },
+    "PointScored.dc.html": {
+      "h": 800,
+      "title": "K \u00b7 Point scored",
+      "w": 1280,
+      "x": 5440,
+      "y": 1840
+    },
+    "ListPick.dc.html": {
+      "h": 800,
+      "title": "G3 \u00b7 Choose a card from a list",
+      "w": 1280,
+      "x": 6800,
+      "y": 1840
+    },
+    "KnockOut.dc.html": {
+      "h": 1100,
+      "title": "L \u00b7 Knock-out sequence",
+      "w": 1280,
+      "x": 0,
+      "y": 2760
+    },
+    "Promotion.dc.html": {
+      "h": 800,
+      "title": "M \u00b7 Promotion and retreat",
+      "w": 1280,
+      "x": 1360,
+      "y": 2760
+    },
+    "Evolve.dc.html": {
+      "h": 800,
+      "title": "N \u00b7 Evolve",
+      "w": 1280,
+      "x": 2720,
+      "y": 2760
+    },
+    "Markers.dc.html": {
+      "h": 800,
+      "title": "P \u00b7 Buffs and status conditions",
+      "w": 1280,
+      "x": 0,
+      "y": 3880
+    },
+    "Waiting.dc.html": {
+      "h": 800,
+      "title": "R \u00b7 Waiting for opponent",
+      "w": 1280,
+      "x": 1360,
+      "y": 3880
+    },
+    "GameOver.dc.html": {
+      "h": 800,
+      "title": "S \u00b7 Game over",
+      "w": 1280,
+      "x": 2720,
+      "y": 3880
+    },
+    "BattleStart.dc.html": {
+      "h": 800,
+      "title": "T \u00b7 Battle start",
+      "w": 1280,
+      "x": 4080,
+      "y": 3880
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-29T18:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "title": {
+      "kind": "title1",
+      "maxW": 4000,
+      "text": "S1 wireframes: battlefield scene",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "HoverPreview.dc.html",
+    "ActionCard.dc.html",
+    "ChoiceParked.dc.html",
+    "ChoiceDrag.dc.html",
+    "MinWindow.dc.html",
+    "ToolMarker.dc.html",
+    "Chosen.dc.html",
+    "ConfirmEffect.dc.html",
+    "HandPick.dc.html",
+    "TurnBanner.dc.html",
+    "AttackOwn.dc.html",
+    "AttackOpp.dc.html",
+    "Damage.dc.html",
+    "PointScored.dc.html",
+    "ListPick.dc.html",
+    "KnockOut.dc.html",
+    "Promotion.dc.html",
+    "Evolve.dc.html",
+    "Markers.dc.html",
+    "Waiting.dc.html",
+    "GameOver.dc.html",
+    "BattleStart.dc.html"
+  ],
+  "pages": [],
+  "title": "Battlefield wireframes (S1)"
+}

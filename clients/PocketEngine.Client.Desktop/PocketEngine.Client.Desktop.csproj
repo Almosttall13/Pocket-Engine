@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PocketEngine.Client.Avalonia/PocketEngine.Client.Avalonia.csproj" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+  </ItemGroup>
+</Project>

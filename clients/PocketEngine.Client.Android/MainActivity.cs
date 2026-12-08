@@ -1,0 +1,60 @@
+using Android.App;
+using Android.Content.PM;
+using Avalonia.Android;
+
+namespace PocketEngine.Client.Android;
+
+[Activity(Label = "Pocket Engine", Theme = "@style/Theme.AppCompat.DayNight.NoActionBar", MainLauncher = true, Exported = true, ScreenOrientation = ScreenOrientation.Portrait,
+    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode)]
+public sealed class MainActivity : AvaloniaMainActivity
+{
+    protected override void OnCreate(global::Android.OS.Bundle? savedInstanceState)
+    {
+        global::PocketEngine.Client.Avalonia.StartupTrace.Mark("android-activity-create-enter");
+        base.OnCreate(savedInstanceState);
+        global::PocketEngine.Client.Avalonia.StartupTrace.Mark("android-activity-create-exit");
+#if VERIFY_ACTIVITY_RECREATION
+        int count = Interlocked.Increment(ref _created);
+        global::Android.Util.Log.Info("PocketEngineHostCheck", $"Created activity {count}; saved state: {savedInstanceState != null}");
+        if (count == 1)
+            new global::Android.OS.Handler(global::Android.OS.Looper.MainLooper!).PostDelayed(Recreate, 2000);
+#endif
+    }
+    protected override void OnPause()
+    {
+        global::Avalonia.Threading.Dispatcher.UIThread.Post(() => global::PocketEngine.Client.Avalonia.App.SetSurfaceActive(false));
+        base.OnPause();
+    }
+    protected override void OnResume()
+    {
+        base.OnResume();
+        global::Avalonia.Threading.Dispatcher.UIThread.Post(() => global::PocketEngine.Client.Avalonia.App.SetSurfaceActive(true));
+    }
+    protected override void OnNewIntent(global::Android.Content.Intent? intent)
+    {
+        base.OnNewIntent(intent);
+#if VERIFY_RESOURCE_WORKLOAD
+        if (intent?.GetStringExtra("pocketengine.verify.resources") is { } command)
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(() => ResourceProbe.ResourceWorkloadBridge.Request(command),
+                global::Avalonia.Threading.DispatcherPriority.Background);
+#endif
+        if (intent?.HasExtra("pocketengine.diagnostics.resources") == true)
+        {
+            bool enabled = intent.GetBooleanExtra("pocketengine.diagnostics.resources", false);
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(() => global::PocketEngine.Client.Avalonia.App.SetResourceSampling(enabled),
+                global::Avalonia.Threading.DispatcherPriority.Background);
+        }
+#if VERIFY_ACTIVITY_RECREATION
+        if (intent?.GetBooleanExtra("pocketengine.verify.recreate", false) == true)
+        { global::Android.Util.Log.Info("PocketEngineHostCheck", "Recreating requested live activity"); Recreate(); }
+#endif
+    }
+#if VERIFY_ACTIVITY_RECREATION
+    private static int _created;
+    protected override void OnDestroy()
+    {
+        global::Android.Util.Log.Info("PocketEngineHostCheck", "Destroyed activity");
+        base.OnDestroy();
+    }
+#endif
+}

@@ -28,7 +28,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
 
     private readonly Dictionary<string, int> _eventCursors = new();
     private readonly Dictionary<string, MatchHistory> _histories = new();
-    private readonly BattlefieldProjector _projector = new(cards, ruleset.Board.BenchSize, culture);
+    private readonly BattlefieldProjector _projector = new(cards, ruleset.Board.BenchSize, culture, ruleset.Win.PointsToWin);
     private IMatchSession? _session;
     private LocalDecision? _projectedDecision;
     private string? _viewer;

@@ -23,6 +23,8 @@
 | D16 | Two-phase cancellable agent API shape (`Prepare`/`DecideAsync`) | Production session owns the two-phase agent loop, prepares under the engine gate, searches outside it and revalidates before admission; keep `IAgent` for tools/tests | Verified 2026-11-25: merged Windows/Ubuntu CI, parity/concurrency checks and scoped MC-10/MC-13 reference acceptance; see release review below | Codex | P0 spike and P2b integration complete; extend regression checks when services change |
 | D17 | Audience priority: engine-validation tool versus player-facing game | Prioritize polish after shared foundations, with minimal diagnostics alongside them. Defer a comprehensive developer lens until after the polished internal milestone; see roadmap §5 | Accepted 2026-11-17 | User (priority/approval); Codex (implementation) | Apply throughout implementation; revisit at polished internal milestone |
 | D18 | Fault capture source when the engine has faulted | Production session journal preserves the owned origin, faithful successful prefix and separate failing submission/outcome through explicit diagnostic capture. No E8 blocker found | Verified 2026-11-25: production human/AI/restored/fault capture and isolation checks pass in merged CI; see [P2a exit review](phase2a-exit-review.md) | Codex | P0 spike and P2a capture complete; packaged `.pocketdiag` export remains P6 |
+| D19 | Windows/Android client stack and migration | Avalonia + SkiaSharp, shared Scene and thin platform hosts; scoped graphics dependencies; current-main baseline; prepared v4 turn includes public Energy Preview | Accepted 2026-12-03; A0–A4 engineering exits recorded 2026-12-05; A5 reference/owner acceptance pending | User (product/release); Codex (engineering) | Cross-platform A0-A5; retire WinForms only after owner accepts the prepared-turn slice |
+| D20 | Accessibility scope for the pivot | Defer screen readers, announcement adapters and full keyboard-only completion; retain safe Back/Escape, focus, non-color states, privacy and semantic test identities | Accepted 2026-12-03; scope reconciled 2026-12-04 | User; Codex | New slice and P5 scope; no implementation/acceptance credit inferred |
 
 ## D2 ADR — authoritative engine boundary (2026-11-21)
 
@@ -164,7 +166,7 @@ The earlier dated P0/P1/P2 milestones retain their original status/evidence cont
 
 | ID | Was | Disposition |
 |---|---|---|
-| D1 | Future mobile technology | **Deferred** and removed from the roadmap; revisit only with a real second client |
+| D1 | Future mobile technology | **Superseded by D19** on 2026-12-03; Windows/Android migration is now active |
 | D8 | Post-game replay reveal | **Deferred** with archival replay (MFL-15) |
 | D9 | State publication model | **Closed:** the code already reads snapshot and events together; contract 3 §8 adopts that |
 | D10 | Engine fault guarantees | **Closed:** engine faults are read-only/terminal by design (`EngineFault`) |
@@ -175,3 +177,9 @@ The earlier dated P0/P1/P2 milestones retain their original status/evidence cont
 ## Required fields on acceptance
 
 Identifier, date, owner and approvers, context, options, selected option, rationale, consequences, affected contracts, tasks, verification evidence, superseded-by.
+
+## D19/D20 implementation context — 2026-12-05
+
+[Cross-platform roadmap](../roadmap/cross-platform-client-roadmap.md) governs new UI work and explicitly supersedes the old prohibition on replacing WinForms, adding UI-host projects and graphics packages. Portable engine authority/privacy/offer/token contracts remain. Fonts are supplied with owner-confirmed bundling permission: Gill Sans Nova Heavy for names, Book for prose, Futura Heavy for numeric values. CJK is deferred; fixture restart after Android process loss and separate normal-art/pressure-fallback acceptance are approved. Energy Preview is merged at 8dc56f5 / PR #40; Concede/events remain separately owned, without a merged implementation claimed here. Policy approval alone does not establish implementation or release acceptance.
+
+The roadmap gives each A0–A5 phase explicit success criteria and evidence requirements. A0–A4 are Done; A5 is Started. Native Windows and Android complete the prepared turn. Input/resource/lifecycle checks retain their A4 scope. A5 adds source/APK-bound startup and frame measurements, opt-in resource sampling and a 2 GiB Android 12 emulator. Full Mono AOT with partial trimming improves startup, which remains above the unchanged target. The native drag workload exposed a missing parked Mini; its regression and repair are recorded. The Windows reference VM is unavailable. See [A5 evidence](../../../clients/a5-evidence.json) for actual device/pressure/CI results and outstanding gates; no release acceptance is inferred. Old P0–P6 evidence retains historical scope; WinForms is not retired.

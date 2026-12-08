@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
+    <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == ''">$(MSBuildThisFileDirectory).toolchain/android-sdk</AndroidSdkDirectory>
+    <JavaSdkDirectory Condition="'$(JavaSdkDirectory)' == ''">$(MSBuildThisFileDirectory).toolchain/jdk</JavaSdkDirectory>
+  </PropertyGroup>
+</Project>

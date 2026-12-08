@@ -1,0 +1,14 @@
+<Solution>
+  <!-- The .NET 10 client island. The portable engine solution is ../PocketEngine.sln and stays on .NET 8 with no packages (APP-12). -->
+  <!-- Building the whole solution needs the Android workload; build PocketEngine.Client.Desktop alone without it. -->
+  <Folder Name="/engine/">
+    <Project Path="../src/PocketEngine/PocketEngine.csproj" />
+    <Project Path="../src/PocketEngine.Presentation/PocketEngine.Presentation.csproj" />
+    <Project Path="../src/PocketEngine.App/PocketEngine.App.csproj" />
+  </Folder>
+  <Project Path="PocketEngine.Client.Avalonia/PocketEngine.Client.Avalonia.csproj" />
+  <Project Path="PocketEngine.Client.Desktop/PocketEngine.Client.Desktop.csproj" />
+  <Project Path="PocketEngine.Client.Android/PocketEngine.Client.Android.csproj" />
+  <Project Path="PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj" />
+  <Project Path="PocketEngine.Client.ResourceProbe/PocketEngine.Client.ResourceProbe.csproj" />
+</Solution>

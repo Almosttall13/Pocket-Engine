@@ -1,0 +1,26 @@
+[
+  {
+    "File": "Names/Inter-ExtraBold.otf",
+    "Family": "Inter",
+    "Version": "4.000",
+    "Source": "https://github.com/rsms/inter (Debian fonts-inter 4.0+ds-1)",
+    "License": "OFL-1.1 (OFL-Inter.txt)",
+    "SHA256": "2012ceaf1470372c415f95c00495a1ad1ebdcd1cd6a6225808f011d459a9b12a"
+  },
+  {
+    "File": "Prose/Inter-Regular.otf",
+    "Family": "Inter",
+    "Version": "4.000",
+    "Source": "https://github.com/rsms/inter (Debian fonts-inter 4.0+ds-1)",
+    "License": "OFL-1.1 (OFL-Inter.txt)",
+    "SHA256": "be6d709dcb730ddaf050cbdae6fe89bd56d5d14dc66885639bbf6f06bd03521b"
+  },
+  {
+    "File": "Numbers/Jost-Black.ttf",
+    "Family": "Jost",
+    "Version": "3.710",
+    "Source": "https://github.com/indestructible-type/Jost (@fontsource/jost 5.3.1, latin 900, converted from WOFF to TTF without changes to outlines or names)",
+    "License": "OFL-1.1 (OFL-Jost.txt)",
+    "SHA256": "4e54ed2ddea71561b46b4eedf4633457a2f77ee80255d6ddfffa7651ae473315"
+  }
+]

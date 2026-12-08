@@ -1,5 +1,10 @@
 # Pocket Engine — Windows Client Roadmap (Third Draft)
 
+**Migration disposition — 2026-12-04:** [The cross-platform roadmap](cross-platform-client-roadmap.md) now governs Avalonia work under D19/D20. This document's P0-P6 table and WinForms evidence retain legacy scope; replacing WinForms/new UI hosts and graphics dependencies are authorized for the migration. Screen-reader/announcement/full-keyboard accessibility work is deferred, while ordinary safe Back/focus/input/privacy remains required. Do not credit legacy GDI/UIA results to the new renderer or demand old full-game parity before the owner's prepared-turn retirement gate.
+
+**Active phase exits:** use the cross-platform roadmap's A0–A5 success criteria. A0–A4 are Done as of 2026-12-05: native Windows/Android turns, shared input edge cases, bounded resource/fault/pressure checks and functional lifecycle pass. A5 is Started with phone profiling and the 2 GiB Android emulator; cold startup still exceeds target and the Windows reference VM remains unavailable. Actual measurements, hosted CI and owner-acceptance gates are tracked separately. P0–P6 below retain historical status for the existing contract coverage check.
+
+
 **Status:** Approved working roadmap, 2026-11-17, with subsequent D3/D4/ownership decisions and D6's provisional budget/degradation policy accepted 2026-11-18. Supersedes earlier playable-client roadmaps (see §3). Approval does not mark phases complete: reference-machine/manual evidence and later-phase implementation remain unfinished in the [decision register](../architecture/decision-register.md).
 **Principle:** The engine owns rules and offers; the application orchestrates the match; presentation describes what a viewer may see; Windows renders and forwards intent.
 
@@ -193,12 +198,12 @@ Allowed values: Not started, Started, Done. A `[next Pn]` requirement becomes ma
 - **Exit:** playtest tasks completed without developer panels; layout holds at 100/125/150/200% and the minimum size; no hidden-information leak; IMG gates green.
 - **Coverage required at exit:** IMG-3, IMG-6, IMG-7, IMG-8, IMG-9, IMG-10, IMG-11, IMG-12, IMG-13, INT-12, INT-17, OFR-7, PRS-11
 
-### Phase 5 — Decision UX, accessibility, developer lens (after 4)
+### Phase 5 — Legacy decision UX and developer lens (accessibility deferred by D20)
 
-- Improve decision primitives and per-kind UX using the App treatment table established in P1a (INT-15, OFR-13); keyboard-only completion for each supported schema.
-- Announcement model and UI Automation adapter (PRS-13); screen-reader walkthrough of a full match; shortcut map; focus restoration; high contrast.
+- Improve decision primitives and per-kind UX using the App treatment table (INT-15, OFR-13). Full keyboard-only completion is deferred under D20; safe local Back/Escape and explicit enabled controls remain required.
+- PRS-13 announcements/UIA, screen-reader full-match and formal accessibility walkthroughs are deferred by D20. Preserve safe focus, readable states and ordinary cancellation; the legacy IDs remain defined for historical verification.
 - Developer lens as a separate capability (LIF-13, OFR-10, PRS-5). Under accepted D17, complete the polished internal milestone before comprehensive developer panels; preserve the capability/privacy boundary throughout. Minimum diagnostics accompany the shared foundations (§5).
-- **Exit:** decision UX, accessibility and developer-capability checks for this phase pass on supported configurations. The final release checklist (§7) runs after P2b, P5 and P6; the interim shutdown policy does not replace P2b at release.
+- **Exit:** applicable decision UX, ordinary focus/cancellation/state-clarity and developer-capability checks pass. Formal accessibility/announcements/full-keyboard acceptance is deferred by D20. The final release checklist (§7) runs after P2b, P5 and P6; the interim shutdown policy does not replace P2b at release.
 - **Coverage required at exit:** INT-13, INT-14, INT-16, LIF-13, OFR-10, PRS-5, PRS-13
 
 ### Phase 6 — Persistence hardening and diagnostics (after 2a; can start earlier)

@@ -1,0 +1,216 @@
+name: client-acceptance
+# Runs only when something the clients build from changes. Engine-only work
+# (simulation, CLI, card review tools, docs outside docs/client) never needs
+# the .NET 10 SDK, the Android workload or nuget.org. Tiered like ci.yml: draft PRs run nothing,
+# ready PRs and merges to main run the desktop and ordinary Android builds, nightly adds the probe APKs.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'clients/**'
+      - 'src/PocketEngine/**'
+      - 'src/PocketEngine.App/**'
+      - 'src/PocketEngine.Presentation/**'
+      - 'src/PocketEngine.Tests/**'
+      - 'tools/PrepareClientFixtures/**'
+      - 'tools/ProfileClientStartup/**'
+      - 'data/**'
+      - 'docs/client/**'
+      - 'global.json'
+      - 'NuGet.Config'
+      - 'Directory.Build.props'
+      - '.github/workflows/client-bootstrap.yml'
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'clients/**'
+      - 'src/PocketEngine/**'
+      - 'src/PocketEngine.App/**'
+      - 'src/PocketEngine.Presentation/**'
+      - 'src/PocketEngine.Tests/**'
+      - 'tools/PrepareClientFixtures/**'
+      - 'tools/ProfileClientStartup/**'
+      - 'data/**'
+      - 'docs/client/**'
+      - 'global.json'
+      - 'NuGet.Config'
+      - 'Directory.Build.props'
+      - '.github/workflows/client-bootstrap.yml'
+  schedule:
+    - cron: "41 4 * * *"   # nightly: adds the opt-in Android resource-verification builds
+  workflow_dispatch:
+concurrency:
+  group: client-acceptance-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  desktop:
+    if: github.event.pull_request.draft != true
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.404
+      - name: Build desktop and check bundled fonts
+        working-directory: clients
+        shell: pwsh
+        run: |
+          dotnet restore PocketEngine.Client.Desktop/PocketEngine.Client.Desktop.csproj --configfile NuGet.Config
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet build PocketEngine.Client.Desktop/PocketEngine.Client.Desktop.csproj -c Release --no-restore
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet run --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify v4 fixture generation
+        run: dotnet run --project tools/PrepareClientFixtures -c Release
+      - name: Profile content startup on the host (diagnostic only)
+        run: dotnet run --project tools/ProfileClientStartup -c Release -- --output clients/artifacts/startup-host-profile.json
+      - name: Verify portable client boundaries and documentation
+        run: dotnet run --project src/PocketEngine.Tests -c Release -- --filter "Battlefield presentation:" --filter presentation-boundary --filter APP- --filter "Energy Preview:" --filter "Docs:" --filter client-contract-coverage
+      - name: Package Windows reference client
+        working-directory: clients
+        shell: pwsh
+        run: ./tools/Package-DesktopReference.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-reference-client
+          path: |
+            clients/artifacts/windows-reference-*.zip
+            clients/artifacts/windows-reference-package.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bootstrap-font-proof
+          path: |
+            clients/artifacts/bootstrap-fonts.png
+            clients/artifacts/battlefield-*.png
+            clients/artifacts/inspection-*.png
+            clients/artifacts/scene-evidence.json
+            clients/artifacts/semantic-icons.png
+            clients/artifacts/playable-*.png
+            clients/artifacts/playable-evidence.json
+            clients/artifacts/gesture-evidence.json
+            clients/artifacts/interaction-evidence.json
+            clients/artifacts/resource-evidence.json
+            clients/artifacts/text-cache-evidence.json
+            clients/artifacts/startup-host-profile.json
+            clients/artifacts/artwork-*.png
+            clients/artifacts/resource-workload-*.png
+            clients/artifacts/resource-workload-headless.json
+          if-no-files-found: error
+  android:
+    if: github.event.pull_request.draft != true
+    name: android (${{ matrix.mode }}, ${{ matrix.abi }}, ${{ matrix.role }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: Baseline
+            abi: android-arm64
+            probe: false
+            role: ordinary
+          - mode: FullAot
+            abi: android-arm64
+            probe: false
+            role: ordinary
+          - mode: FullAot
+            abi: android-x64
+            probe: false
+            role: ordinary
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.404
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android workload
+        working-directory: clients
+        run: dotnet workload install android --source https://api.nuget.org/v3/index.json --skip-manifest-update
+      - name: Install SDK dependencies and build candidate APK
+        working-directory: clients
+        run: |
+          dotnet build PocketEngine.Client.Android/PocketEngine.Client.Android.csproj -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$RUNNER_TEMP/pocketengine-android" -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSDKLicenses=True
+          dotnet build PocketEngine.Client.Android/PocketEngine.Client.Android.csproj -c Release --configfile NuGet.Config -p:AndroidSdkDirectory="$RUNNER_TEMP/pocketengine-android" -p:JavaSdkDirectory="$JAVA_HOME" -p:ClientAndroidMode=${{ matrix.mode }} -p:ClientAndroidAbi=${{ matrix.abi }} -p:VerifyResourceWorkload=${{ matrix.probe }}
+      - name: Record candidate package identity
+        working-directory: clients
+        run: |
+          apk=(PocketEngine.Client.Android/bin/Release/net10.0-android/${{ matrix.abi }}/*-Signed.apk)
+          sha256sum "${apk[@]}" > candidate-sha256.txt
+          if [ "${{ matrix.mode }}" = "FullAot" ]; then
+            unzip -Z1 "${apk[0]}" > candidate-package-entries.txt
+            if grep -q 'libaot-PocketEngine.Client.ResourceProbe.dll.so' candidate-package-entries.txt; then present=true; else present=false; fi
+            test "$present" = "${{ matrix.probe }}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.mode }}-${{ matrix.abi }}-${{ matrix.role }}
+          path: |
+            clients/PocketEngine.Client.Android/bin/Release/**/*.apk
+            clients/candidate-sha256.txt
+            clients/candidate-package-entries.txt
+          if-no-files-found: error
+  android-resource-verification:
+    # Opt-in probe APKs: nightly and on manual runs, not on every push.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    name: android (${{ matrix.mode }}, ${{ matrix.abi }}, ${{ matrix.role }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: FullAot
+            abi: android-arm64
+            probe: true
+            role: resource-verification
+          - mode: FullAot
+            abi: android-x64
+            probe: true
+            role: resource-verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.404
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android workload
+        working-directory: clients
+        run: dotnet workload install android --source https://api.nuget.org/v3/index.json --skip-manifest-update
+      - name: Install SDK dependencies and build candidate APK
+        working-directory: clients
+        run: |
+          dotnet build PocketEngine.Client.Android/PocketEngine.Client.Android.csproj -t:InstallAndroidDependencies -p:AndroidSdkDirectory="$RUNNER_TEMP/pocketengine-android" -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSDKLicenses=True
+          dotnet build PocketEngine.Client.Android/PocketEngine.Client.Android.csproj -c Release --configfile NuGet.Config -p:AndroidSdkDirectory="$RUNNER_TEMP/pocketengine-android" -p:JavaSdkDirectory="$JAVA_HOME" -p:ClientAndroidMode=${{ matrix.mode }} -p:ClientAndroidAbi=${{ matrix.abi }} -p:VerifyResourceWorkload=${{ matrix.probe }}
+      - name: Record candidate package identity
+        working-directory: clients
+        run: |
+          apk=(PocketEngine.Client.Android/bin/Release/net10.0-android/${{ matrix.abi }}/*-Signed.apk)
+          sha256sum "${apk[@]}" > candidate-sha256.txt
+          if [ "${{ matrix.mode }}" = "FullAot" ]; then
+            unzip -Z1 "${apk[0]}" > candidate-package-entries.txt
+            if grep -q 'libaot-PocketEngine.Client.ResourceProbe.dll.so' candidate-package-entries.txt; then present=true; else present=false; fi
+            test "$present" = "${{ matrix.probe }}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.mode }}-${{ matrix.abi }}-${{ matrix.role }}
+          path: |
+            clients/PocketEngine.Client.Android/bin/Release/**/*.apk
+            clients/candidate-sha256.txt
+            clients/candidate-package-entries.txt
+          if-no-files-found: error

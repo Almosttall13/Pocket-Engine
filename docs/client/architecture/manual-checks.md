@@ -1,5 +1,8 @@
 # Manual Checks (template)
 
+**Migration disposition — 2026-12-04:** retain legacy IDs/results as dated scope. D19/D20 move new client acceptance to the [Windows/Android roadmap](../roadmap/cross-platform-client-roadmap.md); UIA/Narrator/full-keyboard and CJK walkthroughs are not first-slice gates. Portable authority/privacy/resource invariants remain; new target checks require their own executed evidence. Never mark an old manual row completed merely because its feature is deferred.
+
+
 **Status:** Broad checks remain templates; MC-11/MC-12 contain scoped Phase 0 evidence reviewed 2026-11-19, MC-13 contains scoped Phase 2b reference-read evidence reviewed 2026-11-24, and MC-10 records the completed shutdown matrix review of 2026-11-25. The coverage check reads this table and credits a row only when owner, environment, steps, expected result and evidence location are all filled in. Rows with `TBD`, `TODO`, `Unassigned`, `Pending` or empty fields do not count.
 
 Each check needs an owner, an environment, steps, an expected result and an evidence location. Until those are filled in, a row does not count as coverage.
@@ -10,8 +13,8 @@ The [post-Phase 2b release checklist review](post-phase2b-release-review.md) rec
 |---|---|---|---|---|---|---|
 | MC-1 Full match: setup, attach Energy, play a Trainer, evolve, retreat, attack, every supported decision shape, end turn, result | INT-1, INT-16 | TBD | TBD | Roadmap §7 | Match completes with no developer panels | TBD |
 | MC-2 First-time-player tasks: find and inspect a card, attach Energy, attack, resolve a choice, end the turn | INT-10, INT-12 | TBD | TBD | Roadmap Phase 4 | Completion, time, errors and help given recorded | TBD |
-| MC-3 Keyboard-only full match; shortcut map; Escape layering; focus restoration | INT-13, INT-14, INT-16 | TBD | TBD | Roadmap §7 | Every action and decision reachable; Escape never submits | TBD |
-| MC-4 Screen-reader full match and announcement prioritization | PRS-13, INT-17 | TBD | TBD | Roadmap §7 | Key events announced; opponent turns summarized | TBD |
+| MC-3 Historical keyboard-only full match (deferred by D20); ordinary Escape/focus checked separately | INT-13, INT-14, INT-16 | TBD | TBD | Roadmap §7 | Every action and decision reachable; Escape never submits | TBD |
+| MC-4 Historical screen-reader/announcement walkthrough (deferred by D20) | PRS-13, INT-17 | TBD | TBD | Roadmap §7 | Key events announced; opponent turns summarized | TBD |
 | MC-5 High contrast, reduced motion, no colour-only cues | INT-16, LIF-7 | TBD | TBD | Roadmap §7 | States distinguishable; reduce-motion follows the system setting | TBD |
 | MC-6 DPI 100/125/150/200%, monitor change, minimum size, crowded hand | IMG-9 | TBD | TBD | Roadmap §7 | Layout holds; artwork sharp at each scale | TBD |
 | MC-7 Hot-seat hand-off and hidden-information check across screen, history, accessibility tree, tooltips, clipboard and diagnostics | PRS-15, PRS-16 | TBD | TBD | Roadmap §7 | No hidden identity on any surface before or after hand-off | TBD |

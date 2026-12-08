@@ -1,0 +1,27 @@
+using Android.App;
+using Android.Runtime;
+using Avalonia.Android;
+using ClientApplication = PocketEngine.Client.Avalonia.App;
+
+namespace PocketEngine.Client.Android;
+
+[Application]
+public sealed class AndroidApp(IntPtr javaReference, JniHandleOwnership transfer)
+    : AvaloniaAndroidApplication<ClientApplication>(javaReference, transfer)
+{
+    // Keep the startup entry point concrete; the Android host uses dynamic JNI
+    // registration after generated marshal methods failed on the reference phone.
+    public override void OnCreate()
+    {
+        double elapsed = OperatingSystem.IsAndroidVersionAtLeast(24)
+            ? global::Android.OS.SystemClock.ElapsedRealtime() - global::Android.OS.Process.StartElapsedRealtime : 0;
+        global::PocketEngine.Client.Avalonia.StartupTrace.Initialize(elapsed);
+        global::PocketEngine.Client.Avalonia.StartupTrace.Mark("catalog-reader-early-request");
+        _ = PocketEngine.App.PreparedMatchCatalog.PrepareReaderAsync();
+#if VERIFY_RESOURCE_WORKLOAD
+        ClientApplication.ViewFactoryOverride = ResourceProbe.ResourceWorkloadBridge.CreateRoot;
+#endif
+        base.OnCreate();
+        global::PocketEngine.Client.Avalonia.StartupTrace.Mark("android-application-created");
+    }
+}
