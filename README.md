@@ -91,7 +91,7 @@ global.json              pins the .NET SDK (8.0.x, rolls forward to a newer feat
 Directory.Build.props    shared build settings: warnings are errors, analyzers on, nullable on
 NuGet.Config
 .gitattributes           LF line endings for everything pinned or compared byte for byte
-.github/workflows/ci.yml the CI jobs (Linux and Windows run tools/ci.sh; a nightly sweep on a fresh seed range)
+.github/workflows/ci.yml the CI jobs, in tiers: fast on PRs (Linux), full on merges to main (Linux and Windows), a nightly sweep; label a PR full-ci for the full run
 
 data/
   cards/                 one file per card, named <set>-<number>-<kind>-<name>.json (kind: p Pokemon, i Item, s Supporter, ...); the id inside matches the file name
@@ -136,7 +136,7 @@ src/
                          and one file per area; golden/ holds the pinned event log and refusal log
 
 tools/
-  ci.sh                  the CI gate: build (warnings are errors), tests, invariant sweep, desugared-data check
+  ci.sh                  the CI gate: build (warnings are errors), tests, invariant sweep, desugared-data check (POCKET_CI_TIER: full, fast, docs)
   ReviewCards/           the review tool: sheet, check, promote, accept, baseline, fetch (docs/cards/reviewing-cards.md)
   survey/                survey.py: how much of the card pool the engine can express (docs/cards/coverage/card-pool-survey.md)
   DesugarCards/          rewrites card files with canonical targets: dotnet run --project tools/DesugarCards -- data/cards data/cards-desugared

@@ -1,18 +1,148 @@
 name: ci
+# Tiered so that minutes go where they buy safety (docs/engine/hardening.md, item 7):
+#   draft PR                        nothing
+#   PR ready for review / new push  fast:  Linux, build (warnings and code style are errors), all tests, a 120-game sweep
+#   PR labelled full-ci             full:  what a merge to main runs, before the merge
+#   push to main (a merge)          full:  Linux and Windows, 1,000-game sweep, Windows client integration
+#   nightly                         sweep: Linux, 5,000 games on a fresh seed range, only if main changed in the last day
+#   release published               full plus the 5,000-game sweep, Linux and Windows
+#   manual (Run workflow)           full, Linux and Windows, optional sweep size
+#   documentation-only change       docs:  build and tests (tests read README.md and docs/), no randomized sweeps
+# The client apps under clients/ have their own workflow and do not trigger this one.
 on:
-  push:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+    paths-ignore:
+      - 'clients/**'
+      - '.github/workflows/client-*.yml'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'clients/**'
+      - '.github/workflows/client-*.yml'
+  release:
+    types: [published]
   schedule:
-    - cron: "17 3 * * *"   # nightly: a fresh seed range every day
+    - cron: "17 3 * * *"   # nightly: a fresh seed range every day, skipped when main has not changed
+  workflow_dispatch:
+    inputs:
+      games:
+        description: Invariant sweep games (blank = 1000)
+        required: false
+        default: ''
+
+# A new push to a PR cancels that PR's run still in progress. Labels other than full-ci get a group of their own,
+# so adding one does not cancel anything. Pushes to main and the scheduled runs are never cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}-${{ (github.event.action == 'labeled' && github.event.label.name != 'full-ci') && github.run_id || github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
-  test:
-    name: test (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+  plan:
+    # Drafts run nothing; nor does adding a label other than full-ci.
+    if: >-
+      !(github.event_name == 'pull_request' && github.event.pull_request.draft
+        && !contains(github.event.pull_request.labels.*.name, 'full-ci'))
+      && !(github.event.action == 'labeled' && github.event.label.name != 'full-ci')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      tier: ${{ steps.plan.outputs.tier }}
+      windows: ${{ steps.plan.outputs.windows }}
+      games: ${{ steps.plan.outputs.games }}
+      seed: ${{ steps.plan.outputs.seed }}
+    steps:
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          DISPATCH_GAMES: ${{ inputs.games }}
+        run: |
+          set -euo pipefail
+          tier=full windows=true games= seed=
+          # Documentation only: every changed file is under docs/ or a Markdown file.
+          docs_only() {
+            local files="$1"
+            [ -n "$files" ] && ! grep -qvE '^docs/|\.md$' <<<"$files"
+          }
+          case "$EVENT" in
+            pull_request)
+              if [ "$FULL_LABEL" = true ]; then
+                tier=full
+              else
+                files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename')
+                if docs_only "$files"; then tier=docs; else tier=fast; fi
+                windows=false
+              fi ;;
+            push)
+              if [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+                files=$(gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq '.files[].filename' || true)
+                if docs_only "$files"; then tier=docs windows=false; fi
+              fi ;;
+            schedule)
+              # Main unchanged since yesterday's sweep: nothing new to test.
+              last=$(gh api "repos/$REPO/commits/main" --jq '.commit.committer.date')
+              if [ $(( $(date +%s) - $(date -d "$last" +%s) )) -gt 90000 ]; then
+                echo "main last changed $last; skipping the nightly sweep"; tier=skip
+              else
+                tier=full windows=false games=5000 seed=$(( $(date +%s) / 86400 * 10000 ))
+              fi ;;
+            release)
+              games=5000 seed=$(( $(date +%s) / 86400 * 10000 )) ;;
+            workflow_dispatch)
+              games="$DISPATCH_GAMES" ;;
+          esac
+          echo "tier=$tier windows=$windows games=${games:-default} seed=${seed:-0}"
+          { echo "tier=$tier"; echo "windows=$windows"; echo "games=$games"; echo "seed=$seed"; } >> "$GITHUB_OUTPUT"
+
+  linux:
+    name: test (ubuntu-latest)
+    needs: plan
+    if: needs.plan.outputs.tier != 'skip'
+    runs-on: ubuntu-latest
     timeout-minutes: 30   # a normal run takes a few minutes; a hung game or a stuck restore must not hold a runner for the 6-hour default
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - uses: actions/setup-node@v4
+        if: needs.plan.outputs.tier != 'docs'
+        with: { node-version: '22' }
+      - name: Build, test, invariant sweep (${{ needs.plan.outputs.tier }} tier)
+        timeout-minutes: 25
+        env:
+          POCKET_CI_TIER: ${{ needs.plan.outputs.tier }}
+          GAMES: ${{ needs.plan.outputs.games }}
+          SEED: ${{ needs.plan.outputs.seed }}
+        run: |
+          if [ -n "$GAMES" ]; then export POCKET_SMOKE_GAMES="$GAMES"; fi
+          if [ -n "$SEED" ]; then export POCKET_SMOKE_SEED="$SEED"; fi
+          tools/ci.sh
+      - name: Upload test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output-ubuntu-latest
+          path: test-output*.txt
+          retention-days: 7
+          if-no-files-found: ignore
+
+  windows:
+    # Windows minutes are the dear ones: only merges to main, releases, manual runs and PRs labelled full-ci.
+    name: test (windows-latest)
+    needs: plan
+    if: needs.plan.outputs.windows == 'true' && needs.plan.outputs.tier != 'skip'
+    runs-on: windows-latest
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash   # Git Bash on Windows: tools/ci.sh is one script for both
@@ -22,30 +152,28 @@ jobs:
         with: { global-json-file: global.json }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - name: Build, test, invariant sweep
+      - name: Build, test, invariant sweep (${{ needs.plan.outputs.tier }} tier)
         timeout-minutes: 25
+        env:
+          POCKET_CI_TIER: ${{ needs.plan.outputs.tier }}
+          GAMES: ${{ needs.plan.outputs.games }}
+          SEED: ${{ needs.plan.outputs.seed }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            export POCKET_SMOKE_GAMES=5000
-            export POCKET_SMOKE_SEED=$(( $(date +%s) / 86400 * 10000 ))
-          fi
+          if [ -n "$GAMES" ]; then export POCKET_SMOKE_GAMES="$GAMES"; fi
+          if [ -n "$SEED" ]; then export POCKET_SMOKE_SEED="$SEED"; fi
           tools/ci.sh
       - name: Verify Windows client integration
-        if: matrix.os == 'windows-latest'
         timeout-minutes: 4
         run: |
           set -o pipefail
           dotnet run -c Release --project src/PocketEngine.Client.Tests 2>&1 | tee client-test-output.txt
-      - name: Upload Windows client test output
-        if: always() && matrix.os == 'windows-latest'
-        uses: actions/upload-artifact@v4
-        with:
-          name: client-test-output-windows
-          path: client-test-output.txt
-          if-no-files-found: ignore
       - name: Upload test output
         if: always()
         uses: actions/upload-artifact@v4
         with:
-            name: test-output-${{ matrix.os }}
-            path: test-output.txt
+          name: test-output-windows-latest
+          path: |
+            test-output*.txt
+            client-test-output.txt
+          retention-days: 7
+          if-no-files-found: ignore
