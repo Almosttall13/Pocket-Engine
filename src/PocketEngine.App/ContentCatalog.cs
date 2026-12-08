@@ -26,7 +26,7 @@ public sealed class ReplayContent(RecordedGame recording, Ruleset ruleset, CardD
     public string Viewer => viewer;
     public int BenchSize => ruleset.Board.BenchSize;
     public LocalMatchReplay Begin() => new(recording, ruleset, cards, viewer);
-    public BattlefieldProjector CreateProjector() => new(cards, ruleset.Board.BenchSize);
+    public BattlefieldProjector CreateProjector() => new(cards, ruleset);
     public MatchHistory CreateHistory() => new(cards);
     public static int? DivergenceAction(Exception error) => error is ReplayDivergedException divergence ? divergence.ActionIndex : null;
 }

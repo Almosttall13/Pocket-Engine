@@ -25,6 +25,26 @@ public static class BattlefieldPresentationTests
             Check.True(projector.ProjectChoice(current with { PendingChoice = pending with { CardKeys = null } })!.Options.Single().Card == null);
         });
 
+        yield return ("Battlefield presentation: the table's shape comes from the ruleset, so a Bench-5, 4-point ruleset projects 5 slots and a 4-point target", () =>
+        {
+            var (_, view, _, _) = Fixture();
+            var rules = new Ruleset
+            {
+                RulesetId = "table-shape", Board = new BoardConfig { BenchSize = 5, ToolsPerPokemon = 2 }, Win = new WinConfig { PointsToWin = 4 },
+                Turn = new TurnConfig { EnergyPreview = true, StadiumsPerTurn = 0, MaxTurns = 40 }, Hand = new HandConfig { MaxSize = 9 },
+            };
+            var cards = new CardDatabase().Add(World.Mon("Sample", "fire", 90, [new AttackDefinition { Id = "sample-hit", Cost = ["fire", "colorless"] }]));
+            var projected = new BattlefieldProjector(cards, rules).Project(new SeatUpdate(view, [], 0, null));
+            Check.Eq(new PocketEngine.Presentation.TableShape("table-shape", 5, 4, 9, true, false, 2, 40), projected.Table);
+            Check.Eq(5, projected.Player.Bench.Length);
+            Check.Eq(5, projected.Opponent.Bench.Length);
+            Check.Eq<int?>(4, projected.PointsToWin);
+            Check.True(new BattlefieldProjector(cards, 3).Project(new SeatUpdate(view, [], 0, null)).Table == null,
+                "a projector built without a ruleset claims no table");
+            var standard = PresentationAdapter.ToTable(Ruleset.LoadFromFile(Path.Combine(World.RepoRoot(), "data", "rulesets", "pocket-v4.json")));
+            Check.Eq(new PocketEngine.Presentation.TableShape("pocket-v4", 3, 3, 10, true, true, 1, 30), standard);
+        });
+
         yield return ("Battlefield presentation: typed card faces localize with English fallback and copy printed data without inventing offers", () =>
         {
             var (_, view, _, _) = Fixture();

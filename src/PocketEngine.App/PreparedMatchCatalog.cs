@@ -16,13 +16,40 @@ public sealed class PreparedMatchCatalog
     /// <summary>Prepares only reflection JSON contracts; no files, assets, match or UI is accessed.</summary>
     public static Task PrepareReaderAsync() => Reader.Value;
     private readonly CardDatabase _cards;
-    private readonly Ruleset _rules;
+    private readonly Lazy<Ruleset> _standard;
+    private readonly ImmutableDictionary<string, Ruleset> _rulesets;
     private readonly ImmutableDictionary<string, LocalMatchFile> _matches;
-    private PreparedMatchCatalog(CardDatabase cards, Ruleset rules, ImmutableDictionary<string, LocalMatchFile> matches)
-    { _cards = cards; _rules = rules; _matches = matches; }
+    private PreparedMatchCatalog(CardDatabase cards, Ruleset? standard, ImmutableDictionary<string, Ruleset> rulesets, ImmutableDictionary<string, LocalMatchFile> matches)
+    {
+        _cards = cards; _rulesets = rulesets; _matches = matches;
+        // Without a named default, new matches use the ruleset of the first prepared match (read on first use, not at startup).
+        _standard = standard != null ? new(standard) : new(() => matches.IsEmpty ? rulesets.Values.OrderBy(r => r.RulesetId, StringComparer.Ordinal).First()
+            : RulesFor(matches[matches.Keys.Order(StringComparer.Ordinal).First()]));
+    }
+
+    /// <summary>The ids of the rulesets this catalog can play, the default first.</summary>
+    public ImmutableArray<string> RulesetIds => [_standard.Value.RulesetId, .. _rulesets.Keys.Where(id => id != _standard.Value.RulesetId).Order(StringComparer.Ordinal)];
+    /// <summary>The prepared matches, by name, in name order.</summary>
+    public ImmutableArray<string> Scenarios => [.. _matches.Keys.Order(StringComparer.Ordinal)];
+    /// <summary>The table a prepared match is drawn on: the shape of the ruleset its recording names.</summary>
+    public TableShape TableFor(string scenario) => PresentationAdapter.ToTable(RulesFor(_matches[scenario]));
 
     public static PreparedMatchCatalog Load(IEnumerable<string> cardSets, string rulesJson, IReadOnlyDictionary<string, string> matches,
         Action<string, double>? timing = null)
+    {
+        // One ruleset is the default for new matches too, as it always was.
+        using var document = JsonDocument.Parse(rulesJson);
+        string? id = document.RootElement.TryGetProperty("rulesetId", out var value) ? value.GetString() : null;
+        return Load(cardSets, [rulesJson], id, matches, timing);
+    }
+
+    /// <summary>
+    /// Load packaged content with every ruleset it carries. A prepared match is played under the ruleset its recording names
+    /// (`compatibility.rulesetId`), not a fixed one. <paramref name="defaultRulesetId"/> is the one new matches use; when null, the ruleset
+    /// of the first prepared match by name (or the first ruleset by id, with no matches).
+    /// </summary>
+    public static PreparedMatchCatalog Load(IEnumerable<string> cardSets, IEnumerable<string> rulesetsJson, string? defaultRulesetId,
+        IReadOnlyDictionary<string, string> matches, Action<string, double>? timing = null)
     {
         var clock = Stopwatch.StartNew();
         var reader = Reader.Value.GetAwaiter().GetResult();
@@ -52,12 +79,20 @@ public sealed class PreparedMatchCatalog
         timing?.Invoke("content.cards-validation", validationTime);
         timing?.Invoke("content.cards", clock.Elapsed.TotalMilliseconds); clock.Restart();
         cards.ValidateEvolutionLinks();
-        var rules = JsonSerializer.Deserialize<Ruleset>(rulesJson, options) ?? throw new InvalidDataException("Empty ruleset.");
-        if (rules.Validate() is { Count: > 0 } problems) throw new InvalidDataException(string.Join("; ", problems));
+        var rulesets = ImmutableDictionary.CreateBuilder<string, Ruleset>(StringComparer.Ordinal);
+        foreach (string rulesJson in rulesetsJson)
+        {
+            var rules = JsonSerializer.Deserialize<Ruleset>(rulesJson, options) ?? throw new InvalidDataException("Empty ruleset.");
+            if (rules.Validate() is { Count: > 0 } problems) throw new InvalidDataException(rules.RulesetId + ": " + string.Join("; ", problems));
+            if (!rulesets.TryAdd(rules.RulesetId, rules)) throw new InvalidDataException("Ruleset '" + rules.RulesetId + "' is packaged twice.");
+        }
+        if (rulesets.Count == 0) throw new InvalidDataException("No ruleset is packaged.");
+        var standard = defaultRulesetId == null ? null
+            : rulesets.TryGetValue(defaultRulesetId, out var named) ? named : throw new InvalidDataException("Default ruleset '" + defaultRulesetId + "' is not packaged.");
         timing?.Invoke("content.rules-validation", clock.Elapsed.TotalMilliseconds); clock.Restart();
         var files = matches.ToImmutableDictionary(p => p.Key, p => LocalMatchFile.FromJson(p.Value), StringComparer.Ordinal);
         timing?.Invoke("content.fixture-json", clock.Elapsed.TotalMilliseconds);
-        return new(cards, rules, files);
+        return new(cards, standard, rulesets.ToImmutable(), files);
     }
     // Attribution only: delegates to the unchanged reflection contract resolver.
     // Prepare time can overlap platform startup. Resolver time during parsing
@@ -114,7 +149,12 @@ public sealed class PreparedMatchCatalog
             return new(options, resolver, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
         }
     }
-    public MatchController CreateController() => new(_cards, _rules, () => 1);
+    public MatchController CreateController() => new(_cards, _standard.Value, () => 1) { Rulesets = _rulesets };
+    private Ruleset RulesFor(LocalMatchFile file)
+    {
+        string id = file.ReadRecording().Compatibility.RulesetId;
+        return _rulesets.TryGetValue(id, out var rules) ? rules : throw new InvalidDataException("Prepared match needs ruleset '" + id + "', which is not packaged.");
+    }
     public Task RestoreAsync(MatchController controller, string scenario)
     {
         if (!_matches.TryGetValue(scenario, out var file)) throw new ArgumentException("Unknown prepared match.", nameof(scenario));
@@ -124,7 +164,9 @@ public sealed class PreparedMatchCatalog
         Action<string, double>? timing = null)
     {
         var clock = Stopwatch.StartNew();
-        await using var session = LocalGameSession.Restore(_rules, _cards, _matches[scenario], out _, timing);
+        var file = _matches[scenario];
+        var rules = RulesFor(file);
+        await using var session = LocalGameSession.Restore(rules, _cards, file, out _, timing);
         timing?.Invoke("preview.restore", clock.Elapsed.TotalMilliseconds); clock.Restart();
         var progress = await session.AdvanceResultAsync().ConfigureAwait(false);
         if (!progress.Outcome.Succeeded || progress.Value?.WaitingPlayerId is not { } viewer) throw new InvalidDataException("Prepared match has no human decision.");
@@ -132,7 +174,7 @@ public sealed class PreparedMatchCatalog
         var update = await session.ReadResultAsync(viewer).ConfigureAwait(false);
         if (!update.Outcome.Succeeded || update.Value == null) throw new InvalidDataException("Prepared match could not be read.");
         timing?.Invoke("preview.read", clock.Elapsed.TotalMilliseconds); clock.Restart();
-        var result = cultures.Select(culture => new BattlefieldProjector(_cards, _rules.Board.BenchSize, culture, _rules.Win.PointsToWin)
+        var result = cultures.Select(culture => new BattlefieldProjector(_cards, rules, culture)
             .Project(update.Value) with { IsReadOnly = true }).ToImmutableArray();
         timing?.Invoke("preview.project", clock.Elapsed.TotalMilliseconds);
         return result;

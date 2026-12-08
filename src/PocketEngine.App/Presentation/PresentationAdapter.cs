@@ -23,6 +23,13 @@ public static class PresentationAdapter
         Selected = answer.Selected?.Select(q => new ChoiceQuantity(q.Id, q.Count)).ToImmutableArray(),
         Allocations = answer.Allocations?.Select(q => new ChoiceQuantity(q.Id, q.Count)).ToImmutableArray(),
     };
+    /// <summary>The table the ruleset describes, for clients that draw zones and counters from data.</summary>
+    public static TableShape ToTable(Ruleset rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        return new(rules.RulesetId, rules.Board.BenchSize, rules.Win.PointsToWin, rules.HandLimit, rules.Turn.EnergyPreview,
+            rules.Turn.StadiumsPerTurn > 0, rules.Board.EffectiveToolsPerPokemon, rules.Turn.MaxTurns);
+    }
     public static ChoiceKindView ToView(ChoiceKind kind) => kind switch
     {
         ChoiceKind.Select => ChoiceKindView.Select, ChoiceKind.Distribute => ChoiceKindView.Distribute,

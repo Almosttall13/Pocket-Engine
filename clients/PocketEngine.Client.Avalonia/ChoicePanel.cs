@@ -46,7 +46,7 @@ public sealed class ChoicePanel : Border
             header.Children.Add(slots);
         }
         if (choice.Kind == ChoiceKindView.Order)
-            header.Children.Add(SceneText.Prose(SceneText.L(spanish, "Select in order. Tap a selected option to remove it.", "Selecciona en orden. Toca una opción seleccionada para quitarla."), 13 * scale));
+            header.Children.Add(SceneText.Prose(SceneText.T(spanish, "choice-order-help"), 13 * scale));
         int optionIndex = 0;
         foreach (var entry in entries)
         {
@@ -78,14 +78,14 @@ public sealed class ChoicePanel : Border
             }
             if (entry.Card is { } card)
             {
-                var view = new Button { Content = SceneText.Prose(SceneText.L(spanish, "Inspect", "Inspeccionar"), 13 * scale), MinHeight = 48 };
+                var view = new Button { Content = SceneText.Prose(SceneText.T(spanish, "inspect"), 13 * scale), MinHeight = 48 };
                 view.Click += (_, _) => { if (authorized()) inspect(card); }; row.Children.Add(view);
             }
             body.Children.Add(row);
         }
         if (choice.MinCount == 0)
         {
-            var none = new Button { Content = SceneText.Prose(SceneText.L(spanish, "Select none", "No seleccionar cartas"), 14 * scale), MinHeight = 48 };
+            var none = new Button { Content = SceneText.Prose(SceneText.T(spanish, "select-none"), 14 * scale), MinHeight = 48 };
             none.Click += (_, _) => { if (authorized() && session.CanAdmit(stamp)) { selected.Clear(); quantities.Clear(); run(() => session.EditChoiceAsync(stamp, Draft())); } };
             admission.Add(() => none.IsEnabled = session.CanAdmit(stamp)); body.Children.Add(none);
         }
@@ -96,7 +96,7 @@ public sealed class ChoicePanel : Border
         var ok = new Button { Name = "submit_choice", Content = SceneText.Prose("OK", 14 * scale), MinWidth = 80, MinHeight = 48 };
         admission.Add(() => ok.IsEnabled = session.CanAdmit(stamp) && session.Controller.Interaction.CanSubmit);
         ok.Click += (_, _) => { if (authorized()) run(() => session.SubmitChoiceAsync(stamp)); }; buttons.Children.Add(ok);
-        var peek = new Button { Content = SceneText.Prose(SceneText.L(spanish, "View board", "Ver tablero"), 14 * scale), MinHeight = 48 };
+        var peek = new Button { Content = SceneText.Prose(SceneText.T(spanish, "view-board"), 14 * scale), MinHeight = 48 };
         peek.Click += (_, _) => { if (authorized()) session.Peek(true); }; buttons.Children.Add(peek);
         footer.Children.Add(buttons); Grid.SetRow(footer, 2); root.Children.Add(footer); Child = root;
     }

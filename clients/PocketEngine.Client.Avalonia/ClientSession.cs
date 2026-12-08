@@ -21,7 +21,10 @@ public sealed class ClientSession
     private BattlefieldPresentation? _english, _spanish;
     public MatchController Controller { get; }
     public bool Started { get; private set; }
-    public string Scenario { get; private set; } = "01-card-energy";
+    /// <summary>The prepared match Start loads, then the one last started.</summary>
+    public string Scenario { get; private set; } = SceneResources.DefaultScenario;
+    /// <summary>The prepared matches the content carries.</summary>
+    public System.Collections.Immutable.ImmutableArray<string> Scenarios => _catalog.Scenarios;
     public bool Peeking { get; private set; }
     public int WatchdogActivations { get; private set; }
     public event Action? Changed;

@@ -60,6 +60,8 @@ public sealed record BattlefieldPresentation(string ViewerId, PlayerBoardPresent
     public bool IsReadOnly { get; init; }
     public OperationOutcome? DisplayFailure { get; init; }
     public int? PointsToWin { get; init; }
+    /// <summary>The table the ruleset describes; null only for a presentation built without a ruleset.</summary>
+    public TableShape? Table { get; init; }
 }
 
 public readonly record struct ActionId(string Value);

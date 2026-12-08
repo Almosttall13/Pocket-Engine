@@ -28,7 +28,13 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
 
     private readonly Dictionary<string, int> _eventCursors = new();
     private readonly Dictionary<string, MatchHistory> _histories = new();
-    private readonly BattlefieldProjector _projector = new(cards, ruleset.Board.BenchSize, culture, ruleset.Win.PointsToWin);
+    // The table follows the ruleset of the session on screen, which a restored match can choose (see RulesFor).
+    private Ruleset? _shown;
+    private BattlefieldProjector _projector = new(cards, ruleset, culture);
+    /// <summary>Further rulesets a restored match may name, by id. The constructor's ruleset stays the one new matches use.</summary>
+    public IReadOnlyDictionary<string, Ruleset> Rulesets { get; init; } = new Dictionary<string, Ruleset>(StringComparer.Ordinal);
+    /// <summary>The ruleset of the match on screen.</summary>
+    public Ruleset ActiveRuleset => _shown ?? ruleset;
     private IMatchSession? _session;
     private LocalDecision? _projectedDecision;
     private string? _viewer;
@@ -151,7 +157,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         {
             var candidate = await _lifetime.PrepareAsync(() => ConfigureSession(LocalGameSession.Start(ruleset, cards, $"local-{seed}", seed,
                 Seat(first, FirstPlayer, SeatController.Human), Seat(second, SecondPlayer, opponent))));
-            await ReplaceAsync(candidate, seed, FirstPlayer, opponent == SeatController.Human ? null : FirstPlayer, attempt);
+            await ReplaceAsync(candidate, ruleset, seed, FirstPlayer, opponent == SeatController.Human ? null : FirstPlayer, attempt);
         }
         catch (Exception error)
         {
@@ -219,7 +225,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
             var session = await _lifetime.PrepareAsync(() => ConfigureSession(LocalGameSession.Restore(RulesFor(recorded), cards, file))).ConfigureAwait(false);
             return (session, recorded, hotSeat ? null : ReplayViewer(file, recorded));
         });
-        try { await ReplaceAsync(restored, recording.Seed, recording.Players![0].PlayerId, viewer, attempt); }
+        try { await ReplaceAsync(restored, RulesFor(recording), recording.Seed, recording.Players![0].PlayerId, viewer, attempt); }
         catch (Exception error)
         {
             if (Closing || attempt != _replacementAttempt) return;
@@ -260,7 +266,9 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     }
 
     public Ruleset RulesFor(RecordedGame recording) =>
-        previousRuleset is { } previous && recording.Compatibility.RulesetId == previous.RulesetId ? previous : ruleset;
+        previousRuleset is { } previous && recording.Compatibility.RulesetId == previous.RulesetId ? previous
+        : recording.Compatibility.RulesetId != ruleset.RulesetId && Rulesets.TryGetValue(recording.Compatibility.RulesetId, out var named) ? named
+        : ruleset;
 
     private Task<T> ReadMatchAsync<T>(string path, Func<LocalMatchFile, T> validate) =>
         ReadMatchOperationAsync(path, file => Task.Run(() => validate(file)));
@@ -424,7 +432,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         }
     }
 
-    private async Task ReplaceAsync(IMatchSession candidate, long seed, string firstSeatId, string? viewer, long attempt)
+    private async Task ReplaceAsync(IMatchSession candidate, Ruleset rules, long seed, string firstSeatId, string? viewer, long attempt)
     {
         SessionProgress progress;
         SeatUpdate? update = null;
@@ -465,6 +473,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         var previous = _session;
         _lifetime.Retire(previous);
         SetOwned(ref _session, candidate);
+        _shown = rules; _projector = new(cards, rules, culture);
         SetOwned(ref _status, progress.Status);
         Faulted = false;
         ResetOutcome();

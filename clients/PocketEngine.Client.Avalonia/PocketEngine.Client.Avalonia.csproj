@@ -9,7 +9,7 @@
     <ProjectReference Include="../../src/PocketEngine.App/PocketEngine.App.csproj" />
     <AvaloniaResource Include="Assets/**" />
     <AvaloniaResource Include="../../data/cards/**/*.json" Exclude="../../data/cards/review-needed/**;../../data/cards/work-in-progress/**" Link="Assets/Data/Cards/%(RecursiveDir)%(Filename)%(Extension)" />
-    <AvaloniaResource Include="../../data/rulesets/pocket-v4.json" Link="Assets/Data/pocket-v4.json" />
+    <AvaloniaResource Include="../../data/rulesets/*.json" Link="Assets/Data/Rulesets/%(Filename)%(Extension)" />
     <AvaloniaResource Include="../../data/client-fixtures/*.pocketmatch" Link="Assets/Data/Fixtures/%(Filename)%(Extension)" />
     <AvaloniaResource Include="../../data/images/artwork.json" Link="Assets/Art/artwork.json" />
     <AvaloniaResource Include="../../data/images/assets/asset-status-*.png" Link="Assets/Icons/%(Filename)%(Extension)" />

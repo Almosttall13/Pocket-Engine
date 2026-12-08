@@ -1,0 +1,144 @@
+using System.Collections.Immutable;
+using System.Globalization;
+using System.Text.Json;
+using Avalonia.Platform;
+
+namespace PocketEngine.Client.Avalonia;
+
+/// <summary>A zone's place on one player's half: centre (fractions of stage width and height) and size (fractions of stage width).</summary>
+public sealed record ZoneRect(double X, double Y, double W, double H)
+{
+    /// <summary>How the zone draws its content, where it has more than one way (the Energy Zone: "grid" or "strip").</summary>
+    public string? Style { get; init; }
+}
+
+/// <summary>Bench geometry: rows of up to <see cref="Columns"/> slots, widened to more columns when the rows run out.</summary>
+public sealed record BenchGeometry(double X, double Y, int Columns, double ColumnStep, double Span, double Gap, double W, double H, int Rows, double RowStep);
+
+/// <summary>One form factor's table: the stage aspect ratios it covers and where every zone sits.</summary>
+public sealed class TableForm
+{
+    private readonly ImmutableDictionary<string, ZoneRect> _zones, _crowdedZones;
+    public string Name { get; }
+    public double MinAspect { get; }
+    public double MaxAspect { get; }
+    public BenchGeometry Bench { get; }
+    public BenchGeometry CrowdedBench { get; }
+    internal TableForm(string name, double minAspect, double maxAspect, ImmutableDictionary<string, ZoneRect> zones, BenchGeometry bench,
+        ImmutableDictionary<string, ZoneRect> crowdedZones, BenchGeometry crowdedBench)
+    {
+        Name = name; MinAspect = minAspect; MaxAspect = maxAspect;
+        _zones = zones; Bench = bench; _crowdedZones = crowdedZones; CrowdedBench = crowdedBench;
+    }
+
+    /// <summary>A Bench of this many slots needs more than one row.</summary>
+    public bool IsCrowded(int benchCapacity) => benchCapacity > Bench.Columns * Bench.Rows;
+
+    public ZoneRect Zone(string id, bool crowded) =>
+        crowded && _crowdedZones.TryGetValue(id, out var zone) ? zone
+        : _zones.TryGetValue(id, out zone) ? zone : throw new KeyNotFoundException("Table layout has no zone '" + id + "' in form '" + Name + "'.");
+
+    /// <summary>Slot rects for a Bench of <paramref name="capacity"/> slots, in slot order.</summary>
+    public ImmutableArray<ZoneRect> BenchSlots(int capacity)
+    {
+        if (capacity <= 0) return [];
+        var bench = IsCrowded(capacity) ? CrowdedBench : Bench;
+        int columns = Math.Min(capacity, Math.Max(bench.Columns, (capacity + bench.Rows - 1) / bench.Rows));
+        int rows = (capacity + columns - 1) / columns;
+        double step = Math.Min(bench.ColumnStep, bench.Span / columns);
+        double width = Math.Min(bench.W, step - bench.Gap);
+        var slots = ImmutableArray.CreateBuilder<ZoneRect>(capacity);
+        for (int i = 0; i < capacity; i++)
+        {
+            // A part-filled last row is centred under the full rows.
+            int inRow = Math.Min(columns, capacity - i / columns * columns);
+            slots.Add(new(bench.X + (i % columns - (inRow - 1) / 2d) * step, bench.Y + (i / columns) * bench.RowStep,
+                width, rows == 1 ? Math.Min(bench.H, width * bench.H / bench.W) : bench.H));
+        }
+        return slots.MoveToImmutable();
+    }
+}
+
+/// <summary>
+/// The table's geometry, read from Assets/Layout/table.json. Code places nothing at fixed coordinates: every zone, and the Bench
+/// slots the ruleset asks for, come from this data, identically on every host.
+/// </summary>
+public sealed class TableLayout
+{
+    private static readonly Lazy<TableLayout> Packaged = new(() =>
+    {
+        using var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + "Layout/table.json"));
+        using var reader = new StreamReader(input);
+        return Parse(reader.ReadToEnd());
+    });
+    /// <summary>The packaged layout.</summary>
+    public static TableLayout Default => Packaged.Value;
+    public ImmutableArray<TableForm> Forms { get; }
+    private TableLayout(ImmutableArray<TableForm> forms) => Forms = forms;
+
+    /// <summary>The form whose aspect range holds <paramref name="aspect"/>, or the one nearest to it.</summary>
+    public TableForm FormFor(double aspect)
+    {
+        if (!double.IsFinite(aspect) || aspect <= 0) return Forms[0];
+        return Forms.FirstOrDefault(f => aspect >= f.MinAspect && aspect <= f.MaxAspect)
+            ?? Forms.MinBy(f => aspect < f.MinAspect ? f.MinAspect / aspect : aspect / f.MaxAspect)!;
+    }
+
+    public static TableLayout Parse(string json)
+    {
+        using var document = JsonDocument.Parse(json, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
+        var root = document.RootElement;
+        if (root.GetProperty("version").GetInt32() != 1) throw new InvalidDataException("Unsupported table layout version.");
+        var forms = ImmutableArray.CreateBuilder<TableForm>();
+        foreach (var form in root.GetProperty("forms").EnumerateArray())
+        {
+            string name = form.GetProperty("name").GetString() ?? throw new InvalidDataException("A table form needs a name.");
+            double min = form.GetProperty("minAspect").GetDouble(), max = form.GetProperty("maxAspect").GetDouble();
+            if (!(min > 0 && max >= min)) throw new InvalidDataException("Table form '" + name + "' has an invalid aspect range.");
+            var zones = Zones(form.GetProperty("zones"), name);
+            foreach (string required in RequiredZones)
+                if (!zones.ContainsKey(required)) throw new InvalidDataException("Table form '" + name + "' has no '" + required + "' zone.");
+            var bench = Bench(form.GetProperty("bench"), null, name);
+            var crowdedZones = ImmutableDictionary<string, ZoneRect>.Empty;
+            var crowdedBench = bench;
+            if (form.TryGetProperty("crowded", out var crowded))
+            {
+                if (crowded.TryGetProperty("zones", out var overrides)) crowdedZones = Zones(overrides, name);
+                if (crowded.TryGetProperty("bench", out var benchOverride)) crowdedBench = Bench(benchOverride, bench, name);
+            }
+            forms.Add(new(name, min, max, zones, bench, crowdedZones, crowdedBench));
+        }
+        if (forms.Count == 0) throw new InvalidDataException("Table layout has no forms.");
+        return new(forms.ToImmutable());
+    }
+
+    /// <summary>Zones every form must place.</summary>
+    public static ImmutableArray<string> RequiredZones { get; } = ["active", "deck", "discard", "energy", "points", "stadium", "endTurn", "attachEnergy", "opponentHand"];
+
+    private static ImmutableDictionary<string, ZoneRect> Zones(JsonElement element, string form)
+    {
+        var zones = ImmutableDictionary.CreateBuilder<string, ZoneRect>(StringComparer.Ordinal);
+        foreach (var zone in element.EnumerateObject())
+        {
+            var value = zone.Value;
+            var rect = new ZoneRect(value.GetProperty("x").GetDouble(), value.GetProperty("y").GetDouble(), value.GetProperty("w").GetDouble(), value.GetProperty("h").GetDouble())
+            { Style = value.TryGetProperty("style", out var style) ? style.GetString() : null };
+            if (!(rect.W > 0 && rect.H > 0)) throw new InvalidDataException(string.Create(CultureInfo.InvariantCulture, $"Zone '{zone.Name}' in form '{form}' has no size."));
+            zones[zone.Name] = rect;
+        }
+        return zones.ToImmutable();
+    }
+
+    private static BenchGeometry Bench(JsonElement element, BenchGeometry? basis, string form)
+    {
+        double Number(string name, double? fallback) => element.TryGetProperty(name, out var value) ? value.GetDouble()
+            : fallback ?? throw new InvalidDataException("Bench in form '" + form + "' needs '" + name + "'.");
+        int Count(string name, int? fallback) => element.TryGetProperty(name, out var value) ? value.GetInt32()
+            : fallback ?? throw new InvalidDataException("Bench in form '" + form + "' needs '" + name + "'.");
+        var bench = new BenchGeometry(Number("x", basis?.X), Number("y", basis?.Y), Count("columns", basis?.Columns), Number("columnStep", basis?.ColumnStep),
+            Number("span", basis?.Span), Number("gap", basis?.Gap), Number("w", basis?.W), Number("h", basis?.H), Count("rows", basis?.Rows), Number("rowStep", basis?.RowStep));
+        if (bench.Columns < 1 || bench.Rows < 1 || !(bench.W > 0 && bench.H > 0 && bench.ColumnStep > bench.Gap && bench.Span > 0))
+            throw new InvalidDataException("Bench in form '" + form + "' has invalid geometry.");
+        return bench;
+    }
+}

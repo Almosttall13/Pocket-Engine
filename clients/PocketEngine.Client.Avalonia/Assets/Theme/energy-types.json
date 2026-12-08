@@ -1,0 +1,13 @@
+{
+  "_comment": "One entry per Energy type the engine knows. fill and letter draw the Energy icon; frame tints a card of that type; names are per locale. Adding a type still needs an engine change, because EnergyType is an enum.",
+  "grass":     { "fill": "#3E9A48", "letter": "G", "frame": "#DDEACD", "names": { "en": "Grass", "es": "Planta" } },
+  "fire":      { "fill": "#D9472B", "letter": "R", "frame": "#F3DDCC", "names": { "en": "Fire", "es": "Fuego" } },
+  "water":     { "fill": "#2D7FC4", "letter": "W", "frame": "#D7EAF3", "names": { "en": "Water", "es": "Agua" } },
+  "lightning": { "fill": "#E3B81E", "letter": "L", "frame": "#F4EDC4", "names": { "en": "Lightning", "es": "Rayo" } },
+  "psychic":   { "fill": "#8A4FA0", "letter": "P", "frame": "#E9DAEB", "names": { "en": "Psychic", "es": "Psíquica" } },
+  "fighting":  { "fill": "#B5602A", "letter": "F", "frame": "#EADBCB", "names": { "en": "Fighting", "es": "Lucha" } },
+  "darkness":  { "fill": "#2F3B48", "letter": "D", "frame": "#D8E1E1", "names": { "en": "Darkness", "es": "Oscura" } },
+  "metal":     { "fill": "#8A949C", "letter": "M", "frame": "#DCE5E2", "names": { "en": "Metal", "es": "Metálica" } },
+  "dragon":    { "fill": "#A88B22", "letter": "N", "frame": "#EFEBDF", "names": { "en": "Dragon", "es": "Dragón" } },
+  "colorless": { "fill": "#E4E1D8", "letter": "C", "frame": "#EFEBDF", "names": { "en": "Colorless", "es": "Incolora" } }
+}
