@@ -39,6 +39,22 @@ internal static class StandingEffects
         var resolution = ResolveSingleTarget(ctx, effect.Target, "self", effect.Id);
         if (resolution.IsPaused) return EffectResult.Pause(resolution.PendingChoice!);
         if (resolution.Instance == null) return EffectResult.None;
+        if (effect.Anchor == ReactionAnchor.Spot)
+        {
+            // The reaction stays with the SPOT the Pokemon is in now, not with the Pokemon: whoever is there when it fires is what it acts on (Reactions.FireSpots).
+            var owner = resolution.Owner;
+            bool active = owner.Active?.InstanceId == resolution.Instance.InstanceId;
+            int benchIndex = owner.Bench.FindIndex(b => b.InstanceId == resolution.Instance.InstanceId);
+            if (!active && benchIndex < 0) return EffectResult.None; // (not in play: there is no spot to remember)
+            var tag = new SpotReactionTag
+            {
+                Effect = effect, Lifetime = BuildModifierTag(ctx, 0, effect.Duration), Position = active ? "active" : "bench", BenchIndex = active ? 0 : benchIndex,
+                SourcePlayerId = ctx.ActingPlayerId, SourceInstanceId = ctx.SourceInstanceId,
+            };
+            owner.SpotReactions.Add(tag);
+            ctx.Events.Emit(new SpotMarked(PlayerId: owner.PlayerId, Spot: tag.SpotName, InstanceId: resolution.Instance.InstanceId, Event: effect.On?.Camel(), Turn: tag.Lifetime.ValidAtTurnNumber, SourcePlayerId: ctx.ActingPlayerId));
+            return EffectResult.ForTarget(resolution.Instance.InstanceId);
+        }
         resolution.Instance.Reactions.Add(new ReactionTag { Effect = effect, Lifetime = BuildModifierTag(ctx, 0, effect.Duration) });
         return EffectResult.ForTarget(resolution.Instance.InstanceId);
     }

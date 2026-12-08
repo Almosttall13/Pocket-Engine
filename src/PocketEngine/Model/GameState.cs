@@ -107,6 +107,10 @@ public sealed class PlayerState
 
     /// <summary>Denial effects that bind this PLAYER (can't evolve / play Supporters / play Items / take Energy from the Energy Zone). Pokemon-bound denials live on the CardInstance. See Effects/Denials.cs.</summary>
     public List<DenialTag> Denials { get; set; } = new();
+    /// <summary>Timed Reactions left on one of this player's SPOTS (`anchor: "spot"`: Meowscarada ex, Armaldo), whoever left them. Never read from a card, so a save carries them; written only when there is one (an older save, which has none, loads unchanged). See Effects/Reactions.cs.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public List<SpotReactionTag> SpotReactions { get; set; } = new();
+    [System.Text.Json.Serialization.JsonPropertyName("SpotReactions"), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<SpotReactionTag>? SpotReactionsSaved { get => SpotReactions.Count > 0 ? SpotReactions : null; set => SpotReactions = value ?? new(); }
     /// <summary>How many times this player has retreated this turn (the limit is <c>Turn.RetreatsPerTurn</c>).</summary>
     public int RetreatsThisTurn { get; set; }
     /// <summary>Kept so saves written before <see cref="RetreatsThisTurn"/> existed still load (true reads as one retreat). Derived; nothing in the engine reads it.</summary>
@@ -179,7 +183,7 @@ public sealed class PlayerState
         c.EnergyTypes = new(EnergyTypes); c.CardRegister = new(CardRegister); c.RentalRegister = RentalRegister == null ? null : new(RentalRegister);
         c.TakenCards = TakenCards == null ? null : new(TakenCards); c.GivenAwayCardIds = GivenAwayCardIds == null ? null : new(GivenAwayCardIds);
         c.Deck = Cards(Deck); c.Hand = Cards(Hand); c.Discard = Cards(Discard); c.Bench = Cards(Bench); c.Active = Active?.Clone();
-        c.EnergyDiscard = new(EnergyDiscard); c.QueuedEnergy = new(QueuedEnergy); c.Denials = new(Denials); c.KnockedOutByAttackTypes = new(KnockedOutByAttackTypes);
+        c.EnergyDiscard = new(EnergyDiscard); c.QueuedEnergy = new(QueuedEnergy); c.Denials = new(Denials); c.SpotReactions = new(SpotReactions); c.KnockedOutByAttackTypes = new(KnockedOutByAttackTypes);
         c.AttackUseTurns = AttackUseTurns.ToDictionary(kv => kv.Key, kv => new List<int>(kv.Value));
         c.TeamOutgoingDamageModifiers = new(TeamOutgoingDamageModifiers); c.TeamAttackCostModifiers = new(TeamAttackCostModifiers); c.TeamIncomingDamageModifiers = new(TeamIncomingDamageModifiers); c.TeamExtraPicks = new(TeamExtraPicks);
         return c;

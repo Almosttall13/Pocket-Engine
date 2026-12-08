@@ -47,6 +47,27 @@ public sealed class ReactionTag
 }
 
 /// <summary>
+/// A Reaction left on a SPOT rather than on a Pokemon (`anchor: "spot"`): it belongs to the player whose spot it is and acts, when its event comes, on whichever Pokemon is in the spot then -
+/// none, if the spot is empty. It runs as the player who left it (`SourcePlayerId`), so it does not end when the Pokemon that left it, or the Pokemon that was in the spot, leaves play.
+/// </summary>
+public sealed class SpotReactionTag
+{
+    public required PocketEngine.Model.EffectData Effect { get; init; }
+    public required ModifierTag Lifetime { get; init; }
+    /// <summary>"active" or "bench".</summary>
+    public required string Position { get; init; }
+    /// <summary>For "bench": the position on the Bench, counted from 0 (the order of <see cref="PlayerState.Bench"/>).</summary>
+    public int BenchIndex { get; init; }
+    /// <summary>The player who left it: the effects in `then` run as this player.</summary>
+    public required string SourcePlayerId { get; init; }
+    /// <summary>The Pokemon whose attack (or the card whose effect) left it; it may have left play since. Effects in `then` should not rely on it.</summary>
+    public string? SourceInstanceId { get; init; }
+
+    /// <summary>A short description of the spot ("active", "bench 2"), for views and events (the Bench counted from 1).</summary>
+    public string SpotName => Position == "active" ? "active" : $"bench {BenchIndex + 1}";
+}
+
+/// <summary>
 /// A standing prohibition left behind by a Denial effect: "this Pokemon / this player cannot do `Kind`" for as long as `Lifetime`
 /// says. It is data about WHAT is forbidden; which actions can be forbidden at all, and where each is enforced, is the business of
 /// Effects/Denials.cs. Attached to a CardInstance (Pokemon-bound kinds: attack, retreat, abilities) or a PlayerState (player-bound

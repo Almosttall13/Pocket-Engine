@@ -88,6 +88,8 @@ public sealed record GameView(
                     .Concat(Modifiers("Team damage taken", p.TeamIncomingDamageModifiers, state.TurnNumber))
                     .Concat(Modifiers("Team attack cost", p.TeamAttackCostModifiers, state.TurnNumber))
                     .Concat(Denials(p.Denials, state.TurnNumber))
+                    .Concat(p.SpotReactions.Where(r => !r.Lifetime.IsExpired(state.TurnNumber))
+                        .Select(r => new StandingEffectView("Spot reaction", null, EffectTurn(r.Lifetime), Detail: r.SpotName)))
                     .Concat(p.NextCoinHeadsTurn is int turn && turn >= state.TurnNumber
                         ? new[] { new StandingEffectView("Next flip starts with heads", null, turn) } : Array.Empty<StandingEffectView>())
                     .Concat(p.NextEnergyOverride is { } next

@@ -150,6 +150,8 @@ public sealed class EventNarrator
             StatusApplied e => $"  -> {Mon(e.PlayerId, e.InstanceId)} is now {e.Status}.",
             StatusCleared e => $"  -> {Mon(e.PlayerId, e.InstanceId)} recovers from {e.Status}.",
             ReactionTriggered e => $"  -> {Mon(e.PlayerId, e.InstanceId)}'s reaction triggers ({e.Event}).",
+            SpotMarked e => $"  -> {e.SourcePlayerId} marks {e.PlayerId}'s {e.Spot} spot (now {Mon(e.PlayerId, e.InstanceId)}){(e.Turn is { } t ? $" for turn {t}" : "")}.",
+            SpotReactionTriggered e => e.InstanceId == null ? $"  -> {e.PlayerId}'s marked {e.Spot} spot is empty: nothing happens." : $"  -> the reaction on {e.PlayerId}'s {e.Spot} spot triggers on {Mon(e.PlayerId, e.InstanceId)} ({e.Event}).",
 
             // The interactive host asks the question itself; the demo logs that a choice was needed.
             ChoicePending e => _viewerId == null ? $"{e.PlayerId} must make a choice: {e.Prompt}" : null,

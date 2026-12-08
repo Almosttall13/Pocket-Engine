@@ -292,7 +292,7 @@ internal static class BuiltInPrimitives
         };
         yield return new EffectPrimitive
         {
-            Type = "Reaction", PauseDoc = new(5, "which Pokémon (a `choose...` target)"), Reads = new[] { "binding", "duration", "on", "target", "then" }, Produces = ResultKinds.Targets, IsReaction = true,
+            Type = "Reaction", PauseDoc = new(5, "which Pokémon (a `choose...` target)"), Reads = new[] { "anchor", "binding", "duration", "on", "target", "then" }, Produces = ResultKinds.Targets, IsReaction = true,
             Execute = StandingEffects.Reaction,
             MayPause = true,
             OwnsCondition = true,
@@ -591,6 +591,19 @@ internal static class BuiltInPrimitives
         if (!Durations.IsKnown(e.Duration)) errors.Add($"{path}: unknown duration '{e.Duration?.Camel()}'");
         if (e.Duration == Duration.Instant) errors.Add($"{path}: 'instant' has no meaning for a Reaction; omit `duration` for a standing one or use 'opponentNextTurn', 'yourNextTurn', 'thisTurn' or 'permanent'");
         if (e.Binding is { } _b && !Enum.IsDefined(_b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}'");
+        if (e.Anchor is { } anchor && !Enum.IsDefined(anchor)) errors.Add($"{path}: unknown anchor '{anchor.Camel()}' (expected 'pokemon' or 'spot')");
+        if (e.Anchor == ReactionAnchor.Spot)
+        {
+            // A spot reaction is left by an effect for a while (an attack, a Trainer); it hears the events announced to the whole board, and it belongs to one spot.
+            if (e.Duration is null or Duration.Permanent or Duration.UntilLeavesActive)
+                errors.Add($"{path}: a Reaction with `anchor: \"spot\"` is left for a while by an attack or a Trainer: give it a `duration` of 'thisTurn', 'opponentNextTurn' or 'yourNextTurn'");
+            if (e.On is { } spotOn && !Reactions.SpotEvents.Contains(spotOn.Camel()))
+                errors.Add($"{path}: a Reaction with `anchor: \"spot\"` can only answer {string.Join(", ", Reactions.SpotEvents)} (events announced to the whole board), not '{spotOn.Camel()}'");
+            if (e.Binding is { } spotBinding && spotBinding != Binding.Instance)
+                errors.Add($"{path}: a Reaction with `anchor: \"spot\"` belongs to one spot; `binding` must be omitted");
+            if (EffectTargets.TryFor(e.Target, "self") is QueryTarget { Selection.Cardinality: AllCardinality })
+                errors.Add($"{path}: a Reaction with `anchor: \"spot\"` marks ONE spot: its `target` picks one Pokemon");
+        }
     }
 
     private static Action<EffectData, string, List<string>> ValidateDenial(Registries reg) => (e, path, errors) =>

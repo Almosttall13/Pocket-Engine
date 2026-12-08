@@ -46,6 +46,8 @@ public static class UnsupportedPatternsTests
         new("U23", "AttachEnergy distribution with source discardPile", """{ "type": "AttachEnergy", "target": "benchSelf", "energyType": "fire", "source": "discardPile", "distribution": "playerChoice", "pool": 2 }""", "does not take it out of the Energy Discard Pile"),
         new("U19", "MoveEnergy playerChoice with a numeric amount", """{ "type": "MoveEnergy", "source": "activeSelf", "destination": "benchSelf", "energyType": "fire", "amount": 1, "distribution": "playerChoice" }""", "does not read `amount`"),
         new("U19", "AttachEnergy playerChoice with a numeric amount", """{ "type": "AttachEnergy", "target": "benchSelf", "energyType": "fire", "source": "energyZone", "amount": 2, "distribution": "playerChoice", "pool": 2 }""", "does not read `amount`"),
+        new("U30", "a spot Reaction with no duration", $$"""{ "type": "Reaction", "anchor": "spot", "on": "endOfTurn", "target": {{Bench1}}, "then": [ { "type": "Damage", "amount": 10, "target": { "ref": "holder" } } ] }""", "give it a `duration`"),
+        new("U30", "a spot Reaction on an event that is not announced to the whole board", $$"""{ "type": "Reaction", "anchor": "spot", "on": "damaged", "duration": "opponentNextTurn", "target": {{Bench1}}, "then": [ { "type": "Damage", "amount": 10, "target": { "ref": "holder" } } ] }""", "can only answer"),
     };
 
     /// <summary>Register rows that are not refused at load, each with why there is no row above. (U14 is an open defect: it is on the page so it is not forgotten, and has no test until it is fixed.)</summary>
@@ -53,7 +55,7 @@ public static class UnsupportedPatternsTests
     {
         ["U06"] = "runtime backstop (NotSupportedException); audited in Milestone 3 (plan step 3.2): the known cases U03-U05 and U25 are refused above, and no other primitive found needs two dependent choices",
         ["U20"] = "a rule about timing, not a refusal; to be pinned by a play test (plan step 2.2)",
-        ["U21"] = "not modeled: nothing can be written",
+        ["U21"] = "narrowed: the card shapes are built (spot Reactions, played in SpotReactionTests; May's ref cardinality); what stays, a choice of an empty spot or a choice held by anything else, cannot be written",
         ["U29"] = "not modeled: a general optional step that is not the last effect of a list (the last-effect case is a Choose with an empty decline option, Rotom Dex); nothing can be written",
         ["U22"] = "runtime limit (energyAttachedBeyondCost ignores EnergyMultiplier)",
     };

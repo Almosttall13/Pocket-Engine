@@ -38,6 +38,14 @@ public enum Direction { Outgoing, Incoming }
 [JsonConverter(typeof(CamelCaseEnumConverter<Binding>))]
 public enum Binding { Instance, Team, Global, Opponent }
 
+/// <summary>
+/// Where a timed Reaction lives. Written "pokemon" (the default: on the Pokemon its `target` names, which it follows wherever it goes and loses with it) | "spot" (on the SPOT that Pokemon is in -
+/// the Active Spot or one Bench position - when the Reaction is left: at its event it acts on whatever Pokemon is in that spot then, and it outlives the Pokemon that left it). "Choose a spot ...
+/// At the end of your opponent's next turn, do 70 damage to the Pokemon in the spot you chose" (Meowscarada ex, Armaldo). See docs/cards/schemas/reaction-schema.md, "Spot Reactions".
+/// </summary>
+[JsonConverter(typeof(CamelCaseEnumConverter<ReactionAnchor>))]
+public enum ReactionAnchor { Pokemon, Spot }
+
 /// <summary>How long an effect lasts. Written "instant" | "thisTurn" | "opponentNextTurn" | "yourNextTurn" | "permanent" | "untilLeavesActive".</summary>
 [JsonConverter(typeof(CamelCaseEnumConverter<Duration>))]
 public enum Duration { Instant, ThisTurn, OpponentNextTurn, YourNextTurn, Permanent, UntilLeavesActive }

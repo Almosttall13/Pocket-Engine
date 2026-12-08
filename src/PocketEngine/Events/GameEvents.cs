@@ -199,6 +199,10 @@ public sealed record ActionDenied(string Kind, string PlayerId, string InstanceI
 public sealed record DenialApplied(string Kind, string PlayerId, [property: OmitWhenNull] string? InstanceId = null) : GameEventData;
 public sealed record EffectPrevented(string PlayerId, string InstanceId, string? SourceInstanceId) : GameEventData;
 public sealed record ReactionTriggered(string PlayerId, string InstanceId, string Event, string? SourceInstanceId) : GameEventData;
+/// <summary>A Reaction was left on a spot of `PlayerId`'s (`anchor: "spot"`): `Spot` is "active" or "bench N" (from 1), `InstanceId` the Pokemon in it now, `Turn` the turn it answers on (null: every turn). Public: both players see the spot chosen.</summary>
+public sealed record SpotMarked(string PlayerId, string Spot, string InstanceId, string? Event, int? Turn, string SourcePlayerId) : GameEventData;
+/// <summary>A Reaction left on a spot of `PlayerId`'s answered its event: `InstanceId` is the Pokemon in the spot now, or null when the spot was empty and nothing happened.</summary>
+public sealed record SpotReactionTriggered(string PlayerId, string Spot, string? InstanceId, string Event, string SourcePlayerId) : GameEventData;
 
 // ---- choices. `Audience`/`Redact` mark hidden information: see EventRedaction.
 public sealed record ChoicePending(string PlayerId, string ContextId, string Kind, object? Options, object? Candidates, string? Prompt, string? Visibility,

@@ -377,7 +377,7 @@ public static class NonInterferenceTests
 
         yield return ("Hidden information: a permitted reveal that also discloses the opponent's deck is caught (mutant: a public RevealHand adds the deck's top card)", () =>
         {
-            const int seed = 56; // reaches Silver's public reveal
+            const int seed = 0; // reaches a permitted public reveal (was 56 until the spot-Reaction cards joined the random-deck pool and changed its decks)
             var clean = Play(seed, 400, 1, randomDecks: seed % 2 == 0);
             Check.True(clean.Reveals > 0, "the seed reaches a permitted reveal, so the check below means something");
             Check.True(!clean.Findings.Any(f => f.What.StartsWith("permitted reveal")), "the real RevealHand shows exactly the hand");

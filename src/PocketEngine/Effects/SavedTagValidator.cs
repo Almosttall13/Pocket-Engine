@@ -23,6 +23,17 @@ public static class SavedTagValidator
             Modifiers(reg, player.TeamAttackCostModifiers, side + " team attack cost modifiers", errors);
             Modifiers(reg, player.TeamExtraPicks, side + " team extra picks", errors);
             foreach (var pick in player.TeamExtraPicks) if (pick.Amount < 1 || string.IsNullOrEmpty(pick.AttackId)) errors.Add($"{side} team extra picks: a tag needs an attack and a whole number of extra picks (1 or more)");
+            for (int i = 0; i < player.SpotReactions.Count; i++)
+            {
+                var tag = player.SpotReactions[i];
+                string at = $"{side} spot reactions[{i}]";
+                Modifiers(reg, new[] { tag.Lifetime }, at + " lifetime", errors);
+                if (tag.Position is not ("active" or "bench")) errors.Add($"{at}: unknown position '{tag.Position}' (expected 'active' or 'bench')");
+                if (tag.BenchIndex < 0 || (tag.Position == "active" && tag.BenchIndex != 0)) errors.Add($"{at}: the Bench position must be 0 or more (and 0 for the Active Spot)");
+                if (!state.Players.ContainsKey(tag.SourcePlayerId)) errors.Add($"{at}: unknown player '{tag.SourcePlayerId}' left it");
+                if (!(reg.Effects.TryGet(tag.Effect.Type, out var granting) && granting.IsReaction) || tag.Effect.Anchor != ReactionAnchor.Spot) { errors.Add($"{at}: the saved effect is not a Reaction with `anchor: \"spot\"`"); continue; }
+                errors.AddRange(EffectListValidator.Validate(reg, at, new[] { tag.Effect }, passive: false, inAttack: true));
+            }
             foreach (var card in player.Hand.Concat(player.Deck).Concat(player.Discard).Concat(player.AllBoardPokemon()))
             {
                 string at = $"save: {card.InstanceId}";
