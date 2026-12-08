@@ -4,7 +4,7 @@ The hosts now share an initial playable battlefield over the existing App contro
 
 Phase exits are defined in [the roadmap](../docs/client/roadmap/cross-platform-client-roadmap.md): A0–A4 are Done; A5 is Started. Real-engine gameplay, input edge cases, bounded artwork/text caches and functional lifecycle checks pass. Android process loss starts at an explicit Start screen. A5 measurements identify passing checks and open gates separately in [A5 evidence](a5-evidence.json).
 
-Run from clients/ so its SDK pin selects .NET 10.0.404. Avalonia packages are pinned to 12.2.1. The root SDK/feed remains unchanged for the portable engine solution. The three normal-width faces are bundled under PocketEngine.Client.Avalonia/Assets/Fonts with exact hashes and owner-confirmed permission.
+Run from clients/ so its SDK pin selects .NET 10.0.404. `PocketEngine.Clients.slnx` opens every client project in an IDE; building it whole needs the Android workload, so build the Desktop project alone without it. Avalonia packages are pinned to 12.2.1. The root SDK/feed remains unchanged for the portable engine solution. The three normal-width faces are bundled under PocketEngine.Client.Avalonia/Assets/Fonts with exact hashes and owner-confirmed permission.
 
 ```powershell
 dotnet restore PocketEngine.Client.Desktop/PocketEngine.Client.Desktop.csproj --configfile NuGet.Config
