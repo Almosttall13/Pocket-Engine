@@ -1,12 +1,30 @@
 #!/usr/bin/env bash
 # The CI gate. Builds, runs every test, and runs the randomized invariant sweep.
 # Any failing test, and ANY invariant violation in the sweep, makes this exit non-zero.
-#   POCKET_SMOKE_GAMES  games in the invariant sweep   (default here: 1000)
+#   POCKET_CI_TIER      full (default): everything below, the gate a merge to main must pass
+#                       fast: the same steps with a 120-game sweep (pull requests: .github/workflows/ci.yml)
+#                       docs: build and every test except the randomized sweeps (documentation-only changes)
+#   POCKET_SMOKE_GAMES  games in the invariant sweep   (default: 1000 for full, 120 for fast)
 #   POCKET_SMOKE_SEED   first seed of the sweep minus 1 (default 0; a nightly job passes a fresh value)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export POCKET_SMOKE_GAMES="${POCKET_SMOKE_GAMES:-1000}"
+tier="${POCKET_CI_TIER:-full}"
+case "$tier" in
+  full) default_games=1000 ;;
+  fast) default_games=120 ;;
+  docs) default_games=0 ;;
+  *) echo "CI: unknown POCKET_CI_TIER '$tier' (full, fast or docs)"; exit 2 ;;
+esac
+export POCKET_SMOKE_GAMES="${POCKET_SMOKE_GAMES:-$default_games}"
 export POCKET_SMOKE_SEED="${POCKET_SMOKE_SEED:-0}"
+if [ "$tier" = docs ]; then
+  # Tests read README.md and docs/ (generated tables, save format, architecture), so a docs change still runs them; only the sweeps are skipped.
+  dotnet build PocketEngine.sln -c Release --nologo
+  dotnet run --no-build -c Release --project src/PocketEngine.Tests -- --skip '[invariant-smoke]' --skip '[non-interference]' --skip '[determinizer]' | tee test-output.txt
+  grep -q '^# fail 0$' test-output.txt || { echo "CI: tests failed"; exit 1; }
+  echo "CI: ok (docs tier: build and tests, no randomized sweeps)"
+  exit 0
+fi
 node --test tools/localization/localize-cards.test.mjs
 dotnet build PocketEngine.sln -c Release --nologo   # warnings are errors: Directory.Build.props
 dotnet run --no-build -c Release --project src/PocketEngine.Tests | tee test-output.txt
@@ -23,4 +41,4 @@ dotnet run -c Release --project tools/DesugarCards -- data/cards "$desugared" >/
 diff -r "$desugared" data/cards-desugared >/dev/null || {
   echo "CI: data/cards-desugared is stale. Regenerate it:  dotnet run --project tools/DesugarCards -- data/cards data/cards-desugared"
   diff -rq "$desugared" data/cards-desugared || true; exit 1; }
-echo "CI: ok ($POCKET_SMOKE_GAMES sweep games from seed $POCKET_SMOKE_SEED)"
+echo "CI: ok ($tier tier, $POCKET_SMOKE_GAMES sweep games from seed $POCKET_SMOKE_SEED)"
