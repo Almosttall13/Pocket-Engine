@@ -152,10 +152,6 @@ public sealed class CardTile : Border
         return host;
     }
 
-    internal static string FrameColor(CardPresentation card) => (card.Face is { Types.Length: > 0 } face ? face.Types[0] : (EnergyType?)null) switch
-    {
-        EnergyType.Grass => "#DDEACD", EnergyType.Water => "#D7EAF3", EnergyType.Fire => "#F3DDCC",
-        EnergyType.Lightning => "#F4EDC4", EnergyType.Psychic => "#E9DAEB", EnergyType.Darkness => "#D8E1E1",
-        EnergyType.Fighting => "#EADBCB", EnergyType.Metal => "#DCE5E2", _ => "#EFEBDF",
-    };
+    internal static string FrameColor(CardPresentation card) =>
+        card.Face is { Types.Length: > 0 } face ? ClientContent.EnergyTypes[face.Types[0]].Frame : "#EFEBDF";
 }

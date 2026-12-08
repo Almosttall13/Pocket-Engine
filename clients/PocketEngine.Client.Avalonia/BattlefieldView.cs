@@ -177,12 +177,13 @@ public sealed partial class BattlefieldView : UserControl
             VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, MaxWidth = 700 };
         Grid.SetRow(HandScroll, 2); root.Children.Add(HandScroll);
         var status = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(8, 3), HorizontalAlignment = HorizontalAlignment.Center };
-        status.Children.Add(SceneText.Prose(SceneText.L(_spanish, "Hand", "Mano"), 11 * _textScale));
-        status.Children.Add(SceneText.Number(model.Player.HandCount.ToString(System.Globalization.CultureInfo.InvariantCulture), 12 * _textScale));
-        status.Children.Add(SceneText.Prose(SceneText.L(_spanish, "· Turn", "· Turno"), 11 * _textScale));
+        status.Children.Add(SceneText.Prose(SceneText.T(_spanish, "hand"), 11 * _textScale));
+        status.Children.Add(SceneText.Number(model.Player.HandCount.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            + (model.Table?.HandLimit is { } limit ? " / " + limit.ToString(System.Globalization.CultureInfo.InvariantCulture) : ""), 12 * _textScale));
+        status.Children.Add(SceneText.Prose(SceneText.T(_spanish, "status-turn"), 11 * _textScale));
         status.Children.Add(SceneText.Number(model.Turn.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), 12 * _textScale));
-        status.Children.Add(SceneText.Prose(_session?.Busy == true ? SceneText.L(_spanish, "· Waiting", "· Esperando") : _session?.IsTargeting == true
-            ? SceneText.L(_spanish, "· Choose a target", "· Elige un objetivo") : SceneText.L(_spanish, "· Inspect cards", "· Inspecciona cartas"), 11 * _textScale));
+        status.Children.Add(SceneText.Prose(_session?.Busy == true ? SceneText.T(_spanish, "status-waiting") : _session?.IsTargeting == true
+            ? SceneText.T(_spanish, "status-choose-target") : SceneText.T(_spanish, "status-inspect-cards"), 11 * _textScale));
         Grid.SetRow(status, 3); root.Children.Add(status);
         _overlay = new Grid { Background = Brush.Parse("#80202B27"), IsVisible = false };
         _overlay.PointerReleased += (_, e) =>
@@ -222,24 +223,24 @@ public sealed partial class BattlefieldView : UserControl
     private StackPanel PanelContent(bool history)
     {
         var panel = new StackPanel { Spacing = 12, Margin = new Thickness(12) };
-        panel.Children.Add(SceneText.Name(history ? SceneText.L(_spanish, "Recent events", "Eventos recientes") : SceneText.L(_spanish, "Match status", "Estado"), 16 * _textScale));
+        panel.Children.Add(SceneText.Name(history ? SceneText.T(_spanish, "recent-events") : SceneText.T(_spanish, "match-status"), 16 * _textScale));
         if (Presentation is not { } model) return panel;
         if (history)
         {
             foreach (var line in model.Events.History.TakeLast(8)) panel.Children.Add(SceneText.Prose(line, 13 * _textScale));
-            if (model.Events.History.IsEmpty) panel.Children.Add(SceneText.Prose(SceneText.L(_spanish, "Prepared position loaded.", "Posición preparada cargada."), 14 * _textScale));
+            if (model.Events.History.IsEmpty) panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "prepared-position-loaded"), 14 * _textScale));
         }
         else
         {
             panel.Children.Add(SceneText.Prose(_session is { Started: true } ? _session.Feedback
-                : SceneText.L(_spanish, "Prepared turn preview. Press Start to play, or inspect a card to read its complete rules.", "Vista del turno preparado. Pulsa Comenzar para jugar o inspecciona una carta para leer sus reglas completas."), 14 * _textScale));
+                : SceneText.T(_spanish, "prepared-preview-help"), 14 * _textScale));
             AddScenarios(panel);
             foreach (var board in new[] { model.Player, model.Opponent })
             {
                 panel.Children.Add(SceneText.Name(board.PlayerId, 14 * _textScale));
-                panel.Children.Add(SceneText.Prose(SceneText.L(_spanish, "Energy now: ", "Energía ahora: ") + SceneText.Energy(board.EnergyZone.Next, _spanish), 14 * _textScale));
-                panel.Children.Add(SceneText.Prose(SceneText.L(_spanish, "Next turn: ", "Próximo turno: ") + SceneText.Energy(board.EnergyZone.Preview, _spanish), 14 * _textScale));
-                if (!board.EnergyZone.Queue.IsEmpty) panel.Children.Add(SceneText.Prose(SceneText.L(_spanish, "Extra this turn: ", "Extra este turno: ") + string.Join(", ", board.EnergyZone.Queue.Select(e => SceneText.Energy(e, _spanish))), 14 * _textScale));
+                panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "energy-now") + SceneText.Energy(board.EnergyZone.Next, _spanish), 14 * _textScale));
+                panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "energy-next-turn") + SceneText.Energy(board.EnergyZone.Preview, _spanish), 14 * _textScale));
+                if (!board.EnergyZone.Queue.IsEmpty) panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "energy-extra-this-turn") + string.Join(", ", board.EnergyZone.Queue.Select(e => SceneText.Energy(e, _spanish))), 14 * _textScale));
                 foreach (string effect in board.StandingEffects) panel.Children.Add(SceneText.Prose(effect, 14 * _textScale));
             }
             panel.Children.Add(SceneText.Prose(model.Decision?.Prompt ?? "", 14 * _textScale));
@@ -262,7 +263,7 @@ public sealed partial class BattlefieldView : UserControl
         _returnFocus = _topLevel?.FocusManager?.GetFocusedElement() as Control;
         Inspection = null;
         var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(10), Background = Brush.Parse("#F8F6EF"), MaxWidth = 440 };
-        var close = new Button { Content = SceneText.Prose(SceneText.L(_spanish, "Close", "Cerrar"), 16), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Right };
+        var close = new Button { Content = SceneText.Prose(SceneText.T(_spanish, "close"), 16), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => CloseOverlay(); root.Children.Add(close);
         var scroll = new ScrollViewer { Content = PanelContent(history) }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
         _overlay.Children.Clear(); _overlay.Children.Add(root); _overlay.IsVisible = true; close.Focus();

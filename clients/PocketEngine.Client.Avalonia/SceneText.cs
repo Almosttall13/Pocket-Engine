@@ -21,11 +21,13 @@ internal static class SceneText
         Text = text, FontFamily = ClientFonts.Numbers, FontWeight = FontWeight.Black,
         FontSize = size, Foreground = Brush.Parse("#172A26"),
     };
-    public static string L(bool spanish, string en, string es) => spanish ? es : en;
-    public static string Energy(EnergyType? type, bool spanish) => type == null ? "—" : !spanish ? type.ToString()! : type switch
+    public static string Locale(bool spanish) => spanish ? "es" : ClientContent.DefaultLocale;
+    /// <summary>UI text from Assets/Strings, by key.</summary>
+    public static string T(bool spanish, string key) => ClientContent.Text(Locale(spanish), key);
+    public static string Energy(EnergyType? type, bool spanish)
     {
-        EnergyType.Grass => "Planta", EnergyType.Water => "Agua", EnergyType.Fire => "Fuego", EnergyType.Lightning => "Rayo",
-        EnergyType.Psychic => "Psíquica", EnergyType.Fighting => "Lucha", EnergyType.Darkness => "Oscura",
-        EnergyType.Metal => "Metálica", EnergyType.Dragon => "Dragón", _ => "Incolora",
-    };
+        if (type is not { } value) return "—";
+        var names = ClientContent.EnergyTypes[value].Names;
+        return names.GetValueOrDefault(Locale(spanish)) ?? names.GetValueOrDefault(ClientContent.DefaultLocale) ?? value.ToString();
+    }
 }

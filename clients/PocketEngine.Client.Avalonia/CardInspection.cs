@@ -22,9 +22,9 @@ public sealed class CardInspection : Border
         HorizontalAlignment = HorizontalAlignment.Center; VerticalAlignment = VerticalAlignment.Stretch;
         var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), RowSpacing = 8 };
         var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-        var title = SceneText.Name(passive ? SceneText.L(spanish, "Card preview", "Vista previa") : SceneText.L(spanish, "Card details", "Detalles"), 14 * scale); title.VerticalAlignment = VerticalAlignment.Center;
+        var title = SceneText.Name(passive ? SceneText.T(spanish, "card-preview") : SceneText.T(spanish, "card-details"), 14 * scale); title.VerticalAlignment = VerticalAlignment.Center;
         top.Children.Add(title);
-        var done = new Button { Content = SceneText.Prose(SceneText.L(spanish, "Close", "Cerrar"), 14 * scale), MinHeight = 48, MinWidth = 64 };
+        var done = new Button { Content = SceneText.Prose(SceneText.T(spanish, "close"), 14 * scale), MinHeight = 48, MinWidth = 64 };
         done.IsVisible = !passive;
         done.Click += (_, _) => close(); Grid.SetColumn(done, 1); top.Children.Add(done); root.Children.Add(top);
         if (!passive) AttachedToVisualTree += (_, _) => done.Focus();
@@ -36,17 +36,17 @@ public sealed class CardInspection : Border
         if ((card.MaxHp ?? face?.PrintedHp) is { } maximum)
         {
             var hp = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-            hp.Children.Add(SceneText.Prose(SceneText.L(spanish, "HP remaining", "PS restantes"), 14 * scale));
+            hp.Children.Add(SceneText.Prose(SceneText.T(spanish, "hp-remaining"), 14 * scale));
             hp.Children.Add(SceneText.Number($"{Math.Max(0, maximum - card.Damage)} / {maximum}", 20 * scale));
             body.Children.Add(hp);
-            body.Children.Add(SceneText.Prose(SceneText.L(spanish, "Printed HP", "PS impresos"), 12 * scale));
+            body.Children.Add(SceneText.Prose(SceneText.T(spanish, "printed-hp"), 12 * scale));
             body.Children.Add(SceneText.Number(face?.PrintedHp?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "—", 16 * scale));
         }
         body.Children.Add(new Border { Height = 185, Background = Brush.Parse("#F6F4EB"), CornerRadius = new CornerRadius(6), Child = new LeasedArtwork(cache, art, authorized, priority: ArtworkPriority.Full) });
         if (face == null) body.Children.Add(SceneText.Prose(card.Description, 15 * scale));
         else
         {
-            if (face.EvolvesFrom != null) body.Children.Add(SceneText.Prose(SceneText.L(spanish, "Evolves from ", "Evoluciona de ") + face.EvolvesFrom, 14 * scale));
+            if (face.EvolvesFrom != null) body.Children.Add(SceneText.Prose(SceneText.T(spanish, "evolves-from") + face.EvolvesFrom, 14 * scale));
             foreach (var row in face.Abilities.Concat(face.Attacks))
             {
                 var block = new StackPanel { Spacing = 5, Margin = new Thickness(0, 4) };
@@ -63,10 +63,10 @@ public sealed class CardInspection : Border
                 body.Children.Add(block);
             }
             if (!string.IsNullOrWhiteSpace(face.RulesText)) body.Children.Add(SceneText.Prose(face.RulesText, 15 * scale));
-            if (face.Weakness != null) body.Children.Add(SceneText.Prose(SceneText.L(spanish, "Weakness: ", "Debilidad: ") + face.Weakness, 14 * scale));
+            if (face.Weakness != null) body.Children.Add(SceneText.Prose(SceneText.T(spanish, "weakness") + face.Weakness, 14 * scale));
             if (face.RetreatCost.HasValue)
             {
-                body.Children.Add(SceneText.Prose(SceneText.L(spanish, "Retreat cost", "Coste de retirada"), 14 * scale));
+                body.Children.Add(SceneText.Prose(SceneText.T(spanish, "retreat-cost"), 14 * scale));
                 body.Children.Add(SceneText.Number(face.RetreatCost.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), 17 * scale));
             }
             foreach (var tool in face.Tools)
@@ -76,13 +76,13 @@ public sealed class CardInspection : Border
             }
             if (face.EvolutionStackCount > 0)
             {
-                body.Children.Add(SceneText.Prose(SceneText.L(spanish, "Evolution stack", "Cadena evolutiva"), 14 * scale));
+                body.Children.Add(SceneText.Prose(SceneText.T(spanish, "evolution-stack"), 14 * scale));
                 body.Children.Add(SceneText.Number(face.EvolutionStackCount.ToString(System.Globalization.CultureInfo.InvariantCulture), 17 * scale));
             }
         }
         if (!card.AttachedEnergy.IsEmpty)
         {
-            body.Children.Add(SceneText.Prose(SceneText.L(spanish, "Attached Energy", "Energía unida"), 14 * scale));
+            body.Children.Add(SceneText.Prose(SceneText.T(spanish, "attached-energy"), 14 * scale));
             var energies = new WrapPanel(); foreach (var energy in card.AttachedEnergy) energies.Children.Add(SemanticIcons.Energy(energy, 22 * scale)); body.Children.Add(energies);
         }
         if (!card.StatusConditions.IsEmpty)

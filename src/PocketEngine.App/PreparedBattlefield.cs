@@ -32,7 +32,7 @@ public static class PreparedBattlefield
         var update = await session.ReadResultAsync(viewer).ConfigureAwait(false);
         if (!update.Outcome.Succeeded || update.Value == null) throw new InvalidDataException("Prepared fixture could not be read.");
         // Restore once; locale changes project the same authorized snapshot and never replay or resample.
-        return cultures.Select(culture => new BattlefieldProjector(cards, rules.Board.BenchSize, culture, rules.Win.PointsToWin)
+        return cultures.Select(culture => new BattlefieldProjector(cards, rules, culture)
             .Project(update.Value) with { IsReadOnly = true }).ToImmutableArray();
     }
 }

@@ -77,5 +77,51 @@ for (long seed = 1; seed <= 64 && prepared.Count < 3; seed++)
     }
 }
 if (prepared.Count != 3) throw new InvalidOperationException("Could not prepare all three real-match tasks.");
+await PrepareTableContract();
 await File.WriteAllTextAsync(Path.Combine(directory, "manifest.json"), JsonSerializer.Serialize(prepared, new JsonSerializerOptions { WriteIndented = true }));
 Console.WriteLine("Prepared three pocket-v4 fixtures: replay, production restore, intended human decisions and both public Energy previews verified.");
+
+
+// The client's table contract: a ruleset the client does not ship (Bench 5, 4 points to win) and a match recorded under it, laid out
+// as a local content folder (rulesets/, matches/). The client smoke check points POCKET_ENGINE_CONTENT here and expects the table
+// to follow the ruleset with no code change.
+async Task PrepareTableContract()
+{
+    const string id = "contract-bench5-points4";
+    var contract = Path.Combine(directory, "table-contract");
+    Directory.CreateDirectory(Path.Combine(contract, "rulesets")); Directory.CreateDirectory(Path.Combine(contract, "matches"));
+    var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(root, "data/rulesets/pocket-v4.json")))!.AsObject();
+    node["rulesetId"] = id; node["displayName"] = "Table contract: Bench 5, 4 points";
+    node["description"] = "pocket-v4 with a five-slot Bench and a four-point target. Test data for the client's data-driven table; not a playable ruleset.";
+    node["board"]!["benchSize"] = 5; node["win"]!["pointsToWin"] = 4;
+    string rulesPath = Path.Combine(contract, "rulesets", id + ".json");
+    await File.WriteAllTextAsync(rulesPath, node.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
+    var contractRules = Ruleset.LoadFromFile(rulesPath);
+    for (long seed = 1; seed <= 32; seed++)
+    {
+        var engine = new RulesEngine(contractRules, cards, new EventBus(), new Rng(seed)) { RecordActions = true };
+        engine.StartGame("table-contract-" + seed,
+            [new("Player 1", decks[0].EnergyTypes, decks[0].Resolve(cards)), new("Player 2", decks[1].EnergyTypes, decks[1].Resolve(cards))], seed);
+        var driver = new GameDriver(engine, cards, GameDriver.AgentRng(seed));
+        driver.Setup();
+        for (int step = 0; step < 200; step++)
+        {
+            var view = engine.ViewFor("Player 1");
+            if (view.Status != GameStatus.InProgress) break;
+            if (view.PendingChoice == null && view.ActivePlayerId == "Player 1" && view.Players.Values.Any(p => p.Bench.Count > 0))
+            {
+                var file = new LocalMatchFile(LocalMatchFile.CurrentVersion, [SeatController.Human, SeatController.Heuristic], null, engine.ExportRecording().ToJson());
+                string path = Path.Combine(contract, "matches", "contract-bench5.pocketmatch");
+                await file.WriteAsync(path);
+                await using var restored = LocalGameSession.Restore(contractRules, cards, await LocalMatchFile.ReadAsync(path));
+                var progress = await restored.AdvanceResultAsync();
+                if (!progress.Outcome.Succeeded || progress.Value?.WaitingPlayerId != "Player 1")
+                    throw new InvalidOperationException("Table contract match did not restore at the human decision.");
+                Console.WriteLine($"Prepared the table contract: {id} (Bench 5, 4 points) and a match at seed {seed}, step {step}.");
+                return;
+            }
+            if (!driver.Step(step)) break;
+        }
+    }
+    throw new InvalidOperationException("Could not record the table contract match.");
+}

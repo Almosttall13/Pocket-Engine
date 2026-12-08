@@ -1,0 +1,69 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using Avalonia.Platform;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Avalonia;
+
+/// <summary>One Energy type's look: icon fill and letter, card frame tint, and its name per locale.</summary>
+public sealed record EnergyStyle(string Fill, string Letter, string Frame, ImmutableDictionary<string, string> Names);
+
+/// <summary>
+/// Client text and theme read from packaged data instead of code: Assets/Strings/strings.{locale}.json and
+/// Assets/Theme/energy-types.json. A missing string falls back to English, then to its key, so a new locale can be partial.
+/// </summary>
+public static class ClientContent
+{
+    public const string DefaultLocale = "en";
+    private static readonly Lazy<ImmutableDictionary<EnergyType, EnergyStyle>> Energy = new(() => ParseEnergyTypes(Read("Theme/energy-types.json")));
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, ImmutableDictionary<string, string>> Strings = new(StringComparer.Ordinal);
+
+    public static ImmutableDictionary<EnergyType, EnergyStyle> EnergyTypes => Energy.Value;
+
+    public static string Text(string locale, string key)
+    {
+        if (StringsFor(locale).TryGetValue(key, out var text)) return text;
+        return locale != DefaultLocale && StringsFor(DefaultLocale).TryGetValue(key, out text) ? text : key;
+    }
+    public static bool HasText(string locale, string key) => StringsFor(locale).ContainsKey(key) || StringsFor(DefaultLocale).ContainsKey(key);
+
+    public static ImmutableDictionary<string, string> StringsFor(string locale) => Strings.GetOrAdd(locale, static name =>
+    {
+        var uri = new Uri(SceneResources.ResourceRoot + "Strings/strings." + name + ".json");
+        return AssetLoader.Exists(uri) ? ParseStrings(Read("Strings/strings." + name + ".json")) : ImmutableDictionary<string, string>.Empty;
+    });
+
+    public static ImmutableDictionary<string, string> ParseStrings(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var strings = ImmutableDictionary.CreateBuilder<string, string>(StringComparer.Ordinal);
+        foreach (var entry in document.RootElement.EnumerateObject())
+            strings[entry.Name] = entry.Value.GetString() ?? throw new InvalidDataException("String '" + entry.Name + "' is not text.");
+        return strings.ToImmutable();
+    }
+
+    public static ImmutableDictionary<EnergyType, EnergyStyle> ParseEnergyTypes(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var styles = ImmutableDictionary.CreateBuilder<EnergyType, EnergyStyle>();
+        foreach (var entry in document.RootElement.EnumerateObject())
+        {
+            if (entry.Name.StartsWith('_')) continue;
+            if (!Enum.TryParse<EnergyType>(entry.Name, ignoreCase: true, out var type)) throw new InvalidDataException("Unknown Energy type '" + entry.Name + "'.");
+            var value = entry.Value;
+            string Need(string name) => value.GetProperty(name).GetString() ?? throw new InvalidDataException("Energy type '" + entry.Name + "' needs " + name + ".");
+            var names = value.GetProperty("names").EnumerateObject().ToImmutableDictionary(n => n.Name, n => n.Value.GetString() ?? "", StringComparer.Ordinal);
+            styles[type] = new(Need("fill"), Need("letter"), Need("frame"), names);
+        }
+        foreach (var type in Enum.GetValues<EnergyType>())
+            if (!styles.ContainsKey(type)) throw new InvalidDataException("Energy type '" + type + "' has no entry in energy-types.json.");
+        return styles.ToImmutable();
+    }
+
+    private static string Read(string relative)
+    {
+        using var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + relative));
+        using var reader = new StreamReader(input);
+        return reader.ReadToEnd();
+    }
+}

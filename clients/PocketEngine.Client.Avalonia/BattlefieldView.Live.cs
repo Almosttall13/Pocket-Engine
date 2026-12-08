@@ -23,13 +23,13 @@ public sealed partial class BattlefieldView
         if (_session?.Controller.Closing == true)
         {
             ++_generation; _model = null; Stage = null; Inspection = null; _admissions.Clear();
-            Content = SceneText.Prose(SceneText.L(_spanish, "Match ended", "Partida finalizada"), 20);
+            Content = SceneText.Prose(SceneText.T(_spanish, "match-ended"), 20);
             _watchdog?.Stop(); return;
         }
         if (_model != null && _session?.Project(_spanish) is { } latest && latest.Scope != _model.Scope)
         {
             CancelDrag(); ++_generation; _model = null; Inspection = null; Stage = null; _drawerMode = 0;
-            Content = SceneText.Prose(SceneText.L(_spanish, "Loading prepared match", "Cargando partida preparada"), 18);
+            Content = SceneText.Prose(SceneText.T(_spanish, "loading-prepared-match"), 18);
             SceneTextBlock.ClearCache();
         }
         if (_renderPending) return;
@@ -73,7 +73,7 @@ public sealed partial class BattlefieldView
             CancelDrag();
             _session?.Suspend(_surface);
             if (_session?.IsTargeting == true) RunFlow(_session.CancelTargetAsync);
-            Content = SceneText.Prose(SceneText.L(_spanish, "Paused", "En pausa"), 20);
+            Content = SceneText.Prose(SceneText.T(_spanish, "paused"), 20);
             SceneTextBlock.ClearCache();
             Artwork.CancelSpeculative();
         }
@@ -96,17 +96,18 @@ public sealed partial class BattlefieldView
     private Task EndTurnAsync(DisplayStamp stamp)
     {
         if (_session is not { } session) return Task.CompletedTask;
-        if (!session.Started) return session.StartAsync("01-card-energy");
+        if (!session.Started) return session.StartAsync(session.Scenario);
         var offered = _model?.Decision?.Actions.Where(a => a.Role == ActionRole.EndTurn).ToArray() ?? [];
         return offered.Length == 1 ? session.SubmitAsync(stamp, offered[0].Id) : Task.CompletedTask;
     }
     private void AddScenarios(StackPanel panel)
     {
         if (_session == null) return;
-        foreach (var (id, en, es) in new[] { ("01-card-energy", "Restart prepared turn", "Reiniciar turno preparado"),
-            ("02-attack", "Attack scenario", "Escenario de ataque"), ("03-choice", "Choice scenario", "Escenario de elección") })
+        // Every prepared match the content carries, under the ruleset its recording names. A match without a label string shows its name.
+        foreach (string id in _session.Scenarios)
         {
-            var button = new Button { Content = SceneText.Prose(SceneText.L(_spanish, en, es), 14 * _textScale), MinHeight = 48, IsEnabled = !_session.Busy, HorizontalAlignment = HorizontalAlignment.Stretch };
+            string key = "scenario." + id, label = ClientContent.HasText(SceneText.Locale(_spanish), key) ? SceneText.T(_spanish, key) : id;
+            var button = new Button { Content = SceneText.Prose(label, 14 * _textScale), MinHeight = 48, IsEnabled = !_session.Busy, HorizontalAlignment = HorizontalAlignment.Stretch };
             long generation = _generation;
             button.Click += (_, _) => { if (generation == _generation) { _drawerMode = 0; RunFlow(() => _session.StartAsync(id)); } };
             panel.Children.Add(button);
@@ -146,9 +147,9 @@ public sealed partial class BattlefieldView
         _previewLayer?.Children.Clear(); _previewCard = null;
         if (_parked != null) _parked.IsVisible = false;
         var panel = new StackPanel { Spacing = 8, Margin = new Thickness(16) };
-        panel.Children.Add(SceneText.Name(SceneText.L(_spanish, "Choose an action", "Elige una acción"), 18 * _textScale));
+        panel.Children.Add(SceneText.Name(SceneText.T(_spanish, "choose-an-action"), 18 * _textScale));
         foreach (var action in actions) panel.Children.Add(ActionButton(action, stamp, _generation));
-        var cancel = new Button { Name = "cancel_offer", Content = SceneText.Prose(SceneText.L(_spanish, "Cancel", "Cancelar"), 14 * _textScale), MinHeight = 48 };
+        var cancel = new Button { Name = "cancel_offer", Content = SceneText.Prose(SceneText.T(_spanish, "cancel"), 14 * _textScale), MinHeight = 48 };
         cancel.Click += (_, _) => { if (_session != null) RunFlow(_session.CancelTargetAsync); CloseOverlay(); }; panel.Children.Add(cancel);
         _overlay.Children.Clear(); _overlay.Children.Add(new Border { Background = Brush.Parse("#F8F6EF"), Margin = new Thickness(8), MaxWidth = 440, Child = new ScrollViewer { Content = panel } }); _overlay.IsVisible = true;
     }
@@ -188,7 +189,7 @@ public sealed partial class BattlefieldView
         if (_session?.Started != true || _model?.Decision is not { Choice: not null } decision || _overlay == null) return;
         if (_session.Peeking)
         {
-            var restore = new Button { Name = "restore_choice", Content = SceneText.Prose(SceneText.L(_spanish, "Show choice", "Mostrar elección"), 14 * _textScale), MinHeight = 48,
+            var restore = new Button { Name = "restore_choice", Content = SceneText.Prose(SceneText.T(_spanish, "show-choice"), 14 * _textScale), MinHeight = 48,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(8) };
             restore.Click += (_, _) => _session.Peek(false);
             _overlay.Background = null; _overlay.Children.Add(restore); _overlay.IsVisible = true;

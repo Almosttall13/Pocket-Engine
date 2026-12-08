@@ -11,7 +11,7 @@ public sealed partial class MatchController
         var recording = file.ReadRecording();
         var restored = await _lifetime.PrepareAsync(() => ConfigureSession(LocalGameSession.Restore(RulesFor(recording), cards, file)));
         string? viewer = file.Controllers.All(c => c == SeatController.Human) ? null : ReplayViewer(file, recording);
-        await ReplaceAsync(restored, recording.Seed, recording.Players![0].PlayerId, viewer, attempt);
+        await ReplaceAsync(restored, RulesFor(recording), recording.Seed, recording.Players![0].PlayerId, viewer, attempt);
     });
 
     /// <summary>Translate display content without changing engine state, decision identity or history scope.</summary>
@@ -19,7 +19,7 @@ public sealed partial class MatchController
     {
         ExecutionContext.VerifyAccess();
         if (Presentation is not { } current || Update is not { } update || current.IsStale || current.IsReadOnly) return Presentation;
-        var localized = new BattlefieldProjector(cards, ruleset.Board.BenchSize, culture, ruleset.Win.PointsToWin)
+        var localized = new BattlefieldProjector(cards, ActiveRuleset, culture)
             .Project(update, current.Events, current.Revision, current.ViewGeneration);
         return localized with { Decision = current.Decision };
     }

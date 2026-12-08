@@ -24,25 +24,31 @@ public sealed record PreparedScenes(BattlefieldPresentation English, Battlefield
 public static class SceneResources
 {
     public const string ResourceRoot = "avares://PocketEngine.Client.Avalonia/Assets/";
-    private static readonly Lazy<Task<PreparedScenes>> Prepared = new(() => Task.Run(LoadAsyncCore));
+    /// <summary>The prepared match shown before Start, and the one Start loads first.</summary>
+    public const string DefaultScenario = "01-card-energy";
+    private static readonly Lazy<Task<PreparedScenes>> Prepared = new(() => Task.Run(() => LoadAsyncCore(DefaultScenario)));
     public static Task<PreparedScenes> LoadAsync() => Prepared.Value;
+    /// <summary>A separate load that reads the content again (packaged and local), previewing <paramref name="scenario"/>. For verification.</summary>
+    public static Task<PreparedScenes> LoadFreshAsync(string scenario) => Task.Run(() => LoadAsyncCore(scenario));
 
-    private static async Task<PreparedScenes> LoadAsyncCore()
+    private static async Task<PreparedScenes> LoadAsyncCore(string scenario)
     {
         var clock = Stopwatch.StartNew();
         var phase = Stopwatch.StartNew();
         var stages = ImmutableDictionary.CreateBuilder<string, double>();
         void Record(string name, double milliseconds) { stages[name] = milliseconds; StartupTrace.Stage(name, milliseconds); }
-        var sets = AssetLoader.GetAssets(new Uri(ResourceRoot + "Data/Cards/"), null)
-            .Where(uri => uri.AbsolutePath.EndsWith(".json", StringComparison.Ordinal)).OrderBy(uri => uri.AbsoluteUri, StringComparer.Ordinal)
-            .Select(Read).ToArray();
+        var sets = Assets("Data/Cards/", ".json").Select(Read).ToArray();
         if (sets.Length == 0) throw new InvalidDataException("Packaged card catalog is missing.");
-        string rules = Read(new Uri(ResourceRoot + "Data/pocket-v4.json"));
+        // Every packaged ruleset and prepared match, plus any in a local content folder. Each match is played under the ruleset
+        // its recording names, so nothing here picks a ruleset.
+        string? content = ContentFolder.Resolve();
+        var rules = Assets("Data/Rulesets/", ".json").Select(Read).Concat(ContentFolder.Files(content, "rulesets", ".json").Select(File.ReadAllText)).ToArray();
         var matches = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (string name in new[] { "01-card-energy", "02-attack", "03-choice" }) matches[name] = Read(new Uri(ResourceRoot + "Data/Fixtures/" + name + ".pocketmatch"));
+        foreach (var uri in Assets("Data/Fixtures/", ".pocketmatch")) matches[Path.GetFileNameWithoutExtension(uri.AbsolutePath)] = Read(uri);
+        foreach (string path in ContentFolder.Files(content, "matches", ".pocketmatch")) matches[Path.GetFileNameWithoutExtension(path)] = File.ReadAllText(path);
         Record("resources.read", phase.Elapsed.TotalMilliseconds);
-        var catalog = PreparedMatchCatalog.Load(sets, rules, matches, Record);
-        var snapshots = await catalog.PreviewAsync("01-card-energy", [CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("es")], Record);
+        var catalog = PreparedMatchCatalog.Load(sets, rules, null, matches, Record);
+        var snapshots = await catalog.PreviewAsync(scenario, [CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("es")], Record);
         phase.Restart();
         string manifest = Read(new Uri(ResourceRoot + "Art/artwork.json"));
         string? folder = ArtworkFolder.Resolve();
@@ -65,5 +71,7 @@ public static class SceneResources
         return new(snapshots[0], snapshots[1], artwork.ToImmutable()) { ArtworkRoot = folder, ResourceAndProjectionMilliseconds = clock.ElapsedMilliseconds, Catalog = catalog, StartupStages = stages.ToImmutable() };
     }
 
+    private static IEnumerable<Uri> Assets(string folder, string extension) => AssetLoader.GetAssets(new Uri(ResourceRoot + folder), null)
+        .Where(uri => uri.AbsolutePath.EndsWith(extension, StringComparison.Ordinal)).OrderBy(uri => uri.AbsoluteUri, StringComparer.Ordinal);
     private static string Read(Uri uri) { using var input = AssetLoader.Open(uri); using var reader = new StreamReader(input); return reader.ReadToEnd(); }
 }

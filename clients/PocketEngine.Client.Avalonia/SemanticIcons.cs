@@ -11,14 +11,8 @@ public static class SemanticIcons
 {
     private static readonly string Revision = typeof(SemanticIcons).Assembly.ManifestModule.ModuleVersionId.ToString();
     /// <summary>Energy is drawn, not loaded: a coloured disc with the type's standard one-letter abbreviation.</summary>
-    public static IReadOnlyDictionary<EnergyType, (string Fill, string Letter)> EnergyGlyphs { get; } = new Dictionary<EnergyType, (string, string)>
-    {
-        [EnergyType.Grass] = ("#3E9A48", "G"), [EnergyType.Fire] = ("#D9472B", "R"),
-        [EnergyType.Water] = ("#2D7FC4", "W"), [EnergyType.Lightning] = ("#E3B81E", "L"),
-        [EnergyType.Psychic] = ("#8A4FA0", "P"), [EnergyType.Fighting] = ("#B5602A", "F"),
-        [EnergyType.Darkness] = ("#2F3B48", "D"), [EnergyType.Metal] = ("#8A949C", "M"),
-        [EnergyType.Dragon] = ("#A88B22", "N"), [EnergyType.Colorless] = ("#E4E1D8", "C"),
-    };
+    public static IReadOnlyDictionary<EnergyType, (string Fill, string Letter)> EnergyGlyphs =>
+        ClientContent.EnergyTypes.ToDictionary(p => p.Key, p => (p.Value.Fill, p.Value.Letter));
     public static IReadOnlyDictionary<StatusCondition, string> ConditionFiles { get; } = new Dictionary<StatusCondition, string>
     {
         [StatusCondition.Burned] = "burn", [StatusCondition.Confused] = "confusion", [StatusCondition.Paralyzed] = "paralysis",
@@ -26,7 +20,8 @@ public static class SemanticIcons
     };
     public static Control Energy(EnergyType type, double size)
     {
-        var (fill, letter) = EnergyGlyphs[type];
+        var style = ClientContent.EnergyTypes[type];
+        string fill = style.Fill, letter = style.Letter;
         var background = Color.Parse(fill);
         bool light = background.R * .299 + background.G * .587 + background.B * .114 > 150;
         var grid = new Grid { Width = size, Height = size };
