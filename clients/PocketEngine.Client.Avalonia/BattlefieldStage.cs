@@ -2,6 +2,8 @@ using System.Collections.Immutable;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.Automation;
+using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using PocketEngine.Presentation;
 
@@ -34,7 +36,7 @@ public sealed class BattlefieldStage : Panel
         IReadOnlyDictionary<string, ArtworkSource> art, Func<bool> authorized, Action<CardPresentation> inspect,
         Action? endTurn = null, Action? energyTarget = null, Action? emptyTarget = null, bool start = false, TableLayout? layout = null)
     {
-        Background = Brush.Parse("#E9E6DB");
+        Background = ClientTheme.Brush("table");
         _layout = layout ?? TableLayout.Default;
         var table = model.Table;
         // The ruleset's Bench size decides the geometry for both halves, even while an opening Bench is still hidden.
@@ -57,9 +59,9 @@ public sealed class BattlefieldStage : Panel
                 var empty = new Border
                 {
                     Background = Brushes.Transparent,
-                    BorderBrush = Brush.Parse("#A8B4AA"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5),
+                    BorderBrush = ClientTheme.Brush("slotLine"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7),
                     Child = new TextBlock { Text = bench ? SceneText.T(spanish, "bench") : SceneText.T(spanish, "active"),
-                        FontFamily = ClientFonts.Prose, FontSize = 10 * textScale, Foreground = Brush.Parse("#66736B"),
+                        FontFamily = ClientFonts.Prose, FontSize = 10 * textScale, Foreground = ClientTheme.Brush("muted"),
                         HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
                 };
                 if (bench && !opponent) empty.PointerReleased += (_, e) => { if (authorized()) { emptyTarget?.Invoke(); e.Handled = true; } };
@@ -76,42 +78,42 @@ public sealed class BattlefieldStage : Panel
                 if (board.Bench[i].Pokemon is { } benched) _targets[id] = (benched.InstanceId, false);
                 else if (!opponent) { _targets[id] = (null, true); _emptySlots[id] = (Border)slot; }
             }
-            AddZone(Pile(SceneText.T(spanish, "deck"), board.DeckCount, "#385B72", textScale), "deck", opponent, board.PlayerId + ":deck");
-            AddZone(Pile(SceneText.T(spanish, "discard-short"), board.Discard.Length, "#727F74", textScale), "discard", opponent, board.PlayerId + ":discard");
-            // The Energy Zone draws as a two-row grid or a one-line strip, as the layout's zone style says; only the chosen one is placed.
-            var energy = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 3 };
-            var now = SceneText.Prose(SceneText.T(spanish, "energy-now-short"), 10 * textScale);
-            energy.Children.Add(now);
-            var current = SceneText.Name(SceneText.Energy(board.EnergyZone.Next, spanish), 11 * textScale); Grid.SetColumn(current, 1); energy.Children.Add(current);
-            var strip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
-            strip.Children.Add(SceneText.Prose(SceneText.T(spanish, "energy-now-short"), 10 * textScale));
-            strip.Children.Add(SceneText.Name(SceneText.Energy(board.EnergyZone.Next, spanish), 10 * textScale));
-            if (energyPreview)
-            {
-                var next = SceneText.Prose(SceneText.T(spanish, "energy-next-short"), 10 * textScale); Grid.SetRow(next, 1); energy.Children.Add(next);
-                var preview = SceneText.Name(SceneText.Energy(board.EnergyZone.Preview, spanish), 11 * textScale); Grid.SetRow(preview, 1); Grid.SetColumn(preview, 1); energy.Children.Add(preview);
-                strip.Children.Add(SceneText.Prose(SceneText.T(spanish, "energy-next-short"), 10 * textScale));
-                strip.Children.Add(SceneText.Name(SceneText.Energy(board.EnergyZone.Preview, spanish), 10 * textScale));
-            }
+            AddZone(Pile(SceneText.T(spanish, "deck"), board.DeckCount, "deck", textScale), "deck", opponent, board.PlayerId + ":deck");
+            AddZone(Pile(SceneText.T(spanish, "discard-short"), board.Discard.Length, "discard", textScale), "discard", opponent, board.PlayerId + ":discard");
+            // The Energy Zone draws as a stacked pair or a one-line strip, as the layout's zone style says; only the chosen one is placed.
+            // Each Energy is a disc in its type's colour from energy-types.json: a large one for this turn, a small one for the next.
+            var energy = EnergyZone(board.EnergyZone.Next, energyPreview ? board.EnergyZone.Preview : null, energyPreview, false, spanish, textScale);
+            var strip = EnergyZone(board.EnergyZone.Next, energyPreview ? board.EnergyZone.Preview : null, energyPreview, true, spanish, textScale);
             Add(energy, form => Zone(form, "energy") is { Style: not "strip" } zone ? zone : null, opponent, board.PlayerId + ":energy");
             Add(strip, form => Zone(form, "energy") is { Style: "strip" } zone ? zone : null, opponent, board.PlayerId + ":energy");
-            var points = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-            points.Children.Add(SceneText.Prose(opponent ? SceneText.T(spanish, "opponent") : SceneText.T(spanish, "you"), 11 * textScale));
-            points.Children.Add(SceneText.Number(board.Points + (pointsToWin is { } target ? " / " + target : ""), 12 * textScale));
-            AddZone(points, "points", opponent, board.PlayerId + ":points");
+            var points = Points(opponent ? SceneText.T(spanish, "opponent") : SceneText.T(spanish, "you"), board.Points, pointsToWin, textScale);
             if (!board.StandingEffects.IsEmpty) points.Children.Add(CardTile.Marker("◆", board.StandingEffects.Length, textScale));
+            AddZone(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Child = points },
+                "points", opponent, board.PlayerId + ":points");
         }
         Board(model.Player, false); Board(model.Opponent, true);
-        var backs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, HorizontalAlignment = HorizontalAlignment.Center };
-        for (int i = 0; i < Math.Min(5, model.Opponent.HandCount); i++) backs.Children.Add(new Border { Width = 12, Height = 23, CornerRadius = new CornerRadius(3), Background = Brush.Parse("#385B72"), BorderBrush = Brush.Parse("#F0EEDC"), BorderThickness = new Thickness(1) });
-        backs.Children.Add(SceneText.Number(model.Opponent.HandCount.ToString(System.Globalization.CultureInfo.InvariantCulture), 12 * textScale));
-        AddZone(backs, "opponentHand", false, "opponent-hand-count");
-        var end = EndTurnButton = new Button { Content = SceneText.Prose(start ? SceneText.T(spanish, "start") : SceneText.T(spanish, "end-turn"), 12 * textScale), IsEnabled = endTurn != null, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, MinHeight = 48, Padding = new Thickness(2, 0) };
+        // The opponent's hand: fanned card backs (at most five drawn) and the exact count.
+        var backs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        for (int i = 0; i < Math.Min(5, model.Opponent.HandCount); i++)
+            backs.Children.Add(new Border { Width = 14, Height = 20, Margin = new Thickness(i == 0 ? 0 : -4, 0, 0, 0), CornerRadius = new CornerRadius(3), Background = ClientTheme.Brush("cardBack"),
+                BorderBrush = ClientTheme.Brush("cardBackEdge"), BorderThickness = new Thickness(1) });
+        var hand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center };
+        hand.Children.Add(backs);
+        var handCount = SceneText.Number(model.Opponent.HandCount.ToString(System.Globalization.CultureInfo.InvariantCulture), 12 * textScale);
+        handCount.VerticalAlignment = VerticalAlignment.Center; hand.Children.Add(handCount);
+        AddZone(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = hand }, "opponentHand", false, "opponent-hand-count");
+        var end = EndTurnButton = ClientTheme.Primary(new Button { Content = ButtonLabel(start ? SceneText.T(spanish, "start") : SceneText.T(spanish, "end-turn"), 12 * textScale),
+            IsEnabled = endTurn != null, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 40, Padding = new Thickness(4, 0) });
         end.Click += (_, _) => { if (authorized()) endTurn?.Invoke(); };
         AddZone(end, "endTurn", false, "end-turn");
         if (energyTarget != null)
         {
-            EnergyButton = new Button { Content = SceneText.Prose(SceneText.T(spanish, "energy"), 12 * textScale), MinHeight = 48, Padding = new Thickness(2, 0), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
+            // The Energy button carries this turn's Energy disc, so it says what it attaches.
+            var energyLabel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5 };
+            if (model.Player.EnergyZone.Next is { } attachable) energyLabel.Children.Add(SemanticIcons.Energy(attachable, 18 * textScale));
+            energyLabel.Children.Add(ButtonLabel(SceneText.T(spanish, "energy"), 12 * textScale));
+            EnergyButton = new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = energyLabel }, MinHeight = 40, Padding = new Thickness(4, 0),
+                HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
             EnergyButton.Click += (_, _) => { if (authorized()) energyTarget(); };
             AddZone(EnergyButton, "attachEnergy", false, "attach-energy");
         }
@@ -129,7 +131,7 @@ public sealed class BattlefieldStage : Panel
             if (target) EligibleEmptyTargetCount++;
             if (_emptyEligibility.TryGetValue(id, out bool previous) && previous == target) continue;
             _emptyEligibility[id] = target;
-            border.BorderBrush = Brush.Parse(target ? "#237BDD" : "#A8B4AA");
+            border.BorderBrush = ClientTheme.Brush(target ? "offer" : "slotLine");
             border.BorderThickness = new Thickness(target ? 3 : 1);
             if (border.Child is TextBlock label)
             {
@@ -146,13 +148,89 @@ public sealed class BattlefieldStage : Panel
         return exact.Length > 0 ? exact : candidates.Where(t => t.Bounds.Inflate(24).Intersect(new Rect(Bounds.Size)).Contains(point)).ToImmutableArray();
     }
 
-    private static Control Pile(string title, int count, string color, double scale) => new Border
+    /// <summary>A face-down pile: its name and count, scaled down to fit narrow zones and large text.</summary>
+    private static Control Pile(string title, int count, string role, double scale) => new Border
     {
-        Background = Brush.Parse(color), CornerRadius = new CornerRadius(5),
-        Child = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
-            Children = { new TextBlock { Text = title, Foreground = Brushes.White, FontFamily = ClientFonts.Prose, FontSize = 10 * scale },
-                new TextBlock { Text = count.ToString(System.Globalization.CultureInfo.InvariantCulture), Foreground = Brushes.White, FontFamily = ClientFonts.Numbers, FontWeight = FontWeight.Black, FontSize = 14 * scale } } },
+        Background = ClientTheme.Brush(role), CornerRadius = new CornerRadius(6), Padding = new Thickness(3),
+        BorderBrush = ClientTheme.Brush("cardBackEdge"), BorderThickness = new Thickness(1),
+        Child = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
+            Child = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
+                Children = { new TextBlock { Text = title, Foreground = ClientTheme.Brush("pileInk"), FontFamily = ClientFonts.Prose, FontSize = 10 * scale, HorizontalAlignment = HorizontalAlignment.Center },
+                    new TextBlock { Text = count.ToString(System.Globalization.CultureInfo.InvariantCulture), Foreground = ClientTheme.Brush("pileInk"), FontFamily = ClientFonts.Numbers,
+                        FontWeight = FontWeight.Black, FontSize = 16 * scale, HorizontalAlignment = HorizontalAlignment.Center } } } },
     };
+
+    private static TextBlock ButtonLabel(string text, double size)
+    {
+        var label = SceneText.Name(text, size);
+        label.TextAlignment = TextAlignment.Center; label.VerticalAlignment = VerticalAlignment.Center;
+        label.TextWrapping = TextWrapping.Wrap; label.TextTrimming = TextTrimming.None;
+        return label;
+    }
+
+    /// <summary>One Energy disc, or an empty grey one when there is no Energy (the first player's first turn).</summary>
+    private static Control EnergyDisc(EnergyType? type, double size, bool spanish)
+    {
+        if (type is { } value)
+        {
+            var disc = SemanticIcons.Energy(value, size);
+            ToolTip.SetTip(disc, SceneText.Energy(value, spanish));
+            return disc;
+        }
+        var none = new Ellipse { Width = size, Height = size, Fill = ClientTheme.Brush("energyEmpty"), Stroke = ClientTheme.Brush("slotLine"), StrokeThickness = 1 };
+        ToolTip.SetTip(none, SceneText.Energy(null, spanish));
+        return none;
+    }
+
+    /// <summary>
+    /// The Energy Zone: this turn's Energy large, next turn's small when the ruleset shows it. Each disc keeps its type's name as
+    /// accessible text, so the zone reads the same to a screen reader as the old text form did.
+    /// </summary>
+    private static Control EnergyZone(EnergyType? now, EnergyType? next, bool preview, bool strip, bool spanish, double scale)
+    {
+        StackPanel Labelled(string label, EnergyType? type, double size, Orientation orientation)
+        {
+            var column = new StackPanel { Orientation = orientation, Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
+            var text = SceneText.Prose(label, 9 * scale); text.Foreground = ClientTheme.Brush("muted");
+            text.HorizontalAlignment = HorizontalAlignment.Center; text.VerticalAlignment = VerticalAlignment.Center; text.TextWrapping = TextWrapping.NoWrap;
+            var disc = EnergyDisc(type, size, spanish); disc.HorizontalAlignment = HorizontalAlignment.Center; disc.VerticalAlignment = VerticalAlignment.Center;
+            AutomationProperties.SetName(disc, label + " " + SceneText.Energy(type, spanish));
+            if (orientation == Orientation.Vertical) { column.Children.Add(disc); column.Children.Add(text); }
+            else { column.Children.Add(text); column.Children.Add(disc); }
+            return column;
+        }
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = strip ? 8 : 6, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        var orientation = strip ? Orientation.Horizontal : Orientation.Vertical;
+        row.Children.Add(Labelled(SceneText.T(spanish, "energy-now-short"), now, (strip ? 18 : 28) * scale, orientation));
+        if (preview)
+        {
+            var later = Labelled(SceneText.T(spanish, "energy-next-short"), next, (strip ? 14 : 18) * scale, orientation);
+            if (!strip) later.VerticalAlignment = VerticalAlignment.Bottom;
+            row.Children.Add(later);
+        }
+        return new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = row };
+    }
+
+    /// <summary>
+    /// Points: one pip per point the ruleset asks for, filled as they are won, then the count as text ("1 / 3"). A ruleset without a
+    /// target, or with more than ten, shows the count alone.
+    /// </summary>
+    private static StackPanel Points(string who, int points, int? target, double scale)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
+        var name = SceneText.Prose(who, 11 * scale); name.VerticalAlignment = VerticalAlignment.Center; name.TextWrapping = TextWrapping.NoWrap; row.Children.Add(name);
+        if (target is > 0 and <= 10)
+        {
+            var pips = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
+            for (int i = 0; i < target; i++)
+                pips.Children.Add(new Ellipse { Width = 11 * scale, Height = 11 * scale, StrokeThickness = 1.5,
+                    Fill = ClientTheme.Brush(i < points ? "pointWon" : "pointOpen"), Stroke = ClientTheme.Brush("pointLine") });
+            row.Children.Add(pips);
+        }
+        var count = SceneText.Number(points + (target is { } goal ? " / " + goal : ""), 11 * scale);
+        count.VerticalAlignment = VerticalAlignment.Center; count.Foreground = ClientTheme.Brush("muted"); row.Children.Add(count);
+        return row;
+    }
 
     private TableForm FormFor(Size available) => _layout.FormFor(available.Width / available.Height);
     /// <summary>The stage size for the available space: the form's aspect range, clamped, filling as much as fits.</summary>

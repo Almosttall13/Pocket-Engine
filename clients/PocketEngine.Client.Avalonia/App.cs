@@ -58,6 +58,7 @@ public sealed class App : Application
         _ = PrepareCatalogReaderAsync();
         var clock = System.Diagnostics.Stopwatch.StartNew();
         Styles.Add(new FluentTheme());
+        Styles.Add(ClientTheme.ButtonStyles());
         StartupTrace.Stage("framework.theme", clock.Elapsed.TotalMilliseconds);
         // Overlap packaged content preparation with platform/window setup.
         // BattlefieldView observes the shared task and presents any load failure.
@@ -104,7 +105,7 @@ public sealed class App : Application
 
     public static Control CreateBootstrapView() => new Border
     {
-        Background = Brush.Parse("#E9E6DB"),
+        Background = ClientTheme.Brush("table"),
         Padding = new Thickness(24),
         Child = new StackPanel
         {

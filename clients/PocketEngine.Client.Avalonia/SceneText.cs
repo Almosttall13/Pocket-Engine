@@ -8,18 +8,18 @@ internal static class SceneText
 {
     public static TextBlock Prose(string text, double size = 12) => new SceneTextBlock
     {
-        Text = text, FontFamily = ClientFonts.Prose, FontSize = size, Foreground = Brush.Parse("#24332F"),
+        Text = text, FontFamily = ClientFonts.Prose, FontSize = size, Foreground = ClientTheme.Brush("prose"),
         TextWrapping = TextWrapping.Wrap,
     };
     public static TextBlock Name(string text, double size = 12) => new SceneTextBlock
     {
         Text = text, FontFamily = ClientFonts.Names, FontWeight = FontWeight.ExtraBold,
-        FontSize = size, Foreground = Brush.Parse("#172A26"), TextTrimming = TextTrimming.CharacterEllipsis,
+        FontSize = size, Foreground = ClientTheme.Brush("ink"), TextTrimming = TextTrimming.CharacterEllipsis,
     };
     public static TextBlock Number(string text, double size = 14) => new SceneTextBlock
     {
         Text = text, FontFamily = ClientFonts.Numbers, FontWeight = FontWeight.Black,
-        FontSize = size, Foreground = Brush.Parse("#172A26"),
+        FontSize = size, Foreground = ClientTheme.Brush("ink"),
     };
     public static string Locale(bool spanish) => spanish ? "es" : ClientContent.DefaultLocale;
     /// <summary>UI text from Assets/Strings, by key.</summary>

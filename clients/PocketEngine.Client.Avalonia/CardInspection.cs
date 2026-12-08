@@ -16,7 +16,7 @@ public sealed class CardInspection : Border
         Card = card;
         SceneTextBlock.SetTier(this, "full");
         Name = "card_inspection";
-        Background = Brush.Parse(CardTile.FrameColor(card)); BorderBrush = Brush.Parse("#57736B");
+        Background = Brush.Parse(CardTile.FrameColor(card)); BorderBrush = ClientTheme.Brush("cardLine");
         BorderThickness = new Thickness(1); CornerRadius = new CornerRadius(12); Padding = new Thickness(14);
         Margin = new Thickness(8); MaxWidth = 440;
         HorizontalAlignment = HorizontalAlignment.Center; VerticalAlignment = VerticalAlignment.Stretch;

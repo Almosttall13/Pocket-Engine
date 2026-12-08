@@ -46,8 +46,8 @@ public sealed partial class BattlefieldView : UserControl
         Artwork = artwork ?? new(); _ownsArtwork = artwork == null;
         _liveFactory = liveFactory;
         _scenes = scenes; _spanish = spanish; _textScale = textScale;
-        Background = Brush.Parse("#E9E6DB");
-        Content = new TextBlock { Text = "Pocket Engine", Foreground = Brush.Parse("#172A26"), FontFamily = ClientFonts.Names, FontWeight = FontWeight.ExtraBold, FontSize = 24,
+        Background = ClientTheme.Brush("table");
+        Content = new TextBlock { Text = "Pocket Engine", Foreground = ClientTheme.Brush("ink"), FontFamily = ClientFonts.Names, FontWeight = FontWeight.ExtraBold, FontSize = 24,
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         SizeChanged += (_, _) => UpdateDocking();
         LayoutUpdated += (_, _) => AcknowledgeLayout();
@@ -146,19 +146,19 @@ public sealed partial class BattlefieldView : UserControl
         var toolbar = new Grid { ColumnDefinitions = new ColumnDefinitions("48,*,48,48,48"), Margin = new Thickness(4, 0) };
         Button Tool(string text, int column, Action action)
         {
-            var button = new Button { Content = SceneText.Prose(text, 14), MinWidth = 48, MinHeight = 48, Padding = new Thickness(4), HorizontalContentAlignment = HorizontalAlignment.Center };
+            var button = ClientTheme.Tool(new Button { Content = SceneText.Name(text, 15), MinWidth = 48, MinHeight = 48, Padding = new Thickness(4) });
             button.Click += (_, _) => action(); Grid.SetColumn(button, column); toolbar.Children.Add(button); return button;
         }
         Tool("≡", 0, () => OpenDrawer(true));
-        var title = SceneText.Name("Pocket Engine", 16); title.VerticalAlignment = VerticalAlignment.Center; title.Margin = new Thickness(6, 0);
+        var title = SceneText.Name("Pocket Engine", 15); title.VerticalAlignment = VerticalAlignment.Center; title.Margin = new Thickness(6, 0);
         Grid.SetColumn(title, 1); toolbar.Children.Add(title);
         Tool(_spanish ? "ES" : "EN", 2, () => { _spanish = !_spanish; Build(); });
         Tool(_textScale > 1 ? "Aa+" : "Aa", 3, () => { _textScale = _textScale > 1 ? 1 : 1.5; Build(); });
         Tool("i", 4, () => OpenDrawer(false)); root.Children.Add(toolbar);
         var columns = _columns = new Grid { ColumnDefinitions = new ColumnDefinitions("0,*,0") };
         _docksPopulated = false;
-        _leftDock = new StackPanel(); columns.Children.Add(_leftDock);
-        _rightDock = new StackPanel(); Grid.SetColumn(_rightDock, 2); columns.Children.Add(_rightDock);
+        _leftDock = new StackPanel(); columns.Children.Add(_leftSurface = DockSurface(_leftDock, 0));
+        _rightDock = new StackPanel(); columns.Children.Add(_rightSurface = DockSurface(_rightDock, 2));
         var stamp = DisplayStamp.Of(model);
         Stage = new BattlefieldStage(model, _spanish, _textScale, Artwork, _scenes.Artwork, Authorized, CardTap,
             _session == null ? null : () => RunFlow(() => EndTurnAsync(stamp)),
@@ -169,14 +169,15 @@ public sealed partial class BattlefieldView : UserControl
         if (Stage.EnergyButton != null) _admissions.Add(() => Stage.EnergyButton.IsEnabled = _session?.CanAdmit(stamp) == true
             && model.Decision?.Actions.Any(a => a.Role == ActionRole.AttachEnergy) == true);
         Grid.SetColumn(Stage, 1); columns.Children.Add(Stage); Grid.SetRow(columns, 1); root.Children.Add(columns);
-        var hand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(8, 3) };
+        // Wide windows have the room for the larger hand that a touch on the hand opens on phones.
+        var hand = _handPanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(8, 4), HorizontalAlignment = HorizontalAlignment.Center };
         foreach (var card in model.Hand.Cards)
-            hand.Children.Add(new CardTile(card, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey), Authorized, CardTap)
-            { Width = _handExpanded ? 116 : 88, Height = (_handExpanded ? 128 : 96) + (_textScale > 1 ? 12 : 0) });
+            hand.Children.Add(new CardTile(card, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey), Authorized, CardTap));
+        SizeHand(Bounds.Width >= WideWidth);
         HandScroll = new ScrollViewer { Content = hand, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, MaxWidth = 700 };
+            VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, MaxWidth = 760 };
         Grid.SetRow(HandScroll, 2); root.Children.Add(HandScroll);
-        var status = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(8, 3), HorizontalAlignment = HorizontalAlignment.Center };
+        var status = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(8, 2, 8, 6), HorizontalAlignment = HorizontalAlignment.Center };
         status.Children.Add(SceneText.Prose(SceneText.T(_spanish, "hand"), 11 * _textScale));
         status.Children.Add(SceneText.Number(model.Player.HandCount.ToString(System.Globalization.CultureInfo.InvariantCulture)
             + (model.Table?.HandLimit is { } limit ? " / " + limit.ToString(System.Globalization.CultureInfo.InvariantCulture) : ""), 12 * _textScale));
@@ -185,7 +186,7 @@ public sealed partial class BattlefieldView : UserControl
         status.Children.Add(SceneText.Prose(_session?.Busy == true ? SceneText.T(_spanish, "status-waiting") : _session?.IsTargeting == true
             ? SceneText.T(_spanish, "status-choose-target") : SceneText.T(_spanish, "status-inspect-cards"), 11 * _textScale));
         Grid.SetRow(status, 3); root.Children.Add(status);
-        _overlay = new Grid { Background = Brush.Parse("#80202B27"), IsVisible = false };
+        _overlay = new Grid { Background = ClientTheme.Brush("scrim"), IsVisible = false };
         _overlay.PointerReleased += (_, e) =>
         {
             if (!ReferenceEquals(e.Source, _overlay)) return;
@@ -209,20 +210,42 @@ public sealed partial class BattlefieldView : UserControl
     private void UpdateDocking()
     {
         if (_columns == null || _leftDock == null || _rightDock == null) return;
-        bool wide = Bounds.Width >= 900;
+        bool wide = Bounds.Width >= WideWidth;
         if (wide && !_docksPopulated)
         {
             _docksPopulated = true;
             _leftDock.Children.Add(PanelContent(true));
             _rightDock.Children.Add(PanelContent(false));
         }
-        _columns.ColumnDefinitions[0].Width = new GridLength(wide ? 200 : 0);
-        _columns.ColumnDefinitions[2].Width = new GridLength(wide ? 200 : 0);
+        _columns.ColumnDefinitions[0].Width = new GridLength(wide ? DockWidth : 0);
+        _columns.ColumnDefinitions[2].Width = new GridLength(wide ? DockWidth : 0);
         _leftDock.IsVisible = _rightDock.IsVisible = wide;
+        if (_leftSurface != null && _rightSurface != null) _leftSurface.IsVisible = _rightSurface.IsVisible = wide;
+        SizeHand(wide);
+    }
+    private const double WideWidth = 900, DockWidth = 220;
+    private StackPanel? _handPanel;
+    /// <summary>Hand cards are larger when the hand is expanded by touch, or always on a wide window, which has the room.</summary>
+    private void SizeHand(bool wide)
+    {
+        if (_handPanel == null) return;
+        bool large = _handExpanded || wide;
+        foreach (var tile in _handPanel.Children.OfType<CardTile>())
+        { tile.Width = large ? 116 : 88; tile.Height = (large ? 128 : 96) + (_textScale > 1 ? 12 : 0); }
+    }
+    private Control? _leftSurface, _rightSurface;
+    /// <summary>A side panel's surface: a rounded card that scrolls when its content is taller than the window.</summary>
+    private static Control DockSurface(StackPanel content, int column)
+    {
+        var surface = new Border { Background = ClientTheme.Brush("surface"), BorderBrush = ClientTheme.Brush("surfaceLine"), BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(12), Margin = new Thickness(8, 4, 8, 8), IsVisible = false,
+            Child = new ScrollViewer { Content = content, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } };
+        Grid.SetColumn(surface, column);
+        return surface;
     }
     private StackPanel PanelContent(bool history)
     {
-        var panel = new StackPanel { Spacing = 12, Margin = new Thickness(12) };
+        var panel = new StackPanel { Spacing = 10, Margin = new Thickness(14) };
         panel.Children.Add(SceneText.Name(history ? SceneText.T(_spanish, "recent-events") : SceneText.T(_spanish, "match-status"), 16 * _textScale));
         if (Presentation is not { } model) return panel;
         if (history)
@@ -262,11 +285,13 @@ public sealed partial class BattlefieldView : UserControl
         _drawerMode = history ? 1 : 2;
         _returnFocus = _topLevel?.FocusManager?.GetFocusedElement() as Control;
         Inspection = null;
-        var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Margin = new Thickness(10), Background = Brush.Parse("#F8F6EF"), MaxWidth = 440 };
-        var close = new Button { Content = SceneText.Prose(SceneText.T(_spanish, "close"), 16), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Right };
+        var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
+        var close = new Button { Content = SceneText.Prose(SceneText.T(_spanish, "close"), 15), MinHeight = 44, HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => CloseOverlay(); root.Children.Add(close);
         var scroll = new ScrollViewer { Content = PanelContent(history) }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
-        _overlay.Children.Clear(); _overlay.Children.Add(root); _overlay.IsVisible = true; close.Focus();
+        _overlay.Children.Clear();
+        _overlay.Children.Add(new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Margin = new Thickness(10), Padding = new Thickness(6), MaxWidth = 440, Child = root });
+        _overlay.IsVisible = true; close.Focus();
     }
     public void Inspect(CardPresentation card)
     {

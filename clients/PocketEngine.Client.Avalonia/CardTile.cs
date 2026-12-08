@@ -28,7 +28,7 @@ public sealed class CardTile : Border
         Card = card;
         SceneTextBlock.SetTier(this, mini ? "mini" : "board");
         Name = "card_" + card.InstanceId.Replace('-', '_');
-        Background = Brush.Parse(FrameColor(card)); BorderBrush = Brush.Parse("#57736B");
+        Background = Brush.Parse(FrameColor(card)); BorderBrush = ClientTheme.Brush("cardLine");
         BorderThickness = new Thickness(1); CornerRadius = new CornerRadius(7); Padding = new Thickness(4);
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 3 };
@@ -120,7 +120,7 @@ public sealed class CardTile : Border
         var state = (offered, selected, target);
         if (_availability == state) return;
         _availability = state;
-        BorderBrush = Brush.Parse(offered || selected || target ? "#237BDD" : "#57736B");
+        BorderBrush = ClientTheme.Brush(offered || selected || target ? "offer" : "cardLine");
         BorderThickness = new Thickness(target || selected ? 3 : offered ? 2 : 1);
         _cue.Text = target ? "◎" : selected ? "●" : offered ? "•" : "";
     }
