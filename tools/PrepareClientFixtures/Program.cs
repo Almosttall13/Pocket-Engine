@@ -77,9 +77,58 @@ for (long seed = 1; seed <= 64 && prepared.Count < 3; seed++)
     }
 }
 if (prepared.Count != 3) throw new InvalidOperationException("Could not prepare all three real-match tasks.");
+await PrepareYesNo();
 await PrepareTableContract();
 await File.WriteAllTextAsync(Path.Combine(directory, "manifest.json"), JsonSerializer.Serialize(prepared, new JsonSerializerOptions { WriteIndented = true }));
-Console.WriteLine("Prepared three pocket-v4 fixtures: replay, production restore, intended human decisions and both public Energy previews verified.");
+Console.WriteLine("Prepared four pocket-v4 fixtures: replay, production restore, intended human decisions and both public Energy previews verified.");
+
+
+// A yes/no prompt (choice kind "confirm"): Player 1 plays the Mega Greninja ex deck, whose Frogadier offers its Sudden Duplication
+// ability when it evolves. The match is saved at that offer, so the client's Confirm treatment (G1) can be tried on a device.
+async Task PrepareYesNo()
+{
+    const string name = "04-yes-no";
+    for (long seed = 1; seed <= 64; seed++)
+    {
+        var engine = new RulesEngine(rules, cards, new EventBus(), new Rng(seed)) { RecordActions = true };
+        engine.StartGame("avalonia-yes-no-" + seed,
+            [new("Player 1", decks[1].EnergyTypes, decks[1].Resolve(cards)), new("Player 2", decks[0].EnergyTypes, decks[0].Resolve(cards))], seed);
+        var driver = new GameDriver(engine, cards, GameDriver.AgentRng(seed));
+        driver.Setup();
+        for (int step = 0; step < 300; step++)
+        {
+            var view = engine.ViewFor("Player 1");
+            if (view.Status != GameStatus.InProgress) break;
+            if (view.PendingChoice is { Kind: ChoiceKind.Confirm, PlayerId: "Player 1" } confirm)
+            {
+                var file = new LocalMatchFile(LocalMatchFile.CurrentVersion, [SeatController.Human, SeatController.Heuristic], null, engine.ExportRecording().ToJson());
+                string path = Path.Combine(directory, name + ".pocketmatch");
+                await file.WriteAsync(path);
+                var read = await LocalMatchFile.ReadAsync(path);
+                var replay = GameReplay.Begin(read.ReadRecording(), rules, cards).Finish();
+                if (replay.ViewFor("Player 1").Players.Values.Any(player => player.EnergyPreview == null))
+                    throw new InvalidOperationException("Both public previews must survive replay: " + name);
+                await using var restored = LocalGameSession.Restore(rules, cards, read);
+                var progress = await restored.AdvanceResultAsync();
+                var update = await restored.ReadResultAsync("Player 1");
+                if (!progress.Outcome.Succeeded || progress.Value?.WaitingPlayerId != "Player 1" || !update.Outcome.Succeeded
+                    || update.Value?.View.PendingChoice is not { Kind: ChoiceKind.Confirm } restoredChoice
+                    || restoredChoice.Options?.OrderBy(o => o, StringComparer.Ordinal).SequenceEqual([RulesEngine.ConfirmNo, RulesEngine.ConfirmYes]) != true)
+                    throw new InvalidOperationException("Yes/No fixture did not restore at the human's yes/no question.");
+                prepared[name] = new
+                {
+                    File = name + ".pocketmatch", SHA256 = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path))).ToLowerInvariant(),
+                    Seed = seed, Step = step, Turn = view.TurnNumber, Human = "Player 1",
+                    Choice = confirm.Kind.ToString(), Ruleset = rules.RulesetId,
+                    BothPublicPreviewsPresent = true, ReplayAndProductionRestoreVerified = true,
+                };
+                return;
+            }
+            if (!driver.Step(step)) break;
+        }
+    }
+    throw new InvalidOperationException("Could not record a yes/no question for Player 1.");
+}
 
 
 // The client's table contract: a ruleset the client does not ship (Bench 5, 4 points to win) and a match recorded under it, laid out
