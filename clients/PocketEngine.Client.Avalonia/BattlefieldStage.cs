@@ -60,24 +60,28 @@ public sealed class BattlefieldStage : Panel
         bool energyPreview = table?.EnergyPreview ?? true;
         void Board(PlayerBoardPresentation board, bool opponent)
         {
-            Control Slot(PokemonSlotPresentation slot, bool bench)
+            // The engine keeps the Bench without gaps: a Pokémon put onto it takes the first empty slot. Only that slot is a target, so a card
+            // lands where it was dropped (the Moto G showed a drop on the middle slot landing in the first).
+            int next = Array.FindIndex(board.Bench.ToArray(), s => s.Pokemon == null);
+            Control Slot(PokemonSlotPresentation slot, bool bench, bool target)
             {
                 if (slot.Pokemon is { } card)
                     return CardTile.BoardCard(card, textScale, cache, art.GetValueOrDefault(card.ArtworkKey), authorized, inspect, spanish);
                 var empty = new EmptyZone(bench ? SceneText.T(spanish, "bench") : SceneText.T(spanish, "active"), textScale);
-                if (bench && !opponent) empty.PointerReleased += (_, e) => { if (authorized()) { emptyTarget?.Invoke(); e.Handled = true; } };
+                if (target) empty.PointerReleased += (_, e) => { if (authorized()) { emptyTarget?.Invoke(); e.Handled = true; } };
                 return empty;
             }
-            AddZone(Slot(board.Active, false), "active", opponent, board.PlayerId + ":active");
+            AddZone(Slot(board.Active, false, false), "active", opponent, board.PlayerId + ":active");
             if (board.Active.Pokemon is { } active) _targets[board.PlayerId + ":active"] = (active.InstanceId, false);
             for (int i = 0; i < board.Bench.Length; i++)
             {
                 int index = i;
                 string id = board.PlayerId + ":bench:" + i;
-                var slot = Slot(board.Bench[i], true);
+                bool target = !opponent && i == next;
+                var slot = Slot(board.Bench[i], true, target);
                 Add(slot, form => form.BenchSlots(_benchCapacity)[index], opponent, id);
                 if (board.Bench[i].Pokemon is { } benched) _targets[id] = (benched.InstanceId, false);
-                else if (!opponent) { _targets[id] = (null, true); _emptySlots[id] = (EmptyZone)slot; }
+                else if (target) { _targets[id] = (null, true); _emptySlots[id] = (EmptyZone)slot; }
             }
             AddZone(Pile(SceneText.T(spanish, "deck"), board.DeckCount, "deck", textScale), "deck", opponent, board.PlayerId + ":deck");
             AddZone(Pile(SceneText.T(spanish, "discard-short"), board.Discard.Length, "discard", textScale), "discard", opponent, board.PlayerId + ":discard");
