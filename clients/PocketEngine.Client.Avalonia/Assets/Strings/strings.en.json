@@ -3,6 +3,7 @@
   "active": "Active",
   "attached-energy": "Attached Energy",
   "battle-log": "Battle Log",
+  "battle-log-earlier": "Earlier events are not shown.",
   "bench": "Bench",
   "cancel": "Cancel",
   "choice-count": "Choose {0}. Selected: {1} of {0}.",

@@ -58,7 +58,12 @@ public static class InteractionChecks
         BeginMouseDrag();
         var stageMiddle = view.Stage!.TranslatePoint(new Point(view.Stage!.Bounds.Width / 2, view.Stage.Bounds.Height / 2), host)!.Value;
         host.MouseMove(stageMiddle); host.MouseUp(stageMiddle, MouseButton.Left); Ready();
-        Require(session.IsTargeting && view.Stage!.EligibleEmptyTargetCount == 3, "Parked Basic did not expose the issued empty-slot targets.");
+        // The Bench has no gaps, so only the first empty slot (where the card will go) is a target.
+        Require(session.IsTargeting && view.Stage!.EligibleEmptyTargetCount == 1, "Parked Basic did not expose exactly the next Bench slot as its target.");
+        var nextSlot = view.Stage.TargetSnapshot.Single(t => t.EmptyBench);
+        var firstEmpty = view.Stage.LayoutSnapshot.Where(p => p.Id.StartsWith(view.Presentation!.Player.PlayerId + ":bench:", StringComparison.Ordinal))
+            .ElementAt(view.Presentation!.Player.Bench.ToList().FindIndex(b => b.Pokemon == null));
+        Require(nextSlot.Bounds == firstEmpty.Bounds, "The Bench target is not the first empty slot.");
         activePoint = CardPoint(view.Presentation!.Player.Active.Pokemon!.InstanceId);
         var focus = host.FocusManager?.GetFocusedElement();
         host.MouseMove(activePoint); Wait(350);
@@ -106,7 +111,8 @@ public static class InteractionChecks
         host.Height = 600; Pump();
         BeginMouseDrag();
         var active = view.Stage!.LayoutSnapshot.Single(p => p.Id == view.Presentation!.Player.PlayerId + ":active");
-        var nearBench = new Point(active.Bounds.Center.X, active.Bounds.Bottom - 1);
+        var benchTarget = view.Stage.TargetSnapshot.Single(t => t.EmptyBench).Bounds;
+        var nearBench = new Point(Math.Clamp(benchTarget.Center.X, active.Bounds.Left + 1, active.Bounds.Right - 1), active.Bounds.Bottom - 1);
         Require(view.Stage.HitTargets(nearBench, t => t.EmptyBench).Any(), "Expanded target was masked by an ineligible exact hit: Active " + active.Bounds
             + ", empty Bench " + string.Join(", ", view.Stage.TargetSnapshot.Where(t => t.EmptyBench).Select(t => t.Bounds)) + ".");
         var drop = view.Stage.TranslatePoint(nearBench, host)!.Value;
