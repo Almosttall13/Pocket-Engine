@@ -65,32 +65,60 @@ public static class TableContractChecks
         Require(english.Count > 0 && missing.Length == 0, "Locales disagree on string keys: " + string.Join(", ", missing));
         Require(ClientContent.Text("es", "no-such-key") == "no-such-key", "A missing string must fall back to its key.");
         Require(Enum.GetValues<EnergyType>().All(ClientContent.EnergyTypes.ContainsKey), "An Energy type has no theme entry.");
+        Require(ClientTheme.RequiredColors.All(ClientTheme.Palette.ContainsKey), "table-theme.json lacks a colour role.");
         foreach (var form in TableLayout.Default.Forms)
             foreach (string zone in TableLayout.RequiredZones) _ = form.Zone(zone, crowded: false);
     }
 
-    /// <summary>Any Bench size from 1 to 8 fits its half without overlapping itself, the Active spot or the counters.</summary>
+    /// <summary>
+    /// Any Bench size from 1 to 8 fits the table: on both halves (the opponent's is the player's turned about the centre), no two
+    /// zones overlap, Bench slots, piles, counters, the player's buttons, the opponent's hand and a Stadium on either side included,
+    /// and nothing leaves the stage.
+    /// </summary>
     private static void CheckBenchGeometry()
     {
+        string[] mirrored = ["active", "deck", "discard", "energy", "points"];
+        string[] single = ["endTurn", "attachEnergy", "opponentHand"];
         foreach (var form in TableLayout.Default.Forms)
             foreach (double aspect in new[] { form.MinAspect, form.MaxAspect })
                 for (int capacity = 1; capacity <= 8; capacity++)
                 {
                     bool crowded = form.IsCrowded(capacity);
-                    Rect Place(ZoneRect zone) => new((zone.X - zone.W / 2) * aspect, zone.Y - zone.H * aspect / 2, zone.W * aspect, zone.H * aspect);
-                    var slots = form.BenchSlots(capacity).Select(Place).ToArray();
-                    Require(slots.Length == capacity, "Bench slot count mismatch.");
-                    var fixedZones = new[] { "active", "deck", "discard", "energy", "points" }.Select(id => (id, Place(form.Zone(id, crowded)))).ToArray();
-                    for (int i = 0; i < slots.Length; i++)
+                    // Stage units: x across the width, y down the height; a zone's height is a fraction of the width.
+                    Rect Place(ZoneRect zone, bool opponent)
                     {
-                        Require(slots[i].X >= 0 && slots[i].Right <= aspect + 1e-9 && slots[i].Bottom <= 1 + 1e-9, $"Bench slot {i} of {capacity} leaves the stage in form {form.Name}.");
-                        for (int j = i + 1; j < slots.Length; j++)
-                            Require(!slots[i].Intersects(slots[j]), $"Bench slots {i}/{j} of {capacity} overlap in form {form.Name}.");
-                        foreach (var (id, rect) in fixedZones)
-                            Require(!slots[i].Intersects(rect), $"Bench slot {i} of {capacity} overlaps {id} in form {form.Name} at aspect {aspect}.");
+                        double x = opponent ? 1 - zone.X : zone.X, y = opponent ? 1 - zone.Y : zone.Y;
+                        return new(x - zone.W / 2, y - zone.H * aspect / 2, zone.W, zone.H * aspect);
+                    }
+                    var slots = form.BenchSlots(capacity);
+                    Require(slots.Length == capacity, "Bench slot count mismatch.");
+                    var placed = new List<(string Id, Rect Rect)>();
+                    foreach (bool opponent in new[] { false, true })
+                    {
+                        string side = opponent ? "opponent " : "";
+                        placed.AddRange(mirrored.Select(id => (side + id, Place(form.Zone(id, crowded), opponent))));
+                        placed.AddRange(slots.Select((slot, i) => (side + "bench " + i, Place(slot, opponent))));
+                    }
+                    placed.AddRange(single.Select(id => (id, Place(form.Zone(id, crowded), false))));
+                    var stage = new Rect(0, 0, 1, 1).Inflate(1e-9);
+                    foreach (var (id, rect) in placed)
+                        Require(stage.Contains(rect), $"{id} leaves the stage with Bench {capacity} in form {form.Name} at aspect {aspect}.");
+                    for (int i = 0; i < placed.Count; i++)
+                        for (int j = i + 1; j < placed.Count; j++)
+                            Require(!Overlap(placed[i].Rect, placed[j].Rect), $"{placed[i].Id} overlaps {placed[j].Id} with Bench {capacity} in form {form.Name} at aspect {aspect}.");
+                    // One Stadium is in play at a time, on its owner's side.
+                    foreach (bool opponent in new[] { false, true })
+                    {
+                        var stadium = Place(form.Zone("stadium", crowded), opponent);
+                        Require(stage.Contains(stadium), $"Stadium leaves the stage in form {form.Name}.");
+                        foreach (var (id, rect) in placed)
+                            Require(!Overlap(stadium, rect), $"{(opponent ? "Opponent's" : "Player's")} Stadium overlaps {id} with Bench {capacity} in form {form.Name} at aspect {aspect}.");
                     }
                 }
     }
+
+    /// <summary>Overlap by more than rounding: zones may touch.</summary>
+    private static bool Overlap(Rect a, Rect b) => a.Intersect(b) is { Width: > 1e-6, Height: > 1e-6 };
 
     private static void Render(PreparedScenes scenes, string id, int bench, int points)
     {
@@ -113,12 +141,16 @@ public static class TableContractChecks
         Require(view.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == expected), $"{id}: no \"{expected}\" points counter.");
         var cards = stage.LayoutSnapshot.Where(p => p.Id.Contains(":bench:", StringComparison.Ordinal) || p.Id.EndsWith(":active", StringComparison.Ordinal)).ToArray();
         var huds = stage.LayoutSnapshot.Where(p => p.Id.EndsWith(":energy", StringComparison.Ordinal) || p.Id.EndsWith(":deck", StringComparison.Ordinal)
-            || p.Id.EndsWith(":discard", StringComparison.Ordinal) || p.Id.EndsWith(":points", StringComparison.Ordinal)).ToArray();
+            || p.Id.EndsWith(":discard", StringComparison.Ordinal) || p.Id.EndsWith(":points", StringComparison.Ordinal)
+            || p.Id is "end-turn" or "attach-energy" or "opponent-hand-count" or "stadium").ToArray();
+        for (int i = 0; i < huds.Length; i++)
+            for (int j = i + 1; j < huds.Length; j++)
+                Require(!Overlap(huds[i].Bounds, huds[j].Bounds), $"{id}: HUD collision {huds[i].Id} / {huds[j].Id}.");
         for (int i = 0; i < cards.Length; i++)
         {
             for (int j = i + 1; j < cards.Length; j++)
                 Require(!cards[i].Bounds.Intersects(cards[j].Bounds), $"{id}: card collision {cards[i].Id} / {cards[j].Id}.");
-            foreach (var hud in huds) Require(!cards[i].Bounds.Intersects(hud.Bounds), $"{id}: card/HUD collision {cards[i].Id} / {hud.Id}.");
+            foreach (var hud in huds) Require(!Overlap(cards[i].Bounds, hud.Bounds), $"{id}: card/HUD collision {cards[i].Id} / {hud.Id}.");
         }
         if (TopLevel.GetTopLevel(view) is Window window)
             using (var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame."))

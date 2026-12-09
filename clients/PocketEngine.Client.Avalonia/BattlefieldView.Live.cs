@@ -151,7 +151,7 @@ public sealed partial class BattlefieldView
         foreach (var action in actions) panel.Children.Add(ActionButton(action, stamp, _generation));
         var cancel = new Button { Name = "cancel_offer", Content = SceneText.Prose(SceneText.T(_spanish, "cancel"), 14 * _textScale), MinHeight = 48 };
         cancel.Click += (_, _) => { if (_session != null) RunFlow(_session.CancelTargetAsync); CloseOverlay(); }; panel.Children.Add(cancel);
-        _overlay.Children.Clear(); _overlay.Children.Add(new Border { Background = Brush.Parse("#F8F6EF"), Margin = new Thickness(8), MaxWidth = 440, Child = new ScrollViewer { Content = panel } }); _overlay.IsVisible = true;
+        _overlay.Children.Clear(); _overlay.Children.Add(new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Margin = new Thickness(8), MaxWidth = 440, VerticalAlignment = VerticalAlignment.Center, Child = new ScrollViewer { Content = panel } }); _overlay.IsVisible = true;
     }
     private IEnumerable<Control> CardActions(CardPresentation card, long generation)
     {
@@ -163,7 +163,7 @@ public sealed partial class BattlefieldView
     }
     private Button ActionButton(ActionPresentation action, DisplayStamp stamp, long generation)
     {
-        var button = new Button { Name = "offered_action", Content = SceneText.Prose(action.Label, 14 * _textScale), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch };
+        var button = ClientTheme.Primary(new Button { Name = "offered_action", Content = SceneText.Prose(action.Label, 14 * _textScale), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch });
         _admissions.Add(() => button.IsEnabled = _session?.CanAdmit(stamp) == true);
         button.Click += (_, _) =>
         {
@@ -189,8 +189,8 @@ public sealed partial class BattlefieldView
         if (_session?.Started != true || _model?.Decision is not { Choice: not null } decision || _overlay == null) return;
         if (_session.Peeking)
         {
-            var restore = new Button { Name = "restore_choice", Content = SceneText.Prose(SceneText.T(_spanish, "show-choice"), 14 * _textScale), MinHeight = 48,
-                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(8) };
+            var restore = ClientTheme.Primary(new Button { Name = "restore_choice", Content = SceneText.Prose(SceneText.T(_spanish, "show-choice"), 14 * _textScale), MinHeight = 48,
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(8) });
             restore.Click += (_, _) => _session.Peek(false);
             _overlay.Background = null; _overlay.Children.Add(restore); _overlay.IsVisible = true;
         }
