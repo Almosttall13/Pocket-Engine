@@ -12,6 +12,8 @@
   "choice-prompt": "Choice prompt",
   "choose-an-action": "Choose an action",
   "close": "Close",
+  "coin-opponent-first": "Your opponent goes first",
+  "coin-you-first": "You go first",
   "concede": "Concede",
   "concede-confirm": "Concede this match? Your opponent wins, and the match cannot be resumed.",
   "concede-unavailable": "There is no match in progress to concede.",

@@ -33,8 +33,8 @@ public static class NewMatchChecks
         }
         finally { NewMatchPreferences.Folder = previous; try { Directory.Delete(folder, true); } catch (IOException) { } }
         File.WriteAllText("artifacts/new-match-evidence.json", JsonSerializer.Serialize(new { MenuOpensSheet = true, EveryDeckListed = true, RandomIsDefault = true,
-            MousePick = true, TouchPick = true, StartOpensPlacement = true, PicksRemembered = true, SpanishLargeText = true, Desktop = true }, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine("New match: the menu opens the deck sheet, every deck is listed for both players with Random first for the AI, mouse and touch picks, Start deals a live match at the opening placement, and the picks are remembered (EN 1x, ES 1.5x, desktop).");
+            MousePick = true, TouchPick = true, StartOpensPlacement = true, CoinBannerBothResults = true, PicksRemembered = true, SpanishLargeText = true, Desktop = true }, new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine("New match: the menu opens the deck sheet, every deck is listed for both players with Random first for the AI, mouse and touch picks, Start deals a live match at the opening placement with a first-player banner (both results seen), and the picks are remembered (EN 1x, ES 1.5x, desktop).");
     }
 
     private static void Check(PreparedScenes scenes, bool spanish, double scale, double width, double height, bool touch, string capture)
@@ -74,7 +74,26 @@ public static class NewMatchChecks
         Until(() => session.Started && !view.NewMatchShown && view.Presentation is { Decision.Opening: not null } && view.OpeningShown);
         var live = view.Presentation!;
         Require(live.Turn.Status == MatchStatusView.Setup && live.Hand.Cards.Length == 5 && live.Table?.RulesetId == ruleset, "Start did not deal a new match at the opening placement.");
+        Require(view.CoinBannerShown && view.CoinBannerText == ExpectedCoin(), "The first-player banner is missing or names the wrong player.");
         Save(host, capture + "-started");
+        // Dispatcher timers run only while the dispatcher waits in a frame, so wait in frames until the banner's time is up.
+        for (int i = 0; i < 40 && view.CoinBannerShown; i++) Wait(100);
+        Require(!view.CoinBannerShown, "The first-player banner did not go after its time.");
+        Require(view.OpeningShown && view.Presentation!.Decision?.Opening != null, "The banner going took the opening placement with it.");
+        if (!touch && width < 400)
+        {
+            // Both coin results, from the engine's turn order: new deals until each player has gone first once.
+            var seen = new HashSet<bool>();
+            for (int deal = 0; deal < 16 && seen.Count < 2; deal++)
+            {
+                Complete(session.StartNewMatchAsync("pikachu-ex", "honey-gather"));
+                Until(() => view.Presentation is { Turn.Status: MatchStatusView.Setup } p && p.SessionId != live.SessionId && view.CoinBannerShown);
+                live = view.Presentation!;
+                Require(view.CoinBannerText == ExpectedCoin() && live.Hand.Cards.Length == 5, "A new deal did not show its first player and a five-card hand.");
+                if (seen.Add(live.Turn.FirstPlayerId == live.ViewerId)) Save(host, capture + (live.Turn.FirstPlayerId == live.ViewerId ? "-coin-you" : "-coin-opponent"));
+            }
+            Require(seen.Count == 2, "Sixteen deals never showed both coin results.");
+        }
 
         var saved = NewMatchPreferences.Load();
         Require(saved is { PlayerDeck: "pikachu-ex", OpponentDeck: "honey-gather", OpponentRandom: false }, "The picks were not remembered: " + saved + ".");
@@ -103,6 +122,7 @@ public static class NewMatchChecks
             else { host.MouseDown(point, MouseButton.Left); host.MouseUp(point, MouseButton.Left); }
             Pump();
         }
+        string ExpectedCoin() => SceneText.T(spanish, view.Presentation!.Turn.FirstPlayerId == view.Presentation.ViewerId ? "coin-you-first" : "coin-opponent-first");
         T? Named<T>(string name) where T : Control => view.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name && c.IsEffectivelyVisible);
         T? Find<T>(string name) where T : Control => view.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name);
     }
@@ -112,6 +132,12 @@ public static class NewMatchChecks
         Pump();
         using var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for " + name + ".");
         frame.Save("artifacts/" + name + ".png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    }
+    private static void Wait(int ms)
+    {
+        var frame = new DispatcherFrame();
+        using var timer = new Timer(_ => Dispatcher.UIThread.Post(() => frame.Continue = false), null, ms, Timeout.Infinite);
+        Dispatcher.UIThread.PushFrame(frame); Pump();
     }
     private static void Complete(Task task) { Until(() => task.IsCompleted); task.GetAwaiter().GetResult(); }
     private static void Until(Func<bool> predicate)

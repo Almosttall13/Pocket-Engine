@@ -168,6 +168,7 @@ public sealed partial class EnglishTextResolver
         Add("card.unknown", "a Pokémon"); Add("card.tool.unknown", "Tool");
         Add("effect.detail", " · {detail}", ("detail", T)); Add("effect.turn", " · turn {turn}", ("turn", N)); Add("effect.conditional", " · conditional");
         Add("history.started", "Match started. {player} goes first.", ("player", T));
+        Add("history.mulligan", "{player} had no Basic Pokémon and drew a new opening hand.", ("player", T));
         Add("history.setup", "{player} placed an opening board.", ("player", T)); Add("history.revealed", "Opening boards revealed.");
         Add("history.turn", "Turn {turn} — {player}", ("turn", N), ("player", T)); Add("history.end", "{player} ended their turn.", ("player", T));
         Add("history.draw.result", "Draw ({reason}).", ("reason", typeof(ReasonArgument))); Add("history.win", "{player} wins ({reason}).", ("player", T), ("reason", typeof(ReasonArgument)));
