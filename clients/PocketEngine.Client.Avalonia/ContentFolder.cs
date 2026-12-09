@@ -10,11 +10,13 @@ public static class ContentFolder
     /// <summary>Environment variable that names the content folder explicitly.</summary>
     public const string EnvironmentVariable = "POCKET_ENGINE_CONTENT";
 
-    /// <summary>Folders searched, in order: the environment variable, "content" beside the app, then the user's local application data.</summary>
+    /// <summary>Folders searched, in order: the environment variable, "content" beside the app, the host's external folder (Android),
+    /// then the user's local application data.</summary>
     public static IEnumerable<string> Candidates()
     {
         if (Environment.GetEnvironmentVariable(EnvironmentVariable) is { Length: > 0 } explicitFolder) yield return explicitFolder;
         yield return Path.Combine(AppContext.BaseDirectory, "content");
+        if (HostFolders.External is { Length: > 0 } external) yield return Path.Combine(external, "content");
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         if (local.Length > 0) yield return Path.Combine(local, "PocketEngine", "content");
     }

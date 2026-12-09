@@ -143,8 +143,10 @@ public static class CardFaceChecks
         Require(face.Kind == expectedKind, id + "/" + face.TierName + " drew the " + face.Kind + " template.");
         foreach (var text in face.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text)))
         {
-            // Essential text never drops below its floor: 9 dp before the user's text scale anywhere on a face.
-            Require(text.FontSize >= 9 * scale - .01, $"{id}/{face.TierName}: '{text.Text}' is {text.FontSize:0.0} dp.");
+            // Essential text never drops below its floor: 9 dp before the user's text scale anywhere on a face. A one-line top row (name
+            // and HP) may step back to the unscaled floor so a crowded name keeps its letters.
+            bool topRow = new[] { "name", "hp" }.Any(n => face.SlotControl(n) is { } slot && (slot == text || slot.GetVisualDescendants().Contains(text)));
+            Require(text.FontSize >= 9 * (topRow ? 1 : scale) - .01, $"{id}/{face.TierName}: '{text.Text}' is {text.FontSize:0.0} dp.");
             var origin = text.TranslatePoint(default, face);
             Require(origin is { } p && p.X >= -1 && p.X + text.Bounds.Width <= face.Bounds.Width + 1,
                 $"{id}/{face.TierName}: '{text.Text}' leaves the card sideways.");
