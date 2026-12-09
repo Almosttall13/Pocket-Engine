@@ -22,9 +22,16 @@ public static class InteractionChecks
         var view = new BattlefieldView(scenes, liveFactory: _ => session);
         var host = new Window { Width = 360, Height = 640, Content = view }; host.Show(); Pump();
         Start();
-        // Compact startup leaves dock content unbuilt. Resizing must still make
-        // the real scenario controls usable, with current publication authority.
+        // Compact startup leaves dock content unbuilt. Resizing docks the panels; the developer scenarios live in Settings,
+        // reached from the menu button on the board, and must stay usable with current publication authority.
         host.Width = 1200; Pump();
+        Require(view.Stage!.MenuButton != null && !view.GetVisualDescendants().OfType<Button>().Any(b => b.Content is TextBlock t && t.Text == "Choice scenario"),
+            "Scenario buttons must not appear outside Settings.");
+        Tap(view.Stage.MenuButton!);
+        Button? settingsButton = null;
+        Until(() => (settingsButton = view.GetVisualDescendants().OfType<Button>()
+            .SingleOrDefault(b => b.Content is TextBlock text && text.Text == "Settings"))?.Bounds.Width > 0);
+        Tap(settingsButton!);
         Button? scenarioButton = null;
         Until(() => (scenarioButton = view.GetVisualDescendants().OfType<Button>()
             .SingleOrDefault(b => b.Content is TextBlock text && text.Text == "Choice scenario"))?.Bounds.Width > 0);
@@ -63,9 +70,12 @@ public static class InteractionChecks
         host.MouseDown(new Point(170, 20), MouseButton.Left); host.MouseUp(new Point(170, 20), MouseButton.Left); Ready();
         Require(!session.IsTargeting && Snapshot() == before, "Backdrop cancellation leaked through to gameplay.");
 
-        BeginMouseDrag(); host.MouseMove(new Point(5, 5)); host.MouseUp(new Point(5, 5), MouseButton.Left); Ready();
+        // With no app bar the stage reaches the top edge; the strip below it, beside the hand, is outside the stage.
+        var outside = new Point(5, host.Height - 4);
+        Require(!new Rect(view.Stage!.TranslatePoint(default, host)!.Value, view.Stage.Bounds.Size).Contains(outside), "The outside-stage probe landed on the stage.");
+        BeginMouseDrag(); host.MouseMove(outside); host.MouseUp(outside, MouseButton.Left); Ready();
         Require(!view.Dragging && !session.IsTargeting && Snapshot() == before, "Outside-stage release submitted or retained a drag.");
-        BeginMouseDrag(); host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); host.MouseUp(new Point(5, 5), MouseButton.Left); Ready();
+        BeginMouseDrag(); host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); host.MouseUp(outside, MouseButton.Left); Ready();
         Require(!view.Dragging && !session.IsTargeting && Snapshot() == before, "Escape did not cancel capture without a submission.");
 
         handPoint = HandPoint(basic.HandCardId!);

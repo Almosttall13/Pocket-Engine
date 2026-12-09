@@ -141,20 +141,10 @@ public sealed partial class BattlefieldView : UserControl
         long generation = ++_generation;
         bool Authorized() => _attached && _generation == generation;
         Inspection = null;
-        var root = _root = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto,Auto") };
+        // No app bar and no footer: the board runs from the top edge to the hand. The menu button on the board opens Settings and
+        // the Battle Log, and the side panels dock on wide windows or open from edge tabs.
+        var root = _root = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
         SceneTextBlock.SetLocale(root, _spanish ? "es" : "en");
-        var toolbar = new Grid { ColumnDefinitions = new ColumnDefinitions("48,*,48,48,48"), Margin = new Thickness(4, 0) };
-        Button Tool(string text, int column, Action action)
-        {
-            var button = ClientTheme.Tool(new Button { Content = SceneText.Name(text, 15), MinWidth = 48, MinHeight = 48, Padding = new Thickness(4) });
-            button.Click += (_, _) => action(); Grid.SetColumn(button, column); toolbar.Children.Add(button); return button;
-        }
-        Tool("≡", 0, () => OpenDrawer(true));
-        var title = SceneText.Name("Pocket Engine", 15); title.VerticalAlignment = VerticalAlignment.Center; title.Margin = new Thickness(6, 0);
-        Grid.SetColumn(title, 1); toolbar.Children.Add(title);
-        Tool(_spanish ? "ES" : "EN", 2, () => { _spanish = !_spanish; Build(); });
-        Tool(_textScale > 1 ? "Aa+" : "Aa", 3, () => { _textScale = _textScale > 1 ? 1 : 1.5; Build(); });
-        Tool("i", 4, () => OpenDrawer(false)); root.Children.Add(toolbar);
         var columns = _columns = new Grid { ColumnDefinitions = new ColumnDefinitions("0,*,0") };
         _docksPopulated = false;
         _leftDock = new StackPanel(); columns.Children.Add(_leftSurface = DockSurface(_leftDock, 0));
@@ -163,12 +153,16 @@ public sealed partial class BattlefieldView : UserControl
         Stage = new BattlefieldStage(model, _spanish, _textScale, Artwork, _scenes.Artwork, Authorized, CardTap,
             _session == null ? null : () => RunFlow(() => EndTurnAsync(stamp)),
             _session == null ? null : () => RunFlow(() => _session.SelectEnergyAsync(stamp)),
-            _session == null ? null : () => RunFlow(() => TargetAsync(stamp, null, true)), start: _session is { Started: false });
+            _session == null ? null : () => RunFlow(() => TargetAsync(stamp, null, true)), start: _session is { Started: false },
+            menu: () => OpenDrawer(DrawerMenu));
         _admissions.Add(() => Stage.EndTurnButton.IsEnabled = _session is { Started: false, Busy: false }
             || _session?.CanAdmit(stamp) == true && model.Decision?.Actions.Any(a => a.Role == ActionRole.EndTurn) == true);
         if (Stage.EnergyButton != null) _admissions.Add(() => Stage.EnergyButton.IsEnabled = _session?.CanAdmit(stamp) == true
             && model.Decision?.Actions.Any(a => a.Role == ActionRole.AttachEnergy) == true);
-        Grid.SetColumn(Stage, 1); columns.Children.Add(Stage); Grid.SetRow(columns, 1); root.Children.Add(columns);
+        Grid.SetColumn(Stage, 1); columns.Children.Add(Stage);
+        _leftTab = EdgeTab(true); _rightTab = EdgeTab(false);
+        columns.Children.Add(_leftTab); columns.Children.Add(_rightTab);
+        root.Children.Add(columns);
         // Wide windows have the room for the larger hand that a touch on the hand opens on phones.
         var hand = _handPanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(8, 4), HorizontalAlignment = HorizontalAlignment.Center };
         foreach (var card in model.Hand.Cards)
@@ -176,16 +170,7 @@ public sealed partial class BattlefieldView : UserControl
         SizeHand(Bounds.Width >= WideWidth);
         HandScroll = new ScrollViewer { Content = hand, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, MaxWidth = 760 };
-        Grid.SetRow(HandScroll, 2); root.Children.Add(HandScroll);
-        var status = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(8, 2, 8, 6), HorizontalAlignment = HorizontalAlignment.Center };
-        status.Children.Add(SceneText.Prose(SceneText.T(_spanish, "hand"), 11 * _textScale));
-        status.Children.Add(SceneText.Number(model.Player.HandCount.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            + (model.Table?.HandLimit is { } limit ? " / " + limit.ToString(System.Globalization.CultureInfo.InvariantCulture) : ""), 12 * _textScale));
-        status.Children.Add(SceneText.Prose(SceneText.T(_spanish, "status-turn"), 11 * _textScale));
-        status.Children.Add(SceneText.Number(model.Turn.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), 12 * _textScale));
-        status.Children.Add(SceneText.Prose(_session?.Busy == true ? SceneText.T(_spanish, "status-waiting") : _session?.IsTargeting == true
-            ? SceneText.T(_spanish, "status-choose-target") : SceneText.T(_spanish, "status-inspect-cards"), 11 * _textScale));
-        Grid.SetRow(status, 3); root.Children.Add(status);
+        Grid.SetRow(HandScroll, 1); root.Children.Add(HandScroll);
         _overlay = new Grid { Background = ClientTheme.Brush("scrim"), IsVisible = false };
         _overlay.PointerReleased += (_, e) =>
         {
@@ -194,12 +179,12 @@ public sealed partial class BattlefieldView : UserControl
             else if (_session?.IsTargeting == true) CancelLocal();
             e.Handled = true;
         };
-        Grid.SetRowSpan(_overlay, 4); root.Children.Add(_overlay);
+        Grid.SetRowSpan(_overlay, 2); root.Children.Add(_overlay);
         Content = root; UpdateDocking();
         BuildGestureLayers(root);
         root.Children.Remove(_overlay); root.Children.Add(_overlay);
         if (priorInspection != null) Inspect(priorInspection);
-        else if (_drawerMode > 0) OpenDrawer(_drawerMode == 1);
+        else if (_drawerMode > 0) OpenDrawer(_drawerMode);
         else if (!_choosingOffers.IsEmpty && _offerStamp == stamp) ShowOfferChooser(_choosingOffers, stamp);
         else ShowChoice();
         if (!_loggedReady) { _loggedReady = true; Console.WriteLine($"PocketEngine.Scene installed; resources/projection: {_scenes.ResourceAndProjectionMilliseconds} ms"); }
@@ -221,6 +206,7 @@ public sealed partial class BattlefieldView : UserControl
         _columns.ColumnDefinitions[2].Width = new GridLength(wide ? DockWidth : 0);
         _leftDock.IsVisible = _rightDock.IsVisible = wide;
         if (_leftSurface != null && _rightSurface != null) _leftSurface.IsVisible = _rightSurface.IsVisible = wide;
+        if (_leftTab != null && _rightTab != null) _leftTab.IsVisible = _rightTab.IsVisible = !wide;
         SizeHand(wide);
     }
     private const double WideWidth = 900, DockWidth = 220;
@@ -257,7 +243,10 @@ public sealed partial class BattlefieldView : UserControl
         {
             panel.Children.Add(SceneText.Prose(_session is { Started: true } ? _session.Feedback
                 : SceneText.T(_spanish, "prepared-preview-help"), 14 * _textScale));
-            AddScenarios(panel);
+            // The turn number and what the table is waiting for, which the footer status line used to carry.
+            panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "turn") + " " + model.Turn.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), 14 * _textScale));
+            if (_session?.Busy == true) panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "status-waiting"), 14 * _textScale));
+            else if (_session?.IsTargeting == true) panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "status-choose-target"), 14 * _textScale));
             foreach (var board in new[] { model.Player, model.Opponent })
             {
                 panel.Children.Add(SceneText.Name(board.PlayerId, 14 * _textScale));
@@ -266,31 +255,87 @@ public sealed partial class BattlefieldView : UserControl
                 if (!board.EnergyZone.Queue.IsEmpty) panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "energy-extra-this-turn") + string.Join(", ", board.EnergyZone.Queue.Select(e => SceneText.Energy(e, _spanish))), 14 * _textScale));
                 foreach (string effect in board.StandingEffects) panel.Children.Add(SceneText.Prose(effect, 14 * _textScale));
             }
-            panel.Children.Add(SceneText.Prose(model.Decision?.Prompt ?? "", 14 * _textScale));
-            foreach (var card in model.Player.Bench.Select(s => s.Pokemon).Prepend(model.Player.Active.Pokemon)
-                .Concat(model.Opponent.Bench.Select(s => s.Pokemon).Prepend(model.Opponent.Active.Pokemon)).Where(c => c != null))
-            {
-                var captured = card!;
-                var button = new Button { Content = SceneText.Prose(captured.Face?.Name ?? captured.Name, 14 * _textScale), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch };
-                button.Click += (_, _) => Inspect(captured); panel.Children.Add(button);
-            }
+            if (!string.IsNullOrEmpty(model.Decision?.Prompt)) panel.Children.Add(SceneText.Prose(model.Decision.Prompt, 14 * _textScale));
         }
         return panel;
     }
-    private void OpenDrawer(bool history)
+    /// <summary>What the overlay holds: the Battle Log (left panel), match status (right panel), the menu sheet or Settings.</summary>
+    private const int DrawerHistory = 1, DrawerStatus = 2, DrawerMenu = 3, DrawerSettings = 4;
+    private Button? _leftTab, _rightTab;
+    /// <summary>A tab at mid-height on the window's edge that opens a side panel while it is not docked.</summary>
+    private Button EdgeTab(bool left)
+    {
+        var tab = new Button { Content = SceneText.Name(left ? "›" : "‹", 18), Width = 28, MinHeight = 56, Padding = new Thickness(0),
+            Background = ClientTheme.Brush("edgeTab"), BorderBrush = ClientTheme.Brush("surfaceLine"),
+            CornerRadius = left ? new CornerRadius(0, 10, 10, 0) : new CornerRadius(10, 0, 0, 10),
+            HorizontalAlignment = left ? HorizontalAlignment.Left : HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        global::Avalonia.Automation.AutomationProperties.SetName(tab, SceneText.T(_spanish, left ? "battle-log" : "match-status"));
+        tab.Click += (_, _) => OpenDrawer(left ? DrawerHistory : DrawerStatus);
+        Grid.SetColumn(tab, 1);
+        return tab;
+    }
+    /// <summary>The menu sheet: Settings and the Battle Log. Concede joins it once the engine has a concede contract.</summary>
+    private StackPanel MenuContent()
+    {
+        var panel = new StackPanel { Spacing = 12, Margin = new Thickness(14) };
+        Button Item(string key, int mode)
+        {
+            var button = new Button { Content = SceneText.Name(SceneText.T(_spanish, key), 15 * _textScale), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch };
+            button.Click += (_, _) => OpenDrawer(mode); panel.Children.Add(button); return button;
+        }
+        Item("settings", DrawerSettings); Item("battle-log", DrawerHistory);
+        return panel;
+    }
+    /// <summary>Settings: language and text size, then a Developer section with the prepared matches.</summary>
+    private StackPanel SettingsContent()
+    {
+        var panel = new StackPanel { Spacing = 10, Margin = new Thickness(14) };
+        panel.Children.Add(SceneText.Name(SceneText.T(_spanish, "settings"), 16 * _textScale));
+        void Choice(string heading, (string Label, bool Selected, Action Apply)[] options)
+        {
+            panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, heading), 13 * _textScale));
+            var row = new global::Avalonia.Controls.Primitives.UniformGrid { Rows = 1 };
+            foreach (var (label, selected, apply) in options)
+            {
+                var button = new Button { Content = SceneText.Prose(label, 14 * _textScale), MinHeight = 48, Margin = new Thickness(2),
+                    HorizontalAlignment = HorizontalAlignment.Stretch };
+                if (selected) ClientTheme.Primary(button);
+                button.Click += (_, _) => { if (!selected) apply(); };
+                row.Children.Add(button);
+            }
+            panel.Children.Add(row);
+        }
+        // Each language names itself, so it can be found from either one.
+        Choice("language", [("English", !_spanish, () => { _spanish = false; Build(); }), ("Español", _spanish, () => { _spanish = true; Build(); })]);
+        Choice("text-size", [(SceneText.T(_spanish, "text-standard"), _textScale <= 1, () => { _textScale = 1; Build(); }),
+            (SceneText.T(_spanish, "text-large"), _textScale > 1, () => { _textScale = 1.5; Build(); })]);
+        if (_session != null)
+        {
+            var developer = SceneText.Name(SceneText.T(_spanish, "developer"), 14 * _textScale); developer.Margin = new Thickness(0, 8, 0, 0);
+            panel.Children.Add(developer);
+            AddScenarios(panel);
+        }
+        return panel;
+    }
+    private void OpenDrawer(int mode)
     {
         if (_overlay == null) return;
         _previewLayer?.Children.Clear(); _previewCard = null;
         if (_parked != null) _parked.IsVisible = false;
-        _drawerMode = history ? 1 : 2;
-        _returnFocus = _topLevel?.FocusManager?.GetFocusedElement() as Control;
+        _drawerMode = mode;
+        _returnFocus ??= _topLevel?.FocusManager?.GetFocusedElement() as Control;
         Inspection = null;
         var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         var close = new Button { Content = SceneText.Prose(SceneText.T(_spanish, "close"), 15), MinHeight = 44, HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => CloseOverlay(); root.Children.Add(close);
-        var scroll = new ScrollViewer { Content = PanelContent(history) }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
+        Control content = mode switch { DrawerMenu => MenuContent(), DrawerSettings => SettingsContent(), _ => PanelContent(mode == DrawerHistory) };
+        var scroll = new ScrollViewer { Content = content }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
         _overlay.Children.Clear();
-        _overlay.Children.Add(new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Margin = new Thickness(10), Padding = new Thickness(6), MaxWidth = 440, Child = root });
+        // The menu is a sheet over the board's lower left, by the menu button; the other panels sit in the middle.
+        bool sheet = mode == DrawerMenu;
+        _overlay.Children.Add(new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Margin = new Thickness(10), Padding = new Thickness(6),
+            MaxWidth = sheet ? 320 : 440, MinWidth = sheet ? 260 : 0, Child = root,
+            HorizontalAlignment = sheet ? HorizontalAlignment.Left : HorizontalAlignment.Stretch, VerticalAlignment = sheet ? VerticalAlignment.Bottom : VerticalAlignment.Stretch });
         _overlay.IsVisible = true; close.Focus();
     }
     public void Inspect(CardPresentation card)
