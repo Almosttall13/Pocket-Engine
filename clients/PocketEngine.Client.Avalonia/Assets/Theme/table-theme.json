@@ -52,5 +52,7 @@
   "slotInk": "#B9C0DA",
   "affirm": "#3CDDEA",
   "affirmPressed": "#22C3D1",
-  "affirmInk": "#173A40"
+  "affirmInk": "#173A40",
+  "playZone": "#8C8FE08C",
+  "playZoneLine": "#99D9F7D4"
 }
