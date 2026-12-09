@@ -39,7 +39,7 @@ public sealed class CardFace : Panel
     /// <summary>The illustration in the art window; null for a card back.</summary>
     public LeasedArtwork? Artwork { get; }
     /// <summary>True when the Full tier's rows did not fit and the "more in details" note shows.</summary>
-    public bool RowsOverflow => _rows?.Overflows == true;
+    public bool RowsOverflow => _rows is { IsVisible: true, Overflows: true };
 
     public CardFace(CardPresentation? card, string tier, bool spanish, double textScale, ArtworkCache? cache, ArtworkSource? art,
         Func<bool> authorized, ArtworkPriority priority = ArtworkPriority.Board, CardTemplates? templates = null)
@@ -97,6 +97,13 @@ public sealed class CardFace : Panel
             control.SetValue(SlotProperty, slot);
             Children.Add(control);
         }
+    }
+
+    /// <summary>Hides the Full tier's printed rows (and their "more" note) where the Active card's action rows are drawn over them.</summary>
+    public void HideRows()
+    {
+        if (_rows != null) _rows.IsVisible = false;
+        if (_more != null) _more.IsVisible = false;
     }
 
     /// <summary>A shared card back: no per-card data.</summary>

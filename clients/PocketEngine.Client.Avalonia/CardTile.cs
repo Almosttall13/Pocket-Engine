@@ -55,7 +55,8 @@ public sealed class CardTile : Border
             IsHitTestVisible = false, IsVisible = false, Name = "offer_dot" };
         grid.Children.Add(_dot);
         Child = grid;
-        ToolTip.SetTip(this, card.Face?.Name ?? card.Name);
+        // No tooltip: hovering opens the Full preview, which names the card.
+        global::Avalonia.Automation.AutomationProperties.SetName(this, card.Face?.Name ?? card.Name);
         void ClosePreview() { _holdTimer?.Dispose(); _hoverTimer?.Dispose(); if (_preview) PreviewRequested?.Invoke(this, false, false); _preview = false; }
         PointerEntered += (_, e) =>
         {
