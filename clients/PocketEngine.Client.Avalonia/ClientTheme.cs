@@ -94,6 +94,8 @@ public static class ClientTheme
         });
         // The Energy Zone stays fully drawn when it cannot be tapped: it still shows both players their Energy.
         styles.Add(new Style(x => x.OfType<Button>().Class("energy-source").Class(":disabled")) { Setters = { new Setter(Visual.OpacityProperty, 1.0) } });
+        // The Active card's action rows grey their text and icons themselves and stay opaque over the card (board C1).
+        styles.Add(new Style(x => x.OfType<Button>().Class("action-row").Class(":disabled")) { Setters = { new Setter(Visual.OpacityProperty, 1.0) } });
         styles.Add(new Style(x => x.OfType<Button>().Class("menu"))
         {
             Setters =
