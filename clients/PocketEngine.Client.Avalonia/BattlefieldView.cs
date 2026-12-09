@@ -299,7 +299,7 @@ public sealed partial class BattlefieldView : UserControl
         return panel;
     }
     /// <summary>What the overlay holds: the Battle Log (left panel), match status (right panel), the menu sheet or Settings.</summary>
-    private const int DrawerHistory = 1, DrawerStatus = 2, DrawerMenu = 3, DrawerSettings = 4;
+    private const int DrawerHistory = 1, DrawerStatus = 2, DrawerMenu = 3, DrawerSettings = 4, DrawerConcede = 5;
     private Button? _leftTab, _rightTab;
     /// <summary>A tab at mid-height on the window's edge that opens a side panel while it is not docked.</summary>
     private Button EdgeTab(bool left)
@@ -314,8 +314,8 @@ public sealed partial class BattlefieldView : UserControl
         return tab;
     }
     /// <summary>
-    /// The menu sheet (board U4): Concede, Settings and the Battle Log. Concede is drawn, outlined in red, but stays disabled until the
-    /// engine has a concede contract; its tooltip says so.
+    /// The menu sheet (board U4): Concede, Settings and the Battle Log. Concede, outlined in red, is live while a match runs (on either
+    /// turn) and asks for confirmation first; without a match it is disabled and its tooltip says why.
     /// </summary>
     private StackPanel MenuContent()
     {
@@ -326,10 +326,30 @@ public sealed partial class BattlefieldView : UserControl
                 HorizontalAlignment = HorizontalAlignment.Stretch, CornerRadius = new CornerRadius(24) };
             panel.Children.Add(button); return button;
         }
-        var concede = ClientTheme.Danger(Item("concede")); concede.IsEnabled = false;
-        ToolTip.SetTip(concede, SceneText.T(_spanish, "concede-later")); ToolTip.SetShowOnDisabled(concede, true);
+        var concede = ClientTheme.Danger(Item("concede")); concede.IsEnabled = _session?.CanConcede == true;
+        if (!concede.IsEnabled) { ToolTip.SetTip(concede, SceneText.T(_spanish, "concede-unavailable")); ToolTip.SetShowOnDisabled(concede, true); }
+        concede.Click += (_, _) => { if (_session?.CanConcede == true) OpenDrawer(DrawerConcede); };
         Item("settings").Click += (_, _) => OpenDrawer(DrawerSettings);
         Item("battle-log").Click += (_, _) => OpenDrawer(DrawerHistory);
+        return panel;
+    }
+    /// <summary>Concede's confirmation, in the menu sheet: it ends the match for good, so it takes a second, explicit press. Cancel returns to the menu.</summary>
+    private StackPanel ConcedeContent()
+    {
+        var panel = new StackPanel { Spacing = 12, Margin = new Thickness(14) };
+        panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "concede-confirm"), 15 * _textScale));
+        var confirm = ClientTheme.Danger(new Button { Name = "concede_confirm", Content = SceneText.Name(SceneText.T(_spanish, "concede-yes"), 15 * _textScale),
+            MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch, CornerRadius = new CornerRadius(24), IsEnabled = _session?.CanConcede == true });
+        long generation = _generation;
+        confirm.Click += (_, _) =>
+        {
+            if (_session is not { } session || generation != _generation || !session.CanConcede) { CloseOverlay(); return; }
+            CloseOverlay(); RunFlow(session.ConcedeAsync);
+        };
+        var cancel = new Button { Name = "concede_cancel", Content = SceneText.Prose(SceneText.T(_spanish, "cancel"), 15 * _textScale), MinHeight = 48,
+            HorizontalAlignment = HorizontalAlignment.Stretch, CornerRadius = new CornerRadius(24) };
+        cancel.Click += (_, _) => OpenDrawer(DrawerMenu);
+        panel.Children.Add(confirm); panel.Children.Add(cancel);
         return panel;
     }
     /// <summary>Settings: language and text size, then a Developer section with the prepared matches.</summary>
@@ -374,13 +394,13 @@ public sealed partial class BattlefieldView : UserControl
         var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         var close = new Button { Content = SceneText.Prose(SceneText.T(_spanish, "close"), 15), MinHeight = 44, HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => CloseOverlay(); root.Children.Add(close);
-        Control content = mode switch { DrawerMenu => MenuContent(), DrawerSettings => SettingsContent(), _ => PanelContent(mode == DrawerHistory) };
+        Control content = mode switch { DrawerMenu => MenuContent(), DrawerConcede => ConcedeContent(), DrawerSettings => SettingsContent(), _ => PanelContent(mode == DrawerHistory) };
         var scroll = new ScrollViewer { Content = content, Name = "drawer_scroll" }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
         // The Battle Log opens at its newest line.
         if (mode == DrawerHistory) ScrollToEndOnce(scroll);
         _overlay.Children.Clear(); _overlay.Background = ClientTheme.Brush("scrim");
         // The menu is a sheet over the board's lower left, by the menu button; the other panels sit in the middle.
-        bool sheet = mode == DrawerMenu;
+        bool sheet = mode is DrawerMenu or DrawerConcede;
         _overlay.Children.Add(new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Margin = new Thickness(10), Padding = new Thickness(6),
             MaxWidth = sheet ? 320 : 440, MinWidth = sheet ? 260 : 0, Child = root,
             HorizontalAlignment = sheet ? HorizontalAlignment.Left : HorizontalAlignment.Stretch, VerticalAlignment = sheet ? VerticalAlignment.Bottom : VerticalAlignment.Stretch });
