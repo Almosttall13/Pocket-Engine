@@ -1,8 +1,8 @@
 # Documentation index
 
-Pocket Engine is a headless, data-driven rules engine with a Windows client. Start with the [project README](../README.md) for build and test commands. The shipped rulesets are `pocket-v1` through `pocket-v4`; the legacy Windows client defaults to v3, and the new slice requires v4 Energy Preview.
+Pocket Engine is a headless, data-driven rules engine with a cross-platform client (Windows, Linux and Android). Start with the [project README](../README.md) for build and test commands. The shipped rulesets are `pocket-v1` through `pocket-v4`; the client requires v4 Energy Preview.
 
-The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/cross-platform-client-roadmap.md) and [decision register](client/architecture/decision-register.md) govern the Avalonia migration. A0–A4 are Done, including real-engine Windows/Android turns, functional lifecycle and input/resource checks. A5 is Started; [current measurements](../clients/a5-evidence.json) distinguish device results from open startup, Windows VM, CI and owner-acceptance gates. The [Windows roadmap](client/roadmap/windows-client-roadmap.md) retains legacy history; portable contracts remain in force.
+The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/cross-platform-client-roadmap.md) and [decision register](client/architecture/decision-register.md) govern the Avalonia migration. A0–A4 are Done, including real-engine Windows/Android turns, functional lifecycle and input/resource checks. A5 is Started; [current measurements](../clients/a5-evidence.json) distinguish device results from open startup, Windows VM, CI and owner-acceptance gates. The WinForms client was retired on 2026-12-09; the [Windows roadmap](client/roadmap/windows-client-roadmap.md) retains its history, and portable contracts remain in force.
 
 ## Overview
 
@@ -39,7 +39,7 @@ The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/
 - [Targeting Schema (Revision 2)](cards/schemas/targeting-schema.md)
 - [Unsupported composition patterns (the register)](cards/unsupported-patterns.md)
 
-## Windows client and architecture
+## Client architecture
 
 - [Client Architecture Changes](client/architecture/CHANGES.md)
 - [Phase 2b adoption-exception review](client/architecture/phase2b-adoption-review.md)
@@ -60,14 +60,14 @@ The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/
 - [D18 journal-first fault-capture spike](client/architecture/d18-fault-capture-spike.md)
 - [Interim close-latency spike](client/architecture/close-latency-spike.md)
 - [Image-memory accounting](client/architecture/image-memory-accounting.md)
-- [Phase 0 Windows reference-test package](client/architecture/reference-test-package.md)
+- [Phase 0 Windows reference-test package (retired)](client/architecture/reference-test-package.md)
 - [Manual Checks (template)](client/architecture/manual-checks.md)
 - [Phase 0 performance baselines](client/architecture/performance-baselines.md)
 - [Review Status: First-Draft Findings Against the Code](client/architecture/review-status.md)
 - [Verification Exceptions](client/architecture/verification-exceptions.md)
 - [Verification: Requirement IDs and the Check That Enforces Them](client/architecture/verification.md)
 - [Client match files](client/client-match-files.md)
-- [Windows Playable Client](client/playable-client-guide.md)
+- [Windows Playable Client (retired)](client/playable-client-guide.md)
 - [Pocket Engine — Windows Client Roadmap (Third Draft)](client/roadmap/windows-client-roadmap.md)
 
 ## Simulation

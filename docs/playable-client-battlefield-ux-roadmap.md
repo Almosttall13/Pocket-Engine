@@ -1,5 +1,7 @@
 # Playable Client Battlefield UX Follow-up
 
+> **Historical.** This roadmap describes the WinForms client, retired on 2026-12-09. Its source and commands remain in git history; the current client is under `clients/` ([client README](../clients/README.md)).
+
 ## Goal and scope
 
 Make a complete match comfortable to play in the Windows client. A player should be able to read the board, discover and take actions, resolve decisions, and follow the match using the visual battlefield and normal gameplay controls. The [Reusable Battlefield milestone](playable-client-battlefield-roadmap.md) provides the session boundary, presentation models, artwork pipeline, and performance baseline.

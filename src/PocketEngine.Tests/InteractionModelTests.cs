@@ -29,11 +29,6 @@ public static class InteractionModelTests
             Check.True(!model.CanSubmit);
             model.Apply(request, new(ResponseStatus.Illegal, "engine.denied", [], MessageRef.Create("response.selection")));
             Check.True(!model.CanSubmit);
-            var client = Path.Combine(World.RepoRoot(), "src/PocketEngine.Client");
-            string editor = File.ReadAllText(Path.Combine(client, "ChoiceEditor.cs"));
-            Check.True(!editor.Contains("WithinBounds", StringComparison.Ordinal) && !editor.Contains("NormalizeAllocation", StringComparison.Ordinal));
-            string form = File.ReadAllText(Path.Combine(client, "MatchForm.cs"));
-            foreach (string field in new[] { "_selectedCard", "_benchSource", "_energyRequest" }) Check.True(!form.Contains(field, StringComparison.Ordinal));
         });
     }
 

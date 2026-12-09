@@ -1,5 +1,7 @@
 # Playable Client Stabilization
 
+> **Historical.** This roadmap describes the WinForms client, retired on 2026-12-09. Its source and commands remain in git history; the current client is under `clients/` ([client README](../clients/README.md)).
+
 **Status** — Approved. Phases 1 through 5 are implemented, and the native dialog smoke test passed. Hosted CI verification is pending.
 
 ## Goal
