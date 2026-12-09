@@ -21,56 +21,25 @@ public sealed class CardTile : Border
     public event Action<CardTile, PointerEventArgs>? DragRequested;
     public event Action<CardTile, bool, bool>? PreviewRequested;
     public CardPresentation Card { get; }
+    /// <summary>The card face drawn by the shared renderer.</summary>
+    public CardFace Face { get; }
     public LeasedArtwork Artwork { get; }
     public CardTile(CardPresentation card, bool mini, double textScale, ArtworkCache cache,
-        ArtworkSource? art, Func<bool> authorized, Action<CardPresentation> inspect)
+        ArtworkSource? art, Func<bool> authorized, Action<CardPresentation> inspect, bool spanish = false)
     {
         Card = card;
         SceneTextBlock.SetTier(this, mini ? "mini" : "board");
         Name = "card_" + card.InstanceId.Replace('-', '_');
-        Background = Brush.Parse(FrameColor(card)); BorderBrush = ClientTheme.Brush("cardLine");
-        BorderThickness = new Thickness(1); CornerRadius = new CornerRadius(7); Padding = new Thickness(4);
-        var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
-        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 3 };
-        var name = SceneText.Name(card.Face?.Name ?? card.Name, 11 * textScale);
-        header.Children.Add(name);
-        int? hp = card.MaxHp ?? card.Face?.PrintedHp;
-        if (!mini && hp.HasValue)
-        {
-            var value = SceneText.Number(Math.Max(0, hp.Value - card.Damage).ToString(System.Globalization.CultureInfo.InvariantCulture), 11 * textScale);
-            value.VerticalAlignment = VerticalAlignment.Top;
-            Grid.SetColumn(value, 1); header.Children.Add(value);
-        }
-        grid.Children.Add(header);
+        // The face is drawn by the shared renderer from card-templates.json; the tile adds only input and the availability ring.
+        Face = new CardFace(card, mini ? "mini" : "board", spanish, textScale, cache, art, authorized, mini ? ArtworkPriority.Hand : ArtworkPriority.Board);
+        Artwork = Face.Artwork!;
+        Background = Brushes.Transparent; BorderBrush = Brushes.Transparent;
+        BorderThickness = new Thickness(0); CornerRadius = new CornerRadius(7); Padding = new Thickness(0);
+        var grid = new Grid();
+        grid.Children.Add(Face);
         _cue = SceneText.Prose("", 14); _cue.HorizontalAlignment = HorizontalAlignment.Left; _cue.VerticalAlignment = VerticalAlignment.Top;
-        Grid.SetRow(_cue, 1); grid.Children.Add(_cue);
-        Artwork = new LeasedArtwork(cache, art, authorized, priority: mini ? ArtworkPriority.Hand : ArtworkPriority.Board) { Margin = new Thickness(0, 3, 0, 2) };
-        Grid.SetRow(Artwork, 1); grid.Children.Add(Artwork);
-        var footer = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
-        if (mini) footer.Children.Add(SceneText.Prose(card.Face?.Stage ?? "", 10 * textScale));
-        else
-        {
-            foreach (var group in card.AttachedEnergy.GroupBy(e => e))
-            {
-                footer.Children.Add(SemanticIcons.Energy(group.Key, 12 * textScale));
-                footer.Children.Add(SceneText.Number(group.Count().ToString(System.Globalization.CultureInfo.InvariantCulture), 10 * textScale));
-            }
-            if (card.Damage > 0) footer.Children.Add(SceneText.Number("−" + card.Damage, 10 * textScale));
-        }
-        if (footer.Children.Count > 0) { Grid.SetRow(footer, 2); grid.Children.Add(footer); }
-        if (!mini)
-        {
-            var markers = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top };
-            foreach (var condition in card.StatusConditions) markers.Children.Add(SemanticIcons.Condition(condition, 14 * textScale, cache, authorized));
-            if (!card.StandingEffects.IsEmpty) markers.Children.Add(Marker("◆", card.StandingEffects.Length, textScale));
-            if (markers.Children.Count > 0) { Grid.SetRow(markers, 1); grid.Children.Add(markers); }
-            if (card.Face?.EvolutionStackCount is > 0)
-            {
-                var stack = Marker("▱", card.Face.EvolutionStackCount, textScale); stack.HorizontalAlignment = HorizontalAlignment.Right; stack.VerticalAlignment = VerticalAlignment.Bottom;
-                Grid.SetRow(stack, 1); grid.Children.Add(stack);
-            }
-        }
-        grid.Children.Remove(_cue); grid.Children.Add(_cue);
+        _cue.Margin = new Thickness(3, 0, 0, 0);
+        grid.Children.Add(_cue);
         Child = grid;
         ToolTip.SetTip(this, card.Face?.Name ?? card.Name);
         void ClosePreview() { _holdTimer?.Dispose(); _hoverTimer?.Dispose(); if (_preview) PreviewRequested?.Invoke(this, false, false); _preview = false; }
@@ -121,8 +90,8 @@ public sealed class CardTile : Border
         var state = (offered, selected, target);
         if (_availability == state) return;
         _availability = state;
-        BorderBrush = ClientTheme.Brush(offered || selected || target ? "offer" : "cardLine");
-        BorderThickness = new Thickness(target || selected ? 3 : offered ? 2 : 1);
+        BorderBrush = offered || selected || target ? ClientTheme.Brush("offer") : Brushes.Transparent;
+        BorderThickness = new Thickness(target || selected ? 3 : offered ? 2 : 0);
         _cue.Text = target ? "◎" : selected ? "●" : offered ? "•" : "";
     }
 
@@ -133,10 +102,11 @@ public sealed class CardTile : Border
             Children = { SceneText.Prose(label, 10 * scale), SceneText.Number(count.ToString(System.Globalization.CultureInfo.InvariantCulture), 10 * scale) } },
     };
 
-    public static Control BoardCard(CardPresentation card, double scale, ArtworkCache cache, ArtworkSource? art, Func<bool> authorized, Action<CardPresentation> inspect)
+    public static Control BoardCard(CardPresentation card, double scale, ArtworkCache cache, ArtworkSource? art, Func<bool> authorized, Action<CardPresentation> inspect,
+        bool spanish = false)
     {
         var host = new Grid();
-        var tile = new CardTile(card, false, scale, cache, art, authorized, inspect); host.Children.Add(tile);
+        var tile = new CardTile(card, false, scale, cache, art, authorized, inspect, spanish); host.Children.Add(tile);
         int tools = card.Face?.Tools.Length ?? card.AttachedTools.Length;
         if (tools > 0)
         {
@@ -152,7 +122,4 @@ public sealed class CardTile : Border
         }
         return host;
     }
-
-    internal static string FrameColor(CardPresentation card) =>
-        card.Face is { Types.Length: > 0 } face ? ClientContent.EnergyTypes[face.Types[0]].Frame : "#EFEBDF";
 }

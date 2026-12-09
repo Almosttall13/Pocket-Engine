@@ -15,10 +15,15 @@ public sealed partial class BattlefieldProjector
     private readonly EnglishTextResolver _resolver;
     private readonly int? _pointsToWin;
     private readonly TableShape? _table;
+    private readonly int? _weaknessBonus;
     public System.Globalization.CultureInfo Culture => _resolver.Culture;
     /// <summary>A projector for the ruleset's table: Bench slots, points target and the rest of <see cref="TableShape"/> come from it.</summary>
     public BattlefieldProjector(CardDatabase cards, Ruleset rules, System.Globalization.CultureInfo? culture = null)
-        : this(cards, rules.Board.BenchSize, culture, rules.Win.PointsToWin) => _table = PresentationAdapter.ToTable(rules);
+        : this(cards, rules.Board.BenchSize, culture, rules.Win.PointsToWin)
+    {
+        _table = PresentationAdapter.ToTable(rules);
+        _weaknessBonus = rules.Weakness.DefaultValue;
+    }
     public BattlefieldProjector(CardDatabase cards, int benchSize, System.Globalization.CultureInfo? culture = null, int? pointsToWin = null)
     {
         this.cards = cards; this.benchSize = benchSize;

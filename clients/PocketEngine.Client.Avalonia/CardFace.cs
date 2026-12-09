@@ -1,0 +1,507 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
+using Avalonia.Layout;
+using Avalonia.Media;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Avalonia;
+
+/// <summary>
+/// The one card renderer. A face is composed at run time from App-projected card data, one illustration and
+/// <see cref="CardTemplates"/>: the frame takes its colours from the card's first Energy type (energy-types.json) or its Trainer
+/// category, the type symbol and every cost, weakness and retreat icon are drawn from SVG path data, the art fills its window, and
+/// text sits in the template's slots in the bundled or local font roles. Live state (remaining HP, damage, attached Energy, markers)
+/// is drawn over the face and never baked into it. Selection and glow belong to the scene, not to the face.
+/// </summary>
+public sealed class CardFace : Panel
+{
+    private static readonly AttachedProperty<CardSlot?> SlotProperty = AvaloniaProperty.RegisterAttached<CardFace, Control, CardSlot?>("CardSlot");
+    private readonly CardTemplates _templates;
+    private readonly CardTierTemplate _tier;
+    private readonly double _textScale;
+    private readonly IBrush _frameBrush;
+    private readonly IBrush _outlineBrush;
+    private readonly IBrush _frameInk;
+    private readonly List<(TextBlock Text, double Size, double Min)> _texts = [];
+    private readonly List<(Layoutable Icon, double Size, double Min)> _icons = [];
+    private readonly List<(StackPanel Panel, Layoutable Sample)> _overlaps = [];
+    private RowsClip? _rows;
+    private readonly FrameLayer _frameLayer;
+    private Control? _more;
+    private double _scale = double.NaN;
+
+    /// <summary>"full", "board", "mini" or "back".</summary>
+    public string TierName { get; }
+    /// <summary>"pokemon", "trainer" or "unknown": which of the tier's templates drew this face.</summary>
+    public string Kind { get; }
+    /// <summary>The illustration in the art window; null for a card back.</summary>
+    public LeasedArtwork? Artwork { get; }
+    /// <summary>True when the Full tier's rows did not fit and the "more in details" note shows.</summary>
+    public bool RowsOverflow => _rows?.Overflows == true;
+
+    public CardFace(CardPresentation? card, string tier, bool spanish, double textScale, ArtworkCache? cache, ArtworkSource? art,
+        Func<bool> authorized, ArtworkPriority priority = ArtworkPriority.Board, CardTemplates? templates = null)
+    {
+        _templates = templates ?? CardTemplates.Default;
+        _tier = _templates.Tier(tier);
+        _textScale = textScale;
+        TierName = tier;
+        var face = card?.Face;
+        Kind = tier == "back" || card == null || face == null ? "unknown"
+            : face.PrintedHp != null || face.Types.Length > 0 ? "pokemon" : "trainer";
+        SceneTextBlock.SetTier(this, tier);
+        Name = "card_face_" + tier;
+        ClipToBounds = false;
+        Children.Add(_frameLayer = new FrameLayer(this));
+
+        var (light, dark, well) = Colors(card, tier);
+        _frameBrush = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(light, 0), new GradientStop(dark, 1) },
+        };
+        _outlineBrush = new SolidColorBrush(tier == "back" ? ClientTheme.ColorOf("cardBackEdge") : _templates.Color("outline"));
+        var mid = Color.FromRgb((byte)((light.R + dark.R) / 2), (byte)((light.G + dark.G) / 2), (byte)((light.B + dark.B) / 2));
+        _frameInk = SemanticIcons.IsLight(mid) ? new SolidColorBrush(Color.Parse("#172A26")) : Brushes.White;
+
+        foreach (var slot in _tier.For(Kind))
+        {
+            if (slot.HideAtTextScale is { } hide && textScale >= hide) continue;
+            Control? control = slot.Name switch
+            {
+                "name" => Text(slot, face?.Name ?? card?.Name ?? ""),
+                "hp" => Hp(slot, card, spanish),
+                "type" => face is { Types.Length: > 0 } ? Symbol(face.Types[0]) : null,
+                "stage" => face == null ? null : Text(slot, StageLabel(face, Kind, spanish)),
+                "evolves" => face?.EvolvesFrom is { Length: > 0 } from ? Text(slot, SceneText.T(spanish, "evolves-from") + from) : null,
+                "art" => ArtWindow(slot, cache, art, authorized, priority, well),
+                "trait" => face?.Traits.FirstOrDefault(t => t is "ex" or "mega-ex") is { } trait
+                    ? Text(slot, SceneText.T(spanish, "trait-" + trait)) : null,
+                "rows" => card == null ? null : _rows = new RowsClip { Child = Rows(card, face, spanish), Background = slot.Box is { } box ? new SolidColorBrush(_templates.Box(box).Fill) : null },
+                "more" => _more = Text(slot, SceneText.T(spanish, "more-in-details")),
+                "weakness" => face == null ? null : Weakness(slot, face, spanish),
+                "retreat" => face == null ? null : Retreat(slot, face, spanish),
+                "markers" => card == null ? null : Markers(slot, card, cache, authorized),
+                "stack" => face is { EvolutionStackCount: > 0 } ? Text(slot, "▱ " + face.EvolutionStackCount.ToString(CultureInfo.InvariantCulture)) : null,
+                "bar" => BoxFor(slot, null),
+                "damage" => card is { Damage: > 0 } ? Text(slot, "−" + card.Damage.ToString(CultureInfo.InvariantCulture), new SolidColorBrush(_templates.Color("damage"))) : null,
+                "energy" => card is { AttachedEnergy.IsEmpty: false } ? Energy(slot, card) : null,
+                "emblem" => Emblem(),
+                _ => null,
+            };
+            if (control == null) continue;
+            if (slot.Name == "art" && control is Border { Child: LeasedArtwork leased }) Artwork = leased;
+            if (slot.Name == "more") control.Opacity = 0;
+            control.SetValue(SlotProperty, slot);
+            Children.Add(control);
+        }
+    }
+
+    /// <summary>A shared card back: no per-card data.</summary>
+    public static CardFace Back(double textScale = 1, CardTemplates? templates = null) =>
+        new(null, "back", false, textScale, null, null, () => false, templates: templates);
+
+    /// <summary>The frame colours: the first Energy type for a Pokémon, the category for a Trainer, the neutral frame otherwise.</summary>
+    private (Color Light, Color Dark, Color Well) Colors(CardPresentation? card, string tier)
+    {
+        if (tier == "back") { var back = ClientTheme.ColorOf("cardBack"); return (back, back, back); }
+        if (card?.Face is { Types.Length: > 0 } face)
+        {
+            var style = ClientContent.EnergyTypes[face.Types[0]];
+            return (Color.Parse(style.FrameLight), Color.Parse(style.FrameDark), Color.Parse(style.Well));
+        }
+        var frame = card?.Face is { } trainer && _templates.Frames.TryGetValue("trainer:" + trainer.Stage.ToLowerInvariant(), out var category)
+            ? category : _templates.Frames["neutral"];
+        return (frame.Light, frame.Dark, frame.Well);
+    }
+
+    private static string StageLabel(CardFacePresentation face, string kind, bool spanish)
+    {
+        string key = (kind == "pokemon" ? "stage-" : "trainer-") + face.Stage.ToLowerInvariant();
+        return ClientContent.HasText(SceneText.Locale(spanish), key) ? SceneText.T(spanish, key) : face.Stage;
+    }
+
+    private TextBlock NewText(string? role, string text, IBrush ink)
+    {
+        var block = new SceneTextBlock
+        {
+            Text = text, Foreground = ink,
+            FontFamily = role switch { "names" => ClientFonts.Names, "numbers" => ClientFonts.Numbers, _ => ClientFonts.Prose },
+            FontWeight = role switch { "names" => ClientFonts.NamesWeight, "numbers" => ClientFonts.NumbersWeight, _ => ClientFonts.ProseWeight },
+            VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+        return block;
+    }
+
+    /// <summary>A text slot: the template's role, size, floor, alignment and line count, on its box when it has one.</summary>
+    private Control Text(CardSlot slot, string text, IBrush? ink = null)
+    {
+        var box = slot.Box == null ? null : _templates.Box(slot.Box);
+        var block = NewText(slot.Role, text, ink ?? (box != null ? new SolidColorBrush(box.Ink) : _frameInk));
+        block.TextAlignment = slot.Align switch { "center" => TextAlignment.Center, "right" => TextAlignment.Right, _ => TextAlignment.Left };
+        block.MaxLines = Math.Max(1, slot.Lines);
+        block.TextWrapping = slot.Lines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
+        _texts.Add((block, slot.Size, slot.Min));
+        return slot.Box == null ? new Border { Child = block, VerticalAlignment = VerticalAlignment.Center } : BoxFor(slot, block);
+    }
+
+    /// <summary>The surface a slot sits on; its corner radius and side padding follow its height.</summary>
+    private Border BoxFor(CardSlot slot, Control? child, string? boxName = null)
+    {
+        var box = _templates.Box(boxName ?? slot.Box ?? "bar");
+        var border = new Border { Background = new SolidColorBrush(box.Fill), Child = child };
+        border.SizeChanged += (_, e) =>
+        {
+            double h = e.NewSize.Height;
+            border.CornerRadius = new CornerRadius(h * box.Radius);
+            var padding = new Thickness(Math.Max(2, h * .28), 0);
+            if (border.Padding != padding) border.Padding = padding;
+        };
+        return border;
+    }
+
+    private Control? Hp(CardSlot slot, CardPresentation? card, bool spanish)
+    {
+        int? max = card?.MaxHp ?? card?.Face?.PrintedHp;
+        if (card == null || max is not { } maximum) return null;
+        string remaining = Math.Max(0, maximum - card.Damage).ToString(CultureInfo.InvariantCulture);
+        // The badge shows remaining HP. When an effect changed the maximum from the printed HP, the badge changes colour.
+        bool changed = card.MaxHp is { } live && card.Face?.PrintedHp is { } printed && live != printed;
+        if (slot.Box != null)
+        {
+            string boxName = changed && _templates.Boxes.ContainsKey("badgeChanged") && slot.Box == "badge" ? "badgeChanged" : slot.Box;
+            var block = NewText(slot.Role, remaining, new SolidColorBrush(_templates.Box(boxName).Ink));
+            block.TextAlignment = TextAlignment.Center;
+            _texts.Add((block, slot.Size, slot.Min));
+            return BoxFor(slot, block, boxName);
+        }
+        return Text(slot, SceneText.T(spanish, "hp") + " " + remaining, changed ? new SolidColorBrush(_templates.Color("damage")) : null);
+    }
+
+    /// <summary>A type symbol on its disc, filling the slot's square.</summary>
+    private static Control Symbol(EnergyType type)
+    {
+        var symbol = new Viewbox { Stretch = Stretch.Uniform, Child = new Grid { Width = 24, Height = 24, Children = { SemanticIcons.EnergyDisc(type) } } };
+        ToolTip.SetTip(symbol, type.ToString());
+        return symbol;
+    }
+
+    /// <summary>A sized Energy icon whose size follows the card's scale.</summary>
+    private Control Icon(EnergyType type, double size, double min)
+    {
+        var icon = new Grid { Children = { SemanticIcons.EnergyDisc(type) } };
+        ToolTip.SetTip(icon, type.ToString());
+        _icons.Add((icon, size, min));
+        return icon;
+    }
+
+    private Control ArtWindow(CardSlot slot, ArtworkCache? cache, ArtworkSource? art, Func<bool> authorized, ArtworkPriority priority, Color well)
+    {
+        // Missing art leaves the flat type-coloured well, with no placeholder image and no error.
+        var window = new Border { Background = new SolidColorBrush(well), ClipToBounds = true, Name = "art_window" };
+        var radius = slot.Box == null ? 0 : _templates.Box(slot.Box).Radius;
+        window.SizeChanged += (_, e) => window.CornerRadius = new CornerRadius(Math.Min(e.NewSize.Width, e.NewSize.Height) * radius);
+        if (cache != null) window.Child = new LeasedArtwork(cache, art, authorized, priority: priority, cover: slot.Cover, coverAspect: _templates.ArtAspect);
+        return window;
+    }
+
+    private Control Weakness(CardSlot slot, CardFacePresentation face, bool spanish)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
+        var ink = new SolidColorBrush(_templates.Box(slot.Box ?? "bar").Ink);
+        var label = NewText(slot.Role, SceneText.T(spanish, "weakness-short"), ink); _texts.Add((label, slot.Size, slot.Min)); row.Children.Add(label);
+        if (face.Weakness is { } weak)
+        {
+            row.Children.Add(Icon(weak, slot.Icon, slot.IconMin));
+            if (face.WeaknessBonus is { } bonus)
+            {
+                var amount = NewText("numbers", "+" + bonus.ToString(CultureInfo.InvariantCulture), ink); _texts.Add((amount, slot.Size * 1.15, slot.Min)); row.Children.Add(amount);
+            }
+        }
+        else { var none = NewText("numbers", "—", ink); _texts.Add((none, slot.Size, slot.Min)); row.Children.Add(none); }
+        return BoxFor(slot, row);
+    }
+
+    private Control Retreat(CardSlot slot, CardFacePresentation face, bool spanish)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
+        var ink = new SolidColorBrush(_templates.Box(slot.Box ?? "bar").Ink);
+        var label = NewText(slot.Role, SceneText.T(spanish, "retreat-short"), ink); _texts.Add((label, slot.Size, slot.Min)); row.Children.Add(label);
+        var icons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        for (int i = 0; i < (face.RetreatCost ?? 0); i++) icons.Children.Add(Icon(EnergyType.Colorless, slot.Icon, slot.IconMin));
+        if (icons.Children.Count > 0) { row.Children.Add(icons); _overlaps.Add((icons, (Layoutable)icons.Children[0])); }
+        else { var none = NewText("numbers", "—", ink); _texts.Add((none, slot.Size, slot.Min)); row.Children.Add(none); }
+        return BoxFor(slot, row);
+    }
+
+    /// <summary>Attached Energy: up to the template's limit as overlapping symbols, then one symbol per type with a count.</summary>
+    private Control Energy(CardSlot slot, CardPresentation card)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Name = "attached_energy" };
+        if (card.AttachedEnergy.Length <= slot.OverlapAbove)
+        {
+            foreach (var energy in card.AttachedEnergy) row.Children.Add(Icon(energy, slot.Size, slot.Min));
+            _overlaps.Add((row, (Layoutable)row.Children[0]));
+        }
+        else
+        {
+            // One symbol per type, its count on a small badge over the symbol's corner, so the row is no wider than the types it holds.
+            row.Spacing = 2;
+            foreach (var group in card.AttachedEnergy.GroupBy(e => e))
+            {
+                var pair = new Grid { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 3, 0) };
+                pair.Children.Add(Icon(group.Key, slot.Size, slot.Min));
+                var count = new Border { Background = new SolidColorBrush(_templates.Color("marker")), BorderBrush = new SolidColorBrush(_templates.Color("markerLine")),
+                    BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(1, 0),
+                    HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, -2, -2) };
+                var number = NewText("numbers", group.Count().ToString(CultureInfo.InvariantCulture), new SolidColorBrush(_templates.Color("outline")));
+                _texts.Add((number, slot.Size * .45, 9));
+                count.Child = number; pair.Children.Add(count);
+                row.Children.Add(pair);
+            }
+        }
+        return row;
+    }
+
+    /// <summary>Markers under HP: the standing-effect marker first, then conditions below it.</summary>
+    private Control? Markers(CardSlot slot, CardPresentation card, ArtworkCache? cache, Func<bool> authorized)
+    {
+        if (card.StandingEffects.IsEmpty && card.StatusConditions.IsEmpty) return null;
+        var column = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Name = "card_markers" };
+        if (!card.StandingEffects.IsEmpty)
+        {
+            var marker = new Border { Background = new SolidColorBrush(_templates.Color("marker")), BorderBrush = new SolidColorBrush(_templates.Color("markerLine")),
+                BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(2, 0), HorizontalAlignment = HorizontalAlignment.Right, Name = "effect_marker" };
+            var ink = new SolidColorBrush(_templates.Color("outline"));
+            var glyph = NewText("prose", "◆", ink); var count = NewText("numbers", card.StandingEffects.Length.ToString(CultureInfo.InvariantCulture), ink);
+            _texts.Add((glyph, slot.Size * .45, 9)); _texts.Add((count, slot.Size * .5, 9));
+            var text = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 1, Children = { glyph, count } };
+            marker.Child = text; column.Children.Add(marker);
+            ToolTip.SetTip(marker, string.Join("\n", card.StandingEffects));
+        }
+        if (cache != null)
+            foreach (var condition in card.StatusConditions)
+            {
+                var icon = SemanticIcons.Condition(condition, 1, cache, authorized);
+                icon.HorizontalAlignment = HorizontalAlignment.Right;
+                _icons.Add((icon, slot.Size, slot.Min)); column.Children.Add(icon);
+            }
+        return column;
+    }
+
+    private Control Emblem()
+    {
+        var color = new SolidColorBrush(_templates.Color("backEmblem"));
+        return new Viewbox { Stretch = Stretch.Uniform, Child = new Grid { Width = 24, Height = 24, Children =
+        {
+            new global::Avalonia.Controls.Shapes.Path { Data = StreamGeometry.Parse("M12 1 23 12 12 23 1 12zM12 5.2 5.2 12 12 18.8 18.8 12z"), Fill = color },
+            new global::Avalonia.Controls.Shapes.Path { Data = StreamGeometry.Parse("M12 8.6 15.4 12 12 15.4 8.6 12z"), Fill = color },
+        } } };
+    }
+
+    /// <summary>The Full tier's ability and attack rows (or the Trainer's rules, or a neutral description), sized by the template's row style.</summary>
+    private Control Rows(CardPresentation card, CardFacePresentation? face, bool spanish)
+    {
+        var style = _tier.Rows!;
+        var stack = new StackPanel { Name = "card_rows" };
+        var prose = new SolidColorBrush(_templates.Box("panel").Ink);
+        var ink = Kind == "pokemon" ? _frameInk : prose;
+        TextBlock Add(string? role, string text, double size, double min, IBrush brush, bool wrap)
+        {
+            var block = NewText(role, text, brush);
+            block.TextWrapping = wrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
+            block.TextTrimming = wrap ? TextTrimming.None : TextTrimming.CharacterEllipsis;
+            _texts.Add((block, size, min));
+            return block;
+        }
+        if (face == null) { stack.Children.Add(Add("prose", card.Description, style.Text, style.TextMin, prose, true)); return stack; }
+        if (Kind != "pokemon")
+        {
+            if (!string.IsNullOrWhiteSpace(face.RulesText)) stack.Children.Add(Add("prose", face.RulesText, style.Text, style.TextMin, prose, true));
+            foreach (var row in face.Abilities.Concat(face.Attacks))
+            {
+                stack.Children.Add(Add("names", row.Name, style.Name, style.NameMin, prose, true));
+                if (!string.IsNullOrWhiteSpace(row.Text)) stack.Children.Add(Add("prose", row.Text, style.Text, style.TextMin, prose, true));
+            }
+            return stack;
+        }
+        foreach (var ability in face.Abilities)
+        {
+            var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 6, Margin = new Thickness(0, 2) };
+            var tag = new Border { Background = new SolidColorBrush(_templates.Color("abilityTag")), CornerRadius = new CornerRadius(4), Padding = new Thickness(5, 1), VerticalAlignment = VerticalAlignment.Center,
+                Child = Add("names", SceneText.T(spanish, "ability"), style.Tag, style.TagMin, new SolidColorBrush(_templates.Color("abilityTagInk")), false) };
+            head.Children.Add(tag);
+            var abilityName = Add("names", ability.Name, style.Name, style.NameMin, new SolidColorBrush(_templates.Color("ability")), false);
+            Grid.SetColumn(abilityName, 1); head.Children.Add(abilityName);
+            stack.Children.Add(head);
+            if (!string.IsNullOrWhiteSpace(ability.Text)) stack.Children.Add(Add("prose", ability.Text, style.Text, style.TextMin, ink, true));
+        }
+        foreach (var attack in face.Attacks)
+        {
+            var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 6, Margin = new Thickness(0, 4, 0, 1) };
+            var cost = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            if (attack.Cost.Length > style.CostOverlapAbove)
+            {
+                // More symbols than fit in one row: one symbol per type with a count.
+                cost.Spacing = 2;
+                foreach (var group in attack.Cost.GroupBy(e => e))
+                {
+                    cost.Children.Add(Icon(group.Key, style.Cost, style.CostMin));
+                    cost.Children.Add(Add("numbers", "×" + group.Count().ToString(CultureInfo.InvariantCulture), style.Text, style.TextMin, ink, false));
+                }
+            }
+            else
+            {
+                foreach (var energy in attack.Cost) cost.Children.Add(Icon(energy, style.Cost, style.CostMin));
+                if (cost.Children.Count > 0) _overlaps.Add((cost, (Layoutable)cost.Children[0]));
+            }
+            head.Children.Add(cost);
+            var name = Add("names", attack.Name, style.Name, style.NameMin, ink, true); name.MaxLines = 2; name.TextTrimming = TextTrimming.CharacterEllipsis;
+            Grid.SetColumn(name, 1); head.Children.Add(name);
+            if (attack.PrintedDamage is { } damage)
+            {
+                var value = Add("numbers", damage.ToString(CultureInfo.InvariantCulture), style.Damage, style.DamageMin, ink, false);
+                Grid.SetColumn(value, 2); head.Children.Add(value);
+            }
+            stack.Children.Add(head);
+            if (!string.IsNullOrWhiteSpace(attack.Text)) stack.Children.Add(Add("prose", attack.Text, style.Text, style.TextMin, ink, true));
+        }
+        return stack;
+    }
+
+    private void ApplyScale(double scale)
+    {
+        if (Math.Abs(scale - _scale) < 1e-6) return;
+        _scale = scale;
+        foreach (var (text, size, min) in _texts)
+        {
+            double font = Math.Max(size * scale, min * _textScale);
+            if (Math.Abs(text.FontSize - font) > .01) text.FontSize = font;
+        }
+        foreach (var (icon, size, min) in _icons)
+        {
+            double side = Math.Max(size * scale, min * _textScale);
+            icon.Width = icon.Height = side;
+        }
+        // Rows of symbols overlap by a third of a symbol, so up to the template's limit fit in one row.
+        foreach (var (panel, sample) in _overlaps) panel.Spacing = -sample.Width * .3;
+        if (_tier.Rows is { } rows && _rows?.Child is StackPanel stack) stack.Spacing = rows.Gap * scale;
+    }
+
+    private Size CardSize(Size available)
+    {
+        double aspect = _tier.Size.Width / _tier.Size.Height, w = available.Width, h = available.Height;
+        if (double.IsInfinity(w) && double.IsInfinity(h)) { w = _tier.Size.Width / 4; h = w / aspect; }
+        else if (double.IsInfinity(h)) h = w / aspect;
+        else if (double.IsInfinity(w)) w = h * aspect;
+        return new Size(Math.Max(1, w), Math.Max(1, h));
+    }
+
+    private static Rect Place(CardSlot slot, Size size) =>
+        new(slot.Rect.X * size.Width, slot.Rect.Y * size.Height, slot.Rect.Width * size.Width, slot.Rect.Height * size.Height);
+
+    private static bool IsSquare(CardSlot slot) => slot.Name is "type" or "emblem";
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var size = CardSize(availableSize);
+        ApplyScale(size.Width / _tier.Size.Width);
+        _frameLayer.Measure(size);
+        foreach (var child in Children)
+        {
+            if (child == _frameLayer) continue;
+            var slot = child.GetValue(SlotProperty)!;
+            var rect = Place(slot, size);
+            // Text may grow taller than its slot when the text floor or the user's text scale asks for it; it never wraps sideways.
+            double width = Math.Max(rect.Width, slot.MaxWidth * size.Width);
+            child.Measure(slot.Role != null || slot.Name is "energy" or "markers" ? new Size(width, double.PositiveInfinity) : rect.Size);
+        }
+        return size;
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        _frameLayer.Arrange(new Rect(finalSize));
+        foreach (var child in Children)
+        {
+            if (child == _frameLayer) continue;
+            var slot = child.GetValue(SlotProperty)!;
+            var rect = Place(slot, finalSize);
+            if (IsSquare(slot))
+            {
+                double side = Math.Min(rect.Width, rect.Height);
+                rect = new Rect(rect.X + (rect.Width - side) / 2, rect.Y + (rect.Height - side) / 2, side, side);
+            }
+            else if (slot.Name == "markers")
+            {
+                double w = Math.Max(rect.Width, child.DesiredSize.Width);
+                rect = new Rect(rect.Right - w, rect.Y, w, Math.Max(rect.Height, child.DesiredSize.Height));
+            }
+            else if (slot.Name == "energy")
+            {
+                // Attached Energy straddles the bottom edge: centred on the slot's middle line, however large the symbols are.
+                double h = child.DesiredSize.Height;
+                rect = new Rect(rect.X, rect.Center.Y - h / 2, Math.Max(rect.Width, child.DesiredSize.Width), h);
+            }
+            else if (slot.Role != null)
+            {
+                // Larger text may widen a slot up to its maxWidth, away from its alignment edge, and grow it about its middle line.
+                double w = Math.Min(Math.Max(rect.Width, child.DesiredSize.Width), Math.Max(rect.Width, slot.MaxWidth * finalSize.Width));
+                double x = slot.Align switch { "right" => rect.Right - w, "center" => rect.Center.X - w / 2, _ => rect.X };
+                double h = Math.Max(rect.Height, child.DesiredSize.Height);
+                rect = new Rect(x, rect.Center.Y - h / 2, w, h);
+            }
+            child.Arrange(rect);
+        }
+        if (_more != null) _more.Opacity = _rows?.Overflows == true ? 1 : 0;
+        return finalSize;
+    }
+
+    /// <summary>The frame: a rounded rectangle filled with the frame's gradient and outlined; a back adds an inner line.</summary>
+    private sealed class FrameLayer(CardFace owner) : Control
+    {
+        public override void Render(DrawingContext context)
+        {
+            var tier = owner._tier;
+            double scale = Bounds.Width / tier.Size.Width;
+            double outline = Math.Max(1, tier.Outline * scale), radius = tier.Radius * scale;
+            var frame = new Rect(Bounds.Size).Deflate(outline / 2);
+            context.DrawRectangle(owner._frameBrush, new Pen(owner._outlineBrush, outline), frame, radius, radius);
+            if (owner.TierName == "back")
+            {
+                var inset = new Rect(Bounds.Size).Deflate(Bounds.Width * .06);
+                context.DrawRectangle(null, new Pen(owner._outlineBrush, Math.Max(1, outline * .8)), inset, radius * .7, radius * .7);
+            }
+        }
+    }
+
+    /// <summary>The rows window: measures its content at full height, shows what fits and reports whether the rest was cut.</summary>
+    private sealed class RowsClip : Decorator
+    {
+        public bool Overflows { get; private set; }
+        public IBrush? Background { get; init; }
+        public RowsClip() { ClipToBounds = true; }
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            double pad = double.IsInfinity(availableSize.Width) ? 0 : Math.Max(2, availableSize.Width * .02);
+            Padding = new Thickness(pad, pad * .5);
+            Child?.Measure(new Size(Math.Max(0, availableSize.Width - pad * 2), double.PositiveInfinity));
+            double needed = (Child?.DesiredSize.Height ?? 0) + pad;
+            Overflows = !double.IsInfinity(availableSize.Height) && needed > availableSize.Height + .5;
+            return new Size(double.IsInfinity(availableSize.Width) ? Child?.DesiredSize.Width ?? 0 : availableSize.Width,
+                double.IsInfinity(availableSize.Height) ? needed : availableSize.Height);
+        }
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            Child?.Arrange(new Rect(Padding.Left, Padding.Top, Math.Max(0, finalSize.Width - Padding.Left - Padding.Right), Child.DesiredSize.Height));
+            return finalSize;
+        }
+        public override void Render(DrawingContext context)
+        {
+            if (Background != null) context.DrawRectangle(Background, null, new Rect(Bounds.Size), Bounds.Width * .03, Bounds.Width * .03);
+            base.Render(context);
+        }
+    }
+}

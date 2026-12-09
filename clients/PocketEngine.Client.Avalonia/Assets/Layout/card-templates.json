@@ -1,0 +1,117 @@
+{
+  "_comment": "Where everything on a card face sits, per tier (full, board, mini, back) and per kind (pokemon, trainer, unknown). Code names a slot; this file places it. rect is [x, y, width, height] as fractions of the card, and may reach past the card's edge (attached Energy straddles the bottom edge). size is the text or icon size in design units of the tier's width x height; min is the smallest size in device-independent pixels before the user's text scale, so essential text never drops below it. role is the font role (names, prose, numbers). box is the surface drawn under the slot (a key of boxes). lines is how many lines the text may take before it ends in an ellipsis. hideAtTextScale hides a slot when the user's text scale reaches that value. maxWidth lets a text slot widen to that fraction of the card, away from its align edge, when larger text needs the room. Colours of frames come from energy-types.json for Pokémon and from frames below for Trainers.",
+  "artAspect": 1.6042,
+  "boxes": {
+    "pill":  { "fill": "#F6F4EC", "ink": "#172A26", "radius": 0.5 },
+    "badge": { "fill": "#1F3A4D", "ink": "#FFFFFF", "radius": 0.5 },
+    "badgeChanged": { "fill": "#B3261E", "ink": "#FFFFFF", "radius": 0.5 },
+    "tag":   { "fill": "#FFFFFF", "ink": "#172A26", "radius": 0.5 },
+    "trait": { "fill": "#172A26", "ink": "#FFFFFF", "radius": 0.3 },
+    "bar":   { "fill": "#EEF0EA", "ink": "#24332F", "radius": 0.25 },
+    "panel": { "fill": "#F6F4EC", "ink": "#24332F", "radius": 0.04 },
+    "well":  { "fill": "#00000000", "ink": "#24332F", "radius": 0.06 }
+  },
+  "colors": {
+    "outline": "#33433E",
+    "damage": "#B3261E",
+    "ability": "#9B1C1C",
+    "abilityTag": "#9B1C1C",
+    "abilityTagInk": "#FFFFFF",
+    "rowLine": "#D9D6CB",
+    "marker": "#FAF8EF",
+    "markerLine": "#304C42",
+    "backEmblem": "#F0EEDC"
+  },
+  "frames": {
+    "trainer:item":      { "light": "#9CC5E6", "dark": "#4F86B8", "well": "#E2EDF6" },
+    "trainer:supporter": { "light": "#F0A487", "dark": "#C75F3E", "well": "#F6E3DA" },
+    "trainer:tool":      { "light": "#B7A8DC", "dark": "#7564AE", "well": "#ECE8F6" },
+    "trainer:stadium":   { "light": "#9FD3A9", "dark": "#4E9A5E", "well": "#E3F1E6" },
+    "neutral":           { "light": "#E9E6DB", "dark": "#B7B3A6", "well": "#EFEBDF" }
+  },
+  "tiers": {
+    "full": {
+      "size": [745, 1040], "radius": 36, "outline": 3,
+      "rows": { "name": 34, "nameMin": 13, "text": 24, "textMin": 11, "damage": 42, "damageMin": 14, "cost": 46, "costMin": 14, "tag": 20, "tagMin": 9, "gap": 14, "costOverlapAbove": 5 },
+      "kinds": {
+        "pokemon": {
+          "stage":    { "rect": [0.05, 0.035, 0.2, 0.045], "role": "prose", "size": 22, "min": 9, "box": "tag", "align": "center" },
+          "name":     { "rect": [0.27, 0.015, 0.36, 0.085], "role": "names", "size": 40, "min": 14, "lines": 2, "align": "left" },
+          "hp":       { "rect": [0.63, 0.015, 0.22, 0.085], "role": "numbers", "size": 42, "min": 14, "align": "right", "maxWidth": 0.3 },
+          "type":     { "rect": [0.86, 0.02, 0.1, 0.075] },
+          "art":      { "rect": [0.06, 0.118, 0.88, 0.38], "box": "well" },
+          "evolves":  { "rect": [0.08, 0.13, 0.5, 0.03], "role": "prose", "size": 19, "min": 9, "box": "tag", "align": "left", "maxWidth": 0.84 },
+          "trait":    { "rect": [0.08, 0.46, 0.1, 0.03], "role": "names", "size": 22, "min": 9, "box": "trait", "align": "center" },
+          "rows":     { "rect": [0.05, 0.515, 0.9, 0.335] },
+          "more":     { "rect": [0.55, 0.852, 0.4, 0.025], "role": "prose", "size": 18, "min": 9, "align": "right", "maxWidth": 0.9 },
+          "weakness": { "rect": [0.05, 0.885, 0.435, 0.075], "role": "prose", "size": 22, "min": 10, "box": "bar", "icon": 40, "iconMin": 13 },
+          "retreat":  { "rect": [0.515, 0.885, 0.435, 0.075], "role": "prose", "size": 22, "min": 10, "box": "bar", "icon": 40, "iconMin": 13 }
+        },
+        "trainer": {
+          "stage":    { "rect": [0.05, 0.035, 0.27, 0.045], "role": "prose", "size": 22, "min": 9, "box": "tag", "align": "center" },
+          "name":     { "rect": [0.34, 0.015, 0.61, 0.085], "role": "names", "size": 38, "min": 14, "lines": 2, "align": "left" },
+          "art":      { "rect": [0.06, 0.118, 0.88, 0.38], "box": "well" },
+          "rows":     { "rect": [0.05, 0.53, 0.9, 0.4], "box": "panel" },
+          "more":     { "rect": [0.55, 0.935, 0.4, 0.025], "role": "prose", "size": 18, "min": 9, "align": "right", "maxWidth": 0.9 }
+        },
+        "unknown": {
+          "name":     { "rect": [0.06, 0.015, 0.88, 0.085], "role": "names", "size": 40, "min": 14, "lines": 2, "align": "left" },
+          "art":      { "rect": [0.06, 0.118, 0.88, 0.38], "box": "well" },
+          "rows":     { "rect": [0.05, 0.53, 0.9, 0.4], "box": "panel" },
+          "more":     { "rect": [0.55, 0.935, 0.4, 0.025], "role": "prose", "size": 18, "min": 9, "align": "right", "maxWidth": 0.9 }
+        }
+      }
+    },
+    "board": {
+      "size": [745, 635], "radius": 40, "outline": 3,
+      "kinds": {
+        "pokemon": {
+          "name":    { "rect": [0.05, 0.05, 0.56, 0.15], "role": "names", "size": 50, "min": 10, "box": "pill", "align": "left", "lines": 1 },
+          "hp":      { "rect": [0.62, 0.05, 0.21, 0.15], "role": "numbers", "size": 54, "min": 10, "box": "badge", "align": "left", "maxWidth": 0.34 },
+          "type":    { "rect": [0.84, 0.045, 0.12, 0.16], "hideAtTextScale": 1.4 },
+          "art":     { "rect": [0.06, 0.23, 0.88, 0.6], "box": "well" },
+          "markers": { "rect": [0.8, 0.25, 0.12, 0.56], "size": 74, "min": 12, "maxWidth": 0.3 },
+          "stack":   { "rect": [0.08, 0.7, 0.2, 0.11], "role": "numbers", "size": 40, "min": 9, "box": "tag", "align": "left", "maxWidth": 0.4 },
+          "bar":     { "rect": [0.06, 0.86, 0.88, 0.09], "box": "bar" },
+          "damage":  { "rect": [0.66, 0.7, 0.26, 0.11], "role": "numbers", "size": 44, "min": 10, "box": "tag", "align": "right", "maxWidth": 0.4 },
+          "energy":  { "rect": [0.05, 0.9, 0.62, 0.18], "size": 100, "min": 12, "overlapAbove": 6 }
+        },
+        "trainer": {
+          "name":    { "rect": [0.05, 0.05, 0.9, 0.15], "role": "names", "size": 50, "min": 10, "box": "pill", "align": "left", "lines": 1 },
+          "art":     { "rect": [0.06, 0.23, 0.88, 0.6], "box": "well" },
+          "bar":     { "rect": [0.06, 0.86, 0.88, 0.09], "box": "bar" }
+        },
+        "unknown": {
+          "name":    { "rect": [0.05, 0.05, 0.9, 0.15], "role": "names", "size": 50, "min": 10, "box": "pill", "align": "left", "lines": 1 },
+          "art":     { "rect": [0.06, 0.23, 0.88, 0.6], "box": "well" }
+        }
+      }
+    },
+    "mini": {
+      "size": [630, 880], "radius": 40, "outline": 3,
+      "kinds": {
+        "pokemon": {
+          "name":  { "rect": [0.05, 0.04, 0.7, 0.14], "role": "names", "size": 70, "min": 9, "box": "pill", "align": "left", "lines": 1 },
+          "type":  { "rect": [0.77, 0.035, 0.19, 0.15] },
+          "art":   { "rect": [0.06, 0.21, 0.88, 0.73], "box": "well", "cover": true }
+        },
+        "trainer": {
+          "name":  { "rect": [0.05, 0.04, 0.9, 0.14], "role": "names", "size": 70, "min": 9, "box": "pill", "align": "left", "lines": 1 },
+          "art":   { "rect": [0.06, 0.21, 0.88, 0.73], "box": "well", "cover": true }
+        },
+        "unknown": {
+          "name":  { "rect": [0.05, 0.04, 0.9, 0.14], "role": "names", "size": 70, "min": 9, "box": "pill", "align": "left", "lines": 1 },
+          "art":   { "rect": [0.06, 0.21, 0.88, 0.73], "box": "well", "cover": true }
+        }
+      }
+    },
+    "back": {
+      "size": [630, 880], "radius": 40, "outline": 3,
+      "kinds": {
+        "unknown": {
+          "emblem": { "rect": [0.25, 0.32, 0.5, 0.36] }
+        }
+      }
+    }
+  }
+}

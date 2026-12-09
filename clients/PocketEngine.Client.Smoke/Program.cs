@@ -14,9 +14,11 @@ using ClientApplication = PocketEngine.Client.Avalonia.App;
 
 AppBuilder.Configure<ClientApplication>().UseSkia()
     .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
-Check("names", ClientFonts.Names, FontWeight.ExtraBold, "Inter", "Pokémon Energía Habilidad ñ é");
-Check("prose", ClientFonts.Prose, FontWeight.Normal, "Inter", "Roba una carta. Durante tu próximo turno, este Pokémon hace más daño.");
-Check("numbers", ClientFonts.Numbers, FontWeight.Black, "Jost", "0123456789 +−×%");
+// With no local font folder every role uses its bundled stand-in; a local folder may supply Gill Sans Nova and Futura instead.
+bool localFonts = ClientFonts.LocalFolder != null;
+Check("names", ClientFonts.Names, ClientFonts.NamesWeight, localFonts ? "" : "Inter", "Pokémon Energía Habilidad ñ é");
+Check("prose", ClientFonts.Prose, ClientFonts.ProseWeight, localFonts ? "" : "Inter", "Roba una carta. Durante tu próximo turno, este Pokémon hace más daño.");
+Check("numbers", ClientFonts.Numbers, ClientFonts.NumbersWeight, localFonts ? "" : "Jost", "0123456789 +−×%");
 var window = new Window { Width = 360, Height = 640, Content = ClientApplication.CreateBootstrapView() };
 window.Show();
 Dispatcher.UIThread.RunJobs();
@@ -37,6 +39,8 @@ if (args.Contains("--resources-only", StringComparer.Ordinal)) { PocketEngine.Cl
 if (args.Contains("--interactions-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.InteractionChecks.Run(scenes); return; }
 if (args.Contains("--text-cache-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.TextCacheChecks.Run(); return; }
 if (args.Contains("--table-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.TableContractChecks.Run(); return; }
+if (args.Contains("--cards-only", StringComparer.Ordinal) || args.Contains("--update-goldens", StringComparer.Ordinal))
+{ PocketEngine.Client.Smoke.CardFaceChecks.Run(scenes, args.Contains("--update-goldens", StringComparer.Ordinal)); return; }
 if (scenes.English.Player.EnergyZone.Preview == null || scenes.English.Opponent.EnergyZone.Preview == null)
     throw new InvalidOperationException("Both public Energy previews are required.");
 if (!scenes.English.IsReadOnly || scenes.English.Hand.Cards.Any(c => c.Face == null)) throw new InvalidOperationException("Missing typed scene projection.");
@@ -75,6 +79,7 @@ File.WriteAllText("artifacts/scene-evidence.json", JsonSerializer.Serialize(new 
     ResourceAndProjectionMilliseconds = scenes.ResourceAndProjectionMilliseconds,
     CoalescedRaster = true, BudgetDenialBeforeAllocation = true, RetainedDrawSurvivesCacheDisposal = true, TeardownZero = true, Captures = captures }, new JsonSerializerOptions { WriteIndented = true }));
 Console.WriteLine("Read-only prepared scene, both previews, raster denial/coalescing/deferred-draw ownership and gallery captures passed.");
+PocketEngine.Client.Smoke.CardFaceChecks.Run(scenes, updateGoldens: false);
 PocketEngine.Client.Smoke.PlayableChecks.Run(scenes);
 PocketEngine.Client.Smoke.TableContractChecks.Run();
 PocketEngine.Client.Smoke.GestureChecks.Run(scenes);

@@ -5,8 +5,12 @@ using PocketEngine.Presentation;
 
 namespace PocketEngine.Client.Avalonia;
 
-/// <summary>One Energy type's look: icon fill and letter, card frame tint, and its name per locale.</summary>
-public sealed record EnergyStyle(string Fill, string Letter, string Frame, ImmutableDictionary<string, string> Names);
+/// <summary>
+/// One Energy type's look: disc fill, type symbol (SVG path data in a 24x24 box) and letter, the two stops of a card frame of that type,
+/// the plain art well, and its name per locale.
+/// </summary>
+public sealed record EnergyStyle(string Fill, string Letter, string Symbol, string FrameLight, string FrameDark, string Well,
+    ImmutableDictionary<string, string> Names);
 
 /// <summary>
 /// Client text and theme read from packaged data instead of code: Assets/Strings/strings.{locale}.json and
@@ -53,7 +57,13 @@ public static class ClientContent
             var value = entry.Value;
             string Need(string name) => value.GetProperty(name).GetString() ?? throw new InvalidDataException("Energy type '" + entry.Name + "' needs " + name + ".");
             var names = value.GetProperty("names").EnumerateObject().ToImmutableDictionary(n => n.Name, n => n.Value.GetString() ?? "", StringComparer.Ordinal);
-            styles[type] = new(Need("fill"), Need("letter"), Need("frame"), names);
+            string symbol = Need("symbol");
+            try { global::Avalonia.Media.StreamGeometry.Parse(symbol); }
+            catch (Exception error) when (error is FormatException or InvalidDataException or ArgumentException or InvalidOperationException)
+            { throw new InvalidDataException("Energy type '" + entry.Name + "' has a symbol that is not SVG path data: " + error.Message, error); }
+            foreach (var color in new[] { "fill", "frameLight", "frameDark", "well" })
+                if (!global::Avalonia.Media.Color.TryParse(Need(color), out _)) throw new InvalidDataException("Energy type '" + entry.Name + "' " + color + " is not a colour.");
+            styles[type] = new(Need("fill"), Need("letter"), symbol, Need("frameLight"), Need("frameDark"), Need("well"), names);
         }
         foreach (var type in Enum.GetValues<EnergyType>())
             if (!styles.ContainsKey(type)) throw new InvalidDataException("Energy type '" + type + "' has no entry in energy-types.json.");

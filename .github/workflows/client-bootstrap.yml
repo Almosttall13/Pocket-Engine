@@ -90,6 +90,7 @@ jobs:
             clients/artifacts/inspection-*.png
             clients/artifacts/scene-evidence.json
             clients/artifacts/semantic-icons.png
+            clients/artifacts/card-*.png
             clients/artifacts/playable-*.png
             clients/artifacts/playable-evidence.json
             clients/artifacts/gesture-evidence.json

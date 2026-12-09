@@ -9,6 +9,8 @@ namespace PocketEngine.Client.Avalonia;
 public sealed class CardInspection : Border
 {
     public CardPresentation Card { get; }
+    /// <summary>The Full-tier card face at the top of the details.</summary>
+    public CardFace Face { get; }
     public ScrollViewer DetailsScroll { get; }
     public CardInspection(CardPresentation card, bool spanish, double scale, ArtworkCache cache, ArtworkSource? art,
         Func<bool> authorized, Action close, IEnumerable<Control>? actions = null, bool passive = false)
@@ -16,7 +18,7 @@ public sealed class CardInspection : Border
         Card = card;
         SceneTextBlock.SetTier(this, "full");
         Name = "card_inspection";
-        Background = Brush.Parse(CardTile.FrameColor(card)); BorderBrush = ClientTheme.Brush("cardLine");
+        Background = ClientTheme.Brush("surface"); BorderBrush = ClientTheme.Brush("surfaceLine");
         BorderThickness = new Thickness(1); CornerRadius = new CornerRadius(12); Padding = new Thickness(14);
         Margin = new Thickness(8); MaxWidth = 440;
         HorizontalAlignment = HorizontalAlignment.Center; VerticalAlignment = VerticalAlignment.Stretch;
@@ -30,45 +32,32 @@ public sealed class CardInspection : Border
         if (!passive) AttachedToVisualTree += (_, _) => done.Focus();
         var body = new StackPanel { Spacing = 10 };
         if (actions != null) foreach (var action in actions) body.Children.Add(action);
-        var name = SceneText.Name(card.Face?.Name ?? card.Name, 24 * scale); name.TextWrapping = TextWrapping.Wrap; name.TextTrimming = TextTrimming.None; body.Children.Add(name);
+        // The card itself, drawn by the shared renderer at the Full tier; the details below keep everything the face cannot show.
+        Face = new CardFace(card, "full", spanish, scale, cache, art, authorized, ArtworkPriority.Full) { MaxWidth = 412, HorizontalAlignment = HorizontalAlignment.Center };
+        body.Children.Add(Face);
         var face = card.Face;
-        body.Children.Add(SceneText.Prose((face?.Stage ?? "") + " · " + string.Join(" / ", face?.Types ?? []), 13 * scale));
         if ((card.MaxHp ?? face?.PrintedHp) is { } maximum)
         {
             var hp = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             hp.Children.Add(SceneText.Prose(SceneText.T(spanish, "hp-remaining"), 14 * scale));
             hp.Children.Add(SceneText.Number($"{Math.Max(0, maximum - card.Damage)} / {maximum}", 20 * scale));
             body.Children.Add(hp);
-            body.Children.Add(SceneText.Prose(SceneText.T(spanish, "printed-hp"), 12 * scale));
-            body.Children.Add(SceneText.Number(face?.PrintedHp?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "—", 16 * scale));
+            if (face?.PrintedHp is { } printed && printed != maximum)
+                body.Children.Add(SceneText.Prose(SceneText.T(spanish, "printed-hp") + " " + printed.ToString(System.Globalization.CultureInfo.InvariantCulture), 12 * scale));
         }
-        body.Children.Add(new Border { Height = 185, Background = Brush.Parse("#F6F4EB"), CornerRadius = new CornerRadius(6), Child = new LeasedArtwork(cache, art, authorized, priority: ArtworkPriority.Full) });
-        if (face == null) body.Children.Add(SceneText.Prose(card.Description, 15 * scale));
-        else
+        if (face != null)
         {
-            if (face.EvolvesFrom != null) body.Children.Add(SceneText.Prose(SceneText.T(spanish, "evolves-from") + face.EvolvesFrom, 14 * scale));
+            // When the face's rows could not show everything, the complete text follows here at the user's text scale.
+            var complete = new StackPanel { Spacing = 6, IsVisible = false, Name = "complete_text" };
             foreach (var row in face.Abilities.Concat(face.Attacks))
             {
-                var block = new StackPanel { Spacing = 5, Margin = new Thickness(0, 4) };
-                var rowName = SceneText.Name(row.Name, 18 * scale); rowName.TextWrapping = TextWrapping.Wrap; rowName.TextTrimming = TextTrimming.None;
-                block.Children.Add(rowName);
-                if (!row.Cost.IsEmpty)
-                {
-                    var costs = new WrapPanel { Orientation = Orientation.Horizontal };
-                    foreach (var energy in row.Cost) costs.Children.Add(SemanticIcons.Energy(energy, 22 * scale));
-                    block.Children.Add(costs);
-                }
-                if (row.PrintedDamage.HasValue) block.Children.Add(SceneText.Number(row.PrintedDamage.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), 22 * scale));
-                if (!string.IsNullOrWhiteSpace(row.Text)) block.Children.Add(SceneText.Prose(row.Text, 15 * scale));
-                body.Children.Add(block);
+                var rowName = SceneText.Name(row.Name, 16 * scale); rowName.TextWrapping = TextWrapping.Wrap; rowName.TextTrimming = TextTrimming.None;
+                complete.Children.Add(rowName);
+                if (!string.IsNullOrWhiteSpace(row.Text)) complete.Children.Add(SceneText.Prose(row.Text, 15 * scale));
             }
-            if (!string.IsNullOrWhiteSpace(face.RulesText)) body.Children.Add(SceneText.Prose(face.RulesText, 15 * scale));
-            if (face.Weakness != null) body.Children.Add(SceneText.Prose(SceneText.T(spanish, "weakness") + face.Weakness, 14 * scale));
-            if (face.RetreatCost.HasValue)
-            {
-                body.Children.Add(SceneText.Prose(SceneText.T(spanish, "retreat-cost"), 14 * scale));
-                body.Children.Add(SceneText.Number(face.RetreatCost.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), 17 * scale));
-            }
+            if (!string.IsNullOrWhiteSpace(face.RulesText)) complete.Children.Add(SceneText.Prose(face.RulesText, 15 * scale));
+            body.Children.Add(complete);
+            Face.LayoutUpdated += (_, _) => { if (complete.IsVisible != Face.RowsOverflow) complete.IsVisible = Face.RowsOverflow; };
             foreach (var tool in face.Tools)
             {
                 var toolName = SceneText.Name(tool.Name, 16 * scale); toolName.TextWrapping = TextWrapping.Wrap; toolName.TextTrimming = TextTrimming.None;
@@ -79,6 +68,12 @@ public sealed class CardInspection : Border
                 body.Children.Add(SceneText.Prose(SceneText.T(spanish, "evolution-stack"), 14 * scale));
                 body.Children.Add(SceneText.Number(face.EvolutionStackCount.ToString(System.Globalization.CultureInfo.InvariantCulture), 17 * scale));
             }
+        }
+        else if (!string.IsNullOrWhiteSpace(card.Description))
+        {
+            var complete = new StackPanel { IsVisible = false, Name = "complete_text", Children = { SceneText.Prose(card.Description, 15 * scale) } };
+            body.Children.Add(complete);
+            Face.LayoutUpdated += (_, _) => { if (complete.IsVisible != Face.RowsOverflow) complete.IsVisible = Face.RowsOverflow; };
         }
         if (!card.AttachedEnergy.IsEmpty)
         {

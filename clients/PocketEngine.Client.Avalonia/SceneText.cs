@@ -8,17 +8,17 @@ internal static class SceneText
 {
     public static TextBlock Prose(string text, double size = 12) => new SceneTextBlock
     {
-        Text = text, FontFamily = ClientFonts.Prose, FontSize = size, Foreground = ClientTheme.Brush("prose"),
+        Text = text, FontFamily = ClientFonts.Prose, FontWeight = ClientFonts.ProseWeight, FontSize = size, Foreground = ClientTheme.Brush("prose"),
         TextWrapping = TextWrapping.Wrap,
     };
     public static TextBlock Name(string text, double size = 12) => new SceneTextBlock
     {
-        Text = text, FontFamily = ClientFonts.Names, FontWeight = FontWeight.ExtraBold,
+        Text = text, FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight,
         FontSize = size, Foreground = ClientTheme.Brush("ink"), TextTrimming = TextTrimming.CharacterEllipsis,
     };
     public static TextBlock Number(string text, double size = 14) => new SceneTextBlock
     {
-        Text = text, FontFamily = ClientFonts.Numbers, FontWeight = FontWeight.Black,
+        Text = text, FontFamily = ClientFonts.Numbers, FontWeight = ClientFonts.NumbersWeight,
         FontSize = size, Foreground = ClientTheme.Brush("ink"),
     };
     public static string Locale(bool spanish) => spanish ? "es" : ClientContent.DefaultLocale;

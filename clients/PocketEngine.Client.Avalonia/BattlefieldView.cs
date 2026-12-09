@@ -47,7 +47,7 @@ public sealed partial class BattlefieldView : UserControl
         _liveFactory = liveFactory;
         _scenes = scenes; _spanish = spanish; _textScale = textScale;
         Background = ClientTheme.Brush("table");
-        Content = new TextBlock { Text = "Pocket Engine", Foreground = ClientTheme.Brush("ink"), FontFamily = ClientFonts.Names, FontWeight = FontWeight.ExtraBold, FontSize = 24,
+        Content = new TextBlock { Text = "Pocket Engine", Foreground = ClientTheme.Brush("ink"), FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 24,
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         SizeChanged += (_, _) => UpdateDocking();
         LayoutUpdated += (_, _) => AcknowledgeLayout();
@@ -166,7 +166,7 @@ public sealed partial class BattlefieldView : UserControl
         // Wide windows have the room for the larger hand that a touch on the hand opens on phones.
         var hand = _handPanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(8, 4), HorizontalAlignment = HorizontalAlignment.Center };
         foreach (var card in model.Hand.Cards)
-            hand.Children.Add(new CardTile(card, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey), Authorized, CardTap));
+            hand.Children.Add(new CardTile(card, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey), Authorized, CardTap, _spanish));
         SizeHand(Bounds.Width >= WideWidth);
         HandScroll = new ScrollViewer { Content = hand, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, MaxWidth = 760 };
