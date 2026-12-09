@@ -51,6 +51,7 @@
   "scenario.01-card-energy": "Reiniciar turno preparado",
   "scenario.02-attack": "Escenario de ataque",
   "scenario.03-choice": "Escenario de elección",
+  "scenario.04-yes-no": "Escenario Sí/No",
   "select-none": "No seleccionar cartas",
   "settings": "Ajustes",
   "show-overlays": "Volver a mostrar la elección",
