@@ -136,7 +136,7 @@ public sealed partial class BattlefieldView : UserControl
         if (model == null) return;
         var priorInspection = Inspection?.Card;
         bool samePublication = _model != null && DisplayStamp.Of(_model) == DisplayStamp.Of(model);
-        if (!samePublication) { priorInspection = null; _drawerMode = 0; _choosingOffers = []; _offerStamp = null; }
+        if (!samePublication) { priorInspection = null; _drawerMode = 0; _choosingOffers = []; _offerStamp = null; _handExpanded = false; }
         if (_dragStamp.HasValue && _dragStamp != DisplayStamp.Of(model)) CancelDrag();
         _model = model; _admissions.Clear();
         long generation = ++_generation;
@@ -164,14 +164,20 @@ public sealed partial class BattlefieldView : UserControl
         _leftTab = EdgeTab(true); _rightTab = EdgeTab(false);
         columns.Children.Add(_leftTab); columns.Children.Add(_rightTab);
         root.Children.Add(columns);
-        // Wide windows have the room for the larger hand that a touch on the hand opens on phones.
-        var hand = _handPanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(8, 4), HorizontalAlignment = HorizontalAlignment.Center };
+        // The hand fans along the bottom edge under the stage. Its overlap comes from the ruleset's hand limit; the first touch hold
+        // expands it and shows the "Hand N" pill. A hand larger than the limit planned for pans sideways.
+        int handLimit = model.Table?.HandLimit ?? TableLayout.Default.Hand.FallbackLimit;
+        var hand = _handFan = new HandFan(TableLayout.Default.Hand, handLimit) { Name = "hand_fan", HorizontalAlignment = HorizontalAlignment.Center };
         foreach (var card in model.Hand.Cards)
-            hand.Children.Add(new CardTile(card, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey), Authorized, CardTap, _spanish));
-        SizeHand(Bounds.Width >= WideWidth);
+            hand.Add(new CardTile(card, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey), Authorized, CardTap, _spanish));
         HandScroll = new ScrollViewer { Content = hand, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, MaxWidth = 760 };
-        Grid.SetRow(HandScroll, 1); root.Children.Add(HandScroll);
+            VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        _handPill = new Border { Name = "hand_pill", Background = ClientTheme.Brush("surface"), BorderBrush = ClientTheme.Brush("surfaceLine"), BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 1), HorizontalAlignment = HorizontalAlignment.Center, IsHitTestVisible = false,
+            Child = SceneText.Name(SceneText.T(_spanish, "hand") + " " + model.Hand.Cards.Length.ToString(System.Globalization.CultureInfo.InvariantCulture), 11 * _textScale) };
+        var handArea = _handArea = new StackPanel { Name = "hand_area", Children = { _handPill, HandScroll } };
+        ShowHandExpansion();
+        Grid.SetRow(handArea, 1); root.Children.Add(handArea);
         _overlay = new Grid { Background = ClientTheme.Brush("scrim"), IsVisible = false };
         _overlay.PointerReleased += (_, e) =>
         {
@@ -208,17 +214,20 @@ public sealed partial class BattlefieldView : UserControl
         _leftDock.IsVisible = _rightDock.IsVisible = wide;
         if (_leftSurface != null && _rightSurface != null) _leftSurface.IsVisible = _rightSurface.IsVisible = wide;
         if (_leftTab != null && _rightTab != null) _leftTab.IsVisible = _rightTab.IsVisible = !wide;
-        SizeHand(wide);
+        if (HandScroll != null) HandScroll.Margin = new Thickness(wide ? DockWidth : 0, 0, wide ? DockWidth : 0, 0);
+        _handFan?.SetReference(Bounds.Width - (wide ? 2 * DockWidth : 0), Bounds.Height);
     }
     private const double WideWidth = 900, DockWidth = 220;
-    private StackPanel? _handPanel;
-    /// <summary>Hand cards are larger when the hand is expanded by touch, or always on a wide window, which has the room.</summary>
-    private void SizeHand(bool wide)
+    private HandFan? _handFan;
+    private Border? _handPill;
+    private Control? _handArea;
+    /// <summary>The player's hand.</summary>
+    public HandFan? Hand => _handFan;
+    /// <summary>Shows the hand whole with its "Hand N" pill after the first touch hold, or collapsed to the top of each card.</summary>
+    private void ShowHandExpansion()
     {
-        if (_handPanel == null) return;
-        bool large = _handExpanded || wide;
-        foreach (var tile in _handPanel.Children.OfType<CardTile>())
-        { tile.Width = large ? 116 : 88; tile.Height = (large ? 128 : 96) + (_textScale > 1 ? 12 : 0); }
+        if (_handFan != null) _handFan.Expanded = _handExpanded;
+        if (_handPill != null) _handPill.IsVisible = _handExpanded;
     }
     private Control? _leftSurface, _rightSurface;
     /// <summary>A side panel's surface: a rounded card that scrolls when its content is taller than the window.</summary>

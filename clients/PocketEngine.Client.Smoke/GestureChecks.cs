@@ -29,7 +29,13 @@ public static class GestureChecks
         string original = JsonSerializer.Serialize(view.Presentation);
         var source = SourcePoint(basic.HandCardId!);
         using (var finger = host.TouchBegin(source))
-        { Wait(350); Require(view.HandExpanded, "First hand hold did not expand the hand."); host.TouchEnd(finger, source); }
+        {
+            Wait(350); Require(view.HandExpanded && view.Hand!.Expanded, "First hand hold did not expand the hand.");
+            Require(view.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "hand_pill").IsEffectivelyVisible, "The expanded hand shows no Hand N pill.");
+            using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for the expanded hand."))
+                frame.Save("artifacts/hand-expanded-360x640.png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            host.TouchEnd(finger, source);
+        }
         Pump(); Ready();
         source = SourcePoint(basic.HandCardId!);
         using (var finger = host.TouchBegin(source)) { Wait(350); host.TouchEnd(finger, source); }
@@ -50,6 +56,7 @@ public static class GestureChecks
         host.MouseDown(new Point(165, 20), MouseButton.Left); host.MouseUp(new Point(165, 20), MouseButton.Left);
         Until(() => !session.IsTargeting && Admitted());
         Require(original == JsonSerializer.Serialize(view.Presentation), "Backdrop cancellation mutated gameplay.");
+        Require(!view.HandExpanded && !view.Hand!.Expanded, "A press away from the hand did not collapse it.");
 
         view.HandScroll!.Offset = new Vector(view.HandScroll.Extent.Width, 0); Pump(); source = SourcePoint(basic.HandCardId!);
         host.MouseDown(source, MouseButton.Left); host.MouseMove(new Point(source.X, source.Y - 16));
@@ -95,7 +102,8 @@ public static class GestureChecks
         {
             var tile = view.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == id && t.Name != "parked_card");
             tile.BringIntoView(); Pump();
-            return tile.TranslatePoint(new Point(tile.Bounds.Width / 2, tile.Bounds.Height / 2), host)!.Value;
+            var local = tile.Parent is HandFan fan ? fan.VisiblePoint(tile) : new Point(tile.Bounds.Width / 2, tile.Bounds.Height / 2);
+            return tile.TranslatePoint(local, host)!.Value;
         }
     }
     private static void Require(bool condition, string error) { if (!condition) throw new InvalidOperationException(error); }

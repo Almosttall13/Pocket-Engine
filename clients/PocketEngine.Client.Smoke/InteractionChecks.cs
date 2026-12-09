@@ -96,7 +96,9 @@ public static class InteractionChecks
         cancelled.Dispose(); Until(() => !view.Dragging && !session.IsTargeting); Ready();
         Require(Snapshot() == before, "Pointer cancellation inferred a drop.");
 
-        // A real drop just inside an ineligible Active must still find a nearby eligible Bench.
+        // A real drop just inside an ineligible Active must still find a nearby eligible Bench. The collapsed hand leaves a 360x640
+        // stage tall enough that the Active and Bench sit further apart than the hit slop, so this runs on a shorter window.
+        host.Height = 600; Pump();
         BeginMouseDrag();
         var active = view.Stage!.LayoutSnapshot.Single(p => p.Id == view.Presentation!.Player.PlayerId + ":active");
         var nearBench = new Point(active.Bounds.Center.X, active.Bounds.Bottom - 1);
@@ -107,6 +109,7 @@ public static class InteractionChecks
         host.MouseMove(drop); host.MouseUp(drop, MouseButton.Left);
         Until(() => view.Presentation!.Revision > revision && Admitted());
         Require(view.Presentation!.Player.Bench.Any(s => s.Pokemon?.InstanceId == basic.HandCardId), "Expanded eligible drop did not submit the issued Bench action.");
+        host.Height = 640; Pump();
 
         Complete(session.SelectEnergyAsync(DisplayStamp.Of(view.Presentation))); Ready();
         active = view.Stage!.LayoutSnapshot.Single(p => p.Id == view.Presentation!.Player.PlayerId + ":active");
@@ -268,7 +271,8 @@ public static class InteractionChecks
         Point CardPoint(string id)
         {
             var tile = view.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == id && t.Name != "parked_card");
-            return tile.TranslatePoint(new Point(tile.Bounds.Width / 2, tile.Bounds.Height / 2), host)!.Value;
+            var local = tile.Parent is HandFan fan ? fan.VisiblePoint(tile) : new Point(tile.Bounds.Width / 2, tile.Bounds.Height / 2);
+            return tile.TranslatePoint(local, host)!.Value;
         }
         double CardTileWidth(string id) => view.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == id && t.Name != "parked_card").Bounds.Width;
         Point HandPoint(string id) { view.HandScroll!.Offset = new Vector(view.HandScroll.Extent.Width, 0); Pump(); return CardPoint(id); }
