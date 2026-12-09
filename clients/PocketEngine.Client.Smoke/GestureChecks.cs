@@ -120,6 +120,65 @@ public static class GestureChecks
         using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for the used orb."))
             frame.Save("artifacts/energy-used-360x640.png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
 
+        // The play zone: a card the engine offers to play without a board target (here a Supporter and a Stadium) shows a translucent
+        // green zone while it is held. Let go outside it and the card parks as before; let go inside it and the card is played.
+        Complete(session.StartAsync("01-card-energy")); Ready();
+        original = JsonSerializer.Serialize(view.Presentation);
+        var untargeted = view.Presentation!.Decision!.Actions.Where(a => a.Role == ActionRole.PlayTrainer && a.TargetCardId == null && !a.TargetsEmptyBench).ToArray();
+        Require(untargeted.Length >= 2, "The energy scenario offers fewer than two untargeted Trainer plays.");
+        source = SourcePoint(basic.HandCardId!);
+        host.MouseDown(source, MouseButton.Left); host.MouseMove(new Point(source.X, source.Y - 16));
+        Until(() => view.Dragging && session.IsTargeting && Admitted());
+        Require(view.PlayZone == null, "A Basic, which plays onto a Bench slot, showed the play zone.");
+        host.MouseMove(new Point(165, 20)); host.MouseUp(new Point(165, 20), MouseButton.Left);
+        Until(() => !view.Dragging && Admitted()); Complete(session.CancelTargetAsync()); Ready();
+
+        var supporter = untargeted.First(a => view.Presentation!.Hand.Cards.Any(c => c.InstanceId == a.HandCardId));
+        source = SourcePoint(supporter.HandCardId!);
+        host.MouseDown(source, MouseButton.Left); host.MouseMove(new Point(source.X, source.Y - 16));
+        Until(() => view.Dragging && session.IsTargeting && Admitted());
+        Require(view.PlayZone is { IsVisible: true, Bounds.Width: > 0 }, "Holding an untargeted Trainer showed no play zone.");
+        var zoneCenter = view.PlayZone!.TranslatePoint(new Point(view.PlayZone!.Bounds.Width / 2, view.PlayZone.Bounds.Height * .8), host)!.Value;
+        host.MouseMove(zoneCenter); Pump();
+        using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for the play zone."))
+            frame.Save("artifacts/play-zone-360x640.png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        // Off the zone (the opponent's side of the table): the card parks for a tap, and nothing is played.
+        var above = view.Stage!.TranslatePoint(new Point(view.Stage.Bounds.Width / 2, view.Stage.Bounds.Height * .08), host)!.Value;
+        host.MouseMove(above); host.MouseUp(above, MouseButton.Left); Pump();
+        Require(!view.Dragging && view.PlayZone == null && session.IsTargeting && original == JsonSerializer.Serialize(view.Presentation),
+            "An untargeted Trainer let go outside the play zone did not park unchanged.");
+        Complete(session.CancelTargetAsync()); Ready();
+
+        foreach (var play in untargeted)
+        {
+            Complete(session.StartAsync("01-card-energy")); Ready();
+            source = SourcePoint(play.HandCardId!);
+            host.MouseDown(source, MouseButton.Left); host.MouseMove(new Point(source.X, source.Y - 16));
+            Until(() => view.Dragging && session.IsTargeting && Admitted());
+            zoneCenter = view.PlayZone!.TranslatePoint(new Point(view.PlayZone!.Bounds.Width / 2, view.PlayZone.Bounds.Height / 2), host)!.Value;
+            revision = view.Presentation!.Revision;
+            host.MouseMove(zoneCenter); host.MouseUp(zoneCenter, MouseButton.Left);
+            Until(() => view.Presentation!.Revision > revision && !session.Busy);
+            Require(view.PlayZone == null && view.Presentation!.Hand.Cards.All(c => c.InstanceId != play.HandCardId),
+                "Dropping " + play.Label + " on the play zone did not play it.");
+        }
+
+        // The same zone on a wide desktop window: it spans the table, not the docked side panels.
+        Complete(session.StartAsync("01-card-energy")); Ready();
+        host.Width = 1366; host.Height = 768; Pump(); Ready();
+        source = SourcePoint(untargeted[^1].HandCardId!);
+        host.MouseDown(source, MouseButton.Left); host.MouseMove(new Point(source.X, source.Y - 16));
+        Until(() => view.Dragging && session.IsTargeting && Admitted());
+        var stageBox = new Rect(view.Stage!.TranslatePoint(default, host)!.Value, view.Stage.Bounds.Size);
+        var zoneBox = new Rect(view.PlayZone!.TranslatePoint(default, host)!.Value, view.PlayZone!.Bounds.Size);
+        Require(stageBox.Contains(zoneBox), "On a wide window the play zone leaves the table.");
+        host.MouseMove(zoneBox.Center); Pump();
+        using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for the wide play zone."))
+            frame.Save("artifacts/play-zone-1366x768.png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        host.MouseMove(new Point(4, 4)); host.MouseUp(new Point(4, 4), MouseButton.Left);
+        Until(() => !view.Dragging && Admitted()); Complete(session.CancelTargetAsync());
+        host.Width = 360; host.Height = 640; Pump(); Ready();
+
         var beforePause = view.Presentation;
         ClientApplication.SetSurfaceActive(false); Pump();
         Require(!session.Active && !session.CanAdmit(DisplayStamp.Of(beforePause!)), "Background surface still admitted gameplay.");
@@ -132,10 +191,11 @@ public static class GestureChecks
             HandExpansionAndSecondHold = true, HoldPreservesParkedDraft = true, OffTargetPark = true,
             BackdropCancellationNoMutation = true, ValidDragToBench = true, DropLandsInDroppedSlot = true, TouchTapToEmptyBench = true, BackgroundAdmissionGate = true,
             EnergyOrbDragOffTargetNoMutation = true, EnergyOrbDragToActive = true, EnergyOrbUsedState = true,
+            PlayZoneOnlyForUntargetedPlays = true, PlayZoneOffZoneParks = true, PlayZoneDropPlays = true,
             SurvivingSessionResumeNoMutation = true, TeardownZero = true,
             Scope = "Headless mouse/touch events against real App session; physical-host acceptance is separate",
         }, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine("Hand holds, parked/backdrop cancellation, valid drag-to-Bench, Energy orb drag and used state, displayed input gate and background/resume passed.");
+        Console.WriteLine("Hand holds, parked/backdrop cancellation, valid drag-to-Bench, Energy orb drag and used state, play zone, displayed input gate and background/resume passed.");
 
         bool Admitted() => !session.Busy && view.Presentation != null && session.CanAdmit(DisplayStamp.Of(view.Presentation));
         void Ready() => Until(Admitted);

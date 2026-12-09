@@ -52,6 +52,7 @@ public sealed partial class BattlefieldView
         if (_root != null) BindCardGestures(_root);
         _session.Acknowledge(_surface, stamp);
         PositionParked();
+        if (_dragPointer != null) MoveGhost(); // The play zone follows the table as it is laid out now.
         foreach (var update in _admissions.ToArray()) update();
         bool admitted = _session.CanAdmit(stamp);
         Stage.UpdateTargetCues((card, empty) => admitted && _session.IsTargeting && !_session.Targets(card, empty).IsEmpty);

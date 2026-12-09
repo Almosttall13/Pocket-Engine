@@ -168,6 +168,14 @@ public sealed class InteractionModel
             : action.HandCardId == cardId && (targetId != null ? action.TargetCardId == targetId
                 : emptyBench is int slot && action.TargetsEmptyBench && (action.BenchNumber == null || action.BenchNumber == slot)))];
 
+    /// <summary>
+    /// The offers that play hand card `cardId` without naming a Pokemon or a Bench slot (a Supporter, an Item or a Stadium whose effect picks
+    /// nothing on the board): what a drop on the table's play zone makes. Which cards qualify is the engine's decision, read from its offers.
+    /// </summary>
+    public ImmutableArray<ActionPresentation> PlayOffers(DecisionToken token, string? cardId) =>
+        Token != token || State == InteractionState.Submitting || _decision == null || cardId == null ? []
+        : [.. _decision.Actions.Where(action => action.HandCardId == cardId && action.TargetCardId == null && !action.TargetsEmptyBench)];
+
     private void Reset()
     {
         Generation = checked(Generation + 1);
