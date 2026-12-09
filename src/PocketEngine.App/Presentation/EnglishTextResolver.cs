@@ -71,6 +71,9 @@ public sealed partial class EnglishTextResolver
         Add("session.stale", "This decision is no longer available for this seat.");
         Add("session.foreign", "The response belongs to a different seat.");
         Add("session.refused", "The engine refused the response.");
+        Add("session.concede.seat", "Only a player's own seat can concede, and an AI seat never does.");
+        Add("session.concede.refused", "The match is over; there is nothing to concede.");
+        Add("session.concede.unavailable", "This match cannot be conceded from here.");
         Add("session.offer.unknown", "This action is not among the offers for the current decision.");
         Add("session.incomplete", "Complete the response before submitting it.");
         Add("response.required", "Complete the answer before submitting it.");
@@ -121,7 +124,7 @@ public sealed partial class EnglishTextResolver
         Add("file.opening", "A local match must be recorded from the opening of a standard two-player game.");
         Add("file.version.unsupported", "Unsupported local match format version {version}. This client reads version {current}.", ("version", N), ("current", N));
         Add("controller.stopped", "The match stopped while {operation}. Start a new match or resume a saved match.", ("operation", typeof(NestedMessageArgument)));
-        Add("operation.reveal", "revealing the next seat"); Add("operation.apply", "applying a response");
+        Add("operation.reveal", "revealing the next seat"); Add("operation.apply", "applying a response"); Add("operation.concede", "conceding the match");
         Add("operation.advance", "advancing the match or running an AI decision");
         Add("controller.start.failed", "Could not start a match with '{first}' and '{second}'. {error}", ("first", T), ("second", T), ("error", T));
         Add("controller.save.failed", "Could not save '{file}'. Choose a writable location and try again.", ("file", T));

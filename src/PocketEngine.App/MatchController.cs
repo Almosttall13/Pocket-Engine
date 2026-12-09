@@ -103,6 +103,11 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     public bool CanSave => _session != null && !Faulted;
     public bool IsAiThinking => !Closing && _advancing?.IsAiThinking == true;
     public bool HasActiveMatch => CanSave && _status != GameStatus.Finished;
+    /// <summary>
+    /// Whether the seat on screen may concede now: a match is running and a person's seat is shown (not the hand-off screen of a hot-seat match). It holds on
+    /// either player's turn, with a choice pending and while the AI is thinking; the engine still has the last word (a match that just ended refuses it).
+    /// </summary>
+    public bool CanConcede => !Closing && !InputBlocked && HasActiveMatch && _viewer != null;
     public string Message { get => _message; private set => SetOwned(ref _message, value); }
     public string? DecisionRefusal { get => _decisionRefusal; private set => SetOwned(ref _decisionRefusal, value); }
 
@@ -384,6 +389,19 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         }
         await ReachDecisionAsync();
     });
+
+    private async Task ConcedeCoreAsync()
+    {
+        if (!CanConcede || _viewer is not { } viewer || _session is not { } session) return;
+        var scope = ViewScope;
+        ClearDecisionRefusalCore();
+        var conceded = await session.ConcedeResultAsync(viewer);
+        if (!IsCurrent(session, scope)) return;
+        LastOutcome = conceded.Outcome;
+        if (!conceded.Outcome.Succeeded) { await HandleOutcomeAsync(WithOperation(conceded.Outcome, R("operation.concede")), scope); return; }
+        // A running command (the opponent's turn being shown, or a response being applied) advances into the finished match itself; otherwise show it now.
+        if (!Busy) await RunCoreAsync(ReachDecisionAsync);
+    }
 
     private async Task RefreshDecisionAsync(string viewer)
     {

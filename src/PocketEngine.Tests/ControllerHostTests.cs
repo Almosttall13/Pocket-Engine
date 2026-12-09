@@ -16,6 +16,7 @@ public static class ControllerHostTests
         yield return ("controller shutdown joins after a throwing notification and shares reentrant close failure", () => Complete(CheckCloseNotificationFailure()));
         yield return ("SES-24 explicit controller diagnostics capture an engine fault without exposing it through player views", () => Complete(CheckDiagnosticCapture()));
         yield return ("APP-6 portable controller host plays a match through offered intents and verifies its saved replay", () => Complete(PlayMatch()));
+        yield return ("Concede (controller): the seat on screen concedes at its opening placement; the result shows the AI's win by concede and Concede is no longer offered", () => Complete(CheckConcede()));
         yield return ("SES-2 SES-3 controller accepts copied tokens, uses current offers and rejects tokens from a replaced match", () => Complete(CheckTokens()));
         yield return ("LIF-8 SES-16 SES-20 a delayed read from the preceding viewer cannot overwrite a replacement publication", () => Complete(CheckLateRead()));
         yield return ("SES-16 SES-20 obsolete replacement preparation cannot install after a newer session", () => Complete(CheckLateReplacement()));
@@ -109,6 +110,28 @@ public static class ControllerHostTests
         catch (InvalidOperationException error) { Check.Eq("shutdown notification failure", error.Message); }
         Check.Eq(SessionJoinResult.Joined, (await host.On(() => controller.CloseJoinResult))!.Value);
         Check.Eq(OutcomeKind.Closed, (await session!.CaptureResultAsync()).Outcome.Kind);
+    }
+
+    private static async Task CheckConcede()
+    {
+        using var host = new SingleThreadHost();
+        var (cards, rules, decks) = Fixture();
+        var controller = await host.On(() => new MatchController(cards, rules, () => 1122));
+        try
+        {
+            Check.False(await host.On(() => controller.CanConcede), "no match, nothing to concede");
+            await controller.RunAsync(() => controller.StartAsync(decks[0], decks[1], SeatController.Heuristic));
+            Check.True(await host.On(() => controller.CanConcede && controller.Presentation?.Decision != null));
+            await controller.ConcedeAsync();
+            Check.True(await host.On(() => controller.Presentation?.Result is { } result && result.WinnerId == "Player 2"
+                && result.Reason == PocketEngine.Presentation.WinReason.Concede), "the result shows the other seat winning by concede");
+            Check.True(await host.On(() => controller.Presentation!.Decision == null && !controller.CanConcede && !controller.HasActiveMatch && !controller.Faulted
+                && controller.LastOutcome!.Succeeded && !controller.Busy));
+            await controller.ConcedeAsync(); // nothing to concede any more: ignored, never a failure
+            Check.True(await host.On(() => !controller.Faulted && controller.Presentation?.Result != null));
+            Check.True(await controller.ReadFinishedMatchAsync() is { } finished && finished.Recording.ToJson().Contains("\"type\":\"concede\""));
+        }
+        finally { await controller.CloseAsync(); }
     }
 
     private static void Complete(Task task) => task.WaitAsync(TimeSpan.FromSeconds(40)).GetAwaiter().GetResult();
