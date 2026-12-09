@@ -15,7 +15,10 @@ public sealed partial class MatchController
 
     public Task RunAsync(Func<Task> command) => ExecutionContext.InvokeAsync(() => RunCoreAsync(command));
     public Task StartAsync(DeckList first, DeckList second, SeatController opponent) =>
-        ExecutionContext.InvokeAsync(() => StartCoreAsync(first, second, opponent));
+        ExecutionContext.InvokeAsync(() => StartCoreAsync(first, second, opponent, ruleset));
+    /// <summary>Starts a new match under <paramref name="rules"/>, which need not be the controller's default (the catalog checks the decks against it first).</summary>
+    internal Task StartAsync(DeckList first, DeckList second, SeatController opponent, Ruleset rules) =>
+        ExecutionContext.InvokeAsync(() => StartCoreAsync(first, second, opponent, rules));
     public Task SaveAsync(string path) => ExecutionContext.InvokeAsync(() => SaveCoreAsync(path));
     public Task RestoreAsync(string path) => ExecutionContext.InvokeAsync(() => RestoreCoreAsync(path));
     public Task<(RecordedGame Recording, string Viewer)> ReadReplayAsync(string path) =>

@@ -17,6 +17,8 @@ public static class ControllerHostTests
         yield return ("SES-24 explicit controller diagnostics capture an engine fault without exposing it through player views", () => Complete(CheckDiagnosticCapture()));
         yield return ("APP-6 portable controller host plays a match through offered intents and verifies its saved replay", () => Complete(PlayMatch()));
         yield return ("Concede (controller): the seat on screen concedes at its opening placement; the result shows the AI's win by concede and Concede is no longer offered", () => Complete(CheckConcede()));
+        yield return ("New match (catalog): two decks start a live match under the named ruleset; the human places an opening board while the AI's stays hidden, then both reveal into turn 1", () => Complete(CheckCatalogStart()));
+        yield return ("New match (catalog): an unknown ruleset or deck, or a deck that cannot be played under the ruleset, is refused before anything starts; each default controller deals a new seed", () => Complete(CheckCatalogStartRefusals()));
         yield return ("SES-2 SES-3 controller accepts copied tokens, uses current offers and rejects tokens from a replaced match", () => Complete(CheckTokens()));
         yield return ("LIF-8 SES-16 SES-20 a delayed read from the preceding viewer cannot overwrite a replacement publication", () => Complete(CheckLateRead()));
         yield return ("SES-16 SES-20 obsolete replacement preparation cannot install after a newer session", () => Complete(CheckLateReplacement()));
@@ -130,6 +132,107 @@ public static class ControllerHostTests
             await controller.ConcedeAsync(); // nothing to concede any more: ignored, never a failure
             Check.True(await host.On(() => !controller.Faulted && controller.Presentation?.Result != null));
             Check.True(await controller.ReadFinishedMatchAsync() is { } finished && finished.Recording.ToJson().Contains("\"type\":\"concede\""));
+        }
+        finally { await controller.CloseAsync(); }
+    }
+
+    private static PreparedMatchCatalog Catalog(IReadOnlyDictionary<string, string>? extraDecks = null)
+    {
+        string root = World.RepoRoot(), directory = Path.Combine(root, "data/cards");
+        var sets = Directory.GetFiles(directory, "*.json", SearchOption.AllDirectories)
+            .Where(path => Path.GetRelativePath(directory, path).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0]
+                is not (CardDatabase.ReviewNeededFolder or CardDatabase.WorkInProgressFolder))
+            .OrderBy(path => path, StringComparer.Ordinal).Select(File.ReadAllText).ToArray();
+        var rulesets = Directory.GetFiles(Path.Combine(root, "data/rulesets"), "*.json").Order(StringComparer.Ordinal).Select(File.ReadAllText).ToArray();
+        var decks = Directory.GetFiles(Path.Combine(root, "data/decks"), "*.json")
+            .ToDictionary(path => Path.GetFileNameWithoutExtension(path), File.ReadAllText, StringComparer.Ordinal);
+        foreach (var (id, json) in extraDecks ?? new Dictionary<string, string>()) decks[id] = json;
+        return PreparedMatchCatalog.Load(sets, rulesets, "pocket-v4", new Dictionary<string, string>(), decks: decks);
+    }
+
+    private static async Task CheckCatalogStart()
+    {
+        using var host = new SingleThreadHost();
+        var catalog = Catalog();
+        Check.Eq("pocket-v4", catalog.DefaultRulesetId);
+        var controller = await host.On(() => catalog.CreateController(() => 2024));
+        try
+        {
+            await catalog.StartAsync(controller, "pikachu-ex", "honey-gather", "pocket-v1");
+            var opening = await host.On(() => (controller.ActiveRuleset.RulesetId, controller.Seed, controller.Presentation!));
+            Check.Eq("pocket-v1", opening.RulesetId);
+            Check.Eq(2024L, opening.Seed);
+            var view = opening.Item3;
+            Check.Eq(PocketEngine.Presentation.MatchStatusView.Setup, view.Turn.Status);
+            Check.Eq("Player 1", view.ViewerId);
+            Check.True(view.Table is { RulesetId: "pocket-v1", BenchCapacity: 3 });
+            Check.Eq(5, view.Hand.Cards.Length);
+            var decision = view.Decision ?? throw new Exception("Expected the opening placement");
+            var candidates = decision.Opening?.Candidates ?? throw new Exception("Expected opening candidates");
+            Check.True(candidates.Length > 0 && candidates.All(c => view.Hand.Cards.Any(h => h.InstanceId == c.InstanceId)), "candidates come from the hand");
+            Check.Eq(3, decision.Opening.BenchLimit);
+            Check.False(view.Player.SetupReady);
+            Check.True(view.Player.Active.Pokemon == null && view.Opponent.Active.Pokemon == null, "nobody has placed yet");
+            Check.True(view.Turn.FirstPlayerId is "Player 1" or "Player 2");
+
+            string active = candidates[0].InstanceId;
+            var bench = candidates.Skip(1).Take(decision.Opening.BenchLimit).Select(c => c.InstanceId).ToArray();
+            await controller.RunAsync(() => controller.SubmitIntentAsync(decision, new PlaceOpeningIntent(active, [.. bench])));
+            PocketEngine.Presentation.BattlefieldPresentation? live = null;
+            for (int wait = 0; wait < 1000; wait++)
+            {
+                live = await host.On(() => controller.Presentation);
+                if (live is { Turn.Status: PocketEngine.Presentation.MatchStatusView.InProgress, Decision: not null } && !await host.On(() => controller.Busy)) break;
+                await Task.Delay(20);
+            }
+            Check.True(live is { Turn.Status: PocketEngine.Presentation.MatchStatusView.InProgress, Decision: not null }, "the match reaches the human's turn");
+            Check.Eq(active, live!.Player.Active.Pokemon?.InstanceId);
+            Check.Seq(bench, live.Player.Bench.Where(slot => slot.Pokemon != null).Select(slot => slot.Pokemon!.InstanceId));
+            Check.True(live.Opponent.Active.Pokemon != null && !live.Opponent.OpeningHidden, "the AI's board is revealed");
+            Check.True(live.Turn.Number is 1 or 2 && live.Turn.ActivePlayerId == "Player 1");
+            Check.Eq(live.Turn.Number == 1 ? "Player 1" : "Player 2", live.Turn.FirstPlayerId);
+        }
+        finally { await controller.CloseAsync(); }
+
+        // The same seed deals the same match.
+        var again = await host.On(() => catalog.CreateController(() => 2024));
+        try
+        {
+            await catalog.StartAsync(again, "pikachu-ex", "honey-gather", "pocket-v1");
+            var first = await host.On(() => again.Presentation!);
+            var replay = await host.On(() => catalog.CreateController(() => 2024));
+            try
+            {
+                await catalog.StartAsync(replay, "pikachu-ex", "honey-gather", "pocket-v1");
+                var second = await host.On(() => replay.Presentation!);
+                Check.Seq(first.Hand.Cards.Select(c => c.DefinitionKey), second.Hand.Cards.Select(c => c.DefinitionKey));
+                Check.Eq(first.Turn.FirstPlayerId, second.Turn.FirstPlayerId);
+            }
+            finally { await replay.CloseAsync(); }
+        }
+        finally { await again.CloseAsync(); }
+    }
+
+    private static async Task CheckCatalogStartRefusals()
+    {
+        using var host = new SingleThreadHost();
+        var shortDeck = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(World.RepoRoot(), "data/decks/pikachu-ex.json")))!.AsObject();
+        var entry = shortDeck["cards"]!.AsArray().First(c => (int)c!["count"]! > 1)!;
+        entry["count"] = (int)entry["count"]! - 1;
+        var catalog = Catalog(new Dictionary<string, string> { ["short"] = shortDeck.ToJsonString() });
+        var controller = await host.On(() => catalog.CreateController());
+        try
+        {
+            Check.Throws<ArgumentException>(() => catalog.StartAsync(controller, "pikachu-ex", "honey-gather", "no-such-ruleset"));
+            Check.Throws<ArgumentException>(() => catalog.StartAsync(controller, "no-such-deck", "honey-gather"));
+            var refused = Check.Throws<ArgumentException>(() => catalog.StartAsync(controller, "pikachu-ex", "short"));
+            Check.True(refused.Message.Contains("19 cards"), refused.Message);
+            Check.True(await host.On(() => controller.Presentation == null && !controller.Busy), "nothing started");
+            await catalog.StartAsync(controller, "pikachu-ex", "honey-gather");
+            long seed = await host.On(() => controller.Seed);
+            Check.Eq("pocket-v4", await host.On(() => controller.ActiveRuleset.RulesetId));
+            await catalog.StartAsync(controller, "pikachu-ex", "honey-gather");
+            Check.True(seed != await host.On(() => controller.Seed), "a new match deals a new seed");
         }
         finally { await controller.CloseAsync(); }
     }

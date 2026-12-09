@@ -205,7 +205,40 @@ public sealed class PreparedMatchCatalog
             return new(options, resolver, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
         }
     }
-    public MatchController CreateController() => new(_cards, _standard.Value, () => 1) { Rulesets = _rulesets };
+    /// <summary>
+    /// A controller for this content. A new match takes its seed from <paramref name="nextSeed"/>; by default each one is drawn at random, so no two
+    /// new matches deal the same (the seed is recorded with the match, so a saved match still replays exactly). Tests pass a fixed sequence.
+    /// </summary>
+    public MatchController CreateController(Func<long>? nextSeed = null) =>
+        new(_cards, _standard.Value, nextSeed ?? (() => Random.Shared.NextInt64(1, long.MaxValue))) { Rulesets = _rulesets };
+
+    /// <summary>The ruleset new matches use unless one is named: the first of <see cref="RulesetIds"/>.</summary>
+    public string DefaultRulesetId => _standard.Value.RulesetId;
+
+    /// <summary>
+    /// Starts a new match on <paramref name="controller"/>: you play <paramref name="playerDeckId"/> in the first seat, <paramref name="opponent"/> plays
+    /// <paramref name="opponentDeckId"/>, under <paramref name="rulesetId"/> (the default when null). The engine then deals, flips the coin and asks each
+    /// player for their opening board: the controller's first decision is the human's opening placement. Refused (ArgumentException, nothing started) for an
+    /// unknown ruleset or deck, or a deck that cannot be played under the ruleset: a picker offers only decks whose <see cref="DeckOption.IsPlayableUnder"/> holds.
+    /// </summary>
+    public Task StartAsync(MatchController controller, string playerDeckId, string opponentDeckId, string? rulesetId = null,
+        SeatController opponent = SeatController.Heuristic)
+    {
+        ArgumentNullException.ThrowIfNull(controller);
+        string id = rulesetId ?? DefaultRulesetId;
+        if (!_rulesets.TryGetValue(id, out var rules)) throw new ArgumentException("Unknown ruleset '" + id + "'.", nameof(rulesetId));
+        DeckList Playable(string deckId, string parameter)
+        {
+            var option = Decks.FirstOrDefault(d => d.Id == deckId) ?? throw new ArgumentException("Unknown deck '" + deckId + "'.", parameter);
+            if (!option.IsPlayableUnder(id) || DeckDefinition(deckId) is not { } deck)
+                throw new ArgumentException("Deck '" + deckId + "' cannot be played under " + id + ": "
+                    + string.Join("; ", option.Problems.GetValueOrDefault(id, []).Select(p => p.Message)), parameter);
+            return deck;
+        }
+        var player = Playable(playerDeckId, nameof(playerDeckId));
+        var other = Playable(opponentDeckId, nameof(opponentDeckId));
+        return controller.RunAsync(() => controller.StartAsync(player, other, opponent, rules));
+    }
     private Ruleset RulesFor(LocalMatchFile file)
     {
         string id = file.ReadRecording().Compatibility.RulesetId;

@@ -129,6 +129,13 @@ public static class ChoiceChecks
             && view.Presentation.Player.Bench.Any(s => s.Pokemon?.InstanceId == benched), "The chosen opening Active and Bench were not placed.");
         Save("opening-done-360x640");
 
+        // The same surface in a live match started from two decks (no recording): the engine dealt, flipped the coin and now asks for the opening board.
+        Complete(session.StartNewMatchAsync("pikachu-ex", "honey-gather")); Ready();
+        var live = view.Presentation!;
+        Require(live.Turn.Status == MatchStatusView.Setup && live.Decision?.Opening is { Candidates.Length: > 0 } && view.OpeningShown
+            && live.Hand.Cards.Length == 5 && live.Table?.RulesetId == session.DefaultRulesetId,
+            "A new match from decks does not start at the opening placement with a five-card hand.");
+
         // G1 in a real match: the prepared Yes/No scenario stops at Frogadier's offer, drawn as No and Yes; Yes answers it.
         Complete(session.StartAsync("04-yes-no")); Ready();
         var question = view.Presentation!.Decision!.Choice ?? throw new InvalidOperationException("The Yes/No scenario has no choice.");
@@ -181,7 +188,7 @@ public static class ChoiceChecks
         {
             Scope = "Choice treatments on the table (plan step 7): boards C2, G1, G2, G3 and R",
             ListPickTraySlotsAndOk = true, EyeHidesAndRestoresWithDraft = true, RightPanelTextList = true, ParkedCardTargetsAndBanner = true,
-            WaitingPillAfterDelayNoGlow = true, ConfirmNoYes = true, LiveYesNoScenario = true, ListPickDragToSlot = true, OpeningPlacementChoosesAnyBasic = true, HandPickSlotsAndGlow = true, BoardPickGlowAndBannerClear = true,
+            WaitingPillAfterDelayNoGlow = true, ConfirmNoYes = true, LiveYesNoScenario = true, ListPickDragToSlot = true, OpeningPlacementChoosesAnyBasic = true, NewMatchFromDecksOpensPlacement = true, HandPickSlotsAndGlow = true, BoardPickGlowAndBannerClear = true,
         }, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine("Choice treatments: list pick (G3) with drag to slot, opening placement, eye button, text list, parked target (C2), waiting pill (R), confirm (G1), hand pick (G2) and board pick passed.");
 
