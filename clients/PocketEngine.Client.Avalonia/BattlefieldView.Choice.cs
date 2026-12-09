@@ -50,7 +50,11 @@ public sealed partial class BattlefieldView
         {
             // C2 with a parked card: the card waits at the left edge and the issued targets glow.
             _choiceLayout = ChoiceLayout.Board;
-            AddSpotlight(); AddBanner(SceneText.T(_spanish, "status-choose-target")); AddEye(false);
+            AddSpotlight();
+            // A held card that plays on the play zone has nothing to aim at (the zone is the whole prompt), and a play already on its
+            // way to the engine needs no prompt either.
+            if (_dragPointer != null && !_playOffers.IsEmpty || _session?.Busy == true) return;
+            AddBanner(SceneText.T(_spanish, "status-choose-target")); AddEye(false);
             return;
         }
         var draft = _choiceDraft = ChoiceDraft.Of(choice!, _session);

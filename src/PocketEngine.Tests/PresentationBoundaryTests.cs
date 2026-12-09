@@ -31,20 +31,6 @@ public static class PresentationBoundaryTests
                 foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance)) VerifyProperty(property.PropertyType, assembly);
             Check.Eq(typeof(ChoiceAnswer), typeof(AnswerChoiceIntent).GetProperty("Response")!.PropertyType);
         });
-        yield return ("APP-4 Client engine namespaces are restricted to the composition root with zero transitional allowances", () =>
-        {
-            string root = Path.Combine(World.RepoRoot(), "src/PocketEngine.Client");
-            foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
-                .Where(f => !Path.GetRelativePath(root, f).Split(Path.DirectorySeparatorChar).Any(p => p is "bin" or "obj")))
-            {
-                string relative = Path.GetRelativePath(root, file).Replace('\\', '/');
-                foreach (Match match in Regex.Matches(File.ReadAllText(file), @"\bPocketEngine\.(Engine|Model|Actions|Ai|Events|Targeting|Effects|Util)\b"))
-                {
-                    Check.True(relative == "Program.cs",
-                        "New client engine reference: " + relative + " / " + match.Value);
-                }
-            }
-        });
         yield return ("PRS-7 PRS-8 semantic values map explicitly and answers preserve IDs, multiplicity and malformed fields for engine admission", () =>
         {
             foreach (var value in Enum.GetValues<EnergyType>()) Check.Eq(value.ToString(), PresentationAdapter.ToView(value).ToString());

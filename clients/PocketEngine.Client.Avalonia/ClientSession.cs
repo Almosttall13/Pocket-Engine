@@ -70,6 +70,9 @@ public sealed class ClientSession
         return Controller.Presentation?.Decision is { } d
             ? interaction.DropOffers(d.Token, interaction.SelectedHandId, interaction.EnergyTargeting, instance, emptyBench) : [];
     }
+    /// <summary>The offers that play a hand card without a target on the board: a drop on the play zone makes one of these.</summary>
+    public ImmutableArray<ActionPresentation> PlayOffers(string? instance) =>
+        Controller.Presentation?.Decision is { } d ? Controller.Interaction.PlayOffers(d.Token, instance) : [];
     public Task CancelTargetAsync() => Controller.ExecutionContext.InvokeAsync(() =>
     {
         if (!Busy && Controller.Presentation?.Decision?.Choice == null) Controller.Interaction.Cancel();

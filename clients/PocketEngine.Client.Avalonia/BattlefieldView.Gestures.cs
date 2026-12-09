@@ -19,6 +19,9 @@ public sealed partial class BattlefieldView
     private Point _dragPoint;
     private Canvas? _dragLayer;
     private Control? _ghost;
+    /// <summary>The translucent play zone shown while a card that plays without a board target is held; null for any other drag.</summary>
+    private Border? _playZone;
+    private System.Collections.Immutable.ImmutableArray<ActionPresentation> _playOffers = [];
     private Grid? _previewLayer;
     private string? _previewCard;
     private bool _handExpanded;
@@ -27,6 +30,8 @@ public sealed partial class BattlefieldView
     private readonly HashSet<int> _suppressedPointers = [];
     public bool HandExpanded => _handExpanded;
     public bool Dragging => _dragPointer != null;
+    /// <summary>The play zone while it is shown, for checks and captures.</summary>
+    public Control? PlayZone => _playZone;
     public Control? PassivePreview => _previewLayer?.Children.FirstOrDefault();
 
     private void InitializeGestures()
@@ -150,6 +155,8 @@ public sealed partial class BattlefieldView
     {
         if (_session == null || _model == null || !_session.CanAdmit(DisplayStamp.Of(_model))) return;
         _dragPointer = e.Pointer; _dragCard = tile.Card; _dragEnergy = false; _dragStamp = DisplayStamp.Of(_model); _dragPoint = e.GetPosition(this);
+        // A card the engine offers to play without naming a Pokemon or a Bench slot (Professor's Research, a Stadium) gets the play zone.
+        _playOffers = _session.PlayOffers(tile.Card.InstanceId);
         e.Pointer.Capture(this); _previewLayer?.Children.Clear();
         RunFlow(() => _session.SelectSourceAsync(_dragStamp.Value, tile.Card.InstanceId));
         DrawGhost();
@@ -178,7 +185,7 @@ public sealed partial class BattlefieldView
     private void BeginEnergyDrag(PointerEventArgs e)
     {
         if (_session == null || _model == null || !_session.CanAdmit(DisplayStamp.Of(_model))) return;
-        _dragPointer = e.Pointer; _dragCard = null; _dragEnergy = true; _dragStamp = DisplayStamp.Of(_model); _dragPoint = e.GetPosition(this);
+        _dragPointer = e.Pointer; _dragCard = null; _dragEnergy = true; _playOffers = []; _dragStamp = DisplayStamp.Of(_model); _dragPoint = e.GetPosition(this);
         e.Pointer.Capture(this); _previewLayer?.Children.Clear();
         var stamp = _dragStamp.Value;
         RunFlow(() => _session.SelectEnergyAsync(stamp));
@@ -199,7 +206,14 @@ public sealed partial class BattlefieldView
             return;
         }
         if (_dragCard == null) return;
-        _dragLayer.Children.Clear();
+        _dragLayer.Children.Clear(); _playZone = null;
+        if (!_playOffers.IsEmpty)
+        {
+            // The play zone: a translucent green panel across the middle of the table, under the held card. Dropping the card inside it plays it.
+            _playZone = new Border { Name = "play_zone", IsHitTestVisible = false, Background = ClientTheme.Brush("playZone"), BorderBrush = ClientTheme.Brush("playZoneLine"),
+                BorderThickness = new Thickness(3), CornerRadius = new CornerRadius(18) };
+            _dragLayer.Children.Add(_playZone);
+        }
         _ghost = new CardTile(_dragCard, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(_dragCard.ArtworkKey),
             () => _dragStamp.HasValue && _model != null && _dragStamp == DisplayStamp.Of(_model), _ => { }, _spanish) { IsHitTestVisible = false };
         // The ghost is the size of a whole hand card.
@@ -211,7 +225,32 @@ public sealed partial class BattlefieldView
     {
         if (_ghost == null) return;
         Canvas.SetLeft(_ghost, _dragPoint.X - _ghost.Width / 2); Canvas.SetTop(_ghost, _dragPoint.Y - _ghost.Height / 2);
+        if (_playZone == null || _dragLayer == null) return;
+        if (PlayZoneBounds() is not { } zone || Stage?.TranslatePoint(zone.Position, _dragLayer) is not { } corner) { _playZone.IsVisible = false; return; }
+        _playZone.IsVisible = true; _playZone.Width = zone.Width; _playZone.Height = zone.Height;
+        Canvas.SetLeft(_playZone, corner.X); Canvas.SetTop(_playZone, corner.Y);
+        // Over the zone the panel brightens and the held card glows: letting go here plays it.
+        bool inside = Stage is { } stage && InPlayZone(this.TranslatePoint(_dragPoint, stage));
+        _playZone.Opacity = inside ? 1 : .7;
+        if (_ghost is CardTile tile)
+            tile.BoxShadow = inside ? new BoxShadows(new BoxShadow { Blur = 18, Spread = 4, Color = ClientTheme.ColorOf("playZoneLine") }) : default;
     }
+    /// <summary>
+    /// The play zone in stage coordinates: the table's width (less a small margin) from the middle of the opponent's Active down to the
+    /// middle of your Bench, read from the zones the layout actually drew, so it follows the ruleset's Bench and the form factor.
+    /// </summary>
+    private Rect? PlayZoneBounds()
+    {
+        if (Stage is not { } stage || _model == null || stage.Bounds.Width <= 0) return null;
+        var placements = stage.LayoutSnapshot;
+        var theirs = placements.FirstOrDefault(p => p.Id == _model.Opponent.PlayerId + ":active");
+        var bench = placements.Where(p => p.Id.StartsWith(_model.Player.PlayerId + ":bench:", StringComparison.Ordinal)).ToArray();
+        double width = stage.Bounds.Width, height = stage.Bounds.Height, margin = width * .03;
+        double top = theirs?.Bounds.Center.Y ?? height * .3;
+        double bottom = bench.Length > 0 ? bench.Max(p => p.Bounds.Center.Y) : height * .75;
+        return bottom > top ? new Rect(margin, top, width - 2 * margin, bottom - top) : null;
+    }
+    private bool InPlayZone(Point? stagePoint) => !_playOffers.IsEmpty && stagePoint is { } point && PlayZoneBounds() is { } zone && zone.Contains(point);
     private void DragMoved(object? sender, PointerEventArgs e)
     {
         if (_dragPointer?.Id != e.Pointer.Id) return;
@@ -222,8 +261,9 @@ public sealed partial class BattlefieldView
         if (_suppressedPointers.Remove(e.Pointer.Id)) { e.Handled = true; return; }
         if (_dragPointer?.Id != e.Pointer.Id) return;
         var stamp = _dragStamp; var stage = Stage; var point = stage == null ? default : e.GetPosition(stage);
-        bool energy = _dragEnergy;
-        var pointer = _dragPointer; _dragPointer = null; _dragCard = null; _dragEnergy = false; _dragStamp = null; _ghost = null; _dragLayer?.Children.Clear(); pointer.Capture(null); e.Handled = true;
+        bool energy = _dragEnergy; var plays = _playOffers;
+        bool inZone = stage != null && InPlayZone(point);
+        var pointer = _dragPointer; _dragPointer = null; _dragCard = null; _dragEnergy = false; _dragStamp = null; _ghost = null; ClearPlayZone(); _dragLayer?.Children.Clear(); pointer.Capture(null); e.Handled = true;
         if (stamp == null || stage == null || _session?.CanAdmit(stamp.Value) != true) { if (_session != null) RunFlow(_session.CancelTargetAsync); return; }
         if (!new Rect(stage.Bounds.Size).Contains(point)) { RunFlow(_session.CancelTargetAsync); return; }
         var targets = stage.HitTargets(point, target => !_session.Targets(target.CardId, target.EmptyBenchNumber).IsEmpty)
@@ -231,13 +271,16 @@ public sealed partial class BattlefieldView
         if (targets.Length == 1) RunFlow(() => _session.SubmitAsync(stamp.Value, targets[0].Id));
         else if (targets.Length > 1) ShowOfferChooser([.. targets], stamp.Value);
         else if (energy) RunFlow(_session.CancelTargetAsync); // Energy dropped off a recipient goes back to the orb.
+        else if (inZone && plays.Length == 1) RunFlow(() => _session.SubmitAsync(stamp.Value, plays[0].Id)); // Dropped on the play zone: played.
+        else if (inZone && plays.Length > 1) ShowOfferChooser(plays, stamp.Value);
         else Build(); // Replace the drag ghost with the parked draft's visible Mini.
     }
     private void CancelDrag()
     {
         var pointer = _dragPointer; var stamp = _dragStamp;
-        _dragPointer = null; _dragCard = null; _dragEnergy = false; _dragStamp = null; _ghost = null;
+        _dragPointer = null; _dragCard = null; _dragEnergy = false; _dragStamp = null; _ghost = null; ClearPlayZone();
         _dragLayer?.Children.Clear(); pointer?.Capture(null);
         if (pointer != null && stamp.HasValue && _session?.Project(_spanish)?.Scope == stamp.Value.Scope) RunFlow(_session.CancelTargetAsync);
     }
+    private void ClearPlayZone() { _playZone = null; _playOffers = []; }
 }

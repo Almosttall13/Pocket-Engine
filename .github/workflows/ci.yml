@@ -3,7 +3,7 @@ name: ci
 #   draft PR                        nothing
 #   PR ready for review / new push  fast:  Linux, build (warnings and code style are errors), all tests, a 120-game sweep
 #   PR labelled full-ci             full:  what a merge to main runs, before the merge
-#   push to main (a merge)          full:  Linux and Windows, 1,000-game sweep, Windows client integration
+#   push to main (a merge)          full:  Linux and Windows, 1,000-game sweep
 #   nightly                         sweep: Linux, 5,000 games on a fresh seed range, only if main changed in the last day
 #   release published               full plus the 5,000-game sweep, Linux and Windows
 #   manual (Run workflow)           full, Linux and Windows, optional sweep size
@@ -162,18 +162,11 @@ jobs:
           if [ -n "$GAMES" ]; then export POCKET_SMOKE_GAMES="$GAMES"; fi
           if [ -n "$SEED" ]; then export POCKET_SMOKE_SEED="$SEED"; fi
           tools/ci.sh
-      - name: Verify Windows client integration
-        timeout-minutes: 4
-        run: |
-          set -o pipefail
-          dotnet run -c Release --project src/PocketEngine.Client.Tests 2>&1 | tee client-test-output.txt
       - name: Upload test output
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-output-windows-latest
-          path: |
-            test-output*.txt
-            client-test-output.txt
+          path: test-output*.txt
           retention-days: 7
           if-no-files-found: ignore

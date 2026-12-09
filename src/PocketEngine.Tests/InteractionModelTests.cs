@@ -29,11 +29,6 @@ public static class InteractionModelTests
             Check.True(!model.CanSubmit);
             model.Apply(request, new(ResponseStatus.Illegal, "engine.denied", [], MessageRef.Create("response.selection")));
             Check.True(!model.CanSubmit);
-            var client = Path.Combine(World.RepoRoot(), "src/PocketEngine.Client");
-            string editor = File.ReadAllText(Path.Combine(client, "ChoiceEditor.cs"));
-            Check.True(!editor.Contains("WithinBounds", StringComparison.Ordinal) && !editor.Contains("NormalizeAllocation", StringComparison.Ordinal));
-            string form = File.ReadAllText(Path.Combine(client, "MatchForm.cs"));
-            foreach (string field in new[] { "_selectedCard", "_benchSource", "_energyRequest" }) Check.True(!form.Contains(field, StringComparison.Ordinal));
         });
     }
 
@@ -136,6 +131,13 @@ public static class InteractionModelTests
             Check.Eq(Offer, offered.Single().Id);
         }
         Check.True(model.DropOffers(Token with { ViewerId = "B" }, "hand", false, "target", null).IsEmpty);
+        // The test offer names a target, so it is not a play-zone offer; an untargeted play of the same card is.
+        Check.True(model.PlayOffers(Token, "hand").IsEmpty);
+        var play = new ActionPresentation(new("play"), "Play", "research", "research", null, false, null, ActionRole.PlayTrainer);
+        var bench = new ActionPresentation(new("bench"), "Bench", "basic", "basic", null, true, null, ActionRole.Bench);
+        var zone = new InteractionModel(); zone.Publish(Decision() with { Actions = [.. Decision().Actions, play, bench] });
+        Check.Eq(play.Id, zone.PlayOffers(Token, "research").Single().Id);
+        Check.True(zone.PlayOffers(Token, "basic").IsEmpty && zone.PlayOffers(Token with { ViewerId = "B" }, "research").IsEmpty);
         model.SuspendValidation();
         Check.True(model.Draft != null && model.SelectedSourceId == "hand" && !model.CanSubmit);
         var fresh = model.Edit(Token, model.Draft)!.Value;

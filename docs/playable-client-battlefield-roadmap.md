@@ -1,5 +1,7 @@
 # Playable Client: Reusable Battlefield Milestone
 
+> **Historical.** This roadmap describes the WinForms client, retired on 2026-12-09. Its source and commands remain in git history; the current client is under `clients/` ([client README](../clients/README.md)).
+
 The [Battlefield UX follow-up roadmap](playable-client-battlefield-ux-roadmap.md) covers the next Windows desktop iteration.
 
 ## Goal

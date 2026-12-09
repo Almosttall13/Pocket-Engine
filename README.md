@@ -19,11 +19,11 @@ Play a game yourself against the AI: `dotnet run --project src/PocketEngine.Cli 
 
 The CLI uses randomized seeds by default and prints the seed used for each run. Pass `--seed <n>` to reproduce a deterministic run.
 
-See the [documentation index](docs/README.md) for the organized guides and [current Windows/Android client roadmap and phase success criteria](docs/client/roadmap/cross-platform-client-roadmap.md). The [Windows roadmap](docs/client/roadmap/windows-client-roadmap.md) retains legacy implementation history.
+See the [documentation index](docs/README.md) for the organized guides and [current cross-platform client roadmap and phase success criteria](docs/client/roadmap/cross-platform-client-roadmap.md). The [Windows roadmap](docs/client/roadmap/windows-client-roadmap.md) retains the retired WinForms client's history.
 
-## Cross-platform client migration
+## Client
 
-The approved next client targets Windows and Android with Avalonia/SkiaSharp and pocket-v4 Energy Preview. See [the migration roadmap](docs/client/roadmap/cross-platform-client-roadmap.md) and [bootstrap instructions](clients/README.md). Bootstrap is not first-playable acceptance; the legacy commands below remain available until the owner's retirement gate passes.
+The client is a data-driven Avalonia/SkiaSharp game table for Windows, Linux and Android, built from `clients/`. See the [client README](clients/README.md) for build, run and verification commands, and the [cross-platform client roadmap](docs/client/roadmap/cross-platform-client-roadmap.md) for its phases. The earlier WinForms client was retired on 2026-12-09; its source is in git history.
 
 The repository holds two independent builds:
 
@@ -34,17 +34,7 @@ The repository holds two independent builds:
 
 Engine, CLI, simulation and test work never needs the .NET 10 SDK, the Android workload or network access. The APP-12 architecture test keeps it that way: it fails if a project under `src/` or `tools/` takes a package, targets anything but .NET 8, or references `clients/`. The `client-acceptance` workflow runs only when files the clients build from change.
 
-## Windows playable client
-
-Run `dotnet run --project src/PocketEngine.Client` from the checkout with the .NET 8 SDK and Windows Desktop targeting pack. Select **Heuristic AI**, **MCTS AI**, or **Two humans**. In hot-seat play, pass the device and select **Ready** to reveal the next seat's view.
-
-The visual battlefield shows Active and Bench Pokémon, HP, attached Energy, conditions, and points. The artwork hand supports keyboard navigation and drag-and-drop for offered board actions. Select a card to see its actions and eligible targets. The engine supplies legal actions and pending choices. Use **Card details** (F6) and **History** (F7) to inspect cards and review events. The bundled art manifest covers the shipped decks, with fallback tiles for other cards.
-
-Use **Save game** to write a `.pocketmatch` file at a decision boundary. **Resume match** restores that decision, and **Open replay** shows the recording on the visual battlefield with step, play/pause, and restart controls. Match files can reconstruct both seats, so keep them private during play.
-
-Run the Windows workflow suite with `dotnet run -c Release --project src/PocketEngine.Client.Tests`. Append `-- --battlefield-profile` to measure artwork loading, responsiveness, and resource usage.
-
-See the [Windows client guide](docs/client/playable-client-guide.md), [match file compatibility](docs/client/client-match-files.md), [playable client roadmap](docs/playable-client-roadmap.md), [stabilization roadmap](docs/playable-client-stabilization-roadmap.md), [battlefield roadmap](docs/playable-client-battlefield-roadmap.md), and [battlefield UX roadmap](docs/playable-client-battlefield-ux-roadmap.md).
+Match-file compatibility is described in [client match files](docs/client/client-match-files.md). The [playable client roadmap](docs/playable-client-roadmap.md), [stabilization roadmap](docs/playable-client-stabilization-roadmap.md), [battlefield roadmap](docs/playable-client-battlefield-roadmap.md) and [battlefield UX roadmap](docs/playable-client-battlefield-ux-roadmap.md) record the retired WinForms client's history.
 
 See the [simulation platform roadmap](docs/simulation/simulation-platform-roadmap.md), [simulation guide](docs/simulation/simulation-platform.md), and [arena baselines](docs/simulation/simulation-baselines.md) for tournament tooling.
 
@@ -143,8 +133,6 @@ src/
     Util/                IRandomProvider, Rng
   PocketEngine.Cli/      console demo: plays full games with GameDriver and prints the event log
   PocketEngine.App/      local session host and viewer-scoped presentation projection
-  PocketEngine.Client/   Windows desktop client for local play and replay
-  PocketEngine.Client.Tests/ Windows client workflows and performance profile
   PocketEngine.Tests/    the hand-rolled runner (TestRunner.cs: --filter / --skip / --list / --times), fixtures (Fixtures.cs, TestData.cs, GoldenFiles.cs).
                          A test file is a static class named `...Tests` with `All()` returning `(name, body)` pairs (or `RegisterAll()`); the runner finds every
                          such class by reflection, shows its tests as `[group] name` (the group is the class name in kebab case), and fails if a `...Tests` class offers none

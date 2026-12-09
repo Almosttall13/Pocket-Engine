@@ -1,5 +1,7 @@
 # Playable Client Roadmap
 
+> **Historical.** This roadmap describes the WinForms client, retired on 2026-12-09. Its source and commands remain in git history; the current client is under `clients/` ([client README](../clients/README.md)).
+
 ## Goal
 
 Build a local application that lets one or two human players complete a Pokémon TCG Pocket game against each other or against the existing `HeuristicAgent` and `MctsAgent`. The client presents engine state and decisions; the rules engine remains authoritative for legality and outcomes.

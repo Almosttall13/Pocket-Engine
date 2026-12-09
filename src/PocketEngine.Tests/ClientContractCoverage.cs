@@ -28,7 +28,7 @@ internal static class ClientContractCoverage
         File.ReadAllText(Path.Combine(root, ArchitecturePath, "decision-register.md")),
         File.ReadAllText(Path.Combine(root, ArchitecturePath, "manual-checks.md")),
         File.ReadAllText(Path.Combine(root, ArchitecturePath, "verification-exceptions.md")),
-        TestRunner.RegisteredNames.Concat(Client.Tests.QuickFixCatalog.Names).ToList());
+        TestRunner.RegisteredNames.ToList());
 
     internal static Report Evaluate(Input input, DateOnly today)
     {
