@@ -40,7 +40,7 @@ public sealed partial class BattlefieldView
             { _suppressedPointers.Add(_dragPointer.Id); _suppressedPointers.Add(e.Pointer.Id); CancelDrag(); e.Handled = true; }
             if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed) { CancelLocal(); e.Handled = true; }
             // A press anywhere but the hand collapses an expanded hand; the press itself carries on to whatever it landed on.
-            if (_handExpanded && _dragPointer == null && !(e.Source is Visual pressed && _handArea != null && (ReferenceEquals(pressed, _handArea) || _handArea.IsVisualAncestorOf(pressed))))
+            if (_handExpanded && _dragPointer == null && _choiceLayout != ChoiceLayout.Hand && !(e.Source is Visual pressed && _handArea != null && (ReferenceEquals(pressed, _handArea) || _handArea.IsVisualAncestorOf(pressed))))
             { _handExpanded = false; ShowHandExpansion(); }
         }, RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, (_, e) =>
@@ -65,7 +65,8 @@ public sealed partial class BattlefieldView
             var stamp = DisplayStamp.Of(_model);
             _parked = new CardTile(source, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(source.ArtworkKey),
                 () => _model != null && DisplayStamp.Of(_model) == stamp && _session.IsTargeting, Inspect, _spanish)
-            { Name = "parked_card", Width = 48, Height = 68, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsVisible = false };
+            { Name = "parked_card", Width = 48, Height = 68, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsVisible = false,
+                BoxShadow = new BoxShadows(new BoxShadow { Blur = 16, Spread = 3, Color = Colors.White }) };
             Grid.SetRowSpan(_parked, 4); root.Children.Add(_parked);
         }
         else _parked = null;
@@ -93,9 +94,12 @@ public sealed partial class BattlefieldView
     private void PositionParked()
     {
         if (_parked == null || Stage == null) return;
-        if (_overlay?.IsVisible == true || _suspended) { _parked.IsVisible = false; return; }
+        if (_overlay?.IsVisible == true || _suspended || _session?.Peeking == true) { _parked.IsVisible = false; return; }
+        // C2: the played card waits at the stage's left edge, level with your Active, in a white glow.
         var ownActive = Stage.LayoutSnapshot.FirstOrDefault(p => p.Id == _model?.Player.PlayerId + ":active");
-        double top = (ownActive?.Bounds.Center.Y ?? Stage.Bounds.Height * .625) - 34;
+        double width = Math.Clamp(Stage.Bounds.Width * .17, 48, 110), height = width * 1.4;
+        if (_parked.Width != width) { _parked.Width = width; _parked.Height = height; }
+        double top = (ownActive?.Bounds.Center.Y ?? Stage.Bounds.Height * .625) - height / 2;
         var point = Stage.TranslatePoint(new Point(0, top), this);
         if (point == null) return;
         _parked.Margin = new Thickness(Math.Max(0, point.Value.X), Math.Max(0, point.Value.Y), 0, 0); _parked.IsVisible = true;

@@ -43,7 +43,9 @@ public sealed partial class BattlefieldView
     }
     private void AcknowledgeLayout()
     {
-        if (_suspended || _renderPending || _model == null || Stage?.IsArrangeValid != true || _session == null) return;
+        if (_suspended || _renderPending || _model == null || Stage?.IsArrangeValid != true) return;
+        // A table without a session (the prepared preview, gallery captures) still draws a pending choice, read-only.
+        if (_session == null) { ApplyTileCues(false); PositionChoice(); return; }
         var stamp = DisplayStamp.Of(_model);
         if (!_startupPreviewLogged && !_session.Started)
         { _startupPreviewLogged = true; ReportStartupLayout(0, "loading"); ReportStartupLayout(1, "preview"); StartupTrace.Mark("preview-layout-ready"); }
@@ -53,15 +55,12 @@ public sealed partial class BattlefieldView
         foreach (var update in _admissions.ToArray()) update();
         bool admitted = _session.CanAdmit(stamp);
         Stage.UpdateTargetCues((card, empty) => admitted && _session.IsTargeting && !_session.Targets(card, empty).IsEmpty);
-        foreach (var tile in this.GetVisualDescendants().OfType<CardTile>())
-        {
-            bool offered = admitted && _model.Decision?.Actions.Any(a => a.HandCardId == tile.Card.InstanceId || a.SourceCardId == tile.Card.InstanceId) == true;
-            bool target = admitted && _session.IsTargeting && !_session.Targets(tile.Card.InstanceId, false).IsEmpty;
-            tile.SetAvailability(offered, _session.TargetingCard == tile.Card.InstanceId, target);
-        }
+        ApplyTileCues(admitted);
+        PositionChoice();
+        ResolvePendingPick(admitted);
         if (!_startupLiveLogged && admitted && _model.Player.EnergyZone.Preview != null && _model.Opponent.EnergyZone.Preview != null)
         { _startupLiveLogged = true; ReportStartupLayout(2, "live"); StartupTrace.Mark("live-input-ready"); }
-        _watchdog ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => _session?.CheckWatchdog());
+        _watchdog ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => { _session?.CheckWatchdog(); CheckWaiting(); });
         if (!_watchdog.IsEnabled) _watchdog.Start();
     }
     private void SurfaceChanged(bool active)
@@ -122,6 +121,15 @@ public sealed partial class BattlefieldView
         {
             if (_session.Targets(card.InstanceId, false).IsEmpty) RunFlow(_session.CancelTargetAsync);
             else RunFlow(() => TargetAsync(stamp, card.InstanceId, false));
+            return;
+        }
+        // A choice answered on the board or from the hand: tapping a glowing card picks it, or takes it back. A single target on the
+        // board answers the choice as soon as the engine has validated it (C2).
+        if (_choiceLayout is ChoiceLayout.Board or ChoiceLayout.Hand && _choiceDraft is { } draft && _choiceTargets.Contains(card.InstanceId))
+        {
+            var entry = draft.Entries.First(e => e.CardId == card.InstanceId);
+            bool resolve = _choiceLayout == ChoiceLayout.Board && draft.ResolvesOnPick && !draft.IsSelected(entry.Id);
+            EditChoice(d => d.Toggle(entry.Id), resolve);
             return;
         }
         if (_model.Hand.Cards.Any(c => c.InstanceId == card.InstanceId) && _model.Decision?.Actions.Any(a => a.HandCardId == card.InstanceId) == true)
@@ -227,23 +235,5 @@ public sealed partial class BattlefieldView
         // A required engine choice remains. Back can only close its passive inspection or local picker.
         if (_model?.Decision?.Choice != null) return;
         CloseOverlay();
-    }
-    private void ShowChoice()
-    {
-        if (_session?.Started != true || _model?.Decision is not { Choice: not null } decision || _overlay == null) return;
-        if (_session.Peeking)
-        {
-            var restore = ClientTheme.Primary(new Button { Name = "restore_choice", Content = SceneText.Prose(SceneText.T(_spanish, "show-choice"), 14 * _textScale), MinHeight = 48,
-                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(8) });
-            restore.Click += (_, _) => _session.Peek(false);
-            _overlay.Background = null; _overlay.Children.Add(restore); _overlay.IsVisible = true;
-        }
-        else
-        {
-            long generation = _generation;
-            _overlay.Background = ClientTheme.Brush("scrim");
-            var choice = new ChoicePanel(decision, DisplayStamp.Of(_model), _session, _spanish, _textScale, Inspect, RunFlow, _admissions, () => _attached && _generation == generation);
-            _overlay.Children.Clear(); _overlay.Children.Add(choice); _overlay.IsVisible = true;
-        }
     }
 }

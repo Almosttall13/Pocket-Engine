@@ -24,6 +24,7 @@ public static class ClientTheme
         "cardBack", "cardBackEdge", "pointWon", "pointOpen", "pointLine", "energyEmpty", "scrim", "scrimLight",
         "button", "buttonHover", "buttonPressed", "buttonLine", "buttonInk", "primary", "primaryHover", "primaryPressed", "primaryInk", "toolHover", "toolPressed",
         "menu", "menuHover", "menuPressed", "menuLine", "menuInk", "edgeTab", "hud", "hudInk", "hudMuted", "marker", "markerLine", "buff", "danger",
+        "banner", "bannerInk", "tray", "slot", "trayLine", "slotInk", "affirm", "affirmPressed", "affirmInk",
     ];
     private static readonly Lazy<ImmutableDictionary<string, Color>> Packaged = new(() =>
     {
@@ -108,6 +109,26 @@ public static class ClientTheme
         {
             Setters = { new Setter(TemplatedControl.BorderBrushProperty, Brush("danger")), new Setter(TemplatedControl.BorderThicknessProperty, new Thickness(2)) },
         });
+        // Choice answers on the table: white pills, and a cyan pill for the affirmative answer (board G1).
+        styles.Add(new Style(x => x.OfType<Button>().Class("pill"))
+        {
+            Setters =
+            {
+                new Setter(TemplatedControl.BackgroundProperty, Brush("banner")),
+                new Setter(TemplatedControl.BorderBrushProperty, Brush("banner")),
+                new Setter(TemplatedControl.CornerRadiusProperty, new CornerRadius(999)),
+            },
+        });
+        styles.Add(new Style(x => x.OfType<Button>().Class("affirm"))
+        {
+            Setters =
+            {
+                new Setter(TemplatedControl.BackgroundProperty, Brush("affirm")),
+                new Setter(TemplatedControl.BorderBrushProperty, Brush("banner")),
+                new Setter(TemplatedControl.BorderThicknessProperty, new Thickness(2)),
+                new Setter(TemplatedControl.CornerRadiusProperty, new CornerRadius(999)),
+            },
+        });
         styles.Add(new Style(x => x.OfType<Button>().Class("tool"))
         {
             Setters =
@@ -163,6 +184,20 @@ public static class ClientTheme
         button.Resources["ButtonBorderBrushPointerOver"] = Brush("danger");
         button.Resources["ButtonBorderBrushPressed"] = Brush("danger");
         button.Resources["ButtonBorderBrushDisabled"] = Brush("danger");
+        return button;
+    }
+
+    /// <summary>The affirmative answer of a confirmation (Yes): a cyan pill with dark ink.</summary>
+    public static T Affirm<T>(T button) where T : Button
+    {
+        button.Classes.Add("affirm");
+        button.Resources["ButtonBackgroundPointerOver"] = Brush("affirmPressed");
+        button.Resources["ButtonBackgroundPressed"] = Brush("affirmPressed");
+        button.Resources["ButtonBackgroundDisabled"] = Brush("affirm");
+        button.Resources["ButtonBorderBrushPointerOver"] = Brush("banner");
+        button.Resources["ButtonBorderBrushPressed"] = Brush("banner");
+        button.Resources["ButtonForegroundPointerOver"] = Brush("affirmInk");
+        button.Resources["ButtonForegroundPressed"] = Brush("affirmInk");
         return button;
     }
 

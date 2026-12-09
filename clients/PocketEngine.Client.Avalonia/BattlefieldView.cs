@@ -179,6 +179,9 @@ public sealed partial class BattlefieldView : UserControl
         var handArea = _handArea = new StackPanel { Name = "hand_area", Children = { _handPill, HandScroll } };
         ShowHandExpansion();
         Grid.SetRow(handArea, 1); root.Children.Add(handArea);
+        // The choice treatments draw over the board and the hand, under previews, the drag ghost, the parked card and the overlay.
+        _choiceLayer = new Grid { Name = "choice_layer" };
+        Grid.SetRowSpan(_choiceLayer, 2); root.Children.Add(_choiceLayer);
         _overlay = new Grid { Background = ClientTheme.Brush("scrim"), IsVisible = false };
         _overlay.PointerReleased += (_, e) =>
         {
@@ -191,10 +194,10 @@ public sealed partial class BattlefieldView : UserControl
         Content = root; UpdateDocking();
         BuildGestureLayers(root);
         root.Children.Remove(_overlay); root.Children.Add(_overlay);
+        ShowChoice();
         if (priorInspection != null) Inspect(priorInspection);
         else if (_drawerMode > 0) OpenDrawer(_drawerMode);
         else if (!_choosingOffers.IsEmpty && _offerStamp == stamp) ShowOfferChooser(_choosingOffers, stamp);
-        else ShowChoice();
         if (!_loggedReady) { _loggedReady = true; Console.WriteLine($"PocketEngine.Scene installed; resources/projection: {_scenes.ResourceAndProjectionMilliseconds} ms"); }
         if (_session?.Started == true && _boundSession != model.SessionId)
         { _boundSession = model.SessionId; Console.WriteLine($"PocketEngine.Session bound: {model.SessionId.Value}; revision: {model.Revision}"); }
@@ -215,6 +218,7 @@ public sealed partial class BattlefieldView : UserControl
         _leftDock.IsVisible = _rightDock.IsVisible = wide;
         if (_leftSurface != null && _rightSurface != null) _leftSurface.IsVisible = _rightSurface.IsVisible = wide;
         if (_leftTab != null && _rightTab != null) _leftTab.IsVisible = _rightTab.IsVisible = !wide;
+        if (_choiceLayer != null) _choiceLayer.Margin = new Thickness(wide ? DockWidth : 0, 0, wide ? DockWidth : 0, 0);
         if (HandScroll != null) HandScroll.Margin = new Thickness(wide ? DockWidth : 0, 0, wide ? DockWidth : 0, 0);
         _handFan?.SetReference(Bounds.Width - (wide ? 2 * DockWidth : 0), Bounds.Height);
     }
@@ -266,7 +270,9 @@ public sealed partial class BattlefieldView : UserControl
                 if (!board.EnergyZone.Queue.IsEmpty) panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "energy-extra-this-turn") + string.Join(", ", board.EnergyZone.Queue.Select(e => SceneText.Energy(e, _spanish))), 14 * _textScale));
                 foreach (string effect in board.StandingEffects) panel.Children.Add(SceneText.Prose(effect, 14 * _textScale));
             }
-            if (!string.IsNullOrEmpty(model.Decision?.Prompt)) panel.Children.Add(SceneText.Prose(model.Decision.Prompt, 14 * _textScale));
+            // The pending choice as a text list of the same answers, for keyboards and screen readers; the table draws it on the board.
+            if (PendingChoice is { } choice) panel.Children.Add(ChoiceTextList(model, choice));
+            else if (!string.IsNullOrEmpty(model.Decision?.Prompt)) panel.Children.Add(SceneText.Prose(model.Decision.Prompt, 14 * _textScale));
         }
         return panel;
     }
@@ -400,7 +406,6 @@ public sealed partial class BattlefieldView : UserControl
         _drawerMode = 0;
         if (_returnFocus is { } previous && TopLevel.GetTopLevel(previous) == _topLevel) previous.Focus();
         _returnFocus = null;
-        ShowChoice();
         PositionParked();
     }
 }
