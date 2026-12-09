@@ -25,6 +25,11 @@ public sealed record CardTierTemplate(string Name, Size Size, double Radius, dou
 }
 
 public sealed record CardBox(Color Fill, Color Ink, double Radius);
+/// <summary>
+/// The availability ring the scene draws around a card, in device-independent pixels: its width and glow for an offered card, the
+/// stronger width and glow for the selected card and eligible targets, and the corner dot that marks an offer.
+/// </summary>
+public sealed record CardRing(double Width, double Glow, double StrongWidth, double StrongGlow, double Dot);
 public sealed record CardFrame(Color Light, Color Dark, Color Well);
 
 /// <summary>
@@ -32,14 +37,14 @@ public sealed record CardFrame(Color Light, Color Dark, Color Well);
 /// frame style or a moved slot is a data change. The renderer (<see cref="CardFace"/>) knows slots only by name.
 /// </summary>
 public sealed record CardTemplates(double ArtAspect, ImmutableDictionary<string, CardTierTemplate> Tiers,
-    ImmutableDictionary<string, CardBox> Boxes, ImmutableDictionary<string, Color> Colors, ImmutableDictionary<string, CardFrame> Frames)
+    ImmutableDictionary<string, CardBox> Boxes, ImmutableDictionary<string, Color> Colors, ImmutableDictionary<string, CardFrame> Frames, CardRing Ring)
 {
     public static ImmutableArray<string> TierNames { get; } = ["full", "board", "mini", "back"];
     public static ImmutableArray<string> KindNames { get; } = ["pokemon", "trainer", "unknown"];
     /// <summary>Slot names the renderer draws. A template naming any other slot is refused, so a typo cannot hide a slot silently.</summary>
     public static ImmutableHashSet<string> SlotNames { get; } = ImmutableHashSet.Create(StringComparer.Ordinal,
         "name", "hp", "type", "stage", "evolves", "art", "trait", "rows", "more", "weakness", "retreat", "markers", "stack", "bar", "damage", "energy", "emblem");
-    public static ImmutableArray<string> RequiredColors { get; } = ["outline", "damage", "ability", "abilityTag", "abilityTagInk", "rowLine", "marker", "markerLine", "backEmblem"];
+    public static ImmutableArray<string> RequiredColors { get; } = ["outline", "damage", "ability", "abilityTag", "abilityTagInk", "rowLine", "marker", "markerLine", "backEmblem", "ring", "ringGlow"];
     public static ImmutableArray<string> RequiredFrames { get; } = ["trainer:item", "trainer:supporter", "trainer:tool", "trainer:stadium", "neutral"];
 
     private static readonly Lazy<CardTemplates> Packaged = new(() =>
@@ -136,6 +141,11 @@ public sealed record CardTemplates(double ArtAspect, ImmutableDictionary<string,
         if (missingFrames.Length > 0) throw new InvalidDataException("card-templates.json is missing frames: " + string.Join(", ", missingFrames));
         foreach (var box in new[] { "badge", "badgeChanged" })
             if (!boxes.ContainsKey(box)) throw new InvalidDataException("card-templates.json is missing box '" + box + "'.");
-        return new(artAspect, tiers.ToImmutable(), boxes.ToImmutable(), colors.ToImmutable(), frames.ToImmutable());
+        var ringData = root.GetProperty("ring");
+        double R(string name) => ringData.GetProperty(name).GetDouble();
+        var ring = new CardRing(R("width"), R("glow"), R("strongWidth"), R("strongGlow"), R("dot"));
+        if (!(ring.Width > 0 && ring.StrongWidth >= ring.Width && ring.Glow >= 0 && ring.StrongGlow >= 0 && ring.Dot > 0))
+            throw new InvalidDataException("card-templates.json: ring needs positive widths, the strong one at least as wide, and a dot.");
+        return new(artAspect, tiers.ToImmutable(), boxes.ToImmutable(), colors.ToImmutable(), frames.ToImmutable(), ring);
     }
 }
