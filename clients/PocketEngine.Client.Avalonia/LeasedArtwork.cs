@@ -7,8 +7,11 @@ using Avalonia.Threading;
 
 namespace PocketEngine.Client.Avalonia;
 
+/// <param name="cover">Fill the whole control, cropping the illustration's centre to the control's shape (a card's art window);
+/// otherwise the whole illustration is shown inside the control.</param>
+/// <param name="coverAspect">The illustration's expected width/height, used to request enough pixels before it is decoded.</param>
 public sealed class LeasedArtwork(ArtworkCache cache, ArtworkSource? source, Func<bool> authorized, Rect? normalizedCrop = null,
-    ArtworkPriority priority = ArtworkPriority.Board) : Control
+    ArtworkPriority priority = ArtworkPriority.Board, bool cover = false, double coverAspect = 616.0 / 384) : Control
 {
     private ArtworkLease? _image;
     private CancellationTokenSource? _request;
@@ -74,7 +77,8 @@ public sealed class LeasedArtwork(ArtworkCache cache, ArtworkSource? source, Fun
         if (!_attached || !_inViewport || source == null || Bounds.Width <= 0 || !authorized())
         { _image?.Dispose(); _image = null; LastResult = ArtworkResultKind.Missing; Volatile.Write(ref _renewable, 0); ResultChanged?.Invoke(); InvalidateVisual(); return; }
         double scale = _topLevel?.RenderScaling ?? 1;
-        var result = await cache.RequestAsync(source, Bounds.Width * scale / (normalizedCrop?.Width ?? 1), request.Token, priority);
+        double width = cover && Bounds.Height > 0 ? Math.Max(Bounds.Width, Bounds.Height * coverAspect) : Bounds.Width;
+        var result = await cache.RequestAsync(source, width * scale / (normalizedCrop?.Width ?? 1), request.Token, priority);
         // The await returns to Avalonia's UI context. Recheck both request generation and authority.
         if (request.IsCancellationRequested || !ReferenceEquals(_request, request) || !authorized()) { result.Lease?.Dispose(); return; }
         var old = _image; _image = result.Lease; old?.Dispose();
@@ -99,9 +103,21 @@ public sealed class LeasedArtwork(ArtworkCache cache, ArtworkSource? source, Fun
         double scale = _topLevel?.RenderScaling ?? 1;
         var src = normalizedCrop is { } crop ? new Rect(crop.X * _image.Content.Width, crop.Y * _image.Content.Height,
             crop.Width * _image.Content.Width, crop.Height * _image.Content.Height) : _image.Content;
-        double ratio = Math.Min(Math.Min(Bounds.Width / src.Width, Bounds.Height / src.Height), 1 / scale);
-        var destination = new Rect((Bounds.Width - src.Width * ratio) / 2,
-            (Bounds.Height - src.Height * ratio) / 2, src.Width * ratio, src.Height * ratio);
+        Rect destination;
+        if (cover && Bounds.Width > 0 && Bounds.Height > 0)
+        {
+            // Crop the illustration's centre to the window's shape and fill the window.
+            double target = Bounds.Width / Bounds.Height, aspect = src.Width / src.Height;
+            src = aspect > target ? new Rect(src.X + (src.Width - src.Height * target) / 2, src.Y, src.Height * target, src.Height)
+                : new Rect(src.X, src.Y + (src.Height - src.Width / target) / 2, src.Width, src.Width / target);
+            destination = new Rect(Bounds.Size);
+        }
+        else
+        {
+            double ratio = Math.Min(Math.Min(Bounds.Width / src.Width, Bounds.Height / src.Height), 1 / scale);
+            destination = new Rect((Bounds.Width - src.Width * ratio) / 2,
+                (Bounds.Height - src.Height * ratio) / 2, src.Width * ratio, src.Height * ratio);
+        }
         context.Custom(new ImageDraw(_image.Retain(), src, destination));
     }
 

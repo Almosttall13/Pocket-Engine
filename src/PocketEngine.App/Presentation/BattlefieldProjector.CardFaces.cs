@@ -14,7 +14,7 @@ public sealed partial class BattlefieldProjector
         return new CardFacePresentation(Resolve(definition.DisplayName, definition.Name),
             definition.CardType?.ToString() ?? "Card", pokemon?.Stage.ToString() ?? trainer?.Kind.ToString() ?? "",
             pokemon?.Hp, pokemon?.Types.Select(type => PresentationAdapter.ToView(EnergyTypes.Parse(type))).ToImmutableArray() ?? [],
-            pokemon?.EvolvesFrom, pokemon?.Weakness, pokemon?.RetreatCost,
+            pokemon?.EvolvesFrom, pokemon?.Weakness is { } weakness ? PresentationAdapter.ToView(EnergyTypes.Parse(weakness)) : null, pokemon?.RetreatCost,
             pokemon?.Attacks.Select(attack => new CardRowPresentation("attack:" + attack.Id,
                 Resolve(attack.Name), Resolve(attack.Text), attack.Cost.Select(type => PresentationAdapter.ToView(EnergyTypes.Parse(type))).ToImmutableArray(), attack.Damage)).ToImmutableArray() ?? [],
             (pokemon?.Abilities ?? []).Concat(trainer?.Ability is { } ability ? [ability] : [])
@@ -24,7 +24,21 @@ public sealed partial class BattlefieldProjector
             {
                 var attached = cards.Get(tool);
                 return new ToolFacePresentation(tool, Resolve(attached.DisplayName, attached.Name), Resolve(attached.Trainer?.Text));
-            }).ToImmutableArray() ?? [], instance?.Under.Count ?? 0);
+            }).ToImmutableArray() ?? [], instance?.Under.Count ?? 0)
+        {
+            WeaknessBonus = pokemon?.Weakness != null ? _weaknessBonus : null,
+            Traits = Traits(pokemon),
+        };
+    }
+
+    private static ImmutableArray<string> Traits(PokemonDefinition? pokemon)
+    {
+        if (pokemon == null) return [];
+        var traits = ImmutableArray.CreateBuilder<string>();
+        if (pokemon.KnockoutPoints is >= 3) traits.Add("mega-ex");
+        else if (pokemon.KnockoutPoints is 2) traits.Add("ex");
+        foreach (var tag in pokemon.Tags ?? []) traits.Add(tag);
+        return traits.ToImmutable();
     }
 
     private string Resolve(LocalizedText? text, string fallback = "")

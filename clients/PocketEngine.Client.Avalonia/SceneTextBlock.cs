@@ -12,7 +12,7 @@ public sealed record SceneTextMetrics(int Entries, long EstimatedBytes, long Hit
 public sealed class SceneTextBlock : TextBlock
 {
     private static readonly Dictionary<Key, Entry> Runs = [];
-    private static readonly string FontRevision = typeof(ClientFonts).Assembly.ManifestModule.ModuleVersionId.ToString();
+    private static readonly string FontRevision = typeof(ClientFonts).Assembly.ManifestModule.ModuleVersionId + "|" + ClientFonts.Identity;
     private static long _bytes, _clock, _hits, _misses, _uncached;
     private Entry? _entry;
     private TopLevel? _topLevel;

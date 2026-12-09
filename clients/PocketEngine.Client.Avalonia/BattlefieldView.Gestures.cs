@@ -59,7 +59,7 @@ public sealed partial class BattlefieldView
         {
             var stamp = DisplayStamp.Of(_model);
             _parked = new CardTile(source, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(source.ArtworkKey),
-                () => _model != null && DisplayStamp.Of(_model) == stamp && _session.IsTargeting, Inspect)
+                () => _model != null && DisplayStamp.Of(_model) == stamp && _session.IsTargeting, Inspect, _spanish)
             { Name = "parked_card", Width = 48, Height = 68, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsVisible = false };
             Grid.SetRowSpan(_parked, 4); root.Children.Add(_parked);
         }
@@ -131,7 +131,7 @@ public sealed partial class BattlefieldView
         if (_dragLayer == null || _dragCard == null || _scenes == null) return;
         _dragLayer.Children.Clear();
         _ghost = new CardTile(_dragCard, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(_dragCard.ArtworkKey),
-            () => _dragStamp.HasValue && _model != null && _dragStamp == DisplayStamp.Of(_model), _ => { }) { Width = 88, Height = 110, IsHitTestVisible = false };
+            () => _dragStamp.HasValue && _model != null && _dragStamp == DisplayStamp.Of(_model), _ => { }, _spanish) { Width = 88, Height = 110, IsHitTestVisible = false };
         _dragLayer.Children.Add(_ghost); MoveGhost();
     }
     private void MoveGhost()

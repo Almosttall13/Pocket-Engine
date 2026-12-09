@@ -117,7 +117,7 @@ public sealed class App : Application
                 {
                     Text = "Pocket Engine",
                     FontFamily = ClientFonts.Names,
-                    FontWeight = FontWeight.ExtraBold,
+                    FontWeight = ClientFonts.NamesWeight,
                     FontSize = 28,
                     TextAlignment = TextAlignment.Center,
                 },
@@ -132,7 +132,7 @@ public sealed class App : Application
                 {
                     Text = "120   +30",
                     FontFamily = ClientFonts.Numbers,
-                    FontWeight = FontWeight.Black,
+                    FontWeight = ClientFonts.NumbersWeight,
                     FontSize = 24,
                     TextAlignment = TextAlignment.Center,
                 },

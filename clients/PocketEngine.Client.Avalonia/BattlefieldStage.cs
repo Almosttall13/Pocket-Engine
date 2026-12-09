@@ -59,13 +59,13 @@ public sealed class BattlefieldStage : Panel
             Control Slot(PokemonSlotPresentation slot, bool bench)
             {
                 if (slot.Pokemon is { } card)
-                    return CardTile.BoardCard(card, textScale, cache, art.GetValueOrDefault(card.ArtworkKey), authorized, inspect);
+                    return CardTile.BoardCard(card, textScale, cache, art.GetValueOrDefault(card.ArtworkKey), authorized, inspect, spanish);
                 var empty = new Border
                 {
                     Background = Brushes.Transparent,
                     BorderBrush = ClientTheme.Brush("slotLine"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7),
                     Child = new TextBlock { Text = bench ? SceneText.T(spanish, "bench") : SceneText.T(spanish, "active"),
-                        FontFamily = ClientFonts.Prose, FontSize = 10 * textScale, Foreground = ClientTheme.Brush("muted"),
+                        FontFamily = ClientFonts.Prose, FontWeight = ClientFonts.ProseWeight, FontSize = 10 * textScale, Foreground = ClientTheme.Brush("muted"),
                         HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
                 };
                 if (bench && !opponent) empty.PointerReleased += (_, e) => { if (authorized()) { emptyTarget?.Invoke(); e.Handled = true; } };
@@ -110,8 +110,10 @@ public sealed class BattlefieldStage : Panel
         // The opponent's hand: fanned card backs (at most five drawn) and the exact count.
         var backs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         for (int i = 0; i < Math.Min(5, model.Opponent.HandCount); i++)
-            backs.Children.Add(new Border { Width = 14, Height = 20, Margin = new Thickness(i == 0 ? 0 : -4, 0, 0, 0), CornerRadius = new CornerRadius(3), Background = ClientTheme.Brush("cardBack"),
-                BorderBrush = ClientTheme.Brush("cardBackEdge"), BorderThickness = new Thickness(1) });
+        {
+            var back = CardFace.Back(textScale); back.Width = 14; back.Height = 20; back.Margin = new Thickness(i == 0 ? 0 : -4, 0, 0, 0);
+            backs.Children.Add(back);
+        }
         var hand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center };
         hand.Children.Add(backs);
         var handCount = SceneText.Number(model.Opponent.HandCount.ToString(System.Globalization.CultureInfo.InvariantCulture), 12 * textScale);
@@ -126,7 +128,7 @@ public sealed class BattlefieldStage : Panel
         {
             // The menu is a round button on the board (bottom-left); it opens the sheet that holds Settings and the Battle Log.
             MenuButton = ClientTheme.Menu(new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
-                    Child = new TextBlock { Text = "≡", FontFamily = ClientFonts.Names, FontWeight = FontWeight.ExtraBold, FontSize = 20 * textScale, Foreground = ClientTheme.Brush("menuInk") } },
+                    Child = new TextBlock { Text = "≡", FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 20 * textScale, Foreground = ClientTheme.Brush("menuInk") } },
                 HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 0, Padding = new Thickness(6),
                 HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center });
             AutomationProperties.SetName(MenuButton, SceneText.T(spanish, "menu"));
@@ -134,7 +136,7 @@ public sealed class BattlefieldStage : Panel
             AddZone(MenuButton, "menu", false, "menu");
         }
         if (model.Stadium is { } stadium)
-            AddZone(new CardTile(stadium.Card, true, textScale, cache, art.GetValueOrDefault(stadium.Card.ArtworkKey), authorized, inspect),
+            AddZone(new CardTile(stadium.Card, true, textScale, cache, art.GetValueOrDefault(stadium.Card.ArtworkKey), authorized, inspect, spanish),
                 "stadium", stadium.OwnerId != model.ViewerId, "stadium");
     }
 
@@ -171,9 +173,9 @@ public sealed class BattlefieldStage : Panel
         BorderBrush = ClientTheme.Brush("cardBackEdge"), BorderThickness = new Thickness(1),
         Child = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
             Child = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
-                Children = { new TextBlock { Text = title, Foreground = ClientTheme.Brush("pileInk"), FontFamily = ClientFonts.Prose, FontSize = 10 * scale, HorizontalAlignment = HorizontalAlignment.Center },
+                Children = { new TextBlock { Text = title, Foreground = ClientTheme.Brush("pileInk"), FontFamily = ClientFonts.Prose, FontWeight = ClientFonts.ProseWeight, FontSize = 10 * scale, HorizontalAlignment = HorizontalAlignment.Center },
                     new TextBlock { Text = count.ToString(System.Globalization.CultureInfo.InvariantCulture), Foreground = ClientTheme.Brush("pileInk"), FontFamily = ClientFonts.Numbers,
-                        FontWeight = FontWeight.Black, FontSize = 16 * scale, HorizontalAlignment = HorizontalAlignment.Center } } } },
+                        FontWeight = ClientFonts.NumbersWeight, FontSize = 16 * scale, HorizontalAlignment = HorizontalAlignment.Center } } } },
     };
 
     private static TextBlock ButtonLabel(string text, double size)

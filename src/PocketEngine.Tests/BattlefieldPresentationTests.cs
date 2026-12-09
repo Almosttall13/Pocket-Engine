@@ -78,6 +78,28 @@ public static class BattlefieldPresentationTests
             Check.Eq("Sample name", fallback.Hand.Cards.Single().Face!.Name);
         });
 
+        yield return ("Battlefield presentation: a card face carries its Weakness as a type, the ruleset's Weakness bonus and its ex trait", () =>
+        {
+            var (_, view, _, _) = Fixture();
+            var printed = new CardDefinition
+            {
+                Id = "Sample", Name = "Sample ex", CardType = CardType.Pokemon,
+                Pokemon = new PokemonDefinition { Hp = 90, Types = ["lightning"], Weakness = "fighting", RetreatCost = 1, KnockoutPoints = 2, Tags = ["ultra_beasts"] },
+            };
+            var database = new CardDatabase().Add(printed);
+            var rules = Ruleset.LoadFromFile(Path.Combine(World.RepoRoot(), "data", "rulesets", "pocket-v4.json"));
+            var face = new BattlefieldProjector(database, rules).Project(new SeatUpdate(view, [], 0, null)).Player.Active.Pokemon!.Face!;
+            Check.Eq<PocketEngine.Presentation.EnergyType?>(PocketEngine.Presentation.EnergyType.Fighting, face.Weakness);
+            Check.Eq<int?>(rules.Weakness.DefaultValue, face.WeaknessBonus);
+            Check.Eq(20, rules.Weakness.DefaultValue, "pocket rules add 20 against a Weakness");
+            Check.True(face.Traits.SequenceEqual(["ex", "ultra_beasts"]), "traits: " + string.Join(",", face.Traits));
+            var unruled = new BattlefieldProjector(database, 3).Project(new SeatUpdate(view, [], 0, null)).Player.Active.Pokemon!.Face!;
+            Check.True(unruled.WeaknessBonus == null, "a projector without a ruleset claims no Weakness bonus");
+            var none = new BattlefieldProjector(new CardDatabase().Add(new CardDefinition { Id = "Sample", Name = "Plain", CardType = CardType.Pokemon,
+                Pokemon = new PokemonDefinition { Hp = 60, Types = ["water"] } }), rules).Project(new SeatUpdate(view, [], 0, null)).Player.Active.Pokemon!.Face!;
+            Check.True(none.Weakness == null && none.WeaknessBonus == null && none.Traits.IsEmpty, "no Weakness, no bonus, no traits");
+        });
+
         yield return ("Battlefield presentation: projects board, hand, inspection, and projected events from supplied data", () =>
         {
             var (projector, view, active, drawn) = Fixture();

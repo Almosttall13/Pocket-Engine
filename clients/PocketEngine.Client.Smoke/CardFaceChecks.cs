@@ -1,0 +1,256 @@
+using System.Collections.Immutable;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using PocketEngine.Client.Avalonia;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Smoke;
+
+/// <summary>
+/// The card renderer's checks from the card composition spec: golden images of a fixed set of cards in every tier (Basic, Stage 2,
+/// Trainer, Tool, missing art, the longest English and Spanish names and 240-character attack text), a stress gallery, and the
+/// data rules behind them (type colours and symbols from energy-types.json, typed weakness, text floors, Energy on the bottom edge).
+/// Goldens are compared only with the bundled fonts, since a local Gill Sans Nova or Futura draws different pixels; run with
+/// --update-goldens to rewrite them after an intended change.
+/// </summary>
+public static class CardFaceChecks
+{
+    // Goldens are compared as 4x4-pixel block averages, so glyph hinting and anti-aliasing that differ between Windows and Linux Skia
+    // builds pass, while a moved slot, a wrong colour or a missing symbol does not.
+    private const int Block = 4;
+    private const int Tolerance = 24;             // per channel, on block averages
+    private const double MaxDifferentShare = .02; // share of blocks allowed past the tolerance
+
+    public static void Run(PreparedScenes scenes, bool updateGoldens)
+    {
+        SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Normal));
+        CheckData();
+        var basis = scenes.English.Player.Active.Pokemon ?? throw new InvalidOperationException("The prepared scene has no Active Pokémon.");
+        var cases = Cases(basis);
+        string goldens = GoldenFolder();
+        bool compare = ClientFonts.LocalFolder == null && !updateGoldens;
+        if (ClientFonts.LocalFolder != null) Console.WriteLine("Card goldens skipped: local fonts are in use (" + ClientFonts.Identity + ").");
+        Directory.CreateDirectory("artifacts");
+        var failures = new List<string>();
+        foreach (var (id, card, spanish, scale) in cases)
+        {
+            using var cache = new ArtworkCache();
+            var art = scenes.Artwork.GetValueOrDefault(card.ArtworkKey);
+            var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Margin = new Thickness(12, 12, 12, 24), Background = ClientTheme.Brush("table") };
+            var full = new CardFace(card, "full", spanish, scale, cache, art, () => true, ArtworkPriority.Full) { Width = 300, VerticalAlignment = VerticalAlignment.Top };
+            var board = new CardFace(card, "board", spanish, scale, cache, art, () => true) { Width = 150, Height = 128, VerticalAlignment = VerticalAlignment.Top };
+            var mini = new CardFace(card, "mini", spanish, scale, cache, art, () => true, ArtworkPriority.Hand) { Width = 84, Height = 118, VerticalAlignment = VerticalAlignment.Top };
+            var back = CardFace.Back(scale); back.Width = 84; back.Height = 118; back.VerticalAlignment = VerticalAlignment.Top;
+            panel.Children.Add(full); panel.Children.Add(board); panel.Children.Add(mini); panel.Children.Add(back);
+            SceneTextBlock.SetLocale(panel, spanish ? "es" : "en");
+            var host = new Window { Width = 700, Height = 470, Content = panel };
+            host.Show(); Pump(art != null ? full : null, board, mini);
+            CheckFace(id, card, full, scale); CheckFace(id, card, board, scale); CheckFace(id, card, mini, scale);
+            CheckEnergyEdge(id, card, board);
+            string file = "card-" + id + ".png";
+            using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered card frame."))
+            {
+                frame.Save(Path.Combine("artifacts", file), PngBitmapEncoderOptions.Default);
+                string golden = Path.Combine(goldens, file);
+                if (updateGoldens) frame.Save(golden, PngBitmapEncoderOptions.Default);
+                else if (compare)
+                {
+                    if (!File.Exists(golden)) failures.Add(file + ": no golden image (run with --update-goldens)");
+                    else if (Difference(frame, golden) is { } difference) failures.Add(file + ": " + difference);
+                }
+            }
+            host.Close(); Dispatcher.UIThread.RunJobs();
+        }
+        CheckInspection(scenes, cases.Single(c => c.Id == "long-text-es-150").Card);
+        if (failures.Count > 0) throw new InvalidOperationException("Card faces differ from their golden images (artifacts/card-*.png):\n" + string.Join("\n", failures));
+        Console.WriteLine(updateGoldens ? $"Card goldens rewritten: {cases.Length} galleries in {goldens}."
+            : $"Card renderer passed: {cases.Length} golden galleries (Full, Board, Mini, Back){(compare ? "" : " captured without comparison")}, type colours and symbols, typed weakness, text floors, Energy on the edge and overflow to details.");
+    }
+
+    /// <summary>The data the renderer draws from: every type has colours and a parsable symbol, every tier and kind has a template.</summary>
+    private static void CheckData()
+    {
+        foreach (var type in Enum.GetValues<EnergyType>())
+        {
+            var style = ClientContent.EnergyTypes[type];
+            var bounds = SemanticIcons.SymbolGeometry(type).Bounds;
+            Require(bounds.Width > 6 && bounds.Height > 6 && bounds.Right <= 24.01 && bounds.Bottom <= 24.01 && bounds.X >= -.01 && bounds.Y >= -.01,
+                type + " symbol does not fill its 24x24 box: " + bounds);
+            Require(Color.Parse(style.FrameLight) != Color.Parse(style.FrameDark) || type == EnergyType.Colorless, type + " frame has one colour.");
+        }
+        var lightning = Color.Parse(ClientContent.EnergyTypes[EnergyType.Lightning].FrameDark);
+        Require(lightning.R > 180 && lightning.G > 140 && lightning.B < 80, "A Lightning frame is not yellow: " + lightning);
+        var templates = CardTemplates.Default;
+        foreach (var tier in CardTemplates.TierNames) Require(templates.Tiers.ContainsKey(tier), "No template for tier " + tier);
+        foreach (var tier in new[] { "full", "board", "mini" })
+            foreach (var kind in CardTemplates.KindNames)
+                Require(templates.Tier(tier).For(kind).Any(s => s.Name == "name") && templates.Tier(tier).For(kind).Any(s => s.Name == "art"),
+                    tier + "/" + kind + " has no name or art slot.");
+        // A typo in a slot name is refused rather than silently drawing nothing.
+        bool refused = false;
+        try { CardTemplates.Parse(File.ReadAllText(TemplatePath()).Replace("\"weakness\":", "\"weakenss\":", StringComparison.Ordinal)); }
+        catch (InvalidDataException) { refused = true; }
+        Require(refused, "A template with an unknown slot name was accepted.");
+    }
+
+    private static (string Id, CardPresentation Card, bool Spanish, double Scale)[] Cases(CardPresentation basis)
+    {
+        CardFacePresentation Face(string name, string stage, int? hp, EnergyType[] types, EnergyType? weakness, int? retreat,
+            CardRowPresentation[] attacks, CardRowPresentation[] abilities, string rules = "", string? evolvesFrom = null) =>
+            new(name, hp == null ? "Trainer" : "Pokemon", stage, hp, [.. types], evolvesFrom, weakness, retreat, [.. attacks], [.. abilities], rules, [], 0)
+            { WeaknessBonus = weakness == null ? null : 20 };
+        CardPresentation Card(string id, CardFacePresentation face, string art = "golden:no-art", int damage = 0, EnergyType[]? energy = null) =>
+            new("golden-" + id, "golden:" + id, face.Name, art, "", face.PrintedHp, damage, [.. energy ?? []], [], [], []) { Face = face };
+        var basic = basis with { InstanceId = "golden-basic", Damage = 10, AttachedEnergy = [EnergyType.Lightning, EnergyType.Lightning], StatusConditions = [], StandingEffects = [] };
+        basic = basic with { Face = basic.Face! with { Weakness = basic.Face.Weakness, WeaknessBonus = basic.Face.Weakness == null ? null : 20 } };
+        var stage2 = Card("stage2", Face("Electrode Prime", "Stage2", 150, [EnergyType.Lightning], EnergyType.Fighting, 2,
+            [new("attack:a", "Thunder Crash", "Flip a coin. If tails, this Pokémon also does 20 damage to itself.", [EnergyType.Lightning, EnergyType.Lightning, EnergyType.Colorless], 120)],
+            [new("ability:a", "Static Field", "Once during your turn, you may attach a Lightning Energy from your discard pile to this Pokémon.", [], null)], evolvesFrom: "Voltorb Junior"),
+            damage: 40, energy: [EnergyType.Lightning, EnergyType.Lightning, EnergyType.Colorless]);
+        var trainer = Card("supporter", Face("Professor's Research", "Supporter", null, [], null, null, [], [], "Draw 2 cards."));
+        var tool = Card("tool", Face("Giant Cape", "Tool", null, [], null, null, [], [], "The Pokémon this card is attached to gets +20 HP."));
+        var missing = basic with { InstanceId = "golden-missing", ArtworkKey = "golden:no-art" };
+        var longEn = Card("long-en", Face("Team Rocket's Thieving Machine", "Tool", null, [], null, null, [], [], "Attach to 1 of your Pokémon. Whenever it attacks, look at your opponent's hand."));
+        var longEs = Card("long-es", Face("Tanque de Energía Potenciadora del Pasado", "Tool", null, [], null, null, [], [], "Une esta carta a 1 de tus Pokémon."));
+        string text240 = "Elige 1 de los Pokémon de tu rival. Durante el próximo turno de tu rival, ese Pokémon no puede atacar ni retirarse, y los ataques que use hacen 30 puntos de daño menos. Si este Pokémon tiene Energía, descarta 1 y roba 2 cartas ahora mismo.";
+        var longText = Card("long-text", Face("Gardevoir de nombre largo", "Stage2", 190, [EnergyType.Psychic], EnergyType.Darkness, 2,
+            [new("attack:x", "Psíquico ultradimensional de prueba", text240, [EnergyType.Psychic, EnergyType.Psychic, EnergyType.Colorless, EnergyType.Colorless, EnergyType.Colorless, EnergyType.Colorless], 150),
+             new("attack:y", "Segundo ataque de comprobación", text240, [EnergyType.Psychic], 30)],
+            [new("ability:x", "Habilidad de descripción extraordinariamente larga", text240, [], null)]),
+            energy: [EnergyType.Psychic, EnergyType.Psychic, EnergyType.Psychic, EnergyType.Colorless, EnergyType.Colorless, EnergyType.Darkness, EnergyType.Darkness, EnergyType.Metal]);
+        var stress = longText with { InstanceId = "golden-stress", Damage = 120, StatusConditions = [StatusCondition.Burned, StatusCondition.Poisoned], StandingEffects = ["Attack damage +10", "Retreat cost −1"],
+            AttachedTools = ["t1", "t2", "t3", "t4"], MaxHp = 220, Face = longText.Face! with { EvolutionStackCount = 2, Traits = ["ex"] } };
+        return
+        [
+            ("basic", basic, false, 1), ("stage2", stage2, false, 1), ("supporter", trainer, false, 1), ("tool", tool, false, 1),
+            ("missing-art", missing, false, 1), ("long-name-en", longEn, false, 1), ("long-name-es", longEs, true, 1),
+            ("long-text-es-150", longText, true, 1.5), ("stress-es-150", stress, true, 1.5),
+        ];
+    }
+
+    private static void CheckFace(string id, CardPresentation card, CardFace face, double scale)
+    {
+        Require(face.Bounds.Width > 0 && face.Bounds.Height > 0, id + "/" + face.TierName + " was not laid out.");
+        var expectedKind = card.Face is { PrintedHp: not null } or { Types.Length: > 0 } ? "pokemon" : "trainer";
+        Require(face.Kind == expectedKind, id + "/" + face.TierName + " drew the " + face.Kind + " template.");
+        foreach (var text in face.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text)))
+        {
+            // Essential text never drops below its floor: 9 dp before the user's text scale anywhere on a face.
+            Require(text.FontSize >= 9 * scale - .01, $"{id}/{face.TierName}: '{text.Text}' is {text.FontSize:0.0} dp.");
+            var origin = text.TranslatePoint(default, face);
+            Require(origin is { } p && p.X >= -1 && p.X + text.Bounds.Width <= face.Bounds.Width + 1,
+                $"{id}/{face.TierName}: '{text.Text}' leaves the card sideways.");
+        }
+        if (card.Face is { Types.Length: > 0 } typed && face.TierName != "back" && !(face.TierName == "board" && scale >= 1.4))
+            Require(face.GetVisualDescendants().Any(v => v.Name == "energy_" + typed.Types[0].ToString().ToLowerInvariant()), $"{id}/{face.TierName}: no type symbol.");
+        if (face.TierName == "full" && card.Face?.Weakness is { } weak)
+            Require(face.GetVisualDescendants().Count(v => v.Name == "energy_" + weak.ToString().ToLowerInvariant()) >= 1, id + "/full: weakness is not drawn as its type symbol.");
+    }
+
+    /// <summary>Attached Energy straddles the Board card's bottom edge.</summary>
+    private static void CheckEnergyEdge(string id, CardPresentation card, CardFace board)
+    {
+        if (card.AttachedEnergy.IsEmpty) return;
+        var row = board.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "attached_energy");
+        var top = row.TranslatePoint(default, board)!.Value.Y;
+        Require(top < board.Bounds.Height && top + row.Bounds.Height > board.Bounds.Height, id + ": attached Energy does not straddle the bottom edge.");
+        bool grouped = card.AttachedEnergy.Length > CardTemplates.Default.Tier("board").For("pokemon").Single(s => s.Name == "energy").OverlapAbove;
+        int icons = row.GetVisualDescendants().Count(v => v.Name?.StartsWith("energy_", StringComparison.Ordinal) == true);
+        Require(icons == (grouped ? card.AttachedEnergy.Distinct().Count() : card.AttachedEnergy.Length), id + ": attached Energy drew " + icons + " symbols.");
+    }
+
+    /// <summary>Text the Full face cannot hold is reachable in the inspection's scrollable details.</summary>
+    private static void CheckInspection(PreparedScenes scenes, CardPresentation card)
+    {
+        using var cache = new ArtworkCache();
+        var inspection = new CardInspection(card, true, 1.5, cache, null, () => true, () => { });
+        var host = new Window { Width = 360, Height = 640, Content = inspection };
+        host.Show(); Pump();
+        Require(inspection.Face.RowsOverflow, "240-character rows at 1.5x fit the Full face; the overflow case is not exercised.");
+        var complete = inspection.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "complete_text");
+        Require(complete.IsVisible && complete.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == card.Face!.Attacks[0].Text),
+            "Rows the Full face cut are not in the details.");
+        host.Close(); Dispatcher.UIThread.RunJobs();
+    }
+
+    private static string? Difference(Bitmap frame, string goldenPath)
+    {
+        using var golden = new Bitmap(goldenPath);
+        if (golden.PixelSize != frame.PixelSize) return $"size {frame.PixelSize} vs golden {golden.PixelSize}";
+        byte[] a = Pixels(frame), b = Pixels(golden);
+        int width = frame.PixelSize.Width, height = frame.PixelSize.Height, stride = width * 4;
+        long blocks = 0, different = 0;
+        for (int by = 0; by + Block <= height; by += Block)
+            for (int bx = 0; bx + Block <= width; bx += Block)
+            {
+                blocks++;
+                for (int channel = 0; channel < 3; channel++)
+                {
+                    int sumA = 0, sumB = 0;
+                    for (int y = by; y < by + Block; y++)
+                        for (int x = bx; x < bx + Block; x++) { int i = y * stride + x * 4 + channel; sumA += a[i]; sumB += b[i]; }
+                    if (Math.Abs(sumA - sumB) > Tolerance * Block * Block) { different++; break; }
+                }
+            }
+        double share = different / (double)blocks;
+        return share > MaxDifferentShare ? $"{share:P2} of 4x4 blocks differ (allowed {MaxDifferentShare:P0})" : null;
+    }
+
+    private static byte[] Pixels(Bitmap bitmap)
+    {
+        int stride = bitmap.PixelSize.Width * 4;
+        var bytes = new byte[stride * bitmap.PixelSize.Height];
+        var handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+        try
+        {
+            using (var context = new RenderTargetBitmap(bitmap.PixelSize, bitmap.Dpi))
+            {
+                using (var drawing = context.CreateDrawingContext()) drawing.DrawImage(bitmap, new Rect(bitmap.Size));
+                context.CopyPixels(new PixelRect(bitmap.PixelSize), handle.AddrOfPinnedObject(), bytes.Length, stride);
+            }
+        }
+        finally { handle.Free(); }
+        return bytes;
+    }
+
+    private static void Pump(params Control?[] waitForArt)
+    {
+        var clock = Stopwatch.StartNew();
+        do { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(20); }
+        while (clock.ElapsedMilliseconds < 400 || clock.ElapsedMilliseconds < 5000 && waitForArt.OfType<CardFace>().Any(f => f.Artwork is { HasSource: true, HasArtwork: false }));
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs();
+    }
+
+    private static string GoldenFolder()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
+        {
+            string candidate = Path.Combine(directory.FullName, "clients", "PocketEngine.Client.Smoke", "Golden");
+            if (Directory.Exists(Path.Combine(directory.FullName, "clients", "PocketEngine.Client.Smoke"))) { Directory.CreateDirectory(candidate); return candidate; }
+        }
+        throw new DirectoryNotFoundException("No clients/PocketEngine.Client.Smoke folder above the app.");
+    }
+
+    private static string TemplatePath()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
+        {
+            string candidate = Path.Combine(directory.FullName, "clients", "PocketEngine.Client.Avalonia", "Assets", "Layout", "card-templates.json");
+            if (File.Exists(candidate)) return candidate;
+        }
+        throw new FileNotFoundException("card-templates.json not found above the app.");
+    }
+
+    private static void Require(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+}

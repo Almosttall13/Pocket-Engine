@@ -27,6 +27,8 @@ The Energy sheet is JPEG with a light background, not a transparent atlas. Map/c
 | Mixed prose/numeric display | Shape separate semantic runs | Preserve localized punctuation/signs/units; never derive gameplay from rendered strings |
 | CJK | Deferred for first playable | No CJK font download, bundling or first-slice glyph gate |
 
+**Update 2026-12-09 (owner decision).** The design faces are not stored in the repository. The client uses Gill Sans Nova Heavy/Book and Futura Heavy from a local font folder when present, and the bundled SIL Open Font License stand-ins (Inter ExtraBold, Inter Regular, Jost Black) when not; each role falls back on its own. Energy and type symbols are original drawn shapes stored as SVG path data in `energy-types.json`; the Energy JPEG sheet below is no longer used by the client.
+
 Owner confirmed on 2026-12-04 that the fonts may be bundled. Record this as owner-supplied licensing/provenance, not a newly inferred license grant. Retain the archive notices, face hashes and exact files; do not modify embedding flags or apply synthetic bold. The Futura file identifies itself as Futura Medium/Bold in legacy naming and Futura/Heavy in typographic naming, so bind the exact resource rather than guessing a family name. Gill's selected faces are normal-width, not the Condensed/ExtraCondensed variants. Verify English/Spanish accents, punctuation, +, minus, multiplication, percentages and digits at 1x/1.5x. Typography selection and file availability are settled; rendering measurements are pending.
 ## Reference device and platform evidence
 
