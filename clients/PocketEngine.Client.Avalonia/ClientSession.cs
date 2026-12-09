@@ -36,11 +36,12 @@ public sealed class ClientSession
     public string ValidationText => Controller.Interaction.Validation is { CanSubmit: false } validation
         ? new PocketEngine.App.Presentation.EnglishTextResolver(Controller.Culture).Resolve(validation.Message) : "";
     public BattlefieldPresentation? Project(bool spanish) => spanish ? _spanish : _english;
-    public ClientSession(PreparedMatchCatalog catalog, TimeProvider? clock = null)
+    /// <param name="startScenario">The prepared match Start loads; by default a new match when the content carries one, else the prepared turn.</param>
+    public ClientSession(PreparedMatchCatalog catalog, TimeProvider? clock = null, string? startScenario = null)
     {
         _catalog = catalog; _clock = clock ?? TimeProvider.System; Controller = catalog.CreateController();
         // Start deals a new match when the content carries one (the player places their own opening Basics); otherwise the prepared turn.
-        Scenario = catalog.Scenarios.Contains(SceneResources.NewMatchScenario) ? SceneResources.NewMatchScenario : SceneResources.DefaultScenario;
+        Scenario = startScenario ?? (catalog.Scenarios.Contains(SceneResources.NewMatchScenario) ? SceneResources.NewMatchScenario : SceneResources.DefaultScenario);
         Controller.ViewChanged += () =>
         {
             _english = Controller.ProjectLocale(CultureInfo.GetCultureInfo("en"));

@@ -125,7 +125,8 @@ public sealed class ResourceWorkloadHost : UserControl
             else
             {
                 if (command == "pressure") await PinAsync(token);
-                _session = new ClientSession(_scenes.Catalog!);
+                // The workloads measure the prepared turn (Energy previews, an Energy to attach), not a new match's opening placement.
+                _session = new ClientSession(_scenes.Catalog!, startScenario: SceneResources.DefaultScenario);
                 _view = new BattlefieldView(_scenes, artwork: _cache, liveFactory: _ => _session);
                 Content = _view;
                 await UntilAsync(() => _view.Stage?.IsArrangeValid == true && _view.Presentation != null, token);
