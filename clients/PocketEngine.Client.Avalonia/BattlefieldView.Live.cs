@@ -124,6 +124,8 @@ public sealed partial class BattlefieldView
             else RunFlow(() => TargetAsync(stamp, card.InstanceId, null));
             return;
         }
+        // The opening placement: tapping a candidate places it (Active first, then the Bench), or takes it back.
+        if (_opening != null && _choiceTargets.Contains(card.InstanceId)) { TapOpening(card.InstanceId); return; }
         // A choice answered on the board or from the hand: tapping a glowing card picks it, or takes it back. A single target on the
         // board answers the choice as soon as the engine has validated it (C2).
         if (_choiceLayout is ChoiceLayout.Board or ChoiceLayout.Hand && _choiceDraft is { } draft && _choiceTargets.Contains(card.InstanceId))
@@ -178,14 +180,14 @@ public sealed partial class BattlefieldView
     /// <summary>
     /// The C1 rows for a tapped card, or null when it opens read-only. Your Active shows every ability, every attack and retreat
     /// whenever the table admits input outside a pending choice, each row usable only by a current offer bound to it; a Benched
-    /// Pokémon shows its abilities, and only when one of them is offered.
+    /// Pokémon, or the Stadium in play (whoever played it), shows its abilities, and only when one of them is offered.
     /// </summary>
     private IReadOnlyList<CardActionRow>? ActionRowsFor(CardPresentation card)
     {
         if (_session?.Started != true || _model is not { IsReadOnly: false, Decision: { Choice: null, Opening: null } decision } model || card.Face is not { } face
             || !_session.CanAdmit(DisplayStamp.Of(model))) return null;
         bool active = model.Player.Active.Pokemon?.InstanceId == card.InstanceId;
-        bool bench = !active && model.Player.Bench.Any(s => s.Pokemon?.InstanceId == card.InstanceId);
+        bool bench = !active && (model.Player.Bench.Any(s => s.Pokemon?.InstanceId == card.InstanceId) || model.Stadium?.Card.InstanceId == card.InstanceId);
         if (!active && !bench) return null;
         var offers = decision.Actions.Where(a => a.SourceCardId == card.InstanceId).ToArray();
         ImmutableArray<ActionPresentation> Bound(CardRowPresentation row) => [.. offers.Where(a => a.DisplayRowId == row.Id)];

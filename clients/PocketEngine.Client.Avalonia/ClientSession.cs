@@ -22,7 +22,7 @@ public sealed class ClientSession
     public MatchController Controller { get; }
     public bool Started { get; private set; }
     /// <summary>The prepared match Start loads, then the one last started.</summary>
-    public string Scenario { get; private set; } = SceneResources.DefaultScenario;
+    public string Scenario { get; private set; }
     /// <summary>The prepared matches the content carries.</summary>
     public System.Collections.Immutable.ImmutableArray<string> Scenarios => _catalog.Scenarios;
     public bool Peeking { get; private set; }
@@ -36,9 +36,12 @@ public sealed class ClientSession
     public string ValidationText => Controller.Interaction.Validation is { CanSubmit: false } validation
         ? new PocketEngine.App.Presentation.EnglishTextResolver(Controller.Culture).Resolve(validation.Message) : "";
     public BattlefieldPresentation? Project(bool spanish) => spanish ? _spanish : _english;
-    public ClientSession(PreparedMatchCatalog catalog, TimeProvider? clock = null)
+    /// <param name="startScenario">The prepared match Start loads; by default a new match when the content carries one, else the prepared turn.</param>
+    public ClientSession(PreparedMatchCatalog catalog, TimeProvider? clock = null, string? startScenario = null)
     {
         _catalog = catalog; _clock = clock ?? TimeProvider.System; Controller = catalog.CreateController();
+        // Start deals a new match when the content carries one (the player places their own opening Basics); otherwise the prepared turn.
+        Scenario = startScenario ?? (catalog.Scenarios.Contains(SceneResources.NewMatchScenario) ? SceneResources.NewMatchScenario : SceneResources.DefaultScenario);
         Controller.ViewChanged += () =>
         {
             _english = Controller.ProjectLocale(CultureInfo.GetCultureInfo("en"));
@@ -120,6 +123,25 @@ public sealed class ClientSession
         try { await Controller.UpdateDraftAsync(decision.Token, new AnswerChoiceIntent(answer)); }
         finally { _validating = false; Notify(); }
     }
+    /// <summary>The opening placement being built (Active and Bench), when the pending decision is the player's setup.</summary>
+    public PlaceOpeningIntent? OpeningDraft => Controller.Presentation?.Decision is { Opening: not null } decision && Controller.Interaction.Token == decision.Token
+        ? Controller.Interaction.Draft as PlaceOpeningIntent : null;
+    /// <summary>Changes the opening placement through the engine, which validates it (an Active is required, the Bench has a limit).</summary>
+    public Task EditOpeningAsync(DisplayStamp stamp, PlaceOpeningIntent draft) => Controller.ExecutionContext.InvokeAsync(async () =>
+    {
+        if (!CanAdmit(stamp) || Controller.Presentation?.Decision is not { Opening: not null } decision) return;
+        _validating = true;
+        try { await Controller.UpdateDraftAsync(decision.Token, draft); }
+        finally { _validating = false; Notify(); }
+    });
+    public Task<bool> SubmitOpeningAsync(DisplayStamp stamp) => Controller.ExecutionContext.InvokeAsync(async () =>
+    {
+        if (!CanAdmit(stamp) || Controller.Presentation?.Decision is not { Opening: not null } decision
+            || !Controller.Interaction.CanSubmit || Controller.Interaction.Draft is not PlaceOpeningIntent draft) return false;
+        _sending = true; Notify();
+        try { await Controller.SubmitIntentAsync(decision, draft); return true; }
+        finally { _sending = false; Notify(); }
+    });
     public Task<bool> SubmitChoiceAsync(DisplayStamp stamp) => Controller.ExecutionContext.InvokeAsync(() => SubmitChoiceCoreAsync(stamp));
     private async Task<bool> SubmitChoiceCoreAsync(DisplayStamp stamp)
     {

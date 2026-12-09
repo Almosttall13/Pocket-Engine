@@ -37,6 +37,17 @@ public static class ChoiceChecks
         Require(candidates.Length == choice.Options.Length && Slots() == Math.Min(choice.MaxCount, 6), "The tray does not hold one tile per candidate and one slot per pick.");
         Require(!Named<Button>("submit_choice")!.IsEnabled, "OK is enabled before the count is allowed.");
         Save("list-pick-360x640");
+        // A candidate can also be dragged into the slot: carried over the slot it glows, let go there it is picked. Let go elsewhere
+        // nothing is picked.
+        var slotBox = Box(view.GetVisualDescendants().OfType<Border>().First(b => b.Name == "choice_slot_1"), host);
+        Drag(candidates[1], new Point(slotBox.Center.X, slotBox.Bottom + 60));
+        Pump(); Ready();
+        Require(!session.Controller.Interaction.CanSubmit && !view.GetVisualDescendants().OfType<Control>().Any(c => c.Name == "choice_slot_card"), "A candidate let go off the slots was picked.");
+        Drag(candidates[1], slotBox.Center, "list-pick-drag-360x640");
+        Until(() => Admitted() && session.Controller.Interaction.CanSubmit && view.GetVisualDescendants().OfType<Control>().Any(c => c.Name == "choice_slot_card"));
+        Require(Candidates()[1].RingVisible && ChoiceDraft.Of(view.Presentation!.Decision!.Choice!, session).IsSelected(choice.Options[1].Id), "Dragging a candidate into the slot did not pick it.");
+        candidates = Candidates();
+        // A tap on another candidate replaces a single pick.
         Tap(candidates[0]); Until(() => Admitted() && session.Controller.Interaction.CanSubmit && Named<Button>("submit_choice")?.IsEnabled == true);
         Require(view.GetVisualDescendants().OfType<Control>().Any(c => c.Name == "choice_slot_card"), "The picked candidate did not fill its slot.");
         Require(Candidates()[0].RingVisible, "The picked candidate does not glow.");
@@ -88,6 +99,35 @@ public static class ChoiceChecks
         Save("waiting-360x640");
         block.SetResult(); Complete(busy); Ready(); Wait(300);
         Require(!view.WaitingShown && Named<Border>("waiting_pill") == null, "The waiting pill stayed after the wait.");
+
+        // The opening placement in a new match: the player chooses their own Active and Bench from the Basics the engine names. Tap
+        // fills the Active, then the Bench; a drag onto a Bench slot puts the card there; Ready sends it once the engine accepts it.
+        Complete(session.StartAsync("00-new-match")); Ready();
+        var opening = view.Presentation!.Decision!.Opening ?? throw new InvalidOperationException("The new match does not start at the opening placement.");
+        Require(view.OpeningShown && view.HandExpanded && Named<Border>("opening_tray") != null && Named<Border>("opening_slot_active") != null
+            && view.GetVisualDescendants().OfType<Border>().Count(b => b.Name?.StartsWith("opening_slot_bench_", StringComparison.Ordinal) == true) == opening.BenchLimit,
+            "The opening placement does not show an Active slot and one slot per Bench place.");
+        Require(opening.Candidates.Length >= 3, "The new match deals fewer than three Basics to choose from.");
+        Require(!Named<Button>("submit_opening")!.IsEnabled, "Ready is enabled before an Active is chosen.");
+        CardTile HandTile(string id) => view.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == id && t.Name != "parked_card");
+        Require(opening.Candidates.All(c => HandTile(c.InstanceId).RingVisible), "The opening candidates do not glow in the hand.");
+        Save("opening-360x640");
+        // Not the first Basic in the hand: any candidate can be the Active.
+        var chosenActive = opening.Candidates[1].InstanceId; var benched = opening.Candidates[0].InstanceId;
+        HandTile(chosenActive).BringIntoView(); Pump();
+        Tap(HandTile(chosenActive)); Until(() => Admitted() && session.OpeningDraft?.ActiveId == chosenActive && Named<Button>("submit_opening")?.IsEnabled == true);
+        HandTile(benched).BringIntoView(); Pump();
+        var benchSlot = Box(Named<Border>("opening_slot_bench_1")!, host);
+        Drag(HandTile(benched), benchSlot.Center, "opening-drag-360x640");
+        Until(() => Admitted() && session.OpeningDraft?.BenchIds.Contains(benched) == true);
+        Require(session.OpeningDraft!.ActiveId == chosenActive, "Dragging to the Bench moved the Active.");
+        Save("opening-placed-360x640");
+        revision = view.Presentation!.Revision;
+        Tap(Named<Button>("submit_opening")!);
+        Until(() => view.Presentation!.Revision > revision && Admitted() && view.Presentation.Decision?.Opening == null);
+        Require(!view.OpeningShown && view.Presentation!.Player.Active.Pokemon?.InstanceId == chosenActive
+            && view.Presentation.Player.Bench.Any(s => s.Pokemon?.InstanceId == benched), "The chosen opening Active and Bench were not placed.");
+        Save("opening-done-360x640");
 
         // G1 in a real match: the prepared Yes/No scenario stops at Frogadier's offer, drawn as No and Yes; Yes answers it.
         Complete(session.StartAsync("04-yes-no")); Ready();
@@ -141,9 +181,9 @@ public static class ChoiceChecks
         {
             Scope = "Choice treatments on the table (plan step 7): boards C2, G1, G2, G3 and R",
             ListPickTraySlotsAndOk = true, EyeHidesAndRestoresWithDraft = true, RightPanelTextList = true, ParkedCardTargetsAndBanner = true,
-            WaitingPillAfterDelayNoGlow = true, ConfirmNoYes = true, LiveYesNoScenario = true, HandPickSlotsAndGlow = true, BoardPickGlowAndBannerClear = true,
+            WaitingPillAfterDelayNoGlow = true, ConfirmNoYes = true, LiveYesNoScenario = true, ListPickDragToSlot = true, OpeningPlacementChoosesAnyBasic = true, HandPickSlotsAndGlow = true, BoardPickGlowAndBannerClear = true,
         }, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine("Choice treatments: list pick (G3), eye button, text list, parked target (C2), waiting pill (R), confirm (G1), hand pick (G2) and board pick passed.");
+        Console.WriteLine("Choice treatments: list pick (G3) with drag to slot, opening placement, eye button, text list, parked target (C2), waiting pill (R), confirm (G1), hand pick (G2) and board pick passed.");
 
         void Gallery(string name, ChoicePresentation pending, ChoiceLayout expected, Action<BattlefieldView> check, bool spanish = false, double scale = 1)
         {
@@ -168,6 +208,16 @@ public static class ChoiceChecks
             Pump();
             using var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for " + name + ".");
             frame.Save("artifacts/" + name + ".png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        }
+        void Drag(Control control, Point to, string? capture = null)
+        {
+            var from = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), host)!.Value;
+            host.MouseDown(from, MouseButton.Left); host.MouseMove(new Point(from.X, from.Y - 16)); Pump();
+            Require(view.Dragging, "Pressing and moving a candidate did not pick it up.");
+            host.MouseMove(new Point((from.X + to.X) / 2, (from.Y + to.Y) / 2)); host.MouseMove(to); Pump();
+            if (capture != null) Save(capture);
+            host.MouseUp(to, MouseButton.Left); Pump();
+            Require(!view.Dragging, "Letting go did not end the drag.");
         }
         void Tap(Control control)
         {

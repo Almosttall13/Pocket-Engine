@@ -158,15 +158,23 @@ internal static class ChoiceSurfaces
     /// </summary>
     public static Border Slot(int number, Control? content, double width, double height, double scale)
     {
+        var slot = Slot(number.ToString(CultureInfo.InvariantCulture), content, width, height, scale);
+        slot.Name = "choice_slot_" + number.ToString(CultureInfo.InvariantCulture);
+        return slot;
+    }
+
+    /// <summary>An empty slot shows <paramref name="label"/> (a number, or a word such as "Active"), scaled down to fit.</summary>
+    public static Border Slot(string label, Control? content, double width, double height, double scale)
+    {
         Control child = content ?? new Viewbox
         {
             Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(4),
-            Child = new TextBlock { Text = number.ToString(CultureInfo.InvariantCulture), FontFamily = ClientFonts.Numbers, FontWeight = ClientFonts.NumbersWeight,
+            Child = new TextBlock { Text = label, FontFamily = ClientFonts.Numbers, FontWeight = ClientFonts.NumbersWeight,
                 FontSize = Math.Min(height * .45, 64 * scale), Foreground = ClientTheme.Brush("slotInk") },
         };
         return new Border
         {
-            Name = "choice_slot_" + number.ToString(CultureInfo.InvariantCulture), Width = width, Height = height, CornerRadius = new CornerRadius(8),
+            Width = width, Height = height, CornerRadius = new CornerRadius(8),
             Background = content == null ? ClientTheme.Brush("slot") : null, BorderBrush = ClientTheme.Brush("trayLine"),
             BorderThickness = new Thickness(content == null ? 1.5 : 0), Child = child, Margin = new Thickness(2),
         };
