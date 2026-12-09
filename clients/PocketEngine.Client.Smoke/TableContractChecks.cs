@@ -142,7 +142,18 @@ public static class TableContractChecks
         var cards = stage.LayoutSnapshot.Where(p => p.Id.Contains(":bench:", StringComparison.Ordinal) || p.Id.EndsWith(":active", StringComparison.Ordinal)).ToArray();
         var huds = stage.LayoutSnapshot.Where(p => p.Id.EndsWith(":energy", StringComparison.Ordinal) || p.Id.EndsWith(":deck", StringComparison.Ordinal)
             || p.Id.EndsWith(":discard", StringComparison.Ordinal) || p.Id.EndsWith(":points", StringComparison.Ordinal)
-            || p.Id is "end-turn" or "menu" or "opponent-hand-count" or "stadium").ToArray();
+            || p.Id is "end-turn" or "menu" or "opponent-hand-count" or "stadium" or "stadium-empty" or "opponent-stadium-empty").ToArray();
+        // Board F: up to five Bench slots share one row, each wide enough for a readable Board-tier card at 360 dp.
+        var playerBench = stage.LayoutSnapshot.Where(p => p.Id.StartsWith(model.Player.PlayerId + ":bench:", StringComparison.Ordinal)).ToArray();
+        if (bench <= 5)
+            Require(playerBench.All(p => Math.Abs(p.Bounds.Y - playerBench[0].Bounds.Y) < .5) && playerBench.All(p => p.Bounds.Width >= 54),
+                $"{id}: {bench} Bench slots do not share one row of cards at least 54 dp wide: " + string.Join(", ", playerBench.Select(p => p.Bounds)));
+        // Each half without a Stadium in play shows the dashed Stadium zone, where the ruleset has Stadiums.
+        if (model.Table?.HasStadium != false)
+        {
+            int zones = stage.LayoutSnapshot.Count(p => p.Id is "stadium" or "stadium-empty" or "opponent-stadium-empty");
+            Require(zones == 2, $"{id}: expected a Stadium zone on each half, drew {zones}.");
+        }
         for (int i = 0; i < huds.Length; i++)
             for (int j = i + 1; j < huds.Length; j++)
                 Require(!Overlap(huds[i].Bounds, huds[j].Bounds), $"{id}: HUD collision {huds[i].Id} / {huds[j].Id}.");

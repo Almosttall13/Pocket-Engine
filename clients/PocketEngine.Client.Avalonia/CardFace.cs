@@ -142,6 +142,7 @@ public sealed class CardFace : Panel
         var block = NewText(slot.Role, text, ink ?? (box != null ? new SolidColorBrush(box.Ink) : _frameInk));
         block.TextAlignment = slot.Align switch { "center" => TextAlignment.Center, "right" => TextAlignment.Right, _ => TextAlignment.Left };
         block.MaxLines = Math.Max(1, slot.Lines);
+        if (slot.Role == "numbers") block.TextTrimming = TextTrimming.None;
         block.TextWrapping = slot.Lines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
         _texts.Add((block, slot.Size, slot.Min));
         return slot.Box == null ? new Border { Child = block, VerticalAlignment = VerticalAlignment.Center } : BoxFor(slot, block);
@@ -156,7 +157,8 @@ public sealed class CardFace : Panel
         {
             double h = e.NewSize.Height;
             border.CornerRadius = new CornerRadius(h * box.Radius);
-            var padding = new Thickness(Math.Max(2, h * .28), 0);
+            double side = Math.Max(2, h * .2);
+            var padding = new Thickness(side, 0, side + (border.Tag is double tuck ? tuck : 0), 0);
             if (border.Padding != padding) border.Padding = padding;
         };
         return border;
@@ -173,7 +175,7 @@ public sealed class CardFace : Panel
         {
             string boxName = changed && _templates.Boxes.ContainsKey("badgeChanged") && slot.Box == "badge" ? "badgeChanged" : slot.Box;
             var block = NewText(slot.Role, remaining, new SolidColorBrush(_templates.Box(boxName).Ink));
-            block.TextAlignment = TextAlignment.Center;
+            block.TextAlignment = TextAlignment.Center; block.TextTrimming = TextTrimming.None;
             _texts.Add((block, slot.Size, slot.Min));
             return BoxFor(slot, block, boxName);
         }
@@ -415,7 +417,7 @@ public sealed class CardFace : Panel
             var slot = child.GetValue(SlotProperty)!;
             var rect = Place(slot, size);
             // Text may grow taller than its slot when the text floor or the user's text scale asks for it; it never wraps sideways.
-            double width = Math.Max(rect.Width, slot.MaxWidth * size.Width);
+            double width = slot.Role == "numbers" ? size.Width : Math.Max(rect.Width, slot.MaxWidth * size.Width);
             child.Measure(slot.Role != null || slot.Name is "energy" or "markers" ? new Size(width, double.PositiveInfinity) : rect.Size);
         }
         return size;
@@ -424,6 +426,7 @@ public sealed class CardFace : Panel
     protected override Size ArrangeOverride(Size finalSize)
     {
         _frameLayer.Arrange(new Rect(finalSize));
+        var placed = new List<(Control Child, CardSlot Slot, Rect Rect)>();
         foreach (var child in Children)
         {
             if (child == _frameLayer) continue;
@@ -448,15 +451,57 @@ public sealed class CardFace : Panel
             else if (slot.Role != null)
             {
                 // Larger text may widen a slot up to its maxWidth, away from its alignment edge, and grow it about its middle line.
-                double w = Math.Min(Math.Max(rect.Width, child.DesiredSize.Width), Math.Max(rect.Width, slot.MaxWidth * finalSize.Width));
+                // Numbers (HP, damage, counts) are essential and never cut: they take the width they need, up to the whole card.
+                double limit = slot.Role == "numbers" ? finalSize.Width : Math.Max(rect.Width, slot.MaxWidth * finalSize.Width);
+                double w = Math.Min(Math.Max(rect.Width, child.DesiredSize.Width), limit);
                 double x = slot.Align switch { "right" => rect.Right - w, "center" => rect.Center.X - w / 2, _ => rect.X };
+                // A widened slot stays on the card.
+                x = Math.Clamp(x, 0, Math.Max(0, finalSize.Width - w));
                 double h = Math.Max(rect.Height, child.DesiredSize.Height);
                 rect = new Rect(x, rect.Center.Y - h / 2, w, h);
             }
-            child.Arrange(rect);
+            placed.Add((child, slot, rect));
         }
+        Fit(placed, finalSize);
+        foreach (var (child, _, rect) in placed) child.Arrange(rect);
         if (_more != null) _more.Opacity = _rows?.Overflows == true ? 1 : 0;
         return finalSize;
+    }
+
+    /// <summary>
+    /// The top row shares its width: HP keeps its whole number and moves left of the type symbol when it has grown into it, and the
+    /// name yields what HP needs, ending in an ellipsis (inspection shows the whole name).
+    /// </summary>
+    private static void Fit(List<(Control Child, CardSlot Slot, Rect Rect)> placed, Size size)
+    {
+        int Find(string name) => placed.FindIndex(p => p.Slot.Name == name);
+        int hp = Find("hp"), type = Find("type"), name = Find("name");
+        double gap = size.Width * .015;
+        if (hp >= 0 && type >= 0)
+        {
+            var (child, slot, rect) = placed[hp];
+            var symbol = placed[type].Rect;
+            if (rect.Right > symbol.X - gap && rect.X < symbol.Right) placed[hp] = (child, slot, rect.WithX(Math.Max(0, symbol.X - gap - rect.Width)));
+        }
+        if (name >= 0)
+        {
+            var (child, slot, rect) = placed[name];
+            double right = rect.Right, tuck = 0;
+            foreach (int other in new[] { hp, type })
+                if (other >= 0 && placed[other].Rect.X < right && placed[other].Rect.Right > rect.X && placed[other].Rect.X > rect.X)
+                {
+                    // The pill runs on under the HP badge's rounded end, which is drawn over it; its text still stops before the badge.
+                    double under = other == hp && child is Border ? placed[other].Rect.Height * .5 : 0;
+                    if (placed[other].Rect.X - gap + under < right) { right = placed[other].Rect.X - gap + under; tuck = under; }
+                }
+            if (child is Border pill && !Equals(pill.Tag, tuck))
+            {
+                pill.Tag = tuck;
+                double side = pill.Padding.Left;
+                pill.Padding = new Thickness(side, 0, side + tuck, 0);
+            }
+            if (right < rect.Right) placed[name] = (child, slot, rect.WithWidth(Math.Max(0, right - rect.X)));
+        }
     }
 
     /// <summary>The frame: a rounded rectangle filled with the frame's gradient and outlined; a back adds an inner line.</summary>

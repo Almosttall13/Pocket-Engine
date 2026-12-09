@@ -1,3 +1,4 @@
+using Avalonia.VisualTree;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Text.Json;
@@ -33,7 +34,13 @@ public static class PlayableChecks
         var first = view.Presentation!;
         Require(!first.IsReadOnly && first.Player.EnergyZone.Preview != null && first.Opponent.EnergyZone.Preview != null, "Live scene lost public previews.");
         string unchanged = JsonSerializer.Serialize(first);
-        Complete(session.SelectEnergyAsync(DisplayStamp.Of(first))); Ready(); Complete(session.CancelTargetAsync()); Ready();
+        Complete(session.SelectEnergyAsync(DisplayStamp.Of(first))); Ready();
+        // Eligible recipients show the stronger glow ring; nothing else on the board does.
+        var ringed = view.GetVisualDescendants().OfType<CardTile>().Where(t => t.RingVisible && t.Face.TierName == "board").Select(t => t.Card.InstanceId).ToHashSet();
+        Require(ringed.Count > 0 && ringed.All(id => !session.Targets(id, false).IsEmpty), "Energy targets do not show the glow ring, or a non-target does.");
+        Capture("playable-energy-targets");
+        Complete(session.CancelTargetAsync()); Ready();
+        Require(!view.GetVisualDescendants().OfType<CardTile>().Any(t => t.RingVisible && t.Face.TierName == "board"), "The glow ring stayed after the Energy draft was cancelled.");
         Require(unchanged == JsonSerializer.Serialize(view.Presentation), "Selecting/cancelling mutated the public match.");
         var attach = view.Presentation!.Decision!.Actions.First(a => a.Role == ActionRole.AttachEnergy);
         var stamp = DisplayStamp.Of(view.Presentation);

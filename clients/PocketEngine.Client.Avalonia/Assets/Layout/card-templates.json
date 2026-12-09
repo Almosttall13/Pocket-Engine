@@ -20,8 +20,12 @@
     "rowLine": "#D9D6CB",
     "marker": "#FAF8EF",
     "markerLine": "#304C42",
-    "backEmblem": "#F0EEDC"
+    "backEmblem": "#F0EEDC",
+    "ring": "#237BDD",
+    "ringGlow": "#B3237BDD"
   },
+  "_ring": "The availability ring the scene draws around a card (never baked into the face), in dp: width and glow for an offered card, strongWidth and strongGlow for the selected card and eligible targets, and the diameter of the corner dot that marks an offer. Colours are ring and ringGlow above.",
+  "ring": { "width": 2, "glow": 8, "strongWidth": 3, "strongGlow": 14, "dot": 9 },
   "frames": {
     "trainer:item":      { "light": "#9CC5E6", "dark": "#4F86B8", "well": "#E2EDF6" },
     "trainer:supporter": { "light": "#F0A487", "dark": "#C75F3E", "well": "#F6E3DA" },
