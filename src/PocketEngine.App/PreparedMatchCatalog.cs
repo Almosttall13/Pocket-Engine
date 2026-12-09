@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using PocketEngine.App.Presentation;
+using PocketEngine.Engine;
 using PocketEngine.Model;
 
 namespace PocketEngine.App;
@@ -19,9 +20,11 @@ public sealed class PreparedMatchCatalog
     private readonly Lazy<Ruleset> _standard;
     private readonly ImmutableDictionary<string, Ruleset> _rulesets;
     private readonly ImmutableDictionary<string, LocalMatchFile> _matches;
-    private PreparedMatchCatalog(CardDatabase cards, Ruleset? standard, ImmutableDictionary<string, Ruleset> rulesets, ImmutableDictionary<string, LocalMatchFile> matches)
+    private readonly ImmutableDictionary<string, DeckList> _decks;
+    private PreparedMatchCatalog(CardDatabase cards, Ruleset? standard, ImmutableDictionary<string, Ruleset> rulesets, ImmutableDictionary<string, LocalMatchFile> matches,
+        ImmutableArray<DeckOption> deckOptions, ImmutableDictionary<string, DeckList> decks)
     {
-        _cards = cards; _rulesets = rulesets; _matches = matches;
+        _cards = cards; _rulesets = rulesets; _matches = matches; Decks = deckOptions; _decks = decks;
         // Without a named default, new matches use the ruleset of the first prepared match (read on first use, not at startup).
         _standard = standard != null ? new(standard) : new(() => matches.IsEmpty ? rulesets.Values.OrderBy(r => r.RulesetId, StringComparer.Ordinal).First()
             : RulesFor(matches[matches.Keys.Order(StringComparer.Ordinal).First()]));
@@ -31,25 +34,33 @@ public sealed class PreparedMatchCatalog
     public ImmutableArray<string> RulesetIds => [_standard.Value.RulesetId, .. _rulesets.Keys.Where(id => id != _standard.Value.RulesetId).Order(StringComparer.Ordinal)];
     /// <summary>The prepared matches, by name, in name order.</summary>
     public ImmutableArray<string> Scenarios => [.. _matches.Keys.Order(StringComparer.Ordinal)];
+    /// <summary>
+    /// The decks a new match can be played with, packaged and local, by display name. Every deck is listed, even one that cannot be played: its
+    /// <see cref="DeckOption.Problems"/> say why, per ruleset, so a picker can show the reason instead of the deck silently missing.
+    /// </summary>
+    public ImmutableArray<DeckOption> Decks { get; }
+    /// <summary>The definition behind a deck option that could be read and resolved; null for an unknown or unreadable one.</summary>
+    internal DeckList? DeckDefinition(string id) => _decks.GetValueOrDefault(id);
     /// <summary>The table a prepared match is drawn on: the shape of the ruleset its recording names.</summary>
     public TableShape TableFor(string scenario) => PresentationAdapter.ToTable(RulesFor(_matches[scenario]));
 
     public static PreparedMatchCatalog Load(IEnumerable<string> cardSets, string rulesJson, IReadOnlyDictionary<string, string> matches,
-        Action<string, double>? timing = null)
+        Action<string, double>? timing = null, IReadOnlyDictionary<string, string>? decks = null)
     {
         // One ruleset is the default for new matches too, as it always was.
         using var document = JsonDocument.Parse(rulesJson);
         string? id = document.RootElement.TryGetProperty("rulesetId", out var value) ? value.GetString() : null;
-        return Load(cardSets, [rulesJson], id, matches, timing);
+        return Load(cardSets, [rulesJson], id, matches, timing, decks);
     }
 
     /// <summary>
     /// Load packaged content with every ruleset it carries. A prepared match is played under the ruleset its recording names
     /// (`compatibility.rulesetId`), not a fixed one. <paramref name="defaultRulesetId"/> is the one new matches use; when null, the ruleset
-    /// of the first prepared match by name (or the first ruleset by id, with no matches).
+    /// of the first prepared match by name (or the first ruleset by id, with no matches). <paramref name="decks"/> maps a deck's name
+    /// (its file name without extension, which is its <see cref="DeckOption.Id"/>) to its JSON; a deck that cannot be read or played is listed with its problems, never thrown.
     /// </summary>
     public static PreparedMatchCatalog Load(IEnumerable<string> cardSets, IEnumerable<string> rulesetsJson, string? defaultRulesetId,
-        IReadOnlyDictionary<string, string> matches, Action<string, double>? timing = null)
+        IReadOnlyDictionary<string, string> matches, Action<string, double>? timing = null, IReadOnlyDictionary<string, string>? decks = null)
     {
         var clock = Stopwatch.StartNew();
         var reader = Reader.Value.GetAwaiter().GetResult();
@@ -91,9 +102,54 @@ public sealed class PreparedMatchCatalog
             : rulesets.TryGetValue(defaultRulesetId, out var named) ? named : throw new InvalidDataException("Default ruleset '" + defaultRulesetId + "' is not packaged.");
         timing?.Invoke("content.rules-validation", clock.Elapsed.TotalMilliseconds); clock.Restart();
         var files = matches.ToImmutableDictionary(p => p.Key, p => LocalMatchFile.FromJson(p.Value), StringComparer.Ordinal);
-        timing?.Invoke("content.fixture-json", clock.Elapsed.TotalMilliseconds);
-        return new(cards, standard, rulesets.ToImmutable(), files);
+        timing?.Invoke("content.fixture-json", clock.Elapsed.TotalMilliseconds); clock.Restart();
+        var builtRulesets = rulesets.ToImmutable();
+        var (deckOptions, playable) = ReadDecks(decks ?? new Dictionary<string, string>(), cards, builtRulesets);
+        timing?.Invoke("content.decks", clock.Elapsed.TotalMilliseconds);
+        return new(cards, standard, builtRulesets, files, deckOptions, playable);
     }
+
+    /// <summary>Every deck as an option with its problems under each ruleset, and the definitions of the decks that could be read and resolved.</summary>
+    private static (ImmutableArray<DeckOption>, ImmutableDictionary<string, DeckList>) ReadDecks(IReadOnlyDictionary<string, string> decks, CardDatabase cards,
+        ImmutableDictionary<string, Ruleset> rulesets)
+    {
+        var options = ImmutableArray.CreateBuilder<DeckOption>(decks.Count);
+        var definitions = ImmutableDictionary.CreateBuilder<string, DeckList>(StringComparer.Ordinal);
+        foreach (var (id, json) in decks)
+        {
+            DeckList deck;
+            try { deck = DeckList.FromJson(json, id); }
+            catch (InvalidDataException error)
+            {
+                options.Add(Unplayable(id, id, [], 0, new DeckProblem("DECK_UNREADABLE", error.Message), rulesets.Keys));
+                continue;
+            }
+            string name = string.IsNullOrWhiteSpace(deck.DisplayName) ? id : deck.DisplayName;
+            ImmutableArray<string> energy = [.. deck.EnergyTypes ?? []];
+            int count = deck.Cards?.Where(c => c != null).Sum(c => Math.Max(0, c.Count)) ?? 0;
+            if (deck.Cards == null || deck.Cards.Any(c => c == null) || deck.EnergyTypes == null)
+            {
+                options.Add(Unplayable(id, name, energy, count, new DeckProblem("DECK_UNREADABLE", $"Deck '{id}' has a missing card or Energy type list"), rulesets.Keys));
+                continue;
+            }
+            List<DeckListEntry> resolved;
+            try { resolved = deck.Resolve(cards); }
+            catch (InvalidOperationException error)
+            {
+                options.Add(Unplayable(id, name, energy, count, new DeckProblem("DECK_UNRESOLVED", error.Message), rulesets.Keys));
+                continue;
+            }
+            var setup = new PlayerSetup(name, [.. energy], resolved);
+            var problems = rulesets.ToImmutableDictionary(p => p.Key, p => SetupValidator.ValidateDeck(p.Value, cards, setup)
+                .Select(problem => new DeckProblem(problem.Code, problem.Message)).ToImmutableArray(), StringComparer.Ordinal);
+            options.Add(new DeckOption(id, name, energy, count, problems));
+            definitions[id] = deck;
+        }
+        return ([.. options.OrderBy(o => o.DisplayName, StringComparer.OrdinalIgnoreCase).ThenBy(o => o.Id, StringComparer.Ordinal)], definitions.ToImmutable());
+    }
+
+    private static DeckOption Unplayable(string id, string name, ImmutableArray<string> energy, int count, DeckProblem problem, IEnumerable<string> rulesetIds) =>
+        new(id, name, energy, count, rulesetIds.ToImmutableDictionary(r => r, _ => ImmutableArray.Create(problem), StringComparer.Ordinal));
     // Attribution only: delegates to the unchanged reflection contract resolver.
     // Prepare time can overlap platform startup. Resolver time during parsing
     // is included in cards-json; neither is an additive process-total stage.

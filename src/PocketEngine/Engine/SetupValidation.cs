@@ -51,6 +51,17 @@ public static class SetupValidator
         return problems;
     }
 
+    /// <summary>
+    /// The problems of ONE player's deck under <paramref name="ruleset"/>: the same checks <see cref="Validate"/> makes for each player, without needing an
+    /// opponent. A deck picker lists a deck's problems before any game is started; the messages name the player id given here.
+    /// </summary>
+    public static List<SetupProblem> ValidateDeck(Ruleset ruleset, CardDatabase cards, PlayerSetup player, DeckRules rules = DeckRules.Standard)
+    {
+        var problems = new List<SetupProblem>();
+        ValidatePlayer(player, ruleset, cards, rules, (code, message) => problems.Add(new SetupProblem(code, message)));
+        return problems;
+    }
+
     private static void ValidatePlayer(PlayerSetup p, Ruleset ruleset, CardDatabase cards, DeckRules rules, Action<string, string> add)
     {
         string who = p.PlayerId;

@@ -177,7 +177,22 @@ async Task PrepareTableContract()
 {
     const string id = "contract-bench5-points4";
     var contract = Path.Combine(directory, "table-contract");
-    Directory.CreateDirectory(Path.Combine(contract, "rulesets")); Directory.CreateDirectory(Path.Combine(contract, "matches"));
+    Directory.CreateDirectory(Path.Combine(contract, "rulesets")); Directory.CreateDirectory(Path.Combine(contract, "matches")); Directory.CreateDirectory(Path.Combine(contract, "decks"));
+    // Two decks the client does not ship: one playable (a renamed packaged deck), one a card short, which the deck list must show with its reason.
+    var deckJson = new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    async Task WriteContractDeck(string deckId, string displayName, bool shortOne)
+    {
+        var deck = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(root, "data/decks/pikachu-ex.json")))!.AsObject();
+        deck["deckId"] = deckId; deck["displayName"] = displayName;
+        if (shortOne)
+        {
+            var entry = deck["cards"]!.AsArray().First(c => (int)c!["count"]! > 1)!;
+            entry["count"] = (int)entry["count"]! - 1;
+        }
+        await File.WriteAllTextAsync(Path.Combine(contract, "decks", deckId + ".json"), deck.ToJsonString(deckJson) + "\n");
+    }
+    await WriteContractDeck("contract-deck", "Table contract deck", false);
+    await WriteContractDeck("contract-short", "Table contract deck (19 cards)", true);
     var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(root, "data/rulesets/pocket-v4.json")))!.AsObject();
     node["rulesetId"] = id; node["displayName"] = "Table contract: Bench 5, 4 points";
     node["description"] = "pocket-v4 with a five-slot Bench and a four-point target. Test data for the client's data-driven table; not a playable ruleset.";
