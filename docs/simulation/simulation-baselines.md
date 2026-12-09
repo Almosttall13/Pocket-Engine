@@ -252,3 +252,20 @@ The event/refusal fixtures use their existing 24 seeds, baseline deck order, poc
 The packed refusal golden retains its legend format. Fixture generation was explicitly enabled only for these two reviewed golden tests; ordinary runs must verify without updating. Event names and payload formats were not revised. Earlier failed comparisons and original goldens remain preserved; no automatic fixture replacement is introduced.
 
 Reproduction artifacts are under `TestResults/phase3/`: `historical-offer-probe/`, `current-offer-probe/`, `Probe.cs`, both probe outputs, `verified-offer-fixtures.jsonl`, `historical-goldens/` and `baseline-verification.json`. To rebuild elsewhere, archive the same source/data/build configuration as the previous provenance section, apply just the two E1 edits, and execute the unchanged gauntlet and arena schedules. For the event/refusal comparison, use `EventGoldenTests.PlayGame`'s seed/interjection protocol and `RefusalTests.Hostile` plus `ExtractionParityTests.Probe`; compare expanded lines rather than packed legend indices. Original pre-E1 fixtures are retained at merged commit `0e226aa40d643390ae906bf53e43b62e2fc9ea38`.
+
+## Per-slot Bench offer fixture revision (2026-12-09)
+
+The Bench became numbered slots that keep their place (`BenchSlots`, save version 5). Two engine changes move the seeded fixtures; neither is a change of AI strength, and no search policy, scorer, iteration count or strength parameter changed.
+
+- **Offers.** `ActionGenerator` names one `PlayBasicPokemonAction` (and one Fossil `PlayTrainerAction`) for each empty Bench slot instead of one per card. The uniform-random agent picks from the longer list, so its games differ. The heuristic agent takes the first of equals, which is the first empty slot, as before. The MCTS agent and its search keep only the first offered slot of each placement (`MctsSearch.FirstBenchSlotOnly`), so their candidate sets are the ones they had: the `MctsPriorTests` decision fingerprints did not change.
+- **Retreat.** A retreat or switch now trades places: the Pokemon leaving the Active Spot takes the incoming Pokemon's slot instead of going to the end of the Bench. Anything listed in Bench order afterwards (a choice's candidates, the Bench in the event log) can come out in another order.
+
+The legacy arena's six-pair heuristic-versus-uniform fixture (400 steps, pocket-v2) changes from 6 / 3 / 3 to **9 / 1 / 2** at master seed 3 and from 9 / 1 / 2 to **10 / 0 / 2** at seed 7. The event and refusal goldens were regenerated from this implementation with `POCKET_UPDATE_GOLDEN=1` (no independent historical build this time; the first difference of each was read off the diff: an event log choice listing the Bench in its new order after a retreat, and the refusal log probing the longer per-slot offer list). Hashes are of the files as committed:
+
+| Fixture | Lines | SHA-256 |
+|---|---:|---|
+| Full event log | 5,020 | `85f1f43785492a0baad4d197abc346540b2e2814f7ab1b421b165b731c46b5b1` |
+| Full event log, pocket-v4 | 5,769 | `32f636fbe0d2b226d8c55a5c4da37b838a9fa696bf28a13aacca15cdc62bf6af` |
+| Refusal golden file (packed, legend included) | 138,047 | `413a003856f8f4f8c87a5bc4ce2f0507b9711f5dcedb090665763464fc98c1bf` |
+
+The client match fixtures (`data/client-fixtures`, including the Bench-5 table contract) and `src/PocketEngine.Tests/Fixtures/version-one.pocketmatch` were regenerated for save version 5 with `tools/PrepareClientFixtures` and the test's own fixture builder.

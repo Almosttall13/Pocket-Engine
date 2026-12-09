@@ -56,7 +56,7 @@ public sealed class SpotReactionTag
     public required ModifierTag Lifetime { get; init; }
     /// <summary>"active" or "bench".</summary>
     public required string Position { get; init; }
-    /// <summary>For "bench": the position on the Bench, counted from 0 (the order of <see cref="PlayerState.Bench"/>).</summary>
+    /// <summary>For "bench": the Bench slot, counted from 0 (see <see cref="BenchSlots"/>): the spot stays the same slot whatever happens to the slots around it.</summary>
     public int BenchIndex { get; init; }
     /// <summary>The player who left it: the effects in `then` run as this player.</summary>
     public required string SourcePlayerId { get; init; }

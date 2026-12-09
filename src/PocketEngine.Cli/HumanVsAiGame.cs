@@ -283,7 +283,7 @@ public sealed class HumanVsAiGame
         var mine = view.Player(_me);
         if (mine.Active?.InstanceId == instanceId) return "Active";
         int i = mine.Bench.ToList().FindIndex(c => c.InstanceId == instanceId);
-        return i >= 0 ? $"Bench {i + 1}" : "?";
+        return i >= 0 ? $"Bench {mine.BenchSlots[i] + 1}" : "?";
     }
 
     private string HandName(GameView view, string instanceId) =>
@@ -292,13 +292,16 @@ public sealed class HumanVsAiGame
     private string BoardName(GameView view, string instanceId) =>
         view.Player(_me).AllBoardPokemon().FirstOrDefault(c => c.InstanceId == instanceId) is { } c ? _render.Name(c) : "?";
 
+    /// <summary>Where a Pokemon played from the hand lands: "Bench 2" for a named slot (counted from 1 on screen, as the board shows it), "the Bench" otherwise.</summary>
+    private static string BenchPlace(int? slot) => slot is int s ? $"Bench {s + 1}" : "the Bench";
+
     private MenuItem? ToMenuItem(GameView view, PlayerAction action)
     {
         var mine = view.Player(_me);
         switch (action)
         {
             case PlayBasicPokemonAction a:
-                return new("Play to the Bench", $"Play {HandName(view, a.InstanceId)} to the Bench", action);
+                return new("Play to the Bench", $"Play {HandName(view, a.InstanceId)} to {BenchPlace(a.BenchSlot)}", action);
             case EvolvePokemonAction a:
                 return new("Evolve", $"Evolve {BoardName(view, a.TargetInstanceId)} ({Where(view, a.TargetInstanceId)}) into {HandName(view, a.HandCardInstanceId)}", action);
             case AttachEnergyAction a:
@@ -308,7 +311,7 @@ public sealed class HumanVsAiGame
                 var card = mine.Hand.First(c => c.InstanceId == a.HandCardInstanceId);
                 var def = _cardDB.Get(card.DefinitionKey);
                 string label = def.Trainer?.PlayAsPokemon != null
-                    ? $"Play {def.Name} to the Bench (as a Pokemon)"
+                    ? $"Play {def.Name} to {BenchPlace(a.BenchSlot)} (as a Pokemon)"
                     : $"Play {Text.Cap((def.Trainer?.Kind ?? TrainerKind.Item).Wire())}: {def.Name}";
                 return new("Trainer cards", label, action);
             }
@@ -495,7 +498,7 @@ public sealed class HumanVsAiGame
             string whose = p.PlayerId == _me ? "yours" : $"{p.PlayerId}'s";
             if (p.Active?.InstanceId == instanceId) return $"{PokemonDesc(p.Active)} ({whose}, Active)";
             int b = p.Bench.ToList().FindIndex(c => c.InstanceId == instanceId);
-            if (b >= 0) return $"{PokemonDesc(p.Bench[b])} ({whose}, Bench {b + 1})";
+            if (b >= 0) return $"{PokemonDesc(p.Bench[b])} ({whose}, Bench {p.BenchSlots[b] + 1})";
             foreach (var (zone, cards) in new[] { ("hand", p.Hand), ("discard pile", p.Discard), ("deck", p.Deck) })
                 if (cards.FirstOrDefault(c => c.InstanceId == instanceId) is { } card) return $"{_render.Name(card)} (in {whose} {zone})";
         }

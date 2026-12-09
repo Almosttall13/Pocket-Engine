@@ -73,9 +73,9 @@ public sealed class BoardRenderer
         var mine = view.Player(me);
         var theirs = view.OpponentOf(me);
         if (mine.Active != null) yield return ("A", mine.Active);
-        for (int i = 0; i < mine.Bench.Count; i++) yield return ($"B{i + 1}", mine.Bench[i]);
+        for (int i = 0; i < mine.Bench.Count; i++) yield return ($"B{mine.BenchSlots[i] + 1}", mine.Bench[i]);
         if (theirs.Active != null) yield return ("OA", theirs.Active);
-        for (int i = 0; i < theirs.Bench.Count; i++) yield return ($"OB{i + 1}", theirs.Bench[i]);
+        for (int i = 0; i < theirs.Bench.Count; i++) yield return ($"OB{theirs.BenchSlots[i] + 1}", theirs.Bench[i]);
         for (int i = 0; i < mine.Hand.Count; i++) yield return ($"H{i + 1}", mine.Hand[i]);
     }
 
@@ -115,12 +115,12 @@ public sealed class BoardRenderer
         sb.AppendLine(rule);
         sb.AppendLine(PlayerHeader(theirs, theirs.PlayerId, pointsToWin));
         // The opponent on top, bench first, so that the two Active Pokemon face each other across the middle.
-        for (int i = theirs.Bench.Count - 1; i >= 0; i--) sb.AppendLine(PokemonLine($"oB{i + 1}", theirs.Bench[i]));
+        for (int i = theirs.Bench.Count - 1; i >= 0; i--) sb.AppendLine(PokemonLine($"oB{theirs.BenchSlots[i] + 1}", theirs.Bench[i]));
         if (theirs.Active != null) sb.AppendLine(PokemonLine("oA", theirs.Active));
         sb.AppendLine(rule);
         if (view.Stadium != null) sb.AppendLine($"  Stadium: {_style.Bold(_cardDB.Has(view.Stadium.DefinitionKey) ? _cardDB.Get(view.Stadium.DefinitionKey).Name : view.Stadium.DefinitionKey)}  ({view.Stadium.OwnerId}'s)");
         if (mine.Active != null) sb.AppendLine(PokemonLine("A", mine.Active));
-        for (int i = 0; i < mine.Bench.Count; i++) sb.AppendLine(PokemonLine($"B{i + 1}", mine.Bench[i]));
+        for (int i = 0; i < mine.Bench.Count; i++) sb.AppendLine(PokemonLine($"B{mine.BenchSlots[i] + 1}", mine.Bench[i]));
         sb.AppendLine(PlayerHeader(mine, mine.PlayerId + " (you)", pointsToWin)
                       + (mine.NextEnergy != null && view.ActivePlayerId == _me ? $"  next energy: {_style.Energy(mine.NextEnergy.Value)}" : ""));
         sb.Append(rule);

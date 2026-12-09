@@ -64,7 +64,7 @@ public sealed class ClientSession
     });
     public Task SelectEnergyAsync(DisplayStamp stamp) => Controller.ExecutionContext.InvokeAsync(() =>
     { if (CanAdmit(stamp)) Controller.Interaction.SetEnergyTargeting(true); return Task.CompletedTask; });
-    public ImmutableArray<ActionPresentation> Targets(string? instance, bool emptyBench)
+    public ImmutableArray<ActionPresentation> Targets(string? instance, int? emptyBench)
     {
         var interaction = Controller.Interaction;
         return Controller.Presentation?.Decision is { } d

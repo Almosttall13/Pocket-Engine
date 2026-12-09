@@ -138,6 +138,7 @@ public sealed partial class EnglishTextResolver
         Add("choice.attack.source", "{attack} · {card}", ("attack", T), ("card", T));
         Add("action.target", "{action} → {target}", ("action", typeof(NestedMessageArgument)), ("target", T));
         Add("action.bench", "Bench {card}", ("card", T));
+        Add("action.bench.slot", "Bench {card} in slot {slot}", ("card", T), ("slot", N));
         Add("action.evolve", "Evolve {target} into {card}", ("target", T), ("card", T));
         Add("action.attach", "Attach {energy} Energy to {target}", ("energy", T), ("target", T));
         Add("action.play", "Play {card}", ("card", T));

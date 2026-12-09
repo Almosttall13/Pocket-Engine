@@ -34,6 +34,27 @@ public sealed record PlayerView(
     /// <summary>The type this player's Energy Zone will generate at the start of their next turn (ruleset `turn.energyPreview`); null when the rule is off. Public: both players see both.</summary>
     public EnergyType? EnergyPreview { get; init; }
     public IReadOnlyList<StandingEffectView> StandingEffects { get; init; } = Array.Empty<StandingEffectView>();
+
+    private readonly IReadOnlyList<int>? _benchSlots;
+    /// <summary>
+    /// The Bench slot of each card in <see cref="Bench"/>, in the same order and counted from 0 (see <see cref="BenchSlots"/>): the Bench keeps its gaps, so the third
+    /// Pokemon may be in slot 4. A view built without them, or whose <see cref="Bench"/> was replaced without them (a hand-made one, a `with` copy), reads its
+    /// Bench as slots 0, 1, 2 ...
+    /// </summary>
+    public IReadOnlyList<int> BenchSlots
+    {
+        get => _benchSlots != null && _benchSlots.Count == Bench.Count ? _benchSlots : Enumerable.Range(0, Bench.Count).ToArray();
+        init => _benchSlots = value;
+    }
+
+    /// <summary>The Benched Pokemon in `slot`, or null when the slot is empty.</summary>
+    public CardView? InBenchSlot(int slot)
+    {
+        var slots = BenchSlots;
+        for (int i = 0; i < slots.Count && i < Bench.Count; i++) if (slots[i] == slot) return Bench[i];
+        return null;
+    }
+
     /// <summary>The card with this id wherever the viewer can see it: the board, the hand (their own), the discard pile, and - in the whole-table view only - the deck.</summary>
     public CardView? Find(string? instanceId) => instanceId == null ? null
         : AllBoardPokemon().Concat(Hand).Concat(Discard).Concat(Deck).FirstOrDefault(c => c.InstanceId == instanceId);
@@ -82,6 +103,7 @@ public sealed record GameView(
                 p.Discard.Select(CardOf).ToList()!, p.EnergyDiscard.Select(Energy).ToList(), p.NextEnergy == null ? null : Energy(p.NextEnergy), p.SetupReady,
                 viewerId == null ? p.Deck.Select(CardOf).ToList()! : Array.Empty<CardView>())
             {
+                BenchSlots = hideBoard ? Array.Empty<int>() : Enumerable.Range(0, p.Bench.Count).Select(p.Bench.SlotAt).ToArray(),
                 QueuedEnergy = p.QueuedEnergy.Select(Energy).ToArray(),
                 EnergyPreview = p.EnergyPreview == null ? null : Energy(p.EnergyPreview),
                 StandingEffects = Modifiers("Team attack damage", p.TeamOutgoingDamageModifiers, state.TurnNumber)

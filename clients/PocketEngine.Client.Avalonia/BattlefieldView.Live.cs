@@ -119,8 +119,8 @@ public sealed partial class BattlefieldView
         if (!_session.CanAdmit(stamp)) { Inspect(card); return; }
         if (_session.IsTargeting)
         {
-            if (_session.Targets(card.InstanceId, false).IsEmpty) RunFlow(_session.CancelTargetAsync);
-            else RunFlow(() => TargetAsync(stamp, card.InstanceId, false));
+            if (_session.Targets(card.InstanceId, null).IsEmpty) RunFlow(_session.CancelTargetAsync);
+            else RunFlow(() => TargetAsync(stamp, card.InstanceId, null));
             return;
         }
         // A choice answered on the board or from the hand: tapping a glowing card picks it, or takes it back. A single target on the
@@ -140,7 +140,7 @@ public sealed partial class BattlefieldView
         }
         else Inspect(card);
     }
-    private async Task TargetAsync(DisplayStamp stamp, string? card, bool empty)
+    private async Task TargetAsync(DisplayStamp stamp, string? card, int? empty)
     {
         if (_session?.CanAdmit(stamp) != true || !_session.IsTargeting) return;
         var offers = _session.Targets(card, empty);

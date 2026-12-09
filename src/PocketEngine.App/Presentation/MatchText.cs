@@ -68,9 +68,11 @@ internal sealed class MatchText(CardDatabase cards, EnglishTextResolver resolver
         }
         return action switch
         {
+            PlayBasicPokemonAction { BenchSlot: int slot } a => R("action.bench.slot", T("card", Card(a.InstanceId)), N("slot", slot + 1)),
             PlayBasicPokemonAction a => R("action.bench", T("card", Card(a.InstanceId))),
             EvolvePokemonAction a => R("action.evolve", T("target", Card(a.TargetInstanceId)), T("card", Card(a.HandCardInstanceId))),
             AttachEnergyAction a => R("action.attach", T("energy", player.NextEnergy?.ToString()), T("target", Card(a.TargetInstanceId))),
+            PlayTrainerAction { BenchSlot: int slot } a => R("action.bench.slot", T("card", Card(a.HandCardInstanceId)), N("slot", slot + 1)),
             PlayTrainerAction a => R("action.play", T("card", Card(a.HandCardInstanceId))),
             RetreatAction a => R("action.retreat", T("target", Card(a.BenchInstanceId)), T("cost", Join(a.EnergyToDiscard ?? Array.Empty<string>()))),
             AttackAction a => R("action.attack", T("attack", Attack(a))),
@@ -108,7 +110,7 @@ internal sealed class MatchText(CardDatabase cards, EnglishTextResolver resolver
             {
                 var benched = player.Bench[index];
                 if (benched.InstanceId == id)
-                    return resolver.Text("card.bench", T("card", Name(benched.DefinitionKey)), T("player", player.PlayerId), N("slot", index + 1));
+                    return resolver.Text("card.bench", T("card", Name(benched.DefinitionKey)), T("player", player.PlayerId), N("slot", player.BenchSlots[index] + 1));
             }
             if (player.Find(id) is { } visible) return Name(visible.DefinitionKey);
         }

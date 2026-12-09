@@ -65,6 +65,7 @@ public sealed partial class MctsAgent : IAgent
     {
         EnsureNoWorker();
         if (legal.Count == 0) return null;
+        legal = MctsSearch.FirstBenchSlotOnly(legal); // one Bench slot per placement, as the search itself sees them
         var where = new DecisionContext("action", null, view.TurnNumber);
         return legal.Count == 1 ? Only(legal[0], where) : Search(legal, where);
     }

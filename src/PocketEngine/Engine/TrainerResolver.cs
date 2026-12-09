@@ -49,6 +49,8 @@ internal sealed class TrainerResolver
             return new Refusal($"{def.Name} can be used only if its condition holds: {PlayConditionText(def)}", "PLAY_CONDITION");
         var asPokemon = def.Trainer.PlayAsPokemon;
         if (asPokemon != null && player.Bench.Count >= _ruleset.Board.BenchSize) return new Refusal("Bench is full");
+        if (action.BenchSlot != null && asPokemon == null) return new Refusal("Only a Trainer played as a Pokemon goes into a Bench slot");
+        if (RulesEngine.BenchSlotRefusal(player, action.BenchSlot, _ruleset.Board.BenchSize) is { } badSlot) return badSlot;
         // A Pokemon Tool is played by ATTACHING it to one of your Pokemon (one Tool each); the card's own `effects` are the Tool's standing effects, not
         // what playing it does. Everything else is judged by what its effects can do right now.
         bool isTool = kind == TrainerKind.Tool;
@@ -112,7 +114,7 @@ internal sealed class TrainerResolver
             // ordinary Pokemon (CardDefinition.InPlayPokemon) - it can be evolved from next turn, knocked out for a point, or
             // discarded via its own ability. It is a Pokemon entering play, so it is logged as one.
             instance.TurnPlayed = State.TurnNumber;
-            player.Bench.Add(instance);
+            player.Bench.Place(instance, action.BenchSlot ?? player.Bench.FirstFreeSlot());
             _events.Emit(new PokemonPlayed(PlayerId: action.PlayerId, InstanceId: instance.InstanceId, DefinitionKey: instance.DefinitionKey, FromTrainer: true));
         }
         else _events.Emit(new TrainerPlayed(PlayerId: action.PlayerId, DefinitionKey: instance.DefinitionKey, Kind: kind));

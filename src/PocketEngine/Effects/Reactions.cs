@@ -129,7 +129,7 @@ public static class Reactions
             foreach (var tag in player.SpotReactions.Where(t => t.Effect.On?.Camel() == eventName && t.Lifetime.IsValidNow(turn)).ToList())
             {
                 if (baseCtx.State.Status == GameStatus.Finished) return;
-                var occupant = tag.Position == "active" ? player.Active : tag.BenchIndex < player.Bench.Count ? player.Bench[tag.BenchIndex] : null;
+                var occupant = tag.Position == "active" ? player.Active : player.Bench.InSlot(tag.BenchIndex);
                 if (occupant == null)
                 {
                     baseCtx.Events.Emit(new SpotReactionTriggered(PlayerId: playerId, Spot: tag.SpotName, InstanceId: null, Event: eventName, SourcePlayerId: tag.SourcePlayerId));

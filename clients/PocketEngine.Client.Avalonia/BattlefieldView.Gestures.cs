@@ -123,7 +123,7 @@ public sealed partial class BattlefieldView
         // hand, below the stage) previews above it, a card in the upper half below it.
         var area = held.Center.Y >= stage.Center.Y ? new Rect(stage.X, 0, stage.Width, Math.Max(0, held.Top))
             : new Rect(stage.X, held.Bottom, stage.Width, Math.Max(0, bottom - held.Bottom));
-        var occupied = Stage.TargetSnapshot.Where(t => _session?.IsTargeting == true && !_session.Targets(t.CardId, t.EmptyBench).IsEmpty)
+        var occupied = Stage.TargetSnapshot.Where(t => _session?.IsTargeting == true && !_session.Targets(t.CardId, t.EmptyBenchNumber).IsEmpty)
             .Select(t => t.Bounds.Translate(origin.Value).Inflate(8).Intersect(stage)).Where(r => r.Width > 0 && r.Height > 0).OrderBy(r => r.Top).ToArray();
         if (occupied.Any(r => r.Intersects(area)))
         {
@@ -226,8 +226,8 @@ public sealed partial class BattlefieldView
         var pointer = _dragPointer; _dragPointer = null; _dragCard = null; _dragEnergy = false; _dragStamp = null; _ghost = null; _dragLayer?.Children.Clear(); pointer.Capture(null); e.Handled = true;
         if (stamp == null || stage == null || _session?.CanAdmit(stamp.Value) != true) { if (_session != null) RunFlow(_session.CancelTargetAsync); return; }
         if (!new Rect(stage.Bounds.Size).Contains(point)) { RunFlow(_session.CancelTargetAsync); return; }
-        var targets = stage.HitTargets(point, target => !_session.Targets(target.CardId, target.EmptyBench).IsEmpty)
-            .SelectMany(target => _session.Targets(target.CardId, target.EmptyBench)).DistinctBy(a => a.Id).ToArray();
+        var targets = stage.HitTargets(point, target => !_session.Targets(target.CardId, target.EmptyBenchNumber).IsEmpty)
+            .SelectMany(target => _session.Targets(target.CardId, target.EmptyBenchNumber)).DistinctBy(a => a.Id).ToArray();
         if (targets.Length == 1) RunFlow(() => _session.SubmitAsync(stamp.Value, targets[0].Id));
         else if (targets.Length > 1) ShowOfferChooser([.. targets], stamp.Value);
         else if (energy) RunFlow(_session.CancelTargetAsync); // Energy dropped off a recipient goes back to the orb.

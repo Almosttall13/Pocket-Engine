@@ -24,6 +24,8 @@ public sealed partial class RulesEngine
         if (_ctx.Admission.CheckActing(action.PlayerId) is { } notActing) return notActing;
         var player = State.Player(action.PlayerId);
         if (player.Bench.Count >= _ruleset.Board.BenchSize) return new Refusal("Bench is full");
+        if (action.BenchSlot != null && player.Active == null) return new Refusal("This Pokemon goes to the empty Active Spot, not to a Bench slot");
+        if (BenchSlotRefusal(player, action.BenchSlot, _ruleset.Board.BenchSize) is { } badSlot) return badSlot;
         int idx = player.Hand.FindIndex(c => c.InstanceId == action.InstanceId);
         if (idx == -1) return new Refusal("Card not in hand");
         var def = _cardDB.Get(player.Hand[idx].DefinitionKey);
@@ -41,9 +43,21 @@ public sealed partial class RulesEngine
         instance.TurnPlayed = State.TurnNumber;
         bool toBench = player.Active != null;
         if (!toBench) player.Active = instance;
-        else player.Bench.Add(instance);
+        else player.Bench.Place(instance, action.BenchSlot ?? player.Bench.FirstFreeSlot());
         _events.Emit(new PokemonPlayed(PlayerId: action.PlayerId, InstanceId: action.InstanceId, DefinitionKey: instance.DefinitionKey));
         if (toBench) _ctx.Abilities.OfferTriggered(instance, AbilityTriggers.OnBench); // "when you put this Pokemon from your hand onto your Bench"
+    }
+
+    /// <summary>
+    /// Why a Pokemon cannot go into Bench slot `slot` (null: the first free one, always fine once the Bench has room): the slot is outside the ruleset's Bench or
+    /// already taken. Shared by a Basic Pokemon played from the hand and a Trainer played as a Pokemon.
+    /// </summary>
+    internal static Refusal? BenchSlotRefusal(PlayerState player, int? slot, int benchSize)
+    {
+        if (slot is not int s) return null;
+        if (s < 0 || s >= benchSize) return new Refusal($"There is no Bench slot {s} (the Bench has slots 0 to {benchSize - 1})");
+        if (!player.Bench.IsFree(s)) return new Refusal($"Bench slot {s} is taken");
+        return null;
     }
 
     private Refusal? AdmitEvolvePokemon(EvolvePokemonAction action)

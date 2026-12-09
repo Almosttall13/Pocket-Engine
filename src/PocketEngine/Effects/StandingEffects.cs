@@ -44,7 +44,7 @@ internal static class StandingEffects
             // The reaction stays with the SPOT the Pokemon is in now, not with the Pokemon: whoever is there when it fires is what it acts on (Reactions.FireSpots).
             var owner = resolution.Owner;
             bool active = owner.Active?.InstanceId == resolution.Instance.InstanceId;
-            int benchIndex = owner.Bench.FindIndex(b => b.InstanceId == resolution.Instance.InstanceId);
+            int benchIndex = owner.Bench.SlotOf(resolution.Instance.InstanceId);
             if (!active && benchIndex < 0) return EffectResult.None; // (not in play: there is no spot to remember)
             var tag = new SpotReactionTag
             {

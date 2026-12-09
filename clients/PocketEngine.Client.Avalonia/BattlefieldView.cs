@@ -154,7 +154,7 @@ public sealed partial class BattlefieldView : UserControl
         Stage = new BattlefieldStage(model, _spanish, _textScale, Artwork, _scenes.Artwork, Authorized, CardTap,
             _session == null ? null : () => RunFlow(() => EndTurnAsync(stamp)),
             _session == null ? null : () => RunFlow(() => _session.SelectEnergyAsync(stamp)),
-            _session == null ? null : () => RunFlow(() => TargetAsync(stamp, null, true)), start: _session is { Started: false },
+            _session == null ? null : slot => RunFlow(() => TargetAsync(stamp, null, slot)), start: _session is { Started: false },
             menu: () => OpenDrawer(DrawerMenu), effects: () => OpenDrawer(DrawerStatus));
         if (Stage.EnergyButton != null) BindEnergyDrag(Stage.EnergyButton);
         _admissions.Add(() => Stage.EndTurnButton.IsEnabled = _session is { Started: false, Busy: false }

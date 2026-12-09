@@ -10,7 +10,11 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.Avalonia;
 
 public sealed record StagePlacement(string Id, Rect Bounds, bool Opponent);
-public sealed record DropTarget(string? CardId, bool EmptyBench, Rect Bounds);
+/// <summary>A place a card or Energy can be dropped: a Pokemon (`CardId`) or one of the player's empty Bench slots (`EmptyBenchNumber`, from 1), and where it is.</summary>
+public sealed record DropTarget(string? CardId, int? EmptyBenchNumber, Rect Bounds)
+{
+    public bool EmptyBench => EmptyBenchNumber != null;
+}
 
 /// <summary>
 /// One player-half layout mirrored about stage center. Text stays upright. Where each zone sits comes from <see cref="TableLayout"/>
@@ -19,7 +23,7 @@ public sealed record DropTarget(string? CardId, bool EmptyBench, Rect Bounds);
 public sealed class BattlefieldStage : Panel
 {
     private readonly List<(Control Control, Func<TableForm, ZoneRect?> Rect, bool Opponent, string Id)> _items = [];
-    private readonly Dictionary<string, (string? Card, bool Empty)> _targets = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (string? Card, int? EmptyBench)> _targets = new(StringComparer.Ordinal);
     private readonly Dictionary<string, EmptyZone> _emptySlots = new(StringComparer.Ordinal);
     private readonly Dictionary<string, bool> _emptyEligibility = new(StringComparer.Ordinal);
     private readonly TableLayout _layout;
@@ -41,7 +45,7 @@ public sealed class BattlefieldStage : Panel
     public Button? PlayerEffects { get; private set; }
     public BattlefieldStage(BattlefieldPresentation model, bool spanish, double textScale, ArtworkCache cache,
         IReadOnlyDictionary<string, ArtworkSource> art, Func<bool> authorized, Action<CardPresentation> inspect,
-        Action? endTurn = null, Action? energyTarget = null, Action? emptyTarget = null, bool start = false, TableLayout? layout = null, Action? menu = null,
+        Action? endTurn = null, Action? energyTarget = null, Action<int>? emptyTarget = null, bool start = false, TableLayout? layout = null, Action? menu = null,
         Action? effects = null)
     {
         Background = ClientTheme.Brush("table");
@@ -60,28 +64,25 @@ public sealed class BattlefieldStage : Panel
         bool energyPreview = table?.EnergyPreview ?? true;
         void Board(PlayerBoardPresentation board, bool opponent)
         {
-            // The engine keeps the Bench without gaps: a Pokémon put onto it takes the first empty slot. Only that slot is a target, so a card
-            // lands where it was dropped (the Moto G showed a drop on the middle slot landing in the first).
-            int next = Array.FindIndex(board.Bench.ToArray(), s => s.Pokemon == null);
-            Control Slot(PokemonSlotPresentation slot, bool bench, bool target)
+            Control Slot(PokemonSlotPresentation slot, bool bench)
             {
+                // Each empty slot of the player's Bench is its own target: a tap or a drop there plays into that slot (the engine offers one play per empty slot).
                 if (slot.Pokemon is { } card)
                     return CardTile.BoardCard(card, textScale, cache, art.GetValueOrDefault(card.ArtworkKey), authorized, inspect, spanish);
                 var empty = new EmptyZone(bench ? SceneText.T(spanish, "bench") : SceneText.T(spanish, "active"), textScale);
-                if (target) empty.PointerReleased += (_, e) => { if (authorized()) { emptyTarget?.Invoke(); e.Handled = true; } };
+                if (bench && !opponent && slot.BenchNumber is int number) empty.PointerReleased += (_, e) => { if (authorized()) { emptyTarget?.Invoke(number); e.Handled = true; } };
                 return empty;
             }
-            AddZone(Slot(board.Active, false, false), "active", opponent, board.PlayerId + ":active");
-            if (board.Active.Pokemon is { } active) _targets[board.PlayerId + ":active"] = (active.InstanceId, false);
+            AddZone(Slot(board.Active, false), "active", opponent, board.PlayerId + ":active");
+            if (board.Active.Pokemon is { } active) _targets[board.PlayerId + ":active"] = (active.InstanceId, null);
             for (int i = 0; i < board.Bench.Length; i++)
             {
                 int index = i;
                 string id = board.PlayerId + ":bench:" + i;
-                bool target = !opponent && i == next;
-                var slot = Slot(board.Bench[i], true, target);
+                var slot = Slot(board.Bench[i], true);
                 Add(slot, form => form.BenchSlots(_benchCapacity)[index], opponent, id);
-                if (board.Bench[i].Pokemon is { } benched) _targets[id] = (benched.InstanceId, false);
-                else if (target) { _targets[id] = (null, true); _emptySlots[id] = (EmptyZone)slot; }
+                if (board.Bench[i].Pokemon is { } benched) _targets[id] = (benched.InstanceId, null);
+                else if (!opponent) { _targets[id] = (null, board.Bench[i].BenchNumber ?? i + 1); _emptySlots[id] = (EmptyZone)slot; }
             }
             AddZone(Pile(SceneText.T(spanish, "deck"), board.DeckCount, "deck", textScale), "deck", opponent, board.PlayerId + ":deck");
             AddZone(Pile(SceneText.T(spanish, "discard-short"), board.Discard.Length, "discard", textScale), "discard", opponent, board.PlayerId + ":discard");
@@ -151,12 +152,12 @@ public sealed class BattlefieldStage : Panel
             }
     }
 
-    public void UpdateTargetCues(Func<string?, bool, bool> eligible)
+    public void UpdateTargetCues(Func<string?, int?, bool> eligible)
     {
         EligibleEmptyTargetCount = 0;
         foreach (var (id, border) in _emptySlots)
         {
-            bool target = eligible(_targets[id].Card, true);
+            bool target = eligible(_targets[id].Card, _targets[id].EmptyBench);
             if (target) EligibleEmptyTargetCount++;
             if (_emptyEligibility.TryGetValue(id, out bool previous) && previous == target) continue;
             _emptyEligibility[id] = target;
@@ -378,7 +379,7 @@ public sealed class BattlefieldStage : Panel
             item.Control.Arrange(rect); snapshot.Add(new(item.Id, rect, item.Opponent));
         }
         LayoutSnapshot = snapshot.ToImmutable();
-        TargetSnapshot = LayoutSnapshot.Where(p => _targets.ContainsKey(p.Id)).Select(p => new DropTarget(_targets[p.Id].Card, _targets[p.Id].Empty, p.Bounds)).ToImmutableArray();
+        TargetSnapshot = LayoutSnapshot.Where(p => _targets.ContainsKey(p.Id)).Select(p => new DropTarget(_targets[p.Id].Card, _targets[p.Id].EmptyBench, p.Bounds)).ToImmutableArray();
         return finalSize;
     }
 }

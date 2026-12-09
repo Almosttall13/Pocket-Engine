@@ -71,6 +71,8 @@ public sealed record ActionPresentation(ActionId Id, string Label, string? HandC
 
     public MessageRef Message { get; init; } = MessageRef.Empty;
     public string? DisplayRowId { get; init; }
+    /// <summary>For a play onto an empty Bench slot (<see cref="TargetsEmptyBench"/>): the slot it goes into, numbered like <see cref="PokemonSlotPresentation.BenchNumber"/> (from 1). Null: the first empty slot.</summary>
+    public int? BenchNumber { get; init; }
 }
 public sealed record OpeningPresentation(ImmutableArray<CardPresentation> Candidates, int BenchLimit);
 public sealed record ChoiceOptionPresentation(string Id, string Label, string? CardId)

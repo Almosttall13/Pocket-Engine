@@ -77,13 +77,12 @@ public static class ArenaMatchupTests
             Check.Throws<ArgumentOutOfRangeException>(() => MctsArena.PlayMatchups(h, u, new[] { new ArenaMatchup(0, 1) }, 0, 1, rules, db, Decks.Value));
         });
 
-        yield return ("Arena matchups: legacy pairing pins the targeted-Tool offer baseline", () =>
+        yield return ("Arena matchups: legacy pairing pins the per-slot Bench offer baseline", () =>
         {
-            // Historical pre-prior engine plus only approved P3 Tool offer/admission changes matches current.
-            // Heuristic vs uniform, 6 pairs, 400 steps, pocket-v2; see simulation-baselines.md.
+            // Pinned after the per-slot Bench offers (one play per empty slot) changed what the uniform agent picks from. Heuristic vs uniform, 6 pairs, 400 steps, pocket-v2; see simulation-baselines.md.
             var db = TestData.All; var rules = Ruleset.LoadFromFile(Path.Combine(World.RepoRoot(), "data", "rulesets", "pocket-v2.json"));
             var (h, u) = (MctsArena.Heuristic(db), MctsArena.UniformRandom(db));
-            foreach (var (seed, w, l, d) in new[] { (3L, 6, 3, 3), (7L, 9, 1, 2) })
+            foreach (var (seed, w, l, d) in new[] { (3L, 9, 1, 2), (7L, 10, 0, 2) })
             {
                 var r = MctsArena.Play(h, u, 6, seed, rules, db, TestData.LoadBaselineDecks(), maxSteps: 400);
                 Check.Eq((w, l, d), (r.Wins, r.Losses, r.Draws), $"seed {seed}");
