@@ -163,6 +163,28 @@ public static class GestureChecks
                 "Dropping " + play.Label + " on the play zone did not play it.");
         }
 
+        // A Stadium with an ability (read from its data, not its name): once in play, tapping it opens the ability as a row, and the
+        // row uses it. Either player may use it, so this holds whoever played it.
+        Complete(session.StartAsync("01-card-energy")); Ready();
+        var stadiumPlay = untargeted.FirstOrDefault(a => view.Presentation!.Hand.Cards.Any(c => c.InstanceId == a.HandCardId && c.Face is { Stage: "Stadium", Abilities.Length: > 0 }))
+            ?? throw new InvalidOperationException("The energy scenario offers no Stadium with an ability.");
+        revision = view.Presentation!.Revision;
+        Complete(session.SubmitAsync(DisplayStamp.Of(view.Presentation), stadiumPlay.Id)); Until(() => view.Presentation!.Revision > revision && Admitted());
+        Require(view.Presentation!.Stadium?.Card.InstanceId == stadiumPlay.HandCardId, "The Stadium is not in play.");
+        Require(view.Presentation.Decision!.Actions.Any(a => a.Role == ActionRole.UseAbility && a.SourceCardId == stadiumPlay.HandCardId), "The engine does not offer the Stadium's ability.");
+        var stadiumTile = view.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == stadiumPlay.HandCardId);
+        Require(stadiumTile.RingVisible, "The Stadium does not glow while its ability is offered.");
+        var stadiumPoint = stadiumTile.TranslatePoint(new Point(stadiumTile.Bounds.Width / 2, stadiumTile.Bounds.Height / 2), host)!.Value;
+        host.MouseDown(stadiumPoint, MouseButton.Left); host.MouseUp(stadiumPoint, MouseButton.Left);
+        Until(() => view.Inspection != null);
+        var abilityRow = view.Inspection!.ActionRows.FirstOrDefault(b => b.IsEnabled) ?? throw new InvalidOperationException("Tapping the Stadium shows no usable ability row.");
+        using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for the Stadium ability."))
+            frame.Save("artifacts/stadium-ability-360x640.png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        revision = view.Presentation.Revision;
+        abilityRow.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Until(() => view.Presentation!.Revision > revision && Admitted());
+        Require(view.Presentation!.Stadium!.AbilitiesUsed.Contains(view.Presentation.ViewerId), "Using the Stadium's ability did not use it.");
+
         // The same zone on a wide desktop window: it spans the table, not the docked side panels.
         Complete(session.StartAsync("01-card-energy")); Ready();
         host.Width = 1366; host.Height = 768; Pump(); Ready();
@@ -191,7 +213,7 @@ public static class GestureChecks
             HandExpansionAndSecondHold = true, HoldPreservesParkedDraft = true, OffTargetPark = true,
             BackdropCancellationNoMutation = true, ValidDragToBench = true, DropLandsInDroppedSlot = true, TouchTapToEmptyBench = true, BackgroundAdmissionGate = true,
             EnergyOrbDragOffTargetNoMutation = true, EnergyOrbDragToActive = true, EnergyOrbUsedState = true,
-            PlayZoneOnlyForUntargetedPlays = true, PlayZoneOffZoneParks = true, PlayZoneDropPlays = true,
+            PlayZoneOnlyForUntargetedPlays = true, PlayZoneOffZoneParks = true, PlayZoneDropPlays = true, StadiumAbilityFromTap = true,
             SurvivingSessionResumeNoMutation = true, TeardownZero = true,
             Scope = "Headless mouse/touch events against real App session; physical-host acceptance is separate",
         }, new JsonSerializerOptions { WriteIndented = true }));

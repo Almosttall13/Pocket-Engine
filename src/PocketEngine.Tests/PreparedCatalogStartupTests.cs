@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using PocketEngine.App;
 using PocketEngine.Model;
+using PocketEngine.Presentation;
 
 namespace PocketEngine.Tests;
 
@@ -45,7 +46,9 @@ public static class PreparedCatalogStartupTests
                     var previews = catalog.PreviewAsync(scenario, [CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("es")])
                         .GetAwaiter().GetResult();
                     Check.Eq(2, previews.Length);
-                    Check.True(previews.All(p => p.IsReadOnly && p.Player.EnergyZone.Preview != null && p.Opponent.EnergyZone.Preview != null));
+                    // A new match restored at its setup (the opening placement) has no Energy Zone yet; every later fixture shows both previews.
+                    Check.True(previews.All(p => p.IsReadOnly && (p.Turn.Status == MatchStatusView.Setup && p.Decision?.Opening != null
+                        || p.Player.EnergyZone.Preview != null && p.Opponent.EnergyZone.Preview != null)));
                 }
         });
     }

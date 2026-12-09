@@ -39,14 +39,15 @@ public sealed partial class BattlefieldView
     {
         if (_choiceLayer == null || Presentation is not { } model || _scenes == null) return;
         _choiceLayer.Children.Clear();
-        _spotlight = null; _spotlightKey = ""; _banner = null; _eye = null; _handTray = null; _choiceLayout = null; _choiceDraft = null;
+        _spotlight = null; _spotlightKey = ""; _banner = null; _eye = null; _handTray = null; _choiceLayout = null; _choiceDraft = null; _opening = null;
         _choiceTargets.Clear();
         var choice = PendingChoice;
         bool targeting = _session?.Started == true && _session.IsTargeting && choice == null;
         if (model.Result is { } result && (_session == null || _session.Started)) { _waiting = false; AddResult(model, result); return; }
-        if (choice == null && !targeting) { if (_waiting) AddWaiting(); return; }
+        if (choice == null && !targeting && PendingOpening == null) { if (_waiting) AddWaiting(); return; }
         _waiting = false;
         if (_session?.Peeking == true) { AddEye(true); return; }
+        if (PendingOpening is { } opening && !targeting) { ShowOpening(model, opening); return; } // nothing on the board to look at yet: no eye
         if (targeting)
         {
             // C2 with a parked card: the card waits at the left edge and the issued targets glow.
@@ -335,7 +336,7 @@ public sealed partial class BattlefieldView
     /// </summary>
     private void CheckWaiting()
     {
-        bool busy = _attached && !_suspended && _choiceLayer != null && _session is { Started: true, Busy: true, Peeking: false } && PendingChoice == null;
+        bool busy = _attached && !_suspended && _choiceLayer != null && _session is { Started: true, Busy: true, Peeking: false } && PendingChoice == null && PendingOpening == null;
         if (!busy)
         {
             _busySince = 0;
@@ -457,14 +458,14 @@ public sealed partial class BattlefieldView
     /// </summary>
     private void ApplyTileCues(bool admitted)
     {
-        bool choosing = _choiceDraft != null && _session?.Peeking != true;
+        bool choosing = (_choiceDraft != null || _opening != null) && _session?.Peeking != true;
         foreach (var tile in this.GetVisualDescendants().OfType<CardTile>())
         {
             string id = tile.Card.InstanceId;
             if (choosing)
             {
                 bool eligible = (admitted || _session == null) && _choiceTargets.Contains(id) && tile.Name != "parked_card";
-                bool picked = eligible && _choiceDraft!.Entries.Any(e => e.CardId == id && _choiceDraft.IsSelected(e.Id));
+                bool picked = eligible && (_opening != null ? OpeningPicked(id) : _choiceDraft!.Entries.Any(e => e.CardId == id && _choiceDraft.IsSelected(e.Id)));
                 tile.SetAvailability(eligible && !picked, picked, eligible && !picked);
                 continue;
             }

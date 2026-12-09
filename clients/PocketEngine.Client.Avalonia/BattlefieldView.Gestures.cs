@@ -15,6 +15,8 @@ public sealed partial class BattlefieldView
     private CardPresentation? _dragCard;
     /// <summary>True while the dragged thing is this turn's Energy from the orb rather than a hand card.</summary>
     private bool _dragEnergy;
+    /// <summary>True while the dragged card is a candidate being carried to a pick slot (a choice's numbered slots, or the opening's Active and Bench).</summary>
+    private bool _dragPick;
     private DisplayStamp? _dragStamp;
     private Point _dragPoint;
     private Canvas? _dragLayer;
@@ -83,10 +85,10 @@ public sealed partial class BattlefieldView
             if (!_gestureTiles.Add(tile)) continue;
             bool hand = tile.Name != "parked_card" && _model?.Hand.Cards.Any(c => c.InstanceId == tile.Card.InstanceId) == true;
             long generation = _generation;
-            tile.CanDrag = () => hand && generation == _generation && _model != null && _session?.CanAdmit(DisplayStamp.Of(_model)) == true
-                && _model.Decision?.Actions.Any(a => a.HandCardId == tile.Card.InstanceId) == true;
+            tile.CanDrag = () => generation == _generation && (CanPickDrag(tile) || hand && _model != null && _session?.CanAdmit(DisplayStamp.Of(_model)) == true
+                && _model.Decision?.Actions.Any(a => a.HandCardId == tile.Card.InstanceId) == true);
             tile.PreferHorizontalScroll = hand;
-            tile.DragRequested += BeginDrag;
+            tile.DragRequested += (dragged, e) => { if (CanPickDrag(dragged)) BeginPickDrag(dragged, e); else BeginDrag(dragged, e); };
             tile.PreviewRequested += (card, open, touch) =>
             {
                 if (generation != _generation && open) return;
@@ -162,6 +164,50 @@ public sealed partial class BattlefieldView
         DrawGhost();
     }
     /// <summary>
+    /// Whether a card can be carried to a pick slot: a glowing candidate of a pending card choice drawn as a list or hand pick, or of
+    /// the opening placement. Tapping it still picks it as before.
+    /// </summary>
+    private bool CanPickDrag(CardTile tile)
+    {
+        if (tile.Name == "parked_card" || _model == null || _session == null || _session.Peeking || !_session.CanAdmit(DisplayStamp.Of(_model))
+            || !_choiceTargets.Contains(tile.Card.InstanceId)) return false;
+        return _opening != null || _choiceDraft is { Quantity: false } && _choiceLayout is ChoiceLayout.List or ChoiceLayout.Hand;
+    }
+    private void BeginPickDrag(CardTile tile, PointerEventArgs e)
+    {
+        if (_session == null || _model == null || !_session.CanAdmit(DisplayStamp.Of(_model))) return;
+        _dragPointer = e.Pointer; _dragCard = tile.Card; _dragEnergy = false; _dragPick = true; _playOffers = [];
+        _dragStamp = DisplayStamp.Of(_model); _dragPoint = e.GetPosition(this);
+        e.Pointer.Capture(this); _previewLayer?.Children.Clear();
+        DrawGhost();
+    }
+    /// <summary>
+    /// The pick slot under a point in this view's coordinates: one slot when the point is on it (a little inflated), or the whole row
+    /// of slots when it is near the row but between slots. Null elsewhere.
+    /// </summary>
+    private Control? PickSlotAt(Point point)
+    {
+        if (_choiceLayer == null) return null;
+        Control? row = null;
+        foreach (var control in _choiceLayer.GetVisualDescendants().OfType<Control>())
+        {
+            if (!control.IsEffectivelyVisible || control.Name is not { } name || control.TranslatePoint(default, this) is not { } at) continue;
+            var box = new Rect(at, control.Bounds.Size);
+            bool slot = name.StartsWith("opening_slot_", StringComparison.Ordinal) && name != "opening_slot_card"
+                || name.StartsWith("choice_slot_", StringComparison.Ordinal) && name != "choice_slot_card";
+            if (slot && box.Inflate(8).Contains(point)) return control;
+            if (name is "choice_slots" or "opening_slots" && box.Inflate(24).Contains(point)) row = control;
+        }
+        return row;
+    }
+    /// <summary>A candidate let go over the slots: a choice picks it (a single pick replaces the one before), the opening places it.</summary>
+    private void DropPick(CardPresentation card, Control slot)
+    {
+        if (_opening != null) { DropOpening(card.InstanceId, slot.Name); return; }
+        if (_choiceDraft?.Entries.FirstOrDefault(e => e.CardId == card.InstanceId) is not { } entry) return;
+        EditChoice(d => { if (!d.IsSelected(entry.Id) && (d.Choice.MaxCount == 1 || d.Count < d.Choice.MaxCount)) d.Toggle(entry.Id); });
+    }
+    /// <summary>
     /// Lets the orb be dragged as well as tapped: a press on it that moves past the drag threshold, while attaching Energy is offered,
     /// picks this turn's Energy up and drags it onto a recipient. A press that does not move stays a tap (orb, then recipient).
     /// </summary>
@@ -225,6 +271,9 @@ public sealed partial class BattlefieldView
     {
         if (_ghost == null) return;
         Canvas.SetLeft(_ghost, _dragPoint.X - _ghost.Width / 2); Canvas.SetTop(_ghost, _dragPoint.Y - _ghost.Height / 2);
+        // Over a pick slot the held card glows: letting go here picks it.
+        if (_dragPick && _ghost is CardTile carried)
+            carried.BoxShadow = PickSlotAt(_dragPoint) != null ? new BoxShadows(new BoxShadow { Blur = 18, Spread = 4, Color = ClientTheme.ColorOf("playZoneLine") }) : default;
         if (_playZone == null || _dragLayer == null) return;
         if (PlayZoneBounds() is not { } zone || Stage?.TranslatePoint(zone.Position, _dragLayer) is not { } corner) { _playZone.IsVisible = false; return; }
         _playZone.IsVisible = true; _playZone.Width = zone.Width; _playZone.Height = zone.Height;
@@ -261,9 +310,15 @@ public sealed partial class BattlefieldView
         if (_suppressedPointers.Remove(e.Pointer.Id)) { e.Handled = true; return; }
         if (_dragPointer?.Id != e.Pointer.Id) return;
         var stamp = _dragStamp; var stage = Stage; var point = stage == null ? default : e.GetPosition(stage);
-        bool energy = _dragEnergy; var plays = _playOffers;
+        bool energy = _dragEnergy, pick = _dragPick; var plays = _playOffers; var carried = _dragCard;
         bool inZone = stage != null && InPlayZone(point);
-        var pointer = _dragPointer; _dragPointer = null; _dragCard = null; _dragEnergy = false; _dragStamp = null; _ghost = null; ClearPlayZone(); _dragLayer?.Children.Clear(); pointer.Capture(null); e.Handled = true;
+        var pointer = _dragPointer; _dragPointer = null; _dragCard = null; _dragEnergy = false; _dragPick = false; _dragStamp = null; _ghost = null; ClearPlayZone(); _dragLayer?.Children.Clear(); pointer.Capture(null); e.Handled = true;
+        if (pick)
+        {
+            // A candidate carried to the slots is picked; let go anywhere else it simply returns. No targeting was started, so none is cancelled.
+            if (stamp != null && carried != null && _session?.CanAdmit(stamp.Value) == true && PickSlotAt(e.GetPosition(this)) is { } slot) DropPick(carried, slot);
+            return;
+        }
         if (stamp == null || stage == null || _session?.CanAdmit(stamp.Value) != true) { if (_session != null) RunFlow(_session.CancelTargetAsync); return; }
         if (!new Rect(stage.Bounds.Size).Contains(point)) { RunFlow(_session.CancelTargetAsync); return; }
         var targets = stage.HitTargets(point, target => !_session.Targets(target.CardId, target.EmptyBenchNumber).IsEmpty)
@@ -277,10 +332,10 @@ public sealed partial class BattlefieldView
     }
     private void CancelDrag()
     {
-        var pointer = _dragPointer; var stamp = _dragStamp;
-        _dragPointer = null; _dragCard = null; _dragEnergy = false; _dragStamp = null; _ghost = null; ClearPlayZone();
+        var pointer = _dragPointer; var stamp = _dragStamp; bool pick = _dragPick;
+        _dragPointer = null; _dragCard = null; _dragEnergy = false; _dragPick = false; _dragStamp = null; _ghost = null; ClearPlayZone();
         _dragLayer?.Children.Clear(); pointer?.Capture(null);
-        if (pointer != null && stamp.HasValue && _session?.Project(_spanish)?.Scope == stamp.Value.Scope) RunFlow(_session.CancelTargetAsync);
+        if (!pick && pointer != null && stamp.HasValue && _session?.Project(_spanish)?.Scope == stamp.Value.Scope) RunFlow(_session.CancelTargetAsync);
     }
     private void ClearPlayZone() { _playZone = null; _playOffers = []; }
 }

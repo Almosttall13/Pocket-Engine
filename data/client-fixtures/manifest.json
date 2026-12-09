@@ -35,6 +35,18 @@
     "BothPublicPreviewsPresent": true,
     "ReplayAndProductionRestoreVerified": true
   },
+  "00-new-match": {
+    "File": "00-new-match.pocketmatch",
+    "SHA256": "dd5d2bcad28cb9aed47bf2014bdfdff50489f769e146bb3bd59cb031ae599d9b",
+    "Seed": 44,
+    "Step": 0,
+    "Turn": 0,
+    "Human": "Player 1",
+    "Choice": "Opening",
+    "Ruleset": "pocket-v4",
+    "BothPublicPreviewsPresent": false,
+    "ReplayAndProductionRestoreVerified": true
+  },
   "04-yes-no": {
     "File": "04-yes-no.pocketmatch",
     "SHA256": "29c3e879820ef43a425acae825d0d1e8c07d94b4237fac081a3130d041f7af0f",

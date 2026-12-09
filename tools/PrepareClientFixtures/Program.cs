@@ -77,10 +77,49 @@ for (long seed = 1; seed <= 64 && prepared.Count < 3; seed++)
     }
 }
 if (prepared.Count != 3) throw new InvalidOperationException("Could not prepare all three real-match tasks.");
+await PrepareNewMatch();
 await PrepareYesNo();
 await PrepareTableContract();
 await File.WriteAllTextAsync(Path.Combine(directory, "manifest.json"), JsonSerializer.Serialize(prepared, new JsonSerializerOptions { WriteIndented = true }));
-Console.WriteLine("Prepared four pocket-v4 fixtures: replay, production restore, intended human decisions and both public Energy previews verified.");
+Console.WriteLine("Prepared five pocket-v4 fixtures: replay, production restore, intended human decisions and both public Energy previews verified.");
+
+
+// A new match at its setup: the decks are shuffled and the opening hands dealt, and nothing else has happened, so the human places
+// their own opening Active and Bench from whatever Basics they drew (the client's opening surface). Saved before any placement.
+async Task PrepareNewMatch()
+{
+    const string name = "00-new-match";
+    for (long seed = 1; seed <= 64; seed++)
+    {
+        var engine = new RulesEngine(rules, cards, new EventBus(), new Rng(seed)) { RecordActions = true };
+        engine.StartGame("avalonia-new-match-" + seed,
+            [new("Player 1", decks[0].EnergyTypes, decks[0].Resolve(cards)), new("Player 2", decks[1].EnergyTypes, decks[1].Resolve(cards))], seed);
+        var file = new LocalMatchFile(LocalMatchFile.CurrentVersion, [SeatController.Human, SeatController.Heuristic], null, engine.ExportRecording().ToJson());
+        await using (var probe = LocalGameSession.Restore(rules, cards, file))
+        {
+            var progress = await probe.AdvanceResultAsync();
+            var update = await probe.ReadResultAsync("Player 1");
+            // A real choice: at least three Basics in the opening hand, so the Active and the Bench are both the player's to pick.
+            if (!progress.Outcome.Succeeded || progress.Value?.WaitingPlayerId != "Player 1" || !update.Outcome.Succeeded
+                || update.Value?.Decision?.Opening is not { Candidates.Count: >= 3 }) continue;
+        }
+        string path = Path.Combine(directory, name + ".pocketmatch");
+        await file.WriteAsync(path);
+        await using var restored = LocalGameSession.Restore(rules, cards, await LocalMatchFile.ReadAsync(path));
+        var restoredProgress = await restored.AdvanceResultAsync();
+        var restoredUpdate = await restored.ReadResultAsync("Player 1");
+        if (!restoredProgress.Outcome.Succeeded || restoredProgress.Value?.WaitingPlayerId != "Player 1" || restoredUpdate.Value?.Decision?.Opening == null)
+            throw new InvalidOperationException("New match fixture did not restore at the human's opening placement.");
+        prepared[name] = new
+        {
+            File = name + ".pocketmatch", SHA256 = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path))).ToLowerInvariant(),
+            Seed = seed, Step = 0, Turn = 0, Human = "Player 1", Choice = "Opening", Ruleset = rules.RulesetId,
+            BothPublicPreviewsPresent = false, ReplayAndProductionRestoreVerified = true,
+        };
+        return;
+    }
+    throw new InvalidOperationException("Could not deal Player 1 an opening hand with three Basics.");
+}
 
 
 // A yes/no prompt (choice kind "confirm"): Player 1 plays the Mega Greninja ex deck, whose Frogadier offers its Sudden Duplication
