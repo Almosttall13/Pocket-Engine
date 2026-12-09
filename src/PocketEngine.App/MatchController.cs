@@ -159,16 +159,16 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         }
     }
 
-    private async Task StartCoreAsync(DeckList first, DeckList second, SeatController opponent)
+    private async Task StartCoreAsync(DeckList first, DeckList second, SeatController opponent, Ruleset rules)
     {
         long attempt = checked(++_replacementAttempt);
         long seed = nextSeed();
         SetMessage(R("controller.preparing"));
         try
         {
-            var candidate = await _lifetime.PrepareAsync(() => ConfigureSession(LocalGameSession.Start(ruleset, cards, $"local-{seed}", seed,
+            var candidate = await _lifetime.PrepareAsync(() => ConfigureSession(LocalGameSession.Start(rules, cards, $"local-{seed}", seed,
                 Seat(first, FirstPlayer, SeatController.Human), Seat(second, SecondPlayer, opponent))));
-            await ReplaceAsync(candidate, ruleset, seed, FirstPlayer, opponent == SeatController.Human ? null : FirstPlayer, attempt);
+            await ReplaceAsync(candidate, rules, seed, FirstPlayer, opponent == SeatController.Human ? null : FirstPlayer, attempt);
         }
         catch (Exception error)
         {

@@ -37,9 +37,10 @@ public sealed class ClientSession
         ? new PocketEngine.App.Presentation.EnglishTextResolver(Controller.Culture).Resolve(validation.Message) : "";
     public BattlefieldPresentation? Project(bool spanish) => spanish ? _spanish : _english;
     /// <param name="startScenario">The prepared match Start loads; by default a new match when the content carries one, else the prepared turn.</param>
-    public ClientSession(PreparedMatchCatalog catalog, TimeProvider? clock = null, string? startScenario = null)
+    /// <param name="nextSeed">Seeds for new matches started from decks; random by default. Checks pass a fixed sequence.</param>
+    public ClientSession(PreparedMatchCatalog catalog, TimeProvider? clock = null, string? startScenario = null, Func<long>? nextSeed = null)
     {
-        _catalog = catalog; _clock = clock ?? TimeProvider.System; Controller = catalog.CreateController();
+        _catalog = catalog; _clock = clock ?? TimeProvider.System; Controller = catalog.CreateController(nextSeed);
         // Start deals a new match when the content carries one (the player places their own opening Basics); otherwise the prepared turn.
         Scenario = startScenario ?? (catalog.Scenarios.Contains(SceneResources.NewMatchScenario) ? SceneResources.NewMatchScenario : SceneResources.DefaultScenario);
         Controller.ViewChanged += () =>
@@ -94,6 +95,31 @@ public sealed class ClientSession
         {
             await _catalog.RestoreAsync(Controller, scenario);
             if (Controller.Presentation is { } model && model.SessionId != previous) { Scenario = scenario; Started = true; }
+        }
+        finally { _starting = false; Notify(); StartupTrace.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
+    }
+    /// <summary>The decks a new match can be started with, each with its problems per ruleset (see <see cref="PreparedMatchCatalog.Decks"/>).</summary>
+    public System.Collections.Immutable.ImmutableArray<DeckOption> Decks => _catalog.Decks;
+    /// <summary>The ruleset a new match uses when none is named.</summary>
+    public string DefaultRulesetId => _catalog.DefaultRulesetId;
+    /// <summary>
+    /// Starts a new match from decks: you play <paramref name="playerDeckId"/>, the AI plays <paramref name="opponentDeckId"/>, under
+    /// <paramref name="rulesetId"/> (the default when null). The engine deals and flips the coin; the first decision is your opening placement.
+    /// Ignored while busy. A deck that cannot be played under the ruleset is refused by the catalog (ArgumentException) before anything starts.
+    /// </summary>
+    public Task StartNewMatchAsync(string playerDeckId, string opponentDeckId, string? rulesetId = null) =>
+        Controller.ExecutionContext.InvokeAsync(() => StartNewMatchCoreAsync(playerDeckId, opponentDeckId, rulesetId));
+    private async Task StartNewMatchCoreAsync(string playerDeckId, string opponentDeckId, string? rulesetId)
+    {
+        if (Busy || Controller.Closing) return;
+        var startup = System.Diagnostics.Stopwatch.StartNew();
+        StartupTrace.Mark("start-requested");
+        _starting = true; Peeking = false; Notify();
+        var previous = Controller.Presentation?.SessionId;
+        try
+        {
+            await _catalog.StartAsync(Controller, playerDeckId, opponentDeckId, rulesetId);
+            if (Controller.Presentation is { } model && model.SessionId != previous) Started = true;
         }
         finally { _starting = false; Notify(); StartupTrace.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
     }
