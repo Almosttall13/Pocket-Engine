@@ -36,7 +36,7 @@ public sealed class CardInspection : Panel
     public ScrollViewer DetailsScroll { get; }
     /// <summary>The Active card's action rows, each a button whose Tag is its <see cref="CardActionRow"/>; empty for read-only inspection.</summary>
     public IReadOnlyList<Button> ActionRows { get; }
-    /// <summary>The card's rectangle (the face alone, without overhanging rows) in this control's coordinates after the last arrange.</summary>
+    /// <summary>The card's rectangle (the face alone, without rows that run past its bottom) in this control's coordinates after the last arrange.</summary>
     public Rect CardBounds { get; private set; }
 
     public CardInspection(CardPresentation card, bool spanish, double scale, ArtworkCache cache, ArtworkSource? art,
@@ -201,20 +201,29 @@ public sealed class CardInspection : Panel
                 var text = Text(Wrapped(withText.Text, style.Text * scale), ink);
                 Grid.SetRow(text, 1); Grid.SetColumnSpan(text, 3); content.Children.Add(text);
             }
+            // An unavailable row greys its text and icons, never its background: the row stays opaque over the card's printed rows.
+            if (!row.Usable) content.Opacity = style.UnavailableOpacity;
+            // The row's own surface is its content, so the theme's disabled (translucent) button background cannot show through.
+            var surface = new Border
+            {
+                Child = content, MinHeight = style.RowHeight, Padding = new Thickness(10, 6), CornerRadius = new CornerRadius(style.Radius),
+                Background = new SolidColorBrush(templates.Color("actionRow")), BorderBrush = ClientTheme.Brush("buttonLine"), BorderThickness = new Thickness(1),
+                Name = "action_row_surface",
+            };
             var button = new Button
             {
-                Name = "action_row", Tag = row, Content = content, MinHeight = style.RowHeight, Padding = new Thickness(10, 6),
-                HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Center,
-                Background = new SolidColorBrush(templates.Color("actionRow")), BorderBrush = ClientTheme.Brush("buttonLine"), BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(style.Radius), IsEnabled = row.Usable,
+                Name = "action_row", Tag = row, Content = surface, Padding = new Thickness(0), MinHeight = style.RowHeight,
+                HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch,
+                Background = Brushes.Transparent, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(style.Radius), IsEnabled = row.Usable,
             };
+            button.Classes.Add("action-row");
             global::Avalonia.Automation.AutomationProperties.SetName(button, label);
             buttons.Add(button);
             // A usable row wears the shared availability ring; an unavailable row is greyed.
             var ring = new Border { IsHitTestVisible = false, CornerRadius = new CornerRadius(style.Radius + templates.Ring.Width), Name = "action_ring" };
             CardTile.ApplyRing(ring, null, row.Usable, false);
             ring.CornerRadius = new CornerRadius(style.Radius + ring.BorderThickness.Left);
-            var cell = new Grid { Children = { button, ring }, Opacity = row.Usable ? 1 : style.UnavailableOpacity };
+            var cell = new Grid { Children = { button, ring } };
             panel.Children.Add(cell);
         }
         return panel;
@@ -230,8 +239,7 @@ public sealed class CardInspection : Panel
         double notesFloor = _notes.IsVisible && !double.IsInfinity(height) ? Math.Min(120, height * .25) : 0;
         var tier = CardTemplates.Default.Tier("full");
         double aspect = tier.Size.Width / tier.Size.Height;
-        double overhang = 1 + 2 * (_host.HasRows ? CardTemplates.Default.Actions.Overhang : 0);
-        double card = Math.Min(MaxCardWidth, width / overhang);
+        double card = Math.Min(MaxCardWidth, width);
         if (!double.IsInfinity(height)) card = Math.Min(card, Math.Max(40, (height - below - (notesFloor > 0 ? notesFloor + Gap : 0)) * aspect));
         // The Active enlarges in place: about twice its board size, never the whole screen.
         if (_host.HasRows && !double.IsInfinity(height)) card = Math.Min(card, height * CardTemplates.Default.Actions.Height * aspect);
@@ -253,7 +261,7 @@ public sealed class CardInspection : Panel
         if (_passive) y = Math.Max(0, (finalSize.Height - _host.DesiredSize.Height) / 2);
         var host = new Rect((finalSize.Width - _host.DesiredSize.Width) / 2, y, _host.DesiredSize.Width, _host.DesiredSize.Height);
         _host.Arrange(host);
-        CardBounds = new Rect(host.X + _host.FaceOffset, host.Y, _host.FaceWidth, _host.FaceWidth / CardHost.Aspect);
+        CardBounds = new Rect(host.X, host.Y, _host.FaceWidth, _host.FaceWidth / CardHost.Aspect);
         y += host.Height + Gap;
         if (_notes.IsVisible)
         {
@@ -268,7 +276,7 @@ public sealed class CardInspection : Panel
         return finalSize;
     }
 
-    /// <summary>The Full face at a given width and, for C1, the action rows over its lower part, reaching a little past each side.</summary>
+    /// <summary>The Full face at a given width and, for C1, the action rows over its lower part, inside its sides.</summary>
     private sealed class CardHost : Panel
     {
         private readonly CardFace _face;
@@ -278,7 +286,6 @@ public sealed class CardInspection : Panel
             BoxShadow = new BoxShadows(new BoxShadow { Blur = 18, OffsetY = 4, Color = Color.Parse("#55000000") }) };
         public bool HasRows => _rows != null;
         public double FaceWidth { get; private set; }
-        public double FaceOffset { get; private set; }
         public CardHost(CardFace face, Control? rows)
         {
             _face = face; _rows = rows;
@@ -288,29 +295,40 @@ public sealed class CardInspection : Panel
         internal static double Aspect { get { var tier = CardTemplates.Default.Tier("full"); return tier.Size.Width / tier.Size.Height; } }
         protected override Size MeasureOverride(Size availableSize)
         {
-            var style = CardTemplates.Default.Actions;
             double w = double.IsInfinity(availableSize.Width) ? MaxCardWidth : availableSize.Width, h = w / Aspect;
             _face.Measure(new Size(w, h)); _shadow.Measure(new Size(w, h));
-            double width = w, height = h;
+            double height = h;
             if (_rows != null)
             {
-                double rowsWidth = w * (1 + 2 * style.Overhang);
-                _rows.Measure(new Size(rowsWidth, double.PositiveInfinity));
-                width = rowsWidth; height = Math.Max(h, h * style.Top + _rows.DesiredSize.Height + h * .02);
+                var (slot, art) = RowArea();
+                _rows.Measure(new Size(w * slot.Width, double.PositiveInfinity));
+                height = Math.Max(h, h * art.Y + _rows.DesiredSize.Height + h * .02);
             }
-            return new Size(width, height);
+            return new Size(w, height);
+        }
+        /// <summary>The Full Pokémon face's printed-rows slot and art window, as fractions of the card.</summary>
+        private static (Rect Rows, Rect Art) RowArea()
+        {
+            var slots = CardTemplates.Default.Tier("full").For("pokemon");
+            return (slots.First(s => s.Name == "rows").Rect, slots.First(s => s.Name == "art").Rect);
         }
         protected override Size ArrangeOverride(Size finalSize)
         {
-            var style = CardTemplates.Default.Actions;
-            double overhang = _rows != null ? style.Overhang : 0;
-            double w = finalSize.Width / (1 + 2 * overhang), h = w / Aspect;
-            FaceWidth = w; FaceOffset = w * overhang;
-            _face.Arrange(new Rect(FaceOffset, 0, w, h));
+            double w = finalSize.Width, h = w / Aspect;
+            FaceWidth = w;
+            _face.Arrange(new Rect(0, 0, w, h));
             var tier = CardTemplates.Default.Tier("full");
             _shadow.CornerRadius = new CornerRadius(tier.Radius * w / tier.Size.Width);
-            _shadow.Arrange(new Rect(FaceOffset, 0, w, h));
-            _rows?.Arrange(new Rect(0, h * style.Top, finalSize.Width, _rows.DesiredSize.Height));
+            _shadow.Arrange(new Rect(0, 0, w, h));
+            if (_rows != null)
+            {
+                // The rows take the printed rows' place. Taller rows grow up over the art, never above it, and only then past the card's bottom,
+                // so the weakness and retreat bar stays visible whenever the rows fit.
+                var (slot, art) = RowArea();
+                double rowsHeight = _rows.DesiredSize.Height;
+                double top = Math.Max(h * art.Y, Math.Min(h * slot.Y, h * slot.Bottom - rowsHeight));
+                _rows.Arrange(new Rect(w * slot.X, top, w * slot.Width, rowsHeight));
+            }
             return finalSize;
         }
     }

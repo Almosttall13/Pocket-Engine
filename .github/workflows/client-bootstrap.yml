@@ -91,6 +91,7 @@ jobs:
           path: |
             clients/artifacts/bootstrap-fonts.png
             clients/artifacts/battlefield-*.png
+            clients/artifacts/large-text-*.png
             clients/artifacts/inspection-*.png
             clients/artifacts/scene-evidence.json
             clients/artifacts/semantic-icons.png
