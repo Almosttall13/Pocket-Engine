@@ -24,6 +24,7 @@ public static class TableContractChecks
         SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Normal));
         CheckData();
         CheckBenchGeometry();
+        CheckHandFan();
         // data/client-fixtures/table-contract is laid out as a local content folder; tools/PrepareClientFixtures writes it.
         string folder = Path.Combine(RepositoryRoot(), "data", "client-fixtures", "table-contract");
         string? previous = Environment.GetEnvironmentVariable(ContentFolder.EnvironmentVariable);
@@ -115,6 +116,34 @@ public static class TableContractChecks
                             Require(!Overlap(stadium, rect), $"{(opponent ? "Opponent's" : "Player's")} Stadium overlaps {id} with Bench {capacity} in form {form.Name} at aspect {aspect}.");
                     }
                 }
+    }
+
+    /// <summary>
+    /// The hand fan: a full hand at the ruleset's limit fits the span and still shows the minimum strip of every card, a larger limit
+    /// means narrower cards, a hand past the limit keeps the strip (and pans), and the fan turns symmetrically about its middle card.
+    /// </summary>
+    private static void CheckHandFan()
+    {
+        var style = TableLayout.Default.Hand;
+        const double span = 331, preferred = 100;
+        foreach (int limit in new[] { 1, 5, 10, 20, 60 })
+        {
+            double width = style.FitWidth(preferred, span, limit);
+            double step = style.StepFor(limit, width, span);
+            Require(width + (limit - 1) * step <= span + 1e-6, $"A full hand of {limit} does not fit the hand span.");
+            Require(limit == 1 || step >= width * style.MinStrip - 1e-9, $"A full hand of {limit} shows less than the minimum strip.");
+            Require(step <= width * style.Step + 1e-9, "Hand cards spread further apart than the fan step.");
+            double crowded = style.StepFor(limit * 3, width, span);
+            Require(limit == 1 || crowded >= width * style.MinStrip - 1e-9, "A hand past its limit dropped below the minimum strip.");
+        }
+        Require(style.FitWidth(preferred, span, 60) < style.FitWidth(preferred, span, 10), "The ruleset's hand limit does not set the overlap.");
+        for (int count = 1; count <= 15; count++)
+        {
+            var (first, firstDrop) = style.Pose(0, count);
+            var (last, lastDrop) = style.Pose(count - 1, count);
+            Require(Math.Abs(first + last) < 1e-9 && first <= 0 && Math.Abs(firstDrop - lastDrop) < 1e-9 && Math.Abs(first) <= style.MaxTilt,
+                $"The hand fan of {count} is not symmetric about its middle card.");
+        }
     }
 
     /// <summary>Overlap by more than rounding: zones may touch.</summary>

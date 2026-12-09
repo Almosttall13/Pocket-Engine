@@ -37,6 +37,9 @@ public sealed partial class BattlefieldView
             if (_dragPointer != null && _dragPointer.Id != e.Pointer.Id)
             { _suppressedPointers.Add(_dragPointer.Id); _suppressedPointers.Add(e.Pointer.Id); CancelDrag(); e.Handled = true; }
             if (e.GetCurrentPoint(this).Properties.IsRightButtonPressed) { CancelLocal(); e.Handled = true; }
+            // A press anywhere but the hand collapses an expanded hand; the press itself carries on to whatever it landed on.
+            if (_handExpanded && _dragPointer == null && !(e.Source is Visual pressed && _handArea != null && (ReferenceEquals(pressed, _handArea) || _handArea.IsVisualAncestorOf(pressed))))
+            { _handExpanded = false; ShowHandExpansion(); }
         }, RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, (_, e) =>
         {
@@ -80,7 +83,7 @@ public sealed partial class BattlefieldView
             {
                 if (generation != _generation && open) return;
                 if (!open) { if (_previewCard == card.Card.InstanceId) { _previewLayer?.Children.Clear(); _previewCard = null; } return; }
-                if (touch && hand && !_handExpanded) { _handExpanded = true; Build(); return; }
+                if (touch && hand && !_handExpanded) { _handExpanded = true; ShowHandExpansion(); return; }
                 ShowPassivePreview(card);
             };
         }
@@ -150,13 +153,16 @@ public sealed partial class BattlefieldView
         if (_dragLayer == null || _dragCard == null || _scenes == null) return;
         _dragLayer.Children.Clear();
         _ghost = new CardTile(_dragCard, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(_dragCard.ArtworkKey),
-            () => _dragStamp.HasValue && _model != null && _dragStamp == DisplayStamp.Of(_model), _ => { }, _spanish) { Width = 88, Height = 110, IsHitTestVisible = false };
+            () => _dragStamp.HasValue && _model != null && _dragStamp == DisplayStamp.Of(_model), _ => { }, _spanish) { IsHitTestVisible = false };
+        // The ghost is the size of a whole hand card.
+        var size = _handFan is { CardSize.Width: > 0 } fan ? fan.CardSize : new Size(72, 100);
+        _ghost.Width = size.Width; _ghost.Height = size.Height;
         _dragLayer.Children.Add(_ghost); MoveGhost();
     }
     private void MoveGhost()
     {
         if (_ghost == null) return;
-        Canvas.SetLeft(_ghost, _dragPoint.X - 44); Canvas.SetTop(_ghost, _dragPoint.Y - 55);
+        Canvas.SetLeft(_ghost, _dragPoint.X - _ghost.Width / 2); Canvas.SetTop(_ghost, _dragPoint.Y - _ghost.Height / 2);
     }
     private void DragMoved(object? sender, PointerEventArgs e)
     {

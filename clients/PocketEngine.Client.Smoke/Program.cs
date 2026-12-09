@@ -115,11 +115,24 @@ void Capture(string id, PreparedScenes data, bool spanish, double scale, int wid
         foreach (var hud in stage.Where(p => p.Id.EndsWith(":energy", StringComparison.Ordinal) || p.Id.EndsWith(":deck", StringComparison.Ordinal) || p.Id.EndsWith(":discard", StringComparison.Ordinal)))
             if (slot.Bounds.Intersects(hud.Bounds)) throw new InvalidOperationException("Stage card/HUD collision: " + slot.Id + " / " + hud.Id);
     if (scrollHand && view.HandScroll is { } hand) { hand.Offset = new Vector(Math.Max(0, hand.Extent.Width - hand.Viewport.Width), 0); Pump(); }
+    if (view.Stage.OpponentHand.Children.Count != Math.Min(view.Presentation.Opponent.HandCount, 40) || view.Stage.OpponentHand.Count != view.Presentation.Opponent.HandCount)
+        throw new InvalidOperationException("The opponent's hand is not drawn from its public count.");
+    var fanned = view.Hand!.Children.OfType<CardTile>().Select(t => t.Bounds).ToArray();
+    for (int i = 1; i < fanned.Length; i++)
+        if (!(fanned[i].X > fanned[i - 1].X && fanned[i].X < fanned[i - 1].Right)) throw new InvalidOperationException("Hand cards are not fanned left to right with overlap.");
+    if (fanned.Any(b => b.Height <= b.Width)) throw new InvalidOperationException("Hand cards are not portrait.");
     var tiles = view.GetVisualDescendants().OfType<CardTile>().ToArray();
     foreach (var tile in tiles.Where(t => t.Artwork.IsInViewport && data.Artwork.ContainsKey(t.Card.ArtworkKey)))
         if (!tile.Artwork.HasArtwork) throw new InvalidOperationException("Registered art did not load: " + tile.Card.ArtworkKey + " / " + tile.Artwork.LastResult);
-    if (scrollHand && view.HandScroll is { } crowded && (crowded.Extent.Width <= crowded.Viewport.Width || crowded.Offset.X <= 0))
-        throw new InvalidOperationException("Crowded hand's last card is unreachable.");
+    if (scrollHand && view.Hand is { } fan)
+    {
+        // Every card of the crowded hand shows at least its strip inside the window, either in place or once the hand has panned.
+        var last = fan.Children.OfType<CardTile>().Last();
+        var strip = last.TranslatePoint(fan.VisiblePoint(last), host);
+        if (strip is not { } point || point.X < 0 || point.X > width || point.Y < 0 || point.Y > height) throw new InvalidOperationException("Crowded hand's last card is unreachable.");
+        if (fan.Children.Count > 1 && fan.CardStep < fan.CardSize.Width * PocketEngine.Client.Avalonia.TableLayout.Default.Hand.MinStrip - .01)
+            throw new InvalidOperationException("Crowded hand shows less than the minimum strip of each card.");
+    }
     if (inspect)
     {
         view.Inspect(view.Presentation.Hand.Cards.FirstOrDefault(c => c.Face?.Attacks.Length > 0 || c.Face?.RulesText.Length > 0) ?? view.Presentation.Hand.Cards[0]); Pump();

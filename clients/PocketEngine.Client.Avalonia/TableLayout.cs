@@ -74,7 +74,9 @@ public sealed class TableLayout
     /// <summary>The packaged layout.</summary>
     public static TableLayout Default => Packaged.Value;
     public ImmutableArray<TableForm> Forms { get; }
-    private TableLayout(ImmutableArray<TableForm> forms) => Forms = forms;
+    /// <summary>How both hands fan out.</summary>
+    public HandStyle Hand { get; }
+    private TableLayout(ImmutableArray<TableForm> forms, HandStyle hand) { Forms = forms; Hand = hand; }
 
     /// <summary>The form whose aspect range holds <paramref name="aspect"/>, or the one nearest to it.</summary>
     public TableForm FormFor(double aspect)
@@ -109,7 +111,7 @@ public sealed class TableLayout
             forms.Add(new(name, min, max, zones, bench, crowdedZones, crowdedBench));
         }
         if (forms.Count == 0) throw new InvalidDataException("Table layout has no forms.");
-        return new(forms.ToImmutable());
+        return new(forms.ToImmutable(), root.TryGetProperty("hand", out var hand) ? ParseHand(hand) : HandStyle.Default);
     }
 
     /// <summary>Zones every form must place.</summary>
@@ -140,5 +142,21 @@ public sealed class TableLayout
         if (bench.Columns < 1 || bench.Rows < 1 || !(bench.W > 0 && bench.H > 0 && bench.ColumnStep > bench.Gap && bench.Span > 0))
             throw new InvalidDataException("Bench in form '" + form + "' has invalid geometry.");
         return bench;
+    }
+
+    private static HandStyle ParseHand(JsonElement element)
+    {
+        var basis = HandStyle.Default;
+        double Number(string name, double fallback) => element.TryGetProperty(name, out var value) ? value.GetDouble() : fallback;
+        var hand = new HandStyle(Number("span", basis.Span), Number("cardWidth", basis.CardWidth), Number("expandedWidth", basis.ExpandedWidth),
+            Number("step", basis.Step), Number("minStrip", basis.MinStrip),
+            element.TryGetProperty("fallbackLimit", out var limit) ? limit.GetInt32() : basis.FallbackLimit, Number("peek", basis.Peek),
+            Number("tilt", basis.Tilt), Number("maxTilt", basis.MaxTilt), Number("arc", basis.Arc), Number("raise", basis.Raise),
+            Number("maxSpanPerHeight", basis.MaxSpanPerHeight), Number("backPeek", basis.BackPeek));
+        if (!(hand.Span is > 0 and <= 1 && hand.CardWidth > 0 && hand.ExpandedWidth >= hand.CardWidth && hand.Step is > 0 and <= 1
+            && hand.MinStrip > 0 && hand.MinStrip <= hand.Step && hand.FallbackLimit >= 1 && hand.Peek is > 0 and <= 1 && hand.BackPeek is > 0 and <= 1
+            && hand.MaxTilt >= 0 && hand.Arc >= 0 && hand.Raise >= 0 && hand.MaxSpanPerHeight > 0))
+            throw new InvalidDataException("Table layout has an invalid hand block.");
+        return hand;
     }
 }

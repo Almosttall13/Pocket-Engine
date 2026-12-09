@@ -67,7 +67,7 @@ public sealed class CardTile : Border
         PointerExited += (_, _) => ClosePreview();
         PointerPressed += (_, e) =>
         {
-            ClosePreview(); _pressed = e.GetPosition(this); _pointer = e.Pointer.Id; _held = false;
+            ClosePreview(); _pressed = e.GetPosition(TopLevel.GetTopLevel(this)); _pointer = e.Pointer.Id; _held = false;
             if (e.Pointer.Type != PointerType.Mouse)
                 _holdTimer = DispatcherTimer.RunOnce(() =>
                 { if (_pressed.HasValue && authorized()) { _held = true; _preview = true; PreviewRequested?.Invoke(this, true, true); } }, TimeSpan.FromMilliseconds(300));
@@ -75,7 +75,8 @@ public sealed class CardTile : Border
         PointerMoved += (_, e) =>
         {
             if (_pressed is not { } start || _held) return;
-            var position = e.GetPosition(this);
+            // Movement is measured in window coordinates: a hand card rises under the mouse, so its own coordinates can shift.
+            var position = e.GetPosition(TopLevel.GetTopLevel(this));
             double threshold = e.Pointer.Type == PointerType.Mouse ? Math.Max(6, Application.Current?.PlatformSettings?.GetTapSize(PointerType.Mouse).Width ?? 6) : 10;
             if (Math.Pow(position.X - start.X, 2) + Math.Pow(position.Y - start.Y, 2) < threshold * threshold) return;
             _pressed = null; ClosePreview();
@@ -89,7 +90,7 @@ public sealed class CardTile : Border
             var start = _pressed; _pressed = null;
             ClosePreview();
             if (_held) e.Handled = true;
-            var position = e.GetPosition(this);
+            var position = e.GetPosition(TopLevel.GetTopLevel(this));
             if (!_held && start.HasValue && _pointer == e.Pointer.Id && Math.Pow(position.X - start.Value.X, 2) + Math.Pow(position.Y - start.Value.Y, 2) < 100
                 && new Rect(Bounds.Size).Contains(e.GetPosition(this))
                 && (e.Pointer.Type != PointerType.Mouse || e.InitialPressMouseButton == MouseButton.Left) && authorized())

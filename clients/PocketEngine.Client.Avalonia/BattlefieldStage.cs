@@ -33,6 +33,8 @@ public sealed class BattlefieldStage : Panel
     public Button EndTurnButton { get; }
     /// <summary>The player's Energy Zone, which is the attach source: tap it, then tap the recipient. Null when the stage is read-only.</summary>
     public Button? EnergyButton { get; private set; }
+    /// <summary>The opponent's hand: card backs from the public count.</summary>
+    public OpponentHandFan OpponentHand { get; }
     /// <summary>The round menu button on the board, which opens the menu sheet.</summary>
     public Button? MenuButton { get; }
     private readonly List<(Control Grid, Control Strip, Func<TableForm, bool> IsStrip)> _energyStyles = [];
@@ -100,18 +102,12 @@ public sealed class BattlefieldStage : Panel
                 "points", opponent, board.PlayerId + ":points");
         }
         Board(model.Player, false); Board(model.Opponent, true);
-        // The opponent's hand: fanned card backs (at most five drawn) and the exact count.
-        var backs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        for (int i = 0; i < Math.Min(5, model.Opponent.HandCount); i++)
-        {
-            var back = CardFace.Back(textScale); back.Width = 14; back.Height = 20; back.Margin = new Thickness(i == 0 ? 0 : -4, 0, 0, 0);
-            backs.Children.Add(back);
-        }
-        var hand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center };
-        hand.Children.Add(backs);
-        var handCount = SceneText.Number(model.Opponent.HandCount.ToString(System.Globalization.CultureInfo.InvariantCulture), 12 * textScale);
-        handCount.VerticalAlignment = VerticalAlignment.Center; hand.Children.Add(handCount);
-        AddZone(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = hand }, "opponentHand", false, "opponent-hand-count");
+        // The opponent's hand: a fan of card backs hanging from the top edge, built from the public count only. The count itself is the
+        // fan's accessible name and tooltip; the overlap follows the ruleset's hand limit, as the player's hand does.
+        int handLimit = table?.HandLimit ?? _layout.Hand.FallbackLimit;
+        string opponentHand = SceneText.T(spanish, "opponent-hand") + ": " + model.Opponent.HandCount.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        OpponentHand = new OpponentHandFan(_layout.Hand, model.Opponent.HandCount, handLimit, opponentHand, textScale) { Name = "opponent_hand" };
+        AddZone(OpponentHand, "opponentHand", false, "opponent-hand-count");
         var end = EndTurnButton = ClientTheme.Primary(new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
                 Child = ButtonLabel(start ? SceneText.T(spanish, "start") : SceneText.T(spanish, "end-turn"), 12 * textScale) },
             IsEnabled = endTurn != null, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 40, Padding = new Thickness(4, 0) });
