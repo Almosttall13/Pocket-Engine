@@ -70,6 +70,10 @@ jobs:
         run: dotnet run --project tools/ProfileClientStartup -c Release -- --output clients/artifacts/startup-host-profile.json
       - name: Verify portable client boundaries and documentation
         run: dotnet run --project src/PocketEngine.Tests -c Release -- --filter "Battlefield presentation:" --filter presentation-boundary --filter APP- --filter "Energy Preview:" --filter "Docs:" --filter client-contract-coverage
+      - name: Check shipped card art (WebP only, 128 KB cap)
+        working-directory: clients
+        shell: pwsh
+        run: ./tools/Test-Artwork.ps1 -Output artifacts/artwork-check.json
       - name: Package Windows reference client
         working-directory: clients
         shell: pwsh
@@ -98,6 +102,7 @@ jobs:
             clients/artifacts/resource-evidence.json
             clients/artifacts/text-cache-evidence.json
             clients/artifacts/startup-host-profile.json
+            clients/artifacts/artwork-check.json
             clients/artifacts/artwork-*.png
             clients/artifacts/resource-workload-*.png
             clients/artifacts/resource-workload-headless.json

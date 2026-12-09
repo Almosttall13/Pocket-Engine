@@ -4,7 +4,9 @@ namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
 /// Card artwork is not shipped with the client. It is read at run time from a local folder laid out like
-/// data/images (artwork.json beside webp/ and png/). A card whose file is absent gets the neutral placeholder face.
+/// data/images (artwork.json beside webp/). The client reads WebP only; PNG masters under png/ are never opened,
+/// so a staged folder (clients/tools/Export-Artwork.ps1) holds no PNGs. A card whose WebP is absent gets the
+/// neutral placeholder face.
 /// </summary>
 public static class ArtworkFolder
 {
@@ -30,10 +32,11 @@ public static class ArtworkFolder
     /// <summary>The first candidate folder that exists, or null when no artwork is installed.</summary>
     public static string? Resolve() => Candidates().Select(Path.GetFullPath).FirstOrDefault(Directory.Exists);
 
-    /// <summary>The local file for a manifest-relative path, or null if the path is unsafe or the file is absent.</summary>
+    /// <summary>The local WebP file for a manifest-relative path, or null if the path is not under webp/, is unsafe,
+    /// or the file is absent.</summary>
     public static string? Locate(string root, string relative)
     {
-        if ((!relative.StartsWith("webp/", StringComparison.Ordinal) && !relative.StartsWith("png/", StringComparison.Ordinal))
+        if (!relative.StartsWith("webp/", StringComparison.Ordinal) || !relative.EndsWith(".webp", StringComparison.OrdinalIgnoreCase)
             || relative.Contains("..", StringComparison.Ordinal) || relative.Contains('\\') || relative.Contains(':')) return null;
         string full = Path.GetFullPath(Path.Combine(root, relative));
         string prefix = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;

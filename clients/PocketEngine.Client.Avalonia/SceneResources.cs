@@ -55,14 +55,14 @@ public static class SceneResources
         string revision = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(manifest + "\n" + folder))) + ":" + typeof(SceneResources).Assembly.ManifestModule.ModuleVersionId;
         using var document = JsonDocument.Parse(manifest);
         var artwork = ImmutableDictionary.CreateBuilder<string, ArtworkSource>(StringComparer.Ordinal);
-        // Only cards whose file is installed locally are registered; the rest draw the neutral placeholder face.
+        // Only cards whose WebP is installed locally are registered; the rest draw the neutral placeholder face.
         if (folder != null)
             foreach (var entry in document.RootElement.EnumerateObject())
             {
                 if (!entry.Value.TryGetProperty("images", out var images)) continue;
-                string? Find(string format) => images.TryGetProperty(format, out var image) && image.GetString() is { } relative
-                    ? ArtworkFolder.Locate(folder, relative) : null;
-                if ((Find("webp") ?? Find("png")) is not { } path) continue;
+                // WebP is the only shipped art format; the "png" key names a master that the client never reads.
+                if (!images.TryGetProperty("webp", out var image) || image.GetString() is not { } relative
+                    || ArtworkFolder.Locate(folder, relative) is not { } path) continue;
                 string credit = entry.Value.TryGetProperty("credit", out var c) ? c.GetString() ?? "" : "";
                 artwork[entry.Name] = new(path, credit, revision);
             }

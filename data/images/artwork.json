@@ -82,7 +82,8 @@
   },
   "A4a:A4a-020": {
     "images": {
-      "png": "png/a4a-020-suicune-ex.png"
+      "png": "png/a4a-020-suicune-ex.png",
+      "webp": "webp/a4a-020-suicune-ex.webp"
     },
     "artist": "PLANETA CG Works",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4a/20",
@@ -585,7 +586,8 @@
   },
   "C1:C1-042": {
     "images": {
-      "png": "png/c1/c1-042-mega-greninja-ex.png"
+      "png": "png/c1-042-mega-greninja-ex.png",
+      "webp": "webp/c1/c1-042-mega-greninja-ex.webp"
     },
     "artist": "Keisuke Azuma",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/C1/42",
@@ -593,7 +595,8 @@
   },
   "C1:C1-043": {
     "images": {
-      "png": "png/c1/c1-043-pikachu-ex.png"
+      "png": "png/c1-043-pikachu-ex.png",
+      "webp": "webp/c1/c1-043-pikachu-ex.webp"
     },
     "artist": "Ryota Murayama",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/C1/43",
@@ -709,7 +712,8 @@
   },
   "C1:C1-056": {
     "images": {
-      "png": "png/c1/c1-056-mega-mewtwo-x-ex.png"
+      "png": "png/c1-056-mega-mewtwo-x-ex.png",
+      "webp": "webp/c1/c1-056-mega-mewtwo-x-ex.webp"
     },
     "artist": "PLANETA Igarashi",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/C1/56",
@@ -717,7 +721,8 @@
   },
   "C1:C1-057": {
     "images": {
-      "png": "png/c1/c1-057-mew-ex.png"
+      "png": "png/c1-057-mew-ex.png",
+      "webp": "webp/c1/c1-057-mew-ex.webp"
     },
     "artist": "akagi",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/C1/57",
@@ -968,7 +973,8 @@
   },
   "C1:C1-085": {
     "images": {
-      "png": "png/c1/c1-085-mega-tyranitar-ex.png"
+      "png": "png/c1-085-mega-tyranitar-ex.png",
+      "webp": "webp/c1/c1-085-mega-tyranitar-ex.webp"
     },
     "artist": "PLANETA CG Works",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/C1/85",

@@ -130,7 +130,7 @@ The floor is Windows 10 on an i3 with 4 GB, and a Redmi 9A or Galaxy A01 class p
 
 `/data/images/` holds art as both PNG and WebP. Ideas, from least to most effort:
 
-1. **Ship one format per target.** Keep PNG as the master outside the build and ship WebP only. Shipping both stores every image twice; measure the saving first.
+1. **Ship one format per target.** Keep PNG as the master outside the build and ship WebP only. Shipping both stores every image twice; measure the saving first. *Built (2026-12-09): the client reads only WebP; `clients/tools/Test-Artwork.ps1` enforces the 128 KB cap below and `Export-Artwork.ps1` stages WebP only. New WebP files are lossy at quality 80.*
 2. **Lossy WebP for shipped art.** Illustrations often compress far below lossless PNG with little visible loss. Check a sample by eye before adopting. Avoid AVIF on the floor devices: smaller files, but slower decoding.
 3. **Pre-sized variants built at publish time:** full (616 x 384), half (308 x 192) and a thumbnail. Each tier loads the smallest one that fits, so a weak phone never downscales at run time.
 4. **A thumbnail atlas per set** for the Mini tier and the hand: one file, fewer reads and draw calls.
