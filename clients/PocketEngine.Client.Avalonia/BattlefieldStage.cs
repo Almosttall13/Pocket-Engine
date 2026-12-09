@@ -20,7 +20,7 @@ public sealed class BattlefieldStage : Panel
 {
     private readonly List<(Control Control, Func<TableForm, ZoneRect?> Rect, bool Opponent, string Id)> _items = [];
     private readonly Dictionary<string, (string? Card, bool Empty)> _targets = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, Border> _emptySlots = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, EmptyZone> _emptySlots = new(StringComparer.Ordinal);
     private readonly Dictionary<string, bool> _emptyEligibility = new(StringComparer.Ordinal);
     private readonly TableLayout _layout;
     private readonly int _benchCapacity;
@@ -60,14 +60,7 @@ public sealed class BattlefieldStage : Panel
             {
                 if (slot.Pokemon is { } card)
                     return CardTile.BoardCard(card, textScale, cache, art.GetValueOrDefault(card.ArtworkKey), authorized, inspect, spanish);
-                var empty = new Border
-                {
-                    Background = Brushes.Transparent,
-                    BorderBrush = ClientTheme.Brush("slotLine"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7),
-                    Child = new TextBlock { Text = bench ? SceneText.T(spanish, "bench") : SceneText.T(spanish, "active"),
-                        FontFamily = ClientFonts.Prose, FontWeight = ClientFonts.ProseWeight, FontSize = 10 * textScale, Foreground = ClientTheme.Brush("muted"),
-                        HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
-                };
+                var empty = new EmptyZone(bench ? SceneText.T(spanish, "bench") : SceneText.T(spanish, "active"), textScale);
                 if (bench && !opponent) empty.PointerReleased += (_, e) => { if (authorized()) { emptyTarget?.Invoke(); e.Handled = true; } };
                 return empty;
             }
@@ -80,7 +73,7 @@ public sealed class BattlefieldStage : Panel
                 var slot = Slot(board.Bench[i], true);
                 Add(slot, form => form.BenchSlots(_benchCapacity)[index], opponent, id);
                 if (board.Bench[i].Pokemon is { } benched) _targets[id] = (benched.InstanceId, false);
-                else if (!opponent) { _targets[id] = (null, true); _emptySlots[id] = (Border)slot; }
+                else if (!opponent) { _targets[id] = (null, true); _emptySlots[id] = (EmptyZone)slot; }
             }
             AddZone(Pile(SceneText.T(spanish, "deck"), board.DeckCount, "deck", textScale), "deck", opponent, board.PlayerId + ":deck");
             AddZone(Pile(SceneText.T(spanish, "discard-short"), board.Discard.Length, "discard", textScale), "discard", opponent, board.PlayerId + ":discard");
@@ -135,9 +128,17 @@ public sealed class BattlefieldStage : Panel
             MenuButton.Click += (_, _) => menu();
             AddZone(MenuButton, "menu", false, "menu");
         }
-        if (model.Stadium is { } stadium)
-            AddZone(new CardTile(stadium.Card, true, textScale, cache, art.GetValueOrDefault(stadium.Card.ArtworkKey), authorized, inspect, spanish),
-                "stadium", stadium.OwnerId != model.ViewerId, "stadium");
+        // The Stadium zone on each half: the Stadium in play draws there as a Board-tier card on its owner's side; a half with none shows
+        // the dashed empty zone. A ruleset without Stadiums draws neither.
+        if (table?.HasStadium != false || model.Stadium != null)
+            foreach (bool opponent in new[] { false, true })
+            {
+                var stadium = model.Stadium is { } inPlay && (inPlay.OwnerId != model.ViewerId) == opponent ? inPlay : null;
+                Control content = stadium != null
+                    ? new CardTile(stadium.Card, false, textScale, cache, art.GetValueOrDefault(stadium.Card.ArtworkKey), authorized, inspect, spanish)
+                    : new EmptyZone(SceneText.T(spanish, "stadium"), textScale);
+                AddZone(content, "stadium", opponent, stadium != null ? "stadium" : (opponent ? "opponent-" : "") + "stadium-empty");
+            }
     }
 
     public void UpdateTargetCues(Func<string?, bool, bool> eligible)
@@ -149,13 +150,7 @@ public sealed class BattlefieldStage : Panel
             if (target) EligibleEmptyTargetCount++;
             if (_emptyEligibility.TryGetValue(id, out bool previous) && previous == target) continue;
             _emptyEligibility[id] = target;
-            border.BorderBrush = ClientTheme.Brush(target ? "offer" : "slotLine");
-            border.BorderThickness = new Thickness(target ? 3 : 1);
-            if (border.Child is TextBlock label)
-            {
-                label.Tag ??= label.Text;
-                label.Text = (target ? "◎ " : "") + (string?)label.Tag;
-            }
+            border.SetTarget(target);
         }
     }
     public ImmutableArray<DropTarget> HitTargets(Point point, Func<DropTarget, bool>? eligible = null)
@@ -164,6 +159,35 @@ public sealed class BattlefieldStage : Panel
         var candidates = TargetSnapshot.Where(t => eligible?.Invoke(t) != false).ToArray();
         var exact = candidates.Where(t => t.Bounds.Contains(point)).ToImmutableArray();
         return exact.Length > 0 ? exact : candidates.Where(t => t.Bounds.Inflate(24).Intersect(new Rect(Bounds.Size)).Contains(point)).ToImmutableArray();
+    }
+
+    /// <summary>
+    /// An empty slot or zone: a dashed outline with its name. When it is an eligible target it shows the same glow ring as a card.
+    /// </summary>
+    public sealed class EmptyZone : Panel
+    {
+        private readonly Rectangle _outline;
+        private readonly Border _ring;
+        public TextBlock Label { get; }
+        /// <summary>True while the zone shows its target ring.</summary>
+        public bool IsTarget => _ring.IsVisible;
+        public EmptyZone(string label, double textScale)
+        {
+            Background = Brushes.Transparent;
+            _outline = new Rectangle { Stroke = ClientTheme.Brush("slotLine"), StrokeThickness = 1.5, StrokeDashArray = [4, 3], RadiusX = 6, RadiusY = 6, IsHitTestVisible = false };
+            Children.Add(_outline);
+            _ring = new Border { IsHitTestVisible = false, IsVisible = false, BorderBrush = new SolidColorBrush(CardTemplates.Default.Color("ring")), CornerRadius = new CornerRadius(7) };
+            Children.Add(_ring);
+            Label = new TextBlock { Text = label, FontFamily = ClientFonts.Prose, FontWeight = ClientFonts.ProseWeight, FontSize = 10 * textScale, Foreground = ClientTheme.Brush("muted"),
+                TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(2) };
+            Children.Add(Label);
+        }
+        public void SetTarget(bool target)
+        {
+            CardTile.ApplyRing(_ring, null, false, target);
+            _outline.IsVisible = !target;
+        }
     }
 
     /// <summary>A face-down pile: its name and count, scaled down to fit narrow zones and large text.</summary>

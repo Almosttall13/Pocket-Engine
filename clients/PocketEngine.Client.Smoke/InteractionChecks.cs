@@ -100,7 +100,8 @@ public static class InteractionChecks
         BeginMouseDrag();
         var active = view.Stage!.LayoutSnapshot.Single(p => p.Id == view.Presentation!.Player.PlayerId + ":active");
         var nearBench = new Point(active.Bounds.Center.X, active.Bounds.Bottom - 1);
-        Require(view.Stage.HitTargets(nearBench, t => t.EmptyBench).Any(), "Expanded target was masked by an ineligible exact hit.");
+        Require(view.Stage.HitTargets(nearBench, t => t.EmptyBench).Any(), "Expanded target was masked by an ineligible exact hit: Active " + active.Bounds
+            + ", empty Bench " + string.Join(", ", view.Stage.TargetSnapshot.Where(t => t.EmptyBench).Select(t => t.Bounds)) + ".");
         var drop = view.Stage.TranslatePoint(nearBench, host)!.Value;
         long revision = view.Presentation!.Revision;
         host.MouseMove(drop); host.MouseUp(drop, MouseButton.Left);

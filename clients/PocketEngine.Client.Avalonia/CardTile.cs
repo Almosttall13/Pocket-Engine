@@ -12,7 +12,8 @@ public sealed class CardTile : Border
 {
     private Point? _pressed;
     private int? _pointer;
-    private readonly TextBlock _cue;
+    private readonly Border _ring;
+    private readonly global::Avalonia.Controls.Shapes.Ellipse _dot;
     private IDisposable? _holdTimer, _hoverTimer;
     private bool _held, _preview;
     private (bool Offered, bool Selected, bool Target)? _availability;
@@ -31,15 +32,28 @@ public sealed class CardTile : Border
         SceneTextBlock.SetTier(this, mini ? "mini" : "board");
         Name = "card_" + card.InstanceId.Replace('-', '_');
         // The face is drawn by the shared renderer from card-templates.json; the tile adds only input and the availability ring.
-        Face = new CardFace(card, mini ? "mini" : "board", spanish, textScale, cache, art, authorized, mini ? ArtworkPriority.Hand : ArtworkPriority.Board);
+        string tier = mini ? "mini" : "board";
+        Face = new CardFace(card, tier, spanish, textScale, cache, art, authorized, mini ? ArtworkPriority.Hand : ArtworkPriority.Board);
         Artwork = Face.Artwork!;
         Background = Brushes.Transparent; BorderBrush = Brushes.Transparent;
         BorderThickness = new Thickness(0); CornerRadius = new CornerRadius(7); Padding = new Thickness(0);
         var grid = new Grid();
         grid.Children.Add(Face);
-        _cue = SceneText.Prose("", 14); _cue.HorizontalAlignment = HorizontalAlignment.Left; _cue.VerticalAlignment = VerticalAlignment.Top;
-        _cue.Margin = new Thickness(3, 0, 0, 0);
-        grid.Children.Add(_cue);
+        // The ring sits just outside the face and follows its corner radius; the dot marks an offered card's top-left corner.
+        var templates = CardTemplates.Default;
+        var face = templates.Tier(tier);
+        _ring = new Border { IsHitTestVisible = false, IsVisible = false, BorderBrush = new SolidColorBrush(templates.Color("ring")), Name = "availability_ring" };
+        _ring.SizeChanged += (_, e) =>
+        {
+            double radius = face.Radius / face.Size.Width * Math.Max(0, e.NewSize.Width - _ring.BorderThickness.Left * 2) + _ring.BorderThickness.Left;
+            _ring.CornerRadius = new CornerRadius(radius);
+        };
+        grid.Children.Add(_ring);
+        double dot = templates.Ring.Dot;
+        _dot = new global::Avalonia.Controls.Shapes.Ellipse { Width = dot, Height = dot, Fill = new SolidColorBrush(templates.Color("ring")), Stroke = Brushes.White, StrokeThickness = 1.5,
+            HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(-dot / 2, -dot / 2, 0, 0),
+            IsHitTestVisible = false, IsVisible = false, Name = "offer_dot" };
+        grid.Children.Add(_dot);
         Child = grid;
         ToolTip.SetTip(this, card.Face?.Name ?? card.Name);
         void ClosePreview() { _holdTimer?.Dispose(); _hoverTimer?.Dispose(); if (_preview) PreviewRequested?.Invoke(this, false, false); _preview = false; }
@@ -90,9 +104,28 @@ public sealed class CardTile : Border
         var state = (offered, selected, target);
         if (_availability == state) return;
         _availability = state;
-        BorderBrush = offered || selected || target ? ClientTheme.Brush("offer") : Brushes.Transparent;
-        BorderThickness = new Thickness(target || selected ? 3 : offered ? 2 : 0);
-        _cue.Text = target ? "◎" : selected ? "●" : offered ? "•" : "";
+        ApplyRing(_ring, _dot, offered, selected || target);
+    }
+
+    /// <summary>True while the availability ring shows (an offer, the selection or an eligible target).</summary>
+    public bool RingVisible => _ring.IsVisible;
+
+    /// <summary>
+    /// The availability ring: one glow colour; offered cards get the ring and a corner dot, the selected card and eligible targets a
+    /// stronger ring. Widths, glow and colours come from card-templates.json, so one change restyles every tier.
+    /// </summary>
+    internal static void ApplyRing(Border ring, Control? dot, bool offered, bool strong)
+    {
+        var templates = CardTemplates.Default;
+        var style = templates.Ring;
+        bool on = offered || strong;
+        ring.IsVisible = on;
+        if (dot != null) dot.IsVisible = offered;
+        if (!on) return;
+        double width = strong ? style.StrongWidth : style.Width;
+        ring.BorderThickness = new Thickness(width);
+        ring.Margin = new Thickness(-width);
+        ring.BoxShadow = new BoxShadows(new BoxShadow { Blur = strong ? style.StrongGlow : style.Glow, Spread = strong ? 2 : 1, Color = templates.Color("ringGlow") });
     }
 
     public static Control Marker(string label, int count, double scale) => new Border
@@ -110,11 +143,15 @@ public sealed class CardTile : Border
         int tools = card.Face?.Tools.Length ?? card.AttachedTools.Length;
         if (tools > 0)
         {
-            var tabs = new StackPanel { Width = 18, Spacing = 1, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(-18, 4, 0, 0) };
+            // Tool tabs hang outside the card's left edge (about 10 dp at 1x text) on the screen's left for both players.
+            double tabWidth = 14 * scale;
+            var tabs = new StackPanel { Width = tabWidth, Spacing = 1, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(4 - tabWidth, 4, 0, 0),
+                Name = "tool_tabs" };
             for (int i = 0; i < Math.Min(tools, 2); i++)
             {
                 var tab = new Border { Background = Brush.Parse("#E3C85A"), BorderBrush = Brush.Parse("#594F29"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3),
                     Child = tools > 2 ? SceneText.Number("+" + tools, 10 * scale) : SceneText.Prose("T", 10 * scale) };
+                if (tab.Child is TextBlock label) { label.HorizontalAlignment = HorizontalAlignment.Center; label.TextAlignment = TextAlignment.Center; }
                 tab.PointerReleased += (_, e) => { if (authorized()) { inspect(card); e.Handled = true; } };
                 tabs.Children.Add(tab); if (tools > 2) break;
             }
