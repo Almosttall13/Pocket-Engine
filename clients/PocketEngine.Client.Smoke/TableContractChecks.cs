@@ -6,6 +6,7 @@ using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PocketEngine.Client.Avalonia;
+using PocketEngine.App;
 using PocketEngine.Presentation;
 
 namespace PocketEngine.Client.Smoke;
@@ -18,6 +19,20 @@ namespace PocketEngine.Client.Smoke;
 public static class TableContractChecks
 {
     private const string Scenario = "contract-bench5", RulesetId = "contract-bench5-points4";
+
+    /// <summary>Decks are content too: the local folder's two decks join the packaged ones, the short one listed with its reason, with no code change.</summary>
+    private static void CheckDecks(PreparedMatchCatalog catalog)
+    {
+        var decks = catalog.Decks;
+        Require(decks.Length >= 15, $"Expected the packaged decks plus two local ones, got {decks.Length}.");
+        var local = decks.SingleOrDefault(d => d.Id == "contract-deck");
+        Require(local is { DisplayName: "Table contract deck", CardCount: 20 } && local.IsPlayableUnder(RulesetId) && local.IsPlayableUnder("pocket-v4")
+            && local.EnergyTypes.SequenceEqual(["lightning"]), "A local deck did not join the deck list as a playable deck.");
+        var shortDeck = decks.SingleOrDefault(d => d.Id == "contract-short");
+        Require(shortDeck is { CardCount: 19 } && !shortDeck.IsPlayableUnder(RulesetId)
+            && shortDeck.Problems[RulesetId].Select(p => p.Code).SequenceEqual(["INVALID_DECK_SIZE"]), "A short local deck was not listed with its reason.");
+        Require(decks.Single(d => d.Id == "pikachu-ex").IsPlayableUnder("pocket-v4"), "A packaged deck is missing or unplayable.");
+    }
 
     public static void Run()
     {
@@ -36,6 +51,7 @@ public static class TableContractChecks
             var table = scenes.English.Table ?? throw new InvalidOperationException("Projection carries no table shape.");
             Require(table is { RulesetId: RulesetId, BenchCapacity: 5, PointsToWin: 4 }, "Table shape does not follow the ruleset: " + table);
             Require(scenes.Catalog!.Scenarios.Contains("01-card-energy") && scenes.Catalog.RulesetIds.Contains(RulesetId), "Local content did not join the packaged content.");
+            CheckDecks(scenes.Catalog);
             Render(scenes, "table-contract-preview", 5, 4);
 
             var session = new ClientSession(scenes.Catalog);
@@ -55,7 +71,7 @@ public static class TableContractChecks
         {
             Environment.SetEnvironmentVariable(ContentFolder.EnvironmentVariable, previous);
         }
-        Console.WriteLine("Table contract passed: a new ruleset (Bench 5, 4 points) from a local folder draws 5 Bench slots and \"0 / 4\" with no code change; packaged pocket-v4 still draws 3 and \"/ 3\".");
+        Console.WriteLine("Table contract passed: a new ruleset (Bench 5, 4 points) from a local folder draws 5 Bench slots and \"0 / 4\" with no code change; packaged pocket-v4 still draws 3 and \"/ 3\"; the folder's decks join the packaged ones, the short one listed with its reason.");
     }
 
     /// <summary>

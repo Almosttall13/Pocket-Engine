@@ -1,7 +1,8 @@
 namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
-/// Optional local content beside the packaged default: extra rulesets (rulesets/*.json) and prepared matches (matches/*.pocketmatch).
+/// Optional local content beside the packaged default: extra rulesets (rulesets/*.json), prepared matches (matches/*.pocketmatch) and decks
+/// for a new match (decks/*.json; a deck of the same file name as a packaged one replaces it).
 /// A prepared match is played under the ruleset its recording names, so a folder holding a new ruleset and a match recorded under
 /// it shows that ruleset's table without a client change.
 /// </summary>

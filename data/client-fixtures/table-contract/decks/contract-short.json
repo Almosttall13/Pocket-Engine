@@ -1,0 +1,69 @@
+{
+  "deckId": "contract-short",
+  "displayName": "Table contract deck (19 cards)",
+  "energyTypes": [
+    "lightning"
+  ],
+  "cards": [
+    {
+      "set": "C1",
+      "name": "Zeraora",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "name": "Pawmi",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "name": "Pawmo",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "name": "Pawmot",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "name": "Pikachu ex",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "name": "Rare Candy",
+      "count": 2
+    },
+    {
+      "set": "B3B",
+      "name": "Kid's Room",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "name": "Light Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "name": "Sabrina",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "name": "Serena's Choice",
+      "count": 2
+    }
+  ]
+}

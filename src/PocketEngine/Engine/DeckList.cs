@@ -31,11 +31,17 @@ public sealed class DeckList
         PropertyNameCaseInsensitive = true,
     };
 
-    public static DeckList LoadFromFile(string path)
+    public static DeckList LoadFromFile(string path) => FromJson(File.ReadAllText(path), path);
+
+    /// <summary>A deck list from its JSON text; <paramref name="source"/> names it in the error when the text is not a deck.</summary>
+    public static DeckList FromJson(string json, string source)
     {
-        var raw = File.ReadAllText(path);
-        return JsonSerializer.Deserialize<DeckList>(raw, JsonOptions)
-               ?? throw new InvalidDataException($"Could not parse deck file: {path}");
+        try
+        {
+            return JsonSerializer.Deserialize<DeckList>(json, JsonOptions)
+                   ?? throw new InvalidDataException($"Could not parse deck file: {source}");
+        }
+        catch (JsonException error) { throw new InvalidDataException($"Could not parse deck file: {source} ({error.Message})", error); }
     }
 
     /// <summary>

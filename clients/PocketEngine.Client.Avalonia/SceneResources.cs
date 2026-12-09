@@ -46,8 +46,12 @@ public static class SceneResources
         var matches = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var uri in Assets("Data/Fixtures/", ".pocketmatch")) matches[Path.GetFileNameWithoutExtension(uri.AbsolutePath)] = Read(uri);
         foreach (string path in ContentFolder.Files(content, "matches", ".pocketmatch")) matches[Path.GetFileNameWithoutExtension(path)] = File.ReadAllText(path);
+        // Decks for a new match, by file name: a local deck of the same name replaces the packaged one, as matches do.
+        var decks = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var uri in Assets("Data/Decks/", ".json")) decks[Path.GetFileNameWithoutExtension(uri.AbsolutePath)] = Read(uri);
+        foreach (string path in ContentFolder.Files(content, "decks", ".json")) decks[Path.GetFileNameWithoutExtension(path)] = File.ReadAllText(path);
         Record("resources.read", phase.Elapsed.TotalMilliseconds);
-        var catalog = PreparedMatchCatalog.Load(sets, rules, null, matches, Record);
+        var catalog = PreparedMatchCatalog.Load(sets, rules, null, matches, Record, decks);
         var snapshots = await catalog.PreviewAsync(scenario, [CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("es")], Record);
         phase.Restart();
         string manifest = Read(new Uri(ResourceRoot + "Art/artwork.json"));
