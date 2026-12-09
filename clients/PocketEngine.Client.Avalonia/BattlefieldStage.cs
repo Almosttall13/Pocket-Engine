@@ -192,7 +192,8 @@ public sealed class BattlefieldStage : Panel
             Label = new TextBlock { Text = label, FontFamily = ClientFonts.Prose, FontWeight = ClientFonts.ProseWeight, FontSize = 10 * textScale, Foreground = ClientTheme.Brush("muted"),
                 TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(2) };
-            Children.Add(Label);
+            // One long word ("Stadium" at Large text) cannot wrap: it scales down to stay inside the dashed box.
+            Children.Add(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = Label, Margin = new Thickness(2) });
         }
         public void SetTarget(bool target)
         {

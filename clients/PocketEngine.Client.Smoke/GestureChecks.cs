@@ -128,7 +128,7 @@ public static class GestureChecks
         File.WriteAllText("artifacts/gesture-evidence.json", JsonSerializer.Serialize(new
         {
             HandExpansionAndSecondHold = true, HoldPreservesParkedDraft = true, OffTargetPark = true,
-            BackdropCancellationNoMutation = true, ValidDragToBench = true, TouchTapToEmptyBench = true, BackgroundAdmissionGate = true,
+            BackdropCancellationNoMutation = true, ValidDragToBench = true, DropLandsInDroppedSlot = true, TouchTapToEmptyBench = true, BackgroundAdmissionGate = true,
             EnergyOrbDragOffTargetNoMutation = true, EnergyOrbDragToActive = true, EnergyOrbUsedState = true,
             SurvivingSessionResumeNoMutation = true, TeardownZero = true,
             Scope = "Headless mouse/touch events against real App session; physical-host acceptance is separate",

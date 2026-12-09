@@ -238,20 +238,42 @@ public sealed partial class BattlefieldView : UserControl
     /// <summary>A side panel's surface: a rounded card that scrolls when its content is taller than the window.</summary>
     private static Control DockSurface(StackPanel content, int column)
     {
+        var scroll = new ScrollViewer { Content = content, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        // The left panel is the Battle Log: it shows its newest line.
+        if (column == 0) ScrollToEndOnce(scroll);
         var surface = new Border { Background = ClientTheme.Brush("surface"), BorderBrush = ClientTheme.Brush("surfaceLine"), BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(12), Margin = new Thickness(8, 4, 8, 8), IsVisible = false,
-            Child = new ScrollViewer { Content = content, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } };
+            CornerRadius = new CornerRadius(12), Margin = new Thickness(8, 4, 8, 8), IsVisible = false, Child = scroll };
         Grid.SetColumn(surface, column);
         return surface;
     }
+    /// <summary>Scrolls to the end the first time the viewer has content laid out.</summary>
+    private static void ScrollToEndOnce(ScrollViewer scroll)
+    {
+        scroll.LayoutUpdated += Once;
+        void Once(object? sender, EventArgs e)
+        {
+            if (scroll.Extent.Height <= scroll.Viewport.Height || scroll.Viewport.Height <= 0) return;
+            scroll.LayoutUpdated -= Once;
+            scroll.ScrollToEnd();
+        }
+    }
+    /// <summary>The most lines the Battle Log draws; earlier lines are summarised by one note.</summary>
+    public const int MaxLogLines = 400;
     private StackPanel PanelContent(bool history)
     {
-        var panel = new StackPanel { Spacing = 10, Margin = new Thickness(14) };
-        panel.Children.Add(SceneText.Name(history ? SceneText.T(_spanish, "recent-events") : SceneText.T(_spanish, "match-status"), 16 * _textScale));
+        var panel = new StackPanel { Spacing = 10, Margin = new Thickness(14), Name = history ? "battle_log" : "match_status" };
+        panel.Children.Add(SceneText.Name(history ? SceneText.T(_spanish, "battle-log") : SceneText.T(_spanish, "match-status"), 16 * _textScale));
         if (Presentation is not { } model) return panel;
         if (history)
         {
-            foreach (var line in model.Events.History.TakeLast(8)) panel.Children.Add(SceneText.Prose(line, 13 * _textScale));
+            // The whole match, oldest first; the log opens scrolled to the newest line. Very long matches keep their last lines.
+            var lines = model.Events.History;
+            if (lines.Length > MaxLogLines) panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "battle-log-earlier"), 12 * _textScale));
+            foreach (var line in lines.Skip(Math.Max(0, lines.Length - MaxLogLines)))
+            {
+                var row = SceneText.Prose(line, 13 * _textScale); row.TextWrapping = TextWrapping.Wrap; row.Name = "battle_log_line";
+                panel.Children.Add(row);
+            }
             if (model.Events.History.IsEmpty) panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "prepared-position-loaded"), 14 * _textScale));
         }
         else
@@ -353,7 +375,9 @@ public sealed partial class BattlefieldView : UserControl
         var close = new Button { Content = SceneText.Prose(SceneText.T(_spanish, "close"), 15), MinHeight = 44, HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => CloseOverlay(); root.Children.Add(close);
         Control content = mode switch { DrawerMenu => MenuContent(), DrawerSettings => SettingsContent(), _ => PanelContent(mode == DrawerHistory) };
-        var scroll = new ScrollViewer { Content = content }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
+        var scroll = new ScrollViewer { Content = content, Name = "drawer_scroll" }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
+        // The Battle Log opens at its newest line.
+        if (mode == DrawerHistory) ScrollToEndOnce(scroll);
         _overlay.Children.Clear(); _overlay.Background = ClientTheme.Brush("scrim");
         // The menu is a sheet over the board's lower left, by the menu button; the other panels sit in the middle.
         bool sheet = mode == DrawerMenu;

@@ -9,4 +9,8 @@
     <PackageReference Include="Avalonia.Headless" Version="12.2.1" />
     <PackageReference Include="Avalonia.Skia" Version="12.2.1" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Two cards packaged the way the Android host packages the whole set, for the packaged-art check. -->
+    <AvaloniaResource Include="../../data/images/webp/a1-089-greninja.webp;../../data/images/webp/a1-225-sabrina.webp" Link="Assets/Art/webp/%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

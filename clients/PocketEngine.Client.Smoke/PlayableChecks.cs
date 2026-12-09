@@ -111,14 +111,43 @@ public static class PlayableChecks
         Complete(session.StartAsync("02-attack")); Ready();
         var attack = view.Presentation!.Decision!.Actions.First(a => a.Role == ActionRole.Attack);
         Require(attack.DisplayRowId != null, "Attack lost its typed printed-row binding.");
+        // Opponent pacing (Moto G: the attack, the whole opponent turn and a KO ran in under 3 s): the player's own attack is shown first,
+        // then each opponent move stays on screen at least the pacing before the next.
+        var pacing = TimeSpan.FromMilliseconds(300);
+        session.Controller.AiPacing = pacing;
+        var published = new List<long>();
+        void Published() => published.Add(Stopwatch.GetTimestamp());
+        session.Controller.ViewChanged += Published;
+        int turnBefore = view.Presentation.Turn.Number;
         Complete(session.SubmitAsync(DisplayStamp.Of(view.Presentation), attack.Id)); Ready();
+        session.Controller.ViewChanged -= Published;
+        session.Controller.AiPacing = TimeSpan.Zero;
+        Require(view.Presentation!.Turn.Number > turnBefore || view.Presentation.Result != null, "The attack did not hand the turn to the opponent.");
+        var gaps = published.Zip(published.Skip(1), (x, y) => Stopwatch.GetElapsedTime(x, y)).ToArray();
+        // Some publications are bookkeeping (a refreshed decision); at least two paced steps must show, each held for the pacing.
+        int paced = gaps.Count(g => g >= pacing - TimeSpan.FromMilliseconds(15));
+        Require(published.Count >= 3 && paced >= 2, $"Opponent moves were not paced: {published.Count} publications, gaps {string.Join(", ", gaps.Select(g => g.TotalMilliseconds.ToString("0")))} ms.");
+        Console.WriteLine($"Opponent pacing: {published.Count} publications after the attack, {paced} held for at least {pacing.TotalMilliseconds:0} ms.");
         Capture("playable-attack");
+        // The Battle Log lists the whole match, not the last 8 events (Moto G: the attack had already dropped out), and opens at the newest.
+        var history = view.Presentation!.Events.History;
+        Require(history.Length > 8, "The attack scenario should log more than 8 events: " + history.Length + ".");
+        view.Stage!.MenuButton!.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Pump();
+        var logItem = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "menu_battle-log");
+        logItem.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Pump(); Pump();
+        var log = view.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Name == "battle_log");
+        var logged = log.Children.OfType<TextBlock>().Where(t => t.Name == "battle_log_line").Select(t => t.Text).ToArray();
+        Require(logged.SequenceEqual(history), $"The Battle Log shows {logged.Length} of {history.Length} events.");
+        var logScroll = view.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Name == "drawer_scroll");
+        Require(logScroll.Offset.Y + logScroll.Viewport.Height >= logScroll.Extent.Height - 1, "The Battle Log did not open at its newest line.");
+        Capture("playable-battle-log");
+        view.CloseOverlay(); Pump();
         Complete(session.CloseAsync()); window.Close(); Pump();
         Complete(session.Controller.DrainShutdownAsync());
         Require(view.Artwork.Metrics.OwnedBytes == 0 && view.Artwork.Metrics.ReservedBytes == 0, "Live view teardown retained artwork.");
         File.WriteAllText("artifacts/playable-evidence.json", JsonSerializer.Serialize(new
         {
-            RealEngine = true, EnergyAttachment = true, EndTurnAndHeuristicResponse = true, RepresentativeListChoice = true, Attack = true,
+            RealEngine = true, EnergyAttachment = true, EndTurnAndHeuristicResponse = true, RepresentativeListChoice = true, Attack = true, OpponentMovesPaced = true, WholeBattleLog = true,
             DuplicateAndStaleDiscard = true, SelectionCancellationNoMutation = true, SameTokenDraftSurvivesInspection = true, TeardownZero = true,
             ContinuousPreparedTurnWithChoice = continuousChoice,
             WatchdogDeadlineAndGatedRecovery = true,

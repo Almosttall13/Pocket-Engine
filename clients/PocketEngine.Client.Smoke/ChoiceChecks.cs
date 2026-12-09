@@ -88,6 +88,17 @@ public static class ChoiceChecks
         Save("waiting-360x640");
         block.SetResult(); Complete(busy); Ready(); Wait(300);
         Require(!view.WaitingShown && Named<Border>("waiting_pill") == null, "The waiting pill stayed after the wait.");
+
+        // G1 in a real match: the prepared Yes/No scenario stops at Frogadier's offer, drawn as No and Yes; Yes answers it.
+        Complete(session.StartAsync("04-yes-no")); Ready();
+        var question = view.Presentation!.Decision!.Choice ?? throw new InvalidOperationException("The Yes/No scenario has no choice.");
+        Require(question.Kind == ChoiceKindView.Confirm && view.ChoiceShown == ChoiceLayout.Confirm, "The Yes/No scenario is not drawn as a confirmation: " + question.Kind + " / " + view.ChoiceShown + ".");
+        var answerNo = Named<Button>("confirm_no"); var answerYes = Named<Button>("confirm_yes");
+        Require(answerNo != null && answerYes != null, "The Yes/No scenario does not show No and Yes.");
+        Save("yes-no-live-360x640");
+        revision = view.Presentation!.Revision;
+        Tap(answerYes!); Until(() => view.Presentation!.Revision > revision && Admitted());
+        Require(view.Presentation!.Decision?.Choice?.ContextId != question.ContextId, "Yes did not answer the prepared question.");
         Complete(session.CloseAsync()); host.Close(); Pump(); Complete(session.Controller.DrainShutdownAsync());
 
         // G1, G2 and a board pick (C2 without a parked card), drawn read-only from a choice added to the prepared scene.
@@ -130,7 +141,7 @@ public static class ChoiceChecks
         {
             Scope = "Choice treatments on the table (plan step 7): boards C2, G1, G2, G3 and R",
             ListPickTraySlotsAndOk = true, EyeHidesAndRestoresWithDraft = true, RightPanelTextList = true, ParkedCardTargetsAndBanner = true,
-            WaitingPillAfterDelayNoGlow = true, ConfirmNoYes = true, HandPickSlotsAndGlow = true, BoardPickGlowAndBannerClear = true,
+            WaitingPillAfterDelayNoGlow = true, ConfirmNoYes = true, LiveYesNoScenario = true, HandPickSlotsAndGlow = true, BoardPickGlowAndBannerClear = true,
         }, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine("Choice treatments: list pick (G3), eye button, text list, parked target (C2), waiting pill (R), confirm (G1), hand pick (G2) and board pick passed.");
 

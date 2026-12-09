@@ -26,6 +26,8 @@ public sealed class ClientSession
     /// <summary>The prepared matches the content carries.</summary>
     public System.Collections.Immutable.ImmutableArray<string> Scenarios => _catalog.Scenarios;
     public bool Peeking { get; private set; }
+    /// <summary>How long each opponent (AI) move stays on screen before the next; the App's own sessions use <see cref="App.OpponentPacing"/>.</summary>
+    public TimeSpan AiPacing { get => Controller.AiPacing; init => Controller.AiPacing = value; }
     public int WatchdogActivations { get; private set; }
     public event Action? Changed;
     public bool Busy => _sending || _validating || _starting || Controller.Busy;
