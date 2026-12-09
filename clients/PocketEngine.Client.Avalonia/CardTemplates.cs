@@ -31,20 +31,27 @@ public sealed record CardBox(Color Fill, Color Ink, double Radius);
 /// </summary>
 public sealed record CardRing(double Width, double Glow, double StrongWidth, double StrongGlow, double Dot);
 public sealed record CardFrame(Color Light, Color Dark, Color Well);
+/// <summary>
+/// The Active card's action rows (board C1), drawn over the lower part of the enlarged Full card: where they start (a fraction of the
+/// card's height), how far they reach past each side (a fraction of its width), and their sizes in device-independent pixels.
+/// </summary>
+public sealed record CardActionStyle(double Height, double Top, double Overhang, double Gap, double RowHeight, double Radius, double Name, double Text,
+    double Damage, double Cost, double Tag, double UnavailableOpacity);
 
 /// <summary>
 /// Card face templates, read from Assets/Layout/card-templates.json. Every rectangle, font role, text size and floor is data, so a new
 /// frame style or a moved slot is a data change. The renderer (<see cref="CardFace"/>) knows slots only by name.
 /// </summary>
 public sealed record CardTemplates(double ArtAspect, ImmutableDictionary<string, CardTierTemplate> Tiers,
-    ImmutableDictionary<string, CardBox> Boxes, ImmutableDictionary<string, Color> Colors, ImmutableDictionary<string, CardFrame> Frames, CardRing Ring)
+    ImmutableDictionary<string, CardBox> Boxes, ImmutableDictionary<string, Color> Colors, ImmutableDictionary<string, CardFrame> Frames, CardRing Ring,
+    CardActionStyle Actions)
 {
     public static ImmutableArray<string> TierNames { get; } = ["full", "board", "mini", "back"];
     public static ImmutableArray<string> KindNames { get; } = ["pokemon", "trainer", "unknown"];
     /// <summary>Slot names the renderer draws. A template naming any other slot is refused, so a typo cannot hide a slot silently.</summary>
     public static ImmutableHashSet<string> SlotNames { get; } = ImmutableHashSet.Create(StringComparer.Ordinal,
         "name", "hp", "type", "stage", "evolves", "art", "trait", "rows", "more", "weakness", "retreat", "markers", "stack", "bar", "damage", "energy", "emblem");
-    public static ImmutableArray<string> RequiredColors { get; } = ["outline", "damage", "ability", "abilityTag", "abilityTagInk", "rowLine", "marker", "markerLine", "backEmblem", "ring", "ringGlow"];
+    public static ImmutableArray<string> RequiredColors { get; } = ["outline", "damage", "ability", "abilityTag", "abilityTagInk", "rowLine", "marker", "markerLine", "backEmblem", "ring", "ringGlow", "actionRow", "actionRowInk"];
     public static ImmutableArray<string> RequiredFrames { get; } = ["trainer:item", "trainer:supporter", "trainer:tool", "trainer:stadium", "neutral"];
 
     private static readonly Lazy<CardTemplates> Packaged = new(() =>
@@ -146,6 +153,13 @@ public sealed record CardTemplates(double ArtAspect, ImmutableDictionary<string,
         var ring = new CardRing(R("width"), R("glow"), R("strongWidth"), R("strongGlow"), R("dot"));
         if (!(ring.Width > 0 && ring.StrongWidth >= ring.Width && ring.Glow >= 0 && ring.StrongGlow >= 0 && ring.Dot > 0))
             throw new InvalidDataException("card-templates.json: ring needs positive widths, the strong one at least as wide, and a dot.");
-        return new(artAspect, tiers.ToImmutable(), boxes.ToImmutable(), colors.ToImmutable(), frames.ToImmutable(), ring);
+        var actionData = root.GetProperty("actions");
+        double A(string name) => actionData.GetProperty(name).GetDouble();
+        var actions = new CardActionStyle(A("height"), A("top"), A("overhang"), A("gap"), A("rowHeight"), A("radius"), A("name"), A("text"), A("damage"), A("cost"), A("tag"),
+            A("unavailableOpacity"));
+        if (!(actions.Height is > .3 and <= 1 && actions.Top is > 0 and < 1 && actions.Overhang is >= 0 and < .25 && actions.RowHeight >= 44 && actions.UnavailableOpacity is > 0 and < 1
+            && actions.Name > 0 && actions.Text > 0 && actions.Damage > 0 && actions.Cost > 0 && actions.Tag > 0))
+            throw new InvalidDataException("card-templates.json: actions needs a height fraction above 0.3, top inside the card, a small overhang, rows of at least 44 dp, positive sizes and a partial unavailable opacity.");
+        return new(artAspect, tiers.ToImmutable(), boxes.ToImmutable(), colors.ToImmutable(), frames.ToImmutable(), ring, actions);
     }
 }

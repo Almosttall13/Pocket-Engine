@@ -81,7 +81,7 @@ public sealed partial class BattlefieldView
                 if (generation != _generation && open) return;
                 if (!open) { if (_previewCard == card.Card.InstanceId) { _previewLayer?.Children.Clear(); _previewCard = null; } return; }
                 if (touch && hand && !_handExpanded) { _handExpanded = true; Build(); return; }
-                ShowPassivePreview(card.Card);
+                ShowPassivePreview(card);
             };
         }
     }
@@ -95,27 +95,46 @@ public sealed partial class BattlefieldView
         if (point == null) return;
         _parked.Margin = new Thickness(Math.Max(0, point.Value.X), Math.Max(0, point.Value.Y), 0, 0); _parked.IsVisible = true;
     }
-    private void ShowPassivePreview(CardPresentation card)
+    /// <summary>
+    /// The read-only Full card for a hover or hold (board B): over the half of the board that does not hold the card, with no dim,
+    /// never focused and never hit-testable. During targeting it also keeps clear of every eligible target.
+    /// </summary>
+    private void ShowPassivePreview(CardTile tile)
     {
+        var card = tile.Card;
         if (_previewLayer == null || _scenes == null || Stage == null || _suspended || _dragPointer != null
             || _overlay?.IsVisible == true && _session?.Peeking != true) return;
-        var origin = Stage.TranslatePoint(default, this);
-        if (origin == null) return;
+        var origin = Stage.TranslatePoint(default, _previewLayer);
+        var corner = tile.TranslatePoint(default, _previewLayer);
+        if (origin == null || corner == null) return;
+        var held = new Rect(corner.Value, tile.Bounds.Size);
+        var stage = new Rect(origin.Value, Stage.Bounds.Size);
+        double bottom = _previewLayer.Bounds.Height;
+        // The card goes over the other side of the table from the hovered card, up to its edge: a card in the lower half (or in the
+        // hand, below the stage) previews above it, a card in the upper half below it.
+        var area = held.Center.Y >= stage.Center.Y ? new Rect(stage.X, 0, stage.Width, Math.Max(0, held.Top))
+            : new Rect(stage.X, held.Bottom, stage.Width, Math.Max(0, bottom - held.Bottom));
         var occupied = Stage.TargetSnapshot.Where(t => _session?.IsTargeting == true && !_session.Targets(t.CardId, t.EmptyBench).IsEmpty)
-            .Select(t => t.Bounds.Inflate(24).Intersect(new Rect(Stage.Bounds.Size))).OrderBy(r => r.Top).ToArray();
-        double cursor = 4, bestTop = 4, bestHeight = 0;
-        foreach (var rect in occupied.Append(new Rect(0, Stage.Bounds.Height, 0, 0)))
+            .Select(t => t.Bounds.Translate(origin.Value).Inflate(8).Intersect(stage)).Where(r => r.Width > 0 && r.Height > 0).OrderBy(r => r.Top).ToArray();
+        if (occupied.Any(r => r.Intersects(area)))
         {
-            double gap = rect.Top - cursor - 4;
-            if (gap > bestHeight) { bestTop = cursor; bestHeight = gap; }
-            cursor = Math.Max(cursor, rect.Bottom + 4);
+            // That side holds candidates too: use the tallest band of the stage that holds neither a candidate nor the hovered card.
+            double cursor = stage.Top, bestTop = stage.Top, bestHeight = 0;
+            foreach (var rect in occupied.Append(held).OrderBy(r => r.Top).Append(new Rect(0, stage.Bottom, 0, 0)))
+            {
+                double gap = rect.Top - cursor;
+                if (gap > bestHeight) { bestTop = cursor; bestHeight = gap; }
+                cursor = Math.Max(cursor, rect.Bottom);
+            }
+            area = new Rect(stage.X, bestTop, stage.Width, bestHeight);
         }
-        if (bestHeight < 48) return;
+        area = area.Deflate(6);
+        if (area.Height < 96 || area.Width < 64) return;
         long generation = _generation; _previewCard = card.InstanceId;
         var preview = new CardInspection(card, _spanish, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey),
             () => _attached && generation == _generation, () => { }, passive: true)
-        { IsHitTestVisible = false, Height = Math.Min(360, bestHeight), Width = Math.Min(440, Math.Max(1, Bounds.Width - 24)),
-            VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(12, origin.Value.Y + bestTop, 12, 0) };
+        { IsHitTestVisible = false, Width = area.Width, Height = area.Height, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(area.X, area.Y, 0, 0) };
         _previewLayer.Children.Clear(); _previewLayer.Children.Add(preview);
     }
     private void BeginDrag(CardTile tile, PointerEventArgs e)

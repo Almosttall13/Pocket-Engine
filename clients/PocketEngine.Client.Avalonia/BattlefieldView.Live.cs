@@ -151,15 +151,59 @@ public sealed partial class BattlefieldView
         foreach (var action in actions) panel.Children.Add(ActionButton(action, stamp, _generation));
         var cancel = new Button { Name = "cancel_offer", Content = SceneText.Prose(SceneText.T(_spanish, "cancel"), 14 * _textScale), MinHeight = 48 };
         cancel.Click += (_, _) => { if (_session != null) RunFlow(_session.CancelTargetAsync); CloseOverlay(); }; panel.Children.Add(cancel);
-        _overlay.Children.Clear(); _overlay.Children.Add(new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Margin = new Thickness(8), MaxWidth = 440, VerticalAlignment = VerticalAlignment.Center, Child = new ScrollViewer { Content = panel } }); _overlay.IsVisible = true;
+        _overlay.Children.Clear(); _overlay.Background = ClientTheme.Brush("scrim");
+        _overlay.Children.Add(new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Margin = new Thickness(8), MaxWidth = 440, VerticalAlignment = VerticalAlignment.Center, Child = new ScrollViewer { Content = panel } }); _overlay.IsVisible = true;
     }
+    /// <summary>
+    /// Offers for this card that are not one of its printed rows: playing it from the hand, attaching it. Attacks, abilities and
+    /// retreat are the Active card's rows (C1), so they never appear here.
+    /// </summary>
     private IEnumerable<Control> CardActions(CardPresentation card, long generation)
     {
         if (_session?.Started != true || _model?.Decision is not { } decision || _model.IsReadOnly) yield break;
         var stamp = DisplayStamp.Of(_model);
         foreach (var action in decision.Actions.Where(a => (a.HandCardId == card.InstanceId || a.SourceCardId == card.InstanceId)
-            && a.Role is not (ActionRole.Retreat or ActionRole.Evolve or ActionRole.Unknown)))
+            && a.Role is not (ActionRole.Retreat or ActionRole.Evolve or ActionRole.Unknown or ActionRole.Attack or ActionRole.UseAbility)))
             yield return ActionButton(action, stamp, generation);
+    }
+    /// <summary>
+    /// The C1 rows for a tapped card, or null when it opens read-only. Your Active shows every ability, every attack and retreat
+    /// whenever the table admits input outside a pending choice, each row usable only by a current offer bound to it; a Benched
+    /// Pokémon shows its abilities, and only when one of them is offered.
+    /// </summary>
+    private IReadOnlyList<CardActionRow>? ActionRowsFor(CardPresentation card)
+    {
+        if (_session?.Started != true || _model is not { IsReadOnly: false, Decision: { Choice: null, Opening: null } decision } model || card.Face is not { } face
+            || !_session.CanAdmit(DisplayStamp.Of(model))) return null;
+        bool active = model.Player.Active.Pokemon?.InstanceId == card.InstanceId;
+        bool bench = !active && model.Player.Bench.Any(s => s.Pokemon?.InstanceId == card.InstanceId);
+        if (!active && !bench) return null;
+        var offers = decision.Actions.Where(a => a.SourceCardId == card.InstanceId).ToArray();
+        ImmutableArray<ActionPresentation> Bound(CardRowPresentation row) => [.. offers.Where(a => a.DisplayRowId == row.Id)];
+        var rows = new List<CardActionRow>();
+        foreach (var ability in face.Abilities) rows.Add(new("ability", ability, Bound(ability)));
+        if (bench) return rows.Any(r => r.Usable) ? rows : null;
+        foreach (var attack in face.Attacks) rows.Add(new("attack", attack, Bound(attack)));
+        rows.Add(new("retreat", null, [.. offers.Where(a => a.Role == ActionRole.Retreat)]));
+        return rows;
+    }
+    /// <summary>A usable row submits its one offer, or asks which when several offers perform it (a retreat's destination).</summary>
+    private void BindActionRows(CardInspection inspection, long generation)
+    {
+        if (_session == null || _model == null) return;
+        var stamp = DisplayStamp.Of(_model);
+        foreach (var button in inspection.ActionRows)
+        {
+            var row = (CardActionRow)button.Tag!;
+            _admissions.Add(() => button.IsEnabled = row.Usable && _session?.CanAdmit(stamp) == true);
+            button.Click += (_, _) =>
+            {
+                if (generation != _generation || _session == null || !row.Usable || !_session.CanAdmit(stamp)) return;
+                if (row.Offers.Length > 1) { ShowOfferChooser(row.Offers, stamp); return; }
+                _drawerMode = 0; Inspection = null;
+                RunFlow(() => _session.SubmitAsync(stamp, row.Offers[0].Id));
+            };
+        }
     }
     private Button ActionButton(ActionPresentation action, DisplayStamp stamp, long generation)
     {
@@ -197,6 +241,7 @@ public sealed partial class BattlefieldView
         else
         {
             long generation = _generation;
+            _overlay.Background = ClientTheme.Brush("scrim");
             var choice = new ChoicePanel(decision, DisplayStamp.Of(_model), _session, _spanish, _textScale, Inspect, RunFlow, _admissions, () => _attached && _generation == generation);
             _overlay.Children.Clear(); _overlay.Children.Add(choice); _overlay.IsVisible = true;
         }

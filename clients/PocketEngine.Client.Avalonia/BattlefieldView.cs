@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using PocketEngine.Presentation;
 
 namespace PocketEngine.Client.Avalonia;
@@ -330,7 +331,7 @@ public sealed partial class BattlefieldView : UserControl
         close.Click += (_, _) => CloseOverlay(); root.Children.Add(close);
         Control content = mode switch { DrawerMenu => MenuContent(), DrawerSettings => SettingsContent(), _ => PanelContent(mode == DrawerHistory) };
         var scroll = new ScrollViewer { Content = content }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
-        _overlay.Children.Clear();
+        _overlay.Children.Clear(); _overlay.Background = ClientTheme.Brush("scrim");
         // The menu is a sheet over the board's lower left, by the menu button; the other panels sit in the middle.
         bool sheet = mode == DrawerMenu;
         _overlay.Children.Add(new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Margin = new Thickness(10), Padding = new Thickness(6),
@@ -355,9 +356,24 @@ public sealed partial class BattlefieldView : UserControl
         _returnFocus = _topLevel?.FocusManager?.GetFocusedElement() as Control;
         long generation = _generation;
         _drawerMode = 0;
+        // Your Active, or a Benched Pokémon with a usable ability, enlarges in place with its actions as rows (C1); any other card
+        // opens read-only in the middle of the board. Either way the board is only lightly dimmed.
+        var rows = ActionRowsFor(card);
         Inspection = new CardInspection(card, _spanish, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey),
-            () => _attached && _generation == generation, CloseOverlay, CardActions(card, generation));
-        _overlay.Children.Clear(); _overlay.Children.Add(Inspection); _overlay.IsVisible = true;
+            () => _attached && _generation == generation, CloseOverlay, CardActions(card, generation), rows: rows);
+        if (rows != null) BindActionRows(Inspection, generation);
+        string id = card.InstanceId;
+        bool inPlace = rows != null && model.Player.Active.Pokemon?.InstanceId == id;
+        var anchor = new AnchorPanel(Inspection, inPlace ? () => TileCenter(id) : null) { Name = "inspection_anchor" };
+        _overlay.Background = ClientTheme.Brush("scrimLight");
+        _overlay.Children.Clear(); _overlay.Children.Add(anchor); _overlay.IsVisible = true;
+    }
+    /// <summary>The centre of the board card with this instance, in the overlay's coordinates.</summary>
+    private Point? TileCenter(string id)
+    {
+        if (Stage == null || _overlay == null) return null;
+        var tile = Stage.GetVisualDescendants().OfType<CardTile>().FirstOrDefault(t => t.Card.InstanceId == id);
+        return tile?.TranslatePoint(new Point(tile.Bounds.Width / 2, tile.Bounds.Height / 2), _overlay);
     }
     public void CloseOverlay()
     {
