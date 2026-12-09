@@ -39,7 +39,12 @@ public sealed record SetupPlacementAction(
     string ActiveInstanceId,
     IReadOnlyList<string> BenchInstanceIds) : PlayerAction(PlayerId);
 
-public sealed record PlayBasicPokemonAction(string PlayerId, string InstanceId) : PlayerAction(PlayerId);
+/// <summary>
+/// Plays a Basic Pokemon from the hand: into the Active Spot when it is empty, otherwise onto the Bench. `BenchSlot` is the Bench slot it goes into, counted from 0;
+/// it must be empty and inside the ruleset's Bench. Null puts it in the first empty slot (and is the only value when the card goes to the Active Spot). The legal
+/// actions name one slot each, so a player choosing where it goes picks one of them.
+/// </summary>
+public sealed record PlayBasicPokemonAction(string PlayerId, string InstanceId, int? BenchSlot = null) : PlayerAction(PlayerId);
 
 public sealed record EvolvePokemonAction(
     string PlayerId,
@@ -48,10 +53,12 @@ public sealed record EvolvePokemonAction(
 
 public sealed record AttachEnergyAction(string PlayerId, string TargetInstanceId) : PlayerAction(PlayerId);
 
+/// <summary>Plays a Trainer from the hand. `BenchSlot` is only for a Trainer played as a Pokemon (a Fossil): the Bench slot it goes into, as on <see cref="PlayBasicPokemonAction"/>.</summary>
 public sealed record PlayTrainerAction(
     string PlayerId,
     string HandCardInstanceId,
-    ChoiceData? Choice = null) : PlayerAction(PlayerId);
+    ChoiceData? Choice = null,
+    int? BenchSlot = null) : PlayerAction(PlayerId);
 
 public sealed record RetreatAction(
     string PlayerId,

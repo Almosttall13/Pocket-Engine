@@ -158,10 +158,15 @@ public sealed class InteractionModel
         Changed?.Invoke();
     }
 
-    public ImmutableArray<ActionPresentation> DropOffers(DecisionToken token, string? cardId, bool energy, string? targetId, bool emptyBench) =>
+    /// <summary>
+    /// The offers a drop of `cardId` (or of the Energy, `energy`) on one place would make: on a Pokemon (`targetId`) or on an empty Bench slot (`emptyBench`, its
+    /// number from 1). Each empty slot is bound to its own offer, the play that names that slot; an offer that names none (a ruleset or engine without slots) fits any empty slot.
+    /// </summary>
+    public ImmutableArray<ActionPresentation> DropOffers(DecisionToken token, string? cardId, bool energy, string? targetId, int? emptyBench) =>
         Token != token || State == InteractionState.Submitting || _decision == null ? []
         : [.. _decision.Actions.Where(action => energy ? action.Role == ActionRole.AttachEnergy && action.TargetCardId == targetId
-            : action.HandCardId == cardId && (targetId != null ? action.TargetCardId == targetId : emptyBench && action.TargetsEmptyBench))];
+            : action.HandCardId == cardId && (targetId != null ? action.TargetCardId == targetId
+                : emptyBench is int slot && action.TargetsEmptyBench && (action.BenchNumber == null || action.BenchNumber == slot)))];
 
     private void Reset()
     {

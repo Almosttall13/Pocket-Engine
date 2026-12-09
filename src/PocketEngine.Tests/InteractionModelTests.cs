@@ -132,10 +132,10 @@ public static class InteractionModelTests
         Check.Eq(generation, model.Generation); Check.True(model.CanSubmit);
         foreach (bool energy in new[] { false, true })
         {
-            var offered = model.DropOffers(Token, "hand", energy, "target", false);
+            var offered = model.DropOffers(Token, "hand", energy, "target", null);
             Check.Eq(Offer, offered.Single().Id);
         }
-        Check.True(model.DropOffers(Token with { ViewerId = "B" }, "hand", false, "target", false).IsEmpty);
+        Check.True(model.DropOffers(Token with { ViewerId = "B" }, "hand", false, "target", null).IsEmpty);
         model.SuspendValidation();
         Check.True(model.Draft != null && model.SelectedSourceId == "hand" && !model.CanSubmit);
         var fresh = model.Edit(Token, model.Draft)!.Value;

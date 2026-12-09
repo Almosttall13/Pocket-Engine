@@ -17,7 +17,7 @@ public sealed record MctsSearchReport(int Iterations, int Failed, TimeSpan Elaps
 /// <summary>
 /// ONE search over ONE determinized game: UCT over a TRANSPOSITION TABLE. A position is a node, found by its <see cref="StateFingerprint"/>, and an action is an edge out of it; so the many orders in which a
 /// turn's independent moves can be played (attach, then play a Basic, then evolve - or any other order of the same three) arrive at one node and share what has been learned, instead of each order
-/// being a branch of its own that is searched from nothing. The table is exact: it merges only positions the save format cannot tell apart (apart from the order of the Bench, the discard pile and the hand).
+/// being a branch of its own that is searched from nothing. The table is exact: it merges only positions the save format cannot tell apart (apart from the order of the Bench, the discard pile and the hand, and which Bench slot a Pokemon is in while no reaction waits on one).
 ///
 /// Chance is dealt with by never replaying it: every iteration plays from the root on a fresh copy of the game with its OWN dice, so a coin flip lands differently each time and the outcomes - different
 /// positions, different nodes - each build up their own statistics. An action is matched by what it says (its wire form), never by reference.
@@ -105,11 +105,39 @@ internal sealed class MctsSearch
 
     private static string Actor(GameState s) => s.PendingChoice?.PlayerId ?? s.ActivePlayerId!;
 
-    /// <summary>What `who` may do now: the answers to a pending choice, or the actions of their turn.</summary>
+    /// <summary>
+    /// What `who` may do now: the answers to a pending choice, or the actions of their turn. A Pokemon going onto the Bench is searched in one slot only, the first
+    /// free one: the engine names every empty slot so a player can pick, but which slot it is changes nothing a search can weigh, and searching each would split
+    /// the same move into as many branches as there are empty slots.
+    /// </summary>
     private static IReadOnlyList<PlayerAction> Legal(RulesEngine game, string who)
     {
         var all = game.GenerateLegalActions(who);
-        return game.State.PendingChoice == null ? all : all.OfType<SubmitChoiceAction>().Cast<PlayerAction>().ToList();
+        if (game.State.PendingChoice != null) return all.OfType<SubmitChoiceAction>().Cast<PlayerAction>().ToList();
+        return FirstBenchSlotOnly(all);
+    }
+
+    /// <summary>`legal` with each Bench placement (a Basic played, a Trainer played as a Pokemon) kept in the first slot offered for it only.</summary>
+    internal static IReadOnlyList<PlayerAction> FirstBenchSlotOnly(IReadOnlyList<PlayerAction> legal)
+    {
+        HashSet<string>? placed = null;
+        List<PlayerAction>? kept = null;
+        for (int i = 0; i < legal.Count; i++)
+        {
+            string? card = legal[i] switch
+            {
+                PlayBasicPokemonAction { BenchSlot: not null } play => play.InstanceId,
+                PlayTrainerAction { BenchSlot: not null } play => play.HandCardInstanceId,
+                _ => null,
+            };
+            if (card != null && !(placed ??= new()).Add(card))
+            {
+                kept ??= legal.Take(i).ToList();
+                continue;
+            }
+            kept?.Add(legal[i]);
+        }
+        return kept ?? legal;
     }
 
     private void Iterate(SearchControl control)

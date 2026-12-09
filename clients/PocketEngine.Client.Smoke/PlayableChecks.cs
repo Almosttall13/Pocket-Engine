@@ -37,7 +37,7 @@ public static class PlayableChecks
         Complete(session.SelectEnergyAsync(DisplayStamp.Of(first))); Ready();
         // Eligible recipients show the stronger glow ring; nothing else on the board does.
         var ringed = view.GetVisualDescendants().OfType<CardTile>().Where(t => t.RingVisible && t.Face.TierName == "board").Select(t => t.Card.InstanceId).ToHashSet();
-        Require(ringed.Count > 0 && ringed.All(id => !session.Targets(id, false).IsEmpty), "Energy targets do not show the glow ring, or a non-target does.");
+        Require(ringed.Count > 0 && ringed.All(id => !session.Targets(id, null).IsEmpty), "Energy targets do not show the glow ring, or a non-target does.");
         Capture("playable-energy-targets");
         Complete(session.CancelTargetAsync()); Ready();
         Require(!view.GetVisualDescendants().OfType<CardTile>().Any(t => t.RingVisible && t.Face.TierName == "board"), "The glow ring stayed after the Energy draft was cancelled.");

@@ -66,7 +66,8 @@ public sealed class PlayerState
     /// </summary>
     public List<string> EnergyDiscard { get; set; } = new();
     public CardInstance? Active { get; set; }
-    public List<CardInstance> Bench { get; set; } = new();
+    /// <summary>The Bench, by slot: see <see cref="BenchSlots"/>. Its slots are positions the rules keep (a gap stays a gap), so unlike the piles below its order is part of the game.</summary>
+    public BenchSlots Bench { get; set; } = new();
     public int Points { get; set; }
 
     /// <summary>
@@ -163,14 +164,17 @@ public sealed class PlayerState
     }
 
     /// <summary>
-    /// A copy that shares everything with this player except the four piles whose order carries no rule (Bench, Discard, Hand, EnergyDiscard), which are new lists in a fixed order. For READING
+    /// A copy that shares everything with this player except the piles whose order carries no rule (Discard, Hand, EnergyDiscard), which are new lists in a fixed order, and the
+    /// Bench. Which slot a Benched Pokemon is in only matters to a reaction left on a Bench spot, so without one the Bench is rewritten into slots 0, 1, 2 ... in a fixed order
+    /// too; with one it is kept as it is. For READING
     /// only (the state fingerprint serialises it); changing anything it shares would change the live game. Every other field, present or added later, comes along by itself.
     /// </summary>
     internal PlayerState WithCanonicalPileOrder()
     {
         var c = (PlayerState)MemberwiseClone();
         List<CardInstance> Sorted(List<CardInstance> l) { var copy = new List<CardInstance>(l); copy.Sort((a, b) => string.CompareOrdinal(a.InstanceId, b.InstanceId)); return copy; }
-        c.Bench = Sorted(Bench); c.Discard = Sorted(Discard); c.Hand = Sorted(Hand);
+        if (!SpotReactions.Any(r => r.Position == "bench")) c.Bench = BenchSlots.Of(Sorted(new List<CardInstance>(Bench)));
+        c.Discard = Sorted(Discard); c.Hand = Sorted(Hand);
         c.EnergyDiscard = new(EnergyDiscard); c.EnergyDiscard.Sort(StringComparer.Ordinal);
         return c;
     }
@@ -182,7 +186,7 @@ public sealed class PlayerState
         List<CardInstance> Cards(List<CardInstance> l) => l.Select(x => x.Clone()).ToList();
         c.EnergyTypes = new(EnergyTypes); c.CardRegister = new(CardRegister); c.RentalRegister = RentalRegister == null ? null : new(RentalRegister);
         c.TakenCards = TakenCards == null ? null : new(TakenCards); c.GivenAwayCardIds = GivenAwayCardIds == null ? null : new(GivenAwayCardIds);
-        c.Deck = Cards(Deck); c.Hand = Cards(Hand); c.Discard = Cards(Discard); c.Bench = Cards(Bench); c.Active = Active?.Clone();
+        c.Deck = Cards(Deck); c.Hand = Cards(Hand); c.Discard = Cards(Discard); c.Bench = Bench.CopyWith(x => x.Clone()); c.Active = Active?.Clone();
         c.EnergyDiscard = new(EnergyDiscard); c.QueuedEnergy = new(QueuedEnergy); c.Denials = new(Denials); c.SpotReactions = new(SpotReactions); c.KnockedOutByAttackTypes = new(KnockedOutByAttackTypes);
         c.AttackUseTurns = AttackUseTurns.ToDictionary(kv => kv.Key, kv => new List<int>(kv.Value));
         c.TeamOutgoingDamageModifiers = new(TeamOutgoingDamageModifiers); c.TeamAttackCostModifiers = new(TeamAttackCostModifiers); c.TeamIncomingDamageModifiers = new(TeamIncomingDamageModifiers); c.TeamExtraPicks = new(TeamExtraPicks);

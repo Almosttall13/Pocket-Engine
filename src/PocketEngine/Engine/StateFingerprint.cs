@@ -8,8 +8,8 @@ namespace PocketEngine.Engine;
 /// <summary>
 /// A 64-bit fingerprint of a game's STATE - what the rules can still do from here - for recognising that two different routes arrived at the same position (a search's transposition table).
 /// It is a hash of the state as the save format writes it, so a field added to the state is covered the moment it is saved, and a state difference the save would keep is one the fingerprint keeps.
-/// What it ignores on purpose: the random stream (it says what WILL happen, not where we are), and the ORDER of the cards in the places where order carries no rule - the Bench, the discard pile
-/// and the hand - so "play Pokemon A, then B" and "B, then A" arrive at the same position. (The deck's order does matter, and is kept.)
+/// What it ignores on purpose: the random stream (it says what WILL happen, not where we are), and the ORDER of the cards in the places where order carries no rule - the Bench (which slot each
+/// Pokemon is in, unless a reaction is waiting on a Bench spot), the discard pile and the hand - so "play Pokemon A, then B" and "B, then A" arrive at the same position. (The deck's order does matter, and is kept.)
 /// Two states with the same fingerprint are treated as one position: a collision would merge two that differ, which at 64 bits is a rounding error for a search of a few thousand states.
 /// </summary>
 internal static class StateFingerprint

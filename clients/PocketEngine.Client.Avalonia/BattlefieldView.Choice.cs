@@ -423,11 +423,11 @@ public sealed partial class BattlefieldView
         foreach (var tile in this.GetVisualDescendants().OfType<CardTile>())
         {
             if (tile.Name == "parked_card" || !tile.IsEffectivelyVisible || _choiceLayer.IsVisualAncestorOf(tile)) continue;
-            bool eligible = targeting ? !_session!.Targets(tile.Card.InstanceId, false).IsEmpty : _choiceTargets.Contains(tile.Card.InstanceId);
+            bool eligible = targeting ? !_session!.Targets(tile.Card.InstanceId, null).IsEmpty : _choiceTargets.Contains(tile.Card.InstanceId);
             if (eligible && tile.TranslatePoint(default, _choiceLayer) is { } at) yield return new Rect(at, tile.Bounds.Size).Inflate(7);
         }
         if (!targeting || Stage.TranslatePoint(default, _choiceLayer) is not { } origin) yield break;
-        foreach (var target in Stage.TargetSnapshot.Where(t => t.EmptyBench && !_session!.Targets(t.CardId, true).IsEmpty))
+        foreach (var target in Stage.TargetSnapshot.Where(t => t.EmptyBench && !_session!.Targets(t.CardId, t.EmptyBenchNumber).IsEmpty))
             yield return target.Bounds.Translate(origin).Inflate(7);
     }
 
@@ -450,7 +450,7 @@ public sealed partial class BattlefieldView
             }
             if (_session == null) { tile.SetAvailability(false, false, false); continue; }
             bool offered = admitted && _model?.Decision?.Actions.Any(a => a.HandCardId == id || a.SourceCardId == id) == true;
-            bool target = admitted && _session.IsTargeting && !_session.Targets(id, false).IsEmpty;
+            bool target = admitted && _session.IsTargeting && !_session.Targets(id, null).IsEmpty;
             tile.SetAvailability(offered, _session.TargetingCard == id, target);
         }
     }

@@ -18,7 +18,7 @@ The approved next identity design will check the gameplay definitions relevant t
 
 | Format | What it contains | Compatibility checks |
 | --- | --- | --- |
-| Engine save (`SaveGame`, version 4) | Game state, pending decisions and continuations, and the current random-number state. | The engine checks the save schema version, ruleset ID and rules hash, card database ID and content hash, and RNG algorithm and version. It checks the loaded state before replacing the current game. |
+| Engine save (`SaveGame`, version 5) | Game state, pending decisions and continuations, and the current random-number state. | The engine checks the save schema version, ruleset ID and rules hash, card database ID and content hash, and RNG algorithm and version. It checks the loaded state before replacing the current game. |
 | Recorded game (`RecordedGame`, version 1) | An opening setup or an embedded engine save, followed by accepted actions and the expected outcome, turn number, and final-state hash. | The engine checks the recording version, the save schema version used to compute the final-state hash, and the same rules, cards, and RNG identities. Replay reapplies each action and verifies the outcome and final state. |
 | Local match file (`LocalMatchFile`, version 1) | A JSON envelope with two ordered seat controllers, optional MCTS search settings, and the recording as a JSON string. | The local host checks the envelope and settings and requires a standard two-player recording from the opening. The recording then has to pass engine compatibility and replay checks. |
 

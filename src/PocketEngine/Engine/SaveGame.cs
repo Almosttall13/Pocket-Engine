@@ -16,9 +16,9 @@ public sealed record SaveGame(int Version, SaveCompatibility Compatibility, Game
 {
     /// <summary>
     /// The schema version: bumped whenever the saved shape changes incompatibly. 1 = state + RNG only; 2 = adds <see cref="Compatibility"/> (ruleset, card
-    /// database and RNG identity). Only the current version is read; an older save is refused by name rather than guessed at (see docs/save-format.md).
+    /// database and RNG identity); 3 and 4 change how the cards under a Pokemon are kept; 5 = the Bench by slot, null for a gap (<see cref="BenchSlots"/>). Only the current version is read; an older save is refused by name rather than guessed at (see docs/save-format.md).
     /// </summary>
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
 }
 
 internal static class SaveGameJson
@@ -58,6 +58,8 @@ internal static class SaveGameJson
                     ? $"save format: version 2 identifies cards by definition only, without the per-card (instance-level) card register this engine checks them against (this engine reads version {SaveGame.CurrentVersion})"
                 : header.Version == 3
                     ? $"save format: version 3 kept the cards under a Pokemon and its attached Tools as parallel lists of keys and ids; this engine reads one list of cards for each (version {SaveGame.CurrentVersion})"
+                : header.Version == 4
+                    ? $"save format: version 4 kept the Bench as a list without gaps; this engine keeps the slot each Benched Pokemon is in (version {SaveGame.CurrentVersion})"
                 : header.Version < SaveGame.CurrentVersion
                     ? $"save format: version {header.Version} is older than this engine reads (version {SaveGame.CurrentVersion})"
                     : $"save format: version {header.Version} was written by a newer engine (this engine reads version {SaveGame.CurrentVersion})",

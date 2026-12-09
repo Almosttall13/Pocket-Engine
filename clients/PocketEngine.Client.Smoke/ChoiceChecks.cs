@@ -68,7 +68,7 @@ public static class ChoiceChecks
         Require(session.IsTargeting && view.ChoiceShown == ChoiceLayout.Board && Named<Border>("choice_banner") != null, "Targeting drew no banner.");
         Require(Named<CardTile>("parked_card") is { IsVisible: true } parked && parked.Bounds.Width >= 48, "The played card is not parked at the left edge.");
         var bannerBox = Box(Named<Border>("choice_banner")!);
-        var targets = view.Stage!.TargetSnapshot.Where(t => !session.Targets(t.CardId, t.EmptyBench).IsEmpty)
+        var targets = view.Stage!.TargetSnapshot.Where(t => !session.Targets(t.CardId, t.EmptyBenchNumber).IsEmpty)
             .Select(t => new Rect(view.Stage.TranslatePoint(t.Bounds.Position, view)!.Value, t.Bounds.Size)).ToArray();
         Require(targets.Length > 0 && targets.All(t => !t.Intersects(bannerBox)), "The banner covers a target.");
         Require(Named<global::Avalonia.Controls.Shapes.Path>("choice_dim")?.Data != null, "The board is not dimmed round the targets.");

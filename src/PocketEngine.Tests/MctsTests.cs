@@ -264,7 +264,7 @@ public static class MctsTests
                 var state = engine.State;
                 var live = state.Players.Values.Select(p => string.Join(",", p.Hand.Concat(p.Discard).Concat(p.Bench).Select(c => c.InstanceId))).ToList();
                 var deep = state.Clone();
-                foreach (var p in deep.Players.Values) { p.Bench.Sort((a, b) => string.CompareOrdinal(a.InstanceId, b.InstanceId)); p.Discard.Sort((a, b) => string.CompareOrdinal(a.InstanceId, b.InstanceId)); p.Hand.Sort((a, b) => string.CompareOrdinal(a.InstanceId, b.InstanceId)); p.EnergyDiscard.Sort(StringComparer.Ordinal); }
+                foreach (var p in deep.Players.Values) { p.Bench = BenchSlots.Of(p.Bench.OrderBy(c => c.InstanceId, StringComparer.Ordinal)); p.Discard.Sort((a, b) => string.CompareOrdinal(a.InstanceId, b.InstanceId)); p.Hand.Sort((a, b) => string.CompareOrdinal(a.InstanceId, b.InstanceId)); p.EnergyDiscard.Sort(StringComparer.Ordinal); }
                 var oldBytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(deep, SaveGameJson.Options);
                 var newBytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(state.WithCanonicalPileOrder(), SaveGameJson.Options);
                 Check.True(oldBytes.AsSpan().SequenceEqual(newBytes), "the shallow canonical copy serialises to the same bytes as the sorted deep copy");
@@ -283,7 +283,8 @@ public static class MctsTests
                 {
                     GameState Mutated(Action<PlayerState> change) { var c = state.Clone(); change(c.Player(p.PlayerId)); return c; }
                     // order only: the same position
-                    if (p.Bench.Count >= 2) { Check.Eq(fp, StateFingerprint.Of(Mutated(x => x.Bench.Reverse())), "bench order"); orderChecks++; }
+                    // the Bench reversed and moved to the far slots, leaving a gap at the front: no reaction waits on a Bench spot here, so no slot matters
+                    if (p.Bench.Count >= 2) { Check.Eq(fp, StateFingerprint.Of(Mutated(x => { var cards = x.Bench.ToList(); x.Bench.Clear(); for (int i = 0; i < cards.Count; i++) x.Bench.Place(cards[i], cards.Count - i); })), "bench order and slots"); orderChecks++; }
                     if (p.Discard.Count >= 2) { Check.Eq(fp, StateFingerprint.Of(Mutated(x => x.Discard.Reverse())), "discard order"); orderChecks++; }
                     if (p.Hand.Count >= 2) { Check.Eq(fp, StateFingerprint.Of(Mutated(x => x.Hand.Reverse())), "hand order"); orderChecks++; }
                     // everything else: a different position

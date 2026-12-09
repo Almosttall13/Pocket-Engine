@@ -40,16 +40,17 @@ public sealed partial class MctsAgent : ITwoPhaseAgent
         control.Check();
         if (request.View.ViewerId != PlayerId) throw new ArgumentException("The request must be scoped to this agent's viewer.", nameof(request));
         if (!Enum.IsDefined(request.Kind)) throw new ArgumentException("Unknown decision kind.", nameof(request));
-        var legal = new PlayerAction[request.Legal.Count];
-        for (int i = 0; i < legal.Length; i++)
+        var copies = new PlayerAction[request.Legal.Count];
+        for (int i = 0; i < copies.Length; i++)
         {
             control.Check();
-            legal[i] = ActionJson.Deserialize(ActionJson.Serialize(request.Legal[i]));
+            copies[i] = ActionJson.Deserialize(ActionJson.Serialize(request.Legal[i]));
         }
+        var legal = request.Kind == DecisionKind.Action ? MctsSearch.FirstBenchSlotOnly(copies) : copies; // one Bench slot per placement, as the search itself sees them
         var where = new DecisionContext(request.Kind == DecisionKind.PendingChoice ? "choice" : "action",
             request.View.PendingChoice?.Kind.ToString(), request.View.TurnNumber);
-        if (request.Kind == DecisionKind.PendingChoice && legal.Length == 0) throw new InvalidOperationException("There is no legal answer to the pending choice");
-        if (request.Kind != DecisionKind.Setup && legal.Length > 1)
+        if (request.Kind == DecisionKind.PendingChoice && legal.Count == 0) throw new InvalidOperationException("There is no legal answer to the pending choice");
+        if (request.Kind != DecisionKind.Setup && legal.Count > 1)
         {
             var prepared = PrepareSearch(legal, where, control, request.Kind);
             prepared.Control = control;

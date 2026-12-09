@@ -142,6 +142,7 @@ public static class GameInvariants
             if (p.Points != conceded) Bad($"{who} has {p.Points} points but their opponent's Pokemon have conceded {conceded}: a point was given or taken away other than by a knockout");
             if (rules.HandLimit is { } handLimit && p.Hand.Count > handLimit) Bad($"{who}'s hand holds {p.Hand.Count} cards (limit {handLimit})");
             if (p.Bench.Count > rules.Board.BenchSize) Bad($"{who}'s Bench holds {p.Bench.Count} Pokemon (limit {rules.Board.BenchSize})");
+            else if (p.Bench.Width > rules.Board.BenchSize) Bad($"{who} has a Pokemon in Bench slot {p.Bench.Width - 1}, past the Bench's last slot ({rules.Board.BenchSize - 1})");
 
             bool activeMayBeEmpty = s.Status == GameStatus.Finished || s.PendingChoice != null || !s.Continuations.IsEmpty || (s.Status == GameStatus.Setup && !p.SetupReady);
             if (p.Active == null && !activeMayBeEmpty) Bad($"{who} has no Active Pokemon");

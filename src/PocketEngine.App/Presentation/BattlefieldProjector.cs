@@ -168,7 +168,7 @@ public sealed partial class BattlefieldProjector
     {
         var active = new PokemonSlotPresentation(null, openingHidden || player.Active == null ? null : Card(player.Active));
         ImmutableArray<PokemonSlotPresentation> bench = openingHidden ? [] : Enumerable.Range(1, benchSize)
-            .Select(slot => new PokemonSlotPresentation(slot, slot <= player.Bench.Count ? Card(player.Bench[slot - 1]) : null))
+            .Select(slot => new PokemonSlotPresentation(slot, player.InBenchSlot(slot - 1) is { } benched ? Card(benched) : null))
             .ToImmutableArray();
         return new PlayerBoardPresentation(player.PlayerId, player.Points, player.HandCount, player.DeckCount, player.SetupReady,
             openingHidden, active, bench,
@@ -247,6 +247,12 @@ public sealed partial class BattlefieldProjector
             {
                 AttackAction attackRow => "attack:" + attackRow.AttackId,
                 UseAbilityAction abilityRow => "ability:" + abilityRow.AbilityId,
+                _ => null,
+            },
+            BenchNumber = action switch
+            {
+                PlayBasicPokemonAction { BenchSlot: int slot } => slot + 1,
+                PlayTrainerAction { BenchSlot: int slot } => slot + 1,
                 _ => null,
             },
         };

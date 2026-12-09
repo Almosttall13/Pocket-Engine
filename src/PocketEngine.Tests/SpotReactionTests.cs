@@ -93,6 +93,18 @@ public static class SpotReactionTests
             Check.True(fired.Data is SpotReactionTriggered { InstanceId: null }, "the event says the spot was empty");
         });
 
+        Test("spot reaction: a Bench spot is a SLOT - when the Pokemon beside it leaves, the Pokemon in the marked slot is still the one hit", () =>
+        {
+            var t = Board(Meowscarada, "grass");
+            Mark(t, "flower-trick", t.FoeBench2);
+            Check.Eq("bench 2", t.W.P2.SpotReactions[0].SpotName);
+            t.W.P2.Bench.Remove(t.FoeBench1); t.W.P2.Hand.Add(t.FoeBench1); // slot 1 empties; the Bench does not close up
+            t.W.Engine.RebaselineInvariants();
+            EndTurn(t, "p2");
+            Check.Eq(70, t.FoeBench2.Damage, "the Pokemon still in Bench slot 2 is hit");
+            Check.Eq(0, t.FoeBench1.Damage + t.FoeActive.Damage);
+        });
+
         Test("spot reaction: it outlives the Pokemon that left it (Meowscarada ex Knocked Out during the opponent's turn)", () =>
         {
             var t = Board(Meowscarada, "grass");

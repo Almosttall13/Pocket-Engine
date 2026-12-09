@@ -666,7 +666,7 @@ internal sealed class MatchForm : Form
     {
         if (_controller.Busy || _controller.Closing || _controller.InputBlocked || !row.IsSlot
             || !(_controller.Presentation?.Decision?.Token == drag.Request.Token)) return [];
-        return _controller.Interaction.DropOffers(drag.Request.Token, drag.CardId, drag.IsEnergy, row.Card?.InstanceId, row.IsNextBench).ToArray();
+        return _controller.Interaction.DropOffers(drag.Request.Token, drag.CardId, drag.IsEnergy, row.Card?.InstanceId, row.IsNextBench ? row.BenchNumber : null).ToArray();
     }
 
     private void ShowOpeningDraft()

@@ -12,7 +12,7 @@ State honestly what a `.pocketmatch` file is and promises, protect the client fr
 
 | Layer | Owner | Shape |
 |---|---|---|
-| `SaveGame` | Engine | Version 4. Whole `GameState` (including pending choice and continuations) plus RNG state and a compatibility section. Strict: any other version is refused by name. Has no event history. |
+| `SaveGame` | Engine | Version 5. Whole `GameState` (including pending choice and continuations) plus RNG state and a compatibility section. Strict: any other version is refused by name. Has no event history. |
 | `RecordedGame` | Engine | Version 1. Opening setup, accepted actions, expected outcome and final-state hash. Replay re-applies actions and verifies. |
 | `LocalMatchFile` | Application | Version 1. Two seat controllers, optional MCTS settings, and the **recording as an embedded JSON string**. |
 

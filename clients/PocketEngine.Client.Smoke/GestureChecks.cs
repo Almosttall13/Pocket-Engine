@@ -61,24 +61,29 @@ public static class GestureChecks
         view.HandScroll!.Offset = new Vector(view.HandScroll.Extent.Width, 0); Pump(); source = SourcePoint(basic.HandCardId!);
         host.MouseDown(source, MouseButton.Left); host.MouseMove(new Point(source.X, source.Y - 16));
         Until(() => view.Dragging && session.IsTargeting && Admitted());
-        var slot = view.Stage!.LayoutSnapshot.First(p => p.Id.Contains(view.Presentation!.Player.PlayerId + ":bench:", StringComparison.Ordinal));
+        // Every empty Bench slot is its own target: a drop on the LAST slot puts the card in that slot, not the first free one.
+        int last = view.Presentation!.Player.Bench.Length - 1;
+        Require(last >= 1 && view.Presentation.Player.Bench.All(b => b.Pokemon == null), "The energy scenario needs an empty Bench of 2 or more slots.");
+        var slot = view.Stage!.LayoutSnapshot.Single(p => p.Id == view.Presentation!.Player.PlayerId + ":bench:" + last);
         var target = view.Stage.TranslatePoint(slot.Bounds.Center, host)!.Value;
         long revision = view.Presentation!.Revision;
         host.MouseMove(target); host.MouseUp(target, MouseButton.Left);
         Until(() => view.Presentation!.Revision > revision && Admitted());
-        Require(view.Presentation!.Player.Bench.Any(b => b.Pokemon?.InstanceId == basic.HandCardId), "Valid Basic drop did not submit the offered action.");
+        Require(view.Presentation!.Player.Bench[last].Pokemon?.InstanceId == basic.HandCardId
+            && view.Presentation.Player.Bench.Take(last).All(b => b.Pokemon == null), "A Basic dropped on the last Bench slot did not land in that slot.");
 
         Complete(session.StartAsync("01-card-energy")); Ready();
         source = SourcePoint(basic.HandCardId!);
         using (var tap = host.TouchBegin(source)) host.TouchEnd(tap, source);
         Until(() => session.IsTargeting && Admitted());
-        slot = view.Stage!.LayoutSnapshot.First(p => p.Id.Contains(view.Presentation!.Player.PlayerId + ":bench:", StringComparison.Ordinal));
-        // Tap away from the label: the whole empty-slot rectangle must receive touch input.
+        // The middle slot this time, tapped away from the label: the whole empty-slot rectangle must receive touch input, and the card goes into that slot.
+        slot = view.Stage!.LayoutSnapshot.Single(p => p.Id == view.Presentation!.Player.PlayerId + ":bench:1");
         target = view.Stage.TranslatePoint(new Point(slot.Bounds.X + 5, slot.Bounds.Y + 5), host)!.Value;
         revision = view.Presentation!.Revision;
         using (var tap = host.TouchBegin(target)) host.TouchEnd(tap, target);
         Until(() => view.Presentation!.Revision > revision && Admitted());
-        Require(view.Presentation!.Player.Bench.Any(b => b.Pokemon?.InstanceId == basic.HandCardId), "Touch tap on the empty Bench background did not submit the offered action.");
+        Require(view.Presentation!.Player.Bench[1].Pokemon?.InstanceId == basic.HandCardId && view.Presentation.Player.Bench[0].Pokemon == null,
+            "Touch tap on the second empty Bench slot did not put the card in that slot.");
 
         // The Energy orb is a drag source as well as a tap source: dragged off every recipient, this turn's Energy goes back to the orb
         // without changing the match; dragged onto the Active it attaches, and the orb's large disc turns into the grey used circle.

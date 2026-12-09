@@ -1,4 +1,4 @@
-# Save format (schema v4)
+# Save format (schema v5)
 
 `RulesEngine.Save()` writes `{ Version, Compatibility, State, RngState }`. `Save()` is a **pure read**: it serializes exactly what is there and changes nothing (not the game, the card register, the invariant monitor or the RNG).
 
@@ -6,7 +6,7 @@ The writer uses generated JSON metadata with the existing converters and byte-fo
 
 | Field | Meaning |
 |---|---|
-| `Version` | Save schema version (currently 4). Any other version is refused by name: v1 predates compatibility metadata; v2 identified cards by definition only (no instance-level register); v3 kept the cards under a Pokemon and its attached Tools as parallel lists of keys and ids. |
+| `Version` | Save schema version (currently 5). Any other version is refused by name: v1 predates compatibility metadata; v2 identified cards by definition only (no instance-level register); v3 kept the cards under a Pokemon and its attached Tools as parallel lists of keys and ids; v4 kept the Bench as a list without gaps. |
 | `Compatibility.Ruleset` | ruleset id + content hash |
 | `Compatibility.CardDatabase` | card database id (sets and versions) + content hash of every definition |
 | `Compatibility.Rng` | RNG algorithm name + version |
@@ -39,3 +39,7 @@ One additive member, which changes neither `Version` nor the ruleset hash: `Play
 ## Additions for spot Reactions
 
 One additive member, which changes neither `Version` nor the ruleset hash: `PlayerState.SpotReactions`, the timed Reactions left on one of the player's spots (`anchor: "spot"`: Meowscarada ex, Armaldo). Each holds the Reaction effect itself, its lifetime (`Lifetime`, a timed tag), the spot (`Position` "active" or "bench", and `BenchIndex`), the player who left it (`SourcePlayerId`) and the Pokemon whose attack did (`SourceInstanceId`, which may since have left play). It is written only while the list is not empty, so every older save loads unchanged and a game without a spot Reaction saves byte-for-byte as before. A loaded save's tags are re-checked by `SavedTagValidator` (a known position, a known player, and the same effect checks a card gets). A tag is dropped once its turn has passed, the next time a turn-boundary event is announced. The events `SpotMarked` and `SpotReactionTriggered` are new in the event log only.
+
+## The Bench by slot (version 5)
+
+`PlayerState.Bench` is a `BenchSlots`: numbered slots, counted from 0, that keep their place. A Pokemon goes into the slot it was played into (`PlayBasicPokemonAction.BenchSlot`, `PlayTrainerAction.BenchSlot` for a Fossil) or, when no slot is named (an effect that puts a Pokemon onto the Bench, the opening placement), the first empty one. A Pokemon that leaves the Bench leaves a gap; a retreat or switch trades places, so the Pokemon leaving the Active Spot takes the slot of the one coming in. The save writes the Bench as one array in slot order with `null` for each gap before the last Pokemon (`[a, null, b]`), so a Bench without gaps looks exactly as it did in version 4; the shape still changed (an older engine cannot read a gap), which is why the version moved to 5. `SpotReactionTag.BenchIndex` is the slot. The invariants refuse a Pokemon past the ruleset's last slot. The state fingerprint ignores which slot a Pokemon is in unless a reaction waits on a Bench spot.

@@ -38,7 +38,14 @@ internal sealed class ActionGenerator : IActionGenerator
         var state = _game.State;
         var player = state.Player(playerId);
 
-        foreach (var card in player.Hand) yield return new PlayBasicPokemonAction(playerId, card.InstanceId);
+        // A Pokemon going onto the Bench is named once for each empty slot, so a player can pick where it goes; into the empty Active Spot it has nowhere to choose.
+        var freeSlots = player.Active == null ? null : player.Bench.FreeSlots(_ruleset.Board.BenchSize).ToList();
+        foreach (var card in player.Hand)
+        {
+            if (freeSlots == null) yield return new PlayBasicPokemonAction(playerId, card.InstanceId);
+            else if (_cardDB.Get(card.DefinitionKey).Pokemon?.Stage == PokemonStage.Basic)
+                foreach (int slot in freeSlots) yield return new PlayBasicPokemonAction(playerId, card.InstanceId, slot);
+        }
 
         // Only a card that names this Pokemon as its pre-evolution can ever be admitted (AdmitEvolvePokemon's last check), and nearly every pair of a hand and a board fails it: leaving the
         // rest out saves refusing ~10 candidates a decision, each of which builds a context and a refusal message.
@@ -54,10 +61,15 @@ internal sealed class ActionGenerator : IActionGenerator
 
         foreach (var card in player.Hand)
         {
-            if (_cardDB.Get(card.DefinitionKey).Trainer?.Kind == TrainerKind.Tool)
+            var trainer = _cardDB.Get(card.DefinitionKey).Trainer;
+            if (trainer?.Kind == TrainerKind.Tool)
             {
                 foreach (var target in player.AllBoardPokemon())
                     yield return new PlayTrainerAction(playerId, card.InstanceId, new ChoiceData { TargetInstanceId = target.InstanceId });
+            }
+            else if (trainer?.PlayAsPokemon != null && freeSlots != null)
+            {
+                foreach (int slot in freeSlots) yield return new PlayTrainerAction(playerId, card.InstanceId, BenchSlot: slot);
             }
             else yield return new PlayTrainerAction(playerId, card.InstanceId);
         }

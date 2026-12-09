@@ -60,6 +60,7 @@ public sealed partial class RulesEngine
         int benchIdx = player.Bench.FindIndex(c => c.InstanceId == benchInstanceId);
         if (benchIdx == -1) throw new InvalidOperationException("SwitchActive: the target is not on the Bench (admission or the effect's own selection should have guaranteed it)");
         var incoming = player.Bench[benchIdx];
+        int slot = player.Bench.SlotAt(benchIdx);
         player.Bench.RemoveAt(benchIdx);
         var outgoing = player.Active;
         player.Active = incoming;
@@ -68,7 +69,7 @@ public sealed partial class RulesEngine
         {
             if (_ruleset.StatusConditions.ClearOnBench) outgoing.StatusConditions.Clear();
             Denials.EndOnLeavingActive(outgoing); // "until the Defending Pokemon leaves the Active Spot" (Budew)
-            player.Bench.Add(outgoing);
+            player.Bench.Place(outgoing, slot); // the two trade places: the Pokemon leaving the Active Spot takes the Bench slot of the one coming in
         }
     }
 }
