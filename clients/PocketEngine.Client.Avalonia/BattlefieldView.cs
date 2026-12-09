@@ -314,7 +314,7 @@ public sealed partial class BattlefieldView : UserControl
         return tab;
     }
     /// <summary>
-    /// The menu sheet (board U4): Concede, Settings and the Battle Log. Concede, outlined in red, is live while a match runs (on either
+    /// The menu sheet (board U4): New match, Concede, Settings and the Battle Log. Concede, outlined in red, is live while a match runs (on either
     /// turn) and asks for confirmation first; without a match it is disabled and its tooltip says why.
     /// </summary>
     private StackPanel MenuContent()
@@ -326,6 +326,9 @@ public sealed partial class BattlefieldView : UserControl
                 HorizontalAlignment = HorizontalAlignment.Stretch, CornerRadius = new CornerRadius(24) };
             panel.Children.Add(button); return button;
         }
+        // New match opens the deck picker; it replaces a match in progress only once Start is pressed there.
+        var newMatch = Item("new-match"); newMatch.IsEnabled = _session is { Busy: false };
+        newMatch.Click += (_, _) => { if (_session is { Busy: false }) OpenDrawer(DrawerNewMatch); };
         var concede = ClientTheme.Danger(Item("concede")); concede.IsEnabled = _session?.CanConcede == true;
         if (!concede.IsEnabled) { ToolTip.SetTip(concede, SceneText.T(_spanish, "concede-unavailable")); ToolTip.SetShowOnDisabled(concede, true); }
         concede.Click += (_, _) => { if (_session?.CanConcede == true) OpenDrawer(DrawerConcede); };
@@ -352,7 +355,7 @@ public sealed partial class BattlefieldView : UserControl
         panel.Children.Add(confirm); panel.Children.Add(cancel);
         return panel;
     }
-    /// <summary>Settings: language and text size, then a Developer section with the prepared matches.</summary>
+    /// <summary>Settings: language and text size, then a Developer section with the ruleset for new matches and the prepared matches.</summary>
     private StackPanel SettingsContent()
     {
         var panel = new StackPanel { Spacing = 10, Margin = new Thickness(14) };
@@ -379,6 +382,7 @@ public sealed partial class BattlefieldView : UserControl
         {
             var developer = SceneText.Name(SceneText.T(_spanish, "developer"), 14 * _textScale); developer.Margin = new Thickness(0, 8, 0, 0);
             panel.Children.Add(developer);
+            AddNewMatchRulesets(panel);
             AddScenarios(panel);
         }
         return panel;
@@ -391,19 +395,24 @@ public sealed partial class BattlefieldView : UserControl
         _drawerMode = mode;
         _returnFocus ??= _topLevel?.FocusManager?.GetFocusedElement() as Control;
         Inspection = null;
-        var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
+        var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
         var close = new Button { Content = SceneText.Prose(SceneText.T(_spanish, "close"), 15), MinHeight = 44, HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => CloseOverlay(); root.Children.Add(close);
-        Control content = mode switch { DrawerMenu => MenuContent(), DrawerConcede => ConcedeContent(), DrawerSettings => SettingsContent(), _ => PanelContent(mode == DrawerHistory) };
+        Control content = mode switch { DrawerMenu => MenuContent(), DrawerConcede => ConcedeContent(), DrawerSettings => SettingsContent(),
+            DrawerNewMatch => NewMatchContent(), _ => PanelContent(mode == DrawerHistory) };
         var scroll = new ScrollViewer { Content = content, Name = "drawer_scroll" }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
+        // New match keeps Start below the list, always in reach however far the list is scrolled.
+        if (mode == DrawerNewMatch && _newMatchStart is { } footer) { Grid.SetRow(footer, 2); root.Children.Add(footer); }
         // The Battle Log opens at its newest line.
         if (mode == DrawerHistory) ScrollToEndOnce(scroll);
         _overlay.Children.Clear(); _overlay.Background = ClientTheme.Brush("scrim");
         // The menu is a sheet over the board's lower left, by the menu button; the other panels sit in the middle.
-        bool sheet = mode is DrawerMenu or DrawerConcede;
-        _overlay.Children.Add(new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Margin = new Thickness(10), Padding = new Thickness(6),
+        // New match is a sheet from the bottom edge, as wide as the board up to 440, and only as tall as its list needs.
+        bool sheet = mode is DrawerMenu or DrawerConcede, bottomSheet = mode == DrawerNewMatch;
+        _overlay.Children.Add(new Border { Name = bottomSheet ? "new_match_sheet" : null, Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Margin = new Thickness(10), Padding = new Thickness(6),
             MaxWidth = sheet ? 320 : 440, MinWidth = sheet ? 260 : 0, Child = root,
-            HorizontalAlignment = sheet ? HorizontalAlignment.Left : HorizontalAlignment.Stretch, VerticalAlignment = sheet ? VerticalAlignment.Bottom : VerticalAlignment.Stretch });
+            HorizontalAlignment = sheet ? HorizontalAlignment.Left : HorizontalAlignment.Stretch,
+            VerticalAlignment = sheet || bottomSheet ? VerticalAlignment.Bottom : VerticalAlignment.Stretch });
         _overlay.IsVisible = true; close.Focus();
     }
     public void Inspect(CardPresentation card)

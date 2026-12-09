@@ -100,6 +100,8 @@ public sealed class ClientSession
     }
     /// <summary>The decks a new match can be started with, each with its problems per ruleset (see <see cref="PreparedMatchCatalog.Decks"/>).</summary>
     public System.Collections.Immutable.ImmutableArray<DeckOption> Decks => _catalog.Decks;
+    /// <summary>The rulesets a new match can be played under, the default first.</summary>
+    public System.Collections.Immutable.ImmutableArray<string> RulesetIds => _catalog.RulesetIds;
     /// <summary>The ruleset a new match uses when none is named.</summary>
     public string DefaultRulesetId => _catalog.DefaultRulesetId;
     /// <summary>

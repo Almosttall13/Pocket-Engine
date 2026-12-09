@@ -17,6 +17,7 @@
   "concede-unavailable": "No hay ninguna partida en curso de la que rendirse.",
   "concede-yes": "Rendirse",
   "deck": "Mazo",
+  "deck-unplayable": "No se puede jugar con estas reglas",
   "developer": "Desarrollo",
   "discard-short": "Desc.",
   "end-turn": "Terminar",
@@ -38,8 +39,10 @@
   "menu": "Menú",
   "more-in-details": "Más en los detalles",
   "moves-locked": "Bloqueados mientras hay una elección pendiente.",
+  "new-match": "Nueva partida",
   "ok": "OK",
   "opponent": "Rival",
+  "opponent-deck": "Mazo del rival",
   "opponent-hand": "Mano del rival",
   "paused": "En pausa",
   "player-effects": "Efectos sobre todo el jugador",
@@ -47,6 +50,7 @@
   "prepared-position-loaded": "Posición preparada cargada.",
   "prepared-preview-help": "Vista del turno preparado. Pulsa Comenzar para jugar o inspecciona una carta para leer sus reglas completas.",
   "printed-hp": "PS impresos",
+  "random-deck": "Al azar",
   "ready": "Listo",
   "recent-events": "Eventos recientes",
   "remaining-moves": "Movimientos restantes",
@@ -60,6 +64,7 @@
   "result-you-win": "Has ganado",
   "retreat-cost": "Coste de retirada",
   "retreat-short": "retirada",
+  "ruleset-new-match": "Reglas de las partidas nuevas",
   "scenario.00-new-match": "Nueva partida",
   "scenario.01-card-energy": "Reiniciar turno preparado",
   "scenario.02-attack": "Escenario de ataque",
@@ -88,5 +93,6 @@
   "turn": "Turno",
   "weakness": "Debilidad: ",
   "weakness-short": "debilidad",
-  "you": "Tú"
+  "you": "Tú",
+  "your-deck": "Tu mazo"
 }
