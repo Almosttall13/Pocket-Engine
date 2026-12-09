@@ -17,6 +17,7 @@
   "concede-unavailable": "There is no match in progress to concede.",
   "concede-yes": "Concede match",
   "deck": "Deck",
+  "deck-unplayable": "Can't be played under these rules",
   "developer": "Developer",
   "discard-short": "Disc.",
   "end-turn": "End Turn",
@@ -38,8 +39,10 @@
   "menu": "Menu",
   "more-in-details": "More in details below",
   "moves-locked": "Locked while a choice is pending.",
+  "new-match": "New match",
   "ok": "OK",
   "opponent": "Opponent",
+  "opponent-deck": "Opponent's deck",
   "opponent-hand": "Opponent's hand",
   "paused": "Paused",
   "player-effects": "Effects on the whole player",
@@ -47,6 +50,7 @@
   "prepared-position-loaded": "Prepared position loaded.",
   "prepared-preview-help": "Prepared turn preview. Press Start to play, or inspect a card to read its complete rules.",
   "printed-hp": "Printed HP",
+  "random-deck": "Random",
   "ready": "Ready",
   "recent-events": "Recent events",
   "remaining-moves": "Remaining moves",
@@ -60,6 +64,7 @@
   "result-you-win": "You win",
   "retreat-cost": "Retreat cost",
   "retreat-short": "retreat",
+  "ruleset-new-match": "Rules for new matches",
   "scenario.00-new-match": "New match",
   "scenario.01-card-energy": "Restart prepared turn",
   "scenario.02-attack": "Attack scenario",
@@ -88,5 +93,6 @@
   "turn": "Turn",
   "weakness": "Weakness: ",
   "weakness-short": "weakness",
-  "you": "You"
+  "you": "You",
+  "your-deck": "Your deck"
 }

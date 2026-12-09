@@ -31,8 +31,8 @@ public static class InteractionChecks
         // The menu sheet (U4): Concede, outlined and live while the match runs; then Settings and the Battle Log.
         Until(() => view.GetVisualDescendants().OfType<Button>().Any(b => b.Name == "menu_concede" && b.Bounds.Width > 0));
         var menuItems = view.GetVisualDescendants().OfType<Button>().Where(b => b.Name?.StartsWith("menu_", StringComparison.Ordinal) == true).ToArray();
-        Require(menuItems.Select(b => b.Name).SequenceEqual(["menu_concede", "menu_settings", "menu_battle-log"]) && menuItems[0].IsEnabled
-            && menuItems[0].Classes.Contains("danger") && menuItems.All(b => b.Bounds.Height >= 48), "The menu sheet is not Concede (enabled in a running match), Settings, Battle Log.");
+        Require(menuItems.Select(b => b.Name).SequenceEqual(["menu_new-match", "menu_concede", "menu_settings", "menu_battle-log"]) && menuItems[1].IsEnabled
+            && menuItems[1].Classes.Contains("danger") && menuItems.All(b => b.Bounds.Height >= 48), "The menu sheet is not New match, Concede (enabled in a running match), Settings, Battle Log.");
         Button? settingsButton = null;
         Until(() => (settingsButton = view.GetVisualDescendants().OfType<Button>()
             .SingleOrDefault(b => b.Content is TextBlock text && text.Text == "Settings"))?.Bounds.Width > 0);
@@ -40,6 +40,8 @@ public static class InteractionChecks
         Button? scenarioButton = null;
         Until(() => (scenarioButton = view.GetVisualDescendants().OfType<Button>()
             .SingleOrDefault(b => b.Content is TextBlock text && text.Text == "Choice scenario"))?.Bounds.Width > 0);
+        // The Developer section lists the rulesets for new matches above the scenarios, so the button may be below the fold.
+        scenarioButton!.BringIntoView(); Pump(); Pump();
         Tap(scenarioButton!);
         Until(() => Admitted() && view.Presentation?.Decision?.Choice != null);
         host.Width = 360; Pump(); Start();
