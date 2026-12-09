@@ -155,7 +155,8 @@ public sealed partial class BattlefieldView : UserControl
             _session == null ? null : () => RunFlow(() => EndTurnAsync(stamp)),
             _session == null ? null : () => RunFlow(() => _session.SelectEnergyAsync(stamp)),
             _session == null ? null : () => RunFlow(() => TargetAsync(stamp, null, true)), start: _session is { Started: false },
-            menu: () => OpenDrawer(DrawerMenu));
+            menu: () => OpenDrawer(DrawerMenu), effects: () => OpenDrawer(DrawerStatus));
+        if (Stage.EnergyButton != null) BindEnergyDrag(Stage.EnergyButton);
         _admissions.Add(() => Stage.EndTurnButton.IsEnabled = _session is { Started: false, Busy: false }
             || _session?.CanAdmit(stamp) == true && model.Decision?.Actions.Any(a => a.Role == ActionRole.EndTurn) == true);
         if (Stage.EnergyButton != null) _admissions.Add(() => Stage.EnergyButton.IsEnabled = _session?.CanAdmit(stamp) == true
@@ -284,16 +285,23 @@ public sealed partial class BattlefieldView : UserControl
         Grid.SetColumn(tab, 1);
         return tab;
     }
-    /// <summary>The menu sheet: Settings and the Battle Log. Concede joins it once the engine has a concede contract.</summary>
+    /// <summary>
+    /// The menu sheet (board U4): Concede, Settings and the Battle Log. Concede is drawn, outlined in red, but stays disabled until the
+    /// engine has a concede contract; its tooltip says so.
+    /// </summary>
     private StackPanel MenuContent()
     {
         var panel = new StackPanel { Spacing = 12, Margin = new Thickness(14) };
-        Button Item(string key, int mode)
+        Button Item(string key)
         {
-            var button = new Button { Content = SceneText.Name(SceneText.T(_spanish, key), 15 * _textScale), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch };
-            button.Click += (_, _) => OpenDrawer(mode); panel.Children.Add(button); return button;
+            var button = new Button { Name = "menu_" + key, Content = SceneText.Name(SceneText.T(_spanish, key), 15 * _textScale), MinHeight = 48,
+                HorizontalAlignment = HorizontalAlignment.Stretch, CornerRadius = new CornerRadius(24) };
+            panel.Children.Add(button); return button;
         }
-        Item("settings", DrawerSettings); Item("battle-log", DrawerHistory);
+        var concede = ClientTheme.Danger(Item("concede")); concede.IsEnabled = false;
+        ToolTip.SetTip(concede, SceneText.T(_spanish, "concede-later")); ToolTip.SetShowOnDisabled(concede, true);
+        Item("settings").Click += (_, _) => OpenDrawer(DrawerSettings);
+        Item("battle-log").Click += (_, _) => OpenDrawer(DrawerHistory);
         return panel;
     }
     /// <summary>Settings: language and text size, then a Developer section with the prepared matches.</summary>

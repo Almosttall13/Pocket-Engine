@@ -13,6 +13,8 @@ public sealed partial class BattlefieldView
 {
     private IPointer? _dragPointer;
     private CardPresentation? _dragCard;
+    /// <summary>True while the dragged thing is this turn's Energy from the orb rather than a hand card.</summary>
+    private bool _dragEnergy;
     private DisplayStamp? _dragStamp;
     private Point _dragPoint;
     private Canvas? _dragLayer;
@@ -143,14 +145,56 @@ public sealed partial class BattlefieldView
     private void BeginDrag(CardTile tile, PointerEventArgs e)
     {
         if (_session == null || _model == null || !_session.CanAdmit(DisplayStamp.Of(_model))) return;
-        _dragPointer = e.Pointer; _dragCard = tile.Card; _dragStamp = DisplayStamp.Of(_model); _dragPoint = e.GetPosition(this);
+        _dragPointer = e.Pointer; _dragCard = tile.Card; _dragEnergy = false; _dragStamp = DisplayStamp.Of(_model); _dragPoint = e.GetPosition(this);
         e.Pointer.Capture(this); _previewLayer?.Children.Clear();
         RunFlow(() => _session.SelectSourceAsync(_dragStamp.Value, tile.Card.InstanceId));
         DrawGhost();
     }
+    /// <summary>
+    /// Lets the orb be dragged as well as tapped: a press on it that moves past the drag threshold, while attaching Energy is offered,
+    /// picks this turn's Energy up and drags it onto a recipient. A press that does not move stays a tap (orb, then recipient).
+    /// </summary>
+    private void BindEnergyDrag(Button source)
+    {
+        Point? start = null; int pointer = -1;
+        source.AddHandler(PointerPressedEvent, (_, e) => { start = e.GetPosition(this); pointer = e.Pointer.Id; }, RoutingStrategies.Tunnel, handledEventsToo: true);
+        source.AddHandler(PointerMovedEvent, (_, e) =>
+        {
+            if (start is not { } from || e.Pointer.Id != pointer || _dragPointer != null) return;
+            var at = e.GetPosition(this);
+            double threshold = e.Pointer.Type == PointerType.Mouse ? Math.Max(6, Application.Current?.PlatformSettings?.GetTapSize(PointerType.Mouse).Width ?? 6) : 10;
+            if (Math.Pow(at.X - from.X, 2) + Math.Pow(at.Y - from.Y, 2) < threshold * threshold) return;
+            start = null;
+            if (_model is { } model && _session?.CanAdmit(DisplayStamp.Of(model)) == true && model.Player.EnergyZone.Next != null
+                && model.Decision?.Actions.Any(a => a.Role == ActionRole.AttachEnergy) == true)
+            { BeginEnergyDrag(e); e.Handled = true; }
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+        source.AddHandler(PointerReleasedEvent, (_, _) => start = null, RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
+    private void BeginEnergyDrag(PointerEventArgs e)
+    {
+        if (_session == null || _model == null || !_session.CanAdmit(DisplayStamp.Of(_model))) return;
+        _dragPointer = e.Pointer; _dragCard = null; _dragEnergy = true; _dragStamp = DisplayStamp.Of(_model); _dragPoint = e.GetPosition(this);
+        e.Pointer.Capture(this); _previewLayer?.Children.Clear();
+        var stamp = _dragStamp.Value;
+        RunFlow(() => _session.SelectEnergyAsync(stamp));
+        DrawGhost();
+    }
     private void DrawGhost()
     {
-        if (_dragLayer == null || _dragCard == null || _scenes == null) return;
+        if (_dragLayer == null || _scenes == null) return;
+        if (_dragEnergy)
+        {
+            // The Energy follows the pointer as a disc the size of the orb's large disc.
+            if (_model?.Player.EnergyZone.Next is not { } energy) return;
+            _dragLayer.Children.Clear();
+            double diameter = Stage?.GetVisualDescendants().OfType<BattlefieldStage.OrbPanel>().FirstOrDefault(o => o.Diameter > 0
+                && Stage.EnergyButton?.IsVisualAncestorOf(o) == true)?.Diameter ?? 40;
+            _ghost = new Grid { Name = "energy_ghost", Width = diameter, Height = diameter, IsHitTestVisible = false, Children = { SemanticIcons.EnergyDisc(energy) } };
+            _dragLayer.Children.Add(_ghost); MoveGhost();
+            return;
+        }
+        if (_dragCard == null) return;
         _dragLayer.Children.Clear();
         _ghost = new CardTile(_dragCard, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(_dragCard.ArtworkKey),
             () => _dragStamp.HasValue && _model != null && _dragStamp == DisplayStamp.Of(_model), _ => { }, _spanish) { IsHitTestVisible = false };
@@ -174,19 +218,21 @@ public sealed partial class BattlefieldView
         if (_suppressedPointers.Remove(e.Pointer.Id)) { e.Handled = true; return; }
         if (_dragPointer?.Id != e.Pointer.Id) return;
         var stamp = _dragStamp; var stage = Stage; var point = stage == null ? default : e.GetPosition(stage);
-        var pointer = _dragPointer; _dragPointer = null; _dragCard = null; _dragStamp = null; _ghost = null; _dragLayer?.Children.Clear(); pointer.Capture(null); e.Handled = true;
+        bool energy = _dragEnergy;
+        var pointer = _dragPointer; _dragPointer = null; _dragCard = null; _dragEnergy = false; _dragStamp = null; _ghost = null; _dragLayer?.Children.Clear(); pointer.Capture(null); e.Handled = true;
         if (stamp == null || stage == null || _session?.CanAdmit(stamp.Value) != true) { if (_session != null) RunFlow(_session.CancelTargetAsync); return; }
         if (!new Rect(stage.Bounds.Size).Contains(point)) { RunFlow(_session.CancelTargetAsync); return; }
         var targets = stage.HitTargets(point, target => !_session.Targets(target.CardId, target.EmptyBench).IsEmpty)
             .SelectMany(target => _session.Targets(target.CardId, target.EmptyBench)).DistinctBy(a => a.Id).ToArray();
         if (targets.Length == 1) RunFlow(() => _session.SubmitAsync(stamp.Value, targets[0].Id));
         else if (targets.Length > 1) ShowOfferChooser([.. targets], stamp.Value);
+        else if (energy) RunFlow(_session.CancelTargetAsync); // Energy dropped off a recipient goes back to the orb.
         else Build(); // Replace the drag ghost with the parked draft's visible Mini.
     }
     private void CancelDrag()
     {
         var pointer = _dragPointer; var stamp = _dragStamp;
-        _dragPointer = null; _dragCard = null; _dragStamp = null; _ghost = null;
+        _dragPointer = null; _dragCard = null; _dragEnergy = false; _dragStamp = null; _ghost = null;
         _dragLayer?.Children.Clear(); pointer?.Capture(null);
         if (pointer != null && stamp.HasValue && _session?.Project(_spanish)?.Scope == stamp.Value.Scope) RunFlow(_session.CancelTargetAsync);
     }

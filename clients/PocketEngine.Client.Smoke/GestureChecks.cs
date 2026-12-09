@@ -80,6 +80,39 @@ public static class GestureChecks
         Until(() => view.Presentation!.Revision > revision && Admitted());
         Require(view.Presentation!.Player.Bench.Any(b => b.Pokemon?.InstanceId == basic.HandCardId), "Touch tap on the empty Bench background did not submit the offered action.");
 
+        // The Energy orb is a drag source as well as a tap source: dragged off every recipient, this turn's Energy goes back to the orb
+        // without changing the match; dragged onto the Active it attaches, and the orb's large disc turns into the grey used circle.
+        Complete(session.StartAsync("01-card-energy")); Ready();
+        original = JsonSerializer.Serialize(view.Presentation);
+        var energyNow = view.Presentation!.Player.EnergyZone.Next;
+        Require(energyNow != null && view.Presentation.Decision!.Actions.Any(a => a.Role == ActionRole.AttachEnergy), "The energy scenario offers no attachment.");
+        Point OrbPoint() => view.Stage!.EnergyButton!.TranslatePoint(new Point(view.Stage!.EnergyButton!.Bounds.Width / 2, view.Stage.EnergyButton.Bounds.Height / 2), host)!.Value;
+        var orb = OrbPoint();
+        host.MouseDown(orb, MouseButton.Left); host.MouseMove(new Point(orb.X - 20, orb.Y - 20));
+        Until(() => view.Dragging && session.IsTargeting && Admitted());
+        Require(view.GetVisualDescendants().OfType<Grid>().Any(g => g.Name == "energy_ghost"), "Dragging the orb shows no Energy under the pointer.");
+        outsideTarget = view.Stage!.TranslatePoint(new Point(view.Stage!.Bounds.Width / 2, view.Stage!.Bounds.Height / 2), host)!.Value;
+        host.MouseMove(outsideTarget);
+        using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for the Energy drag."))
+            frame.Save("artifacts/energy-drag-360x640.png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        host.MouseUp(outsideTarget, MouseButton.Left);
+        Until(() => !session.IsTargeting && Admitted());
+        Require(!view.Dragging && original == JsonSerializer.Serialize(view.Presentation), "Energy dropped off every recipient changed the match.");
+        orb = OrbPoint();
+        var active = view.Presentation!.Player.Active.Pokemon!;
+        host.MouseDown(orb, MouseButton.Left); host.MouseMove(new Point(orb.X - 20, orb.Y - 20));
+        Until(() => view.Dragging && session.IsTargeting && Admitted());
+        var activeSlot = view.Stage!.LayoutSnapshot.Single(p => p.Id == view.Presentation!.Player.PlayerId + ":active");
+        target = view.Stage.TranslatePoint(activeSlot.Bounds.Center, host)!.Value;
+        revision = view.Presentation!.Revision;
+        host.MouseMove(target); host.MouseUp(target, MouseButton.Left);
+        Until(() => view.Presentation!.Revision > revision && Admitted());
+        Require(view.Presentation!.Player.Active.Pokemon!.AttachedEnergy.Length == active.AttachedEnergy.Length + 1, "Dropping the orb's Energy on the Active did not attach it.");
+        Require(view.Presentation.Player.EnergyZone.Next == null && view.Stage!.EnergyButton!.GetVisualDescendants().OfType<global::Avalonia.Controls.Shapes.Ellipse>().Any(),
+            "After attaching, the orb's large disc is not the grey used circle.");
+        using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for the used orb."))
+            frame.Save("artifacts/energy-used-360x640.png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+
         var beforePause = view.Presentation;
         ClientApplication.SetSurfaceActive(false); Pump();
         Require(!session.Active && !session.CanAdmit(DisplayStamp.Of(beforePause!)), "Background surface still admitted gameplay.");
@@ -91,10 +124,11 @@ public static class GestureChecks
         {
             HandExpansionAndSecondHold = true, HoldPreservesParkedDraft = true, OffTargetPark = true,
             BackdropCancellationNoMutation = true, ValidDragToBench = true, TouchTapToEmptyBench = true, BackgroundAdmissionGate = true,
+            EnergyOrbDragOffTargetNoMutation = true, EnergyOrbDragToActive = true, EnergyOrbUsedState = true,
             SurvivingSessionResumeNoMutation = true, TeardownZero = true,
             Scope = "Headless mouse/touch events against real App session; physical-host acceptance is separate",
         }, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine("Hand holds, parked/backdrop cancellation, valid drag-to-Bench, displayed input gate and background/resume passed.");
+        Console.WriteLine("Hand holds, parked/backdrop cancellation, valid drag-to-Bench, Energy orb drag and used state, displayed input gate and background/resume passed.");
 
         bool Admitted() => !session.Busy && view.Presentation != null && session.CanAdmit(DisplayStamp.Of(view.Presentation));
         void Ready() => Until(Admitted);

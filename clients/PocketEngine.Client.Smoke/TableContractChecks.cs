@@ -78,7 +78,7 @@ public static class TableContractChecks
     /// </summary>
     private static void CheckBenchGeometry()
     {
-        string[] mirrored = ["active", "deck", "discard", "energy", "points"];
+        string[] mirrored = ["active", "deck", "discard", "energy", "hud", "effects"];
         string[] single = ["endTurn", "menu", "opponentHand"];
         foreach (var form in TableLayout.Default.Forms)
             foreach (double aspect in new[] { form.MinAspect, form.MaxAspect })
@@ -88,8 +88,8 @@ public static class TableContractChecks
                     // Stage units: x across the width, y down the height; a zone's height is a fraction of the width.
                     Rect Place(ZoneRect zone, bool opponent)
                     {
-                        double x = opponent ? 1 - zone.X : zone.X, y = opponent ? 1 - zone.Y : zone.Y;
-                        return new(x - zone.W / 2, y - zone.H * aspect / 2, zone.W, zone.H * aspect);
+                        var (x, y, w, h) = zone.Place(aspect, opponent);
+                        return new(x, y, w, h);
                     }
                     var slots = form.BenchSlots(capacity);
                     Require(slots.Length == capacity, "Bench slot count mismatch.");
@@ -166,11 +166,26 @@ public static class TableContractChecks
         Require(playerSlots == bench, $"{id}: expected {bench} Bench slots, drew {playerSlots}.");
         int opponentSlots = stage.LayoutSnapshot.Count(p => p.Id.StartsWith(model.Opponent.PlayerId + ":bench:", StringComparison.Ordinal));
         Require(model.Opponent.OpeningHidden || opponentSlots == bench, $"{id}: expected {bench} opponent Bench slots, drew {opponentSlots}.");
+        // The HUD bar draws one pip per point the ruleset asks for, and its accessible name carries the count.
         string expected = model.Player.Points + " / " + points;
-        Require(view.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == expected), $"{id}: no \"{expected}\" points counter.");
+        var bar = view.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "hud_bar"
+            && global::Avalonia.Automation.AutomationProperties.GetName(b)?.EndsWith(expected, StringComparison.Ordinal) == true);
+        Require(bar != null, $"{id}: no HUD bar names \"{expected}\" points.");
+        int pips = bar!.GetVisualDescendants().OfType<StackPanel>().First(p => p.Name == "hud_pips").Children.Count;
+        Require(pips == points, $"{id}: the HUD bar draws {pips} pips for {points} points.");
+        // The bars sit flush on the stage's corners: the player's bottom-left, the opponent's top-right.
+        var ownHud = stage.LayoutSnapshot.Single(p => p.Id == model.Player.PlayerId + ":hud").Bounds;
+        var otherHud = stage.LayoutSnapshot.Single(p => p.Id == model.Opponent.PlayerId + ":hud").Bounds;
+        // Nothing on the board sits lower than the player's bar or higher than the opponent's, and the two are turned about the centre.
+        Require(stage.LayoutSnapshot.All(p => p.Bounds.Bottom <= ownHud.Bottom + .5) && stage.LayoutSnapshot.All(p => p.Bounds.Top >= otherHud.Top - .5)
+            && Math.Abs(ownHud.Left + otherHud.Right - stage.Bounds.Width) < 1 && Math.Abs(ownHud.Bottom + otherHud.Top - stage.Bounds.Height) < 1,
+            $"{id}: the HUD bars are not flush on the stage corners: {ownHud} / {otherHud}.");
+        // The menu button meets the 48 dp touch minimum on a 360 dp phone.
+        var menuBounds = stage.LayoutSnapshot.Single(p => p.Id == "menu").Bounds;
+        Require(menuBounds.Width >= 48 - .5 && menuBounds.Height >= 48 - .5, $"{id}: the menu button is {menuBounds.Width:0.#} x {menuBounds.Height:0.#} dp, under the 48 dp touch minimum.");
         var cards = stage.LayoutSnapshot.Where(p => p.Id.Contains(":bench:", StringComparison.Ordinal) || p.Id.EndsWith(":active", StringComparison.Ordinal)).ToArray();
         var huds = stage.LayoutSnapshot.Where(p => p.Id.EndsWith(":energy", StringComparison.Ordinal) || p.Id.EndsWith(":deck", StringComparison.Ordinal)
-            || p.Id.EndsWith(":discard", StringComparison.Ordinal) || p.Id.EndsWith(":points", StringComparison.Ordinal)
+            || p.Id.EndsWith(":discard", StringComparison.Ordinal) || p.Id.EndsWith(":hud", StringComparison.Ordinal) || p.Id.EndsWith(":effects", StringComparison.Ordinal)
             || p.Id is "end-turn" or "menu" or "opponent-hand-count" or "stadium" or "stadium-empty" or "opponent-stadium-empty").ToArray();
         // Board F: up to five Bench slots share one row, each wide enough for a readable Board-tier card at 360 dp.
         var playerBench = stage.LayoutSnapshot.Where(p => p.Id.StartsWith(model.Player.PlayerId + ":bench:", StringComparison.Ordinal)).ToArray();
