@@ -14,9 +14,9 @@
   "pileInk": "#FFFFFF",
   "cardBack": "#385B72",
   "cardBackEdge": "#F0EEDC",
-  "pointWon": "#E3B81E",
+  "pointWon": "#86D9E8",
   "pointOpen": "#00000000",
-  "pointLine": "#7D8A80",
+  "pointLine": "#86D9E8",
   "energyEmpty": "#D3D0C5",
   "scrim": "#80202B27",
   "scrimLight": "#38202B27",
@@ -36,5 +36,12 @@
   "menuPressed": "#4C5551",
   "menuLine": "#3A423E",
   "menuInk": "#FFFFFF",
-  "edgeTab": "#E6F8F6EF"
+  "edgeTab": "#E6F8F6EF",
+  "hud": "#E62E3431",
+  "hudInk": "#FFFFFF",
+  "hudMuted": "#9AA59F",
+  "marker": "#FFFFFF",
+  "markerLine": "#3A423E",
+  "buff": "#E8811A",
+  "danger": "#D0342C"
 }

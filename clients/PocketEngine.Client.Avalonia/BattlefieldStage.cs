@@ -37,10 +37,12 @@ public sealed class BattlefieldStage : Panel
     public OpponentHandFan OpponentHand { get; }
     /// <summary>The round menu button on the board, which opens the menu sheet.</summary>
     public Button? MenuButton { get; }
-    private readonly List<(Control Grid, Control Strip, Func<TableForm, bool> IsStrip)> _energyStyles = [];
+    /// <summary>The marker for effects on the whole player, above the menu; null when no effect lasts on the player.</summary>
+    public Button? PlayerEffects { get; private set; }
     public BattlefieldStage(BattlefieldPresentation model, bool spanish, double textScale, ArtworkCache cache,
         IReadOnlyDictionary<string, ArtworkSource> art, Func<bool> authorized, Action<CardPresentation> inspect,
-        Action? endTurn = null, Action? energyTarget = null, Action? emptyTarget = null, bool start = false, TableLayout? layout = null, Action? menu = null)
+        Action? endTurn = null, Action? energyTarget = null, Action? emptyTarget = null, bool start = false, TableLayout? layout = null, Action? menu = null,
+        Action? effects = null)
     {
         Background = ClientTheme.Brush("table");
         _layout = layout ?? TableLayout.Default;
@@ -79,27 +81,34 @@ public sealed class BattlefieldStage : Panel
             }
             AddZone(Pile(SceneText.T(spanish, "deck"), board.DeckCount, "deck", textScale), "deck", opponent, board.PlayerId + ":deck");
             AddZone(Pile(SceneText.T(spanish, "discard-short"), board.Discard.Length, "discard", textScale), "discard", opponent, board.PlayerId + ":discard");
-            // The Energy Zone draws as a stacked pair or a one-line strip, as the layout's zone style says; only the chosen one shows.
-            // Each Energy is a disc in its type's colour from energy-types.json: a large one for this turn, a small one for the next.
-            var energy = EnergyZone(board.EnergyZone.Next, energyPreview ? board.EnergyZone.Preview : null, energyPreview, false, spanish, textScale);
-            var strip = EnergyZone(board.EnergyZone.Next, energyPreview ? board.EnergyZone.Preview : null, energyPreview, true, spanish, textScale);
-            _energyStyles.Add((energy, strip, form => Zone(form, "energy").Style == "strip"));
-            Control zone = new Panel { Children = { energy, strip } };
+            // The Energy Zone orb: this turn's Energy as a large disc and, when the ruleset shows it, next turn's as a small one on its
+            // lower right, each in its type's colour and symbol from energy-types.json. Once this turn's Energy is attached the large disc
+            // is a grey circle until the next turn starts; the small one stays.
+            Control zone = EnergyOrb(board.EnergyZone.Next, energyPreview ? board.EnergyZone.Preview : null, energyPreview, spanish);
             if (!opponent && energyTarget != null)
             {
-                // The player's own Energy Zone is the attach source, as in the real game; there is no separate Energy button.
-                var source = ClientTheme.Tool(new Button { Classes = { "energy-source" }, Content = zone, Padding = new Thickness(2), MinHeight = 0,
+                // The player's own orb is the attach source, as in the real game: tap it and then the recipient, or drag it onto the
+                // recipient. There is no separate Energy button.
+                var source = ClientTheme.Tool(new Button { Classes = { "energy-source" }, Content = zone, Padding = new Thickness(0), MinHeight = 0,
                     HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
-                    HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center });
-                AutomationProperties.SetName(source, SceneText.T(spanish, "energy"));
+                    HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch });
+                AutomationProperties.SetName(source, SceneText.T(spanish, "energy") + ": " + SceneText.T(spanish, "energy-now-short") + " "
+                    + SceneText.Energy(board.EnergyZone.Next, spanish));
                 source.Click += (_, _) => { if (authorized()) energyTarget(); };
                 EnergyButton = source; zone = source;
             }
             AddZone(zone, "energy", opponent, board.PlayerId + ":energy");
-            var points = Points(opponent ? SceneText.T(spanish, "opponent") : SceneText.T(spanish, "you"), board.Points, pointsToWin, textScale);
-            if (!board.StandingEffects.IsEmpty) points.Children.Add(CardTile.Marker("◆", board.StandingEffects.Length, textScale));
-            AddZone(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Child = points },
-                "points", opponent, board.PlayerId + ":points");
+            // The HUD bar: a dark bar flush on the player's bottom-left corner (the opponent's top-right) with the name, the reserved
+            // timer slot and one pip per point the ruleset asks for.
+            AddZone(Hud(board.PlayerId, opponent ? SceneText.T(spanish, "opponent") : SceneText.T(spanish, "you"), board.Points, pointsToWin, opponent, textScale, spanish),
+                "hud", opponent, board.PlayerId + ":hud");
+            // An effect on the whole player (a Supporter that lasts the turn) is a larger marker at the left edge above the menu.
+            if (!board.StandingEffects.IsEmpty)
+            {
+                var marker = EffectsMarker(board.StandingEffects, SceneText.T(spanish, "player-effects"), textScale, effects);
+                if (!opponent) PlayerEffects = marker;
+                AddZone(marker, "effects", opponent, board.PlayerId + ":effects");
+            }
         }
         Board(model.Player, false); Board(model.Opponent, true);
         // The opponent's hand: a fan of card backs hanging from the top edge, built from the public count only. The count itself is the
@@ -115,7 +124,8 @@ public sealed class BattlefieldStage : Panel
         AddZone(end, "endTurn", false, "end-turn");
         if (menu != null)
         {
-            // The menu is a round button on the board (bottom-left); it opens the sheet that holds Settings and the Battle Log.
+            // The menu is a round button on the board (bottom-left), at least 48 dp across on a phone; it opens the sheet that holds
+            // Concede, Settings and the Battle Log.
             MenuButton = ClientTheme.Menu(new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
                     Child = new TextBlock { Text = "≡", FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 20 * textScale, Foreground = ClientTheme.Brush("menuInk") } },
                 HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 0, Padding = new Thickness(6),
@@ -206,68 +216,122 @@ public sealed class BattlefieldStage : Panel
         return label;
     }
 
-    /// <summary>One Energy disc, or an empty grey one when there is no Energy (the first player's first turn).</summary>
-    private static Control EnergyDisc(EnergyType? type, double size, bool spanish)
+    /// <summary>One Energy disc that fills the square it is given, or a grey circle when there is no Energy (used this turn, or none yet).</summary>
+    private static Control EnergyDisc(EnergyType? type, string label, bool spanish)
     {
-        if (type is { } value)
-        {
-            var disc = SemanticIcons.Energy(value, size);
-            ToolTip.SetTip(disc, SceneText.Energy(value, spanish));
-            return disc;
-        }
-        var none = new Ellipse { Width = size, Height = size, Fill = ClientTheme.Brush("energyEmpty"), Stroke = ClientTheme.Brush("slotLine"), StrokeThickness = 1 };
-        ToolTip.SetTip(none, SceneText.Energy(null, spanish));
-        return none;
+        Control disc = type is { } value ? SemanticIcons.EnergyDisc(value)
+            : new Ellipse { Fill = ClientTheme.Brush("energyEmpty"), Stroke = ClientTheme.Brush("slotLine"), StrokeThickness = 1.5 };
+        string name = label + " " + SceneText.Energy(type, spanish);
+        ToolTip.SetTip(disc, name); AutomationProperties.SetName(disc, name);
+        return disc;
     }
 
     /// <summary>
-    /// The Energy Zone: this turn's Energy large, next turn's small when the ruleset shows it. Each disc keeps its type's name as
-    /// accessible text, so the zone reads the same to a screen reader as the old text form did.
+    /// The Energy Zone orb: this turn's Energy large and next turn's small on its lower right when the ruleset shows it. Each disc keeps
+    /// its type's name as accessible text and a tooltip.
     /// </summary>
-    private static Control EnergyZone(EnergyType? now, EnergyType? next, bool preview, bool strip, bool spanish, double scale)
+    private static Control EnergyOrb(EnergyType? now, EnergyType? next, bool preview, bool spanish)
     {
-        StackPanel Labelled(string label, EnergyType? type, double size, Orientation orientation)
-        {
-            var column = new StackPanel { Orientation = orientation, Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
-            var text = SceneText.Prose(label, 9 * scale); text.Foreground = ClientTheme.Brush("muted");
-            text.HorizontalAlignment = HorizontalAlignment.Center; text.VerticalAlignment = VerticalAlignment.Center; text.TextWrapping = TextWrapping.NoWrap;
-            var disc = EnergyDisc(type, size, spanish); disc.HorizontalAlignment = HorizontalAlignment.Center; disc.VerticalAlignment = VerticalAlignment.Center;
-            AutomationProperties.SetName(disc, label + " " + SceneText.Energy(type, spanish));
-            if (orientation == Orientation.Vertical) { column.Children.Add(disc); column.Children.Add(text); }
-            else { column.Children.Add(text); column.Children.Add(disc); }
-            return column;
-        }
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = strip ? 8 : 6, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-        var orientation = strip ? Orientation.Horizontal : Orientation.Vertical;
-        row.Children.Add(Labelled(SceneText.T(spanish, "energy-now-short"), now, (strip ? 18 : 28) * scale, orientation));
-        if (preview)
-        {
-            var later = Labelled(SceneText.T(spanish, "energy-next-short"), next, (strip ? 14 : 18) * scale, orientation);
-            if (!strip) later.VerticalAlignment = VerticalAlignment.Bottom;
-            row.Children.Add(later);
-        }
-        return new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = row };
+        var orb = new OrbPanel { Name = "energy_orb" };
+        orb.Children.Add(EnergyDisc(now, SceneText.T(spanish, "energy-now-short"), spanish));
+        if (preview) orb.Children.Add(EnergyDisc(next, SceneText.T(spanish, "energy-next-short"), spanish));
+        return orb;
     }
 
-    /// <summary>
-    /// Points: one pip per point the ruleset asks for, filled as they are won, then the count as text ("1 / 3"). A ruleset without a
-    /// target, or with more than ten, shows the count alone.
-    /// </summary>
-    private static StackPanel Points(string who, int points, int? target, double scale)
+    /// <summary>Lays out the orb: the first child is the large disc, the second (if any) the small one overlapping its lower right.</summary>
+    public sealed class OrbPanel : Panel
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, VerticalAlignment = VerticalAlignment.Center };
-        var name = SceneText.Prose(who, 11 * scale); name.VerticalAlignment = VerticalAlignment.Center; name.TextWrapping = TextWrapping.NoWrap; row.Children.Add(name);
+        private const double Small = .45, Offset = .354; // the small disc's diameter and centre offset, as fractions of the large diameter
+        /// <summary>The large disc's diameter at the last arrange.</summary>
+        public double Diameter { get; private set; }
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            foreach (var child in Children) child.Measure(availableSize);
+            return new(double.IsFinite(availableSize.Width) ? availableSize.Width : 48, double.IsFinite(availableSize.Height) ? availableSize.Height : 48);
+        }
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            bool pair = Children.Count > 1;
+            double extent = pair ? .5 + Offset + Small / 2 : 1; // from the large disc's left (top) edge to the small disc's right (bottom) edge
+            double large = Diameter = Math.Max(0, Math.Min(finalSize.Width, finalSize.Height) / extent * .96);
+            double cx = (finalSize.Width - extent * large) / 2 + large / 2, cy = (finalSize.Height - extent * large) / 2 + large / 2;
+            Children[0].Arrange(new Rect(cx - large / 2, cy - large / 2, large, large));
+            if (pair)
+            {
+                double small = large * Small;
+                Children[1].Arrange(new Rect(cx + large * Offset - small / 2, cy + large * Offset - small / 2, small, small));
+            }
+            return finalSize;
+        }
+    }
+
+    /// <summary>A clock outline for the reserved timer slot, in a 24x24 box.</summary>
+    private static readonly Geometry Clock = Geometry.Parse("M12,2.5 A9.5,9.5 0 1 1 11.99,2.5 Z M12,6.5 L12,12 L15.5,14");
+
+    /// <summary>
+    /// A HUD bar: the player's name (truncated, full name in the tooltip), the reserved timer slot (a clock and room for mm:ss; empty
+    /// until a time-limit feature exists), and one pip per point (pips and the clock keep their size at large text) the ruleset asks for, filled as they are won. A ruleset without a target,
+    /// or with more than ten, shows the count instead. The bar's accessible name says whose bar it is and carries the count
+    /// ("You, Player 1, Points 1 / 3").
+    /// </summary>
+    private static Control Hud(string who, string side, int points, int? target, bool opponent, double scale, bool spanish)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 * scale, VerticalAlignment = VerticalAlignment.Center };
+        var name = SceneText.Prose(who, 11 * scale); name.Foreground = ClientTheme.Brush("hudInk"); name.VerticalAlignment = VerticalAlignment.Center;
+        name.TextWrapping = TextWrapping.NoWrap; name.TextTrimming = TextTrimming.CharacterEllipsis; name.MaxWidth = 84 * scale;
+        ToolTip.SetTip(name, who); row.Children.Add(name);
+        var timer = new StackPanel { Name = "hud_timer", Orientation = Orientation.Horizontal, Spacing = 2 * scale, VerticalAlignment = VerticalAlignment.Center };
+        timer.Children.Add(new global::Avalonia.Controls.Shapes.Path { Data = Clock, Stroke = ClientTheme.Brush("hudMuted"), StrokeThickness = 2, Stretch = Stretch.Uniform,
+            Width = 10, Height = 10, VerticalAlignment = VerticalAlignment.Center });
+        // The mm:ss slot keeps its width so the pips do not move when a time limit arrives; it draws nothing yet.
+        var clock = SceneText.Number("00:00", 11 * scale); clock.Opacity = 0; clock.VerticalAlignment = VerticalAlignment.Center; timer.Children.Add(clock);
+        AutomationProperties.SetName(timer, SceneText.T(spanish, "time")); row.Children.Add(timer);
         if (target is > 0 and <= 10)
         {
-            var pips = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
+            var pips = new StackPanel { Name = "hud_pips", Orientation = Orientation.Horizontal, Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
             for (int i = 0; i < target; i++)
-                pips.Children.Add(new Ellipse { Width = 11 * scale, Height = 11 * scale, StrokeThickness = 1.5,
+                pips.Children.Add(new Ellipse { Width = 10, Height = 10, StrokeThickness = 1.5,
                     Fill = ClientTheme.Brush(i < points ? "pointWon" : "pointOpen"), Stroke = ClientTheme.Brush("pointLine") });
             row.Children.Add(pips);
         }
-        var count = SceneText.Number(points + (target is { } goal ? " / " + goal : ""), 11 * scale);
-        count.VerticalAlignment = VerticalAlignment.Center; count.Foreground = ClientTheme.Brush("muted"); row.Children.Add(count);
-        return row;
+        else
+        {
+            var count = SceneText.Number(points.ToString(System.Globalization.CultureInfo.InvariantCulture), 11 * scale);
+            count.Foreground = ClientTheme.Brush("hudInk"); count.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(count);
+        }
+        var bar = new Border { Name = "hud_bar", Background = ClientTheme.Brush("hud"), Padding = new Thickness(8 * scale, 2),
+            CornerRadius = opponent ? new CornerRadius(0, 0, 0, 8) : new CornerRadius(0, 8, 0, 0),
+            Child = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Child = row } };
+        AutomationProperties.SetName(bar, side + ", " + who + ", " + SceneText.T(spanish, "points") + " " + points.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            + (target is { } goal ? " / " + goal.ToString(System.Globalization.CultureInfo.InvariantCulture) : ""));
+        return bar;
+    }
+
+    /// <summary>
+    /// The marker for effects on the whole player: a white circle with an orange triangle, larger than a card's markers, with a count when
+    /// more than one effect lasts. Its tooltip and accessible name list the effects; tapping it opens the match status panel, which lists
+    /// them as text.
+    /// </summary>
+    private static Button EffectsMarker(System.Collections.Immutable.ImmutableArray<string> effects, string label, double scale, Action? open)
+    {
+        var face = new Grid();
+        face.Children.Add(new Ellipse { Fill = ClientTheme.Brush("marker"), Stroke = ClientTheme.Brush("markerLine"), StrokeThickness = 2 });
+        face.Children.Add(new global::Avalonia.Controls.Shapes.Path { Data = Geometry.Parse("M12,6 L18.5,17.5 L5.5,17.5 Z"), Fill = ClientTheme.Brush("buff"),
+            Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 0, 2), RenderTransform = new ScaleTransform(.5, .5) });
+        if (effects.Length > 1)
+        {
+            var count = SceneText.Number(effects.Length.ToString(System.Globalization.CultureInfo.InvariantCulture), 10 * scale);
+            face.Children.Add(new Border { Background = ClientTheme.Brush("markerLine"), CornerRadius = new CornerRadius(8), Padding = new Thickness(4, 0),
+                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Child = count });
+            count.Foreground = ClientTheme.Brush("hudInk");
+        }
+        var button = ClientTheme.Tool(new Button { Name = "player_effects", Content = face, Padding = new Thickness(0), MinHeight = 0,
+            HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch });
+        string text = label + ": " + string.Join("; ", effects);
+        ToolTip.SetTip(button, label + "\n" + string.Join("\n", effects)); AutomationProperties.SetName(button, text);
+        if (open != null) button.Click += (_, _) => open();
+        return button;
     }
 
     private TableForm FormFor(Size available) => _layout.FormFor(available.Width / available.Height);
@@ -285,7 +349,6 @@ public sealed class BattlefieldStage : Panel
     {
         var form = FormFor(availableSize);
         var size = StageSize(availableSize, form);
-        foreach (var (grid, strip, isStrip) in _energyStyles) { bool useStrip = isStrip(form); grid.IsVisible = !useStrip; strip.IsVisible = useStrip; }
         foreach (var item in _items)
         {
             if (item.Rect(form) is not { } rect) { item.Control.IsVisible = false; continue; }
@@ -305,8 +368,8 @@ public sealed class BattlefieldStage : Panel
         {
             if (item.Rect(form) is not { } zone) { item.Control.IsVisible = false; continue; }
             item.Control.IsVisible = true;
-            double x = item.Opponent ? 1 - zone.X : zone.X, y = item.Opponent ? 1 - zone.Y : zone.Y;
-            var rect = new Rect(left + width * x - width * zone.W / 2, top + height * y - width * zone.H / 2, width * zone.W, width * zone.H);
+            var (x, y, w, _) = zone.Place(height > 0 ? width / height : 1, item.Opponent);
+            var rect = new Rect(left + width * x, top + height * y, width * w, width * zone.H);
             item.Control.Arrange(rect); snapshot.Add(new(item.Id, rect, item.Opponent));
         }
         LayoutSnapshot = snapshot.ToImmutable();

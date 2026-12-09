@@ -23,7 +23,7 @@ public static class ClientTheme
         "table", "surface", "surfaceLine", "ink", "prose", "muted", "slotLine", "cardLine", "offer", "deck", "discard", "pileInk",
         "cardBack", "cardBackEdge", "pointWon", "pointOpen", "pointLine", "energyEmpty", "scrim", "scrimLight",
         "button", "buttonHover", "buttonPressed", "buttonLine", "buttonInk", "primary", "primaryHover", "primaryPressed", "primaryInk", "toolHover", "toolPressed",
-        "menu", "menuHover", "menuPressed", "menuLine", "menuInk", "edgeTab",
+        "menu", "menuHover", "menuPressed", "menuLine", "menuInk", "edgeTab", "hud", "hudInk", "hudMuted", "marker", "markerLine", "buff", "danger",
     ];
     private static readonly Lazy<ImmutableDictionary<string, Color>> Packaged = new(() =>
     {
@@ -103,6 +103,11 @@ public static class ClientTheme
                 new Setter(TemplatedControl.CornerRadiusProperty, new CornerRadius(999)),
             },
         });
+        // A command that ends the match (Concede): an outline in the danger colour.
+        styles.Add(new Style(x => x.OfType<Button>().Class("danger"))
+        {
+            Setters = { new Setter(TemplatedControl.BorderBrushProperty, Brush("danger")), new Setter(TemplatedControl.BorderThicknessProperty, new Thickness(2)) },
+        });
         styles.Add(new Style(x => x.OfType<Button>().Class("tool"))
         {
             Setters =
@@ -148,6 +153,16 @@ public static class ClientTheme
         button.Resources["ButtonBackgroundPressed"] = Brush("menuPressed");
         button.Resources["ButtonBorderBrushPointerOver"] = Brush("menuLine");
         button.Resources["ButtonBorderBrushPressed"] = Brush("menuLine");
+        return button;
+    }
+
+    /// <summary>A command that ends the match, such as Concede: outlined in the danger colour.</summary>
+    public static T Danger<T>(T button) where T : Button
+    {
+        button.Classes.Add("danger");
+        button.Resources["ButtonBorderBrushPointerOver"] = Brush("danger");
+        button.Resources["ButtonBorderBrushPressed"] = Brush("danger");
+        button.Resources["ButtonBorderBrushDisabled"] = Brush("danger");
         return button;
     }
 

@@ -10,6 +10,21 @@ public sealed record ZoneRect(double X, double Y, double W, double H)
 {
     /// <summary>How the zone draws its content, where it has more than one way (the Energy Zone: "grid" or "strip").</summary>
     public string? Style { get; init; }
+    /// <summary>"bottom" pins the zone's bottom edge at <see cref="Y"/> instead of centring it there, so a zone can sit flush on the stage edge
+    /// at every aspect ratio (the HUD bars). The opponent's copy, turned about the centre, is pinned by its top edge.</summary>
+    public string? Anchor { get; init; }
+
+    /// <summary>
+    /// Where the zone sits on a stage of <paramref name="aspect"/> (width / height), in fractions of the stage: x and width of its width,
+    /// y and height of its height. The opponent's half is the player's turned about the centre.
+    /// </summary>
+    public (double X, double Y, double W, double H) Place(double aspect, bool opponent)
+    {
+        double height = H * aspect;
+        double top = Anchor == "bottom" ? Y - height : Y - height / 2;
+        double left = X - W / 2;
+        return opponent ? (1 - left - W, 1 - top - height, W, height) : (left, top, W, height);
+    }
 }
 
 /// <summary>Bench geometry: rows of up to <see cref="Columns"/> slots, widened to more columns when the rows run out.</summary>
@@ -115,7 +130,7 @@ public sealed class TableLayout
     }
 
     /// <summary>Zones every form must place.</summary>
-    public static ImmutableArray<string> RequiredZones { get; } = ["active", "deck", "discard", "energy", "points", "stadium", "endTurn", "menu", "opponentHand"];
+    public static ImmutableArray<string> RequiredZones { get; } = ["active", "deck", "discard", "energy", "hud", "effects", "stadium", "endTurn", "menu", "opponentHand"];
 
     private static ImmutableDictionary<string, ZoneRect> Zones(JsonElement element, string form)
     {
@@ -124,7 +139,9 @@ public sealed class TableLayout
         {
             var value = zone.Value;
             var rect = new ZoneRect(value.GetProperty("x").GetDouble(), value.GetProperty("y").GetDouble(), value.GetProperty("w").GetDouble(), value.GetProperty("h").GetDouble())
-            { Style = value.TryGetProperty("style", out var style) ? style.GetString() : null };
+            { Style = value.TryGetProperty("style", out var style) ? style.GetString() : null,
+                Anchor = value.TryGetProperty("anchor", out var anchor) ? anchor.GetString() : null };
+            if (rect.Anchor is not (null or "bottom")) throw new InvalidDataException("Zone '" + zone.Name + "' in form '" + form + "' has an unknown anchor.");
             if (!(rect.W > 0 && rect.H > 0)) throw new InvalidDataException(string.Create(CultureInfo.InvariantCulture, $"Zone '{zone.Name}' in form '{form}' has no size."));
             zones[zone.Name] = rect;
         }

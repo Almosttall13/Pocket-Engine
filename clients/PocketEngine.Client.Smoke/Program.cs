@@ -67,6 +67,7 @@ Capture("battlefield-en-360x780", scenes, false, 1, 360, 780);
 Capture("battlefield-es-150-360x640", scenes, true, 1.5, 360, 640);
 Capture("battlefield-es-150-render2", scenes, true, 1.5, 360, 640, renderScale: 2);
 Capture("battlefield-wide", scenes, false, 1, 1200, 800);
+Capture("menu-en-360x640", scenes, false, 1, 360, 640, menu: true);
 Capture("inspection-es-150", scenes, true, 1.5, 360, 640, inspect: true);
 var synthetic = Stress(scenes);
 Capture("battlefield-stress-es-150", synthetic, true, 1.5, 360, 640, scrollHand: true, stress: true);
@@ -88,7 +89,7 @@ PocketEngine.Client.Smoke.ResourceChecks.Run(scenes);
 PocketEngine.Client.Smoke.TextCacheChecks.Run();
 PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run();
 
-void Capture(string id, PreparedScenes data, bool spanish, double scale, int width, int height, bool inspect = false, bool scrollHand = false, bool stress = false, double renderScale = 1)
+void Capture(string id, PreparedScenes data, bool spanish, double scale, int width, int height, bool inspect = false, bool scrollHand = false, bool stress = false, double renderScale = 1, bool menu = false)
 {
     var view = new BattlefieldView(data, spanish, scale);
     var host = new Window { Width = width, Height = height, Content = view };
@@ -140,6 +141,16 @@ void Capture(string id, PreparedScenes data, bool spanish, double scale, int wid
         details.Offset = new Vector(0, Math.Max(0, details.Extent.Height - details.Viewport.Height)); Pump();
         if (details.Extent.Height > details.Viewport.Height && details.Offset.Y <= 0) throw new InvalidOperationException("Full rules/credit cannot be reached.");
     }
+    // A player-wide effect draws its marker beside the menu, on each half that has one.
+    foreach (var board in new[] { view.Presentation.Player, view.Presentation.Opponent })
+        if (!board.StandingEffects.IsEmpty != stage.Any(p => p.Id == board.PlayerId + ":effects"))
+            throw new InvalidOperationException("The player-wide effect marker does not follow " + board.PlayerId + "'s effects.");
+    if (menu)
+    {
+        view.Stage.MenuButton!.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(global::Avalonia.Controls.Button.ClickEvent)); Pump();
+        if (!view.GetVisualDescendants().OfType<global::Avalonia.Controls.Button>().Any(b => b.Name == "menu_concede" && !b.IsEnabled))
+            throw new InvalidOperationException("The menu sheet has no disabled Concede.");
+    }
     using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("Scene has no rendered frame."))
     {
         if (frame.PixelSize.Width != (int)(width * renderScale) || frame.PixelSize.Height != (int)(height * renderScale)) throw new InvalidOperationException("Render-scale capture has incorrect physical dimensions.");
@@ -169,8 +180,9 @@ PreparedScenes Stress(PreparedScenes original)
         Abilities = [new("ability:long", "Habilidad de descripción extraordinariamente larga", string.Join(" ", Enumerable.Repeat("Esta habilidad conserva todo su texto en los detalles desplazables.", 18)), [], null)], EvolutionStackCount = 3,
         Tools = [new("tool1", "Herramienta 1", "Texto"), new("tool2", "Herramienta 2", "Texto"), new("tool3", "Herramienta 3", "Texto"), new("tool4", "Herramienta 4", "Texto")] };
     CardPresentation Card(int i) => basis with { InstanceId = "gallery-" + i, Face = face, StandingEffects = ["Attack damage +10"], StatusConditions = i == 0 ? [StatusCondition.Burned, StatusCondition.Poisoned] : [] };
-    var board = original.Spanish.Player with { Active = new PokemonSlotPresentation(null, Card(0)), Points = 4, Bench = Enumerable.Range(1, 6).Select(i => new PokemonSlotPresentation(i, Card(i))).ToImmutableArray() };
-    var model = original.Spanish with { PointsToWin = 8, Player = board, Hand = new HandPresentation(Enumerable.Range(10, 15).Select(Card).ToImmutableArray()) };
+    var board = original.Spanish.Player with { Active = new PokemonSlotPresentation(null, Card(0)), Points = 4,
+        StandingEffects = ["Los ataques de tus Pokémon hacen 10 puntos de daño más este turno", "Retirada −1 este turno"], Bench = Enumerable.Range(1, 6).Select(i => new PokemonSlotPresentation(i, Card(i))).ToImmutableArray() };
+    var model = original.Spanish with { PointsToWin = 8, Player = board, Opponent = original.Spanish.Opponent with { StandingEffects = ["Daño recibido −20"] }, Hand = new HandPresentation(Enumerable.Range(10, 15).Select(Card).ToImmutableArray()) };
     return original with { English = model, Spanish = model };
 }
 
