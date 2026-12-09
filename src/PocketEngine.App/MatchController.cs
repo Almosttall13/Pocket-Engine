@@ -92,6 +92,12 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     public string? NextViewer { get => _nextViewer; private set => SetOwned(ref _nextViewer, value); }
     public long Seed { get => _seed; private set => SetOwned(ref _seed, value); }
     public bool Busy => _command != null;
+    /// <summary>
+    /// How long each AI move stays on screen before the next is shown, so a player can follow the opponent's turn (zero, the default,
+    /// shows each move as soon as it is applied). The rules and their timing are unchanged; only publication waits, and input stays
+    /// blocked while it does.
+    /// </summary>
+    public TimeSpan AiPacing { get; set; }
     public bool Closing { get => _closing; private set => SetOwned(ref _closing, value); }
     public bool Faulted { get => _faulted; private set => SetOwned(ref _faulted, value); }
     public bool CanSave => _session != null && !Faulted;
@@ -498,6 +504,15 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         var session = _session!;
         var scope = ViewScope;
         SetMessage(R("controller.advancing"));
+        // With pacing, the viewer first sees the result of their own move, then each AI move at least AiPacing after the last.
+        bool paced = AiPacing > TimeSpan.Zero && _viewer != null;
+        long shown = 0;
+        if (paced && _viewer is { } self)
+        {
+            var current = await ReadSeatAsync(session, self, scope);
+            if (!IsCurrent(session, scope)) return;
+            if (current != null) { PublishView(current); shown = Stopwatch.GetTimestamp(); }
+        }
         while (!Closing)
         {
             var advanced = await AdvanceAsync(session);
@@ -507,9 +522,16 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
             var update = _viewer is { } viewer && (progress.WaitingPlayerId == null || progress.WaitingPlayerId == viewer)
                 ? await ReadSeatAsync(session, viewer, scope) : null;
             if (!IsCurrent(session, scope)) return;
+            // An advance that returns no waiting player applied an AI move: hold it until the previous step has been on screen long enough.
+            if (paced && progress.WaitingPlayerId == null && shown != 0 && AiPacing - Stopwatch.GetElapsedTime(shown) is { Ticks: > 0 } remaining)
+            {
+                await Task.Delay(remaining);
+                if (!IsCurrent(session, scope)) return;
+            }
             if (_viewer != null && (progress.WaitingPlayerId == null || progress.WaitingPlayerId == _viewer) && update == null) return;
             SetOwned(ref _status, progress.Status);
             PublishProgress(progress, update);
+            shown = Stopwatch.GetTimestamp();
             if (ProjectionStale) return;
             if (IsBoundary(progress)) return;
         }
