@@ -44,9 +44,9 @@ Run the portable verification groups from the repository root:
 dotnet run -c Release --project src/PocketEngine.Tests -- --filter "[docs]" --filter "[app-architecture]" --filter "[client-contract-coverage]"
 ```
 
-Automated coverage uses `TestRunner.RegisteredNames`, the same complete portable name catalog printed by `--list`, regardless of the current test filter, plus the shared Windows `QuickFixCatalog.Names`. The catalog is linked as platform-neutral source into the portable runner and supplies the exact names executed by the Windows workflow suite; CI must run both suites. It is not a source-code substring scan or a second manually maintained list of test names. The shared catalog also names the full-suite ownership/provider-cancellation, handoff, optional-artwork, unsupported-schema and preference-purity checks. Each name is emitted only after its assertions execute. Other Windows checks remain uncredited until explicitly cataloged or mapped to completed evidence. Manual rows count only with all required fields filled in; template rows are reported as warnings. Gate decisions are read from the live and closed/deferred tables in `decision-register.md`, and every named decision in a multi-decision gate must be accepted.
+Automated coverage uses `TestRunner.RegisteredNames`, the same complete portable name catalog printed by `--list`, regardless of the current test filter. It is not a source-code substring scan or a second manually maintained list of test names. Until 2026-12-09 it also credited the WinForms workflow suite through a shared `QuickFixCatalog`; that suite was retired with the WinForms client, and the requirements it alone covered are recorded in `verification-exceptions.md`. Manual rows count only with all required fields filled in; template rows are reported as warnings. Gate decisions are read from the live and closed/deferred tables in `decision-register.md`, and every named decision in a multi-decision gate must be accepted.
 
-Focused Windows checks (run on Windows): `dotnet run -c Release --project src/PocketEngine.Client.Tests -- --quick-fixes`. This includes the four new quick-fix checks and the existing lifecycle workflows. The default Windows suite includes these checks as well. LIF-7 combines these automated checks with the real-machine preference report in MC-11; fake notifications alone do not replace manual evidence. Broad MC-5 remains incomplete.
+The cross-platform client's own checks run from `clients/` (see `clients/README.md`); they are not yet credited by this coverage check.
 
 The initial baseline was generated on 2026-11-17 with owner `Codex (bootstrap)` and review date `2026-12-01`. This PowerShell command documents the one-time operation; it intentionally fails if the generated baseline already exists:
 
@@ -75,8 +75,7 @@ To keep early effort on the requirements that unblock the rest, the priority set
 |---|---|---|
 | Engine offers, dry runs, agents, faults | `PocketEngine.Tests` | Linux and Windows |
 | Session, controller, interaction model, projection, match files, architecture rules, coverage check | `PocketEngine.Tests` (new groups `app-*`) | Linux and Windows |
-| Rendering, UI Automation, DPI, image ownership, focus, workflows | `PocketEngine.Client.Tests` | Windows |
-| Performance profile | `PocketEngine.Client.Tests --battlefield-profile` | Named Windows hardware |
+| Rendering, input, image ownership, layout, resources, workflows | `clients/PocketEngine.Client.Smoke` | Linux and Windows (headless) |
 | Manual acceptance | `manual-checks.md` | Supported Windows configurations |
 
 Put portable tests in the existing runner instead of a new project; it already discovers `...Tests` classes by reflection.

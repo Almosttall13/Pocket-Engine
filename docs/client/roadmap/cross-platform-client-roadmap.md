@@ -122,7 +122,7 @@ Success criteria:
 - Pass the matrix below, retaining raw samples/failures. Change a target only through a recorded owner decision; do not redefine endpoints after a slow run. The Android artwork cap remains provisional for validation, not an exemption.
 - Pass clean hosted CI for both target builds, fixture validation, font checks and relevant portable/UI checks on the exact candidate revision. Local builds or a workflow file alone do not pass.
 - Present task/text/lifecycle/pressure/performance evidence, package sizes and remaining limitations for owner acceptance. No missing or failed observation is silently accepted.
-- Retire WinForms only after explicit owner acceptance of this prepared-turn slice. Retain historical source/evidence and record reduced workflows. Full-match parity is not an additional gate; later scope needs its own roadmap decision.
+- Retire WinForms only after explicit owner acceptance of this prepared-turn slice. Retain historical source/evidence and record reduced workflows. **Done 2026-12-09:** the owner retired the WinForms client; its source and evidence remain in git history, and the requirements only its checks covered are listed in [verification exceptions](../architecture/verification-exceptions.md). Full-match parity is not an additional gate; later scope needs its own roadmap decision.
 
 | Check | Success criterion | Measurement/evidence |
 | --- | --- | --- |

@@ -17,10 +17,10 @@ public static class SessionIdentityTests
         yield return ("SES-2 decision tokens round-trip by value, remain stable on reads and change across decisions and viewers", () => Run(Decisions()));
         yield return ("SES-3 stale, foreign-session, wrong-viewer, default and consumed tokens leave state events and recording unchanged", () => Run(Refusals()));
         yield return ("SES-3 concurrent duplicate tokens consume exactly one decision and an illegal response leaves the token usable", () => Run(Concurrent()));
-        yield return ("SES-3 decision staleness in App and Client never relies on object reference equality", () =>
+        yield return ("SES-3 decision staleness in App never relies on object reference equality", () =>
         {
             string root = World.RepoRoot();
-            foreach (string file in new[] { "PocketEngine.App/MatchController.cs", "PocketEngine.Client/MatchForm.cs", "PocketEngine.Client/DecisionPanel.cs", "PocketEngine.Client/ContextualActionPanel.cs" })
+            foreach (string file in new[] { "PocketEngine.App/MatchController.cs" })
                 Check.True(!File.ReadAllText(Path.Combine(root, "src", file)).Contains("ReferenceEquals", StringComparison.Ordinal), file);
         });
     }

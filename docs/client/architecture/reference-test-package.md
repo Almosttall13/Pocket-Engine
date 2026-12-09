@@ -1,12 +1,14 @@
 # Phase 0 Windows reference-test package
 
+> **Retired 2026-12-09.** This package bundled the WinForms client and its workflow suite, both retired. The builder (`tools/Build-Phase0Package.ps1`), validator and launchers were removed with them and remain in git history. This page is kept as a record of the Phase 0 runs.
+
 Initial package prepared 2026-11-18; focused diagnostic follow-up prepared 2026-11-20. Owner: Codex (builder/runner); User operates the reference machines. Returned Windows 11/low-memory Windows 10 results are reviewed in the baseline report. Packages do not themselves complete Phase 0 or grant manual acceptance.
 
 ## Contents and use
 
 The internal x64 Windows 10/11 ZIP contains published Release tests, a manual client, an app-local .NET 8 core/Windows Desktop runtime with notices, required JSON content and referenced artwork. No SDK/runtime installation, administrator access or network connection is required on a test machine. Editor media, the source checkout, Git metadata, SDK and unrelated installed runtimes are excluded. Existing artwork attribution and the internal-only D5 policy remain in force.
 
-Extract the full ZIP to a writable folder. Run **Run-All.cmd** once per machine at its normal display setting, starting with the 4 GiB machine after its Windows 10 upgrade. Use the same ZIP for the Windows 10 and Windows 11 comparison machines. Use **Run-Profile.cmd** for additional available 100/125/150/200% scale settings. The [included README](../../../tools/phase0-package/README.md) contains the complete steps, prioritization for the small display and manual reduced-motion check. The package does not change display or animation settings itself.
+Extract the full ZIP to a writable folder. Run **Run-All.cmd** once per machine at its normal display setting, starting with the 4 GiB machine after its Windows 10 upgrade. Use the same ZIP for the Windows 10 and Windows 11 comparison machines. Use **Run-Profile.cmd** for additional available 100/125/150/200% scale settings. The included README (`tools/phase0-package/README.md`, now in git history) contained the complete steps, prioritization for the small display and manual reduced-motion check. The package does not change display or animation settings itself.
 
 The runner uses Windows PowerShell 5.1. Its launchers allow their script for that process only; they do not change machine-wide execution policy. Target architecture is x64; a 32-bit Windows installation needs a separately prepared package.
 

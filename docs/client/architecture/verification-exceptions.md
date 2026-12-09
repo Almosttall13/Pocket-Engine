@@ -1,15 +1,29 @@
 # Verification Exceptions
 
-**Status:** No active implementation exceptions. P3-EXIT-3's explicit-empty initialization defect was repaired and locally verified on 2026-11-26. INT-8's restored original row is retired after the retained native regression, real controller fallback/recovery tests and expanded choice checks pass. Final formal re-review records P3 Done on local engineering evidence. Hosted CI remains unavailable/deferred; no deadline extension, baseline regeneration or release approval is claimed.
+**Status:** Ten exceptions opened on 2026-12-09 when the WinForms client was retired (see below). Before that: no active implementation exceptions. P3-EXIT-3's explicit-empty initialization defect was repaired and locally verified on 2026-11-26. INT-8's restored original row is retired after the retained native regression, real controller fallback/recovery tests and expanded choice checks pass. Final formal re-review records P3 Done on local engineering evidence. Hosted CI remains unavailable/deferred; no deadline extension, baseline regeneration or release approval is claimed.
 
 An exception is a recorded decision not to cover a requirement yet. It needs a reason, a named owner and a review date. An expired exception fails the check.
 
 | Requirement ID | Reason | Owner | Review by | Added |
 |---|---|---|---|---|
+| IMG-1 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
+| IMG-2 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
+| IMG-4 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
+| IMG-5 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
+| IMG-15 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
+| INT-15 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
+| LIF-3 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
+| LIF-4 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
+| OFR-14 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
+| PRS-16 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
 
 *(none yet)*
 
 <!-- adoption-baseline:generated -->
+
+## WinForms client retired — 2026-12-09
+
+The owner retired the WinForms client (`src/PocketEngine.Client`, its native workflow runner `src/PocketEngine.Client.Tests` and the Windows reference-test package). Its source remains in git history. The cross-platform client under `clients/` is now the only client. The ten requirements above were covered only by the native checks whose names lived in the shared `QuickFixCatalog`, so the portable coverage checker no longer credits them. They are recorded here rather than silently dropped. Each needs a portable test, a cross-platform client check wired into coverage, or a contract change saying it no longer applies (IMG-4 names a WinForms control) before its review date. Portable architecture checks that scanned the WinForms sources now scan the shipping cross-platform client (shared Scene, Desktop and Android hosts) instead.
 
 ## Final formal exit re-review — 2026-11-26
 
