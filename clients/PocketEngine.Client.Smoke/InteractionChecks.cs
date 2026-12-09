@@ -165,8 +165,85 @@ public static class InteractionChecks
         Require(view.Presentation.Decision?.Choice?.ContextId == choice.ContextId, "Old-scope command reached the new session.");
 
         Complete(session.StartAsync("02-attack")); Ready();
+        // Board B: the hover preview waits 300 ms, shows the read-only Full card over the half without the hovered card, adds no dim
+        // and never takes focus or changes the match.
+        before = Snapshot();
+        var stageBox = new Rect(view.Stage!.TranslatePoint(default, view)!.Value, view.Stage.Bounds.Size);
+        foreach (var (id, lower) in new[] { (view.Presentation!.Opponent.Active.Pokemon!.InstanceId, false), (view.Presentation.Player.Active.Pokemon!.InstanceId, true) })
+        {
+            host.MouseMove(new Point(2, 2)); Pump();
+            var point = CardPoint(id);
+            host.MouseMove(point); Wait(150);
+            Require(view.PassivePreview == null, "Hover preview opened before 300 ms.");
+            Wait(250);
+            var shown = view.PassivePreview as CardInspection ?? throw new InvalidOperationException("Hover preview did not open after 300 ms.");
+            Require(shown.ActionRows.Count == 0 && !shown.IsHitTestVisible && view.Inspection == null, "Hover preview is not read-only.");
+            var box = new Rect(shown.TranslatePoint(shown.CardBounds.Position, view)!.Value, shown.CardBounds.Size);
+            var hovered = view.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == id && t.Name != "parked_card");
+            var held = new Rect(hovered.TranslatePoint(default, view)!.Value, hovered.Bounds.Size);
+            Require(lower ? box.Bottom <= held.Top + 1 : box.Top >= held.Bottom - 1, "Hover preview is not on the other side from the hovered card: " + box + " / " + held + ".");
+            Require(box.Width >= stageBox.Width * .5, "Hover preview is too small to read: " + box + ".");
+            Require(!view.GetVisualDescendants().OfType<Grid>().Any(g => g.IsEffectivelyVisible && g.Background == ClientTheme.Brush("scrim") || g.Background == ClientTheme.Brush("scrimLight")),
+                "Hover preview dimmed the board.");
+            Save(lower ? "hover-preview-own-360x640" : "hover-preview-opponent-360x640");
+        }
+        host.MouseMove(new Point(2, 2)); Pump();
+        Require(view.PassivePreview == null && Snapshot() == before, "Hover preview changed the match or stayed open.");
+
+        // Board C1: tapping your Active enlarges it in place with its ability, attack and retreat rows; only offered rows are usable.
+        var activeId = view.Presentation!.Player.Active.Pokemon!.InstanceId;
+        activePoint = CardPoint(activeId);
+        host.MouseDown(activePoint, MouseButton.Left); host.MouseUp(activePoint, MouseButton.Left); Pump();
+        var card = view.Inspection ?? throw new InvalidOperationException("Tapping the Active did not open it.");
+        var face = view.Presentation.Player.Active.Pokemon!.Face!;
+        var rows = card.ActionRows.Select(b => (CardActionRow)b.Tag!).ToArray();
+        Require(rows.Length == face.Abilities.Length + face.Attacks.Length + 1 && rows[^1].Kind == "retreat", "Active rows are not ability, attacks, then retreat.");
+        var offered = view.Presentation.Decision!.Actions.Where(a => a.Role == ActionRole.Attack).Select(a => a.DisplayRowId).ToHashSet();
+        foreach (var button in card.ActionRows)
+        {
+            var row = (CardActionRow)button.Tag!;
+            Require(row.Usable == (row.Kind == "attack" ? offered.Contains(row.Printed!.Id) : row.Usable) && button.IsEnabled == row.Usable,
+                "Row " + (row.Printed?.Name ?? row.Kind) + " is usable without an offer, or greyed with one.");
+            var ring = ((Panel)button.Parent!).Children.OfType<Border>().Single(b => b.Name == "action_ring");
+            Require(ring.IsVisible == row.Usable, "A usable row did not glow, or an unavailable one did.");
+        }
+        Save("active-actions-360x640");
+        var cardBox = new Rect(card.TranslatePoint(card.CardBounds.Position, host)!.Value, card.CardBounds.Size);
+        Require(cardBox.Contains(activePoint) && cardBox.Width > CardTileWidth(activeId), "The Active did not enlarge in place.");
+        host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
+        Require(view.Inspection == null && Snapshot() == before, "Escape did not close the Active's rows without a change.");
+        host.MouseDown(activePoint, MouseButton.Left); host.MouseUp(activePoint, MouseButton.Left); Pump();
+        host.MouseDown(new Point(4, 4), MouseButton.Left); host.MouseUp(new Point(4, 4), MouseButton.Left); Pump();
+        Require(view.Inspection == null && Snapshot() == before, "Tapping outside did not close the Active's rows without a change.");
+        host.MouseDown(activePoint, MouseButton.Left); host.MouseUp(activePoint, MouseButton.Left); Pump();
+        var attackRow = view.Inspection!.ActionRows.First(b => b.IsEnabled && ((CardActionRow)b.Tag!).Kind == "attack");
+        revision = view.Presentation!.Revision;
+        Tap(attackRow); Until(() => view.Presentation!.Revision > revision);
+        Require(view.Inspection == null, "Tapping a glowing attack row did not submit the attack.");
+
+        // Read-only cards open the same Full card without rows.
+        Complete(session.StartAsync("02-attack")); Ready();
+        var opponent = CardPoint(view.Presentation!.Opponent.Active.Pokemon!.InstanceId);
+        host.MouseDown(opponent, MouseButton.Left); host.MouseUp(opponent, MouseButton.Left); Pump();
+        Require(view.Inspection is { ActionRows.Count: 0 }, "An opponent card opened with rows.");
+        Save("inspection-opponent-360x640");
+        host.Width = 1366; host.Height = 768; Pump();
+        Save("inspection-opponent-1366x768");
+        host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
+        activePoint = CardPoint(view.Presentation!.Player.Active.Pokemon!.InstanceId);
+        host.MouseDown(activePoint, MouseButton.Left); host.MouseUp(activePoint, MouseButton.Left); Pump();
+        Require(view.Inspection is { ActionRows.Count: > 0 }, "The Active's rows did not open on a wide window.");
+        Save("active-actions-1366x768");
+        host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
+        host.MouseMove(CardPoint(view.Presentation!.Opponent.Active.Pokemon!.InstanceId)); Wait(400);
+        Require(view.PassivePreview != null, "Hover preview did not open on a wide window.");
+        Save("hover-preview-1366x768");
+        host.MouseMove(new Point(2, 2)); Pump();
+        host.Width = 360; host.Height = 640; Pump();
+        host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
+
         view.Inspect(view.Presentation!.Player.Active.Pokemon!); Pump();
-        var oldButton = view.Inspection!.GetVisualDescendants().OfType<Button>().First(b => b.Name == "offered_action");
+        var oldButton = view.Inspection!.ActionRows.First(b => b.IsEnabled);
         Start(); before = Snapshot();
         oldButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pump();
         Require(Snapshot() == before && view.Inspection == null, "Detached action control submitted into the replacement match.");
@@ -179,9 +256,10 @@ public static class InteractionChecks
             MovementCancelsHold = true, HorizontalPanDoesNotDrag = true, HoverPreservesFocusAndTargets = true,
             EmptySlotNonColorCues = true, OutsideStageAndEscapeCancel = true, SecondPointerAndCancellationDoNotDrop = true,
             ExpandedEligibleTarget = true, AmbiguityNeedsExplicitChoice = true, BusyAndCatchupDiscard = true, ScopeReplacementRetiresCaptureAndControls = true,
-            PeekInspectionAndDraftRetention = true, RequiredChoiceEscape = true, ResponsiveScenarioControls = true, TeardownZero = true,
+            PeekInspectionAndDraftRetention = true, RequiredChoiceEscape = true,
+            HoverPreviewAfter300MsOverOtherHalfNoDim = true, ActiveRowsInPlaceFromOffers = true, ActiveRowsEscapeAndBackdropClose = true, GlowingAttackRowSubmits = true, ReadOnlyCardsWithoutRows = true, ResponsiveScenarioControls = true, TeardownZero = true,
         }, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine("Hold/pan/hover, candidate cues, cancellation, expanded drop, busy/catch-up, peeking and old-scope control checks passed.");
+        Console.WriteLine("Hold/pan/hover, 300 ms Full preview placement, Active card rows (C1), candidate cues, cancellation, expanded drop, busy/catch-up, peeking and old-scope control checks passed.");
 
         void Start() { Complete(session.StartAsync("01-card-energy")); Ready(); }
         bool Admitted() => view.Presentation != null && session.CanAdmit(DisplayStamp.Of(view.Presentation));
@@ -192,11 +270,18 @@ public static class InteractionChecks
             var tile = view.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == id && t.Name != "parked_card");
             return tile.TranslatePoint(new Point(tile.Bounds.Width / 2, tile.Bounds.Height / 2), host)!.Value;
         }
+        double CardTileWidth(string id) => view.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == id && t.Name != "parked_card").Bounds.Width;
         Point HandPoint(string id) { view.HandScroll!.Offset = new Vector(view.HandScroll.Extent.Width, 0); Pump(); return CardPoint(id); }
         void BeginMouseDrag()
         {
             var source = HandPoint(basic.HandCardId!);
             host.MouseDown(source, MouseButton.Left); host.MouseMove(source + new Vector(0, -20)); Until(() => view.Dragging && Admitted());
+        }
+        void Save(string name)
+        {
+            Pump();
+            using var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for " + name + ".");
+            frame.Save("artifacts/" + name + ".png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         }
         void Tap(Control control)
         {

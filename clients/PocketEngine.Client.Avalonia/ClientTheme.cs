@@ -21,7 +21,7 @@ public static class ClientTheme
     public static ImmutableArray<string> RequiredColors { get; } =
     [
         "table", "surface", "surfaceLine", "ink", "prose", "muted", "slotLine", "cardLine", "offer", "deck", "discard", "pileInk",
-        "cardBack", "cardBackEdge", "pointWon", "pointOpen", "pointLine", "energyEmpty", "scrim",
+        "cardBack", "cardBackEdge", "pointWon", "pointOpen", "pointLine", "energyEmpty", "scrim", "scrimLight",
         "button", "buttonHover", "buttonPressed", "buttonLine", "buttonInk", "primary", "primaryHover", "primaryPressed", "primaryInk", "toolHover", "toolPressed",
         "menu", "menuHover", "menuPressed", "menuLine", "menuInk", "edgeTab",
     ];

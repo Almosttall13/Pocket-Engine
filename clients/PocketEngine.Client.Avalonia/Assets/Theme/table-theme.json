@@ -19,6 +19,7 @@
   "pointLine": "#7D8A80",
   "energyEmpty": "#D3D0C5",
   "scrim": "#80202B27",
+  "scrimLight": "#38202B27",
   "button": "#FBFAF5",
   "buttonHover": "#F1EEE3",
   "buttonPressed": "#E4E0D2",
