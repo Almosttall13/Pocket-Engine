@@ -61,12 +61,26 @@ public static class GestureChecks
         view.HandScroll!.Offset = new Vector(view.HandScroll.Extent.Width, 0); Pump(); source = SourcePoint(basic.HandCardId!);
         host.MouseDown(source, MouseButton.Left); host.MouseMove(new Point(source.X, source.Y - 16));
         Until(() => view.Dragging && session.IsTargeting && Admitted());
-        var slot = view.Stage!.LayoutSnapshot.First(p => p.Id.Contains(view.Presentation!.Player.PlayerId + ":bench:", StringComparison.Ordinal));
+        // The Bench has no gaps, so a card can only go to the first empty slot. A drop on a later empty slot is not a target: the card
+        // goes back and nothing changes (the Moto G showed a drop on the middle slot landing in the first).
+        var benchSlots = view.Stage!.LayoutSnapshot.Where(p => p.Id.StartsWith(view.Presentation!.Player.PlayerId + ":bench:", StringComparison.Ordinal)).ToArray();
+        int firstEmpty = view.Presentation!.Player.Bench.ToList().FindIndex(b => b.Pokemon == null);
+        Require(firstEmpty >= 0 && firstEmpty < benchSlots.Length - 1, "The drag check needs two empty Bench slots.");
+        var later = view.Stage.TranslatePoint(benchSlots[^1].Bounds.Center, host)!.Value;
+        string beforeDrop = JsonSerializer.Serialize(view.Presentation);
+        host.MouseMove(later); host.MouseUp(later, MouseButton.Left);
+        Until(() => !view.Dragging && Admitted());
+        Require(beforeDrop == JsonSerializer.Serialize(view.Presentation), "A drop on a Bench slot the card cannot go to changed the match.");
+        Complete(session.CancelTargetAsync()); Until(() => !session.IsTargeting && Admitted());
+        view.HandScroll!.Offset = new Vector(view.HandScroll.Extent.Width, 0); Pump(); source = SourcePoint(basic.HandCardId!);
+        host.MouseDown(source, MouseButton.Left); host.MouseMove(new Point(source.X, source.Y - 16));
+        Until(() => view.Dragging && session.IsTargeting && Admitted());
+        var slot = benchSlots[firstEmpty];
         var target = view.Stage.TranslatePoint(slot.Bounds.Center, host)!.Value;
         long revision = view.Presentation!.Revision;
         host.MouseMove(target); host.MouseUp(target, MouseButton.Left);
         Until(() => view.Presentation!.Revision > revision && Admitted());
-        Require(view.Presentation!.Player.Bench.Any(b => b.Pokemon?.InstanceId == basic.HandCardId), "Valid Basic drop did not submit the offered action.");
+        Require(view.Presentation!.Player.Bench[firstEmpty].Pokemon?.InstanceId == basic.HandCardId, "Valid Basic drop did not land in the slot it was dropped on.");
 
         Complete(session.StartAsync("01-card-energy")); Ready();
         source = SourcePoint(basic.HandCardId!);
@@ -123,7 +137,7 @@ public static class GestureChecks
         File.WriteAllText("artifacts/gesture-evidence.json", JsonSerializer.Serialize(new
         {
             HandExpansionAndSecondHold = true, HoldPreservesParkedDraft = true, OffTargetPark = true,
-            BackdropCancellationNoMutation = true, ValidDragToBench = true, TouchTapToEmptyBench = true, BackgroundAdmissionGate = true,
+            BackdropCancellationNoMutation = true, ValidDragToBench = true, DropLandsInDroppedSlot = true, TouchTapToEmptyBench = true, BackgroundAdmissionGate = true,
             EnergyOrbDragOffTargetNoMutation = true, EnergyOrbDragToActive = true, EnergyOrbUsedState = true,
             SurvivingSessionResumeNoMutation = true, TeardownZero = true,
             Scope = "Headless mouse/touch events against real App session; physical-host acceptance is separate",
