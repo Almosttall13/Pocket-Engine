@@ -217,6 +217,7 @@ public static class InteractionChecks
         }
         Save("active-actions-360x640");
         var cardBox = new Rect(card.TranslatePoint(card.CardBounds.Position, host)!.Value, card.CardBounds.Size);
+        CheckRows(card, cardBox);
         Require(cardBox.Contains(activePoint) && cardBox.Width > CardTileWidth(activeId), "The Active did not enlarge in place.");
         host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
         Require(view.Inspection == null && Snapshot() == before, "Escape did not close the Active's rows without a change.");
@@ -255,6 +256,15 @@ public static class InteractionChecks
         Start(); before = Snapshot();
         oldButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pump();
         Require(Snapshot() == before && view.Inspection == null, "Detached action control submitted into the replacement match.");
+        // Before Energy is attached the Active's rows are unavailable: still opaque over the card and inside it (14-ditto-standard on the Moto G).
+        activePoint = CardPoint(view.Presentation!.Player.Active.Pokemon!.InstanceId);
+        host.MouseDown(activePoint, MouseButton.Left); host.MouseUp(activePoint, MouseButton.Left); Pump();
+        var unavailable = view.Inspection ?? throw new InvalidOperationException("Tapping the Active did not open it before Energy.");
+        Require(unavailable.ActionRows.Any(b => !((CardActionRow)b.Tag!).Usable), "The prepared turn's Active should have an unavailable row.");
+        CheckRows(unavailable, new Rect(unavailable.TranslatePoint(unavailable.CardBounds.Position, host)!.Value, unavailable.CardBounds.Size));
+        Save("active-actions-unavailable-360x640");
+        host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
+        Require(Snapshot() == before, "Opening the unavailable rows changed the match.");
         Complete(session.CloseAsync()); host.Close(); Pump(); Complete(session.Controller.DrainShutdownAsync());
         Complete(view.Artwork.WhenIdleAsync());
         Require(view.Artwork.Metrics.OwnedBytes == 0 && view.Artwork.Metrics.ReservedBytes == 0, "Interaction teardown leaked artwork.");
@@ -265,10 +275,28 @@ public static class InteractionChecks
             EmptySlotNonColorCues = true, OutsideStageAndEscapeCancel = true, SecondPointerAndCancellationDoNotDrop = true,
             ExpandedEligibleTarget = true, AmbiguityNeedsExplicitChoice = true, BusyAndCatchupDiscard = true, ScopeReplacementRetiresCaptureAndControls = true,
             PeekInspectionAndDraftRetention = true, RequiredChoiceEscape = true,
-            HoverPreviewAfter300MsOverOtherHalfNoDim = true, ActiveRowsInPlaceFromOffers = true, ActiveRowsEscapeAndBackdropClose = true, GlowingAttackRowSubmits = true, ReadOnlyCardsWithoutRows = true, ResponsiveScenarioControls = true, TeardownZero = true,
+            HoverPreviewAfter300MsOverOtherHalfNoDim = true, ActiveRowsInPlaceFromOffers = true, ActiveRowsOpaqueInsideCard = true, ActiveRowsEscapeAndBackdropClose = true, GlowingAttackRowSubmits = true, ReadOnlyCardsWithoutRows = true, ResponsiveScenarioControls = true, TeardownZero = true,
         }, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine("Hold/pan/hover, 300 ms Full preview placement, Active card rows (C1), candidate cues, cancellation, expanded drop, busy/catch-up, peeking and old-scope control checks passed.");
 
+        // Moto G check: rows sit inside the card's sides, are opaque whether usable or not, and keep their text inside the row.
+        void CheckRows(CardInspection c, Rect cardBox)
+        {
+            foreach (var button in c.ActionRows)
+            {
+                var row = (CardActionRow)button.Tag!;
+                var surface = (Border)button.Content!;
+                var rowBox = new Rect(surface.TranslatePoint(default, host)!.Value, surface.Bounds.Size);
+                Require(rowBox.Left >= cardBox.Left - .5 && rowBox.Right <= cardBox.Right + .5, "Row " + (row.Printed?.Name ?? row.Kind) + " is wider than the card: " + rowBox + " / " + cardBox + ".");
+                Require(surface.Background is global::Avalonia.Media.ISolidColorBrush { Color.A: 255, Opacity: 1 } && surface.GetSelfAndVisualAncestors().TakeWhile(v => v != c).All(v => v.Opacity == 1),
+                    "Row " + (row.Printed?.Name ?? row.Kind) + " is see-through over the card: " + string.Join(", ", surface.GetSelfAndVisualAncestors().TakeWhile(v => v != c).Where(v => v.Opacity != 1).Select(v => v.GetType().Name + " " + v.Opacity)) + " / " + surface.Background + ".");
+                foreach (var text in surface.GetVisualDescendants().OfType<TextBlock>())
+                {
+                    var textBox = new Rect(text.TranslatePoint(default, host)!.Value, text.Bounds.Size);
+                    Require(textBox.Left >= rowBox.Left && textBox.Right <= rowBox.Right + .5, "Row text '" + text.Text + "' leaves its row: " + textBox + " / " + rowBox + ".");
+                }
+            }
+        }
         void Start() { Complete(session.StartAsync("01-card-energy")); Ready(); }
         bool Admitted() => view.Presentation != null && session.CanAdmit(DisplayStamp.Of(view.Presentation));
         void Ready() => Until(Admitted);

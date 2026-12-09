@@ -32,10 +32,10 @@ public sealed record CardBox(Color Fill, Color Ink, double Radius);
 public sealed record CardRing(double Width, double Glow, double StrongWidth, double StrongGlow, double Dot);
 public sealed record CardFrame(Color Light, Color Dark, Color Well);
 /// <summary>
-/// The Active card's action rows (board C1), drawn over the lower part of the enlarged Full card: where they start (a fraction of the
-/// card's height), how far they reach past each side (a fraction of its width), and their sizes in device-independent pixels.
+/// The Active card's action rows (board C1), drawn in place of the enlarged Full card's printed rows (its Pokémon "rows" slot):
+/// how tall the enlarged card may be (a fraction of the board's height), and the rows' sizes in device-independent pixels.
 /// </summary>
-public sealed record CardActionStyle(double Height, double Top, double Overhang, double Gap, double RowHeight, double Radius, double Name, double Text,
+public sealed record CardActionStyle(double Height, double Gap, double RowHeight, double Radius, double Name, double Text,
     double Damage, double Cost, double Tag, double UnavailableOpacity);
 
 /// <summary>
@@ -155,11 +155,11 @@ public sealed record CardTemplates(double ArtAspect, ImmutableDictionary<string,
             throw new InvalidDataException("card-templates.json: ring needs positive widths, the strong one at least as wide, and a dot.");
         var actionData = root.GetProperty("actions");
         double A(string name) => actionData.GetProperty(name).GetDouble();
-        var actions = new CardActionStyle(A("height"), A("top"), A("overhang"), A("gap"), A("rowHeight"), A("radius"), A("name"), A("text"), A("damage"), A("cost"), A("tag"),
+        var actions = new CardActionStyle(A("height"), A("gap"), A("rowHeight"), A("radius"), A("name"), A("text"), A("damage"), A("cost"), A("tag"),
             A("unavailableOpacity"));
-        if (!(actions.Height is > .3 and <= 1 && actions.Top is > 0 and < 1 && actions.Overhang is >= 0 and < .25 && actions.RowHeight >= 44 && actions.UnavailableOpacity is > 0 and < 1
+        if (!(actions.Height is > .3 and <= 1 && actions.RowHeight >= 44 && actions.UnavailableOpacity is > 0 and < 1
             && actions.Name > 0 && actions.Text > 0 && actions.Damage > 0 && actions.Cost > 0 && actions.Tag > 0))
-            throw new InvalidDataException("card-templates.json: actions needs a height fraction above 0.3, top inside the card, a small overhang, rows of at least 44 dp, positive sizes and a partial unavailable opacity.");
+            throw new InvalidDataException("card-templates.json: actions needs a height fraction above 0.3, rows of at least 44 dp, positive sizes and a partial unavailable opacity.");
         return new(artAspect, tiers.ToImmutable(), boxes.ToImmutable(), colors.ToImmutable(), frames.ToImmutable(), ring, actions);
     }
 }
