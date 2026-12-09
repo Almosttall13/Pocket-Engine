@@ -25,6 +25,7 @@ public static class TableContractChecks
         CheckData();
         CheckBenchGeometry();
         CheckHandFan();
+        CheckHostFolders();
         // data/client-fixtures/table-contract is laid out as a local content folder; tools/PrepareClientFixtures writes it.
         string folder = Path.Combine(RepositoryRoot(), "data", "client-fixtures", "table-contract");
         string? previous = Environment.GetEnvironmentVariable(ContentFolder.EnvironmentVariable);
@@ -55,6 +56,46 @@ public static class TableContractChecks
             Environment.SetEnvironmentVariable(ContentFolder.EnvironmentVariable, previous);
         }
         Console.WriteLine("Table contract passed: a new ruleset (Bench 5, 4 points) from a local folder draws 5 Bench slots and \"0 / 4\" with no code change; packaged pocket-v4 still draws 3 and \"/ 3\".");
+    }
+
+    /// <summary>
+    /// What a release APK relies on: art packaged with the host is registered per card when no artwork folder exists and opens and
+    /// decodes, and the host's external folder (Android's adb-writable files folder) is searched for content and art.
+    /// </summary>
+    private static void CheckHostFolders()
+    {
+        string manifest = File.ReadAllText(Path.Combine(RepositoryRoot(), "data", "images", "artwork.json"));
+        var packaged = SceneResources.RegisterArtwork(manifest, null, "avares://PocketEngine.Client.Smoke/Assets/Art/");
+        Require(packaged.Keys.Order(StringComparer.Ordinal).SequenceEqual(["A1:A1-089", "A1:A1-225"]),
+            "Packaged art should register exactly the two packaged cards: " + string.Join(", ", packaged.Keys));
+        Require(SceneResources.RegisterArtwork(manifest, null, null).IsEmpty, "No folder and no package should register no art.");
+        using (var cache = new ArtworkCache())
+        {
+            var result = cache.RequestAsync(packaged["A1:A1-089"], 160).GetAwaiter().GetResult();
+            Require(result.Lease != null, "Packaged art did not decode: " + result.Kind);
+            result.Lease!.Dispose();
+        }
+
+        string external = Path.Combine(Path.GetTempPath(), "pocket-engine-external-" + Guid.NewGuid().ToString("N"));
+        string? previousContent = Environment.GetEnvironmentVariable(ContentFolder.EnvironmentVariable);
+        string? previousArt = Environment.GetEnvironmentVariable(ArtworkFolder.EnvironmentVariable);
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(external, "content"));
+            Directory.CreateDirectory(Path.Combine(external, "artwork"));
+            Environment.SetEnvironmentVariable(ContentFolder.EnvironmentVariable, null);
+            Environment.SetEnvironmentVariable(ArtworkFolder.EnvironmentVariable, null);
+            HostFolders.External = external;
+            Require(ContentFolder.Candidates().Contains(Path.Combine(external, "content")), "The host's external folder is not searched for content.");
+            Require(ArtworkFolder.Candidates().Contains(Path.Combine(external, "artwork")), "The host's external folder is not searched for art.");
+        }
+        finally
+        {
+            HostFolders.External = null;
+            Environment.SetEnvironmentVariable(ContentFolder.EnvironmentVariable, previousContent);
+            Environment.SetEnvironmentVariable(ArtworkFolder.EnvironmentVariable, previousArt);
+            Directory.Delete(external, true);
+        }
     }
 
     /// <summary>Strings exist in every locale for every key, and every Energy type has a look.</summary>
