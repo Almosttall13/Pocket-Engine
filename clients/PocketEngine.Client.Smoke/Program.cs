@@ -153,7 +153,7 @@ void Capture(string id, PreparedScenes data, bool spanish, double scale, int wid
     {
         view.Stage.MenuButton!.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(global::Avalonia.Controls.Button.ClickEvent)); Pump();
         if (!view.GetVisualDescendants().OfType<global::Avalonia.Controls.Button>().Any(b => b.Name == "menu_concede" && !b.IsEnabled))
-            throw new InvalidOperationException("The menu sheet has no disabled Concede.");
+            throw new InvalidOperationException("The menu sheet has no disabled Concede before a match is started.");
     }
     using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("Scene has no rendered frame."))
     {

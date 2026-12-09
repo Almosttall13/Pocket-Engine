@@ -32,14 +32,29 @@ public static class AttackDamage
         return ctx.CardDB.Get(attacker.DefinitionKey).InPlayPokemon?.Attacks.Any(a => a.Id == ctx.CurrentAttackId && a.IgnoresOpposingEffects) ?? false;
     }
 
-    public static int Apply(ResolutionContext ctx, CardInstance target, int amount)
+    public static int Apply(ResolutionContext ctx, CardInstance target, int amount) => ApplyDetailed(ctx, target, amount).Amount;
+
+    /// <summary>Why `ctx` would report damage it deals to a Pokemon of `targetOwnerId`: the origin of the effect, a hit on the attacker's own side being recoil.</summary>
+    internal static DamageReason ReasonOf(ResolutionContext ctx, string targetOwnerId) => ctx.ReasonOverride ?? ctx.Origin switch
+    {
+        EffectOrigin.Attack => targetOwnerId == ctx.ActingPlayerId ? DamageReason.Recoil : DamageReason.Attack,
+        EffectOrigin.Ability => DamageReason.Ability,
+        EffectOrigin.Trainer => DamageReason.Trainer,
+        _ => DamageReason.Other,
+    };
+
+    /// <summary>
+    /// <see cref="Apply"/>, and what Weakness added to the result (0 when it did not apply): the flat bonus, or - under Bounded Field - the damage so far times (multiplier - 1).
+    /// It is the amount weakness added BEFORE the defender's own reductions and immunity, which come after it.
+    /// </summary>
+    public static (int Amount, int WeaknessBonus) ApplyDetailed(ResolutionContext ctx, CardInstance target, int amount)
     {
         // An Ability's damage is subject to no modifier, with one exception: a passive prevention that says it covers Abilities too (Protective Poncho), against the opponent's Ability only.
         if (!ctx.IsAttack)
-            return ctx.Origin == EffectOrigin.Ability && target.OwnerId != ctx.ActingPlayerId && Modifiers.PreventsAbilityDamage(ctx, target) ? 0 : amount;
-        if (ctx.OutgoingDamageVoided.Value) return 0;
-        if (amount <= 0) return Math.Max(0, amount);
-        if (target.OwnerId == ctx.ActingPlayerId) return amount;
+            return ctx.Origin == EffectOrigin.Ability && target.OwnerId != ctx.ActingPlayerId && Modifiers.PreventsAbilityDamage(ctx, target) ? (0, 0) : (amount, 0);
+        if (ctx.OutgoingDamageVoided.Value) return (0, 0);
+        if (amount <= 0) return (Math.Max(0, amount), 0);
+        if (target.OwnerId == ctx.ActingPlayerId) return (amount, 0);
 
         var attacker = ctx.State.Player(ctx.ActingPlayerId).AllBoardPokemon().FirstOrDefault(p => p.InstanceId == ctx.SourceInstanceId);
         bool targetIsOpponentsActive = ctx.State.OpponentOf(ctx.ActingPlayerId).Active?.InstanceId == target.InstanceId;
@@ -50,19 +65,21 @@ public static class AttackDamage
         if (attacker != null)
             amount += Modifiers.Sum(ctx, attacker, ModifierChannel.OutgoingDamage, outgoingBenchHit: !targetIsOpponentsActive);
 
+        int weaknessBonus = 0;
         if (ctx.AttackWeakness is { Consumed: false } weakness && weakness.TargetInstanceId == target.InstanceId)
         {
             int multiplier = attacker == null ? 1 : Modifiers.WeaknessMultiplier(ctx, attacker); // an attack that ignores Weakness was declared with no bonus to apply, so it never gets here
-            amount += multiplier > 1 ? amount * (multiplier - 1) : weakness.Amount;
+            weaknessBonus = multiplier > 1 ? amount * (multiplier - 1) : weakness.Amount;
+            amount += weaknessBonus;
             weakness.Consumed = true;
         }
 
         // The defender's side: skipped entirely by an attack that "isn't affected by any effects on your opponent's Active Pokemon" (Ledian, Staryu, Starmie).
-        if (ignoresOpposing) return Math.Max(0, amount);
+        if (ignoresOpposing) return (Math.Max(0, amount), weaknessBonus);
 
         amount += Modifiers.Sum(ctx, target, ModifierChannel.IncomingDamage);
 
         if (Modifiers.IsActive(ctx, target, ModifierChannel.DamageImmunity)) amount = 0;
-        return Math.Max(0, amount);
+        return (Math.Max(0, amount), weaknessBonus);
     }
 }

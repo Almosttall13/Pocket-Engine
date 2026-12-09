@@ -29,7 +29,7 @@
 27 DeckShuffled {"playerId":"B"}
 28 PokemonPlayed {"playerId":"B","instanceId":"ci-39","definitionKey":"A2:A2-017"}
 29 AttackDeclared {"playerId":"B","attackId":"bug-bite","attackerInstanceId":"ci-33"}
-30 DamageApplied {"playerId":"A","instanceId":"ci-19","amount":20,"sourceInstanceId":"ci-33"}
+30 DamageApplied {"playerId":"A","instanceId":"ci-19","amount":20,"sourceInstanceId":"ci-33","reason":"attack"}
 31 TurnEnded {"playerId":"B"}
 32 TurnStarted {"playerId":"A","turnNumber":3,"energyGenerated":"water"}
 33 CardDrawn {"playerId":"A","instanceId":"ci-1","audience":"A","redact":["instanceId"]}
@@ -57,7 +57,7 @@
 55 AbilityUsed {"playerId":"A","instanceId":"ci-7","abilityId":"water-shuriken"}
 56 ChoicePending {"playerId":"A","contextId":"choice-2","kind":"select","options":["ci-33","ci-23","ci-31","ci-39"],"candidates":[{"id":"pokemon:ci-33","count":1},{"id":"pokemon:ci-23","count":1},{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-39","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 57 TargetsSelected {"contextId":"choice-2","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":4,"selected":[{"id":"pokemon:ci-39","count":1}]}
-58 DamageApplied {"playerId":"B","instanceId":"ci-39","amount":20,"sourceInstanceId":"ci-7"}
+58 DamageApplied {"playerId":"B","instanceId":"ci-39","amount":20,"sourceInstanceId":"ci-7","reason":"ability"}
 59 TrainerPlayed {"playerId":"A","definitionKey":"P-A:P-A-007","kind":"supporter"}
 60 CardDrawn {"playerId":"A","instanceId":"ci-15","audience":"A","redact":["instanceId"]}
 61 CardDrawn {"playerId":"A","instanceId":"ci-18","audience":"A","redact":["instanceId"]}
@@ -65,7 +65,7 @@
 63 AbilityUsed {"playerId":"A","instanceId":"ci-19","abilityId":"water-shuriken"}
 64 ChoicePending {"playerId":"A","contextId":"choice-3","kind":"select","options":["ci-33","ci-23","ci-31","ci-39"],"candidates":[{"id":"pokemon:ci-33","count":1},{"id":"pokemon:ci-23","count":1},{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-39","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 65 TargetsSelected {"contextId":"choice-3","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":4,"selected":[{"id":"pokemon:ci-39","count":1}]}
-66 DamageApplied {"playerId":"B","instanceId":"ci-39","amount":20,"sourceInstanceId":"ci-19"}
+66 DamageApplied {"playerId":"B","instanceId":"ci-39","amount":20,"sourceInstanceId":"ci-19","reason":"ability"}
 67 EnergyAttached {"playerId":"A","instanceId":"ci-19","energyType":"water","source":"energyZone"}
 68 TurnEnded {"playerId":"A"}
 69 TurnStarted {"playerId":"B","turnNumber":6,"energyGenerated":"grass"}
@@ -74,7 +74,7 @@
 72 PokemonEvolved {"playerId":"B","instanceId":"ci-23","previousDefinitionKey":"A2:A2-017","newDefinitionKey":"C1:C1-008"}
 73 PokemonEvolved {"playerId":"B","instanceId":"ci-31","previousDefinitionKey":"C1:C1-014","newDefinitionKey":"C1:C1-015"}
 74 AttackDeclared {"playerId":"B","attackId":"bug-buzz","attackerInstanceId":"ci-33"}
-75 DamageApplied {"playerId":"A","instanceId":"ci-7","amount":40,"sourceInstanceId":"ci-33"}
+75 DamageApplied {"playerId":"A","instanceId":"ci-7","amount":40,"sourceInstanceId":"ci-33","reason":"attack"}
 76 TurnEnded {"playerId":"B"}
 77 TurnStarted {"playerId":"A","turnNumber":7,"energyGenerated":"water"}
 78 CardDrawn {"playerId":"A","instanceId":"ci-9","audience":"A","redact":["instanceId"]}
@@ -82,11 +82,11 @@
 80 AbilityUsed {"playerId":"A","instanceId":"ci-7","abilityId":"water-shuriken"}
 81 ChoicePending {"playerId":"A","contextId":"choice-4","kind":"select","options":["ci-33","ci-23","ci-31","ci-39"],"candidates":[{"id":"pokemon:ci-33","count":1},{"id":"pokemon:ci-23","count":1},{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-39","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 82 TargetsSelected {"contextId":"choice-4","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":4,"selected":[{"id":"pokemon:ci-33","count":1}]}
-83 DamageApplied {"playerId":"B","instanceId":"ci-33","amount":20,"sourceInstanceId":"ci-7"}
+83 DamageApplied {"playerId":"B","instanceId":"ci-33","amount":20,"sourceInstanceId":"ci-7","reason":"ability"}
 84 AbilityUsed {"playerId":"A","instanceId":"ci-19","abilityId":"water-shuriken"}
 85 ChoicePending {"playerId":"A","contextId":"choice-5","kind":"select","options":["ci-33","ci-23","ci-31","ci-39"],"candidates":[{"id":"pokemon:ci-33","count":1},{"id":"pokemon:ci-23","count":1},{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-39","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 86 TargetsSelected {"contextId":"choice-5","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":4,"selected":[{"id":"pokemon:ci-33","count":1}]}
-87 DamageApplied {"playerId":"B","instanceId":"ci-33","amount":20,"sourceInstanceId":"ci-19"}
+87 DamageApplied {"playerId":"B","instanceId":"ci-33","amount":20,"sourceInstanceId":"ci-19","reason":"ability"}
 88 EnergyAttached {"playerId":"A","instanceId":"ci-7","energyType":"water","source":"energyZone"}
 89 TrainerPlayed {"playerId":"A","definitionKey":"C1:C1-127","kind":"supporter"}
 90 ChoicePending {"playerId":"A","contextId":"choice-6","kind":"instance","options":["ci-17","ci-2","ci-5"],"candidates":[{"id":"card:ci-17","count":1},{"id":"card:ci-2","count":1},{"id":"card:ci-5","count":1}],"prompt":"Choose 1 of the top 3 cards to put into your hand","visibility":"chooserOnly","audience":"A","redact":["options","candidates"]}
@@ -133,11 +133,11 @@
 131 AbilityUsed {"playerId":"A","instanceId":"ci-7","abilityId":"water-shuriken"}
 132 ChoicePending {"playerId":"A","contextId":"choice-12","kind":"select","options":["ci-39","ci-23","ci-31","ci-33"],"candidates":[{"id":"pokemon:ci-39","count":1},{"id":"pokemon:ci-23","count":1},{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-33","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 133 TargetsSelected {"contextId":"choice-12","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":4,"selected":[{"id":"pokemon:ci-23","count":1}]}
-134 DamageApplied {"playerId":"B","instanceId":"ci-23","amount":20,"sourceInstanceId":"ci-7"}
+134 DamageApplied {"playerId":"B","instanceId":"ci-23","amount":20,"sourceInstanceId":"ci-7","reason":"ability"}
 135 AbilityUsed {"playerId":"A","instanceId":"ci-19","abilityId":"water-shuriken"}
 136 ChoicePending {"playerId":"A","contextId":"choice-13","kind":"select","options":["ci-39","ci-23","ci-31","ci-33"],"candidates":[{"id":"pokemon:ci-39","count":1},{"id":"pokemon:ci-23","count":1},{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-33","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 137 TargetsSelected {"contextId":"choice-13","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":4,"selected":[{"id":"pokemon:ci-31","count":1}]}
-138 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":20,"sourceInstanceId":"ci-19"}
+138 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":20,"sourceInstanceId":"ci-19","reason":"ability"}
 139 TrainerPlayed {"playerId":"A","definitionKey":"P-A:P-A-007","kind":"supporter"}
 140 CardDrawn {"playerId":"A","instanceId":"ci-10","audience":"A","redact":["instanceId"]}
 141 CardDrawn {"playerId":"A","instanceId":"ci-3","audience":"A","redact":["instanceId"]}
@@ -161,17 +161,17 @@
 159 AbilityUsed {"playerId":"A","instanceId":"ci-7","abilityId":"water-shuriken"}
 160 ChoicePending {"playerId":"A","contextId":"choice-15","kind":"select","options":["ci-39","ci-23","ci-31","ci-33"],"candidates":[{"id":"pokemon:ci-39","count":1},{"id":"pokemon:ci-23","count":1},{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-33","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 161 TargetsSelected {"contextId":"choice-15","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":4,"selected":[{"id":"pokemon:ci-31","count":1}]}
-162 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":20,"sourceInstanceId":"ci-7"}
+162 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":20,"sourceInstanceId":"ci-7","reason":"ability"}
 163 AbilityUsed {"playerId":"A","instanceId":"ci-19","abilityId":"water-shuriken"}
 164 ChoicePending {"playerId":"A","contextId":"choice-16","kind":"select","options":["ci-39","ci-23","ci-31","ci-33"],"candidates":[{"id":"pokemon:ci-39","count":1},{"id":"pokemon:ci-23","count":1},{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-33","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 165 TargetsSelected {"contextId":"choice-16","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":4,"selected":[{"id":"pokemon:ci-39","count":1}]}
-166 DamageApplied {"playerId":"B","instanceId":"ci-39","amount":20,"sourceInstanceId":"ci-19"}
+166 DamageApplied {"playerId":"B","instanceId":"ci-39","amount":20,"sourceInstanceId":"ci-19","reason":"ability"}
 167 EnergyAttached {"playerId":"A","instanceId":"ci-7","energyType":"water","source":"energyZone"}
 168 TrainerPlayed {"playerId":"A","definitionKey":"A2:A2-150","kind":"supporter"}
 169 ChoicePending {"playerId":"A","contextId":"choice-17","kind":"select","options":["ci-23","ci-31","ci-33"],"candidates":[{"id":"pokemon:ci-23","count":1},{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-33","count":1}],"prompt":"Choose 1 of your opponent\u0027s damaged Benched Pok\u00E9mon","visibility":"public"}
 170 TargetsSelected {"contextId":"choice-17","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-23","count":1}]}
 171 AttackDeclared {"playerId":"A","attackId":"mist-slash","attackerInstanceId":"ci-7"}
-172 DamageApplied {"playerId":"B","instanceId":"ci-23","amount":60,"sourceInstanceId":"ci-7"}
+172 DamageApplied {"playerId":"B","instanceId":"ci-23","amount":60,"sourceInstanceId":"ci-7","reason":"attack"}
 173 PokemonKnockedOut {"playerId":"B","instanceId":"ci-23","definitionKey":"C1:C1-008"}
 174 PointAwarded {"playerId":"A","points":1}
 175 ChoicePending {"playerId":"B","contextId":"choice-18","kind":"select","options":["ci-39","ci-31","ci-33"],"candidates":[{"id":"pokemon:ci-39","count":1},{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-33","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -220,11 +220,11 @@
 218 AbilityUsed {"playerId":"A","instanceId":"ci-7","abilityId":"water-shuriken"}
 219 ChoicePending {"playerId":"A","contextId":"choice-23","kind":"select","options":["ci-39","ci-33","ci-31"],"candidates":[{"id":"pokemon:ci-39","count":1},{"id":"pokemon:ci-33","count":1},{"id":"pokemon:ci-31","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 220 TargetsSelected {"contextId":"choice-23","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-31","count":1}]}
-221 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":20,"sourceInstanceId":"ci-7"}
+221 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":20,"sourceInstanceId":"ci-7","reason":"ability"}
 222 AbilityUsed {"playerId":"A","instanceId":"ci-19","abilityId":"water-shuriken"}
 223 ChoicePending {"playerId":"A","contextId":"choice-24","kind":"select","options":["ci-39","ci-33","ci-31"],"candidates":[{"id":"pokemon:ci-39","count":1},{"id":"pokemon:ci-33","count":1},{"id":"pokemon:ci-31","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 224 TargetsSelected {"contextId":"choice-24","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-39","count":1}]}
-225 DamageApplied {"playerId":"B","instanceId":"ci-39","amount":20,"sourceInstanceId":"ci-19"}
+225 DamageApplied {"playerId":"B","instanceId":"ci-39","amount":20,"sourceInstanceId":"ci-19","reason":"ability"}
 226 PokemonKnockedOut {"playerId":"B","instanceId":"ci-39","definitionKey":"A2:A2-017"}
 227 PointAwarded {"playerId":"A","points":2}
 228 ChoicePending {"playerId":"B","contextId":"choice-25","kind":"select","options":["ci-33","ci-31"],"candidates":[{"id":"pokemon:ci-33","count":1},{"id":"pokemon:ci-31","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -260,7 +260,7 @@
 258 CoinsFlipped {"playerId":"B","coins":2,"heads":1,"results":[true,false],"untilTails":true}
 259 DamageHealed {"playerId":"B","instanceId":"ci-33","amount":20}
 260 AttackDeclared {"playerId":"B","attackId":"bug-buzz","attackerInstanceId":"ci-33"}
-261 DamageApplied {"playerId":"A","instanceId":"ci-8","amount":40,"sourceInstanceId":"ci-33"}
+261 DamageApplied {"playerId":"A","instanceId":"ci-8","amount":40,"sourceInstanceId":"ci-33","reason":"attack"}
 262 TurnEnded {"playerId":"B"}
 263 TurnStarted {"playerId":"A","turnNumber":15,"energyGenerated":"water"}
 264 DrawFailedEmptyDeck {"playerId":"A"}
@@ -268,18 +268,18 @@
 266 AbilityUsed {"playerId":"A","instanceId":"ci-7","abilityId":"water-shuriken"}
 267 ChoicePending {"playerId":"A","contextId":"choice-29","kind":"select","options":["ci-33","ci-37","ci-31"],"candidates":[{"id":"pokemon:ci-33","count":1},{"id":"pokemon:ci-37","count":1},{"id":"pokemon:ci-31","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 268 TargetsSelected {"contextId":"choice-29","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-37","count":1}]}
-269 DamageApplied {"playerId":"B","instanceId":"ci-37","amount":20,"sourceInstanceId":"ci-7"}
+269 DamageApplied {"playerId":"B","instanceId":"ci-37","amount":20,"sourceInstanceId":"ci-7","reason":"ability"}
 270 EnergyAttached {"playerId":"A","instanceId":"ci-19","energyType":"water","source":"energyZone"}
 271 AbilityUsed {"playerId":"A","instanceId":"ci-19","abilityId":"water-shuriken"}
 272 ChoicePending {"playerId":"A","contextId":"choice-30","kind":"select","options":["ci-33","ci-37","ci-31"],"candidates":[{"id":"pokemon:ci-33","count":1},{"id":"pokemon:ci-37","count":1},{"id":"pokemon:ci-31","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 273 TargetsSelected {"contextId":"choice-30","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-31","count":1}]}
-274 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":20,"sourceInstanceId":"ci-19"}
+274 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":20,"sourceInstanceId":"ci-19","reason":"ability"}
 275 TurnEnded {"playerId":"A"}
 276 TurnStarted {"playerId":"B","turnNumber":16,"energyGenerated":"grass"}
 277 CardDrawn {"playerId":"B","instanceId":"ci-22","audience":"B","redact":["instanceId"]}
 278 PhaseChanged {"playerId":"B","phase":"action"}
 279 AttackDeclared {"playerId":"B","attackId":"bug-buzz","attackerInstanceId":"ci-33"}
-280 DamageApplied {"playerId":"A","instanceId":"ci-8","amount":40,"sourceInstanceId":"ci-33"}
+280 DamageApplied {"playerId":"A","instanceId":"ci-8","amount":40,"sourceInstanceId":"ci-33","reason":"attack"}
 281 TurnEnded {"playerId":"B"}
 282 TurnStarted {"playerId":"A","turnNumber":17,"energyGenerated":"water"}
 283 DrawFailedEmptyDeck {"playerId":"A"}
@@ -287,11 +287,11 @@
 285 AbilityUsed {"playerId":"A","instanceId":"ci-7","abilityId":"water-shuriken"}
 286 ChoicePending {"playerId":"A","contextId":"choice-31","kind":"select","options":["ci-33","ci-37","ci-31"],"candidates":[{"id":"pokemon:ci-33","count":1},{"id":"pokemon:ci-37","count":1},{"id":"pokemon:ci-31","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 287 TargetsSelected {"contextId":"choice-31","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-31","count":1}]}
-288 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":20,"sourceInstanceId":"ci-7"}
+288 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":20,"sourceInstanceId":"ci-7","reason":"ability"}
 289 AbilityUsed {"playerId":"A","instanceId":"ci-19","abilityId":"water-shuriken"}
 290 ChoicePending {"playerId":"A","contextId":"choice-32","kind":"select","options":["ci-33","ci-37","ci-31"],"candidates":[{"id":"pokemon:ci-33","count":1},{"id":"pokemon:ci-37","count":1},{"id":"pokemon:ci-31","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 291 TargetsSelected {"contextId":"choice-32","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-37","count":1}]}
-292 DamageApplied {"playerId":"B","instanceId":"ci-37","amount":20,"sourceInstanceId":"ci-19"}
+292 DamageApplied {"playerId":"B","instanceId":"ci-37","amount":20,"sourceInstanceId":"ci-19","reason":"ability"}
 293 EnergyAttached {"playerId":"A","instanceId":"ci-8","energyType":"water","source":"energyZone"}
 294 TurnEnded {"playerId":"A"}
 295 TurnStarted {"playerId":"B","turnNumber":18,"energyGenerated":"grass"}
@@ -306,11 +306,11 @@
 304 AbilityUsed {"playerId":"A","instanceId":"ci-7","abilityId":"water-shuriken"}
 305 ChoicePending {"playerId":"A","contextId":"choice-33","kind":"select","options":["ci-33","ci-37","ci-31"],"candidates":[{"id":"pokemon:ci-33","count":1},{"id":"pokemon:ci-37","count":1},{"id":"pokemon:ci-31","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 306 TargetsSelected {"contextId":"choice-33","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-33","count":1}]}
-307 DamageApplied {"playerId":"B","instanceId":"ci-33","amount":20,"sourceInstanceId":"ci-7"}
+307 DamageApplied {"playerId":"B","instanceId":"ci-33","amount":20,"sourceInstanceId":"ci-7","reason":"ability"}
 308 AbilityUsed {"playerId":"A","instanceId":"ci-19","abilityId":"water-shuriken"}
 309 ChoicePending {"playerId":"A","contextId":"choice-34","kind":"select","options":["ci-33","ci-37","ci-31"],"candidates":[{"id":"pokemon:ci-33","count":1},{"id":"pokemon:ci-37","count":1},{"id":"pokemon:ci-31","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 310 TargetsSelected {"contextId":"choice-34","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-37","count":1}]}
-311 DamageApplied {"playerId":"B","instanceId":"ci-37","amount":20,"sourceInstanceId":"ci-19"}
+311 DamageApplied {"playerId":"B","instanceId":"ci-37","amount":20,"sourceInstanceId":"ci-19","reason":"ability"}
 312 PokemonKnockedOut {"playerId":"B","instanceId":"ci-37","definitionKey":"B1a:B1a-055"}
 313 PointAwarded {"playerId":"A","points":3}
 314 GameEnded {"winnerId":"A","reason":"points"}
@@ -380,7 +380,7 @@
 62 SearchResolved {"playerId":"A","found":["ci-11"],"count":1,"audience":"A","redact":["found"]}
 63 DeckShuffled {"playerId":"A"}
 64 AttackDeclared {"playerId":"A","attackId":"dual-impact","attackerInstanceId":"ci-13"}
-65 DamageApplied {"playerId":"B","instanceId":"ci-38","amount":100,"sourceInstanceId":"ci-13"}
+65 DamageApplied {"playerId":"B","instanceId":"ci-38","amount":100,"sourceInstanceId":"ci-13","reason":"attack"}
 66 TurnEnded {"playerId":"A"}
 67 TurnStarted {"playerId":"B","turnNumber":7,"energyGenerated":"psychic"}
 68 CardDrawn {"playerId":"B","instanceId":"ci-33","audience":"B","redact":["instanceId"]}
@@ -392,7 +392,7 @@
 74 DeckShuffled {"playerId":"B"}
 75 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-38"}
 76 CoinsFlipped {"playerId":"B","coins":5,"heads":2,"results":[false,false,true,true,false]}
-77 DamageApplied {"playerId":"A","instanceId":"ci-13","amount":120,"sourceInstanceId":"ci-38"}
+77 DamageApplied {"playerId":"A","instanceId":"ci-13","amount":120,"sourceInstanceId":"ci-38","reason":"attack"}
 78 TurnEnded {"playerId":"B"}
 79 TurnStarted {"playerId":"A","turnNumber":8,"energyGenerated":"psychic"}
 80 CardDrawn {"playerId":"A","instanceId":"ci-14","audience":"A","redact":["instanceId"]}
@@ -402,7 +402,7 @@
 84 ChoicePending {"playerId":"B","contextId":"choice-3","kind":"select","options":["ci-25","ci-34","ci-29"],"candidates":[{"id":"pokemon:ci-25","count":1},{"id":"pokemon:ci-34","count":1},{"id":"pokemon:ci-29","count":1}],"prompt":"Choose your new Active Pokemon","visibility":"public"}
 85 TargetsSelected {"contextId":"choice-3","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":3,"selected":[{"id":"pokemon:ci-34","count":1}]}
 86 AttackDeclared {"playerId":"A","attackId":"dual-impact","attackerInstanceId":"ci-13"}
-87 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":100,"sourceInstanceId":"ci-13"}
+87 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":100,"sourceInstanceId":"ci-13","reason":"attack"}
 88 PokemonKnockedOut {"playerId":"B","instanceId":"ci-34","definitionKey":"C1:C1-023"}
 89 PointAwarded {"playerId":"A","points":1}
 90 ChoicePending {"playerId":"B","contextId":"choice-4","kind":"select","options":["ci-25","ci-38","ci-29"],"candidates":[{"id":"pokemon:ci-25","count":1},{"id":"pokemon:ci-38","count":1},{"id":"pokemon:ci-29","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -424,7 +424,7 @@
 106 PhaseChanged {"playerId":"A","phase":"action"}
 107 EnergyAttached {"playerId":"A","instanceId":"ci-19","energyType":"psychic","source":"energyZone"}
 108 AttackDeclared {"playerId":"A","attackId":"dual-impact","attackerInstanceId":"ci-13"}
-109 DamageApplied {"playerId":"B","instanceId":"ci-29","amount":120,"sourceInstanceId":"ci-13"}
+109 DamageApplied {"playerId":"B","instanceId":"ci-29","amount":120,"sourceInstanceId":"ci-13","reason":"attack","weaknessBonus":20}
 110 PokemonKnockedOut {"playerId":"B","instanceId":"ci-29","definitionKey":"C1:C1-116"}
 111 PointAwarded {"playerId":"A","points":2}
 112 ChoicePending {"playerId":"B","contextId":"choice-6","kind":"select","options":["ci-25","ci-38","ci-36"],"candidates":[{"id":"pokemon:ci-25","count":1},{"id":"pokemon:ci-38","count":1},{"id":"pokemon:ci-36","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -444,7 +444,7 @@
 126 RetreatDeclared {"playerId":"B","newActiveInstanceId":"ci-38"}
 127 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-38"}
 128 CoinsFlipped {"playerId":"B","coins":5,"heads":3,"results":[false,true,true,true,false]}
-129 DamageApplied {"playerId":"A","instanceId":"ci-13","amount":180,"sourceInstanceId":"ci-38"}
+129 DamageApplied {"playerId":"A","instanceId":"ci-13","amount":180,"sourceInstanceId":"ci-38","reason":"attack"}
 130 PokemonKnockedOut {"playerId":"A","instanceId":"ci-13","definitionKey":"C1:C1-056"}
 131 PointAwarded {"playerId":"B","points":3}
 132 GameEnded {"winnerId":"B","reason":"points"}
@@ -468,7 +468,7 @@
 16 DeckShuffled {"playerId":"A"}
 17 PokemonPlayed {"playerId":"A","instanceId":"ci-8","definitionKey":"B4:B4-074"}
 18 AttackDeclared {"playerId":"A","attackId":"bite","attackerInstanceId":"ci-19"}
-19 DamageApplied {"playerId":"B","instanceId":"ci-22","amount":40,"sourceInstanceId":"ci-19"}
+19 DamageApplied {"playerId":"B","instanceId":"ci-22","amount":40,"sourceInstanceId":"ci-19","reason":"attack","weaknessBonus":20}
 20 TurnEnded {"playerId":"A"}
 21 TurnStarted {"playerId":"B","turnNumber":3,"energyGenerated":"lightning"}
 22 CardDrawn {"playerId":"B","instanceId":"ci-31","audience":"B","redact":["instanceId"]}
@@ -483,7 +483,7 @@
 31 CardDrawn {"playerId":"A","instanceId":"ci-14","audience":"A","redact":["instanceId"]}
 32 PhaseChanged {"playerId":"A","phase":"action"}
 33 AttackDeclared {"playerId":"A","attackId":"bite","attackerInstanceId":"ci-19"}
-34 DamageApplied {"playerId":"B","instanceId":"ci-22","amount":40,"sourceInstanceId":"ci-19"}
+34 DamageApplied {"playerId":"B","instanceId":"ci-22","amount":40,"sourceInstanceId":"ci-19","reason":"attack","weaknessBonus":20}
 35 TurnEnded {"playerId":"A"}
 36 TurnStarted {"playerId":"B","turnNumber":5,"energyGenerated":"lightning"}
 37 CardDrawn {"playerId":"B","instanceId":"ci-30","audience":"B","redact":["instanceId"]}
@@ -494,7 +494,7 @@
 42 DeckLooked {"playerId":"B","viewerId":"B","cards":[{"instanceId":"ci-39","definitionKey":"C1:C1-124"},{"instanceId":"ci-25","definitionKey":"P-A:P-A-007"},{"instanceId":"ci-32","definitionKey":"C1:C1-050"}],"count":3,"toHand":1,"toBottom":0,"audience":"B","redact":["cards"]}
 43 DeckShuffled {"playerId":"B"}
 44 AttackDeclared {"playerId":"B","attackId":"thunderbolt","attackerInstanceId":"ci-22"}
-45 DamageApplied {"playerId":"A","instanceId":"ci-19","amount":90,"sourceInstanceId":"ci-22"}
+45 DamageApplied {"playerId":"A","instanceId":"ci-19","amount":90,"sourceInstanceId":"ci-22","reason":"attack"}
 46 PokemonKnockedOut {"playerId":"A","instanceId":"ci-19","definitionKey":"C1:C1-075"}
 47 PointAwarded {"playerId":"B","points":1}
 48 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"pokemon:ci-8","count":1}]}
@@ -511,7 +511,7 @@
 59 DeckLooked {"playerId":"A","viewerId":"A","cards":[{"instanceId":"ci-18","definitionKey":"C1:C1-085"},{"instanceId":"ci-2","definitionKey":"C1:C1-127"},{"instanceId":"ci-20","definitionKey":"A4a:A4a-068"}],"count":3,"toHand":1,"toBottom":0,"audience":"A","redact":["cards"]}
 60 DeckShuffled {"playerId":"A"}
 61 AttackDeclared {"playerId":"A","attackId":"stompy-jammer","attackerInstanceId":"ci-8"}
-62 DamageApplied {"playerId":"B","instanceId":"ci-22","amount":10,"sourceInstanceId":"ci-8"}
+62 DamageApplied {"playerId":"B","instanceId":"ci-22","amount":10,"sourceInstanceId":"ci-8","reason":"attack"}
 63 PokemonKnockedOut {"playerId":"B","instanceId":"ci-22","definitionKey":"C1:C1-047"}
 64 PointAwarded {"playerId":"A","points":1}
 65 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":1,"selected":[{"id":"pokemon:ci-28","count":1}]}
@@ -537,7 +537,7 @@
 85 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":2,"selected":[{"id":"pokemon:ci-8","count":1}]}
 86 ToolAttached {"playerId":"A","instanceId":"ci-8","definitionKey":"A4a:A4a-068"}
 87 AttackDeclared {"playerId":"A","attackId":"stompy-jammer","attackerInstanceId":"ci-8"}
-88 DamageApplied {"playerId":"B","instanceId":"ci-28","amount":10,"sourceInstanceId":"ci-8"}
+88 DamageApplied {"playerId":"B","instanceId":"ci-28","amount":10,"sourceInstanceId":"ci-8","reason":"attack"}
 89 TurnEnded {"playerId":"A"}
 90 TurnStarted {"playerId":"B","turnNumber":9,"energyGenerated":"lightning"}
 91 CardDrawn {"playerId":"B","instanceId":"ci-27","audience":"B","redact":["instanceId"]}
@@ -551,7 +551,7 @@
 99 TrainerPlayed {"playerId":"B","definitionKey":"A1:A1-225","kind":"supporter"}
 100 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"pokemon:ci-14","count":1}]}
 101 AttackDeclared {"playerId":"B","attackId":"pika-punch","attackerInstanceId":"ci-28"}
-102 DamageApplied {"playerId":"A","instanceId":"ci-14","amount":30,"sourceInstanceId":"ci-28"}
+102 DamageApplied {"playerId":"A","instanceId":"ci-14","amount":30,"sourceInstanceId":"ci-28","reason":"attack"}
 103 PokemonKnockedOut {"playerId":"A","instanceId":"ci-14","definitionKey":"B4:B4-074"}
 104 PointAwarded {"playerId":"B","points":2}
 105 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"pokemon:ci-8","count":1}]}
@@ -563,7 +563,7 @@
 111 PokemonPlayed {"playerId":"A","instanceId":"ci-17","definitionKey":"C1:C1-075"}
 112 EnergyAttached {"playerId":"A","instanceId":"ci-8","energyType":"darkness","source":"energyZone"}
 113 AttackDeclared {"playerId":"A","attackId":"stompy-jammer","attackerInstanceId":"ci-8"}
-114 DamageApplied {"playerId":"B","instanceId":"ci-28","amount":10,"sourceInstanceId":"ci-8"}
+114 DamageApplied {"playerId":"B","instanceId":"ci-28","amount":10,"sourceInstanceId":"ci-8","reason":"attack"}
 115 TurnEnded {"playerId":"A"}
 116 TurnStarted {"playerId":"B","turnNumber":11,"energyGenerated":"lightning"}
 117 CardDrawn {"playerId":"B","instanceId":"ci-21","audience":"B","redact":["instanceId"]}
@@ -575,7 +575,7 @@
 123 PokemonPlayed {"playerId":"B","instanceId":"ci-36","definitionKey":"C1:C1-048"}
 124 EnergyAttached {"playerId":"B","instanceId":"ci-28","energyType":"lightning","source":"energyZone"}
 125 AttackDeclared {"playerId":"B","attackId":"pika-punch","attackerInstanceId":"ci-28"}
-126 DamageApplied {"playerId":"A","instanceId":"ci-8","amount":30,"sourceInstanceId":"ci-28"}
+126 DamageApplied {"playerId":"A","instanceId":"ci-8","amount":30,"sourceInstanceId":"ci-28","reason":"attack"}
 127 PokemonKnockedOut {"playerId":"A","instanceId":"ci-8","definitionKey":"B4:B4-074"}
 128 PointAwarded {"playerId":"B","points":3}
 129 GameEnded {"winnerId":"B","reason":"points"}
@@ -597,7 +597,7 @@
 14 TrainerPlayed {"playerId":"A","definitionKey":"A1:A1-225","kind":"supporter"}
 15 EnergyAttached {"playerId":"A","instanceId":"ci-2","energyType":"lightning","source":"energyZone"}
 16 AttackDeclared {"playerId":"A","attackId":"zap-kick","attackerInstanceId":"ci-2"}
-17 DamageApplied {"playerId":"B","instanceId":"ci-40","amount":20,"sourceInstanceId":"ci-2"}
+17 DamageApplied {"playerId":"B","instanceId":"ci-40","amount":20,"sourceInstanceId":"ci-2","reason":"attack"}
 18 TurnEnded {"playerId":"A"}
 19 TurnStarted {"playerId":"B","turnNumber":3,"energyGenerated":"darkness"}
 20 CardDrawn {"playerId":"B","instanceId":"ci-37","audience":"B","redact":["instanceId"]}
@@ -641,7 +641,7 @@
 58 ToolAttached {"playerId":"A","instanceId":"ci-2","definitionKey":"C1:C1-124"}
 59 EnergyAttached {"playerId":"A","instanceId":"ci-2","energyType":"lightning","source":"energyZone"}
 60 AttackDeclared {"playerId":"A","attackId":"mach-bolt","attackerInstanceId":"ci-2"}
-61 DamageApplied {"playerId":"B","instanceId":"ci-40","amount":50,"sourceInstanceId":"ci-2"}
+61 DamageApplied {"playerId":"B","instanceId":"ci-40","amount":50,"sourceInstanceId":"ci-2","reason":"attack"}
 62 TurnEnded {"playerId":"A"}
 63 TurnStarted {"playerId":"B","turnNumber":7,"energyGenerated":"darkness"}
 64 CardDrawn {"playerId":"B","instanceId":"ci-38","audience":"B","redact":["instanceId"]}
@@ -667,7 +667,7 @@
 84 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":1,"selected":[{"id":"pokemon:ci-40","count":1}]}
 85 EnergyAttached {"playerId":"B","instanceId":"ci-40","energyType":"colorless","source":"energyZone"}
 86 AttackDeclared {"playerId":"B","attackId":"crushing-rampage","attackerInstanceId":"ci-40"}
-87 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":180,"sourceInstanceId":"ci-40"}
+87 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":180,"sourceInstanceId":"ci-40","reason":"attack"}
 88 PokemonKnockedOut {"playerId":"A","instanceId":"ci-2","definitionKey":"C1:C1-050"}
 89 PointAwarded {"playerId":"B","points":1}
 90 ChoicePending {"playerId":"A","contextId":"choice-1","kind":"select","options":["ci-1","ci-17"],"candidates":[{"id":"pokemon:ci-1","count":1},{"id":"pokemon:ci-17","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -690,7 +690,7 @@
 107 AbilityUsed {"playerId":"A","instanceId":"ci-17","abilityId":"electrocreation"}
 108 EnergyAttached {"playerId":"A","instanceId":"ci-1","energyType":"lightning","source":"energyZone"}
 109 AttackDeclared {"playerId":"A","attackId":"thunderbolt","attackerInstanceId":"ci-1"}
-110 DamageApplied {"playerId":"B","instanceId":"ci-40","amount":90,"sourceInstanceId":"ci-1"}
+110 DamageApplied {"playerId":"B","instanceId":"ci-40","amount":90,"sourceInstanceId":"ci-1","reason":"attack"}
 111 EnergyDiscarded {"playerId":"A","instanceId":"ci-1","energyType":"all","count":2}
 112 TurnEnded {"playerId":"A"}
 113 TurnStarted {"playerId":"B","turnNumber":11,"energyGenerated":"darkness"}
@@ -700,7 +700,7 @@
 117 TrainerPlayed {"playerId":"B","definitionKey":"P-A:P-A-005","kind":"item"}
 118 SearchResolved {"playerId":"B","found":[],"count":0,"audience":"B","redact":["found"]}
 119 AttackDeclared {"playerId":"B","attackId":"crushing-rampage","attackerInstanceId":"ci-40"}
-120 DamageApplied {"playerId":"A","instanceId":"ci-1","amount":180,"sourceInstanceId":"ci-40"}
+120 DamageApplied {"playerId":"A","instanceId":"ci-1","amount":180,"sourceInstanceId":"ci-40","reason":"attack"}
 121 PokemonKnockedOut {"playerId":"A","instanceId":"ci-1","definitionKey":"C1:C1-047"}
 122 PointAwarded {"playerId":"B","points":2}
 123 ChoicePending {"playerId":"A","contextId":"choice-2","kind":"select","options":["ci-15","ci-17"],"candidates":[{"id":"pokemon:ci-15","count":1},{"id":"pokemon:ci-17","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -720,7 +720,7 @@
 137 PhaseChanged {"playerId":"B","phase":"action"}
 138 EnergyAttached {"playerId":"B","instanceId":"ci-40","energyType":"darkness","source":"energyZone"}
 139 AttackDeclared {"playerId":"B","attackId":"crushing-rampage","attackerInstanceId":"ci-40"}
-140 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":180,"sourceInstanceId":"ci-40"}
+140 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":180,"sourceInstanceId":"ci-40","reason":"attack"}
 141 PokemonKnockedOut {"playerId":"A","instanceId":"ci-15","definitionKey":"C1:C1-043"}
 142 PointAwarded {"playerId":"B","points":4}
 143 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":null,"candidateCount":1,"selected":[{"id":"card:ci-32","count":1}],"audience":["B"],"redact":["selected","candidateCount"]}
@@ -780,7 +780,7 @@
 50 PokemonPlayed {"playerId":"A","instanceId":"ci-7","definitionKey":"C1:C1-058"}
 51 AttackDeclared {"playerId":"A","attackId":"rabbit-jumping","attackerInstanceId":"ci-13"}
 52 CoinsFlipped {"playerId":"A","coins":5,"heads":2,"results":[true,false,false,true,false]}
-53 DamageApplied {"playerId":"B","instanceId":"ci-22","amount":80,"sourceInstanceId":"ci-13"}
+53 DamageApplied {"playerId":"B","instanceId":"ci-22","amount":80,"sourceInstanceId":"ci-13","reason":"attack"}
 54 TurnEnded {"playerId":"A"}
 55 TurnStarted {"playerId":"B","turnNumber":7,"energyGenerated":"psychic"}
 56 CardDrawn {"playerId":"B","instanceId":"ci-36","audience":"B","redact":["instanceId"]}
@@ -822,7 +822,7 @@
 92 DeckLooked {"playerId":"A","viewerId":"A","cards":[{"instanceId":"ci-1","definitionKey":"C1:C1-022"},{"instanceId":"ci-4","definitionKey":"A1:A1-225"},{"instanceId":"ci-3","definitionKey":"C1:C1-127"}],"count":3,"toHand":1,"toBottom":0,"audience":"A","redact":["cards"]}
 93 DeckShuffled {"playerId":"A"}
 94 AttackDeclared {"playerId":"A","attackId":"headbutt","attackerInstanceId":"ci-15"}
-95 DamageApplied {"playerId":"B","instanceId":"ci-22","amount":30,"sourceInstanceId":"ci-15"}
+95 DamageApplied {"playerId":"B","instanceId":"ci-22","amount":30,"sourceInstanceId":"ci-15","reason":"attack"}
 96 PokemonKnockedOut {"playerId":"B","instanceId":"ci-22","definitionKey":"C1:C1-062"}
 97 PointAwarded {"playerId":"A","points":1}
 98 ChoicePending {"playerId":"B","contextId":"choice-3","kind":"select","options":["ci-35","ci-32","ci-21"],"candidates":[{"id":"pokemon:ci-35","count":1},{"id":"pokemon:ci-32","count":1},{"id":"pokemon:ci-21","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -878,7 +878,7 @@
 148 EnergyAttached {"playerId":"A","instanceId":"ci-16","energyType":"psychic","source":"energyZone"}
 149 AttackDeclared {"playerId":"A","attackId":"rabbit-jumping","attackerInstanceId":"ci-16"}
 150 CoinsFlipped {"playerId":"A","coins":5,"heads":2,"results":[false,true,true,false,false]}
-151 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":120,"sourceInstanceId":"ci-16"}
+151 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":120,"sourceInstanceId":"ci-16","reason":"attack"}
 152 TurnEnded {"playerId":"A"}
 153 TurnStarted {"playerId":"B","turnNumber":17,"energyGenerated":"psychic"}
 154 CardDrawn {"playerId":"B","instanceId":"ci-38","audience":"B","redact":["instanceId"]}
@@ -893,14 +893,14 @@
 163 TrainerPlayed {"playerId":"A","definitionKey":"C1:C1-127","kind":"supporter"}
 164 DeckLooked {"playerId":"A","viewerId":"A","cards":[],"count":0,"toHand":0,"toBottom":0,"audience":"A","redact":["cards"]}
 165 AttackDeclared {"playerId":"A","attackId":"headbutt","attackerInstanceId":"ci-15"}
-166 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":30,"sourceInstanceId":"ci-15"}
+166 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":30,"sourceInstanceId":"ci-15","reason":"attack"}
 167 TurnEnded {"playerId":"A"}
 168 TurnStarted {"playerId":"B","turnNumber":19,"energyGenerated":"psychic"}
 169 DrawFailedEmptyDeck {"playerId":"B"}
 170 PhaseChanged {"playerId":"B","phase":"action"}
 171 EnergyAttached {"playerId":"B","instanceId":"ci-25","energyType":"psychic","source":"energyZone"}
 172 AttackDeclared {"playerId":"B","attackId":"dual-impact","attackerInstanceId":"ci-25"}
-173 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":100,"sourceInstanceId":"ci-25"}
+173 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":100,"sourceInstanceId":"ci-25","reason":"attack"}
 174 PokemonKnockedOut {"playerId":"A","instanceId":"ci-15","definitionKey":"C1:C1-023"}
 175 PointAwarded {"playerId":"B","points":1}
 176 ChoicePending {"playerId":"A","contextId":"choice-6","kind":"select","options":["ci-16","ci-13","ci-7"],"candidates":[{"id":"pokemon:ci-16","count":1},{"id":"pokemon:ci-13","count":1},{"id":"pokemon:ci-7","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -918,7 +918,7 @@
 188 PhaseChanged {"playerId":"B","phase":"action"}
 189 EnergyAttached {"playerId":"B","instanceId":"ci-25","energyType":"psychic","source":"energyZone"}
 190 AttackDeclared {"playerId":"B","attackId":"dual-impact","attackerInstanceId":"ci-25"}
-191 DamageApplied {"playerId":"A","instanceId":"ci-7","amount":100,"sourceInstanceId":"ci-25"}
+191 DamageApplied {"playerId":"A","instanceId":"ci-7","amount":100,"sourceInstanceId":"ci-25","reason":"attack"}
 192 TurnEnded {"playerId":"B"}
 193 TurnStarted {"playerId":"A","turnNumber":22,"energyGenerated":"psychic"}
 194 DrawFailedEmptyDeck {"playerId":"A"}
@@ -927,7 +927,7 @@
 197 EnergyAttached {"playerId":"A","instanceId":"ci-7","energyType":"psychic","source":"energyZone"}
 198 AttackDeclared {"playerId":"A","attackId":"rabbit-jumping","attackerInstanceId":"ci-7"}
 199 CoinsFlipped {"playerId":"A","coins":2,"heads":2,"results":[true,true]}
-200 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":120,"sourceInstanceId":"ci-7"}
+200 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":120,"sourceInstanceId":"ci-7","reason":"attack"}
 201 PokemonKnockedOut {"playerId":"B","instanceId":"ci-25","definitionKey":"C1:C1-056"}
 202 PointAwarded {"playerId":"A","points":4}
 203 GameEnded {"winnerId":"A","reason":"points"}
@@ -1024,7 +1024,7 @@
 89 AbilityUsed {"playerId":"B","instanceId":"ci-26","abilityId":"water-shuriken"}
 90 ChoicePending {"playerId":"B","contextId":"choice-3","kind":"select","options":["ci-2","ci-1","ci-19"],"candidates":[{"id":"pokemon:ci-2","count":1},{"id":"pokemon:ci-1","count":1},{"id":"pokemon:ci-19","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 91 TargetsSelected {"contextId":"choice-3","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":3,"selected":[{"id":"pokemon:ci-1","count":1}]}
-92 DamageApplied {"playerId":"A","instanceId":"ci-1","amount":20,"sourceInstanceId":"ci-26"}
+92 DamageApplied {"playerId":"A","instanceId":"ci-1","amount":20,"sourceInstanceId":"ci-26","reason":"ability"}
 93 EnergyAttached {"playerId":"B","instanceId":"ci-27","energyType":"water","source":"energyZone"}
 94 TrainerPlayed {"playerId":"B","definitionKey":"A2:A2-150","kind":"supporter"}
 95 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":1,"selected":[{"id":"pokemon:ci-1","count":1}]}
@@ -1039,7 +1039,7 @@
 104 AbilityUsed {"playerId":"B","instanceId":"ci-26","abilityId":"water-shuriken"}
 105 ChoicePending {"playerId":"B","contextId":"choice-4","kind":"select","options":["ci-1","ci-2","ci-19"],"candidates":[{"id":"pokemon:ci-1","count":1},{"id":"pokemon:ci-2","count":1},{"id":"pokemon:ci-19","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 106 TargetsSelected {"contextId":"choice-4","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":3,"selected":[{"id":"pokemon:ci-2","count":1}]}
-107 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":20,"sourceInstanceId":"ci-26"}
+107 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":20,"sourceInstanceId":"ci-26","reason":"ability"}
 108 EnergyAttached {"playerId":"B","instanceId":"ci-27","energyType":"water","source":"energyZone"}
 109 TrainerPlayed {"playerId":"B","definitionKey":"A2:A2-147","kind":"tool"}
 110 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-35","count":1}]}
@@ -1047,7 +1047,7 @@
 112 TrainerPlayed {"playerId":"B","definitionKey":"P-A:P-A-005","kind":"item"}
 113 SearchResolved {"playerId":"B","found":[],"count":0,"audience":"B","redact":["found"]}
 114 AttackDeclared {"playerId":"B","attackId":"splash-of-darkness","attackerInstanceId":"ci-27"}
-115 DamageApplied {"playerId":"A","instanceId":"ci-1","amount":100,"sourceInstanceId":"ci-27"}
+115 DamageApplied {"playerId":"A","instanceId":"ci-1","amount":100,"sourceInstanceId":"ci-27","reason":"attack"}
 116 PokemonKnockedOut {"playerId":"A","instanceId":"ci-1","definitionKey":"B1a:B1a-055"}
 117 PointAwarded {"playerId":"B","points":1}
 118 ChoicePending {"playerId":"A","contextId":"choice-5","kind":"select","options":["ci-2","ci-19"],"candidates":[{"id":"pokemon:ci-2","count":1},{"id":"pokemon:ci-19","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -1064,7 +1064,7 @@
 129 AbilityUsed {"playerId":"B","instanceId":"ci-26","abilityId":"water-shuriken"}
 130 ChoicePending {"playerId":"B","contextId":"choice-6","kind":"select","options":["ci-2","ci-19"],"candidates":[{"id":"pokemon:ci-2","count":1},{"id":"pokemon:ci-19","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 131 TargetsSelected {"contextId":"choice-6","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":2,"selected":[{"id":"pokemon:ci-19","count":1}]}
-132 DamageApplied {"playerId":"A","instanceId":"ci-19","amount":20,"sourceInstanceId":"ci-26"}
+132 DamageApplied {"playerId":"A","instanceId":"ci-19","amount":20,"sourceInstanceId":"ci-26","reason":"ability"}
 133 EnergyAttached {"playerId":"B","instanceId":"ci-27","energyType":"water","source":"energyZone"}
 134 TurnEnded {"playerId":"B"}
 135 TurnStarted {"playerId":"A","turnNumber":11,"energyGenerated":"grass"}
@@ -1095,7 +1095,7 @@
 160 AbilityUsed {"playerId":"B","instanceId":"ci-26","abilityId":"water-shuriken"}
 161 ChoicePending {"playerId":"B","contextId":"choice-8","kind":"select","options":["ci-2","ci-4","ci-19","ci-15"],"candidates":[{"id":"pokemon:ci-2","count":1},{"id":"pokemon:ci-4","count":1},{"id":"pokemon:ci-19","count":1},{"id":"pokemon:ci-15","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 162 TargetsSelected {"contextId":"choice-8","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-19","count":1}]}
-163 DamageApplied {"playerId":"A","instanceId":"ci-19","amount":20,"sourceInstanceId":"ci-26"}
+163 DamageApplied {"playerId":"A","instanceId":"ci-19","amount":20,"sourceInstanceId":"ci-26","reason":"ability"}
 164 TurnEnded {"playerId":"B"}
 165 TurnStarted {"playerId":"A","turnNumber":13,"energyGenerated":"grass"}
 166 CardDrawn {"playerId":"A","instanceId":"ci-12","audience":"A","redact":["instanceId"]}
@@ -1128,7 +1128,7 @@
 193 AbilityUsed {"playerId":"B","instanceId":"ci-26","abilityId":"water-shuriken"}
 194 ChoicePending {"playerId":"B","contextId":"choice-12","kind":"select","options":["ci-4","ci-2","ci-19","ci-15"],"candidates":[{"id":"pokemon:ci-4","count":1},{"id":"pokemon:ci-2","count":1},{"id":"pokemon:ci-19","count":1},{"id":"pokemon:ci-15","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 195 TargetsSelected {"contextId":"choice-12","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-15","count":1}]}
-196 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":20,"sourceInstanceId":"ci-26"}
+196 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":20,"sourceInstanceId":"ci-26","reason":"ability"}
 197 TurnEnded {"playerId":"B"}
 198 TurnStarted {"playerId":"A","turnNumber":15,"energyGenerated":"grass"}
 199 CardDrawn {"playerId":"A","instanceId":"ci-13","audience":"A","redact":["instanceId"]}
@@ -1152,7 +1152,7 @@
 217 AbilityUsed {"playerId":"B","instanceId":"ci-26","abilityId":"water-shuriken"}
 218 ChoicePending {"playerId":"B","contextId":"choice-14","kind":"select","options":["ci-15","ci-2","ci-19","ci-4"],"candidates":[{"id":"pokemon:ci-15","count":1},{"id":"pokemon:ci-2","count":1},{"id":"pokemon:ci-19","count":1},{"id":"pokemon:ci-4","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 219 TargetsSelected {"contextId":"choice-14","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-2","count":1}]}
-220 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":20,"sourceInstanceId":"ci-26"}
+220 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":20,"sourceInstanceId":"ci-26","reason":"ability"}
 221 EnergyAttached {"playerId":"B","instanceId":"ci-27","energyType":"water","source":"energyZone"}
 222 RetreatDeclared {"playerId":"B","newActiveInstanceId":"ci-26"}
 223 TrainerPlayed {"playerId":"B","definitionKey":"C1:C1-127","kind":"supporter"}
@@ -1184,7 +1184,7 @@
 249 DamageHealed {"playerId":"A","instanceId":"ci-19","amount":20}
 250 DamageHealed {"playerId":"A","instanceId":"ci-19","amount":0}
 251 AttackDeclared {"playerId":"A","attackId":"bug-buzz","attackerInstanceId":"ci-15"}
-252 DamageApplied {"playerId":"B","instanceId":"ci-26","amount":40,"sourceInstanceId":"ci-15"}
+252 DamageApplied {"playerId":"B","instanceId":"ci-26","amount":40,"sourceInstanceId":"ci-15","reason":"attack"}
 253 TurnEnded {"playerId":"A"}
 254 TurnStarted {"playerId":"B","turnNumber":18,"energyGenerated":"water"}
 255 DrawFailedEmptyDeck {"playerId":"B"}
@@ -1192,7 +1192,7 @@
 257 AbilityUsed {"playerId":"B","instanceId":"ci-26","abilityId":"water-shuriken"}
 258 ChoicePending {"playerId":"B","contextId":"choice-18","kind":"select","options":["ci-15","ci-2","ci-19","ci-4"],"candidates":[{"id":"pokemon:ci-15","count":1},{"id":"pokemon:ci-2","count":1},{"id":"pokemon:ci-19","count":1},{"id":"pokemon:ci-4","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 259 TargetsSelected {"contextId":"choice-18","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-15","count":1}]}
-260 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":20,"sourceInstanceId":"ci-26"}
+260 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":20,"sourceInstanceId":"ci-26","reason":"ability"}
 261 StadiumAbilityUsed {"playerId":"B","instanceId":"ci-14","abilityId":"forest"}
 262 SearchResolved {"playerId":"B","found":[],"count":0,"audience":"B","redact":["found"]}
 263 EnergyAttached {"playerId":"B","instanceId":"ci-26","energyType":"water","source":"energyZone"}
@@ -1229,7 +1229,7 @@
 294 AbilityUsed {"playerId":"B","instanceId":"ci-26","abilityId":"water-shuriken"}
 295 ChoicePending {"playerId":"B","contextId":"choice-21","kind":"select","options":["ci-2","ci-15","ci-19","ci-4"],"candidates":[{"id":"pokemon:ci-2","count":1},{"id":"pokemon:ci-15","count":1},{"id":"pokemon:ci-19","count":1},{"id":"pokemon:ci-4","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 296 TargetsSelected {"contextId":"choice-21","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-2","count":1}]}
-297 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":20,"sourceInstanceId":"ci-26"}
+297 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":20,"sourceInstanceId":"ci-26","reason":"ability"}
 298 EnergyAttached {"playerId":"B","instanceId":"ci-32","energyType":"water","source":"energyZone"}
 299 TurnEnded {"playerId":"B"}
 300 TurnStarted {"playerId":"A","turnNumber":21,"energyGenerated":"grass"}
@@ -1257,7 +1257,7 @@
 322 AbilityUsed {"playerId":"B","instanceId":"ci-26","abilityId":"water-shuriken"}
 323 ChoicePending {"playerId":"B","contextId":"choice-24","kind":"select","options":["ci-2","ci-15","ci-19","ci-4"],"candidates":[{"id":"pokemon:ci-2","count":1},{"id":"pokemon:ci-15","count":1},{"id":"pokemon:ci-19","count":1},{"id":"pokemon:ci-4","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 324 TargetsSelected {"contextId":"choice-24","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-2","count":1}]}
-325 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":20,"sourceInstanceId":"ci-26"}
+325 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":20,"sourceInstanceId":"ci-26","reason":"ability"}
 326 EnergyAttached {"playerId":"B","instanceId":"ci-27","energyType":"water","source":"energyZone"}
 327 TurnEnded {"playerId":"B"}
 328 TurnStarted {"playerId":"A","turnNumber":23,"energyGenerated":"grass"}
@@ -1269,7 +1269,7 @@
 334 CardCreated {"playerId":"A","instanceId":"ci-54","definitionKey":"C1:C1-119","tag":"rental","audience":"A","redact":["instanceId","definitionKey"]}
 335 AttackDeclared {"playerId":"A","attackId":"honey-rush","attackerInstanceId":"ci-2"}
 336 CardsRevealed {"playerId":"A","cards":[{"instanceId":"ci-53","definitionKey":"C1:C1-119"},{"instanceId":"ci-54","definitionKey":"C1:C1-119"}],"count":2}
-337 DamageApplied {"playerId":"B","instanceId":"ci-26","amount":100,"sourceInstanceId":"ci-2"}
+337 DamageApplied {"playerId":"B","instanceId":"ci-26","amount":100,"sourceInstanceId":"ci-2","reason":"attack"}
 338 PokemonKnockedOut {"playerId":"B","instanceId":"ci-26","definitionKey":"A1:A1-089"}
 339 PointAwarded {"playerId":"A","points":1}
 340 ChoicePending {"playerId":"B","contextId":"choice-25","kind":"select","options":["ci-27","ci-32","ci-35"],"candidates":[{"id":"pokemon:ci-27","count":1},{"id":"pokemon:ci-32","count":1},{"id":"pokemon:ci-35","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -1281,7 +1281,7 @@
 346 PhaseChanged {"playerId":"B","phase":"action"}
 347 EnergyAttached {"playerId":"B","instanceId":"ci-27","energyType":"water","source":"energyZone"}
 348 AttackDeclared {"playerId":"B","attackId":"splash-of-darkness","attackerInstanceId":"ci-27"}
-349 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":100,"sourceInstanceId":"ci-27"}
+349 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":100,"sourceInstanceId":"ci-27","reason":"attack"}
 350 PokemonKnockedOut {"playerId":"A","instanceId":"ci-2","definitionKey":"C1:C1-008"}
 351 PointAwarded {"playerId":"B","points":2}
 352 ChoicePending {"playerId":"A","contextId":"choice-26","kind":"select","options":["ci-15","ci-19","ci-4"],"candidates":[{"id":"pokemon:ci-15","count":1},{"id":"pokemon:ci-19","count":1},{"id":"pokemon:ci-4","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -1317,14 +1317,14 @@
 382 CoinsFlipped {"playerId":"A","coins":2,"heads":1,"results":[true,false],"untilTails":true}
 383 DamageHealed {"playerId":"A","instanceId":"ci-19","amount":0}
 384 AttackDeclared {"playerId":"A","attackId":"bug-buzz","attackerInstanceId":"ci-15"}
-385 DamageApplied {"playerId":"B","instanceId":"ci-27","amount":40,"sourceInstanceId":"ci-15"}
+385 DamageApplied {"playerId":"B","instanceId":"ci-27","amount":40,"sourceInstanceId":"ci-15","reason":"attack"}
 386 TurnEnded {"playerId":"A"}
 387 TurnStarted {"playerId":"B","turnNumber":26,"energyGenerated":"water"}
 388 DrawFailedEmptyDeck {"playerId":"B"}
 389 PhaseChanged {"playerId":"B","phase":"action"}
 390 EnergyAttached {"playerId":"B","instanceId":"ci-27","energyType":"water","source":"energyZone"}
 391 AttackDeclared {"playerId":"B","attackId":"splash-of-darkness","attackerInstanceId":"ci-27"}
-392 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":100,"sourceInstanceId":"ci-27"}
+392 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":100,"sourceInstanceId":"ci-27","reason":"attack"}
 393 PokemonKnockedOut {"playerId":"A","instanceId":"ci-15","definitionKey":"C1:C1-015"}
 394 PointAwarded {"playerId":"B","points":3}
 395 GameEnded {"winnerId":"B","reason":"points"}
@@ -1393,7 +1393,7 @@
 61 PokemonEvolved {"playerId":"A","instanceId":"ci-20","previousDefinitionKey":"C1:C1-041","newDefinitionKey":"C1:C1-042"}
 62 EnergyAttached {"playerId":"A","instanceId":"ci-20","energyType":"water","source":"energyZone"}
 63 AttackDeclared {"playerId":"A","attackId":"splash-of-darkness","attackerInstanceId":"ci-20"}
-64 DamageApplied {"playerId":"B","instanceId":"ci-39","amount":100,"sourceInstanceId":"ci-20"}
+64 DamageApplied {"playerId":"B","instanceId":"ci-39","amount":100,"sourceInstanceId":"ci-20","reason":"attack"}
 65 PokemonKnockedOut {"playerId":"B","instanceId":"ci-39","definitionKey":"C1:C1-008"}
 66 PointAwarded {"playerId":"A","points":1}
 67 ChoicePending {"playerId":"B","contextId":"choice-4","kind":"select","options":["ci-34","ci-23","ci-36"],"candidates":[{"id":"pokemon:ci-34","count":1},{"id":"pokemon:ci-23","count":1},{"id":"pokemon:ci-36","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -1487,7 +1487,7 @@
 155 PhaseChanged {"playerId":"A","phase":"action"}
 156 EnergyAttached {"playerId":"A","instanceId":"ci-19","energyType":"water","source":"energyZone"}
 157 AttackDeclared {"playerId":"A","attackId":"splash-of-darkness","attackerInstanceId":"ci-19"}
-158 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":100,"sourceInstanceId":"ci-19"}
+158 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":100,"sourceInstanceId":"ci-19","reason":"attack"}
 159 PokemonKnockedOut {"playerId":"B","instanceId":"ci-34","definitionKey":"C1:C1-008"}
 160 PointAwarded {"playerId":"A","points":2}
 161 ChoicePending {"playerId":"B","contextId":"choice-12","kind":"select","options":["ci-36","ci-23"],"candidates":[{"id":"pokemon:ci-36","count":1},{"id":"pokemon:ci-23","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -1507,7 +1507,7 @@
 175 PhaseChanged {"playerId":"A","phase":"action"}
 176 EnergyAttached {"playerId":"A","instanceId":"ci-19","energyType":"water","source":"energyZone"}
 177 AttackDeclared {"playerId":"A","attackId":"splash-of-darkness","attackerInstanceId":"ci-19"}
-178 DamageApplied {"playerId":"B","instanceId":"ci-23","amount":100,"sourceInstanceId":"ci-19"}
+178 DamageApplied {"playerId":"B","instanceId":"ci-23","amount":100,"sourceInstanceId":"ci-19","reason":"attack"}
 179 PokemonKnockedOut {"playerId":"B","instanceId":"ci-23","definitionKey":"B1a:B1a-055"}
 180 PointAwarded {"playerId":"A","points":3}
 181 GameEnded {"winnerId":"A","reason":"points"}
@@ -1548,7 +1548,7 @@
 33 CardDrawn {"playerId":"B","instanceId":"ci-34","audience":"B","redact":["instanceId"]}
 34 CardDrawn {"playerId":"B","instanceId":"ci-23","audience":"B","redact":["instanceId"]}
 35 AttackDeclared {"playerId":"B","attackId":"headbutt","attackerInstanceId":"ci-29"}
-36 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":30,"sourceInstanceId":"ci-29"}
+36 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":30,"sourceInstanceId":"ci-29","reason":"attack"}
 37 TurnEnded {"playerId":"B"}
 38 TurnStarted {"playerId":"A","turnNumber":4,"energyGenerated":"psychic"}
 39 CardDrawn {"playerId":"A","instanceId":"ci-2","audience":"A","redact":["instanceId"]}
@@ -1592,7 +1592,7 @@
 77 PokemonPlayed {"playerId":"A","instanceId":"ci-7","definitionKey":"C1:C1-062"}
 78 EnergyAttached {"playerId":"A","instanceId":"ci-18","energyType":"psychic","source":"energyZone"}
 79 AttackDeclared {"playerId":"A","attackId":"psyburn","attackerInstanceId":"ci-18"}
-80 DamageApplied {"playerId":"B","instanceId":"ci-32","amount":60,"sourceInstanceId":"ci-18"}
+80 DamageApplied {"playerId":"B","instanceId":"ci-32","amount":60,"sourceInstanceId":"ci-18","reason":"attack"}
 81 TurnEnded {"playerId":"A"}
 82 TurnStarted {"playerId":"B","turnNumber":7,"energyGenerated":"psychic"}
 83 CardDrawn {"playerId":"B","instanceId":"ci-35","audience":"B","redact":["instanceId"]}
@@ -1604,7 +1604,7 @@
 89 DeckShuffled {"playerId":"B"}
 90 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-32"}
 91 CoinsFlipped {"playerId":"B","coins":5,"heads":3,"results":[true,false,true,true,false]}
-92 DamageApplied {"playerId":"A","instanceId":"ci-18","amount":180,"sourceInstanceId":"ci-32"}
+92 DamageApplied {"playerId":"A","instanceId":"ci-18","amount":180,"sourceInstanceId":"ci-32","reason":"attack"}
 93 PokemonKnockedOut {"playerId":"A","instanceId":"ci-18","definitionKey":"C1:C1-057"}
 94 PointAwarded {"playerId":"B","points":2}
 95 ChoicePending {"playerId":"A","contextId":"choice-3","kind":"select","options":["ci-15","ci-7"],"candidates":[{"id":"pokemon:ci-15","count":1},{"id":"pokemon:ci-7","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -1622,7 +1622,7 @@
 107 EnergyAttached {"playerId":"B","instanceId":"ci-32","energyType":"psychic","source":"energyZone"}
 108 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-32"}
 109 CoinsFlipped {"playerId":"B","coins":5,"heads":1,"results":[true,false,false,false,false]}
-110 DamageApplied {"playerId":"A","instanceId":"ci-7","amount":60,"sourceInstanceId":"ci-32"}
+110 DamageApplied {"playerId":"A","instanceId":"ci-7","amount":60,"sourceInstanceId":"ci-32","reason":"attack"}
 111 TurnEnded {"playerId":"B"}
 112 TurnStarted {"playerId":"A","turnNumber":10,"energyGenerated":"psychic"}
 113 CardDrawn {"playerId":"A","instanceId":"ci-20","audience":"A","redact":["instanceId"]}
@@ -1641,7 +1641,7 @@
 126 SearchResolved {"playerId":"B","found":[],"count":0,"audience":"B","redact":["found"]}
 127 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-32"}
 128 CoinsFlipped {"playerId":"B","coins":5,"heads":2,"results":[false,false,true,true,false]}
-129 DamageApplied {"playerId":"A","instanceId":"ci-20","amount":120,"sourceInstanceId":"ci-32"}
+129 DamageApplied {"playerId":"A","instanceId":"ci-20","amount":120,"sourceInstanceId":"ci-32","reason":"attack"}
 130 TurnEnded {"playerId":"B"}
 131 TurnStarted {"playerId":"A","turnNumber":12,"energyGenerated":"psychic"}
 132 CardDrawn {"playerId":"A","instanceId":"ci-8","audience":"A","redact":["instanceId"]}
@@ -1655,7 +1655,7 @@
 140 EnergyAttached {"playerId":"B","instanceId":"ci-37","energyType":"psychic","source":"energyZone"}
 141 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-32"}
 142 CoinsFlipped {"playerId":"B","coins":5,"heads":5,"results":[true,true,true,true,true]}
-143 DamageApplied {"playerId":"A","instanceId":"ci-20","amount":300,"sourceInstanceId":"ci-32"}
+143 DamageApplied {"playerId":"A","instanceId":"ci-20","amount":300,"sourceInstanceId":"ci-32","reason":"attack"}
 144 PokemonKnockedOut {"playerId":"A","instanceId":"ci-20","definitionKey":"C1:C1-056"}
 145 PointAwarded {"playerId":"B","points":5}
 146 GameEnded {"winnerId":"B","reason":"points"}
@@ -1686,7 +1686,7 @@
 23 DeckShuffled {"playerId":"A"}
 24 PokemonPlayed {"playerId":"A","instanceId":"ci-11","definitionKey":"B4:B4-074"}
 25 AttackDeclared {"playerId":"A","attackId":"bite","attackerInstanceId":"ci-12"}
-26 DamageApplied {"playerId":"B","instanceId":"ci-23","amount":40,"sourceInstanceId":"ci-12"}
+26 DamageApplied {"playerId":"B","instanceId":"ci-23","amount":40,"sourceInstanceId":"ci-12","reason":"attack","weaknessBonus":20}
 27 PokemonKnockedOut {"playerId":"B","instanceId":"ci-23","definitionKey":"C1:C1-048"}
 28 PointAwarded {"playerId":"A","points":1}
 29 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":1,"selected":[{"id":"pokemon:ci-25","count":1}]}
@@ -1725,7 +1725,7 @@
 62 CardDrawn {"playerId":"B","instanceId":"ci-21","audience":"B","redact":["instanceId"]}
 63 CardDrawn {"playerId":"B","instanceId":"ci-39","audience":"B","redact":["instanceId"]}
 64 AttackDeclared {"playerId":"B","attackId":"thunderbolt","attackerInstanceId":"ci-25"}
-65 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":90,"sourceInstanceId":"ci-25"}
+65 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":90,"sourceInstanceId":"ci-25","reason":"attack"}
 66 EnergyDiscarded {"playerId":"B","instanceId":"ci-25","energyType":"all","count":2}
 67 TurnEnded {"playerId":"B"}
 68 TurnStarted {"playerId":"A","turnNumber":6,"energyGenerated":"darkness"}
@@ -1737,7 +1737,7 @@
 74 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"pokemon:ci-12","count":1}]}
 75 EnergyAttached {"playerId":"A","instanceId":"ci-12","energyType":"colorless","source":"energyZone"}
 76 AttackDeclared {"playerId":"A","attackId":"buster-tail","attackerInstanceId":"ci-12"}
-77 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":130,"sourceInstanceId":"ci-12"}
+77 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":130,"sourceInstanceId":"ci-12","reason":"attack"}
 78 PokemonKnockedOut {"playerId":"B","instanceId":"ci-25","definitionKey":"C1:C1-047"}
 79 PointAwarded {"playerId":"A","points":2}
 80 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":1,"selected":[{"id":"pokemon:ci-34","count":1}]}
@@ -1759,7 +1759,7 @@
 96 PokemonPlayed {"playerId":"A","instanceId":"ci-1","definitionKey":"C1:C1-075"}
 97 EnergyAttached {"playerId":"A","instanceId":"ci-12","energyType":"darkness","source":"energyZone"}
 98 AttackDeclared {"playerId":"A","attackId":"buster-tail","attackerInstanceId":"ci-12"}
-99 DamageApplied {"playerId":"B","instanceId":"ci-35","amount":130,"sourceInstanceId":"ci-12"}
+99 DamageApplied {"playerId":"B","instanceId":"ci-35","amount":130,"sourceInstanceId":"ci-12","reason":"attack"}
 100 PokemonKnockedOut {"playerId":"B","instanceId":"ci-35","definitionKey":"C1:C1-048"}
 101 PointAwarded {"playerId":"A","points":3}
 102 GameEnded {"winnerId":"A","reason":"points"}
@@ -1796,7 +1796,7 @@
 29 CardDrawn {"playerId":"B","instanceId":"ci-39","audience":"B","redact":["instanceId"]}
 30 PhaseChanged {"playerId":"B","phase":"action"}
 31 AttackDeclared {"playerId":"B","attackId":"stompy-jammer","attackerInstanceId":"ci-30"}
-32 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":10,"sourceInstanceId":"ci-30"}
+32 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":10,"sourceInstanceId":"ci-30","reason":"attack"}
 33 TurnEnded {"playerId":"B"}
 34 TurnStarted {"playerId":"A","turnNumber":4,"energyGenerated":"lightning"}
 35 CardDrawn {"playerId":"A","instanceId":"ci-7","audience":"A","redact":["instanceId"]}
@@ -1823,7 +1823,7 @@
 56 ToolAttached {"playerId":"B","instanceId":"ci-31","definitionKey":"A4a:A4a-068"}
 57 EnergyAttached {"playerId":"B","instanceId":"ci-30","energyType":"darkness","source":"energyZone"}
 58 AttackDeclared {"playerId":"B","attackId":"stompy-jammer","attackerInstanceId":"ci-30"}
-59 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":10,"sourceInstanceId":"ci-30"}
+59 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":10,"sourceInstanceId":"ci-30","reason":"attack"}
 60 TurnEnded {"playerId":"B"}
 61 TurnStarted {"playerId":"A","turnNumber":6,"energyGenerated":"lightning"}
 62 CardDrawn {"playerId":"A","instanceId":"ci-8","audience":"A","redact":["instanceId"]}
@@ -1833,7 +1833,7 @@
 66 RetreatDeclared {"playerId":"A","newActiveInstanceId":"ci-14"}
 67 EnergyAttached {"playerId":"A","instanceId":"ci-14","energyType":"lightning","source":"energyZone"}
 68 AttackDeclared {"playerId":"A","attackId":"mach-bolt","attackerInstanceId":"ci-14"}
-69 DamageApplied {"playerId":"B","instanceId":"ci-30","amount":50,"sourceInstanceId":"ci-14"}
+69 DamageApplied {"playerId":"B","instanceId":"ci-30","amount":50,"sourceInstanceId":"ci-14","reason":"attack"}
 70 PokemonKnockedOut {"playerId":"B","instanceId":"ci-30","definitionKey":"B4:B4-074"}
 71 PointAwarded {"playerId":"A","points":1}
 72 ChoicePending {"playerId":"B","contextId":"choice-1","kind":"select","options":["ci-31","ci-21"],"candidates":[{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-21","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -1848,7 +1848,7 @@
 81 TrainerPlayed {"playerId":"B","definitionKey":"A2:A2-150","kind":"supporter"}
 82 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":1,"selected":[{"id":"pokemon:ci-12","count":1}]}
 83 AttackDeclared {"playerId":"B","attackId":"bite","attackerInstanceId":"ci-31","fromCardKey":"C1:C1-075"}
-84 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":20,"sourceInstanceId":"ci-31"}
+84 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":20,"sourceInstanceId":"ci-31","reason":"attack"}
 85 TurnEnded {"playerId":"B"}
 86 TurnStarted {"playerId":"A","turnNumber":8,"energyGenerated":"lightning"}
 87 CardDrawn {"playerId":"A","instanceId":"ci-2","audience":"A","redact":["instanceId"]}
@@ -1861,7 +1861,7 @@
 94 CardDrawn {"playerId":"A","instanceId":"ci-5","audience":"A","redact":["instanceId"]}
 95 CardDrawn {"playerId":"A","instanceId":"ci-19","audience":"A","redact":["instanceId"]}
 96 AttackDeclared {"playerId":"A","attackId":"pika-punch","attackerInstanceId":"ci-16"}
-97 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":30,"sourceInstanceId":"ci-16"}
+97 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":30,"sourceInstanceId":"ci-16","reason":"attack"}
 98 TurnEnded {"playerId":"A"}
 99 TurnStarted {"playerId":"B","turnNumber":9,"energyGenerated":"darkness"}
 100 CardDrawn {"playerId":"B","instanceId":"ci-22","audience":"B","redact":["instanceId"]}
@@ -1871,7 +1871,7 @@
 104 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":1,"selected":[{"id":"pokemon:ci-31","count":1}]}
 105 DamageHealed {"playerId":"B","instanceId":"ci-31","amount":30}
 106 AttackDeclared {"playerId":"B","attackId":"bite","attackerInstanceId":"ci-31","fromCardKey":"C1:C1-075"}
-107 DamageApplied {"playerId":"A","instanceId":"ci-16","amount":20,"sourceInstanceId":"ci-31"}
+107 DamageApplied {"playerId":"A","instanceId":"ci-16","amount":20,"sourceInstanceId":"ci-31","reason":"attack"}
 108 TurnEnded {"playerId":"B"}
 109 TurnStarted {"playerId":"A","turnNumber":10,"energyGenerated":"lightning"}
 110 CardDrawn {"playerId":"A","instanceId":"ci-4","audience":"A","redact":["instanceId"]}
@@ -1890,7 +1890,7 @@
 123 DeckShuffled {"playerId":"A"}
 124 PokemonPlayed {"playerId":"A","instanceId":"ci-13","definitionKey":"C1:C1-048"}
 125 AttackDeclared {"playerId":"A","attackId":"mach-bolt","attackerInstanceId":"ci-14"}
-126 DamageApplied {"playerId":"B","instanceId":"ci-21","amount":50,"sourceInstanceId":"ci-14"}
+126 DamageApplied {"playerId":"B","instanceId":"ci-21","amount":50,"sourceInstanceId":"ci-14","reason":"attack"}
 127 PokemonKnockedOut {"playerId":"B","instanceId":"ci-21","definitionKey":"B4:B4-074"}
 128 PointAwarded {"playerId":"A","points":2}
 129 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":1,"selected":[{"id":"pokemon:ci-31","count":1}]}
@@ -1923,7 +1923,7 @@
 156 DeckShuffled {"playerId":"B"}
 157 PokemonPlayed {"playerId":"B","instanceId":"ci-27","definitionKey":"C1:C1-075"}
 158 AttackDeclared {"playerId":"B","attackId":"crushing-rampage","attackerInstanceId":"ci-31"}
-159 DamageApplied {"playerId":"A","instanceId":"ci-14","amount":180,"sourceInstanceId":"ci-31"}
+159 DamageApplied {"playerId":"A","instanceId":"ci-14","amount":180,"sourceInstanceId":"ci-31","reason":"attack"}
 160 PokemonKnockedOut {"playerId":"A","instanceId":"ci-14","definitionKey":"C1:C1-050"}
 161 PointAwarded {"playerId":"B","points":1}
 162 ChoicePending {"playerId":"A","contextId":"choice-2","kind":"select","options":["ci-12","ci-16","ci-13"],"candidates":[{"id":"pokemon:ci-12","count":1},{"id":"pokemon:ci-16","count":1},{"id":"pokemon:ci-13","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -1956,7 +1956,7 @@
 189 EnergyAttached {"playerId":"A","instanceId":"ci-12","energyType":"lightning","source":"energyZone"}
 190 EnergyAttached {"playerId":"A","instanceId":"ci-12","energyType":"lightning","source":"energyZone"}
 191 AttackDeclared {"playerId":"A","attackId":"thunderbolt","attackerInstanceId":"ci-12"}
-192 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":90,"sourceInstanceId":"ci-12"}
+192 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":90,"sourceInstanceId":"ci-12","reason":"attack"}
 193 EnergyDiscarded {"playerId":"A","instanceId":"ci-12","energyType":"all","count":3}
 194 TurnEnded {"playerId":"A"}
 195 TurnStarted {"playerId":"B","turnNumber":17,"energyGenerated":"darkness"}
@@ -1969,7 +1969,7 @@
 202 TrainerPlayed {"playerId":"B","definitionKey":"C1:C1-127","kind":"supporter"}
 203 DeckLooked {"playerId":"B","viewerId":"B","cards":[],"count":0,"toHand":0,"toBottom":0,"audience":"B","redact":["cards"]}
 204 AttackDeclared {"playerId":"B","attackId":"bite","attackerInstanceId":"ci-31","fromCardKey":"C1:C1-075"}
-205 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":20,"sourceInstanceId":"ci-31"}
+205 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":20,"sourceInstanceId":"ci-31","reason":"attack"}
 206 TurnEnded {"playerId":"B"}
 207 TurnStarted {"playerId":"A","turnNumber":18,"energyGenerated":"lightning"}
 208 CardDrawn {"playerId":"A","instanceId":"ci-1","audience":"A","redact":["instanceId"]}
@@ -1989,7 +1989,7 @@
 222 RetreatDeclared {"playerId":"B","newActiveInstanceId":"ci-27"}
 223 EnergyAttached {"playerId":"B","instanceId":"ci-27","energyType":"darkness","source":"energyZone"}
 224 AttackDeclared {"playerId":"B","attackId":"buster-tail","attackerInstanceId":"ci-27"}
-225 DamageApplied {"playerId":"A","instanceId":"ci-13","amount":130,"sourceInstanceId":"ci-27"}
+225 DamageApplied {"playerId":"A","instanceId":"ci-13","amount":130,"sourceInstanceId":"ci-27","reason":"attack"}
 226 PokemonKnockedOut {"playerId":"A","instanceId":"ci-13","definitionKey":"C1:C1-050"}
 227 PointAwarded {"playerId":"B","points":2}
 228 ChoicePending {"playerId":"A","contextId":"choice-3","kind":"select","options":["ci-15","ci-16","ci-12"],"candidates":[{"id":"pokemon:ci-15","count":1},{"id":"pokemon:ci-16","count":1},{"id":"pokemon:ci-12","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -2003,7 +2003,7 @@
 236 DeckLooked {"playerId":"A","viewerId":"A","cards":[],"count":0,"toHand":0,"toBottom":0,"audience":"A","redact":["cards"]}
 237 EnergyAttached {"playerId":"A","instanceId":"ci-12","energyType":"lightning","source":"energyZone"}
 238 AttackDeclared {"playerId":"A","attackId":"thunderbolt","attackerInstanceId":"ci-12"}
-239 DamageApplied {"playerId":"B","instanceId":"ci-27","amount":90,"sourceInstanceId":"ci-12"}
+239 DamageApplied {"playerId":"B","instanceId":"ci-27","amount":90,"sourceInstanceId":"ci-12","reason":"attack"}
 240 EnergyDiscarded {"playerId":"A","instanceId":"ci-12","energyType":"all","count":2}
 241 TurnEnded {"playerId":"A"}
 242 TurnStarted {"playerId":"B","turnNumber":21,"energyGenerated":"darkness"}
@@ -2012,7 +2012,7 @@
 245 EnergyAttached {"playerId":"B","instanceId":"ci-27","energyType":"darkness","source":"energyZone"}
 246 RetreatDeclared {"playerId":"B","newActiveInstanceId":"ci-31"}
 247 AttackDeclared {"playerId":"B","attackId":"bite","attackerInstanceId":"ci-31","fromCardKey":"C1:C1-075"}
-248 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":20,"sourceInstanceId":"ci-31"}
+248 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":20,"sourceInstanceId":"ci-31","reason":"attack"}
 249 TurnEnded {"playerId":"B"}
 250 TurnStarted {"playerId":"A","turnNumber":22,"energyGenerated":"lightning"}
 251 DrawFailedEmptyDeck {"playerId":"A"}
@@ -2031,7 +2031,7 @@
 264 PhaseChanged {"playerId":"A","phase":"action"}
 265 EnergyAttached {"playerId":"A","instanceId":"ci-12","energyType":"lightning","source":"energyZone"}
 266 AttackDeclared {"playerId":"A","attackId":"thunderbolt","attackerInstanceId":"ci-12"}
-267 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":90,"sourceInstanceId":"ci-12"}
+267 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":90,"sourceInstanceId":"ci-12","reason":"attack"}
 268 EnergyDiscarded {"playerId":"A","instanceId":"ci-12","energyType":"all","count":2}
 269 TurnEnded {"playerId":"A"}
 270 TurnStarted {"playerId":"B","turnNumber":25,"energyGenerated":"darkness"}
@@ -2051,7 +2051,7 @@
 284 EnergyMoved {"playerId":"B","destinationInstanceId":"ci-27","energyType":"darkness","count":1}
 285 EnergyAttached {"playerId":"B","instanceId":"ci-31","energyType":"darkness","source":"energyZone"}
 286 AttackDeclared {"playerId":"B","attackId":"bite","attackerInstanceId":"ci-31","fromCardKey":"C1:C1-075"}
-287 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":20,"sourceInstanceId":"ci-31"}
+287 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":20,"sourceInstanceId":"ci-31","reason":"attack"}
 288 PokemonKnockedOut {"playerId":"A","instanceId":"ci-12","definitionKey":"C1:C1-047"}
 289 PointAwarded {"playerId":"B","points":3}
 290 GameEnded {"winnerId":"B","reason":"points"}
@@ -2134,7 +2134,7 @@
 75 SearchResolved {"playerId":"B","found":["ci-30"],"count":1,"audience":"B","redact":["found"]}
 76 DeckShuffled {"playerId":"B"}
 77 AttackDeclared {"playerId":"B","attackId":"psyburn","attackerInstanceId":"ci-22"}
-78 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":60,"sourceInstanceId":"ci-22"}
+78 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":60,"sourceInstanceId":"ci-22","reason":"attack"}
 79 TurnEnded {"playerId":"B"}
 80 TurnStarted {"playerId":"A","turnNumber":9,"energyGenerated":"psychic"}
 81 CardDrawn {"playerId":"A","instanceId":"ci-8","audience":"A","redact":["instanceId"]}
@@ -2146,7 +2146,7 @@
 87 ChoicePending {"playerId":"B","contextId":"choice-4","kind":"select","options":["ci-37","ci-27","ci-34"],"candidates":[{"id":"pokemon:ci-37","count":1},{"id":"pokemon:ci-27","count":1},{"id":"pokemon:ci-34","count":1}],"prompt":"Choose your new Active Pokemon","visibility":"public"}
 88 TargetsSelected {"contextId":"choice-4","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":3,"selected":[{"id":"pokemon:ci-34","count":1}]}
 89 AttackDeclared {"playerId":"A","attackId":"headbutt","attackerInstanceId":"ci-15"}
-90 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":30,"sourceInstanceId":"ci-15"}
+90 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":30,"sourceInstanceId":"ci-15","reason":"attack"}
 91 TurnEnded {"playerId":"A"}
 92 TurnStarted {"playerId":"B","turnNumber":10,"energyGenerated":"psychic"}
 93 CardDrawn {"playerId":"B","instanceId":"ci-33","audience":"B","redact":["instanceId"]}
@@ -2164,7 +2164,7 @@
 105 PhaseChanged {"playerId":"A","phase":"action"}
 106 EnergyAttached {"playerId":"A","instanceId":"ci-15","energyType":"psychic","source":"energyZone"}
 107 AttackDeclared {"playerId":"A","attackId":"headbutt","attackerInstanceId":"ci-15"}
-108 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":30,"sourceInstanceId":"ci-15"}
+108 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":30,"sourceInstanceId":"ci-15","reason":"attack"}
 109 TurnEnded {"playerId":"A"}
 110 TurnStarted {"playerId":"B","turnNumber":12,"energyGenerated":"psychic"}
 111 CardDrawn {"playerId":"B","instanceId":"ci-21","audience":"B","redact":["instanceId"]}
@@ -2185,14 +2185,14 @@
 126 SearchResolved {"playerId":"A","found":["ci-7"],"count":1,"audience":"A","redact":["found"]}
 127 DeckShuffled {"playerId":"A"}
 128 AttackDeclared {"playerId":"A","attackId":"headbutt","attackerInstanceId":"ci-15"}
-129 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":30,"sourceInstanceId":"ci-15"}
+129 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":30,"sourceInstanceId":"ci-15","reason":"attack"}
 130 TurnEnded {"playerId":"A"}
 131 TurnStarted {"playerId":"B","turnNumber":14,"energyGenerated":"psychic"}
 132 CardDrawn {"playerId":"B","instanceId":"ci-31","audience":"B","redact":["instanceId"]}
 133 PhaseChanged {"playerId":"B","phase":"action"}
 134 EnergyAttached {"playerId":"B","instanceId":"ci-34","energyType":"psychic","source":"energyZone"}
 135 AttackDeclared {"playerId":"B","attackId":"psyburn","attackerInstanceId":"ci-34"}
-136 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":60,"sourceInstanceId":"ci-34"}
+136 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":60,"sourceInstanceId":"ci-34","reason":"attack"}
 137 PokemonKnockedOut {"playerId":"A","instanceId":"ci-15","definitionKey":"C1:C1-023"}
 138 PointAwarded {"playerId":"B","points":1}
 139 ChoicePending {"playerId":"A","contextId":"choice-7","kind":"select","options":["ci-5","ci-14","ci-4"],"candidates":[{"id":"pokemon:ci-5","count":1},{"id":"pokemon:ci-14","count":1},{"id":"pokemon:ci-4","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -2208,7 +2208,7 @@
 149 SearchResolved {"playerId":"A","found":[],"count":0,"audience":"A","redact":["found"]}
 150 AttackDeclared {"playerId":"A","attackId":"rabbit-jumping","attackerInstanceId":"ci-4"}
 151 CoinsFlipped {"playerId":"A","coins":2,"heads":1,"results":[true,false]}
-152 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":40,"sourceInstanceId":"ci-4"}
+152 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":40,"sourceInstanceId":"ci-4","reason":"attack"}
 153 PokemonKnockedOut {"playerId":"B","instanceId":"ci-34","definitionKey":"C1:C1-057"}
 154 PointAwarded {"playerId":"A","points":2}
 155 ChoicePending {"playerId":"B","contextId":"choice-8","kind":"select","options":["ci-37","ci-27","ci-22"],"candidates":[{"id":"pokemon:ci-37","count":1},{"id":"pokemon:ci-27","count":1},{"id":"pokemon:ci-22","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -2230,7 +2230,7 @@
 171 DeckLooked {"playerId":"A","viewerId":"A","cards":[{"instanceId":"ci-10","definitionKey":"P-A:P-A-007"}],"count":1,"toHand":1,"toBottom":0,"audience":"A","redact":["cards"]}
 172 AttackDeclared {"playerId":"A","attackId":"rabbit-jumping","attackerInstanceId":"ci-4"}
 173 CoinsFlipped {"playerId":"A","coins":2,"heads":2,"results":[true,true]}
-174 DamageApplied {"playerId":"B","instanceId":"ci-27","amount":80,"sourceInstanceId":"ci-4"}
+174 DamageApplied {"playerId":"B","instanceId":"ci-27","amount":80,"sourceInstanceId":"ci-4","reason":"attack"}
 175 TurnEnded {"playerId":"A"}
 176 TurnStarted {"playerId":"B","turnNumber":18,"energyGenerated":"psychic"}
 177 CardDrawn {"playerId":"B","instanceId":"ci-26","audience":"B","redact":["instanceId"]}
@@ -2250,7 +2250,7 @@
 191 DrawFailedEmptyDeck {"playerId":"A"}
 192 AttackDeclared {"playerId":"A","attackId":"rabbit-jumping","attackerInstanceId":"ci-4"}
 193 CoinsFlipped {"playerId":"A","coins":2,"heads":1,"results":[false,true]}
-194 DamageApplied {"playerId":"B","instanceId":"ci-27","amount":40,"sourceInstanceId":"ci-4"}
+194 DamageApplied {"playerId":"B","instanceId":"ci-27","amount":40,"sourceInstanceId":"ci-4","reason":"attack"}
 195 TurnEnded {"playerId":"A"}
 196 TurnStarted {"playerId":"B","turnNumber":20,"energyGenerated":"psychic"}
 197 CardDrawn {"playerId":"B","instanceId":"ci-39","audience":"B","redact":["instanceId"]}
@@ -2272,7 +2272,7 @@
 213 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-37","count":1}]}
 214 ToolAttached {"playerId":"B","instanceId":"ci-37","definitionKey":"C1:C1-123"}
 215 AttackDeclared {"playerId":"B","attackId":"dual-impact","attackerInstanceId":"ci-27"}
-216 DamageApplied {"playerId":"A","instanceId":"ci-4","amount":160,"sourceInstanceId":"ci-27"}
+216 DamageApplied {"playerId":"A","instanceId":"ci-4","amount":160,"sourceInstanceId":"ci-27","reason":"attack","weaknessBonus":20}
 217 PokemonKnockedOut {"playerId":"A","instanceId":"ci-4","definitionKey":"C1:C1-116"}
 218 PointAwarded {"playerId":"B","points":2}
 219 ChoicePending {"playerId":"A","contextId":"choice-9","kind":"select","options":["ci-5","ci-14","ci-11"],"candidates":[{"id":"pokemon:ci-5","count":1},{"id":"pokemon:ci-14","count":1},{"id":"pokemon:ci-11","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -2292,7 +2292,7 @@
 233 DrawFailedEmptyDeck {"playerId":"B"}
 234 DrawFailedEmptyDeck {"playerId":"B"}
 235 AttackDeclared {"playerId":"B","attackId":"dual-impact","attackerInstanceId":"ci-27"}
-236 DamageApplied {"playerId":"A","instanceId":"ci-11","amount":160,"sourceInstanceId":"ci-27"}
+236 DamageApplied {"playerId":"A","instanceId":"ci-11","amount":160,"sourceInstanceId":"ci-27","reason":"attack","weaknessBonus":20}
 237 PokemonKnockedOut {"playerId":"A","instanceId":"ci-11","definitionKey":"C1:C1-116"}
 238 PointAwarded {"playerId":"B","points":3}
 239 GameEnded {"winnerId":"B","reason":"points"}
@@ -2419,7 +2419,7 @@
 119 AttackDeclared {"playerId":"A","attackId":"copy-a-friend","attackerInstanceId":"ci-6"}
 120 ChoicePending {"playerId":"A","contextId":"choice-7","kind":"attack","options":["C1:C1-015|bug-buzz","C1:C1-008|honey-rush"],"candidates":[],"prompt":"Choose one of your Benched Pokemon\u0027s attacks to use as this attack","visibility":"public"}
 121 AttackCopied {"playerId":"A","attackerInstanceId":"ci-6","fromCardKey":"C1:C1-015","attackId":"bug-buzz"}
-122 DamageApplied {"playerId":"B","instanceId":"ci-32","amount":40,"sourceInstanceId":"ci-6"}
+122 DamageApplied {"playerId":"B","instanceId":"ci-32","amount":40,"sourceInstanceId":"ci-6","reason":"attack"}
 123 TurnEnded {"playerId":"A"}
 124 ReactionTriggered {"playerId":"B","instanceId":"ci-32","event":"endOfTurn","sourceInstanceId":null}
 125 CardDrawn {"playerId":"B","instanceId":"ci-35","audience":"B","redact":["instanceId"]}
@@ -2433,7 +2433,7 @@
 133 AbilityUsed {"playerId":"B","instanceId":"ci-33","abilityId":"water-shuriken"}
 134 ChoicePending {"playerId":"B","contextId":"choice-8","kind":"select","options":["ci-6","ci-15","ci-12","ci-19"],"candidates":[{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-15","count":1},{"id":"pokemon:ci-12","count":1},{"id":"pokemon:ci-19","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 135 TargetsSelected {"contextId":"choice-8","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-12","count":1}]}
-136 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":20,"sourceInstanceId":"ci-33"}
+136 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":20,"sourceInstanceId":"ci-33","reason":"ability"}
 137 TurnEnded {"playerId":"B"}
 138 ReactionTriggered {"playerId":"B","instanceId":"ci-32","event":"endOfTurn","sourceInstanceId":null}
 139 DrawFailedEmptyDeck {"playerId":"B"}
@@ -2466,7 +2466,7 @@
 166 AbilityUsed {"playerId":"B","instanceId":"ci-33","abilityId":"water-shuriken"}
 167 ChoicePending {"playerId":"B","contextId":"choice-11","kind":"select","options":["ci-12","ci-15","ci-6","ci-19"],"candidates":[{"id":"pokemon:ci-12","count":1},{"id":"pokemon:ci-15","count":1},{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-19","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 168 TargetsSelected {"contextId":"choice-11","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-15","count":1}]}
-169 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":20,"sourceInstanceId":"ci-33"}
+169 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":20,"sourceInstanceId":"ci-33","reason":"ability"}
 170 TrainerPlayed {"playerId":"B","definitionKey":"A2:A2-147","kind":"tool"}
 171 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-37","count":1}]}
 172 ToolAttached {"playerId":"B","instanceId":"ci-37","definitionKey":"A2:A2-147"}
@@ -2490,7 +2490,7 @@
 190 AbilityUsed {"playerId":"B","instanceId":"ci-33","abilityId":"water-shuriken"}
 191 ChoicePending {"playerId":"B","contextId":"choice-12","kind":"select","options":["ci-15","ci-12","ci-6","ci-19"],"candidates":[{"id":"pokemon:ci-15","count":1},{"id":"pokemon:ci-12","count":1},{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-19","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 192 TargetsSelected {"contextId":"choice-12","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-15","count":1}]}
-193 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":20,"sourceInstanceId":"ci-33"}
+193 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":20,"sourceInstanceId":"ci-33","reason":"ability"}
 194 EnergyAttached {"playerId":"B","instanceId":"ci-37","energyType":"water","source":"energyZone"}
 195 RetreatDeclared {"playerId":"B","newActiveInstanceId":"ci-36"}
 196 TrainerPlayed {"playerId":"B","definitionKey":"C1:C1-127","kind":"supporter"}
@@ -2512,7 +2512,7 @@
 212 CardCreated {"playerId":"A","instanceId":"ci-49","definitionKey":"C1:C1-119","tag":"rental","audience":"A","redact":["instanceId","definitionKey"]}
 213 EnergyAttached {"playerId":"A","instanceId":"ci-15","energyType":"grass","source":"energyZone"}
 214 AttackDeclared {"playerId":"A","attackId":"bug-buzz","attackerInstanceId":"ci-15"}
-215 DamageApplied {"playerId":"B","instanceId":"ci-36","amount":40,"sourceInstanceId":"ci-15"}
+215 DamageApplied {"playerId":"B","instanceId":"ci-36","amount":40,"sourceInstanceId":"ci-15","reason":"attack"}
 216 TurnEnded {"playerId":"A"}
 217 ReactionTriggered {"playerId":"B","instanceId":"ci-36","event":"endOfTurn","sourceInstanceId":null}
 218 DrawFailedEmptyDeck {"playerId":"B"}
@@ -2522,10 +2522,10 @@
 222 AbilityUsed {"playerId":"B","instanceId":"ci-33","abilityId":"water-shuriken"}
 223 ChoicePending {"playerId":"B","contextId":"choice-14","kind":"select","options":["ci-15","ci-12","ci-6","ci-19"],"candidates":[{"id":"pokemon:ci-15","count":1},{"id":"pokemon:ci-12","count":1},{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-19","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 224 TargetsSelected {"contextId":"choice-14","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-15","count":1}]}
-225 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":20,"sourceInstanceId":"ci-33"}
+225 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":20,"sourceInstanceId":"ci-33","reason":"ability"}
 226 EnergyAttached {"playerId":"B","instanceId":"ci-36","energyType":"water","source":"energyZone"}
 227 AttackDeclared {"playerId":"B","attackId":"crystal-waltz","attackerInstanceId":"ci-36"}
-228 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":120,"sourceInstanceId":"ci-36"}
+228 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":120,"sourceInstanceId":"ci-36","reason":"attack"}
 229 PokemonKnockedOut {"playerId":"A","instanceId":"ci-15","definitionKey":"C1:C1-015"}
 230 PointAwarded {"playerId":"B","points":1}
 231 ChoicePending {"playerId":"A","contextId":"choice-15","kind":"select","options":["ci-12","ci-6","ci-19"],"candidates":[{"id":"pokemon:ci-12","count":1},{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-19","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -2549,10 +2549,10 @@
 249 AbilityUsed {"playerId":"B","instanceId":"ci-33","abilityId":"water-shuriken"}
 250 ChoicePending {"playerId":"B","contextId":"choice-16","kind":"select","options":["ci-12","ci-20","ci-6","ci-19"],"candidates":[{"id":"pokemon:ci-12","count":1},{"id":"pokemon:ci-20","count":1},{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-19","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 251 TargetsSelected {"contextId":"choice-16","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-12","count":1}]}
-252 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":20,"sourceInstanceId":"ci-33"}
+252 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":20,"sourceInstanceId":"ci-33","reason":"ability"}
 253 EnergyAttached {"playerId":"B","instanceId":"ci-36","energyType":"water","source":"energyZone"}
 254 AttackDeclared {"playerId":"B","attackId":"crystal-waltz","attackerInstanceId":"ci-36"}
-255 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":120,"sourceInstanceId":"ci-36"}
+255 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":120,"sourceInstanceId":"ci-36","reason":"attack"}
 256 PokemonKnockedOut {"playerId":"A","instanceId":"ci-12","definitionKey":"C1:C1-008"}
 257 PointAwarded {"playerId":"B","points":2}
 258 ChoicePending {"playerId":"A","contextId":"choice-17","kind":"select","options":["ci-20","ci-6","ci-19"],"candidates":[{"id":"pokemon:ci-20","count":1},{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-19","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -2612,10 +2612,10 @@
 312 AbilityUsed {"playerId":"B","instanceId":"ci-33","abilityId":"water-shuriken"}
 313 ChoicePending {"playerId":"B","contextId":"choice-23","kind":"select","options":["ci-19","ci-20","ci-6"],"candidates":[{"id":"pokemon:ci-19","count":1},{"id":"pokemon:ci-20","count":1},{"id":"pokemon:ci-6","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 314 TargetsSelected {"contextId":"choice-23","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":3,"selected":[{"id":"pokemon:ci-20","count":1}]}
-315 DamageApplied {"playerId":"A","instanceId":"ci-20","amount":20,"sourceInstanceId":"ci-33"}
+315 DamageApplied {"playerId":"A","instanceId":"ci-20","amount":20,"sourceInstanceId":"ci-33","reason":"ability"}
 316 EnergyAttached {"playerId":"B","instanceId":"ci-36","energyType":"water","source":"energyZone"}
 317 AttackDeclared {"playerId":"B","attackId":"crystal-waltz","attackerInstanceId":"ci-36"}
-318 DamageApplied {"playerId":"A","instanceId":"ci-19","amount":100,"sourceInstanceId":"ci-36"}
+318 DamageApplied {"playerId":"A","instanceId":"ci-19","amount":100,"sourceInstanceId":"ci-36","reason":"attack"}
 319 PokemonKnockedOut {"playerId":"A","instanceId":"ci-19","definitionKey":"C1:C1-015"}
 320 PointAwarded {"playerId":"B","points":3}
 321 GameEnded {"winnerId":"B","reason":"points"}
@@ -2693,7 +2693,7 @@
 70 TrainerPlayed {"playerId":"A","definitionKey":"P-A:P-A-005","kind":"item"}
 71 SearchResolved {"playerId":"A","found":[],"count":0,"audience":"A","redact":["found"]}
 72 AttackDeclared {"playerId":"A","attackId":"crystal-waltz","attackerInstanceId":"ci-11"}
-73 DamageApplied {"playerId":"B","instanceId":"ci-40","amount":100,"sourceInstanceId":"ci-11"}
+73 DamageApplied {"playerId":"B","instanceId":"ci-40","amount":100,"sourceInstanceId":"ci-11","reason":"attack"}
 74 PokemonKnockedOut {"playerId":"B","instanceId":"ci-40","definitionKey":"C1:C1-015"}
 75 PointAwarded {"playerId":"A","points":1}
 76 ChoicePending {"playerId":"B","contextId":"choice-4","kind":"select","options":["ci-38","ci-36"],"candidates":[{"id":"pokemon:ci-38","count":1},{"id":"pokemon:ci-36","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -2748,12 +2748,12 @@
 125 AbilityUsed {"playerId":"A","instanceId":"ci-17","abilityId":"water-shuriken"}
 126 ChoicePending {"playerId":"A","contextId":"choice-7","kind":"select","options":["ci-36","ci-38","ci-25"],"candidates":[{"id":"pokemon:ci-36","count":1},{"id":"pokemon:ci-38","count":1},{"id":"pokemon:ci-25","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 127 TargetsSelected {"contextId":"choice-7","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-25","count":1}]}
-128 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":20,"sourceInstanceId":"ci-17"}
+128 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":20,"sourceInstanceId":"ci-17","reason":"ability"}
 129 EnergyAttached {"playerId":"A","instanceId":"ci-17","energyType":"water","source":"energyZone"}
 130 TrainerPlayed {"playerId":"A","definitionKey":"A2:A2-150","kind":"supporter"}
 131 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"pokemon:ci-25","count":1}]}
 132 AttackDeclared {"playerId":"A","attackId":"mist-slash","attackerInstanceId":"ci-17"}
-133 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":60,"sourceInstanceId":"ci-17"}
+133 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":60,"sourceInstanceId":"ci-17","reason":"attack"}
 134 PokemonKnockedOut {"playerId":"B","instanceId":"ci-25","definitionKey":"B1a:B1a-055"}
 135 PointAwarded {"playerId":"A","points":2}
 136 ChoicePending {"playerId":"B","contextId":"choice-8","kind":"select","options":["ci-38","ci-36"],"candidates":[{"id":"pokemon:ci-38","count":1},{"id":"pokemon:ci-36","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -2780,7 +2780,7 @@
 157 CoinsFlipped {"playerId":"B","coins":2,"heads":1,"results":[true,false],"untilTails":true}
 158 DamageHealed {"playerId":"B","instanceId":"ci-36","amount":0}
 159 AttackDeclared {"playerId":"B","attackId":"bug-buzz","attackerInstanceId":"ci-38"}
-160 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":40,"sourceInstanceId":"ci-38"}
+160 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":40,"sourceInstanceId":"ci-38","reason":"attack"}
 161 TurnEnded {"playerId":"B"}
 162 TurnStarted {"playerId":"A","turnNumber":10,"energyGenerated":"water"}
 163 CardDrawn {"playerId":"A","instanceId":"ci-10","audience":"A","redact":["instanceId"]}
@@ -2788,13 +2788,13 @@
 165 AbilityUsed {"playerId":"A","instanceId":"ci-17","abilityId":"water-shuriken"}
 166 ChoicePending {"playerId":"A","contextId":"choice-12","kind":"select","options":["ci-38","ci-36"],"candidates":[{"id":"pokemon:ci-38","count":1},{"id":"pokemon:ci-36","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 167 TargetsSelected {"contextId":"choice-12","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":2,"selected":[{"id":"pokemon:ci-36","count":1}]}
-168 DamageApplied {"playerId":"B","instanceId":"ci-36","amount":20,"sourceInstanceId":"ci-17"}
+168 DamageApplied {"playerId":"B","instanceId":"ci-36","amount":20,"sourceInstanceId":"ci-17","reason":"ability"}
 169 EnergyAttached {"playerId":"A","instanceId":"ci-5","energyType":"water","source":"energyZone"}
 170 TrainerPlayed {"playerId":"A","definitionKey":"B1:B1-223","kind":"supporter"}
 171 SearchResolved {"playerId":"A","found":[],"count":0,"audience":"A","redact":["found"]}
 172 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":2,"selected":[],"audience":["A"],"redact":["selected","candidateCount"]}
 173 AttackDeclared {"playerId":"A","attackId":"mist-slash","attackerInstanceId":"ci-17"}
-174 DamageApplied {"playerId":"B","instanceId":"ci-38","amount":60,"sourceInstanceId":"ci-17"}
+174 DamageApplied {"playerId":"B","instanceId":"ci-38","amount":60,"sourceInstanceId":"ci-17","reason":"attack"}
 175 TurnEnded {"playerId":"A"}
 176 TurnStarted {"playerId":"B","turnNumber":11,"energyGenerated":"grass"}
 177 CardDrawn {"playerId":"B","instanceId":"ci-30","audience":"B","redact":["instanceId"]}
@@ -2808,7 +2808,7 @@
 185 CoinsFlipped {"playerId":"B","coins":2,"heads":1,"results":[true,false],"untilTails":true}
 186 DamageHealed {"playerId":"B","instanceId":"ci-38","amount":20}
 187 AttackDeclared {"playerId":"B","attackId":"bug-buzz","attackerInstanceId":"ci-38"}
-188 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":40,"sourceInstanceId":"ci-38"}
+188 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":40,"sourceInstanceId":"ci-38","reason":"attack"}
 189 TurnEnded {"playerId":"B"}
 190 TurnStarted {"playerId":"A","turnNumber":12,"energyGenerated":"water"}
 191 DrawFailedEmptyDeck {"playerId":"A"}
@@ -2817,7 +2817,7 @@
 194 AbilityUsed {"playerId":"A","instanceId":"ci-17","abilityId":"water-shuriken"}
 195 ChoicePending {"playerId":"A","contextId":"choice-14","kind":"select","options":["ci-38","ci-36"],"candidates":[{"id":"pokemon:ci-38","count":1},{"id":"pokemon:ci-36","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 196 TargetsSelected {"contextId":"choice-14","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":2,"selected":[{"id":"pokemon:ci-38","count":1}]}
-197 DamageApplied {"playerId":"B","instanceId":"ci-38","amount":20,"sourceInstanceId":"ci-17"}
+197 DamageApplied {"playerId":"B","instanceId":"ci-38","amount":20,"sourceInstanceId":"ci-17","reason":"ability"}
 198 TrainerPlayed {"playerId":"A","definitionKey":"C1:C1-127","kind":"supporter"}
 199 DeckLooked {"playerId":"A","viewerId":"A","cards":[],"count":0,"toHand":0,"toBottom":0,"audience":"A","redact":["cards"]}
 200 RetreatDeclared {"playerId":"A","newActiveInstanceId":"ci-11"}
@@ -2840,7 +2840,7 @@
 217 TargetsSelected {"contextId":"choice-15","effectId":"f","mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":3,"selected":[{"id":"pokemon:ci-36","count":1}]}
 218 CoinsFlipped {"playerId":"B","coins":1,"heads":0,"results":[false],"untilTails":true}
 219 AttackDeclared {"playerId":"B","attackId":"bug-buzz","attackerInstanceId":"ci-38"}
-220 DamageApplied {"playerId":"A","instanceId":"ci-11","amount":40,"sourceInstanceId":"ci-38"}
+220 DamageApplied {"playerId":"A","instanceId":"ci-11","amount":40,"sourceInstanceId":"ci-38","reason":"attack"}
 221 TurnEnded {"playerId":"B"}
 222 ReactionTriggered {"playerId":"A","instanceId":"ci-11","event":"endOfTurn","sourceInstanceId":null}
 223 DrawFailedEmptyDeck {"playerId":"A"}
@@ -2850,7 +2850,7 @@
 227 AbilityUsed {"playerId":"A","instanceId":"ci-17","abilityId":"water-shuriken"}
 228 ChoicePending {"playerId":"A","contextId":"choice-16","kind":"select","options":["ci-38","ci-21","ci-36"],"candidates":[{"id":"pokemon:ci-38","count":1},{"id":"pokemon:ci-21","count":1},{"id":"pokemon:ci-36","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 229 TargetsSelected {"contextId":"choice-16","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-38","count":1}]}
-230 DamageApplied {"playerId":"B","instanceId":"ci-38","amount":20,"sourceInstanceId":"ci-17"}
+230 DamageApplied {"playerId":"B","instanceId":"ci-38","amount":20,"sourceInstanceId":"ci-17","reason":"ability"}
 231 PokemonKnockedOut {"playerId":"B","instanceId":"ci-38","definitionKey":"C1:C1-015"}
 232 PointAwarded {"playerId":"A","points":3}
 233 GameEnded {"winnerId":"A","reason":"points"}
@@ -2927,7 +2927,7 @@
 69 DeckShuffled {"playerId":"B"}
 70 EnergyAttached {"playerId":"B","instanceId":"ci-35","energyType":"psychic","source":"energyZone"}
 71 AttackDeclared {"playerId":"B","attackId":"rollout","attackerInstanceId":"ci-35"}
-72 DamageApplied {"playerId":"A","instanceId":"ci-4","amount":20,"sourceInstanceId":"ci-35"}
+72 DamageApplied {"playerId":"A","instanceId":"ci-4","amount":20,"sourceInstanceId":"ci-35","reason":"attack"}
 73 TurnEnded {"playerId":"B"}
 74 TurnStarted {"playerId":"A","turnNumber":8,"energyGenerated":"psychic"}
 75 CardDrawn {"playerId":"A","instanceId":"ci-14","audience":"A","redact":["instanceId"]}
@@ -2983,7 +2983,7 @@
 125 SearchResolved {"playerId":"B","found":[],"count":0,"audience":"B","redact":["found"]}
 126 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-35"}
 127 CoinsFlipped {"playerId":"B","coins":5,"heads":1,"results":[false,false,true,false,false]}
-128 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":60,"sourceInstanceId":"ci-35"}
+128 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":60,"sourceInstanceId":"ci-35","reason":"attack"}
 129 TurnEnded {"playerId":"B"}
 130 TurnStarted {"playerId":"A","turnNumber":14,"energyGenerated":"psychic"}
 131 CardDrawn {"playerId":"A","instanceId":"ci-11","audience":"A","redact":["instanceId"]}
@@ -3007,7 +3007,7 @@
 149 EnergyAttached {"playerId":"B","instanceId":"ci-35","energyType":"psychic","source":"energyZone"}
 150 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-35"}
 151 CoinsFlipped {"playerId":"B","coins":5,"heads":1,"results":[false,false,false,false,true]}
-152 DamageApplied {"playerId":"A","instanceId":"ci-5","amount":60,"sourceInstanceId":"ci-35"}
+152 DamageApplied {"playerId":"A","instanceId":"ci-5","amount":60,"sourceInstanceId":"ci-35","reason":"attack"}
 153 TurnEnded {"playerId":"B"}
 154 TurnStarted {"playerId":"A","turnNumber":16,"energyGenerated":"psychic"}
 155 CardDrawn {"playerId":"A","instanceId":"ci-9","audience":"A","redact":["instanceId"]}
@@ -3031,7 +3031,7 @@
 173 ChoicePending {"playerId":"B","contextId":"choice-6","kind":"select","options":["ci-23","ci-30","ci-35"],"candidates":[{"id":"pokemon:ci-23","count":1},{"id":"pokemon:ci-30","count":1},{"id":"pokemon:ci-35","count":1}],"prompt":"Choose your new Active Pokemon","visibility":"public"}
 174 TargetsSelected {"contextId":"choice-6","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":3,"selected":[{"id":"pokemon:ci-35","count":1}]}
 175 AttackDeclared {"playerId":"A","attackId":"psycho-boost","attackerInstanceId":"ci-5"}
-176 DamageApplied {"playerId":"B","instanceId":"ci-35","amount":100,"sourceInstanceId":"ci-5"}
+176 DamageApplied {"playerId":"B","instanceId":"ci-35","amount":100,"sourceInstanceId":"ci-5","reason":"attack"}
 177 TurnEnded {"playerId":"A"}
 178 TurnStarted {"playerId":"B","turnNumber":19,"energyGenerated":"psychic"}
 179 DrawFailedEmptyDeck {"playerId":"B"}
@@ -3039,7 +3039,7 @@
 181 EnergyAttached {"playerId":"B","instanceId":"ci-35","energyType":"psychic","source":"energyZone"}
 182 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-35"}
 183 CoinsFlipped {"playerId":"B","coins":5,"heads":3,"results":[false,true,false,true,true]}
-184 DamageApplied {"playerId":"A","instanceId":"ci-5","amount":180,"sourceInstanceId":"ci-35"}
+184 DamageApplied {"playerId":"A","instanceId":"ci-5","amount":180,"sourceInstanceId":"ci-35","reason":"attack"}
 185 PokemonKnockedOut {"playerId":"A","instanceId":"ci-5","definitionKey":"C1:C1-062"}
 186 PointAwarded {"playerId":"B","points":1}
 187 ChoicePending {"playerId":"A","contextId":"choice-7","kind":"select","options":["ci-3","ci-16","ci-4"],"candidates":[{"id":"pokemon:ci-3","count":1},{"id":"pokemon:ci-16","count":1},{"id":"pokemon:ci-4","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -3069,7 +3069,7 @@
 211 EnergyAttached {"playerId":"B","instanceId":"ci-35","energyType":"psychic","source":"energyZone"}
 212 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-35"}
 213 CoinsFlipped {"playerId":"B","coins":5,"heads":2,"results":[false,true,false,false,true]}
-214 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":100,"sourceInstanceId":"ci-35"}
+214 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":100,"sourceInstanceId":"ci-35","reason":"attack"}
 215 PokemonKnockedOut {"playerId":"A","instanceId":"ci-3","definitionKey":"B3B:B3B-035"}
 216 PointAwarded {"playerId":"B","points":2}
 217 ChoicePending {"playerId":"A","contextId":"choice-8","kind":"select","options":["ci-13","ci-16","ci-4"],"candidates":[{"id":"pokemon:ci-13","count":1},{"id":"pokemon:ci-16","count":1},{"id":"pokemon:ci-4","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -3090,7 +3090,7 @@
 232 EnergyAttached {"playerId":"B","instanceId":"ci-35","energyType":"psychic","source":"energyZone"}
 233 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-35"}
 234 CoinsFlipped {"playerId":"B","coins":5,"heads":3,"results":[true,true,false,false,true]}
-235 DamageApplied {"playerId":"A","instanceId":"ci-16","amount":180,"sourceInstanceId":"ci-35"}
+235 DamageApplied {"playerId":"A","instanceId":"ci-16","amount":180,"sourceInstanceId":"ci-35","reason":"attack"}
 236 PokemonKnockedOut {"playerId":"A","instanceId":"ci-16","definitionKey":"C1:C1-056"}
 237 PointAwarded {"playerId":"B","points":5}
 238 GameEnded {"winnerId":"B","reason":"points"}
@@ -3145,7 +3145,7 @@
 47 StadiumAbilityUsed {"playerId":"B","instanceId":"ci-8","abilityId":"forest"}
 48 SearchResolved {"playerId":"B","found":[],"count":0,"audience":"B","redact":["found"]}
 49 AttackDeclared {"playerId":"B","attackId":"splash-of-darkness","attackerInstanceId":"ci-37"}
-50 DamageApplied {"playerId":"A","instanceId":"ci-11","amount":100,"sourceInstanceId":"ci-37"}
+50 DamageApplied {"playerId":"A","instanceId":"ci-11","amount":100,"sourceInstanceId":"ci-37","reason":"attack"}
 51 PokemonKnockedOut {"playerId":"A","instanceId":"ci-11","definitionKey":"C1:C1-008"}
 52 PointAwarded {"playerId":"B","points":1}
 53 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"pokemon:ci-4","count":1}]}
@@ -3167,7 +3167,7 @@
 69 PhaseChanged {"playerId":"B","phase":"action"}
 70 EnergyAttached {"playerId":"B","instanceId":"ci-25","energyType":"water","source":"energyZone"}
 71 AttackDeclared {"playerId":"B","attackId":"splash-of-darkness","attackerInstanceId":"ci-37"}
-72 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":100,"sourceInstanceId":"ci-37"}
+72 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":100,"sourceInstanceId":"ci-37","reason":"attack"}
 73 PokemonKnockedOut {"playerId":"A","instanceId":"ci-12","definitionKey":"C1:C1-014"}
 74 PointAwarded {"playerId":"B","points":2}
 75 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"pokemon:ci-4","count":1}]}
@@ -3218,7 +3218,7 @@
 120 CardDrawn {"playerId":"B","instanceId":"ci-38","audience":"B","redact":["instanceId"]}
 121 CardDrawn {"playerId":"B","instanceId":"ci-28","audience":"B","redact":["instanceId"]}
 122 AttackDeclared {"playerId":"B","attackId":"splash-of-darkness","attackerInstanceId":"ci-37"}
-123 DamageApplied {"playerId":"A","instanceId":"ci-4","amount":100,"sourceInstanceId":"ci-37"}
+123 DamageApplied {"playerId":"A","instanceId":"ci-4","amount":100,"sourceInstanceId":"ci-37","reason":"attack"}
 124 PokemonKnockedOut {"playerId":"A","instanceId":"ci-4","definitionKey":"C1:C1-008"}
 125 PointAwarded {"playerId":"B","points":3}
 126 GameEnded {"winnerId":"B","reason":"points"}
@@ -3291,7 +3291,7 @@
 65 AttackDeclared {"playerId":"B","attackId":"copy-a-friend","attackerInstanceId":"ci-35"}
 66 ChoicePending {"playerId":"B","contextId":"choice-4","kind":"attack","options":["C1:C1-008|honey-rush","C1:C1-015|bug-buzz"],"candidates":[],"prompt":"Choose one of your Benched Pokemon\u0027s attacks to use as this attack","visibility":"public"}
 67 AttackCopied {"playerId":"B","attackerInstanceId":"ci-35","fromCardKey":"C1:C1-015","attackId":"bug-buzz"}
-68 DamageApplied {"playerId":"A","instanceId":"ci-14","amount":40,"sourceInstanceId":"ci-35"}
+68 DamageApplied {"playerId":"A","instanceId":"ci-14","amount":40,"sourceInstanceId":"ci-35","reason":"attack"}
 69 TurnEnded {"playerId":"B"}
 70 ReactionTriggered {"playerId":"A","instanceId":"ci-14","event":"endOfTurn","sourceInstanceId":null}
 71 CardDrawn {"playerId":"A","instanceId":"ci-5","audience":"A","redact":["instanceId"]}
@@ -3353,7 +3353,7 @@
 127 AttackDeclared {"playerId":"B","attackId":"copy-a-friend","attackerInstanceId":"ci-35"}
 128 ChoicePending {"playerId":"B","contextId":"choice-9","kind":"attack","options":["C1:C1-008|honey-rush","C1:C1-015|bug-buzz"],"candidates":[],"prompt":"Choose one of your Benched Pokemon\u0027s attacks to use as this attack","visibility":"public"}
 129 AttackCopied {"playerId":"B","attackerInstanceId":"ci-35","fromCardKey":"C1:C1-015","attackId":"bug-buzz"}
-130 DamageApplied {"playerId":"A","instanceId":"ci-18","amount":40,"sourceInstanceId":"ci-35"}
+130 DamageApplied {"playerId":"A","instanceId":"ci-18","amount":40,"sourceInstanceId":"ci-35","reason":"attack"}
 131 TurnEnded {"playerId":"B"}
 132 ReactionTriggered {"playerId":"A","instanceId":"ci-18","event":"endOfTurn","sourceInstanceId":null}
 133 DrawFailedEmptyDeck {"playerId":"A"}
@@ -3366,7 +3366,7 @@
 140 ToolAttached {"playerId":"A","instanceId":"ci-18","definitionKey":"A2:A2-147"}
 141 EnergyAttached {"playerId":"A","instanceId":"ci-18","energyType":"water","source":"energyZone"}
 142 AttackDeclared {"playerId":"A","attackId":"crystal-waltz","attackerInstanceId":"ci-18"}
-143 DamageApplied {"playerId":"B","instanceId":"ci-35","amount":100,"sourceInstanceId":"ci-18"}
+143 DamageApplied {"playerId":"B","instanceId":"ci-35","amount":100,"sourceInstanceId":"ci-18","reason":"attack"}
 144 PokemonKnockedOut {"playerId":"B","instanceId":"ci-35","definitionKey":"B1a:B1a-055"}
 145 PointAwarded {"playerId":"A","points":1}
 146 ChoicePending {"playerId":"B","contextId":"choice-10","kind":"select","options":["ci-31","ci-27"],"candidates":[{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-27","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -3386,7 +3386,7 @@
 160 PhaseChanged {"playerId":"A","phase":"action"}
 161 EnergyAttached {"playerId":"A","instanceId":"ci-18","energyType":"water","source":"energyZone"}
 162 AttackDeclared {"playerId":"A","attackId":"crystal-waltz","attackerInstanceId":"ci-18"}
-163 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":80,"sourceInstanceId":"ci-18"}
+163 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":80,"sourceInstanceId":"ci-18","reason":"attack"}
 164 PokemonKnockedOut {"playerId":"B","instanceId":"ci-31","definitionKey":"C1:C1-008"}
 165 PointAwarded {"playerId":"A","points":2}
 166 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":1,"selected":[{"id":"pokemon:ci-27","count":1}]}
@@ -3407,7 +3407,7 @@
 181 TargetsSelected {"contextId":"choice-11","effectId":"f","mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":3,"selected":[{"id":"pokemon:ci-37","count":1}]}
 182 CoinsFlipped {"playerId":"B","coins":1,"heads":0,"results":[false],"untilTails":true}
 183 AttackDeclared {"playerId":"B","attackId":"bug-buzz","attackerInstanceId":"ci-27"}
-184 DamageApplied {"playerId":"A","instanceId":"ci-18","amount":40,"sourceInstanceId":"ci-27"}
+184 DamageApplied {"playerId":"A","instanceId":"ci-18","amount":40,"sourceInstanceId":"ci-27","reason":"attack"}
 185 TurnEnded {"playerId":"B"}
 186 ReactionTriggered {"playerId":"A","instanceId":"ci-18","event":"endOfTurn","sourceInstanceId":null}
 187 DrawFailedEmptyDeck {"playerId":"A"}
@@ -3416,7 +3416,7 @@
 190 PhaseChanged {"playerId":"A","phase":"action"}
 191 EnergyAttached {"playerId":"A","instanceId":"ci-18","energyType":"water","source":"energyZone"}
 192 AttackDeclared {"playerId":"A","attackId":"crystal-waltz","attackerInstanceId":"ci-18"}
-193 DamageApplied {"playerId":"B","instanceId":"ci-27","amount":100,"sourceInstanceId":"ci-18"}
+193 DamageApplied {"playerId":"B","instanceId":"ci-27","amount":100,"sourceInstanceId":"ci-18","reason":"attack"}
 194 PokemonKnockedOut {"playerId":"B","instanceId":"ci-27","definitionKey":"C1:C1-015"}
 195 PointAwarded {"playerId":"A","points":3}
 196 GameEnded {"winnerId":"A","reason":"points"}
@@ -3441,7 +3441,7 @@
 17 PokemonPlayed {"playerId":"B","instanceId":"ci-31","definitionKey":"C1:C1-115"}
 18 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-37"}
 19 CoinsFlipped {"playerId":"B","coins":2,"heads":2,"results":[true,true]}
-20 DamageApplied {"playerId":"A","instanceId":"ci-9","amount":40,"sourceInstanceId":"ci-37"}
+20 DamageApplied {"playerId":"A","instanceId":"ci-9","amount":40,"sourceInstanceId":"ci-37","reason":"attack"}
 21 TurnEnded {"playerId":"B"}
 22 TurnStarted {"playerId":"A","turnNumber":3,"energyGenerated":"psychic"}
 23 CardDrawn {"playerId":"A","instanceId":"ci-12","audience":"A","redact":["instanceId"]}
@@ -3531,7 +3531,7 @@
 107 EnergyAttached {"playerId":"B","instanceId":"ci-33","energyType":"psychic","source":"energyZone"}
 108 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-33"}
 109 CoinsFlipped {"playerId":"B","coins":5,"heads":1,"results":[false,false,false,true,false]}
-110 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":60,"sourceInstanceId":"ci-33"}
+110 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":60,"sourceInstanceId":"ci-33","reason":"attack"}
 111 TurnEnded {"playerId":"B"}
 112 TurnStarted {"playerId":"A","turnNumber":13,"energyGenerated":"psychic"}
 113 CardDrawn {"playerId":"A","instanceId":"ci-16","audience":"A","redact":["instanceId"]}
@@ -3554,7 +3554,7 @@
 130 CardDrawn {"playerId":"B","instanceId":"ci-38","audience":"B","redact":["instanceId"]}
 131 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-33"}
 132 CoinsFlipped {"playerId":"B","coins":5,"heads":1,"results":[true,false,false,false,false]}
-133 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":40,"sourceInstanceId":"ci-33"}
+133 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":40,"sourceInstanceId":"ci-33","reason":"attack"}
 134 TurnEnded {"playerId":"B"}
 135 TurnStarted {"playerId":"A","turnNumber":15,"energyGenerated":"psychic"}
 136 CardDrawn {"playerId":"A","instanceId":"ci-2","audience":"A","redact":["instanceId"]}
@@ -3570,7 +3570,7 @@
 146 DrawFailedEmptyDeck {"playerId":"B"}
 147 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-33"}
 148 CoinsFlipped {"playerId":"B","coins":5,"heads":2,"results":[false,false,true,false,true]}
-149 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":100,"sourceInstanceId":"ci-33"}
+149 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":100,"sourceInstanceId":"ci-33","reason":"attack"}
 150 TurnEnded {"playerId":"B"}
 151 TurnStarted {"playerId":"A","turnNumber":17,"energyGenerated":"psychic"}
 152 CardDrawn {"playerId":"A","instanceId":"ci-14","audience":"A","redact":["instanceId"]}
@@ -3590,7 +3590,7 @@
 166 RetreatDeclared {"playerId":"B","newActiveInstanceId":"ci-33"}
 167 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-33"}
 168 CoinsFlipped {"playerId":"B","coins":5,"heads":1,"results":[false,false,false,true,false]}
-169 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":40,"sourceInstanceId":"ci-33"}
+169 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":40,"sourceInstanceId":"ci-33","reason":"attack"}
 170 PokemonKnockedOut {"playerId":"A","instanceId":"ci-17","definitionKey":"C1:C1-056"}
 171 PointAwarded {"playerId":"B","points":3}
 172 GameEnded {"winnerId":"B","reason":"points"}
@@ -3615,7 +3615,7 @@
 17 TrainerPlayed {"playerId":"B","definitionKey":"B4:B4-153","kind":"supporter"}
 18 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":0,"selected":[]}
 19 AttackDeclared {"playerId":"B","attackId":"bite","attackerInstanceId":"ci-38"}
-20 DamageApplied {"playerId":"A","instanceId":"ci-5","amount":40,"sourceInstanceId":"ci-38"}
+20 DamageApplied {"playerId":"A","instanceId":"ci-5","amount":40,"sourceInstanceId":"ci-38","reason":"attack","weaknessBonus":20}
 21 PokemonKnockedOut {"playerId":"A","instanceId":"ci-5","definitionKey":"C1:C1-048"}
 22 PointAwarded {"playerId":"B","points":1}
 23 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"pokemon:ci-11","count":1}]}
@@ -3647,7 +3647,7 @@
 49 DeckShuffled {"playerId":"B"}
 50 PokemonPlayed {"playerId":"B","instanceId":"ci-25","definitionKey":"B4:B4-074"}
 51 AttackDeclared {"playerId":"B","attackId":"bite","attackerInstanceId":"ci-38"}
-52 DamageApplied {"playerId":"A","instanceId":"ci-10","amount":40,"sourceInstanceId":"ci-38"}
+52 DamageApplied {"playerId":"A","instanceId":"ci-10","amount":40,"sourceInstanceId":"ci-38","reason":"attack","weaknessBonus":20}
 53 PokemonKnockedOut {"playerId":"A","instanceId":"ci-10","definitionKey":"C1:C1-048"}
 54 PointAwarded {"playerId":"B","points":2}
 55 ChoicePending {"playerId":"A","contextId":"choice-1","kind":"select","options":["ci-14","ci-11"],"candidates":[{"id":"pokemon:ci-14","count":1},{"id":"pokemon:ci-11","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -3665,7 +3665,7 @@
 67 EnergyAttached {"playerId":"B","instanceId":"ci-38","energyType":"darkness","source":"energyZone"}
 68 RetreatDeclared {"playerId":"B","newActiveInstanceId":"ci-25"}
 69 AttackDeclared {"playerId":"B","attackId":"stompy-jammer","attackerInstanceId":"ci-25"}
-70 DamageApplied {"playerId":"A","instanceId":"ci-11","amount":10,"sourceInstanceId":"ci-25"}
+70 DamageApplied {"playerId":"A","instanceId":"ci-11","amount":10,"sourceInstanceId":"ci-25","reason":"attack"}
 71 TurnEnded {"playerId":"B"}
 72 TurnStarted {"playerId":"A","turnNumber":8,"energyGenerated":"lightning"}
 73 CardDrawn {"playerId":"A","instanceId":"ci-3","audience":"A","redact":["instanceId"]}
@@ -3681,7 +3681,7 @@
 83 EnergyAttached {"playerId":"B","instanceId":"ci-25","energyType":"darkness","source":"energyZone"}
 84 RetreatDeclared {"playerId":"B","newActiveInstanceId":"ci-31"}
 85 AttackDeclared {"playerId":"B","attackId":"stompy-jammer","attackerInstanceId":"ci-31"}
-86 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":10,"sourceInstanceId":"ci-31"}
+86 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":10,"sourceInstanceId":"ci-31","reason":"attack"}
 87 TurnEnded {"playerId":"B"}
 88 TurnStarted {"playerId":"A","turnNumber":10,"energyGenerated":"lightning"}
 89 CardDrawn {"playerId":"A","instanceId":"ci-12","audience":"A","redact":["instanceId"]}
@@ -3717,7 +3717,7 @@
 119 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-14","count":1}]}
 120 ToolAttached {"playerId":"A","instanceId":"ci-14","definitionKey":"C1:C1-124"}
 121 AttackDeclared {"playerId":"A","attackId":"pika-punch","attackerInstanceId":"ci-14"}
-122 DamageApplied {"playerId":"B","instanceId":"ci-32","amount":60,"sourceInstanceId":"ci-14"}
+122 DamageApplied {"playerId":"B","instanceId":"ci-32","amount":60,"sourceInstanceId":"ci-14","reason":"attack"}
 123 TurnEnded {"playerId":"A"}
 124 TurnStarted {"playerId":"B","turnNumber":13,"energyGenerated":"darkness"}
 125 CardDrawn {"playerId":"B","instanceId":"ci-21","audience":"B","redact":["instanceId"]}
@@ -3752,7 +3752,7 @@
 154 TrainerPlayed {"playerId":"A","definitionKey":"C1:C1-127","kind":"supporter"}
 155 DeckLooked {"playerId":"A","viewerId":"A","cards":[{"instanceId":"ci-15","definitionKey":"C1:C1-124"}],"count":1,"toHand":1,"toBottom":0,"audience":"A","redact":["cards"]}
 156 AttackDeclared {"playerId":"A","attackId":"pika-punch","attackerInstanceId":"ci-3"}
-157 DamageApplied {"playerId":"B","instanceId":"ci-32","amount":30,"sourceInstanceId":"ci-3"}
+157 DamageApplied {"playerId":"B","instanceId":"ci-32","amount":30,"sourceInstanceId":"ci-3","reason":"attack"}
 158 TurnEnded {"playerId":"A"}
 159 TurnStarted {"playerId":"B","turnNumber":17,"energyGenerated":"darkness"}
 160 CardDrawn {"playerId":"B","instanceId":"ci-39","audience":"B","redact":["instanceId"]}
@@ -3769,7 +3769,7 @@
 171 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":2,"selected":[{"id":"pokemon:ci-3","count":1}]}
 172 ToolAttached {"playerId":"A","instanceId":"ci-3","definitionKey":"C1:C1-124"}
 173 AttackDeclared {"playerId":"A","attackId":"pika-punch","attackerInstanceId":"ci-3"}
-174 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":60,"sourceInstanceId":"ci-3"}
+174 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":60,"sourceInstanceId":"ci-3","reason":"attack"}
 175 PokemonKnockedOut {"playerId":"B","instanceId":"ci-25","definitionKey":"B4:B4-074"}
 176 PointAwarded {"playerId":"A","points":1}
 177 ChoicePending {"playerId":"B","contextId":"choice-6","kind":"select","options":["ci-31","ci-32","ci-38"],"candidates":[{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-32","count":1},{"id":"pokemon:ci-38","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -3785,14 +3785,14 @@
 187 CardDrawn {"playerId":"B","instanceId":"ci-36","audience":"B","redact":["instanceId"]}
 188 DrawFailedEmptyDeck {"playerId":"B"}
 189 AttackDeclared {"playerId":"B","attackId":"bite","attackerInstanceId":"ci-38","fromCardKey":"C1:C1-075"}
-190 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":40,"sourceInstanceId":"ci-38"}
+190 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":40,"sourceInstanceId":"ci-38","reason":"attack","weaknessBonus":20}
 191 TurnEnded {"playerId":"B"}
 192 TurnStarted {"playerId":"A","turnNumber":20,"energyGenerated":"lightning"}
 193 DrawFailedEmptyDeck {"playerId":"A"}
 194 PhaseChanged {"playerId":"A","phase":"action"}
 195 EnergyAttached {"playerId":"A","instanceId":"ci-3","energyType":"lightning","source":"energyZone"}
 196 AttackDeclared {"playerId":"A","attackId":"thundertail","attackerInstanceId":"ci-3"}
-197 DamageApplied {"playerId":"B","instanceId":"ci-38","amount":160,"sourceInstanceId":"ci-3"}
+197 DamageApplied {"playerId":"B","instanceId":"ci-38","amount":160,"sourceInstanceId":"ci-3","reason":"attack"}
 198 PokemonKnockedOut {"playerId":"B","instanceId":"ci-38","definitionKey":"C1:C1-076"}
 199 PointAwarded {"playerId":"A","points":2}
 200 ChoicePending {"playerId":"B","contextId":"choice-7","kind":"select","options":["ci-31","ci-32"],"candidates":[{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-32","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -3809,14 +3809,14 @@
 211 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":1,"selected":[{"id":"pokemon:ci-32","count":1}]}
 212 DamageHealed {"playerId":"B","instanceId":"ci-32","amount":60}
 213 AttackDeclared {"playerId":"B","attackId":"stompy-jammer","attackerInstanceId":"ci-31"}
-214 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":10,"sourceInstanceId":"ci-31"}
+214 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":10,"sourceInstanceId":"ci-31","reason":"attack"}
 215 TurnEnded {"playerId":"B"}
 216 TurnStarted {"playerId":"A","turnNumber":22,"energyGenerated":"lightning"}
 217 DrawFailedEmptyDeck {"playerId":"A"}
 218 PhaseChanged {"playerId":"A","phase":"action"}
 219 EnergyAttached {"playerId":"A","instanceId":"ci-3","energyType":"lightning","source":"energyZone"}
 220 AttackDeclared {"playerId":"A","attackId":"pika-punch","attackerInstanceId":"ci-3"}
-221 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":60,"sourceInstanceId":"ci-3"}
+221 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":60,"sourceInstanceId":"ci-3","reason":"attack"}
 222 PokemonKnockedOut {"playerId":"B","instanceId":"ci-31","definitionKey":"B4:B4-074"}
 223 PointAwarded {"playerId":"A","points":3}
 224 GameEnded {"winnerId":"A","reason":"points"}
@@ -3890,7 +3890,7 @@
 66 PhaseChanged {"playerId":"B","phase":"action"}
 67 EnergyAttached {"playerId":"B","instanceId":"ci-25","energyType":"psychic","source":"energyZone"}
 68 AttackDeclared {"playerId":"B","attackId":"psycho-boost","attackerInstanceId":"ci-25"}
-69 DamageApplied {"playerId":"A","instanceId":"ci-20","amount":100,"sourceInstanceId":"ci-25"}
+69 DamageApplied {"playerId":"A","instanceId":"ci-20","amount":100,"sourceInstanceId":"ci-25","reason":"attack"}
 70 TurnEnded {"playerId":"B"}
 71 TurnStarted {"playerId":"A","turnNumber":8,"energyGenerated":"psychic"}
 72 CardDrawn {"playerId":"A","instanceId":"ci-8","audience":"A","redact":["instanceId"]}
@@ -3903,7 +3903,7 @@
 79 DeckShuffled {"playerId":"A"}
 80 AttackDeclared {"playerId":"A","attackId":"rabbit-jumping","attackerInstanceId":"ci-20"}
 81 CoinsFlipped {"playerId":"A","coins":5,"heads":4,"results":[true,false,true,true,true]}
-82 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":220,"sourceInstanceId":"ci-20"}
+82 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":220,"sourceInstanceId":"ci-20","reason":"attack"}
 83 PokemonKnockedOut {"playerId":"B","instanceId":"ci-25","definitionKey":"C1:C1-062"}
 84 PointAwarded {"playerId":"A","points":1}
 85 ChoicePending {"playerId":"B","contextId":"choice-3","kind":"select","options":["ci-29","ci-34"],"candidates":[{"id":"pokemon:ci-29","count":1},{"id":"pokemon:ci-34","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -3935,7 +3935,7 @@
 111 TargetsSelected {"contextId":"choice-4","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":3,"selected":[{"id":"pokemon:ci-34","count":1}]}
 112 AttackDeclared {"playerId":"A","attackId":"rabbit-jumping","attackerInstanceId":"ci-20"}
 113 CoinsFlipped {"playerId":"A","coins":5,"heads":3,"results":[false,true,true,false,true]}
-114 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":180,"sourceInstanceId":"ci-20"}
+114 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":180,"sourceInstanceId":"ci-20","reason":"attack"}
 115 PokemonKnockedOut {"playerId":"B","instanceId":"ci-34","definitionKey":"C1:C1-056"}
 116 PointAwarded {"playerId":"A","points":4}
 117 GameEnded {"winnerId":"A","reason":"points"}
@@ -3964,7 +3964,7 @@
 21 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":2,"selected":[{"id":"pokemon:ci-39","count":1}]}
 22 ToolAttached {"playerId":"B","instanceId":"ci-39","definitionKey":"A2:A2-147"}
 23 AttackDeclared {"playerId":"B","attackId":"pound","attackerInstanceId":"ci-23"}
-24 DamageApplied {"playerId":"A","instanceId":"ci-18","amount":20,"sourceInstanceId":"ci-23"}
+24 DamageApplied {"playerId":"A","instanceId":"ci-18","amount":20,"sourceInstanceId":"ci-23","reason":"attack"}
 25 TurnEnded {"playerId":"B"}
 26 TurnStarted {"playerId":"A","turnNumber":3,"energyGenerated":"grass"}
 27 CardDrawn {"playerId":"A","instanceId":"ci-7","audience":"A","redact":["instanceId"]}
@@ -4001,7 +4001,7 @@
 58 CardDrawn {"playerId":"B","instanceId":"ci-21","audience":"B","redact":["instanceId"]}
 59 PhaseChanged {"playerId":"B","phase":"action"}
 60 AttackDeclared {"playerId":"B","attackId":"pound","attackerInstanceId":"ci-23"}
-61 DamageApplied {"playerId":"A","instanceId":"ci-8","amount":20,"sourceInstanceId":"ci-23"}
+61 DamageApplied {"playerId":"A","instanceId":"ci-8","amount":20,"sourceInstanceId":"ci-23","reason":"attack"}
 62 TurnEnded {"playerId":"B"}
 63 TurnStarted {"playerId":"A","turnNumber":5,"energyGenerated":"grass"}
 64 CardDrawn {"playerId":"A","instanceId":"ci-16","audience":"A","redact":["instanceId"]}
@@ -4013,7 +4013,7 @@
 70 CardDrawn {"playerId":"A","instanceId":"ci-9","audience":"A","redact":["instanceId"]}
 71 CardDrawn {"playerId":"A","instanceId":"ci-15","audience":"A","redact":["instanceId"]}
 72 AttackDeclared {"playerId":"A","attackId":"bug-buzz","attackerInstanceId":"ci-8"}
-73 DamageApplied {"playerId":"B","instanceId":"ci-23","amount":40,"sourceInstanceId":"ci-8"}
+73 DamageApplied {"playerId":"B","instanceId":"ci-23","amount":40,"sourceInstanceId":"ci-8","reason":"attack"}
 74 TurnEnded {"playerId":"A"}
 75 TurnStarted {"playerId":"B","turnNumber":6,"energyGenerated":"water"}
 76 CardDrawn {"playerId":"B","instanceId":"ci-37","audience":"B","redact":["instanceId"]}
@@ -4095,7 +4095,7 @@
 152 AbilityUsed {"playerId":"B","instanceId":"ci-32","abilityId":"water-shuriken"}
 153 ChoicePending {"playerId":"B","contextId":"choice-11","kind":"select","options":["ci-18","ci-8","ci-6","ci-17"],"candidates":[{"id":"pokemon:ci-18","count":1},{"id":"pokemon:ci-8","count":1},{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-17","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 154 TargetsSelected {"contextId":"choice-11","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-6","count":1}]}
-155 DamageApplied {"playerId":"A","instanceId":"ci-6","amount":20,"sourceInstanceId":"ci-32"}
+155 DamageApplied {"playerId":"A","instanceId":"ci-6","amount":20,"sourceInstanceId":"ci-32","reason":"ability"}
 156 TrainerPlayed {"playerId":"B","definitionKey":"B1:B1-223","kind":"supporter"}
 157 SearchResolved {"playerId":"B","found":[],"count":0,"audience":"B","redact":["found"]}
 158 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":2,"selected":[],"audience":["B"],"redact":["selected","candidateCount"]}
@@ -4130,7 +4130,7 @@
 187 AbilityUsed {"playerId":"B","instanceId":"ci-32","abilityId":"water-shuriken"}
 188 ChoicePending {"playerId":"B","contextId":"choice-14","kind":"select","options":["ci-18","ci-8","ci-6","ci-17"],"candidates":[{"id":"pokemon:ci-18","count":1},{"id":"pokemon:ci-8","count":1},{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-17","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 189 TargetsSelected {"contextId":"choice-14","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-17","count":1}]}
-190 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":20,"sourceInstanceId":"ci-32"}
+190 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":20,"sourceInstanceId":"ci-32","reason":"ability"}
 191 EnergyAttached {"playerId":"B","instanceId":"ci-39","energyType":"water","source":"energyZone"}
 192 TrainerPlayed {"playerId":"B","definitionKey":"P-A:P-A-007","kind":"supporter"}
 193 DrawFailedEmptyDeck {"playerId":"B"}
@@ -4171,7 +4171,7 @@
 228 AbilityUsed {"playerId":"B","instanceId":"ci-32","abilityId":"water-shuriken"}
 229 ChoicePending {"playerId":"B","contextId":"choice-17","kind":"select","options":["ci-18","ci-8","ci-6","ci-17"],"candidates":[{"id":"pokemon:ci-18","count":1},{"id":"pokemon:ci-8","count":1},{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-17","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 230 TargetsSelected {"contextId":"choice-17","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-8","count":1}]}
-231 DamageApplied {"playerId":"A","instanceId":"ci-8","amount":20,"sourceInstanceId":"ci-32"}
+231 DamageApplied {"playerId":"A","instanceId":"ci-8","amount":20,"sourceInstanceId":"ci-32","reason":"ability"}
 232 TrainerPlayed {"playerId":"B","definitionKey":"C1:C1-127","kind":"supporter"}
 233 DeckLooked {"playerId":"B","viewerId":"B","cards":[],"count":0,"toHand":0,"toBottom":0,"audience":"B","redact":["cards"]}
 234 StadiumAbilityUsed {"playerId":"B","instanceId":"ci-10","abilityId":"forest"}
@@ -4199,7 +4199,7 @@
 256 CoinsFlipped {"playerId":"A","coins":2,"heads":1,"results":[true,false],"untilTails":true}
 257 DamageHealed {"playerId":"A","instanceId":"ci-8","amount":0}
 258 AttackDeclared {"playerId":"A","attackId":"bug-buzz","attackerInstanceId":"ci-8"}
-259 DamageApplied {"playerId":"B","instanceId":"ci-39","amount":40,"sourceInstanceId":"ci-8"}
+259 DamageApplied {"playerId":"B","instanceId":"ci-39","amount":40,"sourceInstanceId":"ci-8","reason":"attack"}
 260 TurnEnded {"playerId":"A"}
 261 ReactionTriggered {"playerId":"B","instanceId":"ci-39","event":"endOfTurn","sourceInstanceId":null}
 262 DrawFailedEmptyDeck {"playerId":"B"}
@@ -4209,10 +4209,10 @@
 266 AbilityUsed {"playerId":"B","instanceId":"ci-32","abilityId":"water-shuriken"}
 267 ChoicePending {"playerId":"B","contextId":"choice-20","kind":"select","options":["ci-8","ci-18","ci-6","ci-17"],"candidates":[{"id":"pokemon:ci-8","count":1},{"id":"pokemon:ci-18","count":1},{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-17","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 268 TargetsSelected {"contextId":"choice-20","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":4,"selected":[{"id":"pokemon:ci-18","count":1}]}
-269 DamageApplied {"playerId":"A","instanceId":"ci-18","amount":20,"sourceInstanceId":"ci-32"}
+269 DamageApplied {"playerId":"A","instanceId":"ci-18","amount":20,"sourceInstanceId":"ci-32","reason":"ability"}
 270 EnergyAttached {"playerId":"B","instanceId":"ci-39","energyType":"water","source":"energyZone"}
 271 AttackDeclared {"playerId":"B","attackId":"crystal-waltz","attackerInstanceId":"ci-39"}
-272 DamageApplied {"playerId":"A","instanceId":"ci-8","amount":120,"sourceInstanceId":"ci-39"}
+272 DamageApplied {"playerId":"A","instanceId":"ci-8","amount":120,"sourceInstanceId":"ci-39","reason":"attack"}
 273 PokemonKnockedOut {"playerId":"A","instanceId":"ci-8","definitionKey":"C1:C1-015"}
 274 PointAwarded {"playerId":"B","points":1}
 275 ChoicePending {"playerId":"A","contextId":"choice-21","kind":"select","options":["ci-18","ci-6","ci-17"],"candidates":[{"id":"pokemon:ci-18","count":1},{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-17","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -4233,11 +4233,11 @@
 290 AbilityUsed {"playerId":"B","instanceId":"ci-32","abilityId":"water-shuriken"}
 291 ChoicePending {"playerId":"B","contextId":"choice-22","kind":"select","options":["ci-17","ci-18","ci-6"],"candidates":[{"id":"pokemon:ci-17","count":1},{"id":"pokemon:ci-18","count":1},{"id":"pokemon:ci-6","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 292 TargetsSelected {"contextId":"choice-22","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":3,"selected":[{"id":"pokemon:ci-6","count":1}]}
-293 DamageApplied {"playerId":"A","instanceId":"ci-6","amount":20,"sourceInstanceId":"ci-32"}
+293 DamageApplied {"playerId":"A","instanceId":"ci-6","amount":20,"sourceInstanceId":"ci-32","reason":"ability"}
 294 EnergyAttached {"playerId":"B","instanceId":"ci-39","energyType":"water","source":"energyZone"}
 295 RetreatDeclared {"playerId":"B","newActiveInstanceId":"ci-23"}
 296 AttackDeclared {"playerId":"B","attackId":"splash-of-darkness","attackerInstanceId":"ci-23"}
-297 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":100,"sourceInstanceId":"ci-23"}
+297 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":100,"sourceInstanceId":"ci-23","reason":"attack"}
 298 PokemonKnockedOut {"playerId":"A","instanceId":"ci-17","definitionKey":"C1:C1-015"}
 299 PointAwarded {"playerId":"B","points":2}
 300 ChoicePending {"playerId":"A","contextId":"choice-23","kind":"select","options":["ci-18","ci-6"],"candidates":[{"id":"pokemon:ci-18","count":1},{"id":"pokemon:ci-6","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -4255,7 +4255,7 @@
 312 AbilityUsed {"playerId":"B","instanceId":"ci-32","abilityId":"water-shuriken"}
 313 ChoicePending {"playerId":"B","contextId":"choice-24","kind":"select","options":["ci-6","ci-18","ci-20"],"candidates":[{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-18","count":1},{"id":"pokemon:ci-20","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 314 TargetsSelected {"contextId":"choice-24","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":3,"selected":[{"id":"pokemon:ci-18","count":1}]}
-315 DamageApplied {"playerId":"A","instanceId":"ci-18","amount":20,"sourceInstanceId":"ci-32"}
+315 DamageApplied {"playerId":"A","instanceId":"ci-18","amount":20,"sourceInstanceId":"ci-32","reason":"ability"}
 316 EnergyAttached {"playerId":"B","instanceId":"ci-23","energyType":"water","source":"energyZone"}
 317 TurnEnded {"playerId":"B"}
 318 TurnStarted {"playerId":"A","turnNumber":21,"energyGenerated":"grass"}
@@ -4272,9 +4272,9 @@
 329 AbilityUsed {"playerId":"B","instanceId":"ci-32","abilityId":"water-shuriken"}
 330 ChoicePending {"playerId":"B","contextId":"choice-25","kind":"select","options":["ci-6","ci-18","ci-20"],"candidates":[{"id":"pokemon:ci-6","count":1},{"id":"pokemon:ci-18","count":1},{"id":"pokemon:ci-20","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 331 TargetsSelected {"contextId":"choice-25","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":3,"selected":[{"id":"pokemon:ci-20","count":1}]}
-332 DamageApplied {"playerId":"A","instanceId":"ci-20","amount":20,"sourceInstanceId":"ci-32"}
+332 DamageApplied {"playerId":"A","instanceId":"ci-20","amount":20,"sourceInstanceId":"ci-32","reason":"ability"}
 333 AttackDeclared {"playerId":"B","attackId":"splash-of-darkness","attackerInstanceId":"ci-23"}
-334 DamageApplied {"playerId":"A","instanceId":"ci-6","amount":100,"sourceInstanceId":"ci-23"}
+334 DamageApplied {"playerId":"A","instanceId":"ci-6","amount":100,"sourceInstanceId":"ci-23","reason":"attack"}
 335 PokemonKnockedOut {"playerId":"A","instanceId":"ci-6","definitionKey":"B1a:B1a-055"}
 336 PointAwarded {"playerId":"B","points":3}
 337 GameEnded {"winnerId":"B","reason":"points"}
@@ -4333,10 +4333,10 @@
 51 AbilityUsed {"playerId":"A","instanceId":"ci-9","abilityId":"water-shuriken"}
 52 ChoicePending {"playerId":"A","contextId":"choice-3","kind":"select","options":["ci-27","ci-31","ci-34"],"candidates":[{"id":"pokemon:ci-27","count":1},{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-34","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 53 TargetsSelected {"contextId":"choice-3","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-34","count":1}]}
-54 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":20,"sourceInstanceId":"ci-9"}
+54 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":20,"sourceInstanceId":"ci-9","reason":"ability"}
 55 EnergyAttached {"playerId":"A","instanceId":"ci-2","energyType":"water","source":"energyZone"}
 56 AttackDeclared {"playerId":"A","attackId":"splash-of-darkness","attackerInstanceId":"ci-2"}
-57 DamageApplied {"playerId":"B","instanceId":"ci-27","amount":100,"sourceInstanceId":"ci-2"}
+57 DamageApplied {"playerId":"B","instanceId":"ci-27","amount":100,"sourceInstanceId":"ci-2","reason":"attack"}
 58 PokemonKnockedOut {"playerId":"B","instanceId":"ci-27","definitionKey":"A2:A2-017"}
 59 PointAwarded {"playerId":"A","points":1}
 60 ChoicePending {"playerId":"B","contextId":"choice-4","kind":"select","options":["ci-31","ci-34"],"candidates":[{"id":"pokemon:ci-31","count":1},{"id":"pokemon:ci-34","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -4367,11 +4367,11 @@
 85 AbilityUsed {"playerId":"A","instanceId":"ci-9","abilityId":"water-shuriken"}
 86 ChoicePending {"playerId":"A","contextId":"choice-6","kind":"select","options":["ci-34","ci-26","ci-31"],"candidates":[{"id":"pokemon:ci-34","count":1},{"id":"pokemon:ci-26","count":1},{"id":"pokemon:ci-31","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 87 TargetsSelected {"contextId":"choice-6","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-31","count":1}]}
-88 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":20,"sourceInstanceId":"ci-9"}
+88 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":20,"sourceInstanceId":"ci-9","reason":"ability"}
 89 TrainerPlayed {"playerId":"A","definitionKey":"A2:A2-150","kind":"supporter"}
 90 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"pokemon:ci-31","count":1}]}
 91 AttackDeclared {"playerId":"A","attackId":"splash-of-darkness","attackerInstanceId":"ci-2"}
-92 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":100,"sourceInstanceId":"ci-2"}
+92 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":100,"sourceInstanceId":"ci-2","reason":"attack"}
 93 PokemonKnockedOut {"playerId":"B","instanceId":"ci-31","definitionKey":"C1:C1-008"}
 94 PointAwarded {"playerId":"A","points":2}
 95 ChoicePending {"playerId":"B","contextId":"choice-7","kind":"select","options":["ci-26","ci-34"],"candidates":[{"id":"pokemon:ci-26","count":1},{"id":"pokemon:ci-34","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -4398,7 +4398,7 @@
 116 AbilityUsed {"playerId":"A","instanceId":"ci-9","abilityId":"water-shuriken"}
 117 ChoicePending {"playerId":"A","contextId":"choice-9","kind":"select","options":["ci-26","ci-25","ci-34"],"candidates":[{"id":"pokemon:ci-26","count":1},{"id":"pokemon:ci-25","count":1},{"id":"pokemon:ci-34","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 118 TargetsSelected {"contextId":"choice-9","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-25","count":1}]}
-119 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":20,"sourceInstanceId":"ci-9"}
+119 DamageApplied {"playerId":"B","instanceId":"ci-25","amount":20,"sourceInstanceId":"ci-9","reason":"ability"}
 120 EnergyAttached {"playerId":"A","instanceId":"ci-2","energyType":"water","source":"energyZone"}
 121 RetreatDeclared {"playerId":"A","newActiveInstanceId":"ci-15"}
 122 TrainerPlayed {"playerId":"A","definitionKey":"P-A:P-A-007","kind":"supporter"}
@@ -4418,7 +4418,7 @@
 136 DamageHealed {"playerId":"B","instanceId":"ci-25","amount":20}
 137 DamageHealed {"playerId":"B","instanceId":"ci-25","amount":0}
 138 AttackDeclared {"playerId":"B","attackId":"bug-buzz","attackerInstanceId":"ci-26"}
-139 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":40,"sourceInstanceId":"ci-26"}
+139 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":40,"sourceInstanceId":"ci-26","reason":"attack"}
 140 TurnEnded {"playerId":"B"}
 141 TurnStarted {"playerId":"A","turnNumber":11,"energyGenerated":"water"}
 142 CardDrawn {"playerId":"A","instanceId":"ci-6","audience":"A","redact":["instanceId"]}
@@ -4426,7 +4426,7 @@
 144 AbilityUsed {"playerId":"A","instanceId":"ci-9","abilityId":"water-shuriken"}
 145 ChoicePending {"playerId":"A","contextId":"choice-11","kind":"select","options":["ci-26","ci-25","ci-34"],"candidates":[{"id":"pokemon:ci-26","count":1},{"id":"pokemon:ci-25","count":1},{"id":"pokemon:ci-34","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 146 TargetsSelected {"contextId":"choice-11","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-34","count":1}]}
-147 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":20,"sourceInstanceId":"ci-9"}
+147 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":20,"sourceInstanceId":"ci-9","reason":"ability"}
 148 EnergyAttached {"playerId":"A","instanceId":"ci-15","energyType":"water","source":"energyZone"}
 149 TrainerPlayed {"playerId":"A","definitionKey":"B1:B1-223","kind":"supporter"}
 150 SearchResolved {"playerId":"A","found":["ci-14"],"count":1,"audience":"A","redact":["found"]}
@@ -4454,7 +4454,7 @@
 172 AttackDeclared {"playerId":"B","attackId":"copy-a-friend","attackerInstanceId":"ci-34"}
 173 ChoicePending {"playerId":"B","contextId":"choice-14","kind":"attack","options":["C1:C1-014|bug-bite","C1:C1-015|bug-buzz"],"candidates":[],"prompt":"Choose one of your Benched Pokemon\u0027s attacks to use as this attack","visibility":"public"}
 174 AttackCopied {"playerId":"B","attackerInstanceId":"ci-34","fromCardKey":"C1:C1-014","attackId":"bug-bite"}
-175 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":20,"sourceInstanceId":"ci-34"}
+175 DamageApplied {"playerId":"A","instanceId":"ci-15","amount":20,"sourceInstanceId":"ci-34","reason":"attack"}
 176 TurnEnded {"playerId":"B"}
 177 TurnStarted {"playerId":"A","turnNumber":13,"energyGenerated":"water"}
 178 CardDrawn {"playerId":"A","instanceId":"ci-20","audience":"A","redact":["instanceId"]}
@@ -4462,7 +4462,7 @@
 180 AbilityUsed {"playerId":"A","instanceId":"ci-9","abilityId":"water-shuriken"}
 181 ChoicePending {"playerId":"A","contextId":"choice-15","kind":"select","options":["ci-34","ci-25","ci-26"],"candidates":[{"id":"pokemon:ci-34","count":1},{"id":"pokemon:ci-25","count":1},{"id":"pokemon:ci-26","count":1}],"prompt":"Choose one of your opponent\u0027s Pokemon","visibility":"public"}
 182 TargetsSelected {"contextId":"choice-15","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-34","count":1}]}
-183 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":20,"sourceInstanceId":"ci-9"}
+183 DamageApplied {"playerId":"B","instanceId":"ci-34","amount":20,"sourceInstanceId":"ci-9","reason":"ability"}
 184 PokemonKnockedOut {"playerId":"B","instanceId":"ci-34","definitionKey":"B1a:B1a-055"}
 185 PointAwarded {"playerId":"A","points":3}
 186 GameEnded {"winnerId":"A","reason":"points"}
@@ -4502,7 +4502,7 @@
 32 PokemonPlayed {"playerId":"B","instanceId":"ci-29","definitionKey":"C1:C1-058"}
 33 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-32"}
 34 CoinsFlipped {"playerId":"B","coins":2,"heads":1,"results":[false,true]}
-35 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":20,"sourceInstanceId":"ci-32"}
+35 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":20,"sourceInstanceId":"ci-32","reason":"attack"}
 36 TurnEnded {"playerId":"B"}
 37 TurnStarted {"playerId":"A","turnNumber":3,"energyGenerated":"psychic"}
 38 CardDrawn {"playerId":"A","instanceId":"ci-10","audience":"A","redact":["instanceId"]}
@@ -4524,7 +4524,7 @@
 54 SearchResolved {"playerId":"B","found":["ci-24"],"count":1,"audience":"B","redact":["found"]}
 55 DeckShuffled {"playerId":"B"}
 56 AttackDeclared {"playerId":"B","attackId":"headbutt","attackerInstanceId":"ci-32"}
-57 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":30,"sourceInstanceId":"ci-32"}
+57 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":30,"sourceInstanceId":"ci-32","reason":"attack"}
 58 TurnEnded {"playerId":"B"}
 59 TurnStarted {"playerId":"A","turnNumber":5,"energyGenerated":"psychic"}
 60 CardDrawn {"playerId":"A","instanceId":"ci-11","audience":"A","redact":["instanceId"]}
@@ -4541,7 +4541,7 @@
 71 PhaseChanged {"playerId":"A","phase":"action"}
 72 EnergyAttached {"playerId":"A","instanceId":"ci-3","energyType":"psychic","source":"energyZone"}
 73 AttackDeclared {"playerId":"A","attackId":"psycho-boost","attackerInstanceId":"ci-3"}
-74 DamageApplied {"playerId":"B","instanceId":"ci-32","amount":100,"sourceInstanceId":"ci-3"}
+74 DamageApplied {"playerId":"B","instanceId":"ci-32","amount":100,"sourceInstanceId":"ci-3","reason":"attack"}
 75 PokemonKnockedOut {"playerId":"B","instanceId":"ci-32","definitionKey":"C1:C1-023"}
 76 PointAwarded {"playerId":"A","points":1}
 77 ChoicePending {"playerId":"B","contextId":"choice-3","kind":"select","options":["ci-27","ci-40","ci-29"],"candidates":[{"id":"pokemon:ci-27","count":1},{"id":"pokemon:ci-40","count":1},{"id":"pokemon:ci-29","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -4553,7 +4553,7 @@
 83 PhaseChanged {"playerId":"B","phase":"action"}
 84 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-40"}
 85 CoinsFlipped {"playerId":"B","coins":2,"heads":2,"results":[true,true]}
-86 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":80,"sourceInstanceId":"ci-40"}
+86 DamageApplied {"playerId":"A","instanceId":"ci-3","amount":80,"sourceInstanceId":"ci-40","reason":"attack"}
 87 PokemonKnockedOut {"playerId":"A","instanceId":"ci-3","definitionKey":"C1:C1-062"}
 88 PointAwarded {"playerId":"B","points":1}
 89 ChoicePending {"playerId":"A","contextId":"choice-4","kind":"select","options":["ci-8","ci-17","ci-2"],"candidates":[{"id":"pokemon:ci-8","count":1},{"id":"pokemon:ci-17","count":1},{"id":"pokemon:ci-2","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -4643,7 +4643,7 @@
 173 PhaseChanged {"playerId":"A","phase":"action"}
 174 EnergyAttached {"playerId":"A","instanceId":"ci-2","energyType":"psychic","source":"energyZone"}
 175 AttackDeclared {"playerId":"A","attackId":"dual-impact","attackerInstanceId":"ci-2"}
-176 DamageApplied {"playerId":"B","instanceId":"ci-29","amount":140,"sourceInstanceId":"ci-2"}
+176 DamageApplied {"playerId":"B","instanceId":"ci-29","amount":140,"sourceInstanceId":"ci-2","reason":"attack"}
 177 PokemonKnockedOut {"playerId":"B","instanceId":"ci-29","definitionKey":"C1:C1-059"}
 178 PointAwarded {"playerId":"A","points":2}
 179 ChoicePending {"playerId":"B","contextId":"choice-7","kind":"select","options":["ci-27","ci-40","ci-23"],"candidates":[{"id":"pokemon:ci-27","count":1},{"id":"pokemon:ci-40","count":1},{"id":"pokemon:ci-23","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -4657,7 +4657,7 @@
 187 EnergyAttached {"playerId":"B","instanceId":"ci-40","energyType":"psychic","source":"energyZone"}
 188 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-40"}
 189 CoinsFlipped {"playerId":"B","coins":5,"heads":3,"results":[false,true,true,true,false]}
-190 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":120,"sourceInstanceId":"ci-40"}
+190 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":120,"sourceInstanceId":"ci-40","reason":"attack"}
 191 TurnEnded {"playerId":"B"}
 192 TurnStarted {"playerId":"A","turnNumber":19,"energyGenerated":"psychic"}
 193 CardDrawn {"playerId":"A","instanceId":"ci-5","audience":"A","redact":["instanceId"]}
@@ -4679,14 +4679,14 @@
 209 RetreatDeclared {"playerId":"B","newActiveInstanceId":"ci-23"}
 210 AttackDeclared {"playerId":"B","attackId":"rabbit-jumping","attackerInstanceId":"ci-23"}
 211 CoinsFlipped {"playerId":"B","coins":5,"heads":2,"results":[true,false,false,true,false]}
-212 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":80,"sourceInstanceId":"ci-23"}
+212 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":80,"sourceInstanceId":"ci-23","reason":"attack"}
 213 TurnEnded {"playerId":"B"}
 214 TurnStarted {"playerId":"A","turnNumber":21,"energyGenerated":"psychic"}
 215 DrawFailedEmptyDeck {"playerId":"A"}
 216 PhaseChanged {"playerId":"A","phase":"action"}
 217 EnergyAttached {"playerId":"A","instanceId":"ci-17","energyType":"psychic","source":"energyZone"}
 218 AttackDeclared {"playerId":"A","attackId":"psycho-boost","attackerInstanceId":"ci-17"}
-219 DamageApplied {"playerId":"B","instanceId":"ci-23","amount":100,"sourceInstanceId":"ci-17"}
+219 DamageApplied {"playerId":"B","instanceId":"ci-23","amount":100,"sourceInstanceId":"ci-17","reason":"attack"}
 220 PokemonKnockedOut {"playerId":"B","instanceId":"ci-23","definitionKey":"C1:C1-116"}
 221 PointAwarded {"playerId":"A","points":3}
 222 GameEnded {"winnerId":"A","reason":"points"}
@@ -4721,7 +4721,7 @@
 27 DeckShuffled {"playerId":"B"}
 28 PokemonPlayed {"playerId":"B","instanceId":"ci-38","definitionKey":"C1:C1-043"}
 29 AttackDeclared {"playerId":"B","attackId":"zap-kick","attackerInstanceId":"ci-30"}
-30 DamageApplied {"playerId":"A","instanceId":"ci-4","amount":20,"sourceInstanceId":"ci-30"}
+30 DamageApplied {"playerId":"A","instanceId":"ci-4","amount":20,"sourceInstanceId":"ci-30","reason":"attack"}
 31 TurnEnded {"playerId":"B"}
 32 TurnStarted {"playerId":"A","turnNumber":3,"energyGenerated":"darkness"}
 33 CardDrawn {"playerId":"A","instanceId":"ci-6","audience":"A","redact":["instanceId"]}
@@ -4739,14 +4739,14 @@
 45 CardDrawn {"playerId":"A","instanceId":"ci-19","audience":"A","redact":["instanceId"]}
 46 PokemonPlayed {"playerId":"A","instanceId":"ci-19","definitionKey":"C1:C1-075"}
 47 AttackDeclared {"playerId":"A","attackId":"stompy-jammer","attackerInstanceId":"ci-4"}
-48 DamageApplied {"playerId":"B","instanceId":"ci-30","amount":10,"sourceInstanceId":"ci-4"}
+48 DamageApplied {"playerId":"B","instanceId":"ci-30","amount":10,"sourceInstanceId":"ci-4","reason":"attack"}
 49 TurnEnded {"playerId":"A"}
 50 TurnStarted {"playerId":"B","turnNumber":4,"energyGenerated":"lightning"}
 51 CardDrawn {"playerId":"B","instanceId":"ci-32","audience":"B","redact":["instanceId"]}
 52 PhaseChanged {"playerId":"B","phase":"action"}
 53 EnergyAttached {"playerId":"B","instanceId":"ci-30","energyType":"lightning","source":"energyZone"}
 54 AttackDeclared {"playerId":"B","attackId":"zap-kick","attackerInstanceId":"ci-30"}
-55 DamageApplied {"playerId":"A","instanceId":"ci-4","amount":20,"sourceInstanceId":"ci-30"}
+55 DamageApplied {"playerId":"A","instanceId":"ci-4","amount":20,"sourceInstanceId":"ci-30","reason":"attack"}
 56 PokemonKnockedOut {"playerId":"A","instanceId":"ci-4","definitionKey":"B4:B4-074"}
 57 PointAwarded {"playerId":"B","points":1}
 58 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"pokemon:ci-19","count":1}]}
@@ -4762,7 +4762,7 @@
 68 TrainerPlayed {"playerId":"A","definitionKey":"B4:B4-153","kind":"supporter"}
 69 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":0,"selected":[]}
 70 AttackDeclared {"playerId":"A","attackId":"bite","attackerInstanceId":"ci-19"}
-71 DamageApplied {"playerId":"B","instanceId":"ci-30","amount":40,"sourceInstanceId":"ci-19"}
+71 DamageApplied {"playerId":"B","instanceId":"ci-30","amount":40,"sourceInstanceId":"ci-19","reason":"attack","weaknessBonus":20}
 72 PokemonKnockedOut {"playerId":"B","instanceId":"ci-30","definitionKey":"C1:C1-048"}
 73 PointAwarded {"playerId":"A","points":1}
 74 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":1,"selected":[{"id":"pokemon:ci-38","count":1}]}
@@ -4777,7 +4777,7 @@
 83 PokemonPlayed {"playerId":"B","instanceId":"ci-31","definitionKey":"C1:C1-043"}
 84 EnergyAttached {"playerId":"B","instanceId":"ci-38","energyType":"lightning","source":"energyZone"}
 85 AttackDeclared {"playerId":"B","attackId":"pika-punch","attackerInstanceId":"ci-38"}
-86 DamageApplied {"playerId":"A","instanceId":"ci-19","amount":60,"sourceInstanceId":"ci-38"}
+86 DamageApplied {"playerId":"A","instanceId":"ci-19","amount":60,"sourceInstanceId":"ci-38","reason":"attack"}
 87 PokemonKnockedOut {"playerId":"A","instanceId":"ci-19","definitionKey":"C1:C1-075"}
 88 PointAwarded {"playerId":"B","points":2}
 89 GameEnded {"winnerId":"B","reason":"no_pokemon_to_promote"}
@@ -4817,7 +4817,7 @@
 32 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"pokemon:ci-13","count":1}]}
 33 ToolAttached {"playerId":"A","instanceId":"ci-13","definitionKey":"C1:C1-124"}
 34 AttackDeclared {"playerId":"A","attackId":"zap-kick","attackerInstanceId":"ci-13"}
-35 DamageApplied {"playerId":"B","instanceId":"ci-28","amount":20,"sourceInstanceId":"ci-13"}
+35 DamageApplied {"playerId":"B","instanceId":"ci-28","amount":20,"sourceInstanceId":"ci-13","reason":"attack"}
 36 TurnEnded {"playerId":"A"}
 37 TurnStarted {"playerId":"B","turnNumber":4,"energyGenerated":"darkness"}
 38 CardDrawn {"playerId":"B","instanceId":"ci-36","audience":"B","redact":["instanceId"]}
@@ -4876,7 +4876,7 @@
 91 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"supplied","chooser":"A","candidateCount":3,"selected":[{"id":"pokemon:ci-2","count":1}]}
 92 ToolAttached {"playerId":"A","instanceId":"ci-2","definitionKey":"C1:C1-124"}
 93 AttackDeclared {"playerId":"A","attackId":"thunderbolt","attackerInstanceId":"ci-7"}
-94 DamageApplied {"playerId":"B","instanceId":"ci-28","amount":90,"sourceInstanceId":"ci-7"}
+94 DamageApplied {"playerId":"B","instanceId":"ci-28","amount":90,"sourceInstanceId":"ci-7","reason":"attack"}
 95 PokemonKnockedOut {"playerId":"B","instanceId":"ci-28","definitionKey":"B4:B4-074"}
 96 PointAwarded {"playerId":"A","points":1}
 97 ChoicePending {"playerId":"B","contextId":"choice-4","kind":"select","options":["ci-38","ci-30"],"candidates":[{"id":"pokemon:ci-38","count":1},{"id":"pokemon:ci-30","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -4892,7 +4892,7 @@
 107 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":2,"selected":[{"id":"pokemon:ci-38","count":1}]}
 108 ToolAttached {"playerId":"B","instanceId":"ci-38","definitionKey":"A4a:A4a-068"}
 109 AttackDeclared {"playerId":"B","attackId":"stompy-jammer","attackerInstanceId":"ci-38"}
-110 DamageApplied {"playerId":"A","instanceId":"ci-7","amount":10,"sourceInstanceId":"ci-38"}
+110 DamageApplied {"playerId":"A","instanceId":"ci-7","amount":10,"sourceInstanceId":"ci-38","reason":"attack"}
 111 TurnEnded {"playerId":"B"}
 112 TurnStarted {"playerId":"A","turnNumber":11,"energyGenerated":"lightning"}
 113 CardDrawn {"playerId":"A","instanceId":"ci-10","audience":"A","redact":["instanceId"]}
@@ -4905,7 +4905,7 @@
 120 TrainerPlayed {"playerId":"A","definitionKey":"P-A:P-A-005","kind":"item"}
 121 SearchResolved {"playerId":"A","found":[],"count":0,"audience":"A","redact":["found"]}
 122 AttackDeclared {"playerId":"A","attackId":"pika-punch","attackerInstanceId":"ci-14"}
-123 DamageApplied {"playerId":"B","instanceId":"ci-38","amount":30,"sourceInstanceId":"ci-14"}
+123 DamageApplied {"playerId":"B","instanceId":"ci-38","amount":30,"sourceInstanceId":"ci-14","reason":"attack"}
 124 PokemonKnockedOut {"playerId":"B","instanceId":"ci-38","definitionKey":"B4:B4-074"}
 125 PointAwarded {"playerId":"A","points":2}
 126 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":1,"selected":[{"id":"pokemon:ci-30","count":1}]}
@@ -4927,7 +4927,7 @@
 142 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"B","candidateCount":1,"selected":[{"id":"pokemon:ci-30","count":1}]}
 143 ToolAttached {"playerId":"B","instanceId":"ci-30","definitionKey":"A4a:A4a-068"}
 144 AttackDeclared {"playerId":"B","attackId":"bite","attackerInstanceId":"ci-30","fromCardKey":"C1:C1-075"}
-145 DamageApplied {"playerId":"A","instanceId":"ci-7","amount":20,"sourceInstanceId":"ci-30"}
+145 DamageApplied {"playerId":"A","instanceId":"ci-7","amount":20,"sourceInstanceId":"ci-30","reason":"attack"}
 146 TurnEnded {"playerId":"B"}
 147 TurnStarted {"playerId":"A","turnNumber":13,"energyGenerated":"lightning"}
 148 CardDrawn {"playerId":"A","instanceId":"ci-12","audience":"A","redact":["instanceId"]}
@@ -4942,7 +4942,7 @@
 157 AbilityUsed {"playerId":"A","instanceId":"ci-2","abilityId":"electrocreation"}
 158 EnergyAttached {"playerId":"A","instanceId":"ci-14","energyType":"lightning","source":"energyZone"}
 159 AttackDeclared {"playerId":"A","attackId":"pika-punch","attackerInstanceId":"ci-14"}
-160 DamageApplied {"playerId":"B","instanceId":"ci-30","amount":30,"sourceInstanceId":"ci-14"}
+160 DamageApplied {"playerId":"B","instanceId":"ci-30","amount":30,"sourceInstanceId":"ci-14","reason":"attack"}
 161 TurnEnded {"playerId":"A"}
 162 TurnStarted {"playerId":"B","turnNumber":14,"energyGenerated":"darkness"}
 163 CardDrawn {"playerId":"B","instanceId":"ci-23","audience":"B","redact":["instanceId"]}
@@ -4966,7 +4966,7 @@
 181 CardsShuffledIntoDeck {"playerId":"A","count":1,"cards":[{"instanceId":"ci-9","definitionKey":"C1:C1-043"}],"audience":"A","redact":["cards"]}
 182 DeckShuffled {"playerId":"A"}
 183 AttackDeclared {"playerId":"A","attackId":"thundertail","attackerInstanceId":"ci-14"}
-184 DamageApplied {"playerId":"B","instanceId":"ci-30","amount":130,"sourceInstanceId":"ci-14"}
+184 DamageApplied {"playerId":"B","instanceId":"ci-30","amount":130,"sourceInstanceId":"ci-14","reason":"attack"}
 185 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"energy:ci-14:lightning","count":2}]}
 186 EnergyDiscarded {"playerId":"A","instanceId":"ci-14","energyType":"lightning","count":2}
 187 TurnEnded {"playerId":"A"}
@@ -4975,7 +4975,7 @@
 190 PhaseChanged {"playerId":"B","phase":"action"}
 191 EnergyAttached {"playerId":"B","instanceId":"ci-30","energyType":"darkness","source":"energyZone"}
 192 AttackDeclared {"playerId":"B","attackId":"bite","attackerInstanceId":"ci-30","fromCardKey":"C1:C1-075"}
-193 DamageApplied {"playerId":"A","instanceId":"ci-14","amount":20,"sourceInstanceId":"ci-30"}
+193 DamageApplied {"playerId":"A","instanceId":"ci-14","amount":20,"sourceInstanceId":"ci-30","reason":"attack"}
 194 TurnEnded {"playerId":"B"}
 195 TurnStarted {"playerId":"A","turnNumber":17,"energyGenerated":"lightning"}
 196 CardDrawn {"playerId":"A","instanceId":"ci-9","audience":"A","redact":["instanceId"]}
@@ -4996,7 +4996,7 @@
 211 DeckLooked {"playerId":"B","viewerId":"B","cards":[{"instanceId":"ci-34","definitionKey":"B4:B4-153"},{"instanceId":"ci-31","definitionKey":"A4:A4-119"},{"instanceId":"ci-26","definitionKey":"P-A:P-A-007"}],"count":3,"toHand":1,"toBottom":0,"audience":"B","redact":["cards"]}
 212 DeckShuffled {"playerId":"B"}
 213 AttackDeclared {"playerId":"B","attackId":"crushing-rampage","attackerInstanceId":"ci-30"}
-214 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":180,"sourceInstanceId":"ci-30"}
+214 DamageApplied {"playerId":"A","instanceId":"ci-2","amount":180,"sourceInstanceId":"ci-30","reason":"attack"}
 215 PokemonKnockedOut {"playerId":"A","instanceId":"ci-2","definitionKey":"C1:C1-050"}
 216 PointAwarded {"playerId":"B","points":1}
 217 ChoicePending {"playerId":"A","contextId":"choice-8","kind":"select","options":["ci-13","ci-14","ci-7"],"candidates":[{"id":"pokemon:ci-13","count":1},{"id":"pokemon:ci-14","count":1},{"id":"pokemon:ci-7","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
@@ -5013,7 +5013,7 @@
 228 AbilityUsed {"playerId":"A","instanceId":"ci-13","abilityId":"electrocreation"}
 229 EnergyAttached {"playerId":"A","instanceId":"ci-7","energyType":"lightning","source":"energyZone"}
 230 AttackDeclared {"playerId":"A","attackId":"thunderbolt","attackerInstanceId":"ci-7"}
-231 DamageApplied {"playerId":"B","instanceId":"ci-30","amount":90,"sourceInstanceId":"ci-7"}
+231 DamageApplied {"playerId":"B","instanceId":"ci-30","amount":90,"sourceInstanceId":"ci-7","reason":"attack"}
 232 PokemonKnockedOut {"playerId":"B","instanceId":"ci-30","definitionKey":"C1:C1-085"}
 233 PointAwarded {"playerId":"A","points":5}
 234 EnergyDiscarded {"playerId":"A","instanceId":"ci-7","energyType":"all","count":2}

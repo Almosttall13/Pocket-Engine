@@ -22,6 +22,10 @@ Milling the opponent is not a win condition. A Player can continue to play even 
 
 If a Player has no more Pokémon in play after a Knock-Out, they lose. 
 
+A Player may **concede** at any time, on either player's turn, whatever is pending, and during setup: the game ends at once and the other Player wins (win reason `concede`). A concede scores no points and is never a draw.
+
+*Engine note:* concede is the `ConcedeAction`. It is not a move, so `GenerateLegalActions` never lists it (agents and searches never consider it); a client asks `RulesEngine.CanConcede(playerId)` (or `WouldAdmit`) and submits the action. It is refused only for an unknown player or a game that is already over (`UNKNOWN_PLAYER`; "Game is not in progress"). The game ends through `GameEndResolver`, which also drops any pending choice and queued work, and emits `GameEnded` with `reason: "concede"` and the opponent as `winnerId`. A game conceded during setup is finished with players who never placed their opening board; the invariants allow exactly that.
+
 # Before the Game Begins
 Decks are shuffled, and a coin is flipped to determine which Player will go first. Players start the game with 5 cards in hand, which will include at least 1 basic Pokémon. Game setup involves Players simultaneously placing a basic Pokémon face down from their hand into the Active Spot, and up to 3 others face down onto the Bench. After both Players have at least added a Pokémon card to their Active Spot, both Players reveal all Pokémon played to the Active Spot and to the Bench. 
 
@@ -34,6 +38,8 @@ On a Player's turn, after having drawn a card at the beginning of their turn, th
   5- Play Trainer cards (as many as available; limited to 1 Supporter and 1 Stadium per turn). After a Trainer card is played, it is moved to the Discard Pile. 
   6- **Use Abilities**. Some Pokémon have special Abilities they can use. Most of them can be used on the active Player's turn before they attack. Others only work if a condition is met. Others work all the time, even without being used. Abilities aren't attacks. A Player can still attack if they use an ability. Abilities can be used by both Active and Benched Pokémon. 
   7- **Attack with their Active Pokémon.** If the Active Pokémon has the required amount of right Energies attached to it, the Player may choose one of the attacks on the card. Damage counters are added to your opponent's Pokémon. Some attacks don't do damage, but have other effects. Weakenss causes a Pokémon to take more damage from certain attacks; this is typically a +20 Damage. Though, later abilities, trainer cards, and stadiums may change this to increase the amount or even change it to a multipler. Resistance currently is not implemented; maybe in a future update. 
+
+*Engine note - where damage comes from.* Every `DamageApplied` event says where the hit came from (`reason`: `attack`, `recoil`, `ability`, `trainer`, `reaction`, `poison`, `burn`, `other`), and a hit that Weakness added to also carries `weaknessBonus` (the points Weakness added, before the defender's reductions). See "Where damage comes from" in `docs/cards/authoring-cards-and-effects.md`.
 
 *Engine note - one attack, one hit per Pokémon.* An attack is one attack however many times it picks a Pokémon: "1 of your opponent's Pokémon is chosen at random 4 times. For each time a Pokémon was chosen, do 50 damage to it" (Dragonite) puts all of a Pokémon's 50s on it as **one** hit. Weakness, the attacker's bonuses (Giovanni), the defender's reductions and the defender's reactions (Rocky Helmet) therefore apply once to it, not once per time it was chosen. An attack that is "used twice in a row" (Mega Kangaskhan ex) is different: it is two attacks, and each gets its own bonuses and reactions. (No card in the current pool does that yet.)
 

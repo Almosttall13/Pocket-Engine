@@ -252,7 +252,7 @@ public static class Reactions
         }
         return ctx with
         {
-            ActingPlayerId = holder.OwnerId, SourceInstanceId = holder.InstanceId, DeclaredOrigin = EffectOrigin.Ability,
+            ActingPlayerId = holder.OwnerId, SourceInstanceId = holder.InstanceId, DeclaredOrigin = EffectOrigin.Ability, ReasonOverride = DamageReason.Reaction,
             Choice = ChoiceData.Empty, ChoiceConsumed = new ChoiceConsumption(), Results = results,
             CurrentAttackCost = null, CurrentAttackId = null, AttackWeakness = null, Outcome = new AttackOutcome(),
         };

@@ -33,7 +33,7 @@ internal sealed class KnockoutResolver : IDamageSink
     /// counts for "Knocked Out by damage from an attack" (Marshadow). The reaction runs BEFORE the knockout is processed, so a Pokemon that is Knocked Out
     /// still answers (Pyukumuku, Rocky Helmet). Returns true if the damage Knocked the Pokemon Out.
     /// </summary>
-    public bool ApplyDamage(string playerId, string instanceId, int amount, string? sourceInstanceId = null, bool fromAttack = false)
+    public bool ApplyDamage(string playerId, string instanceId, int amount, string? sourceInstanceId = null, bool fromAttack = false, DamageReason reason = DamageReason.Other, int weaknessBonus = 0)
     {
         // Only a Pokemon that is IN PLAY takes damage. (PlayerState.FindInstance also finds cards in the hand, deck and discard pile: a Poisoned Pokemon the
         // Poison just Knocked Out would otherwise take its Burn damage in the discard pile, and a stale target could "damage" a card that is not on the board.)
@@ -60,7 +60,7 @@ internal sealed class KnockoutResolver : IDamageSink
         }
 
         instance.Damage += amount;
-        _events.Emit(new DamageApplied(PlayerId: playerId, InstanceId: instanceId, Amount: amount, SourceInstanceId: sourceInstanceId));
+        _events.Emit(new DamageApplied(PlayerId: playerId, InstanceId: instanceId, Amount: amount, SourceInstanceId: sourceInstanceId, Reason: reason, WeaknessBonus: weaknessBonus > 0 ? weaknessBonus : null));
         var read = _contexts.Read(State, playerId, instanceId);
         bool knockedOut = Modifiers.IsKnockedOut(read, instance);
 

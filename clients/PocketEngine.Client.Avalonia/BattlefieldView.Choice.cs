@@ -43,6 +43,7 @@ public sealed partial class BattlefieldView
         _choiceTargets.Clear();
         var choice = PendingChoice;
         bool targeting = _session?.Started == true && _session.IsTargeting && choice == null;
+        if (model.Result is { } result && (_session == null || _session.Started)) { _waiting = false; AddResult(model, result); return; }
         if (choice == null && !targeting) { if (_waiting) AddWaiting(); return; }
         _waiting = false;
         if (_session?.Peeking == true) { AddEye(true); return; }
@@ -345,6 +346,21 @@ public sealed partial class BattlefieldView
         if (_waiting || System.Diagnostics.Stopwatch.GetElapsedTime(_busySince) < WaitingDelay) return;
         _waiting = true; ShowChoice(); ApplyTileCues(false);
     }
+    /// <summary>The finished match's result, as a banner over the board: who won, and why (a concede included).</summary>
+    private void AddResult(BattlefieldPresentation model, ResultPresentation result)
+    {
+        if (_choiceLayer == null) return;
+        string who = SceneText.T(_spanish, result.WinnerId == null ? "result-draw" : result.WinnerId == model.ViewerId ? "result-you-win" : "result-you-lose");
+        string text = result.Reason is { } reason ? who + " · " + SceneText.T(_spanish, "result-reason." + ReasonKey(reason)) : who;
+        var banner = ChoiceSurfaces.Banner(text, _textScale); banner.Name = "result_banner"; banner.MaxWidth = 560;
+        _banner = banner; _choiceLayer.Children.Add(banner);
+        PositionChoice();
+    }
+    private static string ReasonKey(WinReason reason) => reason switch
+    {
+        WinReason.Points => "points", WinReason.NoPokemonToPromote => "no_pokemon_to_promote", WinReason.DeckEmpty => "deck_empty",
+        WinReason.TurnLimit => "turn_limit", WinReason.Concede => "concede", _ => throw new ArgumentOutOfRangeException(nameof(reason)),
+    };
     private static readonly TimeSpan WaitingDelay = TimeSpan.FromMilliseconds(400);
     private long _busySince;
     private void AddWaiting()

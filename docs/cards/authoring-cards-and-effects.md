@@ -818,11 +818,17 @@ No new primitive is needed for "reveal their hand" (`RevealHand`), "choose a Sup
 Whether a hit is subject to weakness, "damage from attacks" modifiers (Cloyster, Mr. Mime, Giovanni), and damage/effect
 prevention depends on **what caused it**, not on which effect type dealt it:
 
-| Source | Weakness | Modifiers (`-10`, `+10`) | Damage prevention | Effect prevention |
-|---|---|---|---|---|
-| An attack's printed damage, or a `Damage` effect inside an attack (bench snipe, chosen target) | Active only (the one that was defending when declared) | incoming: any Pokémon; outgoing: opponent's Active only | yes | yes (non-damage effects) |
-| An ability (Greninja's Water Shuriken) | no | no | no | no |
-| A Trainer card (Bolt) / Poison / Burn | no | no | no | no |
+| Source | `DamageApplied.reason` | Weakness | Modifiers (`-10`, `+10`) | Damage prevention | Effect prevention |
+|---|---|---|---|---|---|
+| An attack's printed damage, or a `Damage` effect inside an attack (bench snipe, chosen target) | `attack` | Active only (the one that was defending when declared) | incoming: any Pokémon; outgoing: opponent's Active only | yes | yes (non-damage effects) |
+| An attack's `Damage` to the attacker's own Pokémon (a self-damage penalty) | `recoil` | no | no | no | no |
+| An ability (Greninja's Water Shuriken) | `ability` | no | no | no | no |
+| A Trainer card (Bolt) | `trainer` | no | no | no | no |
+| A Reaction's `then` (Rocky Helmet hurting the attacker) | `reaction` | no | no | no | no |
+| Poison / Burn at the Checkup | `poison` / `burn` | no | no | no | no |
+| Anything else (a Stadium's end-of-turn effect, a primitive registered from outside) | `other` | no | no | no | no |
+
+**What the event says.** `DamageApplied` carries `reason` (the column above) on every hit. `weaknessBonus` is added only to a hit that Weakness added to: the points it added (the flat +20, or the doubling under Bounded Field), counted BEFORE the defender's own reductions, so `amount` can be less than the damage without it. It is left out of the event when Weakness did not apply. Weakness applies once per attack, to the hit on the Pokémon that was the Defending Pokémon when the attack was declared, so a second hit on the same Pokémon (an attack's own `Damage` effect) does not carry it. A hit cut to nothing (prevented, or reduced to 0) emits no `DamageApplied`, so it has no Weakness label either. Weakness is not a reason: it is part of an attack's damage, so it is reported beside the reason on the one event, not as a second event.
 
 **Taking a card from the opponent's discard pile (Team Rocket's Thieving Machine).** `{"type": "TakeRandomFromOpponentDiscard", "filter": {"cardType": "item", "notName": "Team Rocket's Thieving Machine"}}` puts one random matching card of the opponent's discard pile into your hand (the game's RNG, never a question). The card **changes owner**: it is yours from then on (your discard pile, your deck if shuffled in), both players see which card (`CardTaken`), and the accounts say so: the taker's `TakenCards`, the first owner's `GivenAwayCardIds` (a card taken back simply clears both). The card cannot be played when no card matches (`CanResolve`, so it is absent from the legal actions with `NO_VALID_TARGET`), and a full hand is no obstacle: the card being played has left the hand, which is the room the taken card takes. A Pokémon Tool is not an `item` for this filter. `Search` / `SearchRandom` with an opponent-side `target` stay refused (U28).
 

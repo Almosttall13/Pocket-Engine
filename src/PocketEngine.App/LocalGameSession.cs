@@ -211,6 +211,35 @@ public sealed partial class LocalGameSession : IMatchSession, ILegacyActionSubmi
         finally { _commands.Release(); }
     }
 
+    /// <summary>
+    /// A human seat gives up. No decision token: concede is admitted on either turn and whatever is pending, so it is not one of the issued offers. It runs on the
+    /// mutation gate like every move, so it waits for a move already being made (an AI's decision included) and is applied between moves, never inside one.
+    /// Any decision the seat was holding becomes stale.
+    /// </summary>
+    private async Task<DecisionRefusal?> ConcedeCoreAsync(string playerId)
+    {
+        using var timing = Metrics?.Measure("session.concede") ?? default;
+        await EnterCommandAsync(allowClosed: true).ConfigureAwait(false);
+        try
+        {
+            _submissionAttempted = false;
+            RequireOperation(mutation: true);
+            // Only a person gives up: an AI seat never concedes, and an unknown seat is not ours to end.
+            if (playerId == null || !_seatIds.Contains(playerId) || _agents.ContainsKey(playerId)) return DecisionRefusal.FromMessage("session.concede.seat");
+            var action = new ConcedeAction(playerId);
+            if (!_engine.WouldAdmit(action, out _)) return DecisionRefusal.FromMessage("session.concede.refused");
+
+            _journalHumanRequestId = null; // not an answer to an issued decision
+            _waiting = null;
+            _revision = checked(_revision + 1);
+            using (Metrics?.Measure("engine.apply") ?? default) ApplySubmission(action);
+            _state = _engine.State.Status == GameStatus.Finished ? SessionState.Completed : SessionState.Running;
+            return null;
+        }
+        catch (Exception error) { throw Classify(error, mutation: true, FailureDomain.Infrastructure); }
+        finally { _commands.Release(); }
+    }
+
     /// <summary>Reads a fresh view and projected events for a known seat. Pass zero on the first read.</summary>
     private async Task<SeatUpdate> ReadCoreAsync(string playerId, int eventSequence, CancellationToken cancellation = default)
     {

@@ -28,11 +28,11 @@ public static class InteractionChecks
         Require(view.Stage!.MenuButton != null && !view.GetVisualDescendants().OfType<Button>().Any(b => b.Content is TextBlock t && t.Text == "Choice scenario"),
             "Scenario buttons must not appear outside Settings.");
         Tap(view.Stage.MenuButton!);
-        // The menu sheet (U4): Concede, outlined, disabled until the engine has a concede contract; then Settings and the Battle Log.
+        // The menu sheet (U4): Concede, outlined and live while the match runs; then Settings and the Battle Log.
         Until(() => view.GetVisualDescendants().OfType<Button>().Any(b => b.Name == "menu_concede" && b.Bounds.Width > 0));
         var menuItems = view.GetVisualDescendants().OfType<Button>().Where(b => b.Name?.StartsWith("menu_", StringComparison.Ordinal) == true).ToArray();
-        Require(menuItems.Select(b => b.Name).SequenceEqual(["menu_concede", "menu_settings", "menu_battle-log"]) && !menuItems[0].IsEnabled
-            && menuItems[0].Classes.Contains("danger") && menuItems.All(b => b.Bounds.Height >= 48), "The menu sheet is not Concede (disabled), Settings, Battle Log.");
+        Require(menuItems.Select(b => b.Name).SequenceEqual(["menu_concede", "menu_settings", "menu_battle-log"]) && menuItems[0].IsEnabled
+            && menuItems[0].Classes.Contains("danger") && menuItems.All(b => b.Bounds.Height >= 48), "The menu sheet is not Concede (enabled in a running match), Settings, Battle Log.");
         Button? settingsButton = null;
         Until(() => (settingsButton = view.GetVisualDescendants().OfType<Button>()
             .SingleOrDefault(b => b.Content is TextBlock text && text.Text == "Settings"))?.Bounds.Width > 0);
@@ -272,6 +272,23 @@ public static class InteractionChecks
         Save("active-actions-unavailable-360x640");
         host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
         Require(Snapshot() == before, "Opening the unavailable rows changed the match.");
+
+        // Concede (U4): the menu item asks first; Cancel leaves the match untouched; confirming ends it with the opponent winning by concede,
+        // the result shows over the board, and Concede is no longer live.
+        Button MenuItem(string name) { Button? found = null; Until(() => (found = view.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == name))?.Bounds.Width > 0); return found!; }
+        Require(session.CanConcede, "A running prepared match should offer Concede.");
+        Tap(view.Stage!.MenuButton!); Tap(MenuItem("menu_concede"));
+        Save("concede-confirm-360x640");
+        Tap(MenuItem("concede_cancel")); MenuItem("menu_concede");
+        Require(Snapshot() == before && session.CanConcede, "Cancelling the concede changed the match.");
+        Tap(MenuItem("menu_concede")); Tap(MenuItem("concede_confirm"));
+        Until(() => view.Presentation?.Result is { Reason: WinReason.Concede } r && r.WinnerId != view.Presentation.ViewerId);
+        Until(() => view.GetVisualDescendants().OfType<Border>().Any(b => b.Name == "result_banner" && b.Bounds.Width > 0));
+        Require(!session.CanConcede && view.Presentation!.Decision == null, "A conceded match still offers Concede or a decision.");
+        Save("concede-result-360x640");
+        Tap(view.Stage!.MenuButton!);
+        Require(!MenuItem("menu_concede").IsEnabled, "Concede stays live after the match ended.");
+        host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
         Complete(session.CloseAsync()); host.Close(); Pump(); Complete(session.Controller.DrainShutdownAsync());
         Complete(view.Artwork.WhenIdleAsync());
         Require(view.Artwork.Metrics.OwnedBytes == 0 && view.Artwork.Metrics.ReservedBytes == 0, "Interaction teardown leaked artwork.");
@@ -282,7 +299,7 @@ public static class InteractionChecks
             EmptySlotNonColorCues = true, OutsideStageAndEscapeCancel = true, SecondPointerAndCancellationDoNotDrop = true,
             ExpandedEligibleTarget = true, AmbiguityNeedsExplicitChoice = true, BusyAndCatchupDiscard = true, ScopeReplacementRetiresCaptureAndControls = true,
             PeekInspectionAndDraftRetention = true, RequiredChoiceEscape = true,
-            HoverPreviewAfter300MsOverOtherHalfNoDim = true, ActiveRowsInPlaceFromOffers = true, ActiveRowsOpaqueInsideCard = true, ActiveRowsEscapeAndBackdropClose = true, GlowingAttackRowSubmits = true, ReadOnlyCardsWithoutRows = true, ResponsiveScenarioControls = true, TeardownZero = true,
+            HoverPreviewAfter300MsOverOtherHalfNoDim = true, ActiveRowsInPlaceFromOffers = true, ActiveRowsOpaqueInsideCard = true, ActiveRowsEscapeAndBackdropClose = true, GlowingAttackRowSubmits = true, ReadOnlyCardsWithoutRows = true, ResponsiveScenarioControls = true, ConcedeConfirmsAndEnds = true, TeardownZero = true,
         }, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine("Hold/pan/hover, 300 ms Full preview placement, Active card rows (C1), candidate cues, cancellation, expanded drop, busy/catch-up, peeking and old-scope control checks passed.");
 

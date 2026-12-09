@@ -94,6 +94,16 @@ public sealed class ClientSession
         }
         finally { _starting = false; Notify(); StartupTrace.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
     }
+    /// <summary>Whether the Concede menu item is live: a started match is on screen and the engine would admit a concede (either turn, even while the AI moves).</summary>
+    public bool CanConcede => Started && _active && !_starting && !Controller.Closing && Controller.CanConcede;
+    /// <summary>Gives up the match on screen. Not gated by <see cref="Busy"/>: during the opponent's turn the engine applies it after the move in progress.</summary>
+    public Task ConcedeAsync() => Controller.ExecutionContext.InvokeAsync(async () =>
+    {
+        if (!CanConcede) return;
+        Peeking = false;
+        await Controller.ConcedeAsync();
+        Notify();
+    });
     public Task<bool> SubmitAsync(DisplayStamp stamp, ActionId id) => Controller.ExecutionContext.InvokeAsync(() => SubmitCoreAsync(stamp, id));
     private async Task<bool> SubmitCoreAsync(DisplayStamp stamp, ActionId id)
     {

@@ -108,7 +108,7 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     bool IEffectHost.EnergyPreviewEnabled => _ruleset.Turn.EnergyPreview;
     int IEffectHost.PointsToWin => _ruleset.Win.PointsToWin;
     double IEffectHost.CoinHeadsChance => _ruleset.CoinHeadsChance;
-    bool IEffectHost.ApplyDamage(string playerId, string instanceId, int amount, string? sourceInstanceId, bool fromAttack) => _ctx.Knockouts.ApplyDamage(playerId, instanceId, amount, sourceInstanceId, fromAttack);
+    bool IEffectHost.ApplyDamage(string playerId, string instanceId, int amount, string? sourceInstanceId, bool fromAttack, DamageReason reason, int weaknessBonus) => _ctx.Knockouts.ApplyDamage(playerId, instanceId, amount, sourceInstanceId, fromAttack, reason, weaknessBonus);
     bool IEffectHost.InNestedEffects => _ctx.Knockouts.InNestedEffects;
     void IEffectHost.BeginNestedEffects() => _ctx.Knockouts.BeginNestedEffects();
     void IEffectHost.EndNestedEffects(bool completed) => _ctx.Knockouts.EndNestedEffects(completed);
@@ -360,6 +360,7 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     internal Refusal? Admit(PlayerAction action)
     {
         if (action is SetupPlacementAction setup) return AdmitSetupPlacement(setup);
+        if (action is ConcedeAction concede) return _ctx.GameEnd.AdmitConcede(concede); // before the turn and pending-choice gates below: a player may give up at any time
         if (State.Status != GameStatus.InProgress) return new Refusal("Game is not in progress");
         if (State.PendingChoice != null && action is not SubmitChoiceAction)
             return new Refusal("Waiting for a player to answer a pending choice", "PENDING_CHOICE");
@@ -393,6 +394,12 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     }
 
     /// <summary>
+    /// Whether `playerId` may concede right now: in setup or in progress, on either player's turn, with or without a choice pending. Concede is deliberately not in
+    /// <see cref="GenerateLegalActions"/> (it is not a move an agent should weigh); a client asks this to enable its Concede button, and submits a <see cref="ConcedeAction"/>.
+    /// </summary>
+    public bool CanConcede(string playerId) => WouldAdmit(new ConcedeAction(playerId), out _);
+
+    /// <summary>
     /// Why this card in `playerId`'s hand cannot be played right now, in words a client can show beside a greyed-out card ("Lana can be used only if its condition holds: You can use this card only if you have
     /// Araquanid in play."); null when it can be played. A read-only question, the same admission the legal-action generator is built on: the card is absent from <see cref="GenerateLegalActions"/> exactly when this says why.
     /// </summary>
@@ -413,6 +420,7 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
             case UseAbilityAction a: _ctx.Abilities.ApplyUseAbility(a); break;
             case SubmitChoiceAction a: _ctx.Choices.ApplySubmitChoice(a); break;
             case EndTurnAction a: _ctx.Turns.ScheduleEndTurn(a.PlayerId); break;
+            case ConcedeAction a: _ctx.GameEnd.Concede(a.PlayerId); break;
             default: throw new InvalidOperationException($"Admitted an action Resolve does not know: {action.GetType().Name}");
         }
     }

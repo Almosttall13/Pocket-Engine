@@ -32,6 +32,11 @@ public sealed partial class MatchController
         ClearDecisionRefusalCore();
         return Task.CompletedTask;
     });
+    /// <summary>
+    /// The seat on screen gives up the match (see <see cref="CanConcede"/>). Not a busy-gated command: it may be pressed while the opponent's turn is being
+    /// played, and the session applies it after the move in progress; the running advance then reaches the finished match and shows it.
+    /// </summary>
+    public Task ConcedeAsync() => ExecutionContext.InvokeAsync(ConcedeCoreAsync);
     public Task CloseAsync() => ExecutionContext.InvokeAsync(CloseOnceAsync);
 
     private Task CloseOnceAsync()

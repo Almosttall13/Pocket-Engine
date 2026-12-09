@@ -97,7 +97,12 @@ public sealed class HumanVsAiGame
                 Say(HelpText);
                 return true;
             case "q" or "quit" or "resign":
-                if (Ask("Really quit and concede the game? [y/N] ").StartsWith('y')) throw new QuitException();
+                if (Ask("Really quit and concede the game? [y/N] ").StartsWith('y'))
+                {
+                    // The engine ends the game (the other player wins, reason `concede`); the CLI then leaves. No rules here: only the action.
+                    if (_engine.CanConcede(_me)) _engine.PerformAction(new ConcedeAction(_me));
+                    throw new QuitException();
+                }
                 return true;
             default:
                 return false;

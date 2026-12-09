@@ -29,6 +29,7 @@ internal sealed class DetachedMatchSession(IMatchSession inner, Action<Exception
     public Task<SessionResult<DecisionRefusal?>> SubmitOfferResultAsync(DecisionToken token, ActionId actionId) => Typed(s => s.SubmitOfferResultAsync(token, actionId));
     public Task<SessionResult<ResponseValidation>> ValidateResponseResultAsync(DecisionToken token, MatchIntent? draft) => Typed(s => s.ValidateResponseResultAsync(token, draft));
     public Task<SessionResult<DecisionRefusal?>> SubmitResponseResultAsync(DecisionToken token, MatchIntent? response) => Typed(s => s.SubmitResponseResultAsync(token, response));
+    public Task<SessionResult<DecisionRefusal?>> ConcedeResultAsync(string viewer) => Typed(s => s.ConcedeResultAsync(viewer));
     public Task<SessionResult<LocalMatchFile>> CaptureResultAsync() => Typed(s => s.CaptureResultAsync());
     public Task<SessionResult<DiagnosticJournal>> CaptureDiagnosticResultAsync() => Typed(s => s is ISessionDiagnostics diagnostics
         ? diagnostics.CaptureDiagnosticResultAsync() : Task.FromResult(new SessionResult<DiagnosticJournal>(SessionResults.Failure(

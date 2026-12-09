@@ -162,7 +162,12 @@ public sealed record AttackFailedDenial(string PlayerId) : GameEventData;
 public sealed record AttackGateCheck(string PlayerId, object? Gate, bool Succeeded) : GameEventData;
 public sealed record ConfusionCheck(string PlayerId, bool Succeeded) : GameEventData;
 public sealed record CoinsFlipped(string PlayerId, int Coins, int Heads, object? Results, [property: OmitWhenNull] bool? UntilTails = null) : GameEventData;
-public sealed record DamageApplied(string PlayerId, string InstanceId, int Amount, string? SourceInstanceId) : GameEventData;
+/// <summary>
+/// A Pokemon took `Amount` damage (after every modifier and any Reaction's edit). `Reason` says where it came from. `WeaknessBonus` is what Weakness added to this hit
+/// BEFORE the defender's reductions (so `Amount` can be less than the damage without it); it is left out when Weakness did not apply. Weakness applies once per attack, to the
+/// hit on the Pokemon that was the Defending Pokemon when the attack was declared, so only that hit carries it. A hit cut to nothing emits no DamageApplied.
+/// </summary>
+public sealed record DamageApplied(string PlayerId, string InstanceId, int Amount, string? SourceInstanceId, DamageReason Reason, [property: OmitWhenNull] int? WeaknessBonus = null) : GameEventData;
 /// <summary>A Reaction changed the damage an attack was about to do (Bastiodon's -100, Togekiss's coin flip, Mimikyu ex's Disguise). DamageApplied follows with `After`, unless that is 0.</summary>
 public sealed record DamageIntercepted(string PlayerId, string InstanceId, int Before, int After) : GameEventData;
 /// <summary>A Pokemon that would have been Knocked Out stays in play (Conkeldurr's Guts, Hala): it is left with `RemainingHp`.</summary>

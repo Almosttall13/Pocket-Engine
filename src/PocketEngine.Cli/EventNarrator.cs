@@ -50,6 +50,13 @@ public sealed class EventNarrator
         return attack?.Name.English is { Length: > 0 } name ? name : attackId;
     }
 
+    /// <summary>" (Weakness +20)", " from Poison", ...: where the damage came from. A plain attack hit has no note.</summary>
+    private static string DamageNote(DamageApplied e) => e.WeaknessBonus is { } bonus ? $" (Weakness +{bonus})" : e.Reason switch
+    {
+        DamageReason.Recoil => " (recoil)", DamageReason.Poison => " from Poison", DamageReason.Burn => " from Burn",
+        DamageReason.Ability => " from an Ability", DamageReason.Trainer => " from a Trainer card", DamageReason.Reaction => " from a reaction", _ => "",
+    };
+
     /// <summary>DamageApplied doesn't carry the owning playerId under a consistent key across every call site - find whichever player currently (or formerly) owns the instance.</summary>
     private string? FindOwnerOf(object? instanceId)
     {
@@ -145,7 +152,7 @@ public sealed class EventNarrator
             ConfusionCheck e => e.Succeeded ? "  -> confusion check: succeeds." : "  -> confusion check: fails!",
             AttackFailedConfusion e => $"  -> {e.PlayerId}'s attack fails due to confusion!",
             CoinsFlipped e => $"  -> flips {e.Coins} coin(s): {e.Heads} heads.",
-            DamageApplied e => $"  -> {InstanceName(FindOwnerOf(e.InstanceId), e.InstanceId)} takes {e.Amount} damage.",
+            DamageApplied e => $"  -> {InstanceName(FindOwnerOf(e.InstanceId), e.InstanceId)} takes {e.Amount} damage{DamageNote(e)}.",
             DamageHealed e => $"  -> {Mon(e.PlayerId, e.InstanceId)} heals {e.Amount} damage.",
             StatusApplied e => $"  -> {Mon(e.PlayerId, e.InstanceId)} is now {e.Status}.",
             StatusCleared e => $"  -> {Mon(e.PlayerId, e.InstanceId)} recovers from {e.Status}.",

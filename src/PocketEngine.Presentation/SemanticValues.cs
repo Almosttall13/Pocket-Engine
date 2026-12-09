@@ -7,7 +7,8 @@ public enum StatusCondition { Asleep, Burned, Confused, Paralyzed, Poisoned }
 public enum MatchStatusView { Setup, InProgress, Finished }
 public enum ChoiceKindView { Select, Distribute, Instance, EnergyType, Order, Confirm, Attack, Mode }
 public enum TurnPhaseView { Draw, Action, Attack }
-public enum WinReason { Points, NoPokemonToPromote, DeckEmpty, TurnLimit }
+public enum WinReason { Points, NoPokemonToPromote, DeckEmpty, TurnLimit, Concede }
+public enum DamageReason { Attack, Recoil, Ability, Trainer, Reaction, Poison, Burn, Other }
 public enum ActionRole { Unknown, Bench, Evolve, AttachEnergy, PlayTrainer, AttachTool, Retreat, Attack, UseAbility, EndTurn }
 
 public sealed record AllocationView(int Total, int? PerTargetMax = null, bool Exact = true, bool DistinctTypes = false);

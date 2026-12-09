@@ -39,8 +39,8 @@ internal static class DamageEffects
         {
             if (!CandidateIds.TryPokemon(t.Id, out var raw)) continue;
             if (FindOnBoard(ctx, raw) is not { } instance) continue; // left play while an earlier target's hit was resolved (a reaction)
-            int amount = AttackDamage.Apply(ctx, instance, IntOf(ctx, effect.Amount) * t.Count);
-            ctx.Engine.ApplyDamage(instance.OwnerId, instance.InstanceId, amount, ctx.SourceInstanceId, fromAttack: ctx.IsAttack);
+            var (amount, weakness) = AttackDamage.ApplyDetailed(ctx, instance, IntOf(ctx, effect.Amount) * t.Count);
+            ctx.Engine.ApplyDamage(instance.OwnerId, instance.InstanceId, amount, ctx.SourceInstanceId, fromAttack: ctx.IsAttack, reason: AttackDamage.ReasonOf(ctx, instance.OwnerId), weaknessBonus: weakness);
             total += amount;
         }
         return EffectResult.ForCount(total);
@@ -68,8 +68,8 @@ internal static class DamageEffects
         if (!PassesChance(ctx, effect)) return EffectResult.None; // after the decision: a pause must not have drawn randomness (pause contract)
         var instance = resolution.Instance;
         if (instance == null) return EffectResult.None;
-        int amount = AttackDamage.Apply(ctx, instance, IntOf(ctx, effect.Amount));
-        ctx.Engine.ApplyDamage(resolution.Owner.PlayerId, instance.InstanceId, amount, ctx.SourceInstanceId, fromAttack: ctx.IsAttack);
+        var (amount, weakness) = AttackDamage.ApplyDetailed(ctx, instance, IntOf(ctx, effect.Amount));
+        ctx.Engine.ApplyDamage(resolution.Owner.PlayerId, instance.InstanceId, amount, ctx.SourceInstanceId, fromAttack: ctx.IsAttack, reason: AttackDamage.ReasonOf(ctx, resolution.Owner.PlayerId), weaknessBonus: weakness);
         return EffectResult.ForTarget(instance.InstanceId, amount);
     }
 
@@ -201,7 +201,7 @@ internal static class DamageEffects
         if (bonus <= 0) return EffectResult.None;
         var opponent = ctx.State.OpponentOf(ctx.ActingPlayerId);
         if (opponent.Active == null) return EffectResult.None;
-        ctx.Engine.ApplyDamage(opponent.PlayerId, opponent.Active.InstanceId, bonus, ctx.SourceInstanceId);
+        ctx.Engine.ApplyDamage(opponent.PlayerId, opponent.Active.InstanceId, bonus, ctx.SourceInstanceId, reason: AttackDamage.ReasonOf(ctx, opponent.PlayerId));
         return EffectResult.ForTarget(opponent.Active.InstanceId);
     }
 }

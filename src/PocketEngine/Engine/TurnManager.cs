@@ -82,7 +82,7 @@ internal sealed class TurnManager : ITurnFlow
     {
         var read = _contexts.Read(State, turnPlayerId);
         if (State.StadiumInPlay is not { } stadium || read.CardDB.Get(stadium.DefinitionKey).Trainer?.EndOfTurn is not { Count: > 0 } effects) return;
-        var ctx = read with { DeclaredOrigin = EffectOrigin.Ability };
+        var ctx = read with { DeclaredOrigin = EffectOrigin.Ability, ReasonOverride = DamageReason.Other };
         _events.Emit(new StadiumTriggered(PlayerId: turnPlayerId, InstanceId: stadium.InstanceId, Event: "endOfTurn"));
         // Between turns there is nothing to resume into: a knockout in here holds its promotion until the effects are over (nested mode, as in a FlipCoins branch).
         EffectResult last; IReadOnlyList<EffectData>? remaining;
@@ -196,13 +196,13 @@ internal sealed class TurnManager : ITurnFlow
             // The order is the rulebook's: Poison, then Burn, then the Asleep coins, then Paralysis. After each damage step the Pokemon may be gone (Knocked Out and replaced, or the game
             // ended), and then nothing more happens to it - no Burn damage, no recovery coins.
             if (instance.StatusConditions.Contains(StatusCondition.Poisoned))
-                _damage.ApplyDamage(player.PlayerId, instance.InstanceId, StatusDamage(player, instance, StatusCondition.Poisoned, rules.PoisonDamage));
+                _damage.ApplyDamage(player.PlayerId, instance.InstanceId, StatusDamage(player, instance, StatusCondition.Poisoned, rules.PoisonDamage), reason: DamageReason.Poison);
             if (State.Status == GameStatus.Finished) return;
             if (!StillActive(player, instance)) continue;
 
             if (instance.StatusConditions.Contains(StatusCondition.Burned))
             {
-                _damage.ApplyDamage(player.PlayerId, instance.InstanceId, StatusDamage(player, instance, StatusCondition.Burned, rules.BurnDamage));
+                _damage.ApplyDamage(player.PlayerId, instance.InstanceId, StatusDamage(player, instance, StatusCondition.Burned, rules.BurnDamage), reason: DamageReason.Burn);
                 if (State.Status == GameStatus.Finished) return;
                 if (StillActive(player, instance) && _rng.Chance(rules.RecoveryCoinChance)) ClearStatus(player, instance, StatusCondition.Burned);
             }

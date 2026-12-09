@@ -1,3 +1,4 @@
+using PocketEngine.Actions;
 using PocketEngine.Events;
 using PocketEngine.Model;
 
@@ -48,6 +49,20 @@ internal sealed class GameEndResolver : IGameEnd
         var reason = byPoints ? WinReason.Points : WinReason.NoPokemonToPromote;
         FinishGame(winners.Count == 1 ? winners[0].PlayerId : null, reason);
         return true;
+    }
+
+    /// <summary>
+    /// A player gives up: the other player wins at once. Not a board result, so nothing is settled or counted (no points change, no Checkup, never a draw);
+    /// whatever was waiting - a pending choice, the rest of an effect list - is dropped by <see cref="FinishGame"/>.
+    /// </summary>
+    internal void Concede(string playerId) => FinishGame(State.OpponentOf(playerId).PlayerId, WinReason.Concede);
+
+    /// <summary>Why a player may not concede now (null: they may). Reads only. Allowed in setup and in progress, on either player's turn, with or without a pending choice.</summary>
+    internal Refusal? AdmitConcede(ConcedeAction action)
+    {
+        if (action.PlayerId == null || !State.Players.ContainsKey(action.PlayerId)) return new Refusal($"Unknown player '{action.PlayerId}'", "UNKNOWN_PLAYER");
+        if (State.Status == GameStatus.Finished) return new Refusal("Game is not in progress");
+        return null;
     }
 
     /// <summary>Ends the game. A null winner is a draw.</summary>

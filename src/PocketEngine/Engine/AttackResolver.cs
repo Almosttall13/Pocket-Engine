@@ -171,8 +171,9 @@ internal sealed class AttackResolver
         {
             damage = attack.Damage ?? 0;
             foreach (var be in plan.DamageBonuses) damage += _cardDB.Registries.Effects.DamageBonusOf(c, be, attack.Cost);
-            damage = AttackDamage.Apply(c, defender, damage);
-            if (damage > 0) knockedOut = _damage.ApplyDamage(opponent.PlayerId, defender.InstanceId, damage, attackerId, fromAttack: true);
+            int weakness;
+            (damage, weakness) = AttackDamage.ApplyDetailed(c, defender, damage);
+            if (damage > 0) knockedOut = _damage.ApplyDamage(opponent.PlayerId, defender.InstanceId, damage, attackerId, fromAttack: true, reason: DamageReason.Attack, weaknessBonus: weakness);
         }
 
         // What the damage step did, for the effects that follow: `attackDamage` (Kabutops heals that much) and `defenderKnockedOut` (Rampardos).
