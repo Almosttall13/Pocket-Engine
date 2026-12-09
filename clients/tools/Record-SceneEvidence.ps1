@@ -41,7 +41,7 @@ $result=[ordered]@{
     PortableTests=[ordered]@{Passed=61;Failed=0;CatalogSize=2723;FullSuiteRun=$false;Filters=@('Battlefield presentation:','presentation-boundary','APP-','Energy Preview:','Docs:','client-contract-coverage')};
     FinalDocumentationChecks=[ordered]@{Passed=24;Failed=0;Filters=@('Docs:','client-contract-coverage');ArtworkResourceManifest='158 entries verified';WhitespaceCheck='git diff --check passed'};
     SceneSmoke=$smoke;PlayableSmoke=$playable;GestureSmoke=$gestures;InteractionSmoke=$interactions;ResourceSmoke=$resources;TextCacheSmoke=$textCache;
-    SharedProcessArtworkLedger=$true;SelectedRegisteredArtwork=158;PNGOnlyArtwork=6;
+    SharedProcessArtworkLedger=$true;SelectedRegisteredArtwork=158;PNGOnlyArtwork=0;
     HostedCI='Workflow extended, not executed here'; LocalArtifacts='clients/artifacts is ignored; CI uploads gallery captures when run';
     Pending=@('A5: reference VM/emulator, repeatable timing/memory, five-minute emulator pressure survival, hosted CI and owner acceptance',
         'Android startup remains above target; latest ordinary activity-start timed out before scene readiness, then rendered successfully');

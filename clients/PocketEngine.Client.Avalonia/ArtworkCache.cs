@@ -225,7 +225,7 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
         }
     }
 
-    // Read dimensions before any codec allocation, including registered PNG-only art.
+    // Read dimensions before any codec allocation. Card art is WebP; packaged icons are PNG.
     private static (int Width, int Height) SourceSize(Stream stream)
     {
         Span<byte> header = stackalloc byte[30];

@@ -143,8 +143,6 @@ public sealed class ResourceWorkloadHost : UserControl
         var all = _scenes!.Artwork.OrderBy(p => p.Key, StringComparer.Ordinal).ToArray();
         if (all.Length < 41) throw new InvalidOperationException("41 registered samples required.");
         var samples = all.Take(41).ToArray();
-        var png = all.FirstOrDefault(p => p.Value.Path.EndsWith(".png", StringComparison.OrdinalIgnoreCase));
-        if (png.Value != null && !samples.Any(p => p.Key == png.Key)) samples[40] = png;
         _selection = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", samples.Select(p => p.Key + ":" + p.Value.Path))))).ToLowerInvariant();
         return samples;
     }
