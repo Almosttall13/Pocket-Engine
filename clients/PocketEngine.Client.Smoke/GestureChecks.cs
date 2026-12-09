@@ -84,6 +84,8 @@ public static class GestureChecks
         Until(() => view.Presentation!.Revision > revision && Admitted());
         Require(view.Presentation!.Player.Bench[1].Pokemon?.InstanceId == basic.HandCardId && view.Presentation.Player.Bench[0].Pokemon == null,
             "Touch tap on the second empty Bench slot did not put the card in that slot.");
+        using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for the Bench slot."))
+            frame.Save("artifacts/bench-middle-slot-360x640.png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
 
         // The Energy orb is a drag source as well as a tap source: dragged off every recipient, this turn's Energy goes back to the orb
         // without changing the match; dragged onto the Active it attaches, and the orb's large disc turns into the grey used circle.
