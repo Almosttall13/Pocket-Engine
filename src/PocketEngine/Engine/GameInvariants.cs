@@ -151,7 +151,8 @@ public static class GameInvariants
                 if (p.SetupReady && p.Active == null) Bad($"{who} is marked ready but has no Active Pokemon");
                 if (!p.SetupReady && (p.Active != null || p.Bench.Count > 0)) Bad($"{who} has Pokemon in play but has not finished setup");
             }
-            else if (!p.SetupReady) Bad($"the game is {s.Status.Wire()} but {who} never finished setup");
+            // (a player may concede before setup is done, so a game finished by a concede may have players who never placed)
+            else if (!p.SetupReady && !(s.Status == GameStatus.Finished && s.WinReason == WinReason.Concede)) Bad($"the game is {s.Status.Wire()} but {who} never finished setup");
 
             foreach (var (mon, where) in p.AllBoardPokemon().Select(m => (m, ReferenceEquals(m, p.Active) ? "Active" : "Benched")))
             {

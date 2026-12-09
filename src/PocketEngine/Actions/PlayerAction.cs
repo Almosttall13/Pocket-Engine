@@ -31,6 +31,7 @@ namespace PocketEngine.Actions;
 [JsonDerivedType(typeof(UseAbilityAction), "useAbility")]
 [JsonDerivedType(typeof(SubmitChoiceAction), "submitChoice")]
 [JsonDerivedType(typeof(EndTurnAction), "endTurn")]
+[JsonDerivedType(typeof(ConcedeAction), "concede")]
 public abstract record PlayerAction([property: JsonPropertyOrder(-1)] string PlayerId);
 
 /// <summary>Setup-phase action: each player secretly places their opening board.</summary>
@@ -86,3 +87,10 @@ public sealed record UseAbilityAction(
 public sealed record SubmitChoiceAction(string PlayerId, ChoiceResponse Response) : PlayerAction(PlayerId);
 
 public sealed record EndTurnAction(string PlayerId) : PlayerAction(PlayerId);
+
+/// <summary>
+/// The player gives up: the game ends at once and the other player wins (win reason <see cref="Model.WinReason.Concede"/>).
+/// Unlike every other action it is not a move: it is admitted on either player's turn, while a choice is pending (whoever's it is), and during setup, and it is not part of
+/// <c>GenerateLegalActions</c> (so agents and searches never consider it). Ask <c>WouldAdmit</c> / <c>CanConcede</c> whether a player may.
+/// </summary>
+public sealed record ConcedeAction(string PlayerId) : PlayerAction(PlayerId);

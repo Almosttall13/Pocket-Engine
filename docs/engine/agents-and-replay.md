@@ -23,9 +23,11 @@ How an application (a UI, an AI, a network host, a replay viewer) talks to the e
 
 A Pokemon played onto the Bench names its slot, counted from 0: `{"type":"playBasicPokemon","playerId":"A","instanceId":"ci-12","benchSlot":2}` (also `benchSlot` on a `playTrainer` of a Fossil). The legal actions offer one play for each empty slot of the ruleset's Bench, gaps included; without `benchSlot` the Pokemon goes into the first empty slot, which is what an older recording meant.
 
-Type names: `setupPlacement`, `playBasicPokemon`, `evolvePokemon`, `attachEnergy`, `playTrainer`, `retreat`, `attack`, `useAbility`, `submitChoice`, `endTurn`. They are part of the format and do not change; a new action type must be listed on `PlayerAction` (a test fails otherwise).
+Type names: `setupPlacement`, `playBasicPokemon`, `evolvePokemon`, `attachEnergy`, `playTrainer`, `retreat`, `attack`, `useAbility`, `submitChoice`, `endTurn`, `concede`. They are part of the format and do not change; a new action type must be listed on `PlayerAction` (a test fails otherwise).
 
 Reading is strict because the text may come from anywhere: an unknown type, an unknown field, a missing required field or a wrong kind of value is a `JsonException` (`ActionJson.TryDeserialize` returns the reason instead). Reading says nothing about legality: the action still goes through admission. A network host must also bind `playerId` to the authenticated connection; the engine trusts the id an action carries.
+
+`concede` is the one action that is **not** a move: it is admitted on either player's turn, while a choice is pending (whoever's it is) and during setup, it is deliberately absent from `GenerateLegalActions` (so no agent, fuzzer or search ever picks it), and a client asks `CanConcede(playerId)` before offering it. It is recorded and replayed like any other action. A decision-maker that is waiting (a person at a UI) is not interrupted by it: the host submits it between actions on the engine's thread, and the driver must stop when the game is finished. Tests: `ConcedeTests`.
 
 ## Recording and replaying a game
 

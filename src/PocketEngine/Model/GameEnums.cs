@@ -31,9 +31,9 @@ public enum GameStatus { Setup, InProgress, Finished }
 [JsonConverter(typeof(SnakeCaseEnumConverter<TurnPhase>))]
 public enum TurnPhase { Draw, Action, Attack }
 
-/// <summary>Why a finished game ended. Saved as "points" | "no_pokemon_to_promote" | "deck_empty" | "turn_limit" (a draw: the ruleset's <c>turn.maxTurns</c> were played).</summary>
+/// <summary>Why a finished game ended. Saved as "points" | "no_pokemon_to_promote" | "deck_empty" | "turn_limit" (a draw: the ruleset's <c>turn.maxTurns</c> were played) | "concede" (a player gave up; the other player won).</summary>
 [JsonConverter(typeof(SnakeCaseEnumConverter<WinReason>))]
-public enum WinReason { Points, NoPokemonToPromote, DeckEmpty, TurnLimit }
+public enum WinReason { Points, NoPokemonToPromote, DeckEmpty, TurnLimit, Concede }
 
 /// <summary>What a card is. Written "pokemon" | "trainer" in card files.</summary>
 [JsonConverter(typeof(SnakeCaseEnumConverter<CardType>))]

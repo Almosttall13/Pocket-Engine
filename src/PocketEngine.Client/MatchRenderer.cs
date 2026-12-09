@@ -29,6 +29,7 @@ internal static class MatchRenderer
             WinReason.NoPokemonToPromote => "No Pokémon available to promote",
             WinReason.DeckEmpty => "Deck empty",
             WinReason.TurnLimit => "Turn limit reached",
+            WinReason.Concede => "Conceded",
             _ => result.Reason?.ToString() ?? "Match complete",
         });
 

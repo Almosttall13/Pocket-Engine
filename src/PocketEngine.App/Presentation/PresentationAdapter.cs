@@ -56,6 +56,7 @@ public static class PresentationAdapter
         WinReason.NoPokemonToPromote => PocketEngine.Presentation.WinReason.NoPokemonToPromote,
         WinReason.DeckEmpty => PocketEngine.Presentation.WinReason.DeckEmpty,
         WinReason.TurnLimit => PocketEngine.Presentation.WinReason.TurnLimit,
+        WinReason.Concede => PocketEngine.Presentation.WinReason.Concede,
         _ => throw new ArgumentOutOfRangeException(nameof(value)),
     };
     public static PocketEngine.Presentation.EnergyType ToView(EnergyType value) => value switch

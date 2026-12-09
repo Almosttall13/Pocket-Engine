@@ -37,7 +37,7 @@ Enforced by `OwnershipTests` (file level, comments ignored).
 
 | Transition | Owner | Who else may write it |
 |---|---|---|
-| The game finishes (`Status = Finished`), winner, win reason | `GameEndResolver` | nobody |
+| The game finishes (`Status = Finished`), winner, win reason (a concede included: `GameEndResolver.Concede`) | `GameEndResolver` | nobody |
 | A player's Energy Preview is rolled or changed (`PlayerState.EnergyPreview`) | `EnergyZone` (`Engine/EnergyZone.cs`): `TurnManager` (generating), `RulesEngine.Setup` (the first roll) and the Porygon-Z / Rainbow Cave effects all call it | nobody |
 | Other status changes (`Setup`, `InProgress`) | `RulesEngine.Setup.cs` | nobody |
 | Points | `KnockoutResolver` | nobody |

@@ -22,6 +22,10 @@ Milling the opponent is not a win condition. A Player can continue to play even 
 
 If a Player has no more Pokémon in play after a Knock-Out, they lose. 
 
+A Player may **concede** at any time, on either player's turn, whatever is pending, and during setup: the game ends at once and the other Player wins (win reason `concede`). A concede scores no points and is never a draw.
+
+*Engine note:* concede is the `ConcedeAction`. It is not a move, so `GenerateLegalActions` never lists it (agents and searches never consider it); a client asks `RulesEngine.CanConcede(playerId)` (or `WouldAdmit`) and submits the action. It is refused only for an unknown player or a game that is already over (`UNKNOWN_PLAYER`; "Game is not in progress"). The game ends through `GameEndResolver`, which also drops any pending choice and queued work, and emits `GameEnded` with `reason: "concede"` and the opponent as `winnerId`. A game conceded during setup is finished with players who never placed their opening board; the invariants allow exactly that.
+
 # Before the Game Begins
 Decks are shuffled, and a coin is flipped to determine which Player will go first. Players start the game with 5 cards in hand, which will include at least 1 basic Pokémon. Game setup involves Players simultaneously placing a basic Pokémon face down from their hand into the Active Spot, and up to 3 others face down onto the Bench. After both Players have at least added a Pokémon card to their Active Spot, both Players reveal all Pokémon played to the Active Spot and to the Bench. 
 
