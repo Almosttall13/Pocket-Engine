@@ -113,12 +113,25 @@ public static class PlayableChecks
         Require(attack.DisplayRowId != null, "Attack lost its typed printed-row binding.");
         Complete(session.SubmitAsync(DisplayStamp.Of(view.Presentation), attack.Id)); Ready();
         Capture("playable-attack");
+        // The Battle Log lists the whole match, not the last 8 events (Moto G: the attack had already dropped out), and opens at the newest.
+        var history = view.Presentation!.Events.History;
+        Require(history.Length > 8, "The attack scenario should log more than 8 events: " + history.Length + ".");
+        view.Stage!.MenuButton!.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Pump();
+        var logItem = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "menu_battle-log");
+        logItem.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Pump(); Pump();
+        var log = view.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Name == "battle_log");
+        var logged = log.Children.OfType<TextBlock>().Where(t => t.Name == "battle_log_line").Select(t => t.Text).ToArray();
+        Require(logged.SequenceEqual(history), $"The Battle Log shows {logged.Length} of {history.Length} events.");
+        var logScroll = view.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Name == "drawer_scroll");
+        Require(logScroll.Offset.Y + logScroll.Viewport.Height >= logScroll.Extent.Height - 1, "The Battle Log did not open at its newest line.");
+        Capture("playable-battle-log");
+        view.CloseOverlay(); Pump();
         Complete(session.CloseAsync()); window.Close(); Pump();
         Complete(session.Controller.DrainShutdownAsync());
         Require(view.Artwork.Metrics.OwnedBytes == 0 && view.Artwork.Metrics.ReservedBytes == 0, "Live view teardown retained artwork.");
         File.WriteAllText("artifacts/playable-evidence.json", JsonSerializer.Serialize(new
         {
-            RealEngine = true, EnergyAttachment = true, EndTurnAndHeuristicResponse = true, RepresentativeListChoice = true, Attack = true,
+            RealEngine = true, EnergyAttachment = true, EndTurnAndHeuristicResponse = true, RepresentativeListChoice = true, Attack = true, WholeBattleLog = true,
             DuplicateAndStaleDiscard = true, SelectionCancellationNoMutation = true, SameTokenDraftSurvivesInspection = true, TeardownZero = true,
             ContinuousPreparedTurnWithChoice = continuousChoice,
             WatchdogDeadlineAndGatedRecovery = true,
