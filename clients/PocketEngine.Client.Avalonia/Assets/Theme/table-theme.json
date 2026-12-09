@@ -43,5 +43,14 @@
   "marker": "#FFFFFF",
   "markerLine": "#3A423E",
   "buff": "#E8811A",
-  "danger": "#D0342C"
+  "danger": "#D0342C",
+  "banner": "#FFFFFF",
+  "bannerInk": "#24332F",
+  "tray": "#E8E6F4FA",
+  "slot": "#F2F4FB",
+  "trayLine": "#B9C2DC",
+  "slotInk": "#B9C0DA",
+  "affirm": "#3CDDEA",
+  "affirmPressed": "#22C3D1",
+  "affirmInk": "#173A40"
 }

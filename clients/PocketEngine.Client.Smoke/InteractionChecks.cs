@@ -159,13 +159,13 @@ public static class InteractionChecks
         var choice = view.Presentation!.Decision!.Choice!;
         Complete(session.EditChoiceAsync(DisplayStamp.Of(view.Presentation), ChoiceAnswer.ForInstances(choice.ContextId, [choice.Options[0].Id]))); Ready();
         string draft = JsonSerializer.Serialize(session.Controller.Interaction.Draft);
-        session.Peek(true); Until(() => session.Peeking && view.GetVisualDescendants().OfType<Button>().Any(b => b.Name == "restore_choice"));
+        session.Peek(true); Until(() => session.Peeking && view.GetVisualDescendants().OfType<Button>().Any(b => b.Name == "choice_eye"));
         Require(!session.CanAdmit(DisplayStamp.Of(view.Presentation!)), "Peeking still admitted gameplay.");
         activePoint = CardPoint(view.Presentation!.Player.Active.Pokemon!.InstanceId);
         host.MouseDown(activePoint, MouseButton.Left); host.MouseUp(activePoint, MouseButton.Left); Pump();
         Require(view.Inspection != null && JsonSerializer.Serialize(session.Controller.Interaction.Draft) == draft, "Peeking inspection reset a required choice.");
         host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
-        Tap(view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "restore_choice")); Ready();
+        Tap(view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "choice_eye")); Ready();
         host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
         Require(view.Presentation.Decision?.Choice?.ContextId == choice.ContextId && JsonSerializer.Serialize(session.Controller.Interaction.Draft) == draft,
             "Back/Escape abandoned the engine decision or same-token draft.");
