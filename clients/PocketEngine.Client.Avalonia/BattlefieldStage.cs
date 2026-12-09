@@ -31,10 +31,14 @@ public sealed class BattlefieldStage : Panel
     /// <summary>The layout form used at the last arrange.</summary>
     public TableForm Form => _form ?? _layout.Forms[0];
     public Button EndTurnButton { get; }
-    public Button? EnergyButton { get; }
+    /// <summary>The player's Energy Zone, which is the attach source: tap it, then tap the recipient. Null when the stage is read-only.</summary>
+    public Button? EnergyButton { get; private set; }
+    /// <summary>The round menu button on the board, which opens the menu sheet.</summary>
+    public Button? MenuButton { get; }
+    private readonly List<(Control Grid, Control Strip, Func<TableForm, bool> IsStrip)> _energyStyles = [];
     public BattlefieldStage(BattlefieldPresentation model, bool spanish, double textScale, ArtworkCache cache,
         IReadOnlyDictionary<string, ArtworkSource> art, Func<bool> authorized, Action<CardPresentation> inspect,
-        Action? endTurn = null, Action? energyTarget = null, Action? emptyTarget = null, bool start = false, TableLayout? layout = null)
+        Action? endTurn = null, Action? energyTarget = null, Action? emptyTarget = null, bool start = false, TableLayout? layout = null, Action? menu = null)
     {
         Background = ClientTheme.Brush("table");
         _layout = layout ?? TableLayout.Default;
@@ -80,12 +84,23 @@ public sealed class BattlefieldStage : Panel
             }
             AddZone(Pile(SceneText.T(spanish, "deck"), board.DeckCount, "deck", textScale), "deck", opponent, board.PlayerId + ":deck");
             AddZone(Pile(SceneText.T(spanish, "discard-short"), board.Discard.Length, "discard", textScale), "discard", opponent, board.PlayerId + ":discard");
-            // The Energy Zone draws as a stacked pair or a one-line strip, as the layout's zone style says; only the chosen one is placed.
+            // The Energy Zone draws as a stacked pair or a one-line strip, as the layout's zone style says; only the chosen one shows.
             // Each Energy is a disc in its type's colour from energy-types.json: a large one for this turn, a small one for the next.
             var energy = EnergyZone(board.EnergyZone.Next, energyPreview ? board.EnergyZone.Preview : null, energyPreview, false, spanish, textScale);
             var strip = EnergyZone(board.EnergyZone.Next, energyPreview ? board.EnergyZone.Preview : null, energyPreview, true, spanish, textScale);
-            Add(energy, form => Zone(form, "energy") is { Style: not "strip" } zone ? zone : null, opponent, board.PlayerId + ":energy");
-            Add(strip, form => Zone(form, "energy") is { Style: "strip" } zone ? zone : null, opponent, board.PlayerId + ":energy");
+            _energyStyles.Add((energy, strip, form => Zone(form, "energy").Style == "strip"));
+            Control zone = new Panel { Children = { energy, strip } };
+            if (!opponent && energyTarget != null)
+            {
+                // The player's own Energy Zone is the attach source, as in the real game; there is no separate Energy button.
+                var source = ClientTheme.Tool(new Button { Classes = { "energy-source" }, Content = zone, Padding = new Thickness(2), MinHeight = 0,
+                    HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
+                    HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center });
+                AutomationProperties.SetName(source, SceneText.T(spanish, "energy"));
+                source.Click += (_, _) => { if (authorized()) energyTarget(); };
+                EnergyButton = source; zone = source;
+            }
+            AddZone(zone, "energy", opponent, board.PlayerId + ":energy");
             var points = Points(opponent ? SceneText.T(spanish, "opponent") : SceneText.T(spanish, "you"), board.Points, pointsToWin, textScale);
             if (!board.StandingEffects.IsEmpty) points.Children.Add(CardTile.Marker("◆", board.StandingEffects.Length, textScale));
             AddZone(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Child = points },
@@ -107,16 +122,16 @@ public sealed class BattlefieldStage : Panel
             IsEnabled = endTurn != null, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 40, Padding = new Thickness(4, 0) });
         end.Click += (_, _) => { if (authorized()) endTurn?.Invoke(); };
         AddZone(end, "endTurn", false, "end-turn");
-        if (energyTarget != null)
+        if (menu != null)
         {
-            // The Energy button carries this turn's Energy disc, so it says what it attaches.
-            var energyLabel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5 };
-            if (model.Player.EnergyZone.Next is { } attachable) energyLabel.Children.Add(SemanticIcons.Energy(attachable, 18 * textScale));
-            energyLabel.Children.Add(ButtonLabel(SceneText.T(spanish, "energy"), 12 * textScale));
-            EnergyButton = new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = energyLabel }, MinHeight = 40, Padding = new Thickness(4, 0),
-                HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
-            EnergyButton.Click += (_, _) => { if (authorized()) energyTarget(); };
-            AddZone(EnergyButton, "attachEnergy", false, "attach-energy");
+            // The menu is a round button on the board (bottom-left); it opens the sheet that holds Settings and the Battle Log.
+            MenuButton = ClientTheme.Menu(new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
+                    Child = new TextBlock { Text = "≡", FontFamily = ClientFonts.Names, FontWeight = FontWeight.ExtraBold, FontSize = 20 * textScale, Foreground = ClientTheme.Brush("menuInk") } },
+                HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 0, Padding = new Thickness(6),
+                HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center });
+            AutomationProperties.SetName(MenuButton, SceneText.T(spanish, "menu"));
+            MenuButton.Click += (_, _) => menu();
+            AddZone(MenuButton, "menu", false, "menu");
         }
         if (model.Stadium is { } stadium)
             AddZone(new CardTile(stadium.Card, true, textScale, cache, art.GetValueOrDefault(stadium.Card.ArtworkKey), authorized, inspect),
@@ -248,6 +263,7 @@ public sealed class BattlefieldStage : Panel
     {
         var form = FormFor(availableSize);
         var size = StageSize(availableSize, form);
+        foreach (var (grid, strip, isStrip) in _energyStyles) { bool useStrip = isStrip(form); grid.IsVisible = !useStrip; strip.IsVisible = useStrip; }
         foreach (var item in _items)
         {
             if (item.Rect(form) is not { } rect) { item.Control.IsVisible = false; continue; }

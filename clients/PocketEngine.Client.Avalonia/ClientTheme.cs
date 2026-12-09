@@ -23,6 +23,7 @@ public static class ClientTheme
         "table", "surface", "surfaceLine", "ink", "prose", "muted", "slotLine", "cardLine", "offer", "deck", "discard", "pileInk",
         "cardBack", "cardBackEdge", "pointWon", "pointOpen", "pointLine", "energyEmpty", "scrim",
         "button", "buttonHover", "buttonPressed", "buttonLine", "buttonInk", "primary", "primaryHover", "primaryPressed", "primaryInk", "toolHover", "toolPressed",
+        "menu", "menuHover", "menuPressed", "menuLine", "menuInk", "edgeTab",
     ];
     private static readonly Lazy<ImmutableDictionary<string, Color>> Packaged = new(() =>
     {
@@ -90,6 +91,18 @@ public static class ClientTheme
                 new Setter(TemplatedControl.CornerRadiusProperty, new CornerRadius(24)),
             },
         });
+        // The Energy Zone stays fully drawn when it cannot be tapped: it still shows both players their Energy.
+        styles.Add(new Style(x => x.OfType<Button>().Class("energy-source").Class(":disabled")) { Setters = { new Setter(Visual.OpacityProperty, 1.0) } });
+        styles.Add(new Style(x => x.OfType<Button>().Class("menu"))
+        {
+            Setters =
+            {
+                new Setter(TemplatedControl.BackgroundProperty, Brush("menu")),
+                new Setter(TemplatedControl.BorderBrushProperty, Brush("menuLine")),
+                new Setter(TemplatedControl.BorderThicknessProperty, new Thickness(2)),
+                new Setter(TemplatedControl.CornerRadiusProperty, new CornerRadius(999)),
+            },
+        });
         styles.Add(new Style(x => x.OfType<Button>().Class("tool"))
         {
             Setters =
@@ -124,6 +137,17 @@ public static class ClientTheme
             }
         }
         Ink(button.Content);
+        return button;
+    }
+
+    /// <summary>The round menu button on the board.</summary>
+    public static T Menu<T>(T button) where T : Button
+    {
+        button.Classes.Add("menu");
+        button.Resources["ButtonBackgroundPointerOver"] = Brush("menuHover");
+        button.Resources["ButtonBackgroundPressed"] = Brush("menuPressed");
+        button.Resources["ButtonBorderBrushPointerOver"] = Brush("menuLine");
+        button.Resources["ButtonBorderBrushPressed"] = Brush("menuLine");
         return button;
     }
 

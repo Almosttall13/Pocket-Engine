@@ -29,5 +29,11 @@
   "primaryPressed": "#195C9F",
   "primaryInk": "#FFFFFF",
   "toolHover": "#14000000",
-  "toolPressed": "#24000000"
+  "toolPressed": "#24000000",
+  "menu": "#5E6863",
+  "menuHover": "#6E7973",
+  "menuPressed": "#4C5551",
+  "menuLine": "#3A423E",
+  "menuInk": "#FFFFFF",
+  "edgeTab": "#E6F8F6EF"
 }

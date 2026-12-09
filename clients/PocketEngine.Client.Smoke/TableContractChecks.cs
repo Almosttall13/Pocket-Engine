@@ -72,13 +72,13 @@ public static class TableContractChecks
 
     /// <summary>
     /// Any Bench size from 1 to 8 fits the table: on both halves (the opponent's is the player's turned about the centre), no two
-    /// zones overlap, Bench slots, piles, counters, the player's buttons, the opponent's hand and a Stadium on either side included,
+    /// zones overlap, Bench slots, piles, counters, the player's End Turn and menu buttons, the opponent's hand and a Stadium on either side included,
     /// and nothing leaves the stage.
     /// </summary>
     private static void CheckBenchGeometry()
     {
         string[] mirrored = ["active", "deck", "discard", "energy", "points"];
-        string[] single = ["endTurn", "attachEnergy", "opponentHand"];
+        string[] single = ["endTurn", "menu", "opponentHand"];
         foreach (var form in TableLayout.Default.Forms)
             foreach (double aspect in new[] { form.MinAspect, form.MaxAspect })
                 for (int capacity = 1; capacity <= 8; capacity++)
@@ -142,7 +142,7 @@ public static class TableContractChecks
         var cards = stage.LayoutSnapshot.Where(p => p.Id.Contains(":bench:", StringComparison.Ordinal) || p.Id.EndsWith(":active", StringComparison.Ordinal)).ToArray();
         var huds = stage.LayoutSnapshot.Where(p => p.Id.EndsWith(":energy", StringComparison.Ordinal) || p.Id.EndsWith(":deck", StringComparison.Ordinal)
             || p.Id.EndsWith(":discard", StringComparison.Ordinal) || p.Id.EndsWith(":points", StringComparison.Ordinal)
-            || p.Id is "end-turn" or "attach-energy" or "opponent-hand-count" or "stadium").ToArray();
+            || p.Id is "end-turn" or "menu" or "opponent-hand-count" or "stadium").ToArray();
         for (int i = 0; i < huds.Length; i++)
             for (int j = i + 1; j < huds.Length; j++)
                 Require(!Overlap(huds[i].Bounds, huds[j].Bounds), $"{id}: HUD collision {huds[i].Id} / {huds[j].Id}.");

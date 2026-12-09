@@ -113,7 +113,7 @@ public sealed class TableLayout
     }
 
     /// <summary>Zones every form must place.</summary>
-    public static ImmutableArray<string> RequiredZones { get; } = ["active", "deck", "discard", "energy", "points", "stadium", "endTurn", "attachEnergy", "opponentHand"];
+    public static ImmutableArray<string> RequiredZones { get; } = ["active", "deck", "discard", "energy", "points", "stadium", "endTurn", "menu", "opponentHand"];
 
     private static ImmutableDictionary<string, ZoneRect> Zones(JsonElement element, string form)
     {
