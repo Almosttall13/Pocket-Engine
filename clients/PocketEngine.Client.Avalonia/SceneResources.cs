@@ -17,7 +17,7 @@ public sealed record PreparedScenes(BattlefieldPresentation English, Battlefield
     public long ResourceAndProjectionMilliseconds { get; init; }
     public ImmutableDictionary<string, double> StartupStages { get; init; } = ImmutableDictionary<string, double>.Empty;
     public PreparedMatchCatalog? Catalog { get; init; }
-    /// <summary>The local artwork folder in use, or null when none is installed.</summary>
+    /// <summary>The local artwork folder in use, or null when none is installed (packaged art, if any, is then in use).</summary>
     public string? ArtworkRoot { get; init; }
 }
 
@@ -52,23 +52,34 @@ public static class SceneResources
         phase.Restart();
         string manifest = Read(new Uri(ResourceRoot + "Art/artwork.json"));
         string? folder = ArtworkFolder.Resolve();
-        string revision = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(manifest + "\n" + folder))) + ":" + typeof(SceneResources).Assembly.ManifestModule.ModuleVersionId;
-        using var document = JsonDocument.Parse(manifest);
-        var artwork = ImmutableDictionary.CreateBuilder<string, ArtworkSource>(StringComparer.Ordinal);
-        // Only cards whose WebP is installed locally are registered; the rest draw the neutral placeholder face.
-        if (folder != null)
-            foreach (var entry in document.RootElement.EnumerateObject())
-            {
-                if (!entry.Value.TryGetProperty("images", out var images)) continue;
-                // WebP is the only shipped art format; the "png" key names a master that the client never reads.
-                if (!images.TryGetProperty("webp", out var image) || image.GetString() is not { } relative
-                    || ArtworkFolder.Locate(folder, relative) is not { } path) continue;
-                string credit = entry.Value.TryGetProperty("credit", out var c) ? c.GetString() ?? "" : "";
-                artwork[entry.Name] = new(path, credit, revision);
-            }
+        var artwork = RegisterArtwork(manifest, folder, folder == null ? HostFolders.PackagedArtwork : null);
         Record("resources.art-manifest", phase.Elapsed.TotalMilliseconds);
         Record("resources.total", clock.Elapsed.TotalMilliseconds);
-        return new(snapshots[0], snapshots[1], artwork.ToImmutable()) { ArtworkRoot = folder, ResourceAndProjectionMilliseconds = clock.ElapsedMilliseconds, Catalog = catalog, StartupStages = stages.ToImmutable() };
+        return new(snapshots[0], snapshots[1], artwork) { ArtworkRoot = folder, ResourceAndProjectionMilliseconds = clock.ElapsedMilliseconds, Catalog = catalog, StartupStages = stages.ToImmutable() };
+    }
+
+    /// <summary>
+    /// Registers each manifest card whose WebP is present: in <paramref name="folder"/> when one is installed, otherwise in the
+    /// host's <paramref name="packagedRoot"/> (avares://). Cards with neither draw the neutral placeholder face.
+    /// </summary>
+    public static ImmutableDictionary<string, ArtworkSource> RegisterArtwork(string manifest, string? folder, string? packagedRoot)
+    {
+        string? origin = folder ?? packagedRoot;
+        var artwork = ImmutableDictionary.CreateBuilder<string, ArtworkSource>(StringComparer.Ordinal);
+        if (origin == null) return artwork.ToImmutable();
+        string revision = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(manifest + "\n" + origin))) + ":" + typeof(SceneResources).Assembly.ManifestModule.ModuleVersionId;
+        using var document = JsonDocument.Parse(manifest);
+        foreach (var entry in document.RootElement.EnumerateObject())
+        {
+            if (!entry.Value.TryGetProperty("images", out var images)) continue;
+            // WebP is the only shipped art format; the "png" key names a master that the client never reads.
+            if (!images.TryGetProperty("webp", out var image) || image.GetString() is not { } relative) continue;
+            string? path = folder != null ? ArtworkFolder.Locate(folder, relative) : ArtworkFolder.LocatePackaged(packagedRoot!, relative);
+            if (path == null) continue;
+            string credit = entry.Value.TryGetProperty("credit", out var c) ? c.GetString() ?? "" : "";
+            artwork[entry.Name] = new(path, credit, revision);
+        }
+        return artwork.ToImmutable();
     }
 
     private static IEnumerable<Uri> Assets(string folder, string extension) => AssetLoader.GetAssets(new Uri(ResourceRoot + folder), null)

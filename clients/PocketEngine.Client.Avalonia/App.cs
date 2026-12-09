@@ -84,7 +84,10 @@ public sealed class App : Application
     // leave this unset and retain the existing match/cache lifetime.
     public static Func<Control>? ViewFactoryOverride { get; set; }
     public static Control CreateBattlefieldView() => ViewFactoryOverride?.Invoke() ?? new BattlefieldView(artwork: ProcessArtwork,
-        liveFactory: scenes => ProcessSession ??= new ClientSession(scenes.Catalog ?? throw new InvalidOperationException("Prepared content missing.")));
+        liveFactory: scenes => ProcessSession ??= new ClientSession(scenes.Catalog ?? throw new InvalidOperationException("Prepared content missing."))
+        { AiPacing = OpponentPacing });
+    /// <summary>How long each opponent move stays on screen before the next one (the Moto G showed a whole opponent turn and a KO in under 3 s).</summary>
+    public static readonly TimeSpan OpponentPacing = TimeSpan.FromMilliseconds(900);
     // Start desktop development at the phone reference size; wider windows remain resizable.
     public static Window CreateDesktopWindow()
     {

@@ -16,6 +16,10 @@ public sealed class AndroidApp(IntPtr javaReference, JniHandleOwnership transfer
         double elapsed = OperatingSystem.IsAndroidVersionAtLeast(24)
             ? global::Android.OS.SystemClock.ElapsedRealtime() - global::Android.OS.Process.StartElapsedRealtime : 0;
         global::PocketEngine.Client.Avalonia.StartupTrace.Initialize(elapsed);
+        // A release APK cannot receive files into its private folder, so card art ships inside the APK, and the external
+        // files folder (Android/data/<app>/files, writable with adb push) can hold other art or content such as the table-contract ruleset.
+        global::PocketEngine.Client.Avalonia.HostFolders.PackagedArtwork = "avares://PocketEngine.Client.Android/Assets/Art/";
+        global::PocketEngine.Client.Avalonia.HostFolders.External = GetExternalFilesDir(null)?.AbsolutePath;
         global::PocketEngine.Client.Avalonia.StartupTrace.Mark("catalog-reader-early-request");
         _ = PocketEngine.App.PreparedMatchCatalog.PrepareReaderAsync();
 #if VERIFY_RESOURCE_WORKLOAD

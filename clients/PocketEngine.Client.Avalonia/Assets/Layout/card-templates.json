@@ -28,8 +28,8 @@
   },
   "_ring": "The availability ring the scene draws around a card (never baked into the face), in dp: width and glow for an offered card, strongWidth and strongGlow for the selected card and eligible targets, and the diameter of the corner dot that marks an offer. Colours are ring and ringGlow above.",
   "ring": { "width": 2, "glow": 8, "strongWidth": 3, "strongGlow": 14, "dot": 9 },
-  "_actions": "The Active card's action rows (board C1): when your Active (or a Benched Pokémon with a usable ability) is tapped, the Full card enlarges and its ability, attack and retreat rows become controls drawn over the card from top (a fraction of the card's height) down; height caps the enlarged card at that fraction of the board's height so it stays in place, not full screen; reaching overhang (a fraction of the card's width) past each side. Text and icon sizes are in dp before the user's text scale; rowHeight is the smallest row, at least the 44 dp touch floor. A usable row wears the ring; an unavailable row is drawn at unavailableOpacity. Colours are actionRow and actionRowInk above.",
-  "actions": { "height": 0.62, "top": 0.515, "overhang": 0.035, "gap": 6, "rowHeight": 44, "radius": 10, "name": 15, "text": 12, "damage": 18, "cost": 18, "tag": 11, "unavailableOpacity": 0.5 },
+  "_actions": "The Active card's action rows (board C1): when your Active (or a Benched Pokémon with a usable ability) is tapped, the Full card enlarges and its ability, attack and retreat rows become opaque controls in place of the card's printed rows: inside the Full Pokémon 'rows' slot, growing up over the art (never above it) when they need more height, and past the card's bottom only when even that is not enough. height caps the enlarged card at that fraction of the board's height so it stays in place, not full screen. Text and icon sizes are in dp before the user's text scale; rowHeight is the smallest row, at least the 44 dp touch floor. A usable row wears the ring; an unavailable row keeps its opaque background and draws its text and icons at unavailableOpacity. Colours are actionRow and actionRowInk above.",
+  "actions": { "height": 0.62, "gap": 6, "rowHeight": 44, "radius": 10, "name": 15, "text": 12, "damage": 18, "cost": 18, "tag": 11, "unavailableOpacity": 0.5 },
   "frames": {
     "trainer:item":      { "light": "#9CC5E6", "dark": "#4F86B8", "well": "#E2EDF6" },
     "trainer:supporter": { "light": "#F0A487", "dark": "#C75F3E", "well": "#F6E3DA" },
@@ -76,7 +76,7 @@
         "pokemon": {
           "name":    { "rect": [0.05, 0.05, 0.56, 0.15], "role": "names", "size": 50, "min": 10, "box": "pill", "align": "left", "lines": 1 },
           "hp":      { "rect": [0.62, 0.05, 0.21, 0.15], "role": "numbers", "size": 54, "min": 10, "box": "badge", "align": "left", "maxWidth": 0.34 },
-          "type":    { "rect": [0.84, 0.045, 0.12, 0.16], "hideAtTextScale": 1.4 },
+          "type":    { "rect": [0.84, 0.045, 0.12, 0.16] },
           "art":     { "rect": [0.06, 0.23, 0.88, 0.6], "box": "well" },
           "markers": { "rect": [0.8, 0.25, 0.12, 0.56], "size": 74, "min": 12, "maxWidth": 0.3 },
           "stack":   { "rect": [0.08, 0.7, 0.2, 0.11], "role": "numbers", "size": 40, "min": 9, "box": "tag", "align": "left", "maxWidth": 0.4 },
