@@ -25,6 +25,7 @@ public static class ClientTheme
         "button", "buttonHover", "buttonPressed", "buttonLine", "buttonInk", "primary", "primaryHover", "primaryPressed", "primaryInk", "toolHover", "toolPressed",
         "menu", "menuHover", "menuPressed", "menuLine", "menuInk", "edgeTab", "hud", "hudInk", "hudMuted", "marker", "markerLine", "buff", "danger",
         "banner", "bannerInk", "tray", "slot", "trayLine", "slotInk", "affirm", "affirmPressed", "affirmInk", "playZone", "playZoneLine",
+        "hit", "hitInk", "heal", "healInk", "knockout", "knockoutInk", "knockoutVeil", "momentNote", "momentNoteInk", "coinHeads", "coinTails", "coinLine", "coinInk",
     ];
     private static readonly Lazy<ImmutableDictionary<string, Color>> Packaged = new(() =>
     {

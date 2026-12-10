@@ -47,13 +47,20 @@ public sealed partial class BattlefieldProjector
                 stadium.AbilityUsedOnTurn.Where(entry => entry.Value == view.TurnNumber).Select(entry => entry.Key).ToImmutableArray()) : null,
             new TurnPresentation(PresentationAdapter.ToView(view.Status), view.TurnNumber, view.ActivePlayerId, view.TurnOrder[0], view.Phase is { } phase ? PresentationAdapter.ToView(phase) : null),
             view.Status == GameStatus.Finished ? new ResultPresentation(view.WinnerId, view.WinReason is { } reason ? PresentationAdapter.ToView(reason) : null) : null,
-            ProjectDecision(update), events ?? ProjectEvents(update, revision ?? update.Revision))
+            ProjectDecision(update), Moments(events ?? ProjectEvents(update, revision ?? update.Revision)))
         {
             SessionId = update.SessionId, Revision = revision ?? update.Revision,
             ViewGeneration = viewGeneration, EventCursor = update.NextEventSequence,
             PointsToWin = _pointsToWin, Table = _table,
         };
     }
+
+    /// <summary>A Knocked Out Pokemon is gone from the board: its moment carries the card, in this projection's language, for the table to show where it was.</summary>
+    private EventCuePresentation Moments(EventCuePresentation events) =>
+        events.Moments.Any(m => m.Kind == CardMomentKind.Knockout && m.DefinitionKey != null && cards.Has(m.DefinitionKey))
+            ? events with { Moments = [.. events.Moments.Select(m => m.Kind == CardMomentKind.Knockout && m.DefinitionKey is { } key && cards.Has(key)
+                ? m with { Card = Card(m.InstanceId!, key) with { MaxHp = cards.Get(key).InPlayPokemon?.Hp, Damage = cards.Get(key).InPlayPokemon?.Hp ?? 0 } } : m)] }
+            : events;
 
     private EventCuePresentation ProjectEvents(SeatUpdate update, long revision)
     {

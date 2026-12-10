@@ -66,7 +66,7 @@ internal static class FlowEffects
                 if (!isHeads) break;
             }
             int heads = flips.Count(f => f); // the tails that ended the flip, if any, is the only coin that is not heads
-            ctx.Events.Emit(new CoinsFlipped(PlayerId: ctx.ActingPlayerId, Coins: flips.Count, Heads: heads, Results: flips, UntilTails: true));
+            ctx.Events.Emit(new CoinsFlipped(PlayerId: ctx.ActingPlayerId, Coins: flips.Count, Heads: heads, Results: flips, UntilTails: true, SourceInstanceId: ctx.SourceInstanceId));
             for (int i = 0; i < heads; i++) RunEffects(ctx, effect.PerHeads ?? effect.OnHeads);
             RunEffects(ctx, effect.OnTails);
             return FlipResult(pinnedInstanceId, heads, heads > 0);
@@ -84,13 +84,13 @@ internal static class FlowEffects
                 holder.AbilitiesUsedThisTurn.Add(RerollKey);
                 ctx.Events.Emit(new CoinsRerolled(PlayerId: ctx.ActingPlayerId, HolderInstanceId: holder.InstanceId));
                 results = FlipAll(ctx, coinCount);
-                ctx.Events.Emit(new CoinsFlipped(PlayerId: ctx.ActingPlayerId, Coins: coinCount, Heads: results.Count(r => r), Results: results));
+                ctx.Events.Emit(new CoinsFlipped(PlayerId: ctx.ActingPlayerId, Coins: coinCount, Heads: results.Count(r => r), Results: results, SourceInstanceId: ctx.SourceInstanceId));
             }
         }
         else
         {
             results = FlipAll(ctx, coinCount);
-            ctx.Events.Emit(new CoinsFlipped(PlayerId: ctx.ActingPlayerId, Coins: coinCount, Heads: results.Count(r => r), Results: results));
+            ctx.Events.Emit(new CoinsFlipped(PlayerId: ctx.ActingPlayerId, Coins: coinCount, Heads: results.Count(r => r), Results: results, SourceInstanceId: ctx.SourceInstanceId));
             // "...you may ignore the results and flip again": asked once the coins are down, only where the question can wait for an answer (not inside a nested list, not when this
             // flip pinned a target - that answer would be for a different question), and only when a holder who has not used theirs this turn is there to flip again.
             if (coinCount > 0 && effect.Target == null && !ctx.Engine.InNestedEffects && FindReroll(ctx) != null)

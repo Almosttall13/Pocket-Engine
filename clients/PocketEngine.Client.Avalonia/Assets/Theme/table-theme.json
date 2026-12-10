@@ -54,5 +54,18 @@
   "affirmPressed": "#22C3D1",
   "affirmInk": "#173A40",
   "playZone": "#8C8FE08C",
-  "playZoneLine": "#99D9F7D4"
+  "playZoneLine": "#99D9F7D4",
+  "hit": "#D0342C",
+  "hitInk": "#FFFFFF",
+  "heal": "#2E9E5B",
+  "healInk": "#FFFFFF",
+  "knockout": "#1E2422",
+  "knockoutInk": "#FFFFFF",
+  "knockoutVeil": "#59202B27",
+  "momentNote": "#EE1E2422",
+  "momentNoteInk": "#FFFFFF",
+  "coinHeads": "#F2C230",
+  "coinTails": "#A3A9A2",
+  "coinLine": "#5C4A12",
+  "coinInk": "#2B2410"
 }
