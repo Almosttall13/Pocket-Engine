@@ -271,6 +271,14 @@ public static class InteractionChecks
         var unavailable = view.Inspection ?? throw new InvalidOperationException("Tapping the Active did not open it before Energy.");
         Require(unavailable.ActionRows.Any(b => !((CardActionRow)b.Tag!).Usable), "The prepared turn's Active should have an unavailable row.");
         CheckRows(unavailable, new Rect(unavailable.TranslatePoint(unavailable.CardBounds.Position, host)!.Value, unavailable.CardBounds.Size));
+        // Each greyed attack or retreat row says why, from the engine's refusal (no Energy yet), under its content.
+        foreach (var button in unavailable.ActionRows.Where(b => ((CardActionRow)b.Tag!) is { Usable: false, Kind: "attack" or "retreat" }))
+        {
+            var row = (CardActionRow)button.Tag!;
+            Require(!string.IsNullOrWhiteSpace(row.Reason), "Unavailable row " + (row.Printed?.Name ?? row.Kind) + " gives no reason.");
+            Require(button.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Name == "unavailable_reason" && t.Text == row.Reason),
+                "Unavailable row " + (row.Printed?.Name ?? row.Kind) + " does not show its reason.");
+        }
         Save("active-actions-unavailable-360x640");
         host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
         Require(Snapshot() == before, "Opening the unavailable rows changed the match.");

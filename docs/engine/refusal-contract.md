@@ -30,3 +30,9 @@ That an `Admit*` method really **reads only** - that it does not mutate before r
 ## `VerifyInvariants`
 
 `VerifyInvariants = false` turns off **diagnostics only** (after-action soundness checks, the card-count history, the refusal audit). It does not change legality, outcomes, events or RNG, and it does not weaken validation of outside data: `StartGame` and `Load` always validate. A game played with it on and off is identical, move for move (tested).
+
+## Refusal codes a client explains
+
+A refusal's `Code` is stable and culture-free; its `Message` is an English diagnostic. The refusals a player meets on their own cards carry their own codes, so a client can put the reason in its words: `NOT_YOUR_TURN`, `NOT_ACTION_PHASE`, `FIRST_TURN_NO_ATTACK`, `ASLEEP_OR_PARALYZED`, `DENIED`, `NOT_ENOUGH_ENERGY`, `NO_VALID_TARGET`, `ALREADY_RETREATED`, `CANNOT_RETREAT`, `RETREAT_TARGET`, `RETREAT_COST`, `ABILITY_USED` and `CONDITION_NOT_MET`. Anything else is still `RULE_VIOLATION` or its own code.
+
+`RulesEngine.UnavailableMoves(player)` asks admission about every printed attack and ability on the player's own Pokémon in play (and the Stadium's), and their Active's retreat, and lists those it refuses, each with the code (a retreat with nobody on the Bench is `RETREAT_NO_BENCH`). `RulesEngine.RetreatPayments(player)` lists every distinct way the Active can pay its retreat cost, the generator's canonical payment first. The legal-action generator still names one payment per retreat, so agents and search are unchanged; the App's human seat offers one retreat per way to pay, each admitted, so the player picks which Energy to discard.

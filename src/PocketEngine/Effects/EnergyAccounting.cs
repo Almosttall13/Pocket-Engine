@@ -58,6 +58,35 @@ public static class EnergyAccounting
         return chosen;
     }
 
+    /// <summary>
+    /// Every distinct way for `host` to pay `cost` by discarding attached Energy (<see cref="PaysExactly"/>), so a player can pick which Energy a retreat
+    /// costs. Energy of one type is interchangeable, so each way is a multiset of types: <see cref="CanonicalPayment"/> comes first, then the rest ordered
+    /// by type name. Empty when `host` cannot pay. A Pokemon carries a handful of Energy, so walking every count of every type stays small.
+    /// </summary>
+    public static List<List<string>> ExactPayments(ResolutionContext ctx, CardInstance host, int cost)
+    {
+        var payments = new List<List<string>>();
+        if (CanonicalPayment(ctx, host, cost) is not { } canonical) return payments;
+        payments.Add(canonical);
+        var seen = new HashSet<string>(StringComparer.Ordinal) { PaymentKey(canonical) };
+        var types = host.AttachedEnergy.GroupBy(t => t).Select(g => (Type: g.Key, Count: g.Count())).OrderBy(g => g.Type, StringComparer.Ordinal).ToList();
+        var counts = new int[types.Count];
+        void Walk(int index)
+        {
+            if (index == types.Count)
+            {
+                var chosen = types.SelectMany((group, i) => Enumerable.Repeat(group.Type, counts[i])).ToList();
+                if (PaysExactly(ctx, host, chosen, cost) && seen.Add(PaymentKey(chosen))) payments.Add(chosen);
+                return;
+            }
+            for (int n = 0; n <= types[index].Count; n++) { counts[index] = n; Walk(index + 1); }
+        }
+        Walk(0);
+        return payments;
+    }
+
+    private static string PaymentKey(IEnumerable<string> payment) => string.Join(",", payment.OrderBy(t => t, StringComparer.Ordinal));
+
     /// <summary>Can `host` pay `cost` (a list of Energy types, "colorless" accepting any)? What it can SPEND (a passive "provides 2" counts), not merely what is attached. Nothing is spent: an attack's cost is a requirement.</summary>
     public static bool CanPay(ResolutionContext ctx, CardInstance host, IReadOnlyList<string> cost)
     {

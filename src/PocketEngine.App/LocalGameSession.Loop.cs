@@ -77,7 +77,10 @@ public sealed partial class LocalGameSession
                 {
                     OpeningPlacement? opening = kind == DecisionKind.Setup ? new(view.Player(who).Hand.Where(card => _engine.WouldAdmit(
                         new SetupPlacementAction(who, card.InstanceId, []), out _)).ToArray(), _benchLimit) : null;
-                    _waiting = (who, new(token, request, opening));
+                    // A person picks which Energy a retreat costs: each canonical retreat the generator names becomes one offer per way to pay it, each admitted
+                    // as it stands. Agents keep the generator's single payment, so search and recorded AI play are unchanged.
+                    if (kind == DecisionKind.Action) request = request with { Legal = WithRetreatPayments(who, legal) };
+                    _waiting = (who, new(token, request, opening) { Unavailable = kind == DecisionKind.Action ? _engine.UnavailableMoves(who) : [] });
                     _state = SessionState.WaitingForDecision;
                     return new(status, who);
                 }
@@ -149,6 +152,29 @@ public sealed partial class LocalGameSession
     private string Actor() => _engine.State.Status == GameStatus.Setup
         ? _players.Where(id => !_engine.State.Player(id).SetupReady).OrderBy(id => AiPlacesFirst && _agents.ContainsKey(id) ? 0 : 1).First()
         : _engine.State.PendingChoice?.PlayerId ?? _engine.State.ActivePlayerId!;
+
+    /// <summary>
+    /// The legal actions with each retreat replaced by one retreat per way to pay it (<see cref="PocketEngine.Engine.RulesEngine.RetreatPayments"/>), the generator's
+    /// own payment first, keeping only what admission accepts. With one way to pay, the list is unchanged.
+    /// </summary>
+    private IReadOnlyList<PlayerAction> WithRetreatPayments(string playerId, IReadOnlyList<PlayerAction> legal)
+    {
+        if (!legal.Any(action => action is RetreatAction)) return legal;
+        var payments = _engine.RetreatPayments(playerId);
+        if (payments.Count < 2) return legal;
+        var expanded = new List<PlayerAction>(legal.Count + payments.Count);
+        foreach (var action in legal)
+        {
+            if (action is not RetreatAction retreat) { expanded.Add(action); continue; }
+            expanded.Add(retreat);
+            foreach (var payment in payments.Skip(1))
+            {
+                var variant = retreat with { EnergyToDiscard = payment.ToArray() };
+                if (_engine.WouldAdmit(variant, out _)) expanded.Add(variant);
+            }
+        }
+        return expanded;
+    }
 
     private static string OfferKey(PlayerAction action) => ActionJson.Serialize(action switch
     {

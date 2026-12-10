@@ -83,7 +83,18 @@ public sealed partial class BattlefieldProjector
         var actions = decision.Request.Legal.Where(action => action.PlayerId == viewer)
             .Select(action => Action(view, action))
             .ToImmutableArray();
-        return new DecisionPresentation(decision.Token, _resolver.Text("decision.action"), actions, null, null) { PromptMessage = MessageRef.Create("decision.action") };
+        var unavailable = decision.Unavailable.Select(move =>
+        {
+            var message = EnglishTextResolver.Templates.ContainsKey("unavailable." + move.Code) ? MessageRef.Create("unavailable." + move.Code)
+                : MessageRef.Create("unavailable.other", new TextArgument("reason", move.Message));
+            return new UnavailableRowPresentation(move.SourceInstanceId, move.Kind switch
+            {
+                PocketEngine.Engine.MoveKind.Attack => "attack:" + move.MoveId,
+                PocketEngine.Engine.MoveKind.Ability => "ability:" + move.MoveId,
+                _ => "retreat",
+            }, move.Code) { Message = message, Text = _resolver.Resolve(message) };
+        }).ToImmutableArray();
+        return new DecisionPresentation(decision.Token, _resolver.Text("decision.action"), actions, null, null) { PromptMessage = MessageRef.Create("decision.action"), Unavailable = unavailable };
     }
 
     private DecisionPresentation OpeningDecision(DecisionToken token, OpeningPlacement placement)
@@ -256,6 +267,7 @@ public sealed partial class BattlefieldProjector
                 UseAbilityAction abilityRow => "ability:" + abilityRow.AbilityId,
                 _ => null,
             },
+            EnergyToDiscard = action is RetreatAction { EnergyToDiscard: { } paid } ? [.. paid.Select(type => PresentationAdapter.ToView(EnergyTypes.Parse(type)))] : [],
             BenchNumber = action switch
             {
                 PlayBasicPokemonAction { BenchSlot: int slot } => slot + 1,

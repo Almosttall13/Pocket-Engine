@@ -137,6 +137,18 @@ public sealed partial class EnglishTextResolver
         Add("file.reconstruction", "The match could not be reconstructed. Try another copy of the file.");
         Add("decision.opening", "Choose your Active and up to {limit} on the Bench.", ("limit", N));
         Add("decision.answer", "Choose an answer."); Add("decision.action", "Select an action to play.");
+        Add("unavailable.NOT_ENOUGH_ENERGY", "Not enough Energy attached.");
+        Add("unavailable.FIRST_TURN_NO_ATTACK", "The player going first can't attack on the first turn.");
+        Add("unavailable.ASLEEP_OR_PARALYZED", "Your Active Pokémon is Asleep or Paralyzed.");
+        Add("unavailable.ALREADY_RETREATED", "You already retreated this turn.");
+        Add("unavailable.RETREAT_COST", "Not enough Energy attached to pay the Retreat Cost.");
+        Add("unavailable.RETREAT_NO_BENCH", "You have no Benched Pokémon to switch in.");
+        Add("unavailable.CANNOT_RETREAT", "This Pokémon can't retreat.");
+        Add("unavailable.ABILITY_USED", "Already used this turn.");
+        Add("unavailable.CONDITION_NOT_MET", "Its condition isn't met right now.");
+        Add("unavailable.DENIED", "An effect prevents this right now.");
+        Add("unavailable.NO_VALID_TARGET", "There is nothing it can target right now.");
+        Add("unavailable.other", "{reason}", ("reason", T));
         Add("choice.yes", "Yes"); Add("choice.no", "No"); Add("cost.free", "Free");
         Add("choice.attack.source", "{attack} · {card}", ("attack", T), ("card", T));
         Add("action.target", "{action} → {target}", ("action", typeof(NestedMessageArgument)), ("target", T));

@@ -12,7 +12,8 @@ namespace PocketEngine.Client.Avalonia;
 /// One of the Active card's action rows (board C1): an ability, an attack or retreat, with the current offers that perform it. A row
 /// with no offer is drawn but unavailable. Rows come from the card's printed rows and the engine's offers, never from client rules.
 /// </summary>
-public sealed record CardActionRow(string Kind, CardRowPresentation? Printed, ImmutableArray<ActionPresentation> Offers)
+/// <param name="Reason">For an unavailable row: why the engine refuses it right now, ready to show; null when usable or no reason was given.</param>
+public sealed record CardActionRow(string Kind, CardRowPresentation? Printed, ImmutableArray<ActionPresentation> Offers, string? Reason = null)
 {
     public bool Usable => !Offers.IsEmpty;
 }
@@ -203,10 +204,19 @@ public sealed class CardInspection : Panel
             }
             // An unavailable row greys its text and icons, never its background: the row stays opaque over the card's printed rows.
             if (!row.Usable) content.Opacity = style.UnavailableOpacity;
+            // An unavailable row says why under its greyed content, at full strength so it stays readable.
+            Control body = content;
+            if (!row.Usable && !string.IsNullOrWhiteSpace(row.Reason))
+            {
+                var reason = Text(Wrapped(row.Reason, style.Text * scale), ink);
+                reason.Name = "unavailable_reason"; reason.FontStyle = FontStyle.Italic;
+                body = new StackPanel { Spacing = 2, Children = { content, reason } };
+                label += ". " + row.Reason;
+            }
             // The row's own surface is its content, so the theme's disabled (translucent) button background cannot show through.
             var surface = new Border
             {
-                Child = content, MinHeight = style.RowHeight, Padding = new Thickness(10, 6), CornerRadius = new CornerRadius(style.Radius),
+                Child = body, MinHeight = style.RowHeight, Padding = new Thickness(10, 6), CornerRadius = new CornerRadius(style.Radius),
                 Background = new SolidColorBrush(templates.Color("actionRow")), BorderBrush = ClientTheme.Brush("buttonLine"), BorderThickness = new Thickness(1),
                 Name = "action_row_surface",
             };

@@ -81,6 +81,20 @@ public sealed record ActionPresentation(ActionId Id, string Label, string? HandC
     public string? DisplayRowId { get; init; }
     /// <summary>For a play onto an empty Bench slot (<see cref="TargetsEmptyBench"/>): the slot it goes into, numbered like <see cref="PokemonSlotPresentation.BenchNumber"/> (from 1). Null: the first empty slot.</summary>
     public int? BenchNumber { get; init; }
+    /// <summary>For a retreat: the attached Energy it discards to pay the cost. A retreat with several ways to pay is offered once per way, so a client asks which.</summary>
+    public ImmutableArray<EnergyType> EnergyToDiscard { get; init; } = [];
+}
+
+/// <summary>
+/// A printed move on one of the viewer's own cards that the engine refuses right now, and why: a client shows the reason beside the greyed-out row instead of
+/// working it out. `RowId` is the <see cref="CardRowPresentation.Id"/> of the attack or ability ("attack:…", "ability:…"), or "retreat". `Code` is the engine's
+/// stable refusal code (NOT_ENOUGH_ENERGY, FIRST_TURN_NO_ATTACK, ASLEEP_OR_PARALYZED, ALREADY_RETREATED, RETREAT_COST, RETREAT_NO_BENCH, CANNOT_RETREAT,
+/// ABILITY_USED, CONDITION_NOT_MET, DENIED, NO_VALID_TARGET, …) for the client's own words; `Message` is the App's text for it.
+/// </summary>
+public sealed record UnavailableRowPresentation(string CardId, string RowId, string Code)
+{
+    public MessageRef Message { get; init; } = MessageRef.Empty;
+    public string Text { get; init; } = "";
 }
 public sealed record OpeningPresentation(ImmutableArray<CardPresentation> Candidates, int BenchLimit);
 public sealed record ChoiceOptionPresentation(string Id, string Label, string? CardId)
@@ -101,6 +115,8 @@ public sealed record DecisionPresentation(DecisionToken Token, string Prompt, Im
     public string ViewerId => Token.ViewerId;
     public long RequestId => Token.DecisionId;
     public MessageRef PromptMessage { get; init; } = MessageRef.Empty;
+    /// <summary>For an action decision: the printed moves on the viewer's cards that are not offered, each with the reason.</summary>
+    public ImmutableArray<UnavailableRowPresentation> Unavailable { get; init; } = [];
 }
 
 /// <summary>Input for a displayed request. The host may refuse a stale request or an action the engine cannot admit.</summary>

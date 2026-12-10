@@ -1,32 +1,32 @@
-L0 EndTurnAction|RULE_VIOLATION: Not this player's turn
+L0 EndTurnAction|NOT_YOUR_TURN: Not this player's turn
 L1 AttachEnergyAction|RULE_VIOLATION: No Energy available in the Energy Zone
 L2 PlayBasicPokemonAction|RULE_VIOLATION: Card not in hand
 L3 EvolvePokemonAction|RULE_VIOLATION: Target Pokemon not in play
 L4 PlayTrainerAction|RULE_VIOLATION: Trainer card not in hand
-L5 RetreatAction|RULE_VIOLATION: Target is not on the Bench
-L6 AttackAction|RULE_VIOLATION: The first player cannot attack on turn 1
+L5 RetreatAction|RETREAT_TARGET: Target is not on the Bench
+L6 AttackAction|FIRST_TURN_NO_ATTACK: The first player cannot attack on turn 1
 L7 UseAbilityAction|RULE_VIOLATION: Source Pokemon not in play
 L8 SetupPlacementAction|NOT_IN_SETUP: Not in setup phase
 L9 SubmitChoiceAction|RULE_VIOLATION: No choice is pending
-L10 PlayTrainerAction|RULE_VIOLATION: Not this player's turn
+L10 PlayTrainerAction|NOT_YOUR_TURN: Not this player's turn
 L11 PlayTrainerAction|admitted
 L12 EvolvePokemonAction|RULE_VIOLATION: Cannot evolve a Pokemon on that player's first turn
 L13 PlayBasicPokemonAction|RULE_VIOLATION: Only basic Pokemon can be played this way
 L14 PlayTrainerAction|NO_VALID_TARGET: No valid target exists for a required selection
 L15 PlayTrainerAction|RULE_VIOLATION: Not a Trainer card
-L16 AttackAction|RULE_VIOLATION: Not this player's turn
-L17 AttachEnergyAction|RULE_VIOLATION: Not this player's turn
-L18 EvolvePokemonAction|RULE_VIOLATION: Not this player's turn
-L19 RetreatAction|RULE_VIOLATION: Not this player's turn
-L20 PlayBasicPokemonAction|RULE_VIOLATION: Not this player's turn
+L16 AttackAction|NOT_YOUR_TURN: Not this player's turn
+L17 AttachEnergyAction|NOT_YOUR_TURN: Not this player's turn
+L18 EvolvePokemonAction|NOT_YOUR_TURN: Not this player's turn
+L19 RetreatAction|NOT_YOUR_TURN: Not this player's turn
+L20 PlayBasicPokemonAction|NOT_YOUR_TURN: Not this player's turn
 L21 PlayBasicPokemonAction|admitted
-L22 RetreatAction|RULE_VIOLATION: Retreat requires discarding exactly 1 attached Energy
+L22 RetreatAction|RETREAT_COST: Retreat requires discarding exactly 1 attached Energy
 L23 UseAbilityAction|RULE_VIOLATION: A passive ability is always on and cannot be activated
 L24 AttachEnergyAction|RULE_VIOLATION: Target Pokemon not in play
 L25 AttackAction|RULE_VIOLATION: Unknown attack
 L26 RetreatAction|RULE_VIOLATION: No attached ci-nope Energy to discard
-L27 UseAbilityAction|RULE_VIOLATION: Not this player's turn
-L28 AttackAction|RULE_VIOLATION: Not enough Energy attached for attack
+L27 UseAbilityAction|NOT_YOUR_TURN: Not this player's turn
+L28 AttackAction|NOT_ENOUGH_ENERGY: Not enough Energy attached for attack
 L29 AttachEnergyAction|admitted
 L30 RetreatAction|admitted
 L31 AttachEnergyAction|RULE_VIOLATION: Already attached Energy this turn
@@ -57,7 +57,7 @@ L55 SubmitChoiceAction|INVALID_CHOICE: Invalid choice: expected between 1 and 1 
 L56 UseAbilityAction|RULE_VIOLATION: A triggered ability is offered when its trigger happens (when the Pokemon is played from hand); it cannot be activated at other times
 L57 EvolvePokemonAction|RULE_VIOLATION: Cannot evolve a Pokemon again the same turn it already evolved
 L58 EvolvePokemonAction|RULE_VIOLATION: Cannot evolve a Pokemon the same turn it was played
-L59 RetreatAction|RULE_VIOLATION: Already retreated this turn
+L59 RetreatAction|ALREADY_RETREATED: Already retreated this turn
 L60 EvolvePokemonAction|RULE_VIOLATION: Sweet Honey does not evolve from Cutiefly
 L61 EvolvePokemonAction|RULE_VIOLATION: Serena's Choice does not evolve from Cutiefly
 L62 EvolvePokemonAction|RULE_VIOLATION: Ribombee does not evolve from Combee
@@ -73,7 +73,7 @@ L71 SubmitChoiceAction|CHOICE_CONTEXT_MISMATCH: Invalid choice: response is for 
 L72 SubmitChoiceAction|CHOICE_CONTEXT_MISMATCH: Invalid choice: response is for choice-9999, but the pending choice is choice-2
 L73 SubmitChoiceAction|INVALID_CHOICE: Invalid choice: a select choice needs `Selected` (or legacy InstanceIds)
 L74 SubmitChoiceAction|INVALID_CHOICE: Invalid choice: not a valid sub-multiset of the offered candidates with 1-1 selection(s)
-L75 UseAbilityAction|RULE_VIOLATION: This ability has already been used this turn
+L75 UseAbilityAction|ABILITY_USED: This ability has already been used this turn
 L76 EvolvePokemonAction|RULE_VIOLATION: Suicune ex does not evolve from Mega Greninja ex
 L77 EvolvePokemonAction|RULE_VIOLATION: Suicune ex does not evolve from Suicune ex
 L78 EvolvePokemonAction|RULE_VIOLATION: Suicune ex does not evolve from Frogadier
@@ -185,7 +185,7 @@ L183 SubmitChoiceAction|CHOICE_CONTEXT_MISMATCH: Invalid choice: response is for
 L184 SubmitChoiceAction|CHOICE_CONTEXT_MISMATCH: Invalid choice: response is for choice-9999, but the pending choice is choice-33
 L185 SubmitChoiceAction|CHOICE_CONTEXT_MISMATCH: Invalid choice: response is for x, but the pending choice is choice-34
 L186 SubmitChoiceAction|CHOICE_CONTEXT_MISMATCH: Invalid choice: response is for choice-9999, but the pending choice is choice-34
-L187 RetreatAction|RULE_VIOLATION: Retreat requires discarding exactly 2 attached Energy
+L187 RetreatAction|RETREAT_COST: Retreat requires discarding exactly 2 attached Energy
 L188 EvolvePokemonAction|RULE_VIOLATION: Raboot does not evolve from Buneary
 L189 EvolvePokemonAction|RULE_VIOLATION: Scorbunny does not evolve from Buneary
 L190 EvolvePokemonAction|RULE_VIOLATION: Lopunny does not evolve from Scorbunny
@@ -215,7 +215,7 @@ L213 EvolvePokemonAction|RULE_VIOLATION: Azumarill does not evolve from Raboot
 L214 EvolvePokemonAction|RULE_VIOLATION: Scorbunny does not evolve from Lopunny
 L215 EvolvePokemonAction|RULE_VIOLATION: Raboot does not evolve from Lopunny
 L216 EvolvePokemonAction|RULE_VIOLATION: Azumarill does not evolve from Lopunny
-L217 RetreatAction|RULE_VIOLATION: Retreat requires discarding exactly 3 attached Energy
+L217 RetreatAction|RETREAT_COST: Retreat requires discarding exactly 3 attached Energy
 L218 EvolvePokemonAction|RULE_VIOLATION: Poké Ball does not evolve from Mega Mewtwo X ex
 L219 EvolvePokemonAction|RULE_VIOLATION: Mew ex does not evolve from Mega Mewtwo X ex
 L220 EvolvePokemonAction|RULE_VIOLATION: Poké Ball does not evolve from Mew ex
@@ -286,7 +286,7 @@ L284 EvolvePokemonAction|RULE_VIOLATION: Memory Light does not evolve from Pupit
 L285 EvolvePokemonAction|RULE_VIOLATION: Wally does not evolve from Pupitar
 L286 EvolvePokemonAction|RULE_VIOLATION: Wynaut does not evolve from Pupitar
 L287 EvolvePokemonAction|RULE_VIOLATION: Pupitar does not evolve from Pupitar
-L288 RetreatAction|RULE_VIOLATION: Retreat requires discarding exactly 4 attached Energy
+L288 RetreatAction|RETREAT_COST: Retreat requires discarding exactly 4 attached Energy
 L289 EvolvePokemonAction|RULE_VIOLATION: Light Ball does not evolve from Pawmo
 L290 EvolvePokemonAction|RULE_VIOLATION: Rare Candy does not evolve from Pawmo
 L291 EvolvePokemonAction|RULE_VIOLATION: Zeraora does not evolve from Pawmo
