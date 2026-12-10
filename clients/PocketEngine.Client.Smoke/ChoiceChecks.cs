@@ -14,8 +14,8 @@ namespace PocketEngine.Client.Smoke;
 
 /// <summary>
 /// The choice treatments (plan step 7; boards C2, G1, G2, G3 and R): the list pick and the waiting pill against the real engine with
-/// the prepared choice fixture, the parked card with its targets, and the confirmation, hand pick and board pick drawn read-only from
-/// a choice added to the prepared scene, since no fixture holds one.
+/// the prepared choice fixture, the parked card with its targets, the Yes/No question and the board pick against the real engine with
+/// their prepared fixtures, and the confirmation, hand pick and board pick also drawn read-only from a choice added to the prepared scene.
 /// </summary>
 public static class ChoiceChecks
 {
@@ -146,6 +146,45 @@ public static class ChoiceChecks
         revision = view.Presentation!.Revision;
         Tap(answerYes!); Until(() => view.Presentation!.Revision > revision && Admitted());
         Require(view.Presentation!.Decision?.Choice?.ContextId != question.ContextId, "Yes did not answer the prepared question.");
+
+        // C2 in a real match: the prepared board pick stops where the engine asks Player 1 for one Pokémon in play (a select of
+        // one-unit Pokémon candidates). Only those Pokémon glow, the banner leaves them clear and has no OK, and a tap on one that is
+        // not the first candidate answers the engine at once with exactly that Pokémon.
+        Complete(session.StartAsync("05-board-pick")); Ready();
+        var boardChoice = view.Presentation!.Decision!.Choice ?? throw new InvalidOperationException("The board pick scenario has no choice.");
+        Require(boardChoice.Kind == ChoiceKindView.Select && view.ChoiceShown == ChoiceLayout.Board,
+            "The board pick scenario is not drawn on the board: " + boardChoice.Kind + " / " + view.ChoiceShown + ".");
+        var eligible = boardChoice.Candidates.Select(c => c.Card?.InstanceId).OfType<string>().ToArray();
+        Require(eligible.Length == boardChoice.Candidates.Length && eligible.Length >= 2, "The board pick does not offer two or more Pokémon in play.");
+        var inPlay = new[] { view.Presentation.Player, view.Presentation.Opponent }
+            .SelectMany(p => p.Bench.Select(b => b.Pokemon).Prepend(p.Active.Pokemon)).OfType<CardPresentation>().Select(c => c.InstanceId).ToArray();
+        CardTile[] BoardTiles() => [.. view.GetVisualDescendants().OfType<CardTile>().Where(t => t.Name != "parked_card" && t.IsEffectivelyVisible && inPlay.Contains(t.Card.InstanceId))];
+        Require(eligible.All(id => BoardTiles().Any(t => t.Card.InstanceId == id && t.RingVisible)), "A Pokémon the engine offers does not glow on the board.");
+        Require(BoardTiles().Where(t => !eligible.Contains(t.Card.InstanceId)).All(t => !t.RingVisible), "A Pokémon the engine does not offer glows.");
+        var boardBanner = Box(Named<Border>("choice_banner") ?? throw new InvalidOperationException("The board pick has no banner."));
+        Require(BoardTiles().Where(t => eligible.Contains(t.Card.InstanceId)).All(t => !Box(t).Intersects(boardBanner)), "The banner covers an offered Pokémon.");
+        Require(Named<Button>("submit_choice") == null, "A single board pick shows an OK button.");
+        Save("board-pick-live-360x640");
+        var pickedCandidate = boardChoice.Candidates[^1];
+        revision = view.Presentation!.Revision;
+        Tap(BoardTiles().First(t => t.Card.InstanceId == pickedCandidate.Card!.InstanceId));
+        Until(() => view.Presentation!.Revision > revision && view.Presentation.Decision?.Choice?.ContextId != boardChoice.ContextId && Admitted());
+        Require(view.ChoiceShown != ChoiceLayout.Board || view.Presentation!.Decision?.Choice?.ContextId != boardChoice.ContextId, "Tapping an offered Pokémon did not answer the board pick.");
+        // What the engine received: the saved match holds Player 1's answer to that choice, and it names the tapped Pokémon alone.
+        string answered = Path.GetFullPath("artifacts/board-pick-answered.pocketmatch");
+        Complete(session.Controller.SaveAsync(answered));
+        // The view layer does not take engine types, so the saved recording is read as JSON: its actions are what the engine admitted.
+        using var recording = JsonDocument.Parse(PocketEngine.App.LocalMatchFile.ReadAsync(answered).GetAwaiter().GetResult().RecordingJson);
+        var submitted = recording.RootElement.GetProperty("actions").EnumerateArray()
+            .Where(a => a.GetProperty("type").GetString() == "submitChoice" && a.GetProperty("response").GetProperty("contextId").GetString() == boardChoice.ContextId)
+            .ToArray();
+        Require(submitted.Length == 1, "The engine received " + submitted.Length + " answers to the board pick, not one.");
+        var response = submitted[0].GetProperty("response");
+        var picks = response.TryGetProperty("selected", out var selected)
+            ? selected.EnumerateArray().Select(q => (q.GetProperty("id").GetString() ?? "", q.GetProperty("count").GetInt32())).ToArray()
+            : response.GetProperty("instanceIds").EnumerateArray().Select(id => ("pokemon:" + id.GetString(), 1)).ToArray();
+        Require(submitted[0].GetProperty("playerId").GetString() == "Player 1" && picks.SequenceEqual([(pickedCandidate.Id, 1)]),
+            "The engine received " + string.Join(", ", picks) + " for the board pick, not " + pickedCandidate.Id + ".");
         Complete(session.CloseAsync()); host.Close(); Pump(); Complete(session.Controller.DrainShutdownAsync());
 
         // G1, G2 and a board pick (C2 without a parked card), drawn read-only from a choice added to the prepared scene.
@@ -188,9 +227,9 @@ public static class ChoiceChecks
         {
             Scope = "Choice treatments on the table (plan step 7): boards C2, G1, G2, G3 and R",
             ListPickTraySlotsAndOk = true, EyeHidesAndRestoresWithDraft = true, RightPanelTextList = true, ParkedCardTargetsAndBanner = true,
-            WaitingPillAfterDelayNoGlow = true, ConfirmNoYes = true, LiveYesNoScenario = true, ListPickDragToSlot = true, OpeningPlacementChoosesAnyBasic = true, NewMatchFromDecksOpensPlacement = true, HandPickSlotsAndGlow = true, BoardPickGlowAndBannerClear = true,
+            WaitingPillAfterDelayNoGlow = true, ConfirmNoYes = true, LiveYesNoScenario = true, LiveBoardPickAnswersEngine = true, ListPickDragToSlot = true, OpeningPlacementChoosesAnyBasic = true, NewMatchFromDecksOpensPlacement = true, HandPickSlotsAndGlow = true, BoardPickGlowAndBannerClear = true,
         }, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine("Choice treatments: list pick (G3) with drag to slot, opening placement, eye button, text list, parked target (C2), waiting pill (R), confirm (G1), hand pick (G2) and board pick passed.");
+        Console.WriteLine("Choice treatments: list pick (G3) with drag to slot, opening placement, eye button, text list, parked target (C2), waiting pill (R), confirm (G1), hand pick (G2) and board pick, live against the engine, passed.");
 
         void Gallery(string name, ChoicePresentation pending, ChoiceLayout expected, Action<BattlefieldView> check, bool spanish = false, double scale = 1)
         {

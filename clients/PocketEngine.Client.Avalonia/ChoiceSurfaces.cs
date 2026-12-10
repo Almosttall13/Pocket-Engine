@@ -63,7 +63,13 @@ public sealed class ChoiceDraft
     /// <summary>Picks an entry, or takes it back when it is already picked. A single pick replaces the previous one.</summary>
     public void Toggle(string id)
     {
-        if (Quantity) { _quantities[id] = CountOf(id) > 0 ? 0 : 1; return; }
+        if (Quantity)
+        {
+            bool picked = CountOf(id) > 0;
+            if (!picked && Choice.MaxCount == 1) _quantities.Clear();
+            _quantities[id] = picked ? 0 : 1;
+            return;
+        }
         if (Choice.Kind == ChoiceKindView.EnergyType) { _selected.Clear(); _selected.Add(id); return; }
         if (_selected.Remove(id)) return;
         if (Choice.MaxCount == 1) _selected.Clear();
@@ -89,17 +95,24 @@ public sealed class ChoiceDraft
             ? string.Format(CultureInfo.InvariantCulture, SceneText.T(spanish, "choice-count"), N(Choice.MaxCount), N(Count))
             : string.Format(CultureInfo.InvariantCulture, SceneText.T(spanish, "choice-count-range"), N(Choice.MinCount), N(Choice.MaxCount), N(Count));
     }
-    /// <summary>A pick on the board that answers the choice at once: exactly one card, nothing to count.</summary>
-    public bool ResolvesOnPick => !Quantity && Choice.MinCount == 1 && Choice.MaxCount == 1;
+    /// <summary>A pick on the board that answers the choice at once: exactly one card, nothing to count (a select whose candidates are
+    /// one unit each is picked like an instance choice).</summary>
+    public bool ResolvesOnPick => Choice.MinCount == 1 && Choice.MaxCount == 1 && (!Quantity || Choice.Kind == ChoiceKindView.Select && SingleCards(Choice));
+    /// <summary>A select whose candidates are all cards taken at most once: picked by tapping cards, like an instance choice.</summary>
+    private static bool SingleCards(ChoicePresentation choice) =>
+        choice.Candidates.Length > 0 && choice.Candidates.All(c => c.Limit == 1 && c.Card != null && c.AllocationEnergy == null);
 
     public static ChoiceLayout Classify(BattlefieldPresentation model, ChoicePresentation choice)
     {
         if (choice.Kind == ChoiceKindView.Confirm) return ChoiceLayout.Confirm;
-        if (choice.Kind is ChoiceKindView.Select or ChoiceKindView.Distribute or ChoiceKindView.EnergyType) return ChoiceLayout.List;
-        var ids = choice.Options.Select(o => o.Card?.InstanceId ?? o.CardId).ToArray();
+        // The engine asks for a Pokémon in play as a select of one-unit card candidates ("Choose a new Active Pokémon"): those are
+        // picked on the board. Any other select (Energy, quantities, cards in the hand or deck) stays a list.
+        bool boardSelect = choice.Kind == ChoiceKindView.Select && SingleCards(choice);
+        if (choice.Kind is ChoiceKindView.Distribute or ChoiceKindView.EnergyType || choice.Kind == ChoiceKindView.Select && !boardSelect) return ChoiceLayout.List;
+        var ids = boardSelect ? choice.Candidates.Select(c => c.Card!.InstanceId).ToArray() : choice.Options.Select(o => o.Card?.InstanceId ?? o.CardId).ToArray();
         if (ids.Length == 0 || ids.Any(id => id == null)) return ChoiceLayout.List;
         var hand = model.Hand.Cards.Select(c => c.InstanceId).ToHashSet(StringComparer.Ordinal);
-        if (ids.All(id => hand.Contains(id!))) return ChoiceLayout.Hand;
+        if (!boardSelect && ids.All(id => hand.Contains(id!))) return ChoiceLayout.Hand;
         var board = new[] { model.Player, model.Opponent }
             .SelectMany(p => p.Bench.Select(s => s.Pokemon).Prepend(p.Active.Pokemon)).OfType<CardPresentation>().Select(c => c.InstanceId)
             .Concat(model.Stadium is { } stadium ? [stadium.Card.InstanceId] : []).ToHashSet(StringComparer.Ordinal);

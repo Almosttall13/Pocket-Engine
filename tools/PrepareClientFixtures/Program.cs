@@ -6,6 +6,7 @@ using PocketEngine.App;
 using PocketEngine.Engine;
 using PocketEngine.Events;
 using PocketEngine.Model;
+using PocketEngine.Targeting;
 using PocketEngine.Util;
 
 var root = Directory.GetCurrentDirectory();
@@ -79,9 +80,10 @@ for (long seed = 1; seed <= 64 && prepared.Count < 3; seed++)
 if (prepared.Count != 3) throw new InvalidOperationException("Could not prepare all three real-match tasks.");
 await PrepareNewMatch();
 await PrepareYesNo();
+await PrepareBoardPick();
 await PrepareTableContract();
 await File.WriteAllTextAsync(Path.Combine(directory, "manifest.json"), JsonSerializer.Serialize(prepared, new JsonSerializerOptions { WriteIndented = true }));
-Console.WriteLine("Prepared five pocket-v4 fixtures: replay, production restore, intended human decisions and both public Energy previews verified.");
+Console.WriteLine("Prepared six pocket-v4 fixtures: replay, production restore, intended human decisions and both public Energy previews verified.");
 
 
 // A new match at its setup: the decks are shuffled and the opening hands dealt, and nothing else has happened, so the human places
@@ -167,6 +169,61 @@ async Task PrepareYesNo()
         }
     }
     throw new InvalidOperationException("Could not record a yes/no question for Player 1.");
+}
+
+
+// A board pick: the engine asks Player 1 for one Pokémon in play (a select of one-unit Pokémon candidates, such as "Choose 1 of your
+// Grass Pokémon in play" or a new Active), with at least two to choose from. The client draws it on the board, where a tap answers it.
+async Task PrepareBoardPick()
+{
+    const string name = "05-board-pick";
+    for (long seed = 1; seed <= 64; seed++)
+    {
+        var engine = new RulesEngine(rules, cards, new EventBus(), new Rng(seed)) { RecordActions = true };
+        engine.StartGame("avalonia-board-pick-" + seed,
+            [new("Player 1", decks[0].EnergyTypes, decks[0].Resolve(cards)), new("Player 2", decks[1].EnergyTypes, decks[1].Resolve(cards))], seed);
+        var driver = new GameDriver(engine, cards, GameDriver.AgentRng(seed));
+        driver.Setup();
+        for (int step = 0; step < 300; step++)
+        {
+            var view = engine.ViewFor("Player 1");
+            if (view.Status != GameStatus.InProgress) break;
+            if (view.PendingChoice is { Kind: ChoiceKind.Select, PlayerId: "Player 1", MinCount: 1, MaxCount: 1 } pick && OnBoard(view, pick))
+            {
+                var file = new LocalMatchFile(LocalMatchFile.CurrentVersion, [SeatController.Human, SeatController.Heuristic], null, engine.ExportRecording().ToJson());
+                string path = Path.Combine(directory, name + ".pocketmatch");
+                await file.WriteAsync(path);
+                var read = await LocalMatchFile.ReadAsync(path);
+                var replay = GameReplay.Begin(read.ReadRecording(), rules, cards).Finish();
+                if (replay.ViewFor("Player 1").Players.Values.Any(player => player.EnergyPreview == null))
+                    throw new InvalidOperationException("Both public previews must survive replay: " + name);
+                await using var restored = LocalGameSession.Restore(rules, cards, read);
+                var progress = await restored.AdvanceResultAsync();
+                var update = await restored.ReadResultAsync("Player 1");
+                if (!progress.Outcome.Succeeded || progress.Value?.WaitingPlayerId != "Player 1" || !update.Outcome.Succeeded
+                    || update.Value?.View.PendingChoice is not { Kind: ChoiceKind.Select } restoredPick || !OnBoard(update.Value.View, restoredPick))
+                    throw new InvalidOperationException("Board pick fixture did not restore at the human's board pick.");
+                prepared[name] = new
+                {
+                    File = name + ".pocketmatch", SHA256 = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path))).ToLowerInvariant(),
+                    Seed = seed, Step = step, Turn = view.TurnNumber, Human = "Player 1",
+                    Choice = pick.Kind.ToString(), Ruleset = rules.RulesetId,
+                    BothPublicPreviewsPresent = true, ReplayAndProductionRestoreVerified = true,
+                };
+                return;
+            }
+            if (!driver.Step(step)) break;
+        }
+    }
+    throw new InvalidOperationException("Could not record a board pick for Player 1.");
+
+    // Every candidate is a Pokémon in play, taken once, and there are at least two.
+    static bool OnBoard(GameView view, PendingChoiceView choice)
+    {
+        var board = view.Players.Values.SelectMany(p => p.Bench.Prepend(p.Active)).OfType<CardView>().Select(c => c.InstanceId).ToHashSet(StringComparer.Ordinal);
+        return choice.Candidates is { Count: >= 2 } candidates
+            && candidates.All(c => c.Count == 1 && CandidateIds.TryPokemon(c.Id, out var id) && board.Contains(id));
+    }
 }
 
 

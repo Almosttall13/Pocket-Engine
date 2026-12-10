@@ -81,6 +81,7 @@
   "scenario.02-attack": "Attack scenario",
   "scenario.03-choice": "Choice scenario",
   "scenario.04-yes-no": "Yes/No scenario",
+  "scenario.05-board-pick": "Board pick scenario",
   "select-none": "Select none",
   "settings": "Settings",
   "show-overlays": "Show the choice again",

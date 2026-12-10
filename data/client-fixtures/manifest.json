@@ -58,5 +58,17 @@
     "Ruleset": "pocket-v4",
     "BothPublicPreviewsPresent": true,
     "ReplayAndProductionRestoreVerified": true
+  },
+  "05-board-pick": {
+    "File": "05-board-pick.pocketmatch",
+    "SHA256": "4745a38a64d22cf868ba13246a339ec4441db5e3959b4feaaadea2324562dcf6",
+    "Seed": 2,
+    "Step": 12,
+    "Turn": 4,
+    "Human": "Player 1",
+    "Choice": "Select",
+    "Ruleset": "pocket-v4",
+    "BothPublicPreviewsPresent": true,
+    "ReplayAndProductionRestoreVerified": true
   }
 }
