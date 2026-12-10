@@ -37,6 +37,37 @@ public sealed record EventCuePresentation(ImmutableArray<string> History, string
     public ImmutableArray<HistoryRowPresentation> Rows { get; init; } = [];
     public ImmutableArray<PresentedEvent> PresentedEvents { get; init; } = [];
     public MessageRef RecentMessage { get; init; } = MessageRef.Empty;
+    /// <summary>What happened to cards in the events this publication added (hits, heals, Knockouts, coin flips), in event order, for the table to show on the cards themselves.</summary>
+    public ImmutableArray<CardMomentPresentation> Moments { get; init; } = [];
+}
+
+public enum CardMomentKind { Hit, Heal, Knockout, Coins }
+public enum KnockoutDestination { Discard, Hand }
+
+/// <summary>
+/// One thing that happened to a card, for the table to show on it for a moment. `EventSequence` identifies it, so a table that draws the same publication again does
+/// not show it twice. `PlayerId` owns the card; `InstanceId` is the card (for coins: the card whose effect flipped them, null when none is known).
+/// A hit or heal: <see cref="Amount"/>, and for a hit the card's remaining HP before and after it (<see cref="HpBefore"/>, <see cref="HpAfter"/>; HpAfter is raised again
+/// when the Pokemon avoids the Knockout), where the damage came from and what Weakness added.
+/// A Knockout: where the Pokemon was (<see cref="BenchNumber"/>, null for the Active spot), what it was (<see cref="Card"/>, since it is gone from the board) and where its
+/// cards went (<see cref="Destination"/>). Coins: each coin in order, true for heads.
+/// </summary>
+public sealed record CardMomentPresentation(int EventSequence, CardMomentKind Kind, string PlayerId, string? InstanceId)
+{
+    public int Amount { get; init; }
+    public int? HpBefore { get; init; }
+    public int? HpAfter { get; init; }
+    public DamageReason? DamageReason { get; init; }
+    public int? WeaknessBonus { get; init; }
+    /// <summary>For a Knockout: the Bench slot it was in (from 1); null when it was the Active Pokemon.</summary>
+    public int? BenchNumber { get; init; }
+    public string? DefinitionKey { get; init; }
+    /// <summary>For a Knockout: the card as it is printed, in the projection's language.</summary>
+    public CardPresentation? Card { get; init; }
+    public KnockoutDestination? Destination { get; init; }
+    public ImmutableArray<bool> Coins { get; init; } = [];
+    /// <summary>For coins: flipped until tails came up.</summary>
+    public bool UntilTails { get; init; }
 }
 
 public enum MatchCueKind { Attack, Damage, Knockout, Energy, Status, Coin, Draw, Point, Played }

@@ -26,6 +26,8 @@ public sealed class BattlefieldStage : Panel
     private readonly Dictionary<string, (string? Card, int? EmptyBench)> _targets = new(StringComparer.Ordinal);
     private readonly Dictionary<string, EmptyZone> _emptySlots = new(StringComparer.Ordinal);
     private readonly Dictionary<string, bool> _emptyEligibility = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _cardItems = new(StringComparer.Ordinal); // a Pokemon in play -> the stage item (slot) it is drawn in
+    private int _overlays;
     private readonly TableLayout _layout;
     private readonly int _benchCapacity;
     private TableForm? _form;
@@ -104,14 +106,14 @@ public sealed class BattlefieldStage : Panel
             else
             {
                 AddZone(Slot(board.Active, false), "active", opponent, board.PlayerId + ":active");
-                if (board.Active.Pokemon is { } active) _targets[board.PlayerId + ":active"] = (active.InstanceId, null);
+                if (board.Active.Pokemon is { } active) { _targets[board.PlayerId + ":active"] = (active.InstanceId, null); _cardItems[active.InstanceId] = board.PlayerId + ":active"; }
                 for (int i = 0; i < board.Bench.Length; i++)
                 {
                     int index = i;
                     string id = board.PlayerId + ":bench:" + i;
                     var slot = Slot(board.Bench[i], true);
                     Add(slot, form => form.BenchSlots(_benchCapacity)[index], opponent, id);
-                    if (board.Bench[i].Pokemon is { } benched) _targets[id] = (benched.InstanceId, null);
+                    if (board.Bench[i].Pokemon is { } benched) { _targets[id] = (benched.InstanceId, null); _cardItems[benched.InstanceId] = id; }
                     else if (!opponent) { _targets[id] = (null, board.Bench[i].BenchNumber ?? i + 1); _emptySlots[id] = (EmptyZone)slot; }
                 }
             }
@@ -181,6 +183,33 @@ public sealed class BattlefieldStage : Panel
                     : new EmptyZone(SceneText.T(spanish, "stadium"), textScale);
                 AddZone(content, "stadium", opponent, stadium != null ? "stadium" : (opponent ? "opponent-" : "") + "stadium-empty");
             }
+    }
+
+    /// <summary>The stage item (a slot id such as "p1:active" or "p1:bench:0") a Pokemon in play is drawn in; null when it is not on the board.</summary>
+    public string? SlotOf(string instanceId) => _cardItems.GetValueOrDefault(instanceId);
+    /// <summary>The stage item of a player's Active spot, or of Bench slot `benchNumber` (from 1).</summary>
+    public static string SlotId(string playerId, int? benchNumber) => benchNumber is int n
+        ? playerId + ":bench:" + (n - 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : playerId + ":active";
+
+    /// <summary>
+    /// Draws `overlay` over a slot (<see cref="SlotOf"/>, <see cref="SlotId"/>), on top of everything drawn so far, at the slot's size; it never takes input.
+    /// False when the stage has no such slot. Overlays are listed in <see cref="LayoutSnapshot"/> as "moment:N".
+    /// </summary>
+    public bool AddOverlay(string slotId, Control overlay)
+    {
+        var slot = _items.FirstOrDefault(item => item.Id == slotId);
+        if (slot.Control == null) return false;
+        overlay.IsHitTestVisible = false;
+        Children.Add(overlay); _items.Add((overlay, slot.Rect, slot.Opponent, "moment:" + (_overlays++).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        InvalidateMeasure();
+        return true;
+    }
+    public void RemoveOverlay(Control overlay)
+    {
+        int index = _items.FindIndex(item => ReferenceEquals(item.Control, overlay));
+        if (index < 0) return;
+        _items.RemoveAt(index); Children.Remove(overlay);
+        InvalidateMeasure();
     }
 
     public void UpdateTargetCues(Func<string?, int?, bool> eligible)
