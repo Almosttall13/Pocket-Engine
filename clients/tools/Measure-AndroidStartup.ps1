@@ -2,6 +2,9 @@ param(
     [ValidateRange(1,10)][int]$Samples=5,
     [ValidatePattern('^[a-z0-9-]+$')][string]$Tag='baseline',
     [int]$StartX=595, [int]$StartY=650,
+    # The New match sheet's Start, pinned at the sheet's foot. The default is estimated from the 360 x 640 dp headless layout, not yet
+    # observed on the reference phone: confirm it there and supply observed coordinates for another display.
+    [int]$NewMatchStartX=360, [int]$NewMatchStartY=1440,
     [string]$ApkPath='',
     [string]$BuildConfiguration='Untrimmed, non-AOT, dynamic JNI',
     [string]$Device='',
@@ -48,7 +51,7 @@ for($sample=1;$sample -le $Samples;$sample++){
     Adb @('shell','am','force-stop',$package) | Out-Null
     $hostClock=[Diagnostics.Stopwatch]::StartNew()
     Adb @('shell','am','start','-n',$activity) | Out-Null
-    $appProcess=''; $tapped=$false; $events=@(); $logs=@(); $ready=$null
+    $appProcess=''; $tapped=$false; $dealt=$false; $events=@(); $logs=@(); $ready=$null
     while($hostClock.Elapsed.TotalSeconds -lt 60){
         # pidof legitimately exits 1 before the new process exists.
         if(-not $appProcess){$appProcess=((& $adb -s $device shell pidof $package) -join '').Trim()}
@@ -64,6 +67,12 @@ for($sample=1;$sample -le $Samples;$sample++){
                 if($focus -notmatch 'org\.pocketengine\.client/'){throw 'Unlock the phone and return to Pocket Engine before measuring.'}
                 Adb @('shell','input','tap',"$StartX","$StartY") | Out-Null
                 $tapped=$true
+            }
+            # Start opens New match; its own Start (the remembered or first decks) deals the match at your opening placement.
+            if($tapped -and -not $dealt -and @($events | Where-Object Milestone -eq 'new-match-ready').Count){
+                Start-Sleep -Milliseconds 700
+                Adb @('shell','input','tap',"$NewMatchStartX","$NewMatchStartY") | Out-Null
+                $dealt=$true
             }
             $ready=$events | Where-Object Milestone -eq 'live-input-ready' | Select-Object -First 1
             if($ready){break}
@@ -93,8 +102,8 @@ $middle=[int][Math]::Floor($ordered.Count/2)
 $median=if($ordered.Count%2){$ordered[$middle]}else{($ordered[$middle-1]+$ordered[$middle])/2}
 $result=[ordered]@{Date=[DateTimeOffset]::Now.ToString('yyyy-MM-dd');Tag=$Tag;Environment=$environment;
     APK=[ordered]@{SHA256=(Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant();Bytes=(Get-Item $apk).Length;InstalledByHarness=(-not $SkipInstall);Configuration=$BuildConfiguration};
-    Endpoint='Android process-start monotonic clock to authorized live publication laid out and input admitted; includes automated explicit Start. Physical presentation/readability and normal-art completion verified separately.';
-    Conditions='Force-stopped new process each run; app/OS filesystem caches retained, no reboot/data clear; English 1x; 700 ms native-input settling delay included; USB charging/network state recorded; no device settings changed';
+    Endpoint='Android process-start monotonic clock to authorized live publication laid out and input admitted (a new match at your opening placement); includes automated explicit Start and the New match sheet''s Start. Physical presentation/readability and normal-art completion verified separately.';
+    Conditions='Force-stopped new process each run; app/OS filesystem caches retained, no reboot/data clear; English 1x; two 700 ms native-input settling delays included; USB charging/network state recorded; no device settings changed';
     TargetMs=4000;Samples=$runs.ToArray();MedianMs=$median;MeetsTimingTarget=($Samples -eq 5 -and $median -le 4000);
     Limitations=@('Layout/admission milestone is not a GPU-present timestamp','Start injection includes ADB polling latency','No reference drag/memory/emulator or owner acceptance implied')}
 $path=Join-Path $artifactRoot "android-startup-$Tag.json"

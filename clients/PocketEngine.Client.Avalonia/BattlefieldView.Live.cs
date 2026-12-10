@@ -29,7 +29,7 @@ public sealed partial class BattlefieldView
         if (_model != null && _session?.Project(_spanish) is { } latest && latest.Scope != _model.Scope)
         {
             CancelDrag(); ++_generation; _model = null; Inspection = null; Stage = null; _drawerMode = 0;
-            Content = SceneText.Prose(SceneText.T(_spanish, "loading-prepared-match"), 18);
+            Content = SceneText.Prose(SceneText.T(_spanish, "loading-match"), 18);
             SceneTextBlock.ClearCache();
         }
         if (_renderPending) return;
@@ -59,7 +59,8 @@ public sealed partial class BattlefieldView
         ApplyTileCues(admitted);
         PositionChoice();
         ResolvePendingPick(admitted);
-        if (!_startupLiveLogged && admitted && _model.Player.EnergyZone.Preview != null && _model.Opponent.EnergyZone.Preview != null)
+        // Live input: a match's first decision you can act on, the opening placement of a new match included.
+        if (!_startupLiveLogged && admitted && (_model.Decision?.Opening != null || (_model.Player.EnergyZone.Preview != null && _model.Opponent.EnergyZone.Preview != null)))
         { _startupLiveLogged = true; ReportStartupLayout(2, "live"); StartupTrace.Mark("live-input-ready"); }
         _watchdog ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => { _session?.CheckWatchdog(); CheckWaiting(); });
         if (!_watchdog.IsEnabled) _watchdog.Start();
@@ -96,7 +97,8 @@ public sealed partial class BattlefieldView
     private Task EndTurnAsync(DisplayStamp stamp)
     {
         if (_session is not { } session) return Task.CompletedTask;
-        if (!session.Started) return session.StartAsync(session.Scenario);
+        // Before any match, Start opens New match: you pick the decks and its Start deals. Prepared matches are under Settings > Developer.
+        if (!session.Started) { OpenNewMatch(); return Task.CompletedTask; }
         var offered = _model?.Decision?.Actions.Where(a => a.Role == ActionRole.EndTurn).ToArray() ?? [];
         return offered.Length == 1 ? session.SubmitAsync(stamp, offered[0].Id) : Task.CompletedTask;
     }

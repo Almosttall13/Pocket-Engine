@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PocketEngine.Presentation;
 
@@ -280,7 +281,7 @@ public sealed partial class BattlefieldView : UserControl
         else
         {
             panel.Children.Add(SceneText.Prose(_session is { Started: true } ? _session.Feedback
-                : SceneText.T(_spanish, "prepared-preview-help"), 14 * _textScale));
+                : SceneText.T(_spanish, model.Decision == null ? "start-help" : "prepared-preview-help"), 14 * _textScale));
             // The turn number and what the table is waiting for, which the footer status line used to carry.
             panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "turn") + " " + model.Turn.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), 14 * _textScale));
             if (_session?.Busy == true) panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "status-waiting"), 14 * _textScale));
@@ -302,6 +303,7 @@ public sealed partial class BattlefieldView : UserControl
     /// <summary>What the overlay holds: the Battle Log (left panel), match status (right panel), the menu sheet or Settings.</summary>
     private const int DrawerHistory = 1, DrawerStatus = 2, DrawerMenu = 3, DrawerSettings = 4, DrawerConcede = 5;
     private Button? _leftTab, _rightTab;
+    private bool _newMatchReadyLogged;
     /// <summary>A tab at mid-height on the window's edge that opens a side panel while it is not docked.</summary>
     private Button EdgeTab(bool left)
     {
@@ -403,7 +405,16 @@ public sealed partial class BattlefieldView : UserControl
             DrawerNewMatch => NewMatchContent(), _ => PanelContent(mode == DrawerHistory) };
         var scroll = new ScrollViewer { Content = content, Name = "drawer_scroll" }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
         // New match keeps Start below the list, always in reach however far the list is scrolled.
-        if (mode == DrawerNewMatch && _newMatchStart is { } footer) { Grid.SetRow(footer, 2); root.Children.Add(footer); }
+        if (mode == DrawerNewMatch && _newMatchStart is { } footer)
+        {
+            Grid.SetRow(footer, 2); root.Children.Add(footer);
+            // The startup measurement's second step: the sheet Start opened is laid out, its Start in reach.
+            if (_session?.Started == false && !_newMatchReadyLogged)
+            {
+                _newMatchReadyLogged = true;
+                Dispatcher.UIThread.Post(() => StartupTrace.Mark("new-match-ready"), DispatcherPriority.Loaded);
+            }
+        }
         // The Battle Log opens at its newest line.
         if (mode == DrawerHistory) ScrollToEndOnce(scroll);
         _overlay.Children.Clear(); _overlay.Background = ClientTheme.Brush("scrim");
