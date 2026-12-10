@@ -35,7 +35,7 @@ internal sealed class TurnManager : ITurnFlow
         player.RetreatsThisTurn = 0;
         player.SupportersPlayedThisTurn = 0;
         player.StadiumsPlayedThisTurn = 0;
-        bool generatesEnergy = State.TurnNumber > 1 || _ruleset.Turn.FirstTurnGeneratesEnergy;
+        bool generatesEnergy = !FirstTurnLimits.BlocksEnergy(_ruleset.Turn, State.TurnNumber);
         bool previewAdvanced = false;
         if (_ruleset.Turn.EnergyPreview)
         {
@@ -68,7 +68,7 @@ internal sealed class TurnManager : ITurnFlow
         _events.Emit(new TurnStarted(PlayerId: playerId, TurnNumber: State.TurnNumber, EnergyGenerated: player.NextEnergy, ExtraEnergyGenerated: player.QueuedEnergy.Count > 0 ? player.QueuedEnergy.ToList() : null));
         if (previewAdvanced) EnergyZone.Announce(player, _events, EnergyZone.CauseGenerated);
 
-        bool skipDraw = State.TurnNumber == 1 && !_ruleset.Turn.FirstPlayerDrawsOnFirstTurn;
+        bool skipDraw = FirstTurnLimits.BlocksDraw(_ruleset.Turn, State.TurnNumber);
         if (!skipDraw) DrawCard(playerId);
         if (State.Status == GameStatus.Finished) return; // drawing from an empty deck can end the game
 

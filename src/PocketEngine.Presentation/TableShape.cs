@@ -14,18 +14,4 @@ namespace PocketEngine.Presentation;
 /// <param name="ToolsPerPokemon">The most Tools one Pokémon can hold (`board.toolsPerPokemon`).</param>
 /// <param name="MaxTurns">The turn limit, or null for none (`turn.maxTurns`).</param>
 public sealed record TableShape(string RulesetId, int BenchCapacity, int PointsToWin, int? HandLimit, bool EnergyPreview, bool HasStadium,
-    int ToolsPerPokemon, int? MaxTurns)
-{
-    /// <summary>What the ruleset allows on the first turns (`turn` block); null when the table was made without a ruleset.</summary>
-    public FirstTurnRules? FirstTurn { get; init; }
-}
-
-/// <summary>
-/// The ruleset's first-turn rules, for a client to say what a player cannot do on their first turn. Each is the ruleset's own value; the
-/// engine enforces them through what it offers, and these only explain it.
-/// </summary>
-/// <param name="GeneratesEnergy">Whether the Energy Zone makes Energy on the game's first turn (`turn.firstTurnGeneratesEnergy`).</param>
-/// <param name="FirstPlayerCanAttack">Whether the player going first may attack on turn 1 (`turn.firstPlayerCanAttack`).</param>
-/// <param name="FirstPlayerDraws">Whether the player going first draws on turn 1 (`turn.firstPlayerDrawsOnFirstTurn`).</param>
-/// <param name="CanEvolve">Whether a player may evolve on their own first turn (`turn.canEvolveOnOwnFirstTurn`).</param>
-public sealed record FirstTurnRules(bool GeneratesEnergy, bool FirstPlayerCanAttack, bool FirstPlayerDraws, bool CanEvolve);
+    int ToolsPerPokemon, int? MaxTurns);

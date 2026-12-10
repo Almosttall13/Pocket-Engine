@@ -60,6 +60,18 @@ public sealed partial class RulesEngine
     }
 
     /// <summary>
+    /// What the ruleset does not let the player whose turn it is do on this turn, because it is a first turn (no Energy, no draw, no attack, no evolving: see
+    /// <see cref="Engine.FirstTurnLimits"/>), read from the same checks the engine enforces them with. A client shows these instead of working them out from the
+    /// ruleset. Empty outside an in-progress game, with no active player, while the engine is faulted, and on any turn that limits nothing.
+    /// </summary>
+    public IReadOnlyList<TurnLimitView> FirstTurnLimits()
+    {
+        RequireGame();
+        if (_fault != null || State.Status != GameStatus.InProgress || State.ActivePlayerId is not { } active || !State.Players.ContainsKey(active)) return [];
+        return Engine.FirstTurnLimits.For(_ruleset.Turn, State.TurnNumber, State.Player(active));
+    }
+
+    /// <summary>
     /// Every distinct way `playerId`'s Active Pokemon can pay its retreat cost right now (<see cref="EnergyAccounting.ExactPayments"/>): the canonical payment the
     /// legal-action generator names first, then the others. A client offers these so the player picks which Energy to discard; each is still checked by admission
     /// when submitted. Empty when there is no Active or it cannot pay. It does not say whether a retreat is allowed: ask <see cref="WouldAdmit"/>.

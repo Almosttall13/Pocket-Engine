@@ -25,7 +25,24 @@ public sealed record PlayerBoardPresentation(string PlayerId, int Points, int Ha
 }
 public sealed record HandPresentation(ImmutableArray<CardPresentation> Cards);
 public sealed record StadiumPresentation(CardPresentation Card, string OwnerId, ImmutableArray<string> AbilitiesUsed);
-public sealed record TurnPresentation(MatchStatusView Status, int Number, string? ActivePlayerId, string FirstPlayerId, TurnPhaseView? Phase);
+public sealed record TurnPresentation(MatchStatusView Status, int Number, string? ActivePlayerId, string FirstPlayerId, TurnPhaseView? Phase)
+{
+    /// <summary>
+    /// What the ruleset does not let <see cref="ActivePlayerId"/> do on this turn because it is a first turn, as the engine reports it: a client shows these
+    /// instead of working them out from the ruleset. Empty on any turn that limits nothing.
+    /// </summary>
+    public ImmutableArray<TurnLimitPresentation> FirstTurnLimits { get; init; } = [];
+}
+
+/// <summary>
+/// One first-turn limit on the turn being played. `Code` is the engine's stable code (FIRST_TURN_NO_ENERGY, FIRST_TURN_NO_DRAW, FIRST_TURN_NO_ATTACK,
+/// FIRST_TURN_NO_EVOLVE, …) for the client's own words; `Message` is the App's text for it.
+/// </summary>
+public sealed record TurnLimitPresentation(string Code)
+{
+    public MessageRef Message { get; init; } = MessageRef.Empty;
+    public string Text { get; init; } = "";
+}
 public sealed record ResultPresentation(string? WinnerId, WinReason? Reason)
 {
     public bool IsDraw => WinnerId == null;
