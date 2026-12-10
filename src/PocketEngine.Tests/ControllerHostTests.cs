@@ -17,7 +17,7 @@ public static class ControllerHostTests
         yield return ("SES-24 explicit controller diagnostics capture an engine fault without exposing it through player views", () => Complete(CheckDiagnosticCapture()));
         yield return ("APP-6 portable controller host plays a match through offered intents and verifies its saved replay", () => Complete(PlayMatch()));
         yield return ("Concede (controller): the seat on screen concedes at its opening placement; the result shows the AI's win by concede and Concede is no longer offered", () => Complete(CheckConcede()));
-        yield return ("New match (catalog): two decks start a live match under the named ruleset; the human places an opening board while the AI's stays hidden, then both reveal into turn 1", () => Complete(CheckCatalogStart()));
+        yield return ("New match (catalog): two decks start a live match under the named ruleset; the AI places first and its board stays face down while the human places, then both reveal into turn 1", () => Complete(CheckCatalogStart()));
         yield return ("New match (catalog): an unknown ruleset or deck, or a deck that cannot be played under the ruleset, is refused before anything starts; each default controller deals a new seed", () => Complete(CheckCatalogStartRefusals()));
         yield return ("SES-2 SES-3 controller accepts copied tokens, uses current offers and rejects tokens from a replaced match", () => Complete(CheckTokens()));
         yield return ("LIF-8 SES-16 SES-20 a delayed read from the preceding viewer cannot overwrite a replacement publication", () => Complete(CheckLateRead()));
@@ -172,7 +172,11 @@ public static class ControllerHostTests
             Check.True(candidates.Length > 0 && candidates.All(c => view.Hand.Cards.Any(h => h.InstanceId == c.InstanceId)), "candidates come from the hand");
             Check.Eq(3, decision.Opening.BenchLimit);
             Check.False(view.Player.SetupReady);
-            Check.True(view.Player.Active.Pokemon == null && view.Opponent.Active.Pokemon == null, "nobody has placed yet");
+            Check.True(view.Player.Active.Pokemon == null, "you have not placed yet");
+            // The AI places first: its board is face down, counted from its hand, and marked Ready while you place.
+            Check.True(view.Opponent.OpeningHidden && view.Opponent.SetupReady && view.Opponent.Active.Pokemon == null, "the AI's opening is placed but hidden");
+            Check.True(view.Opponent.HiddenOpeningCount is >= 1 and <= 4, "the AI's face-down count covers its Active and at most 3 Bench");
+            Check.Eq(5 - view.Opponent.HiddenOpeningCount, view.Opponent.HandCount);
             Check.True(view.Turn.FirstPlayerId is "Player 1" or "Player 2");
 
             string active = candidates[0].InstanceId;
@@ -296,6 +300,7 @@ public static class ControllerHostTests
             c.SessionTransformForSpike = s =>
             {
                 session = (LocalGameSession)s;
+                session.AiPlacesFirst = false; // the AI's first decision follows the human's opening placement
                 session.BeforeAgentDecisionForTest = () => { attempts++; return Task.FromException(new TimeoutException("private opponent hand")); };
                 return s;
             };
@@ -331,7 +336,8 @@ public static class ControllerHostTests
     private static async Task CheckProjectionFailure()
     {
         using var host = new SingleThreadHost(); var (cards, rules, decks) = Fixture(); IMatchSession? session = null;
-        var controller = await host.On(() => new MatchController(cards, rules, () => 1122, s => { session = s; return s.AdvanceAsync(); }));
+        var controller = await host.On(() => new MatchController(cards, rules, () => 1122, s => { session = s; return s.AdvanceAsync(); })
+            { SessionTransformForSpike = s => { ((LocalGameSession)s).AiPlacesFirst = false; return s; } });
         try
         {
             await controller.StartAsync(decks[0], decks[1], SeatController.Heuristic);
@@ -492,6 +498,7 @@ public static class ControllerHostTests
         {
             SessionTransformForSpike = session =>
             {
+                ((LocalGameSession)session).AiPlacesFirst = false;
                 ((LocalGameSession)session).ConfigureEngineForTest(engine => injection = engine.Observe("Player 1",
                     _ => throw new InvalidOperationException("private diagnostic marker")));
                 return session;

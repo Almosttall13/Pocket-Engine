@@ -412,7 +412,9 @@ public sealed partial class BattlefieldView
         {
             double height = _handTray.Bounds.Height;
             double handTop = _handArea?.TranslatePoint(default, _choiceLayer)?.Y ?? stage.Bottom;
-            double top = Math.Clamp(stage.Top + stage.Height * .58 - height / 2, stage.Top, Math.Max(stage.Top, Math.Min(stage.Bottom, handTop) - height));
+            double lowest = Math.Max(stage.Top, Math.Min(stage.Bottom, handTop) - height);
+            // The opening tray sits on the hand, leaving the opponent's half (its face-down board) in view.
+            double top = _opening != null ? lowest : Math.Clamp(stage.Top + stage.Height * .58 - height / 2, stage.Top, lowest);
             SetMargin(_handTray, new Thickness(0, Math.Round(top), 0, 0));
         }
         if (_eye != null)

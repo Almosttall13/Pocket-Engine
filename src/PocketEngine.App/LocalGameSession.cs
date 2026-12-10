@@ -90,8 +90,8 @@ public sealed partial class LocalGameSession : IMatchSession, ILegacyActionSubmi
     }
 
     /// <summary>Starts a local match with search randomness seeded from the match seed.</summary>
-    public static IMatchSession Start(Ruleset ruleset, CardDatabase cards, string gameId, long seed, LocalSeat first, LocalSeat second) =>
-        new LocalGameSession(ruleset, cards, gameId, seed, first, second, new MctsOptions { Seed = seed });
+    public static IMatchSession Start(Ruleset ruleset, CardDatabase cards, string gameId, long seed, LocalSeat first, LocalSeat second, bool aiPlacesFirst = false) =>
+        new LocalGameSession(ruleset, cards, gameId, seed, first, second, new MctsOptions { Seed = seed }) { AiPlacesFirst = aiPlacesFirst };
 
     private LocalGameSession(Ruleset ruleset, CardDatabase cards, long seed, LocalSeat[] seats,
         MctsOptions? searchOptions, EventBus events, string? gameId, RulesEngine? restored = null)

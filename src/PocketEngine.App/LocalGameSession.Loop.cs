@@ -139,8 +139,15 @@ public sealed partial class LocalGameSession
         }
     }
 
+    /// <summary>
+    /// Whether AI seats place their opening boards before a person does. Their boards then lie face down on the table while the person
+    /// chooses, as both players place at once in the real game; the engine accepts the placements in either order. Off by default, so a
+    /// session places in seat order, as recorded matches and fixtures expect; a live match started by <see cref="MatchController"/> turns it on.
+    /// </summary>
+    public bool AiPlacesFirst { get; set; }
+
     private string Actor() => _engine.State.Status == GameStatus.Setup
-        ? _players.First(id => !_engine.State.Player(id).SetupReady)
+        ? _players.Where(id => !_engine.State.Player(id).SetupReady).OrderBy(id => AiPlacesFirst && _agents.ContainsKey(id) ? 0 : 1).First()
         : _engine.State.PendingChoice?.PlayerId ?? _engine.State.ActivePlayerId!;
 
     private static string OfferKey(PlayerAction action) => ActionJson.Serialize(action switch

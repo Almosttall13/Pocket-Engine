@@ -41,12 +41,14 @@ public sealed partial class BattlefieldView
         _opening = opening; _choiceLayout = ChoiceLayout.Hand;
         foreach (var card in opening.Candidates) _choiceTargets.Add(card.InstanceId);
         _handExpanded = true; ShowHandExpansion();
-        AddSpotlight(); AddBanner(model.Decision!.Prompt);
-        _choiceLayer!.Children.Add(_handTray = OpeningTray(opening, DisplayStamp.Of(model)));
+        // The prompt goes in the tray, not over the table, and the tray sits just above the hand: the opponent's half stays in view,
+        // with its face-down board and Ready mark while you place.
+        AddSpotlight();
+        _choiceLayer!.Children.Add(_handTray = OpeningTray(opening, model.Decision!.Prompt, DisplayStamp.Of(model)));
     }
 
-    /// <summary>The tray: "Active" over one slot, "Bench" over the Bench slots, the engine's validation message, then Ready.</summary>
-    private Control OpeningTray(OpeningPresentation opening, DisplayStamp stamp)
+    /// <summary>The tray: the prompt, "Active" over one slot, "Bench" over the Bench slots, the engine's validation message, then the menu and Ready.</summary>
+    private Control OpeningTray(OpeningPresentation opening, string prompt, DisplayStamp stamp)
     {
         var (active, bench) = OpeningPlaced();
         var cards = opening.Candidates.ToDictionary(c => c.InstanceId, StringComparer.Ordinal);
@@ -72,6 +74,9 @@ public sealed partial class BattlefieldView
             groups.Children.Add(Group(SceneText.T(_spanish, "bench"), [.. Enumerable.Range(0, places).Select(i =>
                 Slot("opening_slot_bench_" + (i + 1).ToString(CultureInfo.InvariantCulture), (i + 1).ToString(CultureInfo.InvariantCulture), i < bench.Length ? bench[i] : null))]));
         var content = new StackPanel { Spacing = 12, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(8, 14) };
+        var heading = SceneText.Prose(prompt, 15 * _textScale);
+        heading.Name = "opening_prompt"; heading.TextAlignment = TextAlignment.Center; heading.HorizontalAlignment = HorizontalAlignment.Center; heading.MaxWidth = 520;
+        content.Children.Add(heading);
         content.Children.Add(groups);
         AddValidation(content);
         var ready = ClientTheme.Primary(ChoiceSurfaces.Pill("submit_opening", SceneText.T(_spanish, "ready"), _textScale, 200));
@@ -80,7 +85,12 @@ public sealed partial class BattlefieldView
         _admissions.Add(() => ready.IsEnabled = _session?.CanAdmit(stamp) == true && _session.OpeningDraft != null && _session.Controller.Interaction.CanSubmit);
         long generation = _generation;
         ready.Click += (_, _) => { if (_session != null && generation == _generation) RunFlow(() => _session.SubmitOpeningAsync(stamp)); };
-        content.Children.Add(ready);
+        // The tray covers the board's menu button while you place, so the tray carries its own: Menu, New match and Concede stay in reach.
+        var menu = ClientTheme.Menu(new Button { Name = "opening_menu", Content = SceneText.Name("≡", 20 * _textScale), MinWidth = 48, MinHeight = 48,
+            Padding = new Thickness(6), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center });
+        global::Avalonia.Automation.AutomationProperties.SetName(menu, SceneText.T(_spanish, "menu"));
+        menu.Click += (_, _) => { if (generation == _generation) OpenDrawer(DrawerMenu); };
+        content.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, HorizontalAlignment = HorizontalAlignment.Center, Children = { menu, ready } });
         return new Border { Name = "opening_tray", Background = ClientTheme.Brush("tray"), Child = content, VerticalAlignment = VerticalAlignment.Top };
 
         Control PlacedFace(CardPresentation card)
