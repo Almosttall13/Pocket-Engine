@@ -141,6 +141,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     private MessageRef? Describe(GameEvent evt) => evt.Data switch
     {
         GameStarted e => R("history.started", T("player", e.FirstPlayer)),
+        Mulligan e => R("history.mulligan", T("player", e.PlayerId)),
         SetupPlacement e => R("history.setup", T("player", e.PlayerId)),
         BoardRevealed => R("history.revealed"),
         TurnStarted e => R("history.turn", N("turn", e.TurnNumber), T("player", e.PlayerId)),
@@ -181,6 +182,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         {
             nameof(CardDrawn) => R("history.draw", T("player", player)),
             nameof(SetupPlacement) => R("history.setup", T("player", player)),
+            nameof(Mulligan) => R("history.mulligan", T("player", player)),
             nameof(ChoicePending) => R("history.choice", T("player", player)),
             _ => null,
         };

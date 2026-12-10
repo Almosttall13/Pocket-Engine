@@ -12,6 +12,8 @@
   "choice-prompt": "Elección pendiente",
   "choose-an-action": "Elige una acción",
   "close": "Cerrar",
+  "coin-opponent-first": "Empieza tu rival",
+  "coin-you-first": "Empiezas tú",
   "concede": "Rendirse",
   "concede-confirm": "¿Rendirse en esta partida? Gana tu rival y la partida no se puede reanudar.",
   "concede-unavailable": "No hay ninguna partida en curso de la que rendirse.",

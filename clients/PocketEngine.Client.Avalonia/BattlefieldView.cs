@@ -194,6 +194,7 @@ public sealed partial class BattlefieldView : UserControl
         Content = root; UpdateDocking();
         BuildGestureLayers(root);
         root.Children.Remove(_overlay); root.Children.Add(_overlay);
+        AddCoinBanner(root, model);
         ShowChoice();
         if (priorInspection != null) Inspect(priorInspection);
         else if (_drawerMode > 0) OpenDrawer(_drawerMode);
