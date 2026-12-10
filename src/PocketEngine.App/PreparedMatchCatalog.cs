@@ -239,6 +239,22 @@ public sealed class PreparedMatchCatalog
         var other = Playable(opponentDeckId, nameof(opponentDeckId));
         return controller.RunAsync(() => controller.StartAsync(player, other, opponent, rules));
     }
+    /// <summary>
+    /// The table before any match is dealt, under <paramref name="rulesetId"/> (the default when null), one per culture: both boards empty, with
+    /// the ruleset's Bench, points target and other <see cref="Presentation.TableShape"/> parts, read-only, with no decision. A start screen
+    /// draws it instead of replaying a prepared match, so nothing is restored before the player picks decks.
+    /// </summary>
+    public ImmutableArray<PocketEngine.Presentation.BattlefieldPresentation> EmptyTable(IReadOnlyList<CultureInfo> cultures, string? rulesetId = null)
+    {
+        string id = rulesetId ?? DefaultRulesetId;
+        if (!_rulesets.TryGetValue(id, out var rules)) throw new ArgumentException("Unknown ruleset '" + id + "'.", nameof(rulesetId));
+        const string you = "Player 1", them = "Player 2";
+        static PlayerView Empty(string player) => new(player, [], 0, null, [], [], 0, 0, [], [], null, false, []);
+        var view = new GameView("empty-table", you, GameStatus.Setup, null, 0, null, null, null, [you, them], null,
+            new Dictionary<string, PlayerView>(StringComparer.Ordinal) { [you] = Empty(you), [them] = Empty(them) }, null);
+        return cultures.Select(culture => new BattlefieldProjector(_cards, rules, culture).Project(new SeatUpdate(view, [], 0, null)) with { IsReadOnly = true })
+            .ToImmutableArray();
+    }
     private Ruleset RulesFor(LocalMatchFile file)
     {
         string id = file.ReadRecording().Compatibility.RulesetId;
