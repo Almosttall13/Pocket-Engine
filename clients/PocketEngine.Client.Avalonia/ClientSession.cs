@@ -94,7 +94,7 @@ public sealed class ClientSession
         try
         {
             await _catalog.RestoreAsync(Controller, scenario);
-            if (Controller.Presentation is { } model && model.SessionId != previous) { Scenario = scenario; Started = true; }
+            if (Controller.Presentation is { } model && model.SessionId != previous) { Scenario = scenario; Started = true; LastDecks = null; }
         }
         finally { _starting = false; Notify(); StartupTrace.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
     }
@@ -121,10 +121,13 @@ public sealed class ClientSession
         try
         {
             await _catalog.StartAsync(Controller, playerDeckId, opponentDeckId, rulesetId);
-            if (Controller.Presentation is { } model && model.SessionId != previous) Started = true;
+            if (Controller.Presentation is { } model && model.SessionId != previous)
+            { Started = true; LastDecks = new(playerDeckId, opponentDeckId, rulesetId ?? DefaultRulesetId); }
         }
         finally { _starting = false; Notify(); StartupTrace.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
     }
+    /// <summary>The decks and ruleset of the match on screen when it was started from decks; null for a prepared match.</summary>
+    public MatchDecks? LastDecks { get; private set; }
     /// <summary>Whether the Concede menu item is live: a started match is on screen and the engine would admit a concede (either turn, even while the AI moves).</summary>
     public bool CanConcede => Started && _active && !_starting && !Controller.Closing && Controller.CanConcede;
     /// <summary>Gives up the match on screen. Not gated by <see cref="Busy"/>: during the opponent's turn the engine applies it after the move in progress.</summary>
@@ -201,3 +204,6 @@ public sealed class ClientSession
     }
     public Task CloseAsync() => Controller.CloseAsync();
 }
+
+/// <summary>The decks and ruleset a match was started from, so "Play again" can deal the same match-up.</summary>
+public sealed record MatchDecks(string PlayerDeck, string OpponentDeck, string RulesetId);
