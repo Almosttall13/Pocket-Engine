@@ -10,6 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The client smoke checks' names, credited by the coverage check (verification.md). Plain C#, no Avalonia dependency. -->
+    <Compile Include="..\..\clients\PocketEngine.Client.Smoke\ContractCatalog.cs" Link="Verification\ContractCatalog.cs" />
     <ProjectReference Include="..\PocketEngine\PocketEngine.csproj" />
     <ProjectReference Include="..\PocketEngine.App\PocketEngine.App.csproj" />
     <ProjectReference Include="..\PocketEngine.Simulation\PocketEngine.Simulation.csproj" />

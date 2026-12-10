@@ -55,6 +55,8 @@ public sealed class App : Application
     public override void Initialize()
     {
         StartupTrace.Mark("app-initialize-enter");
+        // Every host (desktop, Android, the headless checks) goes through here before its first view.
+        ClientErrors.Install();
         _ = PrepareCatalogReaderAsync();
         var clock = System.Diagnostics.Stopwatch.StartNew();
         Styles.Add(new FluentTheme());

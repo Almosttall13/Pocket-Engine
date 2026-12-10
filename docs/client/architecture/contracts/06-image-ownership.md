@@ -23,7 +23,7 @@ Ownership, lifetime, disposal, caching, sizing and memory accounting for decoded
 ## 3. Rules
 
 **IMG-1 [now]** Every disposable image has exactly one disposal owner at a time.
-**IMG-2 [now]** The provider never exposes a cache-owned image.
+**IMG-2 [now]** The provider exposes a cache-owned image only through a counted lease, and neither eviction nor provider shutdown frees an image while any lease on it is outstanding. (Reworded 2026-12-10 for the cross-platform client, whose `ArtworkCache` shares one decoded raster between consumers instead of cloning it per caller. The legacy wording was "never exposes a cache-owned image".)
 **IMG-3 [next P4]** Ownership transfer is explicit. `SetOwnedImage(image)` transfers disposal to the control wrapper; if it is rejected as stale, the caller disposes. No API with unstated ownership (`SetImage`).
 **IMG-4 [now]** Controls that do not dispose their assigned image (for example `PictureBox`) are wrapped so replacement and disposal dispose the previous image.
 **IMG-5 [now]** Control assignment happens on the UI thread. Async completions are validated on the UI thread **immediately before assignment**: surface alive, key and request current (not cancelled). Once view generations exist (SES-16, IMG-6) the generation is checked too. If stale, dispose the image.

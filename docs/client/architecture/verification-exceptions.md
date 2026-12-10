@@ -1,25 +1,28 @@
 # Verification Exceptions
 
-**Status:** Ten exceptions opened on 2026-12-09 when the WinForms client was retired (see below). Before that: no active implementation exceptions. P3-EXIT-3's explicit-empty initialization defect was repaired and locally verified on 2026-11-26. INT-8's restored original row is retired after the retained native regression, real controller fallback/recovery tests and expanded choice checks pass. Final formal re-review records P3 Done on local engineering evidence. Hosted CI remains unavailable/deferred; no deadline extension, baseline regeneration or release approval is claimed.
+**Status:** No active exceptions. The ten opened on 2026-12-09 when the WinForms client was retired were closed on 2026-12-10 (see below). Before that: no active implementation exceptions. P3-EXIT-3's explicit-empty initialization defect was repaired and locally verified on 2026-11-26. INT-8's restored original row is retired after the retained native regression, real controller fallback/recovery tests and expanded choice checks pass. Final formal re-review records P3 Done on local engineering evidence. Hosted CI remains unavailable/deferred; no deadline extension, baseline regeneration or release approval is claimed.
 
 An exception is a recorded decision not to cover a requirement yet. It needs a reason, a named owner and a review date. An expired exception fails the check.
 
 | Requirement ID | Reason | Owner | Review by | Added |
 |---|---|---|---|---|
-| IMG-1 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
-| IMG-2 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
-| IMG-4 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
-| IMG-5 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
-| IMG-15 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
-| INT-15 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
-| LIF-3 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
-| LIF-4 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
-| OFR-14 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
-| PRS-16 | WinForms client retired; its native check was the only coverage | Claude | 2027-01-31 | 2026-12-09 |
 
 *(none yet)*
 
 <!-- adoption-baseline:generated -->
+
+## WinForms exceptions closed — 2026-12-10
+
+All ten rows opened at the WinForms retirement are removed, before their 2027-01-31 review date. Eight requirements are checked again against the shipping cross-platform client by `ContractChecks` in `clients/PocketEngine.Client.Smoke`, which runs in the client-acceptance workflow and prints the names in `ContractCatalog`; the portable coverage check links that catalog and credits its IDs, and a portable test requires each catalog name to be printed by exactly one passing check:
+
+- IMG-1, IMG-2, IMG-15: `ArtworkCache` single ownership, counted leases through eviction and shutdown, and shutdown with queued and running decodes.
+- IMG-4: `LeasedArtwork` releases its lease on replacement and detach; no shipping source gives an `Image` or `ImageBrush` a raster.
+- IMG-5: completions are assigned on the UI thread only while attached, current and authorized; revoked, detached and replaced requests are released unshown.
+- LIF-3: a live match with every card's art missing or damaged keeps names, rules and actions. Damaged headers (`InvalidDataException`) now count as missing art instead of a transient worker failure.
+- INT-15, OFR-14: unknown or malformed choices show a notice, draft and submit nothing, and leave the board inspectable. Adding this found and fixed a crash: inspecting any card while a malformed choice was pending threw.
+- LIF-4: new `ClientErrors` reporter, installed by `App` for every host, with a safe table notice and a 64-record in-memory ring.
+
+IMG-2 was reworded for counted leases (contract 6), and PRS-16 is gated on the new proposed decision D21 (hot-seat), since the client has no hand-off yet. Both changes await the owner's confirmation in the pull request that makes them. Coverage-name presence is still not acceptance: CI must run the client suite green.
 
 ## WinForms client retired — 2026-12-09
 

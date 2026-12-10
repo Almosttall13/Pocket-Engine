@@ -67,7 +67,9 @@ The user explicitly deferred the small legacy A1 Spanish audit and delegated C1 
 ## 7. Hidden information across surfaces
 
 **PRS-15 [now]** Hidden identity, deck order, private hand contents and unrevealed choices appear on no player-facing surface: controls, accessible names and descriptions, tooltips, history, announcements, clipboard, redacted presentation export, player-visible diagnostics. Intentionally unredacted executable match files (MFL-2) and explicit privileged diagnostics (SES-24) are separate capabilities, not redacted player exports.
-**PRS-16 [now]** Hot-seat hand-off clears the previous viewer's presentation, inspector, previews and pending image completions **before** the next viewer's private state is rendered.
+**PRS-16 [gated D21]** Hot-seat hand-off clears the previous viewer's presentation, inspector, previews and pending image completions **before** the next viewer's private state is rendered.
+
+Gated 2026-12-10: the cross-platform client seats one person against the AI, so it has no hand-off to clear. The WinForms client that had one was retired on 2026-12-09 and its check went with it. PRS-16 returns to a current obligation, with a client test, when D21 (hot-seat) is accepted.
 
 ## 8. Serialization
 

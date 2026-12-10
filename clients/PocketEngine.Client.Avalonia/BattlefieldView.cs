@@ -78,6 +78,7 @@ public sealed partial class BattlefieldView : UserControl
     {
         base.OnAttachedToVisualTree(e); _attached = true;
         StartupTrace.Mark("view-attached");
+        ClientErrors.Shown += ShowErrorNotice;
         _topLevel = TopLevel.GetTopLevel(this);
         if (_topLevel != null)
         {
@@ -108,6 +109,7 @@ public sealed partial class BattlefieldView : UserControl
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _attached = false; ++_generation;
+        ClientErrors.Shown -= ShowErrorNotice;
         CancelDrag();
         _watchdog?.Stop();
         if (_ownsArtwork) Artwork.Dispose();
@@ -195,6 +197,7 @@ public sealed partial class BattlefieldView : UserControl
         BuildGestureLayers(root);
         root.Children.Remove(_overlay); root.Children.Add(_overlay);
         AddCoinBanner(root, model);
+        if (_errorNotice != null) { (_errorNotice.Parent as Panel)?.Children.Remove(_errorNotice); Grid.SetRowSpan(_errorNotice, 2); root.Children.Add(_errorNotice); }
         ShowChoice();
         if (priorInspection != null) Inspect(priorInspection);
         else if (_drawerMode > 0) OpenDrawer(_drawerMode);
@@ -423,8 +426,9 @@ public sealed partial class BattlefieldView : UserControl
             .Concat(model.Player.Bench.Select(s => s.Pokemon).Prepend(model.Player.Active.Pokemon).OfType<CardPresentation>())
             .Concat(model.Opponent.Bench.Select(s => s.Pokemon).Prepend(model.Opponent.Active.Pokemon).OfType<CardPresentation>())
             .Concat(model.Stadium is { } stadium ? [stadium.Card] : [])
-            .Concat(model.Decision?.Choice?.Candidates.Select(c => c.Card).OfType<CardPresentation>() ?? [])
-            .Concat(model.Decision?.Choice?.Options.Select(c => c.Card).OfType<CardPresentation>() ?? [])
+            // A malformed choice (INT-15) offers no cards of its own; the rest of the table stays inspectable.
+            .Concat(model.Decision?.Choice is { } choice && ChoiceDraft.IsSupported(choice)
+                ? choice.Candidates.Select(c => c.Card).Concat(choice.Options.Select(o => o.Card)).OfType<CardPresentation>() : [])
             .FirstOrDefault(c => c.InstanceId == card.InstanceId && c.DefinitionKey == card.DefinitionKey);
         if (visible == null) return;
         _previewLayer?.Children.Clear(); _previewCard = null;

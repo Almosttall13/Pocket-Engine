@@ -46,7 +46,7 @@ dotnet run -c Release --project src/PocketEngine.Tests -- --filter "[docs]" --fi
 
 Automated coverage uses `TestRunner.RegisteredNames`, the same complete portable name catalog printed by `--list`, regardless of the current test filter. It is not a source-code substring scan or a second manually maintained list of test names. Until 2026-12-09 it also credited the WinForms workflow suite through a shared `QuickFixCatalog`; that suite was retired with the WinForms client, and the requirements it alone covered are recorded in `verification-exceptions.md`. Manual rows count only with all required fields filled in; template rows are reported as warnings. Gate decisions are read from the live and closed/deferred tables in `decision-register.md`, and every named decision in a multi-decision gate must be accepted.
 
-The cross-platform client's own checks run from `clients/` (see `clients/README.md`); they are not yet credited by this coverage check.
+The cross-platform client's own checks run from `clients/` (see `clients/README.md`). Since 2026-12-10 the names in `clients/PocketEngine.Client.Smoke/ContractCatalog.cs` are credited too: the file is linked into `PocketEngine.Tests`, each name is printed by one passing check in `ContractChecks`, and the client-acceptance workflow runs that suite. The rest of the client suite is not credited by ID.
 
 The initial baseline was generated on 2026-11-17 with owner `Codex (bootstrap)` and review date `2026-12-01`. This PowerShell command documents the one-time operation; it intentionally fails if the generated baseline already exists:
 
