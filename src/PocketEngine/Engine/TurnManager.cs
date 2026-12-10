@@ -145,7 +145,7 @@ internal sealed class TurnManager : ITurnFlow
 
     /// <summary>Ends `playerId`'s turn. What follows - Checkup, end-of-turn reactions, the next turn - is one frame (<see cref="TurnEndFrame"/>) that waits behind any choice the checkup raises.</summary>
     internal Refusal? AdmitEndTurn(EndTurnAction action) =>
-        action.PlayerId != State.ActivePlayerId ? new Refusal("Not this player's turn") : null;
+        action.PlayerId != State.ActivePlayerId ? new Refusal("Not this player's turn", "NOT_YOUR_TURN") : null;
 
     public void ScheduleEndTurn(string playerId)
     {

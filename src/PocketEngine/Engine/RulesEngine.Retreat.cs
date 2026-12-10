@@ -15,13 +15,13 @@ public sealed partial class RulesEngine
     {
         if (_ctx.Admission.CheckActing(action.PlayerId) is { } notActing) return notActing;
         var player = State.Player(action.PlayerId);
-        if (player.RetreatsThisTurn >= _ruleset.Turn.RetreatsPerTurn) return new Refusal("Already retreated this turn");
+        if (player.RetreatsThisTurn >= _ruleset.Turn.RetreatsPerTurn) return new Refusal("Already retreated this turn", "ALREADY_RETREATED");
         if (player.Active == null) return new Refusal("No Active Pokemon to retreat");
-        if (Legality.IsBlockedFromActing(player.Active)) return new Refusal("Cannot retreat: Active Pokemon is Asleep or Paralyzed");
-        if (!_legality.CanRetreatAtAll(player.Active)) return new Refusal("This Pokemon can't retreat");
+        if (Legality.IsBlockedFromActing(player.Active)) return new Refusal("Cannot retreat: Active Pokemon is Asleep or Paralyzed", "ASLEEP_OR_PARALYZED");
+        if (!_legality.CanRetreatAtAll(player.Active)) return new Refusal("This Pokemon can't retreat", "CANNOT_RETREAT");
         if (_ctx.Admission.CheckNotDenied(DenialKinds.Retreat, action.PlayerId, "retreat", player.Active) is { } denied) return denied;
         int benchIdx = player.Bench.FindIndex(c => c.InstanceId == action.BenchInstanceId);
-        if (benchIdx == -1) return new Refusal("Target is not on the Bench");
+        if (benchIdx == -1) return new Refusal("Target is not on the Bench", "RETREAT_TARGET");
 
         var read = _ctx.Contexts.Read(State, action.PlayerId, player.Active.InstanceId);
         int cost = _legality.EffectiveRetreatCost(read, player.Active);
@@ -33,7 +33,7 @@ public sealed partial class RulesEngine
         foreach (var energyType in energyToDiscard)
             if (!spare.Remove(energyType)) return new Refusal($"No attached {energyType} Energy to discard");
         if (!EnergyAccounting.PaysExactly(read, player.Active, energyToDiscard, cost))
-            return new Refusal($"Retreat requires discarding exactly {cost} attached Energy");
+            return new Refusal($"Retreat requires discarding exactly {cost} attached Energy", "RETREAT_COST");
         return null;
     }
 

@@ -160,8 +160,25 @@ public sealed partial class BattlefieldView
         _previewLayer?.Children.Clear(); _previewCard = null;
         if (_parked != null) _parked.IsVisible = false;
         var panel = new StackPanel { Spacing = 8, Margin = new Thickness(16) };
-        panel.Children.Add(SceneText.Name(SceneText.T(_spanish, "choose-an-action"), 18 * _textScale));
-        foreach (var action in actions) panel.Children.Add(ActionButton(action, stamp, _generation));
+        // A retreat asks where to, then (when the engine offers more than one way to pay) which Energy to discard. Each step is this chooser over fewer offers,
+        // so a redraw shows the step the player is on.
+        bool retreat = actions.All(a => a.Role == ActionRole.Retreat);
+        var destinations = retreat ? actions.GroupBy(a => a.TargetCardId).ToArray() : [];
+        if (destinations.Length > 1)
+        {
+            panel.Children.Add(SceneText.Name(SceneText.T(_spanish, "retreat-choose-bench"), 18 * _textScale));
+            foreach (var destination in destinations) panel.Children.Add(DestinationButton([.. destination], stamp, _generation));
+        }
+        else if (retreat)
+        {
+            panel.Children.Add(SceneText.Name(SceneText.T(_spanish, "retreat-choose-energy"), 18 * _textScale));
+            foreach (var action in actions) panel.Children.Add(PaymentButton(action, stamp, _generation));
+        }
+        else
+        {
+            panel.Children.Add(SceneText.Name(SceneText.T(_spanish, "choose-an-action"), 18 * _textScale));
+            foreach (var action in actions) panel.Children.Add(ActionButton(action, stamp, _generation));
+        }
         var cancel = new Button { Name = "cancel_offer", Content = SceneText.Prose(SceneText.T(_spanish, "cancel"), 14 * _textScale), MinHeight = 48 };
         cancel.Click += (_, _) => { if (_session != null) RunFlow(_session.CancelTargetAsync); CloseOverlay(); }; panel.Children.Add(cancel);
         _overlay.Children.Clear(); _overlay.Background = ClientTheme.Brush("scrim");
@@ -194,10 +211,12 @@ public sealed partial class BattlefieldView
         var offers = decision.Actions.Where(a => a.SourceCardId == card.InstanceId).ToArray();
         ImmutableArray<ActionPresentation> Bound(CardRowPresentation row) => [.. offers.Where(a => a.DisplayRowId == row.Id)];
         var rows = new List<CardActionRow>();
-        foreach (var ability in face.Abilities) rows.Add(new("ability", ability, Bound(ability)));
+        CardActionRow Row(string kind, CardRowPresentation? printed, ImmutableArray<ActionPresentation> bound) =>
+            new(kind, printed, bound, bound.IsEmpty ? UnavailableReason(decision, card, printed?.Id ?? "retreat") : null);
+        foreach (var ability in face.Abilities) rows.Add(Row("ability", ability, Bound(ability)));
         if (bench) return rows.Any(r => r.Usable) ? rows : null;
-        foreach (var attack in face.Attacks) rows.Add(new("attack", attack, Bound(attack)));
-        rows.Add(new("retreat", null, [.. offers.Where(a => a.Role == ActionRole.Retreat)]));
+        foreach (var attack in face.Attacks) rows.Add(Row("attack", attack, Bound(attack)));
+        rows.Add(Row("retreat", null, [.. offers.Where(a => a.Role == ActionRole.Retreat)]));
         return rows;
     }
     /// <summary>A usable row submits its one offer, or asks which when several offers perform it (a retreat's destination).</summary>
@@ -229,6 +248,59 @@ public sealed partial class BattlefieldView
             RunFlow(() => _session.SubmitAsync(stamp, action.Id));
         };
         return button;
+    }
+    /// <summary>One Benched Pokémon a retreat can switch in: it submits its one offer, or goes on to ask which Energy pays for it.</summary>
+    private Button DestinationButton(ImmutableArray<ActionPresentation> offers, DisplayStamp stamp, long generation)
+    {
+        string? id = offers[0].TargetCardId;
+        string name = _model?.Player.Bench.Select(slot => slot.Pokemon).FirstOrDefault(p => p?.InstanceId == id)?.Name ?? id ?? "";
+        var button = ClientTheme.Primary(new Button { Name = "retreat_destination", Content = SceneText.Prose(name, 14 * _textScale), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch });
+        _admissions.Add(() => button.IsEnabled = _session?.CanAdmit(stamp) == true);
+        button.Click += (_, _) =>
+        {
+            if (generation != _generation || _session == null) return;
+            if (offers.Length > 1) { ShowOfferChooser(offers, stamp); return; }
+            _drawerMode = 0; Inspection = null;
+            RunFlow(() => _session.SubmitAsync(stamp, offers[0].Id));
+        };
+        return button;
+    }
+    /// <summary>One way to pay a retreat: the Energy it discards, drawn as icons (or "Free" when it costs nothing).</summary>
+    private Button PaymentButton(ActionPresentation action, DisplayStamp stamp, long generation)
+    {
+        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center };
+        string label;
+        if (action.EnergyToDiscard.IsEmpty) { label = SceneText.T(_spanish, "retreat-free"); content.Children.Add(SceneText.Prose(label, 14 * _textScale)); }
+        else
+        {
+            label = SceneText.T(_spanish, "retreat-discard") + " " + string.Join(", ", action.EnergyToDiscard.Select(type => SceneText.Energy(type, _spanish)));
+            content.Children.Add(SceneText.Prose(SceneText.T(_spanish, "retreat-discard"), 14 * _textScale));
+            foreach (var type in action.EnergyToDiscard) content.Children.Add(SemanticIcons.Energy(type, 22 * _textScale));
+        }
+        var button = ClientTheme.Primary(new Button { Name = "retreat_payment", Content = content, MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Center });
+        global::Avalonia.Automation.AutomationProperties.SetName(button, label);
+        _admissions.Add(() => button.IsEnabled = _session?.CanAdmit(stamp) == true);
+        button.Click += (_, _) =>
+        {
+            if (generation != _generation || _session == null) return;
+            _drawerMode = 0; Inspection = null;
+            RunFlow(() => _session.SubmitAsync(stamp, action.Id));
+        };
+        return button;
+    }
+    /// <summary>
+    /// Why the engine refuses a printed row right now, in the client's words when it has them for the engine's code and the App's otherwise; null when the
+    /// engine gave no reason. Asleep and Paralyzed share one code; the card's own conditions say which it is.
+    /// </summary>
+    private string? UnavailableReason(DecisionPresentation decision, CardPresentation card, string rowId)
+    {
+        if (decision.Unavailable.FirstOrDefault(u => u.CardId == card.InstanceId && u.RowId == rowId) is not { } why) return null;
+        string code = why.Code == "ASLEEP_OR_PARALYZED"
+            ? card.StatusConditions.Contains(StatusCondition.Paralyzed) ? "PARALYZED" : card.StatusConditions.Contains(StatusCondition.Asleep) ? "ASLEEP" : why.Code
+            : why.Code;
+        string key = "unavailable." + code;
+        return ClientContent.HasText(SceneText.Locale(_spanish), key) ? SceneText.T(_spanish, key) : why.Text;
     }
     private void CancelLocal()
     {

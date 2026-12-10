@@ -42,7 +42,7 @@ internal sealed class AbilityResolver
         if (StadiumAbilityOf(action.SourceInstanceId) is { } stadiumAbility)
         {
             if (stadiumAbility.Id != action.AbilityId) return new Refusal("Unknown ability");
-            if (State.StadiumInPlay!.AbilityUsedOnTurn?.GetValueOrDefault(action.PlayerId) == State.TurnNumber) return new Refusal("This Stadium has already been used this turn");
+            if (State.StadiumInPlay!.AbilityUsedOnTurn?.GetValueOrDefault(action.PlayerId) == State.TurnNumber) return new Refusal("This Stadium has already been used this turn", "ABILITY_USED");
             if (stadiumAbility.Condition != null && !ConditionEvaluator.EvaluateConditions(_contexts.Read(State, action.PlayerId), stadiumAbility.Condition))
                 return new Refusal("This ability can't be used right now: its condition is not met", "CONDITION_NOT_MET");
             return _admission.CheckEffectsSatisfiable(action.SourceInstanceId, action.PlayerId, stadiumAbility.Effects, feasibility: true);
@@ -58,7 +58,7 @@ internal sealed class AbilityResolver
         if (_admission.CheckNotDenied(DenialKinds.Abilities, player.PlayerId, "use an Ability: this Pokemon has no Abilities", instance) is { } denied) return denied;
 
         if (ability.Usage == AbilityUsage.OnceEachTurn && instance.AbilitiesUsedThisTurn.Contains(ability.Id))
-            return new Refusal("This ability has already been used this turn");
+            return new Refusal("This ability has already been used this turn", "ABILITY_USED");
         if (!_legality.AbilityConditionHolds(State, instance, ability))
             return new Refusal("This ability can't be used right now: its condition is not met", "CONDITION_NOT_MET");
         return _admission.CheckEffectsSatisfiable(instance.InstanceId, player.PlayerId, ability.Effects, feasibility: true);

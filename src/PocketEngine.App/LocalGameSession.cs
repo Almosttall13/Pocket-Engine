@@ -19,6 +19,8 @@ public sealed record OpeningPlacement(IReadOnlyList<CardView> Candidates, int Be
 public sealed record LocalDecision(DecisionToken Token, DecisionRequest Request, OpeningPlacement? Opening = null)
 {
     public long Id => Token.DecisionId;
+    /// <summary>For an action decision: the moves on the player's own cards the engine refuses right now, and why (<see cref="PocketEngine.Engine.RulesEngine.UnavailableMoves"/>).</summary>
+    public IReadOnlyList<PocketEngine.Engine.UnavailableMove> Unavailable { get; init; } = [];
 }
 
 /// <summary>A rejected submission. A stale request requires a fresh decision from the session.</summary>
