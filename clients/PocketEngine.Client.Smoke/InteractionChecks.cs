@@ -283,8 +283,11 @@ public static class InteractionChecks
         Save("concede-confirm-360x640");
         Tap(MenuItem("concede_cancel")); MenuItem("menu_concede");
         Require(Snapshot() == before && session.CanConcede, "Cancelling the concede changed the match.");
+        // The app paces opponent moves; with pacing on, the finished match shows before the controller's advance confirms it (Moto G: Concede stayed live).
+        session.Controller.AiPacing = PocketEngine.Client.Avalonia.App.OpponentPacing;
         Tap(MenuItem("menu_concede")); Tap(MenuItem("concede_confirm"));
         Until(() => view.Presentation?.Result is { Reason: WinReason.Concede } r && r.WinnerId != view.Presentation.ViewerId);
+        Until(() => !session.Busy);
         Until(() => view.GetVisualDescendants().OfType<Border>().Any(b => b.Name == "result_banner" && b.Bounds.Width > 0));
         Require(!session.CanConcede && view.Presentation!.Decision == null, "A conceded match still offers Concede or a decision.");
         Save("concede-result-360x640");

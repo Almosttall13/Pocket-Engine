@@ -28,14 +28,40 @@ public static class MatchFlowChecks
         int turns;
         try
         {
+            StartScreen();
             FirstTurn(scenes, "pocket-v4", spanish: false, "match-flow-first-turn-v4");
             FirstTurn(scenes, "pocket-v1", spanish: true, "match-flow-first-turn-v1-es");
             turns = FullMatch(scenes);
         }
         finally { NewMatchPreferences.Folder = previousPrefs; try { Directory.Delete(prefs, true); } catch (IOException) { } }
-        File.WriteAllText("artifacts/match-flow-evidence.json", JsonSerializer.Serialize(new { FirstTurnLimitsV4 = true, FirstTurnLimitsV1 = true, NoAttackOfferedV1 = true,
+        File.WriteAllText("artifacts/match-flow-evidence.json", JsonSerializer.Serialize(new { StartScreenEmptyTable = true, StartOpensNewMatch = true, FirstTurnLimitsV4 = true, FirstTurnLimitsV1 = true, NoAttackOfferedV1 = true,
             NoEnergyTurnOne = true, FullMatchFinished = true, Turns = turns, PlayAgainSameDecks = true, ChangeDecksOpensNewMatch = true }, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine($"Match flow: your first turn lists the ruleset's limits (v4, and v1 with no attack offered), a seeded match plays through the table to its result in {turns} turns, and the result offers Play again with the same decks and Change decks.");
+        Console.WriteLine($"Match flow: the start screen is an empty pocket-v4 table and Start opens New match, your first turn lists the ruleset's limits (v4, and v1 with no attack offered), a seeded match plays through the table to its result in {turns} turns, and the result offers Play again with the same decks and Change decks.");
+    }
+
+    /// <summary>
+    /// The start screen: the default ruleset's table with nothing dealt (no prepared match replayed), and Start opens New match, whose Start
+    /// deals the match at your opening placement.
+    /// </summary>
+    private static void StartScreen()
+    {
+        var scenes = SceneResources.LoadFreshAsync(null).GetAwaiter().GetResult();
+        var empty = scenes.English;
+        Require(empty is { IsReadOnly: true, Decision: null, Table: { RulesetId: "pocket-v4", BenchCapacity: 3, PointsToWin: 3 } } && empty.Hand.Cards.IsEmpty
+            && empty.Player.Active.Pokemon == null && empty.Player.Bench.All(s => s.Pokemon == null) && empty.Opponent.Active.Pokemon == null
+            && empty.Player.DeckCount == 0 && scenes.Spanish.Table == empty.Table, "The start screen is not an empty pocket-v4 table.");
+        Require(!scenes.StartupStages.ContainsKey("preview.restore") && scenes.StartupStages.ContainsKey("preview.empty-table"), "The start screen still replays a prepared match.");
+        using var table = new Table(scenes, spanish: false, 40);
+        var view = table.View;
+        table.Until(() => view.Stage?.EndTurnButton is { IsEnabled: true } && view.Presentation?.Table != null);
+        Require(view.GetVisualDescendants().OfType<CardTile>().All(t => t.Name == "parked_card" || !t.IsEffectivelyVisible), "The empty table draws cards.");
+        table.Save("match-flow-start-screen");
+        table.Tap(view.Stage!.EndTurnButton);
+        table.Until(() => view.NewMatchShown && table.Named<Button>("newmatch_start") is { IsEnabled: true });
+        Require(!table.Session.Started, "Start started a match before decks were picked.");
+        table.Save("match-flow-start-new-match");
+        table.Tap(table.Named<Button>("newmatch_start")!);
+        table.Until(() => table.Session.Started && view.Presentation is { Turn.Status: MatchStatusView.Setup, Decision.Opening: not null } && table.Admitted() && view.OpeningShown);
     }
 
     /// <summary>Deals until you go first, places, and checks the first-turn banner and what the engine offers on turn 1.</summary>

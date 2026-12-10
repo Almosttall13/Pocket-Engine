@@ -31,7 +31,8 @@ using (var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationEx
 window.Close();
 Console.WriteLine("Three exact bundled font roles resolve in headless Avalonia/Skia and cover the required Latin/numeric samples.");
 
-var scenes = SceneResources.LoadAsync().GetAwaiter().GetResult();
+// The galleries draw the prepared turn's preview; the start screen's own empty table is checked in StartScreenChecks.
+var scenes = SceneResources.LoadFreshAsync(SceneResources.DefaultScenario).GetAwaiter().GetResult();
 if (args.Contains("--resource-workloads-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run(); return; }
 if (args.Contains("--gestures-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.GestureChecks.Run(scenes); return; }
 if (args.Contains("--playable-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.PlayableChecks.Run(scenes); return; }

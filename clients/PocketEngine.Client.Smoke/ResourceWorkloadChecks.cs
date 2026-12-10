@@ -92,8 +92,9 @@ public static class ResourceWorkloadChecks
 
         void Start()
         {
-            Tap(probe.View!.Stage!.EndTurnButton);
-            Until(() => probe.Snapshot().InputAdmitted && probe.Snapshot().BothEnergyPreviews);
+            // Start opens New match; the workload plays the prepared turn, as Settings > Developer starts it.
+            var start = probe.Session!.StartAsync(SceneResources.DefaultScenario);
+            Until(() => start.IsCompleted && probe.Snapshot().InputAdmitted && probe.Snapshot().BothEnergyPreviews);
         }
         void AttachEnergy()
         {

@@ -115,7 +115,8 @@ public sealed class ResourceWorkloadHost : UserControl
             _pressureClock = null; _releaseOrigin = ""; _surfaceChanges = 0;
             if (command == "stop") { _phase = "stopped"; Report("stopped"); return; }
             _phase = "preparing"; Report("starting");
-            _scenes ??= await SceneResources.LoadAsync(); token.ThrowIfCancellationRequested();
+            // The workloads draw the prepared turn (the start screen itself is an empty table).
+            _scenes ??= await SceneResources.LoadFreshAsync(SceneResources.DefaultScenario); token.ThrowIfCancellationRequested();
             if (!await LedgerOwner.WaitAsync(TimeSpan.FromSeconds(30), token)) throw new TimeoutException("Previous artwork ledger did not retire.");
             _ownsLedger = true;
             _budget = command == "deny" ? 1024 : 16 * 1024 * 1024;

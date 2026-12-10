@@ -24,16 +24,20 @@ public sealed record PreparedScenes(BattlefieldPresentation English, Battlefield
 public static class SceneResources
 {
     public const string ResourceRoot = "avares://PocketEngine.Client.Avalonia/Assets/";
-    /// <summary>The prepared match shown before Start, and the one Start loads first.</summary>
+    /// <summary>The prepared match Developer's Restart prepared turn loads, and the preview verification galleries draw.</summary>
     public const string DefaultScenario = "01-card-energy";
     /// <summary>The prepared match Start deals when the content carries it: a new match at its setup, before either opening placement.</summary>
     public const string NewMatchScenario = "00-new-match";
-    private static readonly Lazy<Task<PreparedScenes>> Prepared = new(() => Task.Run(() => LoadAsyncCore(DefaultScenario)));
+    private static readonly Lazy<Task<PreparedScenes>> Prepared = new(() => Task.Run(() => LoadAsyncCore(null)));
+    /// <summary>The content, with the start screen's table: empty, drawn from the default ruleset, before any match is dealt.</summary>
     public static Task<PreparedScenes> LoadAsync() => Prepared.Value;
-    /// <summary>A separate load that reads the content again (packaged and local), previewing <paramref name="scenario"/>. For verification.</summary>
-    public static Task<PreparedScenes> LoadFreshAsync(string scenario) => Task.Run(() => LoadAsyncCore(scenario));
+    /// <summary>
+    /// A separate load that reads the content again (packaged and local), previewing <paramref name="scenario"/>, or the empty start table
+    /// when null. For verification.
+    /// </summary>
+    public static Task<PreparedScenes> LoadFreshAsync(string? scenario) => Task.Run(() => LoadAsyncCore(scenario));
 
-    private static async Task<PreparedScenes> LoadAsyncCore(string scenario)
+    private static async Task<PreparedScenes> LoadAsyncCore(string? scenario)
     {
         var clock = Stopwatch.StartNew();
         var phase = Stopwatch.StartNew();
@@ -54,7 +58,11 @@ public static class SceneResources
         foreach (string path in ContentFolder.Files(content, "decks", ".json")) decks[Path.GetFileNameWithoutExtension(path)] = File.ReadAllText(path);
         Record("resources.read", phase.Elapsed.TotalMilliseconds);
         var catalog = PreparedMatchCatalog.Load(sets, rules, null, matches, Record, decks);
-        var snapshots = await catalog.PreviewAsync(scenario, [CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("es")], Record);
+        CultureInfo[] cultures = [CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("es")];
+        phase.Restart();
+        // The start screen replays nothing: it draws the empty table of the default ruleset until a match is dealt.
+        var snapshots = scenario == null ? catalog.EmptyTable(cultures) : await catalog.PreviewAsync(scenario, cultures, Record);
+        if (scenario == null) Record("preview.empty-table", phase.Elapsed.TotalMilliseconds);
         phase.Restart();
         string manifest = Read(new Uri(ResourceRoot + "Art/artwork.json"));
         string? folder = ArtworkFolder.Resolve();
