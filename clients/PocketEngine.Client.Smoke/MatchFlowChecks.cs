@@ -1,0 +1,177 @@
+using System.Diagnostics;
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using PocketEngine.Client.Avalonia;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Smoke;
+
+/// <summary>
+/// A whole match from decks (plan step 6): your first turn names the ruleset's limits (pocket-v4: no Energy, no evolving; pocket-v1: no
+/// attacking either, and no attack is offered), a seeded match is played through the table to a finished game, and the result offers
+/// Play again (the same decks) and Change decks (the New match sheet).
+/// </summary>
+public static class MatchFlowChecks
+{
+    public static void Run(PreparedScenes scenes)
+    {
+        SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Normal));
+        Directory.CreateDirectory("artifacts");
+        string prefs = Path.Combine(Path.GetTempPath(), "pocket-match-flow-" + Guid.NewGuid().ToString("N"));
+        string? previousPrefs = NewMatchPreferences.Folder;
+        NewMatchPreferences.Folder = prefs;
+        int turns;
+        try
+        {
+            FirstTurn(scenes, "pocket-v4", spanish: false, "match-flow-first-turn-v4");
+            FirstTurn(scenes, "pocket-v1", spanish: true, "match-flow-first-turn-v1-es");
+            turns = FullMatch(scenes);
+        }
+        finally { NewMatchPreferences.Folder = previousPrefs; try { Directory.Delete(prefs, true); } catch (IOException) { } }
+        File.WriteAllText("artifacts/match-flow-evidence.json", JsonSerializer.Serialize(new { FirstTurnLimitsV4 = true, FirstTurnLimitsV1 = true, NoAttackOfferedV1 = true,
+            NoEnergyTurnOne = true, FullMatchFinished = true, Turns = turns, PlayAgainSameDecks = true, ChangeDecksOpensNewMatch = true }, new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine($"Match flow: your first turn lists the ruleset's limits (v4, and v1 with no attack offered), a seeded match plays through the table to its result in {turns} turns, and the result offers Play again with the same decks and Change decks.");
+    }
+
+    /// <summary>Deals until you go first, places, and checks the first-turn banner and what the engine offers on turn 1.</summary>
+    private static void FirstTurn(PreparedScenes scenes, string ruleset, bool spanish, string capture)
+    {
+        using var table = new Table(scenes, spanish, 300);
+        table.Deal("pikachu-ex", "honey-gather", ruleset, youFirst: true);
+        table.PlaceActiveOnly();
+        var view = table.View;
+        table.Until(() => view.FirstTurnBannerShown && table.Admitted());
+        var model = view.Presentation!;
+        Require(model.Turn is { Number: 1, Status: MatchStatusView.InProgress } && model.Turn.ActivePlayerId == model.ViewerId, "Turn 1 is not yours.");
+        string text = view.FirstTurnBannerText!;
+        var expected = new List<string> { SceneText.T(spanish, "first-turn"), SceneText.T(spanish, "first-turn.no-energy"), SceneText.T(spanish, "first-turn.no-evolve") };
+        bool noAttack = ruleset == "pocket-v1";
+        if (noAttack) expected.Add(SceneText.T(spanish, "first-turn.no-attack"));
+        Require(expected.All(text.Contains) && text.Contains(SceneText.T(spanish, "first-turn.no-attack")) == noAttack, "The first-turn banner does not list the ruleset's limits: " + text);
+        Require(model.Player.EnergyZone.Next == null, "The Energy Zone shows Energy on turn 1.");
+        Require(!model.Decision!.Actions.Any(a => a.Role is ActionRole.AttachEnergy or ActionRole.Evolve), "Turn 1 offers Energy or evolving.");
+        if (noAttack) Require(!model.Decision.Actions.Any(a => a.Role == ActionRole.Attack), "pocket-v1 offers an attack on turn 1.");
+        table.Save(capture);
+        for (int i = 0; i < 60 && view.FirstTurnBannerShown; i++) Table.Wait(100);
+        Require(!view.FirstTurnBannerShown, "The first-turn banner did not go after its time.");
+    }
+
+    /// <summary>Plays a seeded match through the table: your Active alone, End Turn every turn, until the engine ends it.</summary>
+    private static int FullMatch(PreparedScenes scenes)
+    {
+        using var table = new Table(scenes, spanish: false, 700);
+        var view = table.View;
+        table.Deal("pikachu-ex", "honey-gather", "pocket-v4", youFirst: null);
+        var first = view.Presentation!.SessionId;
+        table.PlaceActiveOnly();
+        int ends = 0;
+        while (view.Presentation?.Result == null)
+        {
+            table.Until(() => view.Presentation?.Result != null || (table.Admitted() && view.Presentation!.Decision != null), 30000);
+            var model = view.Presentation!;
+            if (model.Result != null) break;
+            Require(model.Decision!.Choice == null, "The match asked you a choice the check does not answer: " + model.Decision.Prompt);
+            Require(model.Decision.Actions.Any(a => a.Role == ActionRole.EndTurn), "Your turn offers no End Turn.");
+            long revision = model.Revision;
+            table.Tap(view.Stage!.EndTurnButton);
+            table.Until(() => view.Presentation!.Revision > revision, 30000);
+            Require(++ends <= 40, "The match did not end within 40 of your turns.");
+        }
+        var done = view.Presentation!;
+        Require(done.Turn.Status == MatchStatusView.Finished && done.Result != null, "The match did not finish.");
+        table.Until(() => table.Named<Button>("result_play_again") != null && table.Named<Button>("result_change_decks") != null && table.Named<Border>("result_banner") != null);
+        table.Save("match-flow-finished");
+
+        // Play again deals the same decks under the same ruleset.
+        Require(table.Session.LastDecks is { PlayerDeck: "pikachu-ex", OpponentDeck: "honey-gather", RulesetId: "pocket-v4" }, "The match's decks were not kept for Play again.");
+        table.Tap(table.Named<Button>("result_play_again")!);
+        table.Until(() => view.Presentation is { Turn.Status: MatchStatusView.Setup, Decision.Opening: not null } p && p.SessionId != first && table.Admitted());
+        Require(table.Session.LastDecks is { PlayerDeck: "pikachu-ex", OpponentDeck: "honey-gather" }, "Play again changed the decks.");
+
+        // Change decks: concede this one, then the result's Change decks opens the New match sheet.
+        table.Tap(table.Named<Button>("opening_menu")!);
+        table.Until(() => table.Named<Button>("menu_concede") is { IsEnabled: true });
+        table.Tap(table.Named<Button>("menu_concede")!);
+        table.Until(() => table.Named<Button>("concede_confirm") != null);
+        table.Tap(table.Named<Button>("concede_confirm")!);
+        table.Until(() => view.Presentation?.Result != null && table.Named<Button>("result_change_decks") != null);
+        table.Tap(table.Named<Button>("result_change_decks")!);
+        table.Until(() => view.NewMatchShown && table.Named<Button>("newmatch_start") != null);
+        table.Save("match-flow-change-decks");
+        return done.Turn.Number;
+    }
+
+    private sealed class Table : IDisposable
+    {
+        public ClientSession Session { get; }
+        public BattlefieldView View { get; }
+        private readonly Window _host;
+        public Table(PreparedScenes scenes, bool spanish, long seed)
+        {
+            Session = new ClientSession(scenes.Catalog!, nextSeed: () => ++seed);
+            View = new BattlefieldView(scenes, spanish, 1, liveFactory: _ => Session);
+            _host = new Window { Width = 360, Height = 640, Content = View }; _host.Show(); Pump();
+        }
+        /// <summary>Deals until the coin gives the wanted first player (any when null).</summary>
+        public void Deal(string you, string them, string ruleset, bool? youFirst)
+        {
+            for (int deal = 0; ; deal++)
+            {
+                Complete(Session.StartNewMatchAsync(you, them, ruleset));
+                Until(() => View.Presentation is { Decision.Opening: not null } && Admitted() && View.OpeningShown);
+                var model = View.Presentation!;
+                if (youFirst == null || (model.Turn.FirstPlayerId == model.ViewerId) == youFirst) return;
+                Require(deal < 16, "Sixteen deals never gave the wanted first player.");
+            }
+        }
+        public void PlaceActiveOnly()
+        {
+            string active = View.Presentation!.Decision!.Opening!.Candidates[0].InstanceId;
+            var tile = View.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == active && t.Name != "parked_card");
+            tile.BringIntoView(); Pump();
+            Tap(tile);
+            Until(() => Admitted() && Session.OpeningDraft?.ActiveId == active && Named<Button>("submit_opening")?.IsEnabled == true);
+            Tap(Named<Button>("submit_opening")!);
+            Until(() => View.Presentation!.Turn.Status != MatchStatusView.Setup);
+        }
+        public bool Admitted() => View.Presentation != null && Session.CanAdmit(DisplayStamp.Of(View.Presentation));
+        public void Tap(Control control)
+        {
+            var point = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), _host)!.Value;
+            _host.MouseDown(point, MouseButton.Left); _host.MouseUp(point, MouseButton.Left); Pump();
+        }
+        public T? Named<T>(string name) where T : Control => View.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name && c.IsEffectivelyVisible);
+        public void Save(string name)
+        {
+            Pump();
+            using var frame = _host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for " + name + ".");
+            frame.Save("artifacts/" + name + ".png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        }
+        public void Until(Func<bool> predicate, int timeout = 15000)
+        {
+            var timer = Stopwatch.StartNew();
+            // Waits in frames, so the banners' dispatcher timers run as they would in the app.
+            while (!predicate()) { Wait(10); if (timer.ElapsedMilliseconds > timeout) throw new InvalidOperationException("Match flow check timed out."); }
+        }
+        private void Complete(Task task) { Until(() => task.IsCompleted); task.GetAwaiter().GetResult(); }
+        public static void Wait(int ms)
+        {
+            var frame = new DispatcherFrame();
+            using var timer = new Timer(_ => Dispatcher.UIThread.Post(() => frame.Continue = false), null, ms, Timeout.Infinite);
+            Dispatcher.UIThread.PushFrame(frame); Pump();
+        }
+        public void Dispose()
+        {
+            _host.Close(); Pump();
+            var close = Session.CloseAsync(); Until(() => close.IsCompleted);
+        }
+    }
+
+    private static void Pump() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(10); }
+    private static void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
+}

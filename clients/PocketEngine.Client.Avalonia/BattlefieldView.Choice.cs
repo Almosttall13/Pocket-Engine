@@ -354,7 +354,28 @@ public sealed partial class BattlefieldView
         string who = SceneText.T(_spanish, result.WinnerId == null ? "result-draw" : result.WinnerId == model.ViewerId ? "result-you-win" : "result-you-lose");
         string text = result.Reason is { } reason ? who + " · " + SceneText.T(_spanish, "result-reason." + ReasonKey(reason)) : who;
         var banner = ChoiceSurfaces.Banner(text, _textScale); banner.Name = "result_banner"; banner.MaxWidth = 560;
-        _banner = banner; _choiceLayer.Children.Add(banner);
+        if (_session is not { Started: true } session) { _banner = banner; _choiceLayer.Children.Add(banner); PositionChoice(); return; }
+        // A live match ends with what comes next: Play again deals the same decks (a match started from decks), Change decks opens New match.
+        var next = new StackPanel { Name = "result_actions", Orientation = Orientation.Horizontal, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center };
+        long generation = _generation;
+        if (session.LastDecks is { } decks)
+        {
+            var again = ClientTheme.Primary(ChoiceSurfaces.Pill("result_play_again", SceneText.T(_spanish, "play-again"), _textScale, 160));
+            again.Classes.Remove("pill"); // the pill style's own colours would hide the primary ones
+            again.Click += (_, _) =>
+            {
+                if (generation == _generation && _session is { Busy: false } live && live.LastDecks is { } same)
+                    RunFlow(() => live.StartNewMatchAsync(same.PlayerDeck, same.OpponentDeck, same.RulesetId));
+            };
+            next.Children.Add(again);
+        }
+        var change = ChoiceSurfaces.Pill("result_change_decks", SceneText.T(_spanish, "change-decks"), _textScale, 160);
+        if (session.LastDecks == null) { ClientTheme.Primary(change); change.Classes.Remove("pill"); }
+        change.Click += (_, _) => { if (generation == _generation) OpenNewMatch(); };
+        next.Children.Add(change);
+        _banner = new StackPanel { Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, MaxWidth = 560,
+            Children = { banner, next } };
+        _choiceLayer.Children.Add(_banner);
         PositionChoice();
     }
     private static string ReasonKey(WinReason reason) => reason switch
