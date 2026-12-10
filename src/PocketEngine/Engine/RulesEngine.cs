@@ -62,7 +62,7 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     /// A read-only snapshot of the game as `viewerId` may see it (see <see cref="GameView"/>): their own hand but not the opponent's, no deck contents, an opening board
     /// hidden until both are placed. Pass null for the whole table - for the host, tests and replays, never for a player. Cheap enough to ask for after every action.
     /// </summary>
-    public GameView ViewFor(string? viewerId) { RequireGame(); return GameView.Of(State, viewerId, MaxHpOf); }
+    public GameView ViewFor(string? viewerId) { RequireGame(); return GameView.Of(State, viewerId, BoardValuesNow()); }
 
     /// <summary>True once <see cref="StartGame"/> or <see cref="Load"/> has given the engine a game.</summary>
     public bool HasGame => _ctx.State != null;
@@ -175,6 +175,50 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     public IReadOnlyList<string> CheckInvariants() { RequireGame(); return GameInvariants.Check(State, _cardDB, _ruleset, MaxHpOf); }
 
     private int MaxHpOf(CardInstance mon) => Modifiers.MaxHp(_ctx.Contexts.Read(State, mon.OwnerId, mon.InstanceId), mon);
+
+    /// <summary>
+    /// What a view shows about each Pokemon in play: its maximum HP, Retreat Cost and each printed attack's cost and damage, asked of the same code the rules use
+    /// (<see cref="Modifiers.MaxHp"/>, <see cref="Modifiers.EffectiveRetreatCost"/>, <see cref="EnergyAccounting.AttackCosts"/>, the attacker's outgoing-damage channel), so a card face
+    /// cannot disagree with what retreating or attacking would do. A view is built after every action, so a channel nothing on the board (or the Stadium) can feed, and no stored
+    /// tag touches, is read as printed without scanning the board for it.
+    /// </summary>
+    private Func<CardInstance, BoardValues> BoardValuesNow()
+    {
+        ulong fed = 0;
+        foreach (var player in State.Players.Values)
+            foreach (var holder in player.AllBoardPokemon())
+            {
+                fed |= _cardDB.StandingChannels(holder.DefinitionKey);
+                foreach (var tool in holder.AttachedTools) if (_cardDB.Has(tool.DefinitionKey)) fed |= _cardDB.StandingChannels(tool.DefinitionKey);
+            }
+        if (State.StadiumInPlay is { } stadium && _cardDB.Has(stadium.DefinitionKey)) fed |= _cardDB.StandingChannels(stadium.DefinitionKey);
+        bool Fed(ModifierChannel channel) => (fed & (1UL << (int)channel)) != 0;
+        bool retreatFed = Fed(ModifierChannel.RetreatCost), costFed = Fed(ModifierChannel.AttackCost), damageFed = Fed(ModifierChannel.OutgoingDamage);
+
+        return mon =>
+        {
+            var read = _ctx.Contexts.Read(State, mon.OwnerId, mon.InstanceId);
+            var printed = _cardDB.Get(mon.DefinitionKey).InPlayPokemon;
+            if (printed == null) return new(Modifiers.MaxHp(read, mon), 0, Array.Empty<AttackValuesView>());
+            var owner = State.Player(mon.OwnerId);
+            bool costTagged = costFed || mon.AttackCostModifiers.Count > 0 || owner.TeamAttackCostModifiers.Count > 0;
+            bool damageTagged = damageFed || mon.OutgoingDamageModifiers.Count > 0 || owner.TeamOutgoingDamageModifiers.Count > 0;
+            var attacks = new AttackValuesView[printed.Attacks.Count];
+            for (int i = 0; i < attacks.Length; i++)
+            {
+                var attack = printed.Attacks[i];
+                // Several ways to pay (an alternate cost whose condition holds): the cheapest, the first of equals, which is the printed cost when nothing changes it.
+                var cost = costTagged || attack.AlternateCosts != null ? EnergyAccounting.AttackCosts(read, mon, attack).MinBy(option => option.Count) ?? attack.Cost : attack.Cost;
+                int? damage = attack.Damage;
+                // As AttackDamage.Apply: the attacker's own bonuses apply only to an attack that really does damage, read with this attack in progress so a tag naming it counts.
+                if (damage is > 0 && damageTagged)
+                    damage = Math.Max(0, damage.Value + Modifiers.Sum(read with { CurrentAttackId = attack.Id, CurrentAttackCost = attack.Cost }, mon, ModifierChannel.OutgoingDamage));
+                attacks[i] = new AttackValuesView(attack.Id, cost.Select(EnergyTypes.Parse).ToArray(), damage);
+            }
+            int retreat = retreatFed || mon.RetreatCostModifiers.Count > 0 ? Modifiers.EffectiveRetreatCost(read, mon, printed) : Math.Max(0, printed.RetreatCost);
+            return new(Modifiers.MaxHp(read, mon), retreat, attacks);
+        };
+    }
 
     /// <summary>
     /// The maximum HP of a Pokemon on the board right now, with every standing effect applied (a Stadium's or Tool's bonus), or null if no such Pokemon is in play.
@@ -430,7 +474,7 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     {
         Action = action,
         // The acting player's own view of the result and of what it produced: what a server may send back to the submitter as-is. Everyone else's view is ViewFor / GetLogFor.
-        ResultingState = GameView.Of(State, action.PlayerId, MaxHpOf),
+        ResultingState = GameView.Of(State, action.PlayerId, BoardValuesNow()),
         Events = _events.GetLogSince(eventsBefore).Select(e => e.ProjectFor(action.PlayerId)).ToList(),
         IsPaused = State.PendingChoice != null,
     };

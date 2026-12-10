@@ -247,10 +247,41 @@ public sealed class CardFace : Panel
         var ink = new SolidColorBrush(_templates.Box(slot.Box ?? "bar").Ink);
         var label = NewText(slot.Role, SceneText.T(spanish, "retreat-short"), ink); _texts.Add((label, slot.Size, slot.Min, false)); row.Children.Add(label);
         var icons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        for (int i = 0; i < (face.RetreatCost ?? 0); i++) icons.Children.Add(Icon(EnergyType.Colorless, slot.Icon, slot.IconMin));
-        if (icons.Children.Count > 0) { row.Children.Add(icons); _overlaps.Add((icons, (Layoutable)icons.Children[0])); }
-        else { var none = NewText("numbers", "—", ink); _texts.Add((none, slot.Size, slot.Min, false)); row.Children.Add(none); }
+        // The engine's Retreat Cost for a Pokémon in play (a Tool, Ability, Stadium or effect may change it); the printed one elsewhere.
+        for (int i = 0; i < (face.ShownRetreatCost ?? 0); i++) icons.Children.Add(Icon(EnergyType.Colorless, slot.Icon, slot.IconMin));
+        Control value;
+        if (icons.Children.Count > 0) { value = icons; _overlaps.Add((icons, (Layoutable)icons.Children[0])); }
+        else { var none = NewText("numbers", "—", face.RetreatCostChanged ? ChangedInk : ink); _texts.Add((none, slot.Size, slot.Min, false)); value = none; }
+        row.Children.Add(face.RetreatCostChanged
+            ? Changed(value, "retreat_changed", SceneText.T(spanish, "printed-retreat") + " " + (face.RetreatCost ?? 0).ToString(CultureInfo.InvariantCulture))
+            : value);
         return BoxFor(slot, row);
+    }
+
+    /// <summary>The ink of a value that an effect in play changed from the printed one: the "badgeChanged" box's, the same cue as a changed maximum HP.</summary>
+    private IBrush ChangedInk => new SolidColorBrush(_templates.Box("badgeChanged").Ink);
+
+    /// <summary>A value an effect in play changed from the printed one, on the "badgeChanged" pill, with the printed value as its tip.</summary>
+    private Control Changed(Control value, string name, string printed)
+    {
+        var pill = new Border { Background = new SolidColorBrush(_templates.Box("badgeChanged").Fill), Child = value, Name = name, VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Left };
+        double radius = _templates.Box("badgeChanged").Radius;
+        pill.SizeChanged += (_, e) =>
+        {
+            double h = e.NewSize.Height;
+            pill.CornerRadius = new CornerRadius(h * radius);
+            var padding = new Thickness(Math.Max(2, h * .2), Math.Max(1, h * .06));
+            if (pill.Padding != padding) pill.Padding = padding;
+        };
+        ToolTip.SetTip(pill, printed);
+        return pill;
+    }
+
+    private static string EnergyList(IEnumerable<EnergyType> cost, bool spanish)
+    {
+        var list = cost.Select(type => SceneText.Energy(type, spanish)).ToArray();
+        return list.Length == 0 ? "0" : string.Join(", ", list);
     }
 
     /// <summary>Attached Energy: up to the template's limit as overlapping symbols, then one symbol per type with a count.</summary>
@@ -358,28 +389,34 @@ public sealed class CardFace : Panel
         foreach (var attack in face.Attacks)
         {
             var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 6, Margin = new Thickness(0, 4, 0, 1) };
+            // A Pokémon in play shows the engine's cost and damage for the attack right now; a changed value sits on the "changed" pill.
+            var shown = attack.ShownCost;
             var cost = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            if (attack.Cost.Length > style.CostOverlapAbove)
+            var costInk = attack.CostChanged ? ChangedInk : ink;
+            if (shown.Length > style.CostOverlapAbove)
             {
                 // More symbols than fit in one row: one symbol per type with a count.
                 cost.Spacing = 2;
-                foreach (var group in attack.Cost.GroupBy(e => e))
+                foreach (var group in shown.GroupBy(e => e))
                 {
                     cost.Children.Add(Icon(group.Key, style.Cost, style.CostMin));
-                    cost.Children.Add(Add("numbers", "×" + group.Count().ToString(CultureInfo.InvariantCulture), style.Text, style.TextMin, ink, false));
+                    cost.Children.Add(Add("numbers", "×" + group.Count().ToString(CultureInfo.InvariantCulture), style.Text, style.TextMin, costInk, false));
                 }
             }
             else
             {
-                foreach (var energy in attack.Cost) cost.Children.Add(Icon(energy, style.Cost, style.CostMin));
+                foreach (var energy in shown) cost.Children.Add(Icon(energy, style.Cost, style.CostMin));
                 if (cost.Children.Count > 0) _overlaps.Add((cost, (Layoutable)cost.Children[0]));
             }
-            head.Children.Add(cost);
+            if (attack.CostChanged && cost.Children.Count == 0) cost.Children.Add(Add("numbers", "0", style.Text, style.TextMin, costInk, false));
+            head.Children.Add(attack.CostChanged ? Changed(cost, "attack_cost_changed", SceneText.T(spanish, "printed-cost") + " " + EnergyList(attack.Cost, spanish)) : cost);
             var name = Add("names", attack.Name, style.Name, style.NameMin, ink, true); name.MaxLines = 2; name.TextTrimming = TextTrimming.CharacterEllipsis;
             Grid.SetColumn(name, 1); head.Children.Add(name);
-            if (attack.PrintedDamage is { } damage)
+            if (attack.ShownDamage is { } damage)
             {
-                var value = Add("numbers", damage.ToString(CultureInfo.InvariantCulture), style.Damage, style.DamageMin, ink, false);
+                Control value = Add("numbers", damage.ToString(CultureInfo.InvariantCulture), style.Damage, style.DamageMin, attack.DamageChanged ? ChangedInk : ink, false);
+                if (attack.DamageChanged)
+                    value = Changed(value, "attack_damage_changed", SceneText.T(spanish, "printed-damage") + " " + (attack.PrintedDamage ?? 0).ToString(CultureInfo.InvariantCulture));
                 Grid.SetColumn(value, 2); head.Children.Add(value);
             }
             stack.Children.Add(head);

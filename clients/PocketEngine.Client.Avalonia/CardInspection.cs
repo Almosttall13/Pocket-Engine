@@ -88,6 +88,19 @@ public sealed class CardInspection : Panel
         var face = card.Face;
         if (face?.PrintedHp is { } printed && card.MaxHp is { } maximum && printed != maximum)
             body.Children.Add(SceneText.Prose(SceneText.T(spanish, "printed-hp") + " " + printed.ToString(CultureInfo.InvariantCulture), 13 * scale));
+        // What the face draws on a "changed" pill, said in words with the printed value: the face only shows the value in force.
+        if (face is { RetreatCostChanged: true })
+            body.Children.Add(Wrapped(SceneText.T(spanish, "printed-retreat") + " " + (face.RetreatCost ?? 0).ToString(CultureInfo.InvariantCulture)
+                + " · " + SceneText.T(spanish, "now") + " " + (face.ShownRetreatCost ?? 0).ToString(CultureInfo.InvariantCulture), 13 * scale));
+        foreach (var attack in face?.Attacks ?? [])
+        {
+            if (attack.CostChanged)
+                body.Children.Add(Wrapped(attack.Name + ": " + SceneText.T(spanish, "printed-cost") + " " + Energies(attack.Cost, spanish)
+                    + " · " + SceneText.T(spanish, "now") + " " + Energies(attack.ShownCost, spanish), 13 * scale));
+            if (attack.DamageChanged)
+                body.Children.Add(Wrapped(attack.Name + ": " + SceneText.T(spanish, "printed-damage") + " " + (attack.PrintedDamage ?? 0).ToString(CultureInfo.InvariantCulture)
+                    + " · " + SceneText.T(spanish, "now") + " " + (attack.ShownDamage ?? 0).ToString(CultureInfo.InvariantCulture), 13 * scale));
+        }
         {
             // When the face's rows could not show everything, the complete text follows here at the user's text scale.
             var complete = new StackPanel { Spacing = 6, IsVisible = false, Name = "complete_text" };
@@ -128,6 +141,12 @@ public sealed class CardInspection : Panel
         if (!string.IsNullOrWhiteSpace(art?.Credit)) body.Children.Add(Wrapped(art.Credit, 11 * scale));
     }
 
+    private static string Energies(IEnumerable<EnergyType> cost, bool spanish)
+    {
+        var names = cost.Select(type => SceneText.Energy(type, spanish)).ToArray();
+        return names.Length == 0 ? "0" : string.Join(", ", names);
+    }
+
     private static TextBlock Wrapped(string text, double size)
     {
         var block = SceneText.Prose(text, size); block.TextWrapping = TextWrapping.Wrap; block.TextTrimming = TextTrimming.None;
@@ -154,6 +173,10 @@ public sealed class CardInspection : Panel
             return icons;
         }
         TextBlock Text(TextBlock block, IBrush brush) { block.Foreground = brush; return block; }
+        var changedBox = templates.Box("badgeChanged");
+        var changedInk = new SolidColorBrush(changedBox.Ink);
+        Control Changed(Control value, string name) => new Border { Background = new SolidColorBrush(changedBox.Fill), Child = value, Name = name,
+            CornerRadius = new CornerRadius(style.Cost * scale * changedBox.Radius), Padding = new Thickness(4 * scale, 1 * scale), VerticalAlignment = VerticalAlignment.Center };
         foreach (var row in rows)
         {
             var content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = 8 };
@@ -175,13 +198,19 @@ public sealed class CardInspection : Panel
                 case "attack":
                 {
                     var printed = row.Printed!;
-                    if (printed.Cost.Length > 0) content.Children.Add(Icons(printed.Cost));
+                    // The engine's cost and damage right now; a value an effect changed sits on the "changed" pill, as on the face.
+                    if (printed.ShownCost.Length > 0 || printed.CostChanged)
+                    {
+                        Control cost = printed.ShownCost.Length > 0 ? Icons(printed.ShownCost) : Text(SceneText.Number("0", style.Damage * scale), changedInk);
+                        content.Children.Add(printed.CostChanged ? Changed(cost, "attack_cost_changed") : cost);
+                    }
                     var name = Text(SceneText.Name(printed.Name, style.Name * scale), ink);
                     name.TextWrapping = TextWrapping.Wrap; name.TextTrimming = TextTrimming.None; name.VerticalAlignment = VerticalAlignment.Center;
                     Grid.SetColumn(name, 1); content.Children.Add(name);
-                    if (printed.PrintedDamage is { } damage)
+                    if (printed.ShownDamage is { } damage)
                     {
-                        var value = Text(SceneText.Number(damage.ToString(CultureInfo.InvariantCulture), style.Damage * scale), ink);
+                        Control value = Text(SceneText.Number(damage.ToString(CultureInfo.InvariantCulture), style.Damage * scale), printed.DamageChanged ? changedInk : ink);
+                        if (printed.DamageChanged) value = Changed(value, "attack_damage_changed");
                         value.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(value, 2); content.Children.Add(value);
                     }
                     label = printed.Name;
@@ -191,7 +220,10 @@ public sealed class CardInspection : Panel
                 {
                     var name = Text(SceneText.Name(SceneText.T(spanish, "retreat-short"), style.Name * scale), ink);
                     name.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumnSpan(name, 2); content.Children.Add(name);
-                    var cost = Icons(Enumerable.Repeat(EnergyType.Colorless, card.Face?.RetreatCost ?? 0));
+                    int retreat = card.Face?.ShownRetreatCost ?? 0;
+                    Control cost = retreat > 0 || card.Face?.RetreatCostChanged != true ? Icons(Enumerable.Repeat(EnergyType.Colorless, retreat))
+                        : Text(SceneText.Number("0", style.Damage * scale), changedInk);
+                    if (card.Face?.RetreatCostChanged == true) cost = Changed(cost, "retreat_changed");
                     Grid.SetColumn(cost, 2); content.Children.Add(cost);
                     label = SceneText.T(spanish, "retreat-cost");
                     break;

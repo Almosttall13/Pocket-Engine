@@ -70,6 +70,7 @@ public static class CardFaceChecks
             host.Close(); Dispatcher.UIThread.RunJobs();
         }
         CheckInspection(scenes, cases.Single(c => c.Id == "long-text-es-150").Card);
+        CheckModified(cases.Single(c => c.Id == "modified").Card, cases.Single(c => c.Id == "stage2").Card);
         if (failures.Count > 0) throw new InvalidOperationException("Card faces differ from their golden images (artifacts/card-*.png):\n" + string.Join("\n", failures));
         Console.WriteLine(updateGoldens ? $"Card goldens rewritten: {cases.Length} galleries in {goldens}."
             : $"Card renderer passed: {cases.Length} golden galleries (Full, Board, Mini, Back){(compare ? "" : " captured without comparison")}, type colours and symbols, typed weakness, text floors, Energy on the edge and overflow to details.");
@@ -128,9 +129,19 @@ public static class CardFaceChecks
             energy: [EnergyType.Psychic, EnergyType.Psychic, EnergyType.Psychic, EnergyType.Colorless, EnergyType.Colorless, EnergyType.Darkness, EnergyType.Darkness, EnergyType.Metal]);
         var stress = longText with { InstanceId = "golden-stress", Damage = 120, StatusConditions = [StatusCondition.Burned, StatusCondition.Poisoned], StandingEffects = ["Attack damage +10", "Retreat cost −1"],
             AttachedTools = ["t1", "t2", "t3", "t4"], MaxHp = 220, Face = longText.Face! with { EvolutionStackCount = 2, Traits = ["ex"] } };
+        // A Pokémon in play whose values the engine changed: Retreat Cost 2 → 0 (a Tool), the attack 1 [C] cheaper and +30 damage, +20 maximum HP.
+        var modified = stage2 with
+        {
+            InstanceId = "golden-modified", MaxHp = 170,
+            Face = stage2.Face! with
+            {
+                EffectiveRetreatCost = 0,
+                Attacks = [stage2.Face.Attacks[0] with { EffectiveCost = [EnergyType.Lightning, EnergyType.Lightning], EffectiveDamage = 150 }],
+            },
+        };
         return
         [
-            ("basic", basic, false, 1), ("stage2", stage2, false, 1), ("supporter", trainer, false, 1), ("tool", tool, false, 1),
+            ("basic", basic, false, 1), ("stage2", stage2, false, 1), ("modified", modified, false, 1), ("supporter", trainer, false, 1), ("tool", tool, false, 1),
             ("missing-art", missing, false, 1), ("long-name-en", longEn, false, 1), ("long-name-es", longEs, true, 1),
             ("long-text-es-150", longText, true, 1.5), ("stress-es-150", stress, true, 1.5),
         ];
@@ -167,6 +178,56 @@ public static class CardFaceChecks
         bool grouped = card.AttachedEnergy.Length > CardTemplates.Default.Tier("board").For("pokemon").Single(s => s.Name == "energy").OverlapAbove;
         int icons = row.GetVisualDescendants().Count(v => v.Name?.StartsWith("energy_", StringComparison.Ordinal) == true);
         Require(icons == (grouped ? card.AttachedEnergy.Distinct().Count() : card.AttachedEnergy.Length), id + ": attached Energy drew " + icons + " symbols.");
+    }
+
+    /// <summary>
+    /// Values the engine changed are drawn as they are now, each on the "changed" pill with the printed value as its tip, and the inspection says both in words;
+    /// a card nothing changed draws no pill. Captured at phone size in English and in Spanish at 1.5x (artifacts/card-values-*.png).
+    /// </summary>
+    private static void CheckModified(CardPresentation modified, CardPresentation printed)
+    {
+        using var cache = new ArtworkCache();
+        foreach (var (spanish, scale) in new[] { (false, 1.0), (true, 1.5) })
+        {
+            var full = new CardFace(modified, "full", spanish, scale, cache, null, () => true, ArtworkPriority.Full) { Width = 300 };
+            var plain = new CardFace(printed, "full", spanish, scale, cache, null, () => true, ArtworkPriority.Full) { Width = 300 };
+            var pair = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { full, plain } };
+            var host = new Window { Width = 640, Height = 480, Content = pair };
+            host.Show(); Pump();
+            Control Pill(CardFace face, string name) => face.GetVisualDescendants().OfType<Control>().SingleOrDefault(c => c.Name == name)
+                ?? throw new InvalidOperationException($"modified/full: no {name} pill.");
+            var retreat = Pill(full, "retreat_changed");
+            Require(retreat.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "—"), "A Retreat Cost lowered to 0 is not drawn as none.");
+            Require(Pill(full, "attack_cost_changed").GetVisualDescendants().Count(v => v.Name == "energy_lightning") == 2
+                && !Pill(full, "attack_cost_changed").GetVisualDescendants().Any(v => v.Name == "energy_colorless"), "The attack's changed cost is not [L][L].");
+            Require(Pill(full, "attack_damage_changed").GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "150"), "The attack's changed damage is not 150.");
+            Require(ToolTip.GetTip(Pill(full, "attack_damage_changed")) is string tip && tip.EndsWith(" 120", StringComparison.Ordinal), "The damage pill does not name the printed 120.");
+            Require(!plain.GetVisualDescendants().Any(v => v.Name is "retreat_changed" or "attack_cost_changed" or "attack_damage_changed"), "A card nothing changed draws a changed pill.");
+            host.Close(); Dispatcher.UIThread.RunJobs();
+
+            var inspection = new CardInspection(modified, spanish, scale, cache, null, () => true, () => { });
+            var phone = new Window { Width = 360, Height = 640, Content = inspection };
+            phone.Show(); Pump();
+            var notes = inspection.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToArray();
+            Require(notes.Any(t => t.Contains(SceneText.T(spanish, "printed-retreat") + " 2", StringComparison.Ordinal)), "The inspection does not give the printed Retreat Cost.");
+            Require(notes.Any(t => t.Contains(SceneText.T(spanish, "printed-damage") + " 120", StringComparison.Ordinal)), "The inspection does not give the printed damage.");
+            using (var frame = phone.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered inspection frame."))
+                frame.Save(Path.Combine("artifacts", "card-values-" + (spanish ? "es-150" : "en") + "-360x640.png"), PngBitmapEncoderOptions.Default);
+            phone.Close(); Dispatcher.UIThread.RunJobs();
+
+            // The Active card's action rows draw the same values on the same pill.
+            ImmutableArray<ActionPresentation> none = [];
+            var rows = new CardInspection(modified, spanish, scale, cache, null, () => true, () => { },
+                rows: [new CardActionRow("attack", modified.Face!.Attacks[0], none), new CardActionRow("retreat", null, none)]);
+            var active = new Window { Width = 360, Height = 640, Content = rows };
+            active.Show(); Pump();
+            var panel = rows.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "action_rows");
+            foreach (var name in new[] { "attack_cost_changed", "attack_damage_changed", "retreat_changed" })
+                Require(panel.GetVisualDescendants().Any(c => c.Name == name), "The action rows draw no " + name + " pill.");
+            using (var frame = active.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered action-row frame."))
+                frame.Save(Path.Combine("artifacts", "card-values-rows-" + (spanish ? "es-150" : "en") + "-360x640.png"), PngBitmapEncoderOptions.Default);
+            active.Close(); Dispatcher.UIThread.RunJobs();
+        }
     }
 
     /// <summary>Text the Full face cannot hold is reachable in the inspection's scrollable details.</summary>

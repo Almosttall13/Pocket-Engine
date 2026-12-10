@@ -15,8 +15,22 @@ public sealed record CardView(
     IReadOnlyList<string> Under)
 {
     public int? MaxHp { get; init; }
+    /// <summary>For a Pokemon in play: the Retreat Cost the rules would charge right now, with Tools, Abilities, Stadiums and timed effects applied (X Speed, Leaf Cape); null off the board.</summary>
+    public int? RetreatCost { get; init; }
+    /// <summary>For a Pokemon in play: each attack printed on its card as the rules see it right now (see <see cref="AttackValuesView"/>), in printed order; empty off the board.</summary>
+    public IReadOnlyList<AttackValuesView> Attacks { get; init; } = Array.Empty<AttackValuesView>();
     public IReadOnlyList<StandingEffectView> StandingEffects { get; init; } = Array.Empty<StandingEffectView>();
 }
+
+/// <summary>
+/// One printed attack of a Pokemon in play, with the values the rules would use right now. `Cost` is the Energy it asks for after every cost change (Abomasnow's "1 less [C]",
+/// Barry, a condition that lets it be paid another way - the cheapest way it may be paid). `Damage` is its printed damage plus what the attacker's own side adds to it (Giovanni,
+/// a Tool, a Stadium, "+X during your next turn"), before anything about the defender (Weakness, reductions); null when the card prints no damage (damage computed by effects).
+/// </summary>
+public sealed record AttackValuesView(string AttackId, IReadOnlyList<EnergyType> Cost, int? Damage);
+
+/// <summary>What the rules say about a Pokemon in play right now, for a view: computed by the engine, so a client never re-derives modifiers.</summary>
+internal sealed record BoardValues(int MaxHp, int RetreatCost, IReadOnlyList<AttackValuesView> Attacks);
 
 /// <summary>A public summary of an effect in force or scheduled for a later turn.</summary>
 public sealed record StandingEffectView(string Name, int? Amount, int? Turn, bool Conditional = false, string? Detail = null);
@@ -88,7 +102,7 @@ public sealed record GameView(
     public PlayerView OpponentOf(string playerId) => Players.Values.First(p => p.PlayerId != playerId);
 
     /// <summary>The view of `state` for `viewerId` (null: the whole table).</summary>
-    internal static GameView Of(GameState state, string? viewerId, Func<CardInstance, int>? maxHp = null)
+    internal static GameView Of(GameState state, string? viewerId, Func<CardInstance, BoardValues>? values = null)
     {
         // Until every player has placed an opening board, each has placed theirs face down.
         bool boardsHidden = state.Status == GameStatus.Setup;
@@ -129,9 +143,13 @@ public sealed record GameView(
         return new GameView(state.GameId, viewerId, state.Status, state.Phase, state.TurnNumber, state.ActivePlayerId, state.WinnerId, state.WinReason,
             state.TurnOrder.ToList(), StadiumOf(state.StadiumInPlay), players, pending);
 
-        CardView BoardCard(CardInstance card) => CardOf(card)! with
+        CardView BoardCard(CardInstance card) => BoardCardWith(card, values?.Invoke(card));
+
+        CardView BoardCardWith(CardInstance card, BoardValues? live) => CardOf(card)! with
         {
-            MaxHp = maxHp?.Invoke(card),
+            MaxHp = live?.MaxHp,
+            RetreatCost = live?.RetreatCost,
+            Attacks = live?.Attacks ?? Array.Empty<AttackValuesView>(),
             StandingEffects = Modifiers("Attack damage", card.OutgoingDamageModifiers, state.TurnNumber)
                 .Concat(Modifiers("Damage taken", card.IncomingDamageModifiers, state.TurnNumber))
                 .Concat(Modifiers("Attack cost", card.AttackCostModifiers, state.TurnNumber))
