@@ -1,0 +1,75 @@
+{
+  "deckId": "deck-code-2",
+  "displayName": "deck code 2",
+  "energyTypes": [
+    "fighting"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-128",
+      "name": "Rika",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-006",
+      "name": "Red Card",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-123",
+      "name": "Eviolite",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-131",
+      "name": "Abandoned Station",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-079",
+      "name": "Rockruff",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-080",
+      "name": "Lycanroc ex",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-073",
+      "name": "Paldean Wooper",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-074",
+      "name": "Paldean Clodsire",
+      "count": 2
+    }
+  ]
+}

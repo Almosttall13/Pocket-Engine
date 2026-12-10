@@ -1,0 +1,13 @@
+{
+  "name": "pocket-engine-deck-codes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Import Pokemon TCG Pocket deck QR codes into Pocket Engine",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" },
+  "dependencies": {
+    "jsqr": "1.4.0",
+    "sharp": "0.34.5"
+  }
+}

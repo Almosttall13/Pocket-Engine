@@ -1,0 +1,70 @@
+{
+  "deckId": "magnezone-darkrai-ex",
+  "displayName": "Magnezone & Darkrai ex",
+  "energyTypes": [
+    "lightning",
+    "darkness"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "B2",
+      "id": "B2-145",
+      "name": "Lucky Ice Pop",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-148",
+      "name": "Rocky Helmet",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-223",
+      "name": "May",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-051",
+      "name": "Magnemite",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-098",
+      "name": "Magneton",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-053",
+      "name": "Magnezone",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-110",
+      "name": "Darkrai ex",
+      "count": 2
+    }
+  ]
+}

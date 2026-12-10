@@ -1,0 +1,69 @@
+{
+  "deckId": "deck-code-5",
+  "displayName": "deck code 5",
+  "energyTypes": [
+    "darkness"
+  ],
+  "cards": [
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-119",
+      "name": "Sweet Honey",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-006",
+      "name": "Red Card",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-107",
+      "name": "Eevee",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-084",
+      "name": "Umbreon",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-075",
+      "name": "Larvitar",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-076",
+      "name": "Pupitar",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-085",
+      "name": "Mega Tyranitar ex",
+      "count": 2
+    }
+  ]
+}
