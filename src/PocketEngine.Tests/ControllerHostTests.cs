@@ -17,6 +17,7 @@ public static class ControllerHostTests
         yield return ("SES-24 explicit controller diagnostics capture an engine fault without exposing it through player views", () => Complete(CheckDiagnosticCapture()));
         yield return ("APP-6 portable controller host plays a match through offered intents and verifies its saved replay", () => Complete(PlayMatch()));
         yield return ("Concede (controller): the seat on screen concedes at its opening placement; the result shows the AI's win by concede and Concede is no longer offered", () => Complete(CheckConcede()));
+        yield return ("Concede (controller, paced): with opponent pacing on, as in the app, a concede leaves the match finished and Concede no longer offered", () => Complete(CheckConcede(TimeSpan.FromMilliseconds(50))));
         yield return ("New match (catalog): two decks start a live match under the named ruleset; the AI places first and its board stays face down while the human places, then both reveal into turn 1", () => Complete(CheckCatalogStart()));
         yield return ("New match (catalog): an unknown ruleset or deck, or a deck that cannot be played under the ruleset, is refused before anything starts; each default controller deals a new seed", () => Complete(CheckCatalogStartRefusals()));
         yield return ("SES-2 SES-3 controller accepts copied tokens, uses current offers and rejects tokens from a replaced match", () => Complete(CheckTokens()));
@@ -114,11 +115,13 @@ public static class ControllerHostTests
         Check.Eq(OutcomeKind.Closed, (await session!.CaptureResultAsync()).Outcome.Kind);
     }
 
-    private static async Task CheckConcede()
+    private static async Task CheckConcede(TimeSpan pacing = default)
     {
         using var host = new SingleThreadHost();
         var (cards, rules, decks) = Fixture();
-        var controller = await host.On(() => new MatchController(cards, rules, () => 1122));
+        // With pacing the finished match is shown before the advance that confirms it, which then has nothing newer to publish (Moto G:
+        // Concede stayed live after the result showed).
+        var controller = await host.On(() => new MatchController(cards, rules, () => 1122) { AiPacing = pacing });
         try
         {
             Check.False(await host.On(() => controller.CanConcede), "no match, nothing to concede");
