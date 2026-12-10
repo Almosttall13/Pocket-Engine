@@ -22,7 +22,7 @@ All ten rows opened at the WinForms retirement are removed, before their 2027-01
 - INT-15, OFR-14: unknown or malformed choices show a notice, draft and submit nothing, and leave the board inspectable. Adding this found and fixed a crash: inspecting any card while a malformed choice was pending threw.
 - LIF-4: new `ClientErrors` reporter, installed by `App` for every host, with a safe table notice and a 64-record in-memory ring.
 
-IMG-2 was reworded for counted leases (contract 6), and PRS-16 is gated on the new proposed decision D21 (hot-seat), since the client has no hand-off yet. Both changes await the owner's confirmation in the pull request that makes them. Coverage-name presence is still not acceptance: CI must run the client suite green.
+IMG-2 was reworded for counted leases (contract 6), and PRS-16 is gated on the new proposed decision D21 (hot-seat), since the client has no hand-off yet. The owner chose both on 2026-12-10. Coverage-name presence is still not acceptance: CI must run the client suite green.
 
 ## WinForms client retired — 2026-12-09
 
