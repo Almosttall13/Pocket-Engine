@@ -4,7 +4,7 @@ param(
     [ValidatePattern('^[a-z0-9-]+$')][string]$Tag='drag',
     [ValidateRange(0,8000)][int]$SourceX=700, [ValidateRange(0,8000)][int]$SourceY=1380,
     [ValidateRange(0,8000)][int]$TargetX=600, [ValidateRange(0,8000)][int]$TargetY=200,
-    [int]$StartX=595, [int]$StartY=650,
+    [int]$StartX=565, [int]$StartY=721,
     [switch]$ScrollHand,
     [ValidateRange(1,5)][int]$Samples=5
 )

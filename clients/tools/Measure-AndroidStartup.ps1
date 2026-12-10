@@ -1,9 +1,9 @@
 param(
     [ValidateRange(1,10)][int]$Samples=5,
     [ValidatePattern('^[a-z0-9-]+$')][string]$Tag='baseline',
-    [int]$StartX=595, [int]$StartY=650,
-    # The New match sheet's Start, pinned at the sheet's foot. The default is estimated from the 360 x 640 dp headless layout, not yet
-    # observed on the reference phone: confirm it there and supply observed coordinates for another display.
+    # The empty table's Start, then the New match sheet's Start pinned at the sheet's foot. Both defaults were observed on the
+    # 720 x 1600 reference phone (2026-12-10): supply observed coordinates for another display.
+    [int]$StartX=565, [int]$StartY=721,
     [int]$NewMatchStartX=360, [int]$NewMatchStartY=1440,
     [string]$ApkPath='',
     [string]$BuildConfiguration='Untrimmed, non-AOT, dynamic JNI',
@@ -34,7 +34,7 @@ function Property([string]$Name){return ((Adb @('shell','getprop',$Name)) -join 
 $activity=((Adb @('shell','cmd','package','resolve-activity','--brief',$package)) | Select-Object -Last 1).Trim()
 if($activity -notmatch '^org\.pocketengine\.client/[A-Za-z0-9_.]+$'){throw 'Unexpected activity.'}
 $display=Adb @('shell','wm','size')
-if($StartX -eq 595 -and $StartY -eq 650 -and ($display -join '') -notmatch '720x1600'){
+if($StartX -eq 565 -and $StartY -eq 721 -and ($display -join '') -notmatch '720x1600'){
     throw 'Default Start coordinates are for the visually verified 720x1600 reference phone. Supply observed coordinates for another display.'
 }
 if(-not $SkipInstall){Adb @('install','-r','--no-streaming',$apk) | Out-Null}
