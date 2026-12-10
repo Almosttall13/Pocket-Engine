@@ -14,6 +14,12 @@ using ClientApplication = PocketEngine.Client.Avalonia.App;
 
 AppBuilder.Configure<ClientApplication>().UseSkia()
     .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+// App installs the client's error handlers (LIF-4), which keep a UI-thread failure from ending the app. Here an unexpected one must
+// still fail the run where it happens, so only the failures the contract checks inject are left to those handlers.
+Dispatcher.UIThread.UnhandledExceptionFilter += (_, e) =>
+{
+    if (!e.Exception.ToString().Contains(PocketEngine.Client.Smoke.ContractChecks.Marker, StringComparison.Ordinal)) e.RequestCatch = false;
+};
 // With no local font folder every role uses its bundled stand-in; a local folder may supply Gill Sans Nova and Futura instead.
 bool localFonts = ClientFonts.LocalFolder != null;
 Check("names", ClientFonts.Names, ClientFonts.NamesWeight, localFonts ? "" : "Inter", "Pokémon Energía Habilidad ñ é");
@@ -45,6 +51,7 @@ if (args.Contains("--interactions-only", StringComparer.Ordinal)) { PocketEngine
 if (args.Contains("--text-cache-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.TextCacheChecks.Run(); return; }
 if (args.Contains("--large-text-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.LargeTextChecks.Run(scenes); return; }
 if (args.Contains("--table-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.TableContractChecks.Run(); return; }
+if (args.Contains("--contracts-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ContractChecks.Run(scenes); PocketEngine.Client.Smoke.ContractChecks.RequireNoUnexpectedFailures(); return; }
 if (args.Contains("--cards-only", StringComparer.Ordinal) || args.Contains("--update-goldens", StringComparer.Ordinal))
 { PocketEngine.Client.Smoke.CardFaceChecks.Run(scenes, args.Contains("--update-goldens", StringComparer.Ordinal)); return; }
 if (scenes.English.Player.EnergyZone.Preview == null || scenes.English.Opponent.EnergyZone.Preview == null)
@@ -99,6 +106,8 @@ PocketEngine.Client.Smoke.LargeTextChecks.Run(scenes);
 PocketEngine.Client.Smoke.ResourceChecks.Run(scenes);
 PocketEngine.Client.Smoke.TextCacheChecks.Run();
 PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run();
+PocketEngine.Client.Smoke.ContractChecks.Run(scenes);
+PocketEngine.Client.Smoke.ContractChecks.RequireNoUnexpectedFailures();
 
 void Capture(string id, PreparedScenes data, bool spanish, double scale, int width, int height, bool inspect = false, bool scrollHand = false, bool stress = false, double renderScale = 1, bool menu = false)
 {

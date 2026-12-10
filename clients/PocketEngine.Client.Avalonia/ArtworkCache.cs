@@ -197,7 +197,7 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
             }
             return ArtworkResultKind.Ready;
         }
-        catch (Exception error) when (error is IOException or ArgumentException or InvalidOperationException or NotSupportedException)
+        catch (Exception error) when (error is IOException or InvalidDataException or ArgumentException or InvalidOperationException or NotSupportedException)
         {
             lock (_gate)
             {

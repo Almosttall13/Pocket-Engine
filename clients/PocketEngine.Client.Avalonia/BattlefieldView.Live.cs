@@ -90,7 +90,7 @@ public sealed partial class BattlefieldView
         try { await operation(); }
         catch (Exception error)
         {
-            Console.WriteLine("Client operation failed: " + error.GetType().Name);
+            ClientErrors.Report("operation", error);
             if (_attached) OpenDrawer(DrawerStatus);
         }
     }

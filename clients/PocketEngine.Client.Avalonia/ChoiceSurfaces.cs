@@ -102,6 +102,32 @@ public sealed class ChoiceDraft
     private static bool SingleCards(ChoicePresentation choice) =>
         choice.Candidates.Length > 0 && choice.Candidates.All(c => c.Limit == 1 && c.Card != null && c.AllocationEnergy == null);
 
+    /// <summary>
+    /// Whether the table can draw and answer this choice (INT-15, OFR-14): a kind it knows, a context, counts that make sense and
+    /// well-formed answers (no missing or repeated IDs, no negative limits or allocation). An unsupported choice is never edited or
+    /// submitted: the table says it cannot answer it here and leaves the board open to look at.
+    /// </summary>
+    public static bool IsSupported(ChoicePresentation? choice)
+    {
+        if (choice == null || !Enum.IsDefined(choice.Kind) || string.IsNullOrWhiteSpace(choice.ContextId)) return false;
+        if (choice.MinCount < 0 || choice.MaxCount < 0 || choice.MinCount > choice.MaxCount) return false;
+        if (choice.Options.IsDefault || choice.Candidates.IsDefault) return false;
+        if (choice.Allocation is { } allocation && (allocation.Total < 0 || allocation.PerTargetMax < 0)) return false;
+        bool quantity = choice.Kind is ChoiceKindView.Select or ChoiceKindView.Distribute;
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        if (quantity)
+        {
+            foreach (var candidate in choice.Candidates)
+                if (candidate == null || string.IsNullOrWhiteSpace(candidate.Id) || candidate.Limit < 0 || !ids.Add(candidate.Id)) return false;
+        }
+        else
+        {
+            foreach (var option in choice.Options)
+                if (option == null || string.IsNullOrWhiteSpace(option.Id) || !ids.Add(option.Id)) return false;
+        }
+        return true;
+    }
+
     public static ChoiceLayout Classify(BattlefieldPresentation model, ChoicePresentation choice)
     {
         if (choice.Kind == ChoiceKindView.Confirm) return ChoiceLayout.Confirm;

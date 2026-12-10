@@ -28,6 +28,9 @@ public sealed partial class BattlefieldView
     /// <summary>A pick that answers the choice once the engine has validated it: the choice and the picks it waits for.</summary>
     private (string Context, string Picks)? _autoSubmit;
     private bool _waiting;
+    private bool _unsupported;
+    /// <summary>True while the pending choice is one the table cannot answer (INT-15, OFR-14): it is stated, never edited or submitted.</summary>
+    public bool ChoiceUnsupported => _unsupported;
     /// <summary>The treatment the pending choice is drawn with, or null when there is none.</summary>
     public ChoiceLayout? ChoiceShown => _choiceLayout;
     /// <summary>True while the "Waiting for opponent…" pill shows (board R).</summary>
@@ -40,7 +43,7 @@ public sealed partial class BattlefieldView
         if (_choiceLayer == null || Presentation is not { } model || _scenes == null) return;
         _choiceLayer.Children.Clear();
         _spotlight = null; _spotlightKey = ""; _banner = null; _eye = null; _handTray = null; _choiceLayout = null; _choiceDraft = null; _opening = null;
-        _choiceTargets.Clear();
+        _choiceTargets.Clear(); _unsupported = false;
         var choice = PendingChoice;
         bool targeting = _session?.Started == true && _session.IsTargeting && choice == null;
         if (model.Result is { } result && (_session == null || _session.Started)) { _waiting = false; AddResult(model, result); return; }
@@ -57,6 +60,14 @@ public sealed partial class BattlefieldView
             // way to the engine needs no prompt either.
             if (_dragPointer != null && !_playOffers.IsEmpty || _session?.Busy == true) return;
             AddBanner(SceneText.T(_spanish, "status-choose-target")); AddEye(false);
+            return;
+        }
+        if (!ChoiceDraft.IsSupported(choice))
+        {
+            // Unknown or malformed: say so and leave the board undimmed, so every card can still be inspected. No answer is drafted.
+            _unsupported = true;
+            AddBanner(SceneText.T(_spanish, "choice-unsupported"));
+            _banner!.IsHitTestVisible = false; // taps reach the cards under it
             return;
         }
         var draft = _choiceDraft = ChoiceDraft.Of(choice!, _session);
@@ -92,7 +103,7 @@ public sealed partial class BattlefieldView
     /// </summary>
     private void EditChoice(Action<ChoiceDraft> change, bool resolve = false)
     {
-        if (_session == null || _model is not { Decision.Choice: { } choice } model) return;
+        if (_session == null || _model is not { Decision.Choice: { } choice } model || !ChoiceDraft.IsSupported(choice)) return;
         var stamp = DisplayStamp.Of(model);
         if (!_session.CanAdmit(stamp)) return;
         var draft = ChoiceDraft.Of(choice, _session);
@@ -105,7 +116,7 @@ public sealed partial class BattlefieldView
     private void ResolvePendingPick(bool admitted)
     {
         if (_autoSubmit is not { } pending || _session == null || _model == null) return;
-        if (_model.Decision?.Choice is not { } choice || choice.ContextId != pending.Context) { _autoSubmit = null; return; }
+        if (_model.Decision?.Choice is not { } choice || choice.ContextId != pending.Context || !ChoiceDraft.IsSupported(choice)) { _autoSubmit = null; return; }
         if (!admitted || Picks(ChoiceDraft.Of(choice, _session)) != pending.Picks) return;
         _autoSubmit = null;
         if (_session.Controller.Interaction.CanSubmit) { var stamp = DisplayStamp.Of(_model); RunFlow(() => _session.SubmitChoiceAsync(stamp)); }
@@ -505,6 +516,13 @@ public sealed partial class BattlefieldView
     /// </summary>
     private Control ChoiceTextList(BattlefieldPresentation model, ChoicePresentation choice)
     {
+        if (!ChoiceDraft.IsSupported(choice))
+        {
+            var notice = SceneText.Prose(SceneText.T(_spanish, "choice-unsupported"), 13 * _textScale);
+            notice.TextWrapping = TextWrapping.Wrap; notice.TextTrimming = TextTrimming.None;
+            return new Border { Name = "choice_text_unsupported", Child = notice, Padding = new Thickness(10), CornerRadius = new CornerRadius(10),
+                Background = ClientTheme.Brush("slot"), BorderBrush = ClientTheme.Brush("danger"), BorderThickness = new Thickness(2) };
+        }
         var draft = ChoiceDraft.Of(choice, _session);
         var stamp = DisplayStamp.Of(model);
         var layout = ChoiceDraft.Classify(model, choice);

@@ -156,5 +156,16 @@ public static class ClientContractCoverageTests
             }
             finally { File.Delete(file); Directory.Delete(directory); Directory.Delete(Path.GetDirectoryName(directory)!); Directory.Delete(Path.Combine(root, "docs")); Directory.Delete(root); }
         });
+
+        yield return ("every credited client check name is reported by exactly one passing assertion in the client smoke suite", () =>
+        {
+            // The catalog is credited without running the Avalonia suite here (it needs .NET 10 and runs in client-acceptance CI).
+            // Each name must at least be printed from one Passed(...) call that follows its assertions, and only once.
+            string smoke = Path.Combine(World.RepoRoot(), "clients", "PocketEngine.Client.Smoke");
+            string sources = string.Join("\n", Directory.EnumerateFiles(smoke, "*.cs").Where(f => Path.GetFileName(f) != "ContractCatalog.cs").Select(File.ReadAllText));
+            foreach (var field in typeof(Client.Smoke.ContractCatalog).GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static))
+                Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(sources, @"\bPassed\(ContractCatalog\." + field.Name + @"\)").Count, field.Name);
+            Assert.Equal(Client.Smoke.ContractCatalog.Names.Count, Client.Smoke.ContractCatalog.Names.Distinct(StringComparer.Ordinal).Count());
+        });
     }
 }
