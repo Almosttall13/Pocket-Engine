@@ -1,0 +1,81 @@
+{
+  "deckId": "deck-code-6",
+  "displayName": "deck code 6",
+  "energyTypes": [
+    "grass"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-126",
+      "name": "Blue's Provocation",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-006",
+      "name": "Red Card",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-123",
+      "name": "Eviolite",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-014",
+      "name": "Cutiefly",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-015",
+      "name": "Ribombee",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-006",
+      "name": "Pinsir",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-001",
+      "name": "Bulbasaur",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-002",
+      "name": "Ivysaur",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-003",
+      "name": "Venusaur",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+# Import Pocket deck QR codes
+
+`import-deck.mjs` converts a Pokémon TCG Pocket deck-share QR into the engine's
+`DeckList` JSON: `deckId`, `displayName`, `energyTypes`, and counted card entries
+with exact `set`, `id`, and `name` values.
+
+Requires **Node.js 20+**. Install dependencies once, from the repository root:
+
+```powershell
+npm install --prefix tools/deck-codes
+```
+
+Alternatively, use the included pnpm lockfile:
+
+```powershell
+pnpm --dir tools/deck-codes install --frozen-lockfile
+```
+
+Import a deck straight from a screenshot of the game's deck-share QR (PNG, JPEG,
+WebP, GIF, AVIF, TIFF or SVG all work, and the screenshot needs no cropping):
+
+```powershell
+node tools/deck-codes/import-deck.mjs data/images/deck-codes/magnezone-darkrai-ex.png --output data/decks/magnezone-darkrai-ex.json --id magnezone-darkrai-ex --name "Magnezone & Darkrai ex"
+dotnet run --project src/PocketEngine.Cli -- play --deck magnezone-darkrai-ex
+```
+
+Without `--output`, the script prints only JSON to stdout. `--output` writes UTF-8
+directly and refuses to replace a file unless you add `--force`. The destination
+directory must already exist. Default deck ID and display name come from the
+input filename; the QR does not contain a name.
+
+Default card and map paths are relative to the script, so it also works from
+another working directory. Run `--help` for `--cards-dir` and `--card-map`
+overrides. Importing requires no network access after dependency installation.
+
+## Supplied examples
+
+All seven supplied SVGs were decoded (they live in `data/images/deck-codes/`). Converted JSON files are in
+[`examples/`](examples/). Each resolves through `DeckList.LoadFromFile` and
+`DeckList.Resolve` and passes standard setup validation with `pocket-v3` and the
+current released card catalog.
+
+| SVG | Pokémon line(s) | Selected Energy |
+| --- | --- | --- |
+| deck-code-1.svg | Diglett/Dugtrio, Barboach/Whiscash, Paldean Wooper/Clodsire | Fighting |
+| deck-code-2.svg | Rockruff/Lycanroc ex, Paldean Wooper/Clodsire | Fighting |
+| deck-code-3.svg | Eevee/Umbreon, Pidgey/Pidgeotto/Pidgeot | Darkness |
+| deck-code-4.svg | Barboach/Whiscash, Paldean Wooper/Clodsire | Fighting |
+| deck-code-5.svg | Eevee/Umbreon, Larvitar/Pupitar/Mega Tyranitar ex | Darkness |
+| deck-code-6.svg | Cutiefly/Ribombee, Pinsir, Bulbasaur/Ivysaur/Venusaur | Grass |
+| deck-code-7.svg | Eevee/Umbreon, Zorua/Zoroark, Gastly/Haunter/Gengar | Darkness |
+
+To import all seven into `data/decks` in PowerShell:
+
+```powershell
+Get-ChildItem data/images/deck-codes/*.svg | ForEach-Object {
+    node tools/deck-codes/import-deck.mjs $_.FullName --output "data/decks/$($_.BaseName).json"
+    if ($LASTEXITCODE -ne 0) { throw "Import failed: $($_.Name)" }
+}
+```
+
+## Decoding and identity resolution
+
+The [documented payload format](https://github.com/KevinGutowski/tcgp-deck-qr/blob/main/docs/format.md)
+is Base64 encoding of counted groups of unsigned, big-endian 24-bit card
+identities (Trainers first, Pokémon second), followed by counted Energy bytes.
+Trainer identities include a 10,000,000 offset. Repeated identities are copies.
+Selected Energy types become lower-case engine strings in their original order.
+
+The game draws its deck QR codes as separate dots on a blue gradient, with
+rounded finder marks and a deck-box icon in the centre. Ordinary scanners,
+`jsqr` included, cannot read that, so the importer has its own reader for it:
+
+- **Screenshots and other raster images.** The image is binarized (global Otsu,
+  then a local threshold for busy full-screen captures) and split into connected
+  components. The three finder marks are the hollow rings with a solid block at
+  their centre that form a right-angled isosceles triangle. They give the
+  orientation and an approximate QR size; the module grid is then fitted to the
+  data dots themselves, because the game draws its finder marks slightly off the
+  grid. Each module is sampled, the finder and timing patterns are redrawn, and
+  `jsqr` decodes the result with QR error correction recovering the modules
+  under the icon. Scale, aspect, rotation, JPEG/WebP compression and the
+  surrounding phone UI do not matter. Conventional QR images are tried with
+  `jsqr` directly first.
+- **The supplied SVGs** are dotted version-9 codes with a `0 0 61 61` viewBox.
+  Their vector modules are read directly.
+
+Neither path guesses card data hidden by the icon: an unreadable code fails.
+For a code these paths cannot read, use an external QR reader and pass its
+Base64 text in a `.txt` file or with `--payload`:
+
+```powershell
+node tools/deck-codes/import-deck.mjs --payload "BASE64_FROM_QR_READER" --output data/decks/imported.json --name "Imported deck"
+```
+
+QR identities represent playable cards rather than a specific artwork.
+`card-map.json` maps them to print IDs using image asset identities from
+[flibustier's database](https://github.com/flibustier/pokemon-tcg-pocket-database).
+For each identity, the first available printing in the sorted map is chosen.
+Alternate artwork can therefore become its ordinary printing. Different playable
+cards sharing a name are never substituted for one another.
+
+Names come from the local engine files, avoiding punctuation mismatches such as
+`X Speed` versus `X-Speed`, or curly versus straight apostrophes in
+`Professor's Research`. Promo sets become the engine's `P-A`, `P-B`, or `P-C`.
+The importer excludes top-level `review-needed` and `work-in-progress` folders,
+just like `CardDatabase.FromDirectory`.
+
+Malformed payloads, unknown identities, missing released cards, wrong card
+categories, illegal copy counts and decks without a Basic Pokémon fail with a
+nonzero exit status before JSON is written. There is no partial-deck fallback.
+The engine remains responsible for validating effect definitions and running
+games.
+
+## Refresh the map and run tests
+
+For a new set, download a new `dist/cards.json` snapshot from the database above
+and rebuild the map. Its source URL and the input's SHA-256 are recorded in the
+generated file. Card definitions must also exist in the engine's released pool.
+
+```powershell
+node tools/deck-codes/build-card-map.mjs path/to/cards.json
+node --test tools/deck-codes/import-deck.test.mjs
+```
+
+The builder accepts a second argument for a separate output map; select that
+file with `--card-map`. Dataset attribution and its license are in
+[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+
+Tests cover all seven SVGs and an unedited in-game screenshot
+(`data/images/deck-codes/magnezone-darkrai-ex.png`, also checked shrunk,
+enlarged, as JPEG and WebP, greyscale, tilted, sideways, stretched and inside a
+simulated full-screen capture) against fixed payloads and expected JSON, Energy
+selection, malformed data, unavailable cards, copy limits, Basic Pokémon,
+mapping generation, UTF-8 output, working-directory independence and overwrite
+protection.
