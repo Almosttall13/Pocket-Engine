@@ -537,6 +537,10 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
             if (!IsCurrent(session, scope)) return;
             if (!advanced.Outcome.Succeeded) { await HandleOutcomeAsync(WithOperation(advanced.Outcome, R("operation.advance")), scope); return; }
             var progress = advanced.Value!;
+            // The match's status follows the engine at once, even when this advance has nothing newer to show: with pacing, a move that
+            // ends the match (a concede, a winning attack) is already on screen from the read above, so the update below comes back empty
+            // and the loop returns early. Concede and HasActiveMatch must still see the match as finished.
+            SetOwned(ref _status, progress.Status);
             var update = _viewer is { } viewer && (progress.WaitingPlayerId == null || progress.WaitingPlayerId == viewer)
                 ? await ReadSeatAsync(session, viewer, scope) : null;
             if (!IsCurrent(session, scope)) return;
@@ -547,7 +551,6 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
                 if (!IsCurrent(session, scope)) return;
             }
             if (_viewer != null && (progress.WaitingPlayerId == null || progress.WaitingPlayerId == _viewer) && update == null) return;
-            SetOwned(ref _status, progress.Status);
             PublishProgress(progress, update);
             shown = Stopwatch.GetTimestamp();
             if (ProjectionStale) return;

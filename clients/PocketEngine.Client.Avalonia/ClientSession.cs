@@ -128,8 +128,11 @@ public sealed class ClientSession
     }
     /// <summary>The decks and ruleset of the match on screen when it was started from decks; null for a prepared match.</summary>
     public MatchDecks? LastDecks { get; private set; }
-    /// <summary>Whether the Concede menu item is live: a started match is on screen and the engine would admit a concede (either turn, even while the AI moves).</summary>
-    public bool CanConcede => Started && _active && !_starting && !Controller.Closing && Controller.CanConcede;
+    /// <summary>
+    /// Whether the Concede menu item is live: a started match is on screen, it shows no result yet, and the engine would admit a concede (either turn,
+    /// even while the AI moves). Once a result is on screen the match is over, so Concede is off however far the controller has caught up.
+    /// </summary>
+    public bool CanConcede => Started && _active && !_starting && !Controller.Closing && Controller.Presentation is { Result: null } && Controller.CanConcede;
     /// <summary>Gives up the match on screen. Not gated by <see cref="Busy"/>: during the opponent's turn the engine applies it after the move in progress.</summary>
     public Task ConcedeAsync() => Controller.ExecutionContext.InvokeAsync(async () =>
     {
