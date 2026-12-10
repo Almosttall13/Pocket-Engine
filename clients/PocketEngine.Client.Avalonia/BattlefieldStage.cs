@@ -73,16 +73,47 @@ public sealed class BattlefieldStage : Panel
                 if (bench && !opponent && slot.BenchNumber is int number) empty.PointerReleased += (_, e) => { if (authorized()) { emptyTarget?.Invoke(number); e.Handled = true; } };
                 return empty;
             }
-            AddZone(Slot(board.Active, false), "active", opponent, board.PlayerId + ":active");
-            if (board.Active.Pokemon is { } active) _targets[board.PlayerId + ":active"] = (active.InstanceId, null);
-            for (int i = 0; i < board.Bench.Length; i++)
+            if (board.OpeningHidden)
             {
-                int index = i;
-                string id = board.PlayerId + ":bench:" + i;
-                var slot = Slot(board.Bench[i], true);
-                Add(slot, form => form.BenchSlots(_benchCapacity)[index], opponent, id);
-                if (board.Bench[i].Pokemon is { } benched) _targets[id] = (benched.InstanceId, null);
-                else if (!opponent) { _targets[id] = (null, board.Bench[i].BenchNumber ?? i + 1); _emptySlots[id] = (EmptyZone)slot; }
+                // A board still placed face down (the opponent's, during setup): a card back for each card placed, the Active first, and
+                // "Ready" on the Active once that player has placed. Nothing about the cards is known until both boards are revealed.
+                Control Hidden(string name, bool placed, string label, bool ready)
+                {
+                    if (!placed) return new EmptyZone(label, textScale) { Name = name };
+                    var back = new Grid { Name = name, Children = { new Viewbox { Stretch = Stretch.Uniform, Child = CardFace.Back(textScale) } } };
+                    if (ready)
+                    {
+                        var pill = new Border { Name = "opening_ready", Background = ClientTheme.Brush("primary"), CornerRadius = new CornerRadius(10), Padding = new Thickness(8, 1),
+                            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 4), IsHitTestVisible = false,
+                            Child = new TextBlock { Text = SceneText.T(spanish, "ready"), FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 11 * textScale,
+                                Foreground = ClientTheme.Brush("primaryInk") } };
+                        back.Children.Add(pill);
+                    }
+                    AutomationProperties.SetName(back, label + ": " + SceneText.T(spanish, "face-down"));
+                    return back;
+                }
+                int placed = board.HiddenOpeningCount;
+                AddZone(Hidden("opening_hidden_active", placed >= 1, SceneText.T(spanish, "active"), board.SetupReady), "active", opponent, board.PlayerId + ":active");
+                for (int i = 0; i < _benchCapacity; i++)
+                {
+                    int index = i;
+                    Add(Hidden("opening_hidden_bench_" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), i < placed - 1, SceneText.T(spanish, "bench"), false),
+                        form => form.BenchSlots(_benchCapacity)[index], opponent, board.PlayerId + ":bench:" + i);
+                }
+            }
+            else
+            {
+                AddZone(Slot(board.Active, false), "active", opponent, board.PlayerId + ":active");
+                if (board.Active.Pokemon is { } active) _targets[board.PlayerId + ":active"] = (active.InstanceId, null);
+                for (int i = 0; i < board.Bench.Length; i++)
+                {
+                    int index = i;
+                    string id = board.PlayerId + ":bench:" + i;
+                    var slot = Slot(board.Bench[i], true);
+                    Add(slot, form => form.BenchSlots(_benchCapacity)[index], opponent, id);
+                    if (board.Bench[i].Pokemon is { } benched) _targets[id] = (benched.InstanceId, null);
+                    else if (!opponent) { _targets[id] = (null, board.Bench[i].BenchNumber ?? i + 1); _emptySlots[id] = (EmptyZone)slot; }
+                }
             }
             AddZone(Pile(SceneText.T(spanish, "deck"), board.DeckCount, "deck", textScale), "deck", opponent, board.PlayerId + ":deck");
             AddZone(Pile(SceneText.T(spanish, "discard-short"), board.Discard.Length, "discard", textScale), "discard", opponent, board.PlayerId + ":discard");

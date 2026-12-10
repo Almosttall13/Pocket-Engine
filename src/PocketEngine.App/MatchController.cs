@@ -167,7 +167,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         try
         {
             var candidate = await _lifetime.PrepareAsync(() => ConfigureSession(LocalGameSession.Start(rules, cards, $"local-{seed}", seed,
-                Seat(first, FirstPlayer, SeatController.Human), Seat(second, SecondPlayer, opponent))));
+                Seat(first, FirstPlayer, SeatController.Human), Seat(second, SecondPlayer, opponent), aiPlacesFirst: true)));
             await ReplaceAsync(candidate, rules, seed, FirstPlayer, opponent == SeatController.Human ? null : FirstPlayer, attempt);
         }
         catch (Exception error)

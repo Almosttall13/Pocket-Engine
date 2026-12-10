@@ -1,4 +1,5 @@
 using System.Globalization;
+using PocketEngine.Actions;
 using PocketEngine.App;
 using PocketEngine.App.Presentation;
 using PocketEngine.Engine;
@@ -61,6 +62,31 @@ public static class MatchStartHistoryTests
                 return;
             }
             throw new Exception("No mulligan in 20 seeds");
+        });
+
+        yield return ("Opening board: a player who placed shows the other seat a face-down count, from the public hand count, and nothing before Ready", () =>
+        {
+            string root = World.RepoRoot();
+            var cards = CardDatabase.FromDirectory(Path.Combine(root, "data/cards"));
+            var rules = Ruleset.LoadFromFile(Path.Combine(root, "data/rulesets/pocket-v4.json"));
+            var deck = DeckList.LoadFromFile(Path.Combine(root, "data/decks/pikachu-ex.json")).Resolve(cards);
+            var projector = new BattlefieldProjector(cards, rules);
+            for (long seed = 1; seed <= 20; seed++)
+            {
+                var engine = new RulesEngine(rules, cards, new EventBus(), new Rng(seed));
+                engine.StartGame("hidden-" + seed, [new("A", ["lightning"], deck), new("B", ["lightning"], deck)], seed);
+                var before = projector.Project(new SeatUpdate(engine.ViewFor("A"), [], 0, null)).Opponent;
+                Check.True(before.OpeningHidden && !before.SetupReady && before.HiddenOpeningCount == 0, "nothing shows before B places");
+                var basics = engine.ViewFor("B").Players["B"].Hand.Where(c => cards.Get(c.DefinitionKey).Pokemon?.Stage == PokemonStage.Basic).Select(c => c.InstanceId).ToList();
+                if (basics.Count < 3) continue;
+                engine.Act(new SetupPlacementAction("B", basics[0], [basics[1], basics[2]]));
+                var after = projector.Project(new SeatUpdate(engine.ViewFor("A"), [], 0, null)).Opponent;
+                Check.True(after.OpeningHidden && after.SetupReady && after.Active.Pokemon == null, "B's board stays hidden from A");
+                Check.Eq(3, after.HiddenOpeningCount);
+                Check.Eq(0, projector.Project(new SeatUpdate(engine.ViewFor("B"), [], 0, null)).Player.HiddenOpeningCount);
+                return;
+            }
+            throw new Exception("No hand with three Basics in 20 seeds");
         });
     }
 }

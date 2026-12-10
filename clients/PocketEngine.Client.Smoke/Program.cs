@@ -38,6 +38,7 @@ if (args.Contains("--playable-only", StringComparer.Ordinal)) { PocketEngine.Cli
 if (args.Contains("--resources-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ResourceChecks.Run(scenes); return; }
 if (args.Contains("--choices-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ChoiceChecks.Run(scenes); return; }
 if (args.Contains("--new-match-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.NewMatchChecks.Run(scenes); return; }
+if (args.Contains("--setup-table-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.SetupTableChecks.Run(); return; }
 if (args.Contains("--interactions-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.InteractionChecks.Run(scenes); return; }
 if (args.Contains("--text-cache-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.TextCacheChecks.Run(); return; }
 if (args.Contains("--large-text-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.LargeTextChecks.Run(scenes); return; }
@@ -89,6 +90,7 @@ PocketEngine.Client.Smoke.TableContractChecks.Run();
 PocketEngine.Client.Smoke.GestureChecks.Run(scenes);
 PocketEngine.Client.Smoke.ChoiceChecks.Run(scenes);
 PocketEngine.Client.Smoke.NewMatchChecks.Run(scenes);
+PocketEngine.Client.Smoke.SetupTableChecks.Run();
 PocketEngine.Client.Smoke.InteractionChecks.Run(scenes);
 PocketEngine.Client.Smoke.LargeTextChecks.Run(scenes);
 PocketEngine.Client.Smoke.ResourceChecks.Run(scenes);

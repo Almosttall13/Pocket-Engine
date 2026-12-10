@@ -18,7 +18,11 @@ public sealed record EnergyZonePresentation(EnergyType? Next, ImmutableArray<Ene
 }
 public sealed record PlayerBoardPresentation(string PlayerId, int Points, int HandCount, int DeckCount, bool SetupReady, bool OpeningHidden,
     PokemonSlotPresentation Active, ImmutableArray<PokemonSlotPresentation> Bench, EnergyZonePresentation EnergyZone,
-    ImmutableArray<CardPresentation> Discard, ImmutableArray<string> StandingEffects);
+    ImmutableArray<CardPresentation> Discard, ImmutableArray<string> StandingEffects)
+{
+    /// <summary>While <see cref="OpeningHidden"/>: how many cards this player has placed face down (the Active, then the Bench); 0 before they place.</summary>
+    public int HiddenOpeningCount { get; init; }
+}
 public sealed record HandPresentation(ImmutableArray<CardPresentation> Cards);
 public sealed record StadiumPresentation(CardPresentation Card, string OwnerId, ImmutableArray<string> AbilitiesUsed);
 public sealed record TurnPresentation(MatchStatusView Status, int Number, string? ActivePlayerId, string FirstPlayerId, TurnPhaseView? Phase);

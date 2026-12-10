@@ -16,6 +16,7 @@ public sealed partial class BattlefieldProjector
     private readonly int? _pointsToWin;
     private readonly TableShape? _table;
     private readonly int? _weaknessBonus;
+    private readonly int? _startingHand;
     public System.Globalization.CultureInfo Culture => _resolver.Culture;
     /// <summary>A projector for the ruleset's table: Bench slots, points target and the rest of <see cref="TableShape"/> come from it.</summary>
     public BattlefieldProjector(CardDatabase cards, Ruleset rules, System.Globalization.CultureInfo? culture = null)
@@ -23,6 +24,7 @@ public sealed partial class BattlefieldProjector
     {
         _table = PresentationAdapter.ToTable(rules);
         _weaknessBonus = rules.Weakness.DefaultValue;
+        _startingHand = rules.Deck.StartingHandSize;
     }
     public BattlefieldProjector(CardDatabase cards, int benchSize, System.Globalization.CultureInfo? culture = null, int? pointsToWin = null)
     {
@@ -170,13 +172,18 @@ public sealed partial class BattlefieldProjector
         ImmutableArray<PokemonSlotPresentation> bench = openingHidden ? [] : Enumerable.Range(1, benchSize)
             .Select(slot => new PokemonSlotPresentation(slot, player.InBenchSlot(slot - 1) is { } benched ? Card(benched) : null))
             .ToImmutableArray();
-        return new PlayerBoardPresentation(player.PlayerId, player.Points, player.HandCount, player.DeckCount, player.SetupReady,
+        var board = new PlayerBoardPresentation(player.PlayerId, player.Points, player.HandCount, player.DeckCount, player.SetupReady,
             openingHidden, active, bench,
             new EnergyZonePresentation(player.NextEnergy is { } next ? PresentationAdapter.ToView(next) : null, player.QueuedEnergy.Select(PresentationAdapter.ToView).ToImmutableArray(), player.EnergyDiscard.Select(PresentationAdapter.ToView).ToImmutableArray())
             {
                 Preview = player.EnergyPreview is { } preview ? PresentationAdapter.ToView(preview) : null,
             },
             player.Discard.Select(Card).ToImmutableArray(), player.StandingEffects.Select(effect => MatchText.Effect(effect, _resolver)).ToImmutableArray());
+        // A hidden opening board still shows how many cards were placed face down: nothing is drawn or played during setup, so it is the
+        // opening hand less the cards left in hand (the hand count is public). One is the Active, the rest the Bench.
+        if (openingHidden && player.SetupReady && _startingHand is int dealt)
+            board = board with { HiddenOpeningCount = Math.Clamp(dealt - player.HandCount, 0, 1 + benchSize) };
+        return board;
     }
 
     private CardPresentation Card(CardView card) => new(card.InstanceId, card.DefinitionKey, _text.Name(card.DefinitionKey), card.DefinitionKey,
