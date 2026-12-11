@@ -282,6 +282,12 @@ public sealed class CardDefinition
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LocalizedText? DisplayName { get; init; }
 
+    /// <summary>The name in every locale the card data has: <see cref="DisplayName"/>, with <see cref="Name"/> as the English when it names none.</summary>
+    [JsonIgnore]
+    public LocalizedText LocalizedName => DisplayName is { } shown
+        ? shown.Values.ContainsKey("en") ? shown : new LocalizedText(new Dictionary<string, string>(shown.Values) { ["en"] = Name })
+        : LocalizedText.FromPlainString(Name);
+
     /// <summary>"pokemon" | "trainer"</summary>
     public CardType? CardType { get; init; }
 

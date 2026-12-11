@@ -19,9 +19,18 @@ public sealed partial class MatchController
     {
         ExecutionContext.VerifyAccess();
         if (Presentation is not { } current || Update is not { } update || current.IsStale || current.IsReadOnly) return Presentation;
-        var localized = new BattlefieldProjector(cards, ActiveRuleset, culture)
-            .Project(update, current.Events, current.Revision, current.ViewGeneration);
-        return localized with { Decision = current.Decision };
+        var projector = new BattlefieldProjector(cards, ActiveRuleset, culture);
+        var localized = projector.Project(update, MatchHistory.Localize(current.Events, new EnglishTextResolver(culture)), current.Revision, current.ViewGeneration);
+        // The decision on screen, worded in this language: the same token and offers, so what the player picks is what the controller holds.
+        return localized with { Decision = Localize(current.Decision, localized.Decision) };
+    }
+
+    private static DecisionPresentation? Localize(DecisionPresentation? current, DecisionPresentation? localized)
+    {
+        if (current == null || localized == null || localized.Token != current.Token
+            || !localized.Actions.Select(a => a.Id).SequenceEqual(current.Actions.Select(a => a.Id))
+            || localized.Choice?.ContextId != current.Choice?.ContextId) return current;
+        return localized;
     }
 
     public Task SynchronizeAsync() => RunAsync(async () =>

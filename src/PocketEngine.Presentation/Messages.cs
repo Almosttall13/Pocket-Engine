@@ -12,12 +12,18 @@ namespace PocketEngine.Presentation;
 [JsonDerivedType(typeof(MessageListArgument), "list")]
 [JsonDerivedType(typeof(StandingEffectArgument), "effect")]
 [JsonDerivedType(typeof(ReasonArgument), "reason")]
+[JsonDerivedType(typeof(LocalizedNameArgument), "name")]
 public abstract record MessageArgument(string Name);
 public sealed record TextArgument(string Name, string Value) : MessageArgument(Name);
 public sealed record NumberArgument(string Name, long Value) : MessageArgument(Name);
 public sealed record EnergyArgument(string Name, EnergyType? Value) : MessageArgument(Name);
 public sealed record StatusArgument(string Name, StatusCondition? Value) : MessageArgument(Name);
 public sealed record ReasonArgument(string Name, WinReason Value) : MessageArgument(Name);
+/// <summary>
+/// A name printed on a card (the card, an attack, an Ability) in every locale the card data has it, so the same message can be worded again in another language:
+/// a resolver takes its own language's entry, else "en", else <see cref="Text"/>.
+/// </summary>
+public sealed record LocalizedNameArgument(string Name, string Text, ImmutableDictionary<string, string> Locales) : MessageArgument(Name);
 public sealed record NestedMessageArgument(string Name, MessageRef Value) : MessageArgument(Name);
 public enum MessageListStyle { Comma, Bullets, Paragraphs }
 public sealed record MessageListArgument(string Name, ImmutableArray<MessageRef> Values, MessageListStyle Style) : MessageArgument(Name);

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using PocketEngine.Model;
 
 namespace PocketEngine.Targeting;
 
@@ -109,6 +110,7 @@ public static class TargetSpecParser
             Required = s.TryGetProperty("required", out var rq) && rq.GetBoolean(),
             WithReplacement = s.TryGetProperty("withReplacement", out var wr) && wr.GetBoolean(),
             Prompt = s.TryGetProperty("prompt", out var pr) ? PromptText(pr) : null,
+            PromptMessage = s.TryGetProperty("prompt", out var promptLocales) && PromptLocales(promptLocales) is { } locales ? ChoicePrompt.Authored(locales) : null,
         };
     }
 
@@ -120,6 +122,15 @@ public static class TargetSpecParser
         JsonValueKind.Object => (e.TryGetProperty("en", out var en) && en.ValueKind == JsonValueKind.String ? en.GetString()
                                  : e.EnumerateObject().Select(p => p.Value.GetString()).FirstOrDefault()),
         _ => throw new FormatException("selection.prompt: expected a string or a locale object"),
+    };
+
+    /// <summary>The prompt with every locale it was written in, for a client to show in its own language.</summary>
+    private static LocalizedText? PromptLocales(JsonElement e) => e.ValueKind switch
+    {
+        JsonValueKind.String => LocalizedText.FromPlainString(e.GetString() ?? ""),
+        JsonValueKind.Object => new LocalizedText(e.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.String)
+            .ToDictionary(p => p.Name, p => p.Value.GetString()!, StringComparer.Ordinal)),
+        _ => null,
     };
 
     private static ExactlyCardinality ParseExactly(JsonElement c)

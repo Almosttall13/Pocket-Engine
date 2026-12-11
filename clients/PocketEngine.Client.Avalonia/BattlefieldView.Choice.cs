@@ -206,7 +206,7 @@ public sealed partial class BattlefieldView
 
     private void AddValidation(Panel panel)
     {
-        if (_session?.ValidationText is { Length: > 0 } text)
+        if (_session?.ValidationTextIn(_spanish) is { Length: > 0 } text)
         {
             var line = SceneText.Prose(text, 13 * _textScale); line.TextAlignment = TextAlignment.Center; line.HorizontalAlignment = HorizontalAlignment.Center;
             panel.Children.Add(line);

@@ -36,7 +36,8 @@ public sealed record SelectionRequest(
     int EffectiveMin, int EffectiveMax,  // select: bounds after clamping to |candidates| (§7.4)
     DistributeCardinality? Distribute,   // distribute: effective total (§7.4)
     string Visibility,                   // "public" | "chooserOnly"
-    string? Prompt);
+    string? Prompt,
+    ChoicePrompt? PromptMessage = null); // the same question as a message key and arguments
 
 public sealed class SelectionOutcome
 {
@@ -373,7 +374,7 @@ public static class TargetSelector
         return new SelectionOutcome
         {
             Kind = SelectionKind.Pending,
-            Request = new SelectionRequest("select", chooser, cands, emin, emax, null, VisibilityOf(spec.Query), spec.Selection.Prompt ?? Describe(spec)),
+            Request = new SelectionRequest("select", chooser, cands, emin, emax, null, VisibilityOf(spec.Query), spec.Selection.Prompt ?? Describe(spec), DescribeMessage(spec)),
         };
     }
 
@@ -399,7 +400,7 @@ public static class TargetSelector
         return new SelectionOutcome
         {
             Kind = SelectionKind.Pending,
-            Request = new SelectionRequest("distribute", chooser, cands, 0, total, effective, VisibilityOf(spec.Query), spec.Selection.Prompt ?? Describe(spec)),
+            Request = new SelectionRequest("distribute", chooser, cands, 0, total, effective, VisibilityOf(spec.Query), spec.Selection.Prompt ?? Describe(spec), DescribeMessage(spec)),
         };
     }
 
@@ -512,6 +513,22 @@ public static class TargetSelector
             PlayerChoiceCardinality p => p.Max == int.MaxValue ? $"Choose any number of {spec.Query.EntityLabel}" : $"Choose {p.Min}-{p.Max} {spec.Query.EntityLabel}",
             DistributeCardinality d => $"Distribute {d.Total} among {spec.Query.EntityLabel}",
             _ => $"Choose {spec.Query.EntityLabel}",
+        };
+    }
+
+    /// <summary><see cref="Describe"/> as a message key and arguments: the authored prompt when there is one, else the question its cardinality asks.</summary>
+    public static ChoicePrompt DescribeMessage(QueryTarget spec)
+    {
+        if (spec.Selection.PromptMessage is { } message) return message;
+        if (spec.Selection.Prompt is { } prompt) return ChoicePrompt.Authored(LocalizedText.FromPlainString(prompt));
+        var kinds = PromptArg.Kinds("kinds", spec.Query.Kinds);
+        return spec.Selection.Cardinality switch
+        {
+            ExactlyCardinality e => ChoicePrompt.Of("prompt.choose.exactly", PromptArg.Number("count", e.Value), kinds),
+            PlayerChoiceCardinality p => p.Max == int.MaxValue ? ChoicePrompt.Of("prompt.choose.any", kinds)
+                : ChoicePrompt.Of("prompt.choose.range", PromptArg.Number("min", p.Min), PromptArg.Number("max", p.Max), kinds),
+            DistributeCardinality d => ChoicePrompt.Of("prompt.distribute", PromptArg.Number("total", d.Total), kinds),
+            _ => ChoicePrompt.Of("prompt.choose", kinds),
         };
     }
 }

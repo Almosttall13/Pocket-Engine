@@ -147,6 +147,7 @@ internal sealed class AbilityResolver
                 Kind = RulesEngine.ConfirmKind,
                 Options = new[] { RulesEngine.ConfirmYes, RulesEngine.ConfirmNo },
                 Prompt = string.IsNullOrEmpty(name) ? "Use this Ability?" : $"Use {name}?",
+                PromptMessage = string.IsNullOrEmpty(name) ? ChoicePrompt.Of("prompt.ability") : ChoicePrompt.Of("prompt.ability.named", PromptArg.Named("ability", ability.Name)),
             }, frame);
             return;
         }

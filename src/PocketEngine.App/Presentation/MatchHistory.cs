@@ -38,6 +38,23 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
 
     public EventCuePresentation Snapshot() => new(_entries.ToImmutableArray(), Recent) { Cue = _cue, Rows = _rows.ToImmutableArray(), PresentedEvents = _presented.ToImmutableArray(), RecentMessage = RecentMessage, Moments = [.. _moments] };
 
+    /// <summary>
+    /// The same events worded in <paramref name="resolver"/>'s language: every line, the cue and the recent summary are worded again from their messages
+    /// (a line without one keeps its text). Sequences, kinds and moments are unchanged.
+    /// </summary>
+    public static EventCuePresentation Localize(EventCuePresentation events, EnglishTextResolver resolver)
+    {
+        string Word(MessageRef message, string text) => message.Key == MessageRef.Empty.Key ? text : resolver.Resolve(message);
+        var rows = events.Rows.Select(row => row with { Text = Word(row.Message, row.Text) }).ToImmutableArray();
+        return events with
+        {
+            History = rows.Length == events.History.Length ? [.. rows.Select(row => row.Text)] : events.History,
+            Rows = rows,
+            Recent = Word(events.RecentMessage, events.Recent),
+            Cue = events.Cue is { } cue ? cue with { Text = Word(cue.Message, cue.Text) } : null,
+        };
+    }
+
     public void Add(SeatUpdate update, long? revision = null)
     {
         var seat = (update.SessionId, update.View.GameId, BattlefieldProjector.RequireViewer(update.View));
@@ -152,20 +169,26 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         _ => null,
     };
 
-    private string Name(string key) => cards.Get(key).Name;
-    private string Mon(string id) => _names.TryGetValue(id, out var key) ? Name(key) : _resolver.Text("card.unknown");
-    private string Remember(string id, string key)
+    // Names go into the log with every locale the card data has, so the same entries can be worded again in another language (MatchController.ProjectLocale).
+    private LocalizedNameArgument Name(string arg, string key) => PromptMessages.Name(arg, cards.Get(key).LocalizedName, cards.Get(key).Name);
+    private LocalizedNameArgument Mon(string arg, string id) => _names.TryGetValue(id, out var key) ? Name(arg, key) : Unknown(arg);
+    private LocalizedNameArgument Remember(string arg, string id, string key)
     {
         _names[id] = key;
-        return Name(key);
+        return Name(arg, key);
     }
+    /// <summary>"a Pokémon", in every language with a catalog.</summary>
+    private static LocalizedNameArgument Unknown(string arg) => new(arg, EnglishTextResolver.Templates["card.unknown"].Pattern,
+        MessageCatalog.Languages.Select(MessageCatalog.For).Where(c => c!.Messages.ContainsKey("card.unknown"))
+            .ToImmutableDictionary(c => c!.Language, c => c!.Messages["card.unknown"], StringComparer.Ordinal)
+            .SetItem("en", EnglishTextResolver.Templates["card.unknown"].Pattern));
 
-    private string Attack(string id, string instanceId, string? from)
+    private MessageArgument Attack(string id, string instanceId, string? from)
     {
         string? key = from ?? _names.GetValueOrDefault(instanceId);
-        return (key == null ? null : cards.Get(key).InPlayPokemon?.Attacks.FirstOrDefault(a => a.Id == id)?.Name.English)
-            ?? cards.All().SelectMany(card => card.InPlayPokemon?.Attacks ?? [])
-                .FirstOrDefault(a => a.Id == id)?.Name.English ?? id;
+        var printed = (key == null ? null : cards.Get(key).InPlayPokemon?.Attacks.FirstOrDefault(a => a.Id == id))
+            ?? cards.All().SelectMany(card => card.InPlayPokemon?.Attacks ?? []).FirstOrDefault(a => a.Id == id);
+        return printed != null && printed.Name.English.Length > 0 ? PromptMessages.Name("attack", printed.Name, id) : T("attack", id);
     }
 
     private static MessageRef R(string key, params MessageArgument[] args) => MessageRef.Create(key, args);
@@ -176,7 +199,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     /// <summary>A hit says where it came from; a hit that Weakness added to says so. A plain attack hit keeps the original wording.</summary>
     private MessageRef DescribeDamage(DamageApplied e)
     {
-        var card = T("card", Mon(e.InstanceId)); var amount = N("amount", e.Amount);
+        var card = Mon("card", e.InstanceId); var amount = N("amount", e.Amount);
         if (e.WeaknessBonus is { } bonus) return R("history.damage.weakness", card, amount, N("bonus", bonus));
         return e.Reason switch
         {
@@ -201,28 +224,28 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         GameEnded { WinnerId: null } e => R("history.draw.result", new ReasonArgument("reason", PresentationAdapter.ToView(e.Reason))),
         GameEnded e => R("history.win", T("player", e.WinnerId!), new ReasonArgument("reason", PresentationAdapter.ToView(e.Reason))),
         PointAwarded e => R("history.point", T("player", e.PlayerId), N("points", e.Points)),
-        CardDrawn e when _names.TryGetValue(e.InstanceId, out var key) => R("history.draw.card", T("player", e.PlayerId), T("card", Name(key))),
+        CardDrawn e when _names.TryGetValue(e.InstanceId, out var key) => R("history.draw.card", T("player", e.PlayerId), Name("card", key)),
         CardDrawn e => R("history.draw", T("player", e.PlayerId)),
-        TrainerPlayed e => R("history.trainer", T("player", e.PlayerId), T("card", Name(e.DefinitionKey))),
-        PokemonPlayed e => R("history.played", T("player", e.PlayerId), T("card", Remember(e.InstanceId, e.DefinitionKey))),
-        PokemonEvolved e => R("history.evolved", T("player", e.PlayerId), T("from", Name(e.PreviousDefinitionKey)), T("card", Remember(e.InstanceId, e.NewDefinitionKey))),
-        PokemonDevolved e => R("history.devolved", T("from", Mon(e.InstanceId)), T("card", Remember(e.InstanceId, e.NewDefinitionKey))),
-        RetreatDeclared e => R("history.retreated", T("player", e.PlayerId), T("card", Mon(e.NewActiveInstanceId))),
-        ActivePromoted e => R("history.promoted", T("player", e.PlayerId), T("card", Mon(e.InstanceId))),
-        PokemonKnockedOut e => R("history.knockout", T("card", Remember(e.InstanceId, e.DefinitionKey))),
-        ToolAttached e => R("history.tool", T("player", e.PlayerId), T("tool", Name(e.DefinitionKey)), T("card", Mon(e.InstanceId))),
-        EnergyAttached e => R("history.energy", T("player", e.PlayerId), E(e.EnergyType), T("card", Mon(e.InstanceId))),
-        EnergyMoved e => R("history.energy.moved", T("player", e.PlayerId), N("count", e.Count), E(e.EnergyType), T("card", Mon(e.DestinationInstanceId))),
-        EnergyDiscarded e => R("history.energy.discarded", T("card", Mon(e.InstanceId)), N("count", e.Count), E(e.EnergyType)),
-        AbilityUsed e => R("history.ability", T("player", e.PlayerId), T("card", Mon(e.InstanceId))),
+        TrainerPlayed e => R("history.trainer", T("player", e.PlayerId), Name("card", e.DefinitionKey)),
+        PokemonPlayed e => R("history.played", T("player", e.PlayerId), Remember("card", e.InstanceId, e.DefinitionKey)),
+        PokemonEvolved e => R("history.evolved", T("player", e.PlayerId), Name("from", e.PreviousDefinitionKey), Remember("card", e.InstanceId, e.NewDefinitionKey)),
+        PokemonDevolved e => R("history.devolved", Mon("from", e.InstanceId), Remember("card", e.InstanceId, e.NewDefinitionKey)),
+        RetreatDeclared e => R("history.retreated", T("player", e.PlayerId), Mon("card", e.NewActiveInstanceId)),
+        ActivePromoted e => R("history.promoted", T("player", e.PlayerId), Mon("card", e.InstanceId)),
+        PokemonKnockedOut e => R("history.knockout", Remember("card", e.InstanceId, e.DefinitionKey)),
+        ToolAttached e => R("history.tool", T("player", e.PlayerId), Name("tool", e.DefinitionKey), Mon("card", e.InstanceId)),
+        EnergyAttached e => R("history.energy", T("player", e.PlayerId), E(e.EnergyType), Mon("card", e.InstanceId)),
+        EnergyMoved e => R("history.energy.moved", T("player", e.PlayerId), N("count", e.Count), E(e.EnergyType), Mon("card", e.DestinationInstanceId)),
+        EnergyDiscarded e => R("history.energy.discarded", Mon("card", e.InstanceId), N("count", e.Count), E(e.EnergyType)),
+        AbilityUsed e => R("history.ability", T("player", e.PlayerId), Mon("card", e.InstanceId)),
         StadiumAbilityUsed e => R("history.stadium", T("player", e.PlayerId)),
-        AttackDeclared e => R("history.attack", T("player", e.PlayerId), T("attack", Attack(e.AttackId, e.AttackerInstanceId, e.FromCardKey))),
+        AttackDeclared e => R("history.attack", T("player", e.PlayerId), Attack(e.AttackId, e.AttackerInstanceId, e.FromCardKey)),
         CoinsFlipped e => R("history.coin", T("player", e.PlayerId), N("heads", e.Heads), N("tails", e.Coins - e.Heads)),
         DamageApplied e => DescribeDamage(e),
-        DamageHealed e => R("history.healed", T("card", Mon(e.InstanceId)), N("amount", e.Amount)),
-        StatusApplied e => R("history.status", T("card", Mon(e.InstanceId)), S(e.Status)),
-        StatusCleared e => R("history.recovered", T("card", Mon(e.InstanceId)), S(e.Status)),
-        StatusRemoved e => R("history.status.removed", T("card", Mon(e.InstanceId))),
+        DamageHealed e => R("history.healed", Mon("card", e.InstanceId), N("amount", e.Amount)),
+        StatusApplied e => R("history.status", Mon("card", e.InstanceId), S(e.Status)),
+        StatusCleared e => R("history.recovered", Mon("card", e.InstanceId), S(e.Status)),
+        StatusRemoved e => R("history.status.removed", Mon("card", e.InstanceId)),
         ChoicePending e => R("history.choice", T("player", e.PlayerId)),
         _ when evt.Data == null => DescribeRedacted(evt),
         _ => null,

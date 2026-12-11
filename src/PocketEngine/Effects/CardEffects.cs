@@ -146,7 +146,8 @@ internal static class CardEffects
         // SearchRandom) - migrating it to a deck query changes pausing and seeded logs, which the schema
         // classes as replay-breaking (§12.4). It still raises a fully-formed PendingChoice (contextId, canonical
         // candidates, chooserOnly visibility because deck contents are hidden information).
-        var pending = LegacyDeckChoice(ctx, "instance", matches.Select(c => c.InstanceId).ToList(), 0, wantCount, $"Choose up to {wantCount} card(s)");
+        var pending = LegacyDeckChoice(ctx, "instance", matches.Select(c => c.InstanceId).ToList(), 0, wantCount, $"Choose up to {wantCount} card(s)",
+            ChoicePrompt.Of("prompt.search", PromptArg.Number("count", wantCount)));
         return EffectResult.Pause(pending);
     }
 
@@ -557,7 +558,8 @@ internal static class CardEffects
             return EffectResult.ForCount(count);
         }
 
-        var pending = LegacyDeckChoice(ctx, "order", topIds, 0, 0, owner.PlayerId == ctx.ActingPlayerId ? $"Arrange the top {count} cards of your deck" : $"Arrange the top {count} cards of your opponent's deck");
+        var pending = LegacyDeckChoice(ctx, "order", topIds, 0, 0, owner.PlayerId == ctx.ActingPlayerId ? $"Arrange the top {count} cards of your deck" : $"Arrange the top {count} cards of your opponent's deck",
+            ChoicePrompt.Of(owner.PlayerId == ctx.ActingPlayerId ? "prompt.arrange.own" : "prompt.arrange.opponent", PromptArg.Number("count", count)));
         return EffectResult.Pause(pending);
     }
 
@@ -599,6 +601,6 @@ internal static class CardEffects
         new SelectionSpec
         {
             Cardinality = new ExactlyCardinality(1), SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller,
-            Required = true, Prompt = "Choose a Pokemon to attach the Tool to",
+            Required = true, Prompt = "Choose a Pokemon to attach the Tool to", PromptMessage = ChoicePrompt.Of("prompt.tool"),
         });
 }

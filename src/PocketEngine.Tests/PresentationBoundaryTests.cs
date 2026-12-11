@@ -72,12 +72,14 @@ public static class PresentationBoundaryTests
             var message = MessageRef.Create("history.recent", new MessageListArgument("events",
                 [MessageRef.Create("history.turn", new NumberArgument("turn", 4), new TextArgument("player", "A"))], MessageListStyle.Bullets));
             var copy = JsonSerializer.Deserialize<MessageRef>(JsonSerializer.Serialize(message))!;
-            Check.Eq("Turn 4 — A", resolver.Resolve(copy));
+            Check.Eq("Turno 4 — A", resolver.Resolve(copy), "Spanish words the key from data/locales/messages.es.json");
+            var english = new EnglishTextResolver(CultureInfo.GetCultureInfo("en"));
+            Check.Eq("Turn 4 — A", english.Resolve(copy));
             foreach (string key in new[] { "session.stale", "session.foreign", "session.refused" })
             {
                 var refusal = DecisionRefusal.FromMessage(key, stale: key == "session.stale");
                 Check.Eq(key, refusal.MessageReference!.Key);
-                Check.Eq(refusal.Message, resolver.Resolve(refusal.MessageReference));
+                Check.Eq(refusal.Message, english.Resolve(refusal.MessageReference), "the refusal's own text is the English wording");
                 Check.Eq(key == "session.stale", refusal.IsStale);
             }
             try { LocalMatchFile.FromJson("{}"); throw new Exception("Missing version was accepted"); }
@@ -85,7 +87,7 @@ public static class PresentationBoundaryTests
             {
                 var reference = MessageErrors.Reference(error)!;
                 Check.Eq("file.version.missing", reference.Key);
-                Check.Eq(error.Message, resolver.Resolve(reference));
+                Check.Eq(error.Message, english.Resolve(reference));
             }
         });
         yield return ("LIF-6 PRS-3 PRS-9 PRS-12 culture-independent projection preserves engine state, requests and recordings and scopes messages to visible data", () =>
@@ -127,11 +129,16 @@ public static class PresentationBoundaryTests
         var recording = (await session.CaptureAsync()).ToJson();
         var en = new BattlefieldProjector(cards, 3, culture: CultureInfo.GetCultureInfo("en"));
         var es = new BattlefieldProjector(cards, 3, culture: CultureInfo.GetCultureInfo("es"));
+        var fr = new BattlefieldProjector(cards, 3, culture: CultureInfo.GetCultureInfo("fr"));
         string snapshot = JsonSerializer.Serialize(update.View);
         var first = en.Project(update, revision: 7);
-        var second = es.Project(update, revision: 7);
+        var second = fr.Project(update, revision: 7);
         Check.Eq(JsonSerializer.Serialize(InvariantFaceFields(first)), JsonSerializer.Serialize(InvariantFaceFields(second)),
-            "English message fallback and every nonlocalized face field stay invariant; only printed names/rules may translate");
+            "a language without a message catalog falls back to English messages, and every nonlocalized face field stays invariant; only printed names/rules may translate");
+        var spanish = es.Project(update, revision: 7);
+        Check.Eq(JsonSerializer.Serialize(first.Decision!.PromptMessage), JsonSerializer.Serialize(spanish.Decision!.PromptMessage), "the message keys and arguments are the same in every language");
+        Check.True(spanish.Decision.Prompt.StartsWith("Elige tu Pokémon Activo", StringComparison.Ordinal), "Spanish words them: " + spanish.Decision.Prompt);
+        Check.Eq(first.Decision.Token, spanish.Decision.Token);
         Check.Eq(recording, (await session.CaptureAsync()).ToJson()); Check.Eq(snapshot, JsonSerializer.Serialize(update.View));
         var repeated = (await session.ReadSeatAsync(viewer)).Decision;
         Check.Eq(JsonSerializer.Serialize(update.Decision), JsonSerializer.Serialize(repeated));
@@ -189,7 +196,8 @@ public static class PresentationBoundaryTests
         Check.Seq(bus.GetLog().Select(e => e.Seq), frame.PresentedEvents.Select(e => e.EventSequence));
         Check.True(frame.PresentedEvents.All(e => e.Revision == 12));
         Check.Eq(EventCategory.Turn, frame.PresentedEvents[1].Category);
-        Check.Eq("B drew a card.", frame.History[0]);
+        Check.Eq("B robó una carta.", frame.History[0]);
+        Check.Eq("B drew a card.", MatchHistory.Localize(frame, new EnglishTextResolver(CultureInfo.GetCultureInfo("en"))).History[0]);
         Check.True(!JsonSerializer.Serialize(frame).Contains("secret-instance", StringComparison.Ordinal));
         var resolver = new EnglishTextResolver(CultureInfo.GetCultureInfo("es"));
         foreach (var row in frame.Rows) Check.Eq(row.Text, resolver.Resolve(row.Message));

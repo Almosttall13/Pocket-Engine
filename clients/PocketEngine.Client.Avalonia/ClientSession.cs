@@ -33,8 +33,15 @@ public sealed class ClientSession
     public bool Busy => _sending || _validating || _starting || Controller.Busy;
     public bool Active => _active;
     public string Feedback => Controller.DecisionRefusal ?? Controller.Message;
-    public string ValidationText => Controller.Interaction.Validation is { CanSubmit: false } validation
-        ? new PocketEngine.App.Presentation.EnglishTextResolver(Controller.Culture).Resolve(validation.Message) : "";
+    /// <summary><see cref="Feedback"/> worded in the table's language, from the controller's message keys.</summary>
+    public string FeedbackIn(bool spanish) => (Controller.DecisionRefusalMessage ?? Controller.MessageReference) is { } message
+        ? Resolver(spanish).Resolve(message) : Feedback;
+    public string ValidationText => ValidationTextIn(false);
+    /// <summary>Why the drafted answer cannot be sent yet, in the table's language; empty when it can.</summary>
+    public string ValidationTextIn(bool spanish) => Controller.Interaction.Validation is { CanSubmit: false } validation
+        ? Resolver(spanish).Resolve(validation.Message) : "";
+    private static readonly PocketEngine.App.Presentation.EnglishTextResolver EnglishText = new(CultureInfo.GetCultureInfo("en")), SpanishText = new(CultureInfo.GetCultureInfo("es"));
+    private static PocketEngine.App.Presentation.EnglishTextResolver Resolver(bool spanish) => spanish ? SpanishText : EnglishText;
     public BattlefieldPresentation? Project(bool spanish) => spanish ? _spanish : _english;
     /// <param name="startScenario">The prepared match Start loads; by default a new match when the content carries one, else the prepared turn.</param>
     /// <param name="nextSeed">Seeds for new matches started from decks; random by default. Checks pass a fixed sequence.</param>

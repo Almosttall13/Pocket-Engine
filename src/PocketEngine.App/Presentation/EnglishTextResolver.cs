@@ -6,11 +6,23 @@ namespace PocketEngine.App.Presentation;
 
 public sealed record EnglishTemplate(string Pattern, FrozenDictionary<string, Type> Arguments);
 
-/// <summary>L0 English templates. Culture is explicit; translated catalogs and platform chrome belong to later work.</summary>
+/// <summary>
+/// Words a <see cref="MessageRef"/> in the culture's language. The English templates below declare every key and its arguments; another language's catalog
+/// (<see cref="MessageCatalog"/>: data/locales/messages.&lt;language&gt;.json) words the same keys with the same placeholders, and any key it lacks is said in English.
+/// Energy types, Special Conditions, win reasons and entity kinds are named from the catalog's `names`; card, attack and Ability names come with the message
+/// (<see cref="LocalizedNameArgument"/>). An English culture, or one with no catalog, reads exactly as before.
+/// </summary>
 public sealed partial class EnglishTextResolver
 {
     public CultureInfo Culture { get; }
-    public EnglishTextResolver(CultureInfo culture) => Culture = CultureInfo.ReadOnly((CultureInfo)culture.Clone());
+    private readonly MessageCatalog? _catalog;
+    /// <summary>The two-letter language messages are worded in: the catalog's, else "en".</summary>
+    public string Language => _catalog?.Language ?? "en";
+    public EnglishTextResolver(CultureInfo culture)
+    {
+        Culture = CultureInfo.ReadOnly((CultureInfo)culture.Clone());
+        _catalog = MessageCatalog.For(Culture.TwoLetterISOLanguageName);
+    }
     public static IReadOnlyDictionary<string, EnglishTemplate> Templates { get; } = CreateTemplates();
 
     public string Resolve(MessageRef message)
@@ -21,28 +33,49 @@ public sealed partial class EnglishTextResolver
             throw new InvalidDataException($"Invalid message argument list: {message.Key}");
         var arguments = message.Arguments.ToDictionary(a => a.Name, StringComparer.Ordinal);
         if (arguments.Count != template.Arguments.Count || template.Arguments.Any(pair =>
-                !arguments.TryGetValue(pair.Key, out var value) || value.GetType() != pair.Value))
+                !arguments.TryGetValue(pair.Key, out var value) || !Fits(value, pair.Value)))
             throw new InvalidDataException($"Arguments do not match message template: {message.Key}");
-        return Placeholder().Replace(template.Pattern, match => arguments[match.Groups[1].Value] switch
+        string pattern = _catalog?.Messages.GetValueOrDefault(message.Key) ?? template.Pattern;
+        return Placeholder().Replace(pattern, match => arguments[match.Groups[1].Value] switch
         {
             TextArgument text => text.Value,
+            LocalizedNameArgument name => LocalizedName(name.Locales, name.Text),
             NumberArgument number => number.Value.ToString(Culture),
-            EnergyArgument energy => energy.Value?.ToString() ?? "",
-            StatusArgument status => status.Value?.ToString() ?? "",
-            ReasonArgument reason => reason.Value.ToString(),
+            EnergyArgument energy => energy.Value is { } type ? EnergyName(type) : "",
+            StatusArgument status => status.Value is { } condition ? Named("status." + condition, condition.ToString()) : "",
+            ReasonArgument reason => Named("reason." + reason.Value, reason.Value.ToString()),
             NestedMessageArgument nested => Resolve(nested.Value),
             MessageListArgument list => string.Join(list.Style switch
                 { MessageListStyle.Comma => ", ", MessageListStyle.Bullets => "  •  ", MessageListStyle.Paragraphs => "\r\n\r\n", _ => throw new InvalidDataException("Unknown message list style") },
                 list.Values.Select(Resolve)),
             StandingEffectArgument effect => $"{effect.Label}{(effect.Amount is int amount ? " " + amount.ToString("+#;-#;0", Culture) : "")}" +
-                $"{(effect.Detail == null ? "" : $" · {effect.Detail}")}{(effect.Turn is int turn ? $" · turn {turn.ToString(Culture)}" : "")}" +
-                (effect.Conditional ? " · conditional" : ""),
+                (effect.Detail == null ? "" : Text("effect.detail", new TextArgument("detail", effect.Detail))) +
+                (effect.Turn is int turn ? Text("effect.turn", new NumberArgument("turn", turn)) : "") +
+                (effect.Conditional ? Text("effect.conditional") : ""),
             _ => throw new InvalidDataException("Unsupported message argument"),
         });
     }
+    /// <summary>A card name may stand where a template declares text.</summary>
+    private static bool Fits(MessageArgument value, Type declared) =>
+        value.GetType() == declared || (declared == typeof(TextArgument) && value is LocalizedNameArgument);
     public string Text(string key, params MessageArgument[] arguments) => Resolve(new(key, [.. arguments]));
+
+    /// <summary>An Energy type in this language ("Planta"); English is the type's own name.</summary>
+    public string EnergyName(PocketEngine.Presentation.EnergyType type) => Named("energy." + type, type.ToString());
+    /// <summary>A word from the catalog's `names` (energy.Grass, status.Asleep, reason.Points, kind.pokemon, list.or), else <paramref name="english"/>.</summary>
+    public string Named(string key, string english) => _catalog?.Names.GetValueOrDefault(key) ?? english;
+    /// <summary>A locale map's entry for this language, else its English, else <paramref name="fallback"/>.</summary>
+    public string LocalizedName(IReadOnlyDictionary<string, string>? locales, string fallback)
+    {
+        if (locales != null)
+        {
+            if (locales.TryGetValue(Language, out var localized) && !string.IsNullOrWhiteSpace(localized)) return localized;
+            if (locales.TryGetValue("en", out var english) && !string.IsNullOrWhiteSpace(english)) return english;
+        }
+        return fallback;
+    }
     [GeneratedRegex(@"\{([A-Za-z][A-Za-z0-9]*)\}", RegexOptions.CultureInvariant)]
-    private static partial Regex Placeholder();
+    internal static partial Regex Placeholder();
 
     private static FrozenDictionary<string, EnglishTemplate> CreateTemplates()
     {
@@ -213,6 +246,32 @@ public sealed partial class EnglishTextResolver
         Add("history.damage.reaction", "{card} took {amount} damage from a reaction.", ("card", T), ("amount", N)); Add("history.healed", "{card} healed {amount} damage.", ("card", T), ("amount", N));
         Add("history.status", "{card} became {status}.", ("card", T), ("status", S)); Add("history.recovered", "{card} recovered from {status}.", ("card", T), ("status", S));
         Add("history.status.removed", "{card} recovered from a Special Condition.", ("card", T)); Add("history.choice", "{player} was asked to choose.", ("player", T));
+        var E2 = typeof(EnergyArgument);
+        // Choice prompts the engine raises (PendingChoice.PromptMessage), worded as the engine's own English prompt.
+        Add("prompt.pokemon.own", "Choose one of your own Pokemon"); Add("prompt.pokemon.opponent", "Choose one of your opponent's Pokemon");
+        Add("prompt.pokemon.own.typed", "Choose one of your own Pokemon ({type}-type)", ("type", E2));
+        Add("prompt.pokemon.opponent.typed", "Choose one of your opponent's Pokemon ({type}-type)", ("type", E2));
+        Add("prompt.bench", "Choose a Bench Pokemon"); Add("prompt.hand", "Choose {count} card(s) from hand", ("count", N));
+        Add("prompt.new-active", "Choose a new Active Pokemon"); Add("prompt.switch-active", "Choose your new Active Pokemon");
+        Add("prompt.choose.exactly", "Choose {count} {kinds}", ("count", N), ("kinds", T));
+        Add("prompt.choose.any", "Choose any number of {kinds}", ("kinds", T));
+        Add("prompt.choose.range", "Choose {min}-{max} {kinds}", ("min", N), ("max", N), ("kinds", T));
+        Add("prompt.distribute", "Distribute {total} among {kinds}", ("total", N), ("kinds", T));
+        Add("prompt.choose", "Choose {kinds}", ("kinds", T));
+        Add("prompt.energy.discard-pile", "Choose Energy from your Energy Discard Pile");
+        Add("prompt.energy.types", "Choose {count} different types of Energy from your Energy Discard Pile and the Pokemon each goes to", ("count", N));
+        Add("prompt.energy.divide", "Divide {count} {energy} Energy among your Pokemon", ("count", N), ("energy", E2));
+        Add("prompt.energy.discard", "Choose Energy to discard"); Add("prompt.energy.move-from", "Choose which Pokemon to move Energy from");
+        Add("prompt.tool", "Choose a Pokemon to attach the Tool to");
+        Add("prompt.search", "Choose up to {count} card(s)", ("count", N));
+        Add("prompt.top-cards", "Choose {count} of the top {seen} cards to put into your hand", ("count", N), ("seen", N));
+        Add("prompt.arrange.own", "Arrange the top {count} cards of your deck", ("count", N));
+        Add("prompt.arrange.opponent", "Arrange the top {count} cards of your opponent's deck", ("count", N));
+        Add("prompt.reroll", "Ignore these results and flip again?"); Add("prompt.mode", "Choose 1");
+        Add("prompt.ability", "Use this Ability?"); Add("prompt.ability.named", "Use {ability}?", ("ability", T));
+        Add("prompt.attack.bench", "Choose one of your Benched Pokemon's attacks to use as this attack");
+        Add("prompt.attack.opponent", "Choose one of your opponent's Pokemon's attacks to use as this attack");
+        Add("prompt.attack.of", "Choose one of {card}'s attacks to use as this attack", ("card", T));
         return templates.ToFrozenDictionary(StringComparer.Ordinal);
     }
 }

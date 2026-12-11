@@ -119,4 +119,6 @@ public sealed record SelectionSpec
     public bool Required { get; init; }
     /// <summary>Presentation only (becomes PendingChoice.Prompt). Not part of the rules schema.</summary>
     public string? Prompt { get; init; }
+    /// <summary>Presentation only: <see cref="Prompt"/> as a message key and arguments (becomes PendingChoice.PromptMessage). Authored prompts keep every locale they were written in.</summary>
+    public ChoicePrompt? PromptMessage { get; init; }
 }
