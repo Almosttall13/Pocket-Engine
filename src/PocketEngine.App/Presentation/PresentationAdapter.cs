@@ -28,10 +28,7 @@ public static class PresentationAdapter
     {
         ArgumentNullException.ThrowIfNull(rules);
         return new(rules.RulesetId, rules.Board.BenchSize, rules.Win.PointsToWin, rules.HandLimit, rules.Turn.EnergyPreview,
-            rules.Turn.StadiumsPerTurn > 0, rules.Board.EffectiveToolsPerPokemon, rules.Turn.MaxTurns)
-        {
-            FirstTurn = new(rules.Turn.FirstTurnGeneratesEnergy, rules.Turn.FirstPlayerCanAttack, rules.Turn.FirstPlayerDrawsOnFirstTurn, rules.Turn.CanEvolveOnOwnFirstTurn),
-        };
+            rules.Turn.StadiumsPerTurn > 0, rules.Board.EffectiveToolsPerPokemon, rules.Turn.MaxTurns);
     }
     public static ChoiceKindView ToView(ChoiceKind kind) => kind switch
     {
