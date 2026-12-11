@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -31,7 +32,7 @@ public sealed class PrintedCard : Panel
     public CardPresentation Card { get; }
     public EnergyType Type { get; }
 
-    public PrintedCard(CardPresentation card, bool spanish, CardParts? parts = null)
+    public PrintedCard(CardPresentation card, bool spanish, CardParts? parts = null, string? artist = null)
     {
         _parts = parts ?? CardParts.Default;
         Card = card;
@@ -55,7 +56,18 @@ public sealed class PrintedCard : Panel
         string stageKey = "stage-" + face.Stage.ToLowerInvariant();
         Fit("stage", ClientContent.HasText(SceneText.Locale(spanish), stageKey) ? SceneText.T(spanish, stageKey) : face.Stage);
         var hp = Hp(card, face, spanish);
-        Fit("name", face.Name, right: hp.X - 14, name: "printed_name");
+        // An ex or Mega ex Pokémon drops "ex" from its name for the ex icon, which follows the name at its fixed height.
+        bool mega = face.Traits.Contains("mega-ex"), ex = mega || face.Traits.Contains("ex");
+        if (ex)
+        {
+            var piece = _parts.Pieces[mega ? "megaExIcon" : "exIcon"];
+            var icon = _parts.Part(piece.File);
+            double right = hp.X - 14 - icon.PixelSize.Width - 8;
+            double end = mega ? Outlined("megaName", WithoutEx(face.Name), right, "printed_name")
+                : Fit("name", WithoutEx(face.Name), right: right, name: "printed_name") is var block ? _parts.Texts["name"].Rect.X + block.DesiredSize.Width : 0;
+            Place(new PartLayer(icon) { Name = mega ? "part_mega_ex_icon" : "part_ex_icon" }, new Rect(end + 8, piece.At.Y, icon.PixelSize.Width, icon.PixelSize.Height));
+        }
+        else Fit("name", face.Name, right: hp.X - 14, name: "printed_name");
         // A Pokémon that evolves: the octagon (for the previous Pokémon's picture, later) and the bar with "Evolves from …" over the art frame.
         if (face.EvolvesFrom is { Length: > 0 } from)
         {
@@ -73,6 +85,26 @@ public sealed class PrintedCard : Panel
         }
         Fit("retreatLabel", SceneText.T(spanish, "retreat-short"));
         Retreat(face);
+        if (mega)
+        {
+            // The Mega banner over the art's top right names the Pokémon this one is the Mega-Evolved form of.
+            var piece = _parts.Pieces["megaBanner"];
+            var banner = _parts.Part(piece.File);
+            Place(new PartLayer(banner) { Name = "part_mega_banner" }, new Rect(piece.At.X, piece.At.Y, banner.PixelSize.Width, banner.PixelSize.Height));
+            Outlined("megaBannerTop", SceneText.T(spanish, "mega-evolved-form-of"), null, "printed_mega_form");
+            Outlined("megaBannerName", MegaBase(face.Name), null, "printed_mega_base");
+        }
+        if (ex)
+        {
+            // The rule banner at the bottom, in the card's language.
+            string rule = mega ? "megaExRule" : "exRule", key = mega ? "mega-ex-rule" : "ex-rule";
+            var piece = _parts.Pieces[rule];
+            var banner = _parts.Part(piece.File);
+            Place(new PartLayer(banner) { Name = "part_" + key }, new Rect(piece.At.X, piece.At.Y, banner.PixelSize.Width, banner.PixelSize.Height));
+            Fit(rule + "Label", SceneText.T(spanish, key + "-label"), name: "printed_rule_label");
+            Fit(rule + "Text", SceneText.T(spanish, key + "-text"), name: "printed_rule_text");
+        }
+        if (!string.IsNullOrWhiteSpace(artist)) Credit(artist, spanish);
 
         FitRows(face, spanish);
     }
@@ -140,6 +172,67 @@ public sealed class PrintedCard : Panel
         row.VerticalAlignment = VerticalAlignment.Center;
         Place(row, rect);
         return rect;
+    }
+
+    /// <summary>"Illus." in bold italics, then the artist, under the weakness bar.</summary>
+    private void Credit(string artist, bool spanish)
+    {
+        var slot = _parts.Texts["credit"];
+        var block = NewText(slot.Role, "", Ink(slot), slot.Size);
+        block.Name = "printed_credit";
+        block.Inlines = [new Run(SceneText.T(spanish, "illustration-short")) { FontStyle = FontStyle.Italic, FontWeight = FontWeight.Bold, FontFamily = ClientFonts.Names },
+            new Run(" " + artist)];
+        block.Measure(Size.Infinity);
+        while (block.DesiredSize.Width > slot.Rect.Width && block.FontSize > slot.Min) { block.FontSize = Math.Max(slot.Min, block.FontSize * .95); block.Measure(Size.Infinity); }
+        if (block.DesiredSize.Width > slot.Rect.Width) block.TextTrimming = TextTrimming.CharacterEllipsis;
+        Place(block, slot.Rect.WithWidth(Math.Max(slot.Rect.Width, 0)));
+    }
+
+    /// <summary>A name without its trailing "ex" (the ex icon takes its place).</summary>
+    public static string WithoutEx(string name) =>
+        name.EndsWith(" ex", StringComparison.OrdinalIgnoreCase) ? name[..^3].TrimEnd() : name;
+
+    /// <summary>The Pokémon a Mega ex is the Mega-Evolved form of: its name without "Mega", "ex" and an X or Y form letter.</summary>
+    public static string MegaBase(string name)
+    {
+        string bare = WithoutEx(name);
+        if (bare.StartsWith("Mega ", StringComparison.OrdinalIgnoreCase)) bare = bare[5..];
+        if (bare.EndsWith(" X", StringComparison.Ordinal) || bare.EndsWith(" Y", StringComparison.Ordinal)) bare = bare[..^2];
+        return bare.Trim();
+    }
+
+    /// <summary>
+    /// A one-line text slot drawn with an outline round each letter (the slot's "outline"), shrunk to fit its rectangle or up to
+    /// <paramref name="right"/>; returns where the text ends.
+    /// </summary>
+    private double Outlined(string slotName, string text, double? right, string name)
+    {
+        var slot = _parts.Texts[slotName];
+        var rect = slot.Rect;
+        if (right is { } limit) rect = rect.WithWidth(Math.Max(1, Math.Min(rect.Width, limit - rect.X)));
+        var control = new OutlinedText(text, new Typeface(slot.Role switch { "names" => ClientFonts.Names, "numbers" => ClientFonts.Numbers, _ => ClientFonts.Prose },
+            slot.Italic ? FontStyle.Italic : FontStyle.Normal, slot.Bold ? FontWeight.Bold : slot.Role switch { "names" => ClientFonts.NamesWeight, "numbers" => ClientFonts.NumbersWeight, _ => ClientFonts.ProseWeight }),
+            slot.Size, Ink(slot), new SolidColorBrush(slot.Outline ?? Colors.Black), slot.OutlineWidth) { Name = name };
+        while (control.TextWidth > rect.Width - slot.OutlineWidth && control.FontSize > slot.Min) control.FontSize = Math.Max(slot.Min, control.FontSize * .95);
+        Place(control, rect);
+        return rect.X + Math.Min(rect.Width, control.TextWidth + slot.OutlineWidth);
+    }
+
+    /// <summary>Text drawn as its outline geometry: the outline first, then the fill over it.</summary>
+    public sealed class OutlinedText(string text, Typeface typeface, double size, IBrush fill, IBrush stroke, double width) : Control
+    {
+        public double FontSize { get; set; } = size;
+        public string Text => text;
+        private FormattedText Format() => new(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, FontSize, fill);
+        public double TextWidth => Format().WidthIncludingTrailingWhitespace;
+        public override void Render(DrawingContext context)
+        {
+            var formatted = Format();
+            var geometry = formatted.BuildGeometry(new Point(width / 2, (Bounds.Height - formatted.Height) / 2));
+            if (geometry == null) return;
+            if (width > 0) context.DrawGeometry(null, new Pen(stroke, width * 2, lineJoin: PenLineJoin.Round), geometry);
+            context.DrawGeometry(fill, null, geometry);
+        }
     }
 
     /// <summary>The printed Retreat Cost: icons fill the dots from left to right, and a cost of 0 shows none.</summary>
@@ -359,6 +452,8 @@ public sealed class PrintedCard : Panel
         if (face.Weakness is { } weak) lines.Add(SceneText.T(spanish, "weakness-short") + ": " + SceneText.Energy(weak, spanish)
             + (face.WeaknessBonus is { } bonus ? " +" + bonus.ToString(CultureInfo.InvariantCulture) : "") + ".");
         lines.Add(SceneText.T(spanish, "retreat-short") + ": " + (face.RetreatCost ?? 0).ToString(CultureInfo.InvariantCulture) + ".");
+        if (face.Traits.Contains("mega-ex")) lines.Add(SceneText.T(spanish, "mega-ex-rule-label") + ": " + SceneText.T(spanish, "mega-ex-rule-text"));
+        else if (face.Traits.Contains("ex")) lines.Add(SceneText.T(spanish, "ex-rule-label") + ": " + SceneText.T(spanish, "ex-rule-text"));
         return string.Join("\n", lines.Select(l => l.Trim()));
     }
 
@@ -366,12 +461,12 @@ public sealed class PrintedCard : Panel
     /// Everything this card prints, as one string: two cards with the same key bake to the same pixels. Only printed values are in it, so
     /// every copy of a card shares one bake however the match changes it.
     /// </summary>
-    public static string Key(CardPresentation card, bool spanish)
+    public static string Key(CardPresentation card, bool spanish, string? artist = null)
     {
         var face = card.Face!;
         var key = new StringBuilder(256);
         void Add(object? value) => key.Append(Convert.ToString(value, CultureInfo.InvariantCulture)).Append('\u001f');
-        Add(spanish ? "es" : "en"); Add(card.DefinitionKey); Add(face.Name); Add(face.Stage); Add(face.PrintedHp);
+        Add(spanish ? "es" : "en"); Add(artist); Add(card.DefinitionKey); Add(face.Name); Add(face.Stage); Add(face.PrintedHp);
         Add(string.Join(",", face.Types)); Add(face.EvolvesFrom); Add(face.Weakness); Add(face.WeaknessBonus); Add(face.RetreatCost);
         Add(string.Join(",", face.Traits));
         foreach (var row in face.Abilities.Concat(face.Attacks))
@@ -411,7 +506,7 @@ public sealed class PrintedBake
 public static class PrintedCards
 {
     private static readonly Dictionary<string, PrintedBake> Bakes = new(StringComparer.Ordinal);
-    private static readonly Queue<(CardPresentation Card, bool Spanish, int Width)> Pending = new();
+    private static readonly Queue<(CardPresentation Card, bool Spanish, int Width, string? Artist)> Pending = new();
     private static readonly HashSet<string> Queued = new(StringComparer.Ordinal);
     private static bool _draining;
     private static long _clock;
@@ -427,6 +522,15 @@ public static class PrintedCards
     /// <summary>True when the card is drawn as a printed card: a Pokémon with a face.</summary>
     public static bool Prints(CardPresentation? card) => card?.Face is { } face && (face.PrintedHp != null || face.Types.Length > 0);
 
+    /// <summary>The artist an artwork credit names ("Illustration by …" gives what follows), or null.</summary>
+    public static string? Artist(ArtworkSource? art)
+    {
+        string credit = art?.Credit?.Trim() ?? "";
+        const string prefix = "Illustration by ";
+        if (credit.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) credit = credit[prefix.Length..].Trim();
+        return credit.Length == 0 ? null : credit;
+    }
+
     /// <summary>The bake width for a card shown <paramref name="pixels"/> wide.</summary>
     public static int Bucket(double pixels)
     {
@@ -439,10 +543,10 @@ public static class PrintedCards
     private static string Id(string key, int width) => width.ToString(CultureInfo.InvariantCulture) + "\u001e" + key;
 
     /// <summary>A lease on the baked card at this width, baking it now when it is not held. Release it with <see cref="Release"/>.</summary>
-    public static PrintedBake Lease(CardPresentation card, bool spanish, int width)
+    public static PrintedBake Lease(CardPresentation card, bool spanish, int width, string? artist = null)
     {
         Dispatcher.UIThread.VerifyAccess();
-        var bake = Get(card, spanish, width);
+        var bake = Get(card, spanish, width, artist);
         bake.Leases++;
         bake.LastUse = ++_clock;
         Trim();
@@ -459,21 +563,21 @@ public static class PrintedCards
         else Trim();
     }
 
-    private static PrintedBake Get(CardPresentation card, bool spanish, int width)
+    private static PrintedBake Get(CardPresentation card, bool spanish, int width, string? artist)
     {
-        string id = Id(PrintedCard.Key(card, spanish), width);
+        string id = Id(PrintedCard.Key(card, spanish, artist), width);
         if (Bakes.TryGetValue(id, out var held)) { held.LastUse = ++_clock; return held; }
-        var bake = Bake(card, spanish, width, id);
+        var bake = Bake(card, spanish, width, id, artist);
         Bakes[id] = bake;
         return bake;
     }
 
     /// <summary>Draws the card at the construction size, then scales it down once to the bake width; the full-size drawing is let go.</summary>
-    private static PrintedBake Bake(CardPresentation card, bool spanish, int width, string id)
+    private static PrintedBake Bake(CardPresentation card, bool spanish, int width, string id, string? artist)
     {
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
         var parts = CardParts.Default;
-        var printed = new PrintedCard(card, spanish, parts);
+        var printed = new PrintedCard(card, spanish, parts, artist);
         var size = parts.Size;
         printed.Measure(size); printed.Arrange(new Rect(size));
         var full = new RenderTargetBitmap(new PixelSize((int)size.Width, (int)size.Height), new Vector(96, 96));
@@ -512,7 +616,7 @@ public static class PrintedCards
     /// Bakes these cards (Pokémon only) at the preferred width while the app is idle, one per idle moment, within the budget: no more are
     /// queued than the budget holds.
     /// </summary>
-    public static void Prebake(IEnumerable<CardPresentation> cards, bool spanish, int width)
+    public static void Prebake(IEnumerable<CardPresentation> cards, bool spanish, int width, Func<CardPresentation, string?>? artist = null)
     {
         if (width <= 0) return;
         width = Bucket(width);
@@ -522,9 +626,10 @@ public static class PrintedCards
         {
             if (!Prints(card)) continue;
             if ((room -= each) < 0) break;
-            string id = Id(PrintedCard.Key(card, spanish), width);
+            string? by = artist?.Invoke(card);
+            string id = Id(PrintedCard.Key(card, spanish, by), width);
             if (Bakes.ContainsKey(id) || !Queued.Add(id)) continue;
-            Pending.Enqueue((card, spanish, width));
+            Pending.Enqueue((card, spanish, width, by));
         }
         if (!_draining && Pending.Count > 0) { _draining = true; Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); }
     }
@@ -533,10 +638,10 @@ public static class PrintedCards
     {
         if (Pending.TryDequeue(out var next))
         {
-            string id = Id(PrintedCard.Key(next.Card, next.Spanish), next.Width);
+            string id = Id(PrintedCard.Key(next.Card, next.Spanish, next.Artist), next.Width);
             Queued.Remove(id);
             if (!Bakes.ContainsKey(id))
-                try { Bakes[id] = Bake(next.Card, next.Spanish, next.Width, id); Trim(); }
+                try { Bakes[id] = Bake(next.Card, next.Spanish, next.Width, id, next.Artist); Trim(); }
                 catch (Exception error) when (error is InvalidOperationException or ArgumentException or IOException or InvalidDataException)
                 { Console.WriteLine("PocketEngine.PrintedCard prebake failed: " + error.Message); }
         }

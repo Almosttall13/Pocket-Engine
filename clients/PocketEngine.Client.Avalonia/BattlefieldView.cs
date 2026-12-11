@@ -229,7 +229,7 @@ public sealed partial class BattlefieldView : UserControl
             .Concat(model.Player.Bench.Select(s => s.Pokemon).Prepend(model.Player.Active.Pokemon).OfType<CardPresentation>())
             .Concat(model.Opponent.Bench.Select(s => s.Pokemon).Prepend(model.Opponent.Active.Pokemon).OfType<CardPresentation>())
             .Concat(model.Decision?.Choice is { } choice ? choice.Candidates.Select(c => c.Card).Concat(choice.Options.Select(o => o.Card)).OfType<CardPresentation>() : []);
-        PrintedCards.Prebake(cards, _spanish, width);
+        PrintedCards.Prebake(cards, _spanish, width, card => PrintedCards.Artist(_scenes?.Artwork.GetValueOrDefault(card.ArtworkKey)));
     }
     /// <summary>Draws the table again in English or Spanish, as Settings does.</summary>
     public void SetLanguage(bool spanish) { _spanish = spanish; Build(); }

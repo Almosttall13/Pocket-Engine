@@ -58,6 +58,7 @@ public sealed class CardFace : Panel
     /// <summary>The baked printed card this face shows, once it has been laid out.</summary>
     public PrintedBake? Bake => _bake;
     private readonly bool _printed, _spanish;
+    private readonly string? _artist;
     private readonly BakedImage? _baked;
     private readonly Border? _printedArt, _cover;
     private PrintedBake? _bake;
@@ -91,7 +92,7 @@ public sealed class CardFace : Panel
         // A Full Pokémon is the printed card: baked from the layered parts (card-parts.json) with its text, the art drawn live over it.
         if (tier == "full" && Kind == "pokemon" && card != null && PrintedCards.Prints(card))
         {
-            _printed = true; _spanish = spanish;
+            _printed = true; _spanish = spanish; _artist = PrintedCards.Artist(art);
             _baked = new BakedImage(this) { Name = "printed_face" };
             // The baked picture carries no text of its own, so the face says what is printed on it.
             global::Avalonia.Automation.AutomationProperties.SetName(_baked, PrintedCard.Describe(card, spanish));
@@ -100,8 +101,12 @@ public sealed class CardFace : Panel
             var artBox = parts.Boxes["art"];
             _printedArt = new Border { ClipToBounds = true, Name = "art_window" };
             // The Evolves From octagon and bar lie over the art window's top left: the art leaves that part to the baked card.
-            if (face!.EvolvesFrom is { Length: > 0 } && parts.Evolves.Cover.Length > 0)
-                _printedArt.SizeChanged += (_, e) => _printedArt.Clip = ArtClip(parts, artBox, e.NewSize);
+            // The Evolves From piece and the Mega banner lie over the art window: the art leaves those parts to the baked card.
+            var covers = new List<CardPartPiece>();
+            if (face!.EvolvesFrom is { Length: > 0 }) covers.Add(parts.Evolves);
+            if (face.Traits.Contains("mega-ex")) covers.Add(parts.Pieces["megaBanner"]);
+            covers.RemoveAll(c => c.Cover.Length == 0);
+            if (covers.Count > 0) _printedArt.SizeChanged += (_, e) => _printedArt.Clip = ArtClip(covers, artBox, e.NewSize);
             if (cache != null)
             {
                 Artwork = new LeasedArtwork(cache, art, authorized, priority: priority, cover: true, coverAspect: artBox.Width / artBox.Height);
@@ -654,7 +659,7 @@ public sealed class CardFace : Panel
         PrintedCards.PreferredWidth = Math.Max(PrintedCards.PreferredWidth, width);
         if (_bake != null && width == _bakeWidth) return;
         var previous = _bake;
-        _bake = PrintedCards.Lease(Card, _spanish, width); _bakeWidth = width;
+        _bake = PrintedCards.Lease(Card, _spanish, width, _artist); _bakeWidth = width;
         if (previous != null) PrintedCards.Release(previous);
         _baked.InvalidateVisual();
     }
@@ -672,17 +677,18 @@ public sealed class CardFace : Panel
     }
 
     /// <summary>The art window less the Evolves From piece's cover, in the window's own coordinates at its size.</summary>
-    private static Geometry ArtClip(CardParts parts, Rect artBox, Size size)
+    private static Geometry ArtClip(IReadOnlyList<CardPartPiece> pieces, Rect artBox, Size size)
     {
         double sx = size.Width / artBox.Width, sy = size.Height / artBox.Height;
         var cover = new StreamGeometry();
         using (var context = cover.Open())
-        {
-            var points = parts.Evolves.Cover;
-            context.BeginFigure(new Point((points[0].X - artBox.X) * sx, (points[0].Y - artBox.Y) * sy), true);
-            foreach (var point in points.Skip(1)) context.LineTo(new Point((point.X - artBox.X) * sx, (point.Y - artBox.Y) * sy));
-            context.EndFigure(true);
-        }
+            foreach (var piece in pieces)
+            {
+                var points = piece.Cover;
+                context.BeginFigure(new Point((points[0].X - artBox.X) * sx, (points[0].Y - artBox.Y) * sy), true);
+                foreach (var point in points.Skip(1)) context.LineTo(new Point((point.X - artBox.X) * sx, (point.Y - artBox.Y) * sy));
+                context.EndFigure(true);
+            }
         return new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(size)), cover);
     }
 

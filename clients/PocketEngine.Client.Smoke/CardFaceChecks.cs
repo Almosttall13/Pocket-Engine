@@ -131,6 +131,9 @@ public static class CardFaceChecks
             energy: [EnergyType.Psychic, EnergyType.Psychic, EnergyType.Psychic, EnergyType.Colorless, EnergyType.Colorless, EnergyType.Darkness, EnergyType.Darkness, EnergyType.Metal]);
         var stress = longText with { InstanceId = "golden-stress", Damage = 120, StatusConditions = [StatusCondition.Burned, StatusCondition.Poisoned], StandingEffects = ["Attack damage +10", "Retreat cost −1"],
             AttachedTools = ["t1", "t2", "t3", "t4"], MaxHp = 220, Face = longText.Face! with { EvolutionStackCount = 2, Traits = ["ex"] } };
+        // A Mega ex: yellow outlined name without "ex", the Mega ex icon, the Mega banner naming its base Pokémon and the Mega ex rule.
+        var mega = Card("mega", Face("Mega Cutiefly ex", "Basic", 170, [EnergyType.Psychic], EnergyType.Metal, 1,
+            [new("attack:m", "Pollen Storm", "Your opponent's Active Pokémon is now Asleep.", [EnergyType.Psychic, EnergyType.Colorless], 90)], []) with { Traits = ["mega-ex"] });
         // A Pokémon in play whose values the engine changed: Retreat Cost 2 → 0 (a Tool), the attack 1 [C] cheaper and +30 damage, +20 maximum HP.
         var modified = stage2 with
         {
@@ -146,6 +149,7 @@ public static class CardFaceChecks
             ("basic", basic, false, 1), ("stage2", stage2, false, 1), ("modified", modified, false, 1), ("supporter", trainer, false, 1), ("tool", tool, false, 1),
             ("missing-art", missing, false, 1), ("long-name-en", longEn, false, 1), ("long-name-es", longEs, true, 1),
             ("long-text-es-150", longText, true, 1.5), ("stress-es-150", stress, true, 1.5),
+            ("mega", mega, false, 1),
         ];
     }
 
@@ -195,6 +199,23 @@ public static class CardFaceChecks
             var origin = text.TranslatePoint(default, printed)!.Value;
             Require(origin.X >= -1 && origin.X + Math.Min(text.Bounds.Width, text.DesiredSize.Width) <= parts.Size.Width + 1, $"{id}/printed: '{text.Text}' leaves the card sideways.");
         }
+        // ex and Mega ex: "ex" leaves the name for its icon at the icon's fixed height, and the rule banner (and Mega banner) is drawn.
+        bool isMega = cardFace.Traits.Contains("mega-ex"), isEx = isMega || cardFace.Traits.Contains("ex");
+        Control? Named(string name) => printed.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == name);
+        if (isEx)
+        {
+            var icon = Named(isMega ? "part_mega_ex_icon" : "part_ex_icon");
+            Require(icon != null && Math.Abs(icon.TranslatePoint(default, printed)!.Value.Y - parts.Pieces[isMega ? "megaExIcon" : "exIcon"].At.Y) < 1, id + "/printed: the ex icon is missing or off its row.");
+            Require(icon!.TranslatePoint(default, printed)!.Value.X > parts.Texts["name"].Rect.X, id + "/printed: the ex icon does not follow the name.");
+            Require(Named(isMega ? "part_mega-ex-rule" : "part_ex-rule") != null && Named("printed_rule_text") != null, id + "/printed: no ex rule banner.");
+        }
+        Require((Named("part_mega_banner") != null) == isMega, id + "/printed: the Mega banner is " + (isMega ? "missing." : "drawn on a card that is not a Mega ex."));
+        if (isMega) Require(Named("printed_mega_base") is PrintedCard.OutlinedText { Text: "Cutiefly" }, id + "/printed: the Mega banner does not name Cutiefly.");
+        var credited = Printed(card, spanish, "Golden Artist");
+        Require(credited.GetVisualDescendants().OfType<TextBlock>().SingleOrDefault(t => t.Name == "printed_credit") is { } credit
+            && credit.Inlines!.OfType<global::Avalonia.Controls.Documents.Run>().Select(r => r.Text).SequenceEqual([SceneText.T(spanish, "illustration-short"), " Golden Artist"])
+            && credit.TranslatePoint(default, credited)!.Value.Y >= parts.Icons["weaknessIcons"].First.Y + parts.Icons["weaknessIcons"].Size, id + "/printed: no \"Illus.\" credit under the weakness bar.");
+        printed = credited;
         Require(printed.RowsScale >= parts.Rows.MinScale - 1e-6 && printed.RowsScale <= 1, id + "/printed: rows scale " + printed.RowsScale + " is outside its range.");
         using var bitmap = new RenderTargetBitmap(new PixelSize((int)parts.Size.Width, (int)parts.Size.Height), new Vector(96, 96));
         bitmap.Render(printed);
@@ -202,9 +223,9 @@ public static class CardFaceChecks
     }
 
     /// <summary>The printed card a face bakes, laid out at the construction size.</summary>
-    private static PrintedCard Printed(CardPresentation card, bool spanish)
+    private static PrintedCard Printed(CardPresentation card, bool spanish, string? artist = null)
     {
-        var printed = new PrintedCard(card, spanish);
+        var printed = new PrintedCard(card, spanish, artist: artist);
         printed.Measure(CardParts.Default.Size); printed.Arrange(new Rect(CardParts.Default.Size));
         return printed;
     }
