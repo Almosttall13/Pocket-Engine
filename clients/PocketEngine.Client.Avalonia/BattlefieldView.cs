@@ -198,6 +198,7 @@ public sealed partial class BattlefieldView : UserControl
         BuildGestureLayers(root);
         root.Children.Remove(_overlay); root.Children.Add(_overlay);
         AddCoinBanner(root, model);
+        ShowMoments(model);
         if (_errorNotice != null) { (_errorNotice.Parent as Panel)?.Children.Remove(_errorNotice); Grid.SetRowSpan(_errorNotice, 2); root.Children.Add(_errorNotice); }
         ShowChoice();
         if (priorInspection != null) Inspect(priorInspection);
@@ -208,6 +209,8 @@ public sealed partial class BattlefieldView : UserControl
         { _boundSession = model.SessionId; Console.WriteLine($"PocketEngine.Session bound: {model.SessionId.Value}; revision: {model.Revision}"); }
         if (buildStart != 0) _startupBuilds[StartupPhase] += System.Diagnostics.Stopwatch.GetElapsedTime(buildStart).TotalMilliseconds;
     }
+    /// <summary>Draws the table again in English or Spanish, as Settings does.</summary>
+    public void SetLanguage(bool spanish) { _spanish = spanish; Build(); }
     private void UpdateDocking()
     {
         if (_columns == null || _leftDock == null || _rightDock == null) return;
@@ -381,7 +384,7 @@ public sealed partial class BattlefieldView : UserControl
             panel.Children.Add(row);
         }
         // Each language names itself, so it can be found from either one.
-        Choice("language", [("English", !_spanish, () => { _spanish = false; Build(); }), ("Español", _spanish, () => { _spanish = true; Build(); })]);
+        Choice("language", [("English", !_spanish, () => SetLanguage(false)), ("Español", _spanish, () => SetLanguage(true))]);
         Choice("text-size", [(SceneText.T(_spanish, "text-standard"), _textScale <= 1, () => { _textScale = 1; Build(); }),
             (SceneText.T(_spanish, "text-large"), _textScale > 1, () => { _textScale = 1.5; Build(); })]);
         if (_session != null)

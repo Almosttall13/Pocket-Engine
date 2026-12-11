@@ -60,8 +60,10 @@ internal sealed class KnockoutResolver : IDamageSink
         }
 
         instance.Damage += amount;
-        _events.Emit(new DamageApplied(PlayerId: playerId, InstanceId: instanceId, Amount: amount, SourceInstanceId: sourceInstanceId, Reason: reason, WeaknessBonus: weaknessBonus > 0 ? weaknessBonus : null));
         var read = _contexts.Read(State, playerId, instanceId);
+        int maxHp = Modifiers.MaxHp(read, instance);
+        _events.Emit(new DamageApplied(PlayerId: playerId, InstanceId: instanceId, Amount: amount, SourceInstanceId: sourceInstanceId, Reason: reason, WeaknessBonus: weaknessBonus > 0 ? weaknessBonus : null,
+            HpBefore: Math.Max(0, maxHp - (instance.Damage - amount)), HpAfter: Math.Max(0, maxHp - instance.Damage)));
         bool knockedOut = Modifiers.IsKnockedOut(read, instance);
 
         // "If this Pokemon would be Knocked Out by damage from an attack": last chance to stay in play (Conkeldurr's Guts, Hala).
@@ -134,6 +136,7 @@ internal sealed class KnockoutResolver : IDamageSink
         int? settledWorth = awardPointToOpponent && player.AllBoardPokemon().Any(p => p.InstanceId == instanceId) ? SettleKnockoutPoints(playerId, instanceId, killedByInstanceId, out toHand) : null;
         bool wasActive = player.Active?.InstanceId == instanceId;
         int benchIdx = player.Bench.FindIndex(c => c.InstanceId == instanceId);
+        string spot = wasActive ? "active" : "bench " + (player.Bench.SlotOf(instanceId) + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         CardInstance instance;
         if (wasActive)
@@ -167,7 +170,8 @@ internal sealed class KnockoutResolver : IDamageSink
         if (toHandNow) player.AddToHand(stack, _ruleset.HandLimit); else player.Discard.AddRange(stack);
         int worth = settledWorth ?? _cardDB.Get(instance.DefinitionKey).InPlayPokemon?.KnockoutPoints ?? _ruleset.Win.PointsPerKnockout; // what the card says it is worth, else the ruleset's (after any Reaction changed it)
         _events.Emit(awardPointToOpponent
-            ? new PokemonKnockedOut(PlayerId: playerId, InstanceId: instanceId, DefinitionKey: instance.DefinitionKey)
+            ? new PokemonKnockedOut(PlayerId: playerId, InstanceId: instanceId, DefinitionKey: instance.DefinitionKey, Spot: spot, Destination: toHandNow ? "hand" : "discard",
+                CardIds: stack.Select(c => c.InstanceId).ToList())
             : new PokemonDiscarded(PlayerId: playerId, InstanceId: instanceId, DefinitionKey: instance.DefinitionKey));
         if (toHandNow) _events.Emit(new KnockedOutToHand(PlayerId: playerId, InstanceId: instanceId, CardIds: stack.Select(c => c.InstanceId).ToList()));
 

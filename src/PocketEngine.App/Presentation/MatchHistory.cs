@@ -17,6 +17,8 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     private readonly List<HistoryRowPresentation> _rows = [];
     private (SessionId Session, string Game, string Viewer)? _seat;
     private MatchCuePresentation? _cue;
+    private readonly List<CardMomentPresentation> _moments = [];
+    private string? _attacker;
     public IReadOnlyList<string> Entries => _entries;
     public IReadOnlyList<HistoryRowPresentation> Rows => _rows;
     public string Recent { get; private set; } = "";
@@ -25,15 +27,16 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     {
         var copy = new MatchHistory(cards, _resolver.Culture)
         {
-            _revision = _revision, _seat = _seat, _cue = _cue, Recent = Recent, RecentMessage = RecentMessage,
+            _revision = _revision, _seat = _seat, _cue = _cue, Recent = Recent, RecentMessage = RecentMessage, _attacker = _attacker,
         };
+        copy._moments.AddRange(_moments);
         foreach (var pair in _names) copy._names.Add(pair.Key, pair.Value);
         copy._presented.AddRange(_presented); copy._entries.AddRange(_entries); copy._rows.AddRange(_rows);
         copy._sequences.UnionWith(_sequences);
         return copy;
     }
 
-    public EventCuePresentation Snapshot() => new(_entries.ToImmutableArray(), Recent) { Cue = _cue, Rows = _rows.ToImmutableArray(), PresentedEvents = _presented.ToImmutableArray(), RecentMessage = RecentMessage };
+    public EventCuePresentation Snapshot() => new(_entries.ToImmutableArray(), Recent) { Cue = _cue, Rows = _rows.ToImmutableArray(), PresentedEvents = _presented.ToImmutableArray(), RecentMessage = RecentMessage, Moments = [.. _moments] };
 
     public void Add(SeatUpdate update, long? revision = null)
     {
@@ -48,10 +51,12 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         _revision = revision ?? _revision + 1;
         var recent = new List<MessageRef>();
         MatchCuePresentation? cue = null;
+        _moments.Clear(); // the moments are this update's: a table shows each once
         foreach (var evt in update.Events)
         {
             if (!_sequences.Add(evt.Seq)) continue;
             int sequence = evt.Seq;
+            AddMoment(evt);
             if (Describe(evt) is not { } message) continue;
             string line = _resolver.Resolve(message);
             _entries.Add(line);
@@ -77,6 +82,53 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
             Recent = _resolver.Resolve(RecentMessage);
         }
         if (cue != null) _cue = cue;
+    }
+
+    /// <summary>What an event did to a card, as a <see cref="CardMomentPresentation"/> the table can show on it.</summary>
+    private void AddMoment(GameEvent evt)
+    {
+        switch (evt.Data)
+        {
+            case AttackDeclared e:
+                _attacker = e.AttackerInstanceId;
+                break;
+            case DamageApplied e:
+                _moments.Add(new CardMomentPresentation(evt.Seq, CardMomentKind.Hit, e.PlayerId, e.InstanceId)
+                {
+                    Amount = e.Amount, HpBefore = e.HpBefore, HpAfter = e.HpAfter, DamageReason = PresentationAdapter.ToView(e.Reason), WeaknessBonus = e.WeaknessBonus,
+                });
+                break;
+            case KnockoutAvoided e:
+                int hit = _moments.FindLastIndex(m => m.Kind == CardMomentKind.Hit && m.InstanceId == e.InstanceId);
+                if (hit >= 0) _moments[hit] = _moments[hit] with { HpAfter = e.RemainingHp };
+                break;
+            case DamageHealed e when e.Amount > 0:
+                _moments.Add(new CardMomentPresentation(evt.Seq, CardMomentKind.Heal, e.PlayerId, e.InstanceId) { Amount = e.Amount });
+                break;
+            case PokemonKnockedOut e:
+                _moments.Add(new CardMomentPresentation(evt.Seq, CardMomentKind.Knockout, e.PlayerId, e.InstanceId)
+                {
+                    DefinitionKey = e.DefinitionKey,
+                    BenchNumber = e.Spot is { } spot && spot.StartsWith("bench ", StringComparison.Ordinal)
+                        && int.TryParse(spot.AsSpan(6), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int bench) ? bench : null,
+                    Destination = e.Destination == "hand" ? KnockoutDestination.Hand : KnockoutDestination.Discard,
+                });
+                break;
+            case CoinsFlipped e:
+                _moments.Add(new CardMomentPresentation(evt.Seq, CardMomentKind.Coins, e.PlayerId, e.SourceInstanceId)
+                {
+                    Coins = e.Results is IEnumerable<bool> results ? [.. results] : [.. Enumerable.Range(0, e.Coins).Select(i => i < e.Heads)],
+                    UntilTails = e.UntilTails == true,
+                });
+                break;
+            // A Confused attacker, or an attack a gate (Smokescreen) may stop, flips one coin for the attacker before the attack.
+            case ConfusionCheck e:
+                _moments.Add(new CardMomentPresentation(evt.Seq, CardMomentKind.Coins, e.PlayerId, _attacker) { Coins = [e.Succeeded] });
+                break;
+            case AttackGateCheck e:
+                _moments.Add(new CardMomentPresentation(evt.Seq, CardMomentKind.Coins, e.PlayerId, _attacker) { Coins = [e.Succeeded] });
+                break;
+        }
     }
 
     private static int Priority(MatchCueKind kind) => kind switch

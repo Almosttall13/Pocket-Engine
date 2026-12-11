@@ -142,8 +142,13 @@ public sealed record PokemonEvolved(string PlayerId, string InstanceId, string P
 public sealed record EffectsEnded(string PlayerId, string InstanceId, int Count) : GameEventData;
 public sealed record RetreatDeclared(string PlayerId, string NewActiveInstanceId) : GameEventData;
 public sealed record ActivePromoted(string PlayerId, string InstanceId) : GameEventData;
-/// <summary>`definitionKey` is what the Pokemon WAS (its top card): once it is in the discard pile an evolved Pokemon is separate cards again, and its id names the Basic at the bottom.</summary>
-public sealed record PokemonKnockedOut(string PlayerId, string InstanceId, string DefinitionKey) : GameEventData;
+/// <summary>
+/// `definitionKey` is what the Pokemon WAS (its top card): once it is in the discard pile an evolved Pokemon is separate cards again, and its id names the Basic at the bottom.
+/// `Spot` is where it was when it was Knocked Out: "active" or "bench N" (from 1, as <see cref="SpotMarked"/> names it). `Destination` is where the cards it was made of
+/// (`CardIds`, bottom to top) went: "discard" or "hand" (Rescue Scarf). Its Energy goes to the Energy Discard Pile and its Tools to the discard pile either way.
+/// </summary>
+public sealed record PokemonKnockedOut(string PlayerId, string InstanceId, string DefinitionKey, [property: OmitWhenNull] string? Spot = null,
+    [property: OmitWhenNull] string? Destination = null, [property: OmitWhenNull] IReadOnlyList<string>? CardIds = null) : GameEventData;
 /// <summary>As <see cref="PokemonKnockedOut"/>: `definitionKey` is the Pokemon's top card.</summary>
 public sealed record PokemonDiscarded(string PlayerId, string InstanceId, string DefinitionKey) : GameEventData;
 
@@ -161,13 +166,18 @@ public sealed record AttackFailedConfusion(string PlayerId) : GameEventData;
 public sealed record AttackFailedDenial(string PlayerId) : GameEventData;
 public sealed record AttackGateCheck(string PlayerId, object? Gate, bool Succeeded) : GameEventData;
 public sealed record ConfusionCheck(string PlayerId, bool Succeeded) : GameEventData;
-public sealed record CoinsFlipped(string PlayerId, int Coins, int Heads, object? Results, [property: OmitWhenNull] bool? UntilTails = null) : GameEventData;
+/// <summary>Coins were flipped for an effect. `SourceInstanceId` is the card whose effect flipped them (the attacking Pokemon, a Pokemon using an Ability, a Trainer card), when there is one.</summary>
+public sealed record CoinsFlipped(string PlayerId, int Coins, int Heads, object? Results, [property: OmitWhenNull] bool? UntilTails = null,
+    [property: OmitWhenNull] string? SourceInstanceId = null) : GameEventData;
 /// <summary>
 /// A Pokemon took `Amount` damage (after every modifier and any Reaction's edit). `Reason` says where it came from. `WeaknessBonus` is what Weakness added to this hit
 /// BEFORE the defender's reductions (so `Amount` can be less than the damage without it); it is left out when Weakness did not apply. Weakness applies once per attack, to the
 /// hit on the Pokemon that was the Defending Pokemon when the attack was declared, so only that hit carries it. A hit cut to nothing emits no DamageApplied.
+/// `HpBefore` and `HpAfter` are the Pokemon's remaining HP just before and just after this hit (never below 0), so a client can show the hit on the card even when
+/// the Pokemon is Knocked Out and gone from the board by the time it draws. A Pokemon that then avoids the Knockout says so in a following <see cref="KnockoutAvoided"/>.
 /// </summary>
-public sealed record DamageApplied(string PlayerId, string InstanceId, int Amount, string? SourceInstanceId, DamageReason Reason, [property: OmitWhenNull] int? WeaknessBonus = null) : GameEventData;
+public sealed record DamageApplied(string PlayerId, string InstanceId, int Amount, string? SourceInstanceId, DamageReason Reason, [property: OmitWhenNull] int? WeaknessBonus = null,
+    [property: OmitWhenNull] int? HpBefore = null, [property: OmitWhenNull] int? HpAfter = null) : GameEventData;
 /// <summary>A Reaction changed the damage an attack was about to do (Bastiodon's -100, Togekiss's coin flip, Mimikyu ex's Disguise). DamageApplied follows with `After`, unless that is 0.</summary>
 public sealed record DamageIntercepted(string PlayerId, string InstanceId, int Before, int After) : GameEventData;
 /// <summary>A Pokemon that would have been Knocked Out stays in play (Conkeldurr's Guts, Hala): it is left with `RemainingHp`.</summary>

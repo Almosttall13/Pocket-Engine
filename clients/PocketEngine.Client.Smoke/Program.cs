@@ -41,6 +41,7 @@ Console.WriteLine("Three exact bundled font roles resolve in headless Avalonia/S
 var scenes = SceneResources.LoadFreshAsync(SceneResources.DefaultScenario).GetAwaiter().GetResult();
 if (args.Contains("--resource-workloads-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run(); return; }
 if (args.Contains("--gestures-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.GestureChecks.Run(scenes); return; }
+if (args.Contains("--moments-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MomentChecks.Run(scenes); return; }
 if (args.Contains("--playable-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.PlayableChecks.Run(scenes); return; }
 if (args.Contains("--resources-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ResourceChecks.Run(scenes); return; }
 if (args.Contains("--choices-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ChoiceChecks.Run(scenes); return; }
@@ -101,6 +102,7 @@ PocketEngine.Client.Smoke.ChoiceChecks.Run(scenes);
 PocketEngine.Client.Smoke.NewMatchChecks.Run(scenes);
 PocketEngine.Client.Smoke.SetupTableChecks.Run();
 PocketEngine.Client.Smoke.MatchFlowChecks.Run(scenes);
+PocketEngine.Client.Smoke.MomentChecks.Run(scenes);
 PocketEngine.Client.Smoke.InteractionChecks.Run(scenes);
 PocketEngine.Client.Smoke.LargeTextChecks.Run(scenes);
 PocketEngine.Client.Smoke.ResourceChecks.Run(scenes);
