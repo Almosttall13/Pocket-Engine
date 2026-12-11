@@ -67,11 +67,12 @@ public static class ContractChecks
         int evictions = cache.Metrics.Evictions;
         cache.Dispose(); cache.Dispose();
         Require(cache.Metrics.Evictions - evictions == 2 && cache.Metrics.Entries == 0 && cache.Metrics.OwnedBytes == 0, "Cache shutdown did not free each raster exactly once.");
-        // In the shipping client only the cache disposes a raster, and only the artwork control's draw reads one.
+        // In the shipping client only the cache disposes an artwork raster, and only the artwork control's draw reads one. The printed card
+        // is the one other owner: its parts and its bakes are held by PrintedCards against card-parts.json's own bake budget.
         foreach (var file in ShippingSources())
         {
             string text = File.ReadAllText(file), name = Path.GetFileName(file);
-            if (name != "ArtworkCache.cs")
+            if (name is not ("ArtworkCache.cs" or "CardParts.cs" or "PrintedCard.cs"))
                 Require(!Regex.IsMatch(text, @"\bPixels\s*\??\.\s*Dispose\b|\bnew\s+(?:Writeable|RenderTarget)?Bitmap\b|\bBitmap\s*\.\s*Decode"), "Raster created or disposed outside the cache: " + file);
             if (name is not ("ArtworkCache.cs" or "LeasedArtwork.cs"))
                 Require(!Regex.IsMatch(text, @"\.\s*Pixels\b"), "A raster is read outside the leased artwork control: " + file);
@@ -405,7 +406,10 @@ public static class ContractChecks
         return files;
     }
 
-    private static IEnumerable<string> Texts(Visual root) => root.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "");
+    // A baked printed card has no text blocks; it carries its printed text as its accessible name, which is what reads it aloud.
+    private static IEnumerable<string> Texts(Visual root) => root.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "")
+        .Concat(root.GetVisualDescendants().OfType<CardFace>().Where(f => f.IsPrinted).SelectMany(f => f.GetVisualDescendants().OfType<Control>())
+            .Select(c => global::Avalonia.Automation.AutomationProperties.GetName(c) ?? "").Where(n => n.Length > 0));
     private static bool Throws<T>(Action action) where T : Exception { try { action(); return false; } catch (T) { return true; } }
     private static void Passed(string name) => Console.WriteLine("ok - " + name);
     private static void Capture(Window host, string name)

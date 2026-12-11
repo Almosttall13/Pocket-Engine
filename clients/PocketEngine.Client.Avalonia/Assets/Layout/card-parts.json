@@ -1,0 +1,46 @@
+{
+  "_comment": "The printed Full Pokémon card, built from the layered parts in Assets/CardParts the way the owner's construction file stacks them. Every number is in pixels of the 745 x 1040 construction canvas. layers are drawn in order, each at its 'at' corner (the parts are trimmed to their content); the layer with 'tint' is the grey background, coloured by the card's type from 'types' below. Text and icons go into 'slots'; the type symbol, the weakness icon and the retreat icons sit where the construction file's black dots were. The baked card is drawn once at this size, then scaled down to the screen.",
+  "size": [745, 1040],
+  "layers": [
+    { "name": "background", "file": "CardParts/background.webp", "at": [0, 0], "tint": true },
+    { "name": "frame", "file": "CardParts/frame.png", "at": [0, 0] },
+    { "name": "artFrame", "file": "CardParts/art-frame.png", "at": [52, 88] },
+    { "name": "stage", "file": "CardParts/stage.png", "at": [16, 38] },
+    { "name": "typeDisc", "file": "CardParts/type-disc.png", "at": [653, 31] },
+    { "name": "weakness", "file": "CardParts/weakness.png", "at": [51, 889] },
+    { "name": "retreat", "file": "CardParts/retreat.png", "at": [383, 889] }
+  ],
+  "_tint": "How the grey background takes a type's colour: the background's average grey becomes exactly 'tint', darker greys darken toward black and lighter greys lighten toward white, so the texture stays. 'ink' is the colour of text printed straight on the background (name, HP, attacks); text on the grey plates uses 'plateInk'.",
+  "plateInk": "#24332F",
+  "types": {
+    "grass":     { "tint": "#8DC56F", "ink": "#172A26" },
+    "fire":      { "tint": "#F0905E", "ink": "#172A26" },
+    "water":     { "tint": "#6FB3E5", "ink": "#172A26" },
+    "lightning": { "tint": "#F4D451", "ink": "#172A26" },
+    "psychic":   { "tint": "#BC8FCD", "ink": "#172A26" },
+    "fighting":  { "tint": "#D69862", "ink": "#172A26" },
+    "darkness":  { "tint": "#3B4857", "ink": "#FFFFFF" },
+    "metal":     { "tint": "#C4C9CD", "ink": "#172A26" },
+    "dragon":    { "tint": "#D9A93A", "ink": "#172A26" },
+    "colorless": { "tint": "#F2F0EA", "ink": "#172A26" }
+  },
+  "_slots": "rect is [x, y, width, height]. size is the text size; text that does not fit shrinks, down to min. icons: the first icon's top-left corner, its size, the step to the next icon and how many there may be; when more icons than fit before 'right' are needed, they move closer together.",
+  "slots": {
+    "stage":    { "rect": [22, 40, 105, 43], "role": "prose", "size": 21, "min": 12, "align": "center", "ink": "plate" },
+    "name":     { "rect": [146, 34, 370, 54], "role": "names", "size": 42, "min": 20, "align": "left" },
+    "hp":       { "rect": [456, 34, 190, 54], "role": "numbers", "size": 44, "min": 24, "label": 22, "align": "right" },
+    "type":     { "rect": [655, 33, 52, 52] },
+    "art":      { "rect": [62, 99, 622, 391] },
+    "evolves":  { "rect": [74, 497, 598, 21], "role": "prose", "size": 15, "min": 10, "align": "left", "ink": "plate" },
+    "rows":     { "rect": [64, 538, 617, 342] },
+    "weaknessLabel": { "rect": [66, 896, 140, 30], "role": "prose", "size": 22, "min": 12, "align": "center", "ink": "plate" },
+    "weaknessIcons": { "first": [212, 896], "size": 30, "step": 32, "count": 1, "right": 244 },
+    "weaknessBonus": { "rect": [248, 896, 100, 30], "role": "numbers", "size": 24, "min": 14, "align": "left", "ink": "plate" },
+    "retreatLabel":  { "rect": [398, 896, 110, 30], "role": "prose", "size": 22, "min": 12, "align": "center", "ink": "plate" },
+    "retreatIcons":  { "first": [513, 896], "size": 30, "step": 32, "count": 6, "right": 692 }
+  },
+  "_rows": "The ability and attack rows inside the rows slot. Sizes are the largest; when the rows do not fit, every size shrinks together, down to minScale of them.",
+  "rows": { "name": 34, "text": 24, "damage": 44, "cost": 40, "tag": 20, "gap": 16, "minScale": 0.45 },
+  "_bake": "budgetBytes caps the baked cards kept in memory (least recently used go first; a card that is needed again is baked again). widthStep rounds the screen width a card is baked for, so small size changes reuse a bake.",
+  "bake": { "budgetBytes": 25165824, "widthStep": 32 }
+}

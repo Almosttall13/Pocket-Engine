@@ -54,6 +54,7 @@ public static class CardFaceChecks
             var host = new Window { Width = 700, Height = 470, Content = panel };
             host.Show(); Pump(art != null ? full : null, board, mini);
             CheckFace(id, card, full, scale); CheckFace(id, card, board, scale); CheckFace(id, card, mini, scale);
+            if (full.IsPrinted) CheckPrinted(id, card, full, spanish);
             CheckEnergyEdge(id, card, board);
             string file = "card-" + id + ".png";
             using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered card frame."))
@@ -162,10 +163,49 @@ public static class CardFaceChecks
             Require(origin is { } p && p.X >= -1 && p.X + text.Bounds.Width <= face.Bounds.Width + 1,
                 $"{id}/{face.TierName}: '{text.Text}' leaves the card sideways.");
         }
+        // The printed Full card is a baked picture: its symbols and text are checked on the card it was baked from (CheckPrinted).
+        if (face.IsPrinted) return;
         if (card.Face is { Types.Length: > 0 } typed && face.TierName != "back" && !(face.TierName == "board" && scale >= 1.4))
             Require(face.GetVisualDescendants().Any(v => v.Name == "energy_" + typed.Types[0].ToString().ToLowerInvariant()), $"{id}/{face.TierName}: no type symbol.");
         if (face.TierName == "full" && card.Face?.Weakness is { } weak)
             Require(face.GetVisualDescendants().Count(v => v.Name == "energy_" + weak.ToString().ToLowerInvariant()) >= 1, id + "/full: weakness is not drawn as its type symbol.");
+    }
+
+    /// <summary>
+    /// The printed Full Pokémon: baked once at the width it is shown at (rounded up to the bake step), and built from the layered parts with
+    /// the type symbol on its disc, the weakness symbol, one retreat icon per Energy of the cost (none for 0) and every text inside its slot.
+    /// The full-size card is saved as artifacts/printed-*.png for review.
+    /// </summary>
+    private static void CheckPrinted(string id, CardPresentation card, CardFace face, bool spanish)
+    {
+        Require(face.Bake is { } bake && bake.Bitmap.PixelSize.Width == PrintedCards.Bucket(face.Bounds.Width), id + "/full: the printed card is not baked at its shown width.");
+        var printed = Printed(card, spanish);
+        var parts = CardParts.Default;
+        var cardFace = card.Face!;
+        int Symbols(string type) => printed.GetVisualDescendants().Count(v => v.Name == "energy_" + type);
+        Require(Symbols(cardFace.Types[0].ToString().ToLowerInvariant()) >= 1, id + "/printed: no type symbol.");
+        if (cardFace.Weakness is { } weak) Require(Symbols(weak.ToString().ToLowerInvariant()) >= 1, id + "/printed: no weakness symbol.");
+        int retreat = Math.Min(cardFace.ShownRetreatCost ?? 0, parts.Icons["retreatIcons"].Count);
+        var retreatTop = parts.Icons["retreatIcons"].First.Y;
+        int drawn = printed.GetVisualDescendants().OfType<Control>().Count(c => c.Name == "energy_colorless" && c.TranslatePoint(default, printed) is { } p && Math.Abs(p.Y - retreatTop) < 1);
+        Require(drawn == retreat, $"{id}/printed: {drawn} retreat icons for a cost of {retreat}.");
+        foreach (var text in printed.GetVisualDescendants().OfType<TextBlock>().Where(t => !string.IsNullOrEmpty(t.Text)))
+        {
+            var origin = text.TranslatePoint(default, printed)!.Value;
+            Require(origin.X >= -1 && origin.X + Math.Min(text.Bounds.Width, text.DesiredSize.Width) <= parts.Size.Width + 1, $"{id}/printed: '{text.Text}' leaves the card sideways.");
+        }
+        Require(printed.RowsScale >= parts.Rows.MinScale - 1e-6 && printed.RowsScale <= 1, id + "/printed: rows scale " + printed.RowsScale + " is outside its range.");
+        using var bitmap = new RenderTargetBitmap(new PixelSize((int)parts.Size.Width, (int)parts.Size.Height), new Vector(96, 96));
+        bitmap.Render(printed);
+        bitmap.Save(Path.Combine("artifacts", "printed-" + id + ".png"), PngBitmapEncoderOptions.Default);
+    }
+
+    /// <summary>The printed card a face bakes, laid out at the construction size.</summary>
+    private static PrintedCard Printed(CardPresentation card, bool spanish)
+    {
+        var printed = new PrintedCard(card, spanish);
+        printed.Measure(CardParts.Default.Size); printed.Arrange(new Rect(CardParts.Default.Size));
+        return printed;
     }
 
     /// <summary>Attached Energy straddles the Board card's bottom edge.</summary>
@@ -189,21 +229,21 @@ public static class CardFaceChecks
         using var cache = new ArtworkCache();
         foreach (var (spanish, scale) in new[] { (false, 1.0), (true, 1.5) })
         {
-            var full = new CardFace(modified, "full", spanish, scale, cache, null, () => true, ArtworkPriority.Full) { Width = 300 };
-            var plain = new CardFace(printed, "full", spanish, scale, cache, null, () => true, ArtworkPriority.Full) { Width = 300 };
-            var pair = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { full, plain } };
-            var host = new Window { Width = 640, Height = 480, Content = pair };
-            host.Show(); Pump();
-            Control Pill(CardFace face, string name) => face.GetVisualDescendants().OfType<Control>().SingleOrDefault(c => c.Name == name)
+            // The Full faces bake these printed cards; the pills are checked on them.
+            var full = Printed(modified, spanish);
+            var plain = Printed(printed, spanish);
+            Control Pill(Control face, string name) => face.GetVisualDescendants().OfType<Control>().SingleOrDefault(c => c.Name == name)
                 ?? throw new InvalidOperationException($"modified/full: no {name} pill.");
             var retreat = Pill(full, "retreat_changed");
-            Require(retreat.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "—"), "A Retreat Cost lowered to 0 is not drawn as none.");
+            Require(retreat.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "0"), "A Retreat Cost lowered to 0 is not drawn as 0 on the changed pill.");
+            Require(full.GetVisualDescendants().Any(v => v.Name == "printed_hp_changed") && !plain.GetVisualDescendants().Any(v => v.Name == "printed_hp_changed"),
+                "A changed maximum HP is not marked, or an unchanged one is.");
             Require(Pill(full, "attack_cost_changed").GetVisualDescendants().Count(v => v.Name == "energy_lightning") == 2
                 && !Pill(full, "attack_cost_changed").GetVisualDescendants().Any(v => v.Name == "energy_colorless"), "The attack's changed cost is not [L][L].");
             Require(Pill(full, "attack_damage_changed").GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "150"), "The attack's changed damage is not 150.");
             Require(ToolTip.GetTip(Pill(full, "attack_damage_changed")) is string tip && tip.EndsWith(" 120", StringComparison.Ordinal), "The damage pill does not name the printed 120.");
             Require(!plain.GetVisualDescendants().Any(v => v.Name is "retreat_changed" or "attack_cost_changed" or "attack_damage_changed"), "A card nothing changed draws a changed pill.");
-            host.Close(); Dispatcher.UIThread.RunJobs();
+            Require(PrintedCard.Key(modified, spanish) != PrintedCard.Key(printed, spanish), "A card whose values changed would reuse the printed card's bake.");
 
             var inspection = new CardInspection(modified, spanish, scale, cache, null, () => true, () => { });
             var phone = new Window { Width = 360, Height = 640, Content = inspection };
