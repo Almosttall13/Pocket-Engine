@@ -45,7 +45,10 @@ public sealed partial class BattlefieldProjector
             new HandPresentation(player.Hand.Select(Card).ToImmutableArray()),
             view.Stadium is { } stadium ? new StadiumPresentation(Card(stadium.InstanceId, stadium.DefinitionKey), stadium.OwnerId,
                 stadium.AbilityUsedOnTurn.Where(entry => entry.Value == view.TurnNumber).Select(entry => entry.Key).ToImmutableArray()) : null,
-            new TurnPresentation(PresentationAdapter.ToView(view.Status), view.TurnNumber, view.ActivePlayerId, view.TurnOrder[0], view.Phase is { } phase ? PresentationAdapter.ToView(phase) : null),
+            new TurnPresentation(PresentationAdapter.ToView(view.Status), view.TurnNumber, view.ActivePlayerId, view.TurnOrder[0], view.Phase is { } phase ? PresentationAdapter.ToView(phase) : null)
+            {
+                FirstTurnLimits = view.TurnLimits.Select(TurnLimit).ToImmutableArray(),
+            },
             view.Status == GameStatus.Finished ? new ResultPresentation(view.WinnerId, view.WinReason is { } reason ? PresentationAdapter.ToView(reason) : null) : null,
             ProjectDecision(update), Moments(events ?? ProjectEvents(update, revision ?? update.Revision)))
         {
@@ -102,6 +105,13 @@ public sealed partial class BattlefieldProjector
             }, move.Code) { Message = message, Text = _resolver.Resolve(message) };
         }).ToImmutableArray();
         return new DecisionPresentation(decision.Token, _resolver.Text("decision.action"), actions, null, null) { PromptMessage = MessageRef.Create("decision.action"), Unavailable = unavailable };
+    }
+
+    private TurnLimitPresentation TurnLimit(TurnLimitView limit)
+    {
+        var message = EnglishTextResolver.Templates.ContainsKey("turn-limit." + limit.Code) ? MessageRef.Create("turn-limit." + limit.Code)
+            : MessageRef.Create("unavailable.other", new TextArgument("reason", limit.Message));
+        return new TurnLimitPresentation(limit.Code) { Message = message, Text = _resolver.Resolve(message) };
     }
 
     private DecisionPresentation OpeningDecision(DecisionToken token, OpeningPlacement placement)

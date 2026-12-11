@@ -103,7 +103,7 @@ internal sealed class Legality
     internal string? EvolveBlockReason(CardInstance target, PlayerState owner, int currentTurnNumber)
     {
         var turn = _ruleset.Turn;
-        if (!turn.CanEvolveOnOwnFirstTurn && owner.TurnsTaken <= 1) return "on that player's first turn";
+        if (FirstTurnLimits.BlocksEvolve(turn, owner)) return "on that player's first turn";
         if (!turn.CanEvolveSameTurnPlaced && target.TurnPlayed == currentTurnNumber) return "the same turn it was played";
         if (!turn.CanEvolveTwiceInATurn && target.TurnEvolved == currentTurnNumber) return "again the same turn it already evolved";
         return null;

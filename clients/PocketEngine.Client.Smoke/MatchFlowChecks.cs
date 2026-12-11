@@ -75,10 +75,15 @@ public static class MatchFlowChecks
         var model = view.Presentation!;
         Require(model.Turn is { Number: 1, Status: MatchStatusView.InProgress } && model.Turn.ActivePlayerId == model.ViewerId, "Turn 1 is not yours.");
         string text = view.FirstTurnBannerText!;
-        var expected = new List<string> { SceneText.T(spanish, "first-turn"), SceneText.T(spanish, "first-turn.no-energy"), SceneText.T(spanish, "first-turn.no-evolve") };
+        // The banner lists what the engine reports for this turn, in the client's words for each code; the client works none of it out.
         bool noAttack = ruleset == "pocket-v1";
-        if (noAttack) expected.Add(SceneText.T(spanish, "first-turn.no-attack"));
-        Require(expected.All(text.Contains) && text.Contains(SceneText.T(spanish, "first-turn.no-attack")) == noAttack, "The first-turn banner does not list the ruleset's limits: " + text);
+        var codes = model.Turn.FirstTurnLimits.Select(limit => limit.Code).ToList();
+        var want = new List<string> { "FIRST_TURN_NO_ENERGY" };
+        if (noAttack) want.Add("FIRST_TURN_NO_ATTACK");
+        want.Add("FIRST_TURN_NO_EVOLVE");
+        Require(codes.SequenceEqual(want), "The engine does not report the ruleset's first-turn limits: " + string.Join(", ", codes));
+        var expected = new List<string> { SceneText.T(spanish, "first-turn") }.Concat(codes.Select(code => SceneText.T(spanish, "turn-limit." + code))).ToList();
+        Require(expected.All(text.Contains) && text.Contains(SceneText.T(spanish, "turn-limit.FIRST_TURN_NO_ATTACK")) == noAttack, "The first-turn banner does not list the engine's limits: " + text);
         Require(model.Player.EnergyZone.Next == null, "The Energy Zone shows Energy on turn 1.");
         Require(!model.Decision!.Actions.Any(a => a.Role is ActionRole.AttachEnergy or ActionRole.Evolve), "Turn 1 offers Energy or evolving.");
         if (noAttack) Require(!model.Decision.Actions.Any(a => a.Role == ActionRole.Attack), "pocket-v1 offers an attack on turn 1.");
