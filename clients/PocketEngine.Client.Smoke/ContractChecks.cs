@@ -316,6 +316,9 @@ public static class ContractChecks
     private static void Errors(PreparedScenes scenes)
     {
         Require(ClientErrors.Installed, "The process error handlers are not installed by App.");
+        // A task an earlier check left faulted and unobserved is reported when the GC finalizes it, which can fall between the UI failure below and its
+        // check, replacing that notice with its own reference. Finalize those now, so the notices this check reads are only its own.
+        GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
         var view = new BattlefieldView(scenes);
         var host = new Window { Width = 360, Height = 640, Content = view }; host.Show(); Pump();
         string secret = "Private hand: Mewtwo ex " + Marker;

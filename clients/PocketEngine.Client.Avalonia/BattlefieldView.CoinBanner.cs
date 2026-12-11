@@ -12,9 +12,9 @@ namespace PocketEngine.Client.Avalonia;
 /// (<see cref="TurnPresentation.FirstPlayerId"/>), for <see cref="CoinBannerTime"/>, so you can start placing under it.
 /// The reveal: when both players are Ready and the same match leaves setup, a banner says the boards are revealed, for
 /// <see cref="RevealBannerTime"/>, as both opening boards turn face up.
-/// Your first turn: when it starts (after the reveal banner, if that is still up), a banner lists what the ruleset does not let you do
-/// on it (<see cref="FirstTurnRules"/>: no Energy, no attack, no draw, no evolving), for <see cref="FirstTurnBannerTime"/>. A ruleset with
-/// no first-turn limits for you shows none.
+/// Your first turn: when it starts (after the reveal banner, if that is still up), a banner lists what the engine says the ruleset does not
+/// let you do on it (<see cref="TurnPresentation.FirstTurnLimits"/>: no Energy, no attack, no draw, no evolving), for <see cref="FirstTurnBannerTime"/>.
+/// The client does not work the limits out: a turn the engine reports no limits for shows no banner.
 /// </summary>
 public sealed partial class BattlefieldView
 {
@@ -43,18 +43,16 @@ public sealed partial class BattlefieldView
     /// <summary>The first-turn banner's lines while it is on screen: the title, then the limits.</summary>
     public string? FirstTurnBannerText => FirstTurnBannerShown && _firstTurnText is { } text ? text.Title + "\n" + text.Detail : null;
 
-    /// <summary>What the ruleset keeps you from doing on this, your own first turn; empty when it is not your first turn or nothing is limited.</summary>
+    /// <summary>
+    /// What the engine says you cannot do on this turn because it is your first (<see cref="TurnPresentation.FirstTurnLimits"/>), each in the client's words
+    /// for the engine's code when it has them and the App's otherwise; empty when it is not your turn or the engine reports none.
+    /// </summary>
     private List<string> FirstTurnLimits(BattlefieldPresentation model)
     {
-        var limits = new List<string>();
-        if (model.Table?.FirstTurn is not { } rules || model.Turn.Status != MatchStatusView.InProgress || model.Turn.ActivePlayerId != model.ViewerId) return limits;
-        bool first = model.Turn.FirstPlayerId == model.ViewerId;
-        if (model.Turn.Number != (first ? 1 : 2)) return limits;
-        if (first && !rules.GeneratesEnergy) limits.Add(SceneText.T(_spanish, "first-turn.no-energy"));
-        if (first && !rules.FirstPlayerDraws) limits.Add(SceneText.T(_spanish, "first-turn.no-draw"));
-        if (first && !rules.FirstPlayerCanAttack) limits.Add(SceneText.T(_spanish, "first-turn.no-attack"));
-        if (!rules.CanEvolve) limits.Add(SceneText.T(_spanish, "first-turn.no-evolve"));
-        return limits;
+        if (model.Turn.Status != MatchStatusView.InProgress || model.Turn.ActivePlayerId != model.ViewerId) return [];
+        string locale = SceneText.Locale(_spanish);
+        return model.Turn.FirstTurnLimits.Select(limit => ClientContent.HasText(locale, "turn-limit." + limit.Code)
+            ? SceneText.T(_spanish, "turn-limit." + limit.Code) : limit.Text).Where(text => text.Length > 0).ToList();
     }
 
     private void StartFirstTurnBanner(BattlefieldPresentation model, List<string> limits)

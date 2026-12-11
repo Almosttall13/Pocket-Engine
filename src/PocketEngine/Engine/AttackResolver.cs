@@ -34,8 +34,8 @@ internal sealed class AttackResolver
     {
         if (_admission.CheckActing(action.PlayerId) is { } notActing) return notActing;
         var player = State.Player(action.PlayerId);
-        if (_turns.IsGlobalFirstTurn() && !_ruleset.Turn.FirstPlayerCanAttack)
-            return new Refusal("The first player cannot attack on turn 1", "FIRST_TURN_NO_ATTACK");
+        if (FirstTurnLimits.BlocksAttack(_ruleset.Turn, State.TurnNumber))
+            return new Refusal("The first player cannot attack on turn 1", FirstTurnLimits.NoAttack);
         if (player.Active == null) return new Refusal("No Active Pokemon to attack with");
         if (Legality.IsBlockedFromActing(player.Active)) return new Refusal("Cannot attack: Active Pokemon is Asleep or Paralyzed", "ASLEEP_OR_PARALYZED");
         if (_admission.CheckNotDenied(DenialKinds.Attack, action.PlayerId, "attack", player.Active, action.AttackId) is { } denied) return denied;

@@ -137,6 +137,10 @@ public sealed partial class EnglishTextResolver
         Add("file.reconstruction", "The match could not be reconstructed. Try another copy of the file.");
         Add("decision.opening", "Choose your Active and up to {limit} on the Bench.", ("limit", N));
         Add("decision.answer", "Choose an answer."); Add("decision.action", "Select an action to play.");
+        Add("turn-limit.FIRST_TURN_NO_ENERGY", "No Energy this turn.");
+        Add("turn-limit.FIRST_TURN_NO_DRAW", "No draw this turn.");
+        Add("turn-limit.FIRST_TURN_NO_ATTACK", "No attacking this turn.");
+        Add("turn-limit.FIRST_TURN_NO_EVOLVE", "No evolving this turn.");
         Add("unavailable.NOT_ENOUGH_ENERGY", "Not enough Energy attached.");
         Add("unavailable.FIRST_TURN_NO_ATTACK", "The player going first can't attack on the first turn.");
         Add("unavailable.ASLEEP_OR_PARALYZED", "Your Active Pokémon is Asleep or Paralyzed.");

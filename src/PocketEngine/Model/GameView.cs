@@ -77,6 +77,12 @@ public sealed record PendingChoiceView(string PlayerId, string ContextId, Choice
 /// <summary>The Stadium in play as it can be seen (a copy: changing a view never changes the game). <see cref="AbilityUsedOnTurn"/> is the turn each player last used its ability, if they have.</summary>
 public sealed record StadiumView(string InstanceId, string OwnerId, string DefinitionKey, IReadOnlyDictionary<string, int> AbilityUsedOnTurn);
 
+/// <summary>
+/// One thing the ruleset does not let the player whose turn it is do on this turn, because it is a first turn. `Code` is stable, for a client's own words
+/// (<see cref="Engine.FirstTurnLimits.NoEnergy"/> and the rest); `Message` is the engine's English diagnostic.
+/// </summary>
+public sealed record TurnLimitView(string Code, string Message);
+
 /// <summary>The game as `ViewerId` sees it (null: every player's cards are shown - for the host, tests and replays; never hand that view to a player).</summary>
 public sealed record GameView(
     string GameId, string? ViewerId, GameStatus Status, TurnPhase? Phase, int TurnNumber, string? ActivePlayerId,
@@ -84,6 +90,11 @@ public sealed record GameView(
     IReadOnlyDictionary<string, PlayerView> Players, PendingChoiceView? PendingChoice)
 {
     public bool IsDraw => Status == GameStatus.Finished && WinnerId == null;
+    /// <summary>
+    /// What the ruleset does not let <see cref="ActivePlayerId"/> do on this turn because it is a first turn (<see cref="Engine.RulesEngine.FirstTurnLimits"/>), each
+    /// with its stable code; empty when nothing is limited or no game is in progress. Public: both players see the limits on whoever's turn it is.
+    /// </summary>
+    public IReadOnlyList<TurnLimitView> TurnLimits { get; init; } = [];
     public PlayerView Player(string playerId) => Players[playerId];
     public PlayerView OpponentOf(string playerId) => Players.Values.First(p => p.PlayerId != playerId);
 
