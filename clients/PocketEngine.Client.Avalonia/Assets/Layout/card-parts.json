@@ -39,7 +39,7 @@
   },
   "_slots": "rect is [x, y, width, height]. size is the text size; text that does not fit shrinks, down to min. icons: the first icon's top-left corner, its size, the step to the next icon and how many there may be; when more icons than fit before 'right' are needed, they move closer together.",
   "slots": {
-    "stage":    { "rect": [22, 40, 105, 43], "role": "prose", "size": 21, "min": 12, "align": "center", "ink": "plate" },
+    "stage":    { "rect": [22, 40, 105, 43], "role": "prose", "size": 21, "min": 12, "align": "center", "ink": "plate", "italic": true, "bold": true },
     "name":     { "rect": [146, 34, 370, 54], "role": "names", "size": 42, "min": 20, "align": "left" },
     "hp":       { "rect": [456, 34, 190, 54], "role": "numbers", "size": 44, "min": 24, "label": 22, "align": "right" },
     "type":     { "rect": [655, 33, 52, 52] },

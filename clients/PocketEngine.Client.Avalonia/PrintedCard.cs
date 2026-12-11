@@ -142,6 +142,7 @@ public sealed class PrintedCard : Panel
         var slot = _parts.Texts[slotName];
         var block = NewText(slot.Role, text, ink ?? Ink(slot), slot.Size);
         if (name != null) block.Name = name;
+        if (slot.Bold) block.FontWeight = FontWeight.Bold;
         if (slot.Italic) block.FontStyle = FontStyle.Italic;
         var rect = slot.Rect;
         if (right is { } limit && slot.Align == "left") rect = rect.WithWidth(Math.Max(1, Math.Min(rect.Width, limit - rect.X)));
