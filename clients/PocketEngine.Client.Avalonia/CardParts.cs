@@ -12,8 +12,14 @@ namespace PocketEngine.Client.Avalonia;
 /// <summary>One layer of the printed card: a trimmed part drawn at its corner of the construction canvas.</summary>
 public sealed record CardPartLayer(string Name, string File, Point At, bool Tint);
 
-/// <summary>A text slot of the printed card, in construction pixels: its rectangle, font role, largest and smallest size, alignment and ink.</summary>
-public sealed record CardPartText(Rect Rect, string Role, double Size, double Min, string Align, string? Ink, double Label);
+/// <summary>A text slot of the printed card, in construction pixels: its rectangle, font role, largest and smallest size, alignment and ink
+/// ("plate" for the plate ink, a colour, or null for the type's ink).</summary>
+public sealed record CardPartText(Rect Rect, string Role, double Size, double Min, string Align, string? Ink, double Label, bool Italic, bool Bold)
+{
+    /// <summary>The colour drawn around each letter, or null for none, and its width.</summary>
+    public Color? Outline { get; init; }
+    public double OutlineWidth { get; init; }
+}
 
 /// <summary>A row of icon positions: the first icon's corner, its size, the step to the next, how many there may be and where they must end.</summary>
 public sealed record CardPartIcons(Point First, double Size, double Step, int Count, double Right)
@@ -28,8 +34,19 @@ public sealed record CardPartIcons(Point First, double Size, double Step, int Co
 
 public sealed record CardPartType(Color Tint, Color Ink);
 
-/// <summary>Sizes of the printed ability and attack rows; all shrink together down to MinScale when the rows do not fit.</summary>
-public sealed record CardPartRows(double Name, double Text, double Damage, double Cost, double Tag, double Gap, double MinScale);
+/// <summary>Where the printed ability and attacks go and their text size, which shrinks down to MinScale when they do not fit.</summary>
+public sealed record CardPartRows(double Text, double Gap, double Below, double MinScale, double AbilityTextTop, double ArtBottom, double Bottom,
+    double TextLeft, double TextRight);
+
+/// <summary>A part drawn only when a card needs it, at its corner; Cover is the part of the art window it lies over, if any.</summary>
+public sealed record CardPartPiece(string File, Point At, ImmutableArray<Point> Cover);
+
+/// <summary>The plate under an attack's cost: its file and left edge, the closing cap's width, and where the Energy sit on it.</summary>
+public sealed record CardPartCost(string File, double X, double Cap, Point IconOffset, double IconSize, double IconStep, int IconCount)
+{
+    /// <summary>The width of the plate cut after <paramref name="count"/> Energy and closed with its cap.</summary>
+    public double Width(int count) => IconOffset.X + IconStep * (Math.Max(1, count) - 1) + IconSize + Cap;
+}
 
 /// <summary>
 /// The printed Full Pokémon card's construction, read from Assets/Layout/card-parts.json: the layered parts in Assets/CardParts, where
@@ -45,10 +62,17 @@ public sealed class CardParts
     public ImmutableDictionary<string, Rect> Boxes { get; }
     public ImmutableDictionary<string, CardPartIcons> Icons { get; }
     public CardPartRows Rows { get; }
+    public CardPartPiece Evolves => Pieces["evolves"];
+    public CardPartPiece Ability => Pieces["ability"];
+    /// <summary>Every piece by name: evolves, ability, exIcon, megaExIcon, exRule, megaExRule, megaBanner.</summary>
+    public ImmutableDictionary<string, CardPartPiece> Pieces { get; }
+    /// <summary>Where the rarity diamonds will go (not drawn yet): the first one's corner, their size, the step and how many.</summary>
+    public (Point First, Size Size, double Step, int Count) Rarity { get; }
+    public CardPartCost AttackCost { get; }
     public long BudgetBytes { get; }
     public int WidthStep { get; }
 
-    public static ImmutableArray<string> RequiredTexts { get; } = ["stage", "name", "hp", "evolves", "weaknessLabel", "weaknessBonus", "retreatLabel"];
+    public static ImmutableArray<string> RequiredTexts { get; } = ["stage", "name", "megaName", "megaBannerTop", "megaBannerName", "exRuleLabel", "exRuleText", "megaExRuleLabel", "megaExRuleText", "credit", "hp", "evolves", "abilityTag", "abilityName", "attackName", "attackDamage", "weaknessLabel", "weaknessBonus", "retreatLabel"];
     public static ImmutableArray<string> RequiredBoxes { get; } = ["type", "art", "rows"];
     public static ImmutableArray<string> RequiredIcons { get; } = ["weaknessIcons", "retreatIcons"];
 
@@ -62,8 +86,10 @@ public sealed class CardParts
 
     private CardParts(Size size, ImmutableArray<CardPartLayer> layers, ImmutableDictionary<EnergyType, CardPartType> types, Color plateInk,
         ImmutableDictionary<string, CardPartText> texts, ImmutableDictionary<string, Rect> boxes, ImmutableDictionary<string, CardPartIcons> icons,
-        CardPartRows rows, long budgetBytes, int widthStep)
+        CardPartRows rows, long budgetBytes, int widthStep, ImmutableDictionary<string, CardPartPiece> pieces, CardPartCost attackCost,
+        (Point, Size, double, int) rarity)
     {
+        Pieces = pieces; AttackCost = attackCost; Rarity = rarity;
         Size = size; Layers = layers; Types = types; PlateInk = plateInk; Texts = texts; Boxes = boxes; Icons = icons; Rows = rows;
         BudgetBytes = budgetBytes; WidthStep = widthStep;
     }
@@ -129,10 +155,13 @@ public sealed class CardParts
             string align = s.TryGetProperty("align", out var a) ? a.GetString() ?? "left" : "left";
             if (align is not ("left" or "center" or "right")) throw Bad(where + " has an unknown align '" + align + "'.");
             string? ink = s.TryGetProperty("ink", out var i) ? i.GetString() : null;
-            if (ink is not (null or "plate")) throw Bad(where + ".ink must be 'plate' or left out.");
+            if (ink is not (null or "plate") && !Color.TryParse(ink, out _)) throw Bad(where + ".ink must be 'plate', a colour or left out.");
             double max = s.GetProperty("size").GetDouble(), min = s.GetProperty("min").GetDouble();
             if (!(max > 0 && min > 0 && min <= max)) throw Bad(where + " needs a positive size of at least its min.");
-            texts[slot.Name] = new(rect, roleName, max, min, align, ink, s.TryGetProperty("label", out var label) ? label.GetDouble() : 0);
+            Color? outline = s.TryGetProperty("outline", out var o) ? ParseColor(o.GetString(), where + ".outline") : null;
+            texts[slot.Name] = new(rect, roleName, max, min, align, ink, s.TryGetProperty("label", out var label) ? label.GetDouble() : 0,
+                s.TryGetProperty("italic", out var italic) && italic.GetBoolean(), s.TryGetProperty("bold", out var bold) && bold.GetBoolean())
+            { Outline = outline, OutlineWidth = s.TryGetProperty("outlineWidth", out var ow) ? ow.GetDouble() : 0 };
         }
         var missing = RequiredTexts.Where(t => !texts.ContainsKey(t)).Concat(RequiredBoxes.Where(b => !boxes.ContainsKey(b)))
             .Concat(RequiredIcons.Where(i => !icons.ContainsKey(i))).ToArray();
@@ -140,14 +169,35 @@ public sealed class CardParts
 
         var r = root.GetProperty("rows");
         double R(string name) => r.GetProperty(name).GetDouble();
-        var rows = new CardPartRows(R("name"), R("text"), R("damage"), R("cost"), R("tag"), R("gap"), R("minScale"));
+        var rows = new CardPartRows(R("text"), R("gap"), R("below"), R("minScale"), R("abilityTextTop"), R("artBottom"), R("bottom"), R("textLeft"), R("textRight"));
         if (!(rows.MinScale is > 0 and <= 1)) throw Bad("rows.minScale must be above 0 and at most 1.");
+        if (!(rows.Text > 0 && rows.ArtBottom < rows.Bottom && rows.AbilityTextTop < rows.Bottom && rows.TextLeft < rows.TextRight)) throw Bad("rows needs a text size and room between its edges.");
+        var pieces = root.GetProperty("pieces");
+        CardPartPiece Piece(string name)
+        {
+            var p = pieces.GetProperty(name);
+            var at = p.GetProperty("at");
+            var cover = p.TryGetProperty("artCover", out var c) ? c.EnumerateArray().Select(pt => new Point(pt[0].GetDouble(), pt[1].GetDouble())).ToImmutableArray() : [];
+            if (cover.Length is > 0 and < 3) throw Bad("pieces." + name + ".artCover needs at least three points.");
+            return new(p.GetProperty("file").GetString() ?? throw Bad("pieces." + name + " has no file."), new Point(at[0].GetDouble(), at[1].GetDouble()), cover);
+        }
+        var pieceSet = ImmutableDictionary.CreateBuilder<string, CardPartPiece>(StringComparer.Ordinal);
+        foreach (var name in new[] { "evolves", "ability", "exIcon", "megaExIcon", "exRule", "megaExRule", "megaBanner" }) pieceSet[name] = Piece(name);
+        var r2 = root.GetProperty("rarity");
+        var rarity = (new Point(r2.GetProperty("first")[0].GetDouble(), r2.GetProperty("first")[1].GetDouble()),
+            new Size(r2.GetProperty("size")[0].GetDouble(), r2.GetProperty("size")[1].GetDouble()), r2.GetProperty("step").GetDouble(), r2.GetProperty("count").GetInt32());
+        var costData = pieces.GetProperty("attackCost");
+        var costIcons = costData.GetProperty("icons");
+        var cost = new CardPartCost(costData.GetProperty("file").GetString() ?? throw Bad("pieces.attackCost has no file."), costData.GetProperty("x").GetDouble(),
+            costData.GetProperty("cap").GetDouble(), new Point(costIcons.GetProperty("first")[0].GetDouble(), costIcons.GetProperty("first")[1].GetDouble()),
+            costIcons.GetProperty("size").GetDouble(), costIcons.GetProperty("step").GetDouble(), costIcons.GetProperty("count").GetInt32());
+        if (!(cost.IconSize > 0 && cost.IconCount >= 1 && cost.Cap >= 0)) throw Bad("pieces.attackCost needs icons with a size and a count.");
         var bake = root.GetProperty("bake");
         long budget = bake.GetProperty("budgetBytes").GetInt64();
         int step = bake.GetProperty("widthStep").GetInt32();
         if (budget <= 0 || step <= 0) throw Bad("bake needs a positive budget and width step.");
         return new(size, layers.ToImmutable(), types.ToImmutable(), ParseColor(root.GetProperty("plateInk").GetString(), "plateInk"),
-            texts.ToImmutable(), boxes.ToImmutable(), icons.ToImmutable(), rows, budget, step);
+            texts.ToImmutable(), boxes.ToImmutable(), icons.ToImmutable(), rows, budget, step, pieceSet.ToImmutable(), cost, rarity);
     }
 
     // ---- Layer pixels. Decoded on first use and let go when nothing is being baked, so they cost memory only while cards are built. ----
@@ -158,13 +208,16 @@ public sealed class CardParts
     private double? _meanGrey;
 
     /// <summary>A layer's decoded part. The tinted background comes from <see cref="Background"/>.</summary>
-    public Bitmap Layer(CardPartLayer layer)
+    public Bitmap Layer(CardPartLayer layer) => Part(layer.File);
+
+    /// <summary>A part's decoded pixels, by its file under the resource root.</summary>
+    public Bitmap Part(string file)
     {
         lock (_gate)
         {
-            if (_layers.TryGetValue(layer.File, out var bitmap)) return bitmap;
-            using var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + layer.File));
-            return _layers[layer.File] = new Bitmap(input);
+            if (_layers.TryGetValue(file, out var bitmap)) return bitmap;
+            using var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + file));
+            return _layers[file] = new Bitmap(input);
         }
     }
 

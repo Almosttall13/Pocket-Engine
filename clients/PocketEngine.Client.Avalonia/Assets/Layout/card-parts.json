@@ -10,6 +10,19 @@
     { "name": "weakness", "file": "CardParts/weakness.png", "at": [51, 889] },
     { "name": "retreat", "file": "CardParts/retreat.png", "at": [383, 889] }
   ],
+  "_pieces": "Parts drawn only when a card needs them. exIcon and megaExIcon follow the name of an ex or Mega ex Pokémon (whose name drops its 'ex'): 'at' gives their top, and their left follows the name. exRule and megaExRule are the rule banners at the bottom. megaBanner names the Pokémon a Mega ex is the Mega-Evolved form of, over the art's top right. evolves: the Evolves From octagon and bar over the art frame's top left, for a Pokémon that evolves (the octagon will hold the previous Pokémon's picture); artCover is the part of the art window it covers, so the art is never drawn over it. ability: the Ability plate, at its fixed spot. attackCost: the plate under an attack's Energy cost, moved down to each attack; it is cut after the last Energy it holds and closed with its last 'cap' pixels. icons: where the Energy sit on it, from the construction file's mask.",
+  "pieces": {
+    "evolves": { "file": "CardParts/evolves-from.png", "at": [26, 72], "artCover": [[62, 99], [436, 99], [418, 118], [120, 118], [120, 143], [96, 167], [62, 167]] },
+    "ability": { "file": "CardParts/ability.png", "at": [51, 559] },
+    "exIcon": { "file": "CardParts/ex-icon.png", "at": [0, 41] },
+    "megaExIcon": { "file": "CardParts/mega-ex-icon.png", "at": [0, 41] },
+    "exRule": { "file": "CardParts/ex-rule.png", "at": [236, 941] },
+    "megaExRule": { "file": "CardParts/mega-ex-rule.png", "at": [234, 940] },
+    "megaBanner": { "file": "CardParts/mega-banner.png", "at": [436, 92], "artCover": [[441, 99], [684, 99], [684, 140], [452, 140], [445, 127], [436, 115]] },
+    "attackCost": { "file": "CardParts/attack-cost.png", "x": 48, "cap": 4, "icons": { "first": [3, 3], "size": 38, "step": 43, "count": 5 } }
+  },
+  "_rarity": "Where the rarity diamonds will go, from the construction file; not drawn yet.",
+  "rarity": { "first": [57, 952], "size": [21, 32], "step": 31.3, "count": 4 },
   "_tint": "How the grey background takes a type's colour: the background's average grey becomes exactly 'tint', darker greys darken toward black and lighter greys lighten toward white, so the texture stays. 'ink' is the colour of text printed straight on the background (name, HP, attacks); text on the grey plates uses 'plateInk'.",
   "plateInk": "#24332F",
   "types": {
@@ -26,12 +39,24 @@
   },
   "_slots": "rect is [x, y, width, height]. size is the text size; text that does not fit shrinks, down to min. icons: the first icon's top-left corner, its size, the step to the next icon and how many there may be; when more icons than fit before 'right' are needed, they move closer together.",
   "slots": {
-    "stage":    { "rect": [22, 40, 105, 43], "role": "prose", "size": 21, "min": 12, "align": "center", "ink": "plate" },
+    "stage":    { "rect": [22, 40, 105, 43], "role": "prose", "size": 21, "min": 12, "align": "center", "ink": "plate", "italic": true, "bold": true },
     "name":     { "rect": [146, 34, 370, 54], "role": "names", "size": 42, "min": 20, "align": "left" },
     "hp":       { "rect": [456, 34, 190, 54], "role": "numbers", "size": 44, "min": 24, "label": 22, "align": "right" },
     "type":     { "rect": [655, 33, 52, 52] },
     "art":      { "rect": [62, 99, 622, 391] },
-    "evolves":  { "rect": [74, 497, 598, 21], "role": "prose", "size": 15, "min": 10, "align": "left", "ink": "plate" },
+    "evolves":  { "rect": [126, 93, 286, 23], "role": "prose", "size": 16, "min": 10, "align": "left", "ink": "plate" },
+    "abilityTag":  { "rect": [57, 561, 154, 31], "role": "prose", "size": 21, "min": 12, "align": "center", "ink": "#FFFFFF", "italic": true, "bold": true },
+    "abilityName": { "rect": [240, 553, 450, 46], "role": "names", "size": 36, "min": 18, "align": "left", "ink": "#A30000" },
+    "megaName":    { "rect": [146, 34, 370, 54], "role": "names", "size": 42, "min": 20, "align": "left", "ink": "#FEFE04", "outline": "#000000", "outlineWidth": 3 },
+    "megaBannerTop":  { "rect": [483, 95, 255, 20], "role": "names", "size": 19, "min": 11, "align": "left", "ink": "#FFFFFF", "italic": true, "outline": "#3B3F86", "outlineWidth": 2.5 },
+    "megaBannerName": { "rect": [483, 114, 255, 20], "role": "names", "size": 19, "min": 11, "align": "left", "ink": "#FFFFFF", "italic": true, "outline": "#3B3F86", "outlineWidth": 2.5 },
+    "exRuleLabel":   { "rect": [272, 945, 128, 25], "role": "names", "size": 18, "min": 10, "align": "left", "ink": "#FFFFFF", "italic": true },
+    "exRuleText":    { "rect": [258, 972, 440, 31], "role": "prose", "size": 16, "min": 9, "align": "left", "ink": "#172A26" },
+    "megaExRuleLabel": { "rect": [276, 945, 205, 25], "role": "names", "size": 18, "min": 10, "align": "left", "ink": "#172A26", "italic": true },
+    "megaExRuleText":  { "rect": [258, 972, 440, 30], "role": "prose", "size": 16, "min": 9, "align": "left", "ink": "#FFFFFF" },
+    "credit":      { "rect": [54, 934, 175, 18], "role": "prose", "size": 14, "min": 9, "align": "left" },
+    "attackName":  { "rect": [240, 0, 300, 44], "role": "names", "size": 34, "min": 18, "align": "left" },
+    "attackDamage": { "rect": [560, 0, 121, 44], "role": "numbers", "size": 44, "min": 24, "align": "right" },
     "rows":     { "rect": [64, 538, 617, 342] },
     "weaknessLabel": { "rect": [66, 896, 140, 30], "role": "prose", "size": 22, "min": 12, "align": "center", "ink": "plate" },
     "weaknessIcons": { "first": [212, 896], "size": 30, "step": 32, "count": 1, "right": 244 },
@@ -39,8 +64,8 @@
     "retreatLabel":  { "rect": [398, 896, 110, 30], "role": "prose", "size": 22, "min": 12, "align": "center", "ink": "plate" },
     "retreatIcons":  { "first": [513, 896], "size": 30, "step": 32, "count": 6, "right": 692 }
   },
-  "_rows": "The ability and attack rows inside the rows slot. Sizes are the largest; when the rows do not fit, every size shrinks together, down to minScale of them.",
-  "rows": { "name": 34, "text": 24, "damage": 44, "cost": 40, "tag": 20, "gap": 16, "minScale": 0.45 },
+  "_rows": "The ability and the attacks. The Ability plate and name always sit at their slots; its text starts at abilityTextTop. Attacks are centred between the end of the ability text (or the art frame's bottom, artBottom, when there is no ability) and 'bottom', just above the weakness and retreat bars. An attack's name starts at attackName's x, or 'gap' after its cost plate when the plate reaches past it (an Energy cost of 5). Ability and attack text run from textLeft to textRight at 'text' size; when they do not fit, the text shrinks, down to minScale of it. Text under a name starts 'below' after it; attacks are 'gap' apart.",
+  "rows": { "text": 24, "gap": 18, "below": 6, "minScale": 0.45, "abilityTextTop": 604, "artBottom": 537, "bottom": 882, "textLeft": 64, "textRight": 681 },
   "_bake": "budgetBytes caps the baked cards kept in memory (least recently used go first; a card that is needed again is baked again). widthStep rounds the screen width a card is baked for, so small size changes reuse a bake.",
   "bake": { "budgetBytes": 25165824, "widthStep": 32 }
 }

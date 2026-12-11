@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Avalonia.LogicalTree;
 using PocketEngine.Client.Avalonia;
 using PocketEngine.Presentation;
 
@@ -130,6 +131,9 @@ public static class CardFaceChecks
             energy: [EnergyType.Psychic, EnergyType.Psychic, EnergyType.Psychic, EnergyType.Colorless, EnergyType.Colorless, EnergyType.Darkness, EnergyType.Darkness, EnergyType.Metal]);
         var stress = longText with { InstanceId = "golden-stress", Damage = 120, StatusConditions = [StatusCondition.Burned, StatusCondition.Poisoned], StandingEffects = ["Attack damage +10", "Retreat cost −1"],
             AttachedTools = ["t1", "t2", "t3", "t4"], MaxHp = 220, Face = longText.Face! with { EvolutionStackCount = 2, Traits = ["ex"] } };
+        // A Mega ex: yellow outlined name without "ex", the Mega ex icon, the Mega banner naming its base Pokémon and the Mega ex rule.
+        var mega = Card("mega", Face("Mega Cutiefly ex", "Basic", 170, [EnergyType.Psychic], EnergyType.Metal, 1,
+            [new("attack:m", "Pollen Storm", "Your opponent's Active Pokémon is now Asleep.", [EnergyType.Psychic, EnergyType.Colorless], 90)], []) with { Traits = ["mega-ex"] });
         // A Pokémon in play whose values the engine changed: Retreat Cost 2 → 0 (a Tool), the attack 1 [C] cheaper and +30 damage, +20 maximum HP.
         var modified = stage2 with
         {
@@ -145,6 +149,7 @@ public static class CardFaceChecks
             ("basic", basic, false, 1), ("stage2", stage2, false, 1), ("modified", modified, false, 1), ("supporter", trainer, false, 1), ("tool", tool, false, 1),
             ("missing-art", missing, false, 1), ("long-name-en", longEn, false, 1), ("long-name-es", longEs, true, 1),
             ("long-text-es-150", longText, true, 1.5), ("stress-es-150", stress, true, 1.5),
+            ("mega", mega, false, 1),
         ];
     }
 
@@ -185,7 +190,7 @@ public static class CardFaceChecks
         int Symbols(string type) => printed.GetVisualDescendants().Count(v => v.Name == "energy_" + type);
         Require(Symbols(cardFace.Types[0].ToString().ToLowerInvariant()) >= 1, id + "/printed: no type symbol.");
         if (cardFace.Weakness is { } weak) Require(Symbols(weak.ToString().ToLowerInvariant()) >= 1, id + "/printed: no weakness symbol.");
-        int retreat = Math.Min(cardFace.ShownRetreatCost ?? 0, parts.Icons["retreatIcons"].Count);
+        int retreat = Math.Min(cardFace.RetreatCost ?? 0, parts.Icons["retreatIcons"].Count);
         var retreatTop = parts.Icons["retreatIcons"].First.Y;
         int drawn = printed.GetVisualDescendants().OfType<Control>().Count(c => c.Name == "energy_colorless" && c.TranslatePoint(default, printed) is { } p && Math.Abs(p.Y - retreatTop) < 1);
         Require(drawn == retreat, $"{id}/printed: {drawn} retreat icons for a cost of {retreat}.");
@@ -194,6 +199,23 @@ public static class CardFaceChecks
             var origin = text.TranslatePoint(default, printed)!.Value;
             Require(origin.X >= -1 && origin.X + Math.Min(text.Bounds.Width, text.DesiredSize.Width) <= parts.Size.Width + 1, $"{id}/printed: '{text.Text}' leaves the card sideways.");
         }
+        // ex and Mega ex: "ex" leaves the name for its icon at the icon's fixed height, and the rule banner (and Mega banner) is drawn.
+        bool isMega = cardFace.Traits.Contains("mega-ex"), isEx = isMega || cardFace.Traits.Contains("ex");
+        Control? Named(string name) => printed.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == name);
+        if (isEx)
+        {
+            var icon = Named(isMega ? "part_mega_ex_icon" : "part_ex_icon");
+            Require(icon != null && Math.Abs(icon.TranslatePoint(default, printed)!.Value.Y - parts.Pieces[isMega ? "megaExIcon" : "exIcon"].At.Y) < 1, id + "/printed: the ex icon is missing or off its row.");
+            Require(icon!.TranslatePoint(default, printed)!.Value.X > parts.Texts["name"].Rect.X, id + "/printed: the ex icon does not follow the name.");
+            Require(Named(isMega ? "part_mega-ex-rule" : "part_ex-rule") != null && Named("printed_rule_text") != null, id + "/printed: no ex rule banner.");
+        }
+        Require((Named("part_mega_banner") != null) == isMega, id + "/printed: the Mega banner is " + (isMega ? "missing." : "drawn on a card that is not a Mega ex."));
+        if (isMega) Require(Named("printed_mega_base") is PrintedCard.OutlinedText { Text: "Cutiefly" }, id + "/printed: the Mega banner does not name Cutiefly.");
+        var credited = Printed(card, spanish, "Golden Artist");
+        Require(credited.GetVisualDescendants().OfType<TextBlock>().SingleOrDefault(t => t.Name == "printed_credit") is { } credit
+            && credit.Inlines!.OfType<global::Avalonia.Controls.Documents.Run>().Select(r => r.Text).SequenceEqual([SceneText.T(spanish, "illustration-short"), " Golden Artist"])
+            && credit.TranslatePoint(default, credited)!.Value.Y >= parts.Icons["weaknessIcons"].First.Y + parts.Icons["weaknessIcons"].Size, id + "/printed: no \"Illus.\" credit under the weakness bar.");
+        printed = credited;
         Require(printed.RowsScale >= parts.Rows.MinScale - 1e-6 && printed.RowsScale <= 1, id + "/printed: rows scale " + printed.RowsScale + " is outside its range.");
         using var bitmap = new RenderTargetBitmap(new PixelSize((int)parts.Size.Width, (int)parts.Size.Height), new Vector(96, 96));
         bitmap.Render(printed);
@@ -201,9 +223,9 @@ public static class CardFaceChecks
     }
 
     /// <summary>The printed card a face bakes, laid out at the construction size.</summary>
-    private static PrintedCard Printed(CardPresentation card, bool spanish)
+    private static PrintedCard Printed(CardPresentation card, bool spanish, string? artist = null)
     {
-        var printed = new PrintedCard(card, spanish);
+        var printed = new PrintedCard(card, spanish, artist: artist);
         printed.Measure(CardParts.Default.Size); printed.Arrange(new Rect(CardParts.Default.Size));
         return printed;
     }
@@ -229,21 +251,18 @@ public static class CardFaceChecks
         using var cache = new ArtworkCache();
         foreach (var (spanish, scale) in new[] { (false, 1.0), (true, 1.5) })
         {
-            // The Full faces bake these printed cards; the pills are checked on them.
+            // The printed card draws printed values only: a card an effect changed bakes the same card as its printed copy, with no pills.
+            // The live values are in the inspection's notes and the Active's action rows, checked below.
             var full = Printed(modified, spanish);
-            var plain = Printed(printed, spanish);
-            Control Pill(Control face, string name) => face.GetVisualDescendants().OfType<Control>().SingleOrDefault(c => c.Name == name)
-                ?? throw new InvalidOperationException($"modified/full: no {name} pill.");
-            var retreat = Pill(full, "retreat_changed");
-            Require(retreat.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "0"), "A Retreat Cost lowered to 0 is not drawn as 0 on the changed pill.");
-            Require(full.GetVisualDescendants().Any(v => v.Name == "printed_hp_changed") && !plain.GetVisualDescendants().Any(v => v.Name == "printed_hp_changed"),
-                "A changed maximum HP is not marked, or an unchanged one is.");
-            Require(Pill(full, "attack_cost_changed").GetVisualDescendants().Count(v => v.Name == "energy_lightning") == 2
-                && !Pill(full, "attack_cost_changed").GetVisualDescendants().Any(v => v.Name == "energy_colorless"), "The attack's changed cost is not [L][L].");
-            Require(Pill(full, "attack_damage_changed").GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "150"), "The attack's changed damage is not 150.");
-            Require(ToolTip.GetTip(Pill(full, "attack_damage_changed")) is string tip && tip.EndsWith(" 120", StringComparison.Ordinal), "The damage pill does not name the printed 120.");
-            Require(!plain.GetVisualDescendants().Any(v => v.Name is "retreat_changed" or "attack_cost_changed" or "attack_damage_changed"), "A card nothing changed draws a changed pill.");
-            Require(PrintedCard.Key(modified, spanish) != PrintedCard.Key(printed, spanish), "A card whose values changed would reuse the printed card's bake.");
+            Require(PrintedCard.Key(modified, spanish) == PrintedCard.Key(printed, spanish), "A card whose live values changed does not share its printed card's bake.");
+            Require(!full.GetVisualDescendants().Any(v => v.Name is "retreat_changed" or "attack_cost_changed" or "attack_damage_changed"), "The printed card draws a changed pill.");
+            Require(full.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Name == "printed_hp" && t.Text == "150"), "The printed card does not show the printed 150 HP.");
+            var printedRows = full.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "printed_rows");
+            // [L][L][C] printed, and the ability's "a Lightning Energy" drawn as the Lightning icon.
+            Require(printedRows.GetVisualDescendants().Count(v => v.Name == "energy_lightning") == 3 && printedRows.GetVisualDescendants().Count(v => v.Name == "energy_colorless") == 1,
+                "The printed cost is not [L][L][C], or the ability text's Lightning Energy is not an icon.");
+            Require(!full.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Inlines?.OfType<global::Avalonia.Controls.Documents.Run>().Any(r => r.Text?.Contains("Lightning Energy", StringComparison.Ordinal) == true) == true),
+                "The word Lightning was left in the text next to Energy.");
 
             var inspection = new CardInspection(modified, spanish, scale, cache, null, () => true, () => { });
             var phone = new Window { Width = 360, Height = 640, Content = inspection };

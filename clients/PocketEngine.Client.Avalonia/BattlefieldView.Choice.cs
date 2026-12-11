@@ -191,7 +191,7 @@ public sealed partial class BattlefieldView
                 long generation = _generation;
                 var holder = new Border { Background = Brushes.Transparent, Name = "choice_slot_card" };
                 holder.Child = entry.Card != null
-                    ? new CardFace(entry.Card, "mini", _spanish, _textScale, Artwork, _scenes!.Artwork.GetValueOrDefault(entry.Card.ArtworkKey),
+                    ? new CardFace(entry.Card, CardFace.HandTier(entry.Card), _spanish, _textScale, Artwork, _scenes!.Artwork.GetValueOrDefault(entry.Card.ArtworkKey),
                         () => _attached && generation == _generation, ArtworkPriority.Hand)
                     : new Border { Background = ClientTheme.Brush("banner"), CornerRadius = new CornerRadius(8), Padding = new Thickness(4), Child = SceneText.Prose(entry.Label, 12 * _textScale) };
                 holder.PointerReleased += (_, e) => { if (generation == _generation) { EditChoice(d => d.Toggle(entry.Id)); e.Handled = true; } };

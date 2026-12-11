@@ -32,7 +32,8 @@ public sealed class CardTile : Border
         SceneTextBlock.SetTier(this, mini ? "mini" : "board");
         Name = "card_" + card.InstanceId.Replace('-', '_');
         // The face is drawn by the shared renderer from card-templates.json; the tile adds only input and the availability ring.
-        string tier = mini ? "mini" : "board";
+        // A Pokémon in the hand is the printed Full card, scaled down; other hand cards keep the Mini face.
+        string tier = mini ? CardFace.HandTier(card) : "board";
         Face = new CardFace(card, tier, spanish, textScale, cache, art, authorized, mini ? ArtworkPriority.Hand : ArtworkPriority.Board);
         Artwork = Face.Artwork!;
         Background = Brushes.Transparent; BorderBrush = Brushes.Transparent;
