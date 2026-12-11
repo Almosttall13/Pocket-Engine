@@ -38,7 +38,7 @@
     "type":     { "rect": [655, 33, 52, 52] },
     "art":      { "rect": [62, 99, 622, 391] },
     "evolves":  { "rect": [126, 93, 286, 23], "role": "prose", "size": 16, "min": 10, "align": "left", "ink": "plate" },
-    "abilityTag":  { "rect": [57, 561, 154, 31], "role": "prose", "size": 21, "min": 12, "align": "center", "ink": "#FFFFFF", "italic": true },
+    "abilityTag":  { "rect": [57, 561, 154, 31], "role": "prose", "size": 21, "min": 12, "align": "center", "ink": "#FFFFFF", "italic": true, "bold": true },
     "abilityName": { "rect": [240, 553, 450, 46], "role": "names", "size": 36, "min": 18, "align": "left", "ink": "#A30000" },
     "attackName":  { "rect": [240, 0, 300, 44], "role": "names", "size": 34, "min": 18, "align": "left" },
     "attackDamage": { "rect": [560, 0, 121, 44], "role": "numbers", "size": 44, "min": 24, "align": "right" },

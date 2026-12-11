@@ -86,6 +86,13 @@ public sealed class CardInspection : Panel
     private static void Notes(StackPanel body, CardPresentation card, bool spanish, double scale, ArtworkCache cache, ArtworkSource? art, Func<bool> authorized)
     {
         var face = card.Face;
+        // The printed card shows printed HP; what this Pokémon has left is said here.
+        if (PrintedCards.Prints(card) && (card.Damage > 0 || card.MaxHp is { } changedMax && changedMax != face!.PrintedHp))
+        {
+            int most = card.MaxHp ?? face!.PrintedHp ?? 0;
+            body.Children.Add(SceneText.Prose(SceneText.T(spanish, "hp") + " " + Math.Max(0, most - card.Damage).ToString(CultureInfo.InvariantCulture)
+                + " / " + most.ToString(CultureInfo.InvariantCulture), 13 * scale));
+        }
         if (face?.PrintedHp is { } printed && card.MaxHp is { } maximum && printed != maximum)
             body.Children.Add(SceneText.Prose(SceneText.T(spanish, "printed-hp") + " " + printed.ToString(CultureInfo.InvariantCulture), 13 * scale));
         // What the face draws on a "changed" pill, said in words with the printed value: the face only shows the value in force.

@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Avalonia.LogicalTree;
 using PocketEngine.Client.Avalonia;
 using PocketEngine.Presentation;
 
@@ -185,7 +186,7 @@ public static class CardFaceChecks
         int Symbols(string type) => printed.GetVisualDescendants().Count(v => v.Name == "energy_" + type);
         Require(Symbols(cardFace.Types[0].ToString().ToLowerInvariant()) >= 1, id + "/printed: no type symbol.");
         if (cardFace.Weakness is { } weak) Require(Symbols(weak.ToString().ToLowerInvariant()) >= 1, id + "/printed: no weakness symbol.");
-        int retreat = Math.Min(cardFace.ShownRetreatCost ?? 0, parts.Icons["retreatIcons"].Count);
+        int retreat = Math.Min(cardFace.RetreatCost ?? 0, parts.Icons["retreatIcons"].Count);
         var retreatTop = parts.Icons["retreatIcons"].First.Y;
         int drawn = printed.GetVisualDescendants().OfType<Control>().Count(c => c.Name == "energy_colorless" && c.TranslatePoint(default, printed) is { } p && Math.Abs(p.Y - retreatTop) < 1);
         Require(drawn == retreat, $"{id}/printed: {drawn} retreat icons for a cost of {retreat}.");
@@ -229,24 +230,18 @@ public static class CardFaceChecks
         using var cache = new ArtworkCache();
         foreach (var (spanish, scale) in new[] { (false, 1.0), (true, 1.5) })
         {
-            // The Full faces bake these printed cards; the pills are checked on them.
+            // The printed card draws printed values only: a card an effect changed bakes the same card as its printed copy, with no pills.
+            // The live values are in the inspection's notes and the Active's action rows, checked below.
             var full = Printed(modified, spanish);
-            var plain = Printed(printed, spanish);
-            Control Pill(Control face, string name) => face.GetVisualDescendants().OfType<Control>().SingleOrDefault(c => c.Name == name)
-                ?? throw new InvalidOperationException($"modified/full: no {name} pill.");
-            var retreat = Pill(full, "retreat_changed");
-            Require(retreat.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "0"), "A Retreat Cost lowered to 0 is not drawn as 0 on the changed pill.");
-            Require(full.GetVisualDescendants().Any(v => v.Name == "printed_hp_changed") && !plain.GetVisualDescendants().Any(v => v.Name == "printed_hp_changed"),
-                "A changed maximum HP is not marked, or an unchanged one is.");
-            // The changed cost outlines its plate in the "changed" colour; the plate holds the cost in force.
-            Pill(full, "attack_cost_changed");
-            var printedRows = Pill(full, "printed_rows");
-            Require(printedRows.GetVisualDescendants().Count(v => v.Name == "energy_lightning") == 2 && !printedRows.GetVisualDescendants().Any(v => v.Name == "energy_colorless"),
-                "The attack's changed cost is not [L][L].");
-            Require(Pill(full, "attack_damage_changed").GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "150"), "The attack's changed damage is not 150.");
-            Require(ToolTip.GetTip(Pill(full, "attack_damage_changed")) is string tip && tip.EndsWith(" 120", StringComparison.Ordinal), "The damage pill does not name the printed 120.");
-            Require(!plain.GetVisualDescendants().Any(v => v.Name is "retreat_changed" or "attack_cost_changed" or "attack_damage_changed"), "A card nothing changed draws a changed pill.");
-            Require(PrintedCard.Key(modified, spanish) != PrintedCard.Key(printed, spanish), "A card whose values changed would reuse the printed card's bake.");
+            Require(PrintedCard.Key(modified, spanish) == PrintedCard.Key(printed, spanish), "A card whose live values changed does not share its printed card's bake.");
+            Require(!full.GetVisualDescendants().Any(v => v.Name is "retreat_changed" or "attack_cost_changed" or "attack_damage_changed"), "The printed card draws a changed pill.");
+            Require(full.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Name == "printed_hp" && t.Text == "150"), "The printed card does not show the printed 150 HP.");
+            var printedRows = full.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "printed_rows");
+            // [L][L][C] printed, and the ability's "a Lightning Energy" drawn as the Lightning icon.
+            Require(printedRows.GetVisualDescendants().Count(v => v.Name == "energy_lightning") == 3 && printedRows.GetVisualDescendants().Count(v => v.Name == "energy_colorless") == 1,
+                "The printed cost is not [L][L][C], or the ability text's Lightning Energy is not an icon.");
+            Require(!full.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Inlines?.OfType<global::Avalonia.Controls.Documents.Run>().Any(r => r.Text?.Contains("Lightning Energy", StringComparison.Ordinal) == true) == true),
+                "The word Lightning was left in the text next to Energy.");
 
             var inspection = new CardInspection(modified, spanish, scale, cache, null, () => true, () => { });
             var phone = new Window { Width = 360, Height = 640, Content = inspection };

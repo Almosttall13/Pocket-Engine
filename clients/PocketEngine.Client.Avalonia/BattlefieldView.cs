@@ -211,7 +211,7 @@ public sealed partial class BattlefieldView : UserControl
         if (buildStart != 0) _startupBuilds[StartupPhase] += System.Diagnostics.Stopwatch.GetElapsedTime(buildStart).TotalMilliseconds;
     }
     /// <summary>
-    /// Bakes the printed Full card of the Pokémon in your hand, your Active and any choice while the app is idle, at the
+    /// Bakes the printed Full card of every Pokémon in view (your hand, both boards and any choice) while the app is idle, at the
     /// width a Full card is shown at here, so the hold preview and inspection open on a card that is already built. From the first
     /// publication of a match, and again as new cards come into view; cards already baked are skipped.
     /// </summary>
@@ -224,10 +224,10 @@ public sealed partial class BattlefieldView : UserControl
             double shown = Bounds.Width > 0 ? Math.Min(420, Bounds.Width) : 360;
             width = PrintedCards.Bucket(shown * scaling);
         }
-        // Pokémon in play carry live values (remaining HP, changed costs), so each hit would mean a new bake: only your Active, the card
-        // most often opened, is baked ahead; the others are baked when they are opened.
+        // The printed card holds printed values only, so a card is baked once however the match changes it.
         var cards = model.Hand.Cards
-            .Concat(model.Player.Active.Pokemon is { } active ? [active] : [])
+            .Concat(model.Player.Bench.Select(s => s.Pokemon).Prepend(model.Player.Active.Pokemon).OfType<CardPresentation>())
+            .Concat(model.Opponent.Bench.Select(s => s.Pokemon).Prepend(model.Opponent.Active.Pokemon).OfType<CardPresentation>())
             .Concat(model.Decision?.Choice is { } choice ? choice.Candidates.Select(c => c.Card).Concat(choice.Options.Select(o => o.Card)).OfType<CardPresentation>() : []);
         PrintedCards.Prebake(cards, _spanish, width);
     }

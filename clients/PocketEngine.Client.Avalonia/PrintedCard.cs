@@ -14,7 +14,8 @@ namespace PocketEngine.Client.Avalonia;
 /// The printed Full Pokémon card, built the way the owner's construction file stacks it (card-parts.json): the background in the type's
 /// colour, the card frame, the art frame, the stage plate, the white type disc and the type symbol, the weakness and retreat bars with
 /// their icons, then the text (stage, name, HP, "evolves from", abilities and attacks, the bar labels). Text that does not
-/// fit shrinks. It is laid out once at the construction size (745 x 1040) and baked into a bitmap by <see cref="PrintedCards"/>; the
+/// fit shrinks. Only printed values are drawn: the live ones (HP left, changed costs and damage) show in the card's overlays.
+/// It is laid out once at the construction size (745 x 1040) and baked into a bitmap by <see cref="PrintedCards"/>; the
 /// art is not baked, because the art window draws it live from the artwork cache over the white box.
 /// </summary>
 public sealed class PrintedCard : Panel
@@ -71,7 +72,7 @@ public sealed class PrintedCard : Panel
             if (face.WeaknessBonus is { } bonus) Fit("weaknessBonus", "+" + bonus.ToString(CultureInfo.InvariantCulture));
         }
         Fit("retreatLabel", SceneText.T(spanish, "retreat-short"));
-        Retreat(face, spanish);
+        Retreat(face);
 
         FitRows(face, spanish);
     }
@@ -118,16 +119,13 @@ public sealed class PrintedCard : Panel
         return block;
     }
 
-    /// <summary>"HP" in small letters, then the remaining HP, right-aligned in the HP slot. A maximum an effect changed draws in the damage colour.</summary>
+    /// <summary>"HP" in small letters, then the printed HP, right-aligned in the HP slot. The HP left shows in the card's overlays, not here.</summary>
     private Rect Hp(CardPresentation card, CardFacePresentation face, bool spanish)
     {
         var slot = _parts.Texts["hp"];
-        int maximum = card.MaxHp ?? face.PrintedHp ?? 0;
-        bool changed = card.MaxHp is { } live && face.PrintedHp is { } printed && live != printed;
-        var valueInk = changed ? new SolidColorBrush(CardTemplates.Default.Color("damage")) : _ink;
         var label = NewText("numbers", SceneText.T(spanish, "hp"), _ink, slot.Label);
-        var value = NewText(slot.Role, Math.Max(0, maximum - card.Damage).ToString(CultureInfo.InvariantCulture), valueInk, slot.Size);
-        value.Name = changed ? "printed_hp_changed" : "printed_hp";
+        var value = NewText(slot.Role, (face.PrintedHp ?? 0).ToString(CultureInfo.InvariantCulture), _ink, slot.Size);
+        value.Name = "printed_hp";
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { label, value }, Name = "printed_hp_row" };
         label.VerticalAlignment = VerticalAlignment.Bottom; label.Margin = new Thickness(0, 0, 0, slot.Size * .12);
         double scale = 1;
@@ -144,27 +142,11 @@ public sealed class PrintedCard : Panel
         return rect;
     }
 
-    /// <summary>
-    /// Retreat icons fill the dots from left to right; a cost of 0 shows none. A cost an effect in play changed sits on the "changed" pill
-    /// (a changed cost of 0 shows "0" on it so the change is still seen).
-    /// </summary>
-    private void Retreat(CardFacePresentation face, bool spanish)
+    /// <summary>The printed Retreat Cost: icons fill the dots from left to right, and a cost of 0 shows none.</summary>
+    private void Retreat(CardFacePresentation face)
     {
         var icons = _parts.Icons["retreatIcons"];
-        int cost = Math.Clamp(face.ShownRetreatCost ?? 0, 0, icons.Count);
-        if (face.RetreatCostChanged)
-        {
-            var changed = CardTemplates.Default.Box("badgeChanged");
-            double width = cost == 0 ? icons.Size * 1.4 : icons.X(cost - 1, cost) + icons.Size - icons.First.X;
-            var pill = new Border
-            {
-                Background = new SolidColorBrush(changed.Fill), CornerRadius = new CornerRadius((icons.Size + 6) * changed.Radius), Name = "retreat_changed",
-                Child = cost == 0 ? new TextBlock { Text = "0", Foreground = new SolidColorBrush(changed.Ink), FontFamily = ClientFonts.Numbers, FontWeight = ClientFonts.NumbersWeight,
-                    FontSize = icons.Size * .8, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } : null,
-            };
-            ToolTip.SetTip(pill, SceneText.T(spanish, "printed-retreat") + " " + (face.RetreatCost ?? 0).ToString(CultureInfo.InvariantCulture));
-            Place(pill, new Rect(icons.First.X - 3, icons.First.Y - 3, width + 6, icons.Size + 6));
-        }
+        int cost = Math.Clamp(face.RetreatCost ?? 0, 0, icons.Count);
         for (int i = 0; i < cost; i++)
             Place(SemanticIcons.EnergyDisc(EnergyType.Colorless), new Rect(icons.X(i, cost), icons.First.Y, icons.Size, icons.Size));
     }
@@ -211,10 +193,10 @@ public sealed class PrintedCard : Panel
         var rows = _parts.Rows;
         var list = placed = [];
         double textWidth = rows.TextRight - rows.TextLeft;
-        var changed = CardTemplates.Default.Box("badgeChanged");
         TextBlock Prose(string text)
         {
-            var block = NewText("prose", text, _ink, rows.Text * scale);
+            var block = NewText("prose", "", _ink, rows.Text * scale);
+            EnergyText.Fill(block, text, spanish);
             block.TextWrapping = TextWrapping.Wrap; block.VerticalAlignment = VerticalAlignment.Top;
             block.Measure(new Size(textWidth, double.PositiveInfinity));
             return block;
@@ -225,17 +207,11 @@ public sealed class PrintedCard : Panel
             var block = NewText(slot.Role, text, Ink(slot), slot.Size);
             if (name != null) block.Name = name;
             if (slot.Italic) block.FontStyle = FontStyle.Italic;
+            if (slot.Bold) block.FontWeight = FontWeight.Bold;
             Shrink(block, width, slot.Size, slot.Min);
             block.TextAlignment = slot.Align switch { "center" => TextAlignment.Center, "right" => TextAlignment.Right, _ => TextAlignment.Left };
             return block;
         }
-        Border Pill(Control child, string name, string tip)
-        {
-            var pill = new Border { Background = new SolidColorBrush(changed.Fill), Child = child, Name = name };
-            ToolTip.SetTip(pill, tip);
-            return pill;
-        }
-
         // The ability: plate and name at their slots, text below. A second ability (none are printed yet) follows the first's text.
         double end = rows.ArtBottom, plateTop = _parts.Ability.At.Y;
         var plate = _parts.Part(_parts.Ability.File);
@@ -275,19 +251,14 @@ public sealed class PrintedCard : Panel
         double y = top0 + Math.Max(0, (rows.Bottom - top0 - total) / 2);
         foreach (var (attack, text, height) in blocks)
         {
-            var shown = attack.ShownCost;
+            // Printed values only: what an effect changes shows in the card's overlays when it is tapped.
+            var shown = attack.Cost;
             double nameX = nameSlot.Rect.X;
             if (shown.Length > 0)
             {
                 int slots = Math.Min(shown.Length, cost.IconCount);
                 double width = cost.Width(slots);
                 var plateRect = new Rect(cost.X, y + (head - costPlate.PixelSize.Height) / 2, width, costPlate.PixelSize.Height);
-                if (attack.CostChanged)
-                {
-                    var outline = Pill(new Control(), "attack_cost_changed", SceneText.T(spanish, "printed-cost") + " " + string.Join(", ", attack.Cost.Select(t => SceneText.Energy(t, spanish))));
-                    outline.CornerRadius = new CornerRadius((plateRect.Height + 8) / 2);
-                    list.Add((outline, plateRect.Inflate(4)));
-                }
                 list.Add((new PlateSlice(costPlate, width - cost.Cap, cost.Cap) { Name = "part_attack_cost" }, plateRect));
                 // More Energy than the plate holds close up on it.
                 double step = shown.Length <= cost.IconCount ? cost.IconStep : cost.IconStep * (cost.IconCount - 1) / (shown.Length - 1);
@@ -299,29 +270,13 @@ public sealed class PrintedCard : Panel
                 }
                 nameX = Math.Max(nameX, plateRect.Right + rows.Gap);
             }
-            else if (attack.CostChanged)
-            {
-                var zero = NewText("numbers", "0", new SolidColorBrush(changed.Ink), cost.IconSize * .8);
-                zero.HorizontalAlignment = HorizontalAlignment.Center;
-                var pill = Pill(zero, "attack_cost_changed", SceneText.T(spanish, "printed-cost") + " " + string.Join(", ", attack.Cost.Select(t => SceneText.Energy(t, spanish))));
-                pill.CornerRadius = new CornerRadius(cost.IconSize / 2);
-                list.Add((pill, new Rect(cost.X, y + (head - cost.IconSize) / 2, cost.IconSize * 1.4, cost.IconSize)));
-            }
             double right = damageSlot.Rect.Right;
-            if (attack.ShownDamage is { } damage)
+            if (attack.PrintedDamage is { } damage)
             {
-                var value = NewText("numbers", damage.ToString(CultureInfo.InvariantCulture), attack.DamageChanged ? new SolidColorBrush(changed.Ink) : _ink, damageSlot.Size);
+                var value = NewText("numbers", damage.ToString(CultureInfo.InvariantCulture), _ink, damageSlot.Size);
                 Shrink(value, damageSlot.Rect.Width - 16, damageSlot.Size, damageSlot.Min);
-                double w = value.DesiredSize.Width + (attack.DamageChanged ? 20 : 0);
-                Control control = value;
-                if (attack.DamageChanged)
-                {
-                    value.HorizontalAlignment = HorizontalAlignment.Center;
-                    var pill = Pill(value, "attack_damage_changed", SceneText.T(spanish, "printed-damage") + " " + (attack.PrintedDamage ?? 0).ToString(CultureInfo.InvariantCulture));
-                    pill.CornerRadius = new CornerRadius(head * changed.Radius * .8);
-                    control = pill;
-                }
-                list.Add((control, new Rect(right - w, y, w, head)));
+                double w = value.DesiredSize.Width;
+                list.Add((value, new Rect(right - w, y, w, head)));
                 right -= w + 12;
             }
             var name = Slot("attackName", attack.Name, Math.Max(40, right - nameX));
@@ -396,34 +351,32 @@ public sealed class PrintedCard : Panel
         var lines = new List<string>();
         string stageKey = "stage-" + face.Stage.ToLowerInvariant();
         string stage = ClientContent.HasText(SceneText.Locale(spanish), stageKey) ? SceneText.T(spanish, stageKey) : face.Stage;
-        int maximum = card.MaxHp ?? face.PrintedHp ?? 0;
-        lines.Add(face.Name + ". " + stage + ". " + SceneText.T(spanish, "hp") + " " + Math.Max(0, maximum - card.Damage).ToString(CultureInfo.InvariantCulture) + ".");
+        lines.Add(face.Name + ". " + stage + ". " + SceneText.T(spanish, "hp") + " " + (face.PrintedHp ?? 0).ToString(CultureInfo.InvariantCulture) + ".");
         if (face.EvolvesFrom is { Length: > 0 } from) lines.Add(SceneText.T(spanish, "evolves-from") + from + ".");
         foreach (var ability in face.Abilities) lines.Add(SceneText.T(spanish, "ability") + ": " + ability.Name + ". " + ability.Text);
         foreach (var attack in face.Attacks)
-            lines.Add(attack.Name + (attack.ShownDamage is { } damage ? " " + damage.ToString(CultureInfo.InvariantCulture) : "") + ". " + attack.Text);
+            lines.Add(attack.Name + (attack.PrintedDamage is { } damage ? " " + damage.ToString(CultureInfo.InvariantCulture) : "") + ". " + attack.Text);
         if (face.Weakness is { } weak) lines.Add(SceneText.T(spanish, "weakness-short") + ": " + SceneText.Energy(weak, spanish)
             + (face.WeaknessBonus is { } bonus ? " +" + bonus.ToString(CultureInfo.InvariantCulture) : "") + ".");
-        lines.Add(SceneText.T(spanish, "retreat-short") + ": " + (face.ShownRetreatCost ?? 0).ToString(CultureInfo.InvariantCulture) + ".");
+        lines.Add(SceneText.T(spanish, "retreat-short") + ": " + (face.RetreatCost ?? 0).ToString(CultureInfo.InvariantCulture) + ".");
         return string.Join("\n", lines.Select(l => l.Trim()));
     }
 
     /// <summary>
-    /// Everything this card prints, as one string: two cards with the same key bake to the same pixels. It holds the values in force
-    /// (remaining and maximum HP, changed costs and damage), so a card whose values change is baked again.
+    /// Everything this card prints, as one string: two cards with the same key bake to the same pixels. Only printed values are in it, so
+    /// every copy of a card shares one bake however the match changes it.
     /// </summary>
     public static string Key(CardPresentation card, bool spanish)
     {
         var face = card.Face!;
         var key = new StringBuilder(256);
         void Add(object? value) => key.Append(Convert.ToString(value, CultureInfo.InvariantCulture)).Append('\u001f');
-        Add(spanish ? "es" : "en"); Add(card.DefinitionKey); Add(face.Name); Add(face.Stage); Add(face.PrintedHp); Add(card.MaxHp); Add(card.Damage);
-        Add(string.Join(",", face.Types)); Add(face.EvolvesFrom); Add(face.Weakness); Add(face.WeaknessBonus); Add(face.RetreatCost); Add(face.EffectiveRetreatCost);
+        Add(spanish ? "es" : "en"); Add(card.DefinitionKey); Add(face.Name); Add(face.Stage); Add(face.PrintedHp);
+        Add(string.Join(",", face.Types)); Add(face.EvolvesFrom); Add(face.Weakness); Add(face.WeaknessBonus); Add(face.RetreatCost);
         Add(string.Join(",", face.Traits));
         foreach (var row in face.Abilities.Concat(face.Attacks))
         {
             Add(row.Name); Add(row.Text); Add(string.Join(",", row.Cost)); Add(row.PrintedDamage);
-            Add(row.EffectiveCost is { } live ? string.Join(",", live) : "-"); Add(row.EffectiveDamage);
         }
         return key.ToString();
     }

@@ -14,7 +14,7 @@ public sealed record CardPartLayer(string Name, string File, Point At, bool Tint
 
 /// <summary>A text slot of the printed card, in construction pixels: its rectangle, font role, largest and smallest size, alignment and ink
 /// ("plate" for the plate ink, a colour, or null for the type's ink).</summary>
-public sealed record CardPartText(Rect Rect, string Role, double Size, double Min, string Align, string? Ink, double Label, bool Italic);
+public sealed record CardPartText(Rect Rect, string Role, double Size, double Min, string Align, string? Ink, double Label, bool Italic, bool Bold);
 
 /// <summary>A row of icon positions: the first icon's corner, its size, the step to the next, how many there may be and where they must end.</summary>
 public sealed record CardPartIcons(Point First, double Size, double Step, int Count, double Right)
@@ -149,7 +149,7 @@ public sealed class CardParts
             double max = s.GetProperty("size").GetDouble(), min = s.GetProperty("min").GetDouble();
             if (!(max > 0 && min > 0 && min <= max)) throw Bad(where + " needs a positive size of at least its min.");
             texts[slot.Name] = new(rect, roleName, max, min, align, ink, s.TryGetProperty("label", out var label) ? label.GetDouble() : 0,
-                s.TryGetProperty("italic", out var italic) && italic.GetBoolean());
+                s.TryGetProperty("italic", out var italic) && italic.GetBoolean(), s.TryGetProperty("bold", out var bold) && bold.GetBoolean());
         }
         var missing = RequiredTexts.Where(t => !texts.ContainsKey(t)).Concat(RequiredBoxes.Where(b => !boxes.ContainsKey(b)))
             .Concat(RequiredIcons.Where(i => !icons.ContainsKey(i))).ToArray();
