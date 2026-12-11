@@ -286,7 +286,7 @@ public sealed partial class BattlefieldView : UserControl
         }
         else
         {
-            panel.Children.Add(SceneText.Prose(_session is { Started: true } ? _session.Feedback
+            panel.Children.Add(SceneText.Prose(_session is { Started: true } ? _session.FeedbackIn(_spanish)
                 : SceneText.T(_spanish, model.Decision == null ? "start-help" : "prepared-preview-help"), 14 * _textScale));
             // The turn number and what the table is waiting for, which the footer status line used to carry.
             panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "turn") + " " + model.Turn.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), 14 * _textScale));

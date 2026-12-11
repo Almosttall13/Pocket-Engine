@@ -67,7 +67,8 @@ internal static class InformationEffects
                 ctx.ChoiceConsumed.Value = true;
                 chosen = supplied.ToList();
             }
-            else return EffectResult.Pause(LegacyDeckChoice(ctx, "instance", seen.Select(c => c.InstanceId).ToList(), mustTake, mustTake, $"Choose {mustTake} of the top {seen.Count} cards to put into your hand"));
+            else return EffectResult.Pause(LegacyDeckChoice(ctx, "instance", seen.Select(c => c.InstanceId).ToList(), mustTake, mustTake, $"Choose {mustTake} of the top {seen.Count} cards to put into your hand",
+                ChoicePrompt.Of("prompt.top-cards", PromptArg.Number("count", mustTake), PromptArg.Number("seen", seen.Count))));
             var taken = seen.Where(c => chosen.Contains(c.InstanceId)).ToList();
             var rest = seen.Where(c => !chosen.Contains(c.InstanceId)).ToList();
             foreach (var c in seen) owner.Deck.Remove(c);

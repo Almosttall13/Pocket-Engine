@@ -323,7 +323,7 @@ internal sealed class KnockoutResolver : IDamageSink
     {
         if (State.PendingChoice != null) { _work.Defer(new PromotionRequestFrame(playerId)); return; } // one choice at a time: this one waits its turn
         var env = new SelectionEnv { State = State, CardDB = _cardDB, ActingPlayerId = playerId, Rng = _rng };
-        var spec = TargetSpecs.BenchChoice("self", SelectionModes.Controller, "Choose a new Active Pokemon");
+        var spec = TargetSpecs.BenchChoice("self", SelectionModes.Controller, "Choose a new Active Pokemon", ChoicePrompt.Of("prompt.new-active"));
         var candidates = TargetSelector.Evaluate(spec.Query, env);
         var outcome = TargetSelector.Select(spec, candidates, env);
 
@@ -345,6 +345,7 @@ internal sealed class KnockoutResolver : IDamageSink
             MinCount = request.EffectiveMin,
             MaxCount = request.EffectiveMax,
             Prompt = request.Prompt ?? "",
+            PromptMessage = request.PromptMessage,
             Candidates = request.Candidates.Candidates.ToList(),
             Cardinality = new PlayerChoiceCardinality(request.EffectiveMin, request.EffectiveMax),
             Visibility = request.Visibility,

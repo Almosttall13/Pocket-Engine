@@ -32,11 +32,12 @@ public static class MatchFlowChecks
             FirstTurn(scenes, "pocket-v4", spanish: false, "match-flow-first-turn-v4");
             FirstTurn(scenes, "pocket-v1", spanish: true, "match-flow-first-turn-v1-es");
             turns = FullMatch(scenes);
+            SpanishPromptsAndLog(scenes);
         }
         finally { NewMatchPreferences.Folder = previousPrefs; try { Directory.Delete(prefs, true); } catch (IOException) { } }
         File.WriteAllText("artifacts/match-flow-evidence.json", JsonSerializer.Serialize(new { StartScreenEmptyTable = true, StartOpensNewMatch = true, FirstTurnLimitsV4 = true, FirstTurnLimitsV1 = true, NoAttackOfferedV1 = true,
-            NoEnergyTurnOne = true, FullMatchFinished = true, Turns = turns, PlayAgainSameDecks = true, ChangeDecksOpensNewMatch = true }, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine($"Match flow: the start screen is an empty pocket-v4 table and Start opens New match, your first turn lists the ruleset's limits (v4, and v1 with no attack offered), a seeded match plays through the table to its result in {turns} turns, and the result offers Play again with the same decks and Change decks.");
+            NoEnergyTurnOne = true, FullMatchFinished = true, Turns = turns, PlayAgainSameDecks = true, ChangeDecksOpensNewMatch = true, SpanishPrompt = true, SpanishBattleLog = true }, new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine($"Match flow: the start screen is an empty pocket-v4 table and Start opens New match, your first turn lists the ruleset's limits (v4, and v1 with no attack offered), a seeded match plays through the table to its result in {turns} turns, the result offers Play again with the same decks and Change decks, and in Spanish the engine's prompt and the Battle Log read in Spanish.");
     }
 
     /// <summary>
@@ -130,6 +131,41 @@ public static class MatchFlowChecks
         table.Until(() => view.NewMatchShown && table.Named<Button>("newmatch_start") != null);
         table.Save("match-flow-change-decks");
         return done.Turn.Number;
+    }
+
+    /// <summary>
+    /// In Spanish the engine's own words are Spanish too: the opening prompt the engine sends, and every Battle Log line (turns, draws, plays, attacks), with the
+    /// card names the card data prints in Spanish.
+    /// </summary>
+    private static void SpanishPromptsAndLog(PreparedScenes scenes)
+    {
+        using var table = new Table(scenes, spanish: true, 900);
+        var view = table.View;
+        table.Deal("pikachu-ex", "honey-gather", "pocket-v4", youFirst: true);
+        string prompt = view.Presentation!.Decision!.Prompt;
+        Require(prompt.StartsWith("Elige tu Pokémon Activo", StringComparison.Ordinal), "The opening prompt is not Spanish: " + prompt);
+        for (int i = 0; i < 60 && view.CoinBannerShown; i++) Table.Wait(100);
+        Require(view.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == prompt && t.IsEffectivelyVisible), "The opening tray does not show the engine's Spanish prompt.");
+        table.Save("spanish-opening-prompt");
+        table.PlaceActiveOnly();
+        for (int ends = 0; ends < 2; ends++)
+        {
+            table.Until(() => table.Admitted() && view.Presentation!.Decision?.Actions.Any(a => a.Role == ActionRole.EndTurn) == true, 30000);
+            long revision = view.Presentation!.Revision;
+            table.Tap(view.Stage!.EndTurnButton);
+            table.Until(() => view.Presentation!.Revision > revision, 30000);
+        }
+        table.Until(() => table.Admitted() && view.Presentation!.Decision != null, 30000);
+        table.Tap(view.Stage!.MenuButton!);
+        table.Until(() => table.Named<Button>("menu_battle-log") != null);
+        table.Tap(table.Named<Button>("menu_battle-log")!);
+        table.Until(() => view.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Name == "battle_log_line"));
+        var lines = view.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "battle_log_line").Select(t => t.Text ?? "").ToList();
+        Require(lines.Any(l => l.StartsWith("Empieza la partida.", StringComparison.Ordinal)) && lines.Any(l => l.StartsWith("Turno ", StringComparison.Ordinal))
+            && lines.Any(l => l.Contains(" robó ", StringComparison.Ordinal)), "The Battle Log is not Spanish: " + string.Join(" | ", lines));
+        string[] english = ["Match started", "Turn ", " drew ", " ended their turn", " put ", " attached ", " used "];
+        Require(!lines.Any(l => english.Any(word => l.Contains(word, StringComparison.Ordinal))), "The Spanish Battle Log has English lines: " + string.Join(" | ", lines));
+        table.Save("spanish-battle-log");
     }
 
     private sealed class Table : IDisposable

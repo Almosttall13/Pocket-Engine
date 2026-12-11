@@ -72,7 +72,13 @@ public sealed record PlayerView(
 /// valid answer, including how many units of an Energy candidate there are. Both are null for the legacy kinds, which are answered from <see cref="Options"/>.
 /// </summary>
 public sealed record PendingChoiceView(string PlayerId, string ContextId, ChoiceKind Kind, string? Prompt, IReadOnlyList<string>? Options, int MinCount, int MaxCount,
-    IReadOnlyList<Candidate>? Candidates = null, Cardinality? Cardinality = null, IReadOnlyDictionary<string, string>? CardKeys = null, IReadOnlyList<string>? OptionLabels = null);
+    IReadOnlyList<Candidate>? Candidates = null, Cardinality? Cardinality = null, IReadOnlyDictionary<string, string>? CardKeys = null, IReadOnlyList<string>? OptionLabels = null)
+{
+    /// <summary><see cref="Prompt"/> as a message key and arguments, for a client's own language; null when the engine gave none.</summary>
+    public ChoicePrompt? PromptMessage { get; init; }
+    /// <summary>For a "mode" choice: <see cref="OptionLabels"/> in every locale the card data wrote them in; null when hidden or not a mode choice.</summary>
+    public IReadOnlyList<LocalizedText>? LocalizedOptionLabels { get; init; }
+}
 
 /// <summary>The Stadium in play as it can be seen (a copy: changing a view never changes the game). <see cref="AbilityUsedOnTurn"/> is the turn each player last used its ability, if they have.</summary>
 public sealed record StadiumView(string InstanceId, string OwnerId, string DefinitionKey, IReadOnlyDictionary<string, int> AbilityUsedOnTurn);
@@ -125,7 +131,11 @@ public sealed record GameView(
             pc.PlayerId, pc.ContextId, ChoiceKinds.Parse(pc.Kind), pc.Prompt,
             hiddenFromViewer ? null : pc.Options.ToList(), hiddenFromViewer ? 0 : pc.MinCount, hiddenFromViewer ? 0 : pc.MaxCount,
             hiddenFromViewer || pc.Candidates.Count == 0 ? null : pc.Candidates.ToList(), hiddenFromViewer ? null : pc.Cardinality,
-            hiddenFromViewer ? null : OfferedCards(state, pc), hiddenFromViewer ? null : pc.OptionLabels);
+            hiddenFromViewer ? null : OfferedCards(state, pc), hiddenFromViewer ? null : pc.OptionLabels)
+        {
+            PromptMessage = pc.PromptMessage ?? (string.IsNullOrEmpty(pc.Prompt) ? null : ChoicePrompt.Authored(LocalizedText.FromPlainString(pc.Prompt))),
+            LocalizedOptionLabels = hiddenFromViewer ? null : pc.LocalizedOptionLabels,
+        };
         return new GameView(state.GameId, viewerId, state.Status, state.Phase, state.TurnNumber, state.ActivePlayerId, state.WinnerId, state.WinReason,
             state.TurnOrder.ToList(), StadiumOf(state.StadiumInPlay), players, pending);
 

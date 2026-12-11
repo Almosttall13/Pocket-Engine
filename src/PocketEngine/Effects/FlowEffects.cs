@@ -103,6 +103,7 @@ internal static class FlowEffects
                     Kind = RulesEngine.ConfirmKind,
                     Options = new[] { RulesEngine.ConfirmYes, RulesEngine.ConfirmNo },
                     Prompt = "Ignore these results and flip again?",
+                    PromptMessage = ChoicePrompt.Of("prompt.reroll"),
                 });
             }
         }
@@ -150,8 +151,10 @@ internal static class FlowEffects
                 Kind = "mode",
                 Options = offered.Select(i => options[i].Id).ToList(),
                 OptionLabels = offered.Select(i => options[i].Label?.English is { Length: > 0 } label ? label : options[i].Id).ToList(),
+                LocalizedOptionLabels = offered.Select(i => options[i].Label is { } label && label.English.Length > 0 ? label : LocalizedText.FromPlainString(options[i].Id)).ToList(),
                 MinCount = 1, MaxCount = 1,
                 Prompt = "Choose 1",
+                PromptMessage = ChoicePrompt.Of("prompt.mode"),
                 Visibility = "public",
             });
 
@@ -254,7 +257,7 @@ internal static class FlowEffects
         TargetSpec spec = effect.Destination?.Spec is QueryTarget authored ? authored : TargetSpecs.BenchChoice(
             owner: targetPlayer.PlayerId == ctx.ActingPlayerId ? "self" : "opponent",
             chooser: effect.Chooser == Chooser.Opponent ? SelectionModes.Opponent : SelectionModes.Controller,
-            prompt: "Choose your new Active Pokemon");
+            prompt: "Choose your new Active Pokemon", promptMessage: ChoicePrompt.Of("prompt.switch-active"));
         var resolution = ResolveSpec(ctx, spec, effect.Id);
         if (resolution.IsPaused) return EffectResult.Pause(resolution.Pending!);
 

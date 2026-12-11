@@ -1,3 +1,4 @@
+using PocketEngine.Model;
 using PocketEngine.Targeting;
 
 namespace PocketEngine.Actions;
@@ -36,6 +37,13 @@ public sealed class PendingChoice
     /// <summary>Optional human-readable description of what's being asked (e.g. from TargetSelector.ToString()).</summary>
     public string? Prompt { get; init; }
 
+    /// <summary>
+    /// The same question as a message key and arguments, for a client to word in its own language. Presentation only, so never saved: a save, its hash and a
+    /// replay's final-state check are unchanged, and a choice read back from a save is worded from <see cref="Prompt"/> (English) instead.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public ChoicePrompt? PromptMessage { get; init; }
+
     /// <summary>The CandidateSet frozen at the moment the choice was raised - never re-derived when the response arrives, so mutating GameState afterwards can't change what was offered.</summary>
     public IReadOnlyList<Candidate> Candidates { get; init; } = Array.Empty<Candidate>();
 
@@ -45,6 +53,10 @@ public sealed class PendingChoice
     /// <summary>For a "mode" choice: the text a client shows for each of <see cref="Options"/>, in the same order (omitted when null, so existing saves are unchanged).</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<string>? OptionLabels { get; init; }
+
+    /// <summary>For a "mode" choice: each of <see cref="OptionLabels"/> in every locale the card data wrote it in. Presentation only, never saved (like <see cref="PromptMessage"/>).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<LocalizedText>? LocalizedOptionLabels { get; init; }
 
     /// <summary>"public" | "chooserOnly" (§14.3): chooserOnly candidates (deck/hand contents) must not be shown to other viewers.</summary>
     public string Visibility { get; init; } = "public";

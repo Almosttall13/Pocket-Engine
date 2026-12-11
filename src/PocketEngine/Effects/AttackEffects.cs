@@ -80,6 +80,8 @@ internal static class AttackEffects
                 Options = options.Select(o => o.OptionId).ToList(),
                 MinCount = 1, MaxCount = 1,
                 Prompt = ownBench ? "Choose one of your Benched Pokemon's attacks to use as this attack" : anyPokemon ? "Choose one of your opponent's Pokemon's attacks to use as this attack" : $"Choose one of {ctx.CardDB.Get(defender.DefinitionKey).Name}'s attacks to use as this attack",
+                PromptMessage = ownBench ? ChoicePrompt.Of("prompt.attack.bench") : anyPokemon ? ChoicePrompt.Of("prompt.attack.opponent")
+                    : ChoicePrompt.Of("prompt.attack.of", PromptArg.Named("card", ctx.CardDB.Get(defender.DefinitionKey).LocalizedName)),
                 Visibility = "public",
             });
 

@@ -242,6 +242,7 @@ public static class EffectToolkit
             MinCount = req.EffectiveMin,
             MaxCount = req.EffectiveMax,
             Prompt = req.Prompt ?? "",
+            PromptMessage = req.PromptMessage,
             Candidates = candidates,
             Cardinality = req.Kind == "distribute" ? req.Distribute : new PlayerChoiceCardinality(req.EffectiveMin, req.EffectiveMax),
             Visibility = req.Visibility,
@@ -249,7 +250,7 @@ public static class EffectToolkit
     }
 
     /// <summary>PendingChoice for the legacy, non-pipeline kinds (Search, ArrangeDeckTop): same metadata, deck-derived so hidden from other viewers.</summary>
-    public static PendingChoice LegacyDeckChoice(ResolutionContext ctx, string kind, IReadOnlyList<string> instanceIds, int min, int max, string prompt) => new()
+    public static PendingChoice LegacyDeckChoice(ResolutionContext ctx, string kind, IReadOnlyList<string> instanceIds, int min, int max, string prompt, ChoicePrompt? promptMessage = null) => new()
     {
         ContextId = ctx.Engine.NextChoiceContextId(),
         PlayerId = ctx.ActingPlayerId,
@@ -258,6 +259,7 @@ public static class EffectToolkit
         MinCount = min,
         MaxCount = max,
         Prompt = prompt,
+        PromptMessage = promptMessage,
         Candidates = instanceIds.Select(id => new Candidate(CandidateIds.Card(id))).ToList(),
         Visibility = "chooserOnly",
     };

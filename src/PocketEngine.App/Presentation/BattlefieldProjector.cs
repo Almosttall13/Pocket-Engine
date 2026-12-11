@@ -83,8 +83,8 @@ public sealed partial class BattlefieldProjector
         if (decision.Request.Kind == DecisionKind.PendingChoice)
         {
             if (ProjectChoice(view) is not { } choice || decision.Request.View.PendingChoice?.ContextId != choice.ContextId) return null;
-            string prompt = string.IsNullOrWhiteSpace(choice.Prompt) ? _resolver.Text("decision.answer") : _resolver.Text("content.text", new TextArgument("text", choice.Prompt));
-            return new DecisionPresentation(decision.Token, prompt, [], null, choice) { PromptMessage = string.IsNullOrWhiteSpace(choice.Prompt) ? MessageRef.Create("decision.answer") : MessageRef.Create("content.text", new TextArgument("text", choice.Prompt)) };
+            var prompt = PromptMessage(view.PendingChoice!) ?? MessageRef.Create("decision.answer");
+            return new DecisionPresentation(decision.Token, _resolver.Resolve(prompt), [], null, choice) { PromptMessage = prompt };
         }
 
         var actions = decision.Request.Legal.Where(action => action.PlayerId == viewer)
@@ -115,9 +115,11 @@ public sealed partial class BattlefieldProjector
         string viewer = RequireViewer(view);
         if (view.PendingChoice is not { Options: not null } pending || pending.PlayerId != viewer) return null;
         var allocation = pending.Cardinality as DistributeCardinality;
-        return new ChoicePresentation(pending.ContextId, PresentationAdapter.ToView(pending.Kind), pending.Prompt, pending.MinCount, pending.MaxCount,
+        string? prompt = PromptMessage(pending) is { } message ? _resolver.Resolve(message) : pending.Prompt;
+        return new ChoicePresentation(pending.ContextId, PresentationAdapter.ToView(pending.Kind), prompt, pending.MinCount, pending.MaxCount,
             pending.Options.Select((id, index) => (pending.Kind == ChoiceKind.Mode
-                ? new ChoiceOptionPresentation(id, pending.OptionLabels?.ElementAtOrDefault(index) ?? id, null)
+                ? new ChoiceOptionPresentation(id, _resolver.LocalizedName(pending.LocalizedOptionLabels?.ElementAtOrDefault(index)?.Values,
+                    pending.OptionLabels?.ElementAtOrDefault(index) ?? id), null)
                 : new ChoiceOptionPresentation(id, ChoiceLabel(pending.Kind, view, id), VisibleCardId(view, id))) with { Card = ChoiceCard(view, id) }).ToImmutableArray(),
             (pending.Candidates ?? []).Select(candidate => new ChoiceCandidatePresentation(candidate.Id,
                 _text.CandidateName(view, candidate.Id), allocation == null
@@ -125,6 +127,9 @@ public sealed partial class BattlefieldProjector
                 VisibleCardId(view, candidate.Id), ChoiceArtwork(view, candidate.Id)) { Card = ChoiceCard(view, candidate.Id), IsCardSelection = CandidateIds.TryCard(candidate.Id, out _) || CandidateIds.TryPokemon(candidate.Id, out _), AllocationEnergy = CandidateIds.TryEnergyAssign(candidate.Id, out _, out var energy) ? PresentationAdapter.ToView(EnergyTypes.Parse(energy)) : null }).ToImmutableArray(),
             PresentationAdapter.ToView(allocation));
     }
+
+    /// <summary>What a pending choice asks, in this projection's language; null when the engine gave no prompt.</summary>
+    private MessageRef? PromptMessage(PendingChoiceView pending) => PromptMessages.Message(pending.PromptMessage, pending.Prompt, _resolver);
 
     private CardPresentation? ChoiceCard(GameView view, string id)
     {
@@ -136,7 +141,7 @@ public sealed partial class BattlefieldProjector
 
     private string ChoiceLabel(ChoiceKind kind, GameView view, string id) => kind switch
     {
-        ChoiceKind.EnergyType => MatchText.EnergyName(id),
+        ChoiceKind.EnergyType => _text.EnergyName(id),
         ChoiceKind.Confirm when id == "yes" => _resolver.Text("choice.yes"),
         ChoiceKind.Confirm when id == "no" => _resolver.Text("choice.no"),
         ChoiceKind.Attack => AttackChoiceLabel(view, id),
@@ -165,11 +170,11 @@ public sealed partial class BattlefieldProjector
             var source = cards.Get(key);
             string attackId = id[(separator + 1)..];
             var attack = source.InPlayPokemon?.Attacks.FirstOrDefault(move => move.Id == attackId);
-            if (attack != null) return _resolver.Text("choice.attack.source", new TextArgument("attack", attack.Name.English), new TextArgument("card", source.Name));
+            if (attack != null) return _resolver.Text("choice.attack.source", new TextArgument("attack", _text.Shown(attack.Name)), new TextArgument("card", _text.Shown(key)));
         }
         var defender = view.OpponentOf(view.ViewerId!).Active;
         if (defender != null && cards.Get(defender.DefinitionKey).InPlayPokemon?.Attacks.FirstOrDefault(move => move.Id == id) is { } printed)
-            return printed.Name.English;
+            return _text.Shown(printed.Name);
         return _text.VisibleName(view, id);
     }
 

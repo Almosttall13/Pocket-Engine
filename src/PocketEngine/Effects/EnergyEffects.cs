@@ -75,7 +75,7 @@ internal static class EnergyEffects
             : new SelectionSpec
             {
                 Cardinality = new ExactlyCardinality(Math.Max(0, IntOf(ctx, effect.Amount, 1))),
-                SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller, Prompt = "Choose Energy from your Energy Discard Pile",
+                SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller, Prompt = "Choose Energy from your Energy Discard Pile", PromptMessage = ChoicePrompt.Of("prompt.energy.discard-pile"),
             });
         var env = EnvOf(ctx);
         var candidates = TargetSelector.Evaluate(query, env);
@@ -130,6 +130,7 @@ internal static class EnergyEffects
             Cardinality = new DistributeCardinality(total, 1, true, true),
             SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller,
             Prompt = $"Choose {total} different types of Energy from your Energy Discard Pile and the Pokemon each goes to",
+            PromptMessage = ChoicePrompt.Of("prompt.energy.types", PromptArg.Number("count", total)),
         };
         var energyQuery = new TargetQuery { Entity = "energy", Zone = new ZoneSpec(new[] { Zones.EnergyDiscard }), Owner = "self" };
         var spec = new QueryTarget(energyQuery, selection);
@@ -245,6 +246,7 @@ internal static class EnergyEffects
                 SelectionMode = SelectionModes.Choose,
                 Chooser = SelectionModes.Controller,
                 Prompt = $"Divide {pool} {energyType} Energy among your Pokemon",
+                PromptMessage = ChoicePrompt.Of("prompt.energy.divide", PromptArg.Number("count", pool), PromptArg.Energy("energy", energyType)),
             },
             var other => throw new InvalidOperationException($"Unknown AttachEnergy distribution '{other}'"),
         };
@@ -370,9 +372,9 @@ internal static class EnergyEffects
         else if (type is { IsRandom: true })
             selection = new SelectionSpec { Cardinality = new ExactlyCardinality(effect.Amount == null ? 1 : n), SelectionMode = SelectionModes.Random };
         else if (amountChoice)
-            selection = new SelectionSpec { Cardinality = new PlayerChoiceCardinality(0, int.MaxValue), SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller, Prompt = "Choose Energy to discard" };
+            selection = new SelectionSpec { Cardinality = new PlayerChoiceCardinality(0, int.MaxValue), SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller, Prompt = "Choose Energy to discard", PromptMessage = ChoicePrompt.Of("prompt.energy.discard") };
         else
-            selection = new SelectionSpec { Cardinality = new ExactlyCardinality(n), SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller, Prompt = "Choose Energy to discard" };
+            selection = new SelectionSpec { Cardinality = new ExactlyCardinality(n), SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller, Prompt = "Choose Energy to discard", PromptMessage = ChoicePrompt.Of("prompt.energy.discard") };
 
         var query = new TargetQuery { Entity = "energy", Zone = new ZoneSpec(new[] { Zones.Attached }), Owner = "any", Filters = filters };
         var spec = new QueryTarget(query, selection);
@@ -432,6 +434,7 @@ internal static class EnergyEffects
         {
             Cardinality = new DistributeCardinality(pool, effect.PerRecipient), SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller,
             Prompt = $"Divide {pool} {type} Energy among your Pokemon",
+            PromptMessage = ChoicePrompt.Of("prompt.energy.divide", PromptArg.Number("count", pool), PromptArg.Energy("energy", type)),
         };
         var spec = new QueryTarget(destSpec.Query, selection);
         var env = EnvOf(ctx);
@@ -537,6 +540,7 @@ internal static class EnergyEffects
                 SelectionMode = SelectionModes.Choose,
                 Chooser = SelectionModes.Controller,
                 Prompt = "Choose which Pokemon to move Energy from",
+                PromptMessage = ChoicePrompt.Of("prompt.energy.move-from"),
             };
 
         var query = new TargetQuery { Entity = "energy", Zone = new ZoneSpec(new[] { Zones.Attached }), Owner = "any", Filters = filters };

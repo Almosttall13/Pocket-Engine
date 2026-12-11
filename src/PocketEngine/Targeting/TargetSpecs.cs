@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using PocketEngine.Model;
 
 namespace PocketEngine.Targeting;
 
@@ -81,6 +82,8 @@ public static class TargetSpecs
                 // Identical text to the pre-schema TargetSelector.ToString(), so prompts don't change.
                 Prompt = $"Choose {(owner == "opponent" ? "one of your opponent's" : "one of your own")} Pokemon" +
                          (suffix.Length > 0 ? $" ({suffix}-type)" : ""),
+                PromptMessage = suffix.Length == 0 ? ChoicePrompt.Of(owner == "opponent" ? "prompt.pokemon.opponent" : "prompt.pokemon.own")
+                    : ChoicePrompt.Of(owner == "opponent" ? "prompt.pokemon.opponent.typed" : "prompt.pokemon.own.typed", PromptArg.Energy("type", suffix)),
             });
         return true;
     }
@@ -106,12 +109,13 @@ public static class TargetSpecs
         new SelectionSpec { Cardinality = new ExactlyCardinality(1), SelectionMode = SelectionModes.Choose, Chooser = SelectionModes.Controller });
 
     /// <summary>"choose one of [player]'s Bench Pokemon" - used by Switch (chooser may be the opponent, e.g. Sabrina).</summary>
-    public static QueryTarget BenchChoice(string owner, string chooser, string? prompt = null) => new(
+    public static QueryTarget BenchChoice(string owner, string chooser, string? prompt = null, ChoicePrompt? promptMessage = null) => new(
         new TargetQuery { Entity = "pokemon", Zone = new ZoneSpec(new[] { Zones.Bench }), Owner = owner },
         new SelectionSpec
         {
             Cardinality = new ExactlyCardinality(1), SelectionMode = SelectionModes.Choose, Chooser = chooser,
             Prompt = prompt ?? "Choose a Bench Pokemon",
+            PromptMessage = promptMessage ?? (prompt == null ? ChoicePrompt.Of("prompt.bench") : null),
         });
 
     /// <summary>
@@ -120,12 +124,13 @@ public static class TargetSpecs
     /// Select/ResolveSpec already clamp it to however many cards are actually in that hand and auto-resolve
     /// when there is only one distinct valid selection (0, 1, or "all of them"), same as BenchChoice.
     /// </summary>
-    public static QueryTarget HandChoice(string owner, string chooser, int count, string? prompt = null) => new(
+    public static QueryTarget HandChoice(string owner, string chooser, int count, string? prompt = null, ChoicePrompt? promptMessage = null) => new(
         new TargetQuery { Entity = "card", Zone = new ZoneSpec(new[] { Zones.Hand }), Owner = owner },
         new SelectionSpec
         {
             Cardinality = new ExactlyCardinality(count), SelectionMode = SelectionModes.Choose, Chooser = chooser,
             Prompt = prompt ?? $"Choose {count} card(s) from hand",
+            PromptMessage = promptMessage ?? (prompt == null ? ChoicePrompt.Of("prompt.hand", PromptArg.Number("count", count)) : null),
         });
 
     /// <summary>Effect `filter` map (cardType/stage/name) as predicates, for deck/card queries.</summary>
