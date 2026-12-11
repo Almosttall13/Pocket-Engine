@@ -15,8 +15,7 @@ public sealed partial class BattlefieldProjector
             definition.CardType?.ToString() ?? "Card", pokemon?.Stage.ToString() ?? trainer?.Kind.ToString() ?? "",
             pokemon?.Hp, pokemon?.Types.Select(type => PresentationAdapter.ToView(EnergyTypes.Parse(type))).ToImmutableArray() ?? [],
             pokemon?.EvolvesFrom, pokemon?.Weakness is { } weakness ? PresentationAdapter.ToView(EnergyTypes.Parse(weakness)) : null, pokemon?.RetreatCost,
-            pokemon?.Attacks.Select(attack => new CardRowPresentation("attack:" + attack.Id,
-                Resolve(attack.Name), Resolve(attack.Text), attack.Cost.Select(type => PresentationAdapter.ToView(EnergyTypes.Parse(type))).ToImmutableArray(), attack.Damage)).ToImmutableArray() ?? [],
+            pokemon?.Attacks.Select(attack => AttackRow(attack, instance)).ToImmutableArray() ?? [],
             (pokemon?.Abilities ?? []).Concat(trainer?.Ability is { } ability ? [ability] : [])
                 .Select(ability => new CardRowPresentation("ability:" + ability.Id, Resolve(ability.Name),
                     Resolve(ability.Text, ability.Description ?? ""), [], null)).ToImmutableArray(),
@@ -28,6 +27,20 @@ public sealed partial class BattlefieldProjector
         {
             WeaknessBonus = pokemon?.Weakness != null ? _weaknessBonus : null,
             Traits = Traits(pokemon),
+            EffectiveRetreatCost = pokemon != null ? instance?.RetreatCost : null,
+        };
+    }
+
+    /// <summary>An attack row: printed values, and for a Pokémon in play the engine's current cost and damage for it (matched by attack id).</summary>
+    private CardRowPresentation AttackRow(AttackDefinition attack, CardView? instance)
+    {
+        var row = new CardRowPresentation("attack:" + attack.Id, Resolve(attack.Name), Resolve(attack.Text),
+            attack.Cost.Select(type => PresentationAdapter.ToView(EnergyTypes.Parse(type))).ToImmutableArray(), attack.Damage);
+        if (instance?.Attacks.FirstOrDefault(a => a.AttackId == attack.Id) is not { } live) return row;
+        return row with
+        {
+            EffectiveCost = live.Cost.Select(PresentationAdapter.ToView).ToImmutableArray(),
+            EffectiveDamage = live.Damage,
         };
     }
 

@@ -14,9 +14,30 @@ public sealed record CardFacePresentation(string Name, string Kind, string Stage
     public int? WeaknessBonus { get; init; }
     /// <summary>Printed traits that change how the face is framed: "ex" or "mega-ex" (from the card's Knock Out points) and the card's tags.</summary>
     public ImmutableArray<string> Traits { get; init; } = [];
+    /// <summary>For a Pokémon in play: the Retreat Cost the engine would charge right now (a Tool, Ability, Stadium or effect may change it); null off the board, where the printed cost is the cost.</summary>
+    public int? EffectiveRetreatCost { get; init; }
+    /// <summary>The Retreat Cost to draw: the engine's when it gave one, the printed cost otherwise.</summary>
+    public int? ShownRetreatCost => EffectiveRetreatCost ?? RetreatCost;
+    /// <summary>True when something in play changed the Retreat Cost from the printed one, so a face marks it as changed.</summary>
+    public bool RetreatCostChanged => EffectiveRetreatCost is { } live && live != (RetreatCost ?? 0);
 }
 
+/// <summary>A printed ability or attack. For an attack of a Pokémon in play, <see cref="EffectiveCost"/> and <see cref="EffectiveDamage"/> are what the engine would use right now.</summary>
 public sealed record CardRowPresentation(string Id, string Name, string Text,
-    ImmutableArray<EnergyType> Cost, int? PrintedDamage);
+    ImmutableArray<EnergyType> Cost, int? PrintedDamage)
+{
+    /// <summary>The Energy the attack asks for right now, after every cost change; null off the board, where the printed cost is the cost.</summary>
+    public ImmutableArray<EnergyType>? EffectiveCost { get; init; }
+    /// <summary>The printed damage plus what the attacker's own side adds right now (before Weakness and the defender's reductions); null off the board or when nothing is printed.</summary>
+    public int? EffectiveDamage { get; init; }
+    /// <summary>The cost to draw: the engine's when it gave one, the printed cost otherwise.</summary>
+    public ImmutableArray<EnergyType> ShownCost => EffectiveCost ?? Cost;
+    /// <summary>The damage to draw: the engine's when it gave one, the printed damage otherwise.</summary>
+    public int? ShownDamage => EffectiveDamage ?? PrintedDamage;
+    /// <summary>True when the cost drawn differs from the printed one (in amount or types, not order).</summary>
+    public bool CostChanged => EffectiveCost is { } live && !live.OrderBy(e => e).SequenceEqual(Cost.OrderBy(e => e));
+    /// <summary>True when the damage drawn differs from the printed damage.</summary>
+    public bool DamageChanged => EffectiveDamage is { } live && live != PrintedDamage;
+}
 
 public sealed record ToolFacePresentation(string DefinitionKey, string Name, string Text);
