@@ -44,7 +44,24 @@ public sealed class CardFace : Panel
     /// <summary>The illustration in the art window; null for a card back.</summary>
     public LeasedArtwork? Artwork { get; }
     /// <summary>True when the Full tier's rows did not fit and the "more in details" note shows.</summary>
-    public bool RowsOverflow => _rows is { IsVisible: true, Overflows: true };
+    public bool RowsOverflow => _printed
+        ? _cover is { IsVisible: false } && _bake is { } bake && Bounds.Width > 0
+            && (bake.RowsOverflow || CardParts.Default.Rows.Text * bake.RowsScale * Bounds.Width / CardParts.Default.Size.Width < PrintedTextFloor * _textScale)
+        : _rows is { IsVisible: true, Overflows: true };
+    /// <summary>
+    /// The smallest size, in device-independent pixels before the user's text scale, that the printed card's attack text may be drawn at
+    /// on screen; below it the inspection repeats the rows in its details at the user's text size.
+    /// </summary>
+    public const double PrintedTextFloor = 9;
+    /// <summary>True when this face is the baked printed card (a Full Pokémon).</summary>
+    public bool IsPrinted => _printed;
+    /// <summary>The baked printed card this face shows, once it has been laid out.</summary>
+    public PrintedBake? Bake => _bake;
+    private readonly bool _printed, _spanish;
+    private readonly BakedImage? _baked;
+    private readonly Border? _printedArt, _cover;
+    private PrintedBake? _bake;
+    private int _bakeWidth;
 
     public CardFace(CardPresentation? card, string tier, bool spanish, double textScale, ArtworkCache? cache, ArtworkSource? art,
         Func<bool> authorized, ArtworkPriority priority = ArtworkPriority.Board, CardTemplates? templates = null)
@@ -71,6 +88,28 @@ public sealed class CardFace : Panel
         var mid = Color.FromRgb((byte)((light.R + dark.R) / 2), (byte)((light.G + dark.G) / 2), (byte)((light.B + dark.B) / 2));
         _frameInk = SemanticIcons.IsLight(mid) ? new SolidColorBrush(Color.Parse("#172A26")) : Brushes.White;
 
+        // A Full Pokémon is the printed card: baked from the layered parts (card-parts.json) with its text, the art drawn live over it.
+        if (tier == "full" && Kind == "pokemon" && card != null && PrintedCards.Prints(card))
+        {
+            _printed = true; _spanish = spanish;
+            _baked = new BakedImage(this) { Name = "printed_face" };
+            // The baked picture carries no text of its own, so the face says what is printed on it.
+            global::Avalonia.Automation.AutomationProperties.SetName(_baked, PrintedCard.Describe(card, spanish));
+            Children.Add(_baked);
+            var parts = CardParts.Default;
+            var artBox = parts.Boxes["art"];
+            _printedArt = new Border { ClipToBounds = true, Name = "art_window" };
+            if (cache != null)
+            {
+                Artwork = new LeasedArtwork(cache, art, authorized, priority: priority, cover: true, coverAspect: artBox.Width / artBox.Height);
+                _printedArt.Child = Artwork;
+            }
+            Children.Add(_printedArt);
+            // Over the printed rows while the Active's action rows are drawn there (HideRows): the background's colour, no printed text.
+            _cover = new Border { Background = new SolidColorBrush(parts.Types[face!.Types.Length > 0 ? face.Types[0] : EnergyType.Colorless].Tint), IsVisible = false, Name = "printed_rows_cover" };
+            Children.Add(_cover);
+            return;
+        }
         foreach (var slot in _tier.For(Kind))
         {
             if (slot.HideAtTextScale is { } hide && textScale >= hide) continue;
@@ -110,6 +149,7 @@ public sealed class CardFace : Panel
     /// <summary>Hides the Full tier's printed rows (and their "more" note) where the Active card's action rows are drawn over them.</summary>
     public void HideRows()
     {
+        if (_cover != null) _cover.IsVisible = true;
         if (_rows != null) _rows.IsVisible = false;
         if (_more != null) _more.IsVisible = false;
     }
@@ -466,6 +506,12 @@ public sealed class CardFace : Panel
 
     protected override Size MeasureOverride(Size availableSize)
     {
+        if (_printed)
+        {
+            var card = CardSize(availableSize);
+            foreach (var child in Children) child.Measure(card);
+            return card;
+        }
         var size = CardSize(availableSize);
         ApplyScale(size.Width / _tier.Size.Width);
         _frameLayer.Measure(size);
@@ -483,6 +529,7 @@ public sealed class CardFace : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
+        if (_printed) { ArrangePrinted(finalSize); return finalSize; }
         _frameLayer.Arrange(new Rect(finalSize));
         var placed = new List<(Control Child, CardSlot Slot, Rect Rect)>();
         foreach (var child in Children)
@@ -581,11 +628,57 @@ public sealed class CardFace : Panel
         ApplyFonts();
     }
 
+    /// <summary>
+    /// The printed card fills the face; the art window and the rows cover sit on its construction rectangles. The bake is leased for
+    /// the width the screen shows the card at, in physical pixels, and leased again only when that width moves to another step.
+    /// </summary>
+    private void ArrangePrinted(Size size)
+    {
+        var parts = CardParts.Default;
+        Rect On(Rect box) { var f = parts.Fraction(box); return new(f.X * size.Width, f.Y * size.Height, f.Width * size.Width, f.Height * size.Height); }
+        _baked!.Arrange(new Rect(size));
+        _printedArt!.Arrange(On(parts.Boxes["art"]));
+        _cover!.Arrange(On(parts.Boxes["rows"]));
+        if (Card == null || size.Width <= 0) return;
+        double scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        int width = PrintedCards.Bucket(size.Width * scaling);
+        PrintedCards.PreferredWidth = Math.Max(PrintedCards.PreferredWidth, width);
+        if (_bake != null && width == _bakeWidth) return;
+        var previous = _bake;
+        _bake = PrintedCards.Lease(Card, _spanish, width); _bakeWidth = width;
+        if (previous != null) PrintedCards.Release(previous);
+        _baked.InvalidateVisual();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        if (_printed) InvalidateArrange();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        if (_bake != null) { PrintedCards.Release(_bake); _bake = null; _bakeWidth = 0; }
+    }
+
+    /// <summary>The baked printed card, scaled to the face.</summary>
+    private sealed class BakedImage(CardFace owner) : Control
+    {
+        public override void Render(DrawingContext context)
+        {
+            if (owner._bake is not { } bake) return;
+            using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = global::Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality }))
+                context.DrawImage(bake.Bitmap, new Rect(bake.Bitmap.Size), new Rect(Bounds.Size));
+        }
+    }
+
     /// <summary>The frame: a rounded rectangle filled with the frame's gradient and outlined; a back adds an inner line.</summary>
     private sealed class FrameLayer(CardFace owner) : Control
     {
         public override void Render(DrawingContext context)
         {
+            if (owner._printed) return;
             var tier = owner._tier;
             double scale = Bounds.Width / tier.Size.Width;
             double outline = Math.Max(1, tier.Outline * scale), radius = tier.Radius * scale;

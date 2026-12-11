@@ -349,8 +349,10 @@ public sealed class CardInspection : Panel
             return new Size(w, height);
         }
         /// <summary>The Full Pokémon face's printed-rows slot and art window, as fractions of the card.</summary>
-        private static (Rect Rows, Rect Art) RowArea()
+        private (Rect Rows, Rect Art) RowArea()
         {
+            // The printed card places them in card-parts.json.
+            if (_face.IsPrinted) { var parts = CardParts.Default; return (parts.Fraction(parts.Boxes["rows"]), parts.Fraction(parts.Boxes["art"])); }
             var slots = CardTemplates.Default.Tier("full").For("pokemon");
             return (slots.First(s => s.Name == "rows").Rect, slots.First(s => s.Name == "art").Rect);
         }

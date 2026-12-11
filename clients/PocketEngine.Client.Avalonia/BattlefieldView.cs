@@ -201,6 +201,7 @@ public sealed partial class BattlefieldView : UserControl
         ShowMoments(model);
         if (_errorNotice != null) { (_errorNotice.Parent as Panel)?.Children.Remove(_errorNotice); Grid.SetRowSpan(_errorNotice, 2); root.Children.Add(_errorNotice); }
         ShowChoice();
+        Prebake(model);
         if (priorInspection != null) Inspect(priorInspection);
         else if (_drawerMode > 0) OpenDrawer(_drawerMode);
         else if (!_choosingOffers.IsEmpty && _offerStamp == stamp) ShowOfferChooser(_choosingOffers, stamp);
@@ -208,6 +209,27 @@ public sealed partial class BattlefieldView : UserControl
         if (_session?.Started == true && _boundSession != model.SessionId)
         { _boundSession = model.SessionId; Console.WriteLine($"PocketEngine.Session bound: {model.SessionId.Value}; revision: {model.Revision}"); }
         if (buildStart != 0) _startupBuilds[StartupPhase] += System.Diagnostics.Stopwatch.GetElapsedTime(buildStart).TotalMilliseconds;
+    }
+    /// <summary>
+    /// Bakes the printed Full card of the Pokémon in your hand, your Active and any choice while the app is idle, at the
+    /// width a Full card is shown at here, so the hold preview and inspection open on a card that is already built. From the first
+    /// publication of a match, and again as new cards come into view; cards already baked are skipped.
+    /// </summary>
+    private void Prebake(BattlefieldPresentation model)
+    {
+        int width = PrintedCards.PreferredWidth;
+        if (width <= 0)
+        {
+            double scaling = _topLevel?.RenderScaling ?? TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+            double shown = Bounds.Width > 0 ? Math.Min(420, Bounds.Width) : 360;
+            width = PrintedCards.Bucket(shown * scaling);
+        }
+        // Pokémon in play carry live values (remaining HP, changed costs), so each hit would mean a new bake: only your Active, the card
+        // most often opened, is baked ahead; the others are baked when they are opened.
+        var cards = model.Hand.Cards
+            .Concat(model.Player.Active.Pokemon is { } active ? [active] : [])
+            .Concat(model.Decision?.Choice is { } choice ? choice.Candidates.Select(c => c.Card).Concat(choice.Options.Select(o => o.Card)).OfType<CardPresentation>() : []);
+        PrintedCards.Prebake(cards, _spanish, width);
     }
     /// <summary>Draws the table again in English or Spanish, as Settings does.</summary>
     public void SetLanguage(bool spanish) { _spanish = spanish; Build(); }

@@ -1,0 +1,230 @@
+using System.Collections.Immutable;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Avalonia;
+
+/// <summary>One layer of the printed card: a trimmed part drawn at its corner of the construction canvas.</summary>
+public sealed record CardPartLayer(string Name, string File, Point At, bool Tint);
+
+/// <summary>A text slot of the printed card, in construction pixels: its rectangle, font role, largest and smallest size, alignment and ink.</summary>
+public sealed record CardPartText(Rect Rect, string Role, double Size, double Min, string Align, string? Ink, double Label);
+
+/// <summary>A row of icon positions: the first icon's corner, its size, the step to the next, how many there may be and where they must end.</summary>
+public sealed record CardPartIcons(Point First, double Size, double Step, int Count, double Right)
+{
+    /// <summary>The left edge of icon <paramref name="index"/> of <paramref name="shown"/>: they keep their step until it would run past Right, then close up.</summary>
+    public double X(int index, int shown)
+    {
+        double step = shown <= 1 ? Step : Math.Min(Step, (Right - First.X - Size) / (shown - 1));
+        return First.X + index * step;
+    }
+}
+
+public sealed record CardPartType(Color Tint, Color Ink);
+
+/// <summary>Sizes of the printed ability and attack rows; all shrink together down to MinScale when the rows do not fit.</summary>
+public sealed record CardPartRows(double Name, double Text, double Damage, double Cost, double Tag, double Gap, double MinScale);
+
+/// <summary>
+/// The printed Full Pokémon card's construction, read from Assets/Layout/card-parts.json: the layered parts in Assets/CardParts, where
+/// each sits, the per-type background tint and ink, the text slots and icon positions, and the bake budget. See <see cref="PrintedCard"/>.
+/// </summary>
+public sealed class CardParts
+{
+    public Size Size { get; }
+    public ImmutableArray<CardPartLayer> Layers { get; }
+    public ImmutableDictionary<EnergyType, CardPartType> Types { get; }
+    public Color PlateInk { get; }
+    public ImmutableDictionary<string, CardPartText> Texts { get; }
+    public ImmutableDictionary<string, Rect> Boxes { get; }
+    public ImmutableDictionary<string, CardPartIcons> Icons { get; }
+    public CardPartRows Rows { get; }
+    public long BudgetBytes { get; }
+    public int WidthStep { get; }
+
+    public static ImmutableArray<string> RequiredTexts { get; } = ["stage", "name", "hp", "evolves", "weaknessLabel", "weaknessBonus", "retreatLabel"];
+    public static ImmutableArray<string> RequiredBoxes { get; } = ["type", "art", "rows"];
+    public static ImmutableArray<string> RequiredIcons { get; } = ["weaknessIcons", "retreatIcons"];
+
+    private static readonly Lazy<CardParts> Packaged = new(() =>
+    {
+        using var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + "Layout/card-parts.json"));
+        using var reader = new StreamReader(input);
+        return Parse(reader.ReadToEnd());
+    });
+    public static CardParts Default => Packaged.Value;
+
+    private CardParts(Size size, ImmutableArray<CardPartLayer> layers, ImmutableDictionary<EnergyType, CardPartType> types, Color plateInk,
+        ImmutableDictionary<string, CardPartText> texts, ImmutableDictionary<string, Rect> boxes, ImmutableDictionary<string, CardPartIcons> icons,
+        CardPartRows rows, long budgetBytes, int widthStep)
+    {
+        Size = size; Layers = layers; Types = types; PlateInk = plateInk; Texts = texts; Boxes = boxes; Icons = icons; Rows = rows;
+        BudgetBytes = budgetBytes; WidthStep = widthStep;
+    }
+
+    /// <summary>A rectangle of the construction canvas as fractions of the card.</summary>
+    public Rect Fraction(Rect rect) => new(rect.X / Size.Width, rect.Y / Size.Height, rect.Width / Size.Width, rect.Height / Size.Height);
+
+    public static CardParts Parse(string json)
+    {
+        using var document = JsonDocument.Parse(json, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
+        var root = document.RootElement;
+        static InvalidDataException Bad(string message) => new("card-parts.json: " + message);
+        static Color ParseColor(string? text, string where) => Color.TryParse(text, out var color) ? color : throw Bad(where + " is not a colour: " + text);
+        static Rect ParseRect(JsonElement value, string where)
+        {
+            if (value.GetArrayLength() != 4) throw Bad(where + " needs four numbers.");
+            var rect = new Rect(value[0].GetDouble(), value[1].GetDouble(), value[2].GetDouble(), value[3].GetDouble());
+            return rect.Width > 0 && rect.Height > 0 ? rect : throw Bad(where + " is empty.");
+        }
+        var sizeData = root.GetProperty("size");
+        var size = new Size(sizeData[0].GetDouble(), sizeData[1].GetDouble());
+        if (size.Width <= 0 || size.Height <= 0) throw Bad("size must be positive.");
+
+        var layers = ImmutableArray.CreateBuilder<CardPartLayer>();
+        foreach (var layer in root.GetProperty("layers").EnumerateArray())
+        {
+            string name = layer.GetProperty("name").GetString() ?? throw Bad("a layer has no name.");
+            var at = layer.GetProperty("at");
+            layers.Add(new(name, layer.GetProperty("file").GetString() ?? throw Bad("layer " + name + " has no file."),
+                new Point(at[0].GetDouble(), at[1].GetDouble()), layer.TryGetProperty("tint", out var tint) && tint.GetBoolean()));
+        }
+        if (layers.Count(l => l.Tint) != 1) throw Bad("exactly one layer must be the tinted background.");
+
+        var types = ImmutableDictionary.CreateBuilder<EnergyType, CardPartType>();
+        foreach (var entry in root.GetProperty("types").EnumerateObject())
+        {
+            if (!Enum.TryParse<EnergyType>(entry.Name, ignoreCase: true, out var type)) throw Bad("unknown type '" + entry.Name + "'.");
+            types[type] = new(ParseColor(entry.Value.GetProperty("tint").GetString(), "types." + entry.Name + ".tint"),
+                ParseColor(entry.Value.GetProperty("ink").GetString(), "types." + entry.Name + ".ink"));
+        }
+        foreach (var type in Enum.GetValues<EnergyType>())
+            if (!types.ContainsKey(type)) throw Bad("type '" + type.ToString().ToLowerInvariant() + "' has no tint.");
+
+        var texts = ImmutableDictionary.CreateBuilder<string, CardPartText>(StringComparer.Ordinal);
+        var boxes = ImmutableDictionary.CreateBuilder<string, Rect>(StringComparer.Ordinal);
+        var icons = ImmutableDictionary.CreateBuilder<string, CardPartIcons>(StringComparer.Ordinal);
+        foreach (var slot in root.GetProperty("slots").EnumerateObject())
+        {
+            var s = slot.Value;
+            string where = "slots." + slot.Name;
+            if (s.TryGetProperty("first", out var first))
+            {
+                var set = new CardPartIcons(new Point(first[0].GetDouble(), first[1].GetDouble()), s.GetProperty("size").GetDouble(), s.GetProperty("step").GetDouble(),
+                    s.GetProperty("count").GetInt32(), s.GetProperty("right").GetDouble());
+                if (set.Size <= 0 || set.Count < 1 || set.Right < set.First.X + set.Size) throw Bad(where + " needs a size, a count and room for one icon.");
+                icons[slot.Name] = set;
+                continue;
+            }
+            var rect = ParseRect(s.GetProperty("rect"), where + ".rect");
+            if (!s.TryGetProperty("role", out var role)) { boxes[slot.Name] = rect; continue; }
+            string roleName = role.GetString() ?? "";
+            if (roleName is not ("names" or "prose" or "numbers")) throw Bad(where + " has an unknown role '" + roleName + "'.");
+            string align = s.TryGetProperty("align", out var a) ? a.GetString() ?? "left" : "left";
+            if (align is not ("left" or "center" or "right")) throw Bad(where + " has an unknown align '" + align + "'.");
+            string? ink = s.TryGetProperty("ink", out var i) ? i.GetString() : null;
+            if (ink is not (null or "plate")) throw Bad(where + ".ink must be 'plate' or left out.");
+            double max = s.GetProperty("size").GetDouble(), min = s.GetProperty("min").GetDouble();
+            if (!(max > 0 && min > 0 && min <= max)) throw Bad(where + " needs a positive size of at least its min.");
+            texts[slot.Name] = new(rect, roleName, max, min, align, ink, s.TryGetProperty("label", out var label) ? label.GetDouble() : 0);
+        }
+        var missing = RequiredTexts.Where(t => !texts.ContainsKey(t)).Concat(RequiredBoxes.Where(b => !boxes.ContainsKey(b)))
+            .Concat(RequiredIcons.Where(i => !icons.ContainsKey(i))).ToArray();
+        if (missing.Length > 0) throw Bad("missing slots: " + string.Join(", ", missing));
+
+        var r = root.GetProperty("rows");
+        double R(string name) => r.GetProperty(name).GetDouble();
+        var rows = new CardPartRows(R("name"), R("text"), R("damage"), R("cost"), R("tag"), R("gap"), R("minScale"));
+        if (!(rows.MinScale is > 0 and <= 1)) throw Bad("rows.minScale must be above 0 and at most 1.");
+        var bake = root.GetProperty("bake");
+        long budget = bake.GetProperty("budgetBytes").GetInt64();
+        int step = bake.GetProperty("widthStep").GetInt32();
+        if (budget <= 0 || step <= 0) throw Bad("bake needs a positive budget and width step.");
+        return new(size, layers.ToImmutable(), types.ToImmutable(), ParseColor(root.GetProperty("plateInk").GetString(), "plateInk"),
+            texts.ToImmutable(), boxes.ToImmutable(), icons.ToImmutable(), rows, budget, step);
+    }
+
+    // ---- Layer pixels. Decoded on first use and let go when nothing is being baked, so they cost memory only while cards are built. ----
+
+    private readonly object _gate = new();
+    private readonly Dictionary<string, Bitmap> _layers = new(StringComparer.Ordinal);
+    private readonly Dictionary<EnergyType, WriteableBitmap> _tinted = [];
+    private double? _meanGrey;
+
+    /// <summary>A layer's decoded part. The tinted background comes from <see cref="Background"/>.</summary>
+    public Bitmap Layer(CardPartLayer layer)
+    {
+        lock (_gate)
+        {
+            if (_layers.TryGetValue(layer.File, out var bitmap)) return bitmap;
+            using var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + layer.File));
+            return _layers[layer.File] = new Bitmap(input);
+        }
+    }
+
+    /// <summary>
+    /// The background in a type's colour. The grey texture is mapped so that its average grey becomes the type's tint exactly: darker
+    /// greys darken toward black and lighter greys lighten toward white, so the texture survives on every colour, dark or light.
+    /// </summary>
+    public Bitmap Background(EnergyType type)
+    {
+        lock (_gate)
+        {
+            if (_tinted.TryGetValue(type, out var done)) return done;
+            var layer = Layers.First(l => l.Tint);
+            WriteableBitmap tinted;
+            using (var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + layer.File))) tinted = WriteableBitmap.Decode(input);
+            using (var buffer = tinted.Lock())
+            {
+                var size = buffer.Size;
+                int stride = size.Width * 4;
+                var pixels = new byte[stride * size.Height];
+                for (int row = 0; row < size.Height; row++) Marshal.Copy(buffer.Address + row * buffer.RowBytes, pixels, row * stride, stride);
+                _meanGrey ??= MeanGrey(pixels);
+                Tint(pixels, Types[type].Tint, _meanGrey.Value, rgba: buffer.Format == PixelFormats.Rgba8888, premultiplied: buffer.AlphaFormat != AlphaFormat.Unpremul);
+                for (int row = 0; row < size.Height; row++) Marshal.Copy(pixels, row * stride, buffer.Address + row * buffer.RowBytes, stride);
+            }
+            return _tinted[type] = tinted;
+        }
+    }
+
+    private static double MeanGrey(byte[] pixels)
+    {
+        double sum = 0; long count = 0;
+        for (int i = 0; i < pixels.Length; i += 4)
+            if (pixels[i + 3] == 255) { sum += pixels[i + 1]; count++; }
+        return count == 0 ? .5 : Math.Clamp(sum / count / 255, .05, .95);
+    }
+
+    /// <summary>Maps each grey pixel to the tint: mean grey to the tint, black to black, white to white.</summary>
+    internal static void Tint(byte[] pixels, Color tint, double mean, bool rgba, bool premultiplied)
+    {
+        double tr = tint.R / 255.0, tg = tint.G / 255.0, tb = tint.B / 255.0;
+        for (int i = 0; i < pixels.Length; i += 4)
+        {
+            int alpha = pixels[i + 3];
+            if (alpha == 0) continue;
+            double a = premultiplied ? alpha / 255.0 : 1, l = Math.Min(1, pixels[i + 1] / 255.0 / a);
+            double t = l <= mean ? l / mean : (l - mean) / (1 - mean);
+            byte Channel(double c) => (byte)Math.Clamp(Math.Round((l <= mean ? c * t : c + (1 - c) * t) * a * 255), 0, 255);
+            pixels[i] = Channel(rgba ? tr : tb); pixels[i + 1] = Channel(tg); pixels[i + 2] = Channel(rgba ? tb : tr);
+        }
+    }
+
+    /// <summary>Lets go of every decoded part and tinted background; the next bake decodes them again.</summary>
+    public void ReleasePixels()
+    {
+        lock (_gate)
+        {
+            foreach (var bitmap in _layers.Values) bitmap.Dispose();
+            foreach (var bitmap in _tinted.Values) bitmap.Dispose();
+            _layers.Clear(); _tinted.Clear();
+        }
+    }
+}
