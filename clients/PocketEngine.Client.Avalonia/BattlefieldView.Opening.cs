@@ -97,7 +97,7 @@ public sealed partial class BattlefieldView
         {
             long generation = _generation;
             var holder = new Border { Background = Brushes.Transparent, Name = "opening_slot_card" };
-            holder.Child = new CardFace(card, "mini", _spanish, _textScale, Artwork, _scenes!.Artwork.GetValueOrDefault(card.ArtworkKey),
+            holder.Child = new CardFace(card, CardFace.HandTier(card), _spanish, _textScale, Artwork, _scenes!.Artwork.GetValueOrDefault(card.ArtworkKey),
                 () => _attached && generation == _generation, ArtworkPriority.Hand);
             // Tapping a placed card takes it back to the hand.
             holder.PointerReleased += (_, e) => { if (generation == _generation) { MoveOpening(card.InstanceId, null); e.Handled = true; } };

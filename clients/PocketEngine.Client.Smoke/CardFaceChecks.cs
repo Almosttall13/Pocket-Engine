@@ -238,8 +238,11 @@ public static class CardFaceChecks
             Require(retreat.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "0"), "A Retreat Cost lowered to 0 is not drawn as 0 on the changed pill.");
             Require(full.GetVisualDescendants().Any(v => v.Name == "printed_hp_changed") && !plain.GetVisualDescendants().Any(v => v.Name == "printed_hp_changed"),
                 "A changed maximum HP is not marked, or an unchanged one is.");
-            Require(Pill(full, "attack_cost_changed").GetVisualDescendants().Count(v => v.Name == "energy_lightning") == 2
-                && !Pill(full, "attack_cost_changed").GetVisualDescendants().Any(v => v.Name == "energy_colorless"), "The attack's changed cost is not [L][L].");
+            // The changed cost outlines its plate in the "changed" colour; the plate holds the cost in force.
+            Pill(full, "attack_cost_changed");
+            var printedRows = Pill(full, "printed_rows");
+            Require(printedRows.GetVisualDescendants().Count(v => v.Name == "energy_lightning") == 2 && !printedRows.GetVisualDescendants().Any(v => v.Name == "energy_colorless"),
+                "The attack's changed cost is not [L][L].");
             Require(Pill(full, "attack_damage_changed").GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "150"), "The attack's changed damage is not 150.");
             Require(ToolTip.GetTip(Pill(full, "attack_damage_changed")) is string tip && tip.EndsWith(" 120", StringComparison.Ordinal), "The damage pill does not name the printed 120.");
             Require(!plain.GetVisualDescendants().Any(v => v.Name is "retreat_changed" or "attack_cost_changed" or "attack_damage_changed"), "A card nothing changed draws a changed pill.");

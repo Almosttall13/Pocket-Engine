@@ -22,7 +22,6 @@ public sealed class PrintedCard : Panel
     private readonly CardParts _parts;
     private readonly List<(Control Child, Rect Rect)> _placed = [];
     private readonly IBrush _ink, _plateInk;
-    private Func<double, Control>? _buildRows;
 
     /// <summary>How much the ability and attack rows had to shrink to fit (1 when they fit at their full size).</summary>
     public double RowsScale { get; private set; } = 1;
@@ -56,7 +55,13 @@ public sealed class PrintedCard : Panel
         Fit("stage", ClientContent.HasText(SceneText.Locale(spanish), stageKey) ? SceneText.T(spanish, stageKey) : face.Stage);
         var hp = Hp(card, face, spanish);
         Fit("name", face.Name, right: hp.X - 14, name: "printed_name");
-        if (face.EvolvesFrom is { Length: > 0 } from) Fit("evolves", SceneText.T(spanish, "evolves-from") + from, name: "printed_evolves");
+        // A Pokémon that evolves: the octagon (for the previous Pokémon's picture, later) and the bar with "Evolves from …" over the art frame.
+        if (face.EvolvesFrom is { Length: > 0 } from)
+        {
+            var piece = _parts.Part(_parts.Evolves.File);
+            Place(new PartLayer(piece) { Name = "part_evolves" }, new Rect(_parts.Evolves.At.X, _parts.Evolves.At.Y, piece.PixelSize.Width, piece.PixelSize.Height));
+            Fit("evolves", SceneText.T(spanish, "evolves-from") + from, name: "printed_evolves");
+        }
 
         Fit("weaknessLabel", SceneText.T(spanish, "weakness-short"));
         if (face.Weakness is { } weak)
@@ -68,8 +73,7 @@ public sealed class PrintedCard : Panel
         Fit("retreatLabel", SceneText.T(spanish, "retreat-short"));
         Retreat(face, spanish);
 
-        _buildRows = scale => Rows(face, spanish, scale);
-        FitRows();
+        FitRows(face, spanish);
     }
 
     private void Place(Control child, Rect rect)
@@ -103,8 +107,9 @@ public sealed class PrintedCard : Panel
     private TextBlock Fit(string slotName, string text, double? right = null, IBrush? ink = null, string? name = null)
     {
         var slot = _parts.Texts[slotName];
-        var block = NewText(slot.Role, text, ink ?? (slot.Ink == "plate" ? _plateInk : _ink), slot.Size);
+        var block = NewText(slot.Role, text, ink ?? Ink(slot), slot.Size);
         if (name != null) block.Name = name;
+        if (slot.Italic) block.FontStyle = FontStyle.Italic;
         var rect = slot.Rect;
         if (right is { } limit && slot.Align == "left") rect = rect.WithWidth(Math.Max(1, Math.Min(rect.Width, limit - rect.X)));
         Shrink(block, rect.Width, slot.Size, slot.Min);
@@ -165,23 +170,18 @@ public sealed class PrintedCard : Panel
     }
 
     /// <summary>
-    /// Lays the rows out at their full size and, when they do not fit the rows slot, finds the largest scale (to a hundredth, never below
-    /// minScale) at which they do. Past minScale the end of the rows is cut and <see cref="RowsOverflow"/> is set.
+    /// Lays out the ability and the attacks at their full text size and, when they do not fit above the bars, finds the largest text scale
+    /// (to a hundredth, never below minScale) at which they do. Past minScale the end is cut and <see cref="RowsOverflow"/> is set.
     /// </summary>
-    private void FitRows()
+    private void FitRows(CardFacePresentation face, bool spanish)
     {
-        var area = _parts.Boxes["rows"];
-        bool Fits(double scale, out Control built)
-        {
-            built = _buildRows!(scale);
-            built.Measure(new Size(area.Width, double.PositiveInfinity));
-            return built.DesiredSize.Height <= area.Height + .5;
-        }
+        var rows = _parts.Rows;
+        bool Fits(double scale, out List<(Control, Rect)> built) => Rows(face, spanish, scale, out built) <= rows.Bottom + .5;
         double best = 1;
-        if (!Fits(1, out var rows))
+        if (!Fits(1, out var placed))
         {
-            double low = _parts.Rows.MinScale, high = 1;
-            if (!Fits(low, out rows)) RowsOverflow = true;
+            double low = rows.MinScale, high = 1;
+            if (!Fits(low, out placed)) RowsOverflow = true;
             else
             {
                 while (high - low > .01)
@@ -189,83 +189,184 @@ public sealed class PrintedCard : Panel
                     double middle = (low + high) / 2;
                     if (Fits(middle, out _)) low = middle; else high = middle;
                 }
-                Fits(low, out rows);
+                Fits(low, out placed);
             }
             best = low;
         }
         RowsScale = best;
-        Place(new Border { Child = rows, ClipToBounds = true, Name = "printed_rows" }, area);
+        // Everything from the art frame's bottom to the bars, clipped there so cut rows never run over the bars.
+        var area = new Rect(0, rows.ArtBottom, _parts.Size.Width, rows.Bottom - rows.ArtBottom);
+        var panel = new Absolute { ClipToBounds = true, Name = "printed_rows" };
+        foreach (var (child, rect) in placed) panel.Add(child, rect.Translate(new Vector(-area.X, -area.Y)));
+        Place(panel, area);
     }
 
-    /// <summary>The ability and attack rows at a scale of their full sizes, laid out as on the live Full face.</summary>
-    private Control Rows(CardFacePresentation face, bool spanish, double scale)
+    /// <summary>
+    /// Builds the ability and attacks at a text scale, in construction pixels, and returns how far down they reach. The Ability plate and
+    /// name sit at their fixed slots with the text under them; the attacks are centred between the end of the ability (or the art frame)
+    /// and the bars. Names, damage and costs keep their size; only the ability and attack text scale.
+    /// </summary>
+    private double Rows(CardFacePresentation face, bool spanish, double scale, out List<(Control, Rect)> placed)
     {
-        var style = _parts.Rows;
-        var templates = CardTemplates.Default;
-        var stack = new StackPanel { Spacing = style.Gap * scale, Name = "card_rows" };
-        TextBlock Add(string role, string text, double size, IBrush brush, bool wrap)
+        var rows = _parts.Rows;
+        var list = placed = [];
+        double textWidth = rows.TextRight - rows.TextLeft;
+        var changed = CardTemplates.Default.Box("badgeChanged");
+        TextBlock Prose(string text)
         {
-            var block = NewText(role, text, brush, size * scale);
-            block.TextWrapping = wrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
-            block.TextTrimming = wrap ? TextTrimming.None : TextTrimming.CharacterEllipsis;
+            var block = NewText("prose", text, _ink, rows.Text * scale);
+            block.TextWrapping = TextWrapping.Wrap; block.VerticalAlignment = VerticalAlignment.Top;
+            block.Measure(new Size(textWidth, double.PositiveInfinity));
             return block;
         }
-        Control Icon(EnergyType type)
+        TextBlock Slot(string slotName, string text, double width, string? name = null)
         {
-            var icon = new Grid { Width = style.Cost * scale, Height = style.Cost * scale, Children = { SemanticIcons.EnergyDisc(type) } };
-            ToolTip.SetTip(icon, type.ToString());
-            return icon;
+            var slot = _parts.Texts[slotName];
+            var block = NewText(slot.Role, text, Ink(slot), slot.Size);
+            if (name != null) block.Name = name;
+            if (slot.Italic) block.FontStyle = FontStyle.Italic;
+            Shrink(block, width, slot.Size, slot.Min);
+            block.TextAlignment = slot.Align switch { "center" => TextAlignment.Center, "right" => TextAlignment.Right, _ => TextAlignment.Left };
+            return block;
         }
-        var changedBox = templates.Box("badgeChanged");
-        var changedInk = new SolidColorBrush(changedBox.Ink);
-        Control Changed(Control value, string name, string printed)
+        Border Pill(Control child, string name, string tip)
         {
-            var pill = new Border { Background = new SolidColorBrush(changedBox.Fill), Child = value, Name = name, VerticalAlignment = VerticalAlignment.Center,
-                HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(style.Cost * scale * changedBox.Radius), Padding = new Thickness(6 * scale, 2 * scale) };
-            ToolTip.SetTip(pill, printed);
+            var pill = new Border { Background = new SolidColorBrush(changed.Fill), Child = child, Name = name };
+            ToolTip.SetTip(pill, tip);
             return pill;
         }
+
+        // The ability: plate and name at their slots, text below. A second ability (none are printed yet) follows the first's text.
+        double end = rows.ArtBottom, plateTop = _parts.Ability.At.Y;
+        var plate = _parts.Part(_parts.Ability.File);
         foreach (var ability in face.Abilities)
         {
-            var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 10 * scale };
-            head.Children.Add(new Border { Background = new SolidColorBrush(templates.Color("abilityTag")), CornerRadius = new CornerRadius(6 * scale), Padding = new Thickness(8 * scale, 2 * scale),
-                VerticalAlignment = VerticalAlignment.Center, Child = Add("names", SceneText.T(spanish, "ability"), style.Tag, new SolidColorBrush(templates.Color("abilityTagInk")), false) });
-            var abilityName = Add("names", ability.Name, style.Name, DarkBackground ? _ink : new SolidColorBrush(templates.Color("ability")), false);
-            Grid.SetColumn(abilityName, 1); head.Children.Add(abilityName);
-            var block = new StackPanel { Spacing = 4 * scale, Children = { head } };
-            if (!string.IsNullOrWhiteSpace(ability.Text)) block.Children.Add(Add("prose", ability.Text, style.Text, _ink, true));
-            stack.Children.Add(block);
+            double shift = plateTop - _parts.Ability.At.Y;
+            list.Add((new PartLayer(plate) { Name = "part_ability" }, new Rect(_parts.Ability.At.X, plateTop, plate.PixelSize.Width, plate.PixelSize.Height)));
+            var tag = _parts.Texts["abilityTag"].Rect.Translate(new Vector(0, shift));
+            list.Add((Slot("abilityTag", SceneText.T(spanish, "ability"), tag.Width), tag));
+            var nameRect = _parts.Texts["abilityName"].Rect.Translate(new Vector(0, shift));
+            list.Add((Slot("abilityName", ability.Name, nameRect.Width, "printed_ability_name"), nameRect));
+            end = Math.Max(tag.Bottom, nameRect.Bottom);
+            if (!string.IsNullOrWhiteSpace(ability.Text))
+            {
+                var text = Prose(ability.Text);
+                double top = rows.AbilityTextTop + shift;
+                list.Add((text, new Rect(rows.TextLeft, top, textWidth, text.DesiredSize.Height)));
+                end = top + text.DesiredSize.Height;
+            }
+            plateTop = end + rows.Gap;
         }
+
+        // The attacks, measured first so the block can be centred.
+        var cost = _parts.AttackCost;
+        var costPlate = _parts.Part(cost.File);
+        var nameSlot = _parts.Texts["attackName"];
+        var damageSlot = _parts.Texts["attackDamage"];
+        double head = nameSlot.Rect.Height;
+        var blocks = new List<(CardRowPresentation Attack, TextBlock? Text, double Height)>();
         foreach (var attack in face.Attacks)
         {
-            var head = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 10 * scale };
+            var text = string.IsNullOrWhiteSpace(attack.Text) ? null : Prose(attack.Text);
+            blocks.Add((attack, text, head + (text == null ? 0 : rows.Below + text.DesiredSize.Height)));
+        }
+        double top0 = face.Abilities.Length > 0 ? end + rows.Gap : rows.ArtBottom;
+        double total = blocks.Sum(b => b.Height) + rows.Gap * Math.Max(0, blocks.Count - 1);
+        double y = top0 + Math.Max(0, (rows.Bottom - top0 - total) / 2);
+        foreach (var (attack, text, height) in blocks)
+        {
             var shown = attack.ShownCost;
-            var cost = new StackPanel { Orientation = Orientation.Horizontal, Spacing = shown.Length > 4 ? -style.Cost * scale * .3 : 2 * scale, VerticalAlignment = VerticalAlignment.Center };
-            foreach (var energy in shown) cost.Children.Add(Icon(energy));
-            if (attack.CostChanged && shown.Length == 0) cost.Children.Add(Add("numbers", "0", style.Text, changedInk, false));
-            head.Children.Add(attack.CostChanged
-                ? Changed(cost, "attack_cost_changed", SceneText.T(spanish, "printed-cost") + " " + string.Join(", ", attack.Cost.Select(t => SceneText.Energy(t, spanish))))
-                : cost);
-            var name = Add("names", attack.Name, style.Name, _ink, true); name.MaxLines = 2; name.TextTrimming = TextTrimming.CharacterEllipsis;
-            name.VerticalAlignment = VerticalAlignment.Center;
-            Grid.SetColumn(name, 1); head.Children.Add(name);
+            double nameX = nameSlot.Rect.X;
+            if (shown.Length > 0)
+            {
+                int slots = Math.Min(shown.Length, cost.IconCount);
+                double width = cost.Width(slots);
+                var plateRect = new Rect(cost.X, y + (head - costPlate.PixelSize.Height) / 2, width, costPlate.PixelSize.Height);
+                if (attack.CostChanged)
+                {
+                    var outline = Pill(new Control(), "attack_cost_changed", SceneText.T(spanish, "printed-cost") + " " + string.Join(", ", attack.Cost.Select(t => SceneText.Energy(t, spanish))));
+                    outline.CornerRadius = new CornerRadius((plateRect.Height + 8) / 2);
+                    list.Add((outline, plateRect.Inflate(4)));
+                }
+                list.Add((new PlateSlice(costPlate, width - cost.Cap, cost.Cap) { Name = "part_attack_cost" }, plateRect));
+                // More Energy than the plate holds close up on it.
+                double step = shown.Length <= cost.IconCount ? cost.IconStep : cost.IconStep * (cost.IconCount - 1) / (shown.Length - 1);
+                for (int i = 0; i < shown.Length; i++)
+                {
+                    var icon = SemanticIcons.EnergyDisc(shown[i]);
+                    ToolTip.SetTip(icon, shown[i].ToString());
+                    list.Add((icon, new Rect(plateRect.X + cost.IconOffset.X + i * step, plateRect.Y + cost.IconOffset.Y, cost.IconSize, cost.IconSize)));
+                }
+                nameX = Math.Max(nameX, plateRect.Right + rows.Gap);
+            }
+            else if (attack.CostChanged)
+            {
+                var zero = NewText("numbers", "0", new SolidColorBrush(changed.Ink), cost.IconSize * .8);
+                zero.HorizontalAlignment = HorizontalAlignment.Center;
+                var pill = Pill(zero, "attack_cost_changed", SceneText.T(spanish, "printed-cost") + " " + string.Join(", ", attack.Cost.Select(t => SceneText.Energy(t, spanish))));
+                pill.CornerRadius = new CornerRadius(cost.IconSize / 2);
+                list.Add((pill, new Rect(cost.X, y + (head - cost.IconSize) / 2, cost.IconSize * 1.4, cost.IconSize)));
+            }
+            double right = damageSlot.Rect.Right;
             if (attack.ShownDamage is { } damage)
             {
-                Control value = Add("numbers", damage.ToString(CultureInfo.InvariantCulture), style.Damage, attack.DamageChanged ? changedInk : _ink, false);
+                var value = NewText("numbers", damage.ToString(CultureInfo.InvariantCulture), attack.DamageChanged ? new SolidColorBrush(changed.Ink) : _ink, damageSlot.Size);
+                Shrink(value, damageSlot.Rect.Width - 16, damageSlot.Size, damageSlot.Min);
+                double w = value.DesiredSize.Width + (attack.DamageChanged ? 20 : 0);
+                Control control = value;
                 if (attack.DamageChanged)
-                    value = Changed(value, "attack_damage_changed", SceneText.T(spanish, "printed-damage") + " " + (attack.PrintedDamage ?? 0).ToString(CultureInfo.InvariantCulture));
-                value.VerticalAlignment = VerticalAlignment.Center;
-                Grid.SetColumn(value, 2); head.Children.Add(value);
+                {
+                    value.HorizontalAlignment = HorizontalAlignment.Center;
+                    var pill = Pill(value, "attack_damage_changed", SceneText.T(spanish, "printed-damage") + " " + (attack.PrintedDamage ?? 0).ToString(CultureInfo.InvariantCulture));
+                    pill.CornerRadius = new CornerRadius(head * changed.Radius * .8);
+                    control = pill;
+                }
+                list.Add((control, new Rect(right - w, y, w, head)));
+                right -= w + 12;
             }
-            var block = new StackPanel { Spacing = 4 * scale, Children = { head } };
-            if (!string.IsNullOrWhiteSpace(attack.Text)) block.Children.Add(Add("prose", attack.Text, style.Text, _ink, true));
-            stack.Children.Add(block);
+            var name = Slot("attackName", attack.Name, Math.Max(40, right - nameX));
+            list.Add((name, new Rect(nameX, y, Math.Max(40, right - nameX), head)));
+            if (text != null) list.Add((text, new Rect(rows.TextLeft, y + head + rows.Below, textWidth, text.DesiredSize.Height)));
+            y += height + rows.Gap;
         }
-        return stack;
+        return Math.Max(end, top0 + total);
     }
 
-    /// <summary>True when the type's ink is light (a dark background), so coloured accents (the ability name's red) give way to it.</summary>
-    private bool DarkBackground => SemanticIcons.IsLight(_parts.Types[Type].Ink);
+    /// <summary>The ink of a text slot: the plate ink, its own colour, or the type's ink.</summary>
+    private IBrush Ink(CardPartText slot) => slot.Ink switch
+    {
+        null => _ink,
+        "plate" => _plateInk,
+        var colour => new SolidColorBrush(Color.Parse(colour)),
+    };
+
+    /// <summary>The attack cost plate, cut after its last Energy and closed with its own right edge.</summary>
+    private sealed class PlateSlice(Bitmap plate, double body, double cap) : Control
+    {
+        public override void Render(DrawingContext context)
+        {
+            double h = Bounds.Height, full = plate.Size.Width;
+            context.DrawImage(plate, new Rect(0, 0, body, plate.Size.Height), new Rect(0, 0, body, h));
+            context.DrawImage(plate, new Rect(full - cap, 0, cap, plate.Size.Height), new Rect(body, 0, cap, h));
+        }
+    }
+
+    /// <summary>Children placed at fixed rectangles, as the card itself places them.</summary>
+    private sealed class Absolute : Panel
+    {
+        private readonly List<(Control Child, Rect Rect)> _placed = [];
+        public void Add(Control child, Rect rect) { _placed.Add((child, rect)); Children.Add(child); }
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            foreach (var (child, rect) in _placed) child.Measure(rect.Size);
+            return default;
+        }
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            foreach (var (child, rect) in _placed) child.Arrange(rect);
+            return finalSize;
+        }
+    }
 
     protected override Size MeasureOverride(Size availableSize)
     {

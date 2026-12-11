@@ -99,6 +99,9 @@ public sealed class CardFace : Panel
             var parts = CardParts.Default;
             var artBox = parts.Boxes["art"];
             _printedArt = new Border { ClipToBounds = true, Name = "art_window" };
+            // The Evolves From octagon and bar lie over the art window's top left: the art leaves that part to the baked card.
+            if (face!.EvolvesFrom is { Length: > 0 } && parts.Evolves.Cover.Length > 0)
+                _printedArt.SizeChanged += (_, e) => _printedArt.Clip = ArtClip(parts, artBox, e.NewSize);
             if (cache != null)
             {
                 Artwork = new LeasedArtwork(cache, art, authorized, priority: priority, cover: true, coverAspect: artBox.Width / artBox.Height);
@@ -153,6 +156,12 @@ public sealed class CardFace : Panel
         if (_rows != null) _rows.IsVisible = false;
         if (_more != null) _more.IsVisible = false;
     }
+
+    /// <summary>
+    /// The tier a hand-sized card is drawn in: a Pokémon is its printed Full card scaled down (the same bake the preview and inspection
+    /// use), anything else the Mini face.
+    /// </summary>
+    public static string HandTier(CardPresentation card) => PrintedCards.Prints(card) ? "full" : "mini";
 
     /// <summary>A shared card back: no per-card data.</summary>
     public static CardFace Back(double textScale = 1, CardTemplates? templates = null) =>
@@ -660,6 +669,21 @@ public sealed class CardFace : Panel
     {
         base.OnDetachedFromVisualTree(e);
         if (_bake != null) { PrintedCards.Release(_bake); _bake = null; _bakeWidth = 0; }
+    }
+
+    /// <summary>The art window less the Evolves From piece's cover, in the window's own coordinates at its size.</summary>
+    private static Geometry ArtClip(CardParts parts, Rect artBox, Size size)
+    {
+        double sx = size.Width / artBox.Width, sy = size.Height / artBox.Height;
+        var cover = new StreamGeometry();
+        using (var context = cover.Open())
+        {
+            var points = parts.Evolves.Cover;
+            context.BeginFigure(new Point((points[0].X - artBox.X) * sx, (points[0].Y - artBox.Y) * sy), true);
+            foreach (var point in points.Skip(1)) context.LineTo(new Point((point.X - artBox.X) * sx, (point.Y - artBox.Y) * sy));
+            context.EndFigure(true);
+        }
+        return new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(size)), cover);
     }
 
     /// <summary>The baked printed card, scaled to the face.</summary>

@@ -10,6 +10,12 @@
     { "name": "weakness", "file": "CardParts/weakness.png", "at": [51, 889] },
     { "name": "retreat", "file": "CardParts/retreat.png", "at": [383, 889] }
   ],
+  "_pieces": "Parts drawn only when a card needs them. evolves: the Evolves From octagon and bar over the art frame's top left, for a Pokémon that evolves (the octagon will hold the previous Pokémon's picture); artCover is the part of the art window it covers, so the art is never drawn over it. ability: the Ability plate, at its fixed spot. attackCost: the plate under an attack's Energy cost, moved down to each attack; it is cut after the last Energy it holds and closed with its last 'cap' pixels. icons: where the Energy sit on it, from the construction file's mask.",
+  "pieces": {
+    "evolves": { "file": "CardParts/evolves-from.png", "at": [26, 72], "artCover": [[62, 99], [436, 99], [418, 118], [120, 118], [120, 143], [96, 167], [62, 167]] },
+    "ability": { "file": "CardParts/ability.png", "at": [51, 559] },
+    "attackCost": { "file": "CardParts/attack-cost.png", "x": 48, "cap": 4, "icons": { "first": [3, 3], "size": 38, "step": 43, "count": 5 } }
+  },
   "_tint": "How the grey background takes a type's colour: the background's average grey becomes exactly 'tint', darker greys darken toward black and lighter greys lighten toward white, so the texture stays. 'ink' is the colour of text printed straight on the background (name, HP, attacks); text on the grey plates uses 'plateInk'.",
   "plateInk": "#24332F",
   "types": {
@@ -31,7 +37,11 @@
     "hp":       { "rect": [456, 34, 190, 54], "role": "numbers", "size": 44, "min": 24, "label": 22, "align": "right" },
     "type":     { "rect": [655, 33, 52, 52] },
     "art":      { "rect": [62, 99, 622, 391] },
-    "evolves":  { "rect": [74, 497, 598, 21], "role": "prose", "size": 15, "min": 10, "align": "left", "ink": "plate" },
+    "evolves":  { "rect": [126, 93, 286, 23], "role": "prose", "size": 16, "min": 10, "align": "left", "ink": "plate" },
+    "abilityTag":  { "rect": [57, 561, 154, 31], "role": "prose", "size": 21, "min": 12, "align": "center", "ink": "#FFFFFF", "italic": true },
+    "abilityName": { "rect": [240, 553, 450, 46], "role": "names", "size": 36, "min": 18, "align": "left", "ink": "#A30000" },
+    "attackName":  { "rect": [240, 0, 300, 44], "role": "names", "size": 34, "min": 18, "align": "left" },
+    "attackDamage": { "rect": [560, 0, 121, 44], "role": "numbers", "size": 44, "min": 24, "align": "right" },
     "rows":     { "rect": [64, 538, 617, 342] },
     "weaknessLabel": { "rect": [66, 896, 140, 30], "role": "prose", "size": 22, "min": 12, "align": "center", "ink": "plate" },
     "weaknessIcons": { "first": [212, 896], "size": 30, "step": 32, "count": 1, "right": 244 },
@@ -39,8 +49,8 @@
     "retreatLabel":  { "rect": [398, 896, 110, 30], "role": "prose", "size": 22, "min": 12, "align": "center", "ink": "plate" },
     "retreatIcons":  { "first": [513, 896], "size": 30, "step": 32, "count": 6, "right": 692 }
   },
-  "_rows": "The ability and attack rows inside the rows slot. Sizes are the largest; when the rows do not fit, every size shrinks together, down to minScale of them.",
-  "rows": { "name": 34, "text": 24, "damage": 44, "cost": 40, "tag": 20, "gap": 16, "minScale": 0.45 },
+  "_rows": "The ability and the attacks. The Ability plate and name always sit at their slots; its text starts at abilityTextTop. Attacks are centred between the end of the ability text (or the art frame's bottom, artBottom, when there is no ability) and 'bottom', just above the weakness and retreat bars. An attack's name starts at attackName's x, or 'gap' after its cost plate when the plate reaches past it (an Energy cost of 5). Ability and attack text run from textLeft to textRight at 'text' size; when they do not fit, the text shrinks, down to minScale of it. Text under a name starts 'below' after it; attacks are 'gap' apart.",
+  "rows": { "text": 24, "gap": 18, "below": 6, "minScale": 0.45, "abilityTextTop": 604, "artBottom": 537, "bottom": 882, "textLeft": 64, "textRight": 681 },
   "_bake": "budgetBytes caps the baked cards kept in memory (least recently used go first; a card that is needed again is baked again). widthStep rounds the screen width a card is baked for, so small size changes reuse a bake.",
   "bake": { "budgetBytes": 25165824, "widthStep": 32 }
 }
