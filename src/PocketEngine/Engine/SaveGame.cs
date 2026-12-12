@@ -31,6 +31,9 @@ internal static class SaveGameJson
 
     public static string Serialize(SaveGame save) => JsonSerializer.Serialize(save, WriteOptions.Value);
 
+    /// <summary>Builds the writer's contracts ahead of the first save, so a match's start does not pay for them.</summary>
+    public static void PrepareWriter() => WriteOptions.Value.GetTypeInfo(typeof(SaveGame));
+
     private static readonly Lazy<JsonSerializerOptions> WriteOptions = new(() =>
     {
         var context = new CardInstance.SaveWriteContext(new JsonSerializerOptions(Options));

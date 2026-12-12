@@ -25,11 +25,8 @@ public sealed class DeckList
     public List<string> EnergyTypes { get; set; } = new();
     public List<DeckCardEntry> Cards { get; set; } = new();
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        PropertyNameCaseInsensitive = true,
-    };
+    // Unknown members are skipped. Compile-time contracts: see ContentReadContext.
+    private static JsonSerializerOptions JsonOptions => ContentJson.Lenient;
 
     public static DeckList LoadFromFile(string path) => FromJson(File.ReadAllText(path), path);
 

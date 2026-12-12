@@ -14,7 +14,7 @@ namespace PocketEngine.App;
 public sealed class PreparedMatchCatalog
 {
     private static readonly Lazy<Task<PreparedReader>> Reader = new(() => Task.Run(PreparedReader.Create));
-    /// <summary>Prepares only reflection JSON contracts; no files, assets, match or UI is accessed.</summary>
+    /// <summary>Prepares only the content JSON contracts; no files, assets, match or UI is accessed.</summary>
     public static Task PrepareReaderAsync() => Reader.Value;
     private readonly CardDatabase _cards;
     private readonly Lazy<Ruleset> _standard;
@@ -25,9 +25,10 @@ public sealed class PreparedMatchCatalog
         ImmutableArray<DeckOption> deckOptions, ImmutableDictionary<string, DeckList> decks)
     {
         _cards = cards; _rulesets = rulesets; _matches = matches; Decks = deckOptions; _decks = decks;
-        // Without a named default, new matches use the ruleset of the first prepared match (read on first use, not at startup).
+        // Without a named default, new matches use the ruleset of the first prepared match (read on first use, not at startup). The start screen
+        // draws that ruleset's empty table, so only the id the recording names is read here, not the whole recording.
         _standard = standard != null ? new(standard) : new(() => matches.IsEmpty ? rulesets.Values.OrderBy(r => r.RulesetId, StringComparer.Ordinal).First()
-            : RulesFor(matches[matches.Keys.Order(StringComparer.Ordinal).First()]));
+            : DefaultRulesFor(matches[matches.Keys.Order(StringComparer.Ordinal).First()]));
     }
 
     /// <summary>The ids of the rulesets this catalog can play, the default first.</summary>
@@ -150,12 +151,12 @@ public sealed class PreparedMatchCatalog
 
     private static DeckOption Unplayable(string id, string name, ImmutableArray<string> energy, int count, DeckProblem problem, IEnumerable<string> rulesetIds) =>
         new(id, name, energy, count, rulesetIds.ToImmutableDictionary(r => r, _ => ImmutableArray.Create(problem), StringComparer.Ordinal));
-    // Attribution only: delegates to the unchanged reflection contract resolver.
+    // Attribution only: delegates to the engine's content contracts (generated, with reflection for anything else).
     // Prepare time can overlap platform startup. Resolver time during parsing
     // is included in cards-json; neither is an additive process-total stage.
     private sealed class TimedResolver : IJsonTypeInfoResolver
     {
-        private readonly DefaultJsonTypeInfoResolver _inner = new();
+        private readonly IJsonTypeInfoResolver _inner = PocketEngine.Model.ContentJson.Strict.TypeInfoResolver!;
         private readonly object _gate = new();
         [ThreadStatic] private static int _depth;
         private double _milliseconds;
@@ -180,9 +181,8 @@ public sealed class PreparedMatchCatalog
         {
             long start = Stopwatch.GetTimestamp();
             var resolver = new TimedResolver();
-            var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                PropertyNameCaseInsensitive = true, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-                TypeInfoResolver = resolver };
+            // The engine's strict content options, whose compile-time contracts (ContentReadContext) replace reflection-built ones.
+            var options = new JsonSerializerOptions(PocketEngine.Model.ContentJson.Strict) { TypeInfoResolver = resolver };
             options.MakeReadOnly();
             var seen = new HashSet<Type>();
             void Prepare(Type type)
@@ -211,6 +211,20 @@ public sealed class PreparedMatchCatalog
     /// </summary>
     public MatchController CreateController(Func<long>? nextSeed = null) =>
         new(_cards, _standard.Value, nextSeed ?? (() => Random.Shared.NextInt64(1, long.MaxValue))) { Rulesets = _rulesets };
+
+    private Task? _startPrepared;
+    /// <summary>
+    /// Does ahead of time the work every new match's start needs that depends only on this content: the card database's identity (a hash
+    /// over every definition, which each match records) and each ruleset's, and the save writer's contracts. Starting it once the content is
+    /// loaded, while the player is still on the start screen, takes it off the time from Start to the opening placement. Optional: a start
+    /// that comes first does the same work itself, and the identity is cached either way.
+    /// </summary>
+    public Task PrepareStartAsync() => _startPrepared ??= Task.Run(() =>
+    {
+        _ = _cards.Identity;
+        foreach (var rules in _rulesets.Values) _ = rules.Identity;
+        PocketEngine.Engine.SaveGameJson.PrepareWriter();
+    });
 
     /// <summary>The ruleset new matches use unless one is named: the first of <see cref="RulesetIds"/>.</summary>
     public string DefaultRulesetId => _standard.Value.RulesetId;
@@ -255,6 +269,8 @@ public sealed class PreparedMatchCatalog
         return cultures.Select(culture => new BattlefieldProjector(_cards, rules, culture).Project(new SeatUpdate(view, [], 0, null)) with { IsReadOnly = true })
             .ToImmutableArray();
     }
+    private Ruleset DefaultRulesFor(LocalMatchFile file) =>
+        file.PeekRulesetId() is { } id && _rulesets.TryGetValue(id, out var rules) ? rules : RulesFor(file);
     private Ruleset RulesFor(LocalMatchFile file)
     {
         string id = file.ReadRecording().Compatibility.RulesetId;

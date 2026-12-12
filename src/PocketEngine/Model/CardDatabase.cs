@@ -12,13 +12,9 @@ namespace PocketEngine.Model;
 /// </summary>
 public sealed class CardDatabase
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        PropertyNameCaseInsensitive = true,
-        // A misspelled member ("effect" for "effects") used to be dropped silently, leaving an ability or attack that loads and does nothing.
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-    };
+    // A misspelled member ("effect" for "effects") used to be dropped silently, leaving an ability or attack that loads and does nothing,
+    // so an unknown member is an error. Compile-time contracts: see ContentReadContext.
+    private static JsonSerializerOptions JsonOptions => ContentJson.Strict;
 
     private readonly Dictionary<string, CardDefinition> _definitions = new();
     private readonly SortedDictionary<string, int> _sets = new(StringComparer.Ordinal); // set id -> set version

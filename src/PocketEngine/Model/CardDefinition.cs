@@ -263,9 +263,11 @@ public sealed class EffectTargetConverter : JsonConverter<EffectTarget>
 /// </summary>
 public sealed class CardSetFile
 {
-    public string SetId { get; init; } = "";
+    public string SetId { get => _setId; init => _setId = value ?? ""; }
+    private string _setId = "";
     public int SetVersion { get; init; }
-    public List<CardDefinition> Cards { get; init; } = new();
+    public List<CardDefinition> Cards { get => _cards; init => _cards = value ?? new(); }
+    private List<CardDefinition> _cards = new();
 }
 
 /// <summary>
@@ -275,8 +277,10 @@ public sealed class CardSetFile
 /// </summary>
 public sealed class CardDefinition
 {
-    public string Id { get; init; } = "";
-    public string Name { get; init; } = "";
+    public string Id { get => _id; init => _id = value ?? ""; }
+    private string _id = "";
+    public string Name { get => _name; init => _name = value ?? ""; }
+    private string _name = "";
 
     /// <summary>Optional translated display name. Name remains the canonical identity used by rules and lookup.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -319,7 +323,8 @@ public sealed class PokemonDefinition
     public PokemonStage Stage { get; init; } = PokemonStage.Basic;
     public string? EvolvesFrom { get; init; }
     public int Hp { get; init; }
-    public List<string> Types { get; init; } = new();
+    public List<string> Types { get => _types; init => _types = value ?? new(); }
+    private List<string> _types = new();
     public string? Weakness { get; init; }
     public int RetreatCost { get; init; }
 
@@ -333,19 +338,25 @@ public sealed class PokemonDefinition
 
     /// <summary>False for a Pokemon that can never retreat regardless of Energy (a Fossil: "This card can't retreat"). Enforced by Retreat and legal-action generation.</summary>
     public bool CanRetreat { get; init; } = true;
-    public List<AttackDefinition> Attacks { get; init; } = new();
-    public List<AbilityDefinition> Abilities { get; init; } = new();
+    public List<AttackDefinition> Attacks { get => _attacks; init => _attacks = value ?? new(); }
+    private List<AttackDefinition> _attacks = new();
+    public List<AbilityDefinition> Abilities { get => _abilities; init => _abilities = value ?? new(); }
+    private List<AbilityDefinition> _abilities = new();
 }
 
 public sealed class AttackDefinition
 {
-    public string Id { get; init; } = "";
-    public LocalizedText Name { get; init; } = LocalizedText.Empty;
-    public List<string> Cost { get; init; } = new();
+    public string Id { get => _id; init => _id = value ?? ""; }
+    private string _id = "";
+    public LocalizedText Name { get => _name; init => _name = value ?? LocalizedText.Empty; }
+    private LocalizedText _name = LocalizedText.Empty;
+    public List<string> Cost { get => _cost; init => _cost = value ?? new(); }
+    private List<string> _cost = new();
 
     /// <summary>Null for attacks whose damage is entirely computed by effects (e.g. a pure-utility attack).</summary>
     public int? Damage { get; init; }
-    public List<EffectData> Effects { get; init; } = new();
+    public List<EffectData> Effects { get => _effects; init => _effects = value ?? new(); }
+    private List<EffectData> _effects = new();
 
     public LocalizedText? Text { get; init; }
 
@@ -372,8 +383,10 @@ public sealed class AttackDefinition
 /// <summary>One alternative way to pay for an attack: this Energy instead, while the condition holds.</summary>
 public sealed class AlternateCost
 {
-    public List<string> Cost { get; init; } = new();
-    public List<EffectCondition> Condition { get; init; } = new();
+    public List<string> Cost { get => _cost; init => _cost = value ?? new(); }
+    private List<string> _cost = new();
+    public List<EffectCondition> Condition { get => _condition; init => _condition = value ?? new(); }
+    private List<EffectCondition> _condition = new();
 }
 
 /// <summary>The recognised values of <see cref="AbilityDefinition.Usage"/> (null/omitted = unlimited activations per turn).</summary>
@@ -396,8 +409,10 @@ public static class AbilityTriggers
 
 public sealed class AbilityDefinition
 {
-    public string Id { get; init; } = "";
-    public LocalizedText Name { get; init; } = LocalizedText.Empty;
+    public string Id { get => _id; init => _id = value ?? ""; }
+    private string _id = "";
+    public LocalizedText Name { get => _name; init => _name = value ?? LocalizedText.Empty; }
+    private LocalizedText _name = LocalizedText.Empty;
 
     /// <summary>
     /// Makes this a TRIGGERED ability (see <see cref="AbilityTriggers"/>): it is never activated with UseAbilityAction. At the moment named, the engine asks the controller
@@ -414,14 +429,16 @@ public sealed class AbilityDefinition
     /// <summary>ANDed predicates that must hold for the ability to be ACTIVATED at all ("Once during your turn, if this Pokemon is in the Active Spot, you may ..."). Not the same as an effect's own `condition`, which only skips that effect.</summary>
     public List<EffectCondition>? Condition { get; init; }
     public string? Description { get; init; }
-    public List<EffectData> Effects { get; init; } = new();
+    public List<EffectData> Effects { get => _effects; init => _effects = value ?? new(); }
+    private List<EffectData> _effects = new();
     public LocalizedText? Text { get; init; }
 }
 
 public sealed class TrainerDefinition
 {
     public TrainerKind Kind { get; init; } = TrainerKind.Item;
-    public List<EffectData> Effects { get; init; } = new();
+    public List<EffectData> Effects { get => _effects; init => _effects = value ?? new(); }
+    private List<EffectData> _effects = new();
     public LocalizedText? Text { get; init; }
     /// <summary>Conditions that must hold before the Trainer can be played from hand.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -462,7 +479,8 @@ public sealed class DenialScope
 /// </summary>
 public sealed record EffectData
 {
-    public string Type { get; init; } = "";
+    public string Type { get => _type; init => _type = value ?? ""; }
+    private string _type = "";
 
     /// <summary>Plain selector keyword, or a {"ref": "...", "of": "target"} reference to another effect's resolved target.</summary>
     public EffectTarget? Target { get; init; }
@@ -607,9 +625,11 @@ public sealed record EffectData
 public sealed class EffectPer
 {
     /// <summary>Selector: "self" | "activeSelf" | "activeOpponent" | "opponentActive" | ...</summary>
-    public string Subject { get; init; } = "";
+    public string Subject { get => _subject; init => _subject = value ?? ""; }
+    private string _subject = "";
     /// <summary>What to count on the resolved subject, e.g. "energyAttached".</summary>
-    public string Count { get; init; } = "";
+    public string Count { get => _count; init => _count = value ?? ""; }
+    private string _count = "";
     /// <summary>A narrowing of what is counted, in the same shorthand as Search's `filter`. Which keys it takes depends on `count`.</summary>
     /// <remarks>
     /// <para><b>With a player subject and `count: "benchSize"`:</b> only count Benched Pokemon that match - the same shorthand as Search's `filter` (`type`, `stage`, `name`). Pikachu ex: "for each of your Benched [L] Pokemon" is `{"subject": "player", "count": "benchSize", "filter": {"type": "lightning"}}`.</para>
@@ -630,7 +650,8 @@ public sealed class EffectCondition
     /// reference to a Pokemon an earlier effect selected, written <c>{"ref": "p"}</c> (see <see cref="SubjectRefId"/>). Internally a reference is the text
     /// <c>ref:&lt;id&gt;</c>, which <see cref="KeywordOrRef"/> reads and writes; a plain string that starts with "ref:" is refused at load.
     /// </summary>
-    [JsonConverter(typeof(SubjectConverter))] public string Subject { get; init; } = "";
+    [JsonConverter(typeof(SubjectConverter))] public string Subject { get => _subject; init => _subject = value ?? ""; }
+    private string _subject = "";
     /// <summary>The id of the earlier effect this condition is about, when `subject` is a reference; null for a keyword subject.</summary>
     [JsonIgnore] public string? SubjectRefId => KeywordOrRef.IdOf(Subject);
     public string? Check { get; init; }
@@ -654,7 +675,7 @@ public sealed class EffectCondition
     /// <summary>A group: holds when EVERY one of these does. Only needed inside an `anyOf` (the top-level list is already "all of").</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<EffectCondition>? AllOf { get; init; }
     /// <summary>Members the loader does not read. The loader refuses them before this point (CardMemberCheck, with a hint) unless the load is lenient or the member is a note (`_...`, `x-...`); this only keeps the deserializer, which refuses unmapped members, from failing on those. Never written.</summary>
-    [JsonExtensionData, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string, JsonElement>? Unread { get; init; }
+    [JsonExtensionData, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string, JsonElement>? Unread { get; internal set; }
 }
 
 /// <summary>
@@ -767,5 +788,6 @@ public sealed record EffectOption
     public required string Id { get; init; }
     public LocalizedText? Label { get; init; }
     public List<EffectCondition>? Condition { get; init; }
-    public List<EffectData> Effects { get; init; } = new();
+    public List<EffectData> Effects { get => _effects; init => _effects = value ?? new(); }
+    private List<EffectData> _effects = new();
 }

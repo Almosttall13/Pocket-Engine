@@ -285,14 +285,33 @@ public sealed class CardParts
     internal static void Tint(byte[] pixels, Color tint, double mean, bool rgba, bool premultiplied)
     {
         double tr = tint.R / 255.0, tg = tint.G / 255.0, tb = tint.B / 255.0;
+        double first = rgba ? tr : tb, third = rgba ? tb : tr;
+        // An opaque pixel's result depends only on its grey, so the 256 possible results are worked out once: the background is almost
+        // all opaque, and a phone took a noticeable part of each first bake per type working the same few hundred thousand pixels out.
+        var opaque = new byte[256 * 3];
+        for (int grey = 0; grey < 256; grey++)
+        {
+            opaque[grey * 3] = Channel(first, grey, 255); opaque[grey * 3 + 1] = Channel(tg, grey, 255); opaque[grey * 3 + 2] = Channel(third, grey, 255);
+        }
         for (int i = 0; i < pixels.Length; i += 4)
         {
             int alpha = pixels[i + 3];
             if (alpha == 0) continue;
-            double a = premultiplied ? alpha / 255.0 : 1, l = Math.Min(1, pixels[i + 1] / 255.0 / a);
+            if (alpha == 255)
+            {
+                int at = pixels[i + 1] * 3;
+                pixels[i] = opaque[at]; pixels[i + 1] = opaque[at + 1]; pixels[i + 2] = opaque[at + 2];
+                continue;
+            }
+            int g = pixels[i + 1];
+            pixels[i] = Channel(first, g, alpha); pixels[i + 1] = Channel(tg, g, alpha); pixels[i + 2] = Channel(third, g, alpha);
+        }
+
+        byte Channel(double c, int green, int alpha)
+        {
+            double a = premultiplied ? alpha / 255.0 : 1, l = Math.Min(1, green / 255.0 / a);
             double t = l <= mean ? l / mean : (l - mean) / (1 - mean);
-            byte Channel(double c) => (byte)Math.Clamp(Math.Round((l <= mean ? c * t : c + (1 - c) * t) * a * 255), 0, 255);
-            pixels[i] = Channel(rgba ? tr : tb); pixels[i + 1] = Channel(tg); pixels[i + 2] = Channel(rgba ? tb : tr);
+            return (byte)Math.Clamp(Math.Round((l <= mean ? c * t : c + (1 - c) * t) * a * 255), 0, 255);
         }
     }
 

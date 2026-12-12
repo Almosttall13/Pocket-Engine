@@ -69,6 +69,8 @@ public static class SceneResources
         var artwork = RegisterArtwork(manifest, folder, folder == null ? HostFolders.PackagedArtwork : null);
         Record("resources.art-manifest", phase.Elapsed.TotalMilliseconds);
         Record("resources.total", clock.Elapsed.TotalMilliseconds);
+        // While the start screen is up, get the content-only part of a new match's start (the card database's hash, the save writer) out of the way.
+        if (scenario == null) _ = catalog.PrepareStartAsync();
         return new(snapshots[0], snapshots[1], artwork) { ArtworkRoot = folder, ResourceAndProjectionMilliseconds = clock.ElapsedMilliseconds, Catalog = catalog, StartupStages = stages.ToImmutable() };
     }
 
