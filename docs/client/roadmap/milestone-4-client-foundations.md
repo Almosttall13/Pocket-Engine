@@ -89,7 +89,7 @@ Addresses TD-06, TD-11, TD-15 and TD-07 (after an owner decision).
 - Extract `SceneCoordinator` from `BattlefieldView` (attach and detach, `SessionChanged`, `AcknowledgeLayout`, `SurfaceChanged`, admissions, `RunFlow`). It replaces generation guards with state-scoped tokens.
 - Extract `ClientHost` to own what `App` keeps in statics today (`ProcessSession`, the artwork cache, surface activity, the resource timer, the view factory override).
 - Move startup instrumentation into a diagnostics observer called at state transitions.
-- **Owner decision before the TD-07 change:** should a desktop window that loses focus keep the table live and suspend only when minimized?
+- **TD-07 (owner decision 2026-12-12):** a desktop window that loses focus keeps the table live; the table suspends only when the window is minimized (and, on Android, when the app goes to the background).
 
 **Success:** invariant tests pass in the portable suite; the smoke harness passes unchanged; `BattlefieldView` no longer declares lifecycle flags.
 
@@ -121,7 +121,7 @@ Addresses TD-04.
 
 - Add `ResourceManager` as the single owner of the process ledger. `ArtworkCache` keeps its contract and code. Printed-card bakes, `CardParts` layers and tinted copies, and the text cache report and reserve through the same ledger.
 - Run the headless resource gallery and workload checks with the combined ledger.
-- **Owner decision:** the combined Android image budget (today 16 MiB artwork plus a separate 24 MiB bake budget, plus card parts that nothing accounts).
+- **Owner decision, deferred until B0's profiling is in (2026-12-12):** the combined Android image budget (today 16 MiB artwork plus a separate 24 MiB bake budget, plus card parts that nothing accounts). The owner sets it from B0's measured numbers.
 
 **Success:** no image pixels held by the client are outside the ledger; teardown reaches zero owned bytes for every owner; the owner records the budget.
 
@@ -147,7 +147,7 @@ These run independently of B0–B6. None of them waits for the main track, and t
 | ID | Objective | Date | Independence rule |
 | --- | --- | --- | --- |
 | S1 | **C2 card set release** | 2026-12-16 | Engine, data and art only (see the [C2 readiness note](../../cards/coverage/c2-rumor-readiness.md); R11 and R13 are built only if the real card text needs them). C2 PRs do not edit `BattlefieldView*.cs`. If a C2 card needs new table UI, it is built in the B-phase component that owns it. |
-| S2 | Linux client CI job | Any time | Runs the existing headless smoke harness on `ubuntu-latest`. The cross-platform roadmap still lists Linux as deferred, so this needs an owner decision; it touches only the workflow file. |
+| S2 | Linux client CI job | Deferred (owner, 2026-12-12) | Not started until the owner decides when Linux is supported. When started, it runs the existing headless smoke harness on `ubuntu-latest` and touches only the workflow file. |
 | S3 | Split the roadmap from its evidence log (TD-18) | Any time | Moves the A5 narrative into an evidence page and leaves criteria and status in the roadmap. Docs only. |
 | S4 | AOT profile re-record script (TD-19) | Before B1 ends | A script plus a doc step; no app code. |
 | S5 | Smoke harness reporting (TD-20) | Any time | Machine-readable pass and fail output per check; no change to the checks themselves. |
@@ -155,6 +155,6 @@ These run independently of B0–B6. None of them waits for the main track, and t
 ## Owner decisions this milestone asks for
 
 1. ~~Accept or change the milestone (phases, order, exit targets).~~ Accepted as proposed, 2026-12-12.
-2. TD-07: suspend a desktop table only when minimized, not on focus loss (in B2).
-3. B5: the combined Android image budget.
-4. S2: whether Linux CI starts now, ahead of the roadmap's Linux deferral.
+2. ~~TD-07: suspend a desktop table only when minimized, not on focus loss (in B2).~~ Agreed 2026-12-12: keep running on focus loss, pause only when minimized.
+3. B5: the combined Android image budget. Deferred 2026-12-12 until B0's profiling results are in.
+4. ~~S2: whether Linux CI starts now.~~ Not now (2026-12-12): Linux CI waits until the owner decides when to support Linux.
