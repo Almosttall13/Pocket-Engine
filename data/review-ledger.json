@@ -1192,10 +1192,9 @@
       "note": "released before the ledger existed"
     },
     "A1a-032": {
-      "hash": "a2fae6078d5d6eee",
-      "reviewed": "2026-10-27",
-      "by": "baseline",
-      "note": "released before the ledger existed"
+      "hash": "e2b1599fa817a3d9",
+      "reviewed": "2026-12-12",
+      "by": "Claude"
     },
     "A1a-033": {
       "hash": "64f3ce39d582cabe",
@@ -4267,9 +4266,9 @@
       "by": "Codex (automated localization import)"
     },
     "C1-088": {
-      "hash": "d6534a62f47e40c0",
-      "reviewed": "2026-11-23",
-      "by": "Codex (automated localization import)"
+      "hash": "2e73fa7768b2442e",
+      "reviewed": "2026-12-12",
+      "by": "Claude"
     },
     "C1-089": {
       "hash": "92a8864475de359b",

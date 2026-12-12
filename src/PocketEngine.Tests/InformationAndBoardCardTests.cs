@@ -548,7 +548,7 @@ public static class InformationAndBoardCardTests
         });
 
         // ============================================================ attacks that are not on the Pokemon's own card
-        yield return ("Mew ex's Genome Hacking: the player picks one of the Defending Pokemon's attacks that Mew ex has the Energy for, and it is used as this attack (damage and effect)", () =>
+        yield return ("Mew ex's Genome Hacking: the player picks one of the Defending Pokemon's attacks, and it is used as this attack (damage and effect)", () =>
         {
             var w = W(); Put(w, "p1", MewEx, "active", "fire", "fire", "fire"); var foe = Put(w, "p2", "t:Foe", "active");
             P1Attacks(w, "genome-hacking");
@@ -564,18 +564,16 @@ public static class InformationAndBoardCardTests
             Check.True(w2.S.PendingChoice == null); Check.Eq(30, foe2.Damage);
         });
 
-        yield return ("Mew ex's Genome Hacking: the copied attack's Energy must be there too - only attacks it can pay for are offered; with one, no choice; with none, nothing happens", () =>
+        yield return ("Mew ex's Genome Hacking: the copied attack's Energy is NOT asked (only Genome Hacking's own cost) - every attack is offered; with one, no choice", () =>
         {
             var w = W(); Put(w, "p1", MewEx, "active", "psychic", "psychic", "psychic"); var foe = Put(w, "p2", "t:Foe", "active");
-            P1Attacks(w, "genome-hacking"); // Foe needs fire
-            Check.True(w.S.PendingChoice == null); Check.Eq(0, foe.Damage); Check.Eq(0, w.Log("AttackCopied").Count());
+            P1Attacks(w, "genome-hacking"); // Foe's attacks need fire, which Mew ex does not have: both are still on offer
+            Check.Seq(new[] { "ember", "sting" }, w.S.PendingChoice!.Options);
+            w.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstance(w.S.PendingChoice.ContextId, "ember")));
+            Check.Eq(30, foe.Damage); Check.Eq(1, w.Log("AttackCopied").Count());
 
-            var w2 = W(); Put(w2, "p1", MewEx, "active", "fire", "psychic", "psychic"); var foe2 = Put(w2, "p2", "t:Foe", "active");
-            P1Attacks(w2, "genome-hacking"); // Ember (fire) is payable; Sting (fire + 1) is too, with the other Energy
-            Check.Eq(2, w2.S.PendingChoice!.Options.Count);
-
-            var w3 = W(); Put(w3, "p1", MewEx, "active", "psychic", "psychic", "psychic"); var foe3 = Put(w3, "p2", "t:Psychic Foe", "active");
-            P1Attacks(w3, "genome-hacking"); // one payable attack: used without asking
+            var w3 = W(); Put(w3, "p1", MewEx, "active", "fire", "fire", "fire"); var foe3 = Put(w3, "p2", "t:Psychic Foe", "active");
+            P1Attacks(w3, "genome-hacking"); // one attack: used without asking, Energy or not
             Check.True(w3.S.PendingChoice == null); Check.Eq(40, foe3.Damage);
         });
 

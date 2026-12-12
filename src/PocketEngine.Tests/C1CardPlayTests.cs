@@ -84,6 +84,30 @@ public static class C1CardPlayTests
             }
             Assert.Equal(Run(false), Run(true));
         });
+        // Reported on device: Foul Play did nothing. Foul Play (like Mew ex's Genome Hacking) does not ask for the copied attack's Energy - only its own [C][C] -
+        // so Zoroark with its own Darkness Energy can use Fuecoco ex's Fire attacks. It used to offer only the attacks it could pay for, and with none it silently did nothing.
+        Test("C1 Zoroark copies an attack it has no Energy for (Foul Play asks only its own cost)", () =>
+        {
+            var (w, _, _) = Setup(88, E("darkness", 2));
+            var defender = Real(w, "p2", K(25), "active");
+            w.Engine.RebaselineInvariants();
+            Attack(w, "foul-play");
+            Assert.True(w.S.PendingChoice != null, "a choice among the Defending Pokémon's attacks");
+            Check.Seq(new[] { "bite", "feisty-flames" }, w.S.PendingChoice!.Options);
+            w.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstance(w.S.PendingChoice.ContextId, "feisty-flames")));
+            Assert.Equal(50, defender.Damage);
+        });
+        Test("Mew ex copies an attack it has no Energy for (Genome Hacking asks only its own cost)", () =>
+        {
+            var w = Table();
+            Real(w, "p1", "A1a:A1a-032", "active", E("darkness", 3));
+            var defender = Real(w, "p2", K(25), "active");
+            w.Engine.RebaselineInvariants();
+            Attack(w, "genome-hacking");
+            Assert.True(w.S.PendingChoice != null, "a choice among the Defending Pokémon's attacks");
+            w.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstance(w.S.PendingChoice!.ContextId, "feisty-flames")));
+            Assert.Equal(50, defender.Damage);
+        });
         Test("C1 Lorelei adds 30 to eligible attacks this turn only", () =>
         {
             foreach (var (card, attack, baseDamage, eligible) in new[]
