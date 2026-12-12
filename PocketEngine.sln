@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PocketEngine.Simulation", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PocketEngine.Presentation", "src\PocketEngine.Presentation\PocketEngine.Presentation.csproj", "{2465A58E-B07E-4EA2-BC95-7C35ADB063DA}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PocketEngine.Client.Core", "src\PocketEngine.Client.Core\PocketEngine.Client.Core.csproj", "{D2DCCECD-7457-47B5-8880-F9D6713CE225}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -67,6 +69,10 @@ Global
 		{2465A58E-B07E-4EA2-BC95-7C35ADB063DA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2465A58E-B07E-4EA2-BC95-7C35ADB063DA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2465A58E-B07E-4EA2-BC95-7C35ADB063DA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D2DCCECD-7457-47B5-8880-F9D6713CE225}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D2DCCECD-7457-47B5-8880-F9D6713CE225}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D2DCCECD-7457-47B5-8880-F9D6713CE225}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D2DCCECD-7457-47B5-8880-F9D6713CE225}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{FE32C543-AB0F-4C74-9ADD-E500FEEAEE67} = {EB2CFFA2-81A1-4CD6-8344-DE184CF26720}
@@ -74,5 +80,6 @@ Global
 		{8EAC89F6-4BB1-4C88-9133-59EB95F7437B} = {EB2CFFA2-81A1-4CD6-8344-DE184CF26720}
 		{892EFB73-5BF2-42D2-9E62-B663C0C9C639} = {44722033-3894-4CF6-AEB3-345814A2A498}
 		{2465A58E-B07E-4EA2-BC95-7C35ADB063DA} = {44722033-3894-4CF6-AEB3-345814A2A498}
+		{D2DCCECD-7457-47B5-8880-F9D6713CE225} = {44722033-3894-4CF6-AEB3-345814A2A498}
 	EndGlobalSection
 EndGlobal

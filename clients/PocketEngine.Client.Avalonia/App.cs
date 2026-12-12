@@ -36,14 +36,14 @@ public sealed class App : Application
     // Explicit diagnostic request only; no card identities, offers or private text.
     public static void ReportResources()
     {
-        var model = ProcessSession?.Project(false);
+        var stamp = ProcessSession?.CurrentStamp;
         var memory = GC.GetGCMemoryInfo();
         Console.WriteLine("PocketEngine.Resources " + System.Text.Json.JsonSerializer.Serialize(new
         {
             UTC = DateTimeOffset.UtcNow.ToString("o"), Artwork = ProcessArtwork.Metrics,
             ArtworkBudgetBytes = ProcessArtwork.BudgetBytes, Text = SceneTextBlock.Metrics, SurfaceActive,
             SessionStarted = ProcessSession?.Started == true,
-            InputAdmitted = model != null && ProcessSession!.CanAdmit(DisplayStamp.Of(model)),
+            InputAdmitted = stamp is { } current && ProcessSession!.CanAdmit(current),
         }));
         // Milestone 4 B0: every owner of image pixels (printed-card bakes and card parts included; reporting only, budgets unchanged), the
         // managed heap, and the scene counters. Separate lines, because Android's log keeps only about 1,000 characters of each.
@@ -98,9 +98,17 @@ public sealed class App : Application
     // Hosts can explicitly substitute a verification surface. Ordinary hosts
     // leave this unset and retain the existing match/cache lifetime.
     public static Func<Control>? ViewFactoryOverride { get; set; }
-    public static Control CreateBattlefieldView() => ViewFactoryOverride?.Invoke() ?? new BattlefieldView(artwork: ProcessArtwork,
-        liveFactory: scenes => ProcessSession ??= new ClientSession(scenes.Catalog ?? throw new InvalidOperationException("Prepared content missing."))
-        { AiPacing = OpponentPacing });
+    public static Control CreateBattlefieldView()
+    {
+        if (ViewFactoryOverride?.Invoke() is { } substitute) return substitute;
+        // The language and text size the player chose last time (TD-08); a fresh install starts in English at Standard text.
+        var settings = SettingsStore.Load();
+        var view = new BattlefieldView(spanish: settings.Spanish, textScale: settings.TextScale, artwork: ProcessArtwork,
+            liveFactory: scenes => ProcessSession ??= new ClientSession(scenes.Catalog ?? throw new InvalidOperationException("Prepared content missing."))
+            { AiPacing = OpponentPacing, Diagnostics = StartupTrace.Diagnostics });
+        view.SettingsChanged += SettingsStore.Save;
+        return view;
+    }
     /// <summary>How long each opponent move stays on screen before the next one (the Moto G showed a whole opponent turn and a KO in under 3 s).</summary>
     public static readonly TimeSpan OpponentPacing = TimeSpan.FromMilliseconds(900);
     // Start desktop development at the phone reference size; wider windows remain resizable.

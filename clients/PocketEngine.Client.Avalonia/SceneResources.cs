@@ -25,9 +25,9 @@ public static class SceneResources
 {
     public const string ResourceRoot = "avares://PocketEngine.Client.Avalonia/Assets/";
     /// <summary>The prepared match Developer's Restart prepared turn loads, and the preview verification galleries draw.</summary>
-    public const string DefaultScenario = "01-card-energy";
+    public const string DefaultScenario = ClientScenarios.Default;
     /// <summary>The prepared match Start deals when the content carries it: a new match at its setup, before either opening placement.</summary>
-    public const string NewMatchScenario = "00-new-match";
+    public const string NewMatchScenario = ClientScenarios.NewMatch;
     private static readonly Lazy<Task<PreparedScenes>> Prepared = new(() => Task.Run(() => LoadAsyncCore(null)));
     /// <summary>The content, with the start screen's table: empty, drawn from the default ruleset, before any match is dealt.</summary>
     public static Task<PreparedScenes> LoadAsync() => Prepared.Value;

@@ -3,6 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <Using Include="PocketEngine.Client.Core" />
     <ProjectReference Include="../PocketEngine.Client.Avalonia/PocketEngine.Client.Avalonia.csproj" />
   </ItemGroup>
 </Project>

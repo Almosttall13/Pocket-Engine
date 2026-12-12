@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace PocketEngine.Client.Avalonia;
+namespace PocketEngine.Client.Core;
 
 /// <summary>The last New match picks: your deck, the AI's deck (or Random), and the ruleset the Developer section chose. Any of them may be missing.</summary>
 public sealed record NewMatchPicks(string? PlayerDeck = null, string? OpponentDeck = null, bool OpponentRandom = true, string? RulesetId = null);
@@ -12,22 +12,9 @@ public sealed record NewMatchPicks(string? PlayerDeck = null, string? OpponentDe
 /// </summary>
 public static class NewMatchPreferences
 {
-    /// <summary>The folder the file is kept in; set by checks to a scratch folder. Null uses the default.</summary>
-    public static string? Folder { get; set; }
-    private static string? FilePath
-    {
-        get
-        {
-            string? folder = Folder;
-            if (folder == null)
-            {
-                string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                if (local.Length == 0) return null;
-                folder = Path.Combine(local, "PocketEngine");
-            }
-            return Path.Combine(folder, "new-match.json");
-        }
-    }
+    /// <summary>The folder the file is kept in, shared with <see cref="SettingsStore"/>; set by checks to a scratch folder. Null uses the default.</summary>
+    public static string? Folder { get => ClientStorage.Folder; set => ClientStorage.Folder = value; }
+    private static string? FilePath => ClientStorage.PathOf("new-match.json");
     private static readonly JsonSerializerOptions Options = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true };
 
     public static NewMatchPicks Load()

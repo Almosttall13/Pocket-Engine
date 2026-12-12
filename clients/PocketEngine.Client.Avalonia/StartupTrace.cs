@@ -9,6 +9,13 @@ namespace PocketEngine.Client.Avalonia;
 public static class StartupTrace
 {
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
+    /// <summary>The startup trace as the client core's diagnostics sink: the app's sessions report Start through it.</summary>
+    public static IClientDiagnostics Diagnostics { get; } = new Sink();
+    private sealed class Sink : IClientDiagnostics
+    {
+        public void Mark(string milestone) => StartupTrace.Mark(milestone);
+        public void Stage(string stage, double milliseconds) => StartupTrace.Stage(stage, milliseconds);
+    }
     private static double _processOffset;
     public static void Initialize(double millisecondsSinceProcessStart = 0)
     {

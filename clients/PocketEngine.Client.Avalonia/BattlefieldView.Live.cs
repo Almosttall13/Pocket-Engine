@@ -21,7 +21,7 @@ public sealed partial class BattlefieldView
     {
         ClientPerf.Notification();
         if (!_attached || _suspended) return;
-        if (_session?.Controller.Closing == true)
+        if (_session?.Closing == true)
         {
             ++_generation; _model = null; Stage = null; Inspection = null; _admissions.Clear();
             Content = SceneText.Prose(SceneText.T(_spanish, "match-ended"), 20);

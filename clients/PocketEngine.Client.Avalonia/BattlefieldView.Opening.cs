@@ -24,17 +24,7 @@ public sealed partial class BattlefieldView
     /// <summary>The player's opening placement waiting on this table, when it shows one.</summary>
     private OpeningPresentation? PendingOpening => _session?.Started == true ? Presentation?.Decision?.Opening : null;
 
-    private (string Active, ImmutableArray<string> Bench) OpeningPlaced()
-    {
-        var draft = _session?.OpeningDraft;
-        return (draft?.ActiveId ?? "", draft == null || draft.BenchIds.IsDefault ? [] : draft.BenchIds);
-    }
-
-    private bool OpeningPicked(string id)
-    {
-        var (active, bench) = OpeningPlaced();
-        return active == id || bench.Contains(id);
-    }
+    private OpeningDraft OpeningPlaced() => OpeningDraft.Of(_opening!, _session);
 
     private void ShowOpening(BattlefieldPresentation model, OpeningPresentation opening)
     {
@@ -50,7 +40,9 @@ public sealed partial class BattlefieldView
     /// <summary>The tray: the prompt, "Active" over one slot, "Bench" over the Bench slots, the engine's validation message, then the menu and Ready.</summary>
     private Control OpeningTray(OpeningPresentation opening, string prompt, DisplayStamp stamp)
     {
-        var (active, bench) = OpeningPlaced();
+        var placed = OpeningDraft.Of(opening, _session);
+        string active = placed.Active;
+        var bench = placed.Bench;
         var cards = opening.Candidates.ToDictionary(c => c.InstanceId, StringComparer.Ordinal);
         int places = Math.Max(0, opening.BenchLimit);
         double width = Math.Min(80 * Math.Min(_textScale, 1.2), (StageWidth - 48) / (places + 1) - 6);
@@ -82,7 +74,7 @@ public sealed partial class BattlefieldView
         var ready = ClientTheme.Primary(ChoiceSurfaces.Pill("submit_opening", SceneText.T(_spanish, "ready"), _textScale, 200));
         ready.Classes.Remove("pill");
         ready.IsEnabled = false;
-        _admissions.Add(() => ready.IsEnabled = _session?.CanAdmit(stamp) == true && _session.OpeningDraft != null && _session.Controller.Interaction.CanSubmit);
+        _admissions.Add(() => ready.IsEnabled = _session?.CanAdmit(stamp) == true && _session.OpeningDraft != null && _session.CanSubmit);
         long generation = _generation;
         ready.Click += (_, _) => { if (_session != null && generation == _generation) RunFlow(() => _session.SubmitOpeningAsync(stamp)); };
         // The tray covers the board's menu button while you place, so the tray carries its own: Menu, New match and Concede stay in reach.
@@ -100,7 +92,7 @@ public sealed partial class BattlefieldView
             holder.Child = new CardFace(card, CardFace.HandTier(card), _spanish, _textScale, Artwork, _scenes!.Artwork.GetValueOrDefault(card.ArtworkKey),
                 () => _attached && generation == _generation, ArtworkPriority.Hand);
             // Tapping a placed card takes it back to the hand.
-            holder.PointerReleased += (_, e) => { if (generation == _generation) { MoveOpening(card.InstanceId, null); e.Handled = true; } };
+            holder.PointerReleased += (_, e) => { if (generation == _generation) { MoveOpening(card.InstanceId, OpeningPlace.Hand); e.Handled = true; } };
             return holder;
         }
     }
@@ -109,30 +101,23 @@ public sealed partial class BattlefieldView
     private void TapOpening(string id)
     {
         if (_opening == null) return;
-        if (OpeningPicked(id)) { MoveOpening(id, null); return; }
-        MoveOpening(id, OpeningPlaced().Active.Length == 0 ? "active" : "bench");
+        MoveOpening(id, OpeningPlaced().TapTarget(id));
     }
 
     /// <summary>A card dropped on the tray: on the Active slot it becomes the Active (any card there goes back to the hand), on a Bench slot it joins the Bench.</summary>
     private void DropOpening(string id, string? slot)
     {
-        if (slot == "opening_slot_active") MoveOpening(id, "active");
-        else if (slot?.StartsWith("opening_slot_bench_", StringComparison.Ordinal) == true) MoveOpening(id, "bench");
-        else if (!OpeningPicked(id)) TapOpening(id);
+        if (slot == "opening_slot_active") MoveOpening(id, OpeningPlace.Active);
+        else if (slot?.StartsWith("opening_slot_bench_", StringComparison.Ordinal) == true) MoveOpening(id, OpeningPlace.Bench);
+        else if (_opening != null && !OpeningPlaced().IsPlaced(id)) TapOpening(id);
     }
 
-    /// <summary>Moves a candidate to "active", "bench", or (null) back to the hand, and has the engine validate the new placement.</summary>
-    private void MoveOpening(string id, string? to)
+    /// <summary>Moves a candidate to the Active, the Bench, or back to the hand, and has the engine validate the new placement.</summary>
+    private void MoveOpening(string id, OpeningPlace to)
     {
         if (_opening is not { } opening || _session == null || _model == null) return;
         var stamp = DisplayStamp.Of(_model);
         if (!_session.CanAdmit(stamp)) return;
-        var (active, bench) = OpeningPlaced();
-        if (to == "bench" && !bench.Contains(id) && bench.Length >= opening.BenchLimit) return; // the Bench is full: nothing moves
-        if (active == id) active = "";
-        bench = bench.Remove(id);
-        if (to == "active") active = id;
-        else if (to == "bench") bench = bench.Add(id);
-        RunFlow(() => _session.EditOpeningAsync(stamp, new PlaceOpeningIntent(active, bench)));
+        if (OpeningDraft.Of(opening, _session).Move(id, to) is { } next) RunFlow(() => _session.EditOpeningAsync(stamp, next));
     }
 }

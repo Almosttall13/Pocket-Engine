@@ -272,7 +272,12 @@ public sealed partial class BattlefieldView : UserControl
         ClientPerf.Targets(candidates, At(ready), At(Stage?.EndTurnButton));
     }
     /// <summary>Draws the table again in English or Spanish, as Settings does.</summary>
-    public void SetLanguage(bool spanish) { _spanish = spanish; Build(); }
+    public void SetLanguage(bool spanish) { _spanish = spanish; Build(); SettingsChanged?.Invoke(Settings); }
+    /// <summary>The language and text size on screen.</summary>
+    public ClientSettings Settings => new(_spanish, _textScale);
+    /// <summary>Raised after Settings changes the language or the text size; the app keeps them in <see cref="SettingsStore"/>.</summary>
+    public event Action<ClientSettings>? SettingsChanged;
+    private void SetTextScale(double scale) { _textScale = scale; Build(); SettingsChanged?.Invoke(Settings); }
     private void UpdateDocking()
     {
         if (_columns == null || _leftDock == null || _rightDock == null) return;
@@ -447,8 +452,8 @@ public sealed partial class BattlefieldView : UserControl
         }
         // Each language names itself, so it can be found from either one.
         Choice("language", [("English", !_spanish, () => SetLanguage(false)), ("Español", _spanish, () => SetLanguage(true))]);
-        Choice("text-size", [(SceneText.T(_spanish, "text-standard"), _textScale <= 1, () => { _textScale = 1; Build(); }),
-            (SceneText.T(_spanish, "text-large"), _textScale > 1, () => { _textScale = 1.5; Build(); })]);
+        Choice("text-size", [(SceneText.T(_spanish, "text-standard"), _textScale <= 1, () => SetTextScale(ClientSettings.StandardText)),
+            (SceneText.T(_spanish, "text-large"), _textScale > 1, () => SetTextScale(ClientSettings.LargeText))]);
         if (_session != null)
         {
             var developer = SceneText.Name(SceneText.T(_spanish, "developer"), 14 * _textScale); developer.Margin = new Thickness(0, 8, 0, 0);

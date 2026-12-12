@@ -3,7 +3,7 @@ using System.Globalization;
 using PocketEngine.App;
 using PocketEngine.Presentation;
 
-namespace PocketEngine.Client.Avalonia;
+namespace PocketEngine.Client.Core;
 
 public readonly record struct DisplayStamp(ViewScope Scope, long Revision, int EventCursor, DecisionToken? Token)
 {
@@ -19,6 +19,8 @@ public sealed class ClientSession
     private long _surface, _pendingSince;
     private bool _active, _sending, _validating, _starting;
     private BattlefieldPresentation? _english, _spanish;
+    // Only the language on screen is projected when the controller publishes; the other is projected when it is first asked for (TD-05).
+    private bool _englishCurrent, _spanishCurrent, _shownSpanish;
     public MatchController Controller { get; }
     public bool Started { get; private set; }
     /// <summary>The prepared match Start loads, then the one last started.</summary>
@@ -26,12 +28,20 @@ public sealed class ClientSession
     /// <summary>The prepared matches the content carries.</summary>
     public System.Collections.Immutable.ImmutableArray<string> Scenarios => _catalog.Scenarios;
     public bool Peeking { get; private set; }
-    /// <summary>How long each opponent (AI) move stays on screen before the next; the App's own sessions use <see cref="App.OpponentPacing"/>.</summary>
+    /// <summary>How long each opponent (AI) move stays on screen before the next; the App's own sessions use app's <c>App.OpponentPacing</c>.</summary>
     public TimeSpan AiPacing { get => Controller.AiPacing; init => Controller.AiPacing = value; }
     public int WatchdogActivations { get; private set; }
     public event Action? Changed;
     public bool Busy => _sending || _validating || _starting || Controller.Busy;
     public bool Active => _active;
+    /// <summary>Whether the controller is closing the match: the table shows nothing new and admits nothing.</summary>
+    public bool Closing => Controller.Closing;
+    /// <summary>Whether the drafted answer (a choice or the opening placement) has passed the engine's validation and can be sent.</summary>
+    public bool CanSubmit => Controller.Interaction.CanSubmit;
+    /// <summary>The choice answer being drafted, when the pending decision is a choice; null otherwise.</summary>
+    public ChoiceAnswer? ChoiceDraftAnswer => (Controller.Interaction.Draft as AnswerChoiceIntent)?.Response;
+    /// <summary>Startup markers (Start requested, the session's start time); none by default. The app passes its startup trace.</summary>
+    public IClientDiagnostics Diagnostics { get; init; } = ClientDiagnostics.None;
     public string Feedback => Controller.DecisionRefusal ?? Controller.Message;
     /// <summary><see cref="Feedback"/> worded in the table's language, from the controller's message keys.</summary>
     public string FeedbackIn(bool spanish) => (Controller.DecisionRefusalMessage ?? Controller.MessageReference) is { } message
@@ -42,18 +52,38 @@ public sealed class ClientSession
         ? Resolver(spanish).Resolve(validation.Message) : "";
     private static readonly PocketEngine.App.Presentation.EnglishTextResolver EnglishText = new(CultureInfo.GetCultureInfo("en")), SpanishText = new(CultureInfo.GetCultureInfo("es"));
     private static PocketEngine.App.Presentation.EnglishTextResolver Resolver(bool spanish) => spanish ? SpanishText : EnglishText;
-    public BattlefieldPresentation? Project(bool spanish) => spanish ? _spanish : _english;
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en"), Spanish = CultureInfo.GetCultureInfo("es");
+    /// <summary>
+    /// The current presentation worded in one language. The language asked for last is the one on screen: it is projected as soon as the
+    /// controller publishes; the other is projected only when it is asked for (a Settings switch), and kept until the next publication.
+    /// </summary>
+    public BattlefieldPresentation? Project(bool spanish)
+    {
+        _shownSpanish = spanish;
+        if (spanish ? _spanishCurrent : _englishCurrent) return spanish ? _spanish : _english;
+        return ProjectNow(spanish);
+    }
+    private BattlefieldPresentation? ProjectNow(bool spanish)
+    {
+        var model = Controller.ProjectLocale(spanish ? Spanish : English); Projections++;
+        if (spanish) { _spanish = model; _spanishCurrent = true; } else { _english = model; _englishCurrent = true; }
+        return model;
+    }
+    /// <summary>How many localized projections this session has made; checks use it to see that only the language on screen is projected.</summary>
+    internal int Projections { get; private set; }
+    /// <summary>The stamp of the controller's current presentation, the same in either language; null before the first one.</summary>
+    public DisplayStamp? CurrentStamp => Controller.Presentation is { } current ? DisplayStamp.Of(current) : null;
     /// <param name="startScenario">The prepared match Start loads; by default a new match when the content carries one, else the prepared turn.</param>
     /// <param name="nextSeed">Seeds for new matches started from decks; random by default. Checks pass a fixed sequence.</param>
     public ClientSession(PreparedMatchCatalog catalog, TimeProvider? clock = null, string? startScenario = null, Func<long>? nextSeed = null)
     {
         _catalog = catalog; _clock = clock ?? TimeProvider.System; Controller = catalog.CreateController(nextSeed);
         // Start deals a new match when the content carries one (the player places their own opening Basics); otherwise the prepared turn.
-        Scenario = startScenario ?? (catalog.Scenarios.Contains(SceneResources.NewMatchScenario) ? SceneResources.NewMatchScenario : SceneResources.DefaultScenario);
+        Scenario = startScenario ?? (catalog.Scenarios.Contains(ClientScenarios.NewMatch) ? ClientScenarios.NewMatch : ClientScenarios.Default);
         Controller.ViewChanged += () =>
         {
-            _english = Controller.ProjectLocale(CultureInfo.GetCultureInfo("en"));
-            _spanish = Controller.ProjectLocale(CultureInfo.GetCultureInfo("es")); Notify();
+            _englishCurrent = _spanishCurrent = false; _english = _spanish = null;
+            ProjectNow(_shownSpanish); Notify();
         };
         Controller.CommandStateChanged += Notify; Controller.Interaction.Changed += Notify;
     }
@@ -95,7 +125,7 @@ public sealed class ClientSession
     {
         if (Busy || Controller.Closing) return;
         var startup = System.Diagnostics.Stopwatch.StartNew();
-        StartupTrace.Mark("start-requested");
+        Diagnostics.Mark("start-requested");
         _starting = true; Peeking = false; Notify();
         var previous = Controller.Presentation?.SessionId;
         try
@@ -103,7 +133,7 @@ public sealed class ClientSession
             await _catalog.RestoreAsync(Controller, scenario);
             if (Controller.Presentation is { } model && model.SessionId != previous) { Scenario = scenario; Started = true; LastDecks = null; }
         }
-        finally { _starting = false; Notify(); StartupTrace.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
+        finally { _starting = false; Notify(); Diagnostics.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
     }
     /// <summary>The decks a new match can be started with, each with its problems per ruleset (see <see cref="PreparedMatchCatalog.Decks"/>).</summary>
     public System.Collections.Immutable.ImmutableArray<DeckOption> Decks => _catalog.Decks;
@@ -122,7 +152,7 @@ public sealed class ClientSession
     {
         if (Busy || Controller.Closing) return;
         var startup = System.Diagnostics.Stopwatch.StartNew();
-        StartupTrace.Mark("start-requested");
+        Diagnostics.Mark("start-requested");
         _starting = true; Peeking = false; Notify();
         var previous = Controller.Presentation?.SessionId;
         try
@@ -131,7 +161,7 @@ public sealed class ClientSession
             if (Controller.Presentation is { } model && model.SessionId != previous)
             { Started = true; LastDecks = new(playerDeckId, opponentDeckId, rulesetId ?? DefaultRulesetId); }
         }
-        finally { _starting = false; Notify(); StartupTrace.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
+        finally { _starting = false; Notify(); Diagnostics.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
     }
     /// <summary>The decks and ruleset of the match on screen when it was started from decks; null for a prepared match.</summary>
     public MatchDecks? LastDecks { get; private set; }
