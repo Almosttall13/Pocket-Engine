@@ -44,6 +44,13 @@ public sealed class MainActivity : AvaloniaMainActivity
             global::Avalonia.Threading.Dispatcher.UIThread.Post(() => global::PocketEngine.Client.Avalonia.App.SetResourceSampling(enabled),
                 global::Avalonia.Threading.DispatcherPriority.Background);
         }
+        // Milestone 4 B0: frame intervals during publication bursts and drags, as PocketEngine.Perf lines (diagnostic runs only).
+        if (intent?.HasExtra("pocketengine.diagnostics.frames") == true)
+        {
+            bool enabled = intent.GetBooleanExtra("pocketengine.diagnostics.frames", false);
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(() => global::PocketEngine.Client.Avalonia.ClientPerf.FramesEnabled = enabled,
+                global::Avalonia.Threading.DispatcherPriority.Background);
+        }
 #if VERIFY_ACTIVITY_RECREATION
         if (intent?.GetBooleanExtra("pocketengine.verify.recreate", false) == true)
         { global::Android.Util.Log.Info("PocketEngineHostCheck", "Recreating requested live activity"); Recreate(); }
