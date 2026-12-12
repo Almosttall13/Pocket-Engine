@@ -72,17 +72,28 @@ public sealed class PreparedMatchCatalog
         var options = reader.Options;
         double metadataBefore = reader.Resolver.Milliseconds;
         var cards = new CardDatabase();
-        double jsonTime = 0, firstJsonTime = 0, validationTime = 0;
-        bool first = true;
-        foreach (string json in cardSets)
+        // The prepared matches' files need nothing else here, so they are read alongside the cards.
+        var fileReads = Task.Run(() => matches.ToImmutableDictionary(p => p.Key, p => LocalMatchFile.FromJson(p.Value), StringComparer.Ordinal));
+        // Each set file is parsed on its own, so the files are parsed in parallel (the first alone, as it builds the shared contracts); the sets
+        // are then added in file order, and a file that cannot be read fails the load as before, the first such file by order.
+        string[] sources = [.. cardSets];
+        var sets = new CardSetFile?[sources.Length];
+        var errors = new Exception?[sources.Length];
+        void Parse(int index)
         {
-            long start = Stopwatch.GetTimestamp();
-            var set = JsonSerializer.Deserialize<CardSetFile>(json, options) ?? throw new InvalidDataException("Empty card set.");
-            double elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-            jsonTime += elapsed;
-            if (first) { firstJsonTime = elapsed; first = false; }
-            start = Stopwatch.GetTimestamp(); cards.LoadSet(set);
-            validationTime += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            try { sets[index] = JsonSerializer.Deserialize<CardSetFile>(sources[index], options) ?? throw new InvalidDataException("Empty card set."); }
+            catch (Exception error) { errors[index] = error; }
+        }
+        long start = Stopwatch.GetTimestamp();
+        double firstJsonTime = 0, validationTime = 0;
+        if (sources.Length > 0) { Parse(0); firstJsonTime = Stopwatch.GetElapsedTime(start).TotalMilliseconds; }
+        if (errors[0] == null && sources.Length > 1) Parallel.For(1, sources.Length, Parse);
+        double jsonTime = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        for (int i = 0; i < sources.Length; i++)
+        {
+            if (errors[i] is { } error) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(error);
+            long validation = Stopwatch.GetTimestamp(); cards.LoadSet(sets[i]!);
+            validationTime += Stopwatch.GetElapsedTime(validation).TotalMilliseconds;
         }
         timing?.Invoke("content.cards-json", jsonTime);
         timing?.Invoke("content.cards-json-first", firstJsonTime);
@@ -102,7 +113,7 @@ public sealed class PreparedMatchCatalog
         var standard = defaultRulesetId == null ? null
             : rulesets.TryGetValue(defaultRulesetId, out var named) ? named : throw new InvalidDataException("Default ruleset '" + defaultRulesetId + "' is not packaged.");
         timing?.Invoke("content.rules-validation", clock.Elapsed.TotalMilliseconds); clock.Restart();
-        var files = matches.ToImmutableDictionary(p => p.Key, p => LocalMatchFile.FromJson(p.Value), StringComparer.Ordinal);
+        var files = fileReads.GetAwaiter().GetResult();
         timing?.Invoke("content.fixture-json", clock.Elapsed.TotalMilliseconds); clock.Restart();
         var builtRulesets = rulesets.ToImmutable();
         var (deckOptions, playable) = ReadDecks(decks ?? new Dictionary<string, string>(), cards, builtRulesets);
