@@ -187,7 +187,7 @@ public static class EnergySplitAndRandomHitCardTests
             P1Attacks(w3, "copy-anything"); Check.True(w3.S.PendingChoice == null); Check.Eq(0, other.Damage); Check.Eq("p2", w3.S.ActivePlayerId, "Ditto cannot copy Ditto");
         });
 
-        yield return ("Ditto's Copy Anything survives a save and a load in the middle of the choice, and a Mew ex's Genome Hacking still only offers the Defending Pokemon's payable attacks", () =>
+        yield return ("Ditto's Copy Anything survives a save and a load in the middle of the choice, and a Mew ex's Genome Hacking still only offers the Defending Pokemon's attacks", () =>
         {
             var w = W(); Put(w, "p1", Ditto, "active", "psychic", "psychic"); var foe = Put(w, "p2", "t:Foe", "active"); Put(w, "p2", "t:Psychic Foe", "bench");
             P1Attacks(w, "copy-anything"); w.Engine.Load(w.Engine.Save());

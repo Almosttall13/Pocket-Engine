@@ -30,7 +30,8 @@
             ],
             "effects": [
               {
-                "type": "CopyAttack"
+                "type": "CopyAttack",
+                "requireCost": false
               }
             ],
             "text": {

@@ -25,7 +25,7 @@ Added for the 27 cards of `new-cards-mechanics-ledger.csv`. Every primitive foll
 | `Switch` | `destination` may be a query (Cyrus: damaged opponent Bench). |
 
 ## Borrowed and copied attacks
-* `CopyAttack` (Mew ex): chooses one of the Defending Pokémon's printed attacks (`PendingChoice` kind `"attack"`, public). Only payable attacks are offered unless `requireCost: false`; copying attacks are excluded. The copied attack's before-damage effects, damage and after-damage effects run as this attack. Event: `AttackCopied`.
+* `CopyAttack` (Mew ex): chooses one of the Defending Pokémon's printed attacks (`PendingChoice` kind `"attack"`, public). Only payable attacks are offered unless `requireCost: false`; Mew ex (Genome Hacking) and Zoroark (Foul Play) set `requireCost: false`, because in Pocket those attacks ask only their own cost, never the copied attack's. Copying attacks are excluded. The copied attack's before-damage effects, damage and after-damage effects run as this attack. Event: `AttackCopied`.
 * `PreviousEvolutionAttacks` (passive, channel `AttackGrant`; Celebi B3 with `binding: team`, Memory Light as a Tool): evolved Pokémon may use attacks printed on cards under them. `AttackAction.FromCardKey` names the printed card; `AttackDeclared.FromCardKey` carries it (omitted when null, so saves and logs of ordinary attacks are unchanged).
 
 ## Predicates and modifiers
