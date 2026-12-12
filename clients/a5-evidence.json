@@ -1,9 +1,9 @@
 {
-  "Date": "2026-12-06",
+  "Date": "2026-12-12",
   "UTC": "2026-12-07T05:55:00.2350040+00:00",
   "Phase": "A5",
-  "Status": "Started",
-  "WorkState": "Native gallery, denied-art and pinned-raster survival/renewal accepted on separately identified verification APKs; ordinary isolation checked. Startup, Windows reference, exact-revision CI and owner gates remain separate.",
+  "Status": "Done",
+  "WorkState": "Signed off by the owner on 2026-12-12 with recorded deferred follow-ups (see OwnerSignOff). Earlier observations below keep their own package identities.",
   "Base": "8dc56f5",
   "Branch": "codex/avalonia-first-playable",
   "Phases": {
@@ -46894,13 +46894,25 @@
       "AcceptanceScope": "Hosted fresh-checkout builds/checks passed. Native timing/action/resume observations bind local tagged APKs and source identities in StartupCatalogLayout. Hosted package identities differ. Startup still exceeds 4000/5000 ms; remaining native/reference/owner gates stay open."
     }
   },
-  "OpenGates": [
-    "Android cold startup remains above 4 seconds; continue catalog/replay/framework initialization profiling",
-    "Final ordinary candidate requires its own five-launch timing, drag/frame and reference observations; prior APK results do not transfer",
-    "Windows reference VM timing, memory, text and lifecycle observations",
-    "Owner task acceptance and retirement decision; WinForms remains available",
-    "Complete remaining reference-specific workloads; exact-revision CI results are recorded separately, without inferring native acceptance"
-  ],
+  "OpenGates": [],
   "ArtifactPolicy": "Raw logs, captures, APKs and reference ZIPs are under ignored clients/artifacts; structured samples and identities are retained here",
-  "A4Checkpoint": "scene-evidence.json remains historical A4 source/APK evidence and is not regenerated for later A5 binaries"
+  "A4Checkpoint": "scene-evidence.json remains historical A4 source/APK evidence and is not regenerated for later A5 binaries",
+  "OwnerSignOff": {
+    "Date": "2026-12-12",
+    "Decision": "Owner signed off A5 with the deferred follow-ups below accepted as explicit exceptions",
+    "Candidate": "a1cf2e4",
+    "HostedCI": {
+      "Revision": "a1cf2e4",
+      "Status": "Passed",
+      "ClientRun": "https://github.com/Almosttall13/Pocket-Engine/actions/runs/49014279454",
+      "GeneralRun": "https://github.com/Almosttall13/Pocket-Engine/actions/runs/49014279475",
+      "Note": "Opt-in resource-verification APK jobs are skipped on main by design"
+    },
+    "DeferredFollowUps": [
+      "Windows 10 reference VM (4 GB/2 vCPUs): startup <=3 s, drag frames and 64 MiB artwork not measured; owner deferred the test",
+      "Drag frames and five-minute survival were measured on the 2026-12-05 established-baseline APKs, not the final candidate; re-measure on a later build",
+      "2 GiB emulator cold start not timed since 2026-12-06 (12,474 ms median); current value unmeasured",
+      "Phone launch median 4,027 ms is 27 ms above the 4 s target; owner accepted it on 2026-12-12. Re-record the AOT profile after large code changes or an Avalonia/.NET upgrade"
+    ]
+  }
 }

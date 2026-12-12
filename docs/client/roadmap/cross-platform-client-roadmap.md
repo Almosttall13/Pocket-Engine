@@ -1,6 +1,6 @@
 # Windows and Android client roadmap
 
-Updated 2026-12-06 after native Android resource acceptance and cache repairs. Engineering and verification: Codex; product/release decisions and reference-device operation: User. This is the active roadmap for Avalonia under D19/D20. The [Windows roadmap](windows-client-roadmap.md) and its P0-P6 table retain legacy implementation/measurement history; those completed phases do not establish success for the new renderer.
+Updated 2026-12-12 at the owner's A5 sign-off, with the Windows reference measurements and three other gaps recorded as deferred follow-ups. Engineering and verification: Codex; product/release decisions and reference-device operation: User. This is the active roadmap for Avalonia under D19/D20. The [Windows roadmap](windows-client-roadmap.md) and its P0-P6 table retain legacy implementation/measurement history; those completed phases do not establish success for the new renderer.
 
 ## Decisions and scope
 
@@ -19,7 +19,7 @@ Android 12 on Moto G Power (2022) is the phone reference. Process termination ma
 | A2 Prepared fixtures | v4 recordings made by real engine actions, replay/production-restore verified with both previews and intended action/choice available | Done |
 | A3 Readable scene | 360x640, long Spanish names/prose at 1.5x, crowded hand and live numbers before decorative frames | Done |
 | A4 Input and resources | Shared interaction table implemented; stale/duplicate/cancel routes; bounded raster leases through render completion and pressure | Done |
-| A5 Slice acceptance | Required flow on Windows and Android, normal art plus separate pressure runs, named-device timing/memory/text evidence, clean target CI | Started |
+| A5 Slice acceptance | Required flow on Windows and Android, normal art plus separate pressure runs, named-device timing/memory/text evidence, clean target CI | Done (owner sign-off 2026-12-12; deferred follow-ups recorded) |
 
 These are not the legacy P0-P6 phases and are not automatically completed by the old coverage-name catalog. Use the [packet index](../../../pocket-engine-client-design-package/docs/index.md), [shared interaction table](../../../pocket-engine-client-design-package/docs/interaction-table.md), [render/cache contract](../../../pocket-engine-client-design-package/docs/rendering-and-cache-contract.md) and [asset inventory](../../../pocket-engine-client-design-package/docs/assets-and-fonts.md). Tests of portable authority/privacy/token invariants remain mandatory; adapt UI tests to new surfaces instead of treating old UIA/GDI results as current evidence.
 
@@ -166,6 +166,23 @@ Both peaks stay below 16,777,216 bytes; observed text-cache maxima are 256 entri
 The workload exposed three races: fresh consumers joining abandoned decodes, capacity notifications cancelling an in-flight renewal, and decoded rasters being evicted before consumer leases were delivered. Gated regressions fail before each repair and pass afterwards. The decoder now retains a worker pin through handoff and publishes only after native decoder/pixel-lock disposal. The full headless suite, including 2x workload checks and replacement-surface retirement, passes; 61/61 selected portable/document checks, 158 artwork registrations and the desktop Release build pass. Failed telemetry framing, stale inspection sampling and earlier runtime/gallery attempts remain recorded separately; later successful cohorts do not erase them.
 
 The Windows 10 reference VM is unavailable; the owner expects it later. A self-contained x64 reference ZIP with payload hashes is prepared. The current 24 GB Windows host is diagnostic only. Final ordinary-candidate startup/frame/reference measurements, exact-commit hosted CI and owner acceptance remain explicit gates. Continue startup profiling and the VM matrix; do not lower targets or retire WinForms by inference. A5 remains Started. Preserve A4's source/APK-bound checkpoint as historical evidence; later A5 binary identities are separate.
+
+## A5 owner sign-off — 2026-12-12
+
+The owner signed off A5 on 2026-12-12, so A5 is Done by recorded owner decision. The sign-off accepts the evidence above and records four gaps as deferred follow-ups rather than passes. No target or endpoint is changed by it.
+
+Candidate: main at `a1cf2e4` (PR #93). Clean hosted CI at that exact revision: [client acceptance](https://github.com/Almosttall13/Pocket-Engine/actions/runs/49014279454) (desktop; ordinary Android Baseline arm64 and FullAot arm64/x64) and [general CI](https://github.com/Almosttall13/Pocket-Engine/actions/runs/49014279475) (Windows and Ubuntu). The opt-in resource-verification APK jobs are skipped on main by design; their results stay with the verification cohorts above.
+
+Accepted on recorded evidence: phone cold start (owner acceptance earlier the same day: start screen 4,027 ms median of ten, Start to playable deal 1,242 ms); drag frames on phone and emulator (16.54/16.68 and 16.69/21.38 ms median/p95 against 33/50 ms); the 16 MiB Android artwork cap in the native gallery and pinned-pressure runs; five-minute survival on the 2 GiB emulator and the phone; English/Spanish readability at 1x/1.5x on 360x640; lifecycle and safety checks; WinForms retirement (2026-12-09).
+
+Deferred follow-ups, each accepted by the owner as an explicit exception:
+
+1. **Windows 10 reference VM (4 GB/2 vCPUs).** Startup (≤3 s), drag frames and the 64 MiB artwork cap on the reference VM are not measured. The owner deferred the test; the prepared self-contained ZIP and the reference-VM startup script remain for when the VM is available. Results will be recorded against the then-current build.
+2. **Drag frames and five-minute survival on the final candidate.** Both were measured on the 2026-12-05 established-baseline APKs. This section's earlier rule that prior APK results do not transfer still holds; the owner accepted them for sign-off given the margin to target. Re-measure on a later build.
+3. **Emulator cold start.** The 2 GiB emulator has not been timed since 2026-12-06 (12,474 ms median, failing 4 s). The phone is the reference device and its result was accepted; the emulator's current startup is unmeasured.
+4. **Phone launch median.** 4,027 ms is 27 ms above the 4 s target; the owner accepted it as closing the cold-start gap. The AOT profile must be re-recorded after large code changes or an Avalonia/.NET upgrade.
+
+Later scope needs its own roadmap decision; these follow-ups do not reopen A5 unless the owner says so.
 
 ## Dependency and verification policy
 
