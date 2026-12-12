@@ -1,8 +1,8 @@
 # Pocket Engine client audit — December 2026
 
-**Status:** Proposed for owner review, 2026-12-12. Analysis only: no code changed with this document.
+**Status:** Reviewed 2026-12-12; the owner accepted the Milestone 4 it proposes. Analysis only: no code changed with this document.
 **Revision audited:** `main` at `a1cf2e4` (2026-12-12), after the startup work accepted that day (about 4.0 s to the start screen on the Moto G Power, 1.2 s from Start to a playable deal). The A5 sign-off in PR #94 is not merged at the time of writing; nothing here depends on it.
-**Companion:** the proposed [Milestone 4 roadmap](../roadmap/milestone-4-client-foundations.md) turns the findings below into phases.
+**Companion:** the accepted [Milestone 4 roadmap](../roadmap/milestone-4-client-foundations.md) turns the findings below into phases.
 
 This audit covers the cross-platform client: the Avalonia scene used by the Android, Windows and Linux hosts, its verification assemblies, and the two portable assemblies it consumes (`PocketEngine.App`, `PocketEngine.Presentation`). The engine itself is out of scope except where the client touches it.
 

@@ -69,7 +69,7 @@ The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/
 - [Verification: Requirement IDs and the Check That Enforces Them](client/architecture/verification.md)
 - [Client match files](client/client-match-files.md)
 - [Windows Playable Client (retired)](client/playable-client-guide.md)
-- [Milestone 4: client foundations (proposed)](client/roadmap/milestone-4-client-foundations.md)
+- [Milestone 4: client foundations](client/roadmap/milestone-4-client-foundations.md)
 - [Pocket Engine — Windows Client Roadmap (Third Draft)](client/roadmap/windows-client-roadmap.md)
 
 ## Simulation

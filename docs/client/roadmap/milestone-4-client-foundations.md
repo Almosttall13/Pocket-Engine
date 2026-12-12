@@ -1,6 +1,6 @@
 # Milestone 4: client foundations
 
-**Status:** Proposed 2026-12-12, for owner review. Nothing here is started.
+**Status:** Accepted by the owner on 2026-12-12. No phase is started yet.
 **Source:** the [client audit of December 2026](../architecture/client-audit-2026-12.md). Debt IDs (TD-nn) refer to its register.
 **Follows:** the [cross-platform client roadmap](cross-platform-client-roadmap.md). Its A5 phase is signed off with deferred follow-ups (PR #94).
 
@@ -154,7 +154,7 @@ These run independently of B0–B6. None of them waits for the main track, and t
 
 ## Owner decisions this milestone asks for
 
-1. Accept or change the milestone (phases, order, exit targets).
+1. ~~Accept or change the milestone (phases, order, exit targets).~~ Accepted as proposed, 2026-12-12.
 2. TD-07: suspend a desktop table only when minimized, not on focus loss (in B2).
 3. B5: the combined Android image budget.
 4. S2: whether Linux CI starts now, ahead of the roadmap's Linux deferral.
