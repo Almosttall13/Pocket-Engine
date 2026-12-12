@@ -90,7 +90,7 @@ public sealed class CardFace : Panel
         _frameInk = SemanticIcons.IsLight(mid) ? new SolidColorBrush(Color.Parse("#172A26")) : Brushes.White;
 
         // A Full Pokémon is the printed card: baked from the layered parts (card-parts.json) with its text, the art drawn live over it.
-        if (tier == "full" && Kind == "pokemon" && card != null && PrintedCards.Prints(card))
+        if (tier == "full" && Kind is "pokemon" or "trainer" && card != null && PrintedCards.Prints(card))
         {
             _printed = true; _spanish = spanish; _artist = PrintedCards.Artist(art);
             _baked = new BakedImage(this) { Name = "printed_face" };
@@ -98,8 +98,15 @@ public sealed class CardFace : Panel
             global::Avalonia.Automation.AutomationProperties.SetName(_baked, PrintedCard.Describe(card, spanish));
             Children.Add(_baked);
             var parts = CardParts.Default;
-            var artBox = parts.Boxes["art"];
+            var artBox = PrintedCard.ArtBox(card, parts);
+            bool trainer = PrintedCard.TrainerKind(face) != null;
             _printedArt = new Border { ClipToBounds = true, Name = "art_window" };
+            // A Trainer's white frame has round corners: the art keeps inside them.
+            if (trainer) _printedArt.SizeChanged += (_, e) =>
+            {
+                double r = parts.Trainer.ArtRadius * e.NewSize.Width / artBox.Width;
+                _printedArt.Clip = new RectangleGeometry(new Rect(e.NewSize), r, r);
+            };
             // The Evolves From octagon and bar lie over the art window's top left: the art leaves that part to the baked card.
             // The Evolves From piece and the Mega banner lie over the art window: the art leaves those parts to the baked card.
             var covers = new List<CardPartPiece>();
@@ -114,7 +121,7 @@ public sealed class CardFace : Panel
             }
             Children.Add(_printedArt);
             // Over the printed rows while the Active's action rows are drawn there (HideRows): the background's colour, no printed text.
-            _cover = new Border { Background = new SolidColorBrush(parts.Types[face!.Types.Length > 0 ? face.Types[0] : EnergyType.Colorless].Tint), IsVisible = false, Name = "printed_rows_cover" };
+            _cover = new Border { Background = new SolidColorBrush(trainer ? parts.Trainer.Cover : parts.Types[face!.Types.Length > 0 ? face.Types[0] : EnergyType.Colorless].Tint), IsVisible = false, Name = "printed_rows_cover" };
             Children.Add(_cover);
             return;
         }
@@ -651,9 +658,10 @@ public sealed class CardFace : Panel
         var parts = CardParts.Default;
         Rect On(Rect box) { var f = parts.Fraction(box); return new(f.X * size.Width, f.Y * size.Height, f.Width * size.Width, f.Height * size.Height); }
         _baked!.Arrange(new Rect(size));
-        _printedArt!.Arrange(On(parts.Boxes["art"]));
-        _cover!.Arrange(On(parts.Boxes["rows"]));
-        if (Card == null || size.Width <= 0) return;
+        if (Card == null) return;
+        _printedArt!.Arrange(On(PrintedCard.ArtBox(Card, parts)));
+        _cover!.Arrange(On(PrintedCard.RowsBox(Card, parts)));
+        if (size.Width <= 0) return;
         double scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
         int width = PrintedCards.Bucket(size.Width * scaling);
         PrintedCards.PreferredWidth = Math.Max(PrintedCards.PreferredWidth, width);

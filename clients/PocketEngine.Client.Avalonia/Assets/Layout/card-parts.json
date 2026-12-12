@@ -58,6 +58,12 @@
     "attackName":  { "rect": [240, 0, 300, 44], "role": "names", "size": 34, "min": 18, "align": "left" },
     "attackDamage": { "rect": [560, 0, 121, 44], "role": "numbers", "size": 44, "min": 24, "align": "right" },
     "rows":     { "rect": [64, 538, 617, 342] },
+    "trainerType":   { "rect": [27, 25, 380, 40], "role": "names", "size": 32, "min": 18, "italic": true, "outline": "#FFFFFF", "outlineWidth": 2.5 },
+    "trainerSuper":  { "rect": [425, 25, 278, 40], "role": "names", "size": 32, "min": 18, "align": "right", "ink": "#6D6966", "italic": true },
+    "trainerName":   { "rect": [42, 84, 640, 46], "role": "names", "size": 38, "min": 20, "ink": "#172A26" },
+    "trainerArt":    { "rect": [70, 157, 606, 375] },
+    "trainerEffect": { "rect": [86, 560, 570, 332] },
+    "trainerRule":   { "rect": [252, 915, 450, 72] },
     "weaknessLabel": { "rect": [66, 896, 140, 30], "role": "prose", "size": 22, "min": 12, "align": "center", "ink": "plate" },
     "weaknessIcons": { "first": [212, 896], "size": 30, "step": 32, "count": 1, "right": 244 },
     "weaknessBonus": { "rect": [248, 896, 100, 30], "role": "numbers", "size": 24, "min": 14, "align": "left", "ink": "plate" },
@@ -67,5 +73,13 @@
   "_rows": "The ability and the attacks. The Ability plate and name always sit at their slots; its text starts at abilityTextTop. Attacks are centred between the end of the ability text (or the art frame's bottom, artBottom, when there is no ability) and 'bottom', just above the weakness and retreat bars. An attack's name starts at attackName's x, or 'gap' after its cost plate when the plate reaches past it (an Energy cost of 5). Ability and attack text run from textLeft to textRight at 'text' size; when they do not fit, the text shrinks, down to minScale of it. Text under a name starts 'below' after it; attacks are 'gap' apart.",
   "rows": { "text": 24, "gap": 18, "below": 6, "minScale": 0.45, "abilityTextTop": 604, "artBottom": 537, "bottom": 882, "textLeft": 64, "textRight": 681 },
   "_bake": "budgetBytes caps the baked cards kept in memory (least recently used go first; a card that is needed again is baked again). widthStep rounds the screen width a card is baked for, so small size changes reuse a bake.",
+  "trainer": {
+    "templates": { "item": "CardParts/trainer-item.webp", "supporter": "CardParts/trainer-supporter.webp", "tool": "CardParts/trainer-tool.webp", "stadium": "CardParts/trainer-stadium.webp" },
+    "kinds": { "item": "#0266B6", "supporter": "#EC5B06", "tool": "#704F9D", "stadium": "#40AA31" },
+    "artRadius": 8,
+    "cover": "#F4F4F4",
+    "effect": { "size": 28, "min": 12, "ink": "#172A26" },
+    "rule": { "size": 19, "min": 10, "ink": "#172A26" }
+  },
   "bake": { "budgetBytes": 25165824, "widthStep": 32 }
 }

@@ -359,7 +359,7 @@ public sealed class CardInspection : Panel
         private (Rect Rows, Rect Art) RowArea()
         {
             // The printed card places them in card-parts.json.
-            if (_face.IsPrinted) { var parts = CardParts.Default; return (parts.Fraction(parts.Boxes["rows"]), parts.Fraction(parts.Boxes["art"])); }
+            if (_face is { IsPrinted: true, Card: { } printed }) { var parts = CardParts.Default; return (parts.Fraction(PrintedCard.RowsBox(printed, parts)), parts.Fraction(PrintedCard.ArtBox(printed, parts))); }
             var slots = CardTemplates.Default.Tier("full").For("pokemon");
             return (slots.First(s => s.Name == "rows").Rect, slots.First(s => s.Name == "art").Rect);
         }

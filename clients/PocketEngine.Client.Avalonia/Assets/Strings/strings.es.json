@@ -153,5 +153,14 @@
   "weakness": "Debilidad: ",
   "weakness-short": "debilidad",
   "you": "Tú",
-  "your-deck": "Tu mazo"
+  "your-deck": "Tu mazo",
+  "trainer-label-item": "Objeto",
+  "trainer-label-supporter": "Partidario",
+  "trainer-label-tool": "Herramienta Pokémon",
+  "trainer-label-stadium": "Estadio",
+  "trainer-supertype": "ENTRENADOR",
+  "trainer-rule-item": "Puedes jugar cualquier número de cartas de Objeto durante tu turno.",
+  "trainer-rule-supporter": "Solo puedes jugar 1 carta de Partidario durante tu turno.",
+  "trainer-rule-tool": "Puedes unir cualquier número de Herramientas Pokémon a tus Pokémon durante tu turno. Solo puedes unir 1 Herramienta Pokémon a cada Pokémon, y permanece unida.",
+  "trainer-rule-stadium": "Solo puedes jugar 1 carta de Estadio durante tu turno. Ponla junto al Puesto Activo y descártala si entra en juego otro Estadio. No se puede jugar un Estadio con el mismo nombre."
 }

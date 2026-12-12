@@ -48,6 +48,16 @@ public sealed record CardPartCost(string File, double X, double Cap, Point IconO
     public double Width(int count) => IconOffset.X + IconStep * (Math.Max(1, count) - 1) + IconSize + Cap;
 }
 
+/// <summary>A block of Trainer text: its largest size, the smallest it may shrink to, and its ink.</summary>
+public sealed record CardPartProse(double Size, double Min, Color Ink);
+
+/// <summary>
+/// The printed Trainer card: one finished template per kind (item, supporter, tool, stadium) with the kind's colour for its label,
+/// the art window's corner radius, the colour that covers the effect text, and the effect and rule text sizes.
+/// </summary>
+public sealed record CardPartTrainer(ImmutableDictionary<string, string> Templates, ImmutableDictionary<string, Color> Kinds, double ArtRadius, Color Cover,
+    CardPartProse Effect, CardPartProse Rule);
+
 /// <summary>
 /// The printed Full Pokémon card's construction, read from Assets/Layout/card-parts.json: the layered parts in Assets/CardParts, where
 /// each sits, the per-type background tint and ink, the text slots and icon positions, and the bake budget. See <see cref="PrintedCard"/>.
@@ -71,9 +81,11 @@ public sealed class CardParts
     public CardPartCost AttackCost { get; }
     public long BudgetBytes { get; }
     public int WidthStep { get; }
+    /// <summary>The printed Trainer card's templates, colours and text sizes.</summary>
+    public CardPartTrainer Trainer { get; }
 
-    public static ImmutableArray<string> RequiredTexts { get; } = ["stage", "name", "megaName", "megaBannerTop", "megaBannerName", "exRuleLabel", "exRuleText", "megaExRuleLabel", "megaExRuleText", "credit", "hp", "evolves", "abilityTag", "abilityName", "attackName", "attackDamage", "weaknessLabel", "weaknessBonus", "retreatLabel"];
-    public static ImmutableArray<string> RequiredBoxes { get; } = ["type", "art", "rows"];
+    public static ImmutableArray<string> RequiredTexts { get; } = ["stage", "name", "megaName", "megaBannerTop", "megaBannerName", "exRuleLabel", "exRuleText", "megaExRuleLabel", "megaExRuleText", "credit", "trainerType", "trainerSuper", "trainerName", "hp", "evolves", "abilityTag", "abilityName", "attackName", "attackDamage", "weaknessLabel", "weaknessBonus", "retreatLabel"];
+    public static ImmutableArray<string> RequiredBoxes { get; } = ["type", "art", "rows", "trainerArt", "trainerEffect", "trainerRule"];
     public static ImmutableArray<string> RequiredIcons { get; } = ["weaknessIcons", "retreatIcons"];
 
     private static readonly Lazy<CardParts> Packaged = new(() =>
@@ -87,8 +99,9 @@ public sealed class CardParts
     private CardParts(Size size, ImmutableArray<CardPartLayer> layers, ImmutableDictionary<EnergyType, CardPartType> types, Color plateInk,
         ImmutableDictionary<string, CardPartText> texts, ImmutableDictionary<string, Rect> boxes, ImmutableDictionary<string, CardPartIcons> icons,
         CardPartRows rows, long budgetBytes, int widthStep, ImmutableDictionary<string, CardPartPiece> pieces, CardPartCost attackCost,
-        (Point, Size, double, int) rarity)
+        (Point, Size, double, int) rarity, CardPartTrainer trainer)
     {
+        Trainer = trainer;
         Pieces = pieces; AttackCost = attackCost; Rarity = rarity;
         Size = size; Layers = layers; Types = types; PlateInk = plateInk; Texts = texts; Boxes = boxes; Icons = icons; Rows = rows;
         BudgetBytes = budgetBytes; WidthStep = widthStep;
@@ -196,8 +209,21 @@ public sealed class CardParts
         long budget = bake.GetProperty("budgetBytes").GetInt64();
         int step = bake.GetProperty("widthStep").GetInt32();
         if (budget <= 0 || step <= 0) throw Bad("bake needs a positive budget and width step.");
+        var t = root.GetProperty("trainer");
+        var templates = t.GetProperty("templates").EnumerateObject().ToImmutableDictionary(e => e.Name, e => e.Value.GetString() ?? throw Bad("trainer.templates." + e.Name + " has no file."), StringComparer.Ordinal);
+        var kinds = t.GetProperty("kinds").EnumerateObject().ToImmutableDictionary(e => e.Name, e => ParseColor(e.Value.GetString(), "trainer.kinds." + e.Name), StringComparer.Ordinal);
+        foreach (var kind in new[] { "item", "supporter", "tool", "stadium" })
+            if (!templates.ContainsKey(kind) || !kinds.ContainsKey(kind)) throw Bad("trainer needs a template and a colour for '" + kind + "'.");
+        CardPartProse Prose(string name)
+        {
+            var p = t.GetProperty(name);
+            var prose = new CardPartProse(p.GetProperty("size").GetDouble(), p.GetProperty("min").GetDouble(), ParseColor(p.GetProperty("ink").GetString(), "trainer." + name + ".ink"));
+            return prose.Min > 0 && prose.Min <= prose.Size ? prose : throw Bad("trainer." + name + " needs a positive size of at least its min.");
+        }
+        var trainer = new CardPartTrainer(templates, kinds, t.GetProperty("artRadius").GetDouble(), ParseColor(t.GetProperty("cover").GetString(), "trainer.cover"),
+            Prose("effect"), Prose("rule"));
         return new(size, layers.ToImmutable(), types.ToImmutable(), ParseColor(root.GetProperty("plateInk").GetString(), "plateInk"),
-            texts.ToImmutable(), boxes.ToImmutable(), icons.ToImmutable(), rows, budget, step, pieceSet.ToImmutable(), cost, rarity);
+            texts.ToImmutable(), boxes.ToImmutable(), icons.ToImmutable(), rows, budget, step, pieceSet.ToImmutable(), cost, rarity, trainer);
     }
 
     // ---- Layer pixels. Decoded on first use and let go when nothing is being baked, so they cost memory only while cards are built. ----
