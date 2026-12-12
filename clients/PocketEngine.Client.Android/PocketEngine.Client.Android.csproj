@@ -28,6 +28,12 @@
     <AndroidEnableProfiledAot Condition="'$(ClientAndroidMode)' == 'ProfiledAot'">true</AndroidEnableProfiledAot>
     <AndroidEnableProfiledAot Condition="'$(ClientAndroidMode)' == 'FullAot'">false</AndroidEnableProfiledAot>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(ClientAndroidMode)' == 'FullAot'">
+    <!-- Full AOT alone leaves out many generic methods over value types (Nullable<int>, StyledProperty<Thickness>, JsonConverter<T>), and the phone
+         compiled thousands of them at every launch. startup.aprof, recorded from one launch and deal on the Moto G, names them. It is passed as a
+         plain compiler argument because an AndroidAotProfile item also adds profile-only, which would drop every method outside the profile. -->
+    <AndroidAotAdditionalArguments>profile=$(MSBuildProjectDirectory)/startup.aprof</AndroidAotAdditionalArguments>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(ClientAndroidAbi)' != ''">
     <!-- The Android SDK clears singular RID when both forms are populated. -->
     <RuntimeIdentifiers />
