@@ -87,7 +87,7 @@ public sealed class PreparedMatchCatalog
         long start = Stopwatch.GetTimestamp();
         double firstJsonTime = 0, validationTime = 0;
         if (sources.Length > 0) { Parse(0); firstJsonTime = Stopwatch.GetElapsedTime(start).TotalMilliseconds; }
-        if (errors[0] == null && sources.Length > 1) Parallel.For(1, sources.Length, Parse);
+        if (sources.Length > 1 && errors[0] == null) Parallel.For(1, sources.Length, Parse);
         double jsonTime = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         for (int i = 0; i < sources.Length; i++)
         {
