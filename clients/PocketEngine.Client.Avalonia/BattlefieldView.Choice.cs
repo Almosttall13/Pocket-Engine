@@ -475,6 +475,7 @@ public sealed partial class BattlefieldView
     {
         if (_choiceLayer == null || Stage == null) yield break;
         bool targeting = _choiceDraft == null && _session?.IsTargeting == true;
+        ClientPerf.Walk("eligible-rects");
         foreach (var tile in this.GetVisualDescendants().OfType<CardTile>())
         {
             if (tile.Name == "parked_card" || !tile.IsEffectivelyVisible || _choiceLayer.IsVisualAncestorOf(tile)) continue;
@@ -493,6 +494,7 @@ public sealed partial class BattlefieldView
     private void ApplyTileCues(bool admitted)
     {
         bool choosing = (_choiceDraft != null || _opening != null) && _session?.Peeking != true;
+        ClientPerf.Walk("tile-cues");
         foreach (var tile in this.GetVisualDescendants().OfType<CardTile>())
         {
             string id = tile.Card.InstanceId;

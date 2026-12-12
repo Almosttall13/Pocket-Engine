@@ -80,6 +80,7 @@ public sealed partial class BattlefieldView
     }
     private void BindCardGestures(Grid root)
     {
+        ClientPerf.Walk("bind-gestures");
         foreach (var tile in root.GetVisualDescendants().OfType<CardTile>().ToArray())
         {
             if (!_gestureTiles.Add(tile)) continue;
@@ -189,6 +190,7 @@ public sealed partial class BattlefieldView
     {
         if (_choiceLayer == null) return null;
         Control? row = null;
+        ClientPerf.Walk("pick-slot");
         foreach (var control in _choiceLayer.GetVisualDescendants().OfType<Control>())
         {
             if (!control.IsEffectivelyVisible || control.Name is not { } name || control.TranslatePoint(default, this) is not { } at) continue;
@@ -245,6 +247,7 @@ public sealed partial class BattlefieldView
             // The Energy follows the pointer as a disc the size of the orb's large disc.
             if (_model?.Player.EnergyZone.Next is not { } energy) return;
             _dragLayer.Children.Clear();
+            ClientPerf.Walk("energy-orb");
             double diameter = Stage?.GetVisualDescendants().OfType<BattlefieldStage.OrbPanel>().FirstOrDefault(o => o.Diameter > 0
                 && Stage.EnergyButton?.IsVisualAncestorOf(o) == true)?.Diameter ?? 40;
             _ghost = new Grid { Name = "energy_ghost", Width = diameter, Height = diameter, IsHitTestVisible = false, Children = { SemanticIcons.EnergyDisc(energy) } };
@@ -270,6 +273,7 @@ public sealed partial class BattlefieldView
     private void MoveGhost()
     {
         if (_ghost == null) return;
+        ClientPerf.Drag(true);
         Canvas.SetLeft(_ghost, _dragPoint.X - _ghost.Width / 2); Canvas.SetTop(_ghost, _dragPoint.Y - _ghost.Height / 2);
         // Over a pick slot the held card glows: letting go here picks it.
         if (_dragPick && _ghost is CardTile carried)

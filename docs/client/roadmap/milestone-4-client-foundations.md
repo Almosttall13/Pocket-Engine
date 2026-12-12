@@ -1,6 +1,6 @@
 # Milestone 4: client foundations
 
-**Status:** Accepted by the owner on 2026-12-12. No phase is started yet.
+**Status:** Accepted by the owner on 2026-12-12. B0 is started.
 **Source:** the [client audit of December 2026](../architecture/client-audit-2026-12.md). Debt IDs (TD-nn) refer to its register.
 **Follows:** the [cross-platform client roadmap](cross-platform-client-roadmap.md). Its A5 phase is signed off with deferred follow-ups (PR #94).
 
@@ -30,7 +30,7 @@ At the end of the milestone:
 
 | Phase | Result | Effort | Status |
 | --- | --- | --- | --- |
-| B0 Baseline and guardrails | Perf counters, a scripted headless scenario and a recorded baseline; all image memory reported | M (3–4 days) | Not started |
+| B0 Baseline and guardrails | Perf counters, a scripted headless scenario and a recorded baseline; all image memory reported | M (3–4 days) | Started |
 | B1 Portable client core | `PocketEngine.Client.Core` with the session adapter, choice and opening drafts and a settings store, tested by the portable runner | M (3–4 days) | Not started |
 | B2 Scene state machine | Surface, match-phase and admission machines with a transition table and invariant tests; `SceneCoordinator` and `ClientHost` extracted | L (6–8 days) | Not started |
 | B3 Input and intents | Pointer recognizer, hit tester with typed registries, intent router with table tests | L (6–8 days) | Not started |
@@ -66,6 +66,49 @@ Addresses TD-16, TD-19 and the reporting part of TD-04.
 - Write down the AOT profile re-record step (command, device and the check that the APK grew as expected).
 
 **Success:** the artifact is produced in CI; baseline values are recorded in a new section of this page; one phone run of the publication-burst workload is recorded *as information* (not as A5 acceptance).
+
+### B0 tooling
+
+- **Counters.** `ClientPerf` (`clients/PocketEngine.Client.Avalonia/ClientPerf.cs`) counts, on the UI thread: change notifications, publications (new display stamps built), full builds, card tiles created and reconciled (reconciled stays 0 until B4), controls in each new scene (counted on its first layout, only when a check or a diagnostic run asks), layout passes, acknowledgements, visual-tree walks by call site, and bytes allocated and milliseconds spent inside `Build` and `AcknowledgeLayout`.
+- **Image ledger.** `ClientPerf.Ledger` reports decoded pixel bytes (width × height × 4) now and at peak for the artwork cache, the printed-card bakes (the full-size drawing and its scaled copy counted while a card is baked), the card parts (decoded layers, tinted backgrounds and the kept grey texture) and the text cache. `App.ReportResources` now prints these as `Images`, with the scene counters as `Scene` and the managed heap as `Managed`. Budgets are unchanged.
+- **Scripted scenario.** `PerfScenarioChecks` in the smoke harness (`--perf-only` runs it alone) plays a seeded pocket-v4 match (pikachu-ex against honey-gather, seed 4100, you first, opponent pacing 300 ms): the deal, the opening placement by tap, three of your turns with an Energy attachment and an attack where offered, each followed by the opponent's turn, then the prepared 03-choice deck search (opened, edited twice, answered) and a Concede to the result. It writes `artifacts/perf-scenario.json` (uploaded with the client CI artifacts) and fails if a gated count (publications, full builds, tiles created, controls created, tree walks) goes over its step budget in `clients/perf-budget.json`. Milliseconds and bytes are recorded, never gated.
+- **Frame intervals.** With `ClientPerf.FramesEnabled` on (desktop: `--perf`; Android: the intent extra `pocketengine.diagnostics.frames`), each publication or drag starts or extends a `RequestAnimationFrame` sampling window that ends 1.5 s after the last one, then writes one `PocketEngine.Perf` line: workload, frames, median, p95, worst, intervals over 33 and 50 ms, the build times and the scene work done in the window. Sampling keeps the render loop ticking, so it is off in normal play.
+- **Phone workload.** `Measure-AndroidFrames.ps1 -Workload publication-burst -OpeningCardX … -OpeningCardY … -SubmitOpeningX … -SubmitOpeningY …` launches through the New match sheet, turns on frames and resource sampling, places the opening Active, taps End Turn once after 3 s and records SurfaceFlinger presents for 15 s while the opponent's paced moves publish, with the in-app `PocketEngine.Perf` lines, the last resource report and `dumpsys meminfo` per run. The drag workload is unchanged.
+
+### Re-recording the AOT startup profile
+
+`startup.aprof` names methods, so it goes stale when startup-path code moves (B1, B2, B4) or Avalonia or .NET is upgraded. On the PC that has the Android toolchain, with the reference phone (Moto G Power, 720 × 1600) connected and unlocked:
+
+1. In `clients/PocketEngine.Client.Android`, add the recorder for this run only: `dotnet add package Mono.AotProfiler.Android`. Do not commit the reference.
+2. Build, install and start profiling with the JIT on: `dotnet build -c Release -t:BuildAndStartAotProfiling -p:AndroidEnableAotProfiler=true -p:RunAOTCompilation=false -p:ClientAndroidMode=Baseline -p:ClientAndroidAbi=android-arm64`. If `aprofutil` reports a permission error, add `-p:AndroidNeedsInternetPermission=true`.
+3. On the phone, wait for the start screen, tap Start, then the New match sheet's Start, and wait for the opening placement (one launch and one deal, as the first recording did).
+4. Stop and collect: `dotnet build -c Release -t:FinishAotProfiling -p:ClientAndroidMode=Baseline -p:ClientAndroidAbi=android-arm64`. The profile lands as `custom.aprof` in the project folder; replace `startup.aprof` with it and remove the package reference.
+5. Build the FullAot candidate (`tools/Build-AndroidClient.ps1 -Mode FullAot`) and compare its APK size with the previous FullAot build. The first profile added about 0.9 MB; if the new APK is close to that much smaller, the profile is empty or missed the launch path, so record it again.
+6. Run `tools/Measure-AndroidStartup.ps1` (five launches) and compare with the accepted 4.0 s to the start screen and 1.2 s from Start to a deal.
+
+S4 turns these steps into a script.
+
+### B0 baseline (headless, 2026-12-12)
+
+From `PerfScenarioChecks` at 360 × 640, render scale 1, English, text size 1 (Linux headless; three runs agree to within one publication per step). Per publication over the whole match: 1.31 full builds, 12.3 tiles and 337 controls created, 2.5 layout passes, 8.3 visual-tree walks, 2.7 MB allocated in `Build` and `AcknowledgeLayout`, 12.9 ms per build on the PC.
+
+| Step | Publications | Full builds | Tiles created | Controls created | Layout passes | Tree walks |
+| --- | --- | --- | --- | --- | --- | --- |
+| Deal | 1 | 1 | 5 | 273 | 2 | 7 |
+| Opening placement | 1 | 3 | 17 | 550 | 11 | 31 |
+| Turn 1: End Turn and opponent | 7 | 8 | 60 | 1,761 | 14 | 46 |
+| Turn 2: Energy | 1 | 2 | 18 | 325 | 3 | 6 |
+| Turn 2: attack and opponent | 12 | 13 | 130 | 3,712 | 25 | 89 |
+| Turn 3: Energy | 1 | 2 | 22 | 342 | 3 | 6 |
+| Turn 3: attack and opponent | 9 | 10 | 117 | 2,959 | 18 | 63 |
+| List choice: open | 1 | 2 | 23 | 711 | 4 | 15 |
+| List choice: two edits | 0 | 2 | 20 | 662 | 4 | 14 |
+| List choice: answer | 2 | 2 | 16 | 280 | 3 | 6 |
+| Concede to result | 1 | 2 | 16 | 574 | 4 | 16 |
+
+Walks by site over the match: tile gesture binding 128, tile cues 84, eligible-target rectangles 87. A choice edit with no new publication still rebuilds the whole scene (two full builds for two edits).
+
+Image memory, decoded pixels at render scale 1 (peaks over the match): artwork 1.4 MiB, printed-card bakes 10.4 MiB (including the 3 MiB full-size drawing while a card is baked), **card parts 25.3 MiB**, text cache 0.1 MiB. The card parts are decoded at the construction size (745 × 1040) and let go when the bake queue empties, so they are a transient peak, but the largest one, and outside every budget today. Parts do not scale with the screen; art and bakes grow with render scale (a phone at scale 2 holds about four times as many bake and art bytes). The phone numbers are recorded below once measured.
 
 ## B1: Portable client core
 

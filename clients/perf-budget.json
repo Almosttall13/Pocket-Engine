@@ -1,0 +1,89 @@
+{
+  "about": "Milestone 4 B0 budgets for the scripted headless scenario (PerfScenarioChecks). Each count is the most seen in three baseline runs on 2026-12-12, plus 25% and 2 for timing jitter (a publication arriving while another is still pending is coalesced). A count above its budget fails client CI. Lower a budget when a phase removes work (B4 targets zero full builds for same-scope publications and zero walks per layout pass); never raise one without an owner decision.",
+  "steps": {
+    "start-screen": {
+      "Publications": 2,
+      "FullBuilds": 2,
+      "TilesCreated": 2,
+      "ControlsCreated": 2,
+      "TreeWalks": 2
+    },
+    "deal": {
+      "Publications": 4,
+      "FullBuilds": 5,
+      "TilesCreated": 19,
+      "ControlsCreated": 734,
+      "TreeWalks": 15
+    },
+    "opening-placement": {
+      "Publications": 4,
+      "FullBuilds": 6,
+      "TilesCreated": 24,
+      "ControlsCreated": 690,
+      "TreeWalks": 41
+    },
+    "turn-1-end-and-opponent": {
+      "Publications": 11,
+      "FullBuilds": 12,
+      "TilesCreated": 77,
+      "ControlsCreated": 2204,
+      "TreeWalks": 60
+    },
+    "turn-2-energy": {
+      "Publications": 4,
+      "FullBuilds": 5,
+      "TilesCreated": 25,
+      "ControlsCreated": 409,
+      "TreeWalks": 10
+    },
+    "turn-2-attack-and-opponent": {
+      "Publications": 17,
+      "FullBuilds": 19,
+      "TilesCreated": 165,
+      "ControlsCreated": 4642,
+      "TreeWalks": 114
+    },
+    "turn-3-energy": {
+      "Publications": 4,
+      "FullBuilds": 5,
+      "TilesCreated": 30,
+      "ControlsCreated": 434,
+      "TreeWalks": 17
+    },
+    "turn-3-attack-and-opponent": {
+      "Publications": 14,
+      "FullBuilds": 15,
+      "TilesCreated": 149,
+      "ControlsCreated": 3701,
+      "TreeWalks": 81
+    },
+    "list-choice-open": {
+      "Publications": 4,
+      "FullBuilds": 5,
+      "TilesCreated": 31,
+      "ControlsCreated": 891,
+      "TreeWalks": 21
+    },
+    "list-choice-edit": {
+      "Publications": 2,
+      "FullBuilds": 5,
+      "TilesCreated": 27,
+      "ControlsCreated": 830,
+      "TreeWalks": 20
+    },
+    "list-choice-submit": {
+      "Publications": 5,
+      "FullBuilds": 5,
+      "TilesCreated": 25,
+      "ControlsCreated": 352,
+      "TreeWalks": 10
+    },
+    "concede-to-result": {
+      "Publications": 4,
+      "FullBuilds": 5,
+      "TilesCreated": 22,
+      "ControlsCreated": 720,
+      "TreeWalks": 22
+    }
+  }
+}

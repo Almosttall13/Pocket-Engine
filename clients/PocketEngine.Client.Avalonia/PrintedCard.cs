@@ -600,6 +600,12 @@ public static class PrintedCards
     /// <summary>Bytes of baked cards held now.</summary>
     public static long HeldBytes => Bakes.Values.Sum(b => b.Bytes);
     public static int HeldCount => Bakes.Count;
+    /// <summary>The most bake bytes held at once since start, counting the full-size drawing and its scaled copy while a card is baked.</summary>
+    public static long PeakBytes { get; private set; }
+    /// <summary>Starts the peak again from the bytes held now (checks only).</summary>
+    internal static void ResetPeak() => PeakBytes = HeldBytes;
+    /// <summary>The bake budget from card-parts.json.</summary>
+    public static long BudgetBytes => CardParts.Default.BudgetBytes;
     /// <summary>How many cards have been baked since start; for checks.</summary>
     public static int BakeCount { get; private set; }
 
@@ -667,6 +673,7 @@ public static class PrintedCards
         var full = new RenderTargetBitmap(new PixelSize((int)size.Width, (int)size.Height), new Vector(96, 96));
         full.Render(printed);
         BakeCount++;
+        long held = HeldBytes, fullBytes = (long)full.PixelSize.Width * full.PixelSize.Height * 4;
         Bitmap result = full;
         if (width < size.Width)
         {
@@ -675,9 +682,11 @@ public static class PrintedCards
             using (var context = scaled.CreateDrawingContext())
             using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
                 context.DrawImage(full, new Rect(size), new Rect(0, 0, width, height));
+            PeakBytes = Math.Max(PeakBytes, held + fullBytes + (long)width * height * 4);
             full.Dispose();
             result = scaled;
         }
+        PeakBytes = Math.Max(PeakBytes, held + fullBytes);
         var bake = new PrintedBake(id, result, printed.RowsScale, printed.RowsOverflow, printed.Type) { LastUse = ++_clock };
         Console.WriteLine($"PocketEngine.PrintedCard {{\"Card\":\"{card.DefinitionKey}\",\"Width\":{width},\"Milliseconds\":{System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds:0.0},\"HeldBytes\":{HeldBytes + bake.Bytes}}}");
         return bake;

@@ -107,6 +107,7 @@ jobs:
             clients/artifacts/artwork-*.png
             clients/artifacts/resource-workload-*.png
             clients/artifacts/resource-workload-headless.json
+            clients/artifacts/perf-scenario.json
           if-no-files-found: error
   android:
     if: github.event.pull_request.draft != true

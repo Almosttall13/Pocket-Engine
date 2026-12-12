@@ -29,6 +29,7 @@ public sealed class CardTile : Border
         ArtworkSource? art, Func<bool> authorized, Action<CardPresentation> inspect, bool spanish = false)
     {
         Card = card;
+        ClientPerf.TileCreated();
         SceneTextBlock.SetTier(this, mini ? "mini" : "board");
         Name = "card_" + card.InstanceId.Replace('-', '_');
         // The face is drawn by the shared renderer from card-templates.json; the tile adds only input and the availability ring.

@@ -81,6 +81,7 @@ public sealed partial class BattlefieldView : UserControl
         StartupTrace.Mark("view-attached");
         ClientErrors.Shown += ShowErrorNotice;
         _topLevel = TopLevel.GetTopLevel(this);
+        ClientPerf.Attach(_topLevel);
         if (_topLevel != null)
         {
             _topLevel.BackRequested += BackRequested;
@@ -139,11 +140,21 @@ public sealed partial class BattlefieldView : UserControl
     private void Build()
     {
         if (_scenes == null) return;
+        var perf = ClientPerf.Begin();
+        try { BuildScene(); }
+        finally { ClientPerf.EndBuild(perf); }
+    }
+    private bool _countControls;
+    private void BuildScene()
+    {
+        if (_scenes == null) return;
         long buildStart = _startupLiveLogged ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();
         var model = _session?.Started == true ? _session.Project(_spanish) : _spanish ? _scenes.Spanish : _scenes.English;
         if (model == null) return;
         var priorInspection = Inspection?.Card;
         bool samePublication = _model != null && DisplayStamp.Of(_model) == DisplayStamp.Of(model);
+        if (!samePublication) ClientPerf.Publication();
+        _countControls = true;
         if (!samePublication) { priorInspection = null; _drawerMode = 0; _choosingOffers = []; _offerStamp = null; _handExpanded = false; }
         if (_dragStamp.HasValue && _dragStamp != DisplayStamp.Of(model)) CancelDrag();
         _model = model; _admissions.Clear();
@@ -494,6 +505,7 @@ public sealed partial class BattlefieldView : UserControl
     private Point? TileCenter(string id)
     {
         if (Stage == null || _overlay == null) return null;
+        ClientPerf.Walk("tile-center");
         var tile = Stage.GetVisualDescendants().OfType<CardTile>().FirstOrDefault(t => t.Card.InstanceId == id);
         return tile?.TranslatePoint(new Point(tile.Bounds.Width / 2, tile.Bounds.Height / 2), _overlay);
     }

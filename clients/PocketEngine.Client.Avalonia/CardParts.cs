@@ -233,6 +233,19 @@ public sealed class CardParts
     private readonly Dictionary<EnergyType, WriteableBitmap> _tinted = [];
     private double? _meanGrey;
     private (byte[] Grey, PixelSize Size, PixelFormat Format, AlphaFormat Alpha)? _grey;
+    private long _peak;
+
+    /// <summary>Bytes of decoded parts, tinted backgrounds and the kept grey texture held now (width × height × 4 each).</summary>
+    public long HeldBytes { get { lock (_gate) return Held(); } }
+    /// <summary>The most part bytes held at once since start.</summary>
+    public long PeakBytes { get { lock (_gate) return _peak; } }
+    /// <summary>Starts the peak again from the bytes held now (checks only).</summary>
+    internal void ResetPeak() { lock (_gate) _peak = Held(); }
+    /// <summary>How many decoded parts and tinted backgrounds are held now.</summary>
+    public int HeldCount { get { lock (_gate) return _layers.Count + _tinted.Count; } }
+    private long Held() => _layers.Values.Sum(b => (long)b.PixelSize.Width * b.PixelSize.Height * 4)
+        + _tinted.Values.Sum(b => (long)b.PixelSize.Width * b.PixelSize.Height * 4) + (_grey?.Grey.LongLength ?? 0);
+    private T Track<T>(T result) { _peak = Math.Max(_peak, Held()); return result; }
 
     /// <summary>A layer's decoded part. The tinted background comes from <see cref="Background"/>.</summary>
     public Bitmap Layer(CardPartLayer layer) => Part(layer.File);
@@ -244,7 +257,7 @@ public sealed class CardParts
         {
             if (_layers.TryGetValue(file, out var bitmap)) return bitmap;
             using var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + file));
-            return _layers[file] = new Bitmap(input);
+            return Track(_layers[file] = new Bitmap(input));
         }
     }
 
@@ -277,7 +290,7 @@ public sealed class CardParts
                 Tint(pixels, Types[type].Tint, _meanGrey.Value, rgba: buffer.Format == PixelFormats.Rgba8888, premultiplied: buffer.AlphaFormat != AlphaFormat.Unpremul);
                 for (int row = 0; row < size.Height; row++) Marshal.Copy(pixels, row * stride, buffer.Address + row * buffer.RowBytes, stride);
             }
-            return _tinted[type] = tinted;
+            return Track(_tinted[type] = tinted);
         }
     }
 

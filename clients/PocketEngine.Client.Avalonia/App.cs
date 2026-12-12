@@ -37,10 +37,15 @@ public sealed class App : Application
     public static void ReportResources()
     {
         var model = ProcessSession?.Project(false);
+        var memory = GC.GetGCMemoryInfo();
         Console.WriteLine("PocketEngine.Resources " + System.Text.Json.JsonSerializer.Serialize(new
         {
             UTC = DateTimeOffset.UtcNow.ToString("o"), Artwork = ProcessArtwork.Metrics,
             ArtworkBudgetBytes = ProcessArtwork.BudgetBytes, Text = SceneTextBlock.Metrics, SurfaceActive,
+            // Milestone 4 B0: every owner of image pixels, the printed-card bakes and card parts included (reporting only; budgets unchanged).
+            Images = ClientPerf.Ledger(ProcessArtwork), PrintedBakeBudgetBytes = PrintedCards.BudgetBytes, PrintedBakesMade = PrintedCards.BakeCount,
+            Scene = ClientPerf.Counters,
+            Managed = new { HeapBytes = GC.GetTotalMemory(false), memory.TotalCommittedBytes, memory.HeapSizeBytes, Gen0 = GC.CollectionCount(0), Gen1 = GC.CollectionCount(1), Gen2 = GC.CollectionCount(2) },
             SessionStarted = ProcessSession?.Started == true,
             InputAdmitted = model != null && ProcessSession!.CanAdmit(DisplayStamp.Of(model)),
         }));
@@ -75,6 +80,9 @@ public sealed class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = CreateDesktopWindow();
+            // --perf: frame intervals during publication bursts and drags, and the resource report every 10 s (diagnostic runs only).
+            if (desktop.Args?.Contains("--perf", StringComparer.Ordinal) == true)
+                Dispatcher.UIThread.Post(() => { ClientPerf.FramesEnabled = true; SetResourceSampling(true); }, DispatcherPriority.Background);
             desktop.Exit += (_, _) => { ResourceTimer?.Stop(); ProcessArtwork.Dispose(); SceneTextBlock.ClearCache(); };
         }
         else if (ApplicationLifetime is IActivityApplicationLifetime android)

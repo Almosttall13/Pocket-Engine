@@ -19,6 +19,7 @@ public sealed partial class BattlefieldView
     private bool _startupPreviewLogged, _startupLiveLogged;
     private void SessionChanged()
     {
+        ClientPerf.Notification();
         if (!_attached || _suspended) return;
         if (_session?.Controller.Closing == true)
         {
@@ -43,32 +44,39 @@ public sealed partial class BattlefieldView
     }
     private void AcknowledgeLayout()
     {
+        ClientPerf.LayoutPass();
         if (_suspended || _renderPending || _model == null || Stage?.IsArrangeValid != true) return;
-        // A table without a session (the prepared preview, gallery captures) still draws a pending choice, read-only.
-        if (_session == null) { ApplyTileCues(false); PositionChoice(); return; }
-        var stamp = DisplayStamp.Of(_model);
-        if (!_startupPreviewLogged && !_session.Started)
+        if (_countControls && _root != null && ClientPerf.CountControls) { _countControls = false; ClientPerf.ControlsCounted(_root.GetVisualDescendants().Count()); }
+        var perf = ClientPerf.Begin();
+        try
         {
-            _startupPreviewLogged = true; ReportStartupLayout(0, "loading"); ReportStartupLayout(1, "preview"); StartupTrace.Mark("preview-layout-ready");
-            // The start screen is up: get the content-only part of a new match's start (the card database's hash, the save writer) out of
-            // the way while the player picks decks. Started only now so it does not compete with the screen's first build.
-            _ = _scenes?.Catalog?.PrepareStartAsync();
+            // A table without a session (the prepared preview, gallery captures) still draws a pending choice, read-only.
+            if (_session == null) { ApplyTileCues(false); PositionChoice(); return; }
+            var stamp = DisplayStamp.Of(_model);
+            if (!_startupPreviewLogged && !_session.Started)
+            {
+                _startupPreviewLogged = true; ReportStartupLayout(0, "loading"); ReportStartupLayout(1, "preview"); StartupTrace.Mark("preview-layout-ready");
+                // The start screen is up: get the content-only part of a new match's start (the card database's hash, the save writer) out of
+                // the way while the player picks decks. Started only now so it does not compete with the screen's first build.
+                _ = _scenes?.Catalog?.PrepareStartAsync();
+            }
+            if (_root != null) BindCardGestures(_root);
+            _session.Acknowledge(_surface, stamp);
+            PositionParked();
+            if (_dragPointer != null) MoveGhost(); // The play zone follows the table as it is laid out now.
+            foreach (var update in _admissions.ToArray()) update();
+            bool admitted = _session.CanAdmit(stamp);
+            Stage.UpdateTargetCues((card, empty) => admitted && _session.IsTargeting && !_session.Targets(card, empty).IsEmpty);
+            ApplyTileCues(admitted);
+            PositionChoice();
+            ResolvePendingPick(admitted);
+            // Live input: a match's first decision you can act on, the opening placement of a new match included.
+            if (!_startupLiveLogged && admitted && (_model.Decision?.Opening != null || (_model.Player.EnergyZone.Preview != null && _model.Opponent.EnergyZone.Preview != null)))
+            { _startupLiveLogged = true; ReportStartupLayout(2, "live"); StartupTrace.Mark("live-input-ready"); }
+            _watchdog ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => { _session?.CheckWatchdog(); CheckWaiting(); });
+            if (!_watchdog.IsEnabled) _watchdog.Start();
         }
-        if (_root != null) BindCardGestures(_root);
-        _session.Acknowledge(_surface, stamp);
-        PositionParked();
-        if (_dragPointer != null) MoveGhost(); // The play zone follows the table as it is laid out now.
-        foreach (var update in _admissions.ToArray()) update();
-        bool admitted = _session.CanAdmit(stamp);
-        Stage.UpdateTargetCues((card, empty) => admitted && _session.IsTargeting && !_session.Targets(card, empty).IsEmpty);
-        ApplyTileCues(admitted);
-        PositionChoice();
-        ResolvePendingPick(admitted);
-        // Live input: a match's first decision you can act on, the opening placement of a new match included.
-        if (!_startupLiveLogged && admitted && (_model.Decision?.Opening != null || (_model.Player.EnergyZone.Preview != null && _model.Opponent.EnergyZone.Preview != null)))
-        { _startupLiveLogged = true; ReportStartupLayout(2, "live"); StartupTrace.Mark("live-input-ready"); }
-        _watchdog ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => { _session?.CheckWatchdog(); CheckWaiting(); });
-        if (!_watchdog.IsEnabled) _watchdog.Start();
+        finally { ClientPerf.EndAcknowledge(perf); }
     }
     private void SurfaceChanged(bool active)
     {
