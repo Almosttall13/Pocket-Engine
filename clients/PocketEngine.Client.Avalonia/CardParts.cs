@@ -232,6 +232,7 @@ public sealed class CardParts
     private readonly Dictionary<string, Bitmap> _layers = new(StringComparer.Ordinal);
     private readonly Dictionary<EnergyType, WriteableBitmap> _tinted = [];
     private double? _meanGrey;
+    private (byte[] Grey, PixelSize Size, PixelFormat Format, AlphaFormat Alpha)? _grey;
 
     /// <summary>A layer's decoded part. The tinted background comes from <see cref="Background"/>.</summary>
     public Bitmap Layer(CardPartLayer layer) => Part(layer.File);
@@ -258,19 +259,36 @@ public sealed class CardParts
             if (_tinted.TryGetValue(type, out var done)) return done;
             var layer = Layers.First(l => l.Tint);
             WriteableBitmap tinted;
-            using (var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + layer.File))) tinted = WriteableBitmap.Decode(input);
+            // The grey texture is decoded once and its pixels kept with the other parts, so a card of another type is only tinted.
+            if (_grey is { } kept) tinted = new WriteableBitmap(kept.Size, new Vector(96, 96), kept.Format, kept.Alpha);
+            else using (var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + layer.File))) tinted = WriteableBitmap.Decode(input);
             using (var buffer = tinted.Lock())
             {
                 var size = buffer.Size;
                 int stride = size.Width * 4;
-                var pixels = new byte[stride * size.Height];
-                for (int row = 0; row < size.Height; row++) Marshal.Copy(buffer.Address + row * buffer.RowBytes, pixels, row * stride, stride);
+                if (_grey is not { } grey)
+                {
+                    var read = new byte[stride * size.Height];
+                    for (int row = 0; row < size.Height; row++) Marshal.Copy(buffer.Address + row * buffer.RowBytes, read, row * stride, stride);
+                    _grey = grey = (read, size, buffer.Format, buffer.AlphaFormat);
+                }
+                var pixels = (byte[])grey.Grey.Clone();
                 _meanGrey ??= MeanGrey(pixels);
                 Tint(pixels, Types[type].Tint, _meanGrey.Value, rgba: buffer.Format == PixelFormats.Rgba8888, premultiplied: buffer.AlphaFormat != AlphaFormat.Unpremul);
                 for (int row = 0; row < size.Height; row++) Marshal.Copy(pixels, row * stride, buffer.Address + row * buffer.RowBytes, stride);
             }
             return _tinted[type] = tinted;
         }
+    }
+
+    /// <summary>
+    /// Decodes the parts every printed Pokémon uses (the untinted layers, and the background in one type), so the first card baked after
+    /// this, typically the first hand of a match, does not wait for them. Thread-safe; the next idle release lets them go as usual.
+    /// </summary>
+    public void DecodeCommonParts()
+    {
+        foreach (var layer in Layers.Where(l => !l.Tint)) Layer(layer);
+        Background(Types.Keys.First());
     }
 
     private static double MeanGrey(byte[] pixels)
@@ -322,7 +340,7 @@ public sealed class CardParts
         {
             foreach (var bitmap in _layers.Values) bitmap.Dispose();
             foreach (var bitmap in _tinted.Values) bitmap.Dispose();
-            _layers.Clear(); _tinted.Clear();
+            _layers.Clear(); _tinted.Clear(); _grey = null;
         }
     }
 }

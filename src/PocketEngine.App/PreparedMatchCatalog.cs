@@ -214,17 +214,34 @@ public sealed class PreparedMatchCatalog
 
     private Task? _startPrepared;
     /// <summary>
-    /// Does ahead of time the work every new match's start needs that depends only on this content: the card database's identity (a hash
-    /// over every definition, which each match records) and each ruleset's, and the save writer's contracts. Starting it once the content is
-    /// loaded, while the player is still on the start screen, takes it off the time from Start to the opening placement. Optional: a start
-    /// that comes first does the same work itself, and the identity is cached either way.
+    /// Does ahead of time the work every new match's start needs that depends only on this content, so that Start reaches the opening
+    /// placement sooner: the card database's identity (a hash over every definition, which each match records, then cached), and a
+    /// rehearsal deal. The rehearsal deals one match between the first two playable decks under the default ruleset, lets the AI place,
+    /// reads and projects the human's opening decision, and drops it. It changes nothing a real match uses; what it leaves behind is what
+    /// the runtime builds on first use (JSON contracts for saves, recordings, actions and views, and code compiled on first call), which
+    /// otherwise a phone builds after Start is pressed. Run it while the player is still on the start screen. Optional: a start that comes
+    /// first simply does that work itself; a rehearsal that fails is ignored.
     /// </summary>
-    public Task PrepareStartAsync() => _startPrepared ??= Task.Run(() =>
+    public Task PrepareStartAsync() => _startPrepared ??= Task.Run(async () =>
     {
         _ = _cards.Identity;
-        foreach (var rules in _rulesets.Values) _ = rules.Identity;
-        PocketEngine.Engine.SaveGameJson.PrepareWriter();
+        try { await RehearseStartAsync().ConfigureAwait(false); }
+        catch (Exception error) { Trace.TraceWarning("Start rehearsal skipped: {0}", error.GetType().Name); }
     });
+
+    private async Task RehearseStartAsync()
+    {
+        var rules = _standard.Value;
+        var decks = Decks.Where(d => d.IsPlayableUnder(rules.RulesetId)).Select(d => _decks[d.Id]).Take(2).ToArray();
+        if (decks.Length == 0) return;
+        LocalSeat Seat(DeckList deck, string id, SeatController controller) => new(new PlayerSetup(id, deck.EnergyTypes, deck.Resolve(_cards)), controller);
+        await using var session = LocalGameSession.Start(rules, _cards, "start-rehearsal", 1, Seat(decks[0], "Player 1", SeatController.Human),
+            Seat(decks[^1], "Player 2", SeatController.Heuristic), aiPlacesFirst: true);
+        var progress = await session.AdvanceResultAsync().ConfigureAwait(false);
+        if (!progress.Outcome.Succeeded || progress.Value?.WaitingPlayerId is not { } viewer) return;
+        var update = await session.ReadResultAsync(viewer).ConfigureAwait(false);
+        if (update.Outcome.Succeeded && update.Value != null) _ = new BattlefieldProjector(_cards, rules, CultureInfo.GetCultureInfo("en")).Project(update.Value);
+    }
 
     /// <summary>The ruleset new matches use unless one is named: the first of <see cref="RulesetIds"/>.</summary>
     public string DefaultRulesetId => _standard.Value.RulesetId;

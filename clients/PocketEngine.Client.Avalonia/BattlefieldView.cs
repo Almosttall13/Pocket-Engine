@@ -89,7 +89,12 @@ public sealed partial class BattlefieldView : UserControl
         long loadingGeneration = ++_generation;
         try
         {
-            _scenes ??= await SceneResources.LoadAsync();
+            if (_scenes == null)
+            {
+                var loading = SceneResources.LoadAsync();
+                if (!loading.IsCompleted) StartupWarmup.Start(_spanish);
+                _scenes = await loading;
+            }
             StartupTrace.Mark("view-content-observed");
             if (_attached && loadingGeneration == _generation)
             {
