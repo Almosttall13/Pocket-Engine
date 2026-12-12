@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
     <ProjectReference Include="../../src/PocketEngine.App/PocketEngine.App.csproj" />
     <AvaloniaResource Include="Assets/**" />
     <AvaloniaResource Include="../../data/cards/**/*.json" Exclude="../../data/cards/review-needed/**;../../data/cards/work-in-progress/**" Link="Assets/Data/Cards/%(RecursiveDir)%(Filename)%(Extension)" />

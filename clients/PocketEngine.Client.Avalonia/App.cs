@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 
 namespace PocketEngine.Client.Avalonia;
@@ -58,8 +59,7 @@ public sealed class App : Application
         ClientErrors.Install();
         _ = PrepareCatalogReaderAsync();
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        // The client's own control templates, not Fluent's whole theme (A5: Fluent took about 0.66 s here on the Moto G).
-        Styles.Add(ClientControls.Create());
+        Styles.Add(new FluentTheme());
         StartupTrace.Stage("framework.theme", clock.Elapsed.TotalMilliseconds); clock.Restart();
         Styles.Add(ClientTheme.ButtonStyles());
         StartupTrace.Stage("client.button-styles", clock.Elapsed.TotalMilliseconds);
