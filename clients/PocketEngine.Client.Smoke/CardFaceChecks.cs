@@ -120,6 +120,10 @@ public static class CardFaceChecks
             damage: 40, energy: [EnergyType.Lightning, EnergyType.Lightning, EnergyType.Colorless]);
         var trainer = Card("supporter", Face("Professor's Research", "Supporter", null, [], null, null, [], [], "Draw 2 cards."));
         var tool = Card("tool", Face("Giant Cape", "Tool", null, [], null, null, [], [], "The Pokémon this card is attached to gets +20 HP."));
+        // A Stadium with art (centred in the round-cornered white frame), long effect text and an Energy word drawn as its icon.
+        var stadium = Card("stadium", Face("Training Area", "Stadium", null, [], null, null, [], [],
+            "Once during each player's turn, that player may attach a Grass Energy from their discard pile to 1 of their Benched Pokémon. "
+            + "If they do, that Pokémon recovers 20 HP. Then, that player shuffles their deck and draws a card. This effect can't be used by a player whose Active Pokémon is an ex."), art: basis.ArtworkKey);
         var missing = basic with { InstanceId = "golden-missing", ArtworkKey = "golden:no-art" };
         var longEn = Card("long-en", Face("Team Rocket's Thieving Machine", "Tool", null, [], null, null, [], [], "Attach to 1 of your Pokémon. Whenever it attacks, look at your opponent's hand."));
         var longEs = Card("long-es", Face("Tanque de Energía Potenciadora del Pasado", "Tool", null, [], null, null, [], [], "Une esta carta a 1 de tus Pokémon."));
@@ -149,7 +153,7 @@ public static class CardFaceChecks
             ("basic", basic, false, 1), ("stage2", stage2, false, 1), ("modified", modified, false, 1), ("supporter", trainer, false, 1), ("tool", tool, false, 1),
             ("missing-art", missing, false, 1), ("long-name-en", longEn, false, 1), ("long-name-es", longEs, true, 1),
             ("long-text-es-150", longText, true, 1.5), ("stress-es-150", stress, true, 1.5),
-            ("mega", mega, false, 1),
+            ("mega", mega, false, 1), ("stadium", stadium, false, 1),
         ];
     }
 
@@ -187,6 +191,7 @@ public static class CardFaceChecks
         var printed = Printed(card, spanish);
         var parts = CardParts.Default;
         var cardFace = card.Face!;
+        if (PrintedCard.TrainerKind(cardFace) is { } kind) { CheckTrainer(id, card, kind, printed, spanish); return; }
         int Symbols(string type) => printed.GetVisualDescendants().Count(v => v.Name == "energy_" + type);
         Require(Symbols(cardFace.Types[0].ToString().ToLowerInvariant()) >= 1, id + "/printed: no type symbol.");
         if (cardFace.Weakness is { } weak) Require(Symbols(weak.ToString().ToLowerInvariant()) >= 1, id + "/printed: no weakness symbol.");
@@ -219,6 +224,42 @@ public static class CardFaceChecks
         Require(printed.RowsScale >= parts.Rows.MinScale - 1e-6 && printed.RowsScale <= 1, id + "/printed: rows scale " + printed.RowsScale + " is outside its range.");
         using var bitmap = new RenderTargetBitmap(new PixelSize((int)parts.Size.Width, (int)parts.Size.Height), new Vector(96, 96));
         bitmap.Render(printed);
+        bitmap.Save(Path.Combine("artifacts", "printed-" + id + ".png"), PngBitmapEncoderOptions.Default);
+    }
+
+    /// <summary>
+    /// The printed Trainer: its kind's template, the kind's label in the kind's colour, "TRAINER", the name, the effect centred in its box
+    /// and the kind's rule in the coloured box, every text inside the card; the credit under the weakness bar's spot when there is an artist.
+    /// </summary>
+    private static void CheckTrainer(string id, CardPresentation card, string kind, PrintedCard printed, bool spanish)
+    {
+        var parts = CardParts.Default;
+        Control? Named(PrintedCard on, string name) => on.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == name);
+        Require(printed.IsTrainer && Named(printed, "part_trainer_" + kind) != null, id + "/printed: not drawn on the " + kind + " template.");
+        Require(Named(printed, "printed_trainer_kind") is PrintedCard.OutlinedText label && label.Text == SceneText.T(spanish, "trainer-label-" + kind), id + "/printed: no Trainer kind label.");
+        Require(Named(printed, "printed_trainer_super") is TextBlock { Text: var super } && super == SceneText.T(spanish, "trainer-supertype"), id + "/printed: no TRAINER label.");
+        Require(Named(printed, "printed_name") is TextBlock { Text: var name } && name == card.Face!.Name, id + "/printed: the name is missing.");
+        foreach (var (block, box) in new[] { ("printed_effect", "trainerEffect"), ("printed_rule_text", "trainerRule") })
+        {
+            var frame = Named(printed, block + "_box");
+            Require(frame != null, id + "/printed: no " + block + ".");
+            var shown = frame!; var at = shown.TranslatePoint(default, printed)!.Value;
+            var rect = parts.Boxes[box];
+            Require(at.X >= rect.X - 1 && at.Y >= rect.Y - 1 && at.Y + shown.Bounds.Height <= rect.Bottom + 1, id + "/printed: " + block + " leaves its box.");
+            // Centred from top to bottom when it fits.
+            if (!printed.RowsOverflow || block != "printed_effect")
+                Require(Math.Abs(at.Y - rect.Y - (rect.Bottom - at.Y - shown.Bounds.Height)) < 2, id + "/printed: " + block + " is not centred in its box.");
+            Require(Named(printed, block) is TextBlock { TextAlignment: TextAlignment.Justify }, id + "/printed: " + block + " is not justified.");
+        }
+        foreach (var text in printed.GetVisualDescendants().OfType<TextBlock>().Where(t => !string.IsNullOrEmpty(t.Text)))
+        {
+            var origin = text.TranslatePoint(default, printed)!.Value;
+            Require(origin.X >= -1 && origin.X + Math.Min(text.Bounds.Width, text.DesiredSize.Width) <= parts.Size.Width + 1, $"{id}/printed: '{text.Text}' leaves the card sideways.");
+        }
+        var credited = Printed(card, spanish, "Golden Artist");
+        Require(credited.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Name == "printed_credit"), id + "/printed: no \"Illus.\" credit.");
+        using var bitmap = new RenderTargetBitmap(new PixelSize((int)parts.Size.Width, (int)parts.Size.Height), new Vector(96, 96));
+        bitmap.Render(credited);
         bitmap.Save(Path.Combine("artifacts", "printed-" + id + ".png"), PngBitmapEncoderOptions.Default);
     }
 

@@ -12,7 +12,7 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
-/// The printed Full Pokémon card, built the way the owner's construction file stacks it (card-parts.json): the background in the type's
+/// The printed Full card (a Trainer is its kind's finished template with its text, see <see cref="TrainerKind"/>). A Pokémon is built the way the owner's construction file stacks it (card-parts.json): the background in the type's
 /// colour, the card frame, the art frame, the stage plate, the white type disc and the type symbol, the weakness and retreat bars with
 /// their icons, then the text (stage, name, HP, "evolves from", abilities and attacks, the bar labels). Text that does not
 /// fit shrinks. Only printed values are drawn: the live ones (HP left, changed costs and damage) show in the card's overlays.
@@ -43,6 +43,7 @@ public sealed class PrintedCard : Panel
         _plateInk = new SolidColorBrush(_parts.PlateInk);
         Width = _parts.Size.Width; Height = _parts.Size.Height;
         Name = "printed_card";
+        if (TrainerKind(face) is { } kind) { Trainer(face, kind, spanish, artist); return; }
 
         foreach (var layer in _parts.Layers)
         {
@@ -107,6 +108,81 @@ public sealed class PrintedCard : Panel
         if (!string.IsNullOrWhiteSpace(artist)) Credit(artist, spanish);
 
         FitRows(face, spanish);
+    }
+
+    // ---- Trainers ----
+
+    /// <summary>"item", "supporter", "tool" or "stadium" for a Trainer printed from its kind's template; null for anything else.</summary>
+    public static string? TrainerKind(CardFacePresentation? face) =>
+        face is { PrintedHp: null, Types.Length: 0 } && face.Stage.ToLowerInvariant() is var kind && kind is "item" or "supporter" or "tool" or "stadium" ? kind : null;
+
+    /// <summary>True when this is a printed Trainer.</summary>
+    public bool IsTrainer { get; private set; }
+
+    /// <summary>The construction rectangle the art window sits on for this card.</summary>
+    public static Rect ArtBox(CardPresentation card, CardParts? parts = null) =>
+        (parts ?? CardParts.Default).Boxes[TrainerKind(card.Face) != null ? "trainerArt" : "art"];
+
+    /// <summary>The construction rectangle of the printed text that live boxes may cover (the Pokémon's rows, the Trainer's effect).</summary>
+    public static Rect RowsBox(CardPresentation card, CardParts? parts = null) =>
+        (parts ?? CardParts.Default).Boxes[TrainerKind(card.Face) != null ? "trainerEffect" : "rows"];
+
+    /// <summary>
+    /// The printed Trainer: its kind's template, the kind in its colour with a white outline and "TRAINER" on the top bar, the name on
+    /// the bar below, the card's effect centred in the text box and the kind's rule in the coloured box, both justified, and the credit.
+    /// </summary>
+    private void Trainer(CardFacePresentation face, string kind, bool spanish, string? artist)
+    {
+        IsTrainer = true;
+        var look = _parts.Trainer;
+        var template = _parts.Part(look.Templates[kind]);
+        Place(new PartLayer(template) { Name = "part_trainer_" + kind }, new Rect(_parts.Size));
+        Outlined("trainerType", SceneText.T(spanish, "trainer-label-" + kind), null, "printed_trainer_kind", new SolidColorBrush(look.Kinds[kind]));
+        Fit("trainerSuper", SceneText.T(spanish, "trainer-supertype"), name: "printed_trainer_super");
+        Fit("trainerName", face.Name, name: "printed_name");
+        var effect = Prose(face.RulesText, _parts.Boxes["trainerEffect"], look.Effect, spanish, "printed_effect");
+        // The effect's size, against the rows' text size, so the face knows when it is too small to read on screen.
+        RowsScale = effect.Size / _parts.Rows.Text;
+        RowsOverflow = effect.Overflow;
+        Prose(SceneText.T(spanish, "trainer-rule-" + kind), _parts.Boxes["trainerRule"], look.Rule, spanish, "printed_rule_text");
+        if (!string.IsNullOrWhiteSpace(artist)) Credit(artist, spanish);
+    }
+
+    /// <summary>
+    /// A block of justified text, Energy words drawn as icons, at the largest size from the block's size down to its min that fits the
+    /// box, centred in it from top to bottom. Text that does not fit at the min is cut at the box's bottom.
+    /// </summary>
+    private (double Size, bool Overflow) Prose(string text, Rect box, CardPartProse prose, bool spanish, string name)
+    {
+        var block = NewText("prose", "", new SolidColorBrush(prose.Ink), prose.Size);
+        block.Name = name;
+        block.TextWrapping = TextWrapping.Wrap;
+        block.TextAlignment = TextAlignment.Justify;
+        block.VerticalAlignment = VerticalAlignment.Top;
+        double Height(double size)
+        {
+            block.FontSize = size;
+            EnergyText.Fill(block, text, spanish);
+            block.InvalidateMeasure();
+            block.Measure(new Size(box.Width, double.PositiveInfinity));
+            return block.DesiredSize.Height;
+        }
+        double low = prose.Min, high = prose.Size, size = high;
+        if (Height(high) > box.Height)
+        {
+            for (int step = 0; step < 12; step++)
+            {
+                double mid = (low + high) / 2;
+                if (Height(mid) <= box.Height) low = mid; else high = mid;
+            }
+            size = low;
+        }
+        double height = Height(size);
+        bool overflow = height > box.Height + .5;
+        var frame = new Border { Child = block, ClipToBounds = true, Name = name + "_box" };
+        double top = overflow ? box.Y : box.Y + (box.Height - height) / 2;
+        Place(frame, new Rect(box.X, top, box.Width, Math.Min(height, box.Height)));
+        return (size, overflow);
     }
 
     private void Place(Control child, Rect rect)
@@ -206,14 +282,14 @@ public sealed class PrintedCard : Panel
     /// A one-line text slot drawn with an outline round each letter (the slot's "outline"), shrunk to fit its rectangle or up to
     /// <paramref name="right"/>; returns where the text ends.
     /// </summary>
-    private double Outlined(string slotName, string text, double? right, string name)
+    private double Outlined(string slotName, string text, double? right, string name, IBrush? ink = null)
     {
         var slot = _parts.Texts[slotName];
         var rect = slot.Rect;
         if (right is { } limit) rect = rect.WithWidth(Math.Max(1, Math.Min(rect.Width, limit - rect.X)));
         var control = new OutlinedText(text, new Typeface(slot.Role switch { "names" => ClientFonts.Names, "numbers" => ClientFonts.Numbers, _ => ClientFonts.Prose },
             slot.Italic ? FontStyle.Italic : FontStyle.Normal, slot.Bold ? FontWeight.Bold : slot.Role switch { "names" => ClientFonts.NamesWeight, "numbers" => ClientFonts.NumbersWeight, _ => ClientFonts.ProseWeight }),
-            slot.Size, Ink(slot), new SolidColorBrush(slot.Outline ?? Colors.Black), slot.OutlineWidth) { Name = name };
+            slot.Size, ink ?? Ink(slot), new SolidColorBrush(slot.Outline ?? Colors.Black), slot.OutlineWidth) { Name = name };
         while (control.TextWidth > rect.Width - slot.OutlineWidth && control.FontSize > slot.Min) control.FontSize = Math.Max(slot.Min, control.FontSize * .95);
         Place(control, rect);
         return rect.X + Math.Min(rect.Width, control.TextWidth + slot.OutlineWidth);
@@ -443,6 +519,13 @@ public sealed class PrintedCard : Panel
     {
         var face = card.Face!;
         var lines = new List<string>();
+        if (TrainerKind(face) is { } kind)
+        {
+            lines.Add(face.Name + ". " + SceneText.T(spanish, "trainer-label-" + kind) + ". " + SceneText.T(spanish, "trainer-supertype") + ".");
+            if (!string.IsNullOrWhiteSpace(face.RulesText)) lines.Add(face.RulesText);
+            lines.Add(SceneText.T(spanish, "trainer-rule-" + kind));
+            return string.Join("\n", lines.Select(l => l.Trim()));
+        }
         string stageKey = "stage-" + face.Stage.ToLowerInvariant();
         string stage = ClientContent.HasText(SceneText.Locale(spanish), stageKey) ? SceneText.T(spanish, stageKey) : face.Stage;
         lines.Add(face.Name + ". " + stage + ". " + SceneText.T(spanish, "hp") + " " + (face.PrintedHp ?? 0).ToString(CultureInfo.InvariantCulture) + ".");
@@ -469,7 +552,7 @@ public sealed class PrintedCard : Panel
         void Add(object? value) => key.Append(Convert.ToString(value, CultureInfo.InvariantCulture)).Append('\u001f');
         Add(spanish ? "es" : "en"); Add(artist); Add(card.DefinitionKey); Add(face.Name); Add(face.Stage); Add(face.PrintedHp);
         Add(string.Join(",", face.Types)); Add(face.EvolvesFrom); Add(face.Weakness); Add(face.WeaknessBonus); Add(face.RetreatCost);
-        Add(string.Join(",", face.Traits));
+        Add(string.Join(",", face.Traits)); Add(face.Kind); Add(face.RulesText);
         foreach (var row in face.Abilities.Concat(face.Attacks))
         {
             Add(row.Name); Add(row.Text); Add(string.Join(",", row.Cost)); Add(row.PrintedDamage);
@@ -520,8 +603,8 @@ public static class PrintedCards
     /// <summary>How many cards have been baked since start; for checks.</summary>
     public static int BakeCount { get; private set; }
 
-    /// <summary>True when the card is drawn as a printed card: a Pokémon with a face.</summary>
-    public static bool Prints(CardPresentation? card) => card?.Face is { } face && (face.PrintedHp != null || face.Types.Length > 0);
+    /// <summary>True when the card is drawn as a printed card: a Pokémon, or an Item, Supporter, Tool or Stadium, with a face.</summary>
+    public static bool Prints(CardPresentation? card) => card?.Face is { } face && (face.PrintedHp != null || face.Types.Length > 0 || PrintedCard.TrainerKind(face) != null);
 
     /// <summary>The artist an artwork credit names ("Illustration by …" gives what follows), or null.</summary>
     public static string? Artist(ArtworkSource? art)

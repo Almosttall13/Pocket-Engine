@@ -153,5 +153,14 @@
   "weakness": "Weakness: ",
   "weakness-short": "weakness",
   "you": "You",
-  "your-deck": "Your deck"
+  "your-deck": "Your deck",
+  "trainer-label-item": "Item",
+  "trainer-label-supporter": "Supporter",
+  "trainer-label-tool": "Pokémon Tool",
+  "trainer-label-stadium": "Stadium",
+  "trainer-supertype": "TRAINER",
+  "trainer-rule-item": "You may play any number of Item cards during your turn.",
+  "trainer-rule-supporter": "You may play only 1 Supporter card during your turn.",
+  "trainer-rule-tool": "You may attach any number of Pokémon Tools to your Pokémon during your turn. You may attach only 1 Pokémon Tool to each Pokémon, and it stays attached.",
+  "trainer-rule-stadium": "You may play only 1 Stadium card during your turn. Put it next to the Active Spot, and discard it if another Stadium comes into play. A Stadium with the same name can't be played."
 }
