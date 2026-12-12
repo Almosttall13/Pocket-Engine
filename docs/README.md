@@ -42,6 +42,7 @@ The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/
 ## Client architecture
 
 - [Client Architecture Changes](client/architecture/CHANGES.md)
+- [Client audit, December 2026](client/architecture/client-audit-2026-12.md)
 - [Phase 2b adoption-exception review](client/architecture/phase2b-adoption-review.md)
 - [Phase 2a exit review](client/architecture/phase2a-exit-review.md)
 - [Phase 3 exit review](client/architecture/phase3-exit-review.md)
@@ -68,6 +69,7 @@ The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/
 - [Verification: Requirement IDs and the Check That Enforces Them](client/architecture/verification.md)
 - [Client match files](client/client-match-files.md)
 - [Windows Playable Client (retired)](client/playable-client-guide.md)
+- [Milestone 4: client foundations](client/roadmap/milestone-4-client-foundations.md)
 - [Pocket Engine — Windows Client Roadmap (Third Draft)](client/roadmap/windows-client-roadmap.md)
 
 ## Simulation
