@@ -20,6 +20,11 @@ Dispatcher.UIThread.UnhandledExceptionFilter += (_, e) =>
 {
     if (!e.Exception.ToString().Contains(PocketEngine.Client.Smoke.ContractChecks.Marker, StringComparison.Ordinal)) e.RequestCatch = false;
 };
+// The client draws with its own control templates (ClientControls), not a full theme: a templated control shown without one would draw nothing, so every run fails on the first.
+global::Avalonia.Controls.Control.LoadedEvent.AddClassHandler<global::Avalonia.Controls.Primitives.TemplatedControl>((control, _) =>
+{
+    if (control.Template == null) throw new InvalidOperationException("No control template for " + control.GetType().FullName + "; add one to ClientControls.");
+});
 // With no local font folder every role uses its bundled stand-in; a local folder may supply Gill Sans Nova and Futura instead.
 bool localFonts = ClientFonts.LocalFolder != null;
 Check("names", ClientFonts.Names, ClientFonts.NamesWeight, localFonts ? "" : "Inter", "Pokémon Energía Habilidad ñ é");
