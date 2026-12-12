@@ -10,9 +10,8 @@ param(
     # Milestone 4 B0. drag: one 10-second touch swipe (the A5 workload). publication-burst: place the opening Active, then let the
     # opponent's paced turn (or End Turn, then the opponent's turn) publish move after move while the screen is not touched.
     [ValidateSet('drag','publication-burst')][string]$Workload='drag',
-    # publication-burst only: the first opening candidate in the hand and the opening tray's OK, as seen on the reference phone. Supply
-    # observed coordinates (Capture-AndroidScene.ps1 at the opening placement) for another display.
-    [int]$OpeningCardX=0, [int]$OpeningCardY=0, [int]$SubmitOpeningX=0, [int]$SubmitOpeningY=0,
+    # publication-burst only. The app reports where its opening candidates, Ready and End Turn are when frame sampling is turned on
+    # (a PocketEngine.Perf "targets" line), so no coordinates are needed for a random deal.
     [ValidateRange(5,60)][int]$BurstSeconds=15
 )
 $ErrorActionPreference='Stop'
@@ -30,8 +29,24 @@ if($remote -notmatch '^/data/app/[A-Za-z0-9_~+/=.-]+/base\.apk$'){throw 'Unexpec
 $installed=Join-Path $artifacts "installed-$Tag.apk"
 & $adb -s $device pull $remote $installed | Out-Null
 if($LASTEXITCODE -or (Get-FileHash $installed).Hash -ne (Get-FileHash $apk).Hash){throw 'Installed APK does not match the selected candidate.'}
-if($Workload -eq 'publication-burst' -and -not ($OpeningCardX -and $OpeningCardY -and $SubmitOpeningX -and $SubmitOpeningY)){
-    throw 'publication-burst needs the observed opening card and OK coordinates.'
+function PerfLines([string[]]$Log){
+    # Android keeps about 1,000 characters of a log line, so the app writes each burst's lists on lines of their own; join them back.
+    $records=@($Log | ForEach-Object {if($_ -match 'PocketEngine\.Perf (\{.+\})'){$Matches[1]|ConvertFrom-Json}})
+    $lists=@($records | Where-Object Kind -eq 'list')
+    foreach($frame in @($records | Where-Object Kind -eq 'frames')){
+        foreach($name in 'BuildMs','IntervalsMs'){
+            $parts=@($lists | Where-Object {$_.Seq -eq $frame.Seq -and $_.Name -eq $name} | Sort-Object Part)
+            $values=@($parts | ForEach-Object {$_.Values})
+            $frame | Add-Member -NotePropertyName $name -NotePropertyValue $values -Force
+            $frame | Add-Member -NotePropertyName ($name+'Complete') -NotePropertyValue ($parts.Count -gt 0 -and $parts.Count -eq $parts[0].Of) -Force
+        }
+    }
+    return @($records | Where-Object Kind -ne 'list')
+}
+function LastJson([string[]]$Log,[string]$Prefix){
+    $line=@($Log | Where-Object {$_ -match ([regex]::Escape($Prefix)+' (\{.+\})$')} | Select-Object -Last 1)
+    if(-not $line.Count){return $null}
+    [void]($line[0] -match ([regex]::Escape($Prefix)+' (\{.+\})$')); return ($Matches[1]|ConvertFrom-Json)
 }
 $activity=((& $adb -s $device shell cmd package resolve-activity --brief $package) | Select-Object -Last 1).Trim()
 if($activity -notmatch '^org\.pocketengine\.client/[A-Za-z0-9_.]+$'){throw 'Unexpected activity.'}
@@ -91,23 +106,34 @@ for($sample=1;$sample -le $Samples;$sample++){
         # In-app frame intervals and the resource report go to logcat as PocketEngine.Perf and PocketEngine.Resources lines.
         & $adb -s $device shell am start -f 0x20000000 -n $activity --ez pocketengine.diagnostics.frames true --ez pocketengine.diagnostics.resources true | Out-Null
         Start-Sleep -Milliseconds 500
-        & $adb -s $device shell dumpsys SurfaceFlinger --latency-clear "$surface" | Out-Null
+        $appProcess=((& $adb -s $device shell pidof $package) -join '').Trim()
+        $targets=$null
+        for($wait=0;$wait -lt 20 -and -not $targets;$wait++){
+            $targets=PerfLines @(& $adb -s $device logcat -d --pid=$appProcess -v brief) | Where-Object Kind -eq 'targets' | Select-Object -Last 1
+            if(-not $targets){Start-Sleep -Milliseconds 250}
+        }
+        if(-not $targets){throw 'The app reported no tap targets after frame sampling was turned on.'}
+        $width=[int](((& $adb -s $device shell wm size) -join '') -replace '^.*?(\d+)x\d+.*$','$1')
+        $card=@($targets.OpeningCandidates | Where-Object {$_[0] -ge 0 -and $_[0] -lt $width}) | Select-Object -First 1
+        if(-not $card -or -not $targets.Ready){throw 'No visible opening candidate or Ready in the reported tap targets.'}
+        & $adb -s $device shell ('dumpsys SurfaceFlinger --latency-clear "'+$surface+'"') | Out-Null
         $clock.Restart()
-        & $adb -s $device shell input tap $OpeningCardX $OpeningCardY | Out-Null
+        & $adb -s $device shell input tap $card[0] $card[1] | Out-Null
         Start-Sleep -Milliseconds 700
-        & $adb -s $device shell input tap $SubmitOpeningX $SubmitOpeningY | Out-Null
+        & $adb -s $device shell input tap $targets.Ready[0] $targets.Ready[1] | Out-Null
+        if($targets.EndTurn){$StartX=$targets.EndTurn[0];$StartY=$targets.EndTurn[1]}
         $endTapped=$false; $scriptMs=$BurstSeconds*1000
         while($clock.Elapsed.TotalSeconds -lt $BurstSeconds){
             PollSurface
-            # Going first, your turn comes before the opponent's: End Turn (the Start button's place) hands it over once.
+            # Going first, your turn comes before the opponent's: End Turn hands it over once.
             if(-not $endTapped -and $clock.Elapsed.TotalSeconds -gt 3){& $adb -s $device shell input tap $StartX $StartY | Out-Null; $endTapped=$true}
             Start-Sleep -Milliseconds 350
         }
         PollSurface
         $appProcess=((& $adb -s $device shell pidof $package) -join '').Trim()
         $log=@(& $adb -s $device logcat -d --pid=$appProcess -v brief)
-        $perf=@($log | ForEach-Object {if($_ -match 'PocketEngine\.Perf (\{.+\})'){$Matches[1]|ConvertFrom-Json}})
-        $resources=@($log | ForEach-Object {if($_ -match 'PocketEngine\.Resources (\{.+\})'){$Matches[1]|ConvertFrom-Json}})
+        $perf=PerfLines $log
+        $resources=@([ordered]@{Resources=(LastJson $log 'PocketEngine.Resources');Images=(LastJson $log 'PocketEngine.Images');Scene=(LastJson $log 'PocketEngine.Scene')})
         $meminfo=@(& $adb -s $device shell dumpsys meminfo $package)
         $memory=[ordered]@{TotalPssKb=(($meminfo | Select-String '^\s*TOTAL PSS:\s+(\d+)' | ForEach-Object {[long]$_.Matches[0].Groups[1].Value}) | Select-Object -First 1)
             Lines=@($meminfo | Select-String 'TOTAL PSS|Native Heap|Dalvik Heap|Graphics|EGL mtrack|GL mtrack|Private Other|TOTAL RSS' | ForEach-Object {$_.ToString().Trim()})}

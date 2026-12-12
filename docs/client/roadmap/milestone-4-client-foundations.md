@@ -1,6 +1,6 @@
 # Milestone 4: client foundations
 
-**Status:** Accepted by the owner on 2026-12-12. B0 is started.
+**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is next.
 **Source:** the [client audit of December 2026](../architecture/client-audit-2026-12.md). Debt IDs (TD-nn) refer to its register.
 **Follows:** the [cross-platform client roadmap](cross-platform-client-roadmap.md). Its A5 phase is signed off with deferred follow-ups (PR #94).
 
@@ -30,7 +30,7 @@ At the end of the milestone:
 
 | Phase | Result | Effort | Status |
 | --- | --- | --- | --- |
-| B0 Baseline and guardrails | Perf counters, a scripted headless scenario and a recorded baseline; all image memory reported | M (3–4 days) | Started |
+| B0 Baseline and guardrails | Perf counters, a scripted headless scenario and a recorded baseline; all image memory reported | M (3–4 days) | Done |
 | B1 Portable client core | `PocketEngine.Client.Core` with the session adapter, choice and opening drafts and a settings store, tested by the portable runner | M (3–4 days) | Not started |
 | B2 Scene state machine | Surface, match-phase and admission machines with a transition table and invariant tests; `SceneCoordinator` and `ClientHost` extracted | L (6–8 days) | Not started |
 | B3 Input and intents | Pointer recognizer, hit tester with typed registries, intent router with table tests | L (6–8 days) | Not started |
@@ -70,10 +70,10 @@ Addresses TD-16, TD-19 and the reporting part of TD-04.
 ### B0 tooling
 
 - **Counters.** `ClientPerf` (`clients/PocketEngine.Client.Avalonia/ClientPerf.cs`) counts, on the UI thread: change notifications, publications (new display stamps built), full builds, card tiles created and reconciled (reconciled stays 0 until B4), controls in each new scene (counted on its first layout, only when a check or a diagnostic run asks), layout passes, acknowledgements, visual-tree walks by call site, and bytes allocated and milliseconds spent inside `Build` and `AcknowledgeLayout`.
-- **Image ledger.** `ClientPerf.Ledger` reports decoded pixel bytes (width × height × 4) now and at peak for the artwork cache, the printed-card bakes (the full-size drawing and its scaled copy counted while a card is baked), the card parts (decoded layers, tinted backgrounds and the kept grey texture) and the text cache. `App.ReportResources` now prints these as `Images`, with the scene counters as `Scene` and the managed heap as `Managed`. Budgets are unchanged.
+- **Image ledger.** `ClientPerf.Ledger` reports decoded pixel bytes (width × height × 4) now and at peak for the artwork cache, the printed-card bakes (the full-size drawing and its scaled copy counted while a card is baked), the card parts (decoded layers, tinted backgrounds and the kept grey texture) and the text cache. `App.ReportResources` now writes them on a `PocketEngine.Images` line with the managed heap, and the scene counters on a `PocketEngine.Scene` line, after the unchanged `PocketEngine.Resources` line (Android's log keeps only about 1,000 characters of a line). Budgets are unchanged.
 - **Scripted scenario.** `PerfScenarioChecks` in the smoke harness (`--perf-only` runs it alone) plays a seeded pocket-v4 match (pikachu-ex against honey-gather, seed 4100, you first, opponent pacing 300 ms): the deal, the opening placement by tap, three of your turns with an Energy attachment and an attack where offered, each followed by the opponent's turn, then the prepared 03-choice deck search (opened, edited twice, answered) and a Concede to the result. It writes `artifacts/perf-scenario.json` (uploaded with the client CI artifacts) and fails if a gated count (publications, full builds, tiles created, controls created, tree walks) goes over its step budget in `clients/perf-budget.json`. Milliseconds and bytes are recorded, never gated.
-- **Frame intervals.** With `ClientPerf.FramesEnabled` on (desktop: `--perf`; Android: the intent extra `pocketengine.diagnostics.frames`), each publication or drag starts or extends a `RequestAnimationFrame` sampling window that ends 1.5 s after the last one, then writes one `PocketEngine.Perf` line: workload, frames, median, p95, worst, intervals over 33 and 50 ms, the build times and the scene work done in the window. Sampling keeps the render loop ticking, so it is off in normal play.
-- **Phone workload.** `Measure-AndroidFrames.ps1 -Workload publication-burst -OpeningCardX … -OpeningCardY … -SubmitOpeningX … -SubmitOpeningY …` launches through the New match sheet, turns on frames and resource sampling, places the opening Active, taps End Turn once after 3 s and records SurfaceFlinger presents for 15 s while the opponent's paced moves publish, with the in-app `PocketEngine.Perf` lines, the last resource report and `dumpsys meminfo` per run. The drag workload is unchanged.
+- **Frame intervals.** With `ClientPerf.FramesEnabled` on (desktop: `--perf`; Android: the intent extra `pocketengine.diagnostics.frames`), each publication or drag starts or extends a `RequestAnimationFrame` sampling window that ends 1.5 s after the last one, then writes one `PocketEngine.Perf` line: workload, frames, median, p95, worst, intervals over 33 and 50 ms and the scene work done in the window; the build times and the intervals follow on `"Kind":"list"` lines of at most 100 values. Turning sampling on also writes a `"Kind":"targets"` line with where the opening candidates, Ready and End Turn are in physical pixels. Sampling keeps the render loop ticking, so it is off in normal play.
+- **Phone workload.** `Measure-AndroidFrames.ps1 -Workload publication-burst` launches through the New match sheet, turns on frames and resource sampling, taps the first visible opening candidate and Ready where the app reports them (deals are random, so fixed coordinates miss), taps End Turn once after 3 s and records SurfaceFlinger presents for 15 s while the opponent's paced moves publish, with the in-app `PocketEngine.Perf` lines, the last resource report and `dumpsys meminfo` per run. The drag workload is unchanged.
 
 ### Re-recording the AOT startup profile
 
@@ -108,7 +108,36 @@ From `PerfScenarioChecks` at 360 × 640, render scale 1, English, text size 1 (L
 
 Walks by site over the match: tile gesture binding 128, tile cues 84, eligible-target rectangles 87. A choice edit with no new publication still rebuilds the whole scene (two full builds for two edits).
 
-Image memory, decoded pixels at render scale 1 (peaks over the match): artwork 1.4 MiB, printed-card bakes 10.4 MiB (including the 3 MiB full-size drawing while a card is baked), **card parts 25.3 MiB**, text cache 0.1 MiB. The card parts are decoded at the construction size (745 × 1040) and let go when the bake queue empties, so they are a transient peak, but the largest one, and outside every budget today. Parts do not scale with the screen; art and bakes grow with render scale (a phone at scale 2 holds about four times as many bake and art bytes). The phone numbers are recorded below once measured.
+Image memory, decoded pixels at render scale 1 (peaks over the match): artwork 1.4 MiB, printed-card bakes 10.4 MiB (including the 3 MiB full-size drawing while a card is baked), **card parts 25.3 MiB**, text cache 0.1 MiB. The card parts are decoded at the construction size (745 × 1040) and let go when the bake queue empties, so they are a transient peak, but the largest one, and outside every budget today. Parts do not scale with the screen; art and bakes grow with render scale (a phone at scale 2 holds about four times as many bake and art bytes). The phone numbers follow.
+
+### B0 baseline (Moto G Power, 2026-12-12)
+
+FullAot ARM64 APK of commit `8100007` (32,645,827 bytes), English, text size 1, three runs of each workload with the first as warm-up. The runs used local copies of the scripts that found the opening card on screen and joined cut log lines; the script in this PR now does both itself. Recorded as information, not as A5 acceptance.
+
+**Publication burst** (the opening placement, then the opponent's paced turn, 900 ms per move):
+
+| Measure | Run 2 | Run 3 |
+| --- | --- | --- |
+| In-app frames, opponent's turn: median / p95 / worst | 17.0 / 32.0 / 234 ms | 17.2 / 27.3 / 325 ms |
+| Frames over 50 ms in that window | 15 (7 publications, 8 full builds) | 10 (5 publications, 6 full builds) |
+| Full build on the phone | 65–150 ms | 74–107 ms |
+| Worst frame after tapping the opening card | 722 ms | 614 ms |
+| PSS after the burst | 297,883 KB | 295,232 KB |
+
+A full build costs 65–150 ms on the phone against 13–18 ms on a PC, so every opponent move drops four to nine frames; between moves the table runs at 60 Hz. SurfaceFlinger's own intervals are not usable for this workload, because the table presents only when something changes.
+
+**Image memory after the burst** (decoded pixels at the phone's render scale; the peaks are over the run):
+
+| Owner | Held | Peak | Budget today |
+| --- | --- | --- | --- |
+| Artwork | 0.7 MiB | 1.6 MiB | 16 MiB |
+| Printed-card bakes (19 cards) | 16.0 MiB | 19.0 MiB | 24 MiB, separate |
+| Card parts | 0 | 22.3 MiB (19.2 in run 3) | none |
+| Text cache | 0.1 MiB | 0.1 MiB | 2 MiB |
+
+Summed peaks come to about 43 MiB. The card parts are the largest single owner and are covered by no budget; they are let go when the bake queue empties. Native heap PSS was 91–93 MB and graphics 44–46 MB. The managed-heap figures were lost to the cut log lines and are not recorded.
+
+**Drag** (the A5 workload, same APK): median 33.07 ms, p95 49.54 ms, worst 49.8 ms, nothing over 50 ms, but about 90% of intervals over 33 ms. The A5 run of 2026-12-05/06 recorded a 16.54 ms median, so the drag now runs at about 30 Hz instead of 60. The hand and the start scene differ from that run (printed cards in the hand landed on 2026-12-11), so this is not yet shown to be a regression; it is for B4 and the A5 follow-up re-measure to confirm.
 
 ## B1: Portable client core
 

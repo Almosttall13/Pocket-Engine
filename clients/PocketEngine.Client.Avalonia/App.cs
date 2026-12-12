@@ -42,13 +42,17 @@ public sealed class App : Application
         {
             UTC = DateTimeOffset.UtcNow.ToString("o"), Artwork = ProcessArtwork.Metrics,
             ArtworkBudgetBytes = ProcessArtwork.BudgetBytes, Text = SceneTextBlock.Metrics, SurfaceActive,
-            // Milestone 4 B0: every owner of image pixels, the printed-card bakes and card parts included (reporting only; budgets unchanged).
-            Images = ClientPerf.Ledger(ProcessArtwork), PrintedBakeBudgetBytes = PrintedCards.BudgetBytes, PrintedBakesMade = PrintedCards.BakeCount,
-            Scene = ClientPerf.Counters,
-            Managed = new { HeapBytes = GC.GetTotalMemory(false), memory.TotalCommittedBytes, memory.HeapSizeBytes, Gen0 = GC.CollectionCount(0), Gen1 = GC.CollectionCount(1), Gen2 = GC.CollectionCount(2) },
             SessionStarted = ProcessSession?.Started == true,
             InputAdmitted = model != null && ProcessSession!.CanAdmit(DisplayStamp.Of(model)),
         }));
+        // Milestone 4 B0: every owner of image pixels (printed-card bakes and card parts included; reporting only, budgets unchanged), the
+        // managed heap, and the scene counters. Separate lines, because Android's log keeps only about 1,000 characters of each.
+        Console.WriteLine("PocketEngine.Images " + System.Text.Json.JsonSerializer.Serialize(new
+        {
+            Images = ClientPerf.Ledger(ProcessArtwork), PrintedBakeBudgetBytes = PrintedCards.BudgetBytes, PrintedBakesMade = PrintedCards.BakeCount,
+            Managed = new { HeapBytes = GC.GetTotalMemory(false), memory.TotalCommittedBytes, memory.HeapSizeBytes, Gen0 = GC.CollectionCount(0), Gen1 = GC.CollectionCount(1), Gen2 = GC.CollectionCount(2) },
+        }));
+        Console.WriteLine("PocketEngine.Scene " + System.Text.Json.JsonSerializer.Serialize(ClientPerf.Counters));
     }
     public static void SetResourceSampling(bool enabled)
     {

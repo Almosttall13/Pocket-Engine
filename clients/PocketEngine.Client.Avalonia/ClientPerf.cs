@@ -97,10 +97,50 @@ public static class ClientPerf
     public static bool FramesEnabled
     {
         get => FrameProbe.Enabled;
-        set { Dispatcher.UIThread.VerifyAccess(); FrameProbe.Enabled = value; CountControls |= value; }
+        set
+        {
+            Dispatcher.UIThread.VerifyAccess(); FrameProbe.Enabled = value; CountControls |= value;
+            if (value) TargetsRequested?.Invoke();
+        }
+    }
+    /// <summary>How many frame-interval bursts have been reported since start (checks).</summary>
+    public static int FrameReports { get; private set; }
+    /// <summary>Asks the table to report where its tap targets are (when frame sampling is turned on), for the phone workload script.</summary>
+    internal static event Action? TargetsRequested;
+    /// <summary>The last reported tap targets, in physical pixels of the top level (checks).</summary>
+    internal static (IReadOnlyList<(int X, int Y)> OpeningCandidates, (int X, int Y)? Ready, (int X, int Y)? EndTurn)? LastTargets { get; private set; }
+    /// <summary>Writes where the opening candidates, the opening tray's Ready and End Turn are, so a phone script needs no fixed coordinates.</summary>
+    internal static void Targets(IReadOnlyList<(int X, int Y)> candidates, (int X, int Y)? ready, (int X, int Y)? endTurn)
+    {
+        LastTargets = (candidates, ready, endTurn);
+        Write(writer =>
+        {
+            writer.WriteString("Kind", "targets");
+            writer.WriteStartArray("OpeningCandidates");
+            foreach (var (x, y) in candidates) { writer.WriteStartArray(); writer.WriteNumberValue(x); writer.WriteNumberValue(y); writer.WriteEndArray(); }
+            writer.WriteEndArray();
+            Point("Ready", ready); Point("EndTurn", endTurn);
+            void Point(string name, (int X, int Y)? at)
+            {
+                if (at is not { } p) { writer.WriteNull(name); return; }
+                writer.WriteStartArray(name); writer.WriteNumberValue(p.X); writer.WriteNumberValue(p.Y); writer.WriteEndArray();
+            }
+        });
     }
     internal static void Attach(TopLevel? top) => FrameProbe.Top = top;
     internal static void Drag(bool active) { if (active) FrameProbe.Extend("drag"); }
+
+    private static void WriteList(int seq, string name, double[] values)
+    {
+        int parts = Math.Max(1, (values.Length + 99) / 100);
+        for (int part = 0; part < parts; part++)
+            Write(writer =>
+            {
+                writer.WriteString("Kind", "list"); writer.WriteNumber("Seq", seq); writer.WriteString("Name", name);
+                writer.WriteNumber("Part", part); writer.WriteNumber("Of", parts);
+                writer.WriteStartArray("Values"); foreach (double v in values.Skip(part * 100).Take(100)) writer.WriteNumberValue(v); writer.WriteEndArray();
+            });
+    }
 
     /// <summary>Writes one <c>PocketEngine.Perf</c> line (JSON after the prefix), like <see cref="StartupTrace"/>.</summary>
     internal static void Write(Action<Utf8JsonWriter> fields)
@@ -155,11 +195,12 @@ public static class ClientPerf
             double Percentile(double fraction) => sorted[Math.Max(0, (int)Math.Ceiling(sorted.Length * fraction) - 1)];
             string workload = _drag ? "drag" : "publication";
             _drag = false;
+            int seq = ++FrameReports;
             var intervals = Intervals.Select(v => Math.Round(v, 1)).ToArray();
             var builds = Builds.Select(v => Math.Round(v, 1)).ToArray();
             Write(writer =>
             {
-                writer.WriteString("Kind", "frames"); writer.WriteString("Workload", workload);
+                writer.WriteString("Kind", "frames"); writer.WriteNumber("Seq", seq); writer.WriteString("Workload", workload);
                 writer.WriteNumber("WindowMilliseconds", Math.Round(Stopwatch.GetElapsedTime(_started).TotalMilliseconds, 1));
                 writer.WriteNumber("Frames", sorted.Length); writer.WriteNumber("MedianMs", Math.Round(Percentile(.5), 2));
                 writer.WriteNumber("P95Ms", Math.Round(Percentile(.95), 2)); writer.WriteNumber("MaxMs", Math.Round(sorted[^1], 2));
@@ -169,9 +210,9 @@ public static class ClientPerf
                 writer.WriteNumber("ControlsCreated", work.ControlsCreated); writer.WriteNumber("LayoutPasses", work.LayoutPasses);
                 writer.WriteNumber("TreeWalks", work.TreeWalks);
                 writer.WriteNumber("BuildAllocatedBytes", work.BuildAllocatedBytes); writer.WriteNumber("AcknowledgeAllocatedBytes", work.AcknowledgeAllocatedBytes);
-                writer.WriteStartArray("BuildMs"); foreach (double v in builds) writer.WriteNumberValue(v); writer.WriteEndArray();
-                writer.WriteStartArray("IntervalsMs"); foreach (double v in intervals) writer.WriteNumberValue(v); writer.WriteEndArray();
             });
+            // The lists go on lines of their own, at most 100 values each: Android's log keeps only about 1,000 characters of a line.
+            WriteList(seq, "BuildMs", builds); WriteList(seq, "IntervalsMs", intervals);
         }
     }
 }

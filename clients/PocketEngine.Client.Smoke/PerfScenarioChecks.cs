@@ -58,14 +58,18 @@ public static class PerfScenarioChecks
                 }
             });
 
+            // Frame sampling on, as the phone workload turns it on here: the table reports where its opening candidates and Ready are, and
+            // the placement taps exactly there, so the coordinates the phone script uses are checked too.
+            ClientPerf.FramesEnabled = true;
+            var targets = ClientPerf.LastTargets ?? throw new InvalidOperationException("Turning frame sampling on reported no tap targets.");
+            Require(targets.OpeningCandidates.Count > 0 && targets.Ready != null && targets.EndTurn != null, "The opening tap targets are incomplete.");
             Measure("opening-placement", () =>
             {
-                string active = view.Presentation!.Decision!.Opening!.Candidates[0].InstanceId;
-                var tile = view.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == active && t.Name != "parked_card");
-                tile.BringIntoView(); Settle();
-                Tap(tile);
-                Until(() => Admitted() && session.OpeningDraft?.ActiveId == active && Named<Button>("submit_opening")?.IsEnabled == true);
-                Tap(Named<Button>("submit_opening")!);
+                var (x, y) = targets.OpeningCandidates[0];
+                host.MouseDown(new Point(x, y), MouseButton.Left); host.MouseUp(new Point(x, y), MouseButton.Left); Pump();
+                Until(() => Admitted() && session.OpeningDraft?.ActiveId != null && Named<Button>("submit_opening")?.IsEnabled == true);
+                var (rx, ry) = targets.Ready!.Value;
+                host.MouseDown(new Point(rx, ry), MouseButton.Left); host.MouseUp(new Point(rx, ry), MouseButton.Left); Pump();
                 Until(() => view.Presentation!.Turn.Status != MatchStatusView.Setup && YourDecision());
             });
 
@@ -118,12 +122,14 @@ public static class PerfScenarioChecks
         }
         finally
         {
+            ClientPerf.FramesEnabled = false;
             host.Close(); Settle();
             var close = session.CloseAsync(); Until(() => close.IsCompleted);
             ClientPerf.CountControls = counted;
             NewMatchPreferences.Folder = previousPrefs; try { Directory.Delete(prefs, true); } catch (IOException) { }
         }
 
+        Require(ClientPerf.FrameReports > 0, "Frame sampling during the match reported no frame intervals.");
         var totals = steps.Select(s => s.Work).Aggregate((a, b) => Sum(a, b));
         var match = steps.Where(s => s.Name != "start-screen").ToArray();
         long publications = match.Sum(s => s.Work.Publications);
