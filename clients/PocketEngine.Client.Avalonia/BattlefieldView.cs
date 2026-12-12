@@ -81,6 +81,8 @@ public sealed partial class BattlefieldView : UserControl
         StartupTrace.Mark("view-attached");
         ClientErrors.Shown += ShowErrorNotice;
         _topLevel = TopLevel.GetTopLevel(this);
+        ClientPerf.Attach(_topLevel);
+        ClientPerf.TargetsRequested += ReportTargets;
         if (_topLevel != null)
         {
             _topLevel.BackRequested += BackRequested;
@@ -116,6 +118,7 @@ public sealed partial class BattlefieldView : UserControl
     {
         _attached = false; ++_generation;
         ClientErrors.Shown -= ShowErrorNotice;
+        ClientPerf.TargetsRequested -= ReportTargets;
         CancelDrag();
         _watchdog?.Stop();
         if (_ownsArtwork) Artwork.Dispose();
@@ -139,11 +142,21 @@ public sealed partial class BattlefieldView : UserControl
     private void Build()
     {
         if (_scenes == null) return;
+        var perf = ClientPerf.Begin();
+        try { BuildScene(); }
+        finally { ClientPerf.EndBuild(perf); }
+    }
+    private bool _countControls;
+    private void BuildScene()
+    {
+        if (_scenes == null) return;
         long buildStart = _startupLiveLogged ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();
         var model = _session?.Started == true ? _session.Project(_spanish) : _spanish ? _scenes.Spanish : _scenes.English;
         if (model == null) return;
         var priorInspection = Inspection?.Card;
         bool samePublication = _model != null && DisplayStamp.Of(_model) == DisplayStamp.Of(model);
+        if (!samePublication) ClientPerf.Publication();
+        _countControls = true;
         if (!samePublication) { priorInspection = null; _drawerMode = 0; _choosingOffers = []; _offerStamp = null; _handExpanded = false; }
         if (_dragStamp.HasValue && _dragStamp != DisplayStamp.Of(model)) CancelDrag();
         _model = model; _admissions.Clear();
@@ -235,6 +248,28 @@ public sealed partial class BattlefieldView : UserControl
             .Concat(model.Opponent.Bench.Select(s => s.Pokemon).Prepend(model.Opponent.Active.Pokemon).OfType<CardPresentation>())
             .Concat(model.Decision?.Choice is { } choice ? choice.Candidates.Select(c => c.Card).Concat(choice.Options.Select(o => o.Card)).OfType<CardPresentation>() : []);
         PrintedCards.Prebake(cards, _spanish, width, card => PrintedCards.Artist(_scenes?.Artwork.GetValueOrDefault(card.ArtworkKey)));
+    }
+    /// <summary>
+    /// Diagnostic runs only: where the opening candidates (the visible strip of each in the hand), the opening tray's Ready and End Turn
+    /// are now, in the top level's physical pixels, so the phone frame script taps the right card whatever the deal.
+    /// </summary>
+    private void ReportTargets()
+    {
+        if (_topLevel is not { } top || _model == null) return;
+        double scale = top.RenderScaling;
+        (int, int)? At(Visual? control, Point? local = null) => control != null && control.IsEffectivelyVisible
+            && control.TranslatePoint(local ?? new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), top) is { } p
+            ? ((int)Math.Round(p.X * scale), (int)Math.Round(p.Y * scale)) : null;
+        var candidates = new List<(int, int)>();
+        if (_model.Decision?.Opening is { } opening && _handFan != null)
+        {
+            var ids = opening.Candidates.Select(c => c.InstanceId).ToHashSet(StringComparer.Ordinal);
+            foreach (var tile in _handFan.Children.OfType<CardTile>().Where(t => ids.Contains(t.Card.InstanceId)))
+                if (At(tile, _handFan.VisiblePoint(tile)) is { } point) candidates.Add(point);
+        }
+        ClientPerf.Walk("report-targets");
+        var ready = this.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "submit_opening" && c.IsEffectivelyVisible);
+        ClientPerf.Targets(candidates, At(ready), At(Stage?.EndTurnButton));
     }
     /// <summary>Draws the table again in English or Spanish, as Settings does.</summary>
     public void SetLanguage(bool spanish) { _spanish = spanish; Build(); }
@@ -494,6 +529,7 @@ public sealed partial class BattlefieldView : UserControl
     private Point? TileCenter(string id)
     {
         if (Stage == null || _overlay == null) return null;
+        ClientPerf.Walk("tile-center");
         var tile = Stage.GetVisualDescendants().OfType<CardTile>().FirstOrDefault(t => t.Card.InstanceId == id);
         return tile?.TranslatePoint(new Point(tile.Bounds.Width / 2, tile.Bounds.Height / 2), _overlay);
     }

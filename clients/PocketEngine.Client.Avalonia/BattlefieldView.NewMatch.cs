@@ -121,11 +121,13 @@ public sealed partial class BattlefieldView
     private void ReopenNewMatch()
     {
         if (_picks is { } picks) NewMatchPreferences.Save(picks);
+        ClientPerf.Walk("drawer-scroll");
         var offset = _overlay?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(s => s.Name == "drawer_scroll")?.Offset;
         OpenDrawer(DrawerNewMatch);
         if (offset is not { } kept) return;
         Dispatcher.UIThread.Post(() =>
         {
+            ClientPerf.Walk("drawer-scroll");
             if (_overlay?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(s => s.Name == "drawer_scroll") is { } scroll) scroll.Offset = kept;
         }, DispatcherPriority.Loaded);
     }
