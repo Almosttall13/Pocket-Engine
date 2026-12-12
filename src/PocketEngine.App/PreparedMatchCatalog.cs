@@ -79,9 +79,16 @@ public sealed class PreparedMatchCatalog
         string[] sources = [.. cardSets];
         var sets = new CardSetFile?[sources.Length];
         var errors = new Exception?[sources.Length];
+        long prepareTicks = 0;
         void Parse(int index)
         {
-            try { sets[index] = JsonSerializer.Deserialize<CardSetFile>(sources[index], options) ?? throw new InvalidDataException("Empty card set."); }
+            try
+            {
+                var set = JsonSerializer.Deserialize<CardSetFile>(sources[index], options) ?? throw new InvalidDataException("Empty card set.");
+                // The per-card checks run here too, on the same worker, so they share the parallel parse; LoadSet below then only adds the cards.
+                long check = Stopwatch.GetTimestamp(); cards.PrepareSet(set); Interlocked.Add(ref prepareTicks, Stopwatch.GetTimestamp() - check);
+                sets[index] = set;
+            }
             catch (Exception error) { errors[index] = error; }
         }
         long start = Stopwatch.GetTimestamp();
@@ -100,6 +107,8 @@ public sealed class PreparedMatchCatalog
         timing?.Invoke("content.cards-json-rest", jsonTime - firstJsonTime);
         timing?.Invoke("content.cards-json-metadata", reader.Resolver.Milliseconds - metadataBefore);
         timing?.Invoke("content.cards-validation", validationTime);
+        // Summed over the workers (so it can exceed its share of cards-json, which it is part of).
+        timing?.Invoke("content.cards-prepare-cpu", Stopwatch.GetElapsedTime(0, prepareTicks).TotalMilliseconds);
         timing?.Invoke("content.cards", clock.Elapsed.TotalMilliseconds); clock.Restart();
         cards.ValidateEvolutionLinks();
         var rulesets = ImmutableDictionary.CreateBuilder<string, Ruleset>(StringComparer.Ordinal);
@@ -125,39 +134,44 @@ public sealed class PreparedMatchCatalog
     private static (ImmutableArray<DeckOption>, ImmutableDictionary<string, DeckList>) ReadDecks(IReadOnlyDictionary<string, string> decks, CardDatabase cards,
         ImmutableDictionary<string, Ruleset> rulesets)
     {
-        var options = ImmutableArray.CreateBuilder<DeckOption>(decks.Count);
+        // Each deck is read and checked on its own (the card database is only read), so the decks are checked in parallel and gathered in their given order.
+        var entries = decks.ToArray();
+        var read = new (DeckOption Option, DeckList? Definition)[entries.Length];
+        Parallel.For(0, entries.Length, i => read[i] = ReadDeck(entries[i].Key, entries[i].Value, cards, rulesets));
+        var options = ImmutableArray.CreateBuilder<DeckOption>(entries.Length);
         var definitions = ImmutableDictionary.CreateBuilder<string, DeckList>(StringComparer.Ordinal);
-        foreach (var (id, json) in decks)
+        foreach (var (option, definition) in read)
         {
-            DeckList deck;
-            try { deck = DeckList.FromJson(json, id); }
-            catch (InvalidDataException error)
-            {
-                options.Add(Unplayable(id, id, [], 0, new DeckProblem("DECK_UNREADABLE", error.Message), rulesets.Keys));
-                continue;
-            }
-            string name = string.IsNullOrWhiteSpace(deck.DisplayName) ? id : deck.DisplayName;
-            ImmutableArray<string> energy = [.. deck.EnergyTypes ?? []];
-            int count = deck.Cards?.Where(c => c != null).Sum(c => Math.Max(0, c.Count)) ?? 0;
-            if (deck.Cards == null || deck.Cards.Any(c => c == null) || deck.EnergyTypes == null)
-            {
-                options.Add(Unplayable(id, name, energy, count, new DeckProblem("DECK_UNREADABLE", $"Deck '{id}' has a missing card or Energy type list"), rulesets.Keys));
-                continue;
-            }
-            List<DeckListEntry> resolved;
-            try { resolved = deck.Resolve(cards); }
-            catch (InvalidOperationException error)
-            {
-                options.Add(Unplayable(id, name, energy, count, new DeckProblem("DECK_UNRESOLVED", error.Message), rulesets.Keys));
-                continue;
-            }
-            var setup = new PlayerSetup(name, [.. energy], resolved);
-            var problems = rulesets.ToImmutableDictionary(p => p.Key, p => SetupValidator.ValidateDeck(p.Value, cards, setup)
-                .Select(problem => new DeckProblem(problem.Code, problem.Message)).ToImmutableArray(), StringComparer.Ordinal);
-            options.Add(new DeckOption(id, name, energy, count, problems));
-            definitions[id] = deck;
+            options.Add(option);
+            if (definition != null) definitions[option.Id] = definition;
         }
         return ([.. options.OrderBy(o => o.DisplayName, StringComparer.OrdinalIgnoreCase).ThenBy(o => o.Id, StringComparer.Ordinal)], definitions.ToImmutable());
+    }
+
+    /// <summary>One deck as an option with its problems under each ruleset, and its definition when it could be read and resolved.</summary>
+    private static (DeckOption, DeckList?) ReadDeck(string id, string json, CardDatabase cards, ImmutableDictionary<string, Ruleset> rulesets)
+    {
+        DeckList deck;
+        try { deck = DeckList.FromJson(json, id); }
+        catch (InvalidDataException error)
+        {
+            return (Unplayable(id, id, [], 0, new DeckProblem("DECK_UNREADABLE", error.Message), rulesets.Keys), null);
+        }
+        string name = string.IsNullOrWhiteSpace(deck.DisplayName) ? id : deck.DisplayName;
+        ImmutableArray<string> energy = [.. deck.EnergyTypes ?? []];
+        int count = deck.Cards?.Where(c => c != null).Sum(c => Math.Max(0, c.Count)) ?? 0;
+        if (deck.Cards == null || deck.Cards.Any(c => c == null) || deck.EnergyTypes == null)
+            return (Unplayable(id, name, energy, count, new DeckProblem("DECK_UNREADABLE", $"Deck '{id}' has a missing card or Energy type list"), rulesets.Keys), null);
+        List<DeckListEntry> resolved;
+        try { resolved = deck.Resolve(cards); }
+        catch (InvalidOperationException error)
+        {
+            return (Unplayable(id, name, energy, count, new DeckProblem("DECK_UNRESOLVED", error.Message), rulesets.Keys), null);
+        }
+        var setup = new PlayerSetup(name, [.. energy], resolved);
+        var problems = rulesets.ToImmutableDictionary(p => p.Key, p => SetupValidator.ValidateDeck(p.Value, cards, setup)
+            .Select(problem => new DeckProblem(problem.Code, problem.Message)).ToImmutableArray(), StringComparer.Ordinal);
+        return (new DeckOption(id, name, energy, count, problems), deck);
     }
 
     private static DeckOption Unplayable(string id, string name, ImmutableArray<string> energy, int count, DeckProblem problem, IEnumerable<string> rulesetIds) =>
