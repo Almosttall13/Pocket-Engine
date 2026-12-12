@@ -232,6 +232,7 @@ public sealed class CardParts
     private readonly Dictionary<string, Bitmap> _layers = new(StringComparer.Ordinal);
     private readonly Dictionary<EnergyType, WriteableBitmap> _tinted = [];
     private double? _meanGrey;
+    private (byte[] Grey, PixelSize Size, PixelFormat Format, AlphaFormat Alpha)? _grey;
 
     /// <summary>A layer's decoded part. The tinted background comes from <see cref="Background"/>.</summary>
     public Bitmap Layer(CardPartLayer layer) => Part(layer.File);
@@ -258,19 +259,36 @@ public sealed class CardParts
             if (_tinted.TryGetValue(type, out var done)) return done;
             var layer = Layers.First(l => l.Tint);
             WriteableBitmap tinted;
-            using (var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + layer.File))) tinted = WriteableBitmap.Decode(input);
+            // The grey texture is decoded once and its pixels kept with the other parts, so a card of another type is only tinted.
+            if (_grey is { } kept) tinted = new WriteableBitmap(kept.Size, new Vector(96, 96), kept.Format, kept.Alpha);
+            else using (var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + layer.File))) tinted = WriteableBitmap.Decode(input);
             using (var buffer = tinted.Lock())
             {
                 var size = buffer.Size;
                 int stride = size.Width * 4;
-                var pixels = new byte[stride * size.Height];
-                for (int row = 0; row < size.Height; row++) Marshal.Copy(buffer.Address + row * buffer.RowBytes, pixels, row * stride, stride);
+                if (_grey is not { } grey)
+                {
+                    var read = new byte[stride * size.Height];
+                    for (int row = 0; row < size.Height; row++) Marshal.Copy(buffer.Address + row * buffer.RowBytes, read, row * stride, stride);
+                    _grey = grey = (read, size, buffer.Format, buffer.AlphaFormat);
+                }
+                var pixels = (byte[])grey.Grey.Clone();
                 _meanGrey ??= MeanGrey(pixels);
                 Tint(pixels, Types[type].Tint, _meanGrey.Value, rgba: buffer.Format == PixelFormats.Rgba8888, premultiplied: buffer.AlphaFormat != AlphaFormat.Unpremul);
                 for (int row = 0; row < size.Height; row++) Marshal.Copy(pixels, row * stride, buffer.Address + row * buffer.RowBytes, stride);
             }
             return _tinted[type] = tinted;
         }
+    }
+
+    /// <summary>
+    /// Decodes the parts every printed Pokémon uses (the untinted layers, and the background in one type), so the first card baked after
+    /// this, typically the first hand of a match, does not wait for them. Thread-safe; the next idle release lets them go as usual.
+    /// </summary>
+    public void DecodeCommonParts()
+    {
+        foreach (var layer in Layers.Where(l => !l.Tint)) Layer(layer);
+        Background(Types.Keys.First());
     }
 
     private static double MeanGrey(byte[] pixels)
@@ -285,14 +303,33 @@ public sealed class CardParts
     internal static void Tint(byte[] pixels, Color tint, double mean, bool rgba, bool premultiplied)
     {
         double tr = tint.R / 255.0, tg = tint.G / 255.0, tb = tint.B / 255.0;
+        double first = rgba ? tr : tb, third = rgba ? tb : tr;
+        // An opaque pixel's result depends only on its grey, so the 256 possible results are worked out once: the background is almost
+        // all opaque, and a phone took a noticeable part of each first bake per type working the same few hundred thousand pixels out.
+        var opaque = new byte[256 * 3];
+        for (int grey = 0; grey < 256; grey++)
+        {
+            opaque[grey * 3] = Channel(first, grey, 255); opaque[grey * 3 + 1] = Channel(tg, grey, 255); opaque[grey * 3 + 2] = Channel(third, grey, 255);
+        }
         for (int i = 0; i < pixels.Length; i += 4)
         {
             int alpha = pixels[i + 3];
             if (alpha == 0) continue;
-            double a = premultiplied ? alpha / 255.0 : 1, l = Math.Min(1, pixels[i + 1] / 255.0 / a);
+            if (alpha == 255)
+            {
+                int at = pixels[i + 1] * 3;
+                pixels[i] = opaque[at]; pixels[i + 1] = opaque[at + 1]; pixels[i + 2] = opaque[at + 2];
+                continue;
+            }
+            int g = pixels[i + 1];
+            pixels[i] = Channel(first, g, alpha); pixels[i + 1] = Channel(tg, g, alpha); pixels[i + 2] = Channel(third, g, alpha);
+        }
+
+        byte Channel(double c, int green, int alpha)
+        {
+            double a = premultiplied ? alpha / 255.0 : 1, l = Math.Min(1, green / 255.0 / a);
             double t = l <= mean ? l / mean : (l - mean) / (1 - mean);
-            byte Channel(double c) => (byte)Math.Clamp(Math.Round((l <= mean ? c * t : c + (1 - c) * t) * a * 255), 0, 255);
-            pixels[i] = Channel(rgba ? tr : tb); pixels[i + 1] = Channel(tg); pixels[i + 2] = Channel(rgba ? tb : tr);
+            return (byte)Math.Clamp(Math.Round((l <= mean ? c * t : c + (1 - c) * t) * a * 255), 0, 255);
         }
     }
 
@@ -303,7 +340,7 @@ public sealed class CardParts
         {
             foreach (var bitmap in _layers.Values) bitmap.Dispose();
             foreach (var bitmap in _tinted.Values) bitmap.Dispose();
-            _layers.Clear(); _tinted.Clear();
+            _layers.Clear(); _tinted.Clear(); _grey = null;
         }
     }
 }

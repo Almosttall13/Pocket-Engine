@@ -12,13 +12,9 @@ namespace PocketEngine.Model;
 /// </summary>
 public sealed class CardDatabase
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        PropertyNameCaseInsensitive = true,
-        // A misspelled member ("effect" for "effects") used to be dropped silently, leaving an ability or attack that loads and does nothing.
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-    };
+    // A misspelled member ("effect" for "effects") used to be dropped silently, leaving an ability or attack that loads and does nothing,
+    // so an unknown member is an error. Compile-time contracts: see ContentReadContext.
+    private static JsonSerializerOptions JsonOptions => ContentJson.Strict;
 
     private readonly Dictionary<string, CardDefinition> _definitions = new();
     private readonly SortedDictionary<string, int> _sets = new(StringComparer.Ordinal); // set id -> set version
@@ -411,12 +407,10 @@ public sealed class CardDatabase
         if (_sets.TryGetValue(setFile.SetId, out var loaded) && loaded != setFile.SetVersion)
             throw new InvalidDataException($"Card set '{setFile.SetId}' is loaded twice, as version {loaded} and as version {setFile.SetVersion}");
         _sets[setFile.SetId] = setFile.SetVersion;
+        bool prepared = _prepared.TryRemove(setFile, out _);
         foreach (var card in setFile.Cards)
         {
-            card.SetId = setFile.SetId;
-            card.SetVersion = setFile.SetVersion;
-            ExpandMoveAllEnergy(card);
-            ValidateTargeting(card);
+            if (!prepared) PrepareCard(setFile, card);
             // Two cards with one key would silently replace each other (a copy-pasted id): whichever loaded last would win and the other would vanish.
             if (_definitions.TryGetValue(card.Key, out var existing) && !ReferenceEquals(existing, card))
                 throw new InvalidDataException($"Duplicate card key '{card.Key}': '{existing.Name}' and '{card.Name}' share the same set and id");
@@ -426,6 +420,26 @@ public sealed class CardDatabase
         return this;
     }
 
+    /// <summary>
+    /// Does the per-card half of <see cref="LoadSet"/> ahead of it: stamps each card with its set, expands its effects and validates its targeting, throwing what
+    /// <see cref="LoadSet"/> would. It touches only the set's own cards and reads the registries, so several sets can be prepared at once on worker threads (a
+    /// loader parses and prepares its files in parallel); the set must then be handed to <see cref="LoadSet"/>, unchanged, which adds it without repeating the work.
+    /// </summary>
+    internal void PrepareSet(CardSetFile setFile)
+    {
+        foreach (var card in setFile.Cards) PrepareCard(setFile, card);
+        _prepared[setFile] = 0;
+    }
+
+    private void PrepareCard(CardSetFile setFile, CardDefinition card)
+    {
+        card.SetId = setFile.SetId;
+        card.SetVersion = setFile.SetVersion;
+        ExpandMoveAllEnergy(card);
+        ValidateTargeting(card);
+    }
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<CardSetFile, byte> _prepared = new(ReferenceEqualityComparer.Instance);
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, ulong> _standingChannels = new();
     private int _standingVersion = -1;
     private readonly object _standingGate = new();

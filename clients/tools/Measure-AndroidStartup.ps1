@@ -97,15 +97,22 @@ for($sample=1;$sample -le $Samples;$sample++){
     [IO.File]::WriteAllText((Join-Path $artifactRoot "android-startup-$Tag-incomplete.json"),(@{Tag=$Tag;Complete=$false;Samples=$runs.ToArray()}|ConvertTo-Json -Depth 15)+"`n",[Text.UTF8Encoding]::new($false))
     Write-Output ("Sample {0}/{1}: process to live input {2:N0} ms; preview {3:N0} ms; Start to input {4:N0} ms" -f $sample,$Samples,$run.ProcessToLiveInputMs,$run.ProcessToPreviewLayoutMs,$run.StartToLiveInputMs)
 }
-$ordered=@($runs | ForEach-Object {$_.ProcessToLiveInputMs} | Sort-Object)
-$middle=[int][Math]::Floor($ordered.Count/2)
-$median=if($ordered.Count%2){$ordered[$middle]}else{($ordered[$middle-1]+$ordered[$middle])/2}
+function Median([double[]]$values){
+    $sorted=@($values | Sort-Object); $middle=[int][Math]::Floor($sorted.Count/2)
+    if($sorted.Count%2){return $sorted[$middle]} return ($sorted[$middle-1]+$sorted[$middle])/2
+}
+$median=Median @($runs | ForEach-Object {$_.ProcessToLiveInputMs})
+# The owner's A5 endpoints (2026-12-12): launch to the usable start screen, and the New match sheet's Start to a playable deal.
+$startScreenMedian=Median @($runs | ForEach-Object {$_.ProcessToPreviewLayoutMs})
+$dealMedian=Median @($runs | ForEach-Object {$_.StartToLiveInputMs})
 $result=[ordered]@{Date=[DateTimeOffset]::Now.ToString('yyyy-MM-dd');Tag=$Tag;Environment=$environment;
     APK=[ordered]@{SHA256=(Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant();Bytes=(Get-Item $apk).Length;InstalledByHarness=(-not $SkipInstall);Configuration=$BuildConfiguration};
     Endpoint='Android process-start monotonic clock to authorized live publication laid out and input admitted (a new match at your opening placement); includes automated explicit Start and the New match sheet''s Start. Physical presentation/readability and normal-art completion verified separately.';
     Conditions='Force-stopped new process each run; app/OS filesystem caches retained, no reboot/data clear; English 1x; two 700 ms native-input settling delays included; USB charging/network state recorded; no device settings changed';
-    TargetMs=4000;Samples=$runs.ToArray();MedianMs=$median;MeetsTimingTarget=($Samples -eq 5 -and $median -le 4000);
+    Samples=$runs.ToArray();MedianMs=$median;
+    StartScreen=[ordered]@{Endpoint='Process start to the start screen laid out with input admitted (preview-layout-ready)';TargetMs=4000;MedianMs=$startScreenMedian;MeetsTimingTarget=($Samples -eq 5 -and $startScreenMedian -le 4000)};
+    Deal=[ordered]@{Endpoint='New match sheet Start (start-requested) to the opening placement laid out with input admitted (live-input-ready)';TargetMs=2000;MedianMs=$dealMedian;MeetsTimingTarget=($Samples -eq 5 -and $dealMedian -le 2000)};
     Limitations=@('Layout/admission milestone is not a GPU-present timestamp','Start injection includes ADB polling latency','No reference drag/memory/emulator or owner acceptance implied')}
 $path=Join-Path $artifactRoot "android-startup-$Tag.json"
 [IO.File]::WriteAllText($path,($result|ConvertTo-Json -Depth 15)+"`n",[Text.UTF8Encoding]::new($false))
-Write-Output ("Recorded {0}; median {1:N0} ms" -f $path,$median)
+Write-Output ("Recorded {0}; medians: start screen {1:N0} ms (target 4,000), Start to deal {2:N0} ms (target 2,000), process to live input {3:N0} ms" -f $path,$startScreenMedian,$dealMedian,$median)

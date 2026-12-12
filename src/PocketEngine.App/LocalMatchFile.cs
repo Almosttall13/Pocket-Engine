@@ -65,6 +65,23 @@ public sealed record LocalMatchFile(int Version, SeatController[] Controllers, M
         return recording;
     }
 
+    /// <summary>
+    /// The ruleset the recording names (<c>compatibility.rulesetId</c>), read without materializing the rest of the recording; null when
+    /// the recording is not JSON or names none. For choosing a ruleset only: <see cref="ReadRecording"/> still checks the whole file before play.
+    /// </summary>
+    public string? PeekRulesetId()
+    {
+        if (string.IsNullOrWhiteSpace(RecordingJson)) return null;
+        try
+        {
+            using var document = JsonDocument.Parse(RecordingJson);
+            return document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("compatibility", out var compatibility) && compatibility.ValueKind == JsonValueKind.Object
+                && compatibility.TryGetProperty("rulesetId", out var id) && id.ValueKind == JsonValueKind.String ? id.GetString() : null;
+        }
+        catch (JsonException) { return null; }
+    }
+
     private static void CheckVersion(int version)
     {
         if (version != CurrentVersion)

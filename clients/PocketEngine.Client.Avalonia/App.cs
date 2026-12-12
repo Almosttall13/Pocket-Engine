@@ -60,8 +60,9 @@ public sealed class App : Application
         _ = PrepareCatalogReaderAsync();
         var clock = System.Diagnostics.Stopwatch.StartNew();
         Styles.Add(new FluentTheme());
+        StartupTrace.Stage("framework.theme", clock.Elapsed.TotalMilliseconds); clock.Restart();
         Styles.Add(ClientTheme.ButtonStyles());
-        StartupTrace.Stage("framework.theme", clock.Elapsed.TotalMilliseconds);
+        StartupTrace.Stage("client.button-styles", clock.Elapsed.TotalMilliseconds);
         // Overlap packaged content preparation with platform/window setup.
         // BattlefieldView observes the shared task and presents any load failure.
         _ = SceneResources.LoadAsync();

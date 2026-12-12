@@ -14,7 +14,7 @@ namespace PocketEngine.App;
 public sealed class PreparedMatchCatalog
 {
     private static readonly Lazy<Task<PreparedReader>> Reader = new(() => Task.Run(PreparedReader.Create));
-    /// <summary>Prepares only reflection JSON contracts; no files, assets, match or UI is accessed.</summary>
+    /// <summary>Prepares only the content JSON contracts; no files, assets, match or UI is accessed.</summary>
     public static Task PrepareReaderAsync() => Reader.Value;
     private readonly CardDatabase _cards;
     private readonly Lazy<Ruleset> _standard;
@@ -25,9 +25,10 @@ public sealed class PreparedMatchCatalog
         ImmutableArray<DeckOption> deckOptions, ImmutableDictionary<string, DeckList> decks)
     {
         _cards = cards; _rulesets = rulesets; _matches = matches; Decks = deckOptions; _decks = decks;
-        // Without a named default, new matches use the ruleset of the first prepared match (read on first use, not at startup).
+        // Without a named default, new matches use the ruleset of the first prepared match (read on first use, not at startup). The start screen
+        // draws that ruleset's empty table, so only the id the recording names is read here, not the whole recording.
         _standard = standard != null ? new(standard) : new(() => matches.IsEmpty ? rulesets.Values.OrderBy(r => r.RulesetId, StringComparer.Ordinal).First()
-            : RulesFor(matches[matches.Keys.Order(StringComparer.Ordinal).First()]));
+            : DefaultRulesFor(matches[matches.Keys.Order(StringComparer.Ordinal).First()]));
     }
 
     /// <summary>The ids of the rulesets this catalog can play, the default first.</summary>
@@ -71,23 +72,43 @@ public sealed class PreparedMatchCatalog
         var options = reader.Options;
         double metadataBefore = reader.Resolver.Milliseconds;
         var cards = new CardDatabase();
-        double jsonTime = 0, firstJsonTime = 0, validationTime = 0;
-        bool first = true;
-        foreach (string json in cardSets)
+        // The prepared matches' files need nothing else here, so they are read alongside the cards.
+        var fileReads = Task.Run(() => matches.ToImmutableDictionary(p => p.Key, p => LocalMatchFile.FromJson(p.Value), StringComparer.Ordinal));
+        // Each set file is parsed on its own, so the files are parsed in parallel (the first alone, as it builds the shared contracts); the sets
+        // are then added in file order, and a file that cannot be read fails the load as before, the first such file by order.
+        string[] sources = [.. cardSets];
+        var sets = new CardSetFile?[sources.Length];
+        var errors = new Exception?[sources.Length];
+        long prepareTicks = 0;
+        void Parse(int index)
         {
-            long start = Stopwatch.GetTimestamp();
-            var set = JsonSerializer.Deserialize<CardSetFile>(json, options) ?? throw new InvalidDataException("Empty card set.");
-            double elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-            jsonTime += elapsed;
-            if (first) { firstJsonTime = elapsed; first = false; }
-            start = Stopwatch.GetTimestamp(); cards.LoadSet(set);
-            validationTime += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            try
+            {
+                var set = JsonSerializer.Deserialize<CardSetFile>(sources[index], options) ?? throw new InvalidDataException("Empty card set.");
+                // The per-card checks run here too, on the same worker, so they share the parallel parse; LoadSet below then only adds the cards.
+                long check = Stopwatch.GetTimestamp(); cards.PrepareSet(set); Interlocked.Add(ref prepareTicks, Stopwatch.GetTimestamp() - check);
+                sets[index] = set;
+            }
+            catch (Exception error) { errors[index] = error; }
+        }
+        long start = Stopwatch.GetTimestamp();
+        double firstJsonTime = 0, validationTime = 0;
+        if (sources.Length > 0) { Parse(0); firstJsonTime = Stopwatch.GetElapsedTime(start).TotalMilliseconds; }
+        if (sources.Length > 1 && errors[0] == null) Parallel.For(1, sources.Length, Parse);
+        double jsonTime = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        for (int i = 0; i < sources.Length; i++)
+        {
+            if (errors[i] is { } error) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(error);
+            long validation = Stopwatch.GetTimestamp(); cards.LoadSet(sets[i]!);
+            validationTime += Stopwatch.GetElapsedTime(validation).TotalMilliseconds;
         }
         timing?.Invoke("content.cards-json", jsonTime);
         timing?.Invoke("content.cards-json-first", firstJsonTime);
         timing?.Invoke("content.cards-json-rest", jsonTime - firstJsonTime);
         timing?.Invoke("content.cards-json-metadata", reader.Resolver.Milliseconds - metadataBefore);
         timing?.Invoke("content.cards-validation", validationTime);
+        // Summed over the workers (so it can exceed its share of cards-json, which it is part of).
+        timing?.Invoke("content.cards-prepare-cpu", Stopwatch.GetElapsedTime(0, prepareTicks).TotalMilliseconds);
         timing?.Invoke("content.cards", clock.Elapsed.TotalMilliseconds); clock.Restart();
         cards.ValidateEvolutionLinks();
         var rulesets = ImmutableDictionary.CreateBuilder<string, Ruleset>(StringComparer.Ordinal);
@@ -101,7 +122,7 @@ public sealed class PreparedMatchCatalog
         var standard = defaultRulesetId == null ? null
             : rulesets.TryGetValue(defaultRulesetId, out var named) ? named : throw new InvalidDataException("Default ruleset '" + defaultRulesetId + "' is not packaged.");
         timing?.Invoke("content.rules-validation", clock.Elapsed.TotalMilliseconds); clock.Restart();
-        var files = matches.ToImmutableDictionary(p => p.Key, p => LocalMatchFile.FromJson(p.Value), StringComparer.Ordinal);
+        var files = fileReads.GetAwaiter().GetResult();
         timing?.Invoke("content.fixture-json", clock.Elapsed.TotalMilliseconds); clock.Restart();
         var builtRulesets = rulesets.ToImmutable();
         var (deckOptions, playable) = ReadDecks(decks ?? new Dictionary<string, string>(), cards, builtRulesets);
@@ -113,49 +134,54 @@ public sealed class PreparedMatchCatalog
     private static (ImmutableArray<DeckOption>, ImmutableDictionary<string, DeckList>) ReadDecks(IReadOnlyDictionary<string, string> decks, CardDatabase cards,
         ImmutableDictionary<string, Ruleset> rulesets)
     {
-        var options = ImmutableArray.CreateBuilder<DeckOption>(decks.Count);
+        // Each deck is read and checked on its own (the card database is only read), so the decks are checked in parallel and gathered in their given order.
+        var entries = decks.ToArray();
+        var read = new (DeckOption Option, DeckList? Definition)[entries.Length];
+        Parallel.For(0, entries.Length, i => read[i] = ReadDeck(entries[i].Key, entries[i].Value, cards, rulesets));
+        var options = ImmutableArray.CreateBuilder<DeckOption>(entries.Length);
         var definitions = ImmutableDictionary.CreateBuilder<string, DeckList>(StringComparer.Ordinal);
-        foreach (var (id, json) in decks)
+        foreach (var (option, definition) in read)
         {
-            DeckList deck;
-            try { deck = DeckList.FromJson(json, id); }
-            catch (InvalidDataException error)
-            {
-                options.Add(Unplayable(id, id, [], 0, new DeckProblem("DECK_UNREADABLE", error.Message), rulesets.Keys));
-                continue;
-            }
-            string name = string.IsNullOrWhiteSpace(deck.DisplayName) ? id : deck.DisplayName;
-            ImmutableArray<string> energy = [.. deck.EnergyTypes ?? []];
-            int count = deck.Cards?.Where(c => c != null).Sum(c => Math.Max(0, c.Count)) ?? 0;
-            if (deck.Cards == null || deck.Cards.Any(c => c == null) || deck.EnergyTypes == null)
-            {
-                options.Add(Unplayable(id, name, energy, count, new DeckProblem("DECK_UNREADABLE", $"Deck '{id}' has a missing card or Energy type list"), rulesets.Keys));
-                continue;
-            }
-            List<DeckListEntry> resolved;
-            try { resolved = deck.Resolve(cards); }
-            catch (InvalidOperationException error)
-            {
-                options.Add(Unplayable(id, name, energy, count, new DeckProblem("DECK_UNRESOLVED", error.Message), rulesets.Keys));
-                continue;
-            }
-            var setup = new PlayerSetup(name, [.. energy], resolved);
-            var problems = rulesets.ToImmutableDictionary(p => p.Key, p => SetupValidator.ValidateDeck(p.Value, cards, setup)
-                .Select(problem => new DeckProblem(problem.Code, problem.Message)).ToImmutableArray(), StringComparer.Ordinal);
-            options.Add(new DeckOption(id, name, energy, count, problems));
-            definitions[id] = deck;
+            options.Add(option);
+            if (definition != null) definitions[option.Id] = definition;
         }
         return ([.. options.OrderBy(o => o.DisplayName, StringComparer.OrdinalIgnoreCase).ThenBy(o => o.Id, StringComparer.Ordinal)], definitions.ToImmutable());
     }
 
+    /// <summary>One deck as an option with its problems under each ruleset, and its definition when it could be read and resolved.</summary>
+    private static (DeckOption, DeckList?) ReadDeck(string id, string json, CardDatabase cards, ImmutableDictionary<string, Ruleset> rulesets)
+    {
+        DeckList deck;
+        try { deck = DeckList.FromJson(json, id); }
+        catch (InvalidDataException error)
+        {
+            return (Unplayable(id, id, [], 0, new DeckProblem("DECK_UNREADABLE", error.Message), rulesets.Keys), null);
+        }
+        string name = string.IsNullOrWhiteSpace(deck.DisplayName) ? id : deck.DisplayName;
+        ImmutableArray<string> energy = [.. deck.EnergyTypes ?? []];
+        int count = deck.Cards?.Where(c => c != null).Sum(c => Math.Max(0, c.Count)) ?? 0;
+        if (deck.Cards == null || deck.Cards.Any(c => c == null) || deck.EnergyTypes == null)
+            return (Unplayable(id, name, energy, count, new DeckProblem("DECK_UNREADABLE", $"Deck '{id}' has a missing card or Energy type list"), rulesets.Keys), null);
+        List<DeckListEntry> resolved;
+        try { resolved = deck.Resolve(cards); }
+        catch (InvalidOperationException error)
+        {
+            return (Unplayable(id, name, energy, count, new DeckProblem("DECK_UNRESOLVED", error.Message), rulesets.Keys), null);
+        }
+        var setup = new PlayerSetup(name, [.. energy], resolved);
+        var problems = rulesets.ToImmutableDictionary(p => p.Key, p => SetupValidator.ValidateDeck(p.Value, cards, setup)
+            .Select(problem => new DeckProblem(problem.Code, problem.Message)).ToImmutableArray(), StringComparer.Ordinal);
+        return (new DeckOption(id, name, energy, count, problems), deck);
+    }
+
     private static DeckOption Unplayable(string id, string name, ImmutableArray<string> energy, int count, DeckProblem problem, IEnumerable<string> rulesetIds) =>
         new(id, name, energy, count, rulesetIds.ToImmutableDictionary(r => r, _ => ImmutableArray.Create(problem), StringComparer.Ordinal));
-    // Attribution only: delegates to the unchanged reflection contract resolver.
+    // Attribution only: delegates to the engine's content contracts (generated, with reflection for anything else).
     // Prepare time can overlap platform startup. Resolver time during parsing
     // is included in cards-json; neither is an additive process-total stage.
     private sealed class TimedResolver : IJsonTypeInfoResolver
     {
-        private readonly DefaultJsonTypeInfoResolver _inner = new();
+        private readonly IJsonTypeInfoResolver _inner = PocketEngine.Model.ContentJson.Strict.TypeInfoResolver!;
         private readonly object _gate = new();
         [ThreadStatic] private static int _depth;
         private double _milliseconds;
@@ -180,9 +206,8 @@ public sealed class PreparedMatchCatalog
         {
             long start = Stopwatch.GetTimestamp();
             var resolver = new TimedResolver();
-            var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                PropertyNameCaseInsensitive = true, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-                TypeInfoResolver = resolver };
+            // The engine's strict content options, whose compile-time contracts (ContentReadContext) replace reflection-built ones.
+            var options = new JsonSerializerOptions(PocketEngine.Model.ContentJson.Strict) { TypeInfoResolver = resolver };
             options.MakeReadOnly();
             var seen = new HashSet<Type>();
             void Prepare(Type type)
@@ -211,6 +236,37 @@ public sealed class PreparedMatchCatalog
     /// </summary>
     public MatchController CreateController(Func<long>? nextSeed = null) =>
         new(_cards, _standard.Value, nextSeed ?? (() => Random.Shared.NextInt64(1, long.MaxValue))) { Rulesets = _rulesets };
+
+    private Task? _startPrepared;
+    /// <summary>
+    /// Does ahead of time the work every new match's start needs that depends only on this content, so that Start reaches the opening
+    /// placement sooner: the card database's identity (a hash over every definition, which each match records, then cached), and a
+    /// rehearsal deal. The rehearsal deals one match between the first two playable decks under the default ruleset, lets the AI place,
+    /// reads and projects the human's opening decision, and drops it. It changes nothing a real match uses; what it leaves behind is what
+    /// the runtime builds on first use (JSON contracts for saves, recordings, actions and views, and code compiled on first call), which
+    /// otherwise a phone builds after Start is pressed. Run it while the player is still on the start screen. Optional: a start that comes
+    /// first simply does that work itself; a rehearsal that fails is ignored.
+    /// </summary>
+    public Task PrepareStartAsync() => _startPrepared ??= Task.Run(async () =>
+    {
+        _ = _cards.Identity;
+        try { await RehearseStartAsync().ConfigureAwait(false); }
+        catch (Exception error) { Trace.TraceWarning("Start rehearsal skipped: {0}", error.GetType().Name); }
+    });
+
+    private async Task RehearseStartAsync()
+    {
+        var rules = _standard.Value;
+        var decks = Decks.Where(d => d.IsPlayableUnder(rules.RulesetId)).Select(d => _decks[d.Id]).Take(2).ToArray();
+        if (decks.Length == 0) return;
+        LocalSeat Seat(DeckList deck, string id, SeatController controller) => new(new PlayerSetup(id, deck.EnergyTypes, deck.Resolve(_cards)), controller);
+        await using var session = LocalGameSession.Start(rules, _cards, "start-rehearsal", 1, Seat(decks[0], "Player 1", SeatController.Human),
+            Seat(decks[^1], "Player 2", SeatController.Heuristic), aiPlacesFirst: true);
+        var progress = await session.AdvanceResultAsync().ConfigureAwait(false);
+        if (!progress.Outcome.Succeeded || progress.Value?.WaitingPlayerId is not { } viewer) return;
+        var update = await session.ReadResultAsync(viewer).ConfigureAwait(false);
+        if (update.Outcome.Succeeded && update.Value != null) _ = new BattlefieldProjector(_cards, rules, CultureInfo.GetCultureInfo("en")).Project(update.Value);
+    }
 
     /// <summary>The ruleset new matches use unless one is named: the first of <see cref="RulesetIds"/>.</summary>
     public string DefaultRulesetId => _standard.Value.RulesetId;
@@ -255,6 +311,8 @@ public sealed class PreparedMatchCatalog
         return cultures.Select(culture => new BattlefieldProjector(_cards, rules, culture).Project(new SeatUpdate(view, [], 0, null)) with { IsReadOnly = true })
             .ToImmutableArray();
     }
+    private Ruleset DefaultRulesFor(LocalMatchFile file) =>
+        file.PeekRulesetId() is { } id && _rulesets.TryGetValue(id, out var rules) ? rules : RulesFor(file);
     private Ruleset RulesFor(LocalMatchFile file)
     {
         string id = file.ReadRecording().Compatibility.RulesetId;

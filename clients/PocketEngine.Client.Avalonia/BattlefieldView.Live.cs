@@ -48,7 +48,12 @@ public sealed partial class BattlefieldView
         if (_session == null) { ApplyTileCues(false); PositionChoice(); return; }
         var stamp = DisplayStamp.Of(_model);
         if (!_startupPreviewLogged && !_session.Started)
-        { _startupPreviewLogged = true; ReportStartupLayout(0, "loading"); ReportStartupLayout(1, "preview"); StartupTrace.Mark("preview-layout-ready"); }
+        {
+            _startupPreviewLogged = true; ReportStartupLayout(0, "loading"); ReportStartupLayout(1, "preview"); StartupTrace.Mark("preview-layout-ready");
+            // The start screen is up: get the content-only part of a new match's start (the card database's hash, the save writer) out of
+            // the way while the player picks decks. Started only now so it does not compete with the screen's first build.
+            _ = _scenes?.Catalog?.PrepareStartAsync();
+        }
         if (_root != null) BindCardGestures(_root);
         _session.Acknowledge(_surface, stamp);
         PositionParked();

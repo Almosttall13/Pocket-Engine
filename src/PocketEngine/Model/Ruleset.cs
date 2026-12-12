@@ -33,12 +33,8 @@ public sealed class Ruleset
     public RentalConfig? Rental { get; set; }
     [System.Text.Json.Serialization.JsonIgnore] public bool RentalsLeaveHandToDiscard => Rental?.HandToDeck == RentalConfig.Discard;
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        PropertyNameCaseInsensitive = true,
-        UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow, // a misspelt rule must not silently fall back to its default
-    };
+    // Strict: a misspelt rule must not silently fall back to its default. Compile-time contracts: see ContentReadContext.
+    private static JsonSerializerOptions JsonOptions => ContentJson.Strict;
 
     /// <summary>
     /// The ruleset's id and a SHA-256 of its RULES (everything except the display name and description, and independent of file whitespace and key order).
