@@ -34,7 +34,7 @@ At the end of the milestone:
 | B1 Portable client core | `PocketEngine.Client.Core` with the session adapter, choice and opening drafts and a settings store, tested by the portable runner | M (3–4 days) | Done |
 | B2 Scene state machine | Surface, match-phase and admission machines with a transition table and invariant tests; `SceneCoordinator` and `ClientHost` extracted | L (6–8 days) | Done |
 | B3 Input and intents | Pointer recognizer, hit tester with typed registries, intent router with table tests | L (6–8 days) | Started |
-| B4 Scene decomposition | `OverlayHost`, `ChoicePresenter`, `FeedbackPresenter`, `TableRenderer` with keyed reconciliation; typed scene changes | XL (10–15 days, 4 PRs) | Started |
+| B4 Scene decomposition | `OverlayHost`, `ChoicePresenter`, `FeedbackPresenter`, `TableRenderer` with keyed reconciliation; typed scene changes | XL (10–15 days, 4 PRs) | Done |
 | B5 One resource ledger | Printed bakes, card-part bitmaps and text cache under one ledger with the artwork cache; owner sets the combined budget | M (3–4 days) | Not started |
 | B6 Exit review | Exit metrics measured and compared, documents updated, AOT profile re-recorded | S (1 day) | Not started |
 
@@ -275,7 +275,7 @@ Addresses TD-01, TD-02, TD-03 and TD-12. Four PRs, in this order:
   Start to deal is about 140 ms faster than B3 with either profile. The start screen is 150–270 ms over 4.0 s with either profile, whose samples overlap, so the profile is not the cause; B2 measured 4,282 ms on the same phone and the owner accepted that as day-to-day variation. The phone was charging over USB at 92% and 25 °C.
 - **Startup accepted (owner, 2026-12-13).** The owner accepted the 4,283 ms launch to the start screen.
 - **Walkthroughs (owner, 2026-12-13).** The owner walked through the B4 build by hand on the Moto G (touch: opening placement and reveal, Energy and Bench drags, Android Back during a drag, the opponent's turn and its moments, menu, Battle Log and inspection closed with Back, a list pick) and on Windows (mouse: Bench drag, park and cancel, Energy drag, hover preview, Escape during a drag, minimize and restore); everything behaved as before.
-- **Ready for the owner's acceptance.** Every success criterion has executed evidence.
+- **Done (owner, 2026-12-13).** Every success criterion has executed evidence; the owner marked B4 Done.
 
 ## B5: One resource ledger
 
