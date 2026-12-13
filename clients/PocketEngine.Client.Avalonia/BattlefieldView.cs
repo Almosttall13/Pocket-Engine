@@ -192,12 +192,19 @@ public sealed class BattlefieldView : UserControl
     /// <summary>A same-publication render after a local change (a carry parked its card): cues, choice and parked card follow.</summary>
     internal void RenderInteraction() => Render();
 
+    /// <summary>
+    /// Smoke checks only: draws <paramref name="model"/> in place of the prepared preview, through the same render path a publication takes,
+    /// so a check can change the presentation under a table with no session and see how it is reconciled.
+    /// </summary>
+    internal void ShowPreview(BattlefieldPresentation model) { _preview = model; Render(); }
+    private BattlefieldPresentation? _preview;
+
     private bool Draw()
     {
         var scenes = _table.Scenes!;
         long buildStart = _scene.Diagnostics.BuildStarted();
         var session = _table.Session;
-        var model = session?.Started == true ? session.Project(_table.Spanish) : _table.Spanish ? scenes.Spanish : scenes.English;
+        var model = session?.Started == true ? session.Project(_table.Spanish) : _preview ?? (_table.Spanish ? scenes.Spanish : scenes.English);
         if (model == null) return false;
         var stamp = DisplayStamp.Of(model);
         // Invariant 4: the same publication drawn again keeps inspection, the open drawer and the offer chooser; a new one closes them.
