@@ -1,6 +1,6 @@
 # Milestone 4: client foundations
 
-**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is started (code and portable tests in review; the AOT profile re-record and phone startup check remain).
+**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is done (2026-12-13); B2 is next.
 **Source:** the [client audit of December 2026](../architecture/client-audit-2026-12.md). Debt IDs (TD-nn) refer to its register.
 **Follows:** the [cross-platform client roadmap](cross-platform-client-roadmap.md). Its A5 phase is signed off with deferred follow-ups (PR #94).
 
@@ -31,7 +31,7 @@ At the end of the milestone:
 | Phase | Result | Effort | Status |
 | --- | --- | --- | --- |
 | B0 Baseline and guardrails | Perf counters, a scripted headless scenario and a recorded baseline; all image memory reported | M (3–4 days) | Done |
-| B1 Portable client core | `PocketEngine.Client.Core` with the session adapter, choice and opening drafts and a settings store, tested by the portable runner | M (3–4 days) | Started |
+| B1 Portable client core | `PocketEngine.Client.Core` with the session adapter, choice and opening drafts and a settings store, tested by the portable runner | M (3–4 days) | Done |
 | B2 Scene state machine | Surface, match-phase and admission machines with a transition table and invariant tests; `SceneCoordinator` and `ClientHost` extracted | L (6–8 days) | Not started |
 | B3 Input and intents | Pointer recognizer, hit tester with typed registries, intent router with table tests | L (6–8 days) | Not started |
 | B4 Scene decomposition | `OverlayHost`, `ChoicePresenter`, `FeedbackPresenter`, `TableRenderer` with keyed reconciliation; typed scene changes | XL (10–15 days, 4 PRs) | Not started |
@@ -171,7 +171,7 @@ Addresses TD-14, TD-13, TD-05 and TD-08.
 
   The new profile is no worse than the old one. The start screen is about 0.2 s over the accepted 4.0 s with either profile; the B0 code was not measured in the same session, so whether that is B1 or day-to-day variation is not shown. Publication burst (information): median 17.0–17.2 ms, p95 22–39 ms, full builds 62–138 ms on the phone, in line with B0.
 - **Found while measuring.** `Measure-AndroidFrames.ps1 -Workload publication-burst` misses its taps: the reported targets leave out the 77 px status bar, and End Turn's position is reported while the opening tray is up (it moves from y 646 to 721 once play starts). The runs above used a corrected local copy; the script and the targets line still need the fix.
-- **Remaining for Done.** The owner's call on the 0.2 s start-screen gap (accept, or a same-session B0 against B1 series to tell code from noise).
+- **Done (owner, 2026-12-13).** The owner accepted the 4.18 s start screen as within day-to-day variation and marked B1 Done. The frame script's tap positions are a follow-up.
 
 ## B2: Scene state machine
 
