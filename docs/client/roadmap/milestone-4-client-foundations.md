@@ -273,7 +273,8 @@ Addresses TD-01, TD-02, TD-03 and TD-12. Four PRs, in this order:
   | Start to deal | 1,072 (1,072 / 1,146 / 1,171 / 1,059 / 993) | 1,073 | 1,216 | 1.2 s |
 
   Start to deal is about 140 ms faster than B3 with either profile. The start screen is 150–270 ms over 4.0 s with either profile, whose samples overlap, so the profile is not the cause; B2 measured 4,282 ms on the same phone and the owner accepted that as day-to-day variation. The phone was charging over USB at 92% and 25 °C.
-- **Left for the owner.** Accepting the start-screen time above (or asking for another series), and a native Windows and an Android touch walkthrough by hand.
+- **Startup accepted (owner, 2026-12-13).** The owner accepted the 4,283 ms launch to the start screen.
+- **Left for the owner.** A native Windows and an Android touch walkthrough by hand.
 
 ## B5: One resource ledger
 
