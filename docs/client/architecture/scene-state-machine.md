@@ -1,6 +1,6 @@
 # Scene state machine
 
-**Status:** Milestone 4 B2 (2026-12-13). **Code:** `src/PocketEngine.Client.Core/SceneStates.cs`, `SceneStateMachine.cs` and `FeedbackLedger.cs` (portable, no UI), driven by `SceneCoordinator` in `clients/PocketEngine.Client.Avalonia`. **Tests:** `SceneStateMachineTests` in the portable suite (`--filter "Scene "`).
+**Status:** Milestone 4 B2 (2026-12-13), with B4's scene changes and feedback queue (2026-12-13). **Code:** `src/PocketEngine.Client.Core/SceneStates.cs`, `SceneStateMachine.cs`, `FeedbackLedger.cs` and `FeedbackQueue.cs` (portable, no UI), driven by `SceneCoordinator` in `clients/PocketEngine.Client.Avalonia`. **Tests:** `SceneStateMachineTests` and `SceneDecompositionTests` in the portable suite (`--filter "Scene "`, `--filter scene-decomposition`).
 **Source:** the [client audit](client-audit-2026-12.md) §4.3 and debts TD-06, TD-07, TD-11 and TD-15; the [Milestone 4 roadmap](../roadmap/milestone-4-client-foundations.md), phase B2.
 
 The table's lifecycle is three small machines instead of about twenty flags and a generation counter in the view. The coordinator owns all three:
@@ -9,7 +9,7 @@ The table's lifecycle is three small machines instead of about twenty flags and 
 - **Match phase**: where the match on screen is for the player, read from the session after every change.
 - **Admission**: whether input for a publication may go to the session. It is orthogonal to the other two and keeps the session's exact A4 rule.
 
-Gestures now go through the input pipeline (B3, [Input and intents](input-and-intents.md)); overlays and choice drafts keep small states of their own in the view until B4 moves them; the machine decides what happens to them when the surface or the publication changes, and in which order Back takes them.
+Gestures now go through the input pipeline (B3, [Input and intents](input-and-intents.md)); since B4 the view is a composition root over components (`OverlayHost`, `ChoicePresenter`, `FeedbackPresenter`, `TableRenderer`, `TableInteraction`, `SidePanels`) that keep the small states of their own; the machine decides what happens to them when the surface or the publication changes, and in which order Back takes them.
 
 ## Who does what
 
@@ -138,7 +138,7 @@ The diagram leaves out the moves every live phase shares (to `Result`, to `Start
 
 ## Renders and tokens
 
-A session change asks for one render: a burst of changes before it runs draws once (`SessionChanged` returns whether to post). The render runs only if the surface is still Ready. Each render calls `BeginRender(stamp)`, which ends the previous render's token and hands out a new one, a child of the surface's token. Closures the view builds (a button's click, an artwork lease's authorization, a drag's permission) hold that token and do nothing once it has ended. That replaces the view's `_generation` counter, its 16 captures and 27 comparisons.
+A session change asks for one render: a burst of changes before it runs draws once (`SessionChanged` returns whether to post). The render runs only if the surface is still Ready. Each render calls `BeginRender(stamp)`, which ends the previous render's token and hands out a new one, a child of the surface's token. The same publication drawn again (`Same`, below) keeps its token while it is live, because since B4 the table updates in place and controls drawn for that publication stay on screen holding it; a new publication, another match, a suspension or a detach ends it as before. Closures the view builds (a button's click, an artwork lease's authorization, a drag's permission) hold that token and do nothing once it has ended. That replaces the view's `_generation` counter, its 16 captures and 27 comparisons.
 
 `BeginRender` also says what the new publication means for the table's local state:
 
@@ -148,6 +148,16 @@ A session change asks for one render: a burst of changes before it runs draws on
 | `Same` | the same publication drawn again (a language or text-size change, a resume, a view attached again): inspection, the open drawer and the offer chooser stay |
 | `NewStamp` | a new publication in the same match: they close |
 | `NewScope` | another match: they close and any gesture is cancelled |
+
+Since B4 the change also decides how much of the table is drawn (`SceneChanges.Of`, the `SceneChange` enum):
+
+| Scene change | When | What is drawn |
+| --- | --- | --- |
+| `Rebuild` | `First` or `NewScope`, or the table on screen was replaced (paused, loading, a language or text-size change) | the table from scratch |
+| `Publication` | `NewStamp` | the stage and the hand reconciled by card instance id: a tile whose card draws the same (`CardEquality`) is kept, others are drawn new; overlays of the old publication close |
+| `Interaction` | `Same` (a draft edit, targeting, busy) | only the cues, admission and the layers that follow the session's state |
+
+Only a scope change rebuilds; the perf scenario gates zero full builds for every same-scope step (`clients/perf-budget.json`). Each component registers its admission updates under its own owner, so a layer that is not redrawn keeps its controls' admission while another one redraws.
 
 When the session's current publication belongs to another match than the one drawn, `SessionChanged` reports `ScopeChanged`: the render on screen ends, any gesture is cancelled and the view shows "Loading match" until the new one is drawn. When the controller is closing it reports `Closed`: the render ends and the view shows "Match ended".
 
@@ -170,8 +180,8 @@ Each is a portable test in `SceneStateMachineTests`, with a fake session and a f
 
 Two points differ from the audit's wording, to keep the table's behaviour unchanged (Milestone 4 is behaviour-preserving):
 
-- **Invariant 4** is kept by publication stamp, as the table has always done, not by decision token. With the token rule a drawer would stay open while the opponent moves (the token stays empty across the opponent's moves while the stamp changes). Switching would be a behaviour change for the owner to decide, in B4 with the `OverlayHost`.
-- **Invariant 5** covers the card moments, which now take their first-shown time from the machine's `FeedbackLedger`. The coin, reveal and first-turn banners and the error notice keep their own timers until B4's `FeedbackQueue`, which removes the settable static timings.
+- **Invariant 4** is kept by publication stamp, as the table has always done, not by decision token. With the token rule a drawer would stay open while the opponent moves (the token stays empty across the opponent's moves while the stamp changes). B4's `OverlayHost` keeps the stamp rule unchanged; switching remains a behaviour change for the owner to decide.
+- **Invariant 5** covers the card moments, which take their first-shown time from the machine's `FeedbackLedger`. Since B4 the coin, reveal and first-turn banners, the waiting pill and the error notice are timed by the same clock through the Core `FeedbackQueue` (timings in `FeedbackTimings`, set on `ClientHost.Feedback`); the settable static timings on the view are gone.
 
 ## Changes found while extracting
 
