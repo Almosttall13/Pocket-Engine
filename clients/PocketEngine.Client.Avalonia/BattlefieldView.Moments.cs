@@ -90,7 +90,7 @@ public sealed partial class BattlefieldView
             if (knockout.Card is { } card && _scenes != null)
             {
                 // The card as it was, faded, where it was: it is already gone from the board.
-                var ghost = CardTile.BoardCard(card, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey), () => false, _ => { }, _spanish);
+                var ghost = CardTile.BoardCard(card, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey), () => false, _spanish);
                 ghost.Opacity = .6; ghost.Name = "knockout_card";
                 overlay.Children.Add(ghost);
             }

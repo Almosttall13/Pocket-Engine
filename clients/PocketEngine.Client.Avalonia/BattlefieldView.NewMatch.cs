@@ -111,7 +111,7 @@ public sealed partial class BattlefieldView
             string opponentDeck = them ?? choices[Random.Shared.Next(choices.Length)].Id;
             NewMatchPreferences.Save(Picks() with { PlayerDeck = you });
             CloseOverlay();
-            RunFlow(() => live.StartNewMatchAsync(you, opponentDeck, rules));
+            Run(IntentKind.StartMatch, () => live.StartNewMatchAsync(you, opponentDeck, rules));
         };
         _newMatchStart = start;
         return panel;
@@ -121,14 +121,12 @@ public sealed partial class BattlefieldView
     private void ReopenNewMatch()
     {
         if (_picks is { } picks) NewMatchPreferences.Save(picks);
-        ClientPerf.Walk("drawer-scroll");
-        var offset = _overlay?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(s => s.Name == "drawer_scroll")?.Offset;
+        var offset = _drawerScroll?.Offset;
         OpenDrawer(DrawerNewMatch);
         if (offset is not { } kept) return;
         Dispatcher.UIThread.Post(() =>
         {
-            ClientPerf.Walk("drawer-scroll");
-            if (_overlay?.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(s => s.Name == "drawer_scroll") is { } scroll) scroll.Offset = kept;
+            if (_drawerScroll is { } scroll) scroll.Offset = kept;
         }, DispatcherPriority.Loaded);
     }
 

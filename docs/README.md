@@ -44,6 +44,7 @@ The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/
 - [Client Architecture Changes](client/architecture/CHANGES.md)
 - [Client audit, December 2026](client/architecture/client-audit-2026-12.md)
 - [Scene state machine (Milestone 4 B2)](client/architecture/scene-state-machine.md)
+- [Input and intents (Milestone 4 B3)](client/architecture/input-and-intents.md)
 - [Phase 2b adoption-exception review](client/architecture/phase2b-adoption-review.md)
 - [Phase 2a exit review](client/architecture/phase2a-exit-review.md)
 - [Phase 3 exit review](client/architecture/phase3-exit-review.md)

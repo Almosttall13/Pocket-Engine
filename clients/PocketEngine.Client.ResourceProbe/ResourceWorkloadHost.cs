@@ -161,7 +161,7 @@ public sealed class ResourceWorkloadHost : UserControl
                 {
                     var card = basis with { InstanceId = "verification-gallery-" + i, ArtworkKey = samples[i].Key,
                         Name = (spanish ? "Muestra " : "Sample ") + (i + 1), Face = null, MaxHp = null };
-                    var tile = new CardTile(card, false, scale, _cache!, samples[i].Value, () => _attached && !token.IsCancellationRequested, _ => { })
+                    var tile = new CardTile(card, false, scale, _cache!, samples[i].Value, () => _attached && !token.IsCancellationRequested)
                     { Width = 104, Height = 100 + (scale > 1 ? 18 : 0), Margin = new Thickness(4) };
                     _tiles.Add(tile); grid.Children.Add(tile);
                 }

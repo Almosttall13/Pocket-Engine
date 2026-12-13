@@ -90,6 +90,13 @@ public static class InteractionChecks
         Require(!view.Dragging && !session.IsTargeting && Snapshot() == before, "Outside-stage release submitted or retained a drag.");
         BeginMouseDrag(); host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); host.MouseUp(outside, MouseButton.Left); Ready();
         Require(!view.Dragging && !session.IsTargeting && Snapshot() == before, "Escape did not cancel capture without a submission.");
+        // A right-click while the left button still carries the card cancels the carry: the mouse reports a second button as a move, not a press.
+        BeginMouseDrag();
+        var overBench = view.Stage!.TranslatePoint(view.Stage.TargetSnapshot.First(t => t.EmptyBench).Bounds.Center, host)!.Value;
+        host.MouseMove(overBench, RawInputModifiers.LeftMouseButton); host.MouseDown(overBench, MouseButton.Right, RawInputModifiers.LeftMouseButton); Pump();
+        Require(!view.Dragging && view.RecentIntents.LastOrDefault()?.Kind == IntentKind.Back, "A right-click during a mouse drag did not cancel it.");
+        host.MouseUp(overBench, MouseButton.Right, RawInputModifiers.LeftMouseButton); host.MouseUp(overBench, MouseButton.Left); Ready();
+        Require(!view.Dragging && !session.IsTargeting && Snapshot() == before, "A right-click during a drag submitted or kept the draft.");
 
         handPoint = HandPoint(basic.HandCardId!);
         using (var first = host.TouchBegin(handPoint))

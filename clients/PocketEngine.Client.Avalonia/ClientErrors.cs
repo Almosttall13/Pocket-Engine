@@ -3,8 +3,11 @@ using Avalonia.Threading;
 
 namespace PocketEngine.Client.Avalonia;
 
-/// <summary>One unexpected failure: a short reference the player can quote, when and where it happened, and the full exception.</summary>
-public sealed record ClientErrorRecord(string Reference, DateTimeOffset Utc, string Source, Exception Error);
+/// <summary>
+/// One unexpected failure: a short reference the player can quote, when and where it happened, the full exception, and for a failed player
+/// action the intent's correlation id and kind (Milestone 4 B3, TD-17).
+/// </summary>
+public sealed record ClientErrorRecord(string Reference, DateTimeOffset Utc, string Source, Exception Error, long? Correlation = null, string? Intent = null);
 
 /// <summary>
 /// The process-owned error reporter (LIF-4). The hosts install it once, before the first window: the UI thread's unhandled
@@ -36,17 +39,21 @@ public static class ClientErrors
     }
 
     /// <summary>Records a failure and shows its safe notice. Returns the reference.</summary>
-    public static string Report(string source, Exception error)
+    public static string Report(string source, Exception error) => Report(source, error, null, null);
+
+    /// <summary>Records a failed intent with its correlation id and kind, and shows the safe notice. Returns the reference.</summary>
+    public static string Report(string source, Exception error, long? correlation, string? intent)
     {
         string reference = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
-        var record = new ClientErrorRecord(reference, DateTimeOffset.UtcNow, source, error);
+        var record = new ClientErrorRecord(reference, DateTimeOffset.UtcNow, source, error, correlation, intent);
+        string tag = correlation is long id ? " #" + id.ToString(System.Globalization.CultureInfo.InvariantCulture) + " " + intent : "";
         lock (Gate)
         {
             Ring.Enqueue(record);
             while (Ring.Count > Capacity) Ring.Dequeue();
         }
-        Trace.WriteLine("PocketEngine.Error " + reference + " " + source + Environment.NewLine + error);
-        Console.WriteLine("PocketEngine.Error " + reference + " " + source + " " + error.GetType().Name);
+        Trace.WriteLine("PocketEngine.Error " + reference + " " + source + tag + Environment.NewLine + error);
+        Console.WriteLine("PocketEngine.Error " + reference + " " + source + tag + " " + error.GetType().Name);
         try { Dispatcher.UIThread.Post(() => Raise(reference)); }
         catch (Exception) { /* The dispatcher is gone (process shutdown): the record and trace remain. */ }
         return reference;

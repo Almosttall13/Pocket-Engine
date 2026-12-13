@@ -34,7 +34,7 @@ public sealed partial class BattlefieldView
             Padding = new Thickness(16, 8), Margin = new Thickness(12, 12, 12, 0), MaxWidth = 520,
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top,
         };
-        notice.PointerReleased += (_, e) => { HideErrorNotice(); e.Handled = true; };
+        InputTargets.Set(notice, new InputTarget(TargetKind.Notice)); // a tap hides it
         long shown = ++_errorNoticeShown;
         if (_root != null) { Grid.SetRowSpan(notice, 2); _root.Children.Add(notice); }
         else if (Content is Panel panel) panel.Children.Add(notice);

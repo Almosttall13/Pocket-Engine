@@ -286,7 +286,7 @@ public static class ResourceChecks
                 {
                     var card = scenes.English.Player.Active.Pokemon! with
                     { InstanceId = "raster-gallery-" + i, ArtworkKey = publicArt[i].Key, Name = "Raster sample", Face = null, MaxHp = null };
-                    tiles.Children.Add(new CardTile(card, false, textScale, cache, publicArt[i].Value, () => true, _ => { })
+                    tiles.Children.Add(new CardTile(card, false, textScale, cache, publicArt[i].Value, () => true)
                     { Width = 104, Height = 100, Margin = new Thickness(4) });
                 }
                 var scroll = new ScrollViewer { Content = tiles };
