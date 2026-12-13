@@ -1,6 +1,6 @@
 # Milestone 4: client foundations
 
-**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is done (2026-12-13); B2 is started (2026-12-13): code, tests, the transition-table page and the phone startup series are in; it waits on the owner's call on startup.
+**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is done (2026-12-13); B2 is done (2026-12-13); B3 is next.
 **Source:** the [client audit of December 2026](../architecture/client-audit-2026-12.md). Debt IDs (TD-nn) refer to its register.
 **Follows:** the [cross-platform client roadmap](cross-platform-client-roadmap.md). Its A5 phase is signed off with deferred follow-ups (PR #94).
 
@@ -32,7 +32,7 @@ At the end of the milestone:
 | --- | --- | --- | --- |
 | B0 Baseline and guardrails | Perf counters, a scripted headless scenario and a recorded baseline; all image memory reported | M (3–4 days) | Done |
 | B1 Portable client core | `PocketEngine.Client.Core` with the session adapter, choice and opening drafts and a settings store, tested by the portable runner | M (3–4 days) | Done |
-| B2 Scene state machine | Surface, match-phase and admission machines with a transition table and invariant tests; `SceneCoordinator` and `ClientHost` extracted | L (6–8 days) | Started |
+| B2 Scene state machine | Surface, match-phase and admission machines with a transition table and invariant tests; `SceneCoordinator` and `ClientHost` extracted | L (6–8 days) | Done |
 | B3 Input and intents | Pointer recognizer, hit tester with typed registries, intent router with table tests | L (6–8 days) | Not started |
 | B4 Scene decomposition | `OverlayHost`, `ChoicePresenter`, `FeedbackPresenter`, `TableRenderer` with keyed reconciliation; typed scene changes | XL (10–15 days, 4 PRs) | Not started |
 | B5 One resource ledger | Printed bakes, card-part bitmaps and text cache under one ledger with the artwork cache; owner sets the combined budget | M (3–4 days) | Not started |
@@ -206,7 +206,7 @@ Addresses TD-06, TD-11, TD-15 and TD-07 (after an owner decision).
   | Start to deal | 1,240 (1,166 / 1,240 / 1,089 / 1,292 / 1,291) | 1,155 (1,089 / 1,145 / 1,450 / 1,211 / 1,155) | 1,135 | 1.2 s |
 
   The two profiles are within run-to-run noise of each other. Against B1 the start screen is 50–100 ms slower and the deal 0–100 ms slower; the start screen is over the accepted 4.0 s with either profile (as B1's was), and the new profile's Start-to-deal median is 40 ms over 1.2 s while the old one's is under. Both are well inside the measuring script's own 2.0 s target.
-- **Still to do before Done:** the owner's call on the startup numbers above.
+- **Done (owner, 2026-12-13).** The owner accepted the startup numbers above as day-to-day variation, as for B1, and marked B2 Done.
 
 ## B3: Input and intents
 
