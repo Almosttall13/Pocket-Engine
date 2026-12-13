@@ -251,4 +251,8 @@ public sealed class SceneStateMachine
     /// <summary>The step Back takes now (invariant 3), given what the scene has open.</summary>
     public BackStep Back(bool gesture, bool overlay, bool choicePending) =>
         SceneBack.Next(gesture, overlay, _session?.IsTargeting == true, _session?.Peeking == true, choicePending);
+
+    /// <summary>Whether the platform's Back is the table's now, given what the scene has open (<see cref="SceneBack.Handles"/>).</summary>
+    public bool HandlesBack(bool gesture, bool overlay) =>
+        SceneBack.Handles(gesture, overlay, _session?.IsTargeting == true, _session?.Peeking == true);
 }

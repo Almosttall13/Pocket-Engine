@@ -163,7 +163,7 @@ When the session's current publication belongs to another match than the one dra
 
 ## Back and Escape
 
-`SceneBack.Next` takes one step, in this order: cancel a drag; close an open overlay (a drawer or an inspected card); cancel targeting (and close the offer chooser); leave peeking, which brings the choice back; with a required choice pending, do nothing more (`KeepChoice`); otherwise nothing is open. Android's Back is the table's only while an overlay is open or a card waits for its target (`SceneBack.Handles`); otherwise the platform takes it and leaves the app.
+`SceneBack.Next` takes one step, in this order: cancel a drag; close an open overlay (a drawer or an inspected card); cancel targeting (and close the offer chooser); leave peeking, which brings the choice back; with a required choice pending, do nothing more (`KeepChoice`); otherwise nothing is open. Android's Back is the table's whenever `SceneBack.Next` has a step to take: a carried card, an open overlay, targeting or peeking (`SceneBack.Handles`, which reads the same order); otherwise the platform takes it and leaves the app. Until the B4 review it left out the carried card and peeking, so Back during a pick drag or while peeking left the app.
 
 ## Invariants
 

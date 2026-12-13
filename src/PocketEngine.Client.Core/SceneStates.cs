@@ -244,8 +244,13 @@ public static class SceneBack
         : choicePending ? BackStep.KeepChoice
         : BackStep.Nothing;
 
-    /// <summary>Whether the platform's Back (Android) is the table's to handle; otherwise the platform handles it (leaving the app).</summary>
-    public static bool Handles(bool overlay, bool targeting) => overlay || targeting;
+    /// <summary>
+    /// Whether the platform's Back (Android) is the table's to handle: whenever <see cref="Next"/> has a step to take (a gesture to cancel, an
+    /// overlay to close, targeting to cancel, peeking to leave). Otherwise the platform handles it (leaving the app). Both read the same
+    /// order, so the table never lets the platform take a Back that its own order would have used.
+    /// </summary>
+    public static bool Handles(bool gesture, bool overlay, bool targeting, bool peeking) =>
+        Next(gesture, overlay, targeting, peeking, choicePending: false) != BackStep.Nothing;
 }
 
 /// <summary>

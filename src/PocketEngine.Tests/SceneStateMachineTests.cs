@@ -324,8 +324,19 @@ public static class SceneStateMachineTests
         Check.Eq(BackStep.LeavePeek, machine.Back(false, false, true), "peeking under a choice: Back shows the choice again");
         session.Peek = false;
         Check.Eq(BackStep.KeepChoice, machine.Back(false, false, true));
-        // Android's Back is the table's only while something is open; otherwise it leaves the app.
-        Check.True(SceneBack.Handles(true, false) && SceneBack.Handles(false, true) && !SceneBack.Handles(false, false));
+        // Android's Back is the table's exactly when Back has a step to take; otherwise it leaves the app. A carried card counts on its own.
+        foreach (bool gesture in new[] { false, true })
+            foreach (bool overlay in new[] { false, true })
+                foreach (bool targeting in new[] { false, true })
+                    foreach (bool peeking in new[] { false, true })
+                        Check.Eq(SceneBack.Next(gesture, overlay, targeting, peeking, choicePending: false) != BackStep.Nothing,
+                            SceneBack.Handles(gesture, overlay, targeting, peeking), $"Handles agrees with Next ({gesture}, {overlay}, {targeting}, {peeking})");
+        Check.True(SceneBack.Handles(gesture: true, overlay: false, targeting: false, peeking: false), "a drag with nothing open takes Back");
+        Check.False(SceneBack.Handles(false, false, false, false), "nothing open: the platform takes Back");
+        session.Peek = true;
+        Check.True(machine.HandlesBack(gesture: false, overlay: false), "peeking takes Back, to show the choice again");
+        session.Peek = false;
+        Check.True(machine.HandlesBack(gesture: true, overlay: false) && !machine.HandlesBack(false, false));
     }
 
     private static void CheckContinuity()

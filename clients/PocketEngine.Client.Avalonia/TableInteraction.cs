@@ -287,7 +287,7 @@ internal sealed class TableInteraction : IIntentFacts
     public void Back()
     {
         PreviewLayer.Children.Clear(); _previewCard = null;
-        switch (_table.Machine.Back(gesture: _carry != CarryKind.None, overlay: _table.Overlay.Closable, choicePending: _table.Model?.Decision?.Choice != null))
+        switch (_table.Machine.Back(gesture: Gesturing, overlay: _table.Overlay.Closable, choicePending: _table.Model?.Decision?.Choice != null))
         {
             case BackStep.CancelGesture: CancelDrag(); return;
             case BackStep.CloseOverlay: _table.Overlay.Close(); return;
@@ -298,8 +298,14 @@ internal sealed class TableInteraction : IIntentFacts
         }
     }
 
-    /// <summary>Android Back and the window's keys reach the table's input as gestures, like the pointer (Milestone 4 B3).</summary>
-    public bool BackRequested() => SceneBack.Handles(_table.Overlay.Visible, _table.Session?.IsTargeting == true) && _input.Recognizer.Back();
+    /// <summary>
+    /// Android Back reaches the table's input as a gesture, like the pointer (Milestone 4 B3). The table takes it whenever the state machine's
+    /// Back order has a step for it, a carried card first; otherwise the platform does.
+    /// </summary>
+    public bool BackRequested() => _table.Machine.HandlesBack(Gesturing, _table.Overlay.Visible) && _input.Recognizer.Back();
+
+    /// <summary>True while a card or the Energy orb is carried, or the recognizer tracks a carry that has not reached the table yet.</summary>
+    private bool Gesturing => _carry != CarryKind.None || _input.Recognizer.Carrying;
 
     public void PositionParked()
     {
