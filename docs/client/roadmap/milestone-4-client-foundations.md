@@ -161,7 +161,17 @@ Addresses TD-14, TD-13, TD-05 and TD-08.
 - **TD-08.** `SettingsStore` keeps the language and the text size in `settings.json` beside `new-match.json` (`ClientStorage` is their shared folder). The app opens with the stored settings and saves them when Settings changes them, so they now survive a restart and an Android activity recreation. A missing, corrupt or unknown file reads as English at Standard text. Checks that build their own views are unaffected.
 - **Tests.** `ClientCoreTests` in the portable suite: APP-13 boundary, admission (surface, acknowledgement, peek, suspend, replaced surface, a sent stamp), one-language projection, choice drafts against the prepared 03-choice, 04-yes-no and 05-board-pick, draft editing and malformed choices, the opening placement through the engine, and settings round-trips. APP-2 now allows the scene to reference Client.Core.
 - **No regression (headless, Linux).** The smoke harness gives the same results as on the B0 code up to the large-text checks; on this Linux container both the B0 code and B1 then stop in `ResourceChecks` with an `OutOfMemoryException` (it is a Windows-CI check today; not caused by B1). The text cache, resource workload, perf scenario and contract sections pass when run alone. The perf scenario keeps the B0 shape: full builds per step stay within one of B0's on every step (2 per list-choice step, as before), and three B1 runs give 47–48 full builds, 449–454 tiles, 295–305 tree walks against 48, 454 and 298 for B0, within the run-to-run variation of the opponent's turns.
-- **Remaining for Done.** Re-record `startup.aprof` with the steps above and run `Measure-AndroidStartup.ps1` on the Moto G; Windows client CI on the PR.
+- **Windows client CI** (PR 98): the desktop job's full smoke harness, the three Android builds and the Ubuntu portable suite pass.
+- **AOT profile and startup (Moto G Power, 2026-12-13).** `startup.aprof` re-recorded on the B1 code (2,766,966 → 2,764,692 bytes; it now names the methods that moved to Client.Core). The FullAot arm64 APK is 32,674,597 bytes with either profile (alignment padding; no 0.9 MB drop, so the profile covers the launch). Five launches each, B1 code:
+
+  | Median (samples, ms) | New profile | Old profile | Accepted |
+  | --- | --- | --- | --- |
+  | Launch to start screen | 4,177 (4,380 / 4,177 / 4,383 / 4,150 / 4,169) | 4,200 (4,432 / 4,116 / 4,200 / 4,593 / 4,197) | 4.0 s |
+  | Start to deal | 1,135 (1,130 / 1,330 / 1,198 / 1,135 / 1,128) | 1,177 (1,177 / 1,176 / 1,635 / 1,161 / 1,227) | 1.2 s |
+
+  The new profile is no worse than the old one. The start screen is about 0.2 s over the accepted 4.0 s with either profile; the B0 code was not measured in the same session, so whether that is B1 or day-to-day variation is not shown. Publication burst (information): median 17.0–17.2 ms, p95 22–39 ms, full builds 62–138 ms on the phone, in line with B0.
+- **Found while measuring.** `Measure-AndroidFrames.ps1 -Workload publication-burst` misses its taps: the reported targets leave out the 77 px status bar, and End Turn's position is reported while the opening tray is up (it moves from y 646 to 721 once play starts). The runs above used a corrected local copy; the script and the targets line still need the fix.
+- **Remaining for Done.** The owner's call on the 0.2 s start-screen gap (accept, or a same-session B0 against B1 series to tell code from noise).
 
 ## B2: Scene state machine
 
