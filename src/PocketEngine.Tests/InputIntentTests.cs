@@ -16,7 +16,7 @@ public static class InputIntentTests
         yield return ("Input (recognizer): drags start past 6 px for the mouse and 10 dp for touch and pen; a declined start is a pan and leaves the pointer alone", CheckDragThresholds);
         yield return ("Input (recognizer): a carry moves and drops; a second pointer, capture loss or cancel ends it without a drop and ignores both pointers until lifted", CheckCarry);
         yield return ("Input (recognizer): the mouse hovers a card for 300 ms before its preview; a press ends the preview, leaving ends the hover", CheckHover);
-        yield return ("Input (recognizer): Escape, a secondary press and the platform Back are Back; Enter and Space tap only a focused card; a redraw ends pending timers", CheckKeysAndInterrupt);
+        yield return ("Input (recognizer): Escape, a secondary press and the platform Back are Back (a secondary press ends a pending primary press, so no tap follows); Enter and Space tap only a focused card; a redraw ends pending timers", CheckKeysAndInterrupt);
         yield return ("Input (hit test): exact eligible targets first, then 24 dp around them clipped to the stage; ties stay ties; pick slots before their row", CheckHitTest);
         yield return ("Input (router): every case drawn from the interaction table routes to its intent", CheckInteractionTable);
         yield return ("Input (router): the same gestures from mouse, touch, pen and keys give the same intents, and no pointer kind reaches the router", CheckModalityNeutral);
@@ -266,6 +266,26 @@ public static class InputIntentTests
         h.Recognizer.Key(InputKey.Escape, InputTarget.Background);
         h.Recognizer.Back();
         Check.Seq([GestureKind.Back, GestureKind.Back, GestureKind.Back], h.Kinds, "secondary press, Escape and platform Back");
+        // A right-click while the left button is still down, before the drag threshold: Back, and the left release is no tap or drop.
+        h.Clear();
+        h.Recognizer.Down(3, PointerKind.Mouse, Origin, HandCard);
+        Check.True(h.Recognizer.Down(3, PointerKind.Mouse, At(2, 0), HandCard, PressButton.Secondary), "the secondary press is handled");
+        Check.False(h.Recognizer.Pressed, "the pending press ended");
+        h.Recognizer.Move(3, PointerKind.Mouse, At(3, 0), InputTarget.Background);
+        Check.True(h.Recognizer.Up(3, At(3, 0), HandCard), "the primary release is swallowed");
+        Check.Seq([GestureKind.Down, GestureKind.Back], h.Kinds, "Back, and no tap or drop after it");
+        h.Clear();
+        h.Recognizer.Down(3, PointerKind.Mouse, Origin, HandCard); h.Recognizer.Up(3, Origin, HandCard);
+        Check.Seq([GestureKind.Down, GestureKind.Tap], h.Kinds, "once lifted, the mouse taps again");
+        // A right-click during a carry still leaves the carry to Back (the view's Back cancels it).
+        h.Clear();
+        h.Recognizer.Down(4, PointerKind.Mouse, Origin, HandCard);
+        h.Recognizer.Move(4, PointerKind.Mouse, At(0, -20), InputTarget.Background);
+        h.Recognizer.Down(4, PointerKind.Mouse, At(0, -20), InputTarget.Background, PressButton.Secondary);
+        Check.Seq([GestureKind.Down, GestureKind.DragStart, GestureKind.Back], h.Kinds, "a right-click during a carry is Back");
+        Check.True(h.Recognizer.Carrying, "the carry is Back's to cancel");
+        h.Recognizer.Cancel(report: false);
+
         h.Clear();
         Check.True(h.Recognizer.Key(InputKey.Activate, BoardCard), "Enter on a focused card is handled");
         Check.False(h.Recognizer.Key(InputKey.Activate, InputTarget.Control), "Enter on a focused button is the button's");

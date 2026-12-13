@@ -59,7 +59,14 @@ public sealed class PointerRecognizer
             EndPress(); EndCarry(emit: true);
             return true;
         }
-        if (button == PressButton.Secondary) { Emit(new(GestureKind.Back, target, at, at)); return true; }
+        if (button == PressButton.Secondary)
+        {
+            // A secondary press during a primary one ends that press first (and its hold), so the later primary release is no tap: one
+            // interaction, one action. The pointer is ignored until it is lifted. A carry is left to Back, which cancels it.
+            if (_press is { } pending && pending.Pointer == pointer) { EndPress(); _suppressed.Add(pointer); }
+            Emit(new(GestureKind.Back, target, at, at));
+            return true;
+        }
         if (button == PressButton.Other) return false;
         Emit(new(GestureKind.Down, target, at, at));
         // A press ends a hover preview (the card stays highlighted while the mouse is over it).
