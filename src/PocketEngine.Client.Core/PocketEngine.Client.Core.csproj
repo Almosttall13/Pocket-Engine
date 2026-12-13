@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The client's no-UI core (Milestone 4 B1): session adapter, choice and opening drafts, settings. Plain .NET 8 with no packages, so the
+       portable test runner covers it on Ubuntu and Windows; the Avalonia scene references it. It references App only (APP-13). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PocketEngine.Tests" />
+    <ProjectReference Include="..\PocketEngine.App\PocketEngine.App.csproj" />
+  </ItemGroup>
+</Project>

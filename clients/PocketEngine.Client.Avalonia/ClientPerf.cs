@@ -107,7 +107,12 @@ public static class ClientPerf
     public static int FrameReports { get; private set; }
     /// <summary>Asks the table to report where its tap targets are (when frame sampling is turned on), for the phone workload script.</summary>
     internal static event Action? TargetsRequested;
-    /// <summary>The last reported tap targets, in physical pixels of the top level (checks).</summary>
+    /// <summary>
+    /// Where the top level's origin is on the device screen, in physical pixels: on Android the table starts below the status bar, and adb
+    /// taps are in screen pixels. The Android host sets it before turning frame sampling on; elsewhere it stays (0, 0).
+    /// </summary>
+    public static (int X, int Y) ScreenOffset { get; set; }
+    /// <summary>The last reported tap targets, in physical pixels of the screen (the top level's plus <see cref="ScreenOffset"/>; checks).</summary>
     internal static (IReadOnlyList<(int X, int Y)> OpeningCandidates, (int X, int Y)? Ready, (int X, int Y)? EndTurn)? LastTargets { get; private set; }
     /// <summary>Writes where the opening candidates, the opening tray's Ready and End Turn are, so a phone script needs no fixed coordinates.</summary>
     internal static void Targets(IReadOnlyList<(int X, int Y)> candidates, (int X, int Y)? ready, (int X, int Y)? endTurn)

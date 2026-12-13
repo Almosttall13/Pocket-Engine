@@ -7,6 +7,9 @@
     <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
     <ProjectReference Include="../../src/PocketEngine.App/PocketEngine.App.csproj" />
+    <!-- The no-UI client core (Milestone 4 B1): session adapter, drafts and settings, tested by the portable runner. -->
+    <ProjectReference Include="../../src/PocketEngine.Client.Core/PocketEngine.Client.Core.csproj" />
+    <Using Include="PocketEngine.Client.Core" />
     <AvaloniaResource Include="Assets/**" />
     <AvaloniaResource Include="../../data/cards/**/*.json" Exclude="../../data/cards/review-needed/**;../../data/cards/work-in-progress/**" Link="Assets/Data/Cards/%(RecursiveDir)%(Filename)%(Extension)" />
     <AvaloniaResource Include="../../data/rulesets/*.json" Link="Assets/Data/Rulesets/%(Filename)%(Extension)" />

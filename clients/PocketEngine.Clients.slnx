@@ -5,6 +5,7 @@
     <Project Path="../src/PocketEngine/PocketEngine.csproj" />
     <Project Path="../src/PocketEngine.Presentation/PocketEngine.Presentation.csproj" />
     <Project Path="../src/PocketEngine.App/PocketEngine.App.csproj" />
+    <Project Path="../src/PocketEngine.Client.Core/PocketEngine.Client.Core.csproj" />
   </Folder>
   <Project Path="PocketEngine.Client.Avalonia/PocketEngine.Client.Avalonia.csproj" />
   <Project Path="PocketEngine.Client.Desktop/PocketEngine.Client.Desktop.csproj" />

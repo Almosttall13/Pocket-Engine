@@ -50,8 +50,10 @@ public static class AppArchitectureTests
                 }
                 if (Path.GetFileName(projectFile) == "PocketEngine.Client.Avalonia.csproj")
                     Check.True(project.Descendants("ProjectReference").All(reference =>
-                        (reference.Attribute("Include")?.Value ?? "").Replace('\\', '/').EndsWith("/PocketEngine.App/PocketEngine.App.csproj", StringComparison.Ordinal)),
-                        "shared Scene references App, not engine internals");
+                        (reference.Attribute("Include")?.Value ?? "").Replace('\\', '/') is var include
+                        && (include.EndsWith("/PocketEngine.App/PocketEngine.App.csproj", StringComparison.Ordinal)
+                            || include.EndsWith("/PocketEngine.Client.Core/PocketEngine.Client.Core.csproj", StringComparison.Ordinal))),
+                        "shared Scene references App and the client core (APP-13), not engine internals");
             }
             foreach (string source in projectDirectories.SelectMany(directory => Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories))
                 .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj")))

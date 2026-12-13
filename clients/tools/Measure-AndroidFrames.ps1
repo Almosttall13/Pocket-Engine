@@ -126,7 +126,12 @@ for($sample=1;$sample -le $Samples;$sample++){
         while($clock.Elapsed.TotalSeconds -lt $BurstSeconds){
             PollSurface
             # Going first, your turn comes before the opponent's: End Turn hands it over once.
-            if(-not $endTapped -and $clock.Elapsed.TotalSeconds -gt 3){& $adb -s $device shell input tap $StartX $StartY | Out-Null; $endTapped=$true}
+            if(-not $endTapped -and $clock.Elapsed.TotalSeconds -gt 3){
+                # End Turn moves down once the opening tray closes; the app reports the targets again when play is laid out (Ready is then null).
+                $played=PerfLines @(& $adb -s $device logcat -d --pid=$appProcess -v brief) | Where-Object {$_.Kind -eq 'targets' -and $null -eq $_.Ready -and $_.EndTurn} | Select-Object -Last 1
+                if($played){$StartX=$played.EndTurn[0];$StartY=$played.EndTurn[1]}
+                & $adb -s $device shell input tap $StartX $StartY | Out-Null; $endTapped=$true
+            }
             Start-Sleep -Milliseconds 350
         }
         PollSurface

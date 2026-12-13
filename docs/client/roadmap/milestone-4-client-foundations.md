@@ -1,6 +1,6 @@
 # Milestone 4: client foundations
 
-**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is next.
+**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is done (2026-12-13); B2 is next.
 **Source:** the [client audit of December 2026](../architecture/client-audit-2026-12.md). Debt IDs (TD-nn) refer to its register.
 **Follows:** the [cross-platform client roadmap](cross-platform-client-roadmap.md). Its A5 phase is signed off with deferred follow-ups (PR #94).
 
@@ -31,7 +31,7 @@ At the end of the milestone:
 | Phase | Result | Effort | Status |
 | --- | --- | --- | --- |
 | B0 Baseline and guardrails | Perf counters, a scripted headless scenario and a recorded baseline; all image memory reported | M (3–4 days) | Done |
-| B1 Portable client core | `PocketEngine.Client.Core` with the session adapter, choice and opening drafts and a settings store, tested by the portable runner | M (3–4 days) | Not started |
+| B1 Portable client core | `PocketEngine.Client.Core` with the session adapter, choice and opening drafts and a settings store, tested by the portable runner | M (3–4 days) | Done |
 | B2 Scene state machine | Surface, match-phase and admission machines with a transition table and invariant tests; `SceneCoordinator` and `ClientHost` extracted | L (6–8 days) | Not started |
 | B3 Input and intents | Pointer recognizer, hit tester with typed registries, intent router with table tests | L (6–8 days) | Not started |
 | B4 Scene decomposition | `OverlayHost`, `ChoicePresenter`, `FeedbackPresenter`, `TableRenderer` with keyed reconciliation; typed scene changes | XL (10–15 days, 4 PRs) | Not started |
@@ -151,6 +151,27 @@ Addresses TD-14, TD-13, TD-05 and TD-08.
 - Add an architecture test: Core references neither Avalonia nor any client assembly.
 
 **Success:** the moved code's existing smoke checks pass; new portable tests cover admission, choice drafts and settings on Ubuntu and Windows; startup is unchanged after the AOT profile is re-recorded.
+
+### B1 result (2026-12-12)
+
+- **Assembly.** `src/PocketEngine.Client.Core` (net8.0, no packages, references App only) is in `PocketEngine.sln` and `clients/PocketEngine.Clients.slnx`. It lives under `src/` because APP-12 forbids a portable project from referencing `clients/`. The client projects import its namespace globally, so the scene's code reads as before.
+- **Moved.** `ClientSession`, `DisplayStamp` and `MatchDecks`; `ChoiceDraft`, `ChoiceEntry`, `ChoiceLayout`, `Classify` and `IsSupported` (the choice count wording stays in the scene as `ChoiceDraftText.CountText`, since it reads the scene's text table); `NewMatchPreferences`; the scenario names (`ClientScenarios`, which `SceneResources` aliases). The opening helpers became `OpeningDraft` (tap target, move, Bench limit), which `BattlefieldView.Opening.cs` now calls. Startup markers go through `IClientDiagnostics`; the app passes `StartupTrace.Diagnostics`, checks pass nothing.
+- **TD-13.** `ClientSession` exposes `CanSubmit`, `Closing`, `ChoiceDraftAnswer` and `CurrentStamp`. No scene file reads `Controller` any more (`App.ReportResources` included).
+- **TD-05.** A publication projects only the language last asked for; the other is projected when first asked for and kept until the next publication. In the perf scenario, allocation on the UI thread over the deal and the first two turns fell from 137 MiB to 129–132 MiB.
+- **TD-08.** `SettingsStore` keeps the language and the text size in `settings.json` beside `new-match.json` (`ClientStorage` is their shared folder). The app opens with the stored settings and saves them when Settings changes them, so they now survive a restart and an Android activity recreation. A missing, corrupt or unknown file reads as English at Standard text. Checks that build their own views are unaffected.
+- **Tests.** `ClientCoreTests` in the portable suite: APP-13 boundary, admission (surface, acknowledgement, peek, suspend, replaced surface, a sent stamp), one-language projection, choice drafts against the prepared 03-choice, 04-yes-no and 05-board-pick, draft editing and malformed choices, the opening placement through the engine, and settings round-trips. APP-2 now allows the scene to reference Client.Core.
+- **No regression (headless, Linux).** The smoke harness gives the same results as on the B0 code up to the large-text checks; on this Linux container both the B0 code and B1 then stop in `ResourceChecks` with an `OutOfMemoryException` (it is a Windows-CI check today; not caused by B1). The text cache, resource workload, perf scenario and contract sections pass when run alone. The perf scenario keeps the B0 shape: full builds per step stay within one of B0's on every step (2 per list-choice step, as before), and three B1 runs give 47–48 full builds, 449–454 tiles, 295–305 tree walks against 48, 454 and 298 for B0, within the run-to-run variation of the opponent's turns.
+- **Windows client CI** (PR 98): the desktop job's full smoke harness, the three Android builds and the Ubuntu portable suite pass.
+- **AOT profile and startup (Moto G Power, 2026-12-13).** `startup.aprof` re-recorded on the B1 code (2,766,966 → 2,764,692 bytes; it now names the methods that moved to Client.Core). The FullAot arm64 APK is 32,674,597 bytes with either profile (alignment padding; no 0.9 MB drop, so the profile covers the launch). Five launches each, B1 code:
+
+  | Median (samples, ms) | New profile | Old profile | Accepted |
+  | --- | --- | --- | --- |
+  | Launch to start screen | 4,177 (4,380 / 4,177 / 4,383 / 4,150 / 4,169) | 4,200 (4,432 / 4,116 / 4,200 / 4,593 / 4,197) | 4.0 s |
+  | Start to deal | 1,135 (1,130 / 1,330 / 1,198 / 1,135 / 1,128) | 1,177 (1,177 / 1,176 / 1,635 / 1,161 / 1,227) | 1.2 s |
+
+  The new profile is no worse than the old one. The start screen is about 0.2 s over the accepted 4.0 s with either profile; the B0 code was not measured in the same session, so whether that is B1 or day-to-day variation is not shown. Publication burst (information): median 17.0–17.2 ms, p95 22–39 ms, full builds 62–138 ms on the phone, in line with B0.
+- **Found while measuring.** `Measure-AndroidFrames.ps1 -Workload publication-burst` misses its taps: the reported targets leave out the 77 px status bar, and End Turn's position is reported while the opening tray is up (it moves from y 646 to 721 once play starts). The runs above used a corrected local copy. Fixed in the same PR: the Android host passes the table's position on the screen (`ClientPerf.ScreenOffset`) before frame sampling starts, the table reports its targets again once the opening placement has left and play is laid out, and the script taps End Turn at that second report. `PerfScenarioChecks` checks that the second report matches End Turn.
+- **Done (owner, 2026-12-13).** The owner accepted the 4.18 s start screen as within day-to-day variation and marked B1 Done. 
 
 ## B2: Scene state machine
 

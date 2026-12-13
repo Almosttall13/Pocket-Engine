@@ -32,6 +32,7 @@ public sealed partial class BattlefieldView : UserControl
     private int _drawerMode;
     private bool _loggedReady;
     private SessionId? _boundSession;
+    private bool _targetsReportedInOpening;
     private readonly double[] _startupMeasures = new double[3], _startupArranges = new double[3], _startupBuilds = new double[3];
     private readonly int[] _startupMeasureCounts = new int[3], _startupArrangeCounts = new int[3];
     private int StartupPhase => _model == null ? 0 : _session?.Started == true ? 2 : 1;
@@ -251,15 +252,19 @@ public sealed partial class BattlefieldView : UserControl
     }
     /// <summary>
     /// Diagnostic runs only: where the opening candidates (the visible strip of each in the hand), the opening tray's Ready and End Turn
-    /// are now, in the top level's physical pixels, so the phone frame script taps the right card whatever the deal.
+    /// are now, in the screen's physical pixels (<see cref="ClientPerf.ScreenOffset"/>), so the phone frame script taps the right card
+    /// whatever the deal. Reported when frame sampling is turned on, and once more when the opening placement has left the table, since
+    /// End Turn sits lower once play starts.
     /// </summary>
     private void ReportTargets()
     {
         if (_topLevel is not { } top || _model == null) return;
+        _targetsReportedInOpening = _model.Decision?.Opening != null;
         double scale = top.RenderScaling;
+        var (offsetX, offsetY) = ClientPerf.ScreenOffset;
         (int, int)? At(Visual? control, Point? local = null) => control != null && control.IsEffectivelyVisible
             && control.TranslatePoint(local ?? new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), top) is { } p
-            ? ((int)Math.Round(p.X * scale), (int)Math.Round(p.Y * scale)) : null;
+            ? ((int)Math.Round(p.X * scale) + offsetX, (int)Math.Round(p.Y * scale) + offsetY) : null;
         var candidates = new List<(int, int)>();
         if (_model.Decision?.Opening is { } opening && _handFan != null)
         {
@@ -272,7 +277,12 @@ public sealed partial class BattlefieldView : UserControl
         ClientPerf.Targets(candidates, At(ready), At(Stage?.EndTurnButton));
     }
     /// <summary>Draws the table again in English or Spanish, as Settings does.</summary>
-    public void SetLanguage(bool spanish) { _spanish = spanish; Build(); }
+    public void SetLanguage(bool spanish) { _spanish = spanish; Build(); SettingsChanged?.Invoke(Settings); }
+    /// <summary>The language and text size on screen.</summary>
+    public ClientSettings Settings => new(_spanish, _textScale);
+    /// <summary>Raised after Settings changes the language or the text size; the app keeps them in <see cref="SettingsStore"/>.</summary>
+    public event Action<ClientSettings>? SettingsChanged;
+    private void SetTextScale(double scale) { _textScale = scale; Build(); SettingsChanged?.Invoke(Settings); }
     private void UpdateDocking()
     {
         if (_columns == null || _leftDock == null || _rightDock == null) return;
@@ -447,8 +457,8 @@ public sealed partial class BattlefieldView : UserControl
         }
         // Each language names itself, so it can be found from either one.
         Choice("language", [("English", !_spanish, () => SetLanguage(false)), ("Español", _spanish, () => SetLanguage(true))]);
-        Choice("text-size", [(SceneText.T(_spanish, "text-standard"), _textScale <= 1, () => { _textScale = 1; Build(); }),
-            (SceneText.T(_spanish, "text-large"), _textScale > 1, () => { _textScale = 1.5; Build(); })]);
+        Choice("text-size", [(SceneText.T(_spanish, "text-standard"), _textScale <= 1, () => SetTextScale(ClientSettings.StandardText)),
+            (SceneText.T(_spanish, "text-large"), _textScale > 1, () => SetTextScale(ClientSettings.LargeText))]);
         if (_session != null)
         {
             var developer = SceneText.Name(SceneText.T(_spanish, "developer"), 14 * _textScale); developer.Margin = new Thickness(0, 8, 0, 0);

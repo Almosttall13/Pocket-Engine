@@ -119,7 +119,7 @@ public sealed partial class BattlefieldView
         if (_model.Decision?.Choice is not { } choice || choice.ContextId != pending.Context || !ChoiceDraft.IsSupported(choice)) { _autoSubmit = null; return; }
         if (!admitted || Picks(ChoiceDraft.Of(choice, _session)) != pending.Picks) return;
         _autoSubmit = null;
-        if (_session.Controller.Interaction.CanSubmit) { var stamp = DisplayStamp.Of(_model); RunFlow(() => _session.SubmitChoiceAsync(stamp)); }
+        if (_session.CanSubmit) { var stamp = DisplayStamp.Of(_model); RunFlow(() => _session.SubmitChoiceAsync(stamp)); }
     }
 
     private Button OkButton(DisplayStamp stamp)
@@ -127,7 +127,7 @@ public sealed partial class BattlefieldView
         var ok = ClientTheme.Primary(ChoiceSurfaces.Pill("submit_choice", SceneText.T(_spanish, "ok"), _textScale, 200));
         ok.Classes.Remove("pill");
         ok.IsEnabled = false;
-        _admissions.Add(() => ok.IsEnabled = _session?.CanAdmit(stamp) == true && _session.Controller.Interaction.CanSubmit);
+        _admissions.Add(() => ok.IsEnabled = _session?.CanAdmit(stamp) == true && _session.CanSubmit);
         long generation = _generation;
         ok.Click += (_, _) => { if (_session != null && generation == _generation) RunFlow(() => _session.SubmitChoiceAsync(stamp)); };
         return ok;
@@ -495,13 +495,14 @@ public sealed partial class BattlefieldView
     {
         bool choosing = (_choiceDraft != null || _opening != null) && _session?.Peeking != true;
         ClientPerf.Walk("tile-cues");
+        var placed = choosing && _opening != null ? OpeningPlaced() : null;
         foreach (var tile in this.GetVisualDescendants().OfType<CardTile>())
         {
             string id = tile.Card.InstanceId;
             if (choosing)
             {
                 bool eligible = (admitted || _session == null) && _choiceTargets.Contains(id) && tile.Name != "parked_card";
-                bool picked = eligible && (_opening != null ? OpeningPicked(id) : _choiceDraft!.Entries.Any(e => e.CardId == id && _choiceDraft.IsSelected(e.Id)));
+                bool picked = eligible && (placed != null ? placed.IsPlaced(id) : _choiceDraft!.Entries.Any(e => e.CardId == id && _choiceDraft.IsSelected(e.Id)));
                 tile.SetAvailability(eligible && !picked, picked, eligible && !picked);
                 continue;
             }
