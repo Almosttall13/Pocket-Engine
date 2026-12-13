@@ -170,8 +170,8 @@ Addresses TD-14, TD-13, TD-05 and TD-08.
   | Start to deal | 1,135 (1,130 / 1,330 / 1,198 / 1,135 / 1,128) | 1,177 (1,177 / 1,176 / 1,635 / 1,161 / 1,227) | 1.2 s |
 
   The new profile is no worse than the old one. The start screen is about 0.2 s over the accepted 4.0 s with either profile; the B0 code was not measured in the same session, so whether that is B1 or day-to-day variation is not shown. Publication burst (information): median 17.0–17.2 ms, p95 22–39 ms, full builds 62–138 ms on the phone, in line with B0.
-- **Found while measuring.** `Measure-AndroidFrames.ps1 -Workload publication-burst` misses its taps: the reported targets leave out the 77 px status bar, and End Turn's position is reported while the opening tray is up (it moves from y 646 to 721 once play starts). The runs above used a corrected local copy; the script and the targets line still need the fix.
-- **Done (owner, 2026-12-13).** The owner accepted the 4.18 s start screen as within day-to-day variation and marked B1 Done. The frame script's tap positions are a follow-up.
+- **Found while measuring.** `Measure-AndroidFrames.ps1 -Workload publication-burst` misses its taps: the reported targets leave out the 77 px status bar, and End Turn's position is reported while the opening tray is up (it moves from y 646 to 721 once play starts). The runs above used a corrected local copy. Fixed in the same PR: the Android host passes the table's position on the screen (`ClientPerf.ScreenOffset`) before frame sampling starts, the table reports its targets again once the opening placement has left and play is laid out, and the script taps End Turn at that second report. `PerfScenarioChecks` checks that the second report matches End Turn.
+- **Done (owner, 2026-12-13).** The owner accepted the 4.18 s start screen as within day-to-day variation and marked B1 Done. 
 
 ## B2: Scene state machine
 

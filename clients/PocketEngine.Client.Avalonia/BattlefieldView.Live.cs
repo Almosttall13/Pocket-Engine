@@ -70,6 +70,8 @@ public sealed partial class BattlefieldView
             ApplyTileCues(admitted);
             PositionChoice();
             ResolvePendingPick(admitted);
+            // The phone frame script's End Turn tap: report the targets again once the opening placement is gone and play is laid out.
+            if (_targetsReportedInOpening && admitted && _model.Decision?.Opening == null && ClientPerf.FramesEnabled) ReportTargets();
             // Live input: a match's first decision you can act on, the opening placement of a new match included.
             if (!_startupLiveLogged && admitted && (_model.Decision?.Opening != null || (_model.Player.EnergyZone.Preview != null && _model.Opponent.EnergyZone.Preview != null)))
             { _startupLiveLogged = true; ReportStartupLayout(2, "live"); StartupTrace.Mark("live-input-ready"); }

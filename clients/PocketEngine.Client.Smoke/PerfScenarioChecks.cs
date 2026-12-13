@@ -71,6 +71,13 @@ public static class PerfScenarioChecks
                 var (rx, ry) = targets.Ready!.Value;
                 host.MouseDown(new Point(rx, ry), MouseButton.Left); host.MouseUp(new Point(rx, ry), MouseButton.Left); Pump();
                 Until(() => view.Presentation!.Turn.Status != MatchStatusView.Setup && YourDecision());
+                // Once play is laid out the table reports its targets again: no Ready, and End Turn where it now is (lower than under the
+                // opening tray), so the phone script's End Turn tap lands.
+                Until(() => ClientPerf.LastTargets is { Ready: null, EndTurn: not null });
+                var endTurn = view.Stage!.EndTurnButton;
+                var center = endTurn.TranslatePoint(new Point(endTurn.Bounds.Width / 2, endTurn.Bounds.Height / 2), host)!.Value;
+                Require(ClientPerf.LastTargets!.Value.EndTurn == ((int)Math.Round(center.X), (int)Math.Round(center.Y)),
+                    "The End Turn target reported after the opening placement is not where End Turn is: " + ClientPerf.LastTargets.Value.EndTurn + " vs " + center + ".");
             });
 
             int attachments = 0, attacks = 0;

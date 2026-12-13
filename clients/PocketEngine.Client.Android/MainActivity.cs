@@ -48,8 +48,14 @@ public sealed class MainActivity : AvaloniaMainActivity
         if (intent?.HasExtra("pocketengine.diagnostics.frames") == true)
         {
             bool enabled = intent.GetBooleanExtra("pocketengine.diagnostics.frames", false);
-            global::Avalonia.Threading.Dispatcher.UIThread.Post(() => global::PocketEngine.Client.Avalonia.ClientPerf.FramesEnabled = enabled,
-                global::Avalonia.Threading.DispatcherPriority.Background);
+            // The table is laid out below the status bar: the tap targets it reports are moved by where its view is on the screen.
+            int[] origin = new int[2];
+            Window?.DecorView?.FindViewById(global::Android.Resource.Id.Content)?.GetLocationOnScreen(origin);
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                global::PocketEngine.Client.Avalonia.ClientPerf.ScreenOffset = (origin[0], origin[1]);
+                global::PocketEngine.Client.Avalonia.ClientPerf.FramesEnabled = enabled;
+            }, global::Avalonia.Threading.DispatcherPriority.Background);
         }
 #if VERIFY_ACTIVITY_RECREATION
         if (intent?.GetBooleanExtra("pocketengine.verify.recreate", false) == true)
