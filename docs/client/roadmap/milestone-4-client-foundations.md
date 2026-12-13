@@ -1,6 +1,6 @@
 # Milestone 4: client foundations
 
-**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is done (2026-12-13); B2 is next.
+**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is done (2026-12-13); B2 is started (2026-12-13): code, tests and the transition-table page are in, the phone startup check is next.
 **Source:** the [client audit of December 2026](../architecture/client-audit-2026-12.md). Debt IDs (TD-nn) refer to its register.
 **Follows:** the [cross-platform client roadmap](cross-platform-client-roadmap.md). Its A5 phase is signed off with deferred follow-ups (PR #94).
 
@@ -32,7 +32,7 @@ At the end of the milestone:
 | --- | --- | --- | --- |
 | B0 Baseline and guardrails | Perf counters, a scripted headless scenario and a recorded baseline; all image memory reported | M (3–4 days) | Done |
 | B1 Portable client core | `PocketEngine.Client.Core` with the session adapter, choice and opening drafts and a settings store, tested by the portable runner | M (3–4 days) | Done |
-| B2 Scene state machine | Surface, match-phase and admission machines with a transition table and invariant tests; `SceneCoordinator` and `ClientHost` extracted | L (6–8 days) | Not started |
+| B2 Scene state machine | Surface, match-phase and admission machines with a transition table and invariant tests; `SceneCoordinator` and `ClientHost` extracted | L (6–8 days) | Started |
 | B3 Input and intents | Pointer recognizer, hit tester with typed registries, intent router with table tests | L (6–8 days) | Not started |
 | B4 Scene decomposition | `OverlayHost`, `ChoicePresenter`, `FeedbackPresenter`, `TableRenderer` with keyed reconciliation; typed scene changes | XL (10–15 days, 4 PRs) | Not started |
 | B5 One resource ledger | Printed bakes, card-part bitmaps and text cache under one ledger with the artwork cache; owner sets the combined budget | M (3–4 days) | Not started |
@@ -185,6 +185,19 @@ Addresses TD-06, TD-11, TD-15 and TD-07 (after an owner decision).
 - **TD-07 (owner decision 2026-12-12):** a desktop window that loses focus keeps the table live; the table suspends only when the window is minimized (and, on Android, when the app goes to the background).
 
 **Success:** invariant tests pass in the portable suite; the smoke harness passes unchanged; `BattlefieldView` no longer declares lifecycle flags.
+
+### B2 result (2026-12-13)
+
+- **Machines.** `SceneStateMachine` in Client.Core (`SceneStates.cs`, `SceneStateMachine.cs`) holds the surface machine (Detached, Loading, Ready, Suspended, LoadFailed), the match phase read from the session after every change (NoMatch, Starting, Opening, Waiting, MyTurn, Targeting, Choosing, Result, Closed) and admission (Blocked, Unacknowledged, Admitted; `ClientSession.CanAdmit` is now `Admission(stamp) == Admitted`, the same rule). It talks to the session through `ISceneSession`, which `ClientSession` implements. The transition tables, the phase rules, Back's order and the invariants are on a new page, [Scene state machine](../architecture/scene-state-machine.md); a portable test keeps the page's tables and the code's the same.
+- **Tokens.** Each render gets a `SceneToken`, a child of the surface's token; every closure the view builds holds one. The view's `_generation` counter (16 captures, 27 comparisons) is gone.
+- **`SceneCoordinator`** (TD-06) now owns attach and detach, the content load, session changes, layout acknowledgement and admission refresh, the host's surface, the display watchdog and `RunFlow`. `BattlefieldView` declares no lifecycle flag (`_attached`, `_suspended`, `_renderPending`, `_generation`, the watchdog and the startup flags are gone); a portable test checks it.
+- **`ClientHost`** (TD-11) owns the session, the artwork cache, surface activity, the resource report and timer, the feedback clock and the view factory override. `App`'s statics are now forwards to `ClientHost.Process`, so Android, the resource probe and the smoke checks are unchanged. The settable static timings on `BattlefieldView` stay until B4's `FeedbackQueue`.
+- **`SceneDiagnostics`** (TD-15) is the machine's observer: the startup markers, layout and build timing per startup phase and the one-off log lines moved out of the view. The smoke harness writes the same startup markers in the same order. A phase move the table does not list is logged as `PocketEngine.Scene unexpected phase move`; the full smoke run logged none.
+- **TD-07.** A desktop window that loses focus keeps the table live; only a minimized window suspends it (`App.CreateDesktopWindow` watches `WindowState` instead of `Activated`/`Deactivated`). Android is unchanged.
+- **Tests.** `SceneStateMachineTests` (13 portable tests): the surface table move by move, the page, the phase rules, a seeded real match from New match through three turns, a concede, Play again and close that moves only along the table, render coalescing and tokens, and the six invariants of the audit with a fake session and a fake `TimeProvider` (invariant 1 also against a real session). Invariant 4 is kept by publication stamp, as the table always has, not by decision token, which would keep a drawer open over the opponent's moves; that change is left for an owner decision in B4. Invariant 5 covers the card moments, which now take their first-shown time from the machine's `FeedbackLedger`; the banners keep their timers until B4.
+- **Found while extracting.** A malformed choice with no option list (INT-15 "missing-options") made the printed-card prebake throw part-way through a render; the old view hid it behind its generation guard. The prebake now skips the cards of a choice the table cannot answer, and a render failure after the content loaded is recorded through `ClientErrors` instead of being taken for a load failure.
+- **No regression (headless, Linux).** The full smoke harness prints the same check lines as main up to the large-text checks, where both stop in `ResourceChecks` with the known Linux `OutOfMemoryException`; the text cache, resource workload, table contract, card renderer and contract sections pass when run alone, as on main. The perf scenario passed three runs out of three within `perf-budget.json`, with counts in main's range (one run of main's own code went over on `turn-2-energy` tree walks, 12 against 10, the timing jitter the budget allows for elsewhere; not caused by B2).
+- **Still to do before Done:** Windows client CI on the PR; the AOT startup profile re-recorded on the B2 code and a five-launch startup series on the Moto G Power.
 
 ## B3: Input and intents
 

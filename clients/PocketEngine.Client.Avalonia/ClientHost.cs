@@ -1,0 +1,85 @@
+using Avalonia.Controls;
+using Avalonia.Threading;
+
+namespace PocketEngine.Client.Avalonia;
+
+/// <summary>
+/// What one client process owns (Milestone 4 B2, TD-11): the session, which survives an Android activity recreation; the artwork cache;
+/// whether the host's surface is active (foreground on Android, not minimized on desktop); the resource report and its timer; the clock the
+/// scene times feedback with; and a verification view a host may put in place of the table. <see cref="App"/> keeps its static members as
+/// thin forwards to <see cref="Process"/>, so the hosts and checks call them as before.
+/// </summary>
+public sealed class ClientHost
+{
+    /// <summary>The process's host. Hosts and the app use this one; a check may build its own.</summary>
+    public static ClientHost Process { get; } = new();
+
+    private DispatcherTimer? _resourceTimer;
+
+    /// <param name="artwork">The decoded-art cache; by default the platform's budget (16 MiB on Android, 64 MiB elsewhere).</param>
+    public ClientHost(ArtworkCache? artwork = null, TimeProvider? clock = null)
+    {
+        Artwork = artwork ?? (OperatingSystem.IsAndroid() ? new(16 * 1024 * 1024, 4 * 1024 * 1024) : new(64 * 1024 * 1024, 16 * 1024 * 1024));
+        Clock = clock ?? TimeProvider.System;
+    }
+
+    /// <summary>The process's decoded-art cache, shared by every table it shows.</summary>
+    public ArtworkCache Artwork { get; }
+    /// <summary>The clock feedback cues are timed by.</summary>
+    public TimeProvider Clock { get; }
+    /// <summary>The live session, once the first table has loaded its content; one per process.</summary>
+    public ClientSession? Session { get; private set; }
+
+    /// <summary>The process's session, made on first use from the loaded content.</summary>
+    public ClientSession SessionFor(PreparedScenes scenes) => Session ??= new ClientSession(scenes.Catalog ?? throw new InvalidOperationException("Prepared content missing."))
+    { AiPacing = App.OpponentPacing, Diagnostics = StartupTrace.Diagnostics };
+
+    /// <summary>
+    /// Whether the host's surface is active. Android: false in the background (between pause and resume). Desktop: false only while the
+    /// window is minimized; losing focus keeps the table live (TD-07, owner decision 2026-12-12).
+    /// </summary>
+    public bool SurfaceActive { get; private set; } = true;
+    /// <summary>Raised when <see cref="SurfaceActive"/> is set, with the new value.</summary>
+    public event Action<bool>? SurfaceStateChanged;
+    public void SetSurfaceActive(bool active) { SurfaceActive = active; SurfaceStateChanged?.Invoke(active); }
+
+    /// <summary>A verification view a host puts in place of the table (the Android resource probe); null in ordinary hosts.</summary>
+    public Func<Control>? ViewFactoryOverride { get; set; }
+
+    /// <summary>
+    /// Writes the resource report: the artwork and text caches, whether the surface is active and input admitted (no card identities, offers or
+    /// private text), then every owner of image pixels with the managed heap, then the scene counters. Explicit diagnostic requests only.
+    /// </summary>
+    public void ReportResources()
+    {
+        var stamp = Session?.CurrentStamp;
+        var memory = GC.GetGCMemoryInfo();
+        Console.WriteLine("PocketEngine.Resources " + System.Text.Json.JsonSerializer.Serialize(new
+        {
+            UTC = DateTimeOffset.UtcNow.ToString("o"), Artwork = Artwork.Metrics,
+            ArtworkBudgetBytes = Artwork.BudgetBytes, Text = SceneTextBlock.Metrics, SurfaceActive,
+            SessionStarted = Session?.Started == true,
+            InputAdmitted = stamp is { } current && Session!.CanAdmit(current),
+        }));
+        // Milestone 4 B0: every owner of image pixels (printed-card bakes and card parts included; reporting only, budgets unchanged), the
+        // managed heap, and the scene counters. Separate lines, because Android's log keeps only about 1,000 characters of each.
+        Console.WriteLine("PocketEngine.Images " + System.Text.Json.JsonSerializer.Serialize(new
+        {
+            Images = ClientPerf.Ledger(Artwork), PrintedBakeBudgetBytes = PrintedCards.BudgetBytes, PrintedBakesMade = PrintedCards.BakeCount,
+            Managed = new { HeapBytes = GC.GetTotalMemory(false), memory.TotalCommittedBytes, memory.HeapSizeBytes, Gen0 = GC.CollectionCount(0), Gen1 = GC.CollectionCount(1), Gen2 = GC.CollectionCount(2) },
+        }));
+        Console.WriteLine("PocketEngine.Scene " + System.Text.Json.JsonSerializer.Serialize(ClientPerf.Counters));
+    }
+
+    /// <summary>Starts (every 10 s, and once now) or stops the resource report. UI thread.</summary>
+    public void SetResourceSampling(bool enabled)
+    {
+        Dispatcher.UIThread.VerifyAccess();
+        if (!enabled) { _resourceTimer?.Stop(); return; }
+        _resourceTimer ??= new DispatcherTimer(TimeSpan.FromSeconds(10), DispatcherPriority.Background, (_, _) => ReportResources());
+        _resourceTimer.Start(); ReportResources();
+    }
+
+    /// <summary>The desktop app is exiting: stop sampling and let the caches go.</summary>
+    public void Shutdown() { _resourceTimer?.Stop(); Artwork.Dispose(); SceneTextBlock.ClearCache(); }
+}

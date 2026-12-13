@@ -24,8 +24,6 @@ public sealed partial class BattlefieldView
     /// <summary>How long a moment stays on its card.</summary>
     public static TimeSpan MomentTime { get; set; } = TimeSpan.FromMilliseconds(1800);
     private const int FadeMilliseconds = 250;
-    private SessionId? _momentSession;
-    private readonly HashSet<int> _momentsSeen = [];
     private readonly List<(CardMomentPresentation Moment, long Start)> _moments = [];
     private readonly List<Control> _momentOverlays = [];
 
@@ -39,13 +37,16 @@ public sealed partial class BattlefieldView
         if (Stage == null) return;
         bool live = _session?.Started == true && !model.IsReadOnly;
         if (!live) { _moments.Clear(); return; }
-        if (_momentSession != model.SessionId) { _momentSession = model.SessionId; _momentsSeen.Clear(); _moments.Clear(); }
-        long now = Environment.TickCount64;
+        // Invariant 5: the scene's feedback ledger says when each moment was first shown, once per (match, event sequence).
+        var ledger = Scene.Feedback;
+        if (ledger.Enter(model.SessionId)) _moments.Clear();
+        long now = ledger.Now;
         long time = (long)MomentTime.TotalMilliseconds;
         // A moment shows from when the table first draws it. Drawn again (a language change), it takes the new publication's copy (the Knocked Out card in that language).
         foreach (var moment in model.Events.Moments)
         {
-            if (_momentsSeen.Add(moment.EventSequence)) _moments.Add((moment, now));
+            var (start, first) = ledger.Show(model.SessionId, moment.EventSequence);
+            if (first) _moments.Add((moment, start));
             else if (_moments.FindIndex(m => m.Moment.EventSequence == moment.EventSequence) is int index and >= 0) _moments[index] = (moment, _moments[index].Start);
         }
         _moments.RemoveAll(m => now - m.Start >= time);

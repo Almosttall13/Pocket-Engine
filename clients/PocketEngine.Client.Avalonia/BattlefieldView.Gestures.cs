@@ -85,14 +85,14 @@ public sealed partial class BattlefieldView
         {
             if (!_gestureTiles.Add(tile)) continue;
             bool hand = tile.Name != "parked_card" && _model?.Hand.Cards.Any(c => c.InstanceId == tile.Card.InstanceId) == true;
-            long generation = _generation;
-            tile.CanDrag = () => generation == _generation && (CanPickDrag(tile) || hand && _model != null && _session?.CanAdmit(DisplayStamp.Of(_model)) == true
+            var token = _scene.Token;
+            tile.CanDrag = () => token.IsLive && (CanPickDrag(tile) || hand && _model != null && _session?.CanAdmit(DisplayStamp.Of(_model)) == true
                 && _model.Decision?.Actions.Any(a => a.HandCardId == tile.Card.InstanceId) == true);
             tile.PreferHorizontalScroll = hand;
             tile.DragRequested += (dragged, e) => { if (CanPickDrag(dragged)) BeginPickDrag(dragged, e); else BeginDrag(dragged, e); };
             tile.PreviewRequested += (card, open, touch) =>
             {
-                if (generation != _generation && open) return;
+                if (!token.IsLive && open) return;
                 if (!open) { if (_previewCard == card.Card.InstanceId) { _previewLayer?.Children.Clear(); _previewCard = null; } return; }
                 if (touch && hand && !_handExpanded) { _handExpanded = true; ShowHandExpansion(); return; }
                 ShowPassivePreview(card);
@@ -102,7 +102,7 @@ public sealed partial class BattlefieldView
     private void PositionParked()
     {
         if (_parked == null || Stage == null) return;
-        if (_overlay?.IsVisible == true || _suspended || _session?.Peeking == true) { _parked.IsVisible = false; return; }
+        if (_overlay?.IsVisible == true || Scene.Surface == SurfaceState.Suspended || _session?.Peeking == true) { _parked.IsVisible = false; return; }
         // C2: the played card waits at the stage's left edge, level with your Active, in a white glow.
         var ownActive = Stage.LayoutSnapshot.FirstOrDefault(p => p.Id == _model?.Player.PlayerId + ":active");
         double width = Math.Clamp(Stage.Bounds.Width * .17, 48, 110), height = width * 1.4;
@@ -119,7 +119,7 @@ public sealed partial class BattlefieldView
     private void ShowPassivePreview(CardTile tile)
     {
         var card = tile.Card;
-        if (_previewLayer == null || _scenes == null || Stage == null || _suspended || _dragPointer != null
+        if (_previewLayer == null || _scenes == null || Stage == null || Scene.Surface == SurfaceState.Suspended || _dragPointer != null
             || _overlay?.IsVisible == true && _session?.Peeking != true) return;
         var origin = Stage.TranslatePoint(default, _previewLayer);
         var corner = tile.TranslatePoint(default, _previewLayer);
@@ -147,9 +147,9 @@ public sealed partial class BattlefieldView
         }
         area = area.Deflate(6);
         if (area.Height < 96 || area.Width < 64) return;
-        long generation = _generation; _previewCard = card.InstanceId;
+        var token = _scene.Token; _previewCard = card.InstanceId;
         var preview = new CardInspection(card, _spanish, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey),
-            () => _attached && generation == _generation, () => { }, passive: true)
+            () => token.IsLive, () => { }, passive: true)
         { IsHitTestVisible = false, Width = area.Width, Height = area.Height, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
             Margin = new Thickness(area.X, area.Y, 0, 0) };
         _previewLayer.Children.Clear(); _previewLayer.Children.Add(preview);

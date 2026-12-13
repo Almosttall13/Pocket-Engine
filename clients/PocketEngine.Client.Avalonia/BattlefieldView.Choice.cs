@@ -127,9 +127,9 @@ public sealed partial class BattlefieldView
         var ok = ClientTheme.Primary(ChoiceSurfaces.Pill("submit_choice", SceneText.T(_spanish, "ok"), _textScale, 200));
         ok.Classes.Remove("pill");
         ok.IsEnabled = false;
-        _admissions.Add(() => ok.IsEnabled = _session?.CanAdmit(stamp) == true && _session.CanSubmit);
-        long generation = _generation;
-        ok.Click += (_, _) => { if (_session != null && generation == _generation) RunFlow(() => _session.SubmitChoiceAsync(stamp)); };
+        _scene.AddAdmission(() => ok.IsEnabled = _session?.CanAdmit(stamp) == true && _session.CanSubmit);
+        var token = _scene.Token;
+        ok.Click += (_, _) => { if (_session != null && token.IsLive) RunFlow(() => _session.SubmitChoiceAsync(stamp)); };
         return ok;
     }
 
@@ -156,8 +156,8 @@ public sealed partial class BattlefieldView
     private void AddEye(bool hidden)
     {
         var eye = ChoiceSurfaces.Eye(hidden, _spanish, 44);
-        long generation = _generation;
-        eye.Click += (_, _) => { if (_session != null && generation == _generation) _session.Peek(!hidden); };
+        var token = _scene.Token;
+        eye.Click += (_, _) => { if (_session != null && token.IsLive) _session.Peek(!hidden); };
         _eye = eye; _choiceLayer!.Children.Add(eye);
     }
 
@@ -188,13 +188,13 @@ public sealed partial class BattlefieldView
             if (i < picked.Length)
             {
                 var entry = picked[i];
-                long generation = _generation;
+                var token = _scene.Token;
                 var holder = new Border { Background = Brushes.Transparent, Name = "choice_slot_card" };
                 holder.Child = entry.Card != null
                     ? new CardFace(entry.Card, CardFace.HandTier(entry.Card), _spanish, _textScale, Artwork, _scenes!.Artwork.GetValueOrDefault(entry.Card.ArtworkKey),
-                        () => _attached && generation == _generation, ArtworkPriority.Hand)
+                        () => token.IsLive, ArtworkPriority.Hand)
                     : new Border { Background = ClientTheme.Brush("banner"), CornerRadius = new CornerRadius(8), Padding = new Thickness(4), Child = SceneText.Prose(entry.Label, 12 * _textScale) };
-                holder.PointerReleased += (_, e) => { if (generation == _generation) { EditChoice(d => d.Toggle(entry.Id)); e.Handled = true; } };
+                holder.PointerReleased += (_, e) => { if (token.IsLive) { EditChoice(d => d.Toggle(entry.Id)); e.Handled = true; } };
                 face = holder;
             }
             row.Children.Add(ChoiceSurfaces.Slot(i + 1, face, width, height, _textScale));
@@ -229,8 +229,8 @@ public sealed partial class BattlefieldView
         else header.Children.Add(Centered(SceneText.Prose(draft.CountText(_spanish), 14 * _textScale)));
         if (draft.Choice.Kind == ChoiceKindView.Order) header.Children.Add(Centered(SceneText.Prose(SceneText.T(_spanish, "choice-order-help"), 13 * _textScale)));
         Grid.SetRow(header, 1); grid.Children.Add(header);
-        long generation = _generation;
-        bool Authorized() => _attached && generation == _generation;
+        var token = _scene.Token;
+        bool Authorized() => token.IsLive;
         Panel body;
         if (cards)
         {
@@ -261,7 +261,7 @@ public sealed partial class BattlefieldView
                     HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(16, 4) };
                 pick.Classes.Add("pill");
                 if (count > 0) { pick.BorderBrush = ClientTheme.Brush("offer"); pick.BorderThickness = new Thickness(3); }
-                _admissions.Add(() => pick.IsEnabled = _session?.CanAdmit(stamp) == true);
+                _scene.AddAdmission(() => pick.IsEnabled = _session?.CanAdmit(stamp) == true);
                 pick.Click += (_, _) => { if (Authorized()) EditChoice(d => { if (d.Quantity) d.Step(entry.Id, 1); else d.Toggle(entry.Id); }); };
                 row.Children.Add(pick);
                 if (draft.Quantity && count > 0)
@@ -270,7 +270,7 @@ public sealed partial class BattlefieldView
                     stepper.Children.Add(SceneText.Number("×" + count.ToString(CultureInfo.InvariantCulture), 18 * _textScale));
                     var less = new Button { Content = SceneText.Number("−", 18 * _textScale), MinHeight = 48, MinWidth = 48 };
                     less.Classes.Add("pill");
-                    _admissions.Add(() => less.IsEnabled = _session?.CanAdmit(stamp) == true);
+                    _scene.AddAdmission(() => less.IsEnabled = _session?.CanAdmit(stamp) == true);
                     less.Click += (_, _) => { if (Authorized()) EditChoice(d => d.Step(entry.Id, -1)); };
                     stepper.Children.Add(less);
                     Grid.SetColumn(stepper, 1); row.Children.Add(stepper);
@@ -287,7 +287,7 @@ public sealed partial class BattlefieldView
         {
             var none = new Button { Content = SceneText.Prose(SceneText.T(_spanish, "select-none"), 14 * _textScale), MinHeight = 44, HorizontalAlignment = HorizontalAlignment.Center };
             none.Classes.Add("pill");
-            _admissions.Add(() => none.IsEnabled = _session?.CanAdmit(stamp) == true);
+            _scene.AddAdmission(() => none.IsEnabled = _session?.CanAdmit(stamp) == true);
             none.Click += (_, _) => { if (Authorized()) EditChoice(d => d.Clear()); };
             footer.Children.Add(none);
         }
@@ -316,12 +316,12 @@ public sealed partial class BattlefieldView
         var column = new StackPanel { Spacing = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16) };
         var banner = ChoiceSurfaces.Banner(prompt, _textScale); banner.MaxWidth = 460; banner.HorizontalAlignment = HorizontalAlignment.Stretch;
         column.Children.Add(banner);
-        long generation = _generation;
+        var token = _scene.Token;
         if (draft.Entries.Select(e => e.Card).FirstOrDefault(c => c != null) is { } card)
         {
             double width = Math.Min(280, StageWidth * .7);
             column.Children.Add(new CardFace(card, "full", _spanish, _textScale, Artwork, _scenes!.Artwork.GetValueOrDefault(card.ArtworkKey),
-                () => _attached && generation == _generation, ArtworkPriority.Full) { Width = width, Height = width * 1.4, HorizontalAlignment = HorizontalAlignment.Center });
+                () => token.IsLive, ArtworkPriority.Full) { Width = width, Height = width * 1.4, HorizontalAlignment = HorizontalAlignment.Center });
         }
         var answers = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, HorizontalAlignment = HorizontalAlignment.Center };
         var stamp = DisplayStamp.Of(_model!);
@@ -331,9 +331,9 @@ public sealed partial class BattlefieldView
         {
             var button = ChoiceSurfaces.Pill("confirm_" + entry.Id, entry.Label, _textScale, pill);
             if (entry.Id == "yes") { button.Classes.Remove("pill"); ClientTheme.Affirm(button); }
-            _admissions.Add(() => button.IsEnabled = _session?.CanAdmit(stamp) == true);
+            _scene.AddAdmission(() => button.IsEnabled = _session?.CanAdmit(stamp) == true);
             button.IsEnabled = _session?.CanAdmit(stamp) == true;
-            button.Click += (_, _) => { if (generation == _generation) EditChoice(d => { d.Clear(); d.Toggle(entry.Id); }, resolve: true); };
+            button.Click += (_, _) => { if (token.IsLive) EditChoice(d => { d.Clear(); d.Toggle(entry.Id); }, resolve: true); };
             answers.Children.Add(button);
         }
         column.Children.Add(answers);
@@ -345,9 +345,9 @@ public sealed partial class BattlefieldView
     /// glows. It shows only when the wait lasts long enough to see, so a quick AI answer does not flash it. Checked on the display
     /// watchdog's tick, since a long engine run publishes nothing until it ends.
     /// </summary>
-    private void CheckWaiting()
+    internal void CheckWaiting()
     {
-        bool busy = _attached && !_suspended && _choiceLayer != null && _session is { Started: true, Busy: true, Peeking: false } && PendingChoice == null && PendingOpening == null;
+        bool busy = Scene.Surface == SurfaceState.Ready && _choiceLayer != null && _session is { Started: true, Busy: true, Peeking: false } && PendingChoice == null && PendingOpening == null;
         if (!busy)
         {
             _busySince = 0;
@@ -368,21 +368,21 @@ public sealed partial class BattlefieldView
         if (_session is not { Started: true } session) { _banner = banner; _choiceLayer.Children.Add(banner); PositionChoice(); return; }
         // A live match ends with what comes next: Play again deals the same decks (a match started from decks), Change decks opens New match.
         var next = new StackPanel { Name = "result_actions", Orientation = Orientation.Horizontal, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center };
-        long generation = _generation;
+        var token = _scene.Token;
         if (session.LastDecks is { } decks)
         {
             var again = ClientTheme.Primary(ChoiceSurfaces.Pill("result_play_again", SceneText.T(_spanish, "play-again"), _textScale, 160));
             again.Classes.Remove("pill"); // the pill style's own colours would hide the primary ones
             again.Click += (_, _) =>
             {
-                if (generation == _generation && _session is { Busy: false } live && live.LastDecks is { } same)
+                if (token.IsLive && _session is { Busy: false } live && live.LastDecks is { } same)
                     RunFlow(() => live.StartNewMatchAsync(same.PlayerDeck, same.OpponentDeck, same.RulesetId));
             };
             next.Children.Add(again);
         }
         var change = ChoiceSurfaces.Pill("result_change_decks", SceneText.T(_spanish, "change-decks"), _textScale, 160);
         if (session.LastDecks == null) { ClientTheme.Primary(change); change.Classes.Remove("pill"); }
-        change.Click += (_, _) => { if (generation == _generation) OpenNewMatch(); };
+        change.Click += (_, _) => { if (token.IsLive) OpenNewMatch(); };
         next.Children.Add(change);
         _banner = new StackPanel { Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, MaxWidth = 560,
             Children = { banner, next } };
@@ -529,7 +529,7 @@ public sealed partial class BattlefieldView
         var draft = ChoiceDraft.Of(choice, _session);
         var stamp = DisplayStamp.Of(model);
         var layout = ChoiceDraft.Classify(model, choice);
-        long generation = _generation;
+        var token = _scene.Token;
         var box = new StackPanel { Spacing = 8 };
         box.Children.Add(SceneText.Name(SceneText.T(_spanish, "choice-prompt").ToUpperInvariant(), 12 * _textScale));
         var prompt = SceneText.Name(choice.Prompt ?? model.Decision!.Prompt, 14 * _textScale); prompt.TextWrapping = TextWrapping.Wrap; prompt.TextTrimming = TextTrimming.None;
@@ -548,11 +548,11 @@ public sealed partial class BattlefieldView
                 HorizontalContentAlignment = layout == ChoiceLayout.Confirm ? HorizontalAlignment.Center : HorizontalAlignment.Left, MinWidth = layout == ChoiceLayout.Confirm ? 88 : 0 };
             if (layout == ChoiceLayout.Confirm && entry.Id == "yes") ClientTheme.Affirm(button);
             button.IsEnabled = _session?.CanAdmit(stamp) == true;
-            _admissions.Add(() => button.IsEnabled = _session?.CanAdmit(stamp) == true);
+            _scene.AddAdmission(() => button.IsEnabled = _session?.CanAdmit(stamp) == true);
             bool resolve = layout == ChoiceLayout.Confirm || layout == ChoiceLayout.Board && draft.ResolvesOnPick && count == 0;
             button.Click += (_, _) =>
             {
-                if (generation != _generation) return;
+                if (!token.IsLive) return;
                 if (layout == ChoiceLayout.Confirm) EditChoice(d => { d.Clear(); d.Toggle(entry.Id); }, true);
                 else EditChoice(d => { if (d.Quantity) d.Step(entry.Id, 1); else d.Toggle(entry.Id); }, resolve);
             };

@@ -15,126 +15,124 @@ public sealed partial class BattlefieldView : UserControl
     private PreparedScenes? _scenes;
     private bool _spanish;
     private double _textScale;
-    private long _generation;
-    private bool _attached;
     private Grid? _root, _overlay;
     private StackPanel? _leftDock, _rightDock;
     private bool _docksPopulated;
     private Grid? _columns;
-    private TopLevel? _topLevel;
+    private TopLevel? _topLevel => _scene.TopLevel;
     private Control? _returnFocus;
     private readonly bool _ownsArtwork;
-    private readonly Func<PreparedScenes, ClientSession>? _liveFactory;
-    private ClientSession? _session;
+    // Lifecycle (attach, load, session changes, suspension, admission) is the coordinator's and its state machine's (Milestone 4 B2).
+    private readonly SceneCoordinator _scene;
+    private ClientSession? _session => _scene.Session;
     private BattlefieldPresentation? _model;
-    private long _surface;
-    private readonly List<Action> _admissions = [];
     private int _drawerMode;
-    private bool _loggedReady;
-    private SessionId? _boundSession;
     private bool _targetsReportedInOpening;
-    private readonly double[] _startupMeasures = new double[3], _startupArranges = new double[3], _startupBuilds = new double[3];
-    private readonly int[] _startupMeasureCounts = new int[3], _startupArrangeCounts = new int[3];
-    private int StartupPhase => _model == null ? 0 : _session?.Started == true ? 2 : 1;
     public ArtworkCache Artwork { get; }
     public BattlefieldStage? Stage { get; private set; }
     public ScrollViewer? HandScroll { get; private set; }
     public CardInspection? Inspection { get; private set; }
     public BattlefieldPresentation? Presentation => _model ?? (_scenes == null ? null : _spanish ? _scenes.Spanish : _scenes.English);
     public ClientSession? Session => _session;
+    /// <summary>The scene's lifecycle: surface, match phase and admission (Milestone 4 B2).</summary>
+    public SceneStateMachine Scene => _scene.Machine;
+    /// <param name="host">What the process owns (surface activity, the feedback clock); the process's host by default.</param>
     public BattlefieldView(PreparedScenes? scenes = null, bool spanish = false, double textScale = 1, ArtworkCache? artwork = null,
-        Func<PreparedScenes, ClientSession>? liveFactory = null)
+        Func<PreparedScenes, ClientSession>? liveFactory = null, ClientHost? host = null)
     {
-        StartupTrace.Mark("view-constructor-enter");
+        var diagnostics = new SceneDiagnostics(() => _model != null, () => _session?.Started == true);
+        diagnostics.Constructing();
         Artwork = artwork ?? new(); _ownsArtwork = artwork == null;
-        _liveFactory = liveFactory;
+        _scene = new SceneCoordinator(this, host ?? ClientHost.Process, liveFactory, diagnostics);
         _scenes = scenes; _spanish = spanish; _textScale = textScale;
         Background = ClientTheme.Brush("table");
         Content = new TextBlock { Text = "Pocket Engine", Foreground = ClientTheme.Brush("ink"), FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 24,
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         SizeChanged += (_, _) => UpdateDocking();
-        LayoutUpdated += (_, _) => AcknowledgeLayout();
+        LayoutUpdated += (_, _) => _scene.LayoutUpdated();
         InitializeGestures();
-        StartupTrace.Mark("view-constructor-exit");
+        diagnostics.Constructed();
     }
-    protected override Size MeasureOverride(Size availableSize)
+    protected override Size MeasureOverride(Size availableSize) => _scene.Diagnostics.Measure(() => base.MeasureOverride(availableSize));
+    protected override Size ArrangeOverride(Size finalSize) => _scene.Diagnostics.Arrange(() => base.ArrangeOverride(finalSize));
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        if (_startupLiveLogged) return base.MeasureOverride(availableSize);
-        int phase = StartupPhase; long start = System.Diagnostics.Stopwatch.GetTimestamp();
-        try { return base.MeasureOverride(availableSize); }
-        finally { _startupMeasures[phase] += System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds; _startupMeasureCounts[phase]++; }
-    }
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        if (_startupLiveLogged) return base.ArrangeOverride(finalSize);
-        int phase = StartupPhase; long start = System.Diagnostics.Stopwatch.GetTimestamp();
-        try { return base.ArrangeOverride(finalSize); }
-        finally { _startupArranges[phase] += System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds; _startupArrangeCounts[phase]++; }
-    }
-    private void ReportStartupLayout(int phase, string name)
-    {
-        StartupTrace.Stage("scene." + name + ".build", _startupBuilds[phase]);
-        StartupTrace.Layout(name, _startupMeasures[phase], _startupArranges[phase], _startupMeasureCounts[phase], _startupArrangeCounts[phase]);
-    }
-    protected override async void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        base.OnAttachedToVisualTree(e); _attached = true;
-        StartupTrace.Mark("view-attached");
-        ClientErrors.Shown += ShowErrorNotice;
-        _topLevel = TopLevel.GetTopLevel(this);
-        ClientPerf.Attach(_topLevel);
-        ClientPerf.TargetsRequested += ReportTargets;
-        if (_topLevel != null)
-        {
-            _topLevel.BackRequested += BackRequested;
-            _topLevel.AddHandler(KeyDownEvent, HostKeyDown, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        }
-        long loadingGeneration = ++_generation;
-        try
-        {
-            if (_scenes == null)
-            {
-                var loading = SceneResources.LoadAsync();
-                if (!loading.IsCompleted) StartupWarmup.Start(_spanish);
-                _scenes = await loading;
-            }
-            StartupTrace.Mark("view-content-observed");
-            if (_attached && loadingGeneration == _generation)
-            {
-                _session = _liveFactory?.Invoke(_scenes);
-                if (_session != null) { _surface = _session.AttachSurface(); _session.Changed += SessionChanged; }
-                App.SurfaceStateChanged += SurfaceChanged;
-                Build();
-                if (!App.SurfaceActive) SurfaceChanged(false);
-                else if (_session?.Started == true) RunFlow(() => _session.ResumeAsync(_surface));
-            }
-        }
-        catch (Exception error)
-        {
-            if (_attached && loadingGeneration == _generation)
-                Content = new ScrollViewer { Content = SceneText.Prose("Prepared match could not be loaded.\n" + error.Message, 16), Margin = new Thickness(20) };
-        }
+        base.OnAttachedToVisualTree(e);
+        _scene.Attached(TopLevel.GetTopLevel(this));
     }
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _attached = false; ++_generation;
-        ClientErrors.Shown -= ShowErrorNotice;
-        ClientPerf.TargetsRequested -= ReportTargets;
-        CancelDrag();
-        _watchdog?.Stop();
+        _scene.Detached();
         if (_ownsArtwork) Artwork.Dispose();
-        App.SurfaceStateChanged -= SurfaceChanged;
-        if (_session != null) { _session.Changed -= SessionChanged; _session.DetachSurface(_surface); }
-        if (_topLevel != null)
-        {
-            _topLevel.BackRequested -= BackRequested;
-            _topLevel.RemoveHandler(KeyDownEvent, HostKeyDown);
-        }
         base.OnDetachedFromVisualTree(e);
     }
+    // ----- What the coordinator asks of the view -----
+    internal PreparedScenes? Scenes { get => _scenes; set => _scenes = value; }
+    internal bool Spanish => _spanish;
+    internal BattlefieldPresentation? ShownModel => _model;
+    internal bool IsArranged => Stage?.IsArrangeValid == true;
+    internal void Render() => Build();
+    internal void CancelGestures() => CancelDrag();
+    internal void AttachInput(TopLevel? top)
+    {
+        if (top == null) return;
+        top.BackRequested += BackRequested;
+        top.AddHandler(KeyDownEvent, HostKeyDown, global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
+    }
+    internal void DetachInput(TopLevel? top)
+    {
+        if (top == null) return;
+        top.BackRequested -= BackRequested;
+        top.RemoveHandler(KeyDownEvent, HostKeyDown);
+    }
+    internal void ShowLoadFailed(Exception error) =>
+        Content = new ScrollViewer { Content = SceneText.Prose("Prepared match could not be loaded.\n" + error.Message, 16), Margin = new Thickness(20) };
+    /// <summary>The controller is closing: the table shows that the match ended and nothing else.</summary>
+    internal void ShowClosed()
+    {
+        _model = null; Stage = null; Inspection = null;
+        Content = SceneText.Prose(SceneText.T(_spanish, "match-ended"), 20);
+    }
+    /// <summary>Another match replaced the one on screen: a placeholder until it is drawn.</summary>
+    internal void ShowScopeLoading()
+    {
+        _model = null; Inspection = null; Stage = null; _drawerMode = 0;
+        Content = SceneText.Prose(SceneText.T(_spanish, "loading-match"), 18);
+        SceneTextBlock.ClearCache();
+    }
+    /// <summary>The surface is suspended: nothing is drawn and the caches let go of what they can.</summary>
+    internal void ShowPaused()
+    {
+        Content = SceneText.Prose(SceneText.T(_spanish, "paused"), 20);
+        SceneTextBlock.ClearCache();
+        Artwork.CancelSpeculative();
+    }
+    internal void ShowOperationFailure() => OpenDrawer(DrawerStatus);
+    internal void CountControlsOnce()
+    {
+        if (_countControls && _root != null && ClientPerf.CountControls) { _countControls = false; ClientPerf.ControlsCounted(_root.GetVisualDescendants().Count()); }
+    }
+    internal void LaidOutWithoutSession() { ApplyTileCues(false); PositionChoice(); }
+    internal void BindGestures() { if (_root != null) BindCardGestures(_root); }
+    internal void LaidOut()
+    {
+        PositionParked();
+        if (_dragPointer != null) MoveGhost(); // The play zone follows the table as it is laid out now.
+    }
+    internal void ApplyAdmission(bool admitted)
+    {
+        if (_session is not { } session || _model == null || Stage == null) return;
+        Stage.UpdateTargetCues((card, empty) => admitted && session.IsTargeting && !session.Targets(card, empty).IsEmpty);
+        ApplyTileCues(admitted);
+        PositionChoice();
+        ResolvePendingPick(admitted);
+        // The phone frame script's End Turn tap: report the targets again once the opening placement is gone and play is laid out.
+        if (_targetsReportedInOpening && admitted && _model.Decision?.Opening == null && ClientPerf.FramesEnabled) ReportTargets();
+    }
+    private void RunFlow(Func<Task> operation) => _scene.RunFlow(operation);
     private void BackRequested(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
     {
-        if (_overlay?.IsVisible == true || _session?.IsTargeting == true) { CancelLocal(); e.Handled = true; }
+        if (SceneBack.Handles(_overlay?.IsVisible == true, _session?.IsTargeting == true)) { CancelLocal(); e.Handled = true; }
     }
     private void HostKeyDown(object? sender, KeyEventArgs e)
     {
@@ -151,18 +149,20 @@ public sealed partial class BattlefieldView : UserControl
     private void BuildScene()
     {
         if (_scenes == null) return;
-        long buildStart = _startupLiveLogged ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();
+        long buildStart = _scene.Diagnostics.BuildStarted();
         var model = _session?.Started == true ? _session.Project(_spanish) : _spanish ? _scenes.Spanish : _scenes.English;
         if (model == null) return;
         var priorInspection = Inspection?.Card;
-        bool samePublication = _model != null && DisplayStamp.Of(_model) == DisplayStamp.Of(model);
+        // Invariant 4: the same publication drawn again keeps inspection, the open drawer and the offer chooser; a new one closes them.
+        var change = _scene.BeginRender(DisplayStamp.Of(model));
+        bool samePublication = change == PublicationChange.Same && _model != null;
         if (!samePublication) ClientPerf.Publication();
         _countControls = true;
         if (!samePublication) { priorInspection = null; _drawerMode = 0; _choosingOffers = []; _offerStamp = null; _handExpanded = false; }
         if (_dragStamp.HasValue && _dragStamp != DisplayStamp.Of(model)) CancelDrag();
-        _model = model; _admissions.Clear();
-        long generation = ++_generation;
-        bool Authorized() => _attached && _generation == generation;
+        _model = model;
+        var token = _scene.Token;
+        bool Authorized() => token.IsLive;
         Inspection = null;
         // No app bar and no footer: the board runs from the top edge to the hand. The menu button on the board opens Settings and
         // the Battle Log, and the side panels dock on wide windows or open from edge tabs.
@@ -179,9 +179,9 @@ public sealed partial class BattlefieldView : UserControl
             _session == null ? null : slot => RunFlow(() => TargetAsync(stamp, null, slot)), start: _session is { Started: false },
             menu: () => OpenDrawer(DrawerMenu), effects: () => OpenDrawer(DrawerStatus));
         if (Stage.EnergyButton != null) BindEnergyDrag(Stage.EnergyButton);
-        _admissions.Add(() => Stage.EndTurnButton.IsEnabled = _session is { Started: false, Busy: false }
-            || _session?.CanAdmit(stamp) == true && model.Decision?.Actions.Any(a => a.Role == ActionRole.EndTurn) == true);
-        if (Stage.EnergyButton != null) _admissions.Add(() => Stage.EnergyButton.IsEnabled = _session?.CanAdmit(stamp) == true
+        _scene.AddAdmission(() => Stage.EndTurnButton.IsEnabled = _session is { Started: false, Busy: false }
+            || _scene.Admits(stamp) && model.Decision?.Actions.Any(a => a.Role == ActionRole.EndTurn) == true);
+        if (Stage.EnergyButton != null) _scene.AddAdmission(() => Stage.EnergyButton.IsEnabled = _scene.Admits(stamp)
             && model.Decision?.Actions.Any(a => a.Role == ActionRole.AttachEnergy) == true);
         Grid.SetColumn(Stage, 1); columns.Children.Add(Stage);
         _leftTab = EdgeTab(true); _rightTab = EdgeTab(false);
@@ -224,10 +224,7 @@ public sealed partial class BattlefieldView : UserControl
         if (priorInspection != null) Inspect(priorInspection);
         else if (_drawerMode > 0) OpenDrawer(_drawerMode);
         else if (!_choosingOffers.IsEmpty && _offerStamp == stamp) ShowOfferChooser(_choosingOffers, stamp);
-        if (!_loggedReady) { _loggedReady = true; Console.WriteLine($"PocketEngine.Scene installed; resources/projection: {_scenes.ResourceAndProjectionMilliseconds} ms"); }
-        if (_session?.Started == true && _boundSession != model.SessionId)
-        { _boundSession = model.SessionId; Console.WriteLine($"PocketEngine.Session bound: {model.SessionId.Value}; revision: {model.Revision}"); }
-        if (buildStart != 0) _startupBuilds[StartupPhase] += System.Diagnostics.Stopwatch.GetElapsedTime(buildStart).TotalMilliseconds;
+        _scene.Diagnostics.Built(buildStart, model, _scenes.ResourceAndProjectionMilliseconds);
     }
     /// <summary>
     /// Bakes the printed Full card of every Pokémon in view (your hand, both boards and any choice) while the app is idle, at the
@@ -247,7 +244,8 @@ public sealed partial class BattlefieldView : UserControl
         var cards = model.Hand.Cards
             .Concat(model.Player.Bench.Select(s => s.Pokemon).Prepend(model.Player.Active.Pokemon).OfType<CardPresentation>())
             .Concat(model.Opponent.Bench.Select(s => s.Pokemon).Prepend(model.Opponent.Active.Pokemon).OfType<CardPresentation>())
-            .Concat(model.Decision?.Choice is { } choice ? choice.Candidates.Select(c => c.Card).Concat(choice.Options.Select(o => o.Card)).OfType<CardPresentation>() : []);
+            // A malformed choice (INT-15) may carry no candidate or option lists at all; it has no cards of its own to bake.
+            .Concat(model.Decision?.Choice is { } choice && ChoiceDraft.IsSupported(choice) ? choice.Candidates.Select(c => c.Card).Concat(choice.Options.Select(o => o.Card)).OfType<CardPresentation>() : []);
         PrintedCards.Prebake(cards, _spanish, width, card => PrintedCards.Artist(_scenes?.Artwork.GetValueOrDefault(card.ArtworkKey)));
     }
     /// <summary>
@@ -256,7 +254,7 @@ public sealed partial class BattlefieldView : UserControl
     /// whatever the deal. Reported when frame sampling is turned on, and once more when the opening placement has left the table, since
     /// End Turn sits lower once play starts.
     /// </summary>
-    private void ReportTargets()
+    internal void ReportTargets()
     {
         if (_topLevel is not { } top || _model == null) return;
         _targetsReportedInOpening = _model.Decision?.Opening != null;
@@ -381,7 +379,6 @@ public sealed partial class BattlefieldView : UserControl
     /// <summary>What the overlay holds: the Battle Log (left panel), match status (right panel), the menu sheet or Settings.</summary>
     private const int DrawerHistory = 1, DrawerStatus = 2, DrawerMenu = 3, DrawerSettings = 4, DrawerConcede = 5;
     private Button? _leftTab, _rightTab;
-    private bool _newMatchReadyLogged;
     /// <summary>A tab at mid-height on the window's edge that opens a side panel while it is not docked.</summary>
     private Button EdgeTab(bool left)
     {
@@ -424,10 +421,10 @@ public sealed partial class BattlefieldView : UserControl
         panel.Children.Add(SceneText.Prose(SceneText.T(_spanish, "concede-confirm"), 15 * _textScale));
         var confirm = ClientTheme.Danger(new Button { Name = "concede_confirm", Content = SceneText.Name(SceneText.T(_spanish, "concede-yes"), 15 * _textScale),
             MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch, CornerRadius = new CornerRadius(24), IsEnabled = _session?.CanConcede == true });
-        long generation = _generation;
+        var token = _scene.Token;
         confirm.Click += (_, _) =>
         {
-            if (_session is not { } session || generation != _generation || !session.CanConcede) { CloseOverlay(); return; }
+            if (_session is not { } session || !token.IsLive || !session.CanConcede) { CloseOverlay(); return; }
             CloseOverlay(); RunFlow(session.ConcedeAsync);
         };
         var cancel = new Button { Name = "concede_cancel", Content = SceneText.Prose(SceneText.T(_spanish, "cancel"), 15 * _textScale), MinHeight = 48,
@@ -487,11 +484,7 @@ public sealed partial class BattlefieldView : UserControl
         {
             Grid.SetRow(footer, 2); root.Children.Add(footer);
             // The startup measurement's second step: the sheet Start opened is laid out, its Start in reach.
-            if (_session?.Started == false && !_newMatchReadyLogged)
-            {
-                _newMatchReadyLogged = true;
-                Dispatcher.UIThread.Post(() => StartupTrace.Mark("new-match-ready"), DispatcherPriority.Loaded);
-            }
+            if (_session?.Started == false) _scene.Diagnostics.NewMatchSheetShown(started: false);
         }
         // The Battle Log opens at its newest line.
         if (mode == DrawerHistory) ScrollToEndOnce(scroll);
@@ -521,14 +514,14 @@ public sealed partial class BattlefieldView : UserControl
         if (_parked != null) _parked.IsVisible = false;
         card = visible;
         _returnFocus = _topLevel?.FocusManager?.GetFocusedElement() as Control;
-        long generation = _generation;
+        var token = _scene.Token;
         _drawerMode = 0;
         // Your Active, or a Benched Pokémon with a usable ability, enlarges in place with its actions as rows (C1); any other card
         // opens read-only in the middle of the board. Either way the board is only lightly dimmed.
         var rows = ActionRowsFor(card);
         Inspection = new CardInspection(card, _spanish, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey),
-            () => _attached && _generation == generation, CloseOverlay, CardActions(card, generation), rows: rows);
-        if (rows != null) BindActionRows(Inspection, generation);
+            () => token.IsLive, CloseOverlay, CardActions(card, token), rows: rows);
+        if (rows != null) BindActionRows(Inspection, token);
         string id = card.InstanceId;
         bool inPlace = rows != null && model.Player.Active.Pokemon?.InstanceId == id;
         var anchor = new AnchorPanel(Inspection, inPlace ? () => TileCenter(id) : null) { Name = "inspection_anchor" };

@@ -26,41 +26,17 @@ public sealed class App : Application
             Console.WriteLine("PocketEngine catalog reader preparation failed: " + error.GetType().Name);
         }
     }
-    private static readonly ArtworkCache ProcessArtwork = OperatingSystem.IsAndroid()
-        ? new(16 * 1024 * 1024, 4 * 1024 * 1024) : new(64 * 1024 * 1024, 16 * 1024 * 1024);
-    private static ClientSession? ProcessSession;
-    private static DispatcherTimer? ResourceTimer;
-    public static event Action<bool>? SurfaceStateChanged;
-    public static bool SurfaceActive { get; private set; } = true;
-    public static void SetSurfaceActive(bool active) { SurfaceActive = active; SurfaceStateChanged?.Invoke(active); }
+    // What the process owns lives in ClientHost (Milestone 4 B2, TD-11); these forwards keep the hosts' and checks' calls as they were.
+    public static event Action<bool>? SurfaceStateChanged
+    {
+        add => ClientHost.Process.SurfaceStateChanged += value;
+        remove => ClientHost.Process.SurfaceStateChanged -= value;
+    }
+    public static bool SurfaceActive => ClientHost.Process.SurfaceActive;
+    public static void SetSurfaceActive(bool active) => ClientHost.Process.SetSurfaceActive(active);
     // Explicit diagnostic request only; no card identities, offers or private text.
-    public static void ReportResources()
-    {
-        var stamp = ProcessSession?.CurrentStamp;
-        var memory = GC.GetGCMemoryInfo();
-        Console.WriteLine("PocketEngine.Resources " + System.Text.Json.JsonSerializer.Serialize(new
-        {
-            UTC = DateTimeOffset.UtcNow.ToString("o"), Artwork = ProcessArtwork.Metrics,
-            ArtworkBudgetBytes = ProcessArtwork.BudgetBytes, Text = SceneTextBlock.Metrics, SurfaceActive,
-            SessionStarted = ProcessSession?.Started == true,
-            InputAdmitted = stamp is { } current && ProcessSession!.CanAdmit(current),
-        }));
-        // Milestone 4 B0: every owner of image pixels (printed-card bakes and card parts included; reporting only, budgets unchanged), the
-        // managed heap, and the scene counters. Separate lines, because Android's log keeps only about 1,000 characters of each.
-        Console.WriteLine("PocketEngine.Images " + System.Text.Json.JsonSerializer.Serialize(new
-        {
-            Images = ClientPerf.Ledger(ProcessArtwork), PrintedBakeBudgetBytes = PrintedCards.BudgetBytes, PrintedBakesMade = PrintedCards.BakeCount,
-            Managed = new { HeapBytes = GC.GetTotalMemory(false), memory.TotalCommittedBytes, memory.HeapSizeBytes, Gen0 = GC.CollectionCount(0), Gen1 = GC.CollectionCount(1), Gen2 = GC.CollectionCount(2) },
-        }));
-        Console.WriteLine("PocketEngine.Scene " + System.Text.Json.JsonSerializer.Serialize(ClientPerf.Counters));
-    }
-    public static void SetResourceSampling(bool enabled)
-    {
-        Dispatcher.UIThread.VerifyAccess();
-        if (!enabled) { ResourceTimer?.Stop(); return; }
-        ResourceTimer ??= new DispatcherTimer(TimeSpan.FromSeconds(10), DispatcherPriority.Background, (_, _) => ReportResources());
-        ResourceTimer.Start(); ReportResources();
-    }
+    public static void ReportResources() => ClientHost.Process.ReportResources();
+    public static void SetResourceSampling(bool enabled) => ClientHost.Process.SetResourceSampling(enabled);
     public override void Initialize()
     {
         StartupTrace.Mark("app-initialize-enter");
@@ -87,7 +63,7 @@ public sealed class App : Application
             // --perf: frame intervals during publication bursts and drags, and the resource report every 10 s (diagnostic runs only).
             if (desktop.Args?.Contains("--perf", StringComparer.Ordinal) == true)
                 Dispatcher.UIThread.Post(() => { ClientPerf.FramesEnabled = true; SetResourceSampling(true); }, DispatcherPriority.Background);
-            desktop.Exit += (_, _) => { ResourceTimer?.Stop(); ProcessArtwork.Dispose(); SceneTextBlock.ClearCache(); };
+            desktop.Exit += (_, _) => ClientHost.Process.Shutdown();
         }
         else if (ApplicationLifetime is IActivityApplicationLifetime android)
             android.MainViewFactory = CreateBattlefieldView;
@@ -97,15 +73,18 @@ public sealed class App : Application
 
     // Hosts can explicitly substitute a verification surface. Ordinary hosts
     // leave this unset and retain the existing match/cache lifetime.
-    public static Func<Control>? ViewFactoryOverride { get; set; }
+    public static Func<Control>? ViewFactoryOverride
+    {
+        get => ClientHost.Process.ViewFactoryOverride;
+        set => ClientHost.Process.ViewFactoryOverride = value;
+    }
     public static Control CreateBattlefieldView()
     {
-        if (ViewFactoryOverride?.Invoke() is { } substitute) return substitute;
+        var host = ClientHost.Process;
+        if (host.ViewFactoryOverride?.Invoke() is { } substitute) return substitute;
         // The language and text size the player chose last time (TD-08); a fresh install starts in English at Standard text.
         var settings = SettingsStore.Load();
-        var view = new BattlefieldView(spanish: settings.Spanish, textScale: settings.TextScale, artwork: ProcessArtwork,
-            liveFactory: scenes => ProcessSession ??= new ClientSession(scenes.Catalog ?? throw new InvalidOperationException("Prepared content missing."))
-            { AiPacing = OpponentPacing, Diagnostics = StartupTrace.Diagnostics });
+        var view = new BattlefieldView(spanish: settings.Spanish, textScale: settings.TextScale, artwork: host.Artwork, liveFactory: host.SessionFor, host: host);
         view.SettingsChanged += SettingsStore.Save;
         return view;
     }
@@ -115,14 +94,19 @@ public sealed class App : Application
     public static Window CreateDesktopWindow()
     {
         var window = new Window { Title = "Pocket Engine", Width = 360, Height = 640, MinWidth = 360, MinHeight = 640, Content = CreateBattlefieldView() };
-        window.Deactivated += (_, _) => SetSurfaceActive(false);
-        window.Activated += (_, _) => SetSurfaceActive(true);
+        // TD-07 (owner decision 2026-12-12): a window that loses focus keeps the table live; only a minimized window pauses it.
+        window.PropertyChanged += (_, e) =>
+        {
+            if (e.Property != Window.WindowStateProperty) return;
+            bool active = window.WindowState != WindowState.Minimized;
+            if (active != ClientHost.Process.SurfaceActive) SetSurfaceActive(active);
+        };
         bool closing = false;
         window.Closing += async (_, e) =>
         {
-            if (ProcessSession == null || closing) return;
+            if (ClientHost.Process.Session is not { } session || closing) return;
             e.Cancel = true; closing = true;
-            try { await ProcessSession.CloseAsync(); }
+            try { await session.CloseAsync(); }
             catch (Exception error) { Console.WriteLine("Client shutdown: " + error.GetType().Name); }
             finally { window.Close(); }
         };
