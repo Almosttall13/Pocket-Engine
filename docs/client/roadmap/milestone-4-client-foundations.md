@@ -255,7 +255,25 @@ Addresses TD-01, TD-02, TD-03 and TD-12. Four PRs, in this order:
 - **Found while splitting.** The hover-preview smoke check also failed on a hidden overlay layer left with an inspection's light scrim; the layer now returns to its drawer scrim when closed. A list-pick candidate glowed only after a tree walk; candidates are now registered tiles.
 - **Tests.** `SceneDecompositionTests` (7 portable tests): the scene-change rule, the same-publication token, the feedback queue on a fake clock (moments once and expiring across redraws and a language change; coin, reveal and first-turn banners once per match; waiting delay; notice replacement and expiry), `CardEquality` with its property coverage, and a source check (the view is one file of at most about 400 lines, no scene component is over 600 lines or walks the tree, no settable static timing). `SceneStateMachineTests` and `InputIntentTests` now read the component files, and the Back test checks `Handles` against `Next` for every case. A new smoke section, `ReconciliationChecks` (`--reconciliation-only`), changes the presentation under a drawn table through the view's render path and checks the controls: a damaged card gets a new tile, a promoted card fills the Active slot and its Bench slot clears, a card that left play has no tile, unchanged cards keep their control instances, and a changed hand keeps the model's order with each card's visible part hitting that card; it fails when `CardEquality` ignores damage. The moments check also requires each moment still on screen at a later publication to be laid out over its slot (30 to 40 such checks per language in a run).
 - **No regression (headless, Linux).** The full smoke harness prints the same check lines as main up to the large-text checks, where both stop in `ResourceChecks` with the known Linux `OutOfMemoryException`; the text cache, resource workload and contract sections pass when run alone, and the perf scenario passed three runs out of three within the lowered budget.
-- **Left for the owner.** Windows client CI on the PR; a native Windows and an Android touch walkthrough of the prepared turn and a full match (the opponent's moves should no longer drop frames on the Moto G); the AOT startup profile re-record (`startup.aprof`), since B4 moves startup-path code, with a five-launch series.
+- **Windows client CI** (PR 101): the desktop job's full smoke harness, the three Android builds and the Ubuntu portable suite pass.
+- **Phone (Moto G Power, 2026-12-13, FullAot arm64 of `6acf5e7`, 32,797,477 bytes, 49,152 more than B3's).** Publication burst, run 1 as warm-up; the PC had no PowerShell 7, so the scripts ran as Windows PowerShell 5.1 copies that differ only in paths, process arguments and quoting.
+
+  | Measure | Run 2 | Run 3 | B0 (runs 2 / 3) |
+  | --- | --- | --- | --- |
+  | In-app frames, opponent's turn: median / p95 / worst | 17.15 / 18.73 / 217 ms | 17.17 / 19.14 / 297 ms | 17.0 / 32.0 / 234 and 17.2 / 27.3 / 325 ms |
+  | Frames over 50 ms in that window | 10 | 4 | 15 / 10 |
+  | Publications / full builds in that window | 9 / 0 | 5 / 0 | 7 / 8 and 5 / 6 |
+
+  Every frames window of the three runs, the opening placement's included, had no full build. The p95 fell from 27–32 ms to about 19 ms; the remaining slow frames are not builds. In run 3 the app went second, so the opponent's turn shared its window with the opening placement, whose first interval (649 ms, as run 2's placement window's 670 ms) is left out above. No `PocketEngine.Error`, unexpected phase move or fatal line in any log.
+- **AOT profile (same phone).** `startup.aprof` re-recorded on the B4 code (2,779,793 → 2,802,599 bytes, 22,191 methods; one launch and one deal through adb taps). The FullAot APK with it is 32,805,669 bytes, 8,192 more than with B3's profile (no 0.9 MB drop, so the profile covers the launch). Five launches each:
+
+  | Median (samples, ms) | New profile | B3's profile (control) | B3 | Accepted |
+  | --- | --- | --- | --- | --- |
+  | Launch to start screen | 4,283 (4,602 / 4,122 / 4,149 / 4,510 / 4,283) | 4,165 (4,438 / 4,048 / 4,186 / 4,145 / 4,165) | 4,010 | 4.0 s |
+  | Start to deal | 1,072 (1,072 / 1,146 / 1,171 / 1,059 / 993) | 1,073 | 1,216 | 1.2 s |
+
+  Start to deal is about 140 ms faster than B3 with either profile. The start screen is 150–270 ms over 4.0 s with either profile, whose samples overlap, so the profile is not the cause; B2 measured 4,282 ms on the same phone and the owner accepted that as day-to-day variation. The phone was charging over USB at 92% and 25 °C.
+- **Left for the owner.** Accepting the start-screen time above (or asking for another series), and a native Windows and an Android touch walkthrough by hand.
 
 ## B5: One resource ledger
 
