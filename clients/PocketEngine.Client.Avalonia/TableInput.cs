@@ -142,6 +142,12 @@ internal sealed class TableInput
     private void Moved(object? sender, PointerEventArgs e)
     {
         _movePointer = e.Pointer;
+        // A mouse reports a second button pressed while another is held as a move, not a press: a right-click during a drag is still Back.
+        if (e.GetCurrentPoint(_view).Properties.PointerUpdateKind == PointerUpdateKind.RightButtonPressed)
+        {
+            if (Recognizer.Down(e.Pointer.Id, PointerKind.Mouse, Point(e), InputTarget.Background, PressButton.Secondary)) e.Handled = true;
+            return;
+        }
         // The platform may ask for a larger mouse drag threshold than the table's 6 px.
         if (e.Pointer.Type == PointerType.Mouse)
         {
