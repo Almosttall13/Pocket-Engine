@@ -274,7 +274,8 @@ Addresses TD-01, TD-02, TD-03 and TD-12. Four PRs, in this order:
 
   Start to deal is about 140 ms faster than B3 with either profile. The start screen is 150–270 ms over 4.0 s with either profile, whose samples overlap, so the profile is not the cause; B2 measured 4,282 ms on the same phone and the owner accepted that as day-to-day variation. The phone was charging over USB at 92% and 25 °C.
 - **Startup accepted (owner, 2026-12-13).** The owner accepted the 4,283 ms launch to the start screen.
-- **Left for the owner.** A native Windows and an Android touch walkthrough by hand.
+- **Walkthroughs (owner, 2026-12-13).** The owner walked through the B4 build by hand on the Moto G (touch: opening placement and reveal, Energy and Bench drags, Android Back during a drag, the opponent's turn and its moments, menu, Battle Log and inspection closed with Back, a list pick) and on Windows (mouse: Bench drag, park and cancel, Energy drag, hover preview, Escape during a drag, minimize and restore); everything behaved as before.
+- **Ready for the owner's acceptance.** Every success criterion has executed evidence.
 
 ## B5: One resource ledger
 
