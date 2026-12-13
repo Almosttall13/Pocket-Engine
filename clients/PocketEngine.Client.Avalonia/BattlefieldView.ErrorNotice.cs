@@ -20,10 +20,10 @@ public sealed partial class BattlefieldView
     /// <summary>The notice's text while it is on screen.</summary>
     public string? ErrorNoticeText => _errorNotice is { Parent: not null, IsVisible: true } ? (_errorNotice.Child as TextBlock)?.Text : null;
 
-    private void ShowErrorNotice(string reference)
+    internal void ShowErrorNotice(string reference)
     {
         Dispatcher.UIThread.VerifyAccess();
-        if (!_attached) return;
+        if (!Scene.SurfaceToken.IsLive) return;
         HideErrorNotice();
         var text = SceneText.Name(string.Format(System.Globalization.CultureInfo.InvariantCulture, SceneText.T(_spanish, "error-notice"), reference), 14 * _textScale);
         text.Foreground = ClientTheme.Brush("primaryInk");

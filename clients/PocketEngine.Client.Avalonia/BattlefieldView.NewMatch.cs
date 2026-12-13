@@ -76,8 +76,8 @@ public sealed partial class BattlefieldView
                 ToolTip.SetShowOnDisabled(button, true);
             }
             if (selected) ClientTheme.Primary(button);
-            long generation = _generation;
-            button.Click += (_, _) => { if (generation == _generation && !selected) { pick(); ReopenNewMatch(); } };
+            var token = _scene.Token;
+            button.Click += (_, _) => { if (token.IsLive && !selected) { pick(); ReopenNewMatch(); } };
             panel.Children.Add(button);
             return button;
         }
@@ -99,10 +99,10 @@ public sealed partial class BattlefieldView
             MinHeight = 52, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, Margin = new Thickness(14, 6, 14, 8) });
         bool anyOpponent = session.Decks.Any(d => d.IsPlayableUnder(ruleset));
         start.IsEnabled = player != null && anyOpponent && !session.Busy;
-        long startGeneration = _generation;
+        var startToken = _scene.Token;
         start.Click += (_, _) =>
         {
-            if (startGeneration != _generation || _session is not { Busy: false } live) return;
+            if (!startToken.IsLive || _session is not { Busy: false } live) return;
             string rules = NewMatchRuleset(live);
             var (you, them) = EffectivePicks(live, rules);
             if (you == null) return;
@@ -143,10 +143,10 @@ public sealed partial class BattlefieldView
             var button = new Button { Name = "newmatch_ruleset_" + id, Content = SceneText.Prose(id, 14 * _textScale), MinHeight = 44, HorizontalAlignment = HorizontalAlignment.Stretch };
             bool selected = id == current;
             if (selected) ClientTheme.Primary(button);
-            long generation = _generation;
+            var token = _scene.Token;
             button.Click += (_, _) =>
             {
-                if (generation != _generation || selected) return;
+                if (!token.IsLive || selected) return;
                 _picks = Picks() with { RulesetId = id };
                 NewMatchPreferences.Save(_picks);
                 OpenDrawer(DrawerSettings);

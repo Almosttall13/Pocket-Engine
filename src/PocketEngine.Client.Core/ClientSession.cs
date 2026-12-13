@@ -11,7 +11,7 @@ public readonly record struct DisplayStamp(ViewScope Scope, long Revision, int E
 }
 
 /// <summary>Thin UI adapter over the existing App controller. One survives Android activity recreation.</summary>
-public sealed class ClientSession
+public sealed class ClientSession : ISceneSession
 {
     private readonly PreparedMatchCatalog _catalog;
     private readonly TimeProvider _clock;
@@ -94,8 +94,23 @@ public sealed class ClientSession
     {
         if (surface == _surface && _active && Controller.Presentation is { } current && DisplayStamp.Of(current) == stamp) _displayed = stamp;
     }
-    public bool CanAdmit(DisplayStamp stamp) => Started && _active && !Busy && !Peeking && !Controller.Closing && !Controller.InputBlocked
-        && Controller.Presentation is { IsReadOnly: false, IsStale: false } current && DisplayStamp.Of(current) == stamp && _displayed == stamp;
+    public bool CanAdmit(DisplayStamp stamp) => Admission(stamp) == AdmissionState.Admitted;
+    /// <summary>
+    /// The admission rule (A4): blocked without a started match, an attached surface, or while busy, peeking, closing, input-blocked or on a
+    /// read-only or stale publication; otherwise admitted only for the current stamp once the surface has acknowledged laying it out.
+    /// </summary>
+    public AdmissionState Admission(DisplayStamp stamp)
+    {
+        if (!Started || !_active || Busy || Peeking || Controller.Closing || Controller.InputBlocked
+            || Controller.Presentation is not { IsReadOnly: false, IsStale: false } current) return AdmissionState.Blocked;
+        return DisplayStamp.Of(current) == stamp && _displayed == stamp ? AdmissionState.Admitted : AdmissionState.Unacknowledged;
+    }
+    /// <summary>A start (Start, New match, a prepared match) is in progress.</summary>
+    public bool Starting => _starting;
+    /// <summary>An answer or action is being sent to the engine.</summary>
+    public bool Sending => _sending;
+    /// <summary>The match as the scene's state machine reads it.</summary>
+    public SceneFacts Facts => SceneFacts.Of(Controller.Presentation, Started, _starting, _sending, Controller.Closing, IsTargeting);
     public bool IsTargeting => Controller.Interaction.SelectedHandId != null || Controller.Interaction.EnergyTargeting;
     public string? TargetingCard => Controller.Interaction.SelectedHandId;
     public Task SelectSourceAsync(DisplayStamp stamp, string instance) => Controller.ExecutionContext.InvokeAsync(() =>

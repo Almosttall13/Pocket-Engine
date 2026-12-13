@@ -74,25 +74,25 @@ public sealed partial class BattlefieldView
         var ready = ClientTheme.Primary(ChoiceSurfaces.Pill("submit_opening", SceneText.T(_spanish, "ready"), _textScale, 200));
         ready.Classes.Remove("pill");
         ready.IsEnabled = false;
-        _admissions.Add(() => ready.IsEnabled = _session?.CanAdmit(stamp) == true && _session.OpeningDraft != null && _session.CanSubmit);
-        long generation = _generation;
-        ready.Click += (_, _) => { if (_session != null && generation == _generation) RunFlow(() => _session.SubmitOpeningAsync(stamp)); };
+        _scene.AddAdmission(() => ready.IsEnabled = _session?.CanAdmit(stamp) == true && _session.OpeningDraft != null && _session.CanSubmit);
+        var token = _scene.Token;
+        ready.Click += (_, _) => { if (_session != null && token.IsLive) RunFlow(() => _session.SubmitOpeningAsync(stamp)); };
         // The tray covers the board's menu button while you place, so the tray carries its own: Menu, New match and Concede stay in reach.
         var menu = ClientTheme.Menu(new Button { Name = "opening_menu", Content = SceneText.Name("≡", 20 * _textScale), MinWidth = 48, MinHeight = 48,
             Padding = new Thickness(6), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center });
         global::Avalonia.Automation.AutomationProperties.SetName(menu, SceneText.T(_spanish, "menu"));
-        menu.Click += (_, _) => { if (generation == _generation) OpenDrawer(DrawerMenu); };
+        menu.Click += (_, _) => { if (token.IsLive) OpenDrawer(DrawerMenu); };
         content.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, HorizontalAlignment = HorizontalAlignment.Center, Children = { menu, ready } });
         return new Border { Name = "opening_tray", Background = ClientTheme.Brush("tray"), Child = content, VerticalAlignment = VerticalAlignment.Top };
 
         Control PlacedFace(CardPresentation card)
         {
-            long generation = _generation;
+            var token = _scene.Token;
             var holder = new Border { Background = Brushes.Transparent, Name = "opening_slot_card" };
             holder.Child = new CardFace(card, CardFace.HandTier(card), _spanish, _textScale, Artwork, _scenes!.Artwork.GetValueOrDefault(card.ArtworkKey),
-                () => _attached && generation == _generation, ArtworkPriority.Hand);
+                () => token.IsLive, ArtworkPriority.Hand);
             // Tapping a placed card takes it back to the hand.
-            holder.PointerReleased += (_, e) => { if (generation == _generation) { MoveOpening(card.InstanceId, OpeningPlace.Hand); e.Handled = true; } };
+            holder.PointerReleased += (_, e) => { if (token.IsLive) { MoveOpening(card.InstanceId, OpeningPlace.Hand); e.Handled = true; } };
             return holder;
         }
     }

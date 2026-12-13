@@ -104,7 +104,7 @@ public sealed partial class BattlefieldView
                 if (_revealBanner is { Parent: Panel panel } banner) panel.Children.Remove(banner);
                 _revealBanner = null;
                 // Your first turn began under the reveal: its banner follows now, on the table as it is.
-                if (_firstTurnPending is { } pending && pending.SessionId == shown && _attached && _bannerRoot != null
+                if (_firstTurnPending is { } pending && pending.SessionId == shown && Scene.SurfaceToken.IsLive && _bannerRoot != null
                     && Presentation is { } current && current.SessionId == shown && FirstTurnLimits(current) is { Count: > 0 } limits)
                 {
                     StartFirstTurnBanner(current, limits);

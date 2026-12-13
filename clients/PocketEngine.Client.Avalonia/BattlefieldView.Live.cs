@@ -11,104 +11,8 @@ namespace PocketEngine.Client.Avalonia;
 
 public sealed partial class BattlefieldView
 {
-    private DispatcherTimer? _watchdog;
-    private bool _suspended;
-    private bool _renderPending;
     private ImmutableArray<ActionPresentation> _choosingOffers = [];
     private DisplayStamp? _offerStamp;
-    private bool _startupPreviewLogged, _startupLiveLogged;
-    private void SessionChanged()
-    {
-        ClientPerf.Notification();
-        if (!_attached || _suspended) return;
-        if (_session?.Closing == true)
-        {
-            ++_generation; _model = null; Stage = null; Inspection = null; _admissions.Clear();
-            Content = SceneText.Prose(SceneText.T(_spanish, "match-ended"), 20);
-            _watchdog?.Stop(); return;
-        }
-        if (_model != null && _session?.Project(_spanish) is { } latest && latest.Scope != _model.Scope)
-        {
-            CancelDrag(); ++_generation; _model = null; Inspection = null; Stage = null; _drawerMode = 0;
-            Content = SceneText.Prose(SceneText.T(_spanish, "loading-match"), 18);
-            SceneTextBlock.ClearCache();
-        }
-        if (_renderPending) return;
-        _renderPending = true;
-        foreach (var update in _admissions.ToArray()) update();
-        Dispatcher.UIThread.Post(() =>
-        {
-            _renderPending = false;
-            if (_attached && !_suspended) Build();
-        }, DispatcherPriority.Render);
-    }
-    private void AcknowledgeLayout()
-    {
-        ClientPerf.LayoutPass();
-        if (_suspended || _renderPending || _model == null || Stage?.IsArrangeValid != true) return;
-        if (_countControls && _root != null && ClientPerf.CountControls) { _countControls = false; ClientPerf.ControlsCounted(_root.GetVisualDescendants().Count()); }
-        var perf = ClientPerf.Begin();
-        try
-        {
-            // A table without a session (the prepared preview, gallery captures) still draws a pending choice, read-only.
-            if (_session == null) { ApplyTileCues(false); PositionChoice(); return; }
-            var stamp = DisplayStamp.Of(_model);
-            if (!_startupPreviewLogged && !_session.Started)
-            {
-                _startupPreviewLogged = true; ReportStartupLayout(0, "loading"); ReportStartupLayout(1, "preview"); StartupTrace.Mark("preview-layout-ready");
-                // The start screen is up: get the content-only part of a new match's start (the card database's hash, the save writer) out of
-                // the way while the player picks decks. Started only now so it does not compete with the screen's first build.
-                _ = _scenes?.Catalog?.PrepareStartAsync();
-            }
-            if (_root != null) BindCardGestures(_root);
-            _session.Acknowledge(_surface, stamp);
-            PositionParked();
-            if (_dragPointer != null) MoveGhost(); // The play zone follows the table as it is laid out now.
-            foreach (var update in _admissions.ToArray()) update();
-            bool admitted = _session.CanAdmit(stamp);
-            Stage.UpdateTargetCues((card, empty) => admitted && _session.IsTargeting && !_session.Targets(card, empty).IsEmpty);
-            ApplyTileCues(admitted);
-            PositionChoice();
-            ResolvePendingPick(admitted);
-            // The phone frame script's End Turn tap: report the targets again once the opening placement is gone and play is laid out.
-            if (_targetsReportedInOpening && admitted && _model.Decision?.Opening == null && ClientPerf.FramesEnabled) ReportTargets();
-            // Live input: a match's first decision you can act on, the opening placement of a new match included.
-            if (!_startupLiveLogged && admitted && (_model.Decision?.Opening != null || (_model.Player.EnergyZone.Preview != null && _model.Opponent.EnergyZone.Preview != null)))
-            { _startupLiveLogged = true; ReportStartupLayout(2, "live"); StartupTrace.Mark("live-input-ready"); }
-            _watchdog ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => { _session?.CheckWatchdog(); CheckWaiting(); });
-            if (!_watchdog.IsEnabled) _watchdog.Start();
-        }
-        finally { ClientPerf.EndAcknowledge(perf); }
-    }
-    private void SurfaceChanged(bool active)
-    {
-        if (!_attached) return;
-        if (!active)
-        {
-            _suspended = true; ++_generation; _watchdog?.Stop();
-            CancelDrag();
-            _session?.Suspend(_surface);
-            if (_session?.IsTargeting == true) RunFlow(_session.CancelTargetAsync);
-            Content = SceneText.Prose(SceneText.T(_spanish, "paused"), 20);
-            SceneTextBlock.ClearCache();
-            Artwork.CancelSpeculative();
-        }
-        else
-        {
-            _suspended = false;
-            if (_session != null) RunFlow(() => _session.ResumeAsync(_surface));
-            else Build();
-        }
-    }
-    private async void RunFlow(Func<Task> operation)
-    {
-        try { await operation(); }
-        catch (Exception error)
-        {
-            ClientErrors.Report("operation", error);
-            if (_attached) OpenDrawer(DrawerStatus);
-        }
-    }
     private Task EndTurnAsync(DisplayStamp stamp)
     {
         if (_session is not { } session) return Task.CompletedTask;
@@ -125,8 +29,8 @@ public sealed partial class BattlefieldView
         {
             string key = "scenario." + id, label = ClientContent.HasText(SceneText.Locale(_spanish), key) ? SceneText.T(_spanish, key) : id;
             var button = new Button { Content = SceneText.Prose(label, 14 * _textScale), MinHeight = 48, IsEnabled = !_session.Busy, HorizontalAlignment = HorizontalAlignment.Stretch };
-            long generation = _generation;
-            button.Click += (_, _) => { if (generation == _generation) { _drawerMode = 0; RunFlow(() => _session.StartAsync(id)); } };
+            var token = _scene.Token;
+            button.Click += (_, _) => { if (token.IsLive) { _drawerMode = 0; RunFlow(() => _session.StartAsync(id)); } };
             panel.Children.Add(button);
         }
     }
@@ -134,7 +38,7 @@ public sealed partial class BattlefieldView
     {
         if (_session?.Started != true || _model == null) { Inspect(card); return; }
         var stamp = DisplayStamp.Of(_model);
-        if (!_session.CanAdmit(stamp)) { Inspect(card); return; }
+        if (!_scene.Admits(stamp)) { Inspect(card); return; }
         if (_session.IsTargeting)
         {
             if (_session.Targets(card.InstanceId, null).IsEmpty) RunFlow(_session.CancelTargetAsync);
@@ -162,10 +66,10 @@ public sealed partial class BattlefieldView
     }
     private async Task TargetAsync(DisplayStamp stamp, string? card, int? empty)
     {
-        if (_session?.CanAdmit(stamp) != true || !_session.IsTargeting) return;
-        var offers = _session.Targets(card, empty);
-        if (offers.Length == 0) await _session.CancelTargetAsync();
-        else if (offers.Length == 1) await _session.SubmitAsync(stamp, offers[0].Id);
+        if (_session is not { } session || !_scene.Admits(stamp) || !session.IsTargeting) return;
+        var offers = session.Targets(card, empty);
+        if (offers.Length == 0) await session.CancelTargetAsync();
+        else if (offers.Length == 1) await session.SubmitAsync(stamp, offers[0].Id);
         else if (offers.Length > 1) ShowOfferChooser(offers, stamp);
     }
     internal void ShowOfferChooser(ImmutableArray<ActionPresentation> actions, DisplayStamp stamp)
@@ -182,17 +86,17 @@ public sealed partial class BattlefieldView
         if (destinations.Length > 1)
         {
             panel.Children.Add(SceneText.Name(SceneText.T(_spanish, "retreat-choose-bench"), 18 * _textScale));
-            foreach (var destination in destinations) panel.Children.Add(DestinationButton([.. destination], stamp, _generation));
+            foreach (var destination in destinations) panel.Children.Add(DestinationButton([.. destination], stamp, _scene.Token));
         }
         else if (retreat)
         {
             panel.Children.Add(SceneText.Name(SceneText.T(_spanish, "retreat-choose-energy"), 18 * _textScale));
-            foreach (var action in actions) panel.Children.Add(PaymentButton(action, stamp, _generation));
+            foreach (var action in actions) panel.Children.Add(PaymentButton(action, stamp, _scene.Token));
         }
         else
         {
             panel.Children.Add(SceneText.Name(SceneText.T(_spanish, "choose-an-action"), 18 * _textScale));
-            foreach (var action in actions) panel.Children.Add(ActionButton(action, stamp, _generation));
+            foreach (var action in actions) panel.Children.Add(ActionButton(action, stamp, _scene.Token));
         }
         var cancel = new Button { Name = "cancel_offer", Content = SceneText.Prose(SceneText.T(_spanish, "cancel"), 14 * _textScale), MinHeight = 48 };
         cancel.Click += (_, _) => { if (_session != null) RunFlow(_session.CancelTargetAsync); CloseOverlay(); }; panel.Children.Add(cancel);
@@ -203,13 +107,13 @@ public sealed partial class BattlefieldView
     /// Offers for this card that are not one of its printed rows: playing it from the hand, attaching it. Attacks, abilities and
     /// retreat are the Active card's rows (C1), so they never appear here.
     /// </summary>
-    private IEnumerable<Control> CardActions(CardPresentation card, long generation)
+    private IEnumerable<Control> CardActions(CardPresentation card, SceneToken token)
     {
         if (_session?.Started != true || _model?.Decision is not { } decision || _model.IsReadOnly) yield break;
         var stamp = DisplayStamp.Of(_model);
         foreach (var action in decision.Actions.Where(a => (a.HandCardId == card.InstanceId || a.SourceCardId == card.InstanceId)
             && a.Role is not (ActionRole.Retreat or ActionRole.Evolve or ActionRole.Unknown or ActionRole.Attack or ActionRole.UseAbility)))
-            yield return ActionButton(action, stamp, generation);
+            yield return ActionButton(action, stamp, token);
     }
     /// <summary>
     /// The C1 rows for a tapped card, or null when it opens read-only. Your Active shows every ability, every attack and retreat
@@ -219,7 +123,7 @@ public sealed partial class BattlefieldView
     private IReadOnlyList<CardActionRow>? ActionRowsFor(CardPresentation card)
     {
         if (_session?.Started != true || _model is not { IsReadOnly: false, Decision: { Choice: null, Opening: null } decision } model || card.Face is not { } face
-            || !_session.CanAdmit(DisplayStamp.Of(model))) return null;
+            || !_scene.Admits(DisplayStamp.Of(model))) return null;
         bool active = model.Player.Active.Pokemon?.InstanceId == card.InstanceId;
         bool bench = !active && (model.Player.Bench.Any(s => s.Pokemon?.InstanceId == card.InstanceId) || model.Stadium?.Card.InstanceId == card.InstanceId);
         if (!active && !bench) return null;
@@ -235,45 +139,45 @@ public sealed partial class BattlefieldView
         return rows;
     }
     /// <summary>A usable row submits its one offer, or asks which when several offers perform it (a retreat's destination).</summary>
-    private void BindActionRows(CardInspection inspection, long generation)
+    private void BindActionRows(CardInspection inspection, SceneToken token)
     {
         if (_session == null || _model == null) return;
         var stamp = DisplayStamp.Of(_model);
         foreach (var button in inspection.ActionRows)
         {
             var row = (CardActionRow)button.Tag!;
-            _admissions.Add(() => button.IsEnabled = row.Usable && _session?.CanAdmit(stamp) == true);
+            _scene.AddAdmission(() => button.IsEnabled = row.Usable && _scene.Admits(stamp));
             button.Click += (_, _) =>
             {
-                if (generation != _generation || _session == null || !row.Usable || !_session.CanAdmit(stamp)) return;
+                if (!token.IsLive || _session == null || !row.Usable || !_scene.Admits(stamp)) return;
                 if (row.Offers.Length > 1) { ShowOfferChooser(row.Offers, stamp); return; }
                 _drawerMode = 0; Inspection = null;
                 RunFlow(() => _session.SubmitAsync(stamp, row.Offers[0].Id));
             };
         }
     }
-    private Button ActionButton(ActionPresentation action, DisplayStamp stamp, long generation)
+    private Button ActionButton(ActionPresentation action, DisplayStamp stamp, SceneToken token)
     {
         var button = ClientTheme.Primary(new Button { Name = "offered_action", Content = SceneText.Prose(action.Label, 14 * _textScale), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch });
-        _admissions.Add(() => button.IsEnabled = _session?.CanAdmit(stamp) == true);
+        _scene.AddAdmission(() => button.IsEnabled = _scene.Admits(stamp));
         button.Click += (_, _) =>
         {
-            if (generation != _generation || _session == null) return;
+            if (!token.IsLive || _session == null) return;
             _drawerMode = 0; Inspection = null;
             RunFlow(() => _session.SubmitAsync(stamp, action.Id));
         };
         return button;
     }
     /// <summary>One Benched Pokémon a retreat can switch in: it submits its one offer, or goes on to ask which Energy pays for it.</summary>
-    private Button DestinationButton(ImmutableArray<ActionPresentation> offers, DisplayStamp stamp, long generation)
+    private Button DestinationButton(ImmutableArray<ActionPresentation> offers, DisplayStamp stamp, SceneToken token)
     {
         string? id = offers[0].TargetCardId;
         string name = _model?.Player.Bench.Select(slot => slot.Pokemon).FirstOrDefault(p => p?.InstanceId == id)?.Name ?? id ?? "";
         var button = ClientTheme.Primary(new Button { Name = "retreat_destination", Content = SceneText.Prose(name, 14 * _textScale), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch });
-        _admissions.Add(() => button.IsEnabled = _session?.CanAdmit(stamp) == true);
+        _scene.AddAdmission(() => button.IsEnabled = _scene.Admits(stamp));
         button.Click += (_, _) =>
         {
-            if (generation != _generation || _session == null) return;
+            if (!token.IsLive || _session == null) return;
             if (offers.Length > 1) { ShowOfferChooser(offers, stamp); return; }
             _drawerMode = 0; Inspection = null;
             RunFlow(() => _session.SubmitAsync(stamp, offers[0].Id));
@@ -281,7 +185,7 @@ public sealed partial class BattlefieldView
         return button;
     }
     /// <summary>One way to pay a retreat: the Energy it discards, drawn as icons (or "Free" when it costs nothing).</summary>
-    private Button PaymentButton(ActionPresentation action, DisplayStamp stamp, long generation)
+    private Button PaymentButton(ActionPresentation action, DisplayStamp stamp, SceneToken token)
     {
         var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center };
         string label;
@@ -295,10 +199,10 @@ public sealed partial class BattlefieldView
         var button = ClientTheme.Primary(new Button { Name = "retreat_payment", Content = content, MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Center });
         global::Avalonia.Automation.AutomationProperties.SetName(button, label);
-        _admissions.Add(() => button.IsEnabled = _session?.CanAdmit(stamp) == true);
+        _scene.AddAdmission(() => button.IsEnabled = _scene.Admits(stamp));
         button.Click += (_, _) =>
         {
-            if (generation != _generation || _session == null) return;
+            if (!token.IsLive || _session == null) return;
             _drawerMode = 0; Inspection = null;
             RunFlow(() => _session.SubmitAsync(stamp, action.Id));
         };
@@ -317,15 +221,18 @@ public sealed partial class BattlefieldView
         string key = "unavailable." + code;
         return ClientContent.HasText(SceneText.Locale(_spanish), key) ? SceneText.T(_spanish, key) : why.Text;
     }
+    /// <summary>Back or Escape: one step, in the state machine's order (invariant 3). A required engine choice is never abandoned.</summary>
     private void CancelLocal()
     {
         _previewLayer?.Children.Clear(); _previewCard = null;
-        if (_dragPointer != null) { CancelDrag(); return; }
-        if (Inspection != null || _drawerMode > 0) { CloseOverlay(); return; }
-        if (_session?.IsTargeting == true) { RunFlow(_session.CancelTargetAsync); CloseOverlay(); return; }
-        if (_session?.Peeking == true) { _session.Peek(false); return; }
-        // A required engine choice remains. Back can only close its passive inspection or local picker.
-        if (_model?.Decision?.Choice != null) return;
-        CloseOverlay();
+        switch (Scene.Back(gesture: _dragPointer != null, overlay: Inspection != null || _drawerMode > 0, choicePending: _model?.Decision?.Choice != null))
+        {
+            case BackStep.CancelGesture: CancelDrag(); return;
+            case BackStep.CloseOverlay: CloseOverlay(); return;
+            case BackStep.CancelTargeting: if (_session != null) RunFlow(_session.CancelTargetAsync); CloseOverlay(); return;
+            case BackStep.LeavePeek: _session?.Peek(false); return;
+            case BackStep.KeepChoice: return; // Back can only close the choice's passive inspection or local picker, handled above.
+            default: CloseOverlay(); return;
+        }
     }
 }
