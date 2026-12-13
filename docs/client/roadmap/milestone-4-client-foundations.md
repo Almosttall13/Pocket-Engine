@@ -1,6 +1,6 @@
 # Milestone 4: client foundations
 
-**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is done (2026-12-13); B2 is started (2026-12-13): code, tests and the transition-table page are in, the phone startup check is next.
+**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is done (2026-12-13); B2 is started (2026-12-13): code, tests, the transition-table page and the phone startup series are in; it waits on the owner's call on startup.
 **Source:** the [client audit of December 2026](../architecture/client-audit-2026-12.md). Debt IDs (TD-nn) refer to its register.
 **Follows:** the [cross-platform client roadmap](cross-platform-client-roadmap.md). Its A5 phase is signed off with deferred follow-ups (PR #94).
 
@@ -197,7 +197,16 @@ Addresses TD-06, TD-11, TD-15 and TD-07 (after an owner decision).
 - **Tests.** `SceneStateMachineTests` (13 portable tests): the surface table move by move, the page, the phase rules, a seeded real match from New match through three turns, a concede, Play again and close that moves only along the table, render coalescing and tokens, and the six invariants of the audit with a fake session and a fake `TimeProvider` (invariant 1 also against a real session). Invariant 4 is kept by publication stamp, as the table always has, not by decision token, which would keep a drawer open over the opponent's moves; that change is left for an owner decision in B4. Invariant 5 covers the card moments, which now take their first-shown time from the machine's `FeedbackLedger`; the banners keep their timers until B4.
 - **Found while extracting.** A malformed choice with no option list (INT-15 "missing-options") made the printed-card prebake throw part-way through a render; the old view hid it behind its generation guard. The prebake now skips the cards of a choice the table cannot answer, and a render failure after the content loaded is recorded through `ClientErrors` instead of being taken for a load failure.
 - **No regression (headless, Linux).** The full smoke harness prints the same check lines as main up to the large-text checks, where both stop in `ResourceChecks` with the known Linux `OutOfMemoryException`; the text cache, resource workload, table contract, card renderer and contract sections pass when run alone, as on main. The perf scenario passed three runs out of three within `perf-budget.json`, with counts in main's range (one run of main's own code went over on `turn-2-energy` tree walks, 12 against 10, the timing jitter the budget allows for elsewhere; not caused by B2).
-- **Still to do before Done:** Windows client CI on the PR; the AOT startup profile re-recorded on the B2 code and a five-launch startup series on the Moto G Power.
+- **Windows client CI** (PR 99): the desktop job's full smoke harness, the three Android builds and the Ubuntu portable suite pass.
+- **AOT profile and startup (Moto G Power, 2026-12-13).** `startup.aprof` re-recorded on the B2 code (2,764,692 → 2,779,793 bytes, 22,015 methods). The FullAot arm64 APK is 32,707,365 bytes with the new profile and 32,699,173 with the old one (no 0.9 MB drop, so the profile covers the launch). Five launches each, B2 code; the old-profile APK was built with `--no-incremental`, because an incremental FullAot build does not notice a changed `startup.aprof`:
+
+  | Median (samples, ms) | New profile | Old profile | B1 | Accepted |
+  | --- | --- | --- | --- | --- |
+  | Launch to start screen | 4,282 (4,282 / 4,183 / 4,242 / 4,439 / 4,288) | 4,228 (4,444 / 4,190 / 4,210 / 4,519 / 4,228) | 4,177 | 4.0 s |
+  | Start to deal | 1,240 (1,166 / 1,240 / 1,089 / 1,292 / 1,291) | 1,155 (1,089 / 1,145 / 1,450 / 1,211 / 1,155) | 1,135 | 1.2 s |
+
+  The two profiles are within run-to-run noise of each other. Against B1 the start screen is 50–100 ms slower and the deal 0–100 ms slower; the start screen is over the accepted 4.0 s with either profile (as B1's was), and the new profile's Start-to-deal median is 40 ms over 1.2 s while the old one's is under. Both are well inside the measuring script's own 2.0 s target.
+- **Still to do before Done:** the owner's call on the startup numbers above.
 
 ## B3: Input and intents
 
