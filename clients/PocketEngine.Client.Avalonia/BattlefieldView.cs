@@ -21,6 +21,8 @@ public sealed partial class BattlefieldView : UserControl
     private Grid? _columns;
     private TopLevel? _topLevel => _scene.TopLevel;
     private Control? _returnFocus;
+    /// <summary>The open drawer's scroller, so a redraw of New match keeps where it was scrolled to.</summary>
+    private ScrollViewer? _drawerScroll;
     private readonly bool _ownsArtwork;
     // Lifecycle (attach, load, session changes, suspension, admission) is the coordinator's and its state machine's (Milestone 4 B2).
     private readonly SceneCoordinator _scene;
@@ -58,7 +60,7 @@ public sealed partial class BattlefieldView : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _scene.Attached(TopLevel.GetTopLevel(this));
+        _ = _scene.Attached(TopLevel.GetTopLevel(this));
     }
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -72,7 +74,8 @@ public sealed partial class BattlefieldView : UserControl
     internal BattlefieldPresentation? ShownModel => _model;
     internal bool IsArranged => Stage?.IsArrangeValid == true;
     internal void Render() => Build();
-    internal void CancelGestures() => CancelDrag();
+    /// <summary>The surface left Ready or another match came: a carry is cancelled and presses and hovers end (invariant 2).</summary>
+    internal void CancelGestures() { _input.Interrupt(); CancelDrag(); }
     internal void AttachInput(TopLevel? top)
     {
         if (top == null) return;
@@ -113,11 +116,10 @@ public sealed partial class BattlefieldView : UserControl
         if (_countControls && _root != null && ClientPerf.CountControls) { _countControls = false; ClientPerf.ControlsCounted(_root.GetVisualDescendants().Count()); }
     }
     internal void LaidOutWithoutSession() { ApplyTileCues(false); PositionChoice(); }
-    internal void BindGestures() { if (_root != null) BindCardGestures(_root); }
     internal void LaidOut()
     {
         PositionParked();
-        if (_dragPointer != null) MoveGhost(); // The play zone follows the table as it is laid out now.
+        if (_carry != CarryKind.None) MoveGhost(); // The play zone follows the table as it is laid out now.
     }
     internal void ApplyAdmission(bool admitted)
     {
@@ -129,14 +131,14 @@ public sealed partial class BattlefieldView : UserControl
         // The phone frame script's End Turn tap: report the targets again once the opening placement is gone and play is laid out.
         if (_targetsReportedInOpening && admitted && _model.Decision?.Opening == null && ClientPerf.FramesEnabled) ReportTargets();
     }
-    private void RunFlow(Func<Task> operation) => _scene.RunFlow(operation);
+    // Android Back and the window's keys reach the table's input as gestures, like the pointer (Milestone 4 B3).
     private void BackRequested(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
     {
-        if (SceneBack.Handles(_overlay?.IsVisible == true, _session?.IsTargeting == true)) { CancelLocal(); e.Handled = true; }
+        if (SceneBack.Handles(_overlay?.IsVisible == true, _session?.IsTargeting == true) && _input.Recognizer.Back()) e.Handled = true;
     }
     private void HostKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape) { CancelLocal(); e.Handled = true; }
+        if (_input.KeyDown(e)) e.Handled = true;
     }
     private void Build()
     {
@@ -173,12 +175,10 @@ public sealed partial class BattlefieldView : UserControl
         _leftDock = new StackPanel(); columns.Children.Add(_leftSurface = DockSurface(_leftDock, 0));
         _rightDock = new StackPanel(); columns.Children.Add(_rightSurface = DockSurface(_rightDock, 2));
         var stamp = DisplayStamp.Of(model);
-        Stage = new BattlefieldStage(model, _spanish, _textScale, Artwork, _scenes.Artwork, Authorized, CardTap,
-            _session == null ? null : () => RunFlow(() => EndTurnAsync(stamp)),
-            _session == null ? null : () => RunFlow(() => _session.SelectEnergyAsync(stamp)),
-            _session == null ? null : slot => RunFlow(() => TargetAsync(stamp, null, slot)), start: _session is { Started: false },
+        Stage = new BattlefieldStage(model, _spanish, _textScale, Artwork, _scenes.Artwork, Authorized,
+            _session == null ? null : () => Run(IntentKind.EndTurn, () => EndTurnAsync(stamp)),
+            _session == null ? null : () => Run(IntentKind.SelectEnergy, () => _session.SelectEnergyAsync(stamp)), start: _session is { Started: false },
             menu: () => OpenDrawer(DrawerMenu), effects: () => OpenDrawer(DrawerStatus));
-        if (Stage.EnergyButton != null) BindEnergyDrag(Stage.EnergyButton);
         _scene.AddAdmission(() => Stage.EndTurnButton.IsEnabled = _session is { Started: false, Busy: false }
             || _scene.Admits(stamp) && model.Decision?.Actions.Any(a => a.Role == ActionRole.EndTurn) == true);
         if (Stage.EnergyButton != null) _scene.AddAdmission(() => Stage.EnergyButton.IsEnabled = _scene.Admits(stamp)
@@ -192,26 +192,22 @@ public sealed partial class BattlefieldView : UserControl
         int handLimit = model.Table?.HandLimit ?? TableLayout.Default.Hand.FallbackLimit;
         var hand = _handFan = new HandFan(TableLayout.Default.Hand, handLimit) { Name = "hand_fan", HorizontalAlignment = HorizontalAlignment.Center };
         foreach (var card in model.Hand.Cards)
-            hand.Add(new CardTile(card, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey), Authorized, CardTap, _spanish));
+            hand.Add(new CardTile(card, true, _textScale, Artwork, _scenes.Artwork.GetValueOrDefault(card.ArtworkKey), Authorized, _spanish) { Kind = TargetKind.HandCard });
         HandScroll = new ScrollViewer { Content = hand, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         _handPill = new Border { Name = "hand_pill", Background = ClientTheme.Brush("surface"), BorderBrush = ClientTheme.Brush("surfaceLine"), BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 1), HorizontalAlignment = HorizontalAlignment.Center, IsHitTestVisible = false,
             Child = SceneText.Name(SceneText.T(_spanish, "hand") + " " + model.Hand.Cards.Length.ToString(System.Globalization.CultureInfo.InvariantCulture), 11 * _textScale) };
         var handArea = _handArea = new StackPanel { Name = "hand_area", Children = { _handPill, HandScroll } };
+        InputTargets.Set(handArea, new InputTarget(TargetKind.HandArea));
         ShowHandExpansion();
         Grid.SetRow(handArea, 1); root.Children.Add(handArea);
         // The choice treatments draw over the board and the hand, under previews, the drag ghost, the parked card and the overlay.
         _choiceLayer = new Grid { Name = "choice_layer" };
         Grid.SetRowSpan(_choiceLayer, 2); root.Children.Add(_choiceLayer);
         _overlay = new Grid { Background = ClientTheme.Brush("scrim"), IsVisible = false };
-        _overlay.PointerReleased += (_, e) =>
-        {
-            if (!ReferenceEquals(e.Source, _overlay)) return;
-            if (Inspection != null || _drawerMode > 0) CloseOverlay();
-            else if (_session?.IsTargeting == true) CancelLocal();
-            e.Handled = true;
-        };
+        // A tap on the scrim itself closes a drawer or inspection, or steps back out of targeting (the table's input and router).
+        InputTargets.Set(_overlay, new InputTarget(TargetKind.Backdrop));
         Grid.SetRowSpan(_overlay, 2); root.Children.Add(_overlay);
         Content = root; UpdateDocking();
         BuildGestureLayers(root);
@@ -270,8 +266,7 @@ public sealed partial class BattlefieldView : UserControl
             foreach (var tile in _handFan.Children.OfType<CardTile>().Where(t => ids.Contains(t.Card.InstanceId)))
                 if (At(tile, _handFan.VisiblePoint(tile)) is { } point) candidates.Add(point);
         }
-        ClientPerf.Walk("report-targets");
-        var ready = this.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "submit_opening" && c.IsEffectivelyVisible);
+        var ready = _opening != null && _readyButton is { IsEffectivelyVisible: true } button ? button : null;
         ClientPerf.Targets(candidates, At(ready), At(Stage?.EndTurnButton));
     }
     /// <summary>Draws the table again in English or Spanish, as Settings does.</summary>
@@ -425,7 +420,7 @@ public sealed partial class BattlefieldView : UserControl
         confirm.Click += (_, _) =>
         {
             if (_session is not { } session || !token.IsLive || !session.CanConcede) { CloseOverlay(); return; }
-            CloseOverlay(); RunFlow(session.ConcedeAsync);
+            CloseOverlay(); Run(IntentKind.Concede, session.ConcedeAsync);
         };
         var cancel = new Button { Name = "concede_cancel", Content = SceneText.Prose(SceneText.T(_spanish, "cancel"), 15 * _textScale), MinHeight = 48,
             HorizontalAlignment = HorizontalAlignment.Stretch, CornerRadius = new CornerRadius(24) };
@@ -478,7 +473,7 @@ public sealed partial class BattlefieldView : UserControl
         close.Click += (_, _) => CloseOverlay(); root.Children.Add(close);
         Control content = mode switch { DrawerMenu => MenuContent(), DrawerConcede => ConcedeContent(), DrawerSettings => SettingsContent(),
             DrawerNewMatch => NewMatchContent(), _ => PanelContent(mode == DrawerHistory) };
-        var scroll = new ScrollViewer { Content = content, Name = "drawer_scroll" }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
+        var scroll = _drawerScroll = new ScrollViewer { Content = content, Name = "drawer_scroll" }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
         // New match keeps Start below the list, always in reach however far the list is scrolled.
         if (mode == DrawerNewMatch && _newMatchStart is { } footer)
         {

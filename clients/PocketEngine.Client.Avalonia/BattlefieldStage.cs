@@ -46,8 +46,8 @@ public sealed class BattlefieldStage : Panel
     /// <summary>The marker for effects on the whole player, above the menu; null when no effect lasts on the player.</summary>
     public Button? PlayerEffects { get; private set; }
     public BattlefieldStage(BattlefieldPresentation model, bool spanish, double textScale, ArtworkCache cache,
-        IReadOnlyDictionary<string, ArtworkSource> art, Func<bool> authorized, Action<CardPresentation> inspect,
-        Action? endTurn = null, Action? energyTarget = null, Action<int>? emptyTarget = null, bool start = false, TableLayout? layout = null, Action? menu = null,
+        IReadOnlyDictionary<string, ArtworkSource> art, Func<bool> authorized,
+        Action? endTurn = null, Action? energyTarget = null, bool start = false, TableLayout? layout = null, Action? menu = null,
         Action? effects = null)
     {
         Background = ClientTheme.Brush("table");
@@ -70,9 +70,10 @@ public sealed class BattlefieldStage : Panel
             {
                 // Each empty slot of the player's Bench is its own target: a tap or a drop there plays into that slot (the engine offers one play per empty slot).
                 if (slot.Pokemon is { } card)
-                    return CardTile.BoardCard(card, textScale, cache, art.GetValueOrDefault(card.ArtworkKey), authorized, inspect, spanish);
+                    return CardTile.BoardCard(card, textScale, cache, art.GetValueOrDefault(card.ArtworkKey), authorized, spanish);
                 var empty = new EmptyZone(bench ? SceneText.T(spanish, "bench") : SceneText.T(spanish, "active"), textScale);
-                if (bench && !opponent && slot.BenchNumber is int number) empty.PointerReleased += (_, e) => { if (authorized()) { emptyTarget?.Invoke(number); e.Handled = true; } };
+                // The whole rectangle of the player's empty Bench slot takes a tap (the table's input reads its typed target).
+                if (bench && !opponent && slot.BenchNumber is int number) InputTargets.Set(empty, new InputTarget(TargetKind.EmptyBench, Number: number));
                 return empty;
             }
             if (board.OpeningHidden)
@@ -133,6 +134,8 @@ public sealed class BattlefieldStage : Panel
                 AutomationProperties.SetName(source, SceneText.T(spanish, "energy") + ": " + SceneText.T(spanish, "energy-now-short") + " "
                     + SceneText.Energy(board.EnergyZone.Next, spanish));
                 source.Click += (_, _) => { if (authorized()) energyTarget(); };
+                // A tap is the button's click; a press that moves is a drag of this turn's Energy, which the table's input starts.
+                InputTargets.Set(source, new InputTarget(TargetKind.EnergyOrb));
                 EnergyButton = source; zone = source;
             }
             AddZone(zone, "energy", opponent, board.PlayerId + ":energy");
@@ -179,7 +182,7 @@ public sealed class BattlefieldStage : Panel
             {
                 var stadium = model.Stadium is { } inPlay && (inPlay.OwnerId != model.ViewerId) == opponent ? inPlay : null;
                 Control content = stadium != null
-                    ? new CardTile(stadium.Card, false, textScale, cache, art.GetValueOrDefault(stadium.Card.ArtworkKey), authorized, inspect, spanish)
+                    ? new CardTile(stadium.Card, false, textScale, cache, art.GetValueOrDefault(stadium.Card.ArtworkKey), authorized, spanish)
                     : new EmptyZone(SceneText.T(spanish, "stadium"), textScale);
                 AddZone(content, "stadium", opponent, stadium != null ? "stadium" : (opponent ? "opponent-" : "") + "stadium-empty");
             }
@@ -224,13 +227,14 @@ public sealed class BattlefieldStage : Panel
             border.SetTarget(target);
         }
     }
+    /// <summary>The eligible drop targets under a point in stage coordinates, by the hit tester's rule (<see cref="TableHitTest.Targets"/>).</summary>
     public ImmutableArray<DropTarget> HitTargets(Point point, Func<DropTarget, bool>? eligible = null)
     {
-        if (!new Rect(Bounds.Size).Contains(point)) return [];
-        var candidates = TargetSnapshot.Where(t => eligible?.Invoke(t) != false).ToArray();
-        var exact = candidates.Where(t => t.Bounds.Contains(point)).ToImmutableArray();
-        return exact.Length > 0 ? exact : candidates.Where(t => t.Bounds.Inflate(24).Intersect(new Rect(Bounds.Size)).Contains(point)).ToImmutableArray();
+        var byStage = TargetSnapshot.ToDictionary(t => new StageTarget(t.CardId, t.EmptyBenchNumber, ToInput(t.Bounds)), t => t);
+        return [.. TableHitTest.Targets(new InputPoint(point.X, point.Y), ToInput(new Rect(Bounds.Size)), byStage.Keys, t => eligible?.Invoke(byStage[t]) != false)
+            .Select(t => byStage[t])];
     }
+    internal static InputRect ToInput(Rect rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
 
     /// <summary>
     /// An empty slot or zone: a dashed outline with its name. When it is an eligible target it shows the same glow ring as a card.

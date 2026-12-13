@@ -30,39 +30,9 @@ public sealed partial class BattlefieldView
             string key = "scenario." + id, label = ClientContent.HasText(SceneText.Locale(_spanish), key) ? SceneText.T(_spanish, key) : id;
             var button = new Button { Content = SceneText.Prose(label, 14 * _textScale), MinHeight = 48, IsEnabled = !_session.Busy, HorizontalAlignment = HorizontalAlignment.Stretch };
             var token = _scene.Token;
-            button.Click += (_, _) => { if (token.IsLive) { _drawerMode = 0; RunFlow(() => _session.StartAsync(id)); } };
+            button.Click += (_, _) => { if (token.IsLive) { _drawerMode = 0; Run(IntentKind.StartMatch, () => _session.StartAsync(id)); } };
             panel.Children.Add(button);
         }
-    }
-    private void CardTap(CardPresentation card)
-    {
-        if (_session?.Started != true || _model == null) { Inspect(card); return; }
-        var stamp = DisplayStamp.Of(_model);
-        if (!_scene.Admits(stamp)) { Inspect(card); return; }
-        if (_session.IsTargeting)
-        {
-            if (_session.Targets(card.InstanceId, null).IsEmpty) RunFlow(_session.CancelTargetAsync);
-            else RunFlow(() => TargetAsync(stamp, card.InstanceId, null));
-            return;
-        }
-        // The opening placement: tapping a candidate places it (Active first, then the Bench), or takes it back.
-        if (_opening != null && _choiceTargets.Contains(card.InstanceId)) { TapOpening(card.InstanceId); return; }
-        // A choice answered on the board or from the hand: tapping a glowing card picks it, or takes it back. A single target on the
-        // board answers the choice as soon as the engine has validated it (C2).
-        if (_choiceLayout is ChoiceLayout.Board or ChoiceLayout.Hand && _choiceDraft is { } draft && _choiceTargets.Contains(card.InstanceId))
-        {
-            var entry = draft.Entries.First(e => e.CardId == card.InstanceId);
-            bool resolve = _choiceLayout == ChoiceLayout.Board && draft.ResolvesOnPick && !draft.IsSelected(entry.Id);
-            EditChoice(d => d.Toggle(entry.Id), resolve);
-            return;
-        }
-        if (_model.Hand.Cards.Any(c => c.InstanceId == card.InstanceId) && _model.Decision?.Actions.Any(a => a.HandCardId == card.InstanceId) == true)
-        {
-            bool targeted = _model.Decision.Actions.Any(a => a.HandCardId == card.InstanceId && (a.TargetCardId != null || a.TargetsEmptyBench));
-            RunFlow(() => _session.SelectSourceAsync(stamp, card.InstanceId));
-            if (!targeted) Inspect(card);
-        }
-        else Inspect(card);
     }
     private async Task TargetAsync(DisplayStamp stamp, string? card, int? empty)
     {
@@ -99,7 +69,7 @@ public sealed partial class BattlefieldView
             foreach (var action in actions) panel.Children.Add(ActionButton(action, stamp, _scene.Token));
         }
         var cancel = new Button { Name = "cancel_offer", Content = SceneText.Prose(SceneText.T(_spanish, "cancel"), 14 * _textScale), MinHeight = 48 };
-        cancel.Click += (_, _) => { if (_session != null) RunFlow(_session.CancelTargetAsync); CloseOverlay(); }; panel.Children.Add(cancel);
+        cancel.Click += (_, _) => { if (_session != null) Run(IntentKind.CancelTargeting, _session.CancelTargetAsync); CloseOverlay(); }; panel.Children.Add(cancel);
         _overlay.Children.Clear(); _overlay.Background = ClientTheme.Brush("scrim");
         _overlay.Children.Add(new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Margin = new Thickness(8), MaxWidth = 440, VerticalAlignment = VerticalAlignment.Center, Child = new ScrollViewer { Content = panel } }); _overlay.IsVisible = true;
     }
@@ -152,7 +122,7 @@ public sealed partial class BattlefieldView
                 if (!token.IsLive || _session == null || !row.Usable || !_scene.Admits(stamp)) return;
                 if (row.Offers.Length > 1) { ShowOfferChooser(row.Offers, stamp); return; }
                 _drawerMode = 0; Inspection = null;
-                RunFlow(() => _session.SubmitAsync(stamp, row.Offers[0].Id));
+                Run(IntentKind.SubmitOffer, () => _session.SubmitAsync(stamp, row.Offers[0].Id));
             };
         }
     }
@@ -164,7 +134,7 @@ public sealed partial class BattlefieldView
         {
             if (!token.IsLive || _session == null) return;
             _drawerMode = 0; Inspection = null;
-            RunFlow(() => _session.SubmitAsync(stamp, action.Id));
+            Run(IntentKind.SubmitOffer, () => _session.SubmitAsync(stamp, action.Id));
         };
         return button;
     }
@@ -180,7 +150,7 @@ public sealed partial class BattlefieldView
             if (!token.IsLive || _session == null) return;
             if (offers.Length > 1) { ShowOfferChooser(offers, stamp); return; }
             _drawerMode = 0; Inspection = null;
-            RunFlow(() => _session.SubmitAsync(stamp, offers[0].Id));
+            Run(IntentKind.SubmitOffer, () => _session.SubmitAsync(stamp, offers[0].Id));
         };
         return button;
     }
@@ -204,7 +174,7 @@ public sealed partial class BattlefieldView
         {
             if (!token.IsLive || _session == null) return;
             _drawerMode = 0; Inspection = null;
-            RunFlow(() => _session.SubmitAsync(stamp, action.Id));
+            Run(IntentKind.SubmitOffer, () => _session.SubmitAsync(stamp, action.Id));
         };
         return button;
     }
@@ -225,11 +195,11 @@ public sealed partial class BattlefieldView
     private void CancelLocal()
     {
         _previewLayer?.Children.Clear(); _previewCard = null;
-        switch (Scene.Back(gesture: _dragPointer != null, overlay: Inspection != null || _drawerMode > 0, choicePending: _model?.Decision?.Choice != null))
+        switch (Scene.Back(gesture: _carry != CarryKind.None, overlay: Inspection != null || _drawerMode > 0, choicePending: _model?.Decision?.Choice != null))
         {
             case BackStep.CancelGesture: CancelDrag(); return;
             case BackStep.CloseOverlay: CloseOverlay(); return;
-            case BackStep.CancelTargeting: if (_session != null) RunFlow(_session.CancelTargetAsync); CloseOverlay(); return;
+            case BackStep.CancelTargeting: if (_session != null) Run(IntentKind.CancelTargeting, _session.CancelTargetAsync); CloseOverlay(); return;
             case BackStep.LeavePeek: _session?.Peek(false); return;
             case BackStep.KeepChoice: return; // Back can only close the choice's passive inspection or local picker, handled above.
             default: CloseOverlay(); return;

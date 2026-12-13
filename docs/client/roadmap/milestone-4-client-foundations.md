@@ -1,6 +1,6 @@
 # Milestone 4: client foundations
 
-**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is done (2026-12-13); B2 is done (2026-12-13); B3 is next.
+**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is done (2026-12-13); B2 is done (2026-12-13); B3 is started (2026-12-13).
 **Source:** the [client audit of December 2026](../architecture/client-audit-2026-12.md). Debt IDs (TD-nn) refer to its register.
 **Follows:** the [cross-platform client roadmap](cross-platform-client-roadmap.md). Its A5 phase is signed off with deferred follow-ups (PR #94).
 
@@ -33,7 +33,7 @@ At the end of the milestone:
 | B0 Baseline and guardrails | Perf counters, a scripted headless scenario and a recorded baseline; all image memory reported | M (3–4 days) | Done |
 | B1 Portable client core | `PocketEngine.Client.Core` with the session adapter, choice and opening drafts and a settings store, tested by the portable runner | M (3–4 days) | Done |
 | B2 Scene state machine | Surface, match-phase and admission machines with a transition table and invariant tests; `SceneCoordinator` and `ClientHost` extracted | L (6–8 days) | Done |
-| B3 Input and intents | Pointer recognizer, hit tester with typed registries, intent router with table tests | L (6–8 days) | Not started |
+| B3 Input and intents | Pointer recognizer, hit tester with typed registries, intent router with table tests | L (6–8 days) | Started |
 | B4 Scene decomposition | `OverlayHost`, `ChoicePresenter`, `FeedbackPresenter`, `TableRenderer` with keyed reconciliation; typed scene changes | XL (10–15 days, 4 PRs) | Not started |
 | B5 One resource ledger | Printed bakes, card-part bitmaps and text cache under one ledger with the artwork cache; owner sets the combined budget | M (3–4 days) | Not started |
 | B6 Exit review | Exit metrics measured and compared, documents updated, AOT profile re-recorded | S (1 day) | Not started |
@@ -218,6 +218,16 @@ Addresses TD-09, TD-10 and TD-17.
 - Remove pointer handling from `CardTile` and `BattlefieldView.Gestures.cs`. Intents go through the coordinator with a correlation id that `ClientErrors` records.
 
 **Success:** intent-table tests pass in the portable suite; the gesture and interaction smoke checks pass; a native Windows drag and an Android touch walkthrough of the prepared turn pass.
+
+### B3 result (2026-12-13, in progress)
+
+- **Pipeline.** In Client.Core (`src/PocketEngine.Client.Core/Input/`): `PointerRecognizer` holds the slop (6 px mouse or the platform's, 10 dp touch and pen), the 300 ms hold (touch, pen) and the 300 ms hover (mouse only) and produces Down, Tap, Hold, HoldEnd, HoverEnter, Hover, HoverEnd, HoverExit, DragStart, DragMove, Drop, Cancel and Back; Enter, Space, Escape and Android Back feed the same gestures. `TableHitTest` hit-tests drops over the stage's target snapshot and a typed pick-slot registry. `IntentRouter` maps gesture, typed target and the table's facts (match phase, admission, targeting, drafts) to an intent through an ordered rule table. The page [Input and intents](../architecture/input-and-intents.md) publishes the table; a portable test keeps the page and the code the same.
+- **Client.** `TableInput` is the one adapter: it reads every pointer, key and Back event at the view and names targets through `InputTargets`, a typed registry (a tile's `Kind`, an attached target on Bench slots, placed picks, the orb, the hand area, the scrim and the error notice). `CardTile` and `HandFan` take no input any more, and `BattlefieldView.Gestures.cs` reads no pointer: it routes gestures, carries out intents and draws a carry. No scene logic matches control names (the parked card, the pick slots, Ready and the drawer's scroller are typed or fields); the names stay as the smoke harness's contract (TD-09, TD-10).
+- **Correlation ids (TD-17).** Every session operation goes through `SceneCoordinator.Dispatch(intent, operation)` with the next correlation id; `ClientErrors` records the id and the intent's kind with a failure. The coordinator's `async void RunFlow` and `async void Attached` are gone.
+- **Tests.** `InputIntentTests` (11 portable tests): the recognizer with a manual clock (tap, hold, thresholds, carry, second pointer, capture loss, hover, keys, redraws), the hit test, 75 routing cases drawn from the interaction table's rows (every rule reached), the same gestures from mouse, touch, pen and keys giving the same intents with no pointer kind reaching the router, the page, and a source check that only `TableInput` reads pointers, that the scene keeps no timers, thresholds or name-matching logic of its own and that the client has no `async void`.
+- **No regression (headless, Linux).** The gesture, interaction, choice, setup, playable, new-match, match-flow and moments checks pass, as do the text cache, resource workload, table contract, card renderer and contract sections and the perf scenario. The full smoke run stops in `ResourceChecks` with the known Linux `OutOfMemoryException`, as main does. One alignment with the interaction table: a second pointer now also ends a press or hold that has not become a carry.
+- **Perf scenario.** Gesture binding no longer walks the visual tree: tree walks over the scripted match fell from about 300 (B0: 298, 128 of them binding gestures) to 156, and `turn-2-energy` now walks 2 times against its budget of 10. Builds, tiles and controls are unchanged (48 full builds, 452 tiles). The budgets are unchanged.
+- **Still to do:** Windows client CI on the PR, a native Windows drag, and an Android touch walkthrough of the prepared turn on the Moto G Power. The roadmap re-records the AOT profile after B1, B2 and B4; B3 changes a few methods on the startup path (the tile's and the stage's constructors, the view's input setup), so the phone run also measures startup, and the profile is re-recorded if it slipped.
 
 ## B4: Scene decomposition and incremental rendering
 

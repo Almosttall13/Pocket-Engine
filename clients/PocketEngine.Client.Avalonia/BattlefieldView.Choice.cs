@@ -43,7 +43,7 @@ public sealed partial class BattlefieldView
         if (_choiceLayer == null || Presentation is not { } model || _scenes == null) return;
         _choiceLayer.Children.Clear();
         _spotlight = null; _spotlightKey = ""; _banner = null; _eye = null; _handTray = null; _choiceLayout = null; _choiceDraft = null; _opening = null;
-        _choiceTargets.Clear(); _unsupported = false;
+        _choiceTargets.Clear(); _unsupported = false; _pickSlots.Clear();
         var choice = PendingChoice;
         bool targeting = _session?.Started == true && _session.IsTargeting && choice == null;
         if (model.Result is { } result && (_session == null || _session.Started)) { _waiting = false; AddResult(model, result); return; }
@@ -58,7 +58,7 @@ public sealed partial class BattlefieldView
             AddSpotlight();
             // A held card that plays on the play zone has nothing to aim at (the zone is the whole prompt), and a play already on its
             // way to the engine needs no prompt either.
-            if (_dragPointer != null && !_playOffers.IsEmpty || _session?.Busy == true) return;
+            if (_carry != CarryKind.None && !_playOffers.IsEmpty || _session?.Busy == true) return;
             AddBanner(SceneText.T(_spanish, "status-choose-target")); AddEye(false);
             return;
         }
@@ -109,7 +109,7 @@ public sealed partial class BattlefieldView
         var draft = ChoiceDraft.Of(choice, _session);
         change(draft);
         _autoSubmit = resolve ? (choice.ContextId, Picks(draft)) : null;
-        RunFlow(() => _session.EditChoiceAsync(stamp, draft.Answer()));
+        Run(IntentKind.EditChoice, () => _session.EditChoiceAsync(stamp, draft.Answer()));
     }
     private static string Picks(ChoiceDraft draft) => string.Join("\u001f", draft.Picked.Select(e => e.Id + "×" + draft.CountOf(e.Id)));
     /// <summary>Sends a waiting single pick once its draft is the session's validated draft.</summary>
@@ -119,7 +119,7 @@ public sealed partial class BattlefieldView
         if (_model.Decision?.Choice is not { } choice || choice.ContextId != pending.Context || !ChoiceDraft.IsSupported(choice)) { _autoSubmit = null; return; }
         if (!admitted || Picks(ChoiceDraft.Of(choice, _session)) != pending.Picks) return;
         _autoSubmit = null;
-        if (_session.CanSubmit) { var stamp = DisplayStamp.Of(_model); RunFlow(() => _session.SubmitChoiceAsync(stamp)); }
+        if (_session.CanSubmit) { var stamp = DisplayStamp.Of(_model); Run(IntentKind.SubmitChoice, () => _session.SubmitChoiceAsync(stamp)); }
     }
 
     private Button OkButton(DisplayStamp stamp)
@@ -129,7 +129,7 @@ public sealed partial class BattlefieldView
         ok.IsEnabled = false;
         _scene.AddAdmission(() => ok.IsEnabled = _session?.CanAdmit(stamp) == true && _session.CanSubmit);
         var token = _scene.Token;
-        ok.Click += (_, _) => { if (_session != null && token.IsLive) RunFlow(() => _session.SubmitChoiceAsync(stamp)); };
+        ok.Click += (_, _) => { if (_session != null && token.IsLive) Run(IntentKind.SubmitChoice, () => _session.SubmitChoiceAsync(stamp)); };
         return ok;
     }
 
@@ -178,6 +178,7 @@ public sealed partial class BattlefieldView
     private Control Slots(ChoiceDraft draft, double maxWidth)
     {
         var row = new StackPanel { Name = "choice_slots", Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 2 };
+        RegisterPickSlot(row, PickSlotKind.ChoiceRow);
         int shown = Math.Clamp(draft.Choice.MaxCount, 1, 6);
         double width = Math.Min(maxWidth * Math.Min(_textScale, 1.2), (StageWidth - 40) / shown - 4);
         double height = width * 1.38;
@@ -194,10 +195,13 @@ public sealed partial class BattlefieldView
                     ? new CardFace(entry.Card, CardFace.HandTier(entry.Card), _spanish, _textScale, Artwork, _scenes!.Artwork.GetValueOrDefault(entry.Card.ArtworkKey),
                         () => token.IsLive, ArtworkPriority.Hand)
                     : new Border { Background = ClientTheme.Brush("banner"), CornerRadius = new CornerRadius(8), Padding = new Thickness(4), Child = SceneText.Prose(entry.Label, 12 * _textScale) };
-                holder.PointerReleased += (_, e) => { if (token.IsLive) { EditChoice(d => d.Toggle(entry.Id)); e.Handled = true; } };
+                // Tapping the pick takes it back (the table's input reads the typed target).
+                InputTargets.Set(holder, new InputTarget(TargetKind.ChoiceSlotCard, entry.CardId, Entry: entry.Id));
                 face = holder;
             }
-            row.Children.Add(ChoiceSurfaces.Slot(i + 1, face, width, height, _textScale));
+            var slot = ChoiceSurfaces.Slot(i + 1, face, width, height, _textScale);
+            RegisterPickSlot(slot, PickSlotKind.ChoiceSlot, i + 1);
+            row.Children.Add(slot);
         }
         if (draft.Choice.MaxCount > shown)
             row.Children.Add(SceneText.Number(draft.Count.ToString(CultureInfo.InvariantCulture) + " / " + draft.Choice.MaxCount.ToString(CultureInfo.InvariantCulture), 16 * _textScale));
@@ -240,8 +244,9 @@ public sealed partial class BattlefieldView
             foreach (var entry in draft.Entries)
             {
                 if (entry.Card is not { } card) continue;
-                var tile = new CardTile(card, true, _textScale, Artwork, _scenes!.Artwork.GetValueOrDefault(card.ArtworkKey), Authorized,
-                    _ => EditChoice(d => d.Toggle(entry.Id)), _spanish) { Width = width, Height = width * 1.38 };
+                // Tapping a candidate picks it; holding it shows it whole; dragging it to a slot picks it too (the table's input).
+                var tile = new CardTile(card, true, _textScale, Artwork, _scenes!.Artwork.GetValueOrDefault(card.ArtworkKey), Authorized, _spanish)
+                    { Kind = TargetKind.CandidateCard, Width = width, Height = width * 1.38 };
                 tile.Name = "choice_candidate_" + tile.Name;
                 wrap.Children.Add(tile);
             }
@@ -376,7 +381,7 @@ public sealed partial class BattlefieldView
             again.Click += (_, _) =>
             {
                 if (token.IsLive && _session is { Busy: false } live && live.LastDecks is { } same)
-                    RunFlow(() => live.StartNewMatchAsync(same.PlayerDeck, same.OpponentDeck, same.RulesetId));
+                    Run(IntentKind.StartMatch, () => live.StartNewMatchAsync(same.PlayerDeck, same.OpponentDeck, same.RulesetId));
             };
             next.Children.Add(again);
         }
@@ -478,7 +483,7 @@ public sealed partial class BattlefieldView
         ClientPerf.Walk("eligible-rects");
         foreach (var tile in this.GetVisualDescendants().OfType<CardTile>())
         {
-            if (tile.Name == "parked_card" || !tile.IsEffectivelyVisible || _choiceLayer.IsVisualAncestorOf(tile)) continue;
+            if (tile.Kind == TargetKind.ParkedCard || !tile.IsEffectivelyVisible || _choiceLayer.IsVisualAncestorOf(tile)) continue;
             bool eligible = targeting ? !_session!.Targets(tile.Card.InstanceId, null).IsEmpty : _choiceTargets.Contains(tile.Card.InstanceId);
             if (eligible && tile.TranslatePoint(default, _choiceLayer) is { } at) yield return new Rect(at, tile.Bounds.Size).Inflate(7);
         }
@@ -501,7 +506,7 @@ public sealed partial class BattlefieldView
             string id = tile.Card.InstanceId;
             if (choosing)
             {
-                bool eligible = (admitted || _session == null) && _choiceTargets.Contains(id) && tile.Name != "parked_card";
+                bool eligible = (admitted || _session == null) && _choiceTargets.Contains(id) && tile.Kind != TargetKind.ParkedCard;
                 bool picked = eligible && (placed != null ? placed.IsPlaced(id) : _choiceDraft!.Entries.Any(e => e.CardId == id && _choiceDraft.IsSelected(e.Id)));
                 tile.SetAvailability(eligible && !picked, picked, eligible && !picked);
                 continue;

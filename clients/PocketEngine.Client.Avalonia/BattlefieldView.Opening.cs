@@ -19,6 +19,7 @@ namespace PocketEngine.Client.Avalonia;
 public sealed partial class BattlefieldView
 {
     private OpeningPresentation? _opening;
+    private Button? _readyButton;
     /// <summary>True while the opening placement is drawn.</summary>
     public bool OpeningShown => _opening != null;
     /// <summary>The player's opening placement waiting on this table, when it shows one.</summary>
@@ -47,10 +48,11 @@ public sealed partial class BattlefieldView
         int places = Math.Max(0, opening.BenchLimit);
         double width = Math.Min(80 * Math.Min(_textScale, 1.2), (StageWidth - 48) / (places + 1) - 6);
         double height = width * 1.38;
-        Control Slot(string name, string label, string? id)
+        Control Slot(string name, PickSlotKind kind, int number, string label, string? id)
         {
             var slot = ChoiceSurfaces.Slot(label, id != null && cards.TryGetValue(id, out var card) ? PlacedFace(card) : null, width, height, _textScale);
             slot.Name = name;
+            RegisterPickSlot(slot, kind, number);
             return slot;
         }
         Control Group(string caption, params Control[] slots)
@@ -61,10 +63,11 @@ public sealed partial class BattlefieldView
             return new StackPanel { Spacing = 4, Children = { text, row } };
         }
         var groups = new StackPanel { Name = "opening_slots", Orientation = Orientation.Horizontal, Spacing = 12, HorizontalAlignment = HorizontalAlignment.Center };
-        groups.Children.Add(Group(SceneText.T(_spanish, "active"), Slot("opening_slot_active", SceneText.T(_spanish, "active"), active.Length > 0 ? active : null)));
+        RegisterPickSlot(groups, PickSlotKind.OpeningRow);
+        groups.Children.Add(Group(SceneText.T(_spanish, "active"), Slot("opening_slot_active", PickSlotKind.OpeningActive, 0, SceneText.T(_spanish, "active"), active.Length > 0 ? active : null)));
         if (places > 0)
             groups.Children.Add(Group(SceneText.T(_spanish, "bench"), [.. Enumerable.Range(0, places).Select(i =>
-                Slot("opening_slot_bench_" + (i + 1).ToString(CultureInfo.InvariantCulture), (i + 1).ToString(CultureInfo.InvariantCulture), i < bench.Length ? bench[i] : null))]));
+                Slot("opening_slot_bench_" + (i + 1).ToString(CultureInfo.InvariantCulture), PickSlotKind.OpeningBench, i + 1, (i + 1).ToString(CultureInfo.InvariantCulture), i < bench.Length ? bench[i] : null))]));
         var content = new StackPanel { Spacing = 12, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(8, 14) };
         var heading = SceneText.Prose(prompt, 15 * _textScale);
         heading.Name = "opening_prompt"; heading.TextAlignment = TextAlignment.Center; heading.HorizontalAlignment = HorizontalAlignment.Center; heading.MaxWidth = 520;
@@ -76,7 +79,8 @@ public sealed partial class BattlefieldView
         ready.IsEnabled = false;
         _scene.AddAdmission(() => ready.IsEnabled = _session?.CanAdmit(stamp) == true && _session.OpeningDraft != null && _session.CanSubmit);
         var token = _scene.Token;
-        ready.Click += (_, _) => { if (_session != null && token.IsLive) RunFlow(() => _session.SubmitOpeningAsync(stamp)); };
+        ready.Click += (_, _) => { if (_session != null && token.IsLive) Run(IntentKind.SubmitOpening, () => _session.SubmitOpeningAsync(stamp)); };
+        _readyButton = ready;
         // The tray covers the board's menu button while you place, so the tray carries its own: Menu, New match and Concede stay in reach.
         var menu = ClientTheme.Menu(new Button { Name = "opening_menu", Content = SceneText.Name("≡", 20 * _textScale), MinWidth = 48, MinHeight = 48,
             Padding = new Thickness(6), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center });
@@ -92,7 +96,7 @@ public sealed partial class BattlefieldView
             holder.Child = new CardFace(card, CardFace.HandTier(card), _spanish, _textScale, Artwork, _scenes!.Artwork.GetValueOrDefault(card.ArtworkKey),
                 () => token.IsLive, ArtworkPriority.Hand);
             // Tapping a placed card takes it back to the hand.
-            holder.PointerReleased += (_, e) => { if (token.IsLive) { MoveOpening(card.InstanceId, OpeningPlace.Hand); e.Handled = true; } };
+            InputTargets.Set(holder, new InputTarget(TargetKind.OpeningSlotCard, card.InstanceId));
             return holder;
         }
     }
@@ -105,10 +109,10 @@ public sealed partial class BattlefieldView
     }
 
     /// <summary>A card dropped on the tray: on the Active slot it becomes the Active (any card there goes back to the hand), on a Bench slot it joins the Bench.</summary>
-    private void DropOpening(string id, string? slot)
+    private void DropOpening(string id, PickSlotKind slot)
     {
-        if (slot == "opening_slot_active") MoveOpening(id, OpeningPlace.Active);
-        else if (slot?.StartsWith("opening_slot_bench_", StringComparison.Ordinal) == true) MoveOpening(id, OpeningPlace.Bench);
+        if (slot == PickSlotKind.OpeningActive) MoveOpening(id, OpeningPlace.Active);
+        else if (slot == PickSlotKind.OpeningBench) MoveOpening(id, OpeningPlace.Bench);
         else if (_opening != null && !OpeningPlaced().IsPlaced(id)) TapOpening(id);
     }
 
@@ -118,6 +122,6 @@ public sealed partial class BattlefieldView
         if (_opening is not { } opening || _session == null || _model == null) return;
         var stamp = DisplayStamp.Of(_model);
         if (!_session.CanAdmit(stamp)) return;
-        if (OpeningDraft.Of(opening, _session).Move(id, to) is { } next) RunFlow(() => _session.EditOpeningAsync(stamp, next));
+        if (OpeningDraft.Of(opening, _session).Move(id, to) is { } next) Run(IntentKind.EditOpening, () => _session.EditOpeningAsync(stamp, next));
     }
 }

@@ -9,7 +9,7 @@ The table's lifecycle is three small machines instead of about twenty flags and 
 - **Match phase**: where the match on screen is for the player, read from the session after every change.
 - **Admission**: whether input for a publication may go to the session. It is orthogonal to the other two and keeps the session's exact A4 rule.
 
-Overlays, gestures and choice drafts keep small states of their own in the view until B3 and B4 move them; the machine decides what happens to them when the surface or the publication changes, and in which order Back takes them.
+Gestures now go through the input pipeline (B3, [Input and intents](input-and-intents.md)); overlays and choice drafts keep small states of their own in the view until B4 moves them; the machine decides what happens to them when the surface or the publication changes, and in which order Back takes them.
 
 ## Who does what
 

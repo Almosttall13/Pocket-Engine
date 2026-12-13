@@ -1,32 +1,28 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Threading;
 using PocketEngine.Presentation;
 
 namespace PocketEngine.Client.Avalonia;
 
 public sealed class CardTile : Border
 {
-    private Point? _pressed;
-    private int? _pointer;
     private readonly Border _ring;
     private readonly global::Avalonia.Controls.Shapes.Ellipse _dot;
-    private IDisposable? _holdTimer, _hoverTimer;
-    private bool _held, _preview;
     private (bool Offered, bool Selected, bool Target)? _availability;
-    public Func<bool>? CanDrag { get; set; }
-    public bool PreferHorizontalScroll { get; set; }
-    public event Action<CardTile, PointerEventArgs>? DragRequested;
-    public event Action<CardTile, bool, bool>? PreviewRequested;
+    /// <summary>
+    /// What the tile is for input: a hand card, a card in play, the parked card or a list-pick candidate (Milestone 4 B3). The tile itself takes
+    /// no pointer or key input; the table's input adapter reads it from here.
+    /// </summary>
+    public TargetKind Kind { get; init; } = TargetKind.BoardCard;
+    public InputTarget Target => InputTarget.Card(Kind, Card.InstanceId);
     public CardPresentation Card { get; }
     /// <summary>The card face drawn by the shared renderer.</summary>
     public CardFace Face { get; }
     public LeasedArtwork Artwork { get; }
     public CardTile(CardPresentation card, bool mini, double textScale, ArtworkCache cache,
-        ArtworkSource? art, Func<bool> authorized, Action<CardPresentation> inspect, bool spanish = false)
+        ArtworkSource? art, Func<bool> authorized, bool spanish = false)
     {
         Card = card;
         ClientPerf.TileCreated();
@@ -59,47 +55,6 @@ public sealed class CardTile : Border
         Child = grid;
         // No tooltip: hovering opens the Full preview, which names the card.
         global::Avalonia.Automation.AutomationProperties.SetName(this, card.Face?.Name ?? card.Name);
-        void ClosePreview() { _holdTimer?.Dispose(); _hoverTimer?.Dispose(); if (_preview) PreviewRequested?.Invoke(this, false, false); _preview = false; }
-        PointerEntered += (_, e) =>
-        {
-            if (e.Pointer.Type != PointerType.Mouse) return;
-            _hoverTimer?.Dispose(); _hoverTimer = DispatcherTimer.RunOnce(() =>
-            { if (authorized() && !_pressed.HasValue) { _preview = true; PreviewRequested?.Invoke(this, true, false); } }, TimeSpan.FromMilliseconds(300));
-        };
-        PointerExited += (_, _) => ClosePreview();
-        PointerPressed += (_, e) =>
-        {
-            ClosePreview(); _pressed = e.GetPosition(TopLevel.GetTopLevel(this)); _pointer = e.Pointer.Id; _held = false;
-            if (e.Pointer.Type != PointerType.Mouse)
-                _holdTimer = DispatcherTimer.RunOnce(() =>
-                { if (_pressed.HasValue && authorized()) { _held = true; _preview = true; PreviewRequested?.Invoke(this, true, true); } }, TimeSpan.FromMilliseconds(300));
-        };
-        PointerMoved += (_, e) =>
-        {
-            if (_pressed is not { } start || _held) return;
-            // Movement is measured in window coordinates: a hand card rises under the mouse, so its own coordinates can shift.
-            var position = e.GetPosition(TopLevel.GetTopLevel(this));
-            double threshold = e.Pointer.Type == PointerType.Mouse ? Math.Max(6, Application.Current?.PlatformSettings?.GetTapSize(PointerType.Mouse).Width ?? 6) : 10;
-            if (Math.Pow(position.X - start.X, 2) + Math.Pow(position.Y - start.Y, 2) < threshold * threshold) return;
-            _pressed = null; ClosePreview();
-            if (CanDrag?.Invoke() != true || PreferHorizontalScroll && Math.Abs(position.X - start.X) > Math.Abs(position.Y - start.Y)) return;
-            DragRequested?.Invoke(this, e); e.Handled = true;
-        };
-        PointerCaptureLost += (_, _) => { _pressed = null; _pointer = null; ClosePreview(); };
-        DetachedFromVisualTree += (_, _) => { _pressed = null; _pointer = null; ClosePreview(); };
-        PointerReleased += (_, e) =>
-        {
-            var start = _pressed; _pressed = null;
-            ClosePreview();
-            if (_held) e.Handled = true;
-            var position = e.GetPosition(TopLevel.GetTopLevel(this));
-            if (!_held && start.HasValue && _pointer == e.Pointer.Id && Math.Pow(position.X - start.Value.X, 2) + Math.Pow(position.Y - start.Value.Y, 2) < 100
-                && new Rect(Bounds.Size).Contains(e.GetPosition(this))
-                && (e.Pointer.Type != PointerType.Mouse || e.InitialPressMouseButton == MouseButton.Left) && authorized())
-            { Focus(); inspect(card); e.Handled = true; }
-            _pointer = null;
-        };
-        KeyDown += (_, e) => { if (e.Key is Key.Enter or Key.Space && authorized()) { inspect(card); e.Handled = true; } };
         Focusable = true;
     }
 
@@ -139,11 +94,12 @@ public sealed class CardTile : Border
             Children = { SceneText.Prose(label, 10 * scale), SceneText.Number(count.ToString(System.Globalization.CultureInfo.InvariantCulture), 10 * scale) } },
     };
 
-    public static Control BoardCard(CardPresentation card, double scale, ArtworkCache cache, ArtworkSource? art, Func<bool> authorized, Action<CardPresentation> inspect,
-        bool spanish = false)
+    public static Control BoardCard(CardPresentation card, double scale, ArtworkCache cache, ArtworkSource? art, Func<bool> authorized, bool spanish = false)
     {
+        // The host is the card in play for input too, so a tap on a Tool tab beside the card is a tap on the card.
         var host = new Grid();
-        var tile = new CardTile(card, false, scale, cache, art, authorized, inspect, spanish); host.Children.Add(tile);
+        InputTargets.Set(host, InputTarget.Card(TargetKind.BoardCard, card.InstanceId));
+        var tile = new CardTile(card, false, scale, cache, art, authorized, spanish); host.Children.Add(tile);
         int tools = card.Face?.Tools.Length ?? card.AttachedTools.Length;
         if (tools > 0)
         {
@@ -156,7 +112,6 @@ public sealed class CardTile : Border
                 var tab = new Border { Background = Brush.Parse("#E3C85A"), BorderBrush = Brush.Parse("#594F29"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3),
                     Child = tools > 2 ? SceneText.Number("+" + tools, 10 * scale) : SceneText.Prose("T", 10 * scale) };
                 if (tab.Child is TextBlock label) { label.HorizontalAlignment = HorizontalAlignment.Center; label.TextAlignment = TextAlignment.Center; }
-                tab.PointerReleased += (_, e) => { if (authorized()) { inspect(card); e.Handled = true; } };
                 tabs.Children.Add(tab); if (tools > 2) break;
             }
             host.Children.Add(tabs); ToolTip.SetTip(host, string.Join("\n", card.Face?.Tools.Select(t => t.Name) ?? card.AttachedTools));

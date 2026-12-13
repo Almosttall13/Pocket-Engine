@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Media;
 
 namespace PocketEngine.Client.Avalonia;
@@ -101,13 +100,14 @@ public sealed class HandFan : Panel
     public void Add(CardTile tile)
     {
         tile.RenderTransformOrigin = new RelativePoint(0.5, 1, RelativeUnit.Relative);
-        tile.PointerEntered += (_, e) => { if (e.Pointer.Type == PointerType.Mouse) Hover(tile); };
-        tile.PointerExited += (_, _) => { if (ReferenceEquals(_hovered, tile)) Hover(null); };
         Children.Add(tile);
     }
 
-    private void Hover(CardTile? tile)
+    /// <summary>The card the mouse is over rises above its neighbours; null lowers it again. Called by the table's input (hover).</summary>
+    public CardTile? Hovered => _hovered;
+    public void Hover(CardTile? tile)
     {
+        if (ReferenceEquals(tile, _hovered)) return;
         if (_hovered != null) _hovered.ZIndex = 0;
         _hovered = tile;
         if (tile != null) tile.ZIndex = 1;

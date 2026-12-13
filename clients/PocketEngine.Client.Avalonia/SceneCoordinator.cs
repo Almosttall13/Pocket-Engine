@@ -22,7 +22,7 @@ internal sealed class SceneCoordinator
     public SceneCoordinator(BattlefieldView view, ClientHost host, Func<PreparedScenes, ClientSession>? liveFactory, SceneDiagnostics diagnostics)
     {
         _view = view; _host = host; _liveFactory = liveFactory; Diagnostics = diagnostics;
-        Machine = new SceneStateMachine(null, diagnostics, RunFlow, host.Clock);
+        Machine = new SceneStateMachine(null, diagnostics, operation => Dispatch(new Intent(IntentKind.Lifecycle), operation), host.Clock);
         Machine.GesturesCancelled += view.CancelGestures;
     }
 
@@ -36,7 +36,10 @@ internal sealed class SceneCoordinator
 
     // ----- Attach and detach -----
 
-    public async void Attached(TopLevel? topLevel)
+    /// <summary>The view was attached: the content loads and the table is drawn. Every failure is caught and recorded here, so nothing escapes.</summary>
+    public Task Attached(TopLevel? topLevel) => AttachAsync(topLevel);
+
+    private async Task AttachAsync(TopLevel? topLevel)
     {
         Machine.Attach();
         _topLevel = topLevel;
@@ -61,7 +64,7 @@ internal sealed class SceneCoordinator
             _host.SurfaceStateChanged += SurfaceChanged;
             _view.Render();
             if (!_host.SurfaceActive) SurfaceChanged(false);
-            else if (Session?.Started == true) { var session = Session; long id = Machine.SurfaceId; RunFlow(() => session.ResumeAsync(id)); }
+            else if (Session?.Started == true) { var session = Session; long id = Machine.SurfaceId; _ = Dispatch(new Intent(IntentKind.Lifecycle), () => session.ResumeAsync(id)); }
         }
         catch (Exception error)
         {
@@ -153,7 +156,6 @@ internal sealed class SceneCoordinator
             // The start screen is up: get the content-only part of a new match's start (the card database's hash, the save writer) out of the way
             // while the player picks decks. Started only now so it does not compete with the screen's first build.
             if (!session.Started && Diagnostics.PreviewLaidOut()) _ = _view.Scenes?.Catalog?.PrepareStartAsync();
-            _view.BindGestures();
             Machine.Acknowledge(stamp);
             _view.LaidOut();
             RefreshAdmissions();
@@ -168,13 +170,22 @@ internal sealed class SceneCoordinator
 
     // ----- Operations -----
 
-    /// <summary>Runs a session operation; a failure is recorded (LIF-4) and, while the view is attached, match status opens.</summary>
-    public async void RunFlow(Func<Task> operation)
+    private long _correlation;
+    /// <summary>The correlation id given to the last intent dispatched.</summary>
+    public long LastCorrelation => _correlation;
+
+    /// <summary>
+    /// Carries out an intent's session operation (TD-17): it gets the next correlation id, and a failure is recorded with that id and the intent's
+    /// kind (LIF-4) and, while the view is attached, opens match status. The returned task never fails.
+    /// </summary>
+    public Task Dispatch(Intent intent, Func<Task> operation) => RunAsync(++_correlation, intent, operation);
+
+    private async Task RunAsync(long correlation, Intent intent, Func<Task> operation)
     {
         try { await operation(); }
         catch (Exception error)
         {
-            ClientErrors.Report("operation", error);
+            ClientErrors.Report("operation", error, correlation, intent.Kind.ToString());
             if (Machine.SurfaceToken.IsLive) _view.ShowOperationFailure();
         }
     }
