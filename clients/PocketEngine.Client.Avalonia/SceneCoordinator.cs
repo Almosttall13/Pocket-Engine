@@ -15,7 +15,7 @@ internal sealed class SceneCoordinator
     private readonly BattlefieldView _view;
     private readonly ClientHost _host;
     private readonly Func<PreparedScenes, ClientSession>? _liveFactory;
-    private readonly List<Action> _admissions = [];
+    private readonly Dictionary<object, List<Action>> _admissions = new(ReferenceEqualityComparer.Instance);
     private DispatcherTimer? _watchdog;
     private TopLevel? _topLevel;
 
@@ -127,13 +127,21 @@ internal sealed class SceneCoordinator
 
     // ----- Renders, layout and admission -----
 
-    /// <summary>A render starts: the old render's admissions go, and the machine hands out the new render's token.</summary>
-    public PublicationChange BeginRender(DisplayStamp stamp) { _admissions.Clear(); return Machine.BeginRender(stamp); }
+    /// <summary>A render starts: the machine says what the publication means and hands out its token.</summary>
+    public PublicationChange BeginRender(DisplayStamp stamp) => Machine.BeginRender(stamp);
 
-    /// <summary>Keeps a control's enabled state in step with admission (refreshed on every change and layout acknowledgement).</summary>
-    public void AddAdmission(Action update) => _admissions.Add(update);
+    /// <summary>
+    /// Keeps a control's enabled state in step with admission (refreshed on every change and layout acknowledgement) until its owner draws its
+    /// controls again (<see cref="ClearAdmissions(object)"/>) or the table is rebuilt. Controls now outlive a render, so their admissions do too.
+    /// </summary>
+    public void AddAdmission(object owner, Action update)
+    {
+        if (!_admissions.TryGetValue(owner, out var list)) _admissions[owner] = list = [];
+        list.Add(update);
+    }
+    public void ClearAdmissions(object owner) => _admissions.Remove(owner);
     public void ClearAdmissions() => _admissions.Clear();
-    private void RefreshAdmissions() { foreach (var update in _admissions.ToArray()) update(); }
+    private void RefreshAdmissions() { foreach (var update in _admissions.Values.SelectMany(list => list).ToArray()) update(); }
 
     /// <summary>Whether input for <paramref name="stamp"/> may go to the session.</summary>
     public bool Admits(DisplayStamp stamp) => Machine.Admits(stamp);
@@ -146,7 +154,6 @@ internal sealed class SceneCoordinator
     {
         ClientPerf.LayoutPass();
         if (Machine.Surface != SurfaceState.Ready || Machine.RenderPending || _view.ShownModel is not { } model || !_view.IsArranged) return;
-        _view.CountControlsOnce();
         var perf = ClientPerf.Begin();
         try
         {

@@ -538,12 +538,12 @@ public static class InputIntentTests
             Check.False(Regex.IsMatch(text, @"\basync\s+void\b"), name + " has an async void (TD-17)");
             if (name == "TableInput.cs") continue;
             Check.False(pointer.IsMatch(text), name + " reads pointers itself (only TableInput does)");
-            bool sceneFile = name.StartsWith("BattlefieldView", StringComparison.Ordinal) || name is "CardTile.cs" or "HandFan.cs" or "BattlefieldStage.cs";
+            bool sceneFile = SceneDecompositionTests.SceneFiles.Contains(name) || name is "CardTile.cs" or "HandFan.cs" or "BattlefieldStage.cs";
             if (sceneFile) Check.False(names.IsMatch(text), name + " decides something by a control's name (TD-10)");
         }
         string tile = File.ReadAllText(Path.Combine(scene, "CardTile.cs"));
         Check.False(tile.Contains("DispatcherTimer", StringComparison.Ordinal) || tile.Contains("TimeSpan.FromMilliseconds(300)", StringComparison.Ordinal),
             "CardTile keeps a timer of its own");
-        Check.False(Regex.IsMatch(File.ReadAllText(Path.Combine(scene, "BattlefieldView.Gestures.cs")), @"Math\.Max\(6|threshold"), "the view keeps a drag threshold of its own");
+        Check.False(Regex.IsMatch(File.ReadAllText(Path.Combine(scene, "TableInteraction.cs")), @"Math\.Max\(6|threshold"), "the view keeps a drag threshold of its own");
     }
 }

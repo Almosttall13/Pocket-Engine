@@ -19,17 +19,40 @@ public sealed record DropTarget(string? CardId, int? EmptyBenchNumber, Rect Boun
 /// <summary>
 /// One player-half layout mirrored about stage center. Text stays upright. Where each zone sits comes from <see cref="TableLayout"/>
 /// data, and how many Bench slots there are, the points target and which zones exist come from the ruleset's <see cref="TableShape"/>.
+/// <para>
+/// The stage is built once per match and kept across publications (Milestone 4 B4): <see cref="Update"/> reconciles its items by id. An item
+/// whose content draws the same is kept as it is; a card in play is kept while its projection is the same card drawn the same
+/// (<see cref="CardEquality"/>), and only what changed is drawn again, in the same place in the stacking order.
+/// </para>
 /// </summary>
 public sealed class BattlefieldStage : Panel
 {
-    private readonly List<(Control Control, Func<TableForm, ZoneRect?> Rect, bool Opponent, string Id)> _items = [];
+    /// <summary>One thing on the stage: its control, where its zone is, and what it was drawn from.</summary>
+    private sealed class Item(Control control, Func<TableForm, ZoneRect?> rect, bool opponent, string id, string key, CardPresentation? card)
+    {
+        public Control Control { get; set; } = control;
+        public Func<TableForm, ZoneRect?> Rect { get; } = rect;
+        public bool Opponent { get; } = opponent;
+        public string Id { get; } = id;
+        public string Key { get; set; } = key;
+        public CardPresentation? Card { get; set; } = card;
+        public bool Overlay { get; init; }
+    }
+    private readonly List<Item> _items = [];
     private readonly Dictionary<string, (string? Card, int? EmptyBench)> _targets = new(StringComparer.Ordinal);
     private readonly Dictionary<string, EmptyZone> _emptySlots = new(StringComparer.Ordinal);
     private readonly Dictionary<string, bool> _emptyEligibility = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _cardItems = new(StringComparer.Ordinal); // a Pokemon in play -> the stage item (slot) it is drawn in
+    private readonly Dictionary<string, CardTile> _tiles = new(StringComparer.Ordinal); // a slot -> the card tile drawn in it
     private int _overlays;
     private readonly TableLayout _layout;
-    private readonly int _benchCapacity;
+    private readonly bool _spanish;
+    private readonly double _textScale;
+    private readonly ArtworkCache _cache;
+    private readonly IReadOnlyDictionary<string, ArtworkSource> _art;
+    private readonly Func<bool> _authorized;
+    private readonly Action? _energyTarget, _effects;
+    private int _benchCapacity;
     private TableForm? _form;
     public ImmutableArray<StagePlacement> LayoutSnapshot { get; private set; } = [];
     public ImmutableArray<DropTarget> TargetSnapshot { get; private set; } = [];
@@ -39,130 +62,29 @@ public sealed class BattlefieldStage : Panel
     public Button EndTurnButton { get; }
     /// <summary>The player's Energy Zone, which is the attach source: tap it, then tap the recipient. Null when the stage is read-only.</summary>
     public Button? EnergyButton { get; private set; }
+    /// <summary>The large disc of the player's Energy orb, which a carried Energy matches in size.</summary>
+    public OrbPanel? EnergyOrbPanel { get; private set; }
     /// <summary>The opponent's hand: card backs from the public count.</summary>
-    public OpponentHandFan OpponentHand { get; }
+    public OpponentHandFan OpponentHand { get; private set; } = null!;
     /// <summary>The round menu button on the board, which opens the menu sheet.</summary>
     public Button? MenuButton { get; }
     /// <summary>The marker for effects on the whole player, above the menu; null when no effect lasts on the player.</summary>
     public Button? PlayerEffects { get; private set; }
-    public BattlefieldStage(BattlefieldPresentation model, bool spanish, double textScale, ArtworkCache cache,
-        IReadOnlyDictionary<string, ArtworkSource> art, Func<bool> authorized,
-        Action? endTurn = null, Action? energyTarget = null, bool start = false, TableLayout? layout = null, Action? menu = null,
-        Action? effects = null)
+    /// <summary>The card tiles in play (both boards and the Stadium), registered as they are drawn (no walk of the visual tree finds them).</summary>
+    public IEnumerable<CardTile> Tiles => _tiles.Values;
+
+    /// <param name="authorized">Whether the stage is still the one on screen; its buttons and artwork requests check it.</param>
+    /// <param name="endTurn">End Turn (Start before a match); it reads what is on screen when pressed.</param>
+    /// <param name="energyTarget">A tap on the player's Energy orb; null for a read-only stage.</param>
+    public BattlefieldStage(bool spanish, double textScale, ArtworkCache cache, IReadOnlyDictionary<string, ArtworkSource> art, Func<bool> authorized,
+        Action? endTurn = null, Action? energyTarget = null, TableLayout? layout = null, Action? menu = null, Action? effects = null)
     {
         Background = ClientTheme.Brush("table");
         _layout = layout ?? TableLayout.Default;
-        var table = model.Table;
-        // The ruleset's Bench size decides the geometry for both halves, even while an opening Bench is still hidden.
-        _benchCapacity = Math.Max(table?.BenchCapacity ?? 0, Math.Max(model.Player.Bench.Length, model.Opponent.Bench.Length));
-        bool Crowded(TableForm form) => form.IsCrowded(_benchCapacity);
-        ZoneRect Zone(TableForm form, string id) => form.Zone(id, Crowded(form));
-        void Add(Control control, Func<TableForm, ZoneRect?> rect, bool opponent, string id)
-        {
-            Children.Add(control); _items.Add((control, rect, opponent, id));
-        }
-        void AddZone(Control control, string zone, bool opponent, string id) => Add(control, form => Zone(form, zone), opponent, id);
-        int? pointsToWin = model.PointsToWin ?? table?.PointsToWin;
-        bool energyPreview = table?.EnergyPreview ?? true;
-        void Board(PlayerBoardPresentation board, bool opponent)
-        {
-            Control Slot(PokemonSlotPresentation slot, bool bench)
-            {
-                // Each empty slot of the player's Bench is its own target: a tap or a drop there plays into that slot (the engine offers one play per empty slot).
-                if (slot.Pokemon is { } card)
-                    return CardTile.BoardCard(card, textScale, cache, art.GetValueOrDefault(card.ArtworkKey), authorized, spanish);
-                var empty = new EmptyZone(bench ? SceneText.T(spanish, "bench") : SceneText.T(spanish, "active"), textScale);
-                // The whole rectangle of the player's empty Bench slot takes a tap (the table's input reads its typed target).
-                if (bench && !opponent && slot.BenchNumber is int number) InputTargets.Set(empty, new InputTarget(TargetKind.EmptyBench, Number: number));
-                return empty;
-            }
-            if (board.OpeningHidden)
-            {
-                // A board still placed face down (the opponent's, during setup): a card back for each card placed, the Active first, and
-                // "Ready" on the Active once that player has placed. Nothing about the cards is known until both boards are revealed.
-                Control Hidden(string name, bool placed, string label, bool ready)
-                {
-                    if (!placed) return new EmptyZone(label, textScale) { Name = name };
-                    var back = new Grid { Name = name, Children = { new Viewbox { Stretch = Stretch.Uniform, Child = CardFace.Back(textScale) } } };
-                    if (ready)
-                    {
-                        var pill = new Border { Name = "opening_ready", Background = ClientTheme.Brush("primary"), CornerRadius = new CornerRadius(10), Padding = new Thickness(8, 1),
-                            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 4), IsHitTestVisible = false,
-                            Child = new TextBlock { Text = SceneText.T(spanish, "ready"), FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 11 * textScale,
-                                Foreground = ClientTheme.Brush("primaryInk") } };
-                        back.Children.Add(pill);
-                    }
-                    AutomationProperties.SetName(back, label + ": " + SceneText.T(spanish, "face-down"));
-                    return back;
-                }
-                int placed = board.HiddenOpeningCount;
-                AddZone(Hidden("opening_hidden_active", placed >= 1, SceneText.T(spanish, "active"), board.SetupReady), "active", opponent, board.PlayerId + ":active");
-                for (int i = 0; i < _benchCapacity; i++)
-                {
-                    int index = i;
-                    Add(Hidden("opening_hidden_bench_" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), i < placed - 1, SceneText.T(spanish, "bench"), false),
-                        form => form.BenchSlots(_benchCapacity)[index], opponent, board.PlayerId + ":bench:" + i);
-                }
-            }
-            else
-            {
-                AddZone(Slot(board.Active, false), "active", opponent, board.PlayerId + ":active");
-                if (board.Active.Pokemon is { } active) { _targets[board.PlayerId + ":active"] = (active.InstanceId, null); _cardItems[active.InstanceId] = board.PlayerId + ":active"; }
-                for (int i = 0; i < board.Bench.Length; i++)
-                {
-                    int index = i;
-                    string id = board.PlayerId + ":bench:" + i;
-                    var slot = Slot(board.Bench[i], true);
-                    Add(slot, form => form.BenchSlots(_benchCapacity)[index], opponent, id);
-                    if (board.Bench[i].Pokemon is { } benched) { _targets[id] = (benched.InstanceId, null); _cardItems[benched.InstanceId] = id; }
-                    else if (!opponent) { _targets[id] = (null, board.Bench[i].BenchNumber ?? i + 1); _emptySlots[id] = (EmptyZone)slot; }
-                }
-            }
-            AddZone(Pile(SceneText.T(spanish, "deck"), board.DeckCount, "deck", textScale), "deck", opponent, board.PlayerId + ":deck");
-            AddZone(Pile(SceneText.T(spanish, "discard-short"), board.Discard.Length, "discard", textScale), "discard", opponent, board.PlayerId + ":discard");
-            // The Energy Zone orb: this turn's Energy as a large disc and, when the ruleset shows it, next turn's as a small one on its
-            // lower right, each in its type's colour and symbol from energy-types.json. Once this turn's Energy is attached the large disc
-            // is a grey circle until the next turn starts; the small one stays.
-            Control zone = EnergyOrb(board.EnergyZone.Next, energyPreview ? board.EnergyZone.Preview : null, energyPreview, spanish);
-            if (!opponent && energyTarget != null)
-            {
-                // The player's own orb is the attach source, as in the real game: tap it and then the recipient, or drag it onto the
-                // recipient. There is no separate Energy button.
-                var source = ClientTheme.Tool(new Button { Classes = { "energy-source" }, Content = zone, Padding = new Thickness(0), MinHeight = 0,
-                    HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
-                    HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch });
-                AutomationProperties.SetName(source, SceneText.T(spanish, "energy") + ": " + SceneText.T(spanish, "energy-now-short") + " "
-                    + SceneText.Energy(board.EnergyZone.Next, spanish));
-                source.Click += (_, _) => { if (authorized()) energyTarget(); };
-                // A tap is the button's click; a press that moves is a drag of this turn's Energy, which the table's input starts.
-                InputTargets.Set(source, new InputTarget(TargetKind.EnergyOrb));
-                EnergyButton = source; zone = source;
-            }
-            AddZone(zone, "energy", opponent, board.PlayerId + ":energy");
-            // The HUD bar: a dark bar flush on the player's bottom-left corner (the opponent's top-right) with the name, the reserved
-            // timer slot and one pip per point the ruleset asks for.
-            AddZone(Hud(board.PlayerId, opponent ? SceneText.T(spanish, "opponent") : SceneText.T(spanish, "you"), board.Points, pointsToWin, opponent, textScale, spanish),
-                "hud", opponent, board.PlayerId + ":hud");
-            // An effect on the whole player (a Supporter that lasts the turn) is a larger marker at the left edge above the menu.
-            if (!board.StandingEffects.IsEmpty)
-            {
-                var marker = EffectsMarker(board.StandingEffects, SceneText.T(spanish, "player-effects"), textScale, effects);
-                if (!opponent) PlayerEffects = marker;
-                AddZone(marker, "effects", opponent, board.PlayerId + ":effects");
-            }
-        }
-        Board(model.Player, false); Board(model.Opponent, true);
-        // The opponent's hand: a fan of card backs hanging from the top edge, built from the public count only. The count itself is the
-        // fan's accessible name and tooltip; the overlap follows the ruleset's hand limit, as the player's hand does.
-        int handLimit = table?.HandLimit ?? _layout.Hand.FallbackLimit;
-        string opponentHand = SceneText.T(spanish, "opponent-hand") + ": " + model.Opponent.HandCount.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        OpponentHand = new OpponentHandFan(_layout.Hand, model.Opponent.HandCount, handLimit, opponentHand, textScale) { Name = "opponent_hand" };
-        AddZone(OpponentHand, "opponentHand", false, "opponent-hand-count");
-        var end = EndTurnButton = ClientTheme.Primary(new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
-                Child = ButtonLabel(start ? SceneText.T(spanish, "start") : SceneText.T(spanish, "end-turn"), 12 * textScale) },
+        _spanish = spanish; _textScale = textScale; _cache = cache; _art = art; _authorized = authorized; _energyTarget = energyTarget; _effects = effects;
+        var end = EndTurnButton = ClientTheme.Primary(new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly },
             IsEnabled = endTurn != null, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 40, Padding = new Thickness(4, 0) });
         end.Click += (_, _) => { if (authorized()) endTurn?.Invoke(); };
-        AddZone(end, "endTurn", false, "end-turn");
         if (menu != null)
         {
             // The menu is a round button on the board (bottom-left), at least 48 dp across on a phone; it opens the sheet that holds
@@ -173,23 +95,210 @@ public sealed class BattlefieldStage : Panel
                 HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center });
             AutomationProperties.SetName(MenuButton, SceneText.T(spanish, "menu"));
             MenuButton.Click += (_, _) => menu();
-            AddZone(MenuButton, "menu", false, "menu");
         }
+    }
+
+    /// <summary>Tiles kept from the last publication by the last <see cref="Update"/>, and tiles drawn new.</summary>
+    public (int Kept, int Created) LastUpdate { get; private set; }
+
+    /// <summary>
+    /// Draws <paramref name="model"/>: items whose content is unchanged are kept, the rest are drawn again in place, items that are gone are
+    /// removed. <paramref name="start"/> labels End Turn as Start (before any match).
+    /// </summary>
+    public void Update(BattlefieldPresentation model, bool start)
+    {
+        int kept = 0, created = 0;
+        var table = model.Table;
+        // The ruleset's Bench size decides the geometry for both halves, even while an opening Bench is still hidden.
+        _benchCapacity = Math.Max(table?.BenchCapacity ?? 0, Math.Max(model.Player.Bench.Length, model.Opponent.Bench.Length));
+        _targets.Clear(); _cardItems.Clear(); _emptySlots.Clear(); _tiles.Clear();
+        var wanted = new List<Item>();
+        var previous = _items.Where(i => !i.Overlay).ToDictionary(i => i.Id, StringComparer.Ordinal);
+        bool Crowded(TableForm form) => form.IsCrowded(_benchCapacity);
+        ZoneRect Zone(TableForm form, string id) => form.Zone(id, Crowded(form));
+        // An item drawn from `key` (and `card`, for a card in play): kept when the last publication drew the same, drawn by `draw` otherwise.
+        Control Want(string id, Func<TableForm, ZoneRect?> rect, bool opponent, string key, Func<Control> draw, CardPresentation? card = null)
+        {
+            if (previous.TryGetValue(id, out var item) && item.Key == key && CardEquality.Same(item.Card, card))
+            {
+                if (card != null) { kept++; ClientPerf.TileReconciled(); }
+                item.Card = card;
+                wanted.Add(item);
+                return item.Control;
+            }
+            if (card != null) created++;
+            var control = draw();
+            wanted.Add(new Item(control, rect, opponent, id, key, card));
+            return control;
+        }
+        Control WantZone(string zone, bool opponent, string id, string key, Func<Control> draw, CardPresentation? card = null) =>
+            Want(id, form => Zone(form, zone), opponent, key, draw, card);
+        int? pointsToWin = model.PointsToWin ?? table?.PointsToWin;
+        bool energyPreview = table?.EnergyPreview ?? true;
+        EnergyButton = null; EnergyOrbPanel = null; PlayerEffects = null;
+        void Board(PlayerBoardPresentation board, bool opponent)
+        {
+            string Slot(PokemonSlotPresentation slot, bool bench) => slot.Pokemon is { } card ? "card:" + card.InstanceId
+                : "empty:" + (bench ? "bench" : "active") + (bench && !opponent && slot.BenchNumber is int number ? ":" + number.ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
+            Func<Control> DrawSlot(PokemonSlotPresentation slot, bool bench) => () =>
+            {
+                // Each empty slot of the player's Bench is its own target: a tap or a drop there plays into that slot (the engine offers one play per empty slot).
+                if (slot.Pokemon is { } card)
+                    return CardTile.BoardCard(card, _textScale, _cache, _art.GetValueOrDefault(card.ArtworkKey), _authorized, _spanish);
+                var empty = new EmptyZone(bench ? SceneText.T(_spanish, "bench") : SceneText.T(_spanish, "active"), _textScale);
+                // The whole rectangle of the player's empty Bench slot takes a tap (the table's input reads its typed target).
+                if (bench && !opponent && slot.BenchNumber is int number) InputTargets.Set(empty, new InputTarget(TargetKind.EmptyBench, Number: number));
+                return empty;
+            };
+            void Pokemon(string id, Func<TableForm, ZoneRect?> rect, PokemonSlotPresentation slot, bool bench, int index)
+            {
+                var control = Want(id, rect, opponent, Slot(slot, bench), DrawSlot(slot, bench), slot.Pokemon);
+                if (slot.Pokemon is { } card)
+                {
+                    _targets[id] = (card.InstanceId, null); _cardItems[card.InstanceId] = id;
+                    if (TileOf(control) is { } tile) _tiles[id] = tile;
+                }
+                else if (bench && !opponent) { _targets[id] = (null, slot.BenchNumber ?? index + 1); _emptySlots[id] = (EmptyZone)control; }
+            }
+            if (board.OpeningHidden)
+            {
+                // A board still placed face down (the opponent's, during setup): a card back for each card placed, the Active first, and
+                // "Ready" on the Active once that player has placed. Nothing about the cards is known until both boards are revealed.
+                int placed = board.HiddenOpeningCount;
+                WantZone("active", opponent, board.PlayerId + ":active", "hidden:" + (placed >= 1) + board.SetupReady,
+                    () => Hidden("opening_hidden_active", placed >= 1, SceneText.T(_spanish, "active"), board.SetupReady));
+                for (int i = 0; i < _benchCapacity; i++)
+                {
+                    int index = i;
+                    Want(board.PlayerId + ":bench:" + i, form => form.BenchSlots(_benchCapacity)[index], opponent, "hidden:" + (i < placed - 1),
+                        () => Hidden("opening_hidden_bench_" + (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), index < placed - 1, SceneText.T(_spanish, "bench"), false));
+                }
+            }
+            else
+            {
+                Pokemon(board.PlayerId + ":active", form => Zone(form, "active"), board.Active, false, 0);
+                for (int i = 0; i < board.Bench.Length; i++)
+                {
+                    int index = i;
+                    Pokemon(board.PlayerId + ":bench:" + i, form => form.BenchSlots(_benchCapacity)[index], board.Bench[i], true, i);
+                }
+            }
+            WantZone("deck", opponent, board.PlayerId + ":deck", "pile:" + board.DeckCount, () => Pile(SceneText.T(_spanish, "deck"), board.DeckCount, "deck", _textScale));
+            WantZone("discard", opponent, board.PlayerId + ":discard", "pile:" + board.Discard.Length,
+                () => Pile(SceneText.T(_spanish, "discard-short"), board.Discard.Length, "discard", _textScale));
+            // The Energy Zone orb: this turn's Energy as a large disc and, when the ruleset shows it, next turn's as a small one on its
+            // lower right, each in its type's colour and symbol from energy-types.json. Once this turn's Energy is attached the large disc
+            // is a grey circle until the next turn starts; the small one stays.
+            var energy = board.EnergyZone;
+            bool source = !opponent && _energyTarget != null;
+            var zone = WantZone("energy", opponent, board.PlayerId + ":energy", "energy:" + energy.Next + ":" + (energyPreview ? energy.Preview?.ToString() ?? "-" : "off") + ":" + source,
+                () => EnergyZone(energy.Next, energyPreview ? energy.Preview : null, energyPreview, source));
+            if (source)
+            {
+                EnergyButton = zone as Button;
+                EnergyOrbPanel = (zone as Button)?.Content as OrbPanel;
+            }
+            // The HUD bar: a dark bar flush on the player's bottom-left corner (the opponent's top-right) with the name, the reserved
+            // timer slot and one pip per point the ruleset asks for.
+            WantZone("hud", opponent, board.PlayerId + ":hud", "hud:" + board.Points + "/" + pointsToWin,
+                () => Hud(board.PlayerId, opponent ? SceneText.T(_spanish, "opponent") : SceneText.T(_spanish, "you"), board.Points, pointsToWin, opponent, _textScale, _spanish));
+            // An effect on the whole player (a Supporter that lasts the turn) is a larger marker at the left edge above the menu.
+            if (!board.StandingEffects.IsEmpty)
+            {
+                var effects = board.StandingEffects;
+                var marker = WantZone("effects", opponent, board.PlayerId + ":effects", "effects:" + string.Join("\u001f", effects),
+                    () => EffectsMarker(effects, SceneText.T(_spanish, "player-effects"), _textScale, _effects));
+                if (!opponent) PlayerEffects = marker as Button;
+            }
+        }
+        Board(model.Player, false); Board(model.Opponent, true);
+        // The opponent's hand: a fan of card backs hanging from the top edge, built from the public count only. The count itself is the
+        // fan's accessible name and tooltip; the overlap follows the ruleset's hand limit, as the player's hand does.
+        int handLimit = table?.HandLimit ?? _layout.Hand.FallbackLimit;
+        int handCount = model.Opponent.HandCount;
+        OpponentHand = (OpponentHandFan)WantZone("opponentHand", false, "opponent-hand-count", "hand:" + handCount + "/" + handLimit, () => new OpponentHandFan(_layout.Hand, handCount, handLimit,
+            SceneText.T(_spanish, "opponent-hand") + ": " + handCount.ToString(System.Globalization.CultureInfo.InvariantCulture), _textScale) { Name = "opponent_hand" });
+        if (EndTurnButton.Content is Viewbox label && !(label.Child is TextBlock { Tag: bool labelled } && labelled == start))
+            label.Child = ButtonLabel(start ? SceneText.T(_spanish, "start") : SceneText.T(_spanish, "end-turn"), 12 * _textScale, start);
+        WantZone("endTurn", false, "end-turn", "end-turn", () => EndTurnButton);
+        if (MenuButton != null) WantZone("menu", false, "menu", "menu", () => MenuButton);
         // The Stadium zone on each half: the Stadium in play draws there as a Board-tier card on its owner's side; a half with none shows
         // the dashed empty zone. A ruleset without Stadiums draws neither.
         if (table?.HasStadium != false || model.Stadium != null)
             foreach (bool opponent in new[] { false, true })
             {
                 var stadium = model.Stadium is { } inPlay && (inPlay.OwnerId != model.ViewerId) == opponent ? inPlay : null;
-                Control content = stadium != null
-                    ? new CardTile(stadium.Card, false, textScale, cache, art.GetValueOrDefault(stadium.Card.ArtworkKey), authorized, spanish)
-                    : new EmptyZone(SceneText.T(spanish, "stadium"), textScale);
-                AddZone(content, "stadium", opponent, stadium != null ? "stadium" : (opponent ? "opponent-" : "") + "stadium-empty");
+                string id = stadium != null ? "stadium" : (opponent ? "opponent-" : "") + "stadium-empty";
+                var control = WantZone("stadium", opponent, id, stadium != null ? "card:" + stadium.Card.InstanceId : "empty", () => stadium != null
+                    ? new CardTile(stadium.Card, false, _textScale, _cache, _art.GetValueOrDefault(stadium.Card.ArtworkKey), _authorized, _spanish)
+                    : new EmptyZone(SceneText.T(_spanish, "stadium"), _textScale), stadium?.Card);
+                if (control is CardTile tile) _tiles[id] = tile;
             }
+        Reconcile(wanted);
+        LastUpdate = (kept, created);
+    }
+
+    /// <summary>
+    /// Makes the stage's items <paramref name="wanted"/>, in order, with the moment overlays still on top: a kept item stays in the children
+    /// (moved only if the order changed), a new one goes in its place, and items no longer wanted are removed.
+    /// </summary>
+    private void Reconcile(List<Item> wanted)
+    {
+        var keep = new HashSet<Control>(wanted.Select(w => w.Control));
+        foreach (var gone in _items.Where(i => !i.Overlay && !keep.Contains(i.Control)).ToArray()) Children.Remove(gone.Control);
+        var kept = new HashSet<Item>(_items);
+        for (int index = 0; index < wanted.Count; index++)
+        {
+            var item = wanted[index];
+            if (!kept.Contains(item)) _emptyEligibility.Remove(item.Id); // drawn new: its target ring starts off
+            if (index < Children.Count && ReferenceEquals(Children[index], item.Control)) continue;
+            int at = Children.IndexOf(item.Control);
+            if (at >= 0) Children.Move(at, index);
+            else Children.Insert(Math.Min(index, Children.Count), item.Control);
+        }
+        var overlays = _items.Where(i => i.Overlay).ToList();
+        _items.Clear(); _items.AddRange(wanted); _items.AddRange(overlays);
+        InvalidateMeasure();
+    }
+
+    private static CardTile? TileOf(Control control) => control as CardTile ?? (control as Panel)?.Children.OfType<CardTile>().FirstOrDefault();
+
+    private Control Hidden(string name, bool placed, string label, bool ready)
+    {
+        if (!placed) return new EmptyZone(label, _textScale) { Name = name };
+        var back = new Grid { Name = name, Children = { new Viewbox { Stretch = Stretch.Uniform, Child = CardFace.Back(_textScale) } } };
+        if (ready)
+        {
+            var pill = new Border { Name = "opening_ready", Background = ClientTheme.Brush("primary"), CornerRadius = new CornerRadius(10), Padding = new Thickness(8, 1),
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 4), IsHitTestVisible = false,
+                Child = new TextBlock { Text = SceneText.T(_spanish, "ready"), FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 11 * _textScale,
+                    Foreground = ClientTheme.Brush("primaryInk") } };
+            back.Children.Add(pill);
+        }
+        AutomationProperties.SetName(back, label + ": " + SceneText.T(_spanish, "face-down"));
+        return back;
+    }
+
+    /// <summary>The Energy Zone: the orb, and for the player's own the attach source around it (tap it then the recipient, or drag it onto the recipient).</summary>
+    private Control EnergyZone(EnergyType? next, EnergyType? preview, bool showPreview, bool source)
+    {
+        var orb = EnergyOrb(next, preview, showPreview, _spanish);
+        if (!source) return orb;
+        // The player's own orb is the attach source, as in the real game. There is no separate Energy button.
+        var button = ClientTheme.Tool(new Button { Classes = { "energy-source" }, Content = orb, Padding = new Thickness(0), MinHeight = 0,
+            HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch });
+        AutomationProperties.SetName(button, SceneText.T(_spanish, "energy") + ": " + SceneText.T(_spanish, "energy-now-short") + " " + SceneText.Energy(next, _spanish));
+        button.Click += (_, _) => { if (_authorized()) _energyTarget?.Invoke(); };
+        // A tap is the button's click; a press that moves is a drag of this turn's Energy, which the table's input starts.
+        InputTargets.Set(button, new InputTarget(TargetKind.EnergyOrb));
+        return button;
     }
 
     /// <summary>The stage item (a slot id such as "p1:active" or "p1:bench:0") a Pokemon in play is drawn in; null when it is not on the board.</summary>
     public string? SlotOf(string instanceId) => _cardItems.GetValueOrDefault(instanceId);
+    /// <summary>The tile of a Pokemon in play or the Stadium, by instance id.</summary>
+    public CardTile? TileOf(string instanceId) => _tiles.Values.FirstOrDefault(t => t.Card.InstanceId == instanceId);
     /// <summary>The stage item of a player's Active spot, or of Bench slot `benchNumber` (from 1).</summary>
     public static string SlotId(string playerId, int? benchNumber) => benchNumber is int n
         ? playerId + ":bench:" + (n - 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : playerId + ":active";
@@ -200,10 +309,11 @@ public sealed class BattlefieldStage : Panel
     /// </summary>
     public bool AddOverlay(string slotId, Control overlay)
     {
-        var slot = _items.FirstOrDefault(item => item.Id == slotId);
-        if (slot.Control == null) return false;
+        var slot = _items.FirstOrDefault(item => item.Id == slotId && !item.Overlay);
+        if (slot == null) return false;
         overlay.IsHitTestVisible = false;
-        Children.Add(overlay); _items.Add((overlay, slot.Rect, slot.Opponent, "moment:" + (_overlays++).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        Children.Add(overlay);
+        _items.Add(new Item(overlay, slot.Rect, slot.Opponent, "moment:" + (_overlays++).ToString(System.Globalization.CultureInfo.InvariantCulture), "", null) { Overlay = true });
         InvalidateMeasure();
         return true;
     }
@@ -278,9 +388,10 @@ public sealed class BattlefieldStage : Panel
                         FontWeight = ClientFonts.NumbersWeight, FontSize = 16 * scale, HorizontalAlignment = HorizontalAlignment.Center } } } },
     };
 
-    private static TextBlock ButtonLabel(string text, double size)
+    private static TextBlock ButtonLabel(string text, double size, bool start)
     {
         var label = SceneText.Name(text, size);
+        label.Tag = start;
         label.TextAlignment = TextAlignment.Center; label.VerticalAlignment = VerticalAlignment.Center;
         label.TextWrapping = TextWrapping.Wrap; label.TextTrimming = TextTrimming.None;
         return label;

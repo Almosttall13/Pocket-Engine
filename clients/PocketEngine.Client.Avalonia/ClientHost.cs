@@ -27,6 +27,8 @@ public sealed class ClientHost
     public ArtworkCache Artwork { get; }
     /// <summary>The clock feedback cues are timed by.</summary>
     public TimeProvider Clock { get; }
+    /// <summary>How long the table's feedback (moments, banners, the error notice) stays up; checks hold it longer to look at it.</summary>
+    public FeedbackTimings Feedback { get; init; } = FeedbackTimings.Default;
     /// <summary>The live session, once the first table has loaded its content; one per process.</summary>
     public ClientSession? Session { get; private set; }
 

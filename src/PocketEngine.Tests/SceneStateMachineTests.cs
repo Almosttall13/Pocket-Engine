@@ -400,8 +400,8 @@ public static class SceneStateMachineTests
     private static void CheckViewHasNoLifecycle()
     {
         string scene = Path.Combine(World.RepoRoot(), "clients/PocketEngine.Client.Avalonia");
-        var view = Directory.GetFiles(scene, "BattlefieldView*.cs");
-        Check.True(view.Length >= 9, "found the view's files");
+        Check.Eq(1, Directory.GetFiles(scene, "BattlefieldView*.cs").Length, "the view is one file (B4)");
+        var view = SceneDecompositionTests.SceneFiles.Select(f => Path.Combine(scene, f)).ToArray();
         foreach (string file in view)
         {
             string text = File.ReadAllText(file);
