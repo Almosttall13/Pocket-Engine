@@ -46,6 +46,19 @@ public static class ChoiceChecks
         Drag(candidates[1], slotBox.Center, "list-pick-drag-360x640");
         Until(() => Admitted() && session.Controller.Interaction.CanSubmit && view.GetVisualDescendants().OfType<Control>().Any(c => c.Name == "choice_slot_card"));
         Require(Candidates()[1].RingVisible && ChoiceDraft.Of(view.Presentation!.Decision!.Choice!, session).IsSelected(choice.Options[1].Id), "Dragging a candidate into the slot did not pick it.");
+        // Android Back while a candidate is carried, with no overlay open and no targeting (a pick starts none): the table takes it, the
+        // carry is cancelled, and the choice and its draft stay. The platform would otherwise have left the app mid-drag.
+        {
+            var from = Candidates()[0].TranslatePoint(new Point(Candidates()[0].Bounds.Width / 2, Candidates()[0].Bounds.Height / 2), host)!.Value;
+            host.MouseDown(from, MouseButton.Left); host.MouseMove(new Point(from.X, from.Y - 16)); Pump();
+            Require(view.Dragging && !session.IsTargeting && view.Inspection == null, "The pick drag for the Back check did not start with nothing open.");
+            var back = new global::Avalonia.Interactivity.RoutedEventArgs(TopLevel.BackRequestedEvent);
+            host.RaiseEvent(back); Pump();
+            Require(back.Handled && !view.Dragging, "Android Back while a candidate was carried was not taken by the table or did not cancel the carry.");
+            host.MouseMove(slotBox.Center); host.MouseUp(slotBox.Center, MouseButton.Left); Pump(); Ready();
+            Require(view.ChoiceShown == ChoiceLayout.List && ChoiceDraft.Of(view.Presentation!.Decision!.Choice!, session).IsSelected(choice.Options[1].Id)
+                && !ChoiceDraft.Of(view.Presentation!.Decision!.Choice!, session).IsSelected(choice.Options[0].Id), "Android Back during a pick drag changed the choice or its draft.");
+        }
         candidates = Candidates();
         // A tap on another candidate replaces a single pick.
         Tap(candidates[0]); Until(() => Admitted() && session.Controller.Interaction.CanSubmit && Named<Button>("submit_choice")?.IsEnabled == true);

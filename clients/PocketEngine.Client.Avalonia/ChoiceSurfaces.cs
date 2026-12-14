@@ -25,6 +25,11 @@ public static class ChoiceDraftText
 /// <summary>The pieces the choice treatments are drawn from: banner pill, eye button, numbered slots and answer pills.</summary>
 internal static class ChoiceSurfaces
 {
+    public static Color Opaque(Color color) => Color.FromRgb(color.R, color.G, color.B);
+    public static Control Centered(TextBlock text) { text.TextAlignment = TextAlignment.Center; text.HorizontalAlignment = HorizontalAlignment.Center; return text; }
+    /// <summary>Sets a margin only when it changed, so placing again after each layout does not invalidate the layout.</summary>
+    public static void SetMargin(Control control, Thickness margin) { if (control.Margin != margin) control.Margin = margin; }
+
     /// <summary>
     /// The white pill that states the choice on the board. The waiting state (board R) uses the same pill with the text in red.
     /// </summary>

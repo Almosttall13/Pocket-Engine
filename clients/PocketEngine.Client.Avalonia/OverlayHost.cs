@@ -1,0 +1,167 @@
+using System.Collections.Immutable;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Avalonia;
+
+/// <summary>What the overlay holds: the Battle Log (left panel), match status (right panel), the menu sheet, Settings, Concede's confirmation or New match.</summary>
+internal enum DrawerKind { None = 0, History = 1, Status = 2, Menu = 3, Settings = 4, Concede = 5, NewMatch = 6 }
+
+/// <summary>One thing open over the table: a drawer, an inspected card or the offer chooser, with the publication it was opened on.</summary>
+/// <param name="FromInspection">The offer chooser was opened from an inspected card's row, so Back closes it like the card.</param>
+internal sealed record OverlayEntry(DrawerKind Drawer, CardPresentation? Card, ImmutableArray<ActionPresentation> Offers, DisplayStamp? Stamp, bool FromInspection = false)
+{
+    public static OverlayEntry Of(DrawerKind drawer) => new(drawer, null, [], null);
+    public static OverlayEntry Inspecting(CardPresentation card) => new(DrawerKind.None, card, [], null);
+    public static OverlayEntry Choosing(ImmutableArray<ActionPresentation> offers, DisplayStamp stamp, bool fromInspection) => new(DrawerKind.None, null, offers, stamp, fromInspection);
+}
+
+/// <summary>
+/// The overlay over the table (Milestone 4 B4, TD-01): drawers (the menu, Settings, Concede, New match, the Battle Log and match status), the
+/// inspected card and the offer chooser. One entry is open at a time and Back and Escape close it (invariant 3's overlay step); the same
+/// publication drawn again opens it again, a new one closes it (invariant 4). The sheets' contents are small builders
+/// (<see cref="TableSheets"/>, <see cref="NewMatchSheet"/>, <see cref="SidePanels"/>, <see cref="OfferActions"/>).
+/// </summary>
+internal sealed class OverlayHost
+{
+    private readonly TableContext _table;
+    private Control? _returnFocus;
+    private OverlayEntry? _open;
+
+    public OverlayHost(TableContext table)
+    {
+        _table = table;
+        Sheets = new TableSheets(table, this);
+        NewMatch = new NewMatchSheet(table, this);
+        Offers = new OfferActions(table, this);
+        // A tap on the scrim itself closes a drawer or inspection, or steps back out of targeting (the table's input and router).
+        Layer = new Grid { Background = ClientTheme.Brush("scrim"), IsVisible = false };
+        InputTargets.Set(Layer, new InputTarget(TargetKind.Backdrop));
+        Grid.SetRowSpan(Layer, 2);
+    }
+
+    public TableSheets Sheets { get; }
+    public NewMatchSheet NewMatch { get; }
+    public OfferActions Offers { get; }
+    /// <summary>The overlay's layer, over everything else on the table.</summary>
+    public Grid Layer { get; }
+    /// <summary>The inspected card's view while one is open.</summary>
+    public CardInspection? Inspection { get; private set; }
+    /// <summary>The open drawer's scroller, so a redraw of New match keeps where it was scrolled to.</summary>
+    public ScrollViewer? DrawerScroll { get; private set; }
+    public DrawerKind Drawer => _open?.Drawer ?? DrawerKind.None;
+    public bool Visible => Layer.IsVisible;
+    /// <summary>Whether Back or a tap on the scrim closes what is open (a drawer or an inspected card; the offer chooser cancels targeting instead).</summary>
+    public bool Closable => Inspection != null || Drawer != DrawerKind.None || _open?.FromInspection == true;
+    public bool NewMatchShown => Drawer == DrawerKind.NewMatch && Visible;
+
+    /// <summary>
+    /// A render drew <paramref name="change"/>: the same publication opens what was open again (its content follows the session's state), a new
+    /// one closes it (invariant 4).
+    /// </summary>
+    public void Rendered(PublicationChange change)
+    {
+        var open = _open;
+        Forget();
+        if (change != PublicationChange.Same || open == null) return;
+        if (open.Card != null) Inspect(open.Card);
+        else if (open.Drawer != DrawerKind.None) Open(open.Drawer);
+        else if (!open.Offers.IsEmpty && open.Stamp == _table.Stamp && open.Stamp is { } stamp) ShowOffers(open.Offers, stamp, open.FromInspection);
+    }
+
+    /// <summary>Drops what was open without drawing (another match, or the table is drawn from scratch).</summary>
+    public void Forget()
+    {
+        _open = null; Inspection = null;
+        _table.ClearAdmissions(this);
+        // Closed, the layer is hidden and empty, and back on the drawers' scrim (an inspection lightened it).
+        Layer.Children.Clear(); Layer.IsVisible = false; Layer.Background = ClientTheme.Brush("scrim");
+    }
+
+    public void Open(DrawerKind drawer)
+    {
+        _table.Interaction.HidePreviewAndParked();
+        _open = OverlayEntry.Of(drawer);
+        _table.ClearAdmissions(this);
+        _returnFocus ??= _table.TopLevel?.FocusManager?.GetFocusedElement() as Control;
+        Inspection = null;
+        var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
+        var close = new Button { Content = SceneText.Prose(_table.T("close"), 15), MinHeight = 44, HorizontalAlignment = HorizontalAlignment.Right };
+        close.Click += (_, _) => Close(); root.Children.Add(close);
+        Button? footer = null;
+        Control content = drawer switch
+        {
+            DrawerKind.Menu => Sheets.Menu(), DrawerKind.Concede => Sheets.Concede(), DrawerKind.Settings => Sheets.Settings(),
+            DrawerKind.NewMatch => NewMatch.Content(out footer), _ => _table.Panels.Content(drawer == DrawerKind.History, this),
+        };
+        var scroll = DrawerScroll = new ScrollViewer { Content = content, Name = "drawer_scroll" }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
+        // New match keeps Start below the list, always in reach however far the list is scrolled.
+        if (footer != null)
+        {
+            Grid.SetRow(footer, 2); root.Children.Add(footer);
+            // The startup measurement's second step: the sheet Start opened is laid out, its Start in reach.
+            if (_table.Session?.Started == false) _table.Coordinator.Diagnostics.NewMatchSheetShown(started: false);
+        }
+        // The Battle Log opens at its newest line.
+        if (drawer == DrawerKind.History) SidePanels.ScrollToEndOnce(scroll);
+        Layer.Children.Clear(); Layer.Background = ClientTheme.Brush("scrim");
+        // The menu is a sheet over the board's lower left, by the menu button; the other panels sit in the middle.
+        // New match is a sheet from the bottom edge, as wide as the board up to 440, and only as tall as its list needs.
+        bool sheet = drawer is DrawerKind.Menu or DrawerKind.Concede, bottomSheet = drawer == DrawerKind.NewMatch;
+        Layer.Children.Add(new Border { Name = bottomSheet ? "new_match_sheet" : null, Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14),
+            Margin = new Thickness(10), Padding = new Thickness(6), MaxWidth = sheet ? 320 : 440, MinWidth = sheet ? 260 : 0, Child = root,
+            HorizontalAlignment = sheet ? HorizontalAlignment.Left : HorizontalAlignment.Stretch,
+            VerticalAlignment = sheet || bottomSheet ? VerticalAlignment.Bottom : VerticalAlignment.Stretch });
+        Layer.IsVisible = true; close.Focus();
+    }
+
+    /// <summary>
+    /// Opens a card over the table. Your Active, or a Benched Pokémon with a usable ability, enlarges in place with its actions as rows (C1); any
+    /// other card opens read-only in the middle of the board. Either way the board is only lightly dimmed. Only a card on the table opens.
+    /// </summary>
+    public void Inspect(CardPresentation card)
+    {
+        if (_table.Scenes == null || _table.Table.FindCard(card.InstanceId, card.DefinitionKey) is not { } visible || _table.Presentation is not { } model) return;
+        _table.Interaction.HidePreviewAndParked();
+        card = visible;
+        _returnFocus = _table.TopLevel?.FocusManager?.GetFocusedElement() as Control;
+        var token = _table.Token;
+        _open = OverlayEntry.Inspecting(card);
+        _table.ClearAdmissions(this);
+        var rows = Offers.RowsFor(card);
+        Inspection = new CardInspection(card, _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card),
+            () => token.IsLive, Close, Offers.CardActions(card, token), rows: rows);
+        if (rows != null) Offers.BindRows(Inspection, token);
+        string id = card.InstanceId;
+        bool inPlace = rows != null && model.Player.Active.Pokemon?.InstanceId == id;
+        var anchor = new AnchorPanel(Inspection, inPlace ? () => _table.Table.TileCenter(id, Layer) : null) { Name = "inspection_anchor" };
+        Layer.Background = ClientTheme.Brush("scrimLight");
+        Layer.Children.Clear(); Layer.Children.Add(anchor); Layer.IsVisible = true;
+    }
+
+    /// <summary>Asks which of several offers to carry out (a retreat's destination or payment, or several plays of one card).</summary>
+    public void ShowOffers(ImmutableArray<ActionPresentation> actions, DisplayStamp stamp, bool? fromInspection = null)
+    {
+        _table.Interaction.HidePreviewAndParked();
+        _open = OverlayEntry.Choosing(actions, stamp, fromInspection ?? (Inspection != null || _open?.FromInspection == true));
+        _table.ClearAdmissions(this);
+        Inspection = null;
+        Layer.Children.Clear(); Layer.Background = ClientTheme.Brush("scrim");
+        Layer.Children.Add(new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Margin = new Thickness(8), MaxWidth = 440,
+            VerticalAlignment = VerticalAlignment.Center, Child = new ScrollViewer { Content = Offers.Chooser(actions, stamp) } });
+        Layer.IsVisible = true;
+    }
+
+    /// <summary>An offer was carried out from the overlay: what was open is forgotten (the next publication closes it).</summary>
+    public void Submitted() { _open = null; Inspection = null; }
+
+    public void Close()
+    {
+        Forget();
+        if (_returnFocus is { } previous && TopLevel.GetTopLevel(previous) == _table.TopLevel) previous.Focus();
+        _returnFocus = null;
+        _table.Interaction.PositionParked();
+    }
+}

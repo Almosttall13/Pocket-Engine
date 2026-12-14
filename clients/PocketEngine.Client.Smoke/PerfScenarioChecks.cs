@@ -146,8 +146,8 @@ public static class PerfScenarioChecks
             Gated = GatedNames,
             Notes = new[]
             {
-                "Counts are scene work on the UI thread: publications are new display stamps built; full builds include same-stamp rebuilds (interaction, busy and choice-edit changes).",
-                "ControlsCreated counts the visual descendants of each new scene the first time it is laid out.",
+                "Counts are scene work on the UI thread: publications are new display stamps built; full builds draw the table from scratch (from Milestone 4 B4 only for another match, a language or a text-size change); updates draw a render in place (a publication in the same match, or a same-stamp interaction, busy or choice-edit change).",
+                "ControlsCreated counts every control loaded into the table: the whole scene for a full build, only what an update drew new (Milestone 4 B4).",
                 "AllocatedBytes are GC.GetAllocatedBytesForCurrentThread inside Build and AcknowledgeLayout; ThreadAllocatedBytes is the whole UI thread during the step, the check harness included.",
                 "Ledger bytes are decoded pixels (width x height x 4) at 360x640 render scale 1; a phone at render scale 2 holds about four times the bake and art bytes.",
             },
@@ -157,12 +157,14 @@ public static class PerfScenarioChecks
             {
                 Publications = publications,
                 FullBuilds = Ratio(match.Sum(s => s.Work.FullBuilds), publications),
+                Updates = Ratio(match.Sum(s => s.Work.Updates), publications),
                 TilesCreated = Ratio(match.Sum(s => s.Work.TilesCreated), publications),
                 ControlsCreated = Ratio(match.Sum(s => s.Work.ControlsCreated), publications),
                 LayoutPasses = Ratio(match.Sum(s => s.Work.LayoutPasses), publications),
                 TreeWalks = Ratio(match.Sum(s => s.Work.TreeWalks), publications),
                 AllocatedBytes = Ratio(match.Sum(s => s.Work.BuildAllocatedBytes + s.Work.AcknowledgeAllocatedBytes), publications),
-                BuildMilliseconds = Math.Round(match.Sum(s => s.Work.BuildMilliseconds) / Math.Max(1, match.Sum(s => s.Work.FullBuilds)), 2),
+                // Per render (a full build or an update), as before B4 every render was a full build.
+                BuildMilliseconds = Math.Round(match.Sum(s => s.Work.BuildMilliseconds) / Math.Max(1, match.Sum(s => s.Work.FullBuilds + s.Work.Updates)), 2),
             },
             PeakLedger = new
             {
@@ -254,7 +256,7 @@ public static class PerfScenarioChecks
         a.LayoutPasses + b.LayoutPasses, a.Acknowledgements + b.Acknowledgements, a.TreeWalks + b.TreeWalks,
         a.TreeWalksBySite.Concat(b.TreeWalksBySite).GroupBy(p => p.Key).ToDictionary(g => g.Key, g => g.Sum(p => p.Value), StringComparer.Ordinal),
         a.BuildAllocatedBytes + b.BuildAllocatedBytes, a.AcknowledgeAllocatedBytes + b.AcknowledgeAllocatedBytes,
-        Math.Round(a.BuildMilliseconds + b.BuildMilliseconds, 2), Math.Round(a.AcknowledgeMilliseconds + b.AcknowledgeMilliseconds, 2));
+        Math.Round(a.BuildMilliseconds + b.BuildMilliseconds, 2), Math.Round(a.AcknowledgeMilliseconds + b.AcknowledgeMilliseconds, 2), a.Updates + b.Updates);
 
     private sealed record Step(string Name, ScenePerfCounters Work, long ThreadAllocatedBytes, double WallMilliseconds, ImageLedger Ledger);
 

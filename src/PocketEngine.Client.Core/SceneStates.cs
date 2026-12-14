@@ -71,6 +71,27 @@ public enum PublicationChange
     NewScope,
 }
 
+/// <summary>What a render does to the table (Milestone 4 B4, TD-02): only a change of scope rebuilds it.</summary>
+public enum SceneChange
+{
+    /// <summary>The table is drawn from scratch: the first render, another match, a language or text-size change, or the table was replaced meanwhile (paused, loading).</summary>
+    Rebuild,
+    /// <summary>A new publication in the same match: the stage and the hand are reconciled by instance id, and overlays of the old publication close.</summary>
+    Publication,
+    /// <summary>The same publication again (a draft edit, targeting, busy): only cues, admission and the layers that follow the session's state are refreshed.</summary>
+    Interaction,
+}
+
+/// <summary>The rule from a render's <see cref="PublicationChange"/> to its <see cref="SceneChange"/>.</summary>
+public static class SceneChanges
+{
+    /// <param name="publication">What the publication drawn means (<see cref="SceneStateMachine.BeginRender"/>).</param>
+    /// <param name="tableReplaced">The table on screen is not the one last drawn (never drawn, paused, loading, or the language or text size changed).</param>
+    public static SceneChange Of(PublicationChange publication, bool tableReplaced) =>
+        tableReplaced || publication is PublicationChange.First or PublicationChange.NewScope ? SceneChange.Rebuild
+        : publication == PublicationChange.NewStamp ? SceneChange.Publication : SceneChange.Interaction;
+}
+
 /// <summary>What the scene does after the session changes.</summary>
 public enum SceneUpdate
 {
@@ -223,8 +244,13 @@ public static class SceneBack
         : choicePending ? BackStep.KeepChoice
         : BackStep.Nothing;
 
-    /// <summary>Whether the platform's Back (Android) is the table's to handle; otherwise the platform handles it (leaving the app).</summary>
-    public static bool Handles(bool overlay, bool targeting) => overlay || targeting;
+    /// <summary>
+    /// Whether the platform's Back (Android) is the table's to handle: whenever <see cref="Next"/> has a step to take (a gesture to cancel, an
+    /// overlay to close, targeting to cancel, peeking to leave). Otherwise the platform handles it (leaving the app). Both read the same
+    /// order, so the table never lets the platform take a Back that its own order would have used.
+    /// </summary>
+    public static bool Handles(bool gesture, bool overlay, bool targeting, bool peeking) =>
+        Next(gesture, overlay, targeting, peeking, choicePending: false) != BackStep.Nothing;
 }
 
 /// <summary>
@@ -242,5 +268,8 @@ public sealed class SceneToken
     private static SceneToken Ended() { var token = new SceneToken(null); token._revoked = true; return token; }
     /// <summary>Whether the state this token was handed out in is still the current one.</summary>
     public bool IsLive => !_revoked && (_parent?.IsLive ?? true);
-    internal void Revoke() => _revoked = true;
+    /// <summary>A token that ends when this one ends, or earlier when it is revoked itself (a component's drawing that lives across renders).</summary>
+    public SceneToken Child() => new(this);
+    /// <summary>Ends this token and every token under it.</summary>
+    public void Revoke() => _revoked = true;
 }

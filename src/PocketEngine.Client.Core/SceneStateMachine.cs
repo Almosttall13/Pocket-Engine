@@ -78,7 +78,10 @@ public sealed class SceneStateMachine
     public long SurfaceId => _surfaceId;
     /// <summary>Live from attach to detach.</summary>
     public SceneToken SurfaceToken => _surfaceToken;
-    /// <summary>Live while the last render is the scene on screen: until the next render, a suspension, another match, closing or detach.</summary>
+    /// <summary>
+    /// Live while the publication last rendered is the one on screen: until a render of another publication, a suspension, another match,
+    /// closing or detach. The same publication drawn again (a choice edit, targeting, a busy change) keeps it, so what was drawn for it stays usable.
+    /// </summary>
     public SceneToken Token => _renderToken;
     /// <summary>The stamp of the last render on this surface; null before it and after another match or closing.</summary>
     public DisplayStamp? Rendered { get; private set; }
@@ -194,16 +197,20 @@ public sealed class SceneStateMachine
     }
 
     /// <summary>
-    /// The scene draws <paramref name="stamp"/>: the previous render's token ends and a new one starts (a child of the surface's). Returns what the
-    /// new publication means for the table's local state (invariant 4).
+    /// The scene draws <paramref name="stamp"/>. Another publication ends the previous render's token and starts a new one (a child of the
+    /// surface's); the same publication keeps a token that is still live. Returns what the publication means for the table's local state
+    /// (invariant 4) and, from Milestone 4 B4, whether the table rebuilds or updates in place (<see cref="SceneChanges.Of"/>).
     /// </summary>
     public PublicationChange BeginRender(DisplayStamp stamp)
     {
         var change = Rendered is not { } shown ? PublicationChange.First
             : shown == stamp ? PublicationChange.Same
             : shown.Scope == stamp.Scope ? PublicationChange.NewStamp : PublicationChange.NewScope;
-        _renderToken.Revoke();
-        _renderToken = new SceneToken(_surfaceToken);
+        if (change != PublicationChange.Same || !_renderToken.IsLive)
+        {
+            _renderToken.Revoke();
+            _renderToken = new SceneToken(_surfaceToken);
+        }
         Rendered = stamp;
         if (change == PublicationChange.NewScope) GesturesCancelled?.Invoke();
         return change;
@@ -244,4 +251,8 @@ public sealed class SceneStateMachine
     /// <summary>The step Back takes now (invariant 3), given what the scene has open.</summary>
     public BackStep Back(bool gesture, bool overlay, bool choicePending) =>
         SceneBack.Next(gesture, overlay, _session?.IsTargeting == true, _session?.Peeking == true, choicePending);
+
+    /// <summary>Whether the platform's Back is the table's now, given what the scene has open (<see cref="SceneBack.Handles"/>).</summary>
+    public bool HandlesBack(bool gesture, bool overlay) =>
+        SceneBack.Handles(gesture, overlay, _session?.IsTargeting == true, _session?.Peeking == true);
 }

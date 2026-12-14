@@ -21,29 +21,30 @@ public static class MomentChecks
     public static void Run(PreparedScenes scenes)
     {
         SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Normal));
-        var saved = BattlefieldView.MomentTime;
-        BattlefieldView.MomentTime = TimeSpan.FromSeconds(6); // held while the check looks; real play uses the default
-        try
-        {
-            var seen = Play(scenes, false, 1, "moments-en");
-            Play(scenes, true, 1.5, "moments-es-150");
-            File.WriteAllText("artifacts/moments-evidence.json", JsonSerializer.Serialize(new { HitWithHp = true, Knockout = true, Coins = true, ShownOnce = true, Seen = seen },
-                new JsonSerializerOptions { WriteIndented = true }));
-            Console.WriteLine("Moments: hits with their HP, a Knockout where the card was with its destination, and coins on the card that flipped them show on the table (EN 1x, ES 1.5x).");
-        }
-        finally { BattlefieldView.MomentTime = saved; }
+        var seen = Play(scenes, false, 1, "moments-en");
+        Play(scenes, true, 1.5, "moments-es-150");
+        File.WriteAllText("artifacts/moments-evidence.json", JsonSerializer.Serialize(new { HitWithHp = true, Knockout = true, Coins = true, ShownOnce = true, Seen = seen },
+            new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine("Moments: hits with their HP, a Knockout where the card was with its destination, and coins on the card that flipped them show on the table (EN 1x, ES 1.5x).");
     }
+
+    /// <summary>The process's host with moments held for 6 s while the check looks; real play uses the default.</summary>
+    private static readonly ClientHost Held = new(ClientHost.Process.Artwork, ClientHost.Process.Clock)
+        { Feedback = FeedbackTimings.Default with { Moment = TimeSpan.FromSeconds(6) } };
 
     private static List<string> Play(PreparedScenes scenes, bool spanish, double scale, string capture)
     {
         long seed = 1200;
         var session = new ClientSession(scenes.Catalog!, nextSeed: () => ++seed);
-        var view = new BattlefieldView(scenes, spanish, scale, liveFactory: _ => session);
+        var view = new BattlefieldView(scenes, spanish, scale, liveFactory: _ => session, host: Held);
         var host = new Window { Width = 360, Height = 640, Content = view }; host.Show(); Pump();
         Until(() => view.Stage != null);
         session.Controller.AiPacing = TimeSpan.Zero;
         var wanted = new HashSet<CardMomentKind> { CardMomentKind.Hit, CardMomentKind.Knockout, CardMomentKind.Coins };
         var log = new List<string>();
+        // Moments seen, by event sequence, with the publication they were first drawn in; and how many were checked on a later one.
+        var firstSeen = new Dictionary<int, DisplayStamp>();
+        int carried = 0;
         // Decks whose attacks flip coins and hit hard enough to Knock Out within a few turns.
         var playable = session.Decks.Where(d => d.IsPlayableUnder(session.DefaultRulesetId)).Select(d => d.Id).ToArray();
         (string Player, string Opponent)[] pairs = [.. new[] { ("pikachu-ex", "gengar-umbreon"), ("lycanroc-ex", "pikachu-ex"), ("charizard-fuecoco-ex", "blastoise-lapras"), ("gengar-umbreon", "honey-gather") }
@@ -89,6 +90,8 @@ public static class MomentChecks
             Console.WriteLine($"Moments match {match} ({player} v {opponent}): turn {view.Presentation?.Turn.Number}, result {view.Presentation?.Result?.WinnerId ?? "-"}, still wanted: {string.Join(", ", wanted)}");
         }
         Require(wanted.Count == 0, "Twelve matches never showed: " + string.Join(", ", wanted) + ".");
+        Require(carried > 0, "No moment was still on screen when a later publication was drawn, so none was checked for staying on its slot.");
+        Console.WriteLine($"Moments on later publications: {carried} checks of a moment still laid out over its slot after another publication was drawn.");
 
         // Drawn again (a language switch redraws the table), the moments still on screen stay and nothing shows twice.
         int before = view.MomentsShown.Count;
@@ -100,6 +103,24 @@ public static class MomentChecks
 
         void Look()
         {
+            Pump();
+            // A moment drawn in an earlier publication stays over its slot when another publication is drawn: the overlay is laid out
+            // exactly where the slot is, and a hit's slot is where its card is now.
+            var stamp = DisplayStamp.Of(view.Presentation!);
+            var placements = view.Stage!.LayoutSnapshot;
+            foreach (var (moment, slot) in view.MomentsShown)
+            {
+                if (!firstSeen.TryAdd(moment.EventSequence, stamp) && firstSeen[moment.EventSequence] != stamp)
+                {
+                    var slotBounds = placements.FirstOrDefault(p => p.Id == slot)?.Bounds;
+                    Require(slotBounds is { } bounds && placements.Any(p => p.Id.StartsWith("moment:", StringComparison.Ordinal)
+                        && Math.Abs(p.Bounds.X - bounds.X) < .5 && Math.Abs(p.Bounds.Y - bounds.Y) < .5 && Math.Abs(p.Bounds.Width - bounds.Width) < .5),
+                        $"A {moment.Kind} moment from an earlier publication is no longer laid out over its slot {slot}.");
+                    if (moment.Kind == CardMomentKind.Hit && moment.InstanceId is { } id && view.Stage.SlotOf(id) is { } now)
+                        Require(now == slot, $"A hit moment is on {slot} while its card is on {now}.");
+                    carried++;
+                }
+            }
             foreach (var (moment, slot) in view.MomentsShown.ToList())
             {
                 if (!wanted.Contains(moment.Kind)) continue;

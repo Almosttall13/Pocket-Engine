@@ -10,7 +10,7 @@ namespace PocketEngine.Client.Avalonia;
 /// <summary>Scene work counted since start. Counts are deterministic for a scripted match; the milliseconds and bytes are reported only.</summary>
 public sealed record ScenePerfCounters(long Notifications, long Publications, long FullBuilds, long TilesCreated, long TilesReconciled, long ControlsCreated,
     long LayoutPasses, long Acknowledgements, long TreeWalks, IReadOnlyDictionary<string, long> TreeWalksBySite, long BuildAllocatedBytes,
-    long AcknowledgeAllocatedBytes, double BuildMilliseconds, double AcknowledgeMilliseconds)
+    long AcknowledgeAllocatedBytes, double BuildMilliseconds, double AcknowledgeMilliseconds, long Updates = 0)
 {
     /// <summary>What happened between <paramref name="earlier"/> and this snapshot.</summary>
     public ScenePerfCounters Since(ScenePerfCounters earlier) => new(Notifications - earlier.Notifications, Publications - earlier.Publications,
@@ -19,7 +19,7 @@ public sealed record ScenePerfCounters(long Notifications, long Publications, lo
         TreeWalksBySite.Where(p => p.Value != earlier.TreeWalksBySite.GetValueOrDefault(p.Key))
             .ToDictionary(p => p.Key, p => p.Value - earlier.TreeWalksBySite.GetValueOrDefault(p.Key), StringComparer.Ordinal),
         BuildAllocatedBytes - earlier.BuildAllocatedBytes, AcknowledgeAllocatedBytes - earlier.AcknowledgeAllocatedBytes,
-        BuildMilliseconds - earlier.BuildMilliseconds, AcknowledgeMilliseconds - earlier.AcknowledgeMilliseconds);
+        BuildMilliseconds - earlier.BuildMilliseconds, AcknowledgeMilliseconds - earlier.AcknowledgeMilliseconds, Updates - earlier.Updates);
 }
 
 /// <summary>Image memory the client holds now, by owner, in bytes of decoded pixels (width × height × 4).</summary>
@@ -36,12 +36,26 @@ public sealed record ImageLedger(long ArtworkBytes, long ArtworkPeakBytes, long 
 /// </summary>
 public static class ClientPerf
 {
-    private static long _notifications, _publications, _builds, _tiles, _reconciled, _controls, _layouts, _acks, _walks, _buildBytes, _ackBytes;
+    private static long _notifications, _publications, _builds, _updates, _tiles, _reconciled, _controls, _layouts, _acks, _walks, _buildBytes, _ackBytes;
     private static double _buildMs, _ackMs;
     private static readonly Dictionary<string, long> Walks = new(StringComparer.Ordinal);
 
-    /// <summary>Counts the controls of each new scene once it is laid out. It walks the tree, so only checks and diagnostic runs turn it on.</summary>
-    public static bool CountControls { get; set; }
+    /// <summary>
+    /// Counts every control as it is loaded into a table (Milestone 4 B4: a full build loads the whole scene, an update only what it drew new).
+    /// Only checks and diagnostic runs turn it on.
+    /// </summary>
+    public static bool CountControls
+    {
+        get => _countControls;
+        set
+        {
+            _countControls = value;
+            if (!value || _loadedHooked) return;
+            _loadedHooked = true;
+            Control.LoadedEvent.AddClassHandler<Control>((_, _) => { if (_countControls) _controls++; }, global::Avalonia.Interactivity.RoutingStrategies.Direct, handledEventsToo: true);
+        }
+    }
+    private static bool _countControls, _loadedHooked;
 
     public static ScenePerfCounters Counters
     {
@@ -49,16 +63,15 @@ public static class ClientPerf
         {
             Dispatcher.UIThread.VerifyAccess();
             return new(_notifications, _publications, _builds, _tiles, _reconciled, _controls, _layouts, _acks, _walks,
-                new Dictionary<string, long>(Walks, StringComparer.Ordinal), _buildBytes, _ackBytes, _buildMs, _ackMs);
+                new Dictionary<string, long>(Walks, StringComparer.Ordinal), _buildBytes, _ackBytes, _buildMs, _ackMs, _updates);
         }
     }
 
     internal static void Notification() => _notifications++;
     internal static void Publication() { _publications++; FrameProbe.Extend("publication"); }
     internal static void TileCreated() => _tiles++;
-    /// <summary>A tile kept and updated instead of created again. Nothing reconciles before B4's table renderer, so this stays 0 until then.</summary>
+    /// <summary>A tile kept from the last publication instead of created again (B4's table renderer reconciles the stage and the hand by instance id).</summary>
     internal static void TileReconciled() => _reconciled++;
-    internal static void ControlsCounted(int count) => _controls += count;
     internal static void LayoutPass() => _layouts++;
     /// <summary>Counts one walk of the visual tree, by the code that walks it.</summary>
     internal static void Walk(string site) { _walks++; Walks[site] = Walks.GetValueOrDefault(site) + 1; }
@@ -72,6 +85,15 @@ public static class ClientPerf
     internal static void EndBuild(Span span)
     {
         _builds++;
+        _buildBytes += GC.GetAllocatedBytesForCurrentThread() - span.Bytes;
+        double ms = Stopwatch.GetElapsedTime(span.Ticks).TotalMilliseconds;
+        _buildMs += ms;
+        FrameProbe.Build(ms);
+    }
+    /// <summary>A render that updated the table in place (Milestone 4 B4): its time and bytes count with the builds', but it is not a full build.</summary>
+    internal static void EndUpdate(Span span)
+    {
+        _updates++;
         _buildBytes += GC.GetAllocatedBytesForCurrentThread() - span.Bytes;
         double ms = Stopwatch.GetElapsedTime(span.Ticks).TotalMilliseconds;
         _buildMs += ms;
@@ -211,7 +233,7 @@ public static class ClientPerf
                 writer.WriteNumber("P95Ms", Math.Round(Percentile(.95), 2)); writer.WriteNumber("MaxMs", Math.Round(sorted[^1], 2));
                 writer.WriteNumber("Over33", sorted.Count(v => v > 33)); writer.WriteNumber("Over50", sorted.Count(v => v > 50));
                 writer.WriteNumber("Publications", work.Publications); writer.WriteNumber("Notifications", work.Notifications);
-                writer.WriteNumber("FullBuilds", work.FullBuilds); writer.WriteNumber("TilesCreated", work.TilesCreated);
+                writer.WriteNumber("FullBuilds", work.FullBuilds); writer.WriteNumber("Updates", work.Updates); writer.WriteNumber("TilesCreated", work.TilesCreated);
                 writer.WriteNumber("ControlsCreated", work.ControlsCreated); writer.WriteNumber("LayoutPasses", work.LayoutPasses);
                 writer.WriteNumber("TreeWalks", work.TreeWalks);
                 writer.WriteNumber("BuildAllocatedBytes", work.BuildAllocatedBytes); writer.WriteNumber("AcknowledgeAllocatedBytes", work.AcknowledgeAllocatedBytes);

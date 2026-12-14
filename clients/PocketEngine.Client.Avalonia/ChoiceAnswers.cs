@@ -1,0 +1,110 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Avalonia;
+
+/// <summary>
+/// The answers a choice can be given as buttons (Milestone 4 B4): the No and Yes confirmation over the dimmed board (G1), and the right
+/// panel's text list of the same answers for keyboards and screen readers. Both edit the draft through <see cref="ChoicePresenter.EditChoice"/>,
+/// so they pick exactly as the table does, and each button's admission belongs to the owner that drew it.
+/// </summary>
+internal sealed class ChoiceAnswers(TableContext table)
+{
+    private readonly TableContext _table = table;
+
+    /// <summary>
+    /// Board G1: the board dimmed, the question in the banner, the card it is about when the choice names one, and No and Yes as
+    /// pills, Yes in cyan. Either answers at once.
+    /// </summary>
+    public Control Confirm(ChoiceDraft draft, string prompt, object owner)
+    {
+        var column = new StackPanel { Spacing = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16) };
+        var banner = ChoiceSurfaces.Banner(prompt, _table.TextScale); banner.MaxWidth = 460; banner.HorizontalAlignment = HorizontalAlignment.Stretch;
+        column.Children.Add(banner);
+        var token = _table.Token;
+        if (draft.Entries.Select(e => e.Card).FirstOrDefault(c => c != null) is { } card)
+        {
+            double width = Math.Min(280, _table.Table.StageWidth * .7);
+            column.Children.Add(new CardFace(card, "full", _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card),
+                () => token.IsLive, ArtworkPriority.Full) { Width = width, Height = width * 1.4, HorizontalAlignment = HorizontalAlignment.Center });
+        }
+        var answers = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, HorizontalAlignment = HorizontalAlignment.Center };
+        var stamp = DisplayStamp.Of(_table.Model!);
+        double pill = Math.Min(200, (_table.Table.StageWidth - 64) / Math.Max(2, draft.Entries.Count));
+        // No comes first and Yes second, as in the real game; other answers keep the engine's order.
+        foreach (var entry in draft.Entries.OrderBy(e => e.Id == "yes" ? 1 : 0))
+        {
+            var button = ChoiceSurfaces.Pill("confirm_" + entry.Id, entry.Label, _table.TextScale, pill);
+            if (entry.Id == "yes") { button.Classes.Remove("pill"); ClientTheme.Affirm(button); }
+            _table.AddAdmission(owner, () => button.IsEnabled = _table.Admits(stamp));
+            button.IsEnabled = _table.Admits(stamp);
+            button.Click += (_, _) => { if (token.IsLive) _table.Choice.EditChoice(d => { d.Clear(); d.Toggle(entry.Id); }, resolve: true); };
+            answers.Children.Add(button);
+        }
+        column.Children.Add(answers);
+        return new Border { Name = "confirm_surface", Background = ClientTheme.Brush("scrimLight"), Child = column };
+    }
+
+    /// <summary>
+    /// The right panel's text version of the pending choice: the prompt, the count, and one button per answer, picking the same way
+    /// the table does. Remaining moves are locked while it waits.
+    /// </summary>
+    public Control TextList(BattlefieldPresentation model, ChoicePresentation choice, object owner)
+    {
+        if (!ChoiceDraft.IsSupported(choice))
+        {
+            var notice = SceneText.Prose(_table.T("choice-unsupported"), 13 * _table.TextScale);
+            notice.TextWrapping = TextWrapping.Wrap; notice.TextTrimming = TextTrimming.None;
+            return new Border { Name = "choice_text_unsupported", Child = notice, Padding = new Thickness(10), CornerRadius = new CornerRadius(10),
+                Background = ClientTheme.Brush("slot"), BorderBrush = ClientTheme.Brush("danger"), BorderThickness = new Thickness(2) };
+        }
+        var draft = ChoiceDraft.Of(choice, _table.Session);
+        var stamp = DisplayStamp.Of(model);
+        var layout = ChoiceDraft.Classify(model, choice);
+        var token = _table.Token;
+        var box = new StackPanel { Spacing = 8 };
+        box.Children.Add(SceneText.Name(_table.T("choice-prompt").ToUpperInvariant(), 12 * _table.TextScale));
+        var prompt = SceneText.Name(choice.Prompt ?? model.Decision!.Prompt, 14 * _table.TextScale); prompt.TextWrapping = TextWrapping.Wrap; prompt.TextTrimming = TextTrimming.None;
+        box.Children.Add(prompt);
+        if (layout != ChoiceLayout.Confirm) box.Children.Add(SceneText.Prose(draft.CountText(_table.Spanish), 13 * _table.TextScale));
+        Panel answers = layout == ChoiceLayout.Confirm ? new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 } : new StackPanel { Spacing = 6 };
+        int index = 0;
+        foreach (var entry in layout == ChoiceLayout.Confirm ? draft.Entries.OrderBy(e => e.Id == "yes" ? 1 : 0) : draft.Entries.AsEnumerable())
+        {
+            int count = draft.CountOf(entry.Id);
+            string label = entry.Label + (draft.Quantity && count > 0 ? " ×" + count.ToString(CultureInfo.InvariantCulture) : "");
+            var text = SceneText.Name(label, 13 * _table.TextScale);
+            var button = new Button { Name = "choice_text_" + index++.ToString(CultureInfo.InvariantCulture), Content = text, MinHeight = 44, CornerRadius = new CornerRadius(8),
+                BorderBrush = ClientTheme.Brush(count > 0 ? "offer" : "ink"), BorderThickness = new Thickness(2),
+                HorizontalAlignment = layout == ChoiceLayout.Confirm ? HorizontalAlignment.Left : HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = layout == ChoiceLayout.Confirm ? HorizontalAlignment.Center : HorizontalAlignment.Left, MinWidth = layout == ChoiceLayout.Confirm ? 88 : 0 };
+            if (layout == ChoiceLayout.Confirm && entry.Id == "yes") ClientTheme.Affirm(button);
+            button.IsEnabled = _table.Admits(stamp);
+            _table.AddAdmission(owner, () => button.IsEnabled = _table.Admits(stamp));
+            bool resolve = layout == ChoiceLayout.Confirm || layout == ChoiceLayout.Board && draft.ResolvesOnPick && count == 0;
+            button.Click += (_, _) =>
+            {
+                if (!token.IsLive) return;
+                if (layout == ChoiceLayout.Confirm) _table.Choice.EditChoice(d => { d.Clear(); d.Toggle(entry.Id); }, true);
+                else _table.Choice.EditChoice(d => { if (d.Quantity) d.Step(entry.Id, 1); else d.Toggle(entry.Id); }, resolve);
+            };
+            answers.Children.Add(button);
+        }
+        box.Children.Add(answers);
+        if (layout != ChoiceLayout.Confirm && !(layout == ChoiceLayout.Board && draft.ResolvesOnPick))
+        {
+            var ok = _table.Choice.OkButton(stamp, owner); ok.Name = "choice_text_ok"; ok.Width = double.NaN; ok.HorizontalAlignment = HorizontalAlignment.Stretch;
+            box.Children.Add(ok);
+        }
+        var panel = new StackPanel { Spacing = 8 };
+        panel.Children.Add(new Border { Name = "choice_text_list", Child = box, Padding = new Thickness(10), CornerRadius = new CornerRadius(10),
+            Background = ClientTheme.Brush("slot"), BorderBrush = ClientTheme.Brush("offer"), BorderThickness = new Thickness(2) });
+        panel.Children.Add(SceneText.Name(_table.T("remaining-moves").ToUpperInvariant(), 12 * _table.TextScale));
+        panel.Children.Add(SceneText.Prose(_table.T("moves-locked"), 13 * _table.TextScale));
+        return panel;
+    }
+}

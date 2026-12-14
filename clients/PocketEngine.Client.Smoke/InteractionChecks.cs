@@ -90,6 +90,19 @@ public static class InteractionChecks
         Require(!view.Dragging && !session.IsTargeting && Snapshot() == before, "Outside-stage release submitted or retained a drag.");
         BeginMouseDrag(); host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); host.MouseUp(outside, MouseButton.Left); Ready();
         Require(!view.Dragging && !session.IsTargeting && Snapshot() == before, "Escape did not cancel capture without a submission.");
+        // Android Back during a hand card's drag (no overlay open): the table takes it and cancels the carry, the first step of the Back
+        // order, and the targeting the carry began. With nothing carried and nothing open, Back is the platform's. (A pick drag, which
+        // starts no targeting, is checked in ChoiceChecks.)
+        BeginMouseDrag();
+        Require(view.Inspection == null && !view.NewMatchShown, "The drag for the Back check started with an overlay open.");
+        var back = new global::Avalonia.Interactivity.RoutedEventArgs(TopLevel.BackRequestedEvent);
+        host.RaiseEvent(back); Pump();
+        Require(back.Handled && !view.Dragging && view.RecentIntents.LastOrDefault()?.Kind == IntentKind.Back, "Android Back during a drag was not taken by the table or did not cancel it.");
+        host.MouseUp(outside, MouseButton.Left); Ready();
+        Require(!view.Dragging && !session.IsTargeting && Snapshot() == before, "Android Back during a drag submitted or kept the draft.");
+        var idle = new global::Avalonia.Interactivity.RoutedEventArgs(TopLevel.BackRequestedEvent);
+        host.RaiseEvent(idle); Pump();
+        Require(!idle.Handled, "Android Back with nothing carried or open was kept from the platform.");
         // A right-click while the left button still carries the card cancels the carry: the mouse reports a second button as a move, not a press.
         BeginMouseDrag();
         var overBench = view.Stage!.TranslatePoint(view.Stage.TargetSnapshot.First(t => t.EmptyBench).Bounds.Center, host)!.Value;

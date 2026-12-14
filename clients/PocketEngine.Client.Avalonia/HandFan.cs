@@ -103,6 +103,33 @@ public sealed class HandFan : Panel
         Children.Add(tile);
     }
 
+    /// <summary>
+    /// Makes the hand <paramref name="tiles"/>, in order (Milestone 4 B4): tiles already in the fan stay (moved only if the order changed), new ones
+    /// are inserted, the rest removed.
+    /// </summary>
+    public void Reconcile(IReadOnlyList<CardTile> tiles)
+    {
+        var keep = new HashSet<Control>(tiles);
+        foreach (var gone in Children.Where(c => !keep.Contains(c)).ToArray())
+        {
+            Children.Remove(gone);
+            if (ReferenceEquals(gone, _hovered)) _hovered = null;
+        }
+        for (int index = 0; index < tiles.Count; index++)
+        {
+            var tile = tiles[index];
+            if (index < Children.Count && ReferenceEquals(Children[index], tile)) continue;
+            int at = Children.IndexOf(tile);
+            if (at >= 0) Children.Move(at, index);
+            else
+            {
+                tile.RenderTransformOrigin = new RelativePoint(0.5, 1, RelativeUnit.Relative);
+                Children.Insert(index, tile);
+            }
+        }
+        InvalidateMeasure();
+    }
+
     /// <summary>The card the mouse is over rises above its neighbours; null lowers it again. Called by the table's input (hover).</summary>
     public CardTile? Hovered => _hovered;
     public void Hover(CardTile? tile)
