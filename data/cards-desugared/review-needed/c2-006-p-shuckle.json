@@ -1,0 +1,59 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-006",
+      "name": "Shuckle",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "double-whip",
+            "name": {
+              "en": "Double Whip",
+              "es": ""
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 2
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. This attack does 30 damage for each heads."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

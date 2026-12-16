@@ -1,0 +1,56 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-044",
+      "name": "Sigilyph",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "powerjack",
+            "name": {
+              "en": "Powerjack",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "hasAbility"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Active Pokémon has an Ability, this attack does 40 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-036",
+      "name": "Mega Eelektross ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Eelektrik",
+        "hp": 220,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "thunderstrike-cannon",
+            "name": {
+              "en": "Thunderstrike Cannon",
+              "es": ""
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "lightning"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 80,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttachedBeyondCost",
+                    "energyType": "lightning",
+                    "operator": ">=",
+                    "value": 2
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has at least 2 extra Lightning Energy attached, this attack does 80 more damage."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      }
+    }
+  ]
+}

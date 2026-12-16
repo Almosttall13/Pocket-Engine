@@ -1,0 +1,61 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-068",
+      "name": "Dragalge",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Skrelp",
+        "hp": 90,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "smokescreen",
+            "name": {
+              "en": "Smokescreen",
+              "es": ""
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "duration": "opponentNextTurn",
+                "gate": "coinFlip"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, if the Defending Pokémon tries to use an attack, your opponent flips a coin. If tails, that attack doesn't happen."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

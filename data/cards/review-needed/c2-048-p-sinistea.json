@@ -1,0 +1,50 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-048",
+      "name": "Sinistea",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 30,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "dual-draw",
+            "name": {
+              "en": "Dual Draw",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "Draw",
+                "target": "self",
+                "amount": 1
+              },
+              {
+                "type": "Draw",
+                "target": "allOpponent",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Each player draws a card."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

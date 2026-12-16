@@ -1,0 +1,52 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-008",
+      "name": "Golisopod",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Wimpod",
+        "hp": 120,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "armor-press",
+            "name": {
+              "en": "Armor Press",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": -30,
+                "duration": "opponentNextTurn"
+              }
+            ],
+            "text": {
+              "en": "During your opponent's next turn, this Pokémon takes −30 damage from attacks."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

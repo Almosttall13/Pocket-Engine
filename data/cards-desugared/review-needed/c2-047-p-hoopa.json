@@ -1,0 +1,66 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-047",
+      "name": "Hoopa",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "devilish-hands",
+            "name": {
+              "en": "Devilish Hands",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "psychic",
+              "psychic"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 20,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 6
+                    },
+                    "selectionMode": "random",
+                    "withReplacement": true
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "1 of your opponent's Pokémon is chosen at random 6 times. For each time a Pokémon was chosen, do 20 damage to it."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

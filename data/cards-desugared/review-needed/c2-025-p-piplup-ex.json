@@ -1,0 +1,68 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-025",
+      "name": "Piplup ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "bratty-bubble",
+            "name": {
+              "en": "Bratty Bubble",
+              "es": ""
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "amount": 1,
+                "energyType": "water",
+                "source": "energyZone",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "required": true,
+                    "prompt": "Choose 1 of your Benched Pokémon"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Take a Water Energy from your Energy Zone and attach it to 1 of your Benched Pokémon."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

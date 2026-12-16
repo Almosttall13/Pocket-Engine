@@ -1,0 +1,71 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-070",
+      "name": "Galarian Perrserker ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Galarian Meowth",
+        "hp": 150,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "scritch-scratch-nails",
+            "name": {
+              "en": "Scritch-Scratch Nails",
+              "es": ""
+            },
+            "cost": [
+              "metal",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 2,
+                "perHeads": [
+                  {
+                    "type": "EnergyDiscard",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "active"
+                        },
+                        "owner": "opponent"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        }
+                      }
+                    },
+                    "energyType": "random",
+                    "amount": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. For each heads, discard a random Energy from your opponent's Active Pokémon."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

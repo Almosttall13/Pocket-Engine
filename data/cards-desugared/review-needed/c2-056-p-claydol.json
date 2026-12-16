@@ -1,0 +1,82 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-056",
+      "name": "Claydol",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Baltoy",
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "spinning-attack",
+            "name": {
+              "en": "Spinning Attack",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "seal-in-clay",
+            "name": {
+              "en": "Seal in Clay",
+              "es": ""
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "tool",
+                "target": {
+                  "type": "self"
+                },
+                "binding": "global"
+              },
+              {
+                "type": "Denial",
+                "deny": "tool",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "binding": "global"
+              }
+            ],
+            "text": {
+              "en": "As long as this Pokémon is in play, each player can't attach any Pokémon Tools from their hand."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

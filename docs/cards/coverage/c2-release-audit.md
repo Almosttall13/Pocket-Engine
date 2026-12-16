@@ -48,7 +48,7 @@ G1 and G3 matter most: Sunken Temple is the set's Stadium, and the same set's Ve
 
 | # | Card | Decision | What it means for the encoding and the tests |
 |---|---|---|---|
-| D1 | C2-072 Jirachi, Doom Desire | **No Knock Out if the Defending Pokemon leaves the Active Spot** (retreat or switch) | The Reaction stays on that Pokemon (probe V17) and its `then` also checks the holder is still in the Active Spot. Tests: it stays Active (Knocked Out), it retreats (not), it is switched out by a Trainer (not), it evolves in place (still Knocked Out) |
+| D1 | C2-072 Jirachi, Doom Desire | **No Knock Out if the Defending Pokemon leaves the Active Spot** (retreat or switch) | The Reaction stays on that Pokemon (probe V17) and its `then` also checks the holder is still in the Active Spot. Tests: it stays Active (Knocked Out), it retreats (not). Note: evolving also ends it, because the engine clears effects on a Pokemon that evolves (the same rule as every other "during your opponent's next turn" effect on the Defending Pokemon) |
 | D2 | C2-052 Machamp, Goal-Saving Chop | **Blocks every point the opponent would score during their next turn** | `KnockoutPoints: all`, team-wide, for that turn (probe V16). Tests: a Knock Out by attack (ex and Mega ex too), and by Poison or Burn at the Checkup that ends their turn |
 | D3 | C2-088 Sunken Temple | **Protects both players' Benches** from the other player's attacks and Abilities | Built on G3. Your own attack's damage to your own Bench is not the opponent's, so it is not prevented. Tests: Venomoth's Stinging Scales, Dragapult's Dragon Darts and Hoopa's Devilish Hands against it |
 | D4 | P-C-011 Alcremie | **Write the missing Sweets Relay card.** | **Done:** A3B-036 Milcery is in `review-needed/` (it is what Alcremie evolves from and has Sweets Relay itself), played by `C2CardPlayTests` |
@@ -81,6 +81,10 @@ Promos: Bellsprout, Weepinbell, Mega Victreebel ex; Mareep, Flaaffy, Ampharos.
 **Phase 2. Write the cards (1 to 2 days).** 88 files `review-needed/c2-NNN-*.json`, 15 promo files `review-needed/p-c-0NN-*.json`, in this order: plain and twin cards first (67 + 10), then the 20 probe cards, then the 5 gap cards.
 Extend `C2CardPlayTests` (it already plays Milcery) for the new behaviour: every row of the decision and check tables above, plus Silver Feather (only an Active Lugia ex), Canari (Basic Lightning only), Grimsley (Liepard or Bisharp only), Alder (two Colorless off, never below zero), Claydol (Tools already attached stay) and Kingdra/Lanturn/Mega Eelektross ex Energy counts.
 Also write B4-037 Wailord ex and B4-055 Rotom ex (decision D8) so their C2 SSR reprints have a card behind them.
+
+*Status 2026-12-16: Phase 2 is done.* 105 files are in `data/cards/review-needed/`: C2-001 to C2-088, P-C-011 and P-C-014 to P-C-027, B4-037 Wailord ex and B4-055 Rotom ex (plus A3B-036 Milcery from D4). All load, and `data/cards-desugared` is regenerated.
+`C2CardPlayTests` has 16 play tests on the real files: every decision D1 to D7, the four checks above, and the cards listed in this phase. `PcPromoTests` now plays the real P-C-011 Alcremie instead of its own copy.
+One thing found on the way: the "ran" check (did the forced switch happen) is true even when the opponent's Bench is empty, so Braixen checks `benchSize >= 1` instead. The released B3a Sandy Shocks also uses "ran" and may have the same issue; worth a look, not changed here.
 
 **Phase 3. Release (half a day of tooling, plus your review).** `ReviewCards sheet` and `accept` the first card by hand into a new `data/cards/c2_legend_of_the_silver_ocean/` (as the C1 README describes), `promote` the rest, regenerate `data/cards-desugared`,
 import es/fr/de text with `tools/localization` (decision D9), rebuild `tools/deck-codes/card-map.json` (the C2 alt-art and SSR prints must map to their cards), and add the C2 entities to `artwork.json` as art arrives.

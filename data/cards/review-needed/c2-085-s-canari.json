@@ -1,0 +1,45 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-085",
+      "name": "Canari",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "SearchRandom",
+            "target": {
+              "query": {
+                "entity": "card",
+                "zone": {
+                  "location": "deck"
+                },
+                "owner": "self"
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 2
+                },
+                "selectionMode": "random"
+              }
+            },
+            "filter": {
+              "cardType": "pokemon",
+              "stage": "basic",
+              "type": "lightning"
+            },
+            "count": 2,
+            "destination": "hand"
+          }
+        ],
+        "text": {
+          "en": "Put 2 random Basic Lightning Pokémon from your deck into your hand."
+        }
+      }
+    }
+  ]
+}

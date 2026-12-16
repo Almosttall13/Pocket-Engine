@@ -1,0 +1,45 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-086",
+      "name": "Grimsley",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "FlipCoins",
+            "coins": 1,
+            "onHeads": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "team",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 100,
+                "duration": "thisTurn",
+                "appliesWhen": [
+                  {
+                    "subject": "self",
+                    "check": "name",
+                    "value": [
+                      "Liepard",
+                      "Bisharp"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Flip a coin. If heads, during this turn, attacks used by your Liepard or Bisharp do +100 damage to your opponent's Active Pokémon."
+        }
+      }
+    }
+  ]
+}

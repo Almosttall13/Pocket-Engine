@@ -1,0 +1,70 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-022",
+      "name": "Lapras",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "tornado-shot",
+            "name": {
+              "en": "Tornado Shot",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "self",
+                "energyType": "water",
+                "amount": 1
+              },
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "Discard a Water Energy from this Pokémon, and this attack also does 30 damage to 1 of your opponent's Benched Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

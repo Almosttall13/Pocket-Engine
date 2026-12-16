@@ -1,0 +1,87 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-072",
+      "name": "Jirachi",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "doom-desire",
+            "name": {
+              "en": "Doom Desire",
+              "es": ""
+            },
+            "cost": [
+              "metal",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "all",
+                "amount": "all"
+              },
+              {
+                "type": "Reaction",
+                "on": "endOfTurn",
+                "duration": "opponentNextTurn",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": [
+                      "active"
+                    ]
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "KnockOut",
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "holder"
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Discard all Energy from this Pokémon. At the end of your opponent's next turn, Knock Out the Defending Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

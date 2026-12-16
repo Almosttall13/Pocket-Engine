@@ -1,0 +1,46 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-009",
+      "name": "Dhelmise",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "push-down",
+            "name": {
+              "en": "Push Down",
+              "es": ""
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "Switch",
+                "target": "activeOpponent",
+                "chooser": "opponent"
+              }
+            ],
+            "text": {
+              "en": "Switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)"
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

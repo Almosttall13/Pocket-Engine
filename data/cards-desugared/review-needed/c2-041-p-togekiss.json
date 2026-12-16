@@ -1,0 +1,66 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-041",
+      "name": "Togekiss",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Togetic",
+        "hp": 140,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "speed-wing",
+            "name": {
+              "en": "Speed Wing",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "cheering-tailwind",
+            "name": {
+              "en": "Cheering Tailwind",
+              "es": ""
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "team",
+                "amount": 30,
+                "duration": "permanent",
+                "appliesWhen": [
+                  {
+                    "subject": "self",
+                    "check": "stage",
+                    "value": "basic"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "As long as this Pokémon is in play, attacks used by your Basic Pokémon do +30 damage to your opponent's Active Pokémon."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

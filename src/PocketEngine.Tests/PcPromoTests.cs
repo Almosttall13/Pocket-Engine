@@ -44,77 +44,19 @@ public static class PcPromoTests
         return w;
     }
 
-    /// <summary>P-C-011 Alcremie is NOT in data/cards: it evolves from Milcery and counts Sweets Relay, and no card of set A3b is built, so the load-time check refuses it (and the WIP folder is validated too).
-    /// Its encoding lives here, played with a stand-in Milcery, until A3b exists; then it moves to data/cards (the C1 promo build log in the project docs).</summary>
-    private const string AlcremieFile = """
-{
-  "setId": "P-C",
-  "setVersion": 1,
-  "cards": [
-    {
-      "id": "P-C-011",
-      "name": "Alcremie",
-      "cardType": "pokemon",
-      "pokemon": {
-        "stage": "stage1",
-        "evolvesFrom": "Milcery",
-        "hp": 80,
-        "types": [
-          "psychic"
-        ],
-        "weakness": "metal",
-        "retreatCost": 1,
-        "attacks": [
-          {
-            "id": "sweets-overload",
-            "name": {
-              "en": "Sweets Overload",
-              "es": ""
-            },
-            "cost": [
-              "colorless"
-            ],
-                "effects": [
-              {
-                "type": "VariableDamage",
-                "target": "activeOpponent",
-                "amount": 40,
-                "per": {
-                  "subject": "player",
-                  "count": "attackUses:Sweets Relay"
-                }
-              }
-            ],
-            "text": {
-              "en": "This attack does 40 damage for each time your Pokémon used Sweets Relay during this game.",
-              "es": ""
-            }
-          }
-        ],
-        "abilities": []
-      }
-    }
-  ]
-}
-""";
-
+    /// <summary>P-C-011 Alcremie is the real card in data/cards/review-needed (written with the C2 promos, next to A3B-036 Milcery). These tests play it with a stand-in Milcery whose Sweets Relay always does 10,
+    /// so the count is the only thing under test; the real Milcery's +20 is tested in C2CardPlayTests.</summary>
     private static World AlcremieTable(Action<World> setup)
     {
-        var path = Path.GetTempFileName(); File.WriteAllText(path, AlcremieFile);
-        try
+        var w = new World(db =>
         {
-            var w = new World(db =>
-            {
-                LoadRealCards(db); db.Add(Mon("Dummy", "colorless", 1000));
-                db.Add(Mon("Milcery", "psychic", 60, new AttackDefinition { Id = "sweets-relay", Name = LocalizedText.FromPlainString("Sweets Relay"), Cost = new(), Damage = 10, Effects = new() }));
-                db.LoadSetFile(path);
-            });
-            setup(w);
-            for (int i = 0; i < 4; i++) { Real(w, "p1", "t:Dummy", "deck"); Real(w, "p2", "t:Dummy", "deck"); }
-            w.Engine.RebaselineInvariants(); w.S.ActivePlayerId = "p1"; w.S.Phase = TurnPhase.Action;
-            return w;
-        }
-        finally { File.Delete(path); }
+            LoadRealCards(db); db.Add(Mon("Dummy", "colorless", 1000));
+            db.Add(Mon("Milcery", "psychic", 60, new AttackDefinition { Id = "sweets-relay", Name = LocalizedText.FromPlainString("Sweets Relay"), Cost = new(), Damage = 10, Effects = new() }));
+        });
+        setup(w);
+        for (int i = 0; i < 4; i++) { Real(w, "p1", "t:Dummy", "deck"); Real(w, "p2", "t:Dummy", "deck"); }
+        w.Engine.RebaselineInvariants(); w.S.ActivePlayerId = "p1"; w.S.Phase = TurnPhase.Action;
+        return w;
     }
 
     private static World Duel(string card, params string[] energy) => Table(w => { Real(w, "p1", card, "active", energy); Real(w, "p2", "t:Dummy", "active"); });
