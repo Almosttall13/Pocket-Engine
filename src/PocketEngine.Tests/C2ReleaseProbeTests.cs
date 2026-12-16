@@ -85,7 +85,7 @@ public static class C2ReleaseProbeTests
             Mon(attacks: Atk("""{ "type": "VariableDamage", "target": "activeOpponent", "amount": 60, "condition": [ { "subject": "self", "check": "energyAttached", "energyType": "water", "operator": ">=", "value": 1 } ] }""", "60")), null),
         new("V26", "P-C-022 Lechonk, Follow the Scent", "Flip a coin. If heads, put a random card from your discard pile into your hand.",
             Mon(attacks: Atk("""{ "type": "FlipCoins", "coins": 1, "onHeads": [ { "type": "SearchRandom", "source": "discard", "count": 1, "destination": "hand" } ] }""", "null")), null),
-        new("V27", "P-C-011 Alcremie, Sweets Overload", "This attack does 40 damage for each time your Pokemon used Sweets Relay during this game. (loads alone; the whole database must also hold an attack named Sweets Relay)",
+        new("V27", "P-C-011 Alcremie, Sweets Overload", "This attack does 40 damage for each time your Pokemon used Sweets Relay during this game. (loads alone; the whole database must also hold an attack named Sweets Relay: A3B-036 Milcery, in review-needed)",
             Mon(attacks: Atk("""{ "type": "VariableDamage", "target": "activeOpponent", "amount": 40, "per": { "subject": "player", "count": "attackUses:Sweets Relay" } }""", "0")), null),
     };
 

@@ -24,7 +24,7 @@ and **Giant Bomb** (C2-084) reads "the Pokemon this card ia attached to" (a typo
 | Effect text with an encoded twin (written like a card already in `data/cards`) | 35 | 6 |
 | No twin, the probe loads | 17 | 3 (Venomoth, Alder, Lechonk) |
 | **Needs engine work** | **4** (Giant Bomb, Polteageist, Rotom, Sunken Temple) | **1** (Mega Victreebel ex) |
-| Needs other cards first | 0 | 1 (Alcremie) |
+| Needed another card first | 0 | 1 (Alcremie: Milcery now written, D4) |
 
 C2-089 to C2-132 are alternate-art prints of C2-003 to C2-087 plus four SSR reprints of older Pokemon ex: Alolan Exeggutor ex (C1-005, in the repo), **Wailord ex (B4-037) and Rotom ex (B4-055), not in the repo**, and Mega Eelektross ex (C2-036).
 P-C-012 Delibird and P-C-013 Mega Dragonite ex are already encoded; P-C-011 Alcremie never was. The new promos are P-C-014 to P-C-027 (Venomoth, Fennekin and Togepi repeat the C2 card text; Volcarona does not).
@@ -38,22 +38,28 @@ Each one is refused by the loader today (`C2ReleaseProbeTests`, probes marked "i
 | G1 | A condition that reads **how much damage the event dealt** (`eventDamage`), for "takes 120 or more damage" | C2-084 Giant Bomb | `unknown condition check 'eventDamage'` | S. The "do 80 to the Attacking Pokemon" half already works (Rocky Helmet). The damage read must be the final amount after Weakness and reductions |
 | G2 | A **`cardType` filter on a player's hand or discard count** (`handSize`, `discardSize`) | C2-049 Polteageist ("Trainer card in the opponent's hand"), C2-033 Rotom ("Item card in your discard pile"); also B4-055 Rotom ex, needed for the C2-129 reprint | `filter only applies to a player counting benchSize or boardSize` | S. `FilterProblem` and the two player measures; `cardType` already exists as a check |
 | G3 | **A Stadium that prevents damage, Ability damage included**. A Stadium must say `binding: global` and `DamagePrevention` takes no `binding`; a global `DamageModifier` of -9999 loads but Ability damage skips every modifier (`AttackDamage.ApplyDetailed`) | C2-088 Sunken Temple ("by the opponent's attacks **and abilities**") | `DamagePrevention does not read binding` | S. Let a Stadium's `DamagePrevention` take `binding: global`; `StadiumPassives` already feeds the immunity channel that Protective Poncho's `includesAbilityDamage` reads |
-| G4 | **Poison that deals a set amount** for this one application ("Do 30 damage to this Pokemon instead of the usual amount") | P-C-017 Mega Victreebel ex; also A2a Toxicroak (not in the repo) | `ApplyStatus does not read amount` | S to M. A per-instance poison amount kept with the status (cleared when it is cured), read at Pokemon Checkup before `StatusDamageModifier` adds Nihilego's +10. The survey already lists this gap ("poison damage changed") |
+| G4 | **Poison that deals a set amount** for this one application ("Do 30 damage to this Pokemon instead of the usual amount") | P-C-017 Mega Victreebel ex; also A2a Toxicroak (not in the repo) | `ApplyStatus does not read amount` | S to M. A per-instance poison amount kept with the status (cleared when it is cured), read at Pokemon Checkup; `StatusDamageModifier` (Nihilego's +10) is still added on top (decision D5). The survey already lists this gap ("poison damage changed") |
 
 G1 and G3 matter most: Sunken Temple is the set's Stadium, and the same set's Venomoth (Stinging Scales) is exactly the Ability damage it has to stop.
 
-## Loads, but needs a decision or a careful play test
+## Owner decisions (2026-12-16)
 
-| Card | Question | Recommendation |
-|---|---|---|
-| C2-072 Jirachi, Doom Desire | "At the end of your opponent's next turn, Knock Out the **Defending** Pokemon". The probe leaves the Reaction on that Pokemon, so it follows it to the Bench. Is it still Knocked Out after a retreat? | No: Pocket ends "Defending Pokemon" effects when it leaves the Active Spot (as Smokescreen, C2-068, does). Add a `zone: active` condition on the holder and test a retreat, a switch and an evolution |
-| C2-052 Machamp, Goal-Saving Chop | "They can't get any points" during the opponent's next turn | Cancel every point award in that turn, ex and Mega ex included (Glimmora's `KnockoutPoints: all`, team-wide). Test a Knock Out by attack and by Poison at the Checkup that ends their turn |
-| C2-088 Sunken Temple | Both Benches; your own attack's damage to your own Bench is not the opponent's, so it is not prevented | Global prevention on Benched Pokemon from the opponent's attacks and Abilities (G3); test Venomoth, Dragapult's Dragon Darts and Hoopa against it |
-| C2-084 Giant Bomb | Discards itself at the end of the opponent's turn (Metal Core Barrier's encoding); "120 or more" is after Weakness? | Read the damage actually taken (after Weakness and reductions). Test the threshold at 110, 120 and with -20 from Young Expeditioner |
-| C2-013 Braixen, Alluring Fireball | "If you do" after a forced switch | Encoded as: damage only if the opponent still has a Benched Pokemon after the switch. Test with an empty Bench (no damage at all) |
-| C2-005 Venomoth, Stinging Scales | The rumor's R01 decision was "one chosen Pokemon"; the real text says **each** Pokemon that has damage | Write it as "all matching" (probe V01); the ability should not be offered when no opponent's Pokemon has damage |
-| C2-041 Togekiss, Cheering Tailwind | The rumor's R03 was about the *defender* being Basic; the real text is about the **attacker** | Written like Training Area: +30 to the opponent's Active when the attacker is Basic, your attacks only |
-| P-C-011 Alcremie | `attackUses:Sweets Relay` is checked against the whole database, and no card in the repo has Sweets Relay, nor Milcery | Write it together with Milcery (A3b-036) and at least one Sweets Relay Pokemon, or leave it out of this round |
+| # | Card | Decision | What it means for the encoding and the tests |
+|---|---|---|---|
+| D1 | C2-072 Jirachi, Doom Desire | **No Knock Out if the Defending Pokemon leaves the Active Spot** (retreat or switch) | The Reaction stays on that Pokemon (probe V17) and its `then` also checks the holder is still in the Active Spot. Tests: it stays Active (Knocked Out), it retreats (not), it is switched out by a Trainer (not), it evolves in place (still Knocked Out) |
+| D2 | C2-052 Machamp, Goal-Saving Chop | **Blocks every point the opponent would score during their next turn** | `KnockoutPoints: all`, team-wide, for that turn (probe V16). Tests: a Knock Out by attack (ex and Mega ex too), and by Poison or Burn at the Checkup that ends their turn |
+| D3 | C2-088 Sunken Temple | **Protects both players' Benches** from the other player's attacks and Abilities | Built on G3. Your own attack's damage to your own Bench is not the opponent's, so it is not prevented. Tests: Venomoth's Stinging Scales, Dragapult's Dragon Darts and Hoopa's Devilish Hands against it |
+| D4 | P-C-011 Alcremie | **Write the missing Sweets Relay card.** | **Done:** A3B-036 Milcery is in `review-needed/` (it is what Alcremie evolves from and has Sweets Relay itself), played by `C2CardPlayTests` |
+| D5 | P-C-017 Mega Victreebel ex, Noxious Acid | **Nihilego still adds its +10**: 30 becomes 40 | G4 sets the base Poison amount for that Pokemon (instead of the ruleset's 10); `StatusDamageModifier` (Nihilego's More Poison) is added on top. Tests: 30 alone, 40 with Nihilego, back to 10 if it is cured and Poisoned again by another card |
+
+### Still to check while writing (no decision needed)
+
+| Card | Check |
+|---|---|
+| C2-084 Giant Bomb | Discards itself at the end of the opponent's turn (Metal Core Barrier's encoding). "120 or more" reads the damage actually taken, after Weakness and reductions: test 110, 120, and 140 with Young Expeditioner's -20 |
+| C2-013 Braixen, Alluring Fireball | "If you do" after a forced switch: damage only if the opponent still has a Benched Pokemon after the switch. Test with an empty Bench (no damage at all) |
+| C2-005 Venomoth, Stinging Scales | The real text says **each** damaged Pokemon (the rumor's R01 assumed one): written as "all matching" (probe V01); not offered when no opponent's Pokemon has damage |
+| C2-041 Togekiss, Cheering Tailwind | The real text is about the **attacker** being Basic (the rumor's R03 assumed the defender): written like Training Area, your attacks only, opponent's Active only |
 
 ## Plan
 
@@ -67,7 +73,7 @@ Promos: Bellsprout, Weepinbell, Mega Victreebel ex; Mareep, Flaaffy, Ampharos.
 **Phase 1. Close the four gaps (1 to 2 days).** G1, G2, G3, then G4. Each gets the usual contract (load check, field row, pause entry, register row, authoring guide) and flips its probe in `C2ReleaseProbeTests` from refused to loads.
 
 **Phase 2. Write the cards (1 to 2 days).** 88 files `review-needed/c2-NNN-*.json`, 15 promo files `review-needed/p-c-0NN-*.json`, in this order: plain and twin cards first (67 + 10), then the 20 probe cards, then the 5 gap cards.
-Add `C2CardPlayTests` for the new behaviour: every row of the decision table above, plus Silver Feather (only an Active Lugia ex), Canari (Basic Lightning only), Grimsley (Liepard or Bisharp only), Alder (two Colorless off, never below zero), Claydol (Tools already attached stay) and Kingdra/Lanturn/Mega Eelektross ex Energy counts.
+Extend `C2CardPlayTests` (it already plays Milcery) for the new behaviour: every row of the decision and check tables above, plus Silver Feather (only an Active Lugia ex), Canari (Basic Lightning only), Grimsley (Liepard or Bisharp only), Alder (two Colorless off, never below zero), Claydol (Tools already attached stay) and Kingdra/Lanturn/Mega Eelektross ex Energy counts.
 Also write B4-037 Wailord ex and B4-055 Rotom ex so their C2 SSR reprints have a card behind them.
 
 **Phase 3. Release (half a day of tooling, plus your review).** `ReviewCards sheet` and `accept` the first card by hand into a new `data/cards/c2_legend_of_the_silver_ocean/` (as the C1 README describes), `promote` the rest, regenerate `data/cards-desugared`,
@@ -171,7 +177,7 @@ Estimated total before your review: about 4 days of work. Nothing here touches B
 | C2-086 | Grimsley Supporter | probe V07 | Flip a coin. If heads, during this turn, attacks used by your Liepard or Bisharp do +100 damage to your opponent's Active Pokémon You may pl |
 | C2-087 | Young Expeditioner Supporter | probe V08 | During your opponent's next turn, all of your Basic Pokémon take -20 damage from attacks from your opponent's Pokémon You may play only 1 Su |
 | C2-088 | Sunken Temple Stadium | probe V19 loads, V19b **G3** | Prevent all damage done to Benched Pokémon (both yours and your opponent's) by the opponent's attacks and abilities This card stays in play  |
-| P-C-011 | Alcremie | probe V27 (data: needs a Sweets Relay card and Milcery) | Sweets Overload This attack does 40 damage for each time your Pokémon used Sweets Relay during this game 40x |
+| P-C-011 | Alcremie | probe V27; Milcery (A3B-036) written for it, D4 | Sweets Overload This attack does 40 damage for each time your Pokémon used Sweets Relay during this game 40x |
 | P-C-012 | Delibird | already in data/cards | Box of Surprises Flip a coin. If heads, this attack does 70 damage to your opponent's Active Pokémon. If tails, heal 30 damage from your opp |
 | P-C-013 | Mega Dragonite ex | already in data/cards | Draconic Meteor 1 of your opponent's Pokémon is chosen at random. Do 250 damage to it |
 | P-C-014 | Venomoth | probe V01 | Stinging Scales Once during your turn, you may use this Ability. Do 10 damage to each of your opponent's Pokémon that has damage on it / Fla |
