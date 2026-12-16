@@ -25,7 +25,7 @@ public static class StatusDamageModifierTests
     }
 
     /// <summary>p1 has Nihilego (Active, or on the Bench) and p2's Active is `status`; p1 ends its turn and the Checkup runs. Returns (damage on p2's Active, damage on p1's Active).</summary>
-    private static (int Foe, int Mine) Checkup(string effect, StatusCondition status, bool poisonMine = false, bool nihilegoBenched = false)
+    private static (int Foe, int Mine) Checkup(string effect, StatusCondition status, bool poisonMine = false, bool nihilegoBenched = false, int extraNihilego = 0)
     {
         var path = Path.GetTempFileName();
         File.WriteAllText(path, File_(effect));
@@ -35,6 +35,7 @@ public static class StatusDamageModifierTests
         var nihilego = Make("Nihilego", "p1");
         if (nihilegoBenched) { w.P1.Active = Make("Plain", "p1"); w.P1.Bench.Add(nihilego); } else w.P1.Active = nihilego;
         w.P2.Active = Make("Plain", "p2"); w.P2.Active.StatusConditions.Add(status);
+        for (int i = 0; i < extraNihilego; i++) w.P1.Bench.Add(Make("Nihilego", "p1"));
         if (poisonMine) w.P1.Active.StatusConditions.Add(StatusCondition.Poisoned);
         w.P2.Bench.Add(Make("Plain", "p2"));
         w.Engine.RebaselineInvariants();
@@ -49,6 +50,13 @@ public static class StatusDamageModifierTests
         {
             Assert.Equal(20, Checkup(Plus10, StatusCondition.Poisoned).Foe, "Active Nihilego");
             Assert.Equal(20, Checkup(Plus10, StatusCondition.Poisoned, nihilegoBenched: true).Foe, "Benched Nihilego");
+        });
+
+        // Owner's ruling (2026-12-16): +10 for EACH Nihilego in play, so with Mega Victreebel ex's 30 (C2 plan, decision D5) two Nihilego make 50.
+        Test("StatusDamageModifier: each Nihilego in play adds its +10 (two make the opponent's Poison 30)", () =>
+        {
+            Assert.Equal(30, Checkup(Plus10, StatusCondition.Poisoned, extraNihilego: 1).Foe, "Active and Benched Nihilego: 10 + 10 + 10");
+            Assert.Equal(40, Checkup(Plus10, StatusCondition.Poisoned, extraNihilego: 2).Foe, "three Nihilego: 10 + 30");
         });
 
         Test("StatusDamageModifier: binding opponent leaves your own Poisoned Pokemon and a Burn alone", () =>
