@@ -1,5 +1,7 @@
 # C2 rumor readiness note
 
+> **Superseded 2026-12-16** by the real card text: see [c2-release-audit.md](c2-release-audit.md).
+
 **Rumor.** Everything here comes from one image, "C2 - NEW CARD EFFECTS" (owner, 2026-11-08): 19 effect *templates* "found in the files", with every `[Value]` still unknown. No C2 card text exists yet, no file under `data/cards` was written from it, and the probes use placeholder values (damage 20, number 2, a [R] type, the name "Pikachu"). When the real text is released, the survey (`docs/card-pool-survey.md`) and Phases 1 to 5 of `claude/set-coverage-plan.md` run again for it. `C2RumorProbeTests` is the executable version of this page.
 
 A probe says only that the most natural encoding **loads** through the real loader; it does not say the card would *play* right, and the real card may read the template differently. Two expectations were wrong when first run (R10b, R17: predicted refused, they load), and several first encodings were vocabulary slips (a `binding` word, a target keyword), fixed by looking up the schema, not by building anything.
