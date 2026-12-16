@@ -334,6 +334,9 @@
         "attackId": {
           "type": "string"
         },
+        "beforeDamage": {
+          "type": "boolean"
+        },
         "binding": {},
         "card": {
           "type": "string"

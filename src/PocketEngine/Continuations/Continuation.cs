@@ -39,6 +39,8 @@ public enum EffectListKind
     ReactionThen,
     /// <summary>The effects of one option of a Choose: `DefinitionKey` is the Trainer card it is written on, `Id` is "&lt;index of the Choose effect&gt;:&lt;option index&gt;".</summary>
     ChooseOption,
+    /// <summary>The effects of one option of a Choose that is the last effect of an ATTACK: `DefinitionKey` is the Pokemon card, `Id` is "&lt;attack id&gt;:&lt;index of the Choose effect&gt;:&lt;option index&gt;" (the attack id may itself hold ':', so the last two parts are the numbers).</summary>
+    AttackChooseOption,
 }
 
 public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, string? Id = null)
@@ -56,6 +58,7 @@ public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, st
         EffectListKind.StadiumAbility => db.Get(DefinitionKey).Trainer!.Ability!.Effects,
         EffectListKind.ReactionThen => ReactionThenOf(db),
         EffectListKind.ChooseOption => ChooseOptionOf(db),
+        EffectListKind.AttackChooseOption => AttackChooseOptionOf(db),
         EffectListKind.AttackBeforeDamage => Plan(db).BeforeDamage,
         EffectListKind.AttackAfterDamage => Plan(db).AfterDamage,
         _ => throw new InvalidOperationException($"Unknown effect list kind {Kind}"),
@@ -68,6 +71,16 @@ public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, st
         var parts = (Id ?? "").Split(':');
         return db.Get(DefinitionKey).Trainer!.Effects[int.Parse(parts[0])].Options![int.Parse(parts[1])].Effects;
     }
+
+    private IReadOnlyList<EffectData> AttackChooseOptionOf(CardDatabase db)
+    {
+        var parts = (Id ?? "").Split(':');
+        var attackId = string.Join(":", parts[..^2]);
+        var attack = db.Get(DefinitionKey).InPlayPokemon!.Attacks.First(a => a.Id == attackId);
+        return attack.Effects[int.Parse(parts[^2])].Options![int.Parse(parts[^1])].Effects;
+    }
+
+    public static string AttackChooseOptionId(string attackId, int chooseIndex, int option) => $"{attackId}:{chooseIndex}:{option}";
 
     private IReadOnlyList<EffectData> ReactionThenOf(CardDatabase db)
     {

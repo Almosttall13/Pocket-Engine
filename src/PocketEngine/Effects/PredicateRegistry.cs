@@ -90,6 +90,8 @@ public sealed class MeasureRegistry
         ["maxHp"] = (c, i) => Modifiers.MaxHp(c, i),
         // Half the maximum HP, rounded down ("has half of its maximum HP or less remaining": `remainingHp <= halfMaxHp`, Sitrus Berry). HP is a whole number of tens, so the rounding never changes a comparison.
         ["halfMaxHp"] = (c, i) => Modifiers.MaxHp(c, i) / 2,
+        // "for each Energy in your opponent's Active Pokemon's Retreat Cost" (Whimsicott ex): the cost the rules use right now (printed cost, X Speed-style tags, standing modifiers), the same number the `retreatCost` check compares.
+        ["retreatCost"] = (c, i) => c.CardDB.Get(i.DefinitionKey).InPlayPokemon is { } mon ? Modifiers.EffectiveRetreatCost(c, i, mon) : 0,
     };
 
     /// <summary>
@@ -163,8 +165,10 @@ public sealed class MeasureRegistry
         if (IsPlayerSubject(per.Subject) && per.Count is "benchSize" or "boardSize")
         {
             // A misspelt key would otherwise count every Pokemon: only the keys the query engine reads for a Pokemon are allowed.
-            var unknown = filter.Keys.FirstOrDefault(k => k is not ("type" or "stage" or "name" or "isMega"));
-            return unknown == null ? null : $"unknown `filter` key '{unknown}' on a Pokemon count (expected one of: type, stage, name, isMega)";
+            var unknown = filter.Keys.FirstOrDefault(k => k is not ("type" or "stage" or "name" or "isMega" or "hasAbility"));
+            if (unknown != null) return $"unknown `filter` key '{unknown}' on a Pokemon count (expected one of: type, stage, name, isMega, hasAbility)";
+            // "that has an Ability" (Honchkrow): the check ignores its value, so "false" would silently count the same Pokemon. Only "true" is written.
+            return filter.TryGetValue("hasAbility", out var ability) && ability != "true" ? "`hasAbility` is written \"true\" (the Pokemon that have an Ability)" : null;
         }
         if (per.Subject is "player" or "opponent" && per.Count is "handSize" or "discardSize")
         {
@@ -443,12 +447,25 @@ internal static class BuiltInChecks
             },
             Validate = OneOf(new[] { "active", "bench" }),
         };
-        // "takes 120 or more damage from an attack" (Giant Bomb): the damage the event dealt, after Weakness and every reduction (what was actually put on the Pokemon), compared like `damage`.
+        // The damage of the event that triggered a Reaction, after Weakness and every modifier, compared like any number: for `damaged`, what was actually put on the Pokemon
+        // ("takes 120 or more damage from an attack", Giant Bomb); for `damageIncoming`, what it is about to deal, the number `ReduceDamage` lowers ("if that damage is 40 or less", Harden).
         yield return new PredicateCheck
         {
             Name = "eventDamage", Subject = CheckSubject.Event,
             Evaluate = (e, p, s) => e.Ctx?.TriggerEvent is { } ev && Predicates.Compare(p.Operator, ev.Amount, Predicates.Number(e, p), false),
             Validate = Numeric(reg),
+        };
+        // "... damage done to this Pokemon by attacks from Basic Pokemon" (Carracosta): the stage of the Pokemon that caused the event (the attacker, for damageIncoming), as its top card says now.
+        yield return new PredicateCheck
+        {
+            Name = "eventSourceStage", Subject = CheckSubject.Event,
+            Evaluate = (e, p, s) =>
+            {
+                if (e.Ctx?.TriggerEvent?.SourceInstanceId is not { } id) return false;
+                var source = e.Ctx.State.Players.Values.SelectMany(pl => pl.AllBoardPokemon()).FirstOrDefault(i => i.InstanceId == id);
+                return source != null && e.Ctx.CardDB.Get(source.DefinitionKey).InPlayPokemon is { } mon && Strings(p.Value).Contains(mon.Stage.Wire());
+            },
+            Validate = OneOf(new[] { "basic", "stage1", "stage2" }),
         };
         yield return new PredicateCheck
         {

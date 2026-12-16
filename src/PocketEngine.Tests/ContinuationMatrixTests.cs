@@ -89,6 +89,7 @@ public static class ContinuationMatrixTests
         EffectListKind.AttackBeforeDamage or EffectListKind.AttackAfterDamage => new EffectListRef(kind, c.AttackOwnerKey, c.AttackId),
         EffectListKind.ReactionThen => ReactionSample(kind, c),
         EffectListKind.ChooseOption => ChooseSample(kind, c),
+        EffectListKind.AttackChooseOption => AttackChooseSample(kind, c),
         _ => throw new InvalidOperationException($"New EffectListKind {kind}: give it a sample in ContinuationMatrixTests.ListOf"),
     };
 
@@ -106,6 +107,15 @@ public static class ContinuationMatrixTests
         var card = c.Db.All().First(d => d.Trainer is { Kind: TrainerKind.Item or TrainerKind.Supporter } t && t.Effects.Count > 0 && t.Effects[^1].Options != null);
         var at = card.Trainer!.Effects.Count - 1;
         return new EffectListRef(kind, card.Key, $"{at}:{card.Trainer.Effects[at].Options!.Count - 1}");
+    }
+
+    /// <summary>The last option of the first attack in the database whose last effect is a Choose (Dustox's Select Powder): "&lt;attack id&gt;:&lt;index of the Choose&gt;:&lt;option index&gt;".</summary>
+    private static EffectListRef AttackChooseSample(EffectListKind kind, Ctx c)
+    {
+        var card = c.Db.All().First(d => d.InPlayPokemon != null && d.InPlayPokemon.Attacks.Any(a => a.Effects.Count > 0 && a.Effects[^1].Options != null));
+        var attack = card.InPlayPokemon!.Attacks.First(a => a.Effects.Count > 0 && a.Effects[^1].Options != null);
+        int at = attack.Effects.Count - 1;
+        return new EffectListRef(kind, card.Key, EffectListRef.AttackChooseOptionId(attack.Id, at, attack.Effects[at].Options!.Count - 1));
     }
 
     private static EffectsFrame EffectsSample(EffectListKind list, FollowUpKind follow, Ctx c, int start = 0) => new(ListOf(list, c), start, FollowUpOf(follow, c), FullContext(c));

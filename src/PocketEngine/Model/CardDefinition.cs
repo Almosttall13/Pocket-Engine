@@ -553,6 +553,9 @@ public sealed record EffectData
     public bool? SkipStage { get; init; }
     /// <summary>For ShuffleIntoDeck: true shows the cards shuffled in from a hand to BOTH players (Prank Spinner, Krookodile, Amoonguss); omitted, they are shuffled in face down. For RevealHand: true shows the cards to BOTH players ("reveal all Sweet Honey in your hand" - Honey Rush), not just to the player the effect belongs to. Combine with `filter` to show only the matching cards.</summary>
     public bool? Public { get; init; }
+    /// <summary>For Discard, in an attack: true makes it happen BEFORE the attack's damage, as the printed text says ("Before doing damage, discard all Pokemon Tools from your opponent's Active Pokemon": Hariyama, Starly, Rookidee, Corvisquire), so the Tools no longer reduce or prevent the hit. Left out, a Discard happens after the damage, like every other effect (Purrloin's "Discard all Pokemon Tools" says no "before"). Meaningless outside an attack.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? BeforeDamage { get; init; }
     /// <summary>For CopyAttack: whether the user must also have the Energy the copied attack asks for (default true). False: only the copying attack's own cost applies.</summary>
     public bool? RequireCost { get; init; }
     /// <summary>For CopyAttack: whose attacks may be copied - "defending" (the Defending Pokemon's, default; Mew ex) or "opponentPokemon" (any of the opponent's Pokemon in play, Active or Benched; Ditto), or "opponentHandAndDeck" (every attack printed on a Pokemon card in the opponent's hand or deck; the engine picks one at random, nobody chooses: Mew). With "opponentHandAndDeck" the Energy cost is still a requirement unless `requireCost` is false; an attack that cannot be paid for does nothing.</summary>

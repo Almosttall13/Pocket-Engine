@@ -12,8 +12,8 @@ internal static class BuiltInPrimitives
 {
     private static EffectPrimitive Plain(string type, Func<ResolutionContext, EffectData, EffectResult> execute,
         Action<EffectData, string, List<string>>? validate = null, bool mayPause = false, Func<EffectData, bool>? asks = null, ResultKinds? produces = null,
-        string[]? answersEvents = null, CopyKind copies = CopyKind.None, Func<EffectData, string?>? dependentChoices = null, Func<ResolutionContext, EffectData, bool>? canResolve = null, string[]? reads = null, PauseDocEntry? pauseDoc = null) =>
-        new() { PauseDoc = pauseDoc, Reads = reads, CanResolve = canResolve, Type = type, Execute = execute, Validate = validate, MayPause = mayPause, AsksPlayer = asks, Produces = produces, AnswersEvents = answersEvents, Copies = copies, DependentChoices = dependentChoices };
+        string[]? answersEvents = null, CopyKind copies = CopyKind.None, Func<EffectData, string?>? dependentChoices = null, Func<ResolutionContext, EffectData, bool>? canResolve = null, string[]? reads = null, PauseDocEntry? pauseDoc = null, Func<EffectData, AttackPhase>? phaseOf = null) =>
+        new() { PhaseOf = phaseOf, PauseDoc = pauseDoc, Reads = reads, CanResolve = canResolve, Type = type, Execute = execute, Validate = validate, MayPause = mayPause, AsksPlayer = asks, Produces = produces, AnswersEvents = answersEvents, Copies = copies, DependentChoices = dependentChoices };
 
     /// <summary>
     /// A deck search moves the cards it finds to `destination` ("hand" or "bench"); a destination it does not know would take the card out of the deck and put it
@@ -245,7 +245,8 @@ internal static class BuiltInPrimitives
             if (e.Destination != null && (e.Destination.Keyword != "hand" || e.Target?.Spec is not QueryTarget { Query: { Entity: "tool", AlsoEntities.Count: 0 } }))
                 errors.Add($"{path}: Discard reads `destination` only as \"hand\" over a query whose `entity` is \"tool\" (return Pokemon Tools to their owner's hand)");
         }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count,
-            reads: new[] { "target", "filter", "destination" },
+            reads: new[] { "target", "filter", "destination", "beforeDamage" },
+            phaseOf: e => e.BeforeDamage == true ? AttackPhase.PreDamage : AttackPhase.Immediate,
             pauseDoc: new(17, "which cards / Pokémon / Tool (whatever the canonical target selects)"));
         yield return new EffectPrimitive { Type = "MoveEnergy", PauseDoc = new(16, "which Energy (one decision; a chosen host or destination as well is rejected); with `distribution: \"playerChoice\"` how to divide one Energy type among the destination Pokémon"), FilterIsPokemonChecks = true, Reads = new[] { "amount", "source", "target", "destination", "energyType", "energyTypes", "filter", "distribution", "pool", "perRecipient" }, ValidatesOwnPool = true, Produces = ResultKinds.Targets | ResultKinds.Count, SourceMayBeReference = true, Execute = EnergyEffects.MoveEnergy, MayPause = true, AsksPlayer = PauseAnalysis.MoveEnergyAsks, DependentChoices = PauseAnalysis.MoveEnergyDependentChoices, Validate = ValidateMoveEnergy, CanResolve = EnergyEffects.MoveEnergyCanResolve };
         yield return Plain("AttachTool", CardEffects.AttachTool, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count,

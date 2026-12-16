@@ -1,0 +1,84 @@
+{
+ "setId": "B1",
+ "setVersion": 1,
+ "cards": [
+  {
+   "id": "B1-007",
+   "name": "Dustox",
+   "cardType": "pokemon",
+   "pokemon": {
+    "stage": "stage2",
+    "evolvesFrom": "Cascoon",
+    "hp": 130,
+    "types": [
+     "grass"
+    ],
+    "weakness": "fire",
+    "retreatCost": 1,
+    "attacks": [
+     {
+      "id": "select-powder",
+      "name": {
+       "en": "Select Powder"
+      },
+      "cost": [
+       "grass"
+      ],
+      "damage": 60,
+      "effects": [
+       {
+        "type": "Choose",
+        "options": [
+         {
+          "id": "poisoned",
+          "label": {
+           "en": "Poisoned"
+          },
+          "effects": [
+           {
+            "type": "ApplyStatus",
+            "target": "activeOpponent",
+            "status": "poisoned"
+           }
+          ],
+          "condition": [
+           {
+            "subject": "attack",
+            "check": "defenderKnockedOut",
+            "negate": true
+           }
+          ]
+         },
+         {
+          "id": "confused",
+          "label": {
+           "en": "Confused"
+          },
+          "effects": [
+           {
+            "type": "ApplyStatus",
+            "target": "activeOpponent",
+            "status": "confused"
+           }
+          ],
+          "condition": [
+           {
+            "subject": "attack",
+            "check": "defenderKnockedOut",
+            "negate": true
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "text": {
+       "en": "Choose either Poisoned or Confused. Your opponent's Active Pokémon is now affected by that Special Condition."
+      }
+     }
+    ],
+    "abilities": []
+   }
+  }
+ ]
+}

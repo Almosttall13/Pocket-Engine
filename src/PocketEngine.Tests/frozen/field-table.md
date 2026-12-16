@@ -18,7 +18,7 @@
 | `DamagePrevention` | `binding`, `direction`, `duration`, `includesAbilityDamage`, `target` |
 | `Denial` | `attackId`, `binding`, `deny`, `duration`, `gate`, `pick`, `scope`, `statuses`, `target` |
 | `Devolve` | `target` |
-| `Discard` | `target`, `filter`, `destination` |
+| `Discard` | `target`, `filter`, `destination`, `beforeDamage` |
 | `Draw` | `amount`, `per`, `target` |
 | `EffectPrevention` | `direction`, `duration`, `target` |
 | `EndTurn` | none |

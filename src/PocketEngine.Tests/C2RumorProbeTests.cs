@@ -61,7 +61,7 @@ public static class C2RumorProbeTests
         new("R10b", "Tool", "... the same, naming THIS Tool: a Tool-entity query narrowed to the source card.",
             Trainer("tool", """{ "type": "Reaction", "on": "endOfTurn", "condition": [ { "subject": "event", "check": "eventTurn", "value": "opponent" } ], "then": [ { "type": "Discard", "target": { "query": { "entity": "tool", "zone": { "location": "attached" }, "owner": "self", "filters": [ { "check": "isSource" } ] }, "selection": { "cardinality": { "mode": "all" } } } } ] }"""), null), // predicted refused; it loads (a miss in the prediction)
         new("R11", "Tool", "If the holder takes at least [number] damage from an opponent's attack, it deals [damage] back to the attacker. (the threshold half)",
-            Trainer("tool", """{ "type": "Reaction", "on": "damaged", "condition": [ { "subject": "event", "check": "eventDamage", "operator": ">=", "value": 40 } ], "then": [ { "type": "Damage", "amount": 20, "target": { "ref": "attacker", "of": "target" } } ] }"""), null), // G1 built 2026-12-16: eventDamage
+            Trainer("tool", """{ "type": "Reaction", "on": "damaged", "condition": [ { "subject": "event", "check": "eventDamage", "operator": ">=", "value": 40 } ], "then": [ { "type": "Damage", "amount": 20, "target": { "ref": "attacker", "of": "target" } } ] }"""), null), // G1 built 2026-12-16: eventDamage (B1 needed it too)
 
         // ================= Attack effects =================
         new("R12", "Attack", "Damage multiplied by the number of [Energy type] Energy attached.",
