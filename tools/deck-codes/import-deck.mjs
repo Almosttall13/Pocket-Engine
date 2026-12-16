@@ -41,7 +41,8 @@ export function decodePayload(text) {
   const pokemon = group(false);
   if (trainers.length + pokemon.length !== 20) throw new Error('A Pocket Engine deck must contain exactly 20 cards.');
   const energyCount = take(1)[0];
-  if (energyCount < 1 || energyCount > 3) throw new Error('Expected 1–3 selected Energy types.');
+  // A code shared from the game's deck builder can select no Energy (count 0); the importer then needs --energy.
+  if (energyCount > 3) throw new Error('Expected 0–3 selected Energy types.');
   const energyTypes = Array.from(take(energyCount), (value) => {
     if (!ENERGY.has(value)) throw new Error(`Unknown Energy value: ${value}.`);
     return ENERGY.get(value);
@@ -396,8 +397,20 @@ export async function loadEngineCards(directory) {
   return cards;
 }
 
-export function makeDeck(payload, cardMap, engineCards, { deckId, displayName }) {
+/** Parses an --energy list ("fire" or "water,fire") into engine Energy names, in the order given. */
+export function parseEnergyList(text) {
+  const names = new Set(ENERGY.values());
+  const types = String(text).split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
+  if (types.length < 1 || types.length > 3) throw new Error('--energy takes 1–3 Energy types, separated by commas.');
+  for (const type of types) if (!names.has(type)) throw new Error(`Unknown Energy type: ${type}. Use one of ${[...names].join(', ')}.`);
+  if (new Set(types).size !== types.length) throw new Error('Duplicate Energy types in --energy.');
+  return types;
+}
+
+export function makeDeck(payload, cardMap, engineCards, { deckId, displayName, energyTypes }) {
   if (!deckId?.trim() || !displayName?.trim()) throw new Error('Deck ID and display name cannot be empty.');
+  const energy = energyTypes ?? payload.energyTypes;
+  if (!energy?.length) throw new Error('The deck code selects no Energy; pass the deck\'s Energy with --energy (for example --energy fire).');
   const counts = new Map();
   const names = new Map();
   let hasBasic = false;
@@ -422,7 +435,7 @@ export function makeDeck(payload, cardMap, engineCards, { deckId, displayName })
     }
   }
   if (!hasBasic) throw new Error('Deck has no Basic Pokémon.');
-  return { deckId, displayName, energyTypes: payload.energyTypes, cards: [...counts.values()] };
+  return { deckId, displayName, energyTypes: energy, cards: [...counts.values()] };
 }
 
 const HELP = `Import a Pokémon TCG Pocket QR code into Pocket Engine (Node.js 20+).
@@ -434,6 +447,8 @@ Usage: node tools/deck-codes/import-deck.mjs <QR image|payload.txt> [options]
   -o, --output <file>     Write JSON to this file (default: stdout)
       --id <id>           Deck ID (default: input filename, or imported-deck)
       --name <name>       Display name (default: deck ID with spaces)
+      --energy <types>    Energy types, comma separated (e.g. water,fire); required when the
+                          code selects none, and replaces the code's selection otherwise
       --cards-dir <dir>   Engine card directory (default: repository data/cards)
       --card-map <file>   Offline entity-to-card map (default: bundled card-map.json)
       --force             Allow replacing an existing output file
@@ -443,7 +458,7 @@ Usage: node tools/deck-codes/import-deck.mjs <QR image|payload.txt> [options]
 export async function main(args) {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: {
     output: { type: 'string', short: 'o' }, payload: { type: 'string' },
-    id: { type: 'string' }, name: { type: 'string' }, 'cards-dir': { type: 'string' },
+    id: { type: 'string' }, name: { type: 'string' }, energy: { type: 'string' }, 'cards-dir': { type: 'string' },
     'card-map': { type: 'string' }, force: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
   } });
   if (values.help) { process.stdout.write(HELP); return; }
@@ -456,7 +471,8 @@ export async function main(args) {
     readFile(values['card-map'] ?? DEFAULT_MAP, 'utf8').then(JSON.parse),
     loadEngineCards(values['cards-dir'] ?? path.join(ROOT, 'data/cards')),
   ]);
-  const deck = makeDeck(payload, map, cards, { deckId, displayName: values.name ?? deckId.replaceAll('-', ' ') });
+  const energyTypes = values.energy !== undefined ? parseEnergyList(values.energy) : undefined;
+  const deck = makeDeck(payload, map, cards, { deckId, displayName: values.name ?? deckId.replaceAll('-', ' '), energyTypes });
   const json = JSON.stringify(deck, null, 2) + '\n';
   if (values.output) {
     await writeFile(values.output, json, { flag: values.force ? 'w' : 'wx' });

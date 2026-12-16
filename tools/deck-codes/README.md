@@ -20,8 +20,17 @@ Import a deck straight from a screenshot of the game's deck-share QR (PNG, JPEG,
 WebP, GIF, AVIF, TIFF or SVG all work, and the screenshot needs no cropping):
 
 ```powershell
-node tools/deck-codes/import-deck.mjs data/images/deck-codes/magnezone-darkrai-ex.png --output data/decks/magnezone-darkrai-ex.json --id magnezone-darkrai-ex --name "Magnezone & Darkrai ex"
-dotnet run --project src/PocketEngine.Cli -- play --deck magnezone-darkrai-ex
+node tools/deck-codes/import-deck.mjs data/images/deck-codes/magnezone-darkrai-ex.png --output tools/deck-codes/examples/magnezone-darkrai-ex.json --id magnezone-darkrai-ex --name "Magnezone & Darkrai ex"
+```
+
+A deck code shared from the game's deck builder can carry no Energy selection
+(the payload ends with an Energy count of 0). Give the deck's Energy with
+`--energy` (one to three types, comma separated, in the order you want them);
+it also replaces the code's own selection when there is one:
+
+```powershell
+node tools/deck-codes/import-deck.mjs data/images/deck-codes/venusaur-ex-exeggutor-ex.jpg --energy grass --output data/decks/venusaur-ex-exeggutor-ex.json --name "Venusaur ex & Exeggutor ex"
+dotnet run --project src/PocketEngine.Cli -- play --deck venusaur-ex-exeggutor-ex
 ```
 
 Without `--output`, the script prints only JSON to stdout. `--output` writes UTF-8
@@ -58,6 +67,24 @@ Get-ChildItem data/images/deck-codes/*.svg | ForEach-Object {
     if ($LASTEXITCODE -ne 0) { throw "Import failed: $($_.Name)" }
 }
 ```
+
+## Imported photo QR codes (December 2026)
+
+Eleven QR images in `data/images/deck-codes/` were read with this tool. Four
+use only released cards and ship in `data/decks/`; the other seven wait on cards
+that are still under review or not written yet, listed in
+[`pending-decks.md`](pending-decks.md) with their payloads.
+`deck-code-8.svg` decodes to the existing `charizard-fuecoco-ex` deck.
+
+| Image | Deck | Energy |
+| --- | --- | --- |
+| charizard-ex-moltres-ex.jpg | `charizard-ex-moltres-ex` | Fire |
+| mewtwo-ex-gardevoir.jpg | `mewtwo-ex-gardevoir` | Psychic |
+| pikachu-ex-zapdos-ex.jpg | `pikachu-ex-zapdos-ex` | Lightning |
+| venusaur-ex-exeggutor-ex.jpg | `venusaur-ex-exeggutor-ex` | Grass |
+
+These four codes select no Energy, so the Energy above was chosen from the
+deck's Pokémon and passed with `--energy`.
 
 ## Decoding and identity resolution
 
@@ -127,8 +154,11 @@ The builder accepts a second argument for a separate output map; select that
 file with `--card-map`. Dataset attribution and its license are in
 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
-Tests cover all seven SVGs and an unedited in-game screenshot
-(`data/images/deck-codes/magnezone-darkrai-ex.png`, also checked shrunk,
+Tests cover all seven SVGs, a plain QR photo with no Energy selected
+(`venusaur-ex-exeggutor-ex.jpg`, imported with `--energy`), and an unedited
+in-game screenshot (`data/images/deck-codes/magnezone-darkrai-ex.png`, kept as a
+reader sample; its deck is no longer shipped, so the expected JSON lives in
+`examples/`; also checked shrunk,
 enlarged, as JPEG and WebP, greyscale, tilted, sideways, stretched and inside a
 simulated full-screen capture) against fixed payloads and expected JSON, Energy
 selection, malformed data, unavailable cards, copy limits, Basic Pokémon,

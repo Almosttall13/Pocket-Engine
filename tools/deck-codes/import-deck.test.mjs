@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import sharp from 'sharp';
 import { buildCardMap } from './build-card-map.mjs';
-import { ROOT, decodePayload, readPayload, loadEngineCards, makeDeck } from './import-deck.mjs';
+import { ROOT, decodePayload, readPayload, loadEngineCards, makeDeck, parseEnergyList } from './import-deck.mjs';
 
 const tool = path.join(ROOT, 'tools/deck-codes');
 const samples = path.join(ROOT, 'data/images/deck-codes');
@@ -43,13 +43,13 @@ for (let i = 0; i < payloads.length; i++) {
 const screenshot = path.join(samples, 'magnezone-darkrai-ex.png');
 const screenshotPayload = 'DJiWnpiWnpiapJiapJiXrJiXrJiWqJiWqJiXwJiXwJiaSpiaSggADPgADPgAA9QAA9QADQwADQwAD0YAD0YCBAc=';
 
-test('in-game screenshot → exact payload → the packaged mixed-Energy deck', async () => {
+test('in-game screenshot → exact payload → the expected mixed-Energy deck', async () => {
   const text = await readPayload(screenshot);
   assert.equal(text, screenshotPayload);
   const parsed = decodePayload(text);
   assert.deepEqual(parsed.energyTypes, ['lightning', 'darkness']);
   const deck = makeDeck(parsed, map, cards, { deckId: 'magnezone-darkrai-ex', displayName: 'Magnezone & Darkrai ex' });
-  const expected = JSON.parse(await readFile(path.join(ROOT, 'data/decks/magnezone-darkrai-ex.json'), 'utf8'));
+  const expected = JSON.parse(await readFile(path.join(tool, 'examples', 'magnezone-darkrai-ex.json'), 'utf8'));
   assert.deepEqual(deck, expected);
 });
 
@@ -108,8 +108,23 @@ test('validate selected Energy; preserve multiple energies in their original ord
   assert.deepEqual(decodePayload(two.toString('base64')).energyTypes, ['water', 'fire']);
   two[two.length - 1] = 3;
   assert.throws(() => decodePayload(two.toString('base64')), /Duplicate/);
+  bytes[bytes.length - 2] = 4;
+  assert.throws(() => decodePayload(bytes.toString('base64')), /0–3/);
+});
+
+test('a code that selects no Energy needs --energy, which is validated and kept in order', async () => {
+  const bytes = Buffer.from(payloads[0], 'base64');
   bytes[bytes.length - 2] = 0;
-  assert.throws(() => decodePayload(bytes.toString('base64')), /1–3/);
+  const none = decodePayload(bytes.subarray(0, bytes.length - 1).toString('base64'));
+  assert.deepEqual(none.energyTypes, []);
+  assert.throws(() => makeDeck(none, map, cards, identity), /--energy/);
+  assert.deepEqual(makeDeck(none, map, cards, { ...identity, energyTypes: parseEnergyList('water, Fire') }).energyTypes, ['water', 'fire']);
+  assert.throws(() => parseEnergyList('fairy'), /Unknown Energy type/);
+  assert.throws(() => parseEnergyList('fire,fire'), /Duplicate/);
+  assert.throws(() => parseEnergyList('grass,fire,water,metal'), /1–3/);
+  const sample = path.join(samples, 'venusaur-ex-exeggutor-ex.jpg');
+  const deck = makeDeck(decodePayload(await readPayload(sample)), map, cards, { deckId: 'venusaur-ex-exeggutor-ex', displayName: 'Venusaur ex & Exeggutor ex', energyTypes: ['grass'] });
+  assert.deepEqual(deck, JSON.parse(await readFile(path.join(ROOT, 'data/decks/venusaur-ex-exeggutor-ex.json'), 'utf8')));
 });
 
 test('reject incorrect card categories in binary payload', () => {

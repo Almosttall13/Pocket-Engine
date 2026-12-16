@@ -1,0 +1,75 @@
+{
+  "deckId": "venusaur-ex-exeggutor-ex",
+  "displayName": "Venusaur ex & Exeggutor ex",
+  "energyTypes": [
+    "grass"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 1
+    },
+    {
+      "set": "A1",
+      "id": "A1-219",
+      "name": "Erika",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-225",
+      "name": "Sabrina",
+      "count": 1
+    },
+    {
+      "set": "A1",
+      "id": "A1-001",
+      "name": "Bulbasaur",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-002",
+      "name": "Ivysaur",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-021",
+      "name": "Exeggcute",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-203",
+      "name": "Kangaskhan",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-023",
+      "name": "Exeggutor ex",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-004",
+      "name": "Venusaur ex",
+      "count": 2
+    }
+  ]
+}
