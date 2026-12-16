@@ -90,6 +90,8 @@ public sealed class MeasureRegistry
         ["maxHp"] = (c, i) => Modifiers.MaxHp(c, i),
         // Half the maximum HP, rounded down ("has half of its maximum HP or less remaining": `remainingHp <= halfMaxHp`, Sitrus Berry). HP is a whole number of tens, so the rounding never changes a comparison.
         ["halfMaxHp"] = (c, i) => Modifiers.MaxHp(c, i) / 2,
+        // "for each Energy in your opponent's Active Pokemon's Retreat Cost" (Whimsicott ex): the cost the rules use right now (printed cost, X Speed-style tags, standing modifiers), the same number the `retreatCost` check compares.
+        ["retreatCost"] = (c, i) => c.CardDB.Get(i.DefinitionKey).InPlayPokemon is { } mon ? Modifiers.EffectiveRetreatCost(c, i, mon) : 0,
     };
 
     /// <summary>
@@ -156,15 +158,23 @@ public sealed class MeasureRegistry
         measure = name[..colon]; parameter = name[(colon + 1)..];
         return ParameterisedPlayerTable.ContainsKey(measure);
     }
-    /// <summary>Which `per.filter` a measure accepts: a player's `benchSize` (Benched Pokemon that match `type`/`stage`/`name`) or a Pokemon's `energyAttached` (Energy of the given `type`s). Anything else is refused at load.</summary>
+    /// <summary>Which `per.filter` a measure accepts: a player's `benchSize` (Benched Pokemon that match `type`/`stage`/`name`), a player's `handSize` or `discardSize` (cards that match `cardType`/`stage`/`type`/`name`), or a Pokemon's `energyAttached` (Energy of the given `type`s). Anything else is refused at load.</summary>
     public static string? FilterProblem(EffectPer per)
     {
         if (per.Filter is not { Count: > 0 } filter) return null;
         if (IsPlayerSubject(per.Subject) && per.Count is "benchSize" or "boardSize")
         {
             // A misspelt key would otherwise count every Pokemon: only the keys the query engine reads for a Pokemon are allowed.
-            var unknown = filter.Keys.FirstOrDefault(k => k is not ("type" or "stage" or "name" or "isMega"));
-            return unknown == null ? null : $"unknown `filter` key '{unknown}' on a Pokemon count (expected one of: type, stage, name, isMega)";
+            var unknown = filter.Keys.FirstOrDefault(k => k is not ("type" or "stage" or "name" or "isMega" or "hasAbility"));
+            if (unknown != null) return $"unknown `filter` key '{unknown}' on a Pokemon count (expected one of: type, stage, name, isMega, hasAbility)";
+            // "that has an Ability" (Honchkrow): the check ignores its value, so "false" would silently count the same Pokemon. Only "true" is written.
+            return filter.TryGetValue("hasAbility", out var ability) && ability != "true" ? "`hasAbility` is written \"true\" (the Pokemon that have an Ability)" : null;
+        }
+        if (per.Subject is "player" or "opponent" && per.Count is "handSize" or "discardSize")
+        {
+            // "for each Trainer card in your opponent's hand" (Polteageist), "for each Item card in your discard pile" (Rotom): cards in the pile that match the filter, read by the one card matcher Searches use.
+            var problems = FilterVocabulary.Problems(filter, "per", new[] { "cardType", "stage", "type", "name" }).ToList();
+            return problems.Count == 0 ? null : string.Join("; ", problems);
         }
         if (!IsPlayerSubject(per.Subject) && per.Count == "energyAttached")
         {
@@ -172,7 +182,7 @@ public sealed class MeasureRegistry
             var bad = FilterConverter.Split(filter["type"]).FirstOrDefault(t => !EnergyTypes.IsKnown(t));
             return bad == null ? null : $"'{bad}' is not an Energy type";
         }
-        return $"`filter` only applies to a player counting `benchSize` or `boardSize` or a Pokemon counting `energyAttached` (got subject '{per.Subject}', count '{per.Count}')";
+        return $"`filter` only applies to a player counting `benchSize`, `boardSize`, `handSize` or `discardSize`, or a Pokemon counting `energyAttached` (got subject '{per.Subject}', count '{per.Count}')";
     }
 
     /// <summary>A player measure read off a given side of the table (the conditions "you have no cards in your deck", "your opponent has exactly 1 point").</summary>
@@ -366,7 +376,7 @@ internal static class BuiltInChecks
             },
         };
 
-        // "if that effect actually ran" (it was not skipped by its own `condition`): `value: false` for "if it did not".
+        // "if that effect actually ran" (it was not skipped by its own `condition`, and did not report EffectResult.DidNothing - a Switch with nobody to switch in): `value: false` for "if it did not".
         yield return new PredicateCheck
         {
             Name = "ran", Subject = CheckSubject.Result, Reads = ResultKinds.None,
@@ -436,6 +446,26 @@ internal static class BuiltInChecks
                 return false;
             },
             Validate = OneOf(new[] { "active", "bench" }),
+        };
+        // The damage of the event that triggered a Reaction, after Weakness and every modifier, compared like any number: for `damaged`, what was actually put on the Pokemon
+        // ("takes 120 or more damage from an attack", Giant Bomb); for `damageIncoming`, what it is about to deal, the number `ReduceDamage` lowers ("if that damage is 40 or less", Harden).
+        yield return new PredicateCheck
+        {
+            Name = "eventDamage", Subject = CheckSubject.Event,
+            Evaluate = (e, p, s) => e.Ctx?.TriggerEvent is { } ev && Predicates.Compare(p.Operator, ev.Amount, Predicates.Number(e, p), false),
+            Validate = Numeric(reg),
+        };
+        // "... damage done to this Pokemon by attacks from Basic Pokemon" (Carracosta): the stage of the Pokemon that caused the event (the attacker, for damageIncoming), as its top card says now.
+        yield return new PredicateCheck
+        {
+            Name = "eventSourceStage", Subject = CheckSubject.Event,
+            Evaluate = (e, p, s) =>
+            {
+                if (e.Ctx?.TriggerEvent?.SourceInstanceId is not { } id) return false;
+                var source = e.Ctx.State.Players.Values.SelectMany(pl => pl.AllBoardPokemon()).FirstOrDefault(i => i.InstanceId == id);
+                return source != null && e.Ctx.CardDB.Get(source.DefinitionKey).InPlayPokemon is { } mon && Strings(p.Value).Contains(mon.Stage.Wire());
+            },
+            Validate = OneOf(new[] { "basic", "stage1", "stage2" }),
         };
         yield return new PredicateCheck
         {

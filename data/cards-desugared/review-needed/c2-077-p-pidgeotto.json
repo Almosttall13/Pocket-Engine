@@ -1,0 +1,58 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-077",
+      "name": "Pidgeotto",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Pidgey",
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "peck-bugs",
+            "name": {
+              "en": "Peck Bugs",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "type",
+                    "value": "grass"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Active Pokémon is a Grass Pokémon, this attack does 40 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

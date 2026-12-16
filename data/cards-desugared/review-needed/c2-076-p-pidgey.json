@@ -1,0 +1,59 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-076",
+      "name": "Pidgey",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "quick-attack",
+            "name": {
+              "en": "Quick Attack",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flip",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "per": {
+                  "ref": "flip",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 20 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

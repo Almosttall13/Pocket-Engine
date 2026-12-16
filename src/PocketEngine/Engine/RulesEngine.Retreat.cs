@@ -67,7 +67,7 @@ public sealed partial class RulesEngine
         incoming.MovedToActiveOnTurn = State.TurnNumber;
         if (outgoing != null)
         {
-            if (_ruleset.StatusConditions.ClearOnBench) outgoing.StatusConditions.Clear();
+            if (_ruleset.StatusConditions.ClearOnBench) outgoing.ClearStatuses();
             Denials.EndOnLeavingActive(outgoing); // "until the Defending Pokemon leaves the Active Spot" (Budew)
             player.Bench.Place(outgoing, slot); // the two trade places: the Pokemon leaving the Active Spot takes the Bench slot of the one coming in
         }

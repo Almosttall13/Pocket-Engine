@@ -143,7 +143,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 <!-- field-table:begin (generated from EffectFields.cs; POCKET_UPDATE_DOCS=1 rewrites it) -->
 | Primitive | Fields it reads (besides `type`, `id`, `condition`) |
 |---|---|
-| `ApplyStatus` | `target`, `status`, `statuses`, `pick`, `recoveryCoins`, `chance` |
+| `ApplyStatus` | `target`, `status`, `statuses`, `pick`, `recoveryCoins`, `poisonDamage`, `chance` |
 | `ArrangeDeckTop` | `count`, `per`, `target` |
 | `AttachEnergy` | `amount`, `target`, `energyType`, `source`, `filter`, `distribution`, `pool`, `differentTypes`, `perRecipient` |
 | `AttachTool` | `target` |
@@ -158,10 +158,10 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `CreateCard` | `card`, `tag`, `destination`, `target` |
 | `Damage` | `amount`, `target`, `chance` |
 | `DamageModifier` | `amount`, `appliesToBench`, `appliesWhen`, `attackId`, `binding`, `direction`, `duration`, `nonStackingGroup`, `target` |
-| `DamagePrevention` | `direction`, `duration`, `includesAbilityDamage`, `target` |
+| `DamagePrevention` | `binding`, `direction`, `duration`, `includesAbilityDamage`, `target` |
 | `Denial` | `attackId`, `binding`, `deny`, `duration`, `gate`, `pick`, `scope`, `statuses`, `target` |
 | `Devolve` | `target` |
-| `Discard` | `target`, `filter`, `destination` |
+| `Discard` | `target`, `filter`, `destination`, `beforeDamage` |
 | `Draw` | `amount`, `per`, `target` |
 | `EffectPrevention` | `direction`, `duration`, `target` |
 | `EndTurn` | none |
@@ -438,7 +438,7 @@ decided before it runs):
 |---|---|
 | `{"subject": {"ref": "p"}, "check": "damage", "operator": ">", "value": 0}` | the Pokémon chosen earlier (`p`) has damage **now**. A Pokémon that is no longer a legal target makes the condition false, whatever the `quantifier` |
 | `{"check": "selected", "ref": "p"}` | the selection still has a member (none to choose from, or the Pokémon is gone, is "no") |
-| `{"check": "ran", "ref": "x"}` | effect `x` ran (it was not skipped by its own condition) |
+| `{"check": "ran", "ref": "x"}` | effect `x` ran (it was not skipped by its own condition, and did not find nothing to do: a `Switch` with nobody on the Bench to switch in has not run, so "if you do" reads false) |
 | `{"check": "resultCount", "ref": "x", "operator": ">=", "value": 1}` | the number `x` produced compares as written |
 | `{"check": "triggered", "ref": "f"}` | the coin flip `f` succeeded |
 | `"value": {"ref": "d", "of": "count"}` on any numeric check | the comparison uses an earlier result as the number |
@@ -455,7 +455,7 @@ The composition contract in one table. Every row is run by `CompositionMatrixTes
 
 | Situation | What a read sees |
 |---|---|
-| The producer was **skipped by its own `condition`** | `ran` is false; `selected` is false; a `target`, `destination`, `source` or `subject` read is an empty set (the effect does nothing; a `subject` condition is false **even with `quantifier: "none"`**); a number read (`amount`, `coins`, `pool`, `per`, `value`, `resultCount`) is **0**; `triggered` is false. Nothing is asked and nothing faults. |
+| The producer was **skipped by its own `condition`** (or could do nothing: a `Switch` with no Benched Pokémon) | `ran` is false; `selected` is false; a `target`, `destination`, `source` or `subject` read is an empty set (the effect does nothing; a `subject` condition is false **even with `quantifier: "none"`**); a number read (`amount`, `coins`, `pool`, `per`, `value`, `resultCount`) is **0**; `triggered` is false. Nothing is asked and nothing faults. |
 | The Pokémon it selected has since been **Knocked Out or left the zone** | a selection read is empty (the effect does nothing; it does **not** fall through onto the Pokémon that replaced it); `selected` is false; a `subject` condition is false. `ran` stays **true** (it asks whether the effect ran, not whether its Pokémon is still there). Numbers and verdicts do not go stale. |
 | The list **pauses** (a choice, a promotion after a Knockout, a division of Energy) | results survive the pause, and a save and load at the pause; the effects after it read exactly what they would have read without it. A list that Knocks Out the opponent's Active, waits for the promotion, and then reads the id sees `ran` true and the Knocked Out Pokémon as nothing. |
 | The producer is **inside a branch** (`onHeads`, `onTails`, `perHeads`) | its `id` is visible only to later effects **of the same branch**; reading it after the branch is refused at load (U07). Produce it before the flip, and link with `id`/`ref`, if the outside needs it. |
@@ -540,7 +540,7 @@ This is the whole contract for effects that depend on one another, in one place.
 | `DamageModifier` | Adds/subtracts from damage dealt or received. | `direction`, `binding`, `target`, `amount`, `duration`, `condition` |
 | `VariableDamage` | Scales damage by a board-state count: `amount` is a rate (20 more for each), or `amounts` is a table indexed by the count (a bonus that does not grow evenly). | `target`, `amount` or `amounts`, `per` |
 | `CostModifier` | Changes an attack's or retreat's Energy cost. | `costType`, `target`, `amount`, `duration` |
-| `DamagePrevention` | Reduces damage to 0. | `direction`, `target`, `duration`, `includesAbilityDamage` |
+| `DamagePrevention` | Reduces damage to 0. | `direction`, `target`, `duration`, `includesAbilityDamage`, `binding` (permanent only: a Stadium's is `global`) |
 | `EffectPrevention` | The opponent's attacks apply none of their non-damage effects to the target. | `direction`, `target`, `duration` |
 | `Denial` | A standing "can't": attack, retreat, abilities, evolve, Energy Zone attach, Supporters, Items. See `docs/denial-schema.md`. | `deny`, `target`, `duration`, `scope`, `gate` |
 | `FlipCoins` | Randomizes; branches into `onHeads`/`onTails` effect lists. | `coins`, `target`, `onHeads`, `onTails` |
@@ -581,6 +581,8 @@ discard pile automatically — you don't need to say whose. A Pokémon
 discarding itself is *not* a knockout: no point goes to the opponent,
 even though a replacement still gets promoted if it was your Active.
 
+**"Before doing damage, discard all Pokémon Tools from your opponent's Active Pokémon"** (Hariyama, Starly, Rookidee, Corvisquire) is a `Discard` with `"beforeDamage": true` over a Tool query (`entity: "tool"`, `attachedTo` the opponent's Active, `cardinality: all`). It runs before the attack's damage, so a Tool that reduces or prevents damage no longer does. Without the flag a `Discard` runs after the damage like every other effect, which is what Purrloin's "Discard all Pokémon Tools from your opponent's Active Pokémon" (no "before") says. The flag is only meaningful inside an attack. With nothing to discard the attack still does its damage. It is left out of the card-database hash while unset, so no existing save or fixture is affected.
+
 ### Stadiums — standing effects of the table
 
 A Stadium card (`"kind": "stadium"`) is written like a Pokémon Tool: playing it just puts it
@@ -605,6 +607,10 @@ Rules for the effects:
 // Starting Plains (B2-154): each Basic Pokémon in play gets +20 HP
 { "type": "HpModifier", "amount": 20, "binding": "global",
   "condition": [{ "subject": "self", "check": "stage", "value": "basic" }] }
+
+// Sunken Temple (C2-088): no damage to Benched Pokémon (both sides) from the opponent's attacks AND Abilities
+{ "type": "DamagePrevention", "direction": "incoming", "binding": "global", "duration": "permanent", "includesAbilityDamage": true,
+  "condition": [{ "subject": "self", "check": "zone", "value": "bench" }] }
 
 // Training Area (B2-153): attacks used by Stage 1 Pokémon do +10 to the opponent's Active
 { "type": "DamageModifier", "amount": 10, "direction": "outgoing", "binding": "global",
@@ -761,7 +767,7 @@ choosing; Night Nurse: heal at the end of your turn). The schema is in `reaction
 
 ### Evolving from the deck, and taking cards from the discard pile
 
-**`EvolveFromHand`** puts a card from your HAND onto one of your Pokemon "to evolve it" (Rare Candy). `target` is the Pokemon that evolves (a canonical query is a choice like any other); `skipStage: true` takes the card two stages up (a Stage 2 for a Basic), otherwise a card that evolves directly from it. Put the conditions in the target query: the `evolutionInHand` check (`value: "skipStage"` for the two-stage form) keeps only Pokemon that have a fitting card in the hand and that the ruleset's evolution timing rules (not on your first turn, not the turn it was played, not twice in a turn) allow to evolve now, which is exactly Rare Candy's "you can't use this card during your first turn or on a Basic Pokemon that was put into play this turn". The player chooses the Pokemon; if several different cards in the hand fit it, the one that has been in the hand longest is used. It counts as having evolved this turn and never offers an `onEvolve` ability. Produces the evolved Pokemon and a count (0 or 1).
+**`EvolveFromHand`** puts a card from your HAND onto one of your Pokemon "to evolve it" (Rare Candy). `target` is the Pokemon that evolves (a canonical query is a choice like any other); `skipStage: true` takes the card two stages up (a Stage 2 for a Basic), otherwise a card that evolves directly from it. Put the conditions in the target query: the `evolutionInHand` check (`value: "skipStage"` for the two-stage form) keeps only Pokemon that have a fitting card in the hand and that the ruleset's evolution timing rules (not on your first turn, not the turn it was played, not twice in a turn) allow to evolve now, which is exactly Rare Candy's "you can't use this card during your first turn or on a Basic Pokemon that was put into play this turn". The player chooses the Pokemon; if different cards in the hand fit it (Froakie: Greninja and Mega Greninja ex), the player then chooses the card (two copies of one card are not a choice). It counts as having evolved this turn and never offers an `onEvolve` ability. Produces the evolved Pokemon and a count (0 or 1).
 
 ```json
 { "type": "EvolveFromHand", "skipStage": true,
@@ -770,7 +776,7 @@ choosing; Night Nurse: heal at the end of your turn). The schema is in `reaction
               "selection": { "cardinality": { "mode": "exactly", "value": 1 }, "selectionMode": "choose", "chooser": "controller" } } }
 ```
 
-**Choosing a mode ("Choose 1: ① ... ②").** `Choose` holds 2 to 4 `options`, each `{ "id", "label": {"en": ...}, "condition": [...] (optional), "effects": [...] }`. It must be the LAST top-level effect of a Supporter or an Item (the picked option runs when the list is over, in a frame of its own), so it is refused in a Tool, a Stadium, an attack, an Ability, a coin flip branch, a Reaction, another option, or anywhere but last; an option may not hold a `Choose`, a `CopySupporter` or an `EndTurn`. An option MAY ask the player to choose (Field Blower-style "which Tool?"), because it is not nested inside the question: it runs after it. The question is a `mode` choice (`Options` are the option ids, `OptionLabels` the texts a client shows, answered with one id, public to both players). An option is on offer while its `condition` holds (judged on the acting player's board, before the question); with exactly one on offer the player is not asked, and with none the card is still played and does nothing. Every pick is logged as `ModeChosen { player, optionId, asked }`. Eevee Bag is the example (`data/cards/review-needed/a3b-066-i-eevee-bag.json`). Not for attacks or Abilities yet: wait for a real card.
+**Choosing a mode ("Choose 1: ① ... ②").** `Choose` holds 2 to 4 `options`, each `{ "id", "label": {"en": ...}, "condition": [...] (optional), "effects": [...] }`. It must be the LAST top-level effect of a Supporter, an Item or an ATTACK (the picked option runs when the list is over, in a frame of its own), so it is refused in a Tool, a Stadium, an Ability, a coin flip branch, a Reaction, another option, or anywhere but last; an option may not hold a `Choose`, a `CopySupporter` or an `EndTurn`. An option MAY ask the player to choose (Field Blower-style "which Tool?"), because it is not nested inside the question: it runs after it. The question is a `mode` choice (`Options` are the option ids, `OptionLabels` the texts a client shows, answered with one id, public to both players). An option is on offer while its `condition` holds (judged on the acting player's board, before the question); with exactly one on offer the player is not asked, and with none the card is still played and does nothing. Every pick is logged as `ModeChosen { player, optionId, asked }`. Eevee Bag is the example (`data/cards/review-needed/a3b-066-i-eevee-bag.json`). **In an attack** (Dustox, Select Powder: "Choose either Poisoned or Confused. Your opponent's Active Pokémon is now affected by that Special Condition."): the Choose is the last effect of the attack, the attack's own damage lands first, then the question is asked of the attacker, and the picked option runs after it; the turn ends when the option is over. The Defending Pokémon is pinned when the attack is declared, so if the damage Knocks it Out the option's `ApplyStatus` has nothing to affect (the Pokémon that is promoted is not touched): give each option `"condition": [{"subject": "attack", "check": "defenderKnockedOut", "negate": true}]` and the question is not asked at all then. An option's `condition` may use attack checks only inside an attack. An option of an attack's Choose runs after the damage, so it may not hold an effect that belongs before or inside the hit (a damage bonus, `RevealHand`, a `beforeDamage` Discard): the loader says so. Not for Abilities yet: wait for a real card. The real card is `data/cards/review-needed/b1-007-p-dustox.json`.
 
 **One question over a Tool or the Stadium ("discard a Tool, or the Stadium").** A query's `entity` may be a list, but only `["tool", "card"]` with `zone.location` exactly `["attached", "stadium"]` (every other list is refused at load). The candidates of both kinds are pooled into ONE prompt, so the card needs one `Discard`, not a `Choose`: `{ "entity": ["tool", "card"], "zone": { "location": ["attached", "stadium"] }, "owner": "any" }` (Field Blower). `owner` limits the Tools; the shared Stadium is offered whoever owns it. With nothing in play the card is still played and does nothing.
 
@@ -968,6 +974,7 @@ Everything here is in `examples/random-copy-coins.json` and played by `RandomAnd
 | "Flip 3 more coins for the Rabbit Jumping attack used by your Pokémon" (Raboot) | passive ability `CoinModifier` `attack: "Rabbit Jumping"` (English attack name), `amount: 3`, `binding: "team"`; every Pokémon of yours with such an ability adds its amount to that attack's coins |
 | "This Pokémon can't be affected by any Special Conditions" (Zangoose) / "can't be Asleep" (Hoothoot) | passive ability `Denial` `deny: "specialCondition"`, `target: "self"`, `duration: "permanent"`; add `statuses: ["asleep"]` to refuse only those |
 | "Your opponent's Active Pokémon is now Asleep. Your opponent flips 2 coins for this Special Condition and is still Asleep if either is tails" (Jigglypuff) | `ApplyStatus` `status: "asleep"`, `recoveryCoins: 2`; at each Checkup the Pokémon flips every coin and wakes only if all are heads (stored on the Pokémon as `AsleepRecoveryCoins`, omitted from a save when 0) |
+| "Your opponent's Active Pokémon is now Poisoned. Do 30 damage to this Pokémon instead of the usual amount for this Special Condition" (Mega Victreebel ex, Toxicroak) | `ApplyStatus` `status: "poisoned"`, `poisonDamage: 30`; stored on the Pokémon as `PoisonDamage` (omitted from a save when 0) and read at each Checkup instead of the ruleset's 10. Standing bonuses still add: each Nihilego's More Poison is +10, so 30 becomes 40 with one and 50 with two. Poisoned again by another effect, it takes that effect's amount |
 | "Put a Sweet Honey rental card into your hand" (Ribombee, Honey Gather) | `CreateCard` `card: "Sweet Honey"`, `tag: "rental"`, `destination: "hand"`. The card comes from outside the game: it is on the player's `RentalRegister` (not the deck's card register), needs room under `hand.maxSize` (at the limit the Ability cannot be used), goes to the discard pile when played like any card, and counts for `handCount`. The named card must exist in the database (checked at load) |
 | "Put 2 random cards from among Super Potion, Max Repel and Full Heal from your deck into your hand" (Poké Mart Guy) | `SearchRandom` with `filter: { "name": ["Super Potion", "Max Repel", "Full Heal"] }`, `count: 2`, `destination: "hand"`. Any `filter` value may be a list; a card matching any of them qualifies (stored joined with `\|`, written back as a list) |
 | "Put a random card that evolves from Eevee from your deck into your hand" (Eevee) | `SearchRandom` with `filter: { "cardType": "pokemon", "evolvesFrom": "Eevee" }` |

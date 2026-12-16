@@ -1,0 +1,59 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-036",
+      "name": "Milcery",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sweets-relay",
+            "name": {
+              "en": "Sweets Relay",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "usedAttackLastTurn",
+                    "value": [
+                      "Sweets Relay"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If 1 of your Pokémon used Sweets Relay during your last turn, this attack does 20 more damage."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

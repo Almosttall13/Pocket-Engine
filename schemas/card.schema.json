@@ -334,6 +334,9 @@
         "attackId": {
           "type": "string"
         },
+        "beforeDamage": {
+          "type": "boolean"
+        },
         "binding": {},
         "card": {
           "type": "string"
@@ -408,6 +411,9 @@
         },
         "pick": {
           "type": "string"
+        },
+        "poisonDamage": {
+          "type": "integer"
         },
         "pool": {},
         "public": {

@@ -1,0 +1,53 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-043",
+      "name": "Xatu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Natu",
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "psychic",
+            "name": {
+              "en": "Psychic",
+              "es": ""
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "direction": "outgoing",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "per": {
+                  "subject": "activeOpponent",
+                  "count": "energyAttached"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 40 more damage for each Energy attached to your opponent's Active Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

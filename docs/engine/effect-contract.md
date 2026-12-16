@@ -83,7 +83,7 @@ primitive has no row in `PauseDocs.cs` (or has one that disagrees with its `MayP
 | `Switch` | yes | which Benched Pokémon replaces the Active (the controller or, e.g. Sabrina, the opponent) |
 | `Search` | yes | which cards to take, from the deck or the discard pile (legacy `instance` choice) |
 | `EvolveFromDeck` | yes | which Pokémon evolves (a `choose...` target); the evolution card itself is picked at random |
-| `EvolveFromHand` | yes | which Pokémon evolves (a `choose...` target); the card from the hand is the one that has been there longest if several fit |
+| `EvolveFromHand` | yes | which Pokémon evolves (a `choose...` target), then which card from the hand when different cards fit it |
 | `ArrangeDeckTop` | yes | the order of the top cards of the deck looked at, your own or your opponent's (legacy `order` choice, shown to the chooser only) |
 | `LookAtDeck` (with `take`) | yes | which of the cards looked at go into the hand (a legacy `instance` choice, shown to the chooser only) |
 | `ChangeEnergyType` | yes | which of the opponent's Active Pokémon's Energy to change, when it is chosen |

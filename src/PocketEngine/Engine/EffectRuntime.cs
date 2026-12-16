@@ -132,7 +132,11 @@ internal sealed class EffectRuntime : IWorkScheduler, IFrameRunner
         {
             var snapshot = ResolutionSnapshot.Of(ctx);
             snapshot.Outcome.ChosenOption = null;
-            Defer(new EffectsFrame(new EffectListRef(EffectListKind.ChooseOption, f.List.DefinitionKey, $"{effects.Count - 1}:{option}"), 0, f.FollowUp, snapshot));
+            // In an attack the Choose is the last effect of the attack's own list (it is Immediate, so it sits last in the after-damage list too): its option runs after the damage.
+            var optionList = f.List.Kind == EffectListKind.AttackAfterDamage
+                ? new EffectListRef(EffectListKind.AttackChooseOption, f.List.DefinitionKey, EffectListRef.AttackChooseOptionId(f.List.Id!, f.List.Attack(_cardDB).Effects.Count - 1, option))
+                : new EffectListRef(EffectListKind.ChooseOption, f.List.DefinitionKey, $"{effects.Count - 1}:{option}");
+            Defer(new EffectsFrame(optionList, 0, f.FollowUp, snapshot));
             return;
         }
         // "Use the effect of that card as the effect of this card / this Ability" (CopySupporter): the chosen Supporter's effects run now, in a frame of their own, and the follow-up

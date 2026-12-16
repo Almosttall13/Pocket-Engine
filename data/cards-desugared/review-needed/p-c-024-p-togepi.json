@@ -1,0 +1,37 @@
+{
+  "setId": "P-C",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-C-024",
+      "name": "Togepi",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "fairy-wind",
+            "name": {
+              "en": "Fairy Wind",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

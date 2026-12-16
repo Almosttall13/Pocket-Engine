@@ -74,6 +74,42 @@ public static class C1EvolveFromHandTests
             w.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstance(w.S.PendingChoice!.ContextId, charm.InstanceId)));
             Assert.Equal("Charizard", NameOf(w, charm), "the chosen one evolved"); Assert.Equal("Bulbasaur", NameOf(w, bulb), "the other did not");
         });
+        // Found playing the client: Froakie with Greninja and Mega Greninja ex in the hand evolved into whichever card had been in the hand longest, without asking.
+        Test("Rare Candy: when different Stage 2 cards in the hand fit the Basic (Greninja, Mega Greninja ex), the player chooses which; two copies of one card are not a choice", () =>
+        {
+            foreach (var pickMega in new[] { true, false })
+            {
+                var w = Table(); var froakie = Put(w, "p1", "A1:A1-087", "active"); Put(w, "p2", "t:Dummy", "active");
+                var greninja = Put(w, "p1", "A1:A1-089", "hand"); Put(w, "p1", "A1:A1-089", "hand"); var mega = Put(w, "p1", "C1:C1-042", "hand"); var candy = Put(w, "p1", "A3:A3-144", "hand");
+                Play(w, candy);
+                var choice = w.S.PendingChoice;
+                Assert.True(choice != null, "two different cards fit Froakie: the player is asked");
+                Assert.Equal(2, choice!.Options.Count, "one Greninja (of the two copies) and the Mega Greninja ex");
+                Assert.True(choice.Options.Contains(mega.InstanceId) && choice.Options.Contains(greninja.InstanceId), "the cards on offer are the hand's own cards");
+                w.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstance(choice.ContextId, pickMega ? mega.InstanceId : greninja.InstanceId)));
+                Assert.True(w.S.PendingChoice == null, "nothing else is asked");
+                Assert.Equal(pickMega ? "Mega Greninja ex" : "Greninja", NameOf(w, froakie), "Froakie evolved into the chosen card");
+                Assert.Equal(pickMega ? 2 : 1, w.S.Player("p1").Hand.Count(c => c.DefinitionKey == greninja.DefinitionKey), "the other cards stay in the hand");
+            }
+        });
+        Test("Rare Candy: two Basics that can evolve and two different cards for the chosen one: the Pokemon is asked first, then the card, and each is asked once (also through a save and load)", () =>
+        {
+            foreach (var reload in new[] { false, true })
+            {
+                var w = Table(); var bulb = Put(w, "p1", "C1:C1-001", "active"); var froakie = Put(w, "p1", "A1:A1-087", "bench"); Put(w, "p2", "t:Dummy", "active");
+                Put(w, "p1", "C1:C1-003", "hand"); Put(w, "p1", "A1:A1-089", "hand"); var mega = Put(w, "p1", "C1:C1-042", "hand"); var candy = Put(w, "p1", "A3:A3-144", "hand");
+                Play(w, candy);
+                Assert.True(w.S.PendingChoice != null && w.S.PendingChoice.Options.Contains(froakie.InstanceId), "first: which Pokemon");
+                w.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstance(w.S.PendingChoice!.ContextId, froakie.InstanceId)));
+                Assert.True(w.S.PendingChoice != null && w.S.PendingChoice.Options.Contains(mega.InstanceId), "then: which card");
+                if (reload) w.S.Continuations = PocketEngine.Continuations.ContinuationJson.Deserialize(PocketEngine.Continuations.ContinuationJson.Serialize(w.S.Continuations)); // the paused Rare Candy as saved data
+                w.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstance(w.S.PendingChoice!.ContextId, mega.InstanceId)));
+                Assert.True(w.S.PendingChoice == null, "the Pokemon is not asked again");
+                var evolved = w.S.Player("p1").AllBoardPokemon().First(p => p.InstanceId == froakie.InstanceId);
+                Assert.Equal("Mega Greninja ex", NameOf(w, evolved), "Froakie became the chosen card");
+                Assert.Equal("Bulbasaur", NameOf(w, w.S.Player("p1").Active!), "Bulbasaur did not evolve");
+            }
+        });
         Test("Rare Candy: a Stage 2 card in the hand that does not evolve from the Basic is not used", () =>
         {
             var w = Table(); var bulb = Put(w, "p1", "C1:C1-001", "active"); Put(w, "p2", "t:Dummy", "active"); Put(w, "p1", "C1:C1-018", "hand"); var candy = Put(w, "p1", "A3:A3-144", "hand");

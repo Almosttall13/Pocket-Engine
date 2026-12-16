@@ -264,6 +264,7 @@ public sealed partial class EnglishTextResolver
         Add("prompt.energy.discard", "Choose Energy to discard"); Add("prompt.energy.move-from", "Choose which Pokemon to move Energy from");
         Add("prompt.tool", "Choose a Pokemon to attach the Tool to");
         Add("prompt.search", "Choose up to {count} card(s)", ("count", N));
+        Add("prompt.evolve-card", "Choose the card to evolve it into");
         Add("prompt.top-cards", "Choose {count} of the top {seen} cards to put into your hand", ("count", N), ("seen", N));
         Add("prompt.arrange.own", "Arrange the top {count} cards of your deck", ("count", N));
         Add("prompt.arrange.opponent", "Arrange the top {count} cards of your opponent's deck", ("count", N));

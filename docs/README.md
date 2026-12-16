@@ -24,6 +24,7 @@ The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/
 
 - [Authoring Cards & Effects: A Practical Guide](cards/authoring-cards-and-effects.md)
 - [C2 rumor readiness note](cards/coverage/c2-rumor-readiness.md)
+- [C2 Legend of the Silver Ocean release audit and plan](cards/coverage/c2-release-audit.md)
 - [Card-pool survey: which real cards hit the open composition gaps](cards/coverage/card-pool-survey.md)
 - [Set Coverage - Round 3: audit of A3a and B3a](cards/coverage/set-coverage-round3.md)
 - [Trainer Coverage - Round 4: every Item, Supporter, Tool and Stadium](cards/coverage/trainer-coverage-plan.md)

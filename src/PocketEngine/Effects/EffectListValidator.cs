@@ -288,8 +288,7 @@ public static class EffectListValidator
                 }
                 if (primitive.ChoosesOption)
                 {
-                    if (inAttack) errors.Add($"{path}: Choose is for a Supporter or an Item, not an attack");
-                    else if (noPause != null) errors.Add($"{path}: Choose has to be a top-level effect (not inside {noPause})");
+                    if (noPause != null) errors.Add($"{path}: Choose has to be a top-level effect (not inside {noPause})");
                     else if (!ReferenceEquals(e, effects.Last())) errors.Add($"{path}: Choose has to be the LAST effect of its list: the option picked runs when the list is over");
                 }
                 if (primitive.AnswersEvents is { } answers)
@@ -407,7 +406,12 @@ public static class EffectListValidator
                 for (int k = 0; k < e.Options.Count; k++)
                 {
                     var option = e.Options[k]; var optionPath = $"{path}.options[{k}]";
-                    if (option.Condition is { Count: > 0 }) ValidateConditions(reg, option.Condition, optionPath + ".condition", errors, allowAttack: false, allowEvent: false);
+                    if (option.Condition is { Count: > 0 }) ValidateConditions(reg, option.Condition, optionPath + ".condition", errors, allowAttack: inAttack, allowEvent: false);
+                    // In an attack the picked option runs AFTER the attack's damage, in a frame of its own: an effect that belongs before the damage or inside the hit would not.
+                    if (inAttack)
+                        foreach (var inner in option.Effects)
+                            if (PhaseOrImmediate(reg, inner) != AttackPhase.Immediate)
+                                errors.Add($"{optionPath}: '{inner.Type}' runs before or inside the attack's damage, but the option picked runs after it");
                     Walk(reg, option.Effects, new Dictionary<string, ResultProduct>(visible), allIds, optionPath, errors, passive, inAttack, inReaction, noPause, reactionOn);
                 }
 

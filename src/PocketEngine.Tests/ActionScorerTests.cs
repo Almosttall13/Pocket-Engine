@@ -211,7 +211,7 @@ public static class ActionScorerTests
         {
             var db = TestData.All; var rules = Ruleset.LoadFromFile(Path.Combine(World.RepoRoot(), "data", "rulesets", "pocket-v2.json"));
             var cases = new Dictionary<string, int>();
-            for (long seed = 1; seed <= 150; seed++)
+            for (long seed = 1; seed <= 300; seed++) // random decks from the whole card pool: 150 games stopped meeting an opposing-target choice once the C2 review-needed cards joined the pool
             {
                 PlayerSetup Setup(string id, int n) { var (cards, energy) = NonInterferenceTests.RandomDeck(new Rng(seed * 77 + n), db); return new(id, energy, cards); }
                 var engine = new RulesEngine(rules, db, new EventBus(), new Rng(seed)) { VerifyInvariants = false };

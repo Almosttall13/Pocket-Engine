@@ -12,8 +12,8 @@ internal static class BuiltInPrimitives
 {
     private static EffectPrimitive Plain(string type, Func<ResolutionContext, EffectData, EffectResult> execute,
         Action<EffectData, string, List<string>>? validate = null, bool mayPause = false, Func<EffectData, bool>? asks = null, ResultKinds? produces = null,
-        string[]? answersEvents = null, CopyKind copies = CopyKind.None, Func<EffectData, string?>? dependentChoices = null, Func<ResolutionContext, EffectData, bool>? canResolve = null, string[]? reads = null, PauseDocEntry? pauseDoc = null) =>
-        new() { PauseDoc = pauseDoc, Reads = reads, CanResolve = canResolve, Type = type, Execute = execute, Validate = validate, MayPause = mayPause, AsksPlayer = asks, Produces = produces, AnswersEvents = answersEvents, Copies = copies, DependentChoices = dependentChoices };
+        string[]? answersEvents = null, CopyKind copies = CopyKind.None, Func<EffectData, string?>? dependentChoices = null, Func<ResolutionContext, EffectData, bool>? canResolve = null, string[]? reads = null, PauseDocEntry? pauseDoc = null, Func<EffectData, AttackPhase>? phaseOf = null) =>
+        new() { PhaseOf = phaseOf, PauseDoc = pauseDoc, Reads = reads, CanResolve = canResolve, Type = type, Execute = execute, Validate = validate, MayPause = mayPause, AsksPlayer = asks, Produces = produces, AnswersEvents = answersEvents, Copies = copies, DependentChoices = dependentChoices };
 
     /// <summary>
     /// A deck search moves the cards it finds to `destination` ("hand" or "bench"); a destination it does not know would take the card out of the deck and put it
@@ -72,8 +72,9 @@ internal static class BuiltInPrimitives
             else if (e.Status is null) errors.Add($"{path}: ApplyStatus needs a `status` (or `pick: \"random\"` with an optional list of `statuses`)");
             if (e.Pick != "random" && e.Statuses != null) errors.Add($"{path}: `statuses` only applies with `pick: \"random\"`");
             if (e.RecoveryCoins != null && (e.Status != StatusCondition.Asleep || e.RecoveryCoins is < 2 or > 10)) errors.Add($"{path}: `recoveryCoins` (2 to 10) only goes with `status: \"asleep\"`; one coin is the default");
+            if (e.PoisonDamage != null && (e.Status != StatusCondition.Poisoned || e.PoisonDamage is < 10 or > 200 || e.PoisonDamage % 10 != 0)) errors.Add($"{path}: `poisonDamage` (10 to 200, a multiple of 10) only goes with `status: \"poisoned\"`; the ruleset's amount is the default");
         }, mayPause: true, produces: ResultKinds.Targets,
-            reads: new[] { "target", "status", "statuses", "pick", "recoveryCoins", "chance" },
+            reads: new[] { "target", "status", "statuses", "pick", "recoveryCoins", "poisonDamage", "chance" },
             pauseDoc: new(3, "which Pokémon (a `choose...` target)"));
         yield return Plain("RemoveStatus", DamageEffects.RemoveStatus, (e, path, errors) =>
         {
@@ -244,7 +245,8 @@ internal static class BuiltInPrimitives
             if (e.Destination != null && (e.Destination.Keyword != "hand" || e.Target?.Spec is not QueryTarget { Query: { Entity: "tool", AlsoEntities.Count: 0 } }))
                 errors.Add($"{path}: Discard reads `destination` only as \"hand\" over a query whose `entity` is \"tool\" (return Pokemon Tools to their owner's hand)");
         }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count,
-            reads: new[] { "target", "filter", "destination" },
+            reads: new[] { "target", "filter", "destination", "beforeDamage" },
+            phaseOf: e => e.BeforeDamage == true ? AttackPhase.PreDamage : AttackPhase.Immediate,
             pauseDoc: new(17, "which cards / Pokémon / Tool (whatever the canonical target selects)"));
         yield return new EffectPrimitive { Type = "MoveEnergy", PauseDoc = new(16, "which Energy (one decision; a chosen host or destination as well is rejected); with `distribution: \"playerChoice\"` how to divide one Energy type among the destination Pokémon"), FilterIsPokemonChecks = true, Reads = new[] { "amount", "source", "target", "destination", "energyType", "energyTypes", "filter", "distribution", "pool", "perRecipient" }, ValidatesOwnPool = true, Produces = ResultKinds.Targets | ResultKinds.Count, SourceMayBeReference = true, Execute = EnergyEffects.MoveEnergy, MayPause = true, AsksPlayer = PauseAnalysis.MoveEnergyAsks, DependentChoices = PauseAnalysis.MoveEnergyDependentChoices, Validate = ValidateMoveEnergy, CanResolve = EnergyEffects.MoveEnergyCanResolve };
         yield return Plain("AttachTool", CardEffects.AttachTool, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count,
@@ -377,8 +379,8 @@ internal static class BuiltInPrimitives
         };
         yield return new EffectPrimitive
         {
-            Type = "EvolveFromHand", PauseDoc = new(21, "which Pokémon evolves (a `choose...` target); the card from the hand is the one that has been there longest if several fit"), Reads = new[] { "target", "skipStage" }, Produces = ResultKinds.Targets | ResultKinds.Count, Execute = PokemonEffects.EvolveFromHand, MayPause = true,
-            AsksPlayer = e => PauseAnalysis.Chooses(e.Target), CanResolve = PokemonEffects.EvolveFromHandCanResolve,
+            Type = "EvolveFromHand", PauseDoc = new(21, "which Pokémon evolves (a `choose...` target), then which card from the hand when different cards fit it"), Reads = new[] { "target", "skipStage" }, Produces = ResultKinds.Targets | ResultKinds.Count, Execute = PokemonEffects.EvolveFromHand, MayPause = true,
+            AsksPlayer = _ => true, CanResolve = PokemonEffects.EvolveFromHandCanResolve, // which card, when different cards in the hand fit the Pokemon, is asked whatever the target
             Validate = (e, path, errors) =>
             {
                 if (EffectTargets.SideOf(e.Target, "self") == "opponent") errors.Add($"{path}: EvolveFromHand evolves one of your own Pokemon; `target` cannot be on the opponent's side");
@@ -458,7 +460,7 @@ internal static class BuiltInPrimitives
 
         yield return new EffectPrimitive
         {
-            Type = "DamagePrevention", PauseDoc = new(8, "which Pokémon (a `choose...` target)", "incoming"), Reads = new[] { "direction", "duration", "includesAbilityDamage", "target" }, Produces = ResultKinds.Targets,
+            Type = "DamagePrevention", PauseDoc = new(8, "which Pokémon (a `choose...` target)", "incoming"), Reads = new[] { "binding", "direction", "duration", "includesAbilityDamage", "target" }, Produces = ResultKinds.Targets,
             Execute = StandingEffects.DamagePrevention,
             MayPause = true,
             // "Outgoing" voids the attack's own damage and must be known before any damage is computed (Moltres).
@@ -469,6 +471,10 @@ internal static class BuiltInPrimitives
                 ValidatePrevention(e, path, errors, allowOutgoing: true);
                 if (e.IncludesAbilityDamage == true && (e.Direction == Direction.Outgoing || e.Duration != Duration.Permanent))
                     errors.Add($"{path}: `includesAbilityDamage` belongs on an incoming, permanent prevention (a Tool or passive Ability that prevents damage while it is in play)");
+                // `binding` says whose Pokemon a STANDING prevention reaches: a Stadium's must be "global" ("Benched Pokemon, both yours and your opponent's", Sunken Temple). An attack's or Trainer's
+                // prevention lands on its `target` and would ignore it, so there it is refused rather than silently dropped.
+                if (e.Binding != null && e.Duration != Duration.Permanent)
+                    errors.Add($"{path}: `binding` belongs on a permanent prevention (a Stadium, Tool or passive Ability); this one lands on its `target`");
             },
         };
 

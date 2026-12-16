@@ -76,7 +76,7 @@ internal static class DamageEffects
     /// <summary>The multi-target form of Heal ("heal 20 damage from each of your Pokemon"): every selected Pokemon the effect may touch is healed by `amount`.</summary>
     private static EffectResult HealMany(ResolutionContext ctx, EffectData effect)
     {
-        var resolution = ResolveSpec(ctx, EffectTargets.For(effect.Target, "self"), effect.Id);
+        var resolution = ResolveSpec(ctx, EffectTargets.For(Narrowed(effect), "self"), effect.Id);
         if (resolution.IsPaused) return EffectResult.Pause(resolution.Pending!);
         if (!PassesChance(ctx, effect)) return EffectResult.None;
         int healed = 0;
@@ -93,10 +93,19 @@ internal static class DamageEffects
         return EffectResult.ForCount(healed);
     }
 
+    /// <summary>
+    /// "Heal 50 damage from 1 of your Grass Pokemon" (Erika): a Heal's `filter` narrows a chosen (query) target, so only matching Pokemon are on offer. Without this the filter was read and
+    /// then ignored, and Erika offered every damaged Pokemon of yours. A keyword or ref target is left as it is.
+    /// </summary>
+    private static EffectTarget? Narrowed(EffectData effect) =>
+        effect.Target?.Spec is QueryTarget qt && effect.Filter is { Count: > 0 }
+            ? new EffectTarget { Spec = qt with { Query = qt.Query with { Filters = qt.Query.Filters.Concat(TargetSpecs.DeckFilters(effect.Filter)).ToList() } } }
+            : effect.Target;
+
     public static EffectResult Heal(ResolutionContext ctx, EffectData effect)
     {
         if (IsMultiHit(effect.Target)) return HealMany(ctx, effect);
-        var resolution = ResolveSingleTarget(ctx, effect.Target, "self", effect.Id);
+        var resolution = ResolveSingleTarget(ctx, Narrowed(effect), "self", effect.Id);
         if (resolution.IsPaused) return EffectResult.Pause(resolution.PendingChoice!);
         if (!PassesChance(ctx, effect)) return EffectResult.None;
         var instance = resolution.Instance;
@@ -135,6 +144,7 @@ internal static class DamageEffects
             instance.StatusConditions.RemoveWhere(s => ExclusiveStatuses.Contains(s) && s != status);
         instance.StatusConditions.Add(status);
         if (status == StatusCondition.Asleep) instance.AsleepRecoveryCoins = effect.RecoveryCoins ?? 0;
+        if (status == StatusCondition.Poisoned) instance.PoisonDamage = effect.PoisonDamage ?? 0;
         ctx.Events.Emit(new StatusApplied(PlayerId: resolution.Owner.PlayerId, InstanceId: instance.InstanceId, Status: status.Camel()));
         return EffectResult.ForTarget(instance.InstanceId);
     }
@@ -162,7 +172,7 @@ internal static class DamageEffects
             : effect.Status is not { } named
                 ? instance.StatusConditions.ToList()
                 : instance.StatusConditions.Contains(named) ? new List<StatusCondition> { named } : new List<StatusCondition>();
-        foreach (var s in removed) instance.StatusConditions.Remove(s);
+        foreach (var s in removed) instance.RemoveStatus(s);
 
         if (removed.Count > 0)
             ctx.Events.Emit(new StatusRemoved(PlayerId: resolution.Owner.PlayerId, InstanceId: instance.InstanceId, Status: removed.Select(s => s.Camel()).ToList()));

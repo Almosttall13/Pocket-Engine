@@ -1,6 +1,6 @@
 | Primitive | Fields it reads (besides `type`, `id`, `condition`) |
 |---|---|
-| `ApplyStatus` | `target`, `status`, `statuses`, `pick`, `recoveryCoins`, `chance` |
+| `ApplyStatus` | `target`, `status`, `statuses`, `pick`, `recoveryCoins`, `poisonDamage`, `chance` |
 | `ArrangeDeckTop` | `count`, `per`, `target` |
 | `AttachEnergy` | `amount`, `target`, `energyType`, `source`, `filter`, `distribution`, `pool`, `differentTypes`, `perRecipient` |
 | `AttachTool` | `target` |
@@ -15,10 +15,10 @@
 | `CreateCard` | `card`, `tag`, `destination`, `target` |
 | `Damage` | `amount`, `target`, `chance` |
 | `DamageModifier` | `amount`, `appliesToBench`, `appliesWhen`, `attackId`, `binding`, `direction`, `duration`, `nonStackingGroup`, `target` |
-| `DamagePrevention` | `direction`, `duration`, `includesAbilityDamage`, `target` |
+| `DamagePrevention` | `binding`, `direction`, `duration`, `includesAbilityDamage`, `target` |
 | `Denial` | `attackId`, `binding`, `deny`, `duration`, `gate`, `pick`, `scope`, `statuses`, `target` |
 | `Devolve` | `target` |
-| `Discard` | `target`, `filter`, `destination` |
+| `Discard` | `target`, `filter`, `destination`, `beforeDamage` |
 | `Draw` | `amount`, `per`, `target` |
 | `EffectPrevention` | `direction`, `duration`, `target` |
 | `EndTurn` | none |

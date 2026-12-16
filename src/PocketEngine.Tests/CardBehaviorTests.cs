@@ -1776,12 +1776,16 @@ public static class CardBehaviorTests
             var d = new Duel("Great Tusk", Pay("Great Tusk", "shaking-stomp")).Attack("shaking-stomp");
             Assert.Equal(80, d.Foe.Damage, "the Defending Pokemon"); Assert.True(d.W.P1.Bench.Count >= 2 && d.W.P1.Bench.All(b => b.Damage == 20), "each of your Benched Pokemon takes 20"); Assert.Equal(0, d.Me.Damage, "this Pokemon does not");
         });
-        Row("Sandy Shocks", "pull-in-and-pound", "switch in 1 of the opponent's Benched Pokemon to the Active Spot; if you do, 50 damage to the new Active Pokemon", () =>
+        Row("Sandy Shocks", "pull-in-and-pound", "switch in 1 of the opponent's Benched Pokemon to the Active Spot; if you do, 50 damage to the new Active Pokemon (none when the Bench is empty)", () =>
         {
             var d = new Duel("Sandy Shocks", Pay("Sandy Shocks", "pull-in-and-pound")); var oldActive = d.Foe; var pulled = d.W.P2.Bench[1];
             d.W.Engine.Act(new AttackAction("p1", "pull-in-and-pound"));
             d.W.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstance(d.W.S.PendingChoice!.ContextId, pulled.InstanceId))); d.Settle();
             Assert.True(d.W.P2.Active == pulled, "the chosen Benched Pokemon is Active"); Assert.Equal(50, pulled.Damage, "and takes 50"); Assert.Equal(0, oldActive.Damage, "the old Active Pokemon takes none"); Assert.True(d.W.P2.Bench.Contains(oldActive), "it went to the Bench");
+            // "If you do": with nobody on the opponent's Bench no switch happens, so no damage either (the `ran` check reads false after a Switch that did nothing).
+            var empty = new Duel("Sandy Shocks", Pay("Sandy Shocks", "pull-in-and-pound")); empty.W.P2.Bench.Clear(); empty.W.Engine.RebaselineInvariants();
+            empty.Attack("pull-in-and-pound");
+            Assert.Equal(0, empty.Foe.Damage, "an empty Bench: no switch, no damage");
         });
         Row("Iron Jugulis", "automated-combat", "while Active, when damaged by an attack from the opponent's Pokemon, do 20 damage to the Attacking Pokemon; on the Bench it does nothing", () =>
         {

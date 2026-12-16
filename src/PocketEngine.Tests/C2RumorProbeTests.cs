@@ -61,13 +61,13 @@ public static class C2RumorProbeTests
         new("R10b", "Tool", "... the same, naming THIS Tool: a Tool-entity query narrowed to the source card.",
             Trainer("tool", """{ "type": "Reaction", "on": "endOfTurn", "condition": [ { "subject": "event", "check": "eventTurn", "value": "opponent" } ], "then": [ { "type": "Discard", "target": { "query": { "entity": "tool", "zone": { "location": "attached" }, "owner": "self", "filters": [ { "check": "isSource" } ] }, "selection": { "cardinality": { "mode": "all" } } } } ] }"""), null), // predicted refused; it loads (a miss in the prediction)
         new("R11", "Tool", "If the holder takes at least [number] damage from an opponent's attack, it deals [damage] back to the attacker. (the threshold half)",
-            Trainer("tool", """{ "type": "Reaction", "on": "damaged", "condition": [ { "subject": "event", "check": "eventDamage", "operator": ">=", "value": 40 } ], "then": [ { "type": "Damage", "amount": 20, "target": { "ref": "attacker", "of": "target" } } ] }"""), "*"),
+            Trainer("tool", """{ "type": "Reaction", "on": "damaged", "condition": [ { "subject": "event", "check": "eventDamage", "operator": ">=", "value": 40 } ], "then": [ { "type": "Damage", "amount": 20, "target": { "ref": "attacker", "of": "target" } } ] }"""), null), // G1 built 2026-12-16: eventDamage (B1 needed it too)
 
         // ================= Attack effects =================
         new("R12", "Attack", "Damage multiplied by the number of [Energy type] Energy attached.",
             Mon(attacks: Atk("""{ "type": "VariableDamage", "target": "activeOpponent", "amount": 20, "per": { "subject": "activeSelf", "count": "energyAttached", "filter": { "type": "fire" } } }""", "0")), null),
         new("R13", "Attack", "Reveals your opponent's hand. Damage is [damage] times the number of Trainer cards in it.",
-            Mon(attacks: Atk("""{ "type": "RevealHand", "target": "allOpponent" }, { "type": "VariableDamage", "target": "activeOpponent", "amount": 20, "per": { "subject": "opponent", "count": "handSize", "filter": { "cardType": "trainer" } } }""", "0")), "*"),
+            Mon(attacks: Atk("""{ "type": "RevealHand", "target": "allOpponent" }, { "type": "VariableDamage", "target": "activeOpponent", "amount": 20, "per": { "subject": "opponent", "count": "handSize", "filter": { "cardType": "trainer" } } }""", "0")), null), // G2 built 2026-12-16: a card-type filter on a hand count
         new("R14", "Attack", "Deals an additional [damage] to [number] selected opponent's Pokemon.",
             Mon(attacks: Atk($$"""{ "type": "Damage", "amount": 20, "target": {{Pick("pokemon", "[\"active\", \"bench\"]", "opponent", "", 2)}} }""", "30")), null),
         new("R15", "Attack", "If this Pokemon moved from your Bench to the Active Spot this turn, apply [condition] to your opponent's Active Pokemon.",

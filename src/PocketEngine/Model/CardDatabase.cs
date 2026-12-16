@@ -192,9 +192,11 @@ public sealed class CardDatabase
         bool IsChoose(EffectData effect) => Registries.Effects.TryGet(effect.Type, out var primitive) && primitive.ChoosesOption;
         var allowed = card.Trainer is { Kind: TrainerKind.Supporter or TrainerKind.Item, Effects.Count: > 0, PlayAsPokemon: null } trainer
             && IsChoose(trainer.Effects[^1]) ? trainer.Effects[^1] : null;
+        // An attack may end with one too (Dustox: "Choose either Poisoned or Confused"): the last top-level effect of the attack.
+        var allowedInAttacks = (card.Pokemon?.Attacks ?? new List<AttackDefinition>()).Where(a => a.Effects.Count > 0 && IsChoose(a.Effects[^1])).Select(a => a.Effects[^1]).ToList();
         foreach (var effect in WalkEffects(CardEffectRoots(card)))
-            if (IsChoose(effect) && !ReferenceEquals(effect, allowed))
-                throw new InvalidDataException($"Card '{card.Key}': '{effect.Type}' has to be the LAST top-level effect of a Supporter's or an Item's `effects` (not in a coin flip branch, a Reaction, an attack, an Ability, a Tool, a Stadium or another option): the option picked runs when the list is over");
+            if (IsChoose(effect) && !ReferenceEquals(effect, allowed) && !allowedInAttacks.Any(a => ReferenceEquals(a, effect)))
+                throw new InvalidDataException($"Card '{card.Key}': '{effect.Type}' has to be the LAST top-level effect of a Supporter's or an Item's `effects`, or of an attack's `effects` (not in a coin flip branch, a Reaction, an Ability, a Tool, a Stadium or another option): the option picked runs when the list is over");
         if (allowed?.Options != null)
             foreach (var inner in WalkEffects(allowed.Options.SelectMany(option => option.Effects)))
                 if (inner.Type == "CopySupporter")

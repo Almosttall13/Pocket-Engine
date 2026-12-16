@@ -1,5 +1,7 @@
 # C2 rumor readiness note
 
+> **Superseded 2026-12-16** by the real card text: see [c2-release-audit.md](c2-release-audit.md).
+
 **Rumor.** Everything here comes from one image, "C2 - NEW CARD EFFECTS" (owner, 2026-11-08): 19 effect *templates* "found in the files", with every `[Value]` still unknown. No C2 card text exists yet, no file under `data/cards` was written from it, and the probes use placeholder values (damage 20, number 2, a [R] type, the name "Pikachu"). When the real text is released, the survey (`docs/card-pool-survey.md`) and Phases 1 to 5 of `claude/set-coverage-plan.md` run again for it. `C2RumorProbeTests` is the executable version of this page.
 
 A probe says only that the most natural encoding **loads** through the real loader; it does not say the card would *play* right, and the real card may read the template differently. Two expectations were wrong when first run (R10b, R17: predicted refused, they load), and several first encodings were vocabulary slips (a `binding` word, a target keyword), fixed by looking up the schema, not by building anything.
@@ -39,7 +41,7 @@ A probe says only that the most natural encoding **loads** through the real load
 | R08 | Attacks do [number] less damage to your Basic Pokemon during the opponent's next turn | loads | none |
 | R09 | Reduce the cost of attacks for [Pokemon 1] and [Pokemon 2] by [number] [type] | loads (`CostModifier`, `costType: attack`) | **Decision:** for how long? `thisTurn` is encoded. |
 | R10 | Tool: attach to 1 of your Pokemon; discard it at the end of your opponent's turn | loads two ways; **`{"type":"self"}` means the HOLDER, so it would discard the wrong card**. R10b names the Tool with a Tool-entity query and `isSource`, and also loads | Behavior test done (see Owner decisions). |
-| R11 | Tool: if the holder takes at least [number] damage from an opponent's attack, it deals [damage] to the attacker | **refused**: no condition reads the size of the damage in the event (`eventDamage`) | **Engine work (S):** an event-damage condition; the attacker reference already works (Rocky Helmet). |
+| R11 | Tool: if the holder takes at least [number] damage from an opponent's attack, it deals [damage] to the attacker | **loads** (was refused: no condition read the size of the damage in the event). **Closed 2026-12-13** by B1 G1: the `eventDamage` check, on `damaged` and `damageIncoming` | none: the attacker reference already worked (Rocky Helmet). |
 | R12 | Attack: damage multiplied by the number of [type] Energy attached | loads (`per` with `filter: { type }`) | none |
 | R13 | Attack: reveal the opponent's hand; damage is [damage] times the Trainer cards in it | **refused**: a hand count can be narrowed by card NAME only (`handCount:Name`), not by card type | **Engine work (S to M):** a card-type filter on a hand count. `RevealHand` loads. |
 | R14 | Attack: an additional [damage] to [number] selected opponent's Pokemon | loads | none |

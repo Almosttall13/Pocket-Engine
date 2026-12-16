@@ -225,6 +225,27 @@ public static class A1EffectFamilyCardTests
             var w2 = W(); Put(w2, "p1", A1(5), "active", "colorless"); Put(w2, "p2", "t:Foe", "active"); Put(w2, "p1", "t:Foe", "deck");
             P1Attacks(w2, "find-a-friend"); Check.Eq(0, w2.P1.Hand.Count); Check.Eq("p2", w2.S.ActivePlayerId);
         });
+        // Found before C2 promotion: the `filter` on Erika's Heal was read and then ignored, so a damaged Fire Pokemon was on offer too.
+        yield return ("A1 Erika: heals 50 from 1 of your Grass Pokemon only; a damaged Pokemon of another type is not on offer", () =>
+        {
+            foreach (var print in new[] { A1(219), "A4B:A4B-328", "A4B:A4B-329" })
+            {
+                var w = NewWorld(db => db.Add(World.Mon("Dummy", "colorless", 2000)));
+                var charmander = Real(w, "p1", "C1:C1-016", "active"); var bulbasaur = Real(w, "p1", "C1:C1-001", "bench"); var paras = Real(w, "p1", A1(14), "bench");
+                Real(w, "p2", "t:Dummy", "active");
+                charmander.Damage = 40; bulbasaur.Damage = 60; paras.Damage = 30;
+                var erika = Real(w, "p1", print, "hand");
+                w.Engine.RebaselineInvariants(); w.S.ActivePlayerId = "p1"; w.S.Phase = TurnPhase.Action;
+                w.Engine.Act(new PlayTrainerAction("p1", erika.InstanceId));
+                var choice = w.S.PendingChoice;
+                Check.True(choice != null, print + ": two Grass Pokemon have damage, so the player chooses");
+                Check.False(choice!.Options.Contains(charmander.InstanceId), print + ": the Fire Pokemon is not on offer");
+                Check.True(choice.Options.Contains(bulbasaur.InstanceId) && choice.Options.Contains(paras.InstanceId), print + ": both Grass Pokemon are");
+                w.Engine.Act(new SubmitChoiceAction("p1", ChoiceResponse.ForInstance(choice.ContextId, bulbasaur.InstanceId)));
+                Check.Eq(10, bulbasaur.Damage, print + ": 50 healed");
+                Check.Eq(40, charmander.Damage, print + ": the Fire Pokemon keeps its damage");
+            }
+        });
     }
 
     /// <summary>Any real Supporter in the database (Erika).</summary>

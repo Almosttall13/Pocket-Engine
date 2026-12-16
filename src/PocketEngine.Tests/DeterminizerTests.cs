@@ -103,7 +103,7 @@ public static class DeterminizerTests
 
         yield return ("Determinizer: a sample is NOT the real game - the opponent's hand and the viewer's own deck order are dealt again - and it does not disturb the real game", () =>
         {
-            int hands = 0, decks = 0, total = 0;
+            int hands = 0, handsPossible = 0, decks = 0, total = 0;
             foreach (var (engine, forA, _, step) in Positions(5, 20))
             {
                 var before = engine.Save();
@@ -111,11 +111,15 @@ public static class DeterminizerTests
                 var samples = Enumerable.Range(0, 12).Select(i => forA.Sample(new Rng(i * 97 + step))).ToList();
                 Check.Eq(before, engine.Save(), "sampling must not change the real game");
                 total++;
-                if (samples.Any(s => !Keys(s.State.Player("B").Hand).SequenceEqual(realOpp))) hands++;
+                bool dealPossible = engine.State.Player("B").Deck.Count > 0; // with every hidden card already in the hand there is only one deal
+                if (dealPossible) handsPossible++;
+                if (dealPossible && samples.Any(s => !Keys(s.State.Player("B").Hand).SequenceEqual(realOpp))) hands++;
                 if (realDeck.Distinct().Count() < 4 || samples.Any(s => !Keys(s.State.Player("A").Deck).SequenceEqual(realDeck))) decks++; // a deck of a few cards, or of copies, has no other order to show
-                Check.True(samples.Select(Hidden).Distinct().Count() > 1 || realOpp.Count < 2, "twelve samples should not all deal the same way");
+                Check.True(samples.Select(Hidden).Distinct().Count() > 1 || realOpp.Count < 2
+                    || engine.State.Player("B").Deck.Count == 0, // every hidden card is already in the hand: there is only one deal (the order of a hand means nothing)
+                    "twelve samples should not all deal the same way");
             }
-            Check.True(hands >= total - 1 && decks >= total - 1, $"hands re-dealt in {hands}/{total} positions, decks in {decks}/{total}");
+            Check.True(hands >= handsPossible - 1 && decks >= total - 1, $"hands re-dealt in {hands}/{handsPossible} positions where a re-deal is possible, decks in {decks}/{total}");
         });
 
         yield return ("Determinizer: the same random numbers give the same sample; different ones do not", () =>

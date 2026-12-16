@@ -167,6 +167,8 @@ public static class GameInvariants
                 foreach (var t in mon.AttachedTools) if (!db.Has(t.DefinitionKey)) Bad($"{name} has an unknown Tool '{t.DefinitionKey}'");
                 if (mon.AttachedTools.Count > rules.Board.EffectiveToolsPerPokemon) Bad($"{name} holds {mon.AttachedTools.Count} Tools (limit {rules.Board.EffectiveToolsPerPokemon})");
                 if (mon.AsleepRecoveryCoins is < 0 or > 10) Bad($"{name} has {mon.AsleepRecoveryCoins} recovery coins for Asleep");
+                if (mon.PoisonDamage is < 0 or > 200) Bad($"{name} has {mon.PoisonDamage} as its own Poison damage");
+                if (mon.PoisonDamage != 0 && !mon.StatusConditions.Contains(StatusCondition.Poisoned)) Bad($"{name} keeps {mon.PoisonDamage} Poison damage but is not Poisoned");
                 foreach (var c in mon.StatusConditions) if (!Enum.IsDefined(c)) Bad($"{name} has unknown condition '{(int)c}'");
                 if (mon.StatusConditions.Count(c => ExclusiveConditions.Contains(c)) > 1) Bad($"{name} has conflicting conditions [{string.Join(",", mon.StatusConditions.Select(c => c.Camel()))}]");
                 if (where == "Benched" && rules.StatusConditions.ClearOnBench && mon.StatusConditions.Count > 0)

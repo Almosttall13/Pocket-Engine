@@ -1,0 +1,51 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-083",
+      "name": "Silver Feather",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "item",
+        "effects": [
+          {
+            "type": "AttachEnergy",
+            "source": "discardPile",
+            "energyType": "water",
+            "amount": 2,
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": [
+                    "active"
+                  ]
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "name",
+                    "value": "Lugia ex"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true
+              }
+            }
+          }
+        ],
+        "text": {
+          "en": "Attach 2 Water Energy from your discard pile to your Active Lugia ex."
+        }
+      }
+    }
+  ]
+}
