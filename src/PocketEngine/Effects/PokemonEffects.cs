@@ -1,3 +1,4 @@
+using PocketEngine.Actions;
 using PocketEngine.Events;
 using PocketEngine.Model;
 using PocketEngine.Targeting;
@@ -173,23 +174,54 @@ internal static class PokemonEffects
     /// <summary>
     /// "Choose 1 of your Basic Pokemon in play. If you have a Stage 2 card in your hand that evolves from that Pokemon, put that card onto the Basic Pokemon to evolve it, skipping the Stage 1"
     /// (Rare Candy). `target` is the Pokemon that evolves (give it the `evolutionInHand` filter so only Pokemon that can evolve now are on offer); `skipStage` takes the card two stages up.
-    /// The player decides the Pokemon; if several different cards in the hand fit it, the one that has been in the hand longest is used (a card for each Pokemon of a line is rare enough
-    /// that a second question is not asked yet). Like EvolveFromDeck it counts as the Pokemon having evolved this turn, but never offers an `onEvolve` ability. Count: 1 or 0.
+    /// The player decides the Pokemon, then - when different cards in the hand fit it (Froakie: Greninja and Greninja ex) - which card: a second question, one card of each kind on offer
+    /// (two copies of the same card are not a choice). Like EvolveFromDeck it counts as the Pokemon having evolved this turn, but never offers an `onEvolve` ability. Count: 1 or 0.
+    /// Two questions in one effect: the effect re-runs from the start when the second answer arrives, so the Pokemon picked first is kept in the frame's Results under
+    /// <see cref="PickedPokemonKey"/> (saved with the pause), and the first question is not asked again. Its selection is announced once, just before the second question.
     /// </summary>
     public static EffectResult EvolveFromHand(ResolutionContext ctx, EffectData effect)
     {
-        var resolution = ResolveSingleTarget(ctx, effect.Target, "self", effect.Id, deferAnnounce: true);
-        if (resolution.IsPaused) return EffectResult.Pause(resolution.PendingChoice!);
-        resolution.Announce?.Invoke();
-        var pokemon = resolution.Instance;
-        if (pokemon == null) return EffectResult.ForCount(0);
+        CardInstance? pokemon;
+        if (ctx.Results.TryGetValue(PickedPokemonKey, out var kept) && kept.Targets?.Ids.FirstOrDefault() is { } keptId && CandidateIds.TryPokemon(keptId, out var keptRaw))
+            pokemon = ctx.State.Player(ctx.ActingPlayerId).FindInstance(keptRaw);
+        else
+        {
+            var resolution = ResolveSingleTarget(ctx, effect.Target, "self", effect.Id, deferAnnounce: true);
+            if (resolution.IsPaused) return EffectResult.Pause(resolution.PendingChoice!);
+            resolution.Announce?.Invoke();
+            pokemon = resolution.Instance;
+        }
+        if (pokemon == null) { ctx.Results.Remove(PickedPokemonKey); return EffectResult.ForCount(0); }
         var owner = ctx.State.Player(pokemon.OwnerId);
-        var card = EvolutionsInHand(ctx, owner, pokemon, effect.SkipStage == true).FirstOrDefault();
+        var fits = EvolutionsInHand(ctx, owner, pokemon, effect.SkipStage == true);
+        // One card of each kind: the player chooses between DIFFERENT cards, never between two copies of one.
+        var kinds = fits.GroupBy(c => c.DefinitionKey).Select(g => g.First()).ToList();
+        CardInstance? card;
+        if (kinds.Count <= 1) card = kinds.FirstOrDefault();
+        else
+        {
+            var given = ctx.ChoiceConsumed.Value ? ChoiceData.Empty : ctx.Choice;
+            if (given.InstanceIds is { Count: 1 } answer && kinds.FirstOrDefault(c => c.InstanceId == answer[0]) is { } picked)
+            {
+                ctx.ChoiceConsumed.Value = true;
+                card = picked;
+            }
+            else
+            {
+                ctx.Results[PickedPokemonKey] = new ResolvedResult { Targets = new SelectedTargets(new[] { new Candidate(CandidateIds.Pokemon(pokemon.InstanceId)) }) };
+                return EffectResult.Pause(LegacyDeckChoice(ctx, "instance", kinds.Select(c => c.InstanceId).ToList(), 1, 1, "Choose the card to evolve it into",
+                    ChoicePrompt.Of("prompt.evolve-card")));
+            }
+        }
+        ctx.Results.Remove(PickedPokemonKey);
         if (card == null || !ctx.Engine.CanEvolveNow(pokemon, owner)) return EffectResult.ForCount(0);
         owner.Hand.Remove(card);
         ctx.Engine.EvolveInPlace(pokemon, card, fromEffect: true);
         return EffectResult.ForTarget(pokemon.InstanceId, 1);
     }
+
+    /// <summary>Where EvolveFromHand keeps the Pokemon chosen by its first question while it asks the second (never an authored effect id: those cannot start with '#').</summary>
+    internal const string PickedPokemonKey = "#evolveFromHand.pokemon";
 
     /// <summary>Playable only if some Pokemon of yours can evolve from a card in the hand right now.</summary>
     public static bool EvolveFromHandCanResolve(ResolutionContext ctx, EffectData effect)

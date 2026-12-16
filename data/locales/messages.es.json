@@ -192,6 +192,7 @@
     "prompt.energy.move-from": "Elige de qué Pokémon mover la Energía",
     "prompt.tool": "Elige el Pokémon al que unir la Herramienta",
     "prompt.search": "Elige hasta {count} carta(s)",
+    "prompt.evolve-card": "Elige la carta en la que evoluciona",
     "prompt.top-cards": "Elige {count} de las {seen} cartas superiores para ponerlas en tu mano",
     "prompt.arrange.own": "Ordena las {count} cartas superiores de tu baraja",
     "prompt.arrange.opponent": "Ordena las {count} cartas superiores de la baraja de tu rival",

@@ -94,7 +94,7 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
         // The evolution card replaces the pre-evolution's definition in place; the pre-evolution form is not discarded, it's simply "underneath" the new card.
         target.Evolve(evolution);
         target.TurnEvolved = State.TurnNumber;
-        if (_ruleset.StatusConditions.ClearOnEvolve) target.StatusConditions.Clear();
+        if (_ruleset.StatusConditions.ClearOnEvolve) target.ClearStatuses();
         _events.Emit(new PokemonEvolved(PlayerId: target.OwnerId, InstanceId: target.InstanceId, PreviousDefinitionKey: previous.Key, NewDefinitionKey: evolution.DefinitionKey, FromEffect: fromEffect ? true : null));
         // The evolved Pokemon starts free of every effect that was on it ("can't attack during your next turn", "takes +30 damage", "retreats for 1 less", ...).
         // Only its own: effects on any other Pokemon, the opponent's included, stay.

@@ -235,7 +235,7 @@ internal sealed class TurnManager : ITurnFlow
 
     private void ClearStatus(PlayerState player, CardInstance instance, StatusCondition status)
     {
-        instance.StatusConditions.Remove(status);
+        instance.RemoveStatus(status);
         _events.Emit(new StatusCleared(PlayerId: player.PlayerId, InstanceId: instance.InstanceId, Status: status.Camel()));
     }
 }

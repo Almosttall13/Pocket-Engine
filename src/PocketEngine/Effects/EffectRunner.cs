@@ -70,8 +70,9 @@ internal static class EffectRunner
             if (last.IsPaused)
                 return (last, effects.Skip(i).ToList()); // this effect didn't finish - re-run it once answered
 
-            // The effect ran to completion: remember it under its id, so a later `ran` condition can ask "did that happen" (a skipped effect leaves nothing).
-            if (effect.Id != null)
+            // The effect ran to completion: remember it under its id, so a later `ran` condition can ask "did that happen" (a skipped effect leaves nothing, and so does one
+            // that reported it could do nothing, EffectResult.DidNothing).
+            if (effect.Id != null && last.Success)
                 ctx.Results[effect.Id] = (ctx.Results.TryGetValue(effect.Id, out var ran) ? ran : new ResolvedResult()) with { Ran = true };
 
             // A count produced by this effect (Draw, EnergyDiscard, MoveEnergy, ...) is recorded here, next to

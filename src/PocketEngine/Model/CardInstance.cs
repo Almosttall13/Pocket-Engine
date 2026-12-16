@@ -120,7 +120,7 @@ public sealed partial class CardInstance
     /// <summary>Coins flipped at the Checkup to wake this Pokemon from Asleep (all must be heads); 0 = the usual single coin. Set each time Asleep is applied, so it is never stale; omitted from a save when 0.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int AsleepRecoveryCoins { get; set; }
-    /// <summary>The Poison damage this Pokemon takes at the Checkup instead of the ruleset's amount (Mega Victreebel ex's Noxious Acid: 30); 0 = the usual amount. Set each time Poisoned is applied, so it is never stale; omitted from a save when 0.</summary>
+    /// <summary>The Poison damage this Pokemon takes at the Checkup instead of the ruleset's amount (Mega Victreebel ex's Noxious Acid: 30); 0 = the usual amount. Set each time Poisoned is applied and back to 0 whenever Poisoned is removed (<see cref="RemoveStatus"/>, <see cref="ClearStatuses"/>), so it never outlives the Poison it came with; omitted from a save when 0.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int PoisonDamage { get; set; }
     public string? EvolvedFrom { get; set; }
@@ -218,10 +218,21 @@ public sealed partial class CardInstance
     /// modifiers, immunities, denials, reactions, retreat-cost changes), "used this turn" and "moved/evolved on turn N" bookkeeping. Called when it leaves play.
     /// What it is made of stays: the evolution stack (<see cref="Under"/>), and its Energy and Tools, which the caller moves.
     /// </summary>
+    /// <summary>Removes one Special Condition. Every removal goes through here or <see cref="ClearStatuses"/>, so a Poison's own amount (<see cref="PoisonDamage"/>) goes with the Poison.</summary>
+    public bool RemoveStatus(StatusCondition status)
+    {
+        bool removed = StatusConditions.Remove(status);
+        if (status == StatusCondition.Poisoned) PoisonDamage = 0;
+        return removed;
+    }
+
+    /// <summary>Removes every Special Condition (retreating, evolving), and with them a Poison's own amount.</summary>
+    public void ClearStatuses() { StatusConditions.Clear(); PoisonDamage = 0; }
+
     public void ResetOnLeavingPlay()
     {
         Damage = 0;
-        StatusConditions.Clear(); AsleepRecoveryCoins = 0; PoisonDamage = 0;
+        ClearStatuses(); AsleepRecoveryCoins = 0;
         OutgoingDamageModifiers.Clear(); IncomingDamageModifiers.Clear();
         IncomingDamageImmunities.Clear(); IncomingEffectImmunities.Clear();
         Denials.Clear(); RetreatCostModifiers.Clear(); AttackCostModifiers.Clear(); Reactions.Clear();

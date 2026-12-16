@@ -35,6 +35,9 @@ public sealed class EffectResult
     public bool IsPaused => PendingChoice != null;
 
     public static readonly EffectResult None = new();
+    /// <summary>The effect was reached but could not do what it says (Switch with nobody on the Bench to switch in, or an Active protected from effects). The runner then does not
+    /// mark it as ran, so a later "if you do" (`{"check": "ran", "ref": ...}`) reads false: Sandy Shocks's Pull In and Pound does no damage when no Pokemon was switched in.</summary>
+    public static readonly EffectResult DidNothing = new() { Success = false };
 
     public static EffectResult ForTarget(string instanceId) => new() { TargetInstanceId = instanceId };
     /// <summary>A result that is both a target and a count (Damage: the Pokemon hit and the damage dealt).</summary>

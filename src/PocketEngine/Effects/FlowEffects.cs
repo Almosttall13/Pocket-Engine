@@ -249,8 +249,9 @@ internal static class FlowEffects
     public static EffectResult Switch(ResolutionContext ctx, EffectData effect)
     {
         var targetPlayer = ResolvePlayerTarget(ctx, effect.Target, "self");
-        if (targetPlayer.Active == null || targetPlayer.Bench.Count == 0) return EffectResult.None; // nothing to switch, or no valid replacement
-        if (Shield(ctx, targetPlayer.Active)) return EffectResult.None; // Switch resolves a SIDE, not a Pokemon, so it applies the effect guard itself
+        // When no switch happens, a later "if you do" must read false (Sandy Shocks, Braixen, Koraidon ex): DidNothing, not None.
+        if (targetPlayer.Active == null || targetPlayer.Bench.Count == 0) return EffectResult.DidNothing; // nothing to switch, or no valid replacement
+        if (Shield(ctx, targetPlayer.Active)) return EffectResult.DidNothing; // Switch resolves a SIDE, not a Pokemon, so it applies the effect guard itself
 
         // The replacement is "1 of the Bench, chosen by `chooser`" unless the card says which Benched Pokemon may come up (Cyrus: one that has damage on it): then its own
         // `destination` query is the replacement selection, authored like any other target.
@@ -262,7 +263,7 @@ internal static class FlowEffects
         if (resolution.IsPaused) return EffectResult.Pause(resolution.Pending!);
 
         var chosen = PokemonOf(ctx, resolution.Targets).FirstOrDefault();
-        if (chosen == null) return EffectResult.None;
+        if (chosen == null) return EffectResult.DidNothing;
         ctx.Engine.SwitchActive(targetPlayer.PlayerId, chosen.InstanceId);
         return EffectResult.ForTarget(chosen.InstanceId);
     }

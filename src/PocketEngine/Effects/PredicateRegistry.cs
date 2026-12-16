@@ -372,7 +372,7 @@ internal static class BuiltInChecks
             },
         };
 
-        // "if that effect actually ran" (it was not skipped by its own `condition`): `value: false` for "if it did not".
+        // "if that effect actually ran" (it was not skipped by its own `condition`, and did not report EffectResult.DidNothing - a Switch with nobody to switch in): `value: false` for "if it did not".
         yield return new PredicateCheck
         {
             Name = "ran", Subject = CheckSubject.Result, Reads = ResultKinds.None,

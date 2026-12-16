@@ -378,8 +378,8 @@ internal static class BuiltInPrimitives
         };
         yield return new EffectPrimitive
         {
-            Type = "EvolveFromHand", PauseDoc = new(21, "which Pokémon evolves (a `choose...` target); the card from the hand is the one that has been there longest if several fit"), Reads = new[] { "target", "skipStage" }, Produces = ResultKinds.Targets | ResultKinds.Count, Execute = PokemonEffects.EvolveFromHand, MayPause = true,
-            AsksPlayer = e => PauseAnalysis.Chooses(e.Target), CanResolve = PokemonEffects.EvolveFromHandCanResolve,
+            Type = "EvolveFromHand", PauseDoc = new(21, "which Pokémon evolves (a `choose...` target), then which card from the hand when different cards fit it"), Reads = new[] { "target", "skipStage" }, Produces = ResultKinds.Targets | ResultKinds.Count, Execute = PokemonEffects.EvolveFromHand, MayPause = true,
+            AsksPlayer = _ => true, CanResolve = PokemonEffects.EvolveFromHandCanResolve, // which card, when different cards in the hand fit the Pokemon, is asked whatever the target
             Validate = (e, path, errors) =>
             {
                 if (EffectTargets.SideOf(e.Target, "self") == "opponent") errors.Add($"{path}: EvolveFromHand evolves one of your own Pokemon; `target` cannot be on the opponent's side");

@@ -30,6 +30,7 @@
             "effects": [
               {
                 "type": "Switch",
+                "id": "sw",
                 "target": "activeOpponent",
                 "chooser": "controller",
                 "destination": {
@@ -58,10 +59,8 @@
                 "amount": 40,
                 "condition": [
                   {
-                    "subject": "opponent",
-                    "check": "benchSize",
-                    "operator": ">=",
-                    "value": 1
+                    "check": "ran",
+                    "ref": "sw"
                   }
                 ]
               }

@@ -30,6 +30,7 @@
             "effects": [
               {
                 "type": "Switch",
+                "id": "sw",
                 "target": {
                   "query": {
                     "entity": "pokemon",
@@ -86,10 +87,8 @@
                 "amount": 40,
                 "condition": [
                   {
-                    "subject": "opponent",
-                    "check": "benchSize",
-                    "operator": ">=",
-                    "value": 1
+                    "check": "ran",
+                    "ref": "sw"
                   }
                 ]
               }

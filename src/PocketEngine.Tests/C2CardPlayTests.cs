@@ -148,6 +148,56 @@ public static class C2CardPlayTests
             }
         });
 
+        // Review: Sunken Temple, whoever's Stadium it is, covers BOTH Benches against the other player's attacks and Abilities; never an Active, and never a player's own attack.
+        Test("C2 Sunken Temple (C2-088): both players' Benches are safe from the other player's attacks and Abilities, Actives are not, and your own attack still hits your own Bench", () =>
+        {
+            // A table with `attacker` to act: its Active is `key`, each side has a Dummy Active (the defender's) or `key` (the attacker's) and one Benched Dummy; Sunken Temple belongs to `owner`.
+            (World w, CardInstance atk, CardInstance defActive, CardInstance defBench, CardInstance ownBench) Duel(string key, string attacker, string owner, params string[] energy)
+            {
+                var w = Table();
+                string defender = attacker == "p1" ? "p2" : "p1";
+                var atk = Real(w, attacker, key, "active", energy);
+                var defActive = Real(w, defender, "t:Dummy", "active");
+                var ownBench = Real(w, attacker, "t:Dummy", "bench");
+                var defBench = Real(w, defender, "t:Dummy", "bench");
+                for (int i = 0; i < 4; i++) { Real(w, "p1", "t:Dummy", "deck"); Real(w, "p2", "t:Dummy", "deck"); }
+                Stadium(w, C2(88), owner);
+                Ready(w, attacker);
+                return (w, atk, defActive, defBench, ownBench);
+            }
+
+            foreach (var attacker in new[] { "p1", "p2" })
+            foreach (var owner in new[] { "p1", "p2" })
+            {
+                string where = $"{attacker} attacks, Sunken Temple is {owner}'s";
+
+                // An attack: Dragapult's Dragon Darts, 60 to the Active and 60 to the Benched Pokemon.
+                var (w, _, defActive, defBench, _) = Duel(C2(75), attacker, owner, "fire", "psychic", "colorless");
+                Attack(w, "dragon-darts", attacker);
+                if (w.S.PendingChoice != null) w.Engine.Act(new SubmitChoiceAction(attacker, ChoiceResponse.ForInstances(w.S.PendingChoice.ContextId, new[] { defActive.InstanceId, defBench.InstanceId })));
+                Assert.Equal(60, defActive.Damage, where + ": the Active is not protected");
+                Assert.Equal(0, defBench.Damage, where + ": the Benched Pokemon takes nothing from the attack");
+
+                // An Ability: Venomoth's Stinging Scales, 10 to each of the other side's damaged Pokemon.
+                var (w2, venomoth, active2, bench2, _) = Duel(C2(5), attacker, owner);
+                active2.Damage = 10; bench2.Damage = 10;
+                w2.Engine.Act(new UseAbilityAction(attacker, venomoth.InstanceId, "stinging-scales"));
+                Assert.Equal(20, active2.Damage, where + ": the Active takes the Ability's 10");
+                Assert.Equal(10, bench2.Damage, where + ": the Benched Pokemon takes nothing from the Ability");
+            }
+
+            // "By the opponent's attacks": Zapdos's Raging Thunder still does its 30 to one of your own Benched Pokemon.
+            foreach (var owner in new[] { "p1", "p2" })
+            {
+                var (w, _, defActive, defBench, ownBench) = Duel("A1:A1-103", "p1", owner, "lightning", "lightning", "colorless");
+                Attack(w, "raging-thunder");
+                Settle(w);
+                Assert.Equal(100, defActive.Damage, "Raging Thunder's 100 to the opponent's Active");
+                Assert.Equal(30, ownBench.Damage, $"Sunken Temple is {owner}'s: your own attack still hits your own Bench");
+                Assert.Equal(0, defBench.Damage, "the opponent's Bench is not touched");
+            }
+        });
+
         // G4 and D5: Noxious Acid's 30 Poison, and each Nihilego adds +10.
         Test("C2 promo Mega Victreebel ex (P-C-017): its Poison does 30 at the Checkup, 40 with one Nihilego and 50 with two; Poison from another card is back to 10", () =>
         {
@@ -160,11 +210,24 @@ public static class C2CardPlayTests
                 Assert.Equal(80 + 30 + 10 * nihilegos, foe.Damage, $"80, then Poison 30 + {10 * nihilegos} at the Checkup that ends the turn");
                 Assert.Equal(30, foe.PoisonDamage, "kept on the Pokemon");
             }
-            var (w2, _, foe2) = Setup(C2(67), "darkness");
-            foe2.PoisonDamage = 30; // as if Noxious Acid had hit it earlier
+            // Review fix: the 30 goes with the Poison. Poisoned by Noxious Acid, cured with Full Heal, then Poisoned again by an ordinary attack: 10 at the Checkup, not 30.
+            var (w2, _, foe2) = Setup(PC(17), "grass", "grass");
+            var fullHeal = Real(w2, "p2", "C1:C1-122", "hand");
+            Ready(w2);
+            Attack(w2, "noxious-acid");
+            Assert.Equal(80 + 30, foe2.Damage, "Noxious Acid, then its own 30 at the Checkup");
+            Assert.Equal("p2", w2.S.ActivePlayerId, "the opponent's turn");
+            w2.Engine.Act(new PlayTrainerAction("p2", fullHeal.InstanceId));
+            Settle(w2);
+            Assert.False(foe2.StatusConditions.Contains(StatusCondition.Poisoned), "Full Heal cures the Poison");
+            Assert.Equal(0, foe2.PoisonDamage, "and its 30 goes with it");
+            w2.Engine.Act(new EndTurnAction("p2"));
+            Assert.Equal(80 + 30, foe2.Damage, "no Poison at this Checkup");
+            w2.S.Player("p1").Active = Real(w2, "p1", C2(67), "active", "darkness"); // Skrelp steps in for p1's next attack
             Ready(w2);
             Attack(w2, "spit-poison");
-            Assert.Equal(10, foe2.Damage, "Skrelp's Spit Poison: the usual 10");
+            Assert.True(foe2.StatusConditions.Contains(StatusCondition.Poisoned), "Poisoned again, by Skrelp's Spit Poison");
+            Assert.Equal(80 + 30 + 10, foe2.Damage, "the ordinary 10 at the Checkup, not 30");
         });
 
         // D1: Jirachi's Doom Desire Knocks Out the Defending Pokemon only if it is still in the Active Spot at the end of the opponent's next turn.

@@ -438,7 +438,7 @@ decided before it runs):
 |---|---|
 | `{"subject": {"ref": "p"}, "check": "damage", "operator": ">", "value": 0}` | the Pokémon chosen earlier (`p`) has damage **now**. A Pokémon that is no longer a legal target makes the condition false, whatever the `quantifier` |
 | `{"check": "selected", "ref": "p"}` | the selection still has a member (none to choose from, or the Pokémon is gone, is "no") |
-| `{"check": "ran", "ref": "x"}` | effect `x` ran (it was not skipped by its own condition) |
+| `{"check": "ran", "ref": "x"}` | effect `x` ran (it was not skipped by its own condition, and did not find nothing to do: a `Switch` with nobody on the Bench to switch in has not run, so "if you do" reads false) |
 | `{"check": "resultCount", "ref": "x", "operator": ">=", "value": 1}` | the number `x` produced compares as written |
 | `{"check": "triggered", "ref": "f"}` | the coin flip `f` succeeded |
 | `"value": {"ref": "d", "of": "count"}` on any numeric check | the comparison uses an earlier result as the number |
@@ -455,7 +455,7 @@ The composition contract in one table. Every row is run by `CompositionMatrixTes
 
 | Situation | What a read sees |
 |---|---|
-| The producer was **skipped by its own `condition`** | `ran` is false; `selected` is false; a `target`, `destination`, `source` or `subject` read is an empty set (the effect does nothing; a `subject` condition is false **even with `quantifier: "none"`**); a number read (`amount`, `coins`, `pool`, `per`, `value`, `resultCount`) is **0**; `triggered` is false. Nothing is asked and nothing faults. |
+| The producer was **skipped by its own `condition`** (or could do nothing: a `Switch` with no Benched Pokémon) | `ran` is false; `selected` is false; a `target`, `destination`, `source` or `subject` read is an empty set (the effect does nothing; a `subject` condition is false **even with `quantifier: "none"`**); a number read (`amount`, `coins`, `pool`, `per`, `value`, `resultCount`) is **0**; `triggered` is false. Nothing is asked and nothing faults. |
 | The Pokémon it selected has since been **Knocked Out or left the zone** | a selection read is empty (the effect does nothing; it does **not** fall through onto the Pokémon that replaced it); `selected` is false; a `subject` condition is false. `ran` stays **true** (it asks whether the effect ran, not whether its Pokémon is still there). Numbers and verdicts do not go stale. |
 | The list **pauses** (a choice, a promotion after a Knockout, a division of Energy) | results survive the pause, and a save and load at the pause; the effects after it read exactly what they would have read without it. A list that Knocks Out the opponent's Active, waits for the promotion, and then reads the id sees `ran` true and the Knocked Out Pokémon as nothing. |
 | The producer is **inside a branch** (`onHeads`, `onTails`, `perHeads`) | its `id` is visible only to later effects **of the same branch**; reading it after the branch is refused at load (U07). Produce it before the flip, and link with `id`/`ref`, if the outside needs it. |
@@ -765,7 +765,7 @@ choosing; Night Nurse: heal at the end of your turn). The schema is in `reaction
 
 ### Evolving from the deck, and taking cards from the discard pile
 
-**`EvolveFromHand`** puts a card from your HAND onto one of your Pokemon "to evolve it" (Rare Candy). `target` is the Pokemon that evolves (a canonical query is a choice like any other); `skipStage: true` takes the card two stages up (a Stage 2 for a Basic), otherwise a card that evolves directly from it. Put the conditions in the target query: the `evolutionInHand` check (`value: "skipStage"` for the two-stage form) keeps only Pokemon that have a fitting card in the hand and that the ruleset's evolution timing rules (not on your first turn, not the turn it was played, not twice in a turn) allow to evolve now, which is exactly Rare Candy's "you can't use this card during your first turn or on a Basic Pokemon that was put into play this turn". The player chooses the Pokemon; if several different cards in the hand fit it, the one that has been in the hand longest is used. It counts as having evolved this turn and never offers an `onEvolve` ability. Produces the evolved Pokemon and a count (0 or 1).
+**`EvolveFromHand`** puts a card from your HAND onto one of your Pokemon "to evolve it" (Rare Candy). `target` is the Pokemon that evolves (a canonical query is a choice like any other); `skipStage: true` takes the card two stages up (a Stage 2 for a Basic), otherwise a card that evolves directly from it. Put the conditions in the target query: the `evolutionInHand` check (`value: "skipStage"` for the two-stage form) keeps only Pokemon that have a fitting card in the hand and that the ruleset's evolution timing rules (not on your first turn, not the turn it was played, not twice in a turn) allow to evolve now, which is exactly Rare Candy's "you can't use this card during your first turn or on a Basic Pokemon that was put into play this turn". The player chooses the Pokemon; if different cards in the hand fit it (Froakie: Greninja and Mega Greninja ex), the player then chooses the card (two copies of one card are not a choice). It counts as having evolved this turn and never offers an `onEvolve` ability. Produces the evolved Pokemon and a count (0 or 1).
 
 ```json
 { "type": "EvolveFromHand", "skipStage": true,
