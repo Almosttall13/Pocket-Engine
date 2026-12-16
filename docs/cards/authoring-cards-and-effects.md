@@ -143,7 +143,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 <!-- field-table:begin (generated from EffectFields.cs; POCKET_UPDATE_DOCS=1 rewrites it) -->
 | Primitive | Fields it reads (besides `type`, `id`, `condition`) |
 |---|---|
-| `ApplyStatus` | `target`, `status`, `statuses`, `pick`, `recoveryCoins`, `chance` |
+| `ApplyStatus` | `target`, `status`, `statuses`, `pick`, `recoveryCoins`, `poisonDamage`, `chance` |
 | `ArrangeDeckTop` | `count`, `per`, `target` |
 | `AttachEnergy` | `amount`, `target`, `energyType`, `source`, `filter`, `distribution`, `pool`, `differentTypes`, `perRecipient` |
 | `AttachTool` | `target` |
@@ -158,7 +158,7 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `CreateCard` | `card`, `tag`, `destination`, `target` |
 | `Damage` | `amount`, `target`, `chance` |
 | `DamageModifier` | `amount`, `appliesToBench`, `appliesWhen`, `attackId`, `binding`, `direction`, `duration`, `nonStackingGroup`, `target` |
-| `DamagePrevention` | `direction`, `duration`, `includesAbilityDamage`, `target` |
+| `DamagePrevention` | `binding`, `direction`, `duration`, `includesAbilityDamage`, `target` |
 | `Denial` | `attackId`, `binding`, `deny`, `duration`, `gate`, `pick`, `scope`, `statuses`, `target` |
 | `Devolve` | `target` |
 | `Discard` | `target`, `filter`, `destination` |
@@ -540,7 +540,7 @@ This is the whole contract for effects that depend on one another, in one place.
 | `DamageModifier` | Adds/subtracts from damage dealt or received. | `direction`, `binding`, `target`, `amount`, `duration`, `condition` |
 | `VariableDamage` | Scales damage by a board-state count: `amount` is a rate (20 more for each), or `amounts` is a table indexed by the count (a bonus that does not grow evenly). | `target`, `amount` or `amounts`, `per` |
 | `CostModifier` | Changes an attack's or retreat's Energy cost. | `costType`, `target`, `amount`, `duration` |
-| `DamagePrevention` | Reduces damage to 0. | `direction`, `target`, `duration`, `includesAbilityDamage` |
+| `DamagePrevention` | Reduces damage to 0. | `direction`, `target`, `duration`, `includesAbilityDamage`, `binding` (permanent only: a Stadium's is `global`) |
 | `EffectPrevention` | The opponent's attacks apply none of their non-damage effects to the target. | `direction`, `target`, `duration` |
 | `Denial` | A standing "can't": attack, retreat, abilities, evolve, Energy Zone attach, Supporters, Items. See `docs/denial-schema.md`. | `deny`, `target`, `duration`, `scope`, `gate` |
 | `FlipCoins` | Randomizes; branches into `onHeads`/`onTails` effect lists. | `coins`, `target`, `onHeads`, `onTails` |
@@ -605,6 +605,10 @@ Rules for the effects:
 // Starting Plains (B2-154): each Basic Pokémon in play gets +20 HP
 { "type": "HpModifier", "amount": 20, "binding": "global",
   "condition": [{ "subject": "self", "check": "stage", "value": "basic" }] }
+
+// Sunken Temple (C2-088): no damage to Benched Pokémon (both sides) from the opponent's attacks AND Abilities
+{ "type": "DamagePrevention", "direction": "incoming", "binding": "global", "duration": "permanent", "includesAbilityDamage": true,
+  "condition": [{ "subject": "self", "check": "zone", "value": "bench" }] }
 
 // Training Area (B2-153): attacks used by Stage 1 Pokémon do +10 to the opponent's Active
 { "type": "DamageModifier", "amount": 10, "direction": "outgoing", "binding": "global",
@@ -968,6 +972,7 @@ Everything here is in `examples/random-copy-coins.json` and played by `RandomAnd
 | "Flip 3 more coins for the Rabbit Jumping attack used by your Pokémon" (Raboot) | passive ability `CoinModifier` `attack: "Rabbit Jumping"` (English attack name), `amount: 3`, `binding: "team"`; every Pokémon of yours with such an ability adds its amount to that attack's coins |
 | "This Pokémon can't be affected by any Special Conditions" (Zangoose) / "can't be Asleep" (Hoothoot) | passive ability `Denial` `deny: "specialCondition"`, `target: "self"`, `duration: "permanent"`; add `statuses: ["asleep"]` to refuse only those |
 | "Your opponent's Active Pokémon is now Asleep. Your opponent flips 2 coins for this Special Condition and is still Asleep if either is tails" (Jigglypuff) | `ApplyStatus` `status: "asleep"`, `recoveryCoins: 2`; at each Checkup the Pokémon flips every coin and wakes only if all are heads (stored on the Pokémon as `AsleepRecoveryCoins`, omitted from a save when 0) |
+| "Your opponent's Active Pokémon is now Poisoned. Do 30 damage to this Pokémon instead of the usual amount for this Special Condition" (Mega Victreebel ex, Toxicroak) | `ApplyStatus` `status: "poisoned"`, `poisonDamage: 30`; stored on the Pokémon as `PoisonDamage` (omitted from a save when 0) and read at each Checkup instead of the ruleset's 10. Standing bonuses still add: each Nihilego's More Poison is +10, so 30 becomes 40 with one and 50 with two. Poisoned again by another effect, it takes that effect's amount |
 | "Put a Sweet Honey rental card into your hand" (Ribombee, Honey Gather) | `CreateCard` `card: "Sweet Honey"`, `tag: "rental"`, `destination: "hand"`. The card comes from outside the game: it is on the player's `RentalRegister` (not the deck's card register), needs room under `hand.maxSize` (at the limit the Ability cannot be used), goes to the discard pile when played like any card, and counts for `handCount`. The named card must exist in the database (checked at load) |
 | "Put 2 random cards from among Super Potion, Max Repel and Full Heal from your deck into your hand" (Poké Mart Guy) | `SearchRandom` with `filter: { "name": ["Super Potion", "Max Repel", "Full Heal"] }`, `count: 2`, `destination: "hand"`. Any `filter` value may be a list; a card matching any of them qualifies (stored joined with `\|`, written back as a list) |
 | "Put a random card that evolves from Eevee from your deck into your hand" (Eevee) | `SearchRandom` with `filter: { "cardType": "pokemon", "evolvesFrom": "Eevee" }` |

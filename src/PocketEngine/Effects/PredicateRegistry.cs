@@ -156,7 +156,7 @@ public sealed class MeasureRegistry
         measure = name[..colon]; parameter = name[(colon + 1)..];
         return ParameterisedPlayerTable.ContainsKey(measure);
     }
-    /// <summary>Which `per.filter` a measure accepts: a player's `benchSize` (Benched Pokemon that match `type`/`stage`/`name`) or a Pokemon's `energyAttached` (Energy of the given `type`s). Anything else is refused at load.</summary>
+    /// <summary>Which `per.filter` a measure accepts: a player's `benchSize` (Benched Pokemon that match `type`/`stage`/`name`), a player's `handSize` or `discardSize` (cards that match `cardType`/`stage`/`type`/`name`), or a Pokemon's `energyAttached` (Energy of the given `type`s). Anything else is refused at load.</summary>
     public static string? FilterProblem(EffectPer per)
     {
         if (per.Filter is not { Count: > 0 } filter) return null;
@@ -166,13 +166,19 @@ public sealed class MeasureRegistry
             var unknown = filter.Keys.FirstOrDefault(k => k is not ("type" or "stage" or "name" or "isMega"));
             return unknown == null ? null : $"unknown `filter` key '{unknown}' on a Pokemon count (expected one of: type, stage, name, isMega)";
         }
+        if (per.Subject is "player" or "opponent" && per.Count is "handSize" or "discardSize")
+        {
+            // "for each Trainer card in your opponent's hand" (Polteageist), "for each Item card in your discard pile" (Rotom): cards in the pile that match the filter, read by the one card matcher Searches use.
+            var problems = FilterVocabulary.Problems(filter, "per", new[] { "cardType", "stage", "type", "name" }).ToList();
+            return problems.Count == 0 ? null : string.Join("; ", problems);
+        }
         if (!IsPlayerSubject(per.Subject) && per.Count == "energyAttached")
         {
             if (filter.Keys.Any(k => k != "type")) return "a `filter` on `energyAttached` has one key, `type`";
             var bad = FilterConverter.Split(filter["type"]).FirstOrDefault(t => !EnergyTypes.IsKnown(t));
             return bad == null ? null : $"'{bad}' is not an Energy type";
         }
-        return $"`filter` only applies to a player counting `benchSize` or `boardSize` or a Pokemon counting `energyAttached` (got subject '{per.Subject}', count '{per.Count}')";
+        return $"`filter` only applies to a player counting `benchSize`, `boardSize`, `handSize` or `discardSize`, or a Pokemon counting `energyAttached` (got subject '{per.Subject}', count '{per.Count}')";
     }
 
     /// <summary>A player measure read off a given side of the table (the conditions "you have no cards in your deck", "your opponent has exactly 1 point").</summary>
@@ -436,6 +442,13 @@ internal static class BuiltInChecks
                 return false;
             },
             Validate = OneOf(new[] { "active", "bench" }),
+        };
+        // "takes 120 or more damage from an attack" (Giant Bomb): the damage the event dealt, after Weakness and every reduction (what was actually put on the Pokemon), compared like `damage`.
+        yield return new PredicateCheck
+        {
+            Name = "eventDamage", Subject = CheckSubject.Event,
+            Evaluate = (e, p, s) => e.Ctx?.TriggerEvent is { } ev && Predicates.Compare(p.Operator, ev.Amount, Predicates.Number(e, p), false),
+            Validate = Numeric(reg),
         };
         yield return new PredicateCheck
         {

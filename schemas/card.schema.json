@@ -409,6 +409,9 @@
         "pick": {
           "type": "string"
         },
+        "poisonDamage": {
+          "type": "integer"
+        },
         "pool": {},
         "public": {
           "type": "boolean"

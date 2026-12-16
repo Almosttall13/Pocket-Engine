@@ -135,6 +135,7 @@ internal static class DamageEffects
             instance.StatusConditions.RemoveWhere(s => ExclusiveStatuses.Contains(s) && s != status);
         instance.StatusConditions.Add(status);
         if (status == StatusCondition.Asleep) instance.AsleepRecoveryCoins = effect.RecoveryCoins ?? 0;
+        if (status == StatusCondition.Poisoned) instance.PoisonDamage = effect.PoisonDamage ?? 0;
         ctx.Events.Emit(new StatusApplied(PlayerId: resolution.Owner.PlayerId, InstanceId: instance.InstanceId, Status: status.Camel()));
         return EffectResult.ForTarget(instance.InstanceId);
     }

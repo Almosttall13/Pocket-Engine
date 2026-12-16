@@ -196,7 +196,7 @@ internal sealed class TurnManager : ITurnFlow
             // The order is the rulebook's: Poison, then Burn, then the Asleep coins, then Paralysis. After each damage step the Pokemon may be gone (Knocked Out and replaced, or the game
             // ended), and then nothing more happens to it - no Burn damage, no recovery coins.
             if (instance.StatusConditions.Contains(StatusCondition.Poisoned))
-                _damage.ApplyDamage(player.PlayerId, instance.InstanceId, StatusDamage(player, instance, StatusCondition.Poisoned, rules.PoisonDamage), reason: DamageReason.Poison);
+                _damage.ApplyDamage(player.PlayerId, instance.InstanceId, StatusDamage(player, instance, StatusCondition.Poisoned, instance.PoisonDamage > 0 ? instance.PoisonDamage : rules.PoisonDamage), reason: DamageReason.Poison);
             if (State.Status == GameStatus.Finished) return;
             if (!StillActive(player, instance)) continue;
 
@@ -216,7 +216,7 @@ internal sealed class TurnManager : ITurnFlow
         }
     }
 
-    /// <summary>The Checkup damage of a Special Condition: the ruleset's amount plus what standing effects add (Nihilego's More Poison), never below zero.</summary>
+    /// <summary>The Checkup damage of a Special Condition: the ruleset's amount (or the Pokemon's own Poison amount, Mega Victreebel ex) plus what standing effects add (Nihilego's More Poison, once per Nihilego), never below zero.</summary>
     private int StatusDamage(PlayerState player, CardInstance instance, StatusCondition status, int baseAmount) =>
         Math.Max(0, baseAmount + Modifiers.StatusDamageBonus(_contexts.Read(State, player.PlayerId, instance.InstanceId), instance, status));
 

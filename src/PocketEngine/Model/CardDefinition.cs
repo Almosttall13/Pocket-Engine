@@ -501,6 +501,8 @@ public sealed record EffectData
     public CardTag? Tag { get; init; }
     /// <summary>ApplyStatus `asleep`: how many coins the Pokemon's owner flips at each Checkup to wake it, which it does only when ALL are heads ("flips 2 coins ... still Asleep if either is tails" - Jigglypuff). Omitted: the usual one coin.</summary>
     public int? RecoveryCoins { get; init; }
+    /// <summary>ApplyStatus `poisoned`: the Poison damage this Pokemon takes at each Checkup instead of the ruleset's amount ("Do 30 damage to this Pokemon instead of the usual amount for this Special Condition" - Mega Victreebel ex). Standing bonuses (Nihilego's More Poison) are still added. Omitted: the usual amount.</summary>
+    public int? PoisonDamage { get; init; }
     /// <summary>The Special Conditions an ApplyStatus with `pick: "random"` chooses from. Omitted: all five.</summary>
     public List<StatusCondition>? Statuses { get; init; }
     public EnergyChoice? EnergyType { get; init; }

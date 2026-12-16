@@ -10,7 +10,7 @@ one `PredicateCheck` registration. A check declares what it is ABOUT, and that d
 | Pokemon (also usable as query filters) | a board keyword: `self`, `activeSelf`, `activeOpponent`, `benchSelf`, `allOpponent` ... | `name` `type` `stage` `cardType` `damage` `remainingHp` `energyAttached` `energyAttachedBeyondCost` `status` `toolAttached` `zone` `movedToActiveThisTurn` `retreatCost` `hasAbility` `hasAttack` |
 | Player | `player` or `opponent` | `turnsTaken` `pokemonInPlay` `knockedOutLastTurn` |
 | Attack (attack effects only) | ignored (`attack`) | `defenderKnockedOut` |
-| Event (inside a Reaction only) | ignored (`event`) | `eventKnockedOut` `eventByAttack` `eventEnergyType` `eventTurn` |
+| Event (inside a Reaction only) | ignored (`event`) | `eventKnockedOut` `eventByAttack` `eventEnergyType` `eventTurn` `eventDamage` (the damage the event put on the Pokemon, after Weakness and reductions, compared with `operator` and `value`: Giant Bomb's "takes 120 or more damage" is `{"subject": "event", "check": "eventDamage", "operator": ">=", "value": 120}`) |
 
 * A subject that names several Pokemon (`benchSelf`) takes `"quantifier": "any" | "all" | "none"` (default `any`) - Drampa.
 * Numeric checks take `operator` (`== != > >= < <=`) and a `value` that is a number **or a measure of another Pokemon**:

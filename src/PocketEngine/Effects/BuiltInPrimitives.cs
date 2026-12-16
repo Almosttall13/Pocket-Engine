@@ -72,8 +72,9 @@ internal static class BuiltInPrimitives
             else if (e.Status is null) errors.Add($"{path}: ApplyStatus needs a `status` (or `pick: \"random\"` with an optional list of `statuses`)");
             if (e.Pick != "random" && e.Statuses != null) errors.Add($"{path}: `statuses` only applies with `pick: \"random\"`");
             if (e.RecoveryCoins != null && (e.Status != StatusCondition.Asleep || e.RecoveryCoins is < 2 or > 10)) errors.Add($"{path}: `recoveryCoins` (2 to 10) only goes with `status: \"asleep\"`; one coin is the default");
+            if (e.PoisonDamage != null && (e.Status != StatusCondition.Poisoned || e.PoisonDamage is < 10 or > 200 || e.PoisonDamage % 10 != 0)) errors.Add($"{path}: `poisonDamage` (10 to 200, a multiple of 10) only goes with `status: \"poisoned\"`; the ruleset's amount is the default");
         }, mayPause: true, produces: ResultKinds.Targets,
-            reads: new[] { "target", "status", "statuses", "pick", "recoveryCoins", "chance" },
+            reads: new[] { "target", "status", "statuses", "pick", "recoveryCoins", "poisonDamage", "chance" },
             pauseDoc: new(3, "which Pokémon (a `choose...` target)"));
         yield return Plain("RemoveStatus", DamageEffects.RemoveStatus, (e, path, errors) =>
         {
@@ -458,7 +459,7 @@ internal static class BuiltInPrimitives
 
         yield return new EffectPrimitive
         {
-            Type = "DamagePrevention", PauseDoc = new(8, "which Pokémon (a `choose...` target)", "incoming"), Reads = new[] { "direction", "duration", "includesAbilityDamage", "target" }, Produces = ResultKinds.Targets,
+            Type = "DamagePrevention", PauseDoc = new(8, "which Pokémon (a `choose...` target)", "incoming"), Reads = new[] { "binding", "direction", "duration", "includesAbilityDamage", "target" }, Produces = ResultKinds.Targets,
             Execute = StandingEffects.DamagePrevention,
             MayPause = true,
             // "Outgoing" voids the attack's own damage and must be known before any damage is computed (Moltres).
@@ -469,6 +470,10 @@ internal static class BuiltInPrimitives
                 ValidatePrevention(e, path, errors, allowOutgoing: true);
                 if (e.IncludesAbilityDamage == true && (e.Direction == Direction.Outgoing || e.Duration != Duration.Permanent))
                     errors.Add($"{path}: `includesAbilityDamage` belongs on an incoming, permanent prevention (a Tool or passive Ability that prevents damage while it is in play)");
+                // `binding` says whose Pokemon a STANDING prevention reaches: a Stadium's must be "global" ("Benched Pokemon, both yours and your opponent's", Sunken Temple). An attack's or Trainer's
+                // prevention lands on its `target` and would ignore it, so there it is refused rather than silently dropped.
+                if (e.Binding != null && e.Duration != Duration.Permanent)
+                    errors.Add($"{path}: `binding` belongs on a permanent prevention (a Stadium, Tool or passive Ability); this one lands on its `target`");
             },
         };
 

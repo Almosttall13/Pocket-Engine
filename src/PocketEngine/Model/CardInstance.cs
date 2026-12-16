@@ -120,6 +120,9 @@ public sealed partial class CardInstance
     /// <summary>Coins flipped at the Checkup to wake this Pokemon from Asleep (all must be heads); 0 = the usual single coin. Set each time Asleep is applied, so it is never stale; omitted from a save when 0.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int AsleepRecoveryCoins { get; set; }
+    /// <summary>The Poison damage this Pokemon takes at the Checkup instead of the ruleset's amount (Mega Victreebel ex's Noxious Acid: 30); 0 = the usual amount. Set each time Poisoned is applied, so it is never stale; omitted from a save when 0.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int PoisonDamage { get; set; }
     public string? EvolvedFrom { get; set; }
 
     /// <summary>
@@ -218,7 +221,7 @@ public sealed partial class CardInstance
     public void ResetOnLeavingPlay()
     {
         Damage = 0;
-        StatusConditions.Clear(); AsleepRecoveryCoins = 0;
+        StatusConditions.Clear(); AsleepRecoveryCoins = 0; PoisonDamage = 0;
         OutgoingDamageModifiers.Clear(); IncomingDamageModifiers.Clear();
         IncomingDamageImmunities.Clear(); IncomingEffectImmunities.Clear();
         Denials.Clear(); RetreatCostModifiers.Clear(); AttackCostModifiers.Clear(); Reactions.Clear();

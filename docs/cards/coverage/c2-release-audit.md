@@ -31,6 +31,8 @@ P-C-012 Delibird and P-C-013 Mega Dragonite ex are already encoded; P-C-011 Alcr
 
 ## Engine gaps (4, all small)
 
+*Status 2026-12-16: all four are built (G1 `eventDamage`, G2 `per.filter` on `handSize`/`discardSize`, G3 `binding` on a permanent `DamagePrevention`, G4 `ApplyStatus` `poisonDamage`); their probes in `C2ReleaseProbeTests` now load.*
+
 Each one is refused by the loader today (`C2ReleaseProbeTests`, probes marked "is refused (gap)"). Sizes follow the round-3 scale: **S** under half a day.
 
 | # | Gap | Cards | What the loader says | Size |
