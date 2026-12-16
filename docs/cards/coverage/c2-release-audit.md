@@ -13,8 +13,8 @@ Written 2026-12-16, the day the set came out. It replaces the guesswork in [c2-r
 | Spanish, French, German text | Centro Pokemon import (as `data/reference/localization/c1-es-fr-de-import.json`) | not imported yet |
 
 Serebii does not print a card's stage or what it evolves from; the evolution lines below come from the card names and have to be checked on the card itself at review.
-Two texts look odd and must be checked against the game before they are written: **Xatu** (C2-043) reads "10+ ... 40 more damage for each Energy attached to your opponent's Active Pokemon" (Alakazam's twin text is 20 more),
-and **Giant Bomb** (C2-084) reads "the Pokemon this card ia attached to" (a typo on the page, not a rule).
+Two texts looked odd. **Xatu** (C2-043) is confirmed by the owner (2026-12-16): 10 damage, plus 40 for each Energy attached to the opponent's Active Pokemon (Alakazam's encoding with 40).
+**Giant Bomb** (C2-084) reads "the Pokemon this card ia attached to" on the page: a typo, not a rule.
 
 ## The set in numbers
 
@@ -51,12 +51,16 @@ G1 and G3 matter most: Sunken Temple is the set's Stadium, and the same set's Ve
 | D3 | C2-088 Sunken Temple | **Protects both players' Benches** from the other player's attacks and Abilities | Built on G3. Your own attack's damage to your own Bench is not the opponent's, so it is not prevented. Tests: Venomoth's Stinging Scales, Dragapult's Dragon Darts and Hoopa's Devilish Hands against it |
 | D4 | P-C-011 Alcremie | **Write the missing Sweets Relay card.** | **Done:** A3B-036 Milcery is in `review-needed/` (it is what Alcremie evolves from and has Sweets Relay itself), played by `C2CardPlayTests` |
 | D5 | P-C-017 Mega Victreebel ex, Noxious Acid | **Nihilego still adds its +10, once per Nihilego in play**: 30, 40 with one, 50 with two | G4 sets the base Poison amount for that Pokemon (instead of the ruleset's 10); `StatusDamageModifier` (Nihilego's More Poison) is added on top. Each Nihilego's More Poison already stacks (`StatusDamageModifierTests` checks two and three). Tests: 30 alone, 40 with one Nihilego, 50 with two, back to 10 if it is cured and Poisoned again by another card |
+| D6 | C2-043 Xatu, Psychic | **10, plus 40 for each Energy on the opponent's Active Pokemon** (the serebii text is right) | Alakazam's encoding (A1-117) with 40 |
+| D7 | C2-084 Giant Bomb | **"120 or more damage" counts the damage after every modifier** (Weakness, reductions, Stadiums) | G1's `eventDamage` reads the damage actually taken. Tests: 110 (no), 120 (yes), 140 with Young Expeditioner's -20 (yes), 130 with -20 (no) |
+| D8 | B4-037 Wailord ex, B4-055 Rotom ex | **Write both this round**, so the C2-128 and C2-129 SSR reprints have a card | Wailord ex is a twin (recovers from all Special Conditions); Rotom ex's Junk Spark is the same G2 count as C2 Rotom |
+| D9 | Every card in this round | **Import Spanish, French and German text** | Phase 3, after promotion: the importer (`tools/localization`) only reads released cards. It needs `ptcgp-assets.centropkmn.com` allowed in this environment's network settings and the source to have published C2 |
 
 ### Still to check while writing (no decision needed)
 
 | Card | Check |
 |---|---|
-| C2-084 Giant Bomb | Discards itself at the end of the opponent's turn (Metal Core Barrier's encoding). "120 or more" reads the damage actually taken, after Weakness and reductions: test 110, 120, and 140 with Young Expeditioner's -20 |
+| C2-084 Giant Bomb | Discards itself at the end of the opponent's turn (Metal Core Barrier's encoding); the 120 threshold is D7 |
 | C2-013 Braixen, Alluring Fireball | "If you do" after a forced switch: damage only if the opponent still has a Benched Pokemon after the switch. Test with an empty Bench (no damage at all) |
 | C2-005 Venomoth, Stinging Scales | The real text says **each** damaged Pokemon (the rumor's R01 assumed one): written as "all matching" (probe V01); not offered when no opponent's Pokemon has damage |
 | C2-041 Togekiss, Cheering Tailwind | The real text is about the **attacker** being Basic (the rumor's R03 assumed the defender): written like Training Area, your attacks only, opponent's Active only |
@@ -74,10 +78,10 @@ Promos: Bellsprout, Weepinbell, Mega Victreebel ex; Mareep, Flaaffy, Ampharos.
 
 **Phase 2. Write the cards (1 to 2 days).** 88 files `review-needed/c2-NNN-*.json`, 15 promo files `review-needed/p-c-0NN-*.json`, in this order: plain and twin cards first (67 + 10), then the 20 probe cards, then the 5 gap cards.
 Extend `C2CardPlayTests` (it already plays Milcery) for the new behaviour: every row of the decision and check tables above, plus Silver Feather (only an Active Lugia ex), Canari (Basic Lightning only), Grimsley (Liepard or Bisharp only), Alder (two Colorless off, never below zero), Claydol (Tools already attached stay) and Kingdra/Lanturn/Mega Eelektross ex Energy counts.
-Also write B4-037 Wailord ex and B4-055 Rotom ex so their C2 SSR reprints have a card behind them.
+Also write B4-037 Wailord ex and B4-055 Rotom ex (decision D8) so their C2 SSR reprints have a card behind them.
 
 **Phase 3. Release (half a day of tooling, plus your review).** `ReviewCards sheet` and `accept` the first card by hand into a new `data/cards/c2_legend_of_the_silver_ocean/` (as the C1 README describes), `promote` the rest, regenerate `data/cards-desugared`,
-import es/fr/de text, rebuild `tools/deck-codes/card-map.json` (the C2 alt-art and SSR prints must map to their cards), and add the C2 entities to `artwork.json` as art arrives.
+import es/fr/de text with `tools/localization` (decision D9), rebuild `tools/deck-codes/card-map.json` (the C2 alt-art and SSR prints must map to their cards), and add the C2 entities to `artwork.json` as art arrives.
 
 **Phase 4. After release.** Re-run `tools/survey/survey.py` once chase-mew publishes C2, check the client draws a Fire/Psychic Mega ex and a Tool that discards itself, and add a C2 deck or two for the arena.
 
