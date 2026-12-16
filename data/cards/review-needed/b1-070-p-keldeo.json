@@ -1,0 +1,50 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-070",
+      "name": "Keldeo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sacred-sword",
+            "name": {
+              "en": "Sacred Sword",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": 110,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": "self",
+                "duration": "yourNextTurn",
+                "attackId": "sacred-sword"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon can't use Sacred Sword.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

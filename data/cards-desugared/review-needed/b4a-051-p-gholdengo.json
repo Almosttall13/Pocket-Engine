@@ -1,0 +1,60 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-051",
+      "name": "Gholdengo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Gimmighoul",
+        "hp": 100,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "power-gem",
+            "name": {
+              "en": "Power Gem",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "luxury-coin",
+            "name": {
+              "en": "Luxury Coin",
+              "es": ""
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "CoinReroll",
+                "source": "trainer"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you flip any coins for an effect of your Trainer cards, you may ignore all results of those coin flips and begin flipping those coins again. You can't use more than 1 Luxury Coin Ability each turn.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

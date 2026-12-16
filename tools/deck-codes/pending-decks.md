@@ -2,15 +2,14 @@
 
 Seven of the QR images added in December 2026 decode cleanly but cannot ship in
 `data/decks/` yet: the engine only plays released cards, and each of these decks
-uses at least one card that is still in `data/cards/review-needed/` (most of set
-C2) or has no card file at all. When those cards are released, import each deck
-with `import-deck.mjs` (add `--energy` where the code selects none) and move its
-row out of this file.
-
-Cards that are not written yet, across all seven decks: Pichu (A4-066),
-Team Rocket Grunt (A2b-072), Team Rocket's Rattata (B4a-058), Magearna (A3-123),
-Team Rocket's Raticate ex (B4a-059), Eiscue (B1-080), Torkoal (A3b-010),
-Tynamo (A4a-026), Keldeo (B1-070), Gimmighoul (A2b-036) and Gholdengo (B4a-051).
+uses at least one card that is still in `data/cards/review-needed/`. Most are
+C2 cards; the others are the ten cards written for these decks (Pichu A4-066,
+Team Rocket's Rattata B4A-058, Team Rocket's Raticate ex B4A-059, Magearna
+A3-123, Eiscue B1-080, Torkoal A3B-010, Tynamo A4a-026, Keldeo B1-070,
+Gimmighoul A2b-036 and Gholdengo B4A-051, played in
+`src/PocketEngine.Tests/QrDeckCardPlayTests.cs`). When a deck's cards are
+released, import it with `import-deck.mjs` (add `--energy` where the code
+selects none) and move its section out of this file.
 
 ## Alolan Raichu
 
@@ -30,7 +29,7 @@ Payload: `C5iWnpiWnpidppiaXpiXwJiY7JiY7JiWqJiWqJidTJicmAkAWzYAWzYAW0AAW0AAJAQAJA
 | Skyla | B4-152 | 1 | released |
 | Pikachu | C2-029 | 2 | in review-needed |
 | Alolan Raichu | C2-030 | 2 | in review-needed |
-| Pichu | A4-066, A4-171, B2-213 | 2 | not written |
+| Pichu | A4-066 | 2 | in review-needed |
 | Oricorio | A3-066 | 2 | released |
 | Miraidon ex | B3a-019 | 1 | released |
 
@@ -49,12 +48,12 @@ Payload: `C5iWnpiWnpiWlJiaXpiXwJiX6JiWqJiWqJidTJiYQpiYQgkAVLoAVLoAXLwAXLwAG4AAXM
 | Dawn | A2-154 | 1 | released |
 | Professor's Research | P-A-007 | 2 | released |
 | Serena's Choice | C1-127 | 1 | released |
-| Team Rocket Grunt | A2b-072, A2b-091 | 2 | not written |
-| Team Rocket’s Rattata | B4a-058 | 2 | not written |
+| Team Rocket Grunt | A2b-072 | 2 | released |
+| Team Rocket's Rattata | B4a-058 | 2 | in review-needed |
 | Galarian Meowth | C2-069 | 2 | in review-needed |
-| Magearna | A3-123, A3-175, A4b-260, A4b-261 | 1 | not written |
+| Magearna | A3-123 | 1 | in review-needed |
 | Galarian Perrserker ex | C2-070 | 2 | in review-needed |
-| Team Rocket’s Raticate ex | B4a-059, B4a-084, B4a-093 | 2 | not written |
+| Team Rocket's Raticate ex | B4a-059 | 2 | in review-needed |
 
 ## Grimsley
 
@@ -74,8 +73,8 @@ Payload: `CpiWnpiWnpiY4piXwJidsJidsJiWqJiWqJidTJidTAoAXHYAXHYAXIAAXIAAXIoAXIoAXJ
 | Liepard | C2-063 | 2 | in review-needed |
 | Pawniard | C2-064 | 2 | in review-needed |
 | Bisharp | C2-065 | 2 | in review-needed |
-| Gimmighoul | A2b-036 | 1 | not written |
-| Gholdengo | B4a-051, B4a-109 | 1 | not written |
+| Gimmighoul | A2b-036 | 1 | in review-needed |
+| Gholdengo | B4a-051 | 1 | in review-needed |
 
 ## Lugia ex
 
@@ -96,7 +95,7 @@ Payload: `D5iWnpiWnpidkpidkpiaXpiXwJidJJidJJiYkpiXZpiWqJiWqJiYOJidTJicrAUALWQAXS
 | Red | A2b-071 | 1 | released |
 | Serena's Choice | C1-127 | 1 | released |
 | Soothing Shore | B4-154 | 1 | released |
-| Eiscue | B1-080, B1-236 | 1 | not written |
+| Eiscue | B1-080 | 1 | in review-needed |
 | Lugia ex | C2-079 | 2 | in review-needed |
 | Piplup ex | C2-025 | 2 | in review-needed |
 
@@ -115,7 +114,7 @@ Payload: `DJiaDpiaDpiWnpiWnpiYYJiYYJiWlJiXwJiWqJiWqJidTJidTAgAH3wAWhQAWhQAWpYAVg
 | Cyrus | A2-150 | 1 | released |
 | Professor's Research | P-A-007 | 2 | released |
 | Serena's Choice | C1-127 | 2 | released |
-| Torkoal | A3b-010, A4b-069, A4b-070 | 1 | not written |
+| Torkoal | A3b-010 | 1 | in review-needed |
 | Fennekin | C2-012 | 2 | in review-needed |
 | Braixen | C2-013 | 1 | in review-needed |
 | Fuecoco ex | C1-025 | 2 | released |
@@ -135,7 +134,7 @@ Payload: `CpiWnpiWnpiYYJiYYJidppiXwJiWqJiWqJidTJidTAoAKNIAKNIAW3IAGUYAVuoAVuoAVv
 | Cyrus | A2-150 | 1 | released |
 | Professor's Research | P-A-007 | 2 | released |
 | Serena's Choice | C1-127 | 2 | released |
-| Tynamo | A4a-026 | 2 | not written |
+| Tynamo | A4a-026 | 2 | in review-needed |
 | Eelektrik | C2-035 | 1 | in review-needed |
 | Oricorio | A3-066 | 1 | released |
 | Pawmi | C1-048 | 2 | released |
@@ -159,6 +158,6 @@ Payload: `DZiWnpiWnpiWlJiaXpiXopiXopiWqJiWqJiXKpiXKpidTJicrJicrAcAWtwAWtwALQAAWu
 | Serena's Choice | C1-127 | 1 | released |
 | Soothing Shore | B4-154 | 2 | released |
 | Staryu | C2-020 | 2 | in review-needed |
-| Keldeo | B1-070, B1-235 | 1 | not written |
+| Keldeo | B1-070 | 1 | in review-needed |
 | Mega Starmie ex | C2-021 | 2 | in review-needed |
 | Piplup ex | C2-025 | 2 | in review-needed |

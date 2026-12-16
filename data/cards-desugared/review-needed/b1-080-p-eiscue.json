@@ -1,0 +1,72 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-080",
+      "name": "Eiscue",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "water"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "ram",
+            "name": {
+              "en": "Ram",
+              "es": ""
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": 50,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "ice-face",
+            "name": {
+              "en": "Ice Face",
+              "es": ""
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "incoming",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": -40,
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "damage",
+                    "operator": "==",
+                    "value": 0
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has full HP, it takes −40 damage from attacks from your opponent's Pokémon.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

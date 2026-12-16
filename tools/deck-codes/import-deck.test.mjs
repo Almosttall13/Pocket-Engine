@@ -201,3 +201,11 @@ test('CLI works outside the repository, writes UTF-8 and refuses accidental over
     await rm(scratch, { recursive: true, force: true });
   }
 });
+
+test("a print spelled in the dataset's case resolves to an engine set spelled in upper case (B4a-069 to B4A-069)", () => {
+  const engine = new Map([['B4A:B4A-069', { set: 'B4A', id: 'B4A-069', name: 'Probe Supporter', cardType: 'trainer' }]]);
+  const payload = { trainers: [10_009_999], pokemon: [], energyTypes: ['fire'] };
+  const probe = { entities: { 10009999: ['B4a-069'] } };
+  // A one-card list fails later (no Basic Pokemon), which shows the print itself was found.
+  assert.throws(() => makeDeck(payload, probe, engine, identity), (error) => !/not in the released engine card pool/.test(error.message));
+});

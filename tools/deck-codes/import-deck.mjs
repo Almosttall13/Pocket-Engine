@@ -411,6 +411,8 @@ export function makeDeck(payload, cardMap, engineCards, { deckId, displayName, e
   if (!deckId?.trim() || !displayName?.trim()) throw new Error('Deck ID and display name cannot be empty.');
   const energy = energyTypes ?? payload.energyTypes;
   if (!energy?.length) throw new Error('The deck code selects no Energy; pass the deck\'s Energy with --energy (for example --energy fire).');
+  // The map spells prints as the dataset does (B4a-058); some engine sets are upper case (B4A, A2B, A3B), so fall back to a case-blind match.
+  const folded = new Map([...engineCards].map(([key, card]) => [key.toLowerCase(), card]));
   const counts = new Map();
   const names = new Map();
   let hasBasic = false;
@@ -420,7 +422,7 @@ export function makeDeck(payload, cardMap, engineCards, { deckId, displayName, e
       if (!Array.isArray(prints) || prints.length === 0) throw new Error(`Unknown card entity ${entity}; rebuild card-map.json with a newer card dataset.`);
       const candidates = prints.map(id => {
         const set = id.slice(0, id.lastIndexOf('-'));
-        return engineCards.get(`${set}:${id}`);
+        return engineCards.get(`${set}:${id}`) ?? folded.get(`${set}:${id}`.toLowerCase());
       }).filter(Boolean);
       const card = candidates[0];
       if (!card) throw new Error(`Card entity ${entity} (${prints.join(', ')}) is not in the released engine card pool.`);
