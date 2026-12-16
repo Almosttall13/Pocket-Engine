@@ -958,6 +958,17 @@ public static class CardBehaviorTests
             Assert.Equal(10, d.Me.Damage, "control: its own Poison is the usual 10");
         });
 
+        Row("Nihilego", "more-poison", "two Nihilego stack: +10 each, so the opponent's Poison is 30 (owner's ruling 2026-12-16; with Mega Victreebel ex's 30 it will be 50)", () =>
+        {
+            var d = new Duel("Nihilego", null);
+            Real(d.W, "p1", KeyOf("Nihilego"), "bench");
+            d.W.Engine.RebaselineInvariants();
+            d.Foe.StatusConditions.Add(StatusCondition.Poisoned); d.Me.StatusConditions.Add(StatusCondition.Poisoned);
+            d.W.Engine.Act(new EndTurnAction("p1"));
+            Assert.Equal(30, d.Foe.Damage, "10 + 10 + 10");
+            Assert.Equal(10, d.Me.Damage, "control: its own Poison is the usual 10");
+        });
+
         Row("Nihilego", "new-wave", "30 damage, and the Defending Pokemon is Poisoned (which hurts at once: the attack ends the turn, and More Poison makes it 20)", () =>
         {
             var d = new Duel("Nihilego", Pay("Nihilego", "new-wave")).Attack("new-wave");
