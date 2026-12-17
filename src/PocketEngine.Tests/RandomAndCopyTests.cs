@@ -372,6 +372,30 @@ public static class RandomAndCopyTests
             Assert.True(w.S.PendingChoice == null, "used this turn: not asked again");
         });
 
+        Test("CoinReroll (Gholdengo): two Gholdengo still give one re-flip a turn - \"You can't use more than 1 Luxury Coin Ability each turn\" - and a declined offer uses nothing", () =>
+        {
+            var (w, _, _) = Duel("Twin Claw", "Twin Claw");
+            Place(w, "p1", "Gholdengo Coin", "bench"); Place(w, "p1", "Gholdengo Coin", "bench");
+            var a = Place(w, "p1", "Lucky Toss", "hand"); var b = Place(w, "p1", "Lucky Toss", "hand"); var c = Place(w, "p1", "Lucky Toss", "hand");
+            foreach (var coin in new[] { false, false, false, false, true, true, false, false }) Rng(w).Coins.Enqueue(coin);
+            Play(w, a);
+            Assert.True(w.S.PendingChoice is { Kind: RulesEngine.ConfirmKind }, "asked on the first Trainer");
+            w.Engine.Act(Answer(w, "p1", RulesEngine.ConfirmNo));
+            Play(w, b);
+            Assert.True(w.S.PendingChoice is { Kind: RulesEngine.ConfirmKind }, "a declined offer used nothing: asked again");
+            w.Engine.Act(Answer(w, "p1", RulesEngine.ConfirmYes));
+            Assert.Equal(1, w.Log("CoinsRerolled").Count());
+            var w2 = Table(); w2.Engine.Load(w.Engine.Save());
+            foreach (var world in new[] { w, w2 })
+            {
+                var toss = world.P1.Hand.First(x => x.InstanceId == c.InstanceId);
+                foreach (var coin in new[] { false, false }) Rng(world).Coins.Enqueue(coin);
+                Play(world, toss);
+                Assert.True(world.S.PendingChoice == null, "the other Gholdengo does not offer a second re-flip this turn (also after a save and load)");
+            }
+            Assert.Equal(1, w.Log("CoinsRerolled").Count());
+        });
+
         Test("CoinReroll: a Trainer's re-flip is not offered for an attack's coins (and the reverse)", () =>
         {
             var (w, _, _) = Duel("Fire Flipper", "Twin Claw");

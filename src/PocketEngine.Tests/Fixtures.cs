@@ -20,7 +20,9 @@ public sealed class ScriptedRng : IRandomProvider
     public int IntRange(int maxExclusive) { IntRangeCalls++; return Ints.Count > 0 && maxExclusive > 0 ? Ints.Dequeue() % maxExclusive : 0; }
     public bool Chance(double probability) { ChanceCalls++; return Coins.Count > 0 ? Coins.Dequeue() : true; }
     public List<T> Shuffle<T>(IReadOnlyList<T> source) { ShuffleCalls++; return source.ToList(); }
-    public T Pick<T>(IReadOnlyList<T> source) { PickCalls++; return source[0]; }
+    /// <summary>Scripted answers for Pick (an index, taken modulo the list's length); empty means the first item, as before. Not part of Snapshot.</summary>
+    public Queue<int> Picks { get; } = new();
+    public T Pick<T>(IReadOnlyList<T> source) { PickCalls++; return source[Picks.Count > 0 ? Picks.Dequeue() % source.Count : 0]; }
 
     public string Algorithm => "scripted";
     public int AlgorithmVersion => 1;
@@ -33,6 +35,7 @@ public sealed class ScriptedRng : IRandomProvider
         var c = new ScriptedRng { PickCalls = PickCalls, ChanceCalls = ChanceCalls, ShuffleCalls = ShuffleCalls, IntRangeCalls = IntRangeCalls };
         foreach (var coin in Coins) c.Coins.Enqueue(coin);
         foreach (var n in Ints) c.Ints.Enqueue(n);
+        foreach (var n in Picks) c.Picks.Enqueue(n);
         return c;
     }
 

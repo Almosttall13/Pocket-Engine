@@ -121,6 +121,11 @@ public sealed class PlayerState
         set { if (!value) RetreatsThisTurn = 0; else if (RetreatsThisTurn == 0) RetreatsThisTurn = 1; }
     }
     public int SupportersPlayedThisTurn { get; set; }
+    /// <summary>The flip-again Abilities (CoinReroll) this player has used this turn, by ability id ("You can't use more than 1 Luxury Coin Ability each turn"): one use binds every copy, not just the Pokemon that used it. Cleared when the player's turn starts.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public List<string> RerollAbilitiesUsedThisTurn { get; set; } = new();
+    /// <summary>Save form of <see cref="RerollAbilitiesUsedThisTurn"/>: written only when there is something to write.</summary>
+    [System.Text.Json.Serialization.JsonPropertyName("RerollAbilitiesUsedThisTurn"), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? RerollAbilitiesUsedThisTurnSaved { get => RerollAbilitiesUsedThisTurn.Count > 0 ? RerollAbilitiesUsedThisTurn : null; set => RerollAbilitiesUsedThisTurn = value ?? new(); }
     public int StadiumsPlayedThisTurn { get; set; }
     public int TurnsTaken { get; set; }
 
@@ -187,7 +192,7 @@ public sealed class PlayerState
         c.EnergyTypes = new(EnergyTypes); c.CardRegister = new(CardRegister); c.RentalRegister = RentalRegister == null ? null : new(RentalRegister);
         c.TakenCards = TakenCards == null ? null : new(TakenCards); c.GivenAwayCardIds = GivenAwayCardIds == null ? null : new(GivenAwayCardIds);
         c.Deck = Cards(Deck); c.Hand = Cards(Hand); c.Discard = Cards(Discard); c.Bench = Bench.CopyWith(x => x.Clone()); c.Active = Active?.Clone();
-        c.EnergyDiscard = new(EnergyDiscard); c.QueuedEnergy = new(QueuedEnergy); c.Denials = new(Denials); c.SpotReactions = new(SpotReactions); c.KnockedOutByAttackTypes = new(KnockedOutByAttackTypes);
+        c.EnergyDiscard = new(EnergyDiscard); c.QueuedEnergy = new(QueuedEnergy); c.Denials = new(Denials); c.SpotReactions = new(SpotReactions); c.KnockedOutByAttackTypes = new(KnockedOutByAttackTypes); c.RerollAbilitiesUsedThisTurn = new(RerollAbilitiesUsedThisTurn);
         c.AttackUseTurns = AttackUseTurns.ToDictionary(kv => kv.Key, kv => new List<int>(kv.Value));
         c.TeamOutgoingDamageModifiers = new(TeamOutgoingDamageModifiers); c.TeamAttackCostModifiers = new(TeamAttackCostModifiers); c.TeamIncomingDamageModifiers = new(TeamIncomingDamageModifiers); c.TeamExtraPicks = new(TeamExtraPicks);
         return c;

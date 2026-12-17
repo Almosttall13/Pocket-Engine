@@ -19,7 +19,8 @@ public static class QrDeckCardPlayTests
     private static World Table() => NewWorld(db =>
     {
         db.Add(World.Mon("Dummy", "colorless", 2000));
-        db.Add(World.Mon("Hitter", "fire", 500, new() { Hit("h50", 50), Hit("h100", 100) }));
+        db.Add(World.Mon("Hitter", "fire", 500, new() { Hit("h50", 50), Hit("h100", 100),
+            Hit("venom", 30, World.E("ApplyStatus", "activeOpponent", status: "poisoned")), Hit("hex", 0, World.E("ApplyStatus", "activeOpponent", status: "paralyzed")) }));
     });
 
     /// <summary>p1's Active is `key` with `energy`, p2's Active a Dummy, a Dummy on each Bench and a few cards in each deck; p1 to act.</summary>
@@ -106,6 +107,37 @@ public static class QrDeckCardPlayTests
             Assert.Equal(70, foe2.Damage, "Boost Dash: 70");
         });
 
+        Test("QR decks: Team Rocket's Raticate ex (B4A-059) Thieving Incisors moves the very Energy the random draw picks, of the type it is", () =>
+        {
+            var energy = new[] { "fire", "water", "lightning" };
+            for (int pick = 0; pick < energy.Length; pick++)
+            {
+                var (w, me, foe) = Setup(Rattata);
+                foe.AttachedEnergy.AddRange(energy);
+                me.TurnPlayed = 1; w.S.TurnNumber = 3;
+                var evolution = Real(w, "p1", Raticate, "hand");
+                Ready(w);
+                w.Engine.Act(new EvolvePokemonAction("p1", me.InstanceId, evolution.InstanceId));
+                w.Rng.Picks.Enqueue(pick);
+                Confirm(w, "p1", true); Settle(w);
+                var left = energy.Where((_, i) => i != pick).ToList();
+                Assert.Equal(string.Join(",", left), string.Join(",", foe.AttachedEnergy), $"draw {pick}: the {energy[pick]} Energy left the opponent's Active, the others stayed");
+                Assert.Equal(energy[pick], string.Join(",", me.AttachedEnergy), $"draw {pick}: and the same {energy[pick]} Energy is on Raticate ex");
+            }
+        });
+
+        Test("QR decks: Team Rocket's Raticate ex (B4A-059) Thieving Incisors is not offered when the opponent's Active has no Energy", () =>
+        {
+            var (w, me, foe) = Setup(Rattata);
+            me.TurnPlayed = 1; w.S.TurnNumber = 3;
+            var evolution = Real(w, "p1", Raticate, "hand");
+            Ready(w);
+            w.Engine.Act(new EvolvePokemonAction("p1", me.InstanceId, evolution.InstanceId));
+            Assert.Equal("Team Rocket's Raticate ex", w.Db.Get(me.DefinitionKey).Name, "it evolved");
+            Assert.True(w.S.PendingChoice == null, "nothing to take: no question is asked");
+            Assert.Equal(0, me.AttachedEnergy.Count); Assert.Equal(0, foe.AttachedEnergy.Count);
+        });
+
         Test("QR decks: Magearna (A3-123) Silver Cannon does 40, or 80 when the opponent's Active Pokemon has an Ability", () =>
         {
             var (w, _, foe) = Setup(Magearna, "metal", "metal");
@@ -181,6 +213,26 @@ public static class QrDeckCardPlayTests
                 Attack(w, "chest-ouflage"); Settle(w);
                 Attack(w, "h50", "p2"); Settle(w);
                 Assert.Equal(heads ? 0 : 50, me.Damage, heads ? "heads: no damage" : "tails: 50");
+            }
+        });
+
+        Test("QR decks: Gimmighoul (A2b-036) Chest-ouflage on heads also prevents the effects of the next attack (a status condition, with or without damage); on tails they land", () =>
+        {
+            foreach (var attack in new[] { "venom", "hex" })
+            foreach (var heads in new[] { true, false })
+            {
+                var w = Table();
+                var me = Real(w, "p1", Gimmighoul, "active", "colorless");
+                Real(w, "p2", "t:Hitter", "active");
+                Real(w, "p1", "t:Dummy", "bench"); Real(w, "p2", "t:Dummy", "bench");
+                for (int i = 0; i < 4; i++) { Real(w, "p1", "t:Dummy", "deck"); Real(w, "p2", "t:Dummy", "deck"); }
+                Ready(w);
+                w.Rng.Coins.Enqueue(heads);
+                Attack(w, "chest-ouflage"); Settle(w);
+                Attack(w, attack, "p2"); Settle(w);
+                int damage = attack == "venom" ? 30 + 10 : 0; // tails: 30, then 10 from Poison at the Pokemon Checkup that ends the turn
+                Assert.Equal(heads ? 0 : damage, me.Damage, $"{attack}, {(heads ? "heads" : "tails")}: damage");
+                Assert.Equal(heads ? 0 : 1, me.StatusConditions.Count, $"{attack}, {(heads ? "heads: no status condition" : "tails: the status condition lands")}");
             }
         });
 
