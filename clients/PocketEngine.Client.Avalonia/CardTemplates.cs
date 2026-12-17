@@ -11,7 +11,14 @@ namespace PocketEngine.Client.Avalonia;
 /// card) lets a slot widen past its rectangle, away from its alignment edge, when larger text needs the room.
 /// </summary>
 public sealed record CardSlot(string Name, Rect Rect, string? Role, double Size, double Min, string? Box, string Align, int Lines,
-    double? HideAtTextScale, double Icon, double IconMin, int OverlapAbove, bool Cover, double MaxWidth);
+    double? HideAtTextScale, double Icon, double IconMin, int OverlapAbove, bool Cover, double MaxWidth)
+{
+    /// <summary>
+    /// True for match state drawn live over a printed card (the board card's HP, damage, markers, stack and Energy). A printed face
+    /// draws only its live slots; the composed face, for cards that are not printed, draws every slot.
+    /// </summary>
+    public bool Live { get; init; }
+}
 
 /// <summary>Sizes for the attack and ability rows of the Full tier, in design units, with their floors in device-independent pixels.</summary>
 public sealed record CardRowStyle(double Name, double NameMin, double Text, double TextMin, double Damage, double DamageMin,
@@ -51,6 +58,11 @@ public sealed record CardTemplates(double ArtAspect, ImmutableDictionary<string,
     /// <summary>Slot names the renderer draws. A template naming any other slot is refused, so a typo cannot hide a slot silently.</summary>
     public static ImmutableHashSet<string> SlotNames { get; } = ImmutableHashSet.Create(StringComparer.Ordinal,
         "name", "hp", "type", "stage", "evolves", "art", "trait", "rows", "more", "weakness", "retreat", "markers", "stack", "bar", "damage", "energy", "emblem");
+    /// <summary>
+    /// Slots that show match state, the only ones that may be marked "live": what the printed card prints (name, stage, type, art,
+    /// weakness, retreat, rows) is never drawn over it a second time.
+    /// </summary>
+    public static ImmutableHashSet<string> LiveSlotNames { get; } = ImmutableHashSet.Create(StringComparer.Ordinal, "hp", "markers", "stack", "damage", "energy");
     public static ImmutableArray<string> RequiredColors { get; } = ["outline", "damage", "ability", "abilityTag", "abilityTagInk", "rowLine", "marker", "markerLine", "backEmblem", "ring", "ringGlow", "actionRow", "actionRowInk"];
     public static ImmutableArray<string> RequiredFrames { get; } = ["trainer:item", "trainer:supporter", "trainer:tool", "trainer:stadium", "neutral"];
 
@@ -132,7 +144,10 @@ public sealed record CardTemplates(double ArtAspect, ImmutableDictionary<string,
                     if (align is not ("left" or "center" or "right")) throw new InvalidDataException("card-templates.json: " + where + " has an unknown align '" + align + "'.");
                     slots.Add(new(slot.Name, bounds, role, Number("size", 0), Number("min", 0), box, align, (int)Number("lines", 1),
                         s.TryGetProperty("hideAtTextScale", out var hide) ? hide.GetDouble() : null, Number("icon", 0), Number("iconMin", 0),
-                        (int)Number("overlapAbove", 6), s.TryGetProperty("cover", out var cover) && cover.GetBoolean(), Math.Max(bounds.Width, Number("maxWidth", bounds.Width))));
+                        (int)Number("overlapAbove", 6), s.TryGetProperty("cover", out var cover) && cover.GetBoolean(), Math.Max(bounds.Width, Number("maxWidth", bounds.Width)))
+                    { Live = s.TryGetProperty("live", out var live) && live.GetBoolean() });
+                    if (slots[^1].Live && !LiveSlotNames.Contains(slot.Name))
+                        throw new InvalidDataException("card-templates.json: " + where + " is printed on the card, so it cannot be live.");
                 }
                 kinds[kind.Name] = slots.ToImmutable();
             }
@@ -141,6 +156,9 @@ public sealed record CardTemplates(double ArtAspect, ImmutableDictionary<string,
         }
         var missingTiers = TierNames.Where(t => !tiers.ContainsKey(t)).ToArray();
         if (missingTiers.Length > 0) throw new InvalidDataException("card-templates.json is missing tiers: " + string.Join(", ", missingTiers));
+        // The board's Pokémon are printed board cards: their match state must be marked live, or it would not be drawn at all.
+        if (!tiers["board"].For("pokemon").Any(s => s.Live && s.Name == "hp"))
+            throw new InvalidDataException("card-templates.json: board.pokemon needs a live hp slot over the printed board card.");
         if (tiers["full"].Rows == null) throw new InvalidDataException("card-templates.json: the full tier needs a rows style.");
         var missingColors = RequiredColors.Where(c => !colors.ContainsKey(c)).ToArray();
         if (missingColors.Length > 0) throw new InvalidDataException("card-templates.json is missing colours: " + string.Join(", ", missingColors));

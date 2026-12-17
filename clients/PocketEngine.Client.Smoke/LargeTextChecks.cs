@@ -38,6 +38,10 @@ public static class LargeTextChecks
         Save(window, id);
         var boards = view.GetVisualDescendants().OfType<CardFace>().Where(f => f.TierName == "board" && f.IsEffectivelyVisible).ToArray();
         Require(boards.Length >= 2, id + ": expected both Active cards on the board.");
+        // Board cards bake in idle moments after the table is laid out, never during layout, so a table of new cards does not stall a frame.
+        PumpUntil(() => boards.All(f => !f.IsPrinted || f.Bake != null));
+        Require(PrintedCards.BoardBakesInLayout == 0, id + ": " + PrintedCards.BoardBakesInLayout + " board cards were baked during layout.");
+        Require(PrintedCards.BoardWidths.Count > 0, id + ": the board card widths were not noted for prebaking.");
         foreach (var face in boards)
         {
             var card = face.Card!;

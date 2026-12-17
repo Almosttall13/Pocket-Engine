@@ -60,8 +60,6 @@ public sealed class CardFace : Panel
     private readonly bool _printed, _board, _spanish;
     /// <summary>The construction this printed face is baked from: the Full card, or the simplified board card.</summary>
     private CardParts Parts => PrintedCards.Parts(_board);
-    /// <summary>The live slots drawn over the simplified board card: what the match changes, never what is printed.</summary>
-    private static readonly string[] BoardOverlays = ["hp", "markers", "stack", "damage", "energy"];
     private readonly string? _artist;
     private readonly BakedImage? _baked;
     private readonly Border? _printedArt, _cover;
@@ -138,7 +136,8 @@ public sealed class CardFace : Panel
         }
         foreach (var slot in _tier.For(Kind))
         {
-            if (_board && !BoardOverlays.Contains(slot.Name)) continue;
+            // The printed board card draws only its template's live slots, what the match changes, over itself.
+            if (_board && !slot.Live) continue;
             if (slot.HideAtTextScale is { } hide && textScale >= hide) continue;
             Control? control = slot.Name switch
             {
@@ -675,13 +674,25 @@ public sealed class CardFace : Panel
         if (size.Width <= 0) return;
         double scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
         int width = PrintedCards.Bucket(size.Width * scaling);
-        if (!_board) PrintedCards.PreferredWidth = Math.Max(PrintedCards.PreferredWidth, width);
+        if (_board) PrintedCards.NoteBoardWidth(width);
+        else PrintedCards.PreferredWidth = Math.Max(PrintedCards.PreferredWidth, width);
         if (_bake != null && width == _bakeWidth) return;
+        PrintedBake? next;
+        if (_board)
+        {
+            // A board card never bakes during layout: until its bake is done (in the next idle moment, ahead of prebaking) the face keeps
+            // the bake it had, or shows the plain card in its type's colour, and lays itself out again when the bake is ready.
+            _ready ??= () => { if (VisualRoot != null) InvalidateArrange(); };
+            next = PrintedCards.TryLease(Card, _spanish, width, _artist, board: true, _ready);
+            if (next == null) return;
+        }
+        else next = PrintedCards.Lease(Card, _spanish, width, _artist);
         var previous = _bake;
-        _bake = PrintedCards.Lease(Card, _spanish, width, _artist, _board); _bakeWidth = width;
+        _bake = next; _bakeWidth = width;
         if (previous != null) PrintedCards.Release(previous);
         _baked.InvalidateVisual();
     }
+    private Action? _ready;
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -693,6 +704,7 @@ public sealed class CardFace : Panel
     {
         base.OnDetachedFromVisualTree(e);
         if (_bake != null) { PrintedCards.Release(_bake); _bake = null; _bakeWidth = 0; }
+        if (_ready != null) PrintedCards.CancelWait(_ready);
     }
 
     /// <summary>The art window less the Evolves From piece's cover, in the window's own coordinates at its size.</summary>
@@ -716,7 +728,22 @@ public sealed class CardFace : Panel
     {
         public override void Render(DrawingContext context)
         {
-            if (owner._bake is not { } bake) return;
+            if (owner._bake is not { } bake)
+            {
+                // A board card whose bake is on its way: the plain card in its type's colour, under the live art and overlays.
+                if (owner._board && owner.Card?.Face is { } face)
+                {
+                    var parts = owner.Parts;
+                    var tint = parts.Types[face.Types.Length > 0 ? face.Types[0] : EnergyType.Colorless].Tint;
+                    double radius = Bounds.Width * .05;
+                    var art = parts.Fraction(parts.Boxes["art"]);
+                    var hole = new Rect(art.X * Bounds.Width, art.Y * Bounds.Height, art.Width * Bounds.Width, art.Height * Bounds.Height);
+                    // The art box stays open: the art is drawn under this face.
+                    context.DrawGeometry(new SolidColorBrush(tint), null, new CombinedGeometry(GeometryCombineMode.Exclude,
+                        new RectangleGeometry(new Rect(Bounds.Size), radius, radius), new RectangleGeometry(hole)));
+                }
+                return;
+            }
             using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = global::Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality }))
                 context.DrawImage(bake.Bitmap, new Rect(bake.Bitmap.Size), new Rect(Bounds.Size));
         }

@@ -40,6 +40,25 @@ public sealed record CardPartIcons(Point First, double Size, double Step, int Co
 
 public sealed record CardPartType(Color Tint, Color Ink);
 
+/// <summary>The layers (by name) and the text slots, boxes and icon rows a printed card's construction must have; checked when it loads.</summary>
+public sealed record CardPartRequirements(ImmutableArray<string> Layers, ImmutableArray<string> Texts, ImmutableArray<string> Boxes, ImmutableArray<string> Icons)
+{
+    /// <summary>These requirements and more.</summary>
+    public CardPartRequirements With(ImmutableArray<string> layers = default, ImmutableArray<string> texts = default, ImmutableArray<string> boxes = default,
+        ImmutableArray<string> icons = default) =>
+        new(Layers.AddRange(layers.IsDefault ? [] : layers), Texts.AddRange(texts.IsDefault ? [] : texts), Boxes.AddRange(boxes.IsDefault ? [] : boxes),
+            Icons.AddRange(icons.IsDefault ? [] : icons));
+
+    /// <summary>What a construction lacks, named as card-parts.json names it ("layer artFrame", "slot name"); empty when it has everything.</summary>
+    public IEnumerable<string> Missing(IEnumerable<CardPartLayer> layers, IReadOnlyDictionary<string, CardPartText> texts, IReadOnlyDictionary<string, Rect> boxes,
+        IReadOnlyDictionary<string, CardPartIcons> icons)
+    {
+        var names = layers.Select(l => l.Name).ToHashSet(StringComparer.Ordinal);
+        return Layers.Where(l => !names.Contains(l)).Select(l => "layer " + l)
+            .Concat(Texts.Where(t => !texts.ContainsKey(t)).Concat(Boxes.Where(b => !boxes.ContainsKey(b))).Concat(Icons.Where(i => !icons.ContainsKey(i))).Select(n => "slot " + n));
+    }
+}
+
 /// <summary>Where the printed ability and attacks go and their text size, which shrinks down to MinScale when they do not fit.</summary>
 public sealed record CardPartRows(double Text, double Gap, double Below, double MinScale, double AbilityTextTop, double ArtBottom, double Bottom,
     double TextLeft, double TextRight);
@@ -90,12 +109,26 @@ public sealed class CardParts
     /// <summary>The printed Trainer card's templates, colours and text sizes.</summary>
     public CardPartTrainer Trainer { get; }
 
-    public static ImmutableArray<string> RequiredTexts { get; } = ["stage", "name", "megaName", "megaBannerTop", "megaBannerName", "exRuleLabel", "exRuleText", "megaExRuleLabel", "megaExRuleText", "credit", "trainerType", "trainerSuper", "trainerName", "hp", "evolves", "abilityTag", "abilityName", "attackName", "attackDamage", "weaknessLabel", "weaknessBonus", "retreatLabel"];
-    public static ImmutableArray<string> RequiredBoxes { get; } = ["type", "art", "rows", "trainerArt", "trainerEffect", "trainerRule"];
-    public static ImmutableArray<string> RequiredIcons { get; } = ["weaknessIcons", "retreatIcons"];
-    /// <summary>The text slots and boxes the simplified board card needs.</summary>
-    public static ImmutableArray<string> RequiredBoardTexts { get; } = ["stage", "name", "megaName", "weaknessLabel", "weaknessBonus", "retreatLabel"];
-    public static ImmutableArray<string> RequiredBoardBoxes { get; } = ["art"];
+    /// <summary>
+    /// What both printed Pokémon cards need: the layers both stack, and the slots for what both print (the stage, the name, the art box
+    /// and the weakness and retreat bars). <see cref="FullRequirements"/> and <see cref="BoardRequirements"/> add what only one prints.
+    /// </summary>
+    public static CardPartRequirements SharedRequirements { get; } = new(
+        Layers: ["background", "frame", "artBackground", "artFrame", "stage", "weakness", "retreat"],
+        Texts: ["stage", "name", "megaName", "weaknessLabel", "weaknessBonus", "retreatLabel"],
+        Boxes: ["art"],
+        Icons: ["weaknessIcons", "retreatIcons"]);
+    /// <summary>
+    /// The Full card adds the type disc and symbol, the printed HP, "evolves from", the ability and attack rows, the ex and Mega ex pieces,
+    /// the credit, and the Trainer templates' slots.
+    /// </summary>
+    public static CardPartRequirements FullRequirements { get; } = SharedRequirements.With(
+        layers: ["typeDisc"],
+        texts: ["megaBannerTop", "megaBannerName", "exRuleLabel", "exRuleText", "megaExRuleLabel", "megaExRuleText", "credit", "trainerType", "trainerSuper",
+            "trainerName", "hp", "evolves", "abilityTag", "abilityName", "attackName", "attackDamage"],
+        boxes: ["type", "rows", "trainerArt", "trainerEffect", "trainerRule"]);
+    /// <summary>The board card prints only the shared elements: its HP, Energy, damage and markers are live layers (card-templates.json).</summary>
+    public static CardPartRequirements BoardRequirements { get; } = SharedRequirements;
 
     /// <summary>True for the simplified board card's construction (see <see cref="Board"/>).</summary>
     public bool IsBoard { get; private init; }
@@ -131,6 +164,15 @@ public sealed class CardParts
 
     /// <summary>A rectangle of the construction canvas as fractions of the card.</summary>
     public Rect Fraction(Rect rect) => new(rect.X / Size.Width, rect.Y / Size.Height, rect.Width / Size.Width, rect.Height / Size.Height);
+
+    /// <summary>The art box lies on the card, and the layers under the art are the art background and everything before it.</summary>
+    private static void CheckArt(ImmutableArray<CardPartLayer> layers, Rect art, Size size, string where)
+    {
+        if (!new Rect(size).Contains(art)) throw new InvalidDataException("card-parts.json: " + where + ": the art box must lie on the card.");
+        int background = layers.ToList().FindIndex(l => l.Name == "artBackground"), frame = layers.ToList().FindIndex(l => l.Name == "artFrame");
+        if (!layers[background].Under || layers[frame].Under || frame < background)
+            throw new InvalidDataException("card-parts.json: " + where + ": artBackground must be under the art and artFrame over it, after it.");
+    }
 
     public static CardParts Parse(string json)
     {
@@ -212,9 +254,9 @@ public sealed class CardParts
         return (texts.ToImmutable(), boxes.ToImmutable(), icons.ToImmutable());
         }
         var (texts, boxes, icons) = Slots(root.GetProperty("slots"), "slots.");
-        var missing = RequiredTexts.Where(t => !texts.ContainsKey(t)).Concat(RequiredBoxes.Where(b => !boxes.ContainsKey(b)))
-            .Concat(RequiredIcons.Where(i => !icons.ContainsKey(i))).ToArray();
-        if (missing.Length > 0) throw Bad("missing slots: " + string.Join(", ", missing));
+        var missing = FullRequirements.Missing(layers, texts, boxes, icons).ToArray();
+        if (missing.Length > 0) throw Bad("the Full card is missing " + string.Join(", ", missing));
+        CheckArt(layers, boxes["art"], size, "layers");
 
         var r = root.GetProperty("rows");
         double R(string name) => r.GetProperty(name).GetDouble();
@@ -268,10 +310,11 @@ public sealed class CardParts
             var bsize = new Size(boardSize[0].GetDouble(), boardSize[1].GetDouble());
             if (bsize.Width <= 0 || bsize.Height <= 0) throw Bad("board.size must be positive.");
             var (btexts, bboxes, bicons) = Slots(board.GetProperty("slots"), "board.slots.");
-            var bmissing = RequiredBoardTexts.Where(t => !btexts.ContainsKey(t)).Concat(RequiredBoardBoxes.Where(b => !bboxes.ContainsKey(b)))
-                .Concat(RequiredIcons.Where(i => !bicons.ContainsKey(i))).ToArray();
-            if (bmissing.Length > 0) throw Bad("board is missing slots: " + string.Join(", ", bmissing));
-            full._board = new CardParts(bsize, Layers(board.GetProperty("layers"), "board.layers"), full.Types, plateInk, btexts, bboxes, bicons, rows,
+            var blayers = Layers(board.GetProperty("layers"), "board.layers");
+            var bmissing = BoardRequirements.Missing(blayers, btexts, bboxes, bicons).ToArray();
+            if (bmissing.Length > 0) throw Bad("the board card is missing " + string.Join(", ", bmissing));
+            CheckArt(blayers, bboxes["art"], bsize, "board.layers");
+            full._board = new CardParts(bsize, blayers, full.Types, plateInk, btexts, bboxes, bicons, rows,
                 budget, step, full.Pieces, cost, rarity, trainer) { IsBoard = true, ArtWell = well };
         }
         return full;
