@@ -31,7 +31,7 @@ public sealed class BattlefieldView : UserControl
         host ??= ClientHost.Process;
         var diagnostics = new SceneDiagnostics(() => _table?.Model != null, () => _table?.Started == true);
         diagnostics.Constructing();
-        Artwork = artwork ?? new(); _ownsArtwork = artwork == null;
+        Artwork = artwork ?? new(ledger: ResourceManager.Ledger); _ownsArtwork = artwork == null; // B5: art a view decodes is in the process ledger
         _scene = new SceneCoordinator(this, host, liveFactory, diagnostics);
         _table = new TableContext(this, _scene, Artwork) { Scenes = scenes, Spanish = spanish, TextScale = textScale };
         _table.Overlay = new OverlayHost(_table);

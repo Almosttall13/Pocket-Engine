@@ -16,10 +16,19 @@ public sealed class ClientHost
 
     private DispatcherTimer? _resourceTimer;
 
-    /// <param name="artwork">The decoded-art cache; by default the platform's budget (16 MiB on Android, 64 MiB elsewhere).</param>
+    /// <param name="artwork">
+    /// The decoded-art cache; by default the platform's cap (16 MiB on Android, 64 MiB elsewhere), reserving through the process's ledger
+    /// (<see cref="ResourceManager"/>) under the combined budget.
+    /// </param>
     public ClientHost(ArtworkCache? artwork = null, TimeProvider? clock = null)
     {
-        Artwork = artwork ?? (OperatingSystem.IsAndroid() ? new(16 * 1024 * 1024, 4 * 1024 * 1024) : new(64 * 1024 * 1024, 16 * 1024 * 1024));
+        if (artwork == null)
+        {
+            long cap = OperatingSystem.IsAndroid() ? 16 * 1024 * 1024 : 64 * 1024 * 1024;
+            ResourceManager.Ledger.SetLimit(ResourceOwner.Artwork, cap);
+            artwork = new(cap, cap / 4, ledger: ResourceManager.Ledger);
+        }
+        Artwork = artwork;
         Clock = clock ?? TimeProvider.System;
     }
 
@@ -67,11 +76,20 @@ public sealed class ClientHost
         // managed heap, and the scene counters. Separate lines, because Android's log keeps only about 1,000 characters of each.
         Console.WriteLine("PocketEngine.Images " + System.Text.Json.JsonSerializer.Serialize(new
         {
-            Images = ClientPerf.Ledger(Artwork), PrintedBakeBudgetBytes = PrintedCards.BudgetBytes, PrintedBakesMade = PrintedCards.BakeCount,
+            Images = ClientPerf.Ledger(Artwork), PrintedBakeBudgetBytes = PrintedCards.BudgetBytes, PrintedBakesMade = PrintedCards.BakeCount, PrintedCards.PrebakesSkipped,
             Managed = new { HeapBytes = GC.GetTotalMemory(false), memory.TotalCommittedBytes, memory.HeapSizeBytes, Gen0 = GC.CollectionCount(0), Gen1 = GC.CollectionCount(1), Gen2 = GC.CollectionCount(2) },
         }));
+        // Milestone 4 B5: the process ledger every owner reserves through, against the combined budget.
+        Console.WriteLine("PocketEngine.Ledger " + System.Text.Json.JsonSerializer.Serialize(LedgerLine(ResourceManager.Snapshot())));
         Console.WriteLine("PocketEngine.Scene " + System.Text.Json.JsonSerializer.Serialize(ClientPerf.Counters));
     }
+
+    /// <summary>The ledger on one short line: the budget, the total and every owner's held, peak and denied or overdrawn counts.</summary>
+    internal static object LedgerLine(ResourceLedgerSnapshot ledger) => new
+    {
+        ledger.BudgetBytes, ledger.HeldBytes, ledger.PeakBytes, ledger.Denials, ledger.Overdrafts, ledger.Underflows,
+        Owners = ledger.Owners.ToDictionary(o => o.Owner.ToString(), o => new[] { o.HeldBytes, o.PeakBytes, o.Denials, o.Overdrafts }),
+    };
 
     /// <summary>Starts (every 10 s, and once now) or stops the resource report. UI thread.</summary>
     public void SetResourceSampling(bool enabled)
@@ -83,5 +101,5 @@ public sealed class ClientHost
     }
 
     /// <summary>The desktop app is exiting: stop sampling and let the caches go.</summary>
-    public void Shutdown() { _resourceTimer?.Stop(); Artwork.Dispose(); SceneTextBlock.ClearCache(); }
+    public void Shutdown() { _resourceTimer?.Stop(); Artwork.Dispose(); SceneTextBlock.ClearCache(); PrintedCards.Clear(); CardParts.Default.ReleasePixels(); }
 }

@@ -43,6 +43,8 @@ public sealed class ResourceWorkloadHost : UserControl
     private Task _operation = Task.CompletedTask;
     private PreparedScenes? _scenes;
     private ArtworkCache? _cache;
+    /// <summary>The artwork cache the current workload draws from (checks).</summary>
+    public ArtworkCache? Cache => _cache;
     private ArtworkMetrics _last = new(0, 0, 0, 0, 0, 0, 0);
     private BattlefieldView? _view;
     private ClientSession? _session;
@@ -120,7 +122,8 @@ public sealed class ResourceWorkloadHost : UserControl
             if (!await LedgerOwner.WaitAsync(TimeSpan.FromSeconds(30), token)) throw new TimeoutException("Previous artwork ledger did not retire.");
             _ownsLedger = true;
             _budget = command == "deny" ? 1024 : 16 * 1024 * 1024;
-            _cache = new ArtworkCache(_budget, command == "deny" ? 0 : 4 * 1024 * 1024);
+            // B5: the workloads run with the combined ledger: the cache keeps its own cap and reserves through the process ledger.
+            _cache = new ArtworkCache(_budget, command == "deny" ? 0 : 4 * 1024 * 1024, ledger: ResourceManager.Ledger);
             await UntilAsync(() => _attached && ClientApplication.SurfaceActive, token);
             if (command == "gallery") await GalleryAsync(token);
             else
@@ -281,7 +284,7 @@ public sealed class ResourceWorkloadHost : UserControl
             _pressureClock?.Elapsed.TotalSeconds ?? 0, _pressureReleaseAfter.TotalSeconds, _releaseOrigin, _surfaceChanges,
             inspection != null, _inspectionEpoch, _session?.IsTargeting == true,
             inspectionImages.Length > 0 && inspectionImages.All(i => i.HasArtwork),
-            inspectionImages.Count(i => i.LastResult == ArtworkResultKind.BudgetUnavailable));
+            inspectionImages.Count(i => i.LastResult == ArtworkResultKind.BudgetUnavailable), ResourceManager.Snapshot());
     }
     private static LeasedArtwork[] VisibleImages(Visual root) => root.GetVisualDescendants().OfType<LeasedArtwork>()
         .Where(i => i.HasSource && i.IsInViewport && i.IsVisible && i.Bounds.Width > 0 && i.Bounds.Height > 0
@@ -312,4 +315,4 @@ public sealed record ResourceWorkloadSnapshot(DateTimeOffset UTC, long Run, stri
     double GalleryTextScale, int GalleryCases, int GalleryStep, int GallerySeen, string SelectionSHA256, int PinnedLeases,
     int VisibleArt, int ReadyArt, int DeniedArt, int MissingArt, bool SessionStarted, bool InputAdmitted, bool BothEnergyPreviews,
     int? Turn, int? ActiveEnergyCount, double PressureSeconds, double ReleaseAfterSeconds, string ReleaseOrigin, int SurfaceChanges,
-    bool InspectionOpen, long InspectionEpoch, bool Targeting, bool InspectionArtReady, int InspectionDeniedArt);
+    bool InspectionOpen, long InspectionEpoch, bool Targeting, bool InspectionArtReady, int InspectionDeniedArt, ResourceLedgerSnapshot? Ledger = null);

@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using PocketEngine.Client.Core;
 
 namespace PocketEngine.Client.Avalonia;
 
@@ -22,11 +23,19 @@ public sealed record ArtworkMetrics(long OwnedBytes, long ReservedBytes, long Pe
     public int NegativeEntries { get; init; }
 }
 
-/// <summary>One serialized decoder and one ledger. Every compositor draw retains its own lease.</summary>
+/// <summary>
+/// One serialized decoder and one ledger. Every compositor draw retains its own lease. <paramref name="budgetBytes"/> is the artwork's own cap;
+/// with a shared <paramref name="ledger"/> (the process's, <see cref="ResourceManager.Ledger"/>) every byte it owns or reserves is also
+/// reserved there, under the combined budget, and the other owners can ask it to let go of art no one holds (Milestone 4 B5). Without one
+/// it keeps a ledger of its own, as before.
+/// </summary>
 public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cacheTargetBytes = 4 * 1024 * 1024,
-    Func<ArtworkSource, Stream>? sourceOpener = null) : IDisposable
+    Func<ArtworkSource, Stream>? sourceOpener = null, ResourceLedger? ledger = null) : IDisposable
 {
     private readonly object _gate = new();
+    private readonly ResourceLedger _ledger = ledger ?? new ResourceLedger(long.MaxValue);
+    private IDisposable? _reclaimer;
+    private int _deniedByLedger;
     private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Work> _pending = new(StringComparer.Ordinal);
     private readonly List<Work> _queue = [];
@@ -38,6 +47,41 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
     private Task _worker = Task.CompletedTask;
     public event Action? CapacityChanged;
     public long BudgetBytes => budgetBytes;
+    /// <summary>The ledger this cache reserves through: the shared one it was given, or its own.</summary>
+    public ResourceLedger Ledger => _ledger;
+    private void Attach()
+    {
+        if (_reclaimer != null || ledger == null) return;
+        // Called from another owner's thread: never wait for this cache's lock (its decoder may be waiting on that owner), give nothing instead.
+        _reclaimer = _ledger.RegisterReclaimer(ResourceOwner.Artwork, wanted =>
+        {
+            if (!Monitor.TryEnter(_gate)) return 0;
+            long freed = 0;
+            try
+            {
+                foreach (var entry in _entries.Values.Where(e => e.Consumers == 0).OrderBy(e => e.Used).ToArray())
+                {
+                    if (freed >= wanted) break;
+                    freed += entry.Bytes; Remove(entry);
+                }
+            }
+            finally { Monitor.Exit(_gate); }
+            if (freed > 0) ThreadPool.QueueUserWorkItem(_ => NotifyCapacity());
+            return freed;
+        });
+        // Another owner let go: art the shared budget denied may fit now.
+        _ledger.Released += LedgerReleased;
+    }
+    // Raised inside other owners' locks: take none here, retry on the pool.
+    private void LedgerReleased()
+    {
+        if (Interlocked.Exchange(ref _deniedByLedger, 0) == 0) return;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            lock (_gate) { if (_disposed) return; _memoryVersion++; }
+            NotifyCapacity();
+        });
+    }
     public ArtworkAvailability Availability { get { lock (_gate) return AvailabilityCore; } }
     private ArtworkAvailability AvailabilityCore => new(_memoryVersion, _queueVersion);
     public ArtworkMetrics Metrics
@@ -80,6 +124,7 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
             }
             else if (priority < work.Priority) work.Priority = priority;
             work.Waiters.Add(waiter);
+            Attach();
             if (!_workerActive) { _workerActive = true; _worker = Task.Run(ProcessQueue); }
         }
         return AwaitResultAsync(work, waiter, cancellation);
@@ -173,6 +218,8 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
                 EvictUntil(planned, budgetBytes);
                 if (_disposed || work.Waiters.Count == 0) return ArtworkResultKind.Retired;
                 if (_owned + _reserved + planned > budgetBytes) { _denials++; return ArtworkResultKind.BudgetUnavailable; }
+                // The combined budget (B5): the ledger may ask the other owners for idle memory; it never calls back into this cache.
+                if (!_ledger.TryReserve(ResourceOwner.Artwork, planned)) { _denials++; Volatile.Write(ref _deniedByLedger, 1); return ArtworkResultKind.BudgetUnavailable; }
                 _reserved += reservation = planned; Peak();
             }
             long bytes; Rect content;
@@ -221,7 +268,7 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
         finally
         {
             pixels?.Dispose();
-            lock (_gate) { _reserved -= reservation; if (reservation > 0) _memoryVersion++; }
+            lock (_gate) { _reserved -= reservation; if (reservation > 0) { _memoryVersion++; _ledger.Release(ResourceOwner.Artwork, reservation); } }
         }
     }
 
@@ -283,7 +330,12 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
             Remove(entry);
         }
     }
-    private void Remove(Entry entry) { if (_entries.Remove(entry.Key)) { _owned -= entry.Bytes; _evictions++; _memoryVersion++; entry.Pixels.Dispose(); } }
+    private void Remove(Entry entry)
+    {
+        if (!_entries.Remove(entry.Key)) return;
+        _owned -= entry.Bytes; _evictions++; _memoryVersion++; entry.Pixels.Dispose();
+        _ledger.Release(ResourceOwner.Artwork, entry.Bytes);
+    }
     private void Peak() => _peak = Math.Max(_peak, _owned + _reserved);
     public void CancelSpeculative()
     {
@@ -301,6 +353,7 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
     {
         lock (_gate)
         {
+            _reclaimer?.Dispose(); _reclaimer = null; _ledger.Released -= LedgerReleased;
             _disposed = true;
             foreach (var work in _queue.ToArray()) RetireQueued(work);
             if (_running is { } running)

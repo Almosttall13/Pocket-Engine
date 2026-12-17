@@ -111,8 +111,9 @@ public static class ClientPerf
     {
         var art = artwork.Metrics;
         var parts = CardParts.Default;
+        // B5: the parts' peak is the ledger's, which counts the board card's construction too.
         return new(art.OwnedBytes, art.PeakBytes, PrintedCards.HeldBytes, PrintedCards.PeakBytes, PrintedCards.HeldCount,
-            parts.HeldBytes, parts.PeakBytes, parts.HeldCount, SceneTextBlock.Metrics.EstimatedBytes);
+            parts.HeldBytes, ResourceManager.Ledger.Snapshot()[ResourceOwner.CardParts].PeakBytes, parts.HeldCount, SceneTextBlock.Metrics.EstimatedBytes);
     }
 
     /// <summary>Starts or stops frame-interval sampling for this top level (diagnostic runs only).</summary>

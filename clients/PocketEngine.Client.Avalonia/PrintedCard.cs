@@ -599,6 +599,7 @@ public sealed class PrintedBake
     public long Bytes { get; }
     internal int Leases;
     internal bool Evicted;
+    internal bool Disposed;
     internal long LastUse;
 }
 
@@ -608,9 +609,56 @@ public sealed class PrintedBake
 /// Bakes are kept up to the bake budget, least recently used first out; one still on screen is never let go. At the start of a match,
 /// and whenever new cards come into view, <see cref="Prebake"/> bakes them one at a time while the app is idle, so opening a card
 /// rarely waits. The decoded parts are let go when the queue is empty.
+/// <para>
+/// Every bake's pixels, and the full-size drawing while a card is baked, are charged to the process ledger (<see cref="ResourceManager"/>)
+/// under <see cref="ResourceOwner.PrintedBakes"/> and released when the bitmap is let go (Milestone 4 B5). A prebake is skipped when it does
+/// not fit the combined budget (a face that needs it bakes it then); a bake a face waits for is always made, after the other owners are asked
+/// to give back what they hold idle. The other owners may ask the bakes to let go of ones no face holds.
+/// </para>
 /// </summary>
 public static class PrintedCards
 {
+    private static ResourceLedger Ledger => ResourceManager.Ledger;
+    private static IDisposable? _reclaimer;
+    private static int _baking;
+    /// <summary>True while a card is being drawn or bakes are queued: the card parts are in use and must not be let go.</summary>
+    internal static bool Busy => _baking > 0 || _draining;
+    /// <summary>How many prebakes were skipped because they did not fit the combined budget (checks and reports).</summary>
+    public static int PrebakesSkipped { get; private set; }
+
+    /// <summary>Lets the other owners ask for bakes no face holds, least recently used first. UI thread only; elsewhere it trims later.</summary>
+    private static void Attach()
+    {
+        _reclaimer ??= Ledger.RegisterReclaimer(ResourceOwner.PrintedBakes, wanted =>
+        {
+            if (!Dispatcher.UIThread.CheckAccess())
+            {
+                Dispatcher.UIThread.Post(() => Evict(wanted), DispatcherPriority.Background);
+                return 0;
+            }
+            return _baking > 0 ? 0 : Evict(wanted);
+        });
+    }
+
+    /// <summary>Lets go of the least recently used bakes no face holds until <paramref name="wanted"/> bytes are let go; returns the bytes.</summary>
+    private static long Evict(long wanted)
+    {
+        long freed = 0;
+        foreach (var bake in Bakes.Values.Where(b => b.Leases == 0).OrderBy(b => b.LastUse).ToArray())
+        {
+            if (freed >= wanted) break;
+            Bakes.Remove(bake.Key); bake.Evicted = true; freed += bake.Bytes; Dispose(bake);
+        }
+        return freed;
+    }
+
+    /// <summary>Lets go of a bake's bitmap and its bytes in the ledger, once.</summary>
+    private static void Dispose(PrintedBake bake)
+    {
+        if (bake.Disposed) return;
+        bake.Disposed = true; bake.Bitmap.Dispose();
+        Ledger.Release(ResourceOwner.PrintedBakes, bake.Bytes);
+    }
     private static readonly Dictionary<string, PrintedBake> Bakes = new(StringComparer.Ordinal);
     private static readonly Queue<(CardPresentation Card, bool Spanish, int Width, string? Artist, bool Board)> Pending = new();
     /// <summary>Bakes a face on screen is waiting for: drained before the prebake queue.</summary>
@@ -731,7 +779,7 @@ public static class PrintedCards
     {
         Dispatcher.UIThread.VerifyAccess();
         bake.Leases = Math.Max(0, bake.Leases - 1);
-        if (bake.Leases == 0 && bake.Evicted) bake.Bitmap.Dispose();
+        if (bake.Leases == 0 && bake.Evicted) Dispose(bake);
         else Trim();
     }
 
@@ -748,26 +796,44 @@ public static class PrintedCards
     private static PrintedBake Bake(CardPresentation card, bool spanish, int width, string id, string? artist, bool board)
     {
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        Attach();
         var parts = Parts(board);
-        var printed = new PrintedCard(card, spanish, parts, artist);
         var size = parts.Size;
-        printed.Measure(size); printed.Arrange(new Rect(size));
-        var full = new RenderTargetBitmap(new PixelSize((int)size.Width, (int)size.Height), new Vector(96, 96));
-        full.Render(printed);
-        BakeCount++;
-        long held = HeldBytes, fullBytes = (long)full.PixelSize.Width * full.PixelSize.Height * 4;
-        Bitmap result = full;
-        if (width < size.Width)
+        long held = HeldBytes, fullBytes = (long)(int)size.Width * (int)size.Height * 4, scaledBytes = 0;
+        // Charged before each bitmap is made and released if the bake fails, so the ledger always covers what exists.
+        Ledger.Charge(ResourceOwner.PrintedBakes, fullBytes);
+        RenderTargetBitmap? full = null, scaled = null;
+        PrintedCard printed;
+        _baking++;
+        try
         {
-            int height = (int)Math.Round(width * size.Height / size.Width);
-            var scaled = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
-            using (var context = scaled.CreateDrawingContext())
-            using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
-                context.DrawImage(full, new Rect(size), new Rect(0, 0, width, height));
-            PeakBytes = Math.Max(PeakBytes, held + fullBytes + (long)width * height * 4);
-            full.Dispose();
-            result = scaled;
+            printed = new PrintedCard(card, spanish, parts, artist);
+            printed.Measure(size); printed.Arrange(new Rect(size));
+            full = new RenderTargetBitmap(new PixelSize((int)size.Width, (int)size.Height), new Vector(96, 96));
+            full.Render(printed);
+            BakeCount++;
+            if (width < size.Width)
+            {
+                int height = (int)Math.Round(width * size.Height / size.Width);
+                scaledBytes = (long)width * height * 4;
+                Ledger.Charge(ResourceOwner.PrintedBakes, scaledBytes);
+                scaled = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
+                using (var context = scaled.CreateDrawingContext())
+                using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
+                    context.DrawImage(full, new Rect(size), new Rect(0, 0, width, height));
+                PeakBytes = Math.Max(PeakBytes, held + fullBytes + scaledBytes);
+                full.Dispose(); full = null;
+                Ledger.Release(ResourceOwner.PrintedBakes, fullBytes);
+            }
         }
+        catch
+        {
+            full?.Dispose(); scaled?.Dispose();
+            Ledger.Release(ResourceOwner.PrintedBakes, (full != null || scaled == null ? fullBytes : 0) + scaledBytes);
+            throw;
+        }
+        finally { _baking--; }
+        Bitmap result = scaled ?? (Bitmap)full!;
         PeakBytes = Math.Max(PeakBytes, held + fullBytes);
         var bake = new PrintedBake(id, result, printed.RowsScale, printed.RowsOverflow, printed.Type) { LastUse = ++_clock };
         Console.WriteLine($"PocketEngine.PrintedCard {{\"Card\":\"{card.DefinitionKey}\",\"Layout\":\"{(board ? "board" : "full")}\",\"Width\":{width},\"Milliseconds\":{System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds:0.0},\"HeldBytes\":{HeldBytes + bake.Bytes}}}");
@@ -779,12 +845,7 @@ public static class PrintedCards
     {
         long budget = CardParts.Default.BudgetBytes, held = HeldBytes;
         if (held <= budget) return;
-        foreach (var bake in Bakes.Values.Where(b => b.Leases == 0).OrderBy(b => b.LastUse).ToArray())
-        {
-            if (held <= budget) break;
-            Bakes.Remove(bake.Key); bake.Evicted = true; bake.Bitmap.Dispose();
-            held -= bake.Bytes;
-        }
+        Evict(held - budget);
     }
 
     /// <summary>
@@ -811,6 +872,9 @@ public static class PrintedCards
         if (!_draining && Pending.Count > 0) { _draining = true; Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); }
     }
 
+    /// <summary>The bytes of the full-size drawing a bake is scaled from.</summary>
+    private static long FullBytes(bool board) { var size = Parts(board).Size; return (long)(int)size.Width * (int)size.Height * 4; }
+
     /// <summary>The bytes a bake at this width holds.</summary>
     private static long Bytes(int width, bool board)
     {
@@ -827,7 +891,9 @@ public static class PrintedCards
             if (!urgent) _pendingBytes = Math.Max(0, _pendingBytes - Bytes(next.Width, next.Board));
             string id = Id(PrintedCard.Key(next.Card, next.Spanish, next.Artist), next.Width, next.Board);
             Queued.Remove(id);
-            if (!Bakes.ContainsKey(id))
+            if (!urgent && !Bakes.ContainsKey(id) && !Ledger.Fits(ResourceOwner.PrintedBakes, FullBytes(next.Board) + Bytes(next.Width, next.Board)))
+                PrebakesSkipped++; // a face that needs it bakes it then, asking the other owners for room
+            else if (!Bakes.ContainsKey(id))
                 try { Bakes[id] = Bake(next.Card, next.Spanish, next.Width, id, next.Artist, next.Board); Trim(); }
                 catch (Exception error) when (error is InvalidOperationException or ArgumentException or IOException or InvalidDataException)
                 { Console.WriteLine("PocketEngine.PrintedCard prebake failed: " + error.Message); }
@@ -844,7 +910,7 @@ public static class PrintedCards
     /// <summary>Lets go of every bake no one holds (checks, and a change of language).</summary>
     public static void Clear()
     {
-        foreach (var bake in Bakes.Values.Where(b => b.Leases == 0).ToArray()) { Bakes.Remove(bake.Key); bake.Evicted = true; bake.Bitmap.Dispose(); }
+        foreach (var bake in Bakes.Values.Where(b => b.Leases == 0).ToArray()) { Bakes.Remove(bake.Key); bake.Evicted = true; Dispose(bake); }
         Pending.Clear(); Urgent.Clear(); Queued.Clear(); _pendingBytes = 0;
         // A face still waiting asks again when it is next laid out.
         var waiting = Waiters.Values.SelectMany(w => w).ToArray();
