@@ -155,6 +155,8 @@
     "history.energy": "{player} unió Energía {energy} a {card}.",
     "history.energy.moved": "{player} movió {count} Energía {energy} a {card}.",
     "history.energy.discarded": "{card} perdió {count} Energía {energy}.",
+    "history.energy.moved.mixed": "{player} movió {count} Energía a {card}.",
+    "history.energy.discarded.mixed": "{card} perdió {count} Energía.",
     "history.ability": "{player} usó una Habilidad en {card}.",
     "history.stadium": "{player} usó la Habilidad del Estadio.",
     "history.attack": "{player} usó {attack}.",

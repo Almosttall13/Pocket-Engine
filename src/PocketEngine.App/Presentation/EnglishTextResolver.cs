@@ -233,6 +233,9 @@ public sealed partial class EnglishTextResolver
         Add("history.energy", "{player} attached {energy} Energy to {card}.", ("player", T), ("energy", E), ("card", T));
         Add("history.energy.moved", "{player} moved {count} {energy} Energy to {card}.", ("player", T), ("count", N), ("energy", E), ("card", T));
         Add("history.energy.discarded", "{card} lost {count} {energy} Energy.", ("card", T), ("count", N), ("energy", E));
+        // The same lines when the Energy were of several types (a random or "all" pick): no type to name.
+        Add("history.energy.moved.mixed", "{player} moved {count} Energy to {card}.", ("player", T), ("count", N), ("card", T));
+        Add("history.energy.discarded.mixed", "{card} lost {count} Energy.", ("card", T), ("count", N));
         Add("history.ability", "{player} used an Ability on {card}.", ("player", T), ("card", T)); Add("history.stadium", "{player} used the Stadium Ability.", ("player", T));
         Add("history.attack", "{player} used {attack}.", ("player", T), ("attack", T));
         Add("history.coin", "{player} flipped {heads} heads and {tails} tails.", ("player", T), ("heads", N), ("tails", N));
