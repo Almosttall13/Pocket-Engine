@@ -539,7 +539,7 @@
 59 PokemonPlayed {"playerId":"B","instanceId":"ci-36","definitionKey":"C1:C1-048"}
 60 AttackDeclared {"playerId":"B","attackId":"thunderbolt","attackerInstanceId":"ci-22"}
 61 DamageApplied {"playerId":"A","instanceId":"ci-19","amount":90,"sourceInstanceId":"ci-22","reason":"attack","hpBefore":100,"hpAfter":10}
-62 EnergyDiscarded {"playerId":"B","instanceId":"ci-22","energyType":"all","count":2}
+62 EnergyDiscarded {"playerId":"B","instanceId":"ci-22","energyType":"lightning","count":2}
 63 TurnEnded {"playerId":"B"}
 64 TurnStarted {"playerId":"A","turnNumber":6,"energyGenerated":"darkness"}
 65 EnergyPreviewUpdated {"playerId":"A","energyType":"darkness","cause":"generated"}
@@ -563,7 +563,7 @@
 83 PointAwarded {"playerId":"B","points":1}
 84 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"pokemon:ci-17","count":1}]}
 85 ActivePromoted {"playerId":"A","instanceId":"ci-17"}
-86 EnergyDiscarded {"playerId":"B","instanceId":"ci-22","energyType":"all","count":2}
+86 EnergyDiscarded {"playerId":"B","instanceId":"ci-22","energyType":"lightning","count":2}
 87 TurnEnded {"playerId":"B"}
 88 TurnStarted {"playerId":"A","turnNumber":8,"energyGenerated":"darkness"}
 89 EnergyPreviewUpdated {"playerId":"A","energyType":"darkness","cause":"generated"}
@@ -594,7 +594,7 @@
 114 DamageApplied {"playerId":"A","instanceId":"ci-17","amount":90,"sourceInstanceId":"ci-22","reason":"attack","hpBefore":50,"hpAfter":0}
 115 PokemonKnockedOut {"playerId":"A","instanceId":"ci-17","definitionKey":"C1:C1-075","spot":"active","destination":"discard","cardIds":["ci-17"]}
 116 PointAwarded {"playerId":"B","points":2}
-117 EnergyDiscarded {"playerId":"B","instanceId":"ci-22","energyType":"all","count":2}
+117 EnergyDiscarded {"playerId":"B","instanceId":"ci-22","energyType":"lightning","count":2}
 118 GameEnded {"winnerId":"B","reason":"no_pokemon_to_promote"}
 == seed 4
 0 GameStarted {"gameId":"g","players":["A","B"],"firstPlayer":"B"}
@@ -750,7 +750,7 @@
 150 ToolAttached {"playerId":"A","instanceId":"ci-15","definitionKey":"C1:C1-124"}
 151 AttackDeclared {"playerId":"A","attackId":"thunderbolt","attackerInstanceId":"ci-1"}
 152 DamageApplied {"playerId":"B","instanceId":"ci-40","amount":90,"sourceInstanceId":"ci-1","reason":"attack","hpBefore":120,"hpAfter":30}
-153 EnergyDiscarded {"playerId":"A","instanceId":"ci-1","energyType":"all","count":2}
+153 EnergyDiscarded {"playerId":"A","instanceId":"ci-1","energyType":"lightning","count":2}
 154 TurnEnded {"playerId":"A"}
 155 TurnStarted {"playerId":"B","turnNumber":13,"energyGenerated":"darkness"}
 156 EnergyPreviewUpdated {"playerId":"B","energyType":"darkness","cause":"generated"}

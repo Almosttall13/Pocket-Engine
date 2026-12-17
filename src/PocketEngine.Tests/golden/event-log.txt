@@ -446,7 +446,7 @@
 47 PointAwarded {"playerId":"B","points":1}
 48 TargetsSelected {"contextId":null,"effectId":null,"mode":"exactly","resolution":"auto","chooser":"A","candidateCount":1,"selected":[{"id":"pokemon:ci-8","count":1}]}
 49 ActivePromoted {"playerId":"A","instanceId":"ci-8"}
-50 EnergyDiscarded {"playerId":"B","instanceId":"ci-22","energyType":"all","count":2}
+50 EnergyDiscarded {"playerId":"B","instanceId":"ci-22","energyType":"lightning","count":2}
 51 TurnEnded {"playerId":"B"}
 52 TurnStarted {"playerId":"A","turnNumber":6,"energyGenerated":"darkness"}
 53 CardDrawn {"playerId":"A","instanceId":"ci-15","audience":"A","redact":["instanceId"]}
@@ -638,7 +638,7 @@
 108 EnergyAttached {"playerId":"A","instanceId":"ci-1","energyType":"lightning","source":"energyZone"}
 109 AttackDeclared {"playerId":"A","attackId":"thunderbolt","attackerInstanceId":"ci-1"}
 110 DamageApplied {"playerId":"B","instanceId":"ci-40","amount":90,"sourceInstanceId":"ci-1","reason":"attack","hpBefore":170,"hpAfter":80}
-111 EnergyDiscarded {"playerId":"A","instanceId":"ci-1","energyType":"all","count":2}
+111 EnergyDiscarded {"playerId":"A","instanceId":"ci-1","energyType":"lightning","count":2}
 112 TurnEnded {"playerId":"A"}
 113 TurnStarted {"playerId":"B","turnNumber":11,"energyGenerated":"darkness"}
 114 CardDrawn {"playerId":"B","instanceId":"ci-23","audience":"B","redact":["instanceId"]}
@@ -1659,7 +1659,7 @@
 63 CardDrawn {"playerId":"B","instanceId":"ci-39","audience":"B","redact":["instanceId"]}
 64 AttackDeclared {"playerId":"B","attackId":"thunderbolt","attackerInstanceId":"ci-25"}
 65 DamageApplied {"playerId":"A","instanceId":"ci-12","amount":90,"sourceInstanceId":"ci-25","reason":"attack","hpBefore":100,"hpAfter":10}
-66 EnergyDiscarded {"playerId":"B","instanceId":"ci-25","energyType":"all","count":2}
+66 EnergyDiscarded {"playerId":"B","instanceId":"ci-25","energyType":"lightning","count":2}
 67 TurnEnded {"playerId":"B"}
 68 TurnStarted {"playerId":"A","turnNumber":6,"energyGenerated":"darkness"}
 69 CardDrawn {"playerId":"A","instanceId":"ci-19","audience":"A","redact":["instanceId"]}
@@ -1890,7 +1890,7 @@
 190 EnergyAttached {"playerId":"A","instanceId":"ci-12","energyType":"lightning","source":"energyZone"}
 191 AttackDeclared {"playerId":"A","attackId":"thunderbolt","attackerInstanceId":"ci-12"}
 192 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":90,"sourceInstanceId":"ci-12","reason":"attack","hpBefore":240,"hpAfter":150}
-193 EnergyDiscarded {"playerId":"A","instanceId":"ci-12","energyType":"all","count":3}
+193 EnergyDiscarded {"playerId":"A","instanceId":"ci-12","energyType":"lightning","count":3}
 194 TurnEnded {"playerId":"A"}
 195 TurnStarted {"playerId":"B","turnNumber":17,"energyGenerated":"darkness"}
 196 DrawFailedEmptyDeck {"playerId":"B"}
@@ -1937,7 +1937,7 @@
 237 EnergyAttached {"playerId":"A","instanceId":"ci-12","energyType":"lightning","source":"energyZone"}
 238 AttackDeclared {"playerId":"A","attackId":"thunderbolt","attackerInstanceId":"ci-12"}
 239 DamageApplied {"playerId":"B","instanceId":"ci-27","amount":90,"sourceInstanceId":"ci-12","reason":"attack","hpBefore":160,"hpAfter":70}
-240 EnergyDiscarded {"playerId":"A","instanceId":"ci-12","energyType":"all","count":2}
+240 EnergyDiscarded {"playerId":"A","instanceId":"ci-12","energyType":"lightning","count":2}
 241 TurnEnded {"playerId":"A"}
 242 TurnStarted {"playerId":"B","turnNumber":21,"energyGenerated":"darkness"}
 243 DrawFailedEmptyDeck {"playerId":"B"}
@@ -1965,7 +1965,7 @@
 265 EnergyAttached {"playerId":"A","instanceId":"ci-12","energyType":"lightning","source":"energyZone"}
 266 AttackDeclared {"playerId":"A","attackId":"thunderbolt","attackerInstanceId":"ci-12"}
 267 DamageApplied {"playerId":"B","instanceId":"ci-31","amount":90,"sourceInstanceId":"ci-12","reason":"attack","hpBefore":150,"hpAfter":60}
-268 EnergyDiscarded {"playerId":"A","instanceId":"ci-12","energyType":"all","count":2}
+268 EnergyDiscarded {"playerId":"A","instanceId":"ci-12","energyType":"lightning","count":2}
 269 TurnEnded {"playerId":"A"}
 270 TurnStarted {"playerId":"B","turnNumber":25,"energyGenerated":"darkness"}
 271 DrawFailedEmptyDeck {"playerId":"B"}
@@ -4795,7 +4795,7 @@
 97 ChoicePending {"playerId":"B","contextId":"choice-4","kind":"select","options":["ci-38","ci-30"],"candidates":[{"id":"pokemon:ci-38","count":1},{"id":"pokemon:ci-30","count":1}],"prompt":"Choose a new Active Pokemon","visibility":"public"}
 98 TargetsSelected {"contextId":"choice-4","effectId":null,"mode":"exactly","resolution":"supplied","chooser":"B","candidateCount":2,"selected":[{"id":"pokemon:ci-38","count":1}]}
 99 ActivePromoted {"playerId":"B","instanceId":"ci-38"}
-100 EnergyDiscarded {"playerId":"A","instanceId":"ci-7","energyType":"all","count":2}
+100 EnergyDiscarded {"playerId":"A","instanceId":"ci-7","energyType":"lightning","count":2}
 101 TurnEnded {"playerId":"A"}
 102 TurnStarted {"playerId":"B","turnNumber":10,"energyGenerated":"darkness"}
 103 CardDrawn {"playerId":"B","instanceId":"ci-37","audience":"B","redact":["instanceId"]}
@@ -4929,5 +4929,5 @@
 231 DamageApplied {"playerId":"B","instanceId":"ci-30","amount":90,"sourceInstanceId":"ci-7","reason":"attack","hpBefore":80,"hpAfter":0}
 232 PokemonKnockedOut {"playerId":"B","instanceId":"ci-30","definitionKey":"C1:C1-085","spot":"active","destination":"discard","cardIds":["ci-30","ci-32","ci-25"]}
 233 PointAwarded {"playerId":"A","points":5}
-234 EnergyDiscarded {"playerId":"A","instanceId":"ci-7","energyType":"all","count":2}
+234 EnergyDiscarded {"playerId":"A","instanceId":"ci-7","energyType":"lightning","count":2}
 235 GameEnded {"winnerId":"A","reason":"points"}
