@@ -4435,6 +4435,15 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2b/36",
     "credit": "Illustration by HYOGONOSUKE"
   },
+  "A2b:A2b-071": {
+    "images": {
+      "png": "png/a2b-071-red.png",
+      "webp": "webp/a2b-071-red.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2b/71",
+    "credit": "Illustration by Teeziro"
+  },
   "A2B:A2B-072": {
     "images": {
       "png": "png/a2b-072-team-rocket-grunt.png",
