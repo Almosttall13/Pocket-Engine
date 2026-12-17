@@ -98,7 +98,8 @@ public static class GestureChecks
         host.MouseDown(orb, MouseButton.Left); host.MouseMove(new Point(orb.X - 20, orb.Y - 20));
         Until(() => view.Dragging && session.IsTargeting && Admitted());
         Require(view.GetVisualDescendants().OfType<Grid>().Any(g => g.Name == "energy_ghost"), "Dragging the orb shows no Energy under the pointer.");
-        outsideTarget = view.Stage!.TranslatePoint(new Point(view.Stage!.Bounds.Width / 2, view.Stage!.Bounds.Height / 2), host)!.Value;
+        // Beside the Actives, not between them: the gap between the two Active cards is inside the drop tolerance of the player's Active.
+        outsideTarget = view.Stage!.TranslatePoint(new Point(view.Stage!.Bounds.Width * .22, view.Stage!.Bounds.Height / 2), host)!.Value;
         host.MouseMove(outsideTarget);
         using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for the Energy drag."))
             frame.Save("artifacts/energy-drag-360x640.png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);

@@ -11,7 +11,9 @@ public sealed record ZoneRect(double X, double Y, double W, double H)
     /// <summary>How the zone draws its content, where it has more than one way (the Energy Zone: "grid" or "strip").</summary>
     public string? Style { get; init; }
     /// <summary>"bottom" pins the zone's bottom edge at <see cref="Y"/> instead of centring it there, so a zone can sit flush on the stage edge
-    /// at every aspect ratio (the HUD bars). The opponent's copy, turned about the centre, is pinned by its top edge.</summary>
+    /// at every aspect ratio (the HUD bars). The opponent's copy, turned about the centre, is pinned by its top edge. "centre" puts the zone's
+    /// top edge <see cref="Y"/> below the stage's middle line, measured in fractions of the stage width like a size, so two mirrored zones (the
+    /// Active Spots) keep the same gap, twice <see cref="Y"/> of the width, at every aspect ratio.</summary>
     public string? Anchor { get; init; }
 
     /// <summary>
@@ -21,7 +23,7 @@ public sealed record ZoneRect(double X, double Y, double W, double H)
     public (double X, double Y, double W, double H) Place(double aspect, bool opponent)
     {
         double height = H * aspect;
-        double top = Anchor == "bottom" ? Y - height : Y - height / 2;
+        double top = Anchor switch { "bottom" => Y - height, "centre" => 0.5 + Y * aspect, _ => Y - height / 2 };
         double left = X - W / 2;
         return opponent ? (1 - left - W, 1 - top - height, W, height) : (left, top, W, height);
     }
@@ -141,7 +143,7 @@ public sealed class TableLayout
             var rect = new ZoneRect(value.GetProperty("x").GetDouble(), value.GetProperty("y").GetDouble(), value.GetProperty("w").GetDouble(), value.GetProperty("h").GetDouble())
             { Style = value.TryGetProperty("style", out var style) ? style.GetString() : null,
                 Anchor = value.TryGetProperty("anchor", out var anchor) ? anchor.GetString() : null };
-            if (rect.Anchor is not (null or "bottom")) throw new InvalidDataException("Zone '" + zone.Name + "' in form '" + form + "' has an unknown anchor.");
+            if (rect.Anchor is not (null or "bottom" or "centre")) throw new InvalidDataException("Zone '" + zone.Name + "' in form '" + form + "' has an unknown anchor.");
             if (!(rect.W > 0 && rect.H > 0)) throw new InvalidDataException(string.Create(CultureInfo.InvariantCulture, $"Zone '{zone.Name}' in form '{form}' has no size."));
             zones[zone.Name] = rect;
         }
