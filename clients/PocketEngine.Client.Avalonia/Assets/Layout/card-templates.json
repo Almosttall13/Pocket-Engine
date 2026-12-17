@@ -71,11 +71,11 @@
       }
     },
     "board": {
-      "size": [745, 635], "radius": 40, "outline": 3,
+      "size": [745, 634], "radius": 40, "outline": 3,
       "kinds": {
         "pokemon": {
           "name":    { "rect": [0.05, 0.05, 0.56, 0.15], "role": "names", "size": 50, "min": 10, "box": "pill", "align": "left", "lines": 1 },
-          "hp":      { "rect": [0.62, 0.05, 0.21, 0.15], "role": "numbers", "size": 54, "min": 10, "box": "badge", "align": "left", "maxWidth": 0.34 },
+          "hp":      { "rect": [0.73, 0.05, 0.23, 0.15], "role": "numbers", "size": 54, "min": 10, "box": "badge", "align": "right", "maxWidth": 0.34 },
           "type":    { "rect": [0.84, 0.045, 0.12, 0.16] },
           "art":     { "rect": [0.06, 0.23, 0.88, 0.6], "box": "well" },
           "markers": { "rect": [0.8, 0.25, 0.12, 0.56], "size": 74, "min": 12, "maxWidth": 0.3 },

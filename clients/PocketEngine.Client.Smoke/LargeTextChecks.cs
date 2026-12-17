@@ -41,6 +41,18 @@ public static class LargeTextChecks
         foreach (var face in boards)
         {
             var card = face.Card!;
+            if (face.IsPrinted)
+            {
+                // A Pokémon on the board is the baked simplified card: its name is printed on it, sized to its slot whatever the text
+                // scale. The live HP badge over it keeps its whole number and stays within the card's sides (larger text may lift it over the top edge).
+                Require(face.Bake != null, id + ": " + card.Name + "'s board card was not baked.");
+                var hp = face.SlotControl("hp") ?? throw new InvalidOperationException(id + ": " + card.Name + " has no HP badge.");
+                var hpText = hp as TextBlock ?? hp.GetVisualDescendants().OfType<TextBlock>().First();
+                var hpBox = Box(hp, face);
+                Require(hp.IsEffectivelyVisible && !Trimmed(hpText) && hpBox.X >= -.5 && hpBox.Right <= face.Bounds.Width + .5,
+                    id + ": " + card.Name + "'s HP is cut or runs off the side of its card.");
+                continue;
+            }
             var nameSlot = face.SlotControl("name") ?? throw new InvalidOperationException(id + ": " + card.Name + " has no name.");
             var name = nameSlot as TextBlock ?? nameSlot.GetVisualDescendants().OfType<TextBlock>().First();
             // Large text may not cost the name letters: a name that is cut at all is cut no more than Standard text cuts it, because the
