@@ -14,7 +14,8 @@ namespace PocketEngine.Tests;
 public static class QrDeckCardPlayTests
 {
     private const string Pichu = "A4:A4-066", Grunt = "A2B:A2B-072", Rattata = "B4A:B4A-058", Raticate = "B4A:B4A-059", Magearna = "A3:A3-123",
-        Eiscue = "B1:B1-080", Torkoal = "A3B:A3B-010", Tynamo = "A4a:A4a-026", Keldeo = "B1:B1-070", Gimmighoul = "A2b:A2b-036", Gholdengo = "B4A:B4A-051";
+        Eiscue = "B1:B1-080", Torkoal = "A3B:A3B-010", Tynamo = "A4a:A4a-026", Keldeo = "B1:B1-070", Gimmighoul = "A2b:A2b-036", Gholdengo = "B4A:B4A-051",
+        Exeggcute = "A1a:A1a-001", Dratini = "B4:B4-116", Dragonair = "B4:B4-117", Drampa = "B4:B4-124", Indeedee = "B1:B1-121";
 
     private static World Table() => NewWorld(db =>
     {
@@ -263,6 +264,88 @@ public static class QrDeckCardPlayTests
             var (w3, _, foe3) = Setup(Gholdengo, "colorless", "colorless", "colorless");
             Attack(w3, "power-gem");
             Assert.Equal(50, foe3.Damage, "Power Gem: 50");
+        });
+
+        // ------------------------------------------------------------------ the Alolan Exeggutor ex and Giratina ex decks
+        Test("QR decks: Exeggcute (A1a-001) Growth Spurt takes a [G] Energy from the Energy Zone and attaches it to itself, and does no damage", () =>
+        {
+            var (w, me, foe) = Setup(Exeggcute, "colorless");
+            Attack(w, "growth-spurt"); Settle(w);
+            Assert.Equal("colorless,grass", string.Join(",", me.AttachedEnergy), "a [G] Energy was added to Exeggcute");
+            Assert.Equal(0, foe.Damage);
+        });
+
+        Test("QR decks: Dratini (B4-116) Slam flips 2 coins and does 20 for each heads", () =>
+        {
+            foreach (var (coins, damage) in new[] { (new[] { true, true }, 40), (new[] { true, false }, 20), (new[] { false, false }, 0) })
+            {
+                var (w, _, foe) = Setup(Dratini, "colorless");
+                foreach (var c in coins) w.Rng.Coins.Enqueue(c);
+                Attack(w, "slam"); Settle(w);
+                Assert.Equal(damage, foe.Damage, $"{coins.Count(c => c)} heads");
+            }
+        });
+
+        Test("QR decks: Dragonair (B4-117) Dragon's Blessing, from the Bench, attaches an Energy of the player's choice from the discard pile to the Active [N] Pokemon", () =>
+        {
+            foreach (bool last in new[] { false, true })
+            {
+                var (w, active, _) = Setup(Drampa);
+                var dragonair = Real(w, "p1", Dragonair, "bench");
+                var pile = w.S.Player("p1").EnergyDiscard; pile.AddRange(new[] { "fire", "water" });
+                Ready(w);
+                w.Engine.Act(new UseAbilityAction("p1", dragonair.InstanceId, "dragons-blessing"));
+                Assert.True(w.S.PendingChoice != null, "the player chooses which Energy");
+                var answers = w.Engine.GenerateLegalActions("p1").OfType<SubmitChoiceAction>().ToList();
+                w.Engine.Act(last ? answers.Last() : answers.First()); Settle(w);
+                Assert.Equal(1, active.AttachedEnergy.Count, "one Energy came back");
+                Assert.Equal(1, pile.Count, "and left the discard pile");
+                Assert.True(!pile.Contains(active.AttachedEnergy[0]), "the Energy on the Active is the one that left the pile");
+                Assert.Throws<RuleViolation>(() => w.Engine.Act(new UseAbilityAction("p1", dragonair.InstanceId, "dragons-blessing")), "once during your turn");
+                if (last) Assert.Equal("water", active.AttachedEnergy[0], "the player's choice decides the type");
+                else Assert.Equal("fire", active.AttachedEnergy[0], "the player's choice decides the type");
+            }
+
+            var (w2, _, _) = Setup(Dragonair);
+            w2.S.Player("p1").EnergyDiscard.Add("fire"); Ready(w2);
+            Assert.Throws<RuleViolation>(() => w2.Engine.Act(new UseAbilityAction("p1", w2.S.Player("p1").Active!.InstanceId, "dragons-blessing")), "not from the Active Spot");
+
+            var (w3, _, _) = Setup(Exeggcute);
+            var benched = Real(w3, "p1", Dragonair, "bench"); w3.S.Player("p1").EnergyDiscard.Add("fire"); Ready(w3);
+            bool offered = w3.Engine.GenerateLegalActions("p1").OfType<UseAbilityAction>().Any(a => a.SourceInstanceId == benched.InstanceId);
+            Assert.False(offered, "not offered when the Active is not a [N] Pokemon");
+
+            var (w4, _, _) = Setup(Drampa);
+            var empty = Real(w4, "p1", Dragonair, "bench"); Ready(w4);
+            Assert.False(w4.Engine.GenerateLegalActions("p1").OfType<UseAbilityAction>().Any(a => a.SourceInstanceId == empty.InstanceId), "not offered with no Energy in the discard pile");
+        });
+
+        Test("QR decks: Drampa (B4-124) Power Blast does 70 and discards a random Energy from Drampa", () =>
+        {
+            var (w, me, foe) = Setup(Drampa, "fire", "water");
+            Attack(w, "power-blast"); Settle(w);
+            Assert.Equal(70, foe.Damage);
+            Assert.Equal(1, me.AttachedEnergy.Count, "one Energy discarded");
+            Assert.Equal(1, w.S.Player("p1").EnergyDiscard.Count, "into the discard pile");
+        });
+
+        Test("QR decks: Indeedee ex (B1-121) Watch Over heals 20 from your Active once a turn; Psychic does 30 more for each Energy on the opponent's Active", () =>
+        {
+            var (w, me, foe) = Setup("t:Dummy");
+            me.Damage = 50;
+            var indeedee = Real(w, "p1", Indeedee, "bench"); Ready(w);
+            w.Engine.Act(new UseAbilityAction("p1", indeedee.InstanceId, "watch-over")); Settle(w);
+            Assert.Equal(30, me.Damage, "healed 20 from the Active");
+            Assert.Throws<RuleViolation>(() => w.Engine.Act(new UseAbilityAction("p1", indeedee.InstanceId, "watch-over")), "once during your turn");
+
+            foreach (int energy in new[] { 0, 2 })
+            {
+                var (w2, _, foe2) = Setup(Indeedee, "psychic", "psychic");
+                for (int i = 0; i < energy; i++) foe2.AttachedEnergy.Add("fire");
+                Ready(w2);
+                Attack(w2, "psychic"); Settle(w2);
+                Assert.Equal(30 + 30 * energy, foe2.Damage, $"{energy} Energy on the opponent's Active");
+            }
         });
     }
 }

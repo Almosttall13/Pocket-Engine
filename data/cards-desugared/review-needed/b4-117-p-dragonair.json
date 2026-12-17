@@ -1,0 +1,94 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-117",
+      "name": "Dragonair",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Dratini",
+        "hp": 80,
+        "types": [
+          "dragon"
+        ],
+        "weakness": null,
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "draconic-whip",
+            "name": {
+              "en": "Draconic Whip",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "dragons-blessing",
+            "name": {
+              "en": "Dragon’s Blessing",
+              "es": ""
+            },
+            "usage": "onceEachTurn",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": [
+                  "bench"
+                ]
+              },
+              {
+                "subject": "activeSelf",
+                "check": "type",
+                "value": "dragon"
+              }
+            ],
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "self"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "filter": {
+                  "type": "dragon"
+                },
+                "source": "discardPile",
+                "amount": 1,
+                "energyType": "any"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, if this Pokémon is on your Bench, you may attach an Energy from your discard pile to your Active [N] Pokémon.",
+              "es": ""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

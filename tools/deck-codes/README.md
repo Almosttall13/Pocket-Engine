@@ -70,9 +70,9 @@ Get-ChildItem data/images/deck-codes/*.svg | ForEach-Object {
 
 ## Imported photo QR codes (December 2026)
 
-Eleven QR images in `data/images/deck-codes/` were read with this tool. Four
-use only released cards and ship in `data/decks/`; the other seven wait on cards
-that are still under review or not written yet, listed in
+Thirteen QR images in `data/images/deck-codes/` were read with this tool. Four
+use only released cards and ship in `data/decks/`; the other nine wait on cards
+that are still under review, listed in
 [`pending-decks.md`](pending-decks.md) with their payloads.
 `deck-code-8.svg` decodes to the existing `charizard-fuecoco-ex` deck.
 

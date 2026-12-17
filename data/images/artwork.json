@@ -305,6 +305,15 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/226",
     "credit": "Illustration by nagimiso"
   },
+  "A1a:A1a-001": {
+    "images": {
+      "png": "png/a1a-001-exeggcute.png",
+      "webp": "webp/a1a-001-exeggcute.webp"
+    },
+    "artist": "Yuka Morii",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1a/1",
+    "credit": "Illustration by Yuka Morii"
+  },
   "A1a:A1a-066": {
     "images": {
       "png": "png/a1a-066-budding-expeditioner.png",
@@ -2510,6 +2519,15 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B2/155",
     "credit": "Illustration by AYUMI ODASHIMA"
   },
+  "B3:B3-004": {
+    "images": {
+      "png": "png/b3-004-celebi.png",
+      "webp": "webp/b3-004-celebi.webp"
+    },
+    "artist": "Megumi Mizutani",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B3/4",
+    "credit": "Illustration by Megumi Mizutani"
+  },
   "B3:B3-153": {
     "images": {
       "png": "png/b3-153-fragrant-forest.png",
@@ -2555,6 +2573,33 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/74",
     "credit": "Illustration by Kagemaru Himeno"
   },
+  "B4:B4-116": {
+    "images": {
+      "png": "png/b4-116-dratini.png",
+      "webp": "webp/b4-116-dratini.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/116",
+    "credit": "Illustration by Sekio"
+  },
+  "B4:B4-117": {
+    "images": {
+      "png": "png/b4-117-dragonair.png",
+      "webp": "webp/b4-117-dragonair.webp"
+    },
+    "artist": "HACCAN",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/117",
+    "credit": "Illustration by HACCAN"
+  },
+  "B4:B4-124": {
+    "images": {
+      "png": "png/b4-124-drampa.png",
+      "webp": "webp/b4-124-drampa.webp"
+    },
+    "artist": "match",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/124",
+    "credit": "Illustration by match"
+  },
   "B4:B4-152": {
     "images": {
       "png": "png/b4-152-skyla.png",
@@ -2580,6 +2625,15 @@
     },
     "artist": "AYUMI ODASHIMA",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/154",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4:B4-155": {
+    "images": {
+      "png": "png/b4-155-rainbow-cave.png",
+      "webp": "webp/b4-155-rainbow-cave.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/155",
     "credit": "Illustration by AYUMI ODASHIMA"
   },
   "C1:C1-001": {

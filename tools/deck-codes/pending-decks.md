@@ -1,12 +1,13 @@
 # Deck codes waiting on cards
 
-Seven of the QR images added in December 2026 decode cleanly but cannot ship in
+Nine of the QR images added in December 2026 decode cleanly but cannot ship in
 `data/decks/` yet: the engine only plays released cards, and each of these decks
 uses at least one card that is still in `data/cards/review-needed/`. Most are
-C2 cards; the others are the ten cards written for these decks (Pichu A4-066,
+C2 cards; the others are the cards written for these decks (Pichu A4-066,
 Team Rocket's Rattata B4A-058, Team Rocket's Raticate ex B4A-059, Magearna
 A3-123, Eiscue B1-080, Torkoal A3B-010, Tynamo A4a-026, Keldeo B1-070,
-Gimmighoul A2b-036 and Gholdengo B4A-051, played in
+Gimmighoul A2b-036, Gholdengo B4A-051, Exeggcute A1a-001, Dratini B4-116,
+Dragonair B4-117, Drampa B4-124 and Indeedee ex B1-121, played in
 `src/PocketEngine.Tests/QrDeckCardPlayTests.cs`). When a deck's cards are
 released, import it with `import-deck.mjs` (add `--energy` where the code
 selects none) and move its section out of this file.
@@ -161,3 +162,44 @@ Payload: `DZiWnpiWnpiWlJiaXpiXopiXopiWqJiWqJiXKpiXKpidTJicrJicrAcAWtwAWtwALQAAWu
 | Keldeo | B1-070 | 1 | in review-needed |
 | Mega Starmie ex | C2-021 | 2 | in review-needed |
 | Piplup ex | C2-025 | 2 | in review-needed |
+
+## Alolan Exeggutor ex
+
+Image: `data/images/deck-codes/alolan-exeggutor-ex.jpg`. Energy in the code: none selected (pass `--energy`).
+
+Payload: `C5iWnpiWnpiafJiafJiXwJiW7piW7pibvJiWqJiWqJidTAkACGYACGYAQTIAVZYAVZYAVaAAVaAAVTwAVTwA`
+
+| Card | Print | Count | Status |
+| --- | --- | --- | --- |
+| Poké Ball | P-A-005 | 2 | released |
+| Quick-Grow Extract | B1a-067 | 2 | released |
+| Cyrus | A2-150 | 1 | released |
+| Erika | A1-219 | 2 | released |
+| Fragrant Forest | B3-153 | 1 | released |
+| Professor's Research | P-A-007 | 2 | released |
+| Serena's Choice | C1-127 | 1 | released |
+| Exeggcute | A1a-001 | 2 | in review-needed |
+| Celebi | B3-004 | 1 | released |
+| Cutiefly | C1-014 | 2 | released |
+| Ribombee | C1-015 | 2 | released |
+| Alolan Exeggutor ex | C1-005 | 2 | released |
+
+## Giratina ex
+
+Image: `data/images/deck-codes/giratina-ex.jpg`. Energy in the code: none selected (pass `--energy`).
+
+Payload: `C5iWnpiWnpiaXpiaXpiXwJidJJidJJiWqJiWqJictpictgkAUSIAUSIAUSwAUSwAUXIAWPwAWPwALv4ALv4A`
+
+| Card | Print | Count | Status |
+| --- | --- | --- | --- |
+| Poké Ball | P-A-005 | 2 | released |
+| Copycat | B1-225 | 2 | released |
+| Cyrus | A2-150 | 1 | released |
+| Eviolite | C1-123 | 2 | released |
+| Professor's Research | P-A-007 | 2 | released |
+| Rainbow Cave | B4-155 | 2 | released |
+| Dratini | B4-116 | 2 | in review-needed |
+| Dragonair | B4-117 | 2 | in review-needed |
+| Drampa | B4-124 | 1 | in review-needed |
+| Giratina ex | C1-101 | 2 | released |
+| Indeedee ex | B1-121 | 2 | in review-needed |

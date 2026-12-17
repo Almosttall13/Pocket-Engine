@@ -5033,6 +5033,28 @@
       "subtype": "Supporter",
       "card_text": "Move all [ L ] Energy from your Benched Pokémon to your Raichu, Electrode, or Electabuzz in the Active Spot."
     },
+    "a1a-001": {
+      "id": "a1a-001",
+      "name": "Exeggcute",
+      "set_code": "a1a",
+      "type": "Pokémon",
+      "subtype": "Grass",
+      "stage": "Basic",
+      "health": 50,
+      "retreat": 1,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Growth Spurt",
+          "cost": "C",
+          "damage": null,
+          "effect": "Take a [G] Energy from your Energy Zone and attach it to this Pokémon."
+        }
+      ]
+    },
     "a1a-004": {
       "id": "a1a-004",
       "name": "Snivy",
@@ -9487,6 +9509,32 @@
         }
       ]
     },
+    "b1-121": {
+      "id": "b1-121",
+      "name": "Indeedee ex",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 130,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "ability": {
+        "name": "Watch Over",
+        "effect": "Once during your turn, you may heal 20 damage from your Active Pokémon."
+      },
+      "attacks": [
+        {
+          "name": "Psychic",
+          "cost": "PP",
+          "damage": 30,
+          "effect": "This attack does 30 more damage for each Energy attached to your opponent's Active Pokémon."
+        }
+      ]
+    },
     "b1-124": {
       "id": "b1-124",
       "name": "Hitmonchan ex",
@@ -12249,6 +12297,77 @@
           "cost": "FCC",
           "damage": null,
           "effect": "Discard all Energy from this Pokémon. Choose a spot from among your opponent's Active Spot and Bench. At the end of your opponent's next turn, Knock Out the Pokémon in the spot you chose."
+        }
+      ]
+    },
+    "b4-116": {
+      "id": "b4-116",
+      "name": "Dratini",
+      "set_code": "b4",
+      "type": "Pokémon",
+      "subtype": "Dragon",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "none",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Slam",
+          "cost": "C",
+          "damage": 20,
+          "effect": "Flip 2 coins. This attack does 20 damage for each heads."
+        }
+      ]
+    },
+    "b4-117": {
+      "id": "b4-117",
+      "name": "Dragonair",
+      "set_code": "b4",
+      "type": "Pokémon",
+      "subtype": "Dragon",
+      "stage": "Stage 1",
+      "evolves_from": "Dratini",
+      "health": 80,
+      "retreat": 2,
+      "weakness": "none",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Dragon’s Blessing",
+        "effect": "Once during your turn, if this Pokémon is on your Bench, you may attach an Energy from your discard pile to your Active [N] Pokémon."
+      },
+      "attacks": [
+        {
+          "name": "Draconic Whip",
+          "cost": "CC",
+          "damage": 40,
+          "effect": null
+        }
+      ]
+    },
+    "b4-124": {
+      "id": "b4-124",
+      "name": "Drampa",
+      "set_code": "b4",
+      "type": "Pokémon",
+      "subtype": "Dragon",
+      "stage": "Basic",
+      "health": 100,
+      "retreat": 1,
+      "weakness": "none",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Power Blast",
+          "cost": "CC",
+          "damage": 70,
+          "effect": "Discard a random Energy from this Pokémon."
         }
       ]
     },
