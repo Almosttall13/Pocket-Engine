@@ -1,0 +1,93 @@
+{
+  "deckId": "lugia-ex",
+  "displayName": "Lugia ex",
+  "energyTypes": [
+    "water"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-083",
+      "name": "Silver Feather",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-123",
+      "name": "Eviolite",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-149",
+      "name": "Ilima",
+      "count": 1
+    },
+    {
+      "set": "A1a",
+      "id": "A1a-068",
+      "name": "Leaf",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A2b",
+      "id": "A2b-071",
+      "name": "Red",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 1
+    },
+    {
+      "set": "B4",
+      "id": "B4-154",
+      "name": "Soothing Shore",
+      "count": 1
+    },
+    {
+      "set": "B1",
+      "id": "B1-080",
+      "name": "Eiscue",
+      "count": 1
+    },
+    {
+      "set": "C2",
+      "id": "C2-079",
+      "name": "Lugia ex",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-025",
+      "name": "Piplup ex",
+      "count": 2
+    }
+  ]
+}

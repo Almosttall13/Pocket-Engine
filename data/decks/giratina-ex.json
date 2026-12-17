@@ -1,0 +1,76 @@
+{
+  "deckId": "giratina-ex",
+  "displayName": "Giratina ex",
+  "energyTypes": [
+    "grass",
+    "psychic"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-123",
+      "name": "Eviolite",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "B4",
+      "id": "B4-155",
+      "name": "Rainbow Cave",
+      "count": 2
+    },
+    {
+      "set": "B4",
+      "id": "B4-116",
+      "name": "Dratini",
+      "count": 2
+    },
+    {
+      "set": "B4",
+      "id": "B4-117",
+      "name": "Dragonair",
+      "count": 2
+    },
+    {
+      "set": "B4",
+      "id": "B4-124",
+      "name": "Drampa",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-101",
+      "name": "Giratina ex",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-121",
+      "name": "Indeedee ex",
+      "count": 2
+    }
+  ]
+}

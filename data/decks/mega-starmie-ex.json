@@ -1,0 +1,81 @@
+{
+  "deckId": "mega-starmie-ex",
+  "displayName": "Mega Starmie ex",
+  "energyTypes": [
+    "water"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 1
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-147",
+      "name": "Giant Cape",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-225",
+      "name": "Sabrina",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 1
+    },
+    {
+      "set": "B4",
+      "id": "B4-154",
+      "name": "Soothing Shore",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-020",
+      "name": "Staryu",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-070",
+      "name": "Keldeo",
+      "count": 1
+    },
+    {
+      "set": "C2",
+      "id": "C2-021",
+      "name": "Mega Starmie ex",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-025",
+      "name": "Piplup ex",
+      "count": 2
+    }
+  ]
+}

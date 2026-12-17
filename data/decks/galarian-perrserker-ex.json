@@ -1,0 +1,87 @@
+{
+  "deckId": "galarian-perrserker-ex",
+  "displayName": "Galarian Perrserker ex",
+  "energyTypes": [
+    "metal"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 1
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-154",
+      "name": "Dawn",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 1
+    },
+    {
+      "set": "A2B",
+      "id": "A2B-072",
+      "name": "Team Rocket Grunt",
+      "count": 2
+    },
+    {
+      "set": "B4A",
+      "id": "B4A-058",
+      "name": "Team Rocket's Rattata",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-069",
+      "name": "Galarian Meowth",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-123",
+      "name": "Magearna",
+      "count": 1
+    },
+    {
+      "set": "C2",
+      "id": "C2-070",
+      "name": "Galarian Perrserker ex",
+      "count": 2
+    },
+    {
+      "set": "B4A",
+      "id": "B4A-059",
+      "name": "Team Rocket's Raticate ex",
+      "count": 2
+    }
+  ]
+}

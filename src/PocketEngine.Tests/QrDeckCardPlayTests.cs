@@ -7,7 +7,7 @@ using static PocketEngine.Tests.TestRunner;
 namespace PocketEngine.Tests;
 
 /// <summary>
-/// The eleven cards written for the QR decks that wait in tools/deck-codes/pending-decks.md, played as the REAL files in data/cards/review-needed.
+/// The cards written for the nine QR decks of December 2026 (promoted on 2026-12-17, see Round7PromotedCardTests), played as the REAL card files.
 /// Each test is written from the printed text and names the card it covers (the review gate looks for a test file that names a card before it will
 /// promote it). Foe is "Dummy": 2000 HP, no weakness, so printed numbers read straight off.
 /// </summary>

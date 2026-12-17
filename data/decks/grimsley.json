@@ -1,0 +1,81 @@
+{
+  "deckId": "grimsley",
+  "displayName": "Grimsley",
+  "energyTypes": [
+    "darkness"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-064",
+      "name": "Repel",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "C2",
+      "id": "C2-086",
+      "name": "Grimsley",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-062",
+      "name": "Purrloin",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-063",
+      "name": "Liepard",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-064",
+      "name": "Pawniard",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-065",
+      "name": "Bisharp",
+      "count": 2
+    },
+    {
+      "set": "A2b",
+      "id": "A2b-036",
+      "name": "Gimmighoul",
+      "count": 1
+    },
+    {
+      "set": "B4A",
+      "id": "B4A-051",
+      "name": "Gholdengo",
+      "count": 1
+    }
+  ]
+}

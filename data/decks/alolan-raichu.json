@@ -1,0 +1,87 @@
+{
+  "deckId": "alolan-raichu",
+  "displayName": "Alolan Raichu",
+  "energyTypes": [
+    "lightning"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-085",
+      "name": "Canari",
+      "count": 1
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-065",
+      "name": "Electrical Cord",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 1
+    },
+    {
+      "set": "B4",
+      "id": "B4-152",
+      "name": "Skyla",
+      "count": 1
+    },
+    {
+      "set": "C2",
+      "id": "C2-029",
+      "name": "Pikachu",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-030",
+      "name": "Alolan Raichu",
+      "count": 2
+    },
+    {
+      "set": "A4",
+      "id": "A4-066",
+      "name": "Pichu",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-066",
+      "name": "Oricorio",
+      "count": 2
+    },
+    {
+      "set": "B3a",
+      "id": "B3a-019",
+      "name": "Miraidon ex",
+      "count": 1
+    }
+  ]
+}

@@ -57,7 +57,7 @@ public static class CardBehaviorTests
         return byName[0].Key;
     }
     /// <summary>Every promoted set, newest last, including the remaining Round 5 mechanic prints.</summary>
-    private static IEnumerable<(string Key, string Name, bool Trainer)> Promoted => C1PromotedCardTests.Cards.Concat(Round3PromotedCardTests.Cards).Concat(Round4PromotedCardTests.Cards).Concat(Round5PromotedCardTests.Cards).Concat(Round6PromotedCardTests.Cards);
+    private static IEnumerable<(string Key, string Name, bool Trainer)> Promoted => C1PromotedCardTests.Cards.Concat(Round3PromotedCardTests.Cards).Concat(Round4PromotedCardTests.Cards).Concat(Round5PromotedCardTests.Cards).Concat(Round6PromotedCardTests.Cards).Concat(Round7PromotedCardTests.Cards);
     /// <summary>Energy that pays for `attack` of `mon` exactly: its own types, and Grass for each Colorless.</summary>
     private static string[] Pay(string mon, string attack) => TestData.All.Get(KeyOf(mon)).Pokemon!.Attacks.First(a => a.Id == attack).Cost.Select(t => t == "colorless" ? "grass" : t).ToArray();
     /// <summary>`tool` (a real card) attached to the Active Pokemon of the duel, as if it had been played.</summary>
@@ -1583,8 +1583,8 @@ public static class CardBehaviorTests
         Row("Nacli", "headbutt", "20 damage", Hits("Nacli", "headbutt", 20));
         Row("Naclstack", "rock-throw", "50 damage", Hits("Naclstack", "rock-throw", 50));
         Row("Garganacl", "land-crush", "90 damage", Hits("Garganacl", "land-crush", 90));
-        Row("Pawniard", "slash", "30 damage", Hits("Pawniard", "slash", 30));
-        Row("Bisharp", "dark-cutter", "50 damage", Hits("Bisharp", "dark-cutter", 50));
+        Row("B3a-041", "slash", "30 damage", Hits("B3a-041", "slash", 30));
+        Row("B3a-042", "dark-cutter", "50 damage", Hits("B3a-042", "dark-cutter", 50));
         Row("Glimmet", "hang-down", "20 damage", Hits("Glimmet", "hang-down", 20));
         Row("Corviknight", "metal-claw", "90 damage", Hits("Corviknight", "metal-claw", 90));
         Row("Cufant", "strength", "60 damage", Hits("Cufant", "strength", 60));
@@ -2090,6 +2090,120 @@ public static class CardBehaviorTests
                 Assert.Equal(1, d.W.Rng.ShuffleCalls - shuffles, "the deck is shuffled once");
             }
         });
+
+        // ---- Round 7: the cards of the nine QR decks (Round7PromotedCardTests). QrDeckCardPlayTests and C2CardPlayTests play most of them.
+        Elsewhere("A1a-001", "growth-spurt", "QR decks: Exeggcute (A1a-001) Growth Spurt");
+        Elsewhere("A2b-036", "chest-ouflage", "QR decks: Gimmighoul (A2b-036) Chest-ouflage on heads prevents all damage");
+        Elsewhere("A3-123", "silver-cannon", "QR decks: Magearna (A3-123) Silver Cannon");
+        Elsewhere("A3B-010", "flamethrower", "QR decks: Torkoal (A3B-010) Flamethrower");
+        Elsewhere("A4-066", "crackly-toss", "QR decks: Pichu (A4-066) Crackly Toss");
+        Elsewhere("A4a-026", "tiny-bolt", "QR decks: Tynamo (A4a-026) Tiny Bolt does 10");
+        Elsewhere("B1-070", "sacred-sword", "QR decks: Keldeo (B1-070) Sacred Sword");
+        Elsewhere("B1-080", "ice-face", "QR decks: Eiscue (B1-080) Ice Face");
+        Elsewhere("B1-080", "ram", "QR decks: Eiscue (B1-080) Ice Face takes 40 less from an attack while at full HP, the full amount once damaged; Ram does 50");
+        Elsewhere("B1-121", "watch-over", "QR decks: Indeedee ex (B1-121) Watch Over");
+        Elsewhere("B1-121", "psychic", "QR decks: Indeedee ex (B1-121) Watch Over heals 20 from your Active once a turn; Psychic does 30 more");
+        Elsewhere("B4-116", "slam", "QR decks: Dratini (B4-116) Slam");
+        Elsewhere("B4-117", "dragons-blessing", "QR decks: Dragonair (B4-117) Dragon's Blessing");
+        Row("B4-117", "draconic-whip", "40 damage", Hits("B4-117", "draconic-whip", 40));
+        Elsewhere("B4-124", "power-blast", "QR decks: Drampa (B4-124) Power Blast");
+        Elsewhere("B4A-051", "luxury-coin", "QR decks: Gholdengo (B4A-051) Luxury Coin");
+        Elsewhere("B4A-051", "power-gem", "QR decks: Gholdengo (B4A-051) Luxury Coin lets you flip a Trainer's coins again once each turn; without it nothing is asked; Power Gem does 50");
+        Elsewhere("B4A-058", "ambush", "QR decks: Team Rocket's Rattata (B4A-058) Ambush");
+        Elsewhere("B4A-059", "thieving-incisors", "QR decks: Team Rocket's Raticate ex (B4A-059) Thieving Incisors moves the very Energy");
+        Elsewhere("B4A-059", "boost-dash", "Thieving Incisors, when evolving from the hand, may move a random Energy from the opponent's Active to it; Boost Dash does 70");
+        Row("C2-012", "scratch", "20 damage", Hits("C2-012", "scratch", 20));
+        Elsewhere("C2-013", "alluring-fireball", "C2 Braixen (C2-013) Alluring Fireball");
+        Row("C2-014", "mystic-flare", "110 damage; the Defending Pokemon is now Burned and Confused, and nothing on the Bench is", () =>
+        {
+            var d = new Duel("C2-014", Pay("C2-014", "mystic-flare"), false); // tails at the Checkup: the Burn stays
+            Assert.Equal(110, DirectDamage(P1Attacks(d.W, "mystic-flare"), d.Me, d.Foe), "the attack's damage (Burn adds its own 20 at the Checkup)");
+            Assert.True(d.Foe.StatusConditions.Contains(StatusCondition.Burned), "Burned");
+            Assert.True(d.Foe.StatusConditions.Contains(StatusCondition.Confused), "and Confused");
+            Assert.True(d.W.P2.Bench.All(p => p.StatusConditions.Count == 0), "the Bench is untouched");
+        });
+        Row("C2-020", "spinning-attack", "40 damage", Hits("C2-020", "spinning-attack", 40));
+        Row("C2-021", "galaxy-knuckle", "150 damage, and 20 to itself", () =>
+        {
+            var d = new Duel("C2-021", Pay("C2-021", "galaxy-knuckle")).Attack("galaxy-knuckle");
+            Assert.Equal(150, d.Foe.Damage, "damage");
+            Assert.Equal(20, d.Me.Damage, "20 to itself");
+            Assert.Equal(0, d.W.P1.Bench.Sum(b => b.Damage) + d.W.P2.Bench.Sum(b => b.Damage), "nobody on a Bench is hurt");
+        });
+        Row("C2-025", "bratty-bubble", "40 damage; a Water Energy from the Energy Zone goes to the Benched Pokemon you choose", () =>
+        {
+            var d = new Duel("C2-025", Pay("C2-025", "bratty-bubble"));
+            var chosen = d.W.P1.Bench[1];
+            d.W.Engine.Act(new AttackAction("p1", "bratty-bubble"));
+            d.W.Engine.Act(new SubmitChoiceAction("p1", ForInstance(d.W, chosen)));
+            Assert.Equal(40, d.Foe.Damage, "damage");
+            Check.Seq(new[] { "water" }, chosen.AttachedEnergy);
+            Assert.Equal(0, d.W.P1.Bench[0].AttachedEnergy.Count, "the other Benched Pokemon gets nothing");
+            Check.Seq(Pay("C2-025", "bratty-bubble"), d.Me.AttachedEnergy);
+        });
+        Row("C2-029", "volt-switch", "20 damage, then it switches with a Benched [L] Pokemon (not another type)", () =>
+        {
+            var d = new Duel("C2-029", Pay("C2-029", "volt-switch"));
+            var raichu = Real(d.W, "p1", KeyOf("C2-030"), "bench"); d.W.Engine.RebaselineInvariants();
+            d.W.Engine.Act(new AttackAction("p1", "volt-switch"));
+            if (d.W.S.PendingChoice != null)
+            {
+                Assert.Equal(1, d.W.Engine.GenerateLegalActions("p1").OfType<SubmitChoiceAction>().Count(), "only the [L] Pokemon is offered");
+                d.W.Engine.Act(new SubmitChoiceAction("p1", ForInstance(d.W, raichu)));
+            }
+            Assert.Equal(20, d.Foe.Damage, "damage");
+            Assert.Equal(raichu.InstanceId, d.W.P1.Active!.InstanceId, "the [L] Pokemon is now Active");
+            Assert.True(d.W.P1.Bench.Any(b => b.InstanceId == d.Me.InstanceId), "Pikachu went to the Bench");
+        });
+        Row("C2-030", "zip-zap-surfing", "80 damage; Paralyzed only if this Pokemon moved to the Active Spot this turn", () =>
+        {
+            var stayed = new Duel("C2-030", Pay("C2-030", "zip-zap-surfing")).Attack("zip-zap-surfing");
+            Assert.Equal(80, stayed.Foe.Damage, "damage");
+            Assert.False(stayed.Foe.StatusConditions.Contains(StatusCondition.Paralyzed), "Active since an earlier turn: not Paralyzed");
+            var moved = new Duel("C2-030", Pay("C2-030", "zip-zap-surfing"));
+            moved.Me.MovedToActiveOnTurn = moved.W.S.TurnNumber;
+            moved.Attack("zip-zap-surfing");
+            Assert.Equal(80, moved.Foe.Damage, "damage");
+            Assert.True(moved.Foe.StatusConditions.Contains(StatusCondition.Paralyzed), "moved to the Active Spot this turn: Paralyzed");
+        });
+        Row("C2-035", "static-shock", "30 damage", Hits("C2-035", "static-shock", 30));
+        Row("C2-036", "thunderstrike-cannon", "120 damage; 80 more with 2 extra [L] Energy beyond the cost", ExtraEnergyDamage("C2-036", "thunderstrike-cannon", "lightning", 3, 2, 120, 80));
+        Row("C2-062", "cat-kick", "30 damage", Hits("C2-062", "cat-kick", 30));
+        Row("C2-063", "spike-draw", "30 damage and draws one card", () =>
+        {
+            var d = new Duel("C2-063", Pay("C2-063", "spike-draw"));
+            var top = d.W.P1.Deck[0]; int hand = d.W.P1.Hand.Count;
+            d.Attack("spike-draw");
+            Assert.Equal(30, d.Foe.Damage, "damage");
+            Assert.Equal(hand + 1, d.W.P1.Hand.Count, "one card is drawn");
+            Assert.True(d.W.P1.Hand.Any(c => c.InstanceId == top.InstanceId), "the top card of the deck");
+        });
+        Row("C2-064", "cut", "20 damage", Hits("C2-064", "cut", 20));
+        Row("C2-065", "slashing-strike", "90 damage; during your next turn this Pokemon can't use Slashing Strike", () =>
+        {
+            var d = new Duel("C2-065", Pay("C2-065", "slashing-strike")).Attack("slashing-strike");
+            Assert.Equal(90, d.Foe.Damage, "damage");
+            d.W.Engine.Act(new EndTurnAction("p2")); d.W.S.Phase = TurnPhase.Action;
+            Check.Throws<RuleViolation>(() => d.W.Engine.Act(new AttackAction("p1", "slashing-strike")));
+        });
+        Row("C2-069", "metal-claw", "20 damage", Hits("C2-069", "metal-claw", 20));
+        Row("C2-070", "scritch-scratch-nails", "70 damage; one random Energy off the Defending Pokemon for each of 2 heads", () =>
+        {
+            foreach (var (coins, heads) in new[] { (new[] { true, true }, 2), (new[] { true, false }, 1), (new[] { false, false }, 0) })
+            {
+                var d = new Duel("C2-070", Pay("C2-070", "scritch-scratch-nails"), coins);
+                d.Foe.AttachedEnergy.AddRange(new[] { "water", "fire", "grass" }); d.W.Engine.RebaselineInvariants();
+                d.Attack("scritch-scratch-nails");
+                Assert.Equal(70, d.Foe.Damage, $"{heads} heads: damage");
+                Assert.Equal(3 - heads, d.Foe.AttachedEnergy.Count, $"{heads} heads: {heads} Energy discarded");
+                Assert.Equal(heads, d.W.P2.EnergyDiscard.Count, $"{heads} heads: into the opponent's discard");
+            }
+        });
+        Row("C2-079", "cutting-wind", "50 damage", Hits("C2-079", "cutting-wind", 50));
+        Elsewhere("C2-079", "sea-guardians-storm", "C2 Silver Feather (C2-083) needs an Active Lugia ex");
+        Elsewhere("C2-083", "play", "C2 Silver Feather (C2-083) needs an Active Lugia ex");
+        Elsewhere("C2-085", "play", "C2 Canari (C2-085) puts 2 random Basic Lightning Pokemon");
+        Elsewhere("C2-086", "play", "C2 Grimsley (C2-086): on heads, Liepard (C2-063) and Bisharp (C2-065) do +100 this turn");
     }
 
     private readonly record struct RetreatResult(int Damage, bool Refused);

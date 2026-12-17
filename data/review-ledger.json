@@ -1137,6 +1137,11 @@
       "by": "ClonePrints",
       "note": "identical to A1-218"
     },
+    "A1a-001": {
+      "hash": "0368f3174549c652",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
     "A1a-004": {
       "hash": "56057661696ae716",
       "reviewed": "2026-11-10",
@@ -1570,6 +1575,11 @@
       "reviewed": "2026-11-21",
       "by": "Codex"
     },
+    "A2b-036": {
+      "hash": "0e3c12134ec848d6",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
     "A2b-070": {
       "hash": "983683ad82f8ac22",
       "reviewed": "2026-10-27",
@@ -1652,6 +1662,11 @@
       "reviewed": "2026-11-14",
       "by": "Codex"
     },
+    "A3-123": {
+      "hash": "c0e25de0b48631ed",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
     "A3-124": {
       "hash": "8a42542d90f8e470",
       "reviewed": "2026-11-14",
@@ -1727,6 +1742,11 @@
       "hash": "6b99580c27f9ea84",
       "reviewed": "2026-11-02",
       "by": "DJP"
+    },
+    "A3B-010": {
+      "hash": "56394dfbeec3204c",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
     },
     "A3B-066": {
       "hash": "8d380411398fa712",
@@ -2103,6 +2123,11 @@
       "reviewed": "2026-11-14",
       "by": "Codex"
     },
+    "A4-066": {
+      "hash": "efd66060f054bedb",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
     "A4-103": {
       "hash": "f749dfccdd23b946",
       "reviewed": "2026-11-14",
@@ -2456,6 +2481,11 @@
       "reviewed": "2026-11-02",
       "by": "DJP"
     },
+    "A4a-026": {
+      "hash": "134ab2e355257c01",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
     "A4a-067": {
       "hash": "1b44df809709d9c2",
       "reviewed": "2026-11-21",
@@ -2497,11 +2527,26 @@
       "reviewed": "2026-11-24",
       "by": "Codex"
     },
+    "B1-070": {
+      "hash": "0de375bd08ea3314",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "B1-080": {
+      "hash": "20b972e7d1f83d13",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
     "B1-109": {
       "hash": "b94e637ba18641ea",
       "reviewed": "2026-10-27",
       "by": "baseline",
       "note": "released before the ledger existed"
+    },
+    "B1-121": {
+      "hash": "619c80d0a6cdae70",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
     },
     "B1-124": {
       "hash": "1794e8a8f663e720",
@@ -3282,6 +3327,21 @@
       "reviewed": "2026-11-02",
       "by": "DJP"
     },
+    "B4-116": {
+      "hash": "fa3f4dd5829a10b1",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "B4-117": {
+      "hash": "8ea21e8af77531f7",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "B4-124": {
+      "hash": "f1135dc97fc260a9",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
     "B4-145": {
       "hash": "0366b6a93f05c040",
       "reviewed": "2026-11-21",
@@ -3338,6 +3398,21 @@
       "reviewed": "2026-10-27",
       "by": "baseline",
       "note": "released before the ledger existed"
+    },
+    "B4A-051": {
+      "hash": "ccfcd8a1754689e7",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "B4A-058": {
+      "hash": "c3790e3f6549b857",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "B4A-059": {
+      "hash": "69f755f79ee41dd8",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
     },
     "B4A-067": {
       "hash": "c482cfee72e9839b",
@@ -4484,6 +4559,106 @@
       "hash": "4de45fa61a0f8076",
       "reviewed": "2026-11-23",
       "by": "Codex (automated localization import)"
+    },
+    "C2-012": {
+      "hash": "120539fba3116069",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-013": {
+      "hash": "a718d309c0a88dfa",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-014": {
+      "hash": "95890de1e87da9f8",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-020": {
+      "hash": "0538ddb3961e0054",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-021": {
+      "hash": "ee9a530e6a62e96d",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-025": {
+      "hash": "19ada7a20ccec937",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-029": {
+      "hash": "e50316e3f845676a",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-030": {
+      "hash": "c49a62ce0637f2e5",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-035": {
+      "hash": "bfb3d87ca041638e",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-036": {
+      "hash": "ca66459e42a999a0",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-062": {
+      "hash": "42412de024267394",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-063": {
+      "hash": "8c3225e7a896b2a8",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-064": {
+      "hash": "7a1ad9eaebe1d780",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-065": {
+      "hash": "438e989ca2e01d68",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-069": {
+      "hash": "7b4e0465556dee77",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-070": {
+      "hash": "6f9a7bc02acdc626",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-079": {
+      "hash": "08cbf737c8c71c8a",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-083": {
+      "hash": "d89cec10f9abbf15",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-085": {
+      "hash": "04a1f2963fc19132",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
+    },
+    "C2-086": {
+      "hash": "0654d3d0c1ec2818",
+      "reviewed": "2026-12-17",
+      "by": "JOHN EGBERT"
     },
     "P-A-001": {
       "hash": "322ecd5322de0b86",
