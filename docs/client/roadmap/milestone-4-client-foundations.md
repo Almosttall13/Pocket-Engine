@@ -232,6 +232,7 @@ Addresses TD-09, TD-10 and TD-17.
 - **Android touch walkthrough (Moto G Power, 2026-12-13, FullAot arm64 of `9471d47`, 32,748,325 bytes, 40,960 more than B2's).** Start and New match's Start; the opening's Active by tap and a Basic dragged onto Bench 1, then Ready; the Energy orb dragged to the Active; a Basic dragged to the Bench; a sideways swipe on the hand starts no drag; the first hold expands the hand and a second hold previews a card; Android Back cancels a parked draft and keeps the app open; End Turn; Rare Candy dropped in the play zone plays it (its one offer). No `PocketEngine.Error`, unexpected phase move or fatal line in the log.
 - **Startup (same APK, five launches, profile not re-recorded).** Launch to start screen median 4,010 ms (3,961–4,044; B2 4,282, accepted 4.0 s); Start to deal median 1,216 ms (1,099–1,309; B2 1,240, accepted 1.2 s). No slip, so the profile stays as B2 recorded it.
 - **Ready for the owner's acceptance.** Every success criterion has executed evidence; the right-click fix is checked headless, not yet again by hand on Windows.
+- **Windows hand checks done (owner, 2026-12-17),** the right-click fix included. B3 is Done.
 
 ## B4: Scene decomposition and incremental rendering
 
