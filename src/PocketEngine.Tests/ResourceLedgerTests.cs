@@ -115,6 +115,10 @@ public static class ResourceLedgerTests
         Check.Eq(long.MaxValue, ledger.Limit(ResourceOwner.CardParts), "an owner with no cap has only the budget");
         Check.Throws<ArgumentOutOfRangeException>(() => ledger.TryReserve(ResourceOwner.Artwork, -1));
         Check.Throws<ArgumentOutOfRangeException>(() => new ResourceLedger(0));
+        ledger.SetBudget(60);
+        Check.True(ledger.TryReserve(ResourceOwner.CardParts, 10) && ledger.BudgetBytes == 60, "a raised budget makes room");
+        ledger.SetBudget(40);
+        Check.True(ledger.HeldBytes == 60 && !ledger.Fits(ResourceOwner.Artwork, 1), "a lowered budget keeps what is held and lets nothing new in");
     }
 
     private static void CheckConcurrent()

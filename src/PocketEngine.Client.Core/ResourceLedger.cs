@@ -52,13 +52,21 @@ public sealed class ResourceLedger
     public ResourceLedger(long budgetBytes, IReadOnlyDictionary<ResourceOwner, long>? limits = null)
     {
         if (budgetBytes <= 0) throw new ArgumentOutOfRangeException(nameof(budgetBytes));
-        BudgetBytes = budgetBytes;
+        _budget = budgetBytes;
         for (int i = 0; i < OwnerCount; i++) _limit[i] = long.MaxValue;
         if (limits != null) foreach (var (owner, limit) in limits) SetLimit(owner, limit);
     }
 
     /// <summary>The combined budget.</summary>
-    public long BudgetBytes { get; }
+    public long BudgetBytes { get { lock (_gate) return _budget; } }
+    private long _budget;
+
+    /// <summary>Changes the combined budget (the owner's setting, and checks). What is held stays; nothing new is reserved past it.</summary>
+    public void SetBudget(long budgetBytes)
+    {
+        if (budgetBytes <= 0) throw new ArgumentOutOfRangeException(nameof(budgetBytes));
+        lock (_gate) _budget = budgetBytes;
+    }
 
     /// <summary>Raised after bytes are released (on the releasing thread, outside the ledger's lock), so an owner that was denied can try again.</summary>
     public event Action? Released;
@@ -102,12 +110,12 @@ public sealed class ResourceLedger
         lock (_gate)
         {
             if (_held[o] + bytes > _limit[o]) { _denials[o]++; return false; }
-            if (_total + bytes <= BudgetBytes) { Add(o, bytes); return true; }
+            if (_total + bytes <= _budget) { Add(o, bytes); return true; }
         }
         Reclaim(owner, bytes);
         lock (_gate)
         {
-            if (_held[o] + bytes <= _limit[o] && _total + bytes <= BudgetBytes) { Add(o, bytes); return true; }
+            if (_held[o] + bytes <= _limit[o] && _total + bytes <= _budget) { Add(o, bytes); return true; }
             _denials[o]++; return false;
         }
     }
@@ -115,7 +123,7 @@ public sealed class ResourceLedger
     /// <summary>True when <paramref name="bytes"/> more fit the owner's limit and the combined budget now, without asking anyone to give back.</summary>
     public bool Fits(ResourceOwner owner, long bytes)
     {
-        lock (_gate) return _held[(int)owner] + bytes <= _limit[(int)owner] && _total + bytes <= BudgetBytes;
+        lock (_gate) return _held[(int)owner] + bytes <= _limit[(int)owner] && _total + bytes <= _budget;
     }
 
     /// <summary>
@@ -127,11 +135,11 @@ public sealed class ResourceLedger
         if (bytes < 0) throw new ArgumentOutOfRangeException(nameof(bytes));
         int o = (int)owner;
         bool fits;
-        lock (_gate) fits = _total + bytes <= BudgetBytes;
+        lock (_gate) fits = _total + bytes <= _budget;
         if (!fits) Reclaim(owner, bytes);
         lock (_gate)
         {
-            if (_total + bytes > BudgetBytes || _held[o] + bytes > _limit[o]) _overdrafts[o]++;
+            if (_total + bytes > _budget || _held[o] + bytes > _limit[o]) _overdrafts[o]++;
             Add(o, bytes);
         }
     }
@@ -160,7 +168,7 @@ public sealed class ResourceLedger
         {
             var owners = Enumerable.Range(0, OwnerCount).Select(i => new ResourceOwnerUsage((ResourceOwner)i, _held[i], _peak[i], _limit[i], _denials[i],
                 _overdrafts[i], _reclaimed[i])).ToImmutableArray();
-            return new(BudgetBytes, _total, _peakTotal, _denials.Sum(), _overdrafts.Sum(), _underflows, owners);
+            return new(_budget, _total, _peakTotal, _denials.Sum(), _overdrafts.Sum(), _underflows, owners);
         }
     }
 
@@ -191,7 +199,7 @@ public sealed class ResourceLedger
         foreach (var (owner, reclaim) in reclaimers)
         {
             long wanted;
-            lock (_gate) wanted = requester == null ? bytes - freed : _total + bytes - BudgetBytes;
+            lock (_gate) wanted = requester == null ? bytes - freed : _total + bytes - _budget;
             if (wanted <= 0) break;
             long given = Math.Max(0, reclaim(wanted));
             freed += given;

@@ -36,6 +36,8 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
     private readonly ResourceLedger _ledger = ledger ?? new ResourceLedger(long.MaxValue);
     private IDisposable? _reclaimer;
     private int _deniedByLedger;
+    // Every release in the shared ledger, counted, so a denial can tell whether memory came back before its waiters heard of it.
+    private long _ledgerReleases;
     private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Work> _pending = new(StringComparer.Ordinal);
     private readonly List<Work> _queue = [];
@@ -75,6 +77,7 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
     // Raised inside other owners' locks: take none here, retry on the pool.
     private void LedgerReleased()
     {
+        Interlocked.Increment(ref _ledgerReleases);
         if (Interlocked.Exchange(ref _deniedByLedger, 0) == 0) return;
         ThreadPool.QueueUserWorkItem(_ =>
         {
@@ -180,6 +183,9 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
                     waiter.Completion.TrySetResult(result == ArtworkResultKind.Ready && work.CompletedEntry is { } entry
                         ? new(result, Lease(entry), AvailabilityCore) : new(result, Availability: AvailabilityCore));
                 work.Waiters.Clear();
+                // Memory came back to the shared ledger after the denial but before the waiters had their result (another owner gave back
+                // later, on its own thread): the version they hold already counts that release, so move it on once more or they never retry.
+                if (work.DeniedAtRelease is { } denied && Interlocked.Read(ref _ledgerReleases) != denied) _memoryVersion++;
                 if (work.CompletedEntry is { } completed)
                 {
                     // The decoder owns this pin until every waiting consumer
@@ -219,7 +225,9 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
                 if (_disposed || work.Waiters.Count == 0) return ArtworkResultKind.Retired;
                 if (_owned + _reserved + planned > budgetBytes) { _denials++; return ArtworkResultKind.BudgetUnavailable; }
                 // The combined budget (B5): the ledger may ask the other owners for idle memory; it never calls back into this cache.
-                if (!_ledger.TryReserve(ResourceOwner.Artwork, planned)) { _denials++; Volatile.Write(ref _deniedByLedger, 1); return ArtworkResultKind.BudgetUnavailable; }
+                long releases = Interlocked.Read(ref _ledgerReleases);
+                if (!_ledger.TryReserve(ResourceOwner.Artwork, planned))
+                { _denials++; work.DeniedAtRelease = releases; Volatile.Write(ref _deniedByLedger, 1); return ArtworkResultKind.BudgetUnavailable; }
                 _reserved += reservation = planned; Peak();
             }
             long bytes; Rect content;
@@ -373,6 +381,8 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
         public ArtworkPriority Priority { get; set; } = priority;
         public bool Abandoned { get; set; }
         public Entry? CompletedEntry { get; set; }
+        /// <summary>The ledger's release count when the shared budget denied this decode, or null.</summary>
+        public long? DeniedAtRelease { get; set; }
         public long Sequence { get; } = sequence;
         public List<Waiter> Waiters { get; } = [];
     }
