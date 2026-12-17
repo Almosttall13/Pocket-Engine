@@ -314,6 +314,15 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1a/66",
     "credit": "Illustration by Yuu Nishida"
   },
+  "A1a:A1a-068": {
+    "images": {
+      "png": "png/a1a-068-leaf.png",
+      "webp": "webp/a1a-068-leaf.webp"
+    },
+    "artist": "En Morikura",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1a/68",
+    "credit": "Illustration by En Morikura"
+  },
   "A2:A2-017": {
     "images": {
       "png": "png/a2-017-combee.png",
@@ -341,6 +350,33 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2/150",
     "credit": "Illustration by akagi"
   },
+  "A2:A2-154": {
+    "images": {
+      "png": "png/a2-154-dawn.png",
+      "webp": "webp/a2-154-dawn.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2/154",
+    "credit": "Illustration by saino misaki"
+  },
+  "A3:A3-066": {
+    "images": {
+      "png": "png/a3-066-oricorio.png",
+      "webp": "webp/a3-066-oricorio.webp"
+    },
+    "artist": "Jerky",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/66",
+    "credit": "Illustration by Jerky"
+  },
+  "A3:A3-123": {
+    "images": {
+      "png": "png/a3-123-magearna.png",
+      "webp": "webp/a3-123-magearna.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/123",
+    "credit": "Illustration by kawayoo"
+  },
   "A3:A3-144": {
     "images": {
       "png": "png/a3-144-rare-candy.png",
@@ -350,6 +386,15 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/144",
     "credit": "Illustration by Toyste Beach"
   },
+  "A3:A3-149": {
+    "images": {
+      "png": "png/a3-149-ilima.png",
+      "webp": "webp/a3-149-ilima.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/149",
+    "credit": "Illustration by Teeziro"
+  },
   "A3:A3-155": {
     "images": {
       "png": "png/a3-155-lillie.png",
@@ -358,6 +403,15 @@
     "artist": "hechima",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/155",
     "credit": "Illustration by hechima"
+  },
+  "A4:A4-066": {
+    "images": {
+      "png": "png/a4-066-pichu.png",
+      "webp": "webp/a4-066-pichu.webp"
+    },
+    "artist": "Kariya",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4/66",
+    "credit": "Illustration by Kariya"
   },
   "A4:A4-119": {
     "images": {
@@ -376,6 +430,15 @@
     "artist": "PLANETA CG Works",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4a/20",
     "credit": "Illustration by PLANETA CG Works"
+  },
+  "A4a:A4a-026": {
+    "images": {
+      "png": "png/a4a-026-tynamo.png",
+      "webp": "webp/a4a-026-tynamo.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4a/26",
+    "credit": "Illustration by Naoki Saito"
   },
   "A4a:A4a-068": {
     "images": {
@@ -2492,6 +2555,15 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/74",
     "credit": "Illustration by Kagemaru Himeno"
   },
+  "B4:B4-152": {
+    "images": {
+      "png": "png/b4-152-skyla.png",
+      "webp": "webp/b4-152-skyla.webp"
+    },
+    "artist": "Nobusawa/Mochipuyo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/152",
+    "credit": "Illustration by Nobusawa/Mochipuyo"
+  },
   "B4:B4-153": {
     "images": {
       "png": "png/b4-153-wally.png",
@@ -4353,5 +4425,86 @@
     "artist": "Naoki Saito",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/P-A/7",
     "credit": "Illustration by Naoki Saito"
+  },
+  "A2b:A2b-036": {
+    "images": {
+      "png": "png/a2b-036-gimmighoul.png",
+      "webp": "webp/a2b-036-gimmighoul.webp"
+    },
+    "artist": "HYOGONOSUKE",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2b/36",
+    "credit": "Illustration by HYOGONOSUKE"
+  },
+  "A2B:A2B-072": {
+    "images": {
+      "png": "png/a2b-072-team-rocket-grunt.png",
+      "webp": "webp/a2b-072-team-rocket-grunt.webp"
+    },
+    "artist": "kantaro",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2b/72",
+    "credit": "Illustration by kantaro"
+  },
+  "A3a:A3a-064": {
+    "images": {
+      "png": "png/a3a-064-repel.png",
+      "webp": "webp/a3a-064-repel.webp"
+    },
+    "artist": "Yoshinobu Saito",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3a/64",
+    "credit": "Illustration by Yoshinobu Saito"
+  },
+  "A3a:A3a-065": {
+    "images": {
+      "png": "png/a3a-065-electrical-cord.png",
+      "webp": "webp/a3a-065-electrical-cord.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3a/65",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A3B:A3B-010": {
+    "images": {
+      "png": "png/a3b-010-torkoal.png",
+      "webp": "webp/a3b-010-torkoal.webp"
+    },
+    "artist": "sui",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3b/10",
+    "credit": "Illustration by sui"
+  },
+  "B3a:B3a-019": {
+    "images": {
+      "png": "png/b3a-019-miraidon-ex.png",
+      "webp": "webp/b3a-019-miraidon-ex.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B3a/19",
+    "credit": "Illustration by 5ban Graphics"
+  },
+  "B4A:B4A-051": {
+    "images": {
+      "png": "png/b4a-051-gholdengo.png",
+      "webp": "webp/b4a-051-gholdengo.webp"
+    },
+    "artist": "Natsumi Yoshida",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4a/51",
+    "credit": "Illustration by Natsumi Yoshida"
+  },
+  "B4A:B4A-058": {
+    "images": {
+      "png": "png/b4a-058-team-rockets-rattata.png",
+      "webp": "webp/b4a-058-team-rockets-rattata.webp"
+    },
+    "artist": "cochi8i",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4a/58",
+    "credit": "Illustration by cochi8i"
+  },
+  "B4A:B4A-059": {
+    "images": {
+      "png": "png/b4a-059-team-rockets-raticate-ex.png",
+      "webp": "webp/b4a-059-team-rockets-raticate-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4a/59",
+    "credit": "Illustration by PLANETA CG Works"
   }
 }
