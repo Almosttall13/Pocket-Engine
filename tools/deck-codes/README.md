@@ -70,21 +70,31 @@ Get-ChildItem data/images/deck-codes/*.svg | ForEach-Object {
 
 ## Imported photo QR codes (December 2026)
 
-Thirteen QR images in `data/images/deck-codes/` were read with this tool. Four
-use only released cards and ship in `data/decks/`; the other nine wait on cards
-that are still under review, listed in
-[`pending-decks.md`](pending-decks.md) with their payloads.
-`deck-code-8.svg` decodes to the existing `charizard-fuecoco-ex` deck.
+Thirteen QR images in `data/images/deck-codes/` were read with this tool, and all
+thirteen ship in `data/decks/`. Nine of them used cards that were still under review
+(C2 cards and the cards written for these decks); those were promoted on 2026-12-17
+and the decks imported then. `deck-code-8.svg` decodes to the existing
+`charizard-fuecoco-ex` deck.
 
 | Image | Deck | Energy |
 | --- | --- | --- |
+| alolan-exeggutor-ex.jpg | `alolan-exeggutor-ex` | Grass |
+| alolan-raichu.jpg | `alolan-raichu` | Lightning |
 | charizard-ex-moltres-ex.jpg | `charizard-ex-moltres-ex` | Fire |
+| galarian-perrserker-ex.jpg | `galarian-perrserker-ex` | Metal |
+| giratina-ex.jpg | `giratina-ex` | Grass, Psychic |
+| grimsley.jpg | `grimsley` | Darkness (from the code) |
+| lugia-ex.jpg | `lugia-ex` | Water (from the code) |
+| mega-delphox-ex.jpg | `mega-delphox-ex` | Fire (from the code) |
+| mega-eelektross-ex.jpg | `mega-eelektross-ex` | Lightning |
+| mega-starmie-ex.jpg | `mega-starmie-ex` | Water |
 | mewtwo-ex-gardevoir.jpg | `mewtwo-ex-gardevoir` | Psychic |
 | pikachu-ex-zapdos-ex.jpg | `pikachu-ex-zapdos-ex` | Lightning |
 | venusaur-ex-exeggutor-ex.jpg | `venusaur-ex-exeggutor-ex` | Grass |
 
-These four codes select no Energy, so the Energy above was chosen from the
-deck's Pokémon and passed with `--energy`.
+The codes marked "from the code" select their own Energy. The others select none,
+so the Energy above was chosen from the deck's Pokémon and passed with `--energy`
+(each command is `node tools/deck-codes/import-deck.mjs data/images/deck-codes/<image> --energy <types> --output data/decks/<deck>.json --name "<name>"`).
 
 ## Decoding and identity resolution
 

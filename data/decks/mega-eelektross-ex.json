@@ -1,0 +1,81 @@
+{
+  "deckId": "mega-eelektross-ex",
+  "displayName": "Mega Eelektross ex",
+  "energyTypes": [
+    "lightning"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-144",
+      "name": "Rare Candy",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-085",
+      "name": "Canari",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 2
+    },
+    {
+      "set": "A4a",
+      "id": "A4a-026",
+      "name": "Tynamo",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-035",
+      "name": "Eelektrik",
+      "count": 1
+    },
+    {
+      "set": "A3",
+      "id": "A3-066",
+      "name": "Oricorio",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-048",
+      "name": "Pawmi",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-050",
+      "name": "Pawmot",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-036",
+      "name": "Mega Eelektross ex",
+      "count": 2
+    }
+  ]
+}

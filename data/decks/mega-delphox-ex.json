@@ -1,0 +1,81 @@
+{
+  "deckId": "mega-delphox-ex",
+  "displayName": "Mega Delphox ex",
+  "energyTypes": [
+    "fire"
+  ],
+  "cards": [
+    {
+      "set": "B1",
+      "id": "B1-217",
+      "name": "Flame Patch",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-144",
+      "name": "Rare Candy",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 2
+    },
+    {
+      "set": "A3B",
+      "id": "A3B-010",
+      "name": "Torkoal",
+      "count": 1
+    },
+    {
+      "set": "C2",
+      "id": "C2-012",
+      "name": "Fennekin",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-013",
+      "name": "Braixen",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-025",
+      "name": "Fuecoco ex",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-014",
+      "name": "Mega Delphox ex",
+      "count": 2
+    }
+  ]
+}

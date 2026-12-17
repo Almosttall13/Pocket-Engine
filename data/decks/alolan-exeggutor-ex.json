@@ -1,0 +1,81 @@
+{
+  "deckId": "alolan-exeggutor-ex",
+  "displayName": "Alolan Exeggutor ex",
+  "energyTypes": [
+    "grass"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "B1a",
+      "id": "B1a-067",
+      "name": "Quick-Grow Extract",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "A1",
+      "id": "A1-219",
+      "name": "Erika",
+      "count": 2
+    },
+    {
+      "set": "B3",
+      "id": "B3-153",
+      "name": "Fragrant Forest",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 1
+    },
+    {
+      "set": "A1a",
+      "id": "A1a-001",
+      "name": "Exeggcute",
+      "count": 2
+    },
+    {
+      "set": "B3",
+      "id": "B3-004",
+      "name": "Celebi",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-014",
+      "name": "Cutiefly",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-015",
+      "name": "Ribombee",
+      "count": 2
+    },
+    {
+      "set": "C1",
+      "id": "C1-005",
+      "name": "Alolan Exeggutor ex",
+      "count": 2
+    }
+  ]
+}
