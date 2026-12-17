@@ -385,6 +385,7 @@ internal static class EnergyEffects
 
         // Discarded Energy leaves play for its owner's Energy Discard Pile, where recovery effects (Volkner, Flame Patch) can find it.
         var removedByHost = hosts.ToDictionary(h => h.InstanceId, _ => 0);
+        var typesByHost = new Dictionary<string, HashSet<string>>();
         foreach (var t in outcome.Targets!.Targets)
         {
             if (!CandidateIds.TryAttachedEnergy(t.Id, out var hostId, out var energyType)) continue;
@@ -393,6 +394,7 @@ internal static class EnergyEffects
                 if (host.AttachedEnergy.Remove(energyType))
                 {
                     removedByHost[hostId]++;
+                    (typesByHost.TryGetValue(hostId, out var types) ? types : typesByHost[hostId] = new()).Add(energyType);
                     ctx.State.Player(host.OwnerId).EnergyDiscard.Add(energyType);
                 }
         }
@@ -401,7 +403,7 @@ internal static class EnergyEffects
         foreach (var host in hosts)
         {
             total += removedByHost[host.InstanceId];
-            ctx.Events.Emit(new EnergyDiscarded(PlayerId: host.OwnerId, InstanceId: host.InstanceId, EnergyType: effect.EnergyType?.ToString(), Count: removedByHost[host.InstanceId]));
+            ctx.Events.Emit(new EnergyDiscarded(PlayerId: host.OwnerId, InstanceId: host.InstanceId, EnergyType: ReportedType(effect, typesByHost.GetValueOrDefault(host.InstanceId)), Count: removedByHost[host.InstanceId]));
         }
 
         return EffectResult.ForCount(total); // RunEffectsResumable records the count under this effect's id
@@ -551,16 +553,28 @@ internal static class EnergyEffects
                 effect.Id, () => ReportShielded(ctx, found, unshielded), out var outcome, out var pause)) return pause;
 
         int moved = 0;
+        var movedTypes = new HashSet<string>();
         foreach (var t in outcome.Targets!.Targets)
         {
             if (!CandidateIds.TryAttachedEnergy(t.Id, out var hostId, out var energyType)) continue;
             var host = hosts.First(h => h.InstanceId == hostId);
             for (int i = 0; i < t.Count; i++)
-                if (host.AttachedEnergy.Remove(energyType)) { destination.AttachedEnergy.Add(energyType); moved++; }
+                if (host.AttachedEnergy.Remove(energyType)) { destination.AttachedEnergy.Add(energyType); moved++; movedTypes.Add(energyType); }
         }
 
         if (moved > 0)
-            ctx.Events.Emit(new EnergyMoved(PlayerId: ctx.ActingPlayerId, DestinationInstanceId: destination.InstanceId, EnergyType: effect.EnergyType?.ToString(), Count: moved));
+            ctx.Events.Emit(new EnergyMoved(PlayerId: ctx.ActingPlayerId, DestinationInstanceId: destination.InstanceId, EnergyType: ReportedType(effect, movedTypes), Count: moved));
         return EffectResult.ForTarget(destination.InstanceId, moved);
+    }
+
+    /// <summary>
+    /// The Energy type an EnergyDiscarded / EnergyMoved reports: the one the card names, or - for a keyword ("random", "all", "any") - the type of the Energy that actually went,
+    /// when they were all one type; null when they were of several types or none. An event never carries the keyword itself: readers such as the Battle Log take the
+    /// field as an Energy type (Giratina ex's Dragon Impact, Miraidon ex's Legendary Drive, Team Rocket's Raticate ex's Thieving Incisors).
+    /// </summary>
+    private static string? ReportedType(EffectData effect, IReadOnlyCollection<string>? types)
+    {
+        if (effect.EnergyType is { IsType: true } named) return named.TypeName;
+        return types is { Count: 1 } ? types.First() : null;
     }
 }

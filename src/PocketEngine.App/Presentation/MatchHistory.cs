@@ -194,7 +194,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     private static MessageRef R(string key, params MessageArgument[] args) => MessageRef.Create(key, args);
     private static TextArgument T(string name, string value) => new(name, value);
     private static NumberArgument N(string name, long value) => new(name, value);
-    private static EnergyArgument E(string? value) => new("energy", value == null ? null : PresentationAdapter.ToView(EnergyTypes.Parse(value)));
+    private static EnergyArgument E(string? value) => new("energy", EnergyTypes.TryParse(value, out var type) ? PresentationAdapter.ToView(type) : null); // a word that is not a type is left out, never thrown on: a throw here stops the table's next frame
     private static StatusArgument S(string? value) => new("status", value == null ? null : PresentationAdapter.ToView(Enum.Parse<StatusCondition>(value, true)));
     /// <summary>A hit says where it came from; a hit that Weakness added to says so. A plain attack hit keeps the original wording.</summary>
     private MessageRef DescribeDamage(DamageApplied e)
@@ -235,6 +235,8 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         PokemonKnockedOut e => R("history.knockout", Remember("card", e.InstanceId, e.DefinitionKey)),
         ToolAttached e => R("history.tool", T("player", e.PlayerId), Name("tool", e.DefinitionKey), Mon("card", e.InstanceId)),
         EnergyAttached e => R("history.energy", T("player", e.PlayerId), E(e.EnergyType), Mon("card", e.InstanceId)),
+        EnergyMoved e when !EnergyTypes.IsKnown(e.EnergyType) => R("history.energy.moved.mixed", T("player", e.PlayerId), N("count", e.Count), Mon("card", e.DestinationInstanceId)),
+        EnergyDiscarded e when !EnergyTypes.IsKnown(e.EnergyType) => R("history.energy.discarded.mixed", Mon("card", e.InstanceId), N("count", e.Count)),
         EnergyMoved e => R("history.energy.moved", T("player", e.PlayerId), N("count", e.Count), E(e.EnergyType), Mon("card", e.DestinationInstanceId)),
         EnergyDiscarded e => R("history.energy.discarded", Mon("card", e.InstanceId), N("count", e.Count), E(e.EnergyType)),
         AbilityUsed e => R("history.ability", T("player", e.PlayerId), Mon("card", e.InstanceId)),
