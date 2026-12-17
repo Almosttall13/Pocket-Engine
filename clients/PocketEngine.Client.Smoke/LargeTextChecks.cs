@@ -38,9 +38,25 @@ public static class LargeTextChecks
         Save(window, id);
         var boards = view.GetVisualDescendants().OfType<CardFace>().Where(f => f.TierName == "board" && f.IsEffectivelyVisible).ToArray();
         Require(boards.Length >= 2, id + ": expected both Active cards on the board.");
+        // Board cards bake in idle moments after the table is laid out, never during layout, so a table of new cards does not stall a frame.
+        PumpUntil(() => boards.All(f => !f.IsPrinted || f.Bake != null));
+        Require(PrintedCards.BoardBakesInLayout == 0, id + ": " + PrintedCards.BoardBakesInLayout + " board cards were baked during layout.");
+        Require(PrintedCards.BoardWidths.Count > 0, id + ": the board card widths were not noted for prebaking.");
         foreach (var face in boards)
         {
             var card = face.Card!;
+            if (face.IsPrinted)
+            {
+                // A Pokémon on the board is the baked simplified card: its name is printed on it, sized to its slot whatever the text
+                // scale. The live HP badge over it keeps its whole number and stays within the card's sides (larger text may lift it over the top edge).
+                Require(face.Bake != null, id + ": " + card.Name + "'s board card was not baked.");
+                var hp = face.SlotControl("hp") ?? throw new InvalidOperationException(id + ": " + card.Name + " has no HP badge.");
+                var hpText = hp as TextBlock ?? hp.GetVisualDescendants().OfType<TextBlock>().First();
+                var hpBox = Box(hp, face);
+                Require(hp.IsEffectivelyVisible && !Trimmed(hpText) && hpBox.X >= -.5 && hpBox.Right <= face.Bounds.Width + .5,
+                    id + ": " + card.Name + "'s HP is cut or runs off the side of its card.");
+                continue;
+            }
             var nameSlot = face.SlotControl("name") ?? throw new InvalidOperationException(id + ": " + card.Name + " has no name.");
             var name = nameSlot as TextBlock ?? nameSlot.GetVisualDescendants().OfType<TextBlock>().First();
             // Large text may not cost the name letters: a name that is cut at all is cut no more than Standard text cuts it, because the

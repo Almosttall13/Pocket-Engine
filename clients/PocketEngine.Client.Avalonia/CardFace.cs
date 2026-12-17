@@ -57,7 +57,9 @@ public sealed class CardFace : Panel
     public bool IsPrinted => _printed;
     /// <summary>The baked printed card this face shows, once it has been laid out.</summary>
     public PrintedBake? Bake => _bake;
-    private readonly bool _printed, _spanish;
+    private readonly bool _printed, _board, _spanish;
+    /// <summary>The construction this printed face is baked from: the Full card, or the simplified board card.</summary>
+    private CardParts Parts => PrintedCards.Parts(_board);
     private readonly string? _artist;
     private readonly BakedImage? _baked;
     private readonly Border? _printedArt, _cover;
@@ -89,18 +91,21 @@ public sealed class CardFace : Panel
         var mid = Color.FromRgb((byte)((light.R + dark.R) / 2), (byte)((light.G + dark.G) / 2), (byte)((light.B + dark.B) / 2));
         _frameInk = SemanticIcons.IsLight(mid) ? new SolidColorBrush(Color.Parse("#172A26")) : Brushes.White;
 
-        // A Full Pokémon is the printed card: baked from the layered parts (card-parts.json) with its text, the art drawn live over it.
-        if (tier == "full" && Kind is "pokemon" or "trainer" && card != null && PrintedCards.Prints(card))
+        // A Full card is the printed card: baked from the layered parts (card-parts.json) with its text. A Pokémon on the board is the
+        // simplified board card, baked the same way, with its live HP, Energy, damage and markers drawn over it from the board template.
+        // A Pokémon's art is drawn live in the hole the bake leaves for it, under the art frame; a Trainer's over its template's white box.
+        _board = tier == "board" && Kind == "pokemon" && PrintedCards.PrintsOnBoard(card);
+        if (card != null && (_board || tier == "full" && Kind is "pokemon" or "trainer" && PrintedCards.Prints(card)))
         {
             _printed = true; _spanish = spanish; _artist = PrintedCards.Artist(art);
             _baked = new BakedImage(this) { Name = "printed_face" };
             // The baked picture carries no text of its own, so the face says what is printed on it.
             global::Avalonia.Automation.AutomationProperties.SetName(_baked, PrintedCard.Describe(card, spanish));
-            Children.Add(_baked);
-            var parts = CardParts.Default;
+            var parts = Parts;
             var artBox = PrintedCard.ArtBox(card, parts);
             bool trainer = PrintedCard.TrainerKind(face) != null;
-            _printedArt = new Border { ClipToBounds = true, Name = "art_window" };
+            if (trainer) Children.Add(_baked);
+            _printedArt = new Border { ClipToBounds = true, Name = "art_window", Background = trainer ? null : new SolidColorBrush(parts.ArtWell) };
             // A Trainer's white frame has round corners: the art keeps inside them.
             if (trainer) _printedArt.SizeChanged += (_, e) =>
             {
@@ -110,8 +115,8 @@ public sealed class CardFace : Panel
             // The Evolves From octagon and bar lie over the art window's top left: the art leaves that part to the baked card.
             // The Evolves From piece and the Mega banner lie over the art window: the art leaves those parts to the baked card.
             var covers = new List<CardPartPiece>();
-            if (face!.EvolvesFrom is { Length: > 0 }) covers.Add(parts.Evolves);
-            if (face.Traits.Contains("mega-ex")) covers.Add(parts.Pieces["megaBanner"]);
+            if (!_board && face!.EvolvesFrom is { Length: > 0 }) covers.Add(parts.Evolves);
+            if (!_board && face!.Traits.Contains("mega-ex")) covers.Add(parts.Pieces["megaBanner"]);
             covers.RemoveAll(c => c.Cover.Length == 0);
             if (covers.Count > 0) _printedArt.SizeChanged += (_, e) => _printedArt.Clip = ArtClip(covers, artBox, e.NewSize);
             if (cache != null)
@@ -120,13 +125,19 @@ public sealed class CardFace : Panel
                 _printedArt.Child = Artwork;
             }
             Children.Add(_printedArt);
-            // Over the printed rows while the Active's action rows are drawn there (HideRows): the background's colour, no printed text.
-            _cover = new Border { Background = new SolidColorBrush(trainer ? parts.Trainer.Cover : parts.Types[face!.Types.Length > 0 ? face.Types[0] : EnergyType.Colorless].Tint), IsVisible = false, Name = "printed_rows_cover" };
-            Children.Add(_cover);
-            return;
+            if (!trainer) Children.Add(_baked);
+            if (!_board)
+            {
+                // Over the printed rows while the Active's action rows are drawn there (HideRows): the background's colour, no printed text.
+                _cover = new Border { Background = new SolidColorBrush(trainer ? parts.Trainer.Cover : parts.Types[face!.Types.Length > 0 ? face.Types[0] : EnergyType.Colorless].Tint), IsVisible = false, Name = "printed_rows_cover" };
+                Children.Add(_cover);
+                return;
+            }
         }
         foreach (var slot in _tier.For(Kind))
         {
+            // The printed board card draws only its template's live slots, what the match changes, over itself.
+            if (_board && !slot.Live) continue;
             if (slot.HideAtTextScale is { } hide && textScale >= hide) continue;
             Control? control = slot.Name switch
             {
@@ -527,19 +538,17 @@ public sealed class CardFace : Panel
 
     protected override Size MeasureOverride(Size availableSize)
     {
+        var size = CardSize(availableSize);
         if (_printed)
         {
-            var card = CardSize(availableSize);
-            foreach (var child in Children) child.Measure(card);
-            return card;
+            foreach (var child in Children) if (child.GetValue(SlotProperty) == null) child.Measure(size);
+            if (!_board) return size;
         }
-        var size = CardSize(availableSize);
         ApplyScale(size.Width / _tier.Size.Width);
         _frameLayer.Measure(size);
         foreach (var child in Children)
         {
-            if (child == _frameLayer) continue;
-            var slot = child.GetValue(SlotProperty)!;
+            if (child.GetValue(SlotProperty) is not { } slot) continue;
             var rect = Place(slot, size);
             // Text may grow taller than its slot when the text floor or the user's text scale asks for it; it never wraps sideways.
             double width = slot.Role == "numbers" ? size.Width : Math.Max(rect.Width, slot.MaxWidth * size.Width);
@@ -550,13 +559,12 @@ public sealed class CardFace : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        if (_printed) { ArrangePrinted(finalSize); return finalSize; }
+        if (_printed) { ArrangePrinted(finalSize); if (!_board) return finalSize; }
         _frameLayer.Arrange(new Rect(finalSize));
         var placed = new List<(Control Child, CardSlot Slot, Rect Rect)>();
         foreach (var child in Children)
         {
-            if (child == _frameLayer) continue;
-            var slot = child.GetValue(SlotProperty)!;
+            if (child.GetValue(SlotProperty) is not { } slot) continue;
             var rect = Place(slot, finalSize);
             if (IsSquare(slot))
             {
@@ -655,22 +663,36 @@ public sealed class CardFace : Panel
     /// </summary>
     private void ArrangePrinted(Size size)
     {
-        var parts = CardParts.Default;
+        var parts = Parts;
         Rect On(Rect box) { var f = parts.Fraction(box); return new(f.X * size.Width, f.Y * size.Height, f.Width * size.Width, f.Height * size.Height); }
         _baked!.Arrange(new Rect(size));
         if (Card == null) return;
-        _printedArt!.Arrange(On(PrintedCard.ArtBox(Card, parts)));
-        _cover!.Arrange(On(PrintedCard.RowsBox(Card, parts)));
+        var artBox = PrintedCard.ArtBox(Card, parts);
+        // A Pokémon's art lies under the bake's hole: two construction pixels larger on each side, so no seam opens at the hole's scaled edge.
+        _printedArt!.Arrange(On(PrintedCard.TrainerKind(Card.Face) == null ? artBox.Inflate(2) : artBox));
+        _cover?.Arrange(On(PrintedCard.RowsBox(Card, parts)));
         if (size.Width <= 0) return;
         double scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
         int width = PrintedCards.Bucket(size.Width * scaling);
-        PrintedCards.PreferredWidth = Math.Max(PrintedCards.PreferredWidth, width);
+        if (_board) PrintedCards.NoteBoardWidth(width);
+        else PrintedCards.PreferredWidth = Math.Max(PrintedCards.PreferredWidth, width);
         if (_bake != null && width == _bakeWidth) return;
+        PrintedBake? next;
+        if (_board)
+        {
+            // A board card never bakes during layout: until its bake is done (in the next idle moment, ahead of prebaking) the face keeps
+            // the bake it had, or shows the plain card in its type's colour, and lays itself out again when the bake is ready.
+            _ready ??= () => { if (VisualRoot != null) InvalidateArrange(); };
+            next = PrintedCards.TryLease(Card, _spanish, width, _artist, board: true, _ready);
+            if (next == null) return;
+        }
+        else next = PrintedCards.Lease(Card, _spanish, width, _artist);
         var previous = _bake;
-        _bake = PrintedCards.Lease(Card, _spanish, width, _artist); _bakeWidth = width;
+        _bake = next; _bakeWidth = width;
         if (previous != null) PrintedCards.Release(previous);
         _baked.InvalidateVisual();
     }
+    private Action? _ready;
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -682,6 +704,7 @@ public sealed class CardFace : Panel
     {
         base.OnDetachedFromVisualTree(e);
         if (_bake != null) { PrintedCards.Release(_bake); _bake = null; _bakeWidth = 0; }
+        if (_ready != null) PrintedCards.CancelWait(_ready);
     }
 
     /// <summary>The art window less the Evolves From piece's cover, in the window's own coordinates at its size.</summary>
@@ -705,7 +728,22 @@ public sealed class CardFace : Panel
     {
         public override void Render(DrawingContext context)
         {
-            if (owner._bake is not { } bake) return;
+            if (owner._bake is not { } bake)
+            {
+                // A board card whose bake is on its way: the plain card in its type's colour, under the live art and overlays.
+                if (owner._board && owner.Card?.Face is { } face)
+                {
+                    var parts = owner.Parts;
+                    var tint = parts.Types[face.Types.Length > 0 ? face.Types[0] : EnergyType.Colorless].Tint;
+                    double radius = Bounds.Width * .05;
+                    var art = parts.Fraction(parts.Boxes["art"]);
+                    var hole = new Rect(art.X * Bounds.Width, art.Y * Bounds.Height, art.Width * Bounds.Width, art.Height * Bounds.Height);
+                    // The art box stays open: the art is drawn under this face.
+                    context.DrawGeometry(new SolidColorBrush(tint), null, new CombinedGeometry(GeometryCombineMode.Exclude,
+                        new RectangleGeometry(new Rect(Bounds.Size), radius, radius), new RectangleGeometry(hole)));
+                }
+                return;
+            }
             using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = global::Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality }))
                 context.DrawImage(bake.Bitmap, new Rect(bake.Bitmap.Size), new Rect(Bounds.Size));
         }

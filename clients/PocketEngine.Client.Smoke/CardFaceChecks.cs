@@ -57,6 +57,7 @@ public static class CardFaceChecks
             CheckFace(id, card, full, scale); CheckFace(id, card, board, scale); CheckFace(id, card, mini, scale);
             if (full.IsPrinted) CheckPrinted(id, card, full, spanish);
             CheckEnergyEdge(id, card, board);
+            if (board.IsPrinted) CheckBoard(id, card, board, spanish);
             string file = "card-" + id + ".png";
             using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered card frame."))
             {
@@ -71,6 +72,7 @@ public static class CardFaceChecks
             }
             host.Close(); Dispatcher.UIThread.RunJobs();
         }
+        BoardGalleries(scenes, cases, goldens, updateGoldens, compare, failures);
         CheckInspection(scenes, cases.Single(c => c.Id == "long-text-es-150").Card);
         CheckModified(cases.Single(c => c.Id == "modified").Card, cases.Single(c => c.Id == "stage2").Card);
         if (failures.Count > 0) throw new InvalidOperationException("Card faces differ from their golden images (artifacts/card-*.png):\n" + string.Join("\n", failures));
@@ -263,6 +265,111 @@ public static class CardFaceChecks
         bitmap.Save(Path.Combine("artifacts", "printed-" + id + ".png"), PngBitmapEncoderOptions.Default);
     }
 
+    /// <summary>
+    /// The board cards on their own, larger, so each of the board card's elements is held to a golden image: the stage plate, the name
+    /// (shrunk, or without its "ex" for the ex or Mega ex icon), the art in its hole under the art frame and the plain art background when
+    /// there is no art, the weakness symbol and bonus or none, retreat icons from none to six, and the live HP badge (changed or not),
+    /// damage, markers, evolution stack and attached Energy over the card. English at 1x and Spanish at 1.5x (artifacts/board-*.png).
+    /// </summary>
+    private static void BoardGalleries(PreparedScenes scenes, (string Id, CardPresentation Card, bool Spanish, double Scale)[] cases, string goldens,
+        bool updateGoldens, bool compare, List<string> failures)
+    {
+        var pokemon = cases.Where(c => PrintedCards.PrintsOnBoard(c.Card)).Select(c => c.Card).ToList();
+        var basic = cases.Single(c => c.Id == "basic").Card;
+        // No weakness and no retreat; and the most retreat icons the bar holds.
+        pokemon.Add(basic with { InstanceId = "golden-free", Damage = 0, AttachedEnergy = [], Face = basic.Face! with { Weakness = null, WeaknessBonus = null, RetreatCost = 0 } });
+        pokemon.Add(basic with { InstanceId = "golden-heavy", Damage = 0, AttachedEnergy = [], Face = basic.Face! with { RetreatCost = 6 } });
+        foreach (var (id, spanish, scale) in new[] { ("board-en", false, 1.0), ("board-es-150", true, 1.5) })
+        {
+            using var cache = new ArtworkCache();
+            var panel = new WrapPanel { Margin = new Thickness(12, 12, 12, 40), Background = ClientTheme.Brush("table"), ItemSpacing = 14, LineSpacing = 40 };
+            var faces = pokemon.Select(card => new CardFace(card, "board", spanish, scale, cache, scenes.Artwork.GetValueOrDefault(card.ArtworkKey), () => true)
+                { Width = 200, Height = 200 * CardParts.Default.Board.Size.Height / CardParts.Default.Board.Size.Width, VerticalAlignment = VerticalAlignment.Top }).ToArray();
+            foreach (var face in faces) panel.Children.Add(face);
+            SceneTextBlock.SetLocale(panel, spanish ? "es" : "en");
+            var host = new Window { Width = 1180, Height = 520, Content = panel };
+            host.Show(); Pump(faces);
+            foreach (var face in faces) CheckBoard(id + "/" + face.Card!.InstanceId, face.Card, face, spanish);
+            string file = id + ".png";
+            using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered board frame."))
+            {
+                frame.Save(Path.Combine("artifacts", file), PngBitmapEncoderOptions.Default);
+                string golden = Path.Combine(goldens, file);
+                if (updateGoldens) frame.Save(golden, PngBitmapEncoderOptions.Default);
+                else if (compare)
+                {
+                    if (!File.Exists(golden)) failures.Add(file + ": no golden image (run with --update-goldens)");
+                    else if (Difference(frame, golden) is { } difference) failures.Add(file + ": " + difference);
+                }
+            }
+            host.Close(); Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    /// <summary>
+    /// A Pokémon on the board: the simplified board card, baked at its shown width with the board card's proportions, with only the template's
+    /// live slots over it (HP always; damage, markers, the evolution stack and Energy when the card has them) and nothing it prints drawn
+    /// twice. The printed board card has the art box cut out of the layers under the art, no type symbol and no printed HP, the stage and
+    /// the name (without "ex" beside its icon), the weakness symbol and one retreat icon per Energy of the cost, every text on the card.
+    /// </summary>
+    private static void CheckBoard(string id, CardPresentation card, CardFace face, bool spanish)
+    {
+        var parts = CardParts.Default.Board;
+        Require(face.Bake is { } bake && bake.Bitmap.PixelSize.Width == PrintedCards.Bucket(face.Bounds.Width)
+            && Math.Abs(bake.Bitmap.PixelSize.Height - bake.Bitmap.PixelSize.Width * parts.Size.Height / parts.Size.Width) <= 1, id + "/board: the board card is not baked at its shown width.");
+        foreach (var slot in CardTemplates.Default.Tier("board").For("pokemon"))
+            Require((face.SlotControl(slot.Name) != null) == (slot.Live && slot.Name switch
+            {
+                "hp" => true,
+                "damage" => card.Damage > 0,
+                "energy" => !card.AttachedEnergy.IsEmpty,
+                "stack" => card.Face!.EvolutionStackCount > 0,
+                "markers" => face.SlotControl("markers") != null,
+                _ => false,
+            }), id + "/board: the " + slot.Name + " slot is " + (face.SlotControl(slot.Name) != null ? "drawn" : "missing") + ".");
+        if (!card.StatusConditions.IsEmpty) Require(face.SlotControl("markers") != null, id + "/board: no markers for its conditions.");
+
+        var printed = new PrintedCard(card, spanish, parts);
+        printed.Measure(parts.Size); printed.Arrange(new Rect(parts.Size));
+        Require(printed.IsBoard, id + "/board: not printed from the board construction.");
+        Control? Named(string name) => printed.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == name);
+        var art = parts.Boxes["art"];
+        foreach (var layer in parts.Layers)
+        {
+            var part = Named("part_" + layer.Name) ?? throw new InvalidOperationException(id + "/board: no " + layer.Name + " layer.");
+            Require((part.Clip != null) == layer.Under, id + "/board: the " + layer.Name + " layer " + (layer.Under ? "does not leave the art box open." : "is cut."));
+        }
+        var cardFace = card.Face!;
+        var discs = printed.GetVisualDescendants().OfType<Control>().Where(c => c.Name?.StartsWith("energy_", StringComparison.Ordinal) == true)
+            .Select(c => (c.Name, At: c.TranslatePoint(default, printed)!.Value)).ToArray();
+        Require(discs.All(d => d.At.Y > art.Bottom), id + "/board: a symbol is drawn above the bars (the board card has no type symbol).");
+        Require(Named("printed_hp") == null && Named("printed_hp_row") == null, id + "/board: HP is printed (it is live).");
+        var weakIcons = parts.Icons["weaknessIcons"];
+        int weakDrawn = discs.Count(d => Math.Abs(d.At.Y - weakIcons.First.Y) < 1 && d.At.X < parts.Icons["retreatIcons"].First.X - 1);
+        Require(cardFace.Weakness is { } weak ? weakDrawn == 1 && discs.Any(d => d.Name == "energy_" + weak.ToString().ToLowerInvariant()) : weakDrawn == 0,
+            id + "/board: the weakness symbol is wrong.");
+        var retreat = parts.Icons["retreatIcons"];
+        int cost = Math.Min(cardFace.RetreatCost ?? 0, retreat.Count);
+        Require(discs.Count(d => d.Name == "energy_colorless" && Math.Abs(d.At.Y - retreat.First.Y) < 1 && d.At.X >= retreat.First.X - 1) == cost, id + "/board: retreat icons do not match a cost of " + cost + ".");
+        bool isMega = cardFace.Traits.Contains("mega-ex"), isEx = isMega || cardFace.Traits.Contains("ex");
+        if (isMega) Require(Named("printed_name") is PrintedCard.OutlinedText { Text: var mname } && mname == PrintedCard.WithoutEx(cardFace.Name), id + "/board: the Mega ex name is missing.");
+        else Require(Named("printed_name") is TextBlock { Text: var name } && name == PrintedCard.WithoutEx(cardFace.Name), id + "/board: the name is missing.");
+        if (isEx) Require(Named(isMega ? "part_mega_ex_icon" : "part_ex_icon") is { } icon && icon.TranslatePoint(default, printed)!.Value.X > parts.Texts["name"].Rect.X
+            && icon.TranslatePoint(default, printed)!.Value.X + icon.Bounds.Width <= parts.Texts["name"].Rect.Right + 1, id + "/board: the ex icon is missing or past the name's slot.");
+        var texts = printed.GetVisualDescendants().OfType<TextBlock>().Where(t => !string.IsNullOrEmpty(t.Text)).Select(t => t.Text!).ToArray();
+        foreach (var label in new[] { SceneText.T(spanish, "weakness-short"), SceneText.T(spanish, "retreat-short") })
+            Require(texts.Contains(label), id + "/board: no \"" + label + "\" label.");
+        foreach (var text in printed.GetVisualDescendants().OfType<TextBlock>().Where(t => !string.IsNullOrEmpty(t.Text)))
+        {
+            var origin = text.TranslatePoint(default, printed)!.Value;
+            Require(origin.X >= -1 && origin.X + Math.Min(text.Bounds.Width, text.DesiredSize.Width) <= parts.Size.Width + 1 && origin.Y >= -1 && origin.Y + text.Bounds.Height <= parts.Size.Height + 1,
+                $"{id}/board: '{text.Text}' leaves the card.");
+        }
+        using var bitmap = new RenderTargetBitmap(new PixelSize((int)parts.Size.Width, (int)parts.Size.Height), new Vector(96, 96));
+        bitmap.Render(printed);
+        bitmap.Save(Path.Combine("artifacts", "printed-board-" + id.Replace('/', '-') + ".png"), PngBitmapEncoderOptions.Default);
+    }
+
     /// <summary>The printed card a face bakes, laid out at the construction size.</summary>
     private static PrintedCard Printed(CardPresentation card, bool spanish, string? artist = null)
     {
@@ -388,7 +495,9 @@ public static class CardFaceChecks
     {
         var clock = Stopwatch.StartNew();
         do { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(20); }
-        while (clock.ElapsedMilliseconds < 400 || clock.ElapsedMilliseconds < 5000 && waitForArt.OfType<CardFace>().Any(f => f.Artwork is { HasSource: true, HasArtwork: false }));
+        while (clock.ElapsedMilliseconds < 400 || clock.ElapsedMilliseconds < 5000 && waitForArt.OfType<CardFace>().Any(f => f.Artwork is { HasSource: true, HasArtwork: false }
+            // A board card bakes in an idle moment after it is laid out, not during layout.
+            || f.TierName == "board" && f.IsPrinted && f.Bake == null));
         AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs();
     }
 

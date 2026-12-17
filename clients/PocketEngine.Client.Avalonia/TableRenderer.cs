@@ -154,12 +154,19 @@ internal sealed class TableRenderer(TableContext table)
         Stage?.TileOf(id) is { } tile ? tile.TranslatePoint(new Point(tile.Bounds.Width / 2, tile.Bounds.Height / 2), relative) : null;
 
     /// <summary>
-    /// Bakes the printed Full card of every Pokémon in view (your hand, both boards and any choice) while the app is idle, at the
-    /// width a Full card is shown at here, so the hold preview and inspection open on a card that is already built. Cards already baked are
-    /// skipped, so a publication that brings no new card bakes nothing.
+    /// Bakes the printed cards of every Pokémon in view while the app is idle. The simplified board card comes first, for the Pokémon in
+    /// play and the ones in your hand (which may be played to the Bench), at each width a board card is shown at here
+    /// (<see cref="PrintedCards.BoardWidths"/>); then the Full card of every Pokémon in view (your hand, both boards and any choice), at the
+    /// width a Full card is shown at, so the hold preview and inspection open on a card that is already built. The two keep separate cache
+    /// entries and share one budget. Cards already baked are skipped, so a publication that brings no new card bakes nothing.
     /// </summary>
     public void Prebake(BattlefieldPresentation model)
     {
+        var inPlay = model.Player.Bench.Select(s => s.Pokemon).Prepend(model.Player.Active.Pokemon)
+            .Concat(model.Opponent.Bench.Select(s => s.Pokemon).Prepend(model.Opponent.Active.Pokemon)).OfType<CardPresentation>().ToArray();
+        Func<CardPresentation, string?> artist = card => PrintedCards.Artist(table.Art(card));
+        foreach (int boardWidth in PrintedCards.BoardWidths.ToArray())
+            PrintedCards.Prebake(inPlay.Concat(model.Hand.Cards), table.Spanish, boardWidth, artist, board: true);
         int width = PrintedCards.PreferredWidth;
         if (width <= 0)
         {
@@ -173,7 +180,7 @@ internal sealed class TableRenderer(TableContext table)
             .Concat(model.Opponent.Bench.Select(s => s.Pokemon).Prepend(model.Opponent.Active.Pokemon).OfType<CardPresentation>())
             // A malformed choice (INT-15) may carry no candidate or option lists at all; it has no cards of its own to bake.
             .Concat(model.Decision?.Choice is { } choice && ChoiceDraft.IsSupported(choice) ? choice.Candidates.Select(c => c.Card).Concat(choice.Options.Select(o => o.Card)).OfType<CardPresentation>() : []);
-        PrintedCards.Prebake(cards, table.Spanish, width, card => PrintedCards.Artist(table.Art(card)));
+        PrintedCards.Prebake(cards, table.Spanish, width, artist);
     }
 
     /// <summary>

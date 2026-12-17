@@ -45,30 +45,46 @@ public sealed class PrintedCard : Panel
         Name = "printed_card";
         if (TrainerKind(face) is { } kind) { Trainer(face, kind, spanish, artist); return; }
 
+        var hole = _parts.Boxes["art"];
         foreach (var layer in _parts.Layers)
         {
             var bitmap = layer.Tint ? _parts.Background(Type) : _parts.Layer(layer);
-            Place(new PartLayer(bitmap) { Name = "part_" + layer.Name },
-                new Rect(layer.At.X, layer.At.Y, bitmap.PixelSize.Width, bitmap.PixelSize.Height));
+            var at = new Rect(layer.At.X, layer.At.Y, bitmap.PixelSize.Width, bitmap.PixelSize.Height);
+            var part = new PartLayer(bitmap) { Name = "part_" + layer.Name };
+            // A layer under the art has the art box cut out of it: the art is drawn live in the hole, under the art frame's shadow.
+            if (layer.Under && at.Intersects(hole))
+                part.Clip = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(at.Size)),
+                    new RectangleGeometry(hole.Translate(new Vector(-at.X, -at.Y))));
+            Place(part, at);
         }
-        // The type symbol sits where the construction file's black dot was, on the white disc.
-        Place(SemanticIcons.EnergyDisc(Type), _parts.Boxes["type"]);
+        IsBoard = _parts.IsBoard;
+        // The type symbol sits where the construction file's black dot was, on the white disc. The board card has none.
+        if (!IsBoard) Place(SemanticIcons.EnergyDisc(Type), _parts.Boxes["type"]);
 
         string stageKey = "stage-" + face.Stage.ToLowerInvariant();
         Fit("stage", ClientContent.HasText(SceneText.Locale(spanish), stageKey) ? SceneText.T(spanish, stageKey) : face.Stage);
-        var hp = Hp(card, face, spanish);
+        // The board card prints no HP: the board draws the HP left live over the card, so the name may run to its slot's end.
+        double nameEnd = IsBoard ? _parts.Texts["name"].Rect.Right : Hp(card, face, spanish).X - 14;
         // An ex or Mega ex Pokémon drops "ex" from its name for the ex icon, which follows the name at its fixed height.
         bool mega = face.Traits.Contains("mega-ex"), ex = mega || face.Traits.Contains("ex");
         if (ex)
         {
             var piece = _parts.Pieces[mega ? "megaExIcon" : "exIcon"];
             var icon = _parts.Part(piece.File);
-            double right = hp.X - 14 - icon.PixelSize.Width - 8;
+            double right = nameEnd - icon.PixelSize.Width - 8;
             double end = mega ? Outlined("megaName", WithoutEx(face.Name), right, "printed_name")
                 : Fit("name", WithoutEx(face.Name), right: right, name: "printed_name") is var block ? _parts.Texts["name"].Rect.X + block.DesiredSize.Width : 0;
             Place(new PartLayer(icon) { Name = mega ? "part_mega_ex_icon" : "part_ex_icon" }, new Rect(end + 8, piece.At.Y, icon.PixelSize.Width, icon.PixelSize.Height));
         }
-        else Fit("name", face.Name, right: hp.X - 14, name: "printed_name");
+        else Fit("name", face.Name, right: nameEnd, name: "printed_name");
+        if (IsBoard)
+        {
+            Fit("weaknessLabel", SceneText.T(spanish, "weakness-short"));
+            Weakness(face);
+            Fit("retreatLabel", SceneText.T(spanish, "retreat-short"));
+            Retreat(face);
+            return;
+        }
         // A Pokémon that evolves: the octagon (for the previous Pokémon's picture, later) and the bar with "Evolves from …" over the art frame.
         if (face.EvolvesFrom is { Length: > 0 } from)
         {
@@ -78,12 +94,7 @@ public sealed class PrintedCard : Panel
         }
 
         Fit("weaknessLabel", SceneText.T(spanish, "weakness-short"));
-        if (face.Weakness is { } weak)
-        {
-            var icons = _parts.Icons["weaknessIcons"];
-            Place(SemanticIcons.EnergyDisc(weak), new Rect(icons.X(0, 1), icons.First.Y, icons.Size, icons.Size));
-            if (face.WeaknessBonus is { } bonus) Fit("weaknessBonus", "+" + bonus.ToString(CultureInfo.InvariantCulture));
-        }
+        Weakness(face);
         Fit("retreatLabel", SceneText.T(spanish, "retreat-short"));
         Retreat(face);
         if (mega)
@@ -118,6 +129,8 @@ public sealed class PrintedCard : Panel
 
     /// <summary>True when this is a printed Trainer.</summary>
     public bool IsTrainer { get; private set; }
+    /// <summary>True when this is the simplified board card.</summary>
+    public bool IsBoard { get; private set; }
 
     /// <summary>The construction rectangle the art window sits on for this card.</summary>
     public static Rect ArtBox(CardPresentation card, CardParts? parts = null) =>
@@ -310,6 +323,15 @@ public sealed class PrintedCard : Panel
             if (width > 0) context.DrawGeometry(null, new Pen(stroke, width * 2, lineJoin: PenLineJoin.Round), geometry);
             context.DrawGeometry(fill, null, geometry);
         }
+    }
+
+    /// <summary>The printed Weakness: its type's icon on the dot, then the bonus.</summary>
+    private void Weakness(CardFacePresentation face)
+    {
+        if (face.Weakness is not { } weak) return;
+        var icons = _parts.Icons["weaknessIcons"];
+        Place(SemanticIcons.EnergyDisc(weak), new Rect(icons.X(0, 1), icons.First.Y, icons.Size, icons.Size));
+        if (face.WeaknessBonus is { } bonus) Fit("weaknessBonus", "+" + bonus.ToString(CultureInfo.InvariantCulture));
     }
 
     /// <summary>The printed Retreat Cost: icons fill the dots from left to right, and a cost of 0 shows none.</summary>
@@ -590,13 +612,37 @@ public sealed class PrintedBake
 public static class PrintedCards
 {
     private static readonly Dictionary<string, PrintedBake> Bakes = new(StringComparer.Ordinal);
-    private static readonly Queue<(CardPresentation Card, bool Spanish, int Width, string? Artist)> Pending = new();
+    private static readonly Queue<(CardPresentation Card, bool Spanish, int Width, string? Artist, bool Board)> Pending = new();
+    /// <summary>Bakes a face on screen is waiting for: drained before the prebake queue.</summary>
+    private static readonly Queue<(CardPresentation Card, bool Spanish, int Width, string? Artist, bool Board)> Urgent = new();
     private static readonly HashSet<string> Queued = new(StringComparer.Ordinal);
+    /// <summary>What to call when a bake a face is waiting for is done, by bake id.</summary>
+    private static readonly Dictionary<string, List<Action>> Waiters = new(StringComparer.Ordinal);
+    private static long _pendingBytes;
+    private static readonly List<int> BoardWidthList = [];
     private static bool _draining;
     private static long _clock;
 
-    /// <summary>The pixel width the last Full card was shown at; prebaking uses it.</summary>
+    /// <summary>The widest pixel width a Full card was shown at; prebaking Full cards uses it. Board cards keep their own widths.</summary>
     public static int PreferredWidth { get; set; }
+    /// <summary>
+    /// The bake widths board cards were shown at, most recent last (an Active and a Bench slot differ, and so may the two halves): prebaking
+    /// board cards bakes each card at each of them. At most <see cref="MaxBoardWidths"/> are kept.
+    /// </summary>
+    public static IReadOnlyList<int> BoardWidths => BoardWidthList;
+    public const int MaxBoardWidths = 4;
+    /// <summary>Notes a bake width a board card is shown at, for prebaking.</summary>
+    public static void NoteBoardWidth(int width)
+    {
+        if (width <= 0) return;
+        if (BoardWidthList.Remove(width) || BoardWidthList.Count < MaxBoardWidths) { BoardWidthList.Add(width); return; }
+        BoardWidthList.RemoveAt(0); BoardWidthList.Add(width);
+    }
+    /// <summary>
+    /// How many board cards were baked while a face was being laid out instead of in an idle moment; for checks, which require none: a
+    /// board face waits for its bake (<see cref="TryLease"/>) so a table full of new cards never stalls layout.
+    /// </summary>
+    public static int BoardBakesInLayout { get; private set; }
     /// <summary>Bytes of baked cards held now.</summary>
     public static long HeldBytes => Bakes.Values.Sum(b => b.Bytes);
     public static int HeldCount => Bakes.Count;
@@ -611,6 +657,10 @@ public static class PrintedCards
 
     /// <summary>True when the card is drawn as a printed card: a Pokémon, or an Item, Supporter, Tool or Stadium, with a face.</summary>
     public static bool Prints(CardPresentation? card) => card?.Face is { } face && (face.PrintedHp != null || face.Types.Length > 0 || PrintedCard.TrainerKind(face) != null);
+
+    /// <summary>True when the card shows the simplified board card on the board: a Pokémon with a face, when card-parts.json has one.</summary>
+    public static bool PrintsOnBoard(CardPresentation? card) =>
+        CardParts.Default.HasBoard && card?.Face is { } face && (face.PrintedHp != null || face.Types.Length > 0) && PrintedCard.TrainerKind(face) == null;
 
     /// <summary>The artist an artwork credit names ("Illustration by …" gives what follows), or null.</summary>
     public static string? Artist(ArtworkSource? art)
@@ -630,19 +680,51 @@ public static class PrintedCards
         return Math.Clamp(width, step, max);
     }
 
-    private static string Id(string key, int width) => width.ToString(CultureInfo.InvariantCulture) + "\u001e" + key;
+    private static string Id(string key, int width, bool board) => (board ? "board\u001e" : "") + width.ToString(CultureInfo.InvariantCulture) + "\u001e" + key;
 
-    /// <summary>A lease on the baked card at this width, baking it now when it is not held. Release it with <see cref="Release"/>.</summary>
-    public static PrintedBake Lease(CardPresentation card, bool spanish, int width, string? artist = null)
+    /// <summary>The construction a card is baked from: the Full card, or the simplified board card.</summary>
+    public static CardParts Parts(bool board) => board ? CardParts.Default.Board : CardParts.Default;
+
+    /// <summary>
+    /// A lease on the baked card at this width, baking it now when it is not held; <paramref name="board"/> asks for the simplified board
+    /// card. Release it with <see cref="Release"/>.
+    /// </summary>
+    public static PrintedBake Lease(CardPresentation card, bool spanish, int width, string? artist = null, bool board = false)
     {
         Dispatcher.UIThread.VerifyAccess();
-        var bake = Get(card, spanish, width, artist);
+        if (board && !Bakes.ContainsKey(Id(PrintedCard.Key(card, spanish, artist), width, board))) BoardBakesInLayout++;
+        var bake = Get(card, spanish, width, artist, board);
         bake.Leases++;
         bake.LastUse = ++_clock;
         Trim();
         // The parts were decoded for this bake; let them go once the app is idle, unless prebaking still needs them.
         if (!_draining) { _draining = true; Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); }
         return bake;
+    }
+
+    /// <summary>
+    /// A lease on the baked card when it is held now; otherwise null, and the bake is queued ahead of prebaking and baked in the app's next
+    /// idle moment, after which <paramref name="ready"/> is called (on the UI thread) so the face can lease it. Board faces use this, so
+    /// laying out a table of new cards never bakes them all at once.
+    /// </summary>
+    public static PrintedBake? TryLease(CardPresentation card, bool spanish, int width, string? artist, bool board, Action ready)
+    {
+        Dispatcher.UIThread.VerifyAccess();
+        string id = Id(PrintedCard.Key(card, spanish, artist), width, board);
+        if (Bakes.ContainsKey(id)) return Lease(card, spanish, width, artist, board);
+        if (!Waiters.TryGetValue(id, out var waiting)) Waiters[id] = waiting = [];
+        if (!waiting.Contains(ready)) waiting.Add(ready);
+        if (Queued.Add(id)) Urgent.Enqueue((card, spanish, width, artist, board));
+        else if (!Urgent.Any(u => Id(PrintedCard.Key(u.Card, u.Spanish, u.Artist), u.Width, u.Board) == id))
+            Urgent.Enqueue((card, spanish, width, artist, board)); // queued for prebaking: wanted now, so it goes first (the later copy finds it baked)
+        if (!_draining) { _draining = true; Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); }
+        return null;
+    }
+
+    /// <summary>Stops waiting for a bake (a face that left the screen before it was done).</summary>
+    public static void CancelWait(Action ready)
+    {
+        foreach (var list in Waiters.Values) list.Remove(ready);
     }
 
     public static void Release(PrintedBake bake)
@@ -653,20 +735,20 @@ public static class PrintedCards
         else Trim();
     }
 
-    private static PrintedBake Get(CardPresentation card, bool spanish, int width, string? artist)
+    private static PrintedBake Get(CardPresentation card, bool spanish, int width, string? artist, bool board)
     {
-        string id = Id(PrintedCard.Key(card, spanish, artist), width);
+        string id = Id(PrintedCard.Key(card, spanish, artist), width, board);
         if (Bakes.TryGetValue(id, out var held)) { held.LastUse = ++_clock; return held; }
-        var bake = Bake(card, spanish, width, id, artist);
+        var bake = Bake(card, spanish, width, id, artist, board);
         Bakes[id] = bake;
         return bake;
     }
 
     /// <summary>Draws the card at the construction size, then scales it down once to the bake width; the full-size drawing is let go.</summary>
-    private static PrintedBake Bake(CardPresentation card, bool spanish, int width, string id, string? artist)
+    private static PrintedBake Bake(CardPresentation card, bool spanish, int width, string id, string? artist, bool board)
     {
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
-        var parts = CardParts.Default;
+        var parts = Parts(board);
         var printed = new PrintedCard(card, spanish, parts, artist);
         var size = parts.Size;
         printed.Measure(size); printed.Arrange(new Rect(size));
@@ -688,7 +770,7 @@ public static class PrintedCards
         }
         PeakBytes = Math.Max(PeakBytes, held + fullBytes);
         var bake = new PrintedBake(id, result, printed.RowsScale, printed.RowsOverflow, printed.Type) { LastUse = ++_clock };
-        Console.WriteLine($"PocketEngine.PrintedCard {{\"Card\":\"{card.DefinitionKey}\",\"Width\":{width},\"Milliseconds\":{System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds:0.0},\"HeldBytes\":{HeldBytes + bake.Bytes}}}");
+        Console.WriteLine($"PocketEngine.PrintedCard {{\"Card\":\"{card.DefinitionKey}\",\"Layout\":\"{(board ? "board" : "full")}\",\"Width\":{width},\"Milliseconds\":{System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds:0.0},\"HeldBytes\":{HeldBytes + bake.Bytes}}}");
         return bake;
     }
 
@@ -707,49 +789,66 @@ public static class PrintedCards
 
     /// <summary>
     /// Bakes these cards (Pokémon only) at the preferred width while the app is idle, one per idle moment, within the budget: no more are
-    /// queued than the budget holds.
+    /// queued than the budget holds. <paramref name="board"/> bakes the simplified board card instead of the Full card.
     /// </summary>
-    public static void Prebake(IEnumerable<CardPresentation> cards, bool spanish, int width, Func<CardPresentation, string?>? artist = null)
+    public static void Prebake(IEnumerable<CardPresentation> cards, bool spanish, int width, Func<CardPresentation, string?>? artist = null, bool board = false)
     {
         if (width <= 0) return;
         width = Bucket(width);
-        long room = CardParts.Default.BudgetBytes;
-        long each = (long)width * (int)Math.Round(width * CardParts.Default.Size.Height / CardParts.Default.Size.Width) * 4;
+        var parts = Parts(board);
+        // Full and board bakes share one budget: no more is queued than it holds, counting what is already queued.
+        long each = Bytes(width, board);
         foreach (var card in cards)
         {
-            if (!Prints(card)) continue;
-            if ((room -= each) < 0) break;
+            if (!Prints(card) || board && !PrintsOnBoard(card)) continue;
+            if (_pendingBytes + each > parts.BudgetBytes) break;
             string? by = artist?.Invoke(card);
-            string id = Id(PrintedCard.Key(card, spanish, by), width);
+            string id = Id(PrintedCard.Key(card, spanish, by), width, board);
             if (Bakes.ContainsKey(id) || !Queued.Add(id)) continue;
-            Pending.Enqueue((card, spanish, width, by));
+            Pending.Enqueue((card, spanish, width, by, board));
+            _pendingBytes += each;
         }
         if (!_draining && Pending.Count > 0) { _draining = true; Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); }
     }
 
+    /// <summary>The bytes a bake at this width holds.</summary>
+    private static long Bytes(int width, bool board)
+    {
+        var size = Parts(board).Size;
+        return (long)width * (int)Math.Round(width * size.Height / size.Width) * 4;
+    }
+
+    /// <summary>Bakes one queued card per idle moment, the ones a face on screen waits for first, then tells those faces.</summary>
     private static void Drain()
     {
-        if (Pending.TryDequeue(out var next))
+        bool urgent = Urgent.TryDequeue(out var next);
+        if (urgent || Pending.TryDequeue(out next))
         {
-            string id = Id(PrintedCard.Key(next.Card, next.Spanish, next.Artist), next.Width);
+            if (!urgent) _pendingBytes = Math.Max(0, _pendingBytes - Bytes(next.Width, next.Board));
+            string id = Id(PrintedCard.Key(next.Card, next.Spanish, next.Artist), next.Width, next.Board);
             Queued.Remove(id);
             if (!Bakes.ContainsKey(id))
-                try { Bakes[id] = Bake(next.Card, next.Spanish, next.Width, id, next.Artist); Trim(); }
+                try { Bakes[id] = Bake(next.Card, next.Spanish, next.Width, id, next.Artist, next.Board); Trim(); }
                 catch (Exception error) when (error is InvalidOperationException or ArgumentException or IOException or InvalidDataException)
                 { Console.WriteLine("PocketEngine.PrintedCard prebake failed: " + error.Message); }
+            if (Waiters.Remove(id, out var waiting)) foreach (var ready in waiting) ready();
         }
-        if (Pending.Count > 0) { Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); return; }
+        if (Pending.Count > 0 || Urgent.Count > 0) { Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); return; }
         _draining = false;
         CardParts.Default.ReleasePixels();
     }
 
     /// <summary>Waits for every queued prebake (checks only).</summary>
-    public static int PendingCount => Pending.Count;
+    public static int PendingCount => Pending.Count + Urgent.Count;
 
     /// <summary>Lets go of every bake no one holds (checks, and a change of language).</summary>
     public static void Clear()
     {
         foreach (var bake in Bakes.Values.Where(b => b.Leases == 0).ToArray()) { Bakes.Remove(bake.Key); bake.Evicted = true; bake.Bitmap.Dispose(); }
-        Pending.Clear(); Queued.Clear();
+        Pending.Clear(); Urgent.Clear(); Queued.Clear(); _pendingBytes = 0;
+        // A face still waiting asks again when it is next laid out.
+        var waiting = Waiters.Values.SelectMany(w => w).ToArray();
+        Waiters.Clear();
+        foreach (var ready in waiting) ready();
     }
 }

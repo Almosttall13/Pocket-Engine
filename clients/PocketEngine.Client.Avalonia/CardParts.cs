@@ -9,8 +9,14 @@ using PocketEngine.Presentation;
 
 namespace PocketEngine.Client.Avalonia;
 
-/// <summary>One layer of the printed card: a trimmed part drawn at its corner of the construction canvas.</summary>
-public sealed record CardPartLayer(string Name, string File, Point At, bool Tint);
+/// <summary>
+/// One layer of the printed card: a trimmed part drawn at its corner of the construction canvas. An Under layer lies below the art: the
+/// art box is cut out of it, so the art drawn live in that hole shows under every later layer (the art frame and its inner shadow).
+/// </summary>
+public sealed record CardPartLayer(string Name, string File, Point At, bool Tint)
+{
+    public bool Under { get; init; }
+}
 
 /// <summary>A text slot of the printed card, in construction pixels: its rectangle, font role, largest and smallest size, alignment and ink
 /// ("plate" for the plate ink, a colour, or null for the type's ink).</summary>
@@ -33,6 +39,25 @@ public sealed record CardPartIcons(Point First, double Size, double Step, int Co
 }
 
 public sealed record CardPartType(Color Tint, Color Ink);
+
+/// <summary>The layers (by name) and the text slots, boxes and icon rows a printed card's construction must have; checked when it loads.</summary>
+public sealed record CardPartRequirements(ImmutableArray<string> Layers, ImmutableArray<string> Texts, ImmutableArray<string> Boxes, ImmutableArray<string> Icons)
+{
+    /// <summary>These requirements and more.</summary>
+    public CardPartRequirements With(ImmutableArray<string> layers = default, ImmutableArray<string> texts = default, ImmutableArray<string> boxes = default,
+        ImmutableArray<string> icons = default) =>
+        new(Layers.AddRange(layers.IsDefault ? [] : layers), Texts.AddRange(texts.IsDefault ? [] : texts), Boxes.AddRange(boxes.IsDefault ? [] : boxes),
+            Icons.AddRange(icons.IsDefault ? [] : icons));
+
+    /// <summary>What a construction lacks, named as card-parts.json names it ("layer artFrame", "slot name"); empty when it has everything.</summary>
+    public IEnumerable<string> Missing(IEnumerable<CardPartLayer> layers, IReadOnlyDictionary<string, CardPartText> texts, IReadOnlyDictionary<string, Rect> boxes,
+        IReadOnlyDictionary<string, CardPartIcons> icons)
+    {
+        var names = layers.Select(l => l.Name).ToHashSet(StringComparer.Ordinal);
+        return Layers.Where(l => !names.Contains(l)).Select(l => "layer " + l)
+            .Concat(Texts.Where(t => !texts.ContainsKey(t)).Concat(Boxes.Where(b => !boxes.ContainsKey(b))).Concat(Icons.Where(i => !icons.ContainsKey(i))).Select(n => "slot " + n));
+    }
+}
 
 /// <summary>Where the printed ability and attacks go and their text size, which shrinks down to MinScale when they do not fit.</summary>
 public sealed record CardPartRows(double Text, double Gap, double Below, double MinScale, double AbilityTextTop, double ArtBottom, double Bottom,
@@ -84,9 +109,39 @@ public sealed class CardParts
     /// <summary>The printed Trainer card's templates, colours and text sizes.</summary>
     public CardPartTrainer Trainer { get; }
 
-    public static ImmutableArray<string> RequiredTexts { get; } = ["stage", "name", "megaName", "megaBannerTop", "megaBannerName", "exRuleLabel", "exRuleText", "megaExRuleLabel", "megaExRuleText", "credit", "trainerType", "trainerSuper", "trainerName", "hp", "evolves", "abilityTag", "abilityName", "attackName", "attackDamage", "weaknessLabel", "weaknessBonus", "retreatLabel"];
-    public static ImmutableArray<string> RequiredBoxes { get; } = ["type", "art", "rows", "trainerArt", "trainerEffect", "trainerRule"];
-    public static ImmutableArray<string> RequiredIcons { get; } = ["weaknessIcons", "retreatIcons"];
+    /// <summary>
+    /// What both printed Pokémon cards need: the layers both stack, and the slots for what both print (the stage, the name, the art box
+    /// and the weakness and retreat bars). <see cref="FullRequirements"/> and <see cref="BoardRequirements"/> add what only one prints.
+    /// </summary>
+    public static CardPartRequirements SharedRequirements { get; } = new(
+        Layers: ["background", "frame", "artBackground", "artFrame", "stage", "weakness", "retreat"],
+        Texts: ["stage", "name", "megaName", "weaknessLabel", "weaknessBonus", "retreatLabel"],
+        Boxes: ["art"],
+        Icons: ["weaknessIcons", "retreatIcons"]);
+    /// <summary>
+    /// The Full card adds the type disc and symbol, the printed HP, "evolves from", the ability and attack rows, the ex and Mega ex pieces,
+    /// the credit, and the Trainer templates' slots.
+    /// </summary>
+    public static CardPartRequirements FullRequirements { get; } = SharedRequirements.With(
+        layers: ["typeDisc"],
+        texts: ["megaBannerTop", "megaBannerName", "exRuleLabel", "exRuleText", "megaExRuleLabel", "megaExRuleText", "credit", "trainerType", "trainerSuper",
+            "trainerName", "hp", "evolves", "abilityTag", "abilityName", "attackName", "attackDamage"],
+        boxes: ["type", "rows", "trainerArt", "trainerEffect", "trainerRule"]);
+    /// <summary>The board card prints only the shared elements: its HP, Energy, damage and markers are live layers (card-templates.json).</summary>
+    public static CardPartRequirements BoardRequirements { get; } = SharedRequirements;
+
+    /// <summary>True for the simplified board card's construction (see <see cref="Board"/>).</summary>
+    public bool IsBoard { get; private init; }
+    /// <summary>The colour under the art, shown in the art box while the art loads or when there is none.</summary>
+    public Color ArtWell { get; private init; } = Colors.White;
+    private CardParts? _board;
+    /// <summary>
+    /// The simplified card a Pokémon shows on the board (card-parts.json's "board"): its own size, layers and slots, with the Full card's
+    /// types, plate ink, pieces and bake budget.
+    /// </summary>
+    public CardParts Board => _board ?? throw new InvalidOperationException("card-parts.json has no board card.");
+    /// <summary>True when card-parts.json describes the board card.</summary>
+    public bool HasBoard => _board != null;
 
     private static readonly Lazy<CardParts> Packaged = new(() =>
     {
@@ -110,6 +165,15 @@ public sealed class CardParts
     /// <summary>A rectangle of the construction canvas as fractions of the card.</summary>
     public Rect Fraction(Rect rect) => new(rect.X / Size.Width, rect.Y / Size.Height, rect.Width / Size.Width, rect.Height / Size.Height);
 
+    /// <summary>The art box lies on the card, and the layers under the art are the art background and everything before it.</summary>
+    private static void CheckArt(ImmutableArray<CardPartLayer> layers, Rect art, Size size, string where)
+    {
+        if (!new Rect(size).Contains(art)) throw new InvalidDataException("card-parts.json: " + where + ": the art box must lie on the card.");
+        int background = layers.ToList().FindIndex(l => l.Name == "artBackground"), frame = layers.ToList().FindIndex(l => l.Name == "artFrame");
+        if (!layers[background].Under || layers[frame].Under || frame < background)
+            throw new InvalidDataException("card-parts.json: " + where + ": artBackground must be under the art and artFrame over it, after it.");
+    }
+
     public static CardParts Parse(string json)
     {
         using var document = JsonDocument.Parse(json, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
@@ -126,15 +190,24 @@ public sealed class CardParts
         var size = new Size(sizeData[0].GetDouble(), sizeData[1].GetDouble());
         if (size.Width <= 0 || size.Height <= 0) throw Bad("size must be positive.");
 
-        var layers = ImmutableArray.CreateBuilder<CardPartLayer>();
-        foreach (var layer in root.GetProperty("layers").EnumerateArray())
+        ImmutableArray<CardPartLayer> Layers(JsonElement list, string where)
         {
-            string name = layer.GetProperty("name").GetString() ?? throw Bad("a layer has no name.");
-            var at = layer.GetProperty("at");
-            layers.Add(new(name, layer.GetProperty("file").GetString() ?? throw Bad("layer " + name + " has no file."),
-                new Point(at[0].GetDouble(), at[1].GetDouble()), layer.TryGetProperty("tint", out var tint) && tint.GetBoolean()));
+            var layers = ImmutableArray.CreateBuilder<CardPartLayer>();
+            foreach (var layer in list.EnumerateArray())
+            {
+                string name = layer.GetProperty("name").GetString() ?? throw Bad(where + ": a layer has no name.");
+                var at = layer.GetProperty("at");
+                layers.Add(new(name, layer.GetProperty("file").GetString() ?? throw Bad(where + ": layer " + name + " has no file."),
+                    new Point(at[0].GetDouble(), at[1].GetDouble()), layer.TryGetProperty("tint", out var tint) && tint.GetBoolean())
+                { Under = layer.TryGetProperty("under", out var under) && under.GetBoolean() });
+            }
+            if (layers.Count(l => l.Tint) != 1) throw Bad(where + ": exactly one layer must be the tinted background.");
+            // The art is drawn between the layers under it and the rest, so those come first.
+            int lastUnder = layers.ToList().FindLastIndex(l => l.Under), firstOver = layers.ToList().FindIndex(l => !l.Under);
+            if (lastUnder >= 0 && firstOver >= 0 && firstOver < lastUnder) throw Bad(where + ": the layers marked 'under' must come before the others.");
+            return layers.ToImmutable();
         }
-        if (layers.Count(l => l.Tint) != 1) throw Bad("exactly one layer must be the tinted background.");
+        var layers = Layers(root.GetProperty("layers"), "layers");
 
         var types = ImmutableDictionary.CreateBuilder<EnergyType, CardPartType>();
         foreach (var entry in root.GetProperty("types").EnumerateObject())
@@ -146,13 +219,15 @@ public sealed class CardParts
         foreach (var type in Enum.GetValues<EnergyType>())
             if (!types.ContainsKey(type)) throw Bad("type '" + type.ToString().ToLowerInvariant() + "' has no tint.");
 
+        (ImmutableDictionary<string, CardPartText>, ImmutableDictionary<string, Rect>, ImmutableDictionary<string, CardPartIcons>) Slots(JsonElement list, string prefix)
+        {
         var texts = ImmutableDictionary.CreateBuilder<string, CardPartText>(StringComparer.Ordinal);
         var boxes = ImmutableDictionary.CreateBuilder<string, Rect>(StringComparer.Ordinal);
         var icons = ImmutableDictionary.CreateBuilder<string, CardPartIcons>(StringComparer.Ordinal);
-        foreach (var slot in root.GetProperty("slots").EnumerateObject())
+        foreach (var slot in list.EnumerateObject())
         {
             var s = slot.Value;
-            string where = "slots." + slot.Name;
+            string where = prefix + slot.Name;
             if (s.TryGetProperty("first", out var first))
             {
                 var set = new CardPartIcons(new Point(first[0].GetDouble(), first[1].GetDouble()), s.GetProperty("size").GetDouble(), s.GetProperty("step").GetDouble(),
@@ -176,9 +251,12 @@ public sealed class CardParts
                 s.TryGetProperty("italic", out var italic) && italic.GetBoolean(), s.TryGetProperty("bold", out var bold) && bold.GetBoolean())
             { Outline = outline, OutlineWidth = s.TryGetProperty("outlineWidth", out var ow) ? ow.GetDouble() : 0 };
         }
-        var missing = RequiredTexts.Where(t => !texts.ContainsKey(t)).Concat(RequiredBoxes.Where(b => !boxes.ContainsKey(b)))
-            .Concat(RequiredIcons.Where(i => !icons.ContainsKey(i))).ToArray();
-        if (missing.Length > 0) throw Bad("missing slots: " + string.Join(", ", missing));
+        return (texts.ToImmutable(), boxes.ToImmutable(), icons.ToImmutable());
+        }
+        var (texts, boxes, icons) = Slots(root.GetProperty("slots"), "slots.");
+        var missing = FullRequirements.Missing(layers, texts, boxes, icons).ToArray();
+        if (missing.Length > 0) throw Bad("the Full card is missing " + string.Join(", ", missing));
+        CheckArt(layers, boxes["art"], size, "layers");
 
         var r = root.GetProperty("rows");
         double R(string name) => r.GetProperty(name).GetDouble();
@@ -222,8 +300,24 @@ public sealed class CardParts
         }
         var trainer = new CardPartTrainer(templates, kinds, t.GetProperty("artRadius").GetDouble(), ParseColor(t.GetProperty("cover").GetString(), "trainer.cover"),
             Prose("effect"), Prose("rule"));
-        return new(size, layers.ToImmutable(), types.ToImmutable(), ParseColor(root.GetProperty("plateInk").GetString(), "plateInk"),
-            texts.ToImmutable(), boxes.ToImmutable(), icons.ToImmutable(), rows, budget, step, pieceSet.ToImmutable(), cost, rarity, trainer);
+        var plateInk = ParseColor(root.GetProperty("plateInk").GetString(), "plateInk");
+        var well = root.TryGetProperty("artWell", out var w) ? ParseColor(w.GetString(), "artWell") : Colors.White;
+        var full = new CardParts(size, layers, types.ToImmutable(), plateInk, texts, boxes, icons, rows, budget, step, pieceSet.ToImmutable(), cost, rarity, trainer)
+        { ArtWell = well };
+        if (root.TryGetProperty("board", out var board))
+        {
+            var boardSize = board.GetProperty("size");
+            var bsize = new Size(boardSize[0].GetDouble(), boardSize[1].GetDouble());
+            if (bsize.Width <= 0 || bsize.Height <= 0) throw Bad("board.size must be positive.");
+            var (btexts, bboxes, bicons) = Slots(board.GetProperty("slots"), "board.slots.");
+            var blayers = Layers(board.GetProperty("layers"), "board.layers");
+            var bmissing = BoardRequirements.Missing(blayers, btexts, bboxes, bicons).ToArray();
+            if (bmissing.Length > 0) throw Bad("the board card is missing " + string.Join(", ", bmissing));
+            CheckArt(blayers, bboxes["art"], bsize, "board.layers");
+            full._board = new CardParts(bsize, blayers, full.Types, plateInk, btexts, bboxes, bicons, rows,
+                budget, step, full.Pieces, cost, rarity, trainer) { IsBoard = true, ArtWell = well };
+        }
+        return full;
     }
 
     // ---- Layer pixels. Decoded on first use and let go when nothing is being baked, so they cost memory only while cards are built. ----
@@ -349,6 +443,7 @@ public sealed class CardParts
     /// <summary>Lets go of every decoded part and tinted background; the next bake decodes them again.</summary>
     public void ReleasePixels()
     {
+        _board?.ReleasePixels();
         lock (_gate)
         {
             foreach (var bitmap in _layers.Values) bitmap.Dispose();
