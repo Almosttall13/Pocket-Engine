@@ -297,8 +297,19 @@ Addresses TD-04.
 - **End-to-end give-back and retry (review follow-up, 2026-12-17).** `LedgerChecks` in the smoke harness (`--ledger-only`, and in the full run after the perf scenario) runs on the process ledger with the budget lowered. Deferred: three idle bakes fill the budget, a Full art decode on the decoder thread is denied (the bakes can give back only on the UI thread, so they do it later), and the art on screen retries by itself and draws (Missing, BudgetUnavailable, Ready) inside the budget. Immediate: idle art fills the budget and a bake charged on the UI thread takes its room at once. Both end with nothing outside the ledger and teardown to zero. Writing it found a race, now fixed: when memory came back after the shared budget denied a decode but before its waiters had the result, the version they held already counted that release, and the art could wait until some later release. The cache now counts ledger releases and moves the version on once more after the waiters hear of the denial. The check passes with and without that window being hit (it is not forced headless). `ResourceLedger.SetBudget` lets the owner's setting, and the check, change the budget.
 - **Headless numbers (Linux, 360 × 640 at scale 1).** Owner peaks summed 49 MiB (art 1.4, bakes 11.2, parts 36.3 MiB with the board card's); the most held at the same moment was 46.8 MiB, inside the 128 MiB desktop budget, with no denials or overdrafts. Scene counts are in main's range and within `perf-budget.json`.
 - **No regression (headless, Linux).** The portable suite passes (3,055 tests). The full smoke harness prints the same check lines as main up to the large-text checks, where both stop in `ResourceChecks` with the known Linux `OutOfMemoryException` (main's `--resources-only` stops the same way here); the text cache, resource workload, perf scenario and contract sections pass when run alone.
-- **Combined budget (owner decision pending).** The code ships 64 MiB on Android and 128 MiB elsewhere. The phone's B0 peaks were art 1.6, bakes 19.0, Full card parts 22.3 and text 0.1 MiB; with the board card's parts (about 10 MiB) they come to about 53 MiB, so 64 MiB leaves room, and the old separate caps (16 + 24 + 2 MiB, parts unbounded) are kept inside it.
-- **Still to do.** The owner records the Android budget; one phone run of the publication-burst workload with the `PocketEngine.Ledger` line confirms the combined peak and that nothing is denied in normal play. `startup.aprof` needs no re-record for B5 (no startup-path code moved beyond the ledger's calls).
+- **Phone run (Moto G Power, 2026-12-17).** PR #108 at 0173c83, FullAot arm64 Release, `Measure-AndroidFrames.ps1 -Workload publication-burst` (a Windows PowerShell 5.1 copy differing only in paths, quoting and argument passing), five samples; run 2's Start tap missed in the first batch, so runs 2–5 were taken one at a time. Peaks from the `PocketEngine.Ledger` lines, in MiB:
+
+  | Run | Combined | Card parts | Printed bakes | Artwork | Text |
+  | --- | --- | --- | --- | --- | --- |
+  | 1 | 43.1 | 26.8 | 17.2 | 1.5 | 0.1 |
+  | 2 | 50.5 | 31.6 | 20.4 | 1.6 | 0.1 |
+  | 3 | 43.0 | 26.5 | 16.8 | 1.5 | 0.1 |
+  | 4 | 47.9 | 31.6 | 17.4 | 1.6 | 0.1 |
+  | 5 | 53.9 | 34.5 | 20.1 | 1.6 | 0.1 |
+
+  No denials, overdrafts or underflows; the ledger fell back to 14–18 MiB after each peak; PSS 309–324 MiB. Frames pooled over the runs: in-app median 17.1 ms, p95 34.9 ms, the longest stall per run 459–818 ms. Battery 34–35% charging over USB, 26.5–26.8 °C. The runs cover the opening turns without inspecting a card, and the report comes every 10 s, so about the last 5 s of each 15 s run are not sampled. Card parts are the largest owner and have no cap of their own.
+- **Combined budget (owner, 2026-12-17).** 96 MiB on Android (`ResourceManager.AndroidBudgetBytes`), 128 MiB elsewhere. The phone's 53.9 MiB peak fits 64 MiB, but the owner chose the looser budget for assets that do not exist yet (backgrounds, coins) and larger decks and Benches. The old separate caps (16 MiB art, 24 MiB bakes, 2 MiB text) stay inside it.
+- **Every success criterion has executed evidence:** nothing outside the ledger (perf scenario, resource workloads, `LedgerChecks`), teardown to zero for every owner (the same), the budget recorded by the owner. B5 waits for the owner to mark it Done. `startup.aprof` needs no re-record for B5 (no startup-path code moved beyond the ledger's calls).
 
 ## B6: Exit review
 
@@ -331,5 +342,5 @@ These run independently of B0–B6. None of them waits for the main track, and t
 
 1. ~~Accept or change the milestone (phases, order, exit targets).~~ Accepted as proposed, 2026-12-12.
 2. ~~TD-07: suspend a desktop table only when minimized, not on focus loss (in B2).~~ Agreed 2026-12-12: keep running on focus loss, pause only when minimized.
-3. B5: the combined Android image budget. Deferred 2026-12-12 until B0's profiling results are in; B5 proposes 64 MiB (2026-12-17).
+3. ~~B5: the combined Android image budget.~~ 96 MiB (owner, 2026-12-17), after a 53.9 MiB peak on the Moto G.
 4. ~~S2: whether Linux CI starts now.~~ Not now (2026-12-12): Linux CI waits until the owner decides when to support Linux.

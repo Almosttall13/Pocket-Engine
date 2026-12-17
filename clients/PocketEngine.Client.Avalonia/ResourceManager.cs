@@ -12,8 +12,11 @@ public static class ResourceManager
 {
     private const long MiB = 1024 * 1024;
 
-    /// <summary>The combined budget on Android: every owner together.</summary>
-    public const long AndroidBudgetBytes = 64 * MiB;
+    /// <summary>
+    /// The combined budget on Android: every owner together. The owner set 96 MiB on 2026-12-17: the Moto G Power peaked at 53.9 MiB in the
+    /// publication-burst workload, and the rest is room for assets that do not exist yet (backgrounds, coins) and larger decks and Benches.
+    /// </summary>
+    public const long AndroidBudgetBytes = 96 * MiB;
     /// <summary>The combined budget elsewhere (Windows, Linux): the 64 MiB artwork cap plus room for the bakes, parts and text.</summary>
     public const long DesktopBudgetBytes = 128 * MiB;
     /// <summary>The text cache's own cap (unchanged from before B5).</summary>
