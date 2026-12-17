@@ -1,0 +1,64 @@
+{
+  "setId": "B4A",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4A-059",
+      "name": "Team Rocket's Raticate ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Team Rocket's Rattata",
+        "hp": 120,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "boost-dash",
+            "name": {
+              "en": "Boost Dash",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "text": {
+              "en": "",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "thieving-incisors",
+            "name": {
+              "en": "Thieving Incisors",
+              "es": ""
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onEvolve",
+            "effects": [
+              {
+                "type": "MoveEnergy",
+                "source": "activeOpponent",
+                "destination": "self",
+                "energyType": "random",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may move a random Energy from your opponent's Active Pokémon to this Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "knockoutPoints": 2
+      }
+    }
+  ]
+}

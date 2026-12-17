@@ -1,21 +1,318 @@
 {
+  "A1:A1-001": {
+    "images": {
+      "png": "png/a1/a1-001-bulbasaur.png",
+      "webp": "webp/a1/a1-001-bulbasaur.webp"
+    },
+    "artist": "Narumi Sato",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/1",
+    "credit": "Illustration by Narumi Sato"
+  },
+  "A1:A1-002": {
+    "images": {
+      "png": "png/a1/a1-002-ivysaur.png",
+      "webp": "webp/a1/a1-002-ivysaur.webp"
+    },
+    "artist": "Kurata So",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/2",
+    "credit": "Illustration by Kurata So"
+  },
+  "A1:A1-004": {
+    "images": {
+      "png": "png/a1/a1-004-venusaur-ex.png",
+      "webp": "webp/a1/a1-004-venusaur-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/4",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "A1:A1-021": {
+    "images": {
+      "png": "png/a1/a1-021-exeggcute.png",
+      "webp": "webp/a1/a1-021-exeggcute.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/21",
+    "credit": "Illustration by kawayoo"
+  },
+  "A1:A1-023": {
+    "images": {
+      "png": "png/a1/a1-023-exeggutor-ex.png",
+      "webp": "webp/a1/a1-023-exeggutor-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/23",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "A1:A1-033": {
+    "images": {
+      "png": "png/a1/a1-033-charmander.png",
+      "webp": "webp/a1/a1-033-charmander.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/33",
+    "credit": "Illustration by Teeziro"
+  },
+  "A1:A1-034": {
+    "images": {
+      "png": "png/a1/a1-034-charmeleon.png",
+      "webp": "webp/a1/a1-034-charmeleon.webp"
+    },
+    "artist": "kantaro",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/34",
+    "credit": "Illustration by kantaro"
+  },
+  "A1:A1-036": {
+    "images": {
+      "png": "png/a1/a1-036-charizard-ex.png",
+      "webp": "webp/a1/a1-036-charizard-ex.webp"
+    },
+    "artist": "PLANETA Mochizuki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/36",
+    "credit": "Illustration by PLANETA Mochizuki"
+  },
+  "A1:A1-039": {
+    "images": {
+      "png": "png/a1/a1-039-growlithe.png",
+      "webp": "webp/a1/a1-039-growlithe.webp"
+    },
+    "artist": "Mizue",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/39",
+    "credit": "Illustration by Mizue"
+  },
+  "A1:A1-041": {
+    "images": {
+      "png": "png/a1/a1-041-arcanine-ex.png",
+      "webp": "webp/a1/a1-041-arcanine-ex.webp"
+    },
+    "artist": "PLANETA Saito",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/41",
+    "credit": "Illustration by PLANETA Saito"
+  },
+  "A1:A1-047": {
+    "images": {
+      "png": "png/a1/a1-047-moltres-ex.png",
+      "webp": "webp/a1/a1-047-moltres-ex.webp"
+    },
+    "artist": "PLANETA Tsuji",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/47",
+    "credit": "Illustration by PLANETA Tsuji"
+  },
   "A1:A1-089": {
     "images": {
       "png": "png/a1-089-greninja.png",
-      "webp": "webp/a1-089-greninja.webp"
+      "webp": "webp/a1/a1-089-greninja.webp"
     },
     "artist": "5ban Graphics",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/89",
     "credit": "Illustration by 5ban Graphics"
   },
+  "A1:A1-094": {
+    "images": {
+      "png": "png/a1/a1-094-pikachu.png",
+      "webp": "webp/a1/a1-094-pikachu.webp"
+    },
+    "artist": "Mitsuhiro Arita",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/94",
+    "credit": "Illustration by Mitsuhiro Arita"
+  },
+  "A1:A1-095": {
+    "images": {
+      "png": "png/a1/a1-095-raichu.png",
+      "webp": "webp/a1/a1-095-raichu.webp"
+    },
+    "artist": "AKIRA EGAWA",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/95",
+    "credit": "Illustration by AKIRA EGAWA"
+  },
+  "A1:A1-096": {
+    "images": {
+      "png": "png/a1/a1-096-pikachu-ex.png",
+      "webp": "webp/a1/a1-096-pikachu-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/96",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "A1:A1-097": {
+    "images": {
+      "png": "png/a1/a1-097-magnemite.png",
+      "webp": "webp/a1/a1-097-magnemite.webp"
+    },
+    "artist": "sowsow",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/97",
+    "credit": "Illustration by sowsow"
+  },
+  "A1:A1-098": {
+    "images": {
+      "png": "png/a1/a1-098-magneton.png",
+      "webp": "webp/a1/a1-098-magneton.webp"
+    },
+    "artist": "kirisAki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/98",
+    "credit": "Illustration by kirisAki"
+  },
+  "A1:A1-104": {
+    "images": {
+      "png": "png/a1/a1-104-zapdos-ex.png",
+      "webp": "webp/a1/a1-104-zapdos-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/104",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "A1:A1-113": {
+    "images": {
+      "png": "png/a1/a1-113-clefairy.png",
+      "webp": "webp/a1/a1-113-clefairy.webp"
+    },
+    "artist": "kirisAki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/113",
+    "credit": "Illustration by kirisAki"
+  },
+  "A1:A1-114": {
+    "images": {
+      "png": "png/a1/a1-114-clefable.png",
+      "webp": "webp/a1/a1-114-clefable.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/114",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "A1:A1-127": {
+    "images": {
+      "png": "png/a1/a1-127-jynx.png",
+      "webp": "webp/a1/a1-127-jynx.webp"
+    },
+    "artist": "Oswaldo KATO",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/127",
+    "credit": "Illustration by Oswaldo KATO"
+  },
+  "A1:A1-129": {
+    "images": {
+      "png": "png/a1/a1-129-mewtwo-ex.png",
+      "webp": "webp/a1/a1-129-mewtwo-ex.webp"
+    },
+    "artist": "PLANETA Mochizuki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/129",
+    "credit": "Illustration by PLANETA Mochizuki"
+  },
+  "A1:A1-130": {
+    "images": {
+      "png": "png/a1/a1-130-ralts.png",
+      "webp": "webp/a1/a1-130-ralts.webp"
+    },
+    "artist": "Yuka Morii",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/130",
+    "credit": "Illustration by Yuka Morii"
+  },
+  "A1:A1-131": {
+    "images": {
+      "png": "png/a1/a1-131-kirlia.png",
+      "webp": "webp/a1/a1-131-kirlia.webp"
+    },
+    "artist": "sowsow",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/131",
+    "credit": "Illustration by sowsow"
+  },
+  "A1:A1-132": {
+    "images": {
+      "png": "png/a1/a1-132-gardevoir.png",
+      "webp": "webp/a1/a1-132-gardevoir.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/132",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "A1:A1-203": {
+    "images": {
+      "png": "png/a1/a1-203-kangaskhan.png",
+      "webp": "webp/a1/a1-203-kangaskhan.webp"
+    },
+    "artist": "Ken Sugimori",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/203",
+    "credit": "Illustration by Ken Sugimori"
+  },
+  "A1:A1-219": {
+    "images": {
+      "png": "png/a1/a1-219-erika.png",
+      "webp": "webp/a1/a1-219-erika.webp"
+    },
+    "artist": "kirisAki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/219",
+    "credit": "Illustration by kirisAki"
+  },
+  "A1:A1-220": {
+    "images": {
+      "png": "png/a1/a1-220-misty.png",
+      "webp": "webp/a1/a1-220-misty.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/220",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "A1:A1-221": {
+    "images": {
+      "png": "png/a1/a1-221-blaine.png",
+      "webp": "webp/a1/a1-221-blaine.webp"
+    },
+    "artist": "GOSSAN",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/221",
+    "credit": "Illustration by GOSSAN"
+  },
+  "A1:A1-222": {
+    "images": {
+      "png": "png/a1/a1-222-koga.png",
+      "webp": "webp/a1/a1-222-koga.webp"
+    },
+    "artist": "Souichirou Gunjima",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/222",
+    "credit": "Illustration by Souichirou Gunjima"
+  },
+  "A1:A1-223": {
+    "images": {
+      "png": "png/a1/a1-223-giovanni.png",
+      "webp": "webp/a1/a1-223-giovanni.webp"
+    },
+    "artist": "Hideki Ishikawa",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/223",
+    "credit": "Illustration by Hideki Ishikawa"
+  },
+  "A1:A1-224": {
+    "images": {
+      "png": "png/a1/a1-224-brock.png",
+      "webp": "webp/a1/a1-224-brock.webp"
+    },
+    "artist": "Taira Akitsu",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/224",
+    "credit": "Illustration by Taira Akitsu"
+  },
   "A1:A1-225": {
     "images": {
       "png": "png/a1-225-sabrina.png",
-      "webp": "webp/a1-225-sabrina.webp"
+      "webp": "webp/a1/a1-225-sabrina.webp"
     },
     "artist": "Yuu Nishida",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/225",
     "credit": "Illustration by Yuu Nishida"
+  },
+  "A1:A1-226": {
+    "images": {
+      "png": "png/a1/a1-226-lt-surge.png",
+      "webp": "webp/a1/a1-226-lt-surge.webp"
+    },
+    "artist": "nagimiso",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/226",
+    "credit": "Illustration by nagimiso"
+  },
+  "A1a:A1a-001": {
+    "images": {
+      "png": "png/a1a-001-exeggcute.png",
+      "webp": "webp/a1a-001-exeggcute.webp"
+    },
+    "artist": "Yuka Morii",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1a/1",
+    "credit": "Illustration by Yuka Morii"
   },
   "A1a:A1a-066": {
     "images": {
@@ -25,6 +322,15 @@
     "artist": "Yuu Nishida",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1a/66",
     "credit": "Illustration by Yuu Nishida"
+  },
+  "A1a:A1a-068": {
+    "images": {
+      "png": "png/a1a-068-leaf.png",
+      "webp": "webp/a1a-068-leaf.webp"
+    },
+    "artist": "En Morikura",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1a/68",
+    "credit": "Illustration by En Morikura"
   },
   "A2:A2-017": {
     "images": {
@@ -53,6 +359,33 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2/150",
     "credit": "Illustration by akagi"
   },
+  "A2:A2-154": {
+    "images": {
+      "png": "png/a2-154-dawn.png",
+      "webp": "webp/a2-154-dawn.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2/154",
+    "credit": "Illustration by saino misaki"
+  },
+  "A3:A3-066": {
+    "images": {
+      "png": "png/a3-066-oricorio.png",
+      "webp": "webp/a3-066-oricorio.webp"
+    },
+    "artist": "Jerky",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/66",
+    "credit": "Illustration by Jerky"
+  },
+  "A3:A3-123": {
+    "images": {
+      "png": "png/a3-123-magearna.png",
+      "webp": "webp/a3-123-magearna.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/123",
+    "credit": "Illustration by kawayoo"
+  },
   "A3:A3-144": {
     "images": {
       "png": "png/a3-144-rare-candy.png",
@@ -62,6 +395,15 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/144",
     "credit": "Illustration by Toyste Beach"
   },
+  "A3:A3-149": {
+    "images": {
+      "png": "png/a3-149-ilima.png",
+      "webp": "webp/a3-149-ilima.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/149",
+    "credit": "Illustration by Teeziro"
+  },
   "A3:A3-155": {
     "images": {
       "png": "png/a3-155-lillie.png",
@@ -70,6 +412,15 @@
     "artist": "hechima",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/155",
     "credit": "Illustration by hechima"
+  },
+  "A4:A4-066": {
+    "images": {
+      "png": "png/a4-066-pichu.png",
+      "webp": "webp/a4-066-pichu.webp"
+    },
+    "artist": "Kariya",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4/66",
+    "credit": "Illustration by Kariya"
   },
   "A4:A4-119": {
     "images": {
@@ -89,6 +440,15 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4a/20",
     "credit": "Illustration by PLANETA CG Works"
   },
+  "A4a:A4a-026": {
+    "images": {
+      "png": "png/a4a-026-tynamo.png",
+      "webp": "webp/a4a-026-tynamo.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4a/26",
+    "credit": "Illustration by Naoki Saito"
+  },
   "A4a:A4a-068": {
     "images": {
       "png": "png/a4a-068-memory-light.png",
@@ -98,19 +458,2026 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4a/68",
     "credit": "Illustration by Studio Bora Inc."
   },
+  "B1:B1-001": {
+    "images": {
+      "png": "png/b1/b1-001-pinsir.png",
+      "webp": "webp/b1/b1-001-pinsir.webp"
+    },
+    "artist": "Suwama Chiaki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/1",
+    "credit": "Illustration by Suwama Chiaki"
+  },
+  "B1:B1-002": {
+    "images": {
+      "png": "png/b1/b1-002-mega-pinsir-ex.png",
+      "webp": "webp/b1/b1-002-mega-pinsir-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/2",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "B1:B1-003": {
+    "images": {
+      "png": "png/b1/b1-003-wurmple.png",
+      "webp": "webp/b1/b1-003-wurmple.webp"
+    },
+    "artist": "kirisAki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/3",
+    "credit": "Illustration by kirisAki"
+  },
+  "B1:B1-004": {
+    "images": {
+      "png": "png/b1/b1-004-silcoon.png",
+      "webp": "webp/b1/b1-004-silcoon.webp"
+    },
+    "artist": "Kyoko Umemoto",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/4",
+    "credit": "Illustration by Kyoko Umemoto"
+  },
+  "B1:B1-005": {
+    "images": {
+      "png": "png/b1/b1-005-beautifly.png",
+      "webp": "webp/b1/b1-005-beautifly.webp"
+    },
+    "artist": "Midori Harada",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/5",
+    "credit": "Illustration by Midori Harada"
+  },
+  "B1:B1-006": {
+    "images": {
+      "png": "png/b1/b1-006-cascoon.png",
+      "webp": "webp/b1/b1-006-cascoon.webp"
+    },
+    "artist": "GOSSAN",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/6",
+    "credit": "Illustration by GOSSAN"
+  },
+  "B1:B1-007": {
+    "images": {
+      "png": "png/b1/b1-007-dustox.png",
+      "webp": "webp/b1/b1-007-dustox.webp"
+    },
+    "artist": "Midori Harada",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/7",
+    "credit": "Illustration by Midori Harada"
+  },
+  "B1:B1-008": {
+    "images": {
+      "png": "png/b1/b1-008-seedot.png",
+      "webp": "webp/b1/b1-008-seedot.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/8",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "B1:B1-009": {
+    "images": {
+      "png": "png/b1/b1-009-nuzleaf.png",
+      "webp": "webp/b1/b1-009-nuzleaf.webp"
+    },
+    "artist": "Hajime Kusajima",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/9",
+    "credit": "Illustration by Hajime Kusajima"
+  },
+  "B1:B1-010": {
+    "images": {
+      "png": "png/b1/b1-010-shiftry.png",
+      "webp": "webp/b1/b1-010-shiftry.webp"
+    },
+    "artist": "Masakazu Fukuda",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/10",
+    "credit": "Illustration by Masakazu Fukuda"
+  },
+  "B1:B1-011": {
+    "images": {
+      "png": "png/b1/b1-011-shroomish.png",
+      "webp": "webp/b1/b1-011-shroomish.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/11",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "B1:B1-012": {
+    "images": {
+      "png": "png/b1/b1-012-breloom.png",
+      "webp": "webp/b1/b1-012-breloom.webp"
+    },
+    "artist": "Mizue",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/12",
+    "credit": "Illustration by Mizue"
+  },
+  "B1:B1-013": {
+    "images": {
+      "png": "png/b1/b1-013-pansage.png",
+      "webp": "webp/b1/b1-013-pansage.webp"
+    },
+    "artist": "Jerky",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/13",
+    "credit": "Illustration by Jerky"
+  },
+  "B1:B1-014": {
+    "images": {
+      "png": "png/b1/b1-014-simisage.png",
+      "webp": "webp/b1/b1-014-simisage.webp"
+    },
+    "artist": "tetsuya koizumi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/14",
+    "credit": "Illustration by tetsuya koizumi"
+  },
+  "B1:B1-015": {
+    "images": {
+      "png": "png/b1/b1-015-cottonee.png",
+      "webp": "webp/b1/b1-015-cottonee.webp"
+    },
+    "artist": "Yuka Tanaka",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/15",
+    "credit": "Illustration by Yuka Tanaka"
+  },
+  "B1:B1-016": {
+    "images": {
+      "png": "png/b1/b1-016-whimsicott-ex.png",
+      "webp": "webp/b1/b1-016-whimsicott-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/16",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "B1:B1-017": {
+    "images": {
+      "png": "png/b1/b1-017-petilil.png",
+      "webp": "webp/b1/b1-017-petilil.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/17",
+    "credit": "Illustration by Naoki Saito"
+  },
+  "B1:B1-018": {
+    "images": {
+      "png": "png/b1/b1-018-lilligant.png",
+      "webp": "webp/b1/b1-018-lilligant.webp"
+    },
+    "artist": "Kanako Eo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/18",
+    "credit": "Illustration by Kanako Eo"
+  },
+  "B1:B1-019": {
+    "images": {
+      "png": "png/b1/b1-019-maractus.png",
+      "webp": "webp/b1/b1-019-maractus.webp"
+    },
+    "artist": "Shimaris Yukichi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/19",
+    "credit": "Illustration by Shimaris Yukichi"
+  },
+  "B1:B1-020": {
+    "images": {
+      "png": "png/b1/b1-020-virizion.png",
+      "webp": "webp/b1/b1-020-virizion.webp"
+    },
+    "artist": "Takeshi Nakamura",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/20",
+    "credit": "Illustration by Takeshi Nakamura"
+  },
+  "B1:B1-021": {
+    "images": {
+      "png": "png/b1/b1-021-skiddo.png",
+      "webp": "webp/b1/b1-021-skiddo.webp"
+    },
+    "artist": "Saya Tsuruta",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/21",
+    "credit": "Illustration by Saya Tsuruta"
+  },
+  "B1:B1-022": {
+    "images": {
+      "png": "png/b1/b1-022-gogoat.png",
+      "webp": "webp/b1/b1-022-gogoat.webp"
+    },
+    "artist": "sowsow",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/22",
+    "credit": "Illustration by sowsow"
+  },
+  "B1:B1-023": {
+    "images": {
+      "png": "png/b1/b1-023-phantump.png",
+      "webp": "webp/b1/b1-023-phantump.webp"
+    },
+    "artist": "Sumiyoshi Kizuki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/23",
+    "credit": "Illustration by Sumiyoshi Kizuki"
+  },
+  "B1:B1-024": {
+    "images": {
+      "png": "png/b1/b1-024-trevenant.png",
+      "webp": "webp/b1/b1-024-trevenant.webp"
+    },
+    "artist": "Hiroyuki Yamamoto",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/24",
+    "credit": "Illustration by Hiroyuki Yamamoto"
+  },
+  "B1:B1-025": {
+    "images": {
+      "png": "png/b1/b1-025-grookey.png",
+      "webp": "webp/b1/b1-025-grookey.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/25",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "B1:B1-026": {
+    "images": {
+      "png": "png/b1/b1-026-thwackey.png",
+      "webp": "webp/b1/b1-026-thwackey.webp"
+    },
+    "artist": "Akira Komayama",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/26",
+    "credit": "Illustration by Akira Komayama"
+  },
+  "B1:B1-027": {
+    "images": {
+      "png": "png/b1/b1-027-rillaboom.png",
+      "webp": "webp/b1/b1-027-rillaboom.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/27",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "B1:B1-028": {
+    "images": {
+      "png": "png/b1/b1-028-growlithe.png",
+      "webp": "webp/b1/b1-028-growlithe.webp"
+    },
+    "artist": "Narumi Sato",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/28",
+    "credit": "Illustration by Narumi Sato"
+  },
+  "B1:B1-029": {
+    "images": {
+      "png": "png/b1/b1-029-arcanine.png",
+      "webp": "webp/b1/b1-029-arcanine.webp"
+    },
+    "artist": "Yuu Nishida",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/29",
+    "credit": "Illustration by Yuu Nishida"
+  },
+  "B1:B1-030": {
+    "images": {
+      "png": "png/b1/b1-030-ponyta.png",
+      "webp": "webp/b1/b1-030-ponyta.webp"
+    },
+    "artist": "Jiro Sasumo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/30",
+    "credit": "Illustration by Jiro Sasumo"
+  },
+  "B1:B1-031": {
+    "images": {
+      "png": "png/b1/b1-031-rapidash-ex.png",
+      "webp": "webp/b1/b1-031-rapidash-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/31",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "B1:B1-032": {
+    "images": {
+      "png": "png/b1/b1-032-ho-oh.png",
+      "webp": "webp/b1/b1-032-ho-oh.webp"
+    },
+    "artist": "Ryota Murayama",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/32",
+    "credit": "Illustration by Ryota Murayama"
+  },
+  "B1:B1-033": {
+    "images": {
+      "png": "png/b1/b1-033-torchic.png",
+      "webp": "webp/b1/b1-033-torchic.webp"
+    },
+    "artist": "GOSSAN",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/33",
+    "credit": "Illustration by GOSSAN"
+  },
+  "B1:B1-034": {
+    "images": {
+      "png": "png/b1/b1-034-combusken.png",
+      "webp": "webp/b1/b1-034-combusken.webp"
+    },
+    "artist": "GOSSAN",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/34",
+    "credit": "Illustration by GOSSAN"
+  },
+  "B1:B1-035": {
+    "images": {
+      "png": "png/b1/b1-035-blaziken.png",
+      "webp": "webp/b1/b1-035-blaziken.webp"
+    },
+    "artist": "GOSSAN",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/35",
+    "credit": "Illustration by GOSSAN"
+  },
+  "B1:B1-036": {
+    "images": {
+      "png": "png/b1/b1-036-mega-blaziken-ex.png",
+      "webp": "webp/b1/b1-036-mega-blaziken-ex.webp"
+    },
+    "artist": "PLANETA Yamashita",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/36",
+    "credit": "Illustration by PLANETA Yamashita"
+  },
+  "B1:B1-037": {
+    "images": {
+      "png": "png/b1/b1-037-pansear.png",
+      "webp": "webp/b1/b1-037-pansear.webp"
+    },
+    "artist": "Jerky",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/37",
+    "credit": "Illustration by Jerky"
+  },
+  "B1:B1-038": {
+    "images": {
+      "png": "png/b1/b1-038-simisear.png",
+      "webp": "webp/b1/b1-038-simisear.webp"
+    },
+    "artist": "kirisAki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/38",
+    "credit": "Illustration by kirisAki"
+  },
+  "B1:B1-039": {
+    "images": {
+      "png": "png/b1/b1-039-darumaka.png",
+      "webp": "webp/b1/b1-039-darumaka.webp"
+    },
+    "artist": "Atsuko Nishida",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/39",
+    "credit": "Illustration by Atsuko Nishida"
+  },
+  "B1:B1-040": {
+    "images": {
+      "png": "png/b1/b1-040-darmanitan.png",
+      "webp": "webp/b1/b1-040-darmanitan.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/40",
+    "credit": "Illustration by kawayoo"
+  },
+  "B1:B1-041": {
+    "images": {
+      "png": "png/b1/b1-041-litwick.png",
+      "webp": "webp/b1/b1-041-litwick.webp"
+    },
+    "artist": "sowsow",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/41",
+    "credit": "Illustration by sowsow"
+  },
+  "B1:B1-042": {
+    "images": {
+      "png": "png/b1/b1-042-lampent.png",
+      "webp": "webp/b1/b1-042-lampent.webp"
+    },
+    "artist": "Kyoko Umemoto",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/42",
+    "credit": "Illustration by Kyoko Umemoto"
+  },
+  "B1:B1-043": {
+    "images": {
+      "png": "png/b1/b1-043-chandelure.png",
+      "webp": "webp/b1/b1-043-chandelure.webp"
+    },
+    "artist": "Taira Akitsu",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/43",
+    "credit": "Illustration by Taira Akitsu"
+  },
+  "B1:B1-044": {
+    "images": {
+      "png": "png/b1/b1-044-heatmor.png",
+      "webp": "webp/b1/b1-044-heatmor.webp"
+    },
+    "artist": "Satoshi Shirai",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/44",
+    "credit": "Illustration by Satoshi Shirai"
+  },
+  "B1:B1-045": {
+    "images": {
+      "png": "png/b1/b1-045-litleo.png",
+      "webp": "webp/b1/b1-045-litleo.webp"
+    },
+    "artist": "Misa Tsutsui",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/45",
+    "credit": "Illustration by Misa Tsutsui"
+  },
+  "B1:B1-046": {
+    "images": {
+      "png": "png/b1/b1-046-pyroar.png",
+      "webp": "webp/b1/b1-046-pyroar.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/46",
+    "credit": "Illustration by Hitoshi Ariga"
+  },
+  "B1:B1-047": {
+    "images": {
+      "png": "png/b1/b1-047-turtonator.png",
+      "webp": "webp/b1/b1-047-turtonator.webp"
+    },
+    "artist": "KEIICHIRO ITO",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/47",
+    "credit": "Illustration by KEIICHIRO ITO"
+  },
+  "B1:B1-048": {
+    "images": {
+      "png": "png/b1/b1-048-psyduck.png",
+      "webp": "webp/b1/b1-048-psyduck.webp"
+    },
+    "artist": "nagimiso",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/48",
+    "credit": "Illustration by nagimiso"
+  },
+  "B1:B1-049": {
+    "images": {
+      "png": "png/b1/b1-049-golduck.png",
+      "webp": "webp/b1/b1-049-golduck.webp"
+    },
+    "artist": "Hasuno",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/49",
+    "credit": "Illustration by Hasuno"
+  },
+  "B1:B1-050": {
+    "images": {
+      "png": "png/b1/b1-050-magikarp.png",
+      "webp": "webp/b1/b1-050-magikarp.webp"
+    },
+    "artist": "Yukiko Baba",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/50",
+    "credit": "Illustration by Yukiko Baba"
+  },
+  "B1:B1-051": {
+    "images": {
+      "png": "png/b1/b1-051-gyarados.png",
+      "webp": "webp/b1/b1-051-gyarados.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/51",
+    "credit": "Illustration by kawayoo"
+  },
+  "B1:B1-052": {
+    "images": {
+      "png": "png/b1/b1-052-mega-gyarados-ex.png",
+      "webp": "webp/b1/b1-052-mega-gyarados-ex.webp"
+    },
+    "artist": "PLANETA Igarashi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/52",
+    "credit": "Illustration by PLANETA Igarashi"
+  },
+  "B1:B1-053": {
+    "images": {
+      "png": "png/b1/b1-053-lotad.png",
+      "webp": "webp/b1/b1-053-lotad.webp"
+    },
+    "artist": "Atsuko Nishida",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/53",
+    "credit": "Illustration by Atsuko Nishida"
+  },
+  "B1:B1-054": {
+    "images": {
+      "png": "png/b1/b1-054-lombre.png",
+      "webp": "webp/b1/b1-054-lombre.webp"
+    },
+    "artist": "miki kudo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/54",
+    "credit": "Illustration by miki kudo"
+  },
+  "B1:B1-055": {
+    "images": {
+      "png": "png/b1/b1-055-ludicolo.png",
+      "webp": "webp/b1/b1-055-ludicolo.webp"
+    },
+    "artist": "sowsow",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/55",
+    "credit": "Illustration by sowsow"
+  },
+  "B1:B1-056": {
+    "images": {
+      "png": "png/b1/b1-056-wailmer.png",
+      "webp": "webp/b1/b1-056-wailmer.webp"
+    },
+    "artist": "Mékayu",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/56",
+    "credit": "Illustration by Mékayu"
+  },
+  "B1:B1-057": {
+    "images": {
+      "png": "png/b1/b1-057-wailord.png",
+      "webp": "webp/b1/b1-057-wailord.webp"
+    },
+    "artist": "KIYOTAKA OSHIYAMA",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/57",
+    "credit": "Illustration by KIYOTAKA OSHIYAMA"
+  },
+  "B1:B1-058": {
+    "images": {
+      "png": "png/b1/b1-058-corphish.png",
+      "webp": "webp/b1/b1-058-corphish.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/58",
+    "credit": "Illustration by Sekio"
+  },
+  "B1:B1-059": {
+    "images": {
+      "png": "png/b1/b1-059-crawdaunt.png",
+      "webp": "webp/b1/b1-059-crawdaunt.webp"
+    },
+    "artist": "Shibuzoh.",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/59",
+    "credit": "Illustration by Shibuzoh."
+  },
+  "B1:B1-060": {
+    "images": {
+      "png": "png/b1/b1-060-luvdisc.png",
+      "webp": "webp/b1/b1-060-luvdisc.webp"
+    },
+    "artist": "sui",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/60",
+    "credit": "Illustration by sui"
+  },
+  "B1:B1-061": {
+    "images": {
+      "png": "png/b1/b1-061-panpour.png",
+      "webp": "webp/b1/b1-061-panpour.webp"
+    },
+    "artist": "Jerky",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/61",
+    "credit": "Illustration by Jerky"
+  },
+  "B1:B1-062": {
+    "images": {
+      "png": "png/b1/b1-062-simipour.png",
+      "webp": "webp/b1/b1-062-simipour.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/62",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "B1:B1-063": {
+    "images": {
+      "png": "png/b1/b1-063-tympole.png",
+      "webp": "webp/b1/b1-063-tympole.webp"
+    },
+    "artist": "Mina Nakai",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/63",
+    "credit": "Illustration by Mina Nakai"
+  },
+  "B1:B1-064": {
+    "images": {
+      "png": "png/b1/b1-064-palpitoad.png",
+      "webp": "webp/b1/b1-064-palpitoad.webp"
+    },
+    "artist": "Shimaris Yukichi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/64",
+    "credit": "Illustration by Shimaris Yukichi"
+  },
+  "B1:B1-065": {
+    "images": {
+      "png": "png/b1/b1-065-seismitoad.png",
+      "webp": "webp/b1/b1-065-seismitoad.webp"
+    },
+    "artist": "SATOSHI NAKAI",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/65",
+    "credit": "Illustration by SATOSHI NAKAI"
+  },
+  "B1:B1-066": {
+    "images": {
+      "png": "png/b1/b1-066-tirtouga.png",
+      "webp": "webp/b1/b1-066-tirtouga.webp"
+    },
+    "artist": "HYOGONOSUKE",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/66",
+    "credit": "Illustration by HYOGONOSUKE"
+  },
+  "B1:B1-067": {
+    "images": {
+      "png": "png/b1/b1-067-carracosta.png",
+      "webp": "webp/b1/b1-067-carracosta.webp"
+    },
+    "artist": "match",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/67",
+    "credit": "Illustration by match"
+  },
+  "B1:B1-068": {
+    "images": {
+      "png": "png/b1/b1-068-frillish.png",
+      "webp": "webp/b1/b1-068-frillish.webp"
+    },
+    "artist": "Apios",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/68",
+    "credit": "Illustration by Apios"
+  },
+  "B1:B1-069": {
+    "images": {
+      "png": "png/b1/b1-069-jellicent.png",
+      "webp": "webp/b1/b1-069-jellicent.webp"
+    },
+    "artist": "Tomokazu Komiya",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/69",
+    "credit": "Illustration by Tomokazu Komiya"
+  },
+  "B1:B1-070": {
+    "images": {
+      "png": "png/b1/b1-070-keldeo.png",
+      "webp": "webp/b1/b1-070-keldeo.webp"
+    },
+    "artist": "Takeshi Nakamura",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/70",
+    "credit": "Illustration by Takeshi Nakamura"
+  },
+  "B1:B1-071": {
+    "images": {
+      "png": "png/b1/b1-071-froakie.png",
+      "webp": "webp/b1/b1-071-froakie.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/71",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "B1:B1-072": {
+    "images": {
+      "png": "png/b1/b1-072-frogadier.png",
+      "webp": "webp/b1/b1-072-frogadier.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/72",
+    "credit": "Illustration by 5ban Graphics"
+  },
+  "B1:B1-073": {
+    "images": {
+      "png": "png/b1/b1-073-greninja-ex.png",
+      "webp": "webp/b1/b1-073-greninja-ex.webp"
+    },
+    "artist": "PLANETA Mochizuki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/73",
+    "credit": "Illustration by PLANETA Mochizuki"
+  },
+  "B1:B1-074": {
+    "images": {
+      "png": "png/b1/b1-074-bergmite.png",
+      "webp": "webp/b1/b1-074-bergmite.webp"
+    },
+    "artist": "Miki Tanaka",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/74",
+    "credit": "Illustration by Miki Tanaka"
+  },
+  "B1:B1-075": {
+    "images": {
+      "png": "png/b1/b1-075-avalugg.png",
+      "webp": "webp/b1/b1-075-avalugg.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/75",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "B1:B1-076": {
+    "images": {
+      "png": "png/b1/b1-076-chewtle.png",
+      "webp": "webp/b1/b1-076-chewtle.webp"
+    },
+    "artist": "Nurikabe",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/76",
+    "credit": "Illustration by Nurikabe"
+  },
+  "B1:B1-077": {
+    "images": {
+      "png": "png/b1/b1-077-drednaw.png",
+      "webp": "webp/b1/b1-077-drednaw.webp"
+    },
+    "artist": "Anesaki Dynamic",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/77",
+    "credit": "Illustration by Anesaki Dynamic"
+  },
+  "B1:B1-078": {
+    "images": {
+      "png": "png/b1/b1-078-arrokuda.png",
+      "webp": "webp/b1/b1-078-arrokuda.webp"
+    },
+    "artist": "Mina Nakai",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/78",
+    "credit": "Illustration by Mina Nakai"
+  },
+  "B1:B1-079": {
+    "images": {
+      "png": "png/b1/b1-079-barraskewda.png",
+      "webp": "webp/b1/b1-079-barraskewda.webp"
+    },
+    "artist": "Hideki Ishikawa",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/79",
+    "credit": "Illustration by Hideki Ishikawa"
+  },
+  "B1:B1-080": {
+    "images": {
+      "png": "png/b1/b1-080-eiscue.png",
+      "webp": "webp/b1/b1-080-eiscue.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/80",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "B1:B1-081": {
+    "images": {
+      "png": "png/b1/b1-081-jolteon-ex.png",
+      "webp": "webp/b1/b1-081-jolteon-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/81",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "B1:B1-082": {
+    "images": {
+      "png": "png/b1/b1-082-mareep.png",
+      "webp": "webp/b1/b1-082-mareep.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/82",
+    "credit": "Illustration by saino misaki"
+  },
+  "B1:B1-083": {
+    "images": {
+      "png": "png/b1/b1-083-flaaffy.png",
+      "webp": "webp/b1/b1-083-flaaffy.webp"
+    },
+    "artist": "Shibuzoh.",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/83",
+    "credit": "Illustration by Shibuzoh."
+  },
+  "B1:B1-084": {
+    "images": {
+      "png": "png/b1/b1-084-ampharos.png",
+      "webp": "webp/b1/b1-084-ampharos.webp"
+    },
+    "artist": "Megumi Mizutani",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/84",
+    "credit": "Illustration by Megumi Mizutani"
+  },
+  "B1:B1-085": {
+    "images": {
+      "png": "png/b1/b1-085-mega-ampharos-ex.png",
+      "webp": "webp/b1/b1-085-mega-ampharos-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/85",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "B1:B1-086": {
+    "images": {
+      "png": "png/b1/b1-086-shinx.png",
+      "webp": "webp/b1/b1-086-shinx.webp"
+    },
+    "artist": "Uta",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/86",
+    "credit": "Illustration by Uta"
+  },
+  "B1:B1-087": {
+    "images": {
+      "png": "png/b1/b1-087-luxio.png",
+      "webp": "webp/b1/b1-087-luxio.webp"
+    },
+    "artist": "NC Empire",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/87",
+    "credit": "Illustration by NC Empire"
+  },
+  "B1:B1-088": {
+    "images": {
+      "png": "png/b1/b1-088-luxray.png",
+      "webp": "webp/b1/b1-088-luxray.webp"
+    },
+    "artist": "Ryota Murayama",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/88",
+    "credit": "Illustration by Ryota Murayama"
+  },
+  "B1:B1-089": {
+    "images": {
+      "png": "png/b1/b1-089-pachirisu.png",
+      "webp": "webp/b1/b1-089-pachirisu.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/89",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "B1:B1-090": {
+    "images": {
+      "png": "png/b1/b1-090-blitzle.png",
+      "webp": "webp/b1/b1-090-blitzle.webp"
+    },
+    "artist": "Akira Komayama",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/90",
+    "credit": "Illustration by Akira Komayama"
+  },
+  "B1:B1-091": {
+    "images": {
+      "png": "png/b1/b1-091-zebstrika.png",
+      "webp": "webp/b1/b1-091-zebstrika.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/91",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "B1:B1-092": {
+    "images": {
+      "png": "png/b1/b1-092-joltik.png",
+      "webp": "webp/b1/b1-092-joltik.webp"
+    },
+    "artist": "Ayaka Yoshida",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/92",
+    "credit": "Illustration by Ayaka Yoshida"
+  },
+  "B1:B1-093": {
+    "images": {
+      "png": "png/b1/b1-093-galvantula.png",
+      "webp": "webp/b1/b1-093-galvantula.webp"
+    },
+    "artist": "Yumi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/93",
+    "credit": "Illustration by Yumi"
+  },
+  "B1:B1-094": {
+    "images": {
+      "png": "png/b1/b1-094-dedenne.png",
+      "webp": "webp/b1/b1-094-dedenne.webp"
+    },
+    "artist": "Yuka Morii",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/94",
+    "credit": "Illustration by Yuka Morii"
+  },
+  "B1:B1-095": {
+    "images": {
+      "png": "png/b1/b1-095-yamper.png",
+      "webp": "webp/b1/b1-095-yamper.webp"
+    },
+    "artist": "Saya Tsuruta",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/95",
+    "credit": "Illustration by Saya Tsuruta"
+  },
+  "B1:B1-096": {
+    "images": {
+      "png": "png/b1/b1-096-boltund.png",
+      "webp": "webp/b1/b1-096-boltund.webp"
+    },
+    "artist": "chibi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/96",
+    "credit": "Illustration by chibi"
+  },
+  "B1:B1-097": {
+    "images": {
+      "png": "png/b1/b1-097-natu.png",
+      "webp": "webp/b1/b1-097-natu.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/97",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "B1:B1-098": {
+    "images": {
+      "png": "png/b1/b1-098-xatu.png",
+      "webp": "webp/b1/b1-098-xatu.webp"
+    },
+    "artist": "Masakazu Fukuda",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/98",
+    "credit": "Illustration by Masakazu Fukuda"
+  },
+  "B1:B1-099": {
+    "images": {
+      "png": "png/b1/b1-099-misdreavus.png",
+      "webp": "webp/b1/b1-099-misdreavus.webp"
+    },
+    "artist": "HYOGONOSUKE",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/99",
+    "credit": "Illustration by HYOGONOSUKE"
+  },
+  "B1:B1-100": {
+    "images": {
+      "png": "png/b1/b1-100-mismagius.png",
+      "webp": "webp/b1/b1-100-mismagius.webp"
+    },
+    "artist": "NC Empire",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/100",
+    "credit": "Illustration by NC Empire"
+  },
+  "B1:B1-101": {
+    "images": {
+      "png": "png/b1/b1-101-sableye.png",
+      "webp": "webp/b1/b1-101-sableye.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/101",
+    "credit": "Illustration by Hitoshi Ariga"
+  },
+  "B1:B1-102": {
+    "images": {
+      "png": "png/b1/b1-102-mega-altaria-ex.png",
+      "webp": "webp/b1/b1-102-mega-altaria-ex.webp"
+    },
+    "artist": "PLANETA Igarashi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/102",
+    "credit": "Illustration by PLANETA Igarashi"
+  },
+  "B1:B1-103": {
+    "images": {
+      "png": "png/b1/b1-103-duskull.png",
+      "webp": "webp/b1/b1-103-duskull.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/103",
+    "credit": "Illustration by Naoki Saito"
+  },
+  "B1:B1-104": {
+    "images": {
+      "png": "png/b1/b1-104-dusclops.png",
+      "webp": "webp/b1/b1-104-dusclops.webp"
+    },
+    "artist": "Kazuma Koda",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/104",
+    "credit": "Illustration by Kazuma Koda"
+  },
+  "B1:B1-105": {
+    "images": {
+      "png": "png/b1/b1-105-dusknoir.png",
+      "webp": "webp/b1/b1-105-dusknoir.webp"
+    },
+    "artist": "nagimiso",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/105",
+    "credit": "Illustration by nagimiso"
+  },
+  "B1:B1-106": {
+    "images": {
+      "png": "png/b1/b1-106-jirachi.png",
+      "webp": "webp/b1/b1-106-jirachi.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/106",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "B1:B1-107": {
+    "images": {
+      "png": "png/b1/b1-107-drifloon.png",
+      "webp": "webp/b1/b1-107-drifloon.webp"
+    },
+    "artist": "Asako Ito",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/107",
+    "credit": "Illustration by Asako Ito"
+  },
+  "B1:B1-108": {
+    "images": {
+      "png": "png/b1/b1-108-drifblim.png",
+      "webp": "webp/b1/b1-108-drifblim.webp"
+    },
+    "artist": "Yumi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/108",
+    "credit": "Illustration by Yumi"
+  },
+  "B1:B1-109": {
+    "images": {
+      "png": "png/b1/b1-109-chingling.png",
+      "webp": "webp/b1/b1-109-chingling.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/109",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "B1:B1-110": {
+    "images": {
+      "png": "png/b1/b1-110-yamask.png",
+      "webp": "webp/b1/b1-110-yamask.webp"
+    },
+    "artist": "Aya Kusube",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/110",
+    "credit": "Illustration by Aya Kusube"
+  },
+  "B1:B1-111": {
+    "images": {
+      "png": "png/b1/b1-111-cofagrigus.png",
+      "webp": "webp/b1/b1-111-cofagrigus.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/111",
+    "credit": "Illustration by kawayoo"
+  },
+  "B1:B1-112": {
+    "images": {
+      "png": "png/b1/b1-112-gothita.png",
+      "webp": "webp/b1/b1-112-gothita.webp"
+    },
+    "artist": "Atsuko Nishida",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/112",
+    "credit": "Illustration by Atsuko Nishida"
+  },
+  "B1:B1-113": {
+    "images": {
+      "png": "png/b1/b1-113-gothorita.png",
+      "webp": "webp/b1/b1-113-gothorita.webp"
+    },
+    "artist": "sowsow",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/113",
+    "credit": "Illustration by sowsow"
+  },
+  "B1:B1-114": {
+    "images": {
+      "png": "png/b1/b1-114-gothitelle.png",
+      "webp": "webp/b1/b1-114-gothitelle.webp"
+    },
+    "artist": "Eri Yamaki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/114",
+    "credit": "Illustration by Eri Yamaki"
+  },
+  "B1:B1-115": {
+    "images": {
+      "png": "png/b1/b1-115-spritzee.png",
+      "webp": "webp/b1/b1-115-spritzee.webp"
+    },
+    "artist": "MAHOU",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/115",
+    "credit": "Illustration by MAHOU"
+  },
+  "B1:B1-116": {
+    "images": {
+      "png": "png/b1/b1-116-aromatisse.png",
+      "webp": "webp/b1/b1-116-aromatisse.webp"
+    },
+    "artist": "kirisAki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/116",
+    "credit": "Illustration by kirisAki"
+  },
+  "B1:B1-117": {
+    "images": {
+      "png": "png/b1/b1-117-swirlix.png",
+      "webp": "webp/b1/b1-117-swirlix.webp"
+    },
+    "artist": "Kurata So",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/117",
+    "credit": "Illustration by Kurata So"
+  },
+  "B1:B1-118": {
+    "images": {
+      "png": "png/b1/b1-118-slurpuff.png",
+      "webp": "webp/b1/b1-118-slurpuff.webp"
+    },
+    "artist": "Mizue",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/118",
+    "credit": "Illustration by Mizue"
+  },
+  "B1:B1-119": {
+    "images": {
+      "png": "png/b1/b1-119-carbink.png",
+      "webp": "webp/b1/b1-119-carbink.webp"
+    },
+    "artist": "Sanosuke Sakuma",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/119",
+    "credit": "Illustration by Sanosuke Sakuma"
+  },
+  "B1:B1-120": {
+    "images": {
+      "png": "png/b1/b1-120-klefki.png",
+      "webp": "webp/b1/b1-120-klefki.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/120",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "B1:B1-121": {
+    "images": {
+      "png": "png/b1/b1-121-indeedee-ex.png",
+      "webp": "webp/b1/b1-121-indeedee-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/121",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "B1:B1-122": {
+    "images": {
+      "png": "png/b1/b1-122-sandshrew.png",
+      "webp": "webp/b1/b1-122-sandshrew.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/122",
+    "credit": "Illustration by Sekio"
+  },
+  "B1:B1-123": {
+    "images": {
+      "png": "png/b1/b1-123-sandslash.png",
+      "webp": "webp/b1/b1-123-sandslash.webp"
+    },
+    "artist": "Kyoko Umemoto",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/123",
+    "credit": "Illustration by Kyoko Umemoto"
+  },
+  "B1:B1-124": {
+    "images": {
+      "png": "png/b1/b1-124-hitmonchan-ex.png",
+      "webp": "webp/b1/b1-124-hitmonchan-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/124",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "B1:B1-125": {
+    "images": {
+      "png": "png/b1/b1-125-sudowoodo.png",
+      "webp": "webp/b1/b1-125-sudowoodo.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/125",
+    "credit": "Illustration by Hitoshi Ariga"
+  },
+  "B1:B1-126": {
+    "images": {
+      "png": "png/b1/b1-126-makuhita.png",
+      "webp": "webp/b1/b1-126-makuhita.webp"
+    },
+    "artist": "Sachiko Adachi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/126",
+    "credit": "Illustration by Sachiko Adachi"
+  },
+  "B1:B1-127": {
+    "images": {
+      "png": "png/b1/b1-127-hariyama.png",
+      "webp": "webp/b1/b1-127-hariyama.webp"
+    },
+    "artist": "Scav",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/127",
+    "credit": "Illustration by Scav"
+  },
+  "B1:B1-128": {
+    "images": {
+      "png": "png/b1/b1-128-hippopotas.png",
+      "webp": "webp/b1/b1-128-hippopotas.webp"
+    },
+    "artist": "Yuya Oka",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/128",
+    "credit": "Illustration by Yuya Oka"
+  },
+  "B1:B1-129": {
+    "images": {
+      "png": "png/b1/b1-129-hippowdon.png",
+      "webp": "webp/b1/b1-129-hippowdon.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/129",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "B1:B1-130": {
+    "images": {
+      "png": "png/b1/b1-130-sandile.png",
+      "webp": "webp/b1/b1-130-sandile.webp"
+    },
+    "artist": "Masakazu Fukuda",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/130",
+    "credit": "Illustration by Masakazu Fukuda"
+  },
+  "B1:B1-131": {
+    "images": {
+      "png": "png/b1/b1-131-krokorok.png",
+      "webp": "webp/b1/b1-131-krokorok.webp"
+    },
+    "artist": "Naoki Saito",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/131",
+    "credit": "Illustration by Naoki Saito"
+  },
+  "B1:B1-132": {
+    "images": {
+      "png": "png/b1/b1-132-krookodile.png",
+      "webp": "webp/b1/b1-132-krookodile.webp"
+    },
+    "artist": "Shiburingaru",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/132",
+    "credit": "Illustration by Shiburingaru"
+  },
+  "B1:B1-133": {
+    "images": {
+      "png": "png/b1/b1-133-archen.png",
+      "webp": "webp/b1/b1-133-archen.webp"
+    },
+    "artist": "0313",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/133",
+    "credit": "Illustration by 0313"
+  },
+  "B1:B1-134": {
+    "images": {
+      "png": "png/b1/b1-134-archeops.png",
+      "webp": "webp/b1/b1-134-archeops.webp"
+    },
+    "artist": "Hasuno",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/134",
+    "credit": "Illustration by Hasuno"
+  },
+  "B1:B1-135": {
+    "images": {
+      "png": "png/b1/b1-135-golett.png",
+      "webp": "webp/b1/b1-135-golett.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/135",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "B1:B1-136": {
+    "images": {
+      "png": "png/b1/b1-136-golurk.png",
+      "webp": "webp/b1/b1-136-golurk.webp"
+    },
+    "artist": "Anesaki Dynamic",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/136",
+    "credit": "Illustration by Anesaki Dynamic"
+  },
+  "B1:B1-137": {
+    "images": {
+      "png": "png/b1/b1-137-terrakion.png",
+      "webp": "webp/b1/b1-137-terrakion.webp"
+    },
+    "artist": "Takeshi Nakamura",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/137",
+    "credit": "Illustration by Takeshi Nakamura"
+  },
+  "B1:B1-138": {
+    "images": {
+      "png": "png/b1/b1-138-pancham.png",
+      "webp": "webp/b1/b1-138-pancham.webp"
+    },
+    "artist": "match",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/138",
+    "credit": "Illustration by match"
+  },
+  "B1:B1-139": {
+    "images": {
+      "png": "png/b1/b1-139-crabrawler.png",
+      "webp": "webp/b1/b1-139-crabrawler.webp"
+    },
+    "artist": "Akira Komayama",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/139",
+    "credit": "Illustration by Akira Komayama"
+  },
+  "B1:B1-140": {
+    "images": {
+      "png": "png/b1/b1-140-crabominable.png",
+      "webp": "webp/b1/b1-140-crabominable.webp"
+    },
+    "artist": "tetsuya koizumi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/140",
+    "credit": "Illustration by tetsuya koizumi"
+  },
+  "B1:B1-141": {
+    "images": {
+      "png": "png/b1/b1-141-stufful.png",
+      "webp": "webp/b1/b1-141-stufful.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/141",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "B1:B1-142": {
+    "images": {
+      "png": "png/b1/b1-142-bewear.png",
+      "webp": "webp/b1/b1-142-bewear.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/142",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "B1:B1-143": {
+    "images": {
+      "png": "png/b1/b1-143-sandygast.png",
+      "webp": "webp/b1/b1-143-sandygast.webp"
+    },
+    "artist": "Yukiko Baba",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/143",
+    "credit": "Illustration by Yukiko Baba"
+  },
+  "B1:B1-144": {
+    "images": {
+      "png": "png/b1/b1-144-palossand.png",
+      "webp": "webp/b1/b1-144-palossand.webp"
+    },
+    "artist": "Shibuzoh.",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/144",
+    "credit": "Illustration by Shibuzoh."
+  },
+  "B1:B1-145": {
+    "images": {
+      "png": "png/b1/b1-145-rolycoly.png",
+      "webp": "webp/b1/b1-145-rolycoly.webp"
+    },
+    "artist": "Misa Tsutsui",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/145",
+    "credit": "Illustration by Misa Tsutsui"
+  },
+  "B1:B1-146": {
+    "images": {
+      "png": "png/b1/b1-146-carkol.png",
+      "webp": "webp/b1/b1-146-carkol.webp"
+    },
+    "artist": "Uta",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/146",
+    "credit": "Illustration by Uta"
+  },
+  "B1:B1-147": {
+    "images": {
+      "png": "png/b1/b1-147-coalossal.png",
+      "webp": "webp/b1/b1-147-coalossal.webp"
+    },
+    "artist": "AKIRA EGAWA",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/147",
+    "credit": "Illustration by AKIRA EGAWA"
+  },
+  "B1:B1-148": {
+    "images": {
+      "png": "png/b1/b1-148-murkrow.png",
+      "webp": "webp/b1/b1-148-murkrow.webp"
+    },
+    "artist": "KEIICHIRO ITO",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/148",
+    "credit": "Illustration by KEIICHIRO ITO"
+  },
+  "B1:B1-149": {
+    "images": {
+      "png": "png/b1/b1-149-honchkrow.png",
+      "webp": "webp/b1/b1-149-honchkrow.webp"
+    },
+    "artist": "Miki Tanaka",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/149",
+    "credit": "Illustration by Miki Tanaka"
+  },
+  "B1:B1-150": {
+    "images": {
+      "png": "png/b1/b1-150-absol.png",
+      "webp": "webp/b1/b1-150-absol.webp"
+    },
+    "artist": "nagimiso",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/150",
+    "credit": "Illustration by nagimiso"
+  },
+  "B1:B1-151": {
+    "images": {
+      "png": "png/b1/b1-151-mega-absol-ex.png",
+      "webp": "webp/b1/b1-151-mega-absol-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/151",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "B1:B1-152": {
+    "images": {
+      "png": "png/b1/b1-152-skorupi.png",
+      "webp": "webp/b1/b1-152-skorupi.webp"
+    },
+    "artist": "Sumiyoshi Kizuki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/152",
+    "credit": "Illustration by Sumiyoshi Kizuki"
+  },
+  "B1:B1-153": {
+    "images": {
+      "png": "png/b1/b1-153-drapion.png",
+      "webp": "webp/b1/b1-153-drapion.webp"
+    },
+    "artist": "SATOSHI NAKAI",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/153",
+    "credit": "Illustration by SATOSHI NAKAI"
+  },
+  "B1:B1-154": {
+    "images": {
+      "png": "png/b1/b1-154-darkrai.png",
+      "webp": "webp/b1/b1-154-darkrai.webp"
+    },
+    "artist": "Uta",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/154",
+    "credit": "Illustration by Uta"
+  },
+  "B1:B1-155": {
+    "images": {
+      "png": "png/b1/b1-155-deino.png",
+      "webp": "webp/b1/b1-155-deino.webp"
+    },
+    "artist": "HYOGONOSUKE",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/155",
+    "credit": "Illustration by HYOGONOSUKE"
+  },
+  "B1:B1-156": {
+    "images": {
+      "png": "png/b1/b1-156-zweilous.png",
+      "webp": "webp/b1/b1-156-zweilous.webp"
+    },
+    "artist": "kodama",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/156",
+    "credit": "Illustration by kodama"
+  },
+  "B1:B1-157": {
+    "images": {
+      "png": "png/b1/b1-157-hydreigon.png",
+      "webp": "webp/b1/b1-157-hydreigon.webp"
+    },
+    "artist": "hatachu",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/157",
+    "credit": "Illustration by hatachu"
+  },
+  "B1:B1-158": {
+    "images": {
+      "png": "png/b1/b1-158-pangoro.png",
+      "webp": "webp/b1/b1-158-pangoro.webp"
+    },
+    "artist": "Uta",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/158",
+    "credit": "Illustration by Uta"
+  },
+  "B1:B1-159": {
+    "images": {
+      "png": "png/b1/b1-159-skrelp.png",
+      "webp": "webp/b1/b1-159-skrelp.webp"
+    },
+    "artist": "Mina Nakai",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/159",
+    "credit": "Illustration by Mina Nakai"
+  },
+  "B1:B1-160": {
+    "images": {
+      "png": "png/b1/b1-160-dragalge-ex.png",
+      "webp": "webp/b1/b1-160-dragalge-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/160",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "B1:B1-161": {
+    "images": {
+      "png": "png/b1/b1-161-mareanie.png",
+      "webp": "webp/b1/b1-161-mareanie.webp"
+    },
+    "artist": "Aya Kusube",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/161",
+    "credit": "Illustration by Aya Kusube"
+  },
+  "B1:B1-162": {
+    "images": {
+      "png": "png/b1/b1-162-toxapex.png",
+      "webp": "webp/b1/b1-162-toxapex.webp"
+    },
+    "artist": "Ligton",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/162",
+    "credit": "Illustration by Ligton"
+  },
+  "B1:B1-163": {
+    "images": {
+      "png": "png/b1/b1-163-impidimp.png",
+      "webp": "webp/b1/b1-163-impidimp.webp"
+    },
+    "artist": "Rianti Hidayat",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/163",
+    "credit": "Illustration by Rianti Hidayat"
+  },
+  "B1:B1-164": {
+    "images": {
+      "png": "png/b1/b1-164-morgrem.png",
+      "webp": "webp/b1/b1-164-morgrem.webp"
+    },
+    "artist": "Hitoshi Ariga",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/164",
+    "credit": "Illustration by Hitoshi Ariga"
+  },
+  "B1:B1-165": {
+    "images": {
+      "png": "png/b1/b1-165-grimmsnarl.png",
+      "webp": "webp/b1/b1-165-grimmsnarl.webp"
+    },
+    "artist": "DOM",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/165",
+    "credit": "Illustration by DOM"
+  },
+  "B1:B1-166": {
+    "images": {
+      "png": "png/b1/b1-166-ferroseed.png",
+      "webp": "webp/b1/b1-166-ferroseed.webp"
+    },
+    "artist": "ryoma uratsuka",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/166",
+    "credit": "Illustration by ryoma uratsuka"
+  },
+  "B1:B1-167": {
+    "images": {
+      "png": "png/b1/b1-167-ferrothorn.png",
+      "webp": "webp/b1/b1-167-ferrothorn.webp"
+    },
+    "artist": "Hasuno",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/167",
+    "credit": "Illustration by Hasuno"
+  },
+  "B1:B1-168": {
+    "images": {
+      "png": "png/b1/b1-168-durant.png",
+      "webp": "webp/b1/b1-168-durant.webp"
+    },
+    "artist": "kodama",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/168",
+    "credit": "Illustration by kodama"
+  },
+  "B1:B1-169": {
+    "images": {
+      "png": "png/b1/b1-169-cobalion.png",
+      "webp": "webp/b1/b1-169-cobalion.webp"
+    },
+    "artist": "Takeshi Nakamura",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/169",
+    "credit": "Illustration by Takeshi Nakamura"
+  },
+  "B1:B1-170": {
+    "images": {
+      "png": "png/b1/b1-170-honedge.png",
+      "webp": "webp/b1/b1-170-honedge.webp"
+    },
+    "artist": "Suwama Chiaki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/170",
+    "credit": "Illustration by Suwama Chiaki"
+  },
+  "B1:B1-171": {
+    "images": {
+      "png": "png/b1/b1-171-doublade.png",
+      "webp": "webp/b1/b1-171-doublade.webp"
+    },
+    "artist": "Hajime Kusajima",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/171",
+    "credit": "Illustration by Hajime Kusajima"
+  },
+  "B1:B1-172": {
+    "images": {
+      "png": "png/b1/b1-172-aegislash.png",
+      "webp": "webp/b1/b1-172-aegislash.webp"
+    },
+    "artist": "miki kudo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/172",
+    "credit": "Illustration by miki kudo"
+  },
+  "B1:B1-173": {
+    "images": {
+      "png": "png/b1/b1-173-meltan.png",
+      "webp": "webp/b1/b1-173-meltan.webp"
+    },
+    "artist": "Sumiyoshi Kizuki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/173",
+    "credit": "Illustration by Sumiyoshi Kizuki"
+  },
+  "B1:B1-174": {
+    "images": {
+      "png": "png/b1/b1-174-melmetal-ex.png",
+      "webp": "webp/b1/b1-174-melmetal-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/174",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "B1:B1-175": {
+    "images": {
+      "png": "png/b1/b1-175-corviknight.png",
+      "webp": "webp/b1/b1-175-corviknight.webp"
+    },
+    "artist": "Ryuta Fuse",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/175",
+    "credit": "Illustration by Ryuta Fuse"
+  },
+  "B1:B1-176": {
+    "images": {
+      "png": "png/b1/b1-176-druddigon.png",
+      "webp": "webp/b1/b1-176-druddigon.webp"
+    },
+    "artist": "hatachu",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/176",
+    "credit": "Illustration by hatachu"
+  },
+  "B1:B1-177": {
+    "images": {
+      "png": "png/b1/b1-177-goomy.png",
+      "webp": "webp/b1/b1-177-goomy.webp"
+    },
+    "artist": "Midori Harada",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/177",
+    "credit": "Illustration by Midori Harada"
+  },
+  "B1:B1-178": {
+    "images": {
+      "png": "png/b1/b1-178-sliggoo.png",
+      "webp": "webp/b1/b1-178-sliggoo.webp"
+    },
+    "artist": "Atsuko Nishida",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/178",
+    "credit": "Illustration by Atsuko Nishida"
+  },
+  "B1:B1-179": {
+    "images": {
+      "png": "png/b1/b1-179-goodra.png",
+      "webp": "webp/b1/b1-179-goodra.webp"
+    },
+    "artist": "Nagomi Nijo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/179",
+    "credit": "Illustration by Nagomi Nijo"
+  },
+  "B1:B1-180": {
+    "images": {
+      "png": "png/b1/b1-180-pidgey.png",
+      "webp": "webp/b1/b1-180-pidgey.webp"
+    },
+    "artist": "kodama",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/180",
+    "credit": "Illustration by kodama"
+  },
+  "B1:B1-181": {
+    "images": {
+      "png": "png/b1/b1-181-pidgeotto.png",
+      "webp": "webp/b1/b1-181-pidgeotto.webp"
+    },
+    "artist": "Mizue",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/181",
+    "credit": "Illustration by Mizue"
+  },
+  "B1:B1-182": {
+    "images": {
+      "png": "png/b1/b1-182-pidgeot.png",
+      "webp": "webp/b1/b1-182-pidgeot.webp"
+    },
+    "artist": "Akira Komayama",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/182",
+    "credit": "Illustration by Akira Komayama"
+  },
+  "B1:B1-183": {
+    "images": {
+      "png": "png/b1/b1-183-tauros-ex.png",
+      "webp": "webp/b1/b1-183-tauros-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/183",
+    "credit": "Illustration by PLANETA CG Works"
+  },
+  "B1:B1-184": {
+    "images": {
+      "png": "png/b1/b1-184-eevee.png",
+      "webp": "webp/b1/b1-184-eevee.webp"
+    },
+    "artist": "MAHOU",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/184",
+    "credit": "Illustration by MAHOU"
+  },
+  "B1:B1-185": {
+    "images": {
+      "png": "png/b1/b1-185-aipom.png",
+      "webp": "webp/b1/b1-185-aipom.webp"
+    },
+    "artist": "Kagemaru Himeno",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/185",
+    "credit": "Illustration by Kagemaru Himeno"
+  },
+  "B1:B1-186": {
+    "images": {
+      "png": "png/b1/b1-186-ambipom.png",
+      "webp": "webp/b1/b1-186-ambipom.webp"
+    },
+    "artist": "Kouki Saitou",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/186",
+    "credit": "Illustration by Kouki Saitou"
+  },
+  "B1:B1-187": {
+    "images": {
+      "png": "png/b1/b1-187-miltank.png",
+      "webp": "webp/b1/b1-187-miltank.webp"
+    },
+    "artist": "saino misaki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/187",
+    "credit": "Illustration by saino misaki"
+  },
+  "B1:B1-188": {
+    "images": {
+      "png": "png/b1/b1-188-zigzagoon.png",
+      "webp": "webp/b1/b1-188-zigzagoon.webp"
+    },
+    "artist": "Sumiyoshi Kizuki",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/188",
+    "credit": "Illustration by Sumiyoshi Kizuki"
+  },
+  "B1:B1-189": {
+    "images": {
+      "png": "png/b1/b1-189-linoone.png",
+      "webp": "webp/b1/b1-189-linoone.webp"
+    },
+    "artist": "match",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/189",
+    "credit": "Illustration by match"
+  },
+  "B1:B1-190": {
+    "images": {
+      "png": "png/b1/b1-190-whismur.png",
+      "webp": "webp/b1/b1-190-whismur.webp"
+    },
+    "artist": "Tika Matsuno",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/190",
+    "credit": "Illustration by Tika Matsuno"
+  },
+  "B1:B1-191": {
+    "images": {
+      "png": "png/b1/b1-191-loudred.png",
+      "webp": "webp/b1/b1-191-loudred.webp"
+    },
+    "artist": "MAHOU",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/191",
+    "credit": "Illustration by MAHOU"
+  },
+  "B1:B1-192": {
+    "images": {
+      "png": "png/b1/b1-192-exploud.png",
+      "webp": "webp/b1/b1-192-exploud.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/192",
+    "credit": "Illustration by kawayoo"
+  },
+  "B1:B1-193": {
+    "images": {
+      "png": "png/b1/b1-193-skitty.png",
+      "webp": "webp/b1/b1-193-skitty.webp"
+    },
+    "artist": "Saya Tsuruta",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/193",
+    "credit": "Illustration by Saya Tsuruta"
+  },
+  "B1:B1-194": {
+    "images": {
+      "png": "png/b1/b1-194-delcatty.png",
+      "webp": "webp/b1/b1-194-delcatty.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/194",
+    "credit": "Illustration by Sekio"
+  },
+  "B1:B1-195": {
+    "images": {
+      "png": "png/b1/b1-195-spinda.png",
+      "webp": "webp/b1/b1-195-spinda.webp"
+    },
+    "artist": "Shigenori Negishi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/195",
+    "credit": "Illustration by Shigenori Negishi"
+  },
+  "B1:B1-196": {
+    "images": {
+      "png": "png/b1/b1-196-swablu.png",
+      "webp": "webp/b1/b1-196-swablu.webp"
+    },
+    "artist": "Kanako Eo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/196",
+    "credit": "Illustration by Kanako Eo"
+  },
+  "B1:B1-197": {
+    "images": {
+      "png": "png/b1/b1-197-altaria.png",
+      "webp": "webp/b1/b1-197-altaria.webp"
+    },
+    "artist": "sui",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/197",
+    "credit": "Illustration by sui"
+  },
+  "B1:B1-198": {
+    "images": {
+      "png": "png/b1/b1-198-chatot.png",
+      "webp": "webp/b1/b1-198-chatot.webp"
+    },
+    "artist": "Shimaris Yukichi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/198",
+    "credit": "Illustration by Shimaris Yukichi"
+  },
+  "B1:B1-199": {
+    "images": {
+      "png": "png/b1/b1-199-patrat.png",
+      "webp": "webp/b1/b1-199-patrat.webp"
+    },
+    "artist": "Kyoko Umemoto",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/199",
+    "credit": "Illustration by Kyoko Umemoto"
+  },
+  "B1:B1-200": {
+    "images": {
+      "png": "png/b1/b1-200-watchog.png",
+      "webp": "webp/b1/b1-200-watchog.webp"
+    },
+    "artist": "MAHOU",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/200",
+    "credit": "Illustration by MAHOU"
+  },
+  "B1:B1-201": {
+    "images": {
+      "png": "png/b1/b1-201-lillipup.png",
+      "webp": "webp/b1/b1-201-lillipup.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/201",
+    "credit": "Illustration by Sekio"
+  },
+  "B1:B1-202": {
+    "images": {
+      "png": "png/b1/b1-202-herdier.png",
+      "webp": "webp/b1/b1-202-herdier.webp"
+    },
+    "artist": "sui",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/202",
+    "credit": "Illustration by sui"
+  },
+  "B1:B1-203": {
+    "images": {
+      "png": "png/b1/b1-203-stoutland.png",
+      "webp": "webp/b1/b1-203-stoutland.webp"
+    },
+    "artist": "Shin Nagasawa",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/203",
+    "credit": "Illustration by Shin Nagasawa"
+  },
+  "B1:B1-204": {
+    "images": {
+      "png": "png/b1/b1-204-rufflet.png",
+      "webp": "webp/b1/b1-204-rufflet.webp"
+    },
+    "artist": "Naoyo Kimura",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/204",
+    "credit": "Illustration by Naoyo Kimura"
+  },
+  "B1:B1-205": {
+    "images": {
+      "png": "png/b1/b1-205-braviary.png",
+      "webp": "webp/b1/b1-205-braviary.webp"
+    },
+    "artist": "chibi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/205",
+    "credit": "Illustration by chibi"
+  },
+  "B1:B1-206": {
+    "images": {
+      "png": "png/b1/b1-206-furfrou.png",
+      "webp": "webp/b1/b1-206-furfrou.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/206",
+    "credit": "Illustration by Teeziro"
+  },
+  "B1:B1-207": {
+    "images": {
+      "png": "png/b1/b1-207-furfrou.png",
+      "webp": "webp/b1/b1-207-furfrou.webp"
+    },
+    "artist": "Tika Matsuno",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/207",
+    "credit": "Illustration by Tika Matsuno"
+  },
+  "B1:B1-208": {
+    "images": {
+      "png": "png/b1/b1-208-furfrou.png",
+      "webp": "webp/b1/b1-208-furfrou.webp"
+    },
+    "artist": "kawayoo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/208",
+    "credit": "Illustration by kawayoo"
+  },
+  "B1:B1-209": {
+    "images": {
+      "png": "png/b1/b1-209-rookidee.png",
+      "webp": "webp/b1/b1-209-rookidee.webp"
+    },
+    "artist": "OKACHEKE",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/209",
+    "credit": "Illustration by OKACHEKE"
+  },
+  "B1:B1-210": {
+    "images": {
+      "png": "png/b1/b1-210-corvisquire.png",
+      "webp": "webp/b1/b1-210-corvisquire.webp"
+    },
+    "artist": "Anesaki Dynamic",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/210",
+    "credit": "Illustration by Anesaki Dynamic"
+  },
+  "B1:B1-211": {
+    "images": {
+      "png": "png/b1/b1-211-wooloo.png",
+      "webp": "webp/b1/b1-211-wooloo.webp"
+    },
+    "artist": "Yoko Hishida",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/211",
+    "credit": "Illustration by Yoko Hishida"
+  },
+  "B1:B1-212": {
+    "images": {
+      "png": "png/b1/b1-212-dubwool.png",
+      "webp": "webp/b1/b1-212-dubwool.webp"
+    },
+    "artist": "You Iribi",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/212",
+    "credit": "Illustration by You Iribi"
+  },
+  "B1:B1-213": {
+    "images": {
+      "png": "png/b1/b1-213-prank-spinner.png",
+      "webp": "webp/b1/b1-213-prank-spinner.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/213",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B1:B1-214": {
+    "images": {
+      "png": "png/b1/b1-214-plume-fossil.png",
+      "webp": "webp/b1/b1-214-plume-fossil.webp"
+    },
+    "artist": "Ryo Ueda",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/214",
+    "credit": "Illustration by Ryo Ueda"
+  },
+  "B1:B1-215": {
+    "images": {
+      "png": "png/b1/b1-215-hitting-hammer.png",
+      "webp": "webp/b1/b1-215-hitting-hammer.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/215",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B1:B1-216": {
+    "images": {
+      "png": "png/b1/b1-216-cover-fossil.png",
+      "webp": "webp/b1/b1-216-cover-fossil.webp"
+    },
+    "artist": "Ryo Ueda",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/216",
+    "credit": "Illustration by Ryo Ueda"
+  },
+  "B1:B1-217": {
+    "images": {
+      "png": "png/b1/b1-217-flame-patch.png",
+      "webp": "webp/b1/b1-217-flame-patch.webp"
+    },
+    "artist": "Studio Bora Inc.",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/217",
+    "credit": "Illustration by Studio Bora Inc."
+  },
+  "B1:B1-218": {
+    "images": {
+      "png": "png/b1/b1-218-sitrus-berry.png",
+      "webp": "webp/b1/b1-218-sitrus-berry.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/218",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B1:B1-219": {
+    "images": {
+      "png": "png/b1/b1-219-heavy-helmet.png",
+      "webp": "webp/b1/b1-219-heavy-helmet.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/219",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B1:B1-220": {
+    "images": {
+      "png": "png/b1/b1-220-lucky-mittens.png",
+      "webp": "webp/b1/b1-220-lucky-mittens.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/220",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "B1:B1-221": {
+    "images": {
+      "png": "png/b1/b1-221-marlon.png",
+      "webp": "webp/b1/b1-221-marlon.webp"
+    },
+    "artist": "Hideki Ishikawa",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/221",
+    "credit": "Illustration by Hideki Ishikawa"
+  },
+  "B1:B1-222": {
+    "images": {
+      "png": "png/b1/b1-222-hala.png",
+      "webp": "webp/b1/b1-222-hala.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/222",
+    "credit": "Illustration by Teeziro"
+  },
   "B1:B1-223": {
     "images": {
       "png": "png/b1-223-may.png",
-      "webp": "webp/b1-223-may.webp"
+      "webp": "webp/b1/b1-223-may.webp"
     },
     "artist": "Sanosuke Sakuma",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/223",
     "credit": "Illustration by Sanosuke Sakuma"
   },
+  "B1:B1-224": {
+    "images": {
+      "png": "png/b1/b1-224-fantina.png",
+      "webp": "webp/b1/b1-224-fantina.webp"
+    },
+    "artist": "hncl",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/224",
+    "credit": "Illustration by hncl"
+  },
   "B1:B1-225": {
     "images": {
       "png": "png/b1-225-copycat.png",
-      "webp": "webp/b1-225-copycat.webp"
+      "webp": "webp/b1/b1-225-copycat.webp"
     },
     "artist": "Yuu Nishida",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/225",
@@ -119,7 +2486,7 @@
   "B1:B1-226": {
     "images": {
       "png": "png/b1-226-lisia.png",
-      "webp": "webp/b1-226-lisia.webp"
+      "webp": "webp/b1/b1-226-lisia.webp"
     },
     "artist": "Cona Nitanda",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B1/226",
@@ -151,6 +2518,15 @@
     "artist": "AYUMI ODASHIMA",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B2/155",
     "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B3:B3-004": {
+    "images": {
+      "png": "png/b3-004-celebi.png",
+      "webp": "webp/b3-004-celebi.webp"
+    },
+    "artist": "Megumi Mizutani",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B3/4",
+    "credit": "Illustration by Megumi Mizutani"
   },
   "B3:B3-153": {
     "images": {
@@ -197,6 +2573,42 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/74",
     "credit": "Illustration by Kagemaru Himeno"
   },
+  "B4:B4-116": {
+    "images": {
+      "png": "png/b4-116-dratini.png",
+      "webp": "webp/b4-116-dratini.webp"
+    },
+    "artist": "Sekio",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/116",
+    "credit": "Illustration by Sekio"
+  },
+  "B4:B4-117": {
+    "images": {
+      "png": "png/b4-117-dragonair.png",
+      "webp": "webp/b4-117-dragonair.webp"
+    },
+    "artist": "HACCAN",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/117",
+    "credit": "Illustration by HACCAN"
+  },
+  "B4:B4-124": {
+    "images": {
+      "png": "png/b4-124-drampa.png",
+      "webp": "webp/b4-124-drampa.webp"
+    },
+    "artist": "match",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/124",
+    "credit": "Illustration by match"
+  },
+  "B4:B4-152": {
+    "images": {
+      "png": "png/b4-152-skyla.png",
+      "webp": "webp/b4-152-skyla.webp"
+    },
+    "artist": "Nobusawa/Mochipuyo",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/152",
+    "credit": "Illustration by Nobusawa/Mochipuyo"
+  },
   "B4:B4-153": {
     "images": {
       "png": "png/b4-153-wally.png",
@@ -213,6 +2625,15 @@
     },
     "artist": "AYUMI ODASHIMA",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/154",
+    "credit": "Illustration by AYUMI ODASHIMA"
+  },
+  "B4:B4-155": {
+    "images": {
+      "png": "png/b4-155-rainbow-cave.png",
+      "webp": "webp/b4-155-rainbow-cave.webp"
+    },
+    "artist": "AYUMI ODASHIMA",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/155",
     "credit": "Illustration by AYUMI ODASHIMA"
   },
   "C1:C1-001": {
@@ -1394,6 +3815,617 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/C1/131",
     "credit": "Illustration by AYUMI ODASHIMA"
   },
+  "C2:C2-001": {
+    "images": {
+      "png": "png/c2/c2-001-oddish.png",
+      "webp": "webp/c2/c2-001-oddish.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/1"
+  },
+  "C2:C2-002": {
+    "images": {
+      "png": "png/c2/c2-002-gloom.png",
+      "webp": "webp/c2/c2-002-gloom.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/2"
+  },
+  "C2:C2-003": {
+    "images": {
+      "png": "png/c2/c2-003-bellossom.png",
+      "webp": "webp/c2/c2-003-bellossom.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/3"
+  },
+  "C2:C2-004": {
+    "images": {
+      "png": "png/c2/c2-004-venonat.png",
+      "webp": "webp/c2/c2-004-venonat.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/4"
+  },
+  "C2:C2-005": {
+    "images": {
+      "png": "png/c2/c2-005-venomoth.png",
+      "webp": "webp/c2/c2-005-venomoth.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/5"
+  },
+  "C2:C2-006": {
+    "images": {
+      "png": "png/c2/c2-006-shuckle.png",
+      "webp": "webp/c2/c2-006-shuckle.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/6"
+  },
+  "C2:C2-007": {
+    "images": {
+      "png": "png/c2/c2-007-wimpod.png",
+      "webp": "webp/c2/c2-007-wimpod.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/7"
+  },
+  "C2:C2-008": {
+    "images": {
+      "png": "png/c2/c2-008-golisopod.png",
+      "webp": "webp/c2/c2-008-golisopod.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/8"
+  },
+  "C2:C2-009": {
+    "images": {
+      "png": "png/c2/c2-009-dhelmise.png",
+      "webp": "webp/c2/c2-009-dhelmise.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/9"
+  },
+  "C2:C2-010": {
+    "images": {
+      "png": "png/c2/c2-010-larvesta.png",
+      "webp": "webp/c2/c2-010-larvesta.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/10"
+  },
+  "C2:C2-011": {
+    "images": {
+      "png": "png/c2/c2-011-volcarona.png",
+      "webp": "webp/c2/c2-011-volcarona.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/11"
+  },
+  "C2:C2-012": {
+    "images": {
+      "png": "png/c2/c2-012-fennekin.png",
+      "webp": "webp/c2/c2-012-fennekin.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/12"
+  },
+  "C2:C2-013": {
+    "images": {
+      "png": "png/c2/c2-013-braixen.png",
+      "webp": "webp/c2/c2-013-braixen.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/13"
+  },
+  "C2:C2-014": {
+    "images": {
+      "png": "png/c2/c2-014-mega-delphox-ex.png",
+      "webp": "webp/c2/c2-014-mega-delphox-ex.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/14"
+  },
+  "C2:C2-015": {
+    "images": {
+      "png": "png/c2/c2-015-sizzlipede.png",
+      "webp": "webp/c2/c2-015-sizzlipede.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/15"
+  },
+  "C2:C2-016": {
+    "images": {
+      "png": "png/c2/c2-016-centiskorch.png",
+      "webp": "webp/c2/c2-016-centiskorch.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/16"
+  },
+  "C2:C2-017": {
+    "images": {
+      "png": "png/c2/c2-017-horsea.png",
+      "webp": "webp/c2/c2-017-horsea.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/17"
+  },
+  "C2:C2-018": {
+    "images": {
+      "png": "png/c2/c2-018-seadra.png",
+      "webp": "webp/c2/c2-018-seadra.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/18"
+  },
+  "C2:C2-019": {
+    "images": {
+      "png": "png/c2/c2-019-kingdra.png",
+      "webp": "webp/c2/c2-019-kingdra.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/19"
+  },
+  "C2:C2-020": {
+    "images": {
+      "png": "png/c2/c2-020-staryu.png",
+      "webp": "webp/c2/c2-020-staryu.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/20"
+  },
+  "C2:C2-021": {
+    "images": {
+      "png": "png/c2/c2-021-mega-starmie-ex.png",
+      "webp": "webp/c2/c2-021-mega-starmie-ex.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/21"
+  },
+  "C2:C2-022": {
+    "images": {
+      "png": "png/c2/c2-022-lapras.png",
+      "webp": "webp/c2/c2-022-lapras.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/22"
+  },
+  "C2:C2-023": {
+    "images": {
+      "png": "png/c2/c2-023-wailmer.png",
+      "webp": "webp/c2/c2-023-wailmer.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/23"
+  },
+  "C2:C2-024": {
+    "images": {
+      "png": "png/c2/c2-024-wailord.png",
+      "webp": "webp/c2/c2-024-wailord.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/24"
+  },
+  "C2:C2-025": {
+    "images": {
+      "png": "png/c2/c2-025-piplup-ex.png",
+      "webp": "webp/c2/c2-025-piplup-ex.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/25"
+  },
+  "C2:C2-026": {
+    "images": {
+      "png": "png/c2/c2-026-wishiwashi.png",
+      "webp": "webp/c2/c2-026-wishiwashi.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/26"
+  },
+  "C2:C2-027": {
+    "images": {
+      "png": "png/c2/c2-027-mareanie.png",
+      "webp": "webp/c2/c2-027-mareanie.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/27"
+  },
+  "C2:C2-028": {
+    "images": {
+      "png": "png/c2/c2-028-toxapex.png",
+      "webp": "webp/c2/c2-028-toxapex.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/28"
+  },
+  "C2:C2-029": {
+    "images": {
+      "png": "png/c2/c2-029-pikachu.png",
+      "webp": "webp/c2/c2-029-pikachu.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/29"
+  },
+  "C2:C2-030": {
+    "images": {
+      "png": "png/c2/c2-030-alolan-raichu.png",
+      "webp": "webp/c2/c2-030-alolan-raichu.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/30"
+  },
+  "C2:C2-031": {
+    "images": {
+      "png": "png/c2/c2-031-chinchou.png",
+      "webp": "webp/c2/c2-031-chinchou.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/31"
+  },
+  "C2:C2-032": {
+    "images": {
+      "png": "png/c2/c2-032-lanturn.png",
+      "webp": "webp/c2/c2-032-lanturn.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/32"
+  },
+  "C2:C2-033": {
+    "images": {
+      "png": "png/c2/c2-033-rotom.png",
+      "webp": "webp/c2/c2-033-rotom.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/33"
+  },
+  "C2:C2-034": {
+    "images": {
+      "png": "png/c2/c2-034-tynamo.png",
+      "webp": "webp/c2/c2-034-tynamo.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/34"
+  },
+  "C2:C2-035": {
+    "images": {
+      "png": "png/c2/c2-035-eelektrik.png",
+      "webp": "webp/c2/c2-035-eelektrik.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/35"
+  },
+  "C2:C2-037": {
+    "images": {
+      "png": "png/c2/c2-037-stunfisk.png",
+      "webp": "webp/c2/c2-037-stunfisk.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/37"
+  },
+  "C2:C2-038": {
+    "images": {
+      "png": "png/c2/c2-038-morpeko.png",
+      "webp": "webp/c2/c2-038-morpeko.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/38"
+  },
+  "C2:C2-039": {
+    "images": {
+      "png": "png/c2/c2-039-togepi.png",
+      "webp": "webp/c2/c2-039-togepi.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/39"
+  },
+  "C2:C2-040": {
+    "images": {
+      "png": "png/c2/c2-040-togetic.png",
+      "webp": "webp/c2/c2-040-togetic.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/40"
+  },
+  "C2:C2-041": {
+    "images": {
+      "png": "png/c2/c2-041-togekiss.png",
+      "webp": "webp/c2/c2-041-togekiss.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/41"
+  },
+  "C2:C2-042": {
+    "images": {
+      "png": "png/c2/c2-042-natu.png",
+      "webp": "webp/c2/c2-042-natu.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/42"
+  },
+  "C2:C2-043": {
+    "images": {
+      "png": "png/c2/c2-043-xatu.png",
+      "webp": "webp/c2/c2-043-xatu.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/43"
+  },
+  "C2:C2-044": {
+    "images": {
+      "png": "png/c2/c2-044-sigilyph.png",
+      "webp": "webp/c2/c2-044-sigilyph.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/44"
+  },
+  "C2:C2-045": {
+    "images": {
+      "png": "png/c2/c2-045-frillish.png",
+      "webp": "webp/c2/c2-045-frillish.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/45"
+  },
+  "C2:C2-046": {
+    "images": {
+      "png": "png/c2/c2-046-jellicent.png",
+      "webp": "webp/c2/c2-046-jellicent.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/46"
+  },
+  "C2:C2-047": {
+    "images": {
+      "png": "png/c2/c2-047-hoopa.png",
+      "webp": "webp/c2/c2-047-hoopa.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/47"
+  },
+  "C2:C2-048": {
+    "images": {
+      "png": "png/c2/c2-048-sinistea.png",
+      "webp": "webp/c2/c2-048-sinistea.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/48"
+  },
+  "C2:C2-049": {
+    "images": {
+      "png": "png/c2/c2-049-polteageist.png",
+      "webp": "webp/c2/c2-049-polteageist.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/49"
+  },
+  "C2:C2-050": {
+    "images": {
+      "png": "png/c2/c2-050-machop.png",
+      "webp": "webp/c2/c2-050-machop.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/50"
+  },
+  "C2:C2-051": {
+    "images": {
+      "png": "png/c2/c2-051-machoke.png",
+      "webp": "webp/c2/c2-051-machoke.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/51"
+  },
+  "C2:C2-052": {
+    "images": {
+      "png": "png/c2/c2-052-machamp.png",
+      "webp": "webp/c2/c2-052-machamp.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/52"
+  },
+  "C2:C2-053": {
+    "images": {
+      "png": "png/c2/c2-053-barboach.png",
+      "webp": "webp/c2/c2-053-barboach.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/53"
+  },
+  "C2:C2-054": {
+    "images": {
+      "png": "png/c2/c2-054-whiscash.png",
+      "webp": "webp/c2/c2-054-whiscash.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/54"
+  },
+  "C2:C2-055": {
+    "images": {
+      "png": "png/c2/c2-055-baltoy.png",
+      "webp": "webp/c2/c2-055-baltoy.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/55"
+  },
+  "C2:C2-056": {
+    "images": {
+      "png": "png/c2/c2-056-claydol.png",
+      "webp": "webp/c2/c2-056-claydol.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/56"
+  },
+  "C2:C2-057": {
+    "images": {
+      "png": "png/c2/c2-057-relicanth.png",
+      "webp": "webp/c2/c2-057-relicanth.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/57"
+  },
+  "C2:C2-058": {
+    "images": {
+      "png": "png/c2/c2-058-sandygast.png",
+      "webp": "webp/c2/c2-058-sandygast.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/58"
+  },
+  "C2:C2-059": {
+    "images": {
+      "png": "png/c2/c2-059-palossand.png",
+      "webp": "webp/c2/c2-059-palossand.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/59"
+  },
+  "C2:C2-060": {
+    "images": {
+      "png": "png/c2/c2-060-carvanha.png",
+      "webp": "webp/c2/c2-060-carvanha.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/60"
+  },
+  "C2:C2-061": {
+    "images": {
+      "png": "png/c2/c2-061-sharpedo.png",
+      "webp": "webp/c2/c2-061-sharpedo.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/61"
+  },
+  "C2:C2-062": {
+    "images": {
+      "png": "png/c2/c2-062-purrloin.png",
+      "webp": "webp/c2/c2-062-purrloin.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/62"
+  },
+  "C2:C2-063": {
+    "images": {
+      "png": "png/c2/c2-063-liepard.png",
+      "webp": "webp/c2/c2-063-liepard.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/63"
+  },
+  "C2:C2-064": {
+    "images": {
+      "png": "png/c2/c2-064-pawniard.png",
+      "webp": "webp/c2/c2-064-pawniard.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/64"
+  },
+  "C2:C2-065": {
+    "images": {
+      "png": "png/c2/c2-065-bisharp.png",
+      "webp": "webp/c2/c2-065-bisharp.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/65"
+  },
+  "C2:C2-066": {
+    "images": {
+      "png": "png/c2/c2-066-kingambit.png",
+      "webp": "webp/c2/c2-066-kingambit.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/66"
+  },
+  "C2:C2-067": {
+    "images": {
+      "png": "png/c2/c2-067-skrelp.png",
+      "webp": "webp/c2/c2-067-skrelp.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/67"
+  },
+  "C2:C2-068": {
+    "images": {
+      "png": "png/c2/c2-068-dragalge.png",
+      "webp": "webp/c2/c2-068-dragalge.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/68"
+  },
+  "C2:C2-069": {
+    "images": {
+      "png": "png/c2/c2-069-galarian-meowth.png",
+      "webp": "webp/c2/c2-069-galarian-meowth.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/69"
+  },
+  "C2:C2-070": {
+    "images": {
+      "png": "png/c2/c2-070-galarian-perrserker-ex.png",
+      "webp": "webp/c2/c2-070-galarian-perrserker-ex.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/70"
+  },
+  "C2:C2-071": {
+    "images": {
+      "png": "png/c2/c2-071-mawile.png",
+      "webp": "webp/c2/c2-071-mawile.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/71"
+  },
+  "C2:C2-072": {
+    "images": {
+      "png": "png/c2/c2-072-jirachi.png",
+      "webp": "webp/c2/c2-072-jirachi.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/72"
+  },
+  "C2:C2-073": {
+    "images": {
+      "png": "png/c2/c2-073-dreepy.png",
+      "webp": "webp/c2/c2-073-dreepy.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/73"
+  },
+  "C2:C2-074": {
+    "images": {
+      "png": "png/c2/c2-074-drakloak.png",
+      "webp": "webp/c2/c2-074-drakloak.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/74"
+  },
+  "C2:C2-075": {
+    "images": {
+      "png": "png/c2/c2-075-dragapult.png",
+      "webp": "webp/c2/c2-075-dragapult.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/75"
+  },
+  "C2:C2-076": {
+    "images": {
+      "png": "png/c2/c2-076-pidgey.png",
+      "webp": "webp/c2/c2-076-pidgey.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/76"
+  },
+  "C2:C2-077": {
+    "images": {
+      "png": "png/c2/c2-077-pidgeotto.png",
+      "webp": "webp/c2/c2-077-pidgeotto.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/77"
+  },
+  "C2:C2-078": {
+    "images": {
+      "png": "png/c2/c2-078-pidgeot.png",
+      "webp": "webp/c2/c2-078-pidgeot.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/78"
+  },
+  "C2:C2-080": {
+    "images": {
+      "png": "png/c2/c2-080-oranguru.png",
+      "webp": "webp/c2/c2-080-oranguru.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/80"
+  },
+  "C2:C2-081": {
+    "images": {
+      "png": "png/c2/c2-081-shroodle.png",
+      "webp": "webp/c2/c2-081-shroodle.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/81"
+  },
+  "C2:C2-082": {
+    "images": {
+      "png": "png/c2/c2-082-grafaiai.png",
+      "webp": "webp/c2/c2-082-grafaiai.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/82"
+  },
+  "C2:C2-083": {
+    "images": {
+      "png": "png/c2/c2-083-silver-feather.png",
+      "webp": "webp/c2/c2-083-silver-feather.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/83"
+  },
+  "C2:C2-084": {
+    "images": {
+      "png": "png/c2/c2-084-giant-bomb.png",
+      "webp": "webp/c2/c2-084-giant-bomb.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/84"
+  },
+  "C2:C2-085": {
+    "images": {
+      "png": "png/c2/c2-085-canari.png",
+      "webp": "webp/c2/c2-085-canari.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/85"
+  },
+  "C2:C2-086": {
+    "images": {
+      "png": "png/c2/c2-086-grimsley.png",
+      "webp": "webp/c2/c2-086-grimsley.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/86"
+  },
+  "C2:C2-087": {
+    "images": {
+      "png": "png/c2/c2-087-young-expeditioner.png",
+      "webp": "webp/c2/c2-087-young-expeditioner.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/87"
+  },
+  "C2:C2-088": {
+    "images": {
+      "png": "png/c2/c2-088-sunken-temple.png",
+      "webp": "webp/c2/c2-088-sunken-temple.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/88"
+  },
+  "P-A:P-A-001": {
+    "images": {
+      "png": "png/p-a-001-potion.png",
+      "webp": "webp/p-a-001-potion.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/P-A/1",
+    "credit": "Illustration by 5ban Graphics"
+  },
   "P-A:P-A-002": {
     "images": {
       "png": "png/p-a-002-x-speed.png",
@@ -1402,6 +4434,24 @@
     "artist": "Toyste Beach",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/P-A/2",
     "credit": "Illustration by Toyste Beach"
+  },
+  "P-A:P-A-003": {
+    "images": {
+      "png": "png/p-a-003-hand-scope.png",
+      "webp": "webp/p-a-003-hand-scope.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/P-A/3",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "P-A:P-A-004": {
+    "images": {
+      "png": "png/p-a-004-pokedex.png",
+      "webp": "webp/p-a-004-pokedex.webp"
+    },
+    "artist": "Ryo Ueda",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/P-A/4",
+    "credit": "Illustration by Ryo Ueda"
   },
   "P-A:P-A-005": {
     "images": {
@@ -1412,6 +4462,15 @@
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/P-A/5",
     "credit": "Illustration by Ryo Ueda"
   },
+  "P-A:P-A-006": {
+    "images": {
+      "png": "png/p-a-006-red-card.png",
+      "webp": "webp/p-a-006-red-card.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/P-A/6",
+    "credit": "Illustration by 5ban Graphics"
+  },
   "P-A:P-A-007": {
     "images": {
       "png": "png/p-a-007-professors-research.png",
@@ -1420,5 +4479,95 @@
     "artist": "Naoki Saito",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/P-A/7",
     "credit": "Illustration by Naoki Saito"
+  },
+  "A2b:A2b-036": {
+    "images": {
+      "png": "png/a2b-036-gimmighoul.png",
+      "webp": "webp/a2b-036-gimmighoul.webp"
+    },
+    "artist": "HYOGONOSUKE",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2b/36",
+    "credit": "Illustration by HYOGONOSUKE"
+  },
+  "A2b:A2b-071": {
+    "images": {
+      "png": "png/a2b-071-red.png",
+      "webp": "webp/a2b-071-red.webp"
+    },
+    "artist": "Teeziro",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2b/71",
+    "credit": "Illustration by Teeziro"
+  },
+  "A2B:A2B-072": {
+    "images": {
+      "png": "png/a2b-072-team-rocket-grunt.png",
+      "webp": "webp/a2b-072-team-rocket-grunt.webp"
+    },
+    "artist": "kantaro",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2b/72",
+    "credit": "Illustration by kantaro"
+  },
+  "A3a:A3a-064": {
+    "images": {
+      "png": "png/a3a-064-repel.png",
+      "webp": "webp/a3a-064-repel.webp"
+    },
+    "artist": "Yoshinobu Saito",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3a/64",
+    "credit": "Illustration by Yoshinobu Saito"
+  },
+  "A3a:A3a-065": {
+    "images": {
+      "png": "png/a3a-065-electrical-cord.png",
+      "webp": "webp/a3a-065-electrical-cord.webp"
+    },
+    "artist": "Toyste Beach",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3a/65",
+    "credit": "Illustration by Toyste Beach"
+  },
+  "A3B:A3B-010": {
+    "images": {
+      "png": "png/a3b-010-torkoal.png",
+      "webp": "webp/a3b-010-torkoal.webp"
+    },
+    "artist": "sui",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3b/10",
+    "credit": "Illustration by sui"
+  },
+  "B3a:B3a-019": {
+    "images": {
+      "png": "png/b3a-019-miraidon-ex.png",
+      "webp": "webp/b3a-019-miraidon-ex.webp"
+    },
+    "artist": "5ban Graphics",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B3a/19",
+    "credit": "Illustration by 5ban Graphics"
+  },
+  "B4A:B4A-051": {
+    "images": {
+      "png": "png/b4a-051-gholdengo.png",
+      "webp": "webp/b4a-051-gholdengo.webp"
+    },
+    "artist": "Natsumi Yoshida",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4a/51",
+    "credit": "Illustration by Natsumi Yoshida"
+  },
+  "B4A:B4A-058": {
+    "images": {
+      "png": "png/b4a-058-team-rockets-rattata.png",
+      "webp": "webp/b4a-058-team-rockets-rattata.webp"
+    },
+    "artist": "cochi8i",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4a/58",
+    "credit": "Illustration by cochi8i"
+  },
+  "B4A:B4A-059": {
+    "images": {
+      "png": "png/b4a-059-team-rockets-raticate-ex.png",
+      "webp": "webp/b4a-059-team-rockets-raticate-ex.webp"
+    },
+    "artist": "PLANETA CG Works",
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4a/59",
+    "credit": "Illustration by PLANETA CG Works"
   }
 }

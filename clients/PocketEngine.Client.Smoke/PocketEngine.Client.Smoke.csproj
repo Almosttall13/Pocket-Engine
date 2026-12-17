@@ -12,6 +12,6 @@
   </ItemGroup>
   <ItemGroup>
     <!-- Two cards packaged the way the Android host packages the whole set, for the packaged-art check. -->
-    <AvaloniaResource Include="../../data/images/webp/a1-089-greninja.webp;../../data/images/webp/a1-225-sabrina.webp" Link="Assets/Art/webp/%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../../data/images/webp/a1/a1-089-greninja.webp;../../data/images/webp/a1/a1-225-sabrina.webp" Link="Assets/Art/webp/a1/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

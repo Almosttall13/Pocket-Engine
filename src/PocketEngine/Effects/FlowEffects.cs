@@ -79,9 +79,11 @@ internal static class FlowEffects
             // Re-entered with the answer to "flip again?": the coins were flipped (and reported) the first time, and what the answer changes is only whether they stand.
             results = kept;
             ctx.Outcome.PendingCoins = null;
-            if (ctx.Choice.InstanceIds?.FirstOrDefault() == RulesEngine.ConfirmYes && FindReroll(ctx) is { } holder)
+            if (ctx.Choice.InstanceIds?.FirstOrDefault() == RulesEngine.ConfirmYes && FindReroll(ctx) is { } found)
             {
+                var (holder, ability) = found;
                 holder.AbilitiesUsedThisTurn.Add(RerollKey);
+                ctx.State.Player(ctx.ActingPlayerId).RerollAbilitiesUsedThisTurn.Add(ability);
                 ctx.Events.Emit(new CoinsRerolled(PlayerId: ctx.ActingPlayerId, HolderInstanceId: holder.InstanceId));
                 results = FlipAll(ctx, coinCount);
                 ctx.Events.Emit(new CoinsFlipped(PlayerId: ctx.ActingPlayerId, Coins: coinCount, Heads: results.Count(r => r), Results: results, SourceInstanceId: ctx.SourceInstanceId));
@@ -206,24 +208,31 @@ internal static class FlowEffects
     }
 
     /// <summary>
-    /// The Pokemon whose standing CoinReroll lets the acting player flip these coins again: the acting player's own, not yet used this turn, whose `source` says where the coins come from
-    /// (an attack - and then of a Pokemon of the type it names - or a Trainer card).
+    /// The Pokemon whose standing CoinReroll lets the acting player flip these coins again, and the id of the Ability it is: the acting player's own, not yet used this turn, whose `source`
+    /// says where the coins come from (an attack - and then of a Pokemon of the type it names - or a Trainer card). "You can't use more than 1 Luxury Coin Ability each turn": once the
+    /// player has used an Ability of that id this turn, no other copy of it offers a re-flip either (two Gholdengo give one re-flip a turn, not two).
     /// </summary>
-    private static CardInstance? FindReroll(ResolutionContext ctx)
+    private static (CardInstance Holder, string Ability)? FindReroll(ResolutionContext ctx)
     {
         var origin = ctx.Origin;
         if (origin is not (EffectOrigin.Attack or EffectOrigin.Trainer)) return null;
-        var attacker = origin == EffectOrigin.Attack ? ctx.State.Player(ctx.ActingPlayerId).FindInstance(ctx.SourceInstanceId) : null;
+        var player = ctx.State.Player(ctx.ActingPlayerId);
+        var attacker = origin == EffectOrigin.Attack ? player.FindInstance(ctx.SourceInstanceId) : null;
         foreach (var (holder, effect) in Modifiers.PassiveSources(ctx, ModifierChannel.CoinReroll, (h, _) => h.OwnerId == ctx.ActingPlayerId))
         {
             if (holder.AbilitiesUsedThisTurn.Contains(RerollKey)) continue;
+            // The Ability the effect belongs to (a Tool has none: its own card stands in for it).
+            string ability = ctx.CardDB.Get(holder.DefinitionKey).InPlayPokemon?.Abilities?.FirstOrDefault(a => a.Effects.Any(e => ReferenceEquals(e, effect)))?.Id
+                ?? holder.AttachedTools.Select(t => t.DefinitionKey).FirstOrDefault(k => ctx.CardDB.Has(k) && ctx.CardDB.Get(k).Trainer?.Effects.Any(e => ReferenceEquals(e, effect)) == true)
+                ?? RerollKey;
+            if (player.RerollAbilitiesUsedThisTurn.Contains(ability)) continue;
             if (effect.Source != (origin == EffectOrigin.Attack ? "attack" : "trainer")) continue;
             if (origin == EffectOrigin.Attack && effect.EnergyTypes is { Count: > 0 } types)
             {
                 var own = attacker == null ? null : ctx.CardDB.Get(attacker.DefinitionKey).InPlayPokemon?.Types;
                 if (own == null || !own.Any(t => types.Any(x => string.Equals(x.ToString(), t, StringComparison.OrdinalIgnoreCase)))) continue;
             }
-            return holder;
+            return (holder, ability);
         }
         return null;
     }

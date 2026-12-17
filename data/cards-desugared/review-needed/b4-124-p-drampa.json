@@ -1,0 +1,49 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-124",
+      "name": "Drampa",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 100,
+        "types": [
+          "dragon"
+        ],
+        "weakness": null,
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "power-blast",
+            "name": {
+              "en": "Power Blast",
+              "es": ""
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "random",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a random Energy from this Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

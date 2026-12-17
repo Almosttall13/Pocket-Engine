@@ -1,0 +1,75 @@
+{
+  "deckId": "pikachu-ex-zapdos-ex",
+  "displayName": "Pikachu ex & Zapdos ex",
+  "energyTypes": [
+    "lightning"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-226",
+      "name": "Lt. Surge",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-225",
+      "name": "Sabrina",
+      "count": 1
+    },
+    {
+      "set": "A1",
+      "id": "A1-094",
+      "name": "Pikachu",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-095",
+      "name": "Raichu",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-097",
+      "name": "Magnemite",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-098",
+      "name": "Magneton",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-096",
+      "name": "Pikachu ex",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-104",
+      "name": "Zapdos ex",
+      "count": 1
+    }
+  ]
+}

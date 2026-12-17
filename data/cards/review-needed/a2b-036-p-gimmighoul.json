@@ -1,0 +1,59 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-036",
+      "name": "Gimmighoul",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "chest-ouflage",
+            "name": {
+              "en": "Chest-ouflage",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "coins": 1,
+                "onHeads": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "incoming",
+                    "target": "self",
+                    "duration": "opponentNextTurn"
+                  },
+                  {
+                    "type": "EffectPrevention",
+                    "direction": "incoming",
+                    "target": "self",
+                    "duration": "opponentNextTurn"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, during your opponent's next turn, prevent all damage from—and effects of—attacks done to this Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

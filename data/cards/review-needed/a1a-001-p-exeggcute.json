@@ -1,0 +1,47 @@
+{
+  "setId": "A1a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A1a-001",
+      "name": "Exeggcute",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "hp": 50,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "growth-spurt",
+            "name": {
+              "en": "Growth Spurt",
+              "es": ""
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 0,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": "self",
+                "energyType": "grass",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take a [G] Energy from your Energy Zone and attach it to this Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}

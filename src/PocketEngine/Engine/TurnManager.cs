@@ -35,6 +35,7 @@ internal sealed class TurnManager : ITurnFlow
         player.RetreatsThisTurn = 0;
         player.SupportersPlayedThisTurn = 0;
         player.StadiumsPlayedThisTurn = 0;
+        player.RerollAbilitiesUsedThisTurn.Clear();
         bool generatesEnergy = !FirstTurnLimits.BlocksEnergy(_ruleset.Turn, State.TurnNumber);
         bool previewAdvanced = false;
         if (_ruleset.Turn.EnergyPreview)

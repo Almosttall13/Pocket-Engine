@@ -1,0 +1,70 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-066",
+      "name": "Pichu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 30,
+        "types": [
+          "lightning"
+        ],
+        "weakness": null,
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "crackly-toss",
+            "name": {
+              "en": "Crackly Toss",
+              "es": ""
+            },
+            "cost": [],
+            "damage": null,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "stage",
+                        "value": "basic"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "energyType": "lightning",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take a [L] Energy from your Energy Zone and attach it to 1 of your Benched Basic Pokémon.",
+              "es": ""
+            }
+          }
+        ],
+        "abilities": []
+      }
+    }
+  ]
+}
