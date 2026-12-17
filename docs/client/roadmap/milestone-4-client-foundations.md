@@ -1,6 +1,6 @@
 # Milestone 4: client foundations
 
-**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is done (2026-12-13); B2 is done (2026-12-13); B3 is started (2026-12-13); B5 is started (2026-12-17); B6 is started (2026-12-17).
+**Status:** Done. The owner accepted the milestone on 2026-12-12 and its exit on 2026-12-17. B0 done 2026-12-12; B1, B2 and B4 2026-12-13; B3, B5 and B6 2026-12-17.
 **Source:** the [client audit of December 2026](../architecture/client-audit-2026-12.md). Debt IDs (TD-nn) refer to its register.
 **Follows:** the [cross-platform client roadmap](cross-platform-client-roadmap.md). Its A5 phase is signed off with deferred follow-ups (PR #94).
 
@@ -33,10 +33,10 @@ At the end of the milestone:
 | B0 Baseline and guardrails | Perf counters, a scripted headless scenario and a recorded baseline; all image memory reported | M (3–4 days) | Done |
 | B1 Portable client core | `PocketEngine.Client.Core` with the session adapter, choice and opening drafts and a settings store, tested by the portable runner | M (3–4 days) | Done |
 | B2 Scene state machine | Surface, match-phase and admission machines with a transition table and invariant tests; `SceneCoordinator` and `ClientHost` extracted | L (6–8 days) | Done |
-| B3 Input and intents | Pointer recognizer, hit tester with typed registries, intent router with table tests | L (6–8 days) | Started |
+| B3 Input and intents | Pointer recognizer, hit tester with typed registries, intent router with table tests | L (6–8 days) | Done |
 | B4 Scene decomposition | `OverlayHost`, `ChoicePresenter`, `FeedbackPresenter`, `TableRenderer` with keyed reconciliation; typed scene changes | XL (10–15 days, 4 PRs) | Done |
-| B5 One resource ledger | Printed bakes, card-part bitmaps and text cache under one ledger with the artwork cache; owner sets the combined budget | M (3–4 days) | Started |
-| B6 Exit review | Exit metrics measured and compared, documents updated, AOT profile re-recorded | S (1 day) | Started |
+| B5 One resource ledger | Printed bakes, card-part bitmaps and text cache under one ledger with the artwork cache; owner sets the combined budget | M (3–4 days) | Done |
+| B6 Exit review | Exit metrics measured and compared, documents updated, AOT profile re-recorded | S (1 day) | Done |
 
 Effort is focused engineering time including verification. It is provisional, not a schedule. The total is about 32–44 days.
 
@@ -339,7 +339,7 @@ Measured on `main` at 6404670 (B5 merged).
 | Client logic tested by the portable runner | none | state machines, intent table, drafts, settings | `SceneStateMachineTests` (13), `InputIntentTests` (11), `SceneDecompositionTests` (7), `ResourceLedgerTests` (5) and B1's drafts, session adapter and settings tests | Yes |
 | Image memory outside the ledger | printed bakes (24 MiB budget) and card parts | none | none: the perf scenario checks after every step, `LedgerChecks` and the resource workloads | Yes |
 | Gesture thresholds defined in | 2+ places | 1 | `InputTiming.Default` in Client.Core (`Input/InputModel.cs`); `TableInput` only raises the mouse slop to the platform's | Yes |
-| Startup on the phone | 4.0 s, 1.2 s (accepted) | Not worse beyond run-to-run noise, after the AOT profile is re-recorded | Start screen median 4,286 ms with main's profile and 4,377 ms with a new one; Start to deal 1,160 and 1,105 ms (ten launches each) | Start to deal yes; start screen waits for the owner |
+| Startup on the phone | 4.0 s, 1.2 s (accepted) | Not worse beyond run-to-run noise, after the AOT profile is re-recorded | Start screen median 4,286 ms with main's profile and 4,377 ms with a new one; Start to deal 1,160 and 1,105 ms (ten launches each) | Yes: Start to deal within 1.2 s; the start screen accepted by the owner (2026-12-17) |
 
 - **Source counts.** `wc -l` on `clients/PocketEngine.Client.Avalonia`; the card renderer (`PrintedCard` 920, `CardFace` 798, `CardParts` 486) is excluded as the target says. `SceneDecompositionTests` keeps the view and the scene components to these limits.
 - **Perf scenario (headless, Linux, three runs).** Every run passes within `clients/perf-budget.json`: 12 steps, 37–38 publications, 2 full builds, 40 tiles and 1,724–1,729 controls created, 78–79 layout passes, 0 visual-tree walks. Image peaks summed 48.9–49.0 MiB (art 1.4, bakes 11.2, parts 36.3); the most held at once was 46.8 MiB of the 128 MiB desktop budget, and teardown left 0 bytes in the ledger. Against the B0 baseline: full builds about 48 → 2, tree walks about 300 → 0, tiles created about 450 → 40.
@@ -354,7 +354,7 @@ Measured on `main` at 6404670 (B5 merged).
   | New profile, 2 | 4,391 / 4,356 / 4,296 / 4,811 / 4,372 | 4,372 | 1,146 / 1,186 / 1,540 / 1,065 / 1,024 | 1,146 |
 
   Over ten launches each: start screen 4,286 ms with main's profile and 4,377 ms with the new one, Start to deal 1,160 and 1,105 ms. The ranges overlap, so the new profile gives no gain rather than a proven slowdown (B4 saw the same: 4,283 against 4,165 ms). **Main's B4 profile is kept**; the new one is not committed. Start to deal is within the accepted 1.2 s. The start screen is 4.3–4.4 s, as at B2 (4,282 ms) and B4 (4,283 ms, accepted by the owner on 2026-12-13), and above the 4.0 s of 2026-12-12. Battery 39% charging over USB, 27.2–28.4 °C, no throttling. The phone had `debug.mono.profile` set from before; it was cleared before timing (whether it touched earlier runs is not known). This PC has no PowerShell 7, so the APKs were built with the build script's `dotnet build` command directly (without its source-hash checks) and launches timed with a Windows PowerShell 5.1 copy of `Measure-AndroidStartup.ps1` with the same timing logic.
-- **Waiting for the owner:** accepting the start-screen time, then the milestone. D22 (scene architecture) is written once the owner accepts.
+- **Accepted (owner, 2026-12-17).** The owner accepted about 4.3–4.4 s to the start screen, kept main's B4 profile and accepted the milestone's exit. B3, B5 and B6 are Done with it, and the scene architecture is recorded as [D22](../architecture/decision-register.md).
 
 ## Side objectives
 
