@@ -26,7 +26,28 @@ public sealed class SceneTextBlock : TextBlock
     {
         Dispatcher.UIThread.VerifyAccess();
         foreach (var entry in Runs.Values) { entry.Cached = false; entry.Cache.Dispose(); }
-        Runs.Clear(); _bytes = 0;
+        Runs.Clear(); ResourceManager.Ledger.Release(ResourceOwner.TextCache, _bytes); _bytes = 0;
+    }
+    private static IDisposable? _reclaimer;
+    /// <summary>
+    /// Milestone 4 B5: every cached run is reserved in the process ledger (<see cref="ResourceManager"/>) under its 2 MiB text cap and the
+    /// combined budget; a run that does not fit is shaped uncached. The other owners may ask for unused runs back (UI thread only).
+    /// </summary>
+    private static void Attach() => _reclaimer ??= ResourceManager.Ledger.RegisterReclaimer(ResourceOwner.TextCache, wanted =>
+    {
+        if (!Dispatcher.UIThread.CheckAccess()) return 0;
+        long freed = 0;
+        foreach (var old in Runs.Values.Where(e => e.Users == 0).OrderBy(e => e.Used).ToArray())
+        {
+            if (freed >= wanted) break;
+            Evict(old); freed += old.Bytes;
+        }
+        return freed;
+    });
+    private static void Evict(Entry old)
+    {
+        Runs.Remove(old.Key); _bytes -= old.Bytes; old.Cached = false; old.Cache.Dispose();
+        ResourceManager.Ledger.Release(ResourceOwner.TextCache, old.Bytes);
     }
     protected override TextLayout CreateTextLayout(string? text)
     {
@@ -51,10 +72,12 @@ public sealed class SceneTextBlock : TextBlock
                 while ((Runs.Count >= 256 || _bytes + cost > 2 * 1024 * 1024)
                     && Runs.Values.Where(e => e.Users == 0).OrderBy(e => e.Used).FirstOrDefault() is { } old)
                 {
-                    Runs.Remove(old.Key); _bytes -= old.Bytes; old.Cached = false; old.Cache.Dispose();
+                    Evict(old);
                 }
-                if (cost <= 2 * 1024 * 1024 && Runs.Count < 256 && _bytes + cost <= 2 * 1024 * 1024)
+                if (cost <= 2 * 1024 * 1024 && Runs.Count < 256 && _bytes + cost <= 2 * 1024 * 1024
+                    && ResourceManager.Ledger.TryReserve(ResourceOwner.TextCache, cost))
                 {
+                    Attach();
                     _entry = new Entry(key, cost); Runs.Add(key, _entry); _bytes += cost;
                 }
                 else _uncached++;

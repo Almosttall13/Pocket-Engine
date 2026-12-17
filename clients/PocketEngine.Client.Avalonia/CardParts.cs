@@ -321,6 +321,9 @@ public sealed class CardParts
     }
 
     // ---- Layer pixels. Decoded on first use and let go when nothing is being baked, so they cost memory only while cards are built. ----
+    // Every decoded layer, tinted background and the kept grey texture is charged to the process ledger (ResourceManager) under CardParts
+    // as it is made and released when it is let go (Milestone 4 B5). The parts are what a bake is drawn from, so they are always charged
+    // (the ledger asks the other owners for room first); the other owners may ask for them back while nothing is being baked.
 
     private readonly object _gate = new();
     private readonly Dictionary<string, Bitmap> _layers = new(StringComparer.Ordinal);
@@ -329,14 +332,35 @@ public sealed class CardParts
     private (byte[] Grey, PixelSize Size, PixelFormat Format, AlphaFormat Alpha)? _grey;
     private long _peak;
 
-    /// <summary>Bytes of decoded parts, tinted backgrounds and the kept grey texture held now (width × height × 4 each).</summary>
-    public long HeldBytes { get { lock (_gate) return Held(); } }
-    /// <summary>The most part bytes held at once since start.</summary>
+    /// <summary>
+    /// Bytes of decoded parts, tinted backgrounds and the kept grey texture held now (width × height × 4 each), the board card's construction
+    /// included (B0 counted only the Full card's).
+    /// </summary>
+    public long HeldBytes { get { long board = _board?.HeldBytes ?? 0; lock (_gate) return Held() + board; } }
+    /// <summary>The most part bytes held at once since start, by this construction alone (the ledger's CardParts peak counts both).</summary>
     public long PeakBytes { get { lock (_gate) return _peak; } }
     /// <summary>Starts the peak again from the bytes held now (checks only).</summary>
-    internal void ResetPeak() { lock (_gate) _peak = Held(); }
-    /// <summary>How many decoded parts and tinted backgrounds are held now.</summary>
-    public int HeldCount { get { lock (_gate) return _layers.Count + _tinted.Count; } }
+    internal void ResetPeak() { _board?.ResetPeak(); lock (_gate) _peak = Held(); }
+    /// <summary>How many decoded parts and tinted backgrounds are held now, the board card's included.</summary>
+    public int HeldCount { get { int board = _board?.HeldCount ?? 0; lock (_gate) return _layers.Count + _tinted.Count + board; } }
+    private static ResourceLedger Ledger => ResourceManager.Ledger;
+    private static long Bytes(Bitmap bitmap) => (long)bitmap.PixelSize.Width * bitmap.PixelSize.Height * 4;
+    private static IDisposable? _reclaimer;
+    /// <summary>
+    /// Lets the other owners ask for the parts back when nothing is being baked or queued (UI thread only: bakes are drawn there). The packaged
+    /// construction's release lets the board card's go too.
+    /// </summary>
+    private void Attach()
+    {
+        if (_reclaimer != null || !ReferenceEquals(this, Packaged.IsValueCreated ? Packaged.Value : null)) return;
+        _reclaimer = Ledger.RegisterReclaimer(ResourceOwner.CardParts, _ =>
+        {
+            if (!global::Avalonia.Threading.Dispatcher.UIThread.CheckAccess() || PrintedCards.Busy) return 0;
+            long held = HeldBytes;
+            ReleasePixels();
+            return held;
+        });
+    }
     private long Held() => _layers.Values.Sum(b => (long)b.PixelSize.Width * b.PixelSize.Height * 4)
         + _tinted.Values.Sum(b => (long)b.PixelSize.Width * b.PixelSize.Height * 4) + (_grey?.Grey.LongLength ?? 0);
     private T Track<T>(T result) { _peak = Math.Max(_peak, Held()); return result; }
@@ -351,7 +375,10 @@ public sealed class CardParts
         {
             if (_layers.TryGetValue(file, out var bitmap)) return bitmap;
             using var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + file));
-            return Track(_layers[file] = new Bitmap(input));
+            bitmap = new Bitmap(input);
+            Ledger.Charge(ResourceOwner.CardParts, Bytes(bitmap));
+            Attach();
+            return Track(_layers[file] = bitmap);
         }
     }
 
@@ -378,12 +405,15 @@ public sealed class CardParts
                     var read = new byte[stride * size.Height];
                     for (int row = 0; row < size.Height; row++) Marshal.Copy(buffer.Address + row * buffer.RowBytes, read, row * stride, stride);
                     _grey = grey = (read, size, buffer.Format, buffer.AlphaFormat);
+                    Ledger.Charge(ResourceOwner.CardParts, read.LongLength);
                 }
                 var pixels = (byte[])grey.Grey.Clone();
                 _meanGrey ??= MeanGrey(pixels);
                 Tint(pixels, Types[type].Tint, _meanGrey.Value, rgba: buffer.Format == PixelFormats.Rgba8888, premultiplied: buffer.AlphaFormat != AlphaFormat.Unpremul);
                 for (int row = 0; row < size.Height; row++) Marshal.Copy(pixels, row * stride, buffer.Address + row * buffer.RowBytes, stride);
             }
+            Ledger.Charge(ResourceOwner.CardParts, Bytes(tinted));
+            Attach();
             return Track(_tinted[type] = tinted);
         }
     }
@@ -446,9 +476,11 @@ public sealed class CardParts
         _board?.ReleasePixels();
         lock (_gate)
         {
+            long held = Held();
             foreach (var bitmap in _layers.Values) bitmap.Dispose();
             foreach (var bitmap in _tinted.Values) bitmap.Dispose();
             _layers.Clear(); _tinted.Clear(); _grey = null;
+            Ledger.Release(ResourceOwner.CardParts, held);
         }
     }
 }

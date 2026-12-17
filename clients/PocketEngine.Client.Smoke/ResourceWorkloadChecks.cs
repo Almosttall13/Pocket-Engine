@@ -27,6 +27,11 @@ public static class ResourceWorkloadChecks
             Require(gallery.GalleryCases == 4 && gallery.GallerySeen == 40 && gallery.ReadyArt == gallery.VisibleArt,
                 "Native-gallery harness did not visit forty Board samples plus visible Full in all locale/scale cases.");
             Require(gallery.Artwork.Denials == 0 && gallery.Artwork.PeakBytes <= 16 * 1024 * 1024, "Normal gallery violated the ledger.");
+            // B5: the gallery's art, bakes, parts and text are all in the process ledger, within the combined budget.
+            Until(() => probe.Cache is not { } c || c.WhenIdleAsync().IsCompleted);
+            var unaccounted = ResourceManager.Unaccounted(probe.Cache!);
+            Require(unaccounted.Count == 0, "Gallery memory outside the ledger: " + string.Join("; ", unaccounted));
+            Require(gallery.Ledger!.PeakBytes <= gallery.Ledger.BudgetBytes && gallery.Ledger.Overdrafts == 0, "Gallery passed the combined budget.");
             Capture("gallery"); records.Add(new { Id = "gallery", State = gallery });
 
             // A replacement activity/surface cannot allocate a second ledger
@@ -77,6 +82,11 @@ public static class ResourceWorkloadChecks
             var stopped = probe.Snapshot();
             Require(stopped.Artwork.OwnedBytes == 0 && stopped.Artwork.ReservedBytes == 0 && stopped.Artwork.LiveLeases == 0,
                 "Verification surface did not retire all artwork consumers.");
+            // B5: with the surface retired and the idle memory let go, every owner of the process ledger is back to zero.
+            Until(() => { ResourceManager.ReleaseIdle(); return ResourceManager.Snapshot().HeldBytes == 0; });
+            var ledger = ResourceManager.Snapshot();
+            Require(ledger.Owners.All(o => o.HeldBytes == 0) && ledger.Underflows == 0, "Teardown left bytes in the ledger.");
+            stopped = probe.Snapshot();
             records.Add(new { Id = "teardown-zero", State = stopped });
             File.WriteAllText("artifacts/resource-workload-headless.json", JsonSerializer.Serialize(new
             {

@@ -34,8 +34,9 @@ public static class PerfScenarioChecks
         bool counted = ClientPerf.CountControls;
         ClientPerf.CountControls = true;
         // Start from no bakes and no decoded parts, so the ledger shows what this match alone holds.
-        PrintedCards.Clear(); CardParts.Default.ReleasePixels(); PrintedCards.ResetPeak(); CardParts.Default.ResetPeak();
+        PrintedCards.Clear(); CardParts.Default.ReleasePixels(); PrintedCards.ResetPeak(); CardParts.Default.ResetPeak(); ResourceManager.Ledger.ResetPeaks();
         var steps = new List<Step>();
+        ResourceLedgerSnapshot teardown = null!;
         long seed = Seed;
         var session = new ClientSession(scenes.Catalog!, nextSeed: () => seed++) { AiPacing = Pacing };
         var view = new BattlefieldView(scenes, spanish: false, 1, liveFactory: _ => session);
@@ -133,13 +134,19 @@ public static class PerfScenarioChecks
             host.Close(); Settle();
             var close = session.CloseAsync(); Until(() => close.IsCompleted);
             ClientPerf.CountControls = counted;
+            // B5: once the table is gone and the idle memory let go, every owner of the process ledger holds nothing.
+            ResourceManager.ReleaseIdle();
+            Until(() => { Settle(); ResourceManager.ReleaseIdle(); return ResourceManager.Snapshot().HeldBytes == 0; });
+            teardown = ResourceManager.Snapshot();
             NewMatchPreferences.Folder = previousPrefs; try { Directory.Delete(prefs, true); } catch (IOException) { }
         }
 
+        Require(teardown.Owners.All(o => o.HeldBytes == 0) && teardown.Underflows == 0, "Teardown left bytes in the ledger.");
         Require(ClientPerf.FrameReports > 0, "Frame sampling during the match reported no frame intervals.");
         var totals = steps.Select(s => s.Work).Aggregate((a, b) => Sum(a, b));
         var match = steps.Where(s => s.Name != "start-screen").ToArray();
         long publications = match.Sum(s => s.Work.Publications);
+        var ledger = teardown;
         var report = new
         {
             Scenario = "M4-B0 scripted match: pikachu-ex vs honey-gather, pocket-v4, seed " + Seed + ", you first, 360x640 at text scale 1, opponent pacing " + Pacing.TotalMilliseconds + " ms; then the prepared 03-choice deck search; then Concede",
@@ -173,13 +180,16 @@ public static class PerfScenarioChecks
                 SumOfOwnerPeaksBytes = steps.Max(s => s.Ledger.ArtworkPeakBytes) + steps.Max(s => s.Ledger.PrintedBakePeakBytes)
                     + steps.Max(s => s.Ledger.CardPartPeakBytes) + steps.Max(s => s.Ledger.TextCacheBytes),
                 LargestHeldAtStepEndBytes = steps.Max(s => s.Ledger.TotalBytes),
+                // B5: the most every owner held at the same moment, from the process ledger, against its combined budget.
+                CombinedPeakBytes = ledger.PeakBytes, CombinedBudgetBytes = ledger.BudgetBytes, ledger.Denials, ledger.Overdrafts,
             },
         };
         var options = new JsonSerializerOptions { WriteIndented = true };
         File.WriteAllText("artifacts/perf-scenario.json", JsonSerializer.Serialize(report, options));
         Console.WriteLine($"Perf scenario: {steps.Count} steps, {publications} publications, {totals.FullBuilds} full builds, {totals.TilesCreated} tiles and {totals.ControlsCreated} controls created, " +
             $"{totals.LayoutPasses} layout passes, {totals.TreeWalks} visual-tree walks; image peaks summed {report.PeakLedger.SumOfOwnerPeaksBytes / 1048576.0:0.0} MiB " +
-            $"(art {report.PeakLedger.ArtworkPeakBytes / 1048576.0:0.0}, bakes {report.PeakLedger.PrintedBakePeakBytes / 1048576.0:0.0}, parts {report.PeakLedger.CardPartPeakBytes / 1048576.0:0.0} MiB).");
+            $"(art {report.PeakLedger.ArtworkPeakBytes / 1048576.0:0.0}, bakes {report.PeakLedger.PrintedBakePeakBytes / 1048576.0:0.0}, parts {report.PeakLedger.CardPartPeakBytes / 1048576.0:0.0} MiB); " +
+            $"held together at most {ledger.PeakBytes / 1048576.0:0.0} MiB of the {ledger.BudgetBytes / 1048576.0:0} MiB combined budget; teardown left 0 bytes in the ledger.");
         CheckBudget(steps, budgetPath ?? FindBudget());
 
         void Measure(string name, Action action)
@@ -191,6 +201,10 @@ public static class PerfScenarioChecks
             Settle();
             var work = ClientPerf.Counters.Since(before);
             steps.Add(new Step(name, work, GC.GetAllocatedBytesForCurrentThread() - allocated, Math.Round(clock.Elapsed.TotalMilliseconds), ClientPerf.Ledger(view.Artwork)));
+            // B5: nothing the table holds is outside the process ledger (read once the art decoder is idle).
+            view.Artwork.WhenIdleAsync().Wait();
+            var unaccounted = ResourceManager.Unaccounted(view.Artwork);
+            Require(unaccounted.Count == 0, "Memory outside the ledger after " + name + ": " + string.Join("; ", unaccounted));
         }
         bool Admitted() => view.Presentation != null && session.CanAdmit(DisplayStamp.Of(view.Presentation));
         bool YourDecision() => Admitted() && view.Presentation!.Decision != null && view.Presentation.Turn.ActivePlayerId == view.Presentation.ViewerId;

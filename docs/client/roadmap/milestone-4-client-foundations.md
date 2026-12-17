@@ -1,6 +1,6 @@
 # Milestone 4: client foundations
 
-**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is done (2026-12-13); B2 is done (2026-12-13); B3 is started (2026-12-13).
+**Status:** Accepted by the owner on 2026-12-12. B0 is done (2026-12-12); B1 is done (2026-12-13); B2 is done (2026-12-13); B3 is started (2026-12-13); B5 is started (2026-12-17).
 **Source:** the [client audit of December 2026](../architecture/client-audit-2026-12.md). Debt IDs (TD-nn) refer to its register.
 **Follows:** the [cross-platform client roadmap](cross-platform-client-roadmap.md). Its A5 phase is signed off with deferred follow-ups (PR #94).
 
@@ -35,7 +35,7 @@ At the end of the milestone:
 | B2 Scene state machine | Surface, match-phase and admission machines with a transition table and invariant tests; `SceneCoordinator` and `ClientHost` extracted | L (6–8 days) | Done |
 | B3 Input and intents | Pointer recognizer, hit tester with typed registries, intent router with table tests | L (6–8 days) | Started |
 | B4 Scene decomposition | `OverlayHost`, `ChoicePresenter`, `FeedbackPresenter`, `TableRenderer` with keyed reconciliation; typed scene changes | XL (10–15 days, 4 PRs) | Done |
-| B5 One resource ledger | Printed bakes, card-part bitmaps and text cache under one ledger with the artwork cache; owner sets the combined budget | M (3–4 days) | Not started |
+| B5 One resource ledger | Printed bakes, card-part bitmaps and text cache under one ledger with the artwork cache; owner sets the combined budget | M (3–4 days) | Started |
 | B6 Exit review | Exit metrics measured and compared, documents updated, AOT profile re-recorded | S (1 day) | Not started |
 
 Effort is focused engineering time including verification. It is provisional, not a schedule. The total is about 32–44 days.
@@ -287,6 +287,30 @@ Addresses TD-04.
 
 **Success:** no image pixels held by the client are outside the ledger; teardown reaches zero owned bytes for every owner; the owner records the budget.
 
+### B5 result (2026-12-17)
+
+- **`ResourceLedger`** (`src/PocketEngine.Client.Core/ResourceLedger.cs`, portable) keeps one account of client memory by owner (artwork, printed bakes, card parts, text cache) under one combined budget, with an optional cap per owner inside it. `TryReserve` is for memory the client can do without (an art decode that shows its placeholder and retries, a prebake, a cached text run): it fails past the owner's cap or the budget. `Charge` is for memory it cannot do without (the parts a card is drawn from, a bake a face on screen waits for): it is always counted, and an overdraft is recorded when the budget is still passed. Either one first asks the other owners to give back memory they hold idle, the cheapest to make again first: text runs, then card parts (only while nothing is being baked), then art no one leases, then bakes no face holds. The ledger never holds its lock while it calls an owner, and owners called from another owner's thread never wait (the artwork cache uses `Monitor.TryEnter`; the bakes, parts and text give back only on the UI thread and otherwise later), so no owner can deadlock another.
+- **`ResourceManager`** (`clients/PocketEngine.Client.Avalonia/ResourceManager.cs`) owns the process ledger: the combined budget (Android and desktop constants), the text cache's 2 MiB cap, `Unaccounted` (where an owner's own count differs from the ledger's) and `ReleaseIdle`. The resource report writes a `PocketEngine.Ledger` line after the `PocketEngine.Images` line.
+- **Owners.** `ArtworkCache` keeps its contract and its own cap (16 MiB Android, 64 MiB elsewhere); with a shared ledger every byte it reserves or owns is also reserved there, and when the shared budget denies a decode it retries when another owner releases. A cache built without a ledger keeps a private one, as before (the resource checks' caches). The process cache, every `BattlefieldView` that makes its own, and the resource workload's cache use the process ledger. `PrintedCards` charges the full-size drawing and the scaled copy before each is made, releases them when they are let go (and on a failed bake), skips a prebake that does not fit the combined budget (a face that needs it bakes it then) and keeps its 24 MiB trim. `CardParts` charges every decoded layer, tinted background and the kept grey texture. `SceneTextBlock` reserves each cached run; one that does not fit is shaped uncached, as one over its cap already was.
+- **Found while accounting.** B0's ledger counted only the Full card's parts: the board card's construction (PR #107) decodes its own layers and tints, about 10 MiB more at the peak of the headless scenario, which nothing reported. `CardParts.HeldBytes` and the ledger now include them.
+- **Checks.** `ResourceLedgerTests` (5 portable tests, the budget setter included): caps and budget, cross-owner give-back order, required charges and overdrafts, peaks, denials and underflows, and concurrent balance. The perf scenario now requires after every step that no owner holds memory outside the ledger, and after the match that teardown leaves zero bytes for every owner; it reports the combined peak against the budget. The resource workloads run with the combined ledger, check the gallery is fully accounted and within the budget, and require zero bytes for every owner after the stop.
+- **End-to-end give-back and retry (review follow-up, 2026-12-17).** `LedgerChecks` in the smoke harness (`--ledger-only`, and in the full run after the perf scenario) runs on the process ledger with the budget lowered. Deferred: three idle bakes fill the budget, a Full art decode on the decoder thread is denied (the bakes can give back only on the UI thread, so they do it later), and the art on screen retries by itself and draws (Missing, BudgetUnavailable, Ready) inside the budget. Immediate: idle art fills the budget and a bake charged on the UI thread takes its room at once. Both end with nothing outside the ledger and teardown to zero. Writing it found a race, now fixed: when memory came back after the shared budget denied a decode but before its waiters had the result, the version they held already counted that release, and the art could wait until some later release. The cache now counts ledger releases and moves the version on once more after the waiters hear of the denial. The check passes with and without that window being hit (it is not forced headless). `ResourceLedger.SetBudget` lets the owner's setting, and the check, change the budget.
+- **Headless numbers (Linux, 360 × 640 at scale 1).** Owner peaks summed 49 MiB (art 1.4, bakes 11.2, parts 36.3 MiB with the board card's); the most held at the same moment was 46.8 MiB, inside the 128 MiB desktop budget, with no denials or overdrafts. Scene counts are in main's range and within `perf-budget.json`.
+- **No regression (headless, Linux).** The portable suite passes (3,055 tests). The full smoke harness prints the same check lines as main up to the large-text checks, where both stop in `ResourceChecks` with the known Linux `OutOfMemoryException` (main's `--resources-only` stops the same way here); the text cache, resource workload, perf scenario and contract sections pass when run alone.
+- **Phone run (Moto G Power, 2026-12-17).** PR #108 at 0173c83, FullAot arm64 Release, `Measure-AndroidFrames.ps1 -Workload publication-burst` (a Windows PowerShell 5.1 copy differing only in paths, quoting and argument passing), five samples; run 2's Start tap missed in the first batch, so runs 2–5 were taken one at a time. Peaks from the `PocketEngine.Ledger` lines, in MiB:
+
+  | Run | Combined | Card parts | Printed bakes | Artwork | Text |
+  | --- | --- | --- | --- | --- | --- |
+  | 1 | 43.1 | 26.8 | 17.2 | 1.5 | 0.1 |
+  | 2 | 50.5 | 31.6 | 20.4 | 1.6 | 0.1 |
+  | 3 | 43.0 | 26.5 | 16.8 | 1.5 | 0.1 |
+  | 4 | 47.9 | 31.6 | 17.4 | 1.6 | 0.1 |
+  | 5 | 53.9 | 34.5 | 20.1 | 1.6 | 0.1 |
+
+  No denials, overdrafts or underflows; the ledger fell back to 14–18 MiB after each peak; PSS 309–324 MiB. Frames pooled over the runs: in-app median 17.1 ms, p95 34.9 ms, the longest stall per run 459–818 ms. Battery 34–35% charging over USB, 26.5–26.8 °C. The runs cover the opening turns without inspecting a card, and the report comes every 10 s, so about the last 5 s of each 15 s run are not sampled. Card parts are the largest owner and have no cap of their own.
+- **Combined budget (owner, 2026-12-17).** 96 MiB on Android (`ResourceManager.AndroidBudgetBytes`), 128 MiB elsewhere. The phone's 53.9 MiB peak fits 64 MiB, but the owner chose the looser budget for assets that do not exist yet (backgrounds, coins) and larger decks and Benches. The old separate caps (16 MiB art, 24 MiB bakes, 2 MiB text) stay inside it.
+- **Every success criterion has executed evidence:** nothing outside the ledger (perf scenario, resource workloads, `LedgerChecks`), teardown to zero for every owner (the same), the budget recorded by the owner. B5 waits for the owner to mark it Done. `startup.aprof` needs no re-record for B5 (no startup-path code moved beyond the ledger's calls).
+
 ## B6: Exit review
 
 | Measure | Audit baseline (2026-12-12) | Exit target |
@@ -318,5 +342,5 @@ These run independently of B0–B6. None of them waits for the main track, and t
 
 1. ~~Accept or change the milestone (phases, order, exit targets).~~ Accepted as proposed, 2026-12-12.
 2. ~~TD-07: suspend a desktop table only when minimized, not on focus loss (in B2).~~ Agreed 2026-12-12: keep running on focus loss, pause only when minimized.
-3. B5: the combined Android image budget. Deferred 2026-12-12 until B0's profiling results are in.
+3. ~~B5: the combined Android image budget.~~ 96 MiB (owner, 2026-12-17), after a 53.9 MiB peak on the Moto G.
 4. ~~S2: whether Linux CI starts now.~~ Not now (2026-12-12): Linux CI waits until the owner decides when to support Linux.
