@@ -106,6 +106,14 @@
       "weaknessBonus": { "rect": [248, 550, 100, 30], "role": "numbers", "size": 24, "min": 14, "align": "left", "ink": "plate" },
       "retreatLabel":  { "rect": [398, 550, 110, 30], "role": "prose", "size": 22, "min": 12, "align": "center", "ink": "plate" },
       "retreatIcons":  { "first": [513, 551], "size": 30, "step": 32, "count": 6, "right": 692 }
+    },
+    "_tool": "The marker of a Pokémon's attached Tool, from the owner's simplified construction file; the board's units, so it reaches past the card's left edge (both players' cards alike). frame is the frame picture and art the window its first Tool's art fills, whole. With no art the window shows 'fill' and a T. badge is the +X at the frame's bottom right for X more Tools: its text size, its smallest size in dp before the user's text scale, and the corner it sits in.",
+    "tool": {
+      "file": "CardParts/tool-frame.png",
+      "frame": [-117, 311, 350, 234],
+      "art": [-99, 329, 308, 192],
+      "fill": "#704F9D",
+      "badge": { "size": 60, "min": 9, "corner": [226, 538] }
     }
   }
 }

@@ -144,7 +144,7 @@ public sealed class BattlefieldStage : Panel
             {
                 // Each empty slot of the player's Bench is its own target: a tap or a drop there plays into that slot (the engine offers one play per empty slot).
                 if (slot.Pokemon is { } card)
-                    return CardTile.BoardCard(card, _textScale, _cache, _art.GetValueOrDefault(card.ArtworkKey), _authorized, _spanish);
+                    return CardTile.BoardCard(card, _textScale, _cache, _art.GetValueOrDefault(card.ArtworkKey), key => _art.GetValueOrDefault(key), _authorized, _spanish);
                 var empty = new EmptyZone(bench ? SceneText.T(_spanish, "bench") : SceneText.T(_spanish, "active"), _textScale);
                 // The whole rectangle of the player's empty Bench slot takes a tap (the table's input reads its typed target).
                 if (bench && !opponent && slot.BenchNumber is int number) InputTargets.Set(empty, new InputTarget(TargetKind.EmptyBench, Number: number));

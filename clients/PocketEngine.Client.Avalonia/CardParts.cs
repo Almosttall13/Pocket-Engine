@@ -84,6 +84,12 @@ public sealed record CardPartTrainer(ImmutableDictionary<string, string> Templat
     CardPartProse Effect, CardPartProse Rule);
 
 /// <summary>
+/// The attached Tool's marker on the board card, in the board construction's pixels: the frame picture, the window the first Tool's art
+/// fills, the colour shown there when it has no art, and the +X badge (its text size, its floor in dp, the corner its bottom right sits in).
+/// </summary>
+public sealed record CardPartTool(string File, Rect Frame, Rect Art, Color Fill, double BadgeSize, double BadgeMin, Point BadgeCorner);
+
+/// <summary>
 /// The printed Full Pokémon card's construction, read from Assets/Layout/card-parts.json: the layered parts in Assets/CardParts, where
 /// each sits, the per-type background tint and ink, the text slots and icon positions, and the bake budget. See <see cref="PrintedCard"/>.
 /// </summary>
@@ -140,6 +146,9 @@ public sealed class CardParts
     /// types, plate ink, pieces and bake budget.
     /// </summary>
     public CardParts Board => _board ?? throw new InvalidOperationException("card-parts.json has no board card.");
+    private CardPartTool? _tool;
+    /// <summary>The attached Tool's marker; only the board card's construction has one.</summary>
+    public CardPartTool Tool => _tool ?? throw new InvalidOperationException("Only the board card has a Tool marker.");
     /// <summary>True when card-parts.json describes the board card.</summary>
     public bool HasBoard => _board != null;
 
@@ -314,8 +323,17 @@ public sealed class CardParts
             var bmissing = BoardRequirements.Missing(blayers, btexts, bboxes, bicons).ToArray();
             if (bmissing.Length > 0) throw Bad("the board card is missing " + string.Join(", ", bmissing));
             CheckArt(blayers, bboxes["art"], bsize, "board.layers");
+            var toolData = board.GetProperty("tool");
+            var badge = toolData.GetProperty("badge");
+            var corner = badge.GetProperty("corner");
+            var tool = new CardPartTool(toolData.GetProperty("file").GetString() ?? throw Bad("board.tool has no file."),
+                ParseRect(toolData.GetProperty("frame"), "board.tool.frame"), ParseRect(toolData.GetProperty("art"), "board.tool.art"),
+                ParseColor(toolData.GetProperty("fill").GetString(), "board.tool.fill"), badge.GetProperty("size").GetDouble(), badge.GetProperty("min").GetDouble(),
+                new Point(corner[0].GetDouble(), corner[1].GetDouble()));
+            if (!tool.Frame.Contains(tool.Art)) throw Bad("board.tool.art must lie inside its frame.");
+            if (!(tool.BadgeSize > 0 && tool.BadgeMin > 0)) throw Bad("board.tool.badge needs a positive size and min.");
             full._board = new CardParts(bsize, blayers, full.Types, plateInk, btexts, bboxes, bicons, rows,
-                budget, step, full.Pieces, cost, rarity, trainer) { IsBoard = true, ArtWell = well };
+                budget, step, full.Pieces, cost, rarity, trainer) { IsBoard = true, ArtWell = well, _tool = tool };
         }
         return full;
     }

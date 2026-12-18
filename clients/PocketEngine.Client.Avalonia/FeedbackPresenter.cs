@@ -341,7 +341,7 @@ internal sealed class FeedbackPresenter
             if (knockout.Card is { } card && _table.Scenes != null)
             {
                 // The card as it was, faded, where it was: it is already gone from the board.
-                var ghost = CardTile.BoardCard(card, _table.TextScale, _table.Artwork, _table.Art(card), () => false, _table.Spanish);
+                var ghost = CardTile.BoardCard(card, _table.TextScale, _table.Artwork, _table.Art(card), _table.Art, () => false, _table.Spanish);
                 ghost.Opacity = .6; ghost.Name = "knockout_card";
                 overlay.Children.Add(ghost);
             }

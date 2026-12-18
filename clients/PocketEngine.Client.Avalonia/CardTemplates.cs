@@ -57,12 +57,12 @@ public sealed record CardTemplates(double ArtAspect, ImmutableDictionary<string,
     public static ImmutableArray<string> KindNames { get; } = ["pokemon", "trainer", "unknown"];
     /// <summary>Slot names the renderer draws. A template naming any other slot is refused, so a typo cannot hide a slot silently.</summary>
     public static ImmutableHashSet<string> SlotNames { get; } = ImmutableHashSet.Create(StringComparer.Ordinal,
-        "name", "hp", "type", "stage", "evolves", "art", "trait", "rows", "more", "weakness", "retreat", "markers", "stack", "bar", "damage", "energy", "emblem");
+        "name", "hp", "type", "stage", "evolves", "art", "trait", "rows", "more", "weakness", "retreat", "markers", "bar", "damage", "energy", "emblem");
     /// <summary>
     /// Slots that show match state, the only ones that may be marked "live": what the printed card prints (name, stage, type, art,
     /// weakness, retreat, rows) is never drawn over it a second time.
     /// </summary>
-    public static ImmutableHashSet<string> LiveSlotNames { get; } = ImmutableHashSet.Create(StringComparer.Ordinal, "hp", "markers", "stack", "damage", "energy");
+    public static ImmutableHashSet<string> LiveSlotNames { get; } = ImmutableHashSet.Create(StringComparer.Ordinal, "hp", "markers", "damage", "energy");
     public static ImmutableArray<string> RequiredColors { get; } = ["outline", "damage", "ability", "abilityTag", "abilityTagInk", "rowLine", "marker", "markerLine", "backEmblem", "ring", "ringGlow", "actionRow", "actionRowInk"];
     public static ImmutableArray<string> RequiredFrames { get; } = ["trainer:item", "trainer:supporter", "trainer:tool", "trainer:stadium", "neutral"];
 

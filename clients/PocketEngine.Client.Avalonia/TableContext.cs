@@ -43,7 +43,9 @@ internal sealed class TableContext
     public TableInteraction Interaction { get; set; } = null!;
 
     public string T(string key) => SceneText.T(Spanish, key);
-    public ArtworkSource? Art(CardPresentation card) => Scenes?.Artwork.GetValueOrDefault(card.ArtworkKey);
+    public ArtworkSource? Art(CardPresentation card) => Art(card.ArtworkKey);
+    /// <summary>The art of a card by its definition key; null when it has none.</summary>
+    public ArtworkSource? Art(string key) => Scenes?.Artwork.GetValueOrDefault(key);
     public bool Admits(DisplayStamp stamp) => Coordinator.Admits(stamp);
     /// <summary>Keeps a control's enabled state in step with admission until <paramref name="owner"/> draws it again (or the table is rebuilt).</summary>
     public void AddAdmission(object owner, Action update) => Coordinator.AddAdmission(owner, update);

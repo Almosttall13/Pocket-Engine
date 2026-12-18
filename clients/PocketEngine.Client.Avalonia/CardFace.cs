@@ -154,7 +154,6 @@ public sealed class CardFace : Panel
                 "weakness" => face == null ? null : Weakness(slot, face, spanish),
                 "retreat" => face == null ? null : Retreat(slot, face, spanish),
                 "markers" => card == null ? null : Markers(slot, card, cache, authorized),
-                "stack" => face is { EvolutionStackCount: > 0 } ? Text(slot, "▱ " + face.EvolutionStackCount.ToString(CultureInfo.InvariantCulture)) : null,
                 "bar" => BoxFor(slot, null),
                 "damage" => card is { Damage: > 0 } ? Text(slot, "−" + card.Damage.ToString(CultureInfo.InvariantCulture), new SolidColorBrush(_templates.Color("damage"))) : null,
                 "energy" => card is { AttachedEnergy.IsEmpty: false } ? Energy(slot, card) : null,

@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -74,6 +75,7 @@ public static class CardFaceChecks
         }
         BoardGalleries(scenes, cases, goldens, updateGoldens, compare, failures);
         CheckInspection(scenes, cases.Single(c => c.Id == "long-text-es-150").Card);
+        ToolMarkers(scenes);
         CheckModified(cases.Single(c => c.Id == "modified").Card, cases.Single(c => c.Id == "stage2").Card);
         if (failures.Count > 0) throw new InvalidOperationException("Card faces differ from their golden images (artifacts/card-*.png):\n" + string.Join("\n", failures));
         Console.WriteLine(updateGoldens ? $"Card goldens rewritten: {cases.Length} galleries in {goldens}."
@@ -269,7 +271,7 @@ public static class CardFaceChecks
     /// The board cards on their own, larger, so each of the board card's elements is held to a golden image: the stage plate, the name
     /// (shrunk, or without its "ex" for the ex or Mega ex icon), the art in its hole under the art frame and the plain art background when
     /// there is no art, the weakness symbol and bonus or none, retreat icons from none to six, and the live HP badge (changed or not),
-    /// damage, markers, evolution stack and attached Energy over the card. English at 1x and Spanish at 1.5x (artifacts/board-*.png).
+    /// damage, markers and attached Energy over the card. English at 1x and Spanish at 1.5x (artifacts/board-*.png).
     /// </summary>
     private static void BoardGalleries(PreparedScenes scenes, (string Id, CardPresentation Card, bool Spanish, double Scale)[] cases, string goldens,
         bool updateGoldens, bool compare, List<string> failures)
@@ -308,7 +310,7 @@ public static class CardFaceChecks
 
     /// <summary>
     /// A Pokémon on the board: the simplified board card, baked at its shown width with the board card's proportions, with only the template's
-    /// live slots over it (HP always; damage, markers, the evolution stack and Energy when the card has them) and nothing it prints drawn
+    /// live slots over it (HP always; damage, markers and Energy when the card has them) and nothing it prints drawn
     /// twice. The printed board card has the art box cut out of the layers under the art, no type symbol and no printed HP, the stage and
     /// the name (without "ex" beside its icon), the weakness symbol and one retreat icon per Energy of the cost, every text on the card.
     /// </summary>
@@ -323,7 +325,6 @@ public static class CardFaceChecks
                 "hp" => true,
                 "damage" => card.Damage > 0,
                 "energy" => !card.AttachedEnergy.IsEmpty,
-                "stack" => card.Face!.EvolutionStackCount > 0,
                 "markers" => face.SlotControl("markers") != null,
                 _ => false,
             }), id + "/board: the " + slot.Name + " slot is " + (face.SlotControl(slot.Name) != null ? "drawn" : "missing") + ".");
@@ -368,6 +369,79 @@ public static class CardFaceChecks
         using var bitmap = new RenderTargetBitmap(new PixelSize((int)parts.Size.Width, (int)parts.Size.Height), new Vector(96, 96));
         bitmap.Render(printed);
         bitmap.Save(Path.Combine("artifacts", "printed-board-" + id.Replace('/', '-') + ".png"), PngBitmapEncoderOptions.Default);
+    }
+
+    /// <summary>
+    /// The attached Tool's marker, on the whole table at phone size (artifacts/tool-marker-*.png): the first Tool's art in the Tool frame
+    /// where card-parts.json places it, on the screen's left for both players; a T when that Tool has no art; a +X badge only for more than
+    /// one Tool; and a hit on it is a hit on the Pokémon's card.
+    /// </summary>
+    private static void ToolMarkers(PreparedScenes scenes)
+    {
+        var basis = scenes.English.Player.Active.Pokemon!;
+        static ToolFacePresentation Tool(string key) => new(key, key, "Tool text");
+        ToolFacePresentation cape = Tool("A2:A2-147"), eviolite = Tool("C1:C1-123"), none = Tool("golden:no-art");
+        Require(scenes.Artwork.ContainsKey(cape.DefinitionKey) && scenes.Artwork.ContainsKey(eviolite.DefinitionKey), "The Tool marker check's Tools have no art.");
+        CardPresentation Holder(string id, params ToolFacePresentation[] tools) =>
+            basis with { InstanceId = id, AttachedTools = [.. tools.Select(t => t.Name)], Face = basis.Face! with { Tools = [.. tools], EvolutionStackCount = 1 } };
+        var model = scenes.English with
+        {
+            Player = scenes.English.Player with
+            {
+                Active = new PokemonSlotPresentation(null, Holder("tools-one", eviolite)),
+                Bench = [new(1, Holder("tools-two", cape, eviolite)), new(2, Holder("tools-no-art", none)), new(3, Holder("tools-none"))],
+            },
+            Opponent = scenes.English.Opponent with
+            {
+                Active = new PokemonSlotPresentation(null, Holder("tools-foe", cape)),
+                Bench = [new(1, Holder("tools-foe-bench", eviolite)), new(2, Holder("tools-foe-none"))],
+            },
+        };
+        foreach (var (id, scale, render) in new[] { ("en-360x640", 1.0, 1.0), ("en-render2", 1.0, 2.0), ("en-150-360x640", 1.5, 1.0) })
+        {
+            var view = new BattlefieldView(scenes with { English = model, Spanish = model }, false, scale);
+            var host = new Window { Width = 360, Height = 640, Content = view };
+            host.Show(); Pump(); host.SetRenderScaling(render); Pump(); Pump();
+            using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered Tool marker frame."))
+                frame.Save(Path.Combine("artifacts", "tool-marker-" + id + ".png"), PngBitmapEncoderOptions.Default);
+            var construction = CardParts.Default.Board;
+            foreach (var tile in view.Stage!.Tiles.Where(t => t.Card.InstanceId.StartsWith("tools-", StringComparison.Ordinal)))
+            {
+                string name = id + "/" + tile.Card.InstanceId;
+                var tools = tile.Card.Face!.Tools;
+                var marker = (tile.Parent as Grid)?.Children.OfType<ToolMarker>().SingleOrDefault();
+                Require((marker != null) == (tools.Length > 0), name + ": the Tool marker does not follow its Tools.");
+                if (marker == null) continue;
+                var at = marker.Frame.TranslatePoint(default, tile)!.Value;
+                double unit = tile.Bounds.Width / construction.Size.Width;
+                Require(Math.Abs(at.X - construction.Tool.Frame.X * unit) <= 1.01 && Math.Abs(marker.Frame.Bounds.Width - construction.Tool.Frame.Width * unit) <= 1.01
+                    && at.X < 0 && at.Y > tile.Bounds.Height / 3, name + ": the Tool frame is not at the card's lower left.");
+                Require(marker.Frame.HasArtwork, name + ": the Tool frame did not load.");
+                bool hasArt = tools[0].DefinitionKey != none.DefinitionKey;
+                Require(marker.Artwork.HasArtwork == hasArt, name + ": the first Tool's art is " + (hasArt ? "missing." : "drawn from nowhere."));
+                var texts = marker.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text).ToArray();
+                Require(texts.SequenceEqual(tools.Length > 1 ? ["+" + (tools.Length - 1)] : hasArt ? Array.Empty<string?>() : ["T"]), name + ": the marker shows '" + string.Join(",", texts) + "'.");
+                // A point on the part that hangs outside the card.
+                var point = marker.Frame.TranslatePoint(new Point(marker.Frame.Bounds.Width * .15, marker.Frame.Bounds.Height / 2), host)!.Value;
+                Control? hit = host.InputHitTest(point) as Control;
+                while (hit != null && !ReferenceEquals(hit, tile.Parent)) hit = hit.GetVisualParent() as Control;
+                Require(hit != null, name + ": a touch on the Tool marker misses its Pokémon.");
+            }
+            // On a Bench of 3 a marker keeps clear of the card to its left and of that card's ring (owner, 2026-12-18); a bigger Bench may overlap.
+            foreach (var side in new[] { "tools-foe", "tools-" })
+            {
+                var row = view.Stage.Tiles.Where(t => t.Card.InstanceId.StartsWith("tools-foe", StringComparison.Ordinal) == (side == "tools-foe")
+                    && t.Bounds.Width < view.Stage.Bounds.Width * .3).Select(t => (Tile: t, At: new Rect(t.TranslatePoint(default, host)!.Value, t.Bounds.Size))).OrderBy(t => t.At.X).ToArray();
+                for (int i = 1; i < row.Length; i++)
+                    if ((row[i].Tile.Parent as Grid)?.Children.OfType<ToolMarker>().SingleOrDefault() is { } marker)
+                    {
+                        double gap = marker.Frame.TranslatePoint(default, host)!.Value.X - row[i - 1].At.Right;
+                        Console.WriteLine($"Tool marker {id} {row[i].Tile.Card.InstanceId}: {gap:0.0} dp from the card to its left.");
+                        Require(gap > CardTemplates.Default.Ring.StrongWidth, id + "/" + row[i].Tile.Card.InstanceId + ": the Tool marker reaches the next card's ring.");
+                    }
+            }
+            host.Close(); Dispatcher.UIThread.RunJobs();
+        }
     }
 
     /// <summary>The printed card a face bakes, laid out at the construction size.</summary>
