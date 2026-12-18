@@ -42,7 +42,7 @@ public sealed record CardFrame(Color Light, Color Dark, Color Well);
 /// The Active card's action rows (board C1), drawn in place of the enlarged Full card's printed rows (its Pokémon "rows" slot):
 /// how tall the enlarged card may be (a fraction of the board's height), and the rows' sizes in device-independent pixels.
 /// </summary>
-public sealed record CardActionStyle(double Height, double Gap, double RowHeight, double Radius, double Name, double Text,
+public sealed record CardActionStyle(double Height, double Width, double Gap, double RowHeight, double Radius, double Name, double Text,
     double Damage, double Cost, double Tag, double Left, double Right, double RetreatLeft,
     double RetreatCentre, double Bottom);
 
@@ -175,9 +175,9 @@ public sealed record CardTemplates(double ArtAspect, ImmutableDictionary<string,
             throw new InvalidDataException("card-templates.json: ring needs positive widths, the strong one at least as wide, and a dot.");
         var actionData = root.GetProperty("actions");
         double A(string name) => actionData.GetProperty(name).GetDouble();
-        var actions = new CardActionStyle(A("height"), A("gap"), A("rowHeight"), A("radius"), A("name"), A("text"), A("damage"), A("cost"), A("tag"),
+        var actions = new CardActionStyle(A("height"), A("width"), A("gap"), A("rowHeight"), A("radius"), A("name"), A("text"), A("damage"), A("cost"), A("tag"),
             A("left"), A("right"), A("retreatLeft"), A("retreatCentre"), A("bottom"));
-        if (!(actions.Height is > .3 and <= 1 && actions.RowHeight >= 44
+        if (!(actions.Height is > .3 and <= 1 && actions.Width is > .3 and <= 1 && actions.RowHeight >= 44
             && actions.Left < actions.RetreatLeft && actions.RetreatLeft < actions.Right && actions.RetreatCentre is > 0 and < 1 && actions.Bottom is > 0 and <= 1
             && actions.Name > 0 && actions.Text > 0 && actions.Damage > 0 && actions.Cost > 0 && actions.Tag > 0))
             throw new InvalidDataException("card-templates.json: actions needs a height fraction above 0.3, rows of at least 44 dp, positive sizes and plates that run from left to right.");

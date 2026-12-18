@@ -404,7 +404,7 @@ public sealed class CardInspection : Panel
         // The Active enlarges in place: about twice its board size, never the whole screen.
         if (_host.HasRows && !double.IsInfinity(height)) card = Math.Min(card, height * CardTemplates.Default.Actions.Height * aspect);
         // The plates run past the card's right edge; the card leaves them room inside the window.
-        if (_host.HasRows) card = Math.Min(card, width / (2 * CardTemplates.Default.Actions.Right - 1));
+        if (_host.HasRows) card = Math.Min(card, Math.Min(width * CardTemplates.Default.Actions.Width, width / (2 * CardTemplates.Default.Actions.Right - 1)));
         _host.Measure(new Size(card, double.PositiveInfinity));
         double used = _host.DesiredSize.Height + below;
         if (_notes.IsVisible)

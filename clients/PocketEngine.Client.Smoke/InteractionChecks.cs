@@ -248,6 +248,15 @@ public static class InteractionChecks
         var cardBox = new Rect(card.TranslatePoint(card.CardBounds.Position, host)!.Value, card.CardBounds.Size);
         CheckRows(card, cardBox);
         Require(cardBox.Contains(activePoint) && cardBox.Width > CardTileWidth(activeId), "The Active did not enlarge in place.");
+        // On a taller phone (the Moto G) the card and its plates still leave the menu button in view.
+        host.Height = 720; Pump(); Pump();
+        var tall = view.Inspection ?? throw new InvalidOperationException("The Active closed when the window grew.");
+        var menuButton = view.Stage!.MenuButton!;
+        double menuRight = menuButton.TranslatePoint(new Point(menuButton.Bounds.Width, 0), host)!.Value.X;
+        Require(tall.TranslatePoint(tall.CardBounds.Position, host)!.Value.X >= menuRight, "The enlarged Active covers the menu button on a tall phone.");
+        CheckRows(tall, new Rect(tall.TranslatePoint(tall.CardBounds.Position, host)!.Value, tall.CardBounds.Size));
+        Save("active-actions-360x720");
+        host.Height = 640; Pump(); Ready();
         host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
         Require(view.Inspection == null && Snapshot() == before, "Escape did not close the Active's rows without a change.");
         host.MouseDown(activePoint, MouseButton.Left); host.MouseUp(activePoint, MouseButton.Left); Pump();
@@ -280,6 +289,7 @@ public static class InteractionChecks
         host.Width = 360; host.Height = 640; Pump();
         host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
 
+        Ready(); // the resize above is laid out and admitted again
         view.Inspect(view.Presentation!.Player.Active.Pokemon!); Pump();
         var oldButton = view.Inspection!.ActionRows.First(b => b.IsEnabled);
         Start(); before = Snapshot();
