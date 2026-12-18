@@ -68,6 +68,8 @@ public sealed class BattlefieldStage : Panel
     public OpponentHandFan OpponentHand { get; private set; } = null!;
     /// <summary>The round menu button on the board, which opens the menu sheet.</summary>
     public Button? MenuButton { get; }
+    /// <summary>The player's HUD bar, which the table places over the hand.</summary>
+    public PlayerHudBar PlayerHud { get; } = new();
     /// <summary>The marker for effects on the whole player, above the menu; null when no effect lasts on the player.</summary>
     public Button? PlayerEffects { get; private set; }
     /// <summary>The card tiles in play (both boards and the Stadium), registered as they are drawn (no walk of the visual tree finds them).</summary>
@@ -198,10 +200,13 @@ public sealed class BattlefieldStage : Panel
                 EnergyButton = zone as Button;
                 EnergyOrbPanel = (zone as Button)?.Content as OrbPanel;
             }
-            // The HUD bar: a dark bar flush on the player's bottom-left corner (the opponent's top-right) with the name, the reserved
+            // The HUD bar: a dark bar flush on the window's bottom-left corner (the opponent's top-right) with the name, the reserved
             // timer slot and one pip per point the ruleset asks for.
-            WantZone("hud", opponent, board.PlayerId + ":hud", "hud:" + board.Points + "/" + pointsToWin,
-                () => Hud(board.PlayerId, opponent ? SceneText.T(_spanish, "opponent") : SceneText.T(_spanish, "you"), board.Points, pointsToWin, opponent, _textScale, _spanish));
+            // The player's own bar sits at the bottom of the window over the hand, so the table draws it there (PlayerHudBar).
+            string hudKey = "hud:" + board.PlayerId + ":" + board.Points + "/" + pointsToWin;
+            Control DrawHud() => Hud(board.PlayerId, opponent ? SceneText.T(_spanish, "opponent") : SceneText.T(_spanish, "you"), board.Points, pointsToWin, opponent, _textScale, _spanish);
+            if (opponent) WantZone("hud", true, board.PlayerId + ":hud", hudKey, DrawHud);
+            else PlayerHud.Show(hudKey, DrawHud);
             // An effect on the whole player (a Supporter that lasts the turn) is a larger marker at the left edge above the menu.
             if (!board.StandingEffects.IsEmpty)
             {
@@ -553,6 +558,8 @@ public sealed class BattlefieldStage : Panel
             var rect = new Rect(left + width * x, top + height * y, width * w, width * zone.H);
             item.Control.Arrange(rect); snapshot.Add(new(item.Id, rect, item.Opponent));
         }
+        var hud = form.Zone("hud", form.IsCrowded(_benchCapacity));
+        PlayerHud.Follow(new Rect(left + width * (hud.X - hud.W / 2), 0, width * hud.W, width * hud.H));
         LayoutSnapshot = snapshot.ToImmutable();
         TargetSnapshot = LayoutSnapshot.Where(p => _targets.ContainsKey(p.Id)).Select(p => new DropTarget(_targets[p.Id].Card, _targets[p.Id].EmptyBench, p.Bounds)).ToImmutableArray();
         return finalSize;

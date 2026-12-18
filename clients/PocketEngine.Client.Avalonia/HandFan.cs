@@ -17,17 +17,18 @@ namespace PocketEngine.Client.Avalonia;
 /// <param name="MinStrip">The smallest strip of a card that stays visible. A full hand (the ruleset's hand limit) fits the span at this strip.</param>
 /// <param name="FallbackLimit">The hand limit to plan for when the ruleset has none.</param>
 /// <param name="Peek">How much of a collapsed card shows above the bottom edge.</param>
+/// <param name="Lap">How much of a card's height the hand reaches up over the stage's bottom edge, so raising the hand leaves the board its size.</param>
 /// <param name="Tilt">Degrees each card turns per place away from the middle.</param>
 /// <param name="MaxTilt">The most any card turns.</param>
 /// <param name="Arc">How far the outermost cards drop below the middle one.</param>
 /// <param name="Raise">How far a card under the mouse rises.</param>
 /// <param name="MaxSpanPerHeight">The reference width never exceeds this share of the window height, so a wide window gets a phone-sized hand.</param>
 /// <param name="BackPeek">How much of each opponent card back shows below the top edge.</param>
-public sealed record HandStyle(double Span, double CardWidth, double ExpandedWidth, double Step, double MinStrip, int FallbackLimit, double Peek,
+public sealed record HandStyle(double Span, double CardWidth, double ExpandedWidth, double Step, double MinStrip, int FallbackLimit, double Peek, double Lap,
     double Tilt, double MaxTilt, double Arc, double Raise, double MaxSpanPerHeight, double BackPeek)
 {
     /// <summary>Used when table.json has no "hand" block.</summary>
-    public static HandStyle Default { get; } = new(0.92, 0.16, 0.22, 0.62, 0.22, 10, 0.74, 3, 8, 0.05, 0.12, 0.6, 0.62);
+    public static HandStyle Default { get; } = new(0.92, 0.16, 0.22, 0.62, 0.22, 10, 0.92, 0.18, 3, 8, 0.05, 0.12, 0.6, 0.62);
 
     /// <summary>Card width for a fan of up to <paramref name="limit"/> cards across <paramref name="span"/>: the preferred width, or
     /// narrower when a full hand would otherwise show less than <see cref="MinStrip"/> of each card.</summary>
@@ -93,6 +94,16 @@ public sealed class HandFan : Panel
 
     /// <summary>The size of one card as last laid out.</summary>
     public Size CardSize => new(_width, _width * _aspect);
+
+    /// <summary>How far the hand reaches up over the stage's bottom edge, from the collapsed card's height.</summary>
+    public double Lap
+    {
+        get
+        {
+            double reference = ReferenceWidth(double.PositiveInfinity);
+            return _style.FitWidth(reference * _style.CardWidth, reference * _style.Span, _limit) * _aspect * _style.Lap;
+        }
+    }
 
     /// <summary>The distance between neighbouring cards as last laid out.</summary>
     public double CardStep => _step;

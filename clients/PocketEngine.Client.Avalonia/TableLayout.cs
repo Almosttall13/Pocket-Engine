@@ -169,11 +169,11 @@ public sealed class TableLayout
         double Number(string name, double fallback) => element.TryGetProperty(name, out var value) ? value.GetDouble() : fallback;
         var hand = new HandStyle(Number("span", basis.Span), Number("cardWidth", basis.CardWidth), Number("expandedWidth", basis.ExpandedWidth),
             Number("step", basis.Step), Number("minStrip", basis.MinStrip),
-            element.TryGetProperty("fallbackLimit", out var limit) ? limit.GetInt32() : basis.FallbackLimit, Number("peek", basis.Peek),
+            element.TryGetProperty("fallbackLimit", out var limit) ? limit.GetInt32() : basis.FallbackLimit, Number("peek", basis.Peek), Number("lap", basis.Lap),
             Number("tilt", basis.Tilt), Number("maxTilt", basis.MaxTilt), Number("arc", basis.Arc), Number("raise", basis.Raise),
             Number("maxSpanPerHeight", basis.MaxSpanPerHeight), Number("backPeek", basis.BackPeek));
         if (!(hand.Span is > 0 and <= 1 && hand.CardWidth > 0 && hand.ExpandedWidth >= hand.CardWidth && hand.Step is > 0 and <= 1
-            && hand.MinStrip > 0 && hand.MinStrip <= hand.Step && hand.FallbackLimit >= 1 && hand.Peek is > 0 and <= 1 && hand.BackPeek is > 0 and <= 1
+            && hand.MinStrip > 0 && hand.MinStrip <= hand.Step && hand.FallbackLimit >= 1 && hand.Peek is > 0 and <= 1 && hand.Lap >= 0 && hand.Lap < hand.Peek && hand.BackPeek is > 0 and <= 1
             && hand.MaxTilt >= 0 && hand.Arc >= 0 && hand.Raise >= 0 && hand.MaxSpanPerHeight > 0))
             throw new InvalidDataException("Table layout has an invalid hand block.");
         return hand;

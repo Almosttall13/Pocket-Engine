@@ -230,13 +230,23 @@ public static class TableContractChecks
         Require(bar != null, $"{id}: no HUD bar names \"{expected}\" points.");
         int pips = bar!.GetVisualDescendants().OfType<StackPanel>().First(p => p.Name == "hud_pips").Children.Count;
         Require(pips == points, $"{id}: the HUD bar draws {pips} pips for {points} points.");
-        // The bars sit flush on the stage's corners: the player's bottom-left, the opponent's top-right.
-        var ownHud = stage.LayoutSnapshot.Single(p => p.Id == model.Player.PlayerId + ":hud").Bounds;
+        // The opponent's bar sits flush on the stage's top-right corner, the player's on the window's bottom-left, over the hand and out of its input's way.
+        var ownHud = stage.PlayerHud.Placed;
         var otherHud = stage.LayoutSnapshot.Single(p => p.Id == model.Opponent.PlayerId + ":hud").Bounds;
-        // Nothing on the board sits lower than the player's bar or higher than the opponent's, and the two are turned about the centre.
-        Require(stage.LayoutSnapshot.All(p => p.Bounds.Bottom <= ownHud.Bottom + .5) && stage.LayoutSnapshot.All(p => p.Bounds.Top >= otherHud.Top - .5)
-            && Math.Abs(ownHud.Left + otherHud.Right - stage.Bounds.Width) < 1 && Math.Abs(ownHud.Bottom + otherHud.Top - stage.Bounds.Height) < 1,
-            $"{id}: the HUD bars are not flush on the stage corners: {ownHud} / {otherHud}.");
+        var ownBar = stage.PlayerHud.Children.Single();
+        double below = view.Bounds.Height - ownBar.TranslatePoint(new Point(0, ownBar.Bounds.Height), view)!.Value.Y;
+        Require(stage.LayoutSnapshot.All(p => p.Bounds.Top >= otherHud.Top - .5) && Math.Abs(otherHud.Top) < 1
+            && Math.Abs(ownHud.Left + otherHud.Right - stage.Bounds.Width) < 1 && Math.Abs(below) < 1 && ownHud.Size.Width > 0
+            && Math.Abs(ownHud.Width - otherHud.Width) < 1 && Math.Abs(ownHud.Height - otherHud.Height) < 1 && !stage.PlayerHud.IsHitTestVisible,
+            $"{id}: the HUD bars are not flush on their corners: {ownHud}, {below:0.#} dp above the bottom / {otherHud}.");
+        if (view.Hand is { Expanded: false } fan && fan.Children.Count > 0)
+        {
+            // The raised hand: most of each card shows, and the board keeps its size because the hand reaches over the stage's bottom edge.
+            var middle = fan.Children[fan.Children.Count / 2];
+            double cardTop = middle.Bounds.Y + fan.TranslatePoint(default, view)!.Value.Y;
+            Require(view.Bounds.Height - cardTop > middle.Bounds.Height * .85 && cardTop >= stage.TranslatePoint(new Point(0, stage.Bounds.Height), view)!.Value.Y - 1,
+                $"{id}: the hand's top is at {cardTop:0.#}.");
+        }
         // The menu button meets the 48 dp touch minimum on a 360 dp phone.
         var menuBounds = stage.LayoutSnapshot.Single(p => p.Id == "menu").Bounds;
         Require(menuBounds.Width >= 48 - .5 && menuBounds.Height >= 48 - .5, $"{id}: the menu button is {menuBounds.Width:0.#} x {menuBounds.Height:0.#} dp, under the 48 dp touch minimum.");

@@ -121,7 +121,10 @@ internal sealed class TableRenderer(TableContext table)
     public void Docked(double dock, Size bounds)
     {
         if (HandScroll != null) HandScroll.Margin = new Thickness(dock, 0, dock, 0);
+        if (Stage != null) Stage.PlayerHud.Margin = new Thickness(dock, 0, dock, 0);
         _hand?.SetReference(bounds.Width - 2 * dock, bounds.Height);
+        // The hand reaches up over the stage's bottom edge, so it stands higher without taking room from the board.
+        if (HandArea != null && _hand != null) HandArea.Margin = new Thickness(0, -_hand.Lap, 0, 0);
     }
 
     /// <summary>The stage's width before it is laid out: the middle column, capped at the 3:4 portrait stage.</summary>

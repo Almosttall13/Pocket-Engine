@@ -62,7 +62,7 @@ Approximate positions read off the reference image (543x726), as percent of stag
 | Discard | screen-right, lower: x 79-93, y 67-79 | screen-left, upper of the two: x 13-24, y 17-27 | Decided |
 | Stadium zone | screen-left: x 14-29, y 49-63 | screen-right: x 70-84, y 27-41 | Decided |
 | Energy Zone orb | bottom-right, center (80, 94) | top-left, center (26, 7) | Accepted |
-| Points | bottom-left HUD bar, y 96-100 | top-right HUD bar, y 0-4 | Decided |
+| Points | bottom-left HUD bar, at the bottom of the window over the hand (owner, 2026-12-18) | top-right HUD bar, y 0-4 | Decided |
 | Hand | bottom edge, x 29-71, y 91-100 | top edge, x 34-67, y 0-7 | Decided |
 | Menu button | bottom-left, center (6, 83) | none | Decided |
 | End Turn | right of the axis, about y 42-48 | none | Accepted |
