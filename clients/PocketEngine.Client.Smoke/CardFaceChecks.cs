@@ -499,6 +499,17 @@ public static class CardFaceChecks
                 frame.Save(Path.Combine("artifacts", "card-values-" + (spanish ? "es-150" : "en") + "-360x640.png"), PngBitmapEncoderOptions.Default);
             phone.Close(); Dispatcher.UIThread.RunJobs();
 
+            // An unmet cost greys what the attached Energy does not pay: its own type first, then Colorless with what is left.
+            EnergyType l = EnergyType.Lightning, c = EnergyType.Colorless, w = EnergyType.Water;
+            Require(CardActionRow.Unpaid([l, l, c], [l]).SequenceEqual([false, true, true]) && CardActionRow.Unpaid([l, l, c], [w, l]).SequenceEqual([false, true, false])
+                && CardActionRow.Unpaid([c, c], [w]).SequenceEqual([false, true]), "The wrong Energy of an unmet cost is grey.");
+            foreach (var (type, style) in ClientContent.EnergyTypes)
+                foreach (string plate in new[] { style.Plate.Edge, style.Plate.Middle })
+                {
+                    var ink = CardInspection.Contrast(Color.Parse(style.Plate.Edge), CardTemplates.Default.Color("actionRowInk")) >= CardInspection.Contrast(Color.Parse(style.Plate.Edge), Colors.White)
+                        ? CardTemplates.Default.Color("actionRowInk") : Colors.White;
+                    Require(CardInspection.Contrast(Color.Parse(plate), ink) >= 4.5, "Text on the " + type + " plate is under 4.5:1 on " + plate + ".");
+                }
             // The Active card's action rows draw the same values on the same pill.
             ImmutableArray<ActionPresentation> none = [];
             var rows = new CardInspection(modified, spanish, scale, cache, null, () => true, () => { },

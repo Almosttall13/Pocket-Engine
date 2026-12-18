@@ -43,7 +43,8 @@ public sealed record CardFrame(Color Light, Color Dark, Color Well);
 /// how tall the enlarged card may be (a fraction of the board's height), and the rows' sizes in device-independent pixels.
 /// </summary>
 public sealed record CardActionStyle(double Height, double Gap, double RowHeight, double Radius, double Name, double Text,
-    double Damage, double Cost, double Tag, double UnavailableOpacity);
+    double Damage, double Cost, double Tag, double Left, double Right, double RetreatLeft,
+    double RetreatCentre, double Bottom);
 
 /// <summary>
 /// Card face templates, read from Assets/Layout/card-templates.json. Every rectangle, font role, text size and floor is data, so a new
@@ -63,7 +64,8 @@ public sealed record CardTemplates(double ArtAspect, ImmutableDictionary<string,
     /// weakness, retreat, rows) is never drawn over it a second time.
     /// </summary>
     public static ImmutableHashSet<string> LiveSlotNames { get; } = ImmutableHashSet.Create(StringComparer.Ordinal, "hp", "markers", "damage", "energy");
-    public static ImmutableArray<string> RequiredColors { get; } = ["outline", "damage", "ability", "abilityTag", "abilityTagInk", "rowLine", "marker", "markerLine", "backEmblem", "ring", "ringGlow", "actionRow", "actionRowInk"];
+    public static ImmutableArray<string> RequiredColors { get; } = ["outline", "damage", "ability", "abilityTag", "abilityTagInk", "rowLine", "marker", "markerLine", "backEmblem", "ring", "ringGlow", "retreatPlate", "retreatPlateMiddle",
+        "stadiumPlate", "stadiumPlateMiddle", "actionUnavailable", "actionRowInk"];
     public static ImmutableArray<string> RequiredFrames { get; } = ["trainer:item", "trainer:supporter", "trainer:tool", "trainer:stadium", "neutral"];
 
     private static readonly Lazy<CardTemplates> Packaged = new(() =>
@@ -174,10 +176,11 @@ public sealed record CardTemplates(double ArtAspect, ImmutableDictionary<string,
         var actionData = root.GetProperty("actions");
         double A(string name) => actionData.GetProperty(name).GetDouble();
         var actions = new CardActionStyle(A("height"), A("gap"), A("rowHeight"), A("radius"), A("name"), A("text"), A("damage"), A("cost"), A("tag"),
-            A("unavailableOpacity"));
-        if (!(actions.Height is > .3 and <= 1 && actions.RowHeight >= 44 && actions.UnavailableOpacity is > 0 and < 1
+            A("left"), A("right"), A("retreatLeft"), A("retreatCentre"), A("bottom"));
+        if (!(actions.Height is > .3 and <= 1 && actions.RowHeight >= 44
+            && actions.Left < actions.RetreatLeft && actions.RetreatLeft < actions.Right && actions.RetreatCentre is > 0 and < 1 && actions.Bottom is > 0 and <= 1
             && actions.Name > 0 && actions.Text > 0 && actions.Damage > 0 && actions.Cost > 0 && actions.Tag > 0))
-            throw new InvalidDataException("card-templates.json: actions needs a height fraction above 0.3, rows of at least 44 dp, positive sizes and a partial unavailable opacity.");
+            throw new InvalidDataException("card-templates.json: actions needs a height fraction above 0.3, rows of at least 44 dp, positive sizes and plates that run from left to right.");
         return new(artAspect, tiers.ToImmutable(), boxes.ToImmutable(), colors.ToImmutable(), frames.ToImmutable(), ring, actions);
     }
 }

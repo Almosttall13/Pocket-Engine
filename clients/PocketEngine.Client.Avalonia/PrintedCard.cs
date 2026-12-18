@@ -136,10 +136,6 @@ public sealed class PrintedCard : Panel
     public static Rect ArtBox(CardPresentation card, CardParts? parts = null) =>
         (parts ?? CardParts.Default).Boxes[TrainerKind(card.Face) != null ? "trainerArt" : "art"];
 
-    /// <summary>The construction rectangle of the printed text that live boxes may cover (the Pokémon's rows, the Trainer's effect).</summary>
-    public static Rect RowsBox(CardPresentation card, CardParts? parts = null) =>
-        (parts ?? CardParts.Default).Boxes[TrainerKind(card.Face) != null ? "trainerEffect" : "rows"];
-
     /// <summary>
     /// The printed Trainer: its kind's template, the kind in its colour with a white outline and "TRAINER" on the top bar, the name on
     /// the bar below, the card's effect centred in the text box and the kind's rule in the coloured box, both justified, and the credit.

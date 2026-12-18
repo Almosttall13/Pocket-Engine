@@ -45,7 +45,7 @@ public sealed class CardFace : Panel
     public LeasedArtwork? Artwork { get; }
     /// <summary>True when the Full tier's rows did not fit and the "more in details" note shows.</summary>
     public bool RowsOverflow => _printed
-        ? _cover is { IsVisible: false } && _bake is { } bake && Bounds.Width > 0
+        ? !_board && _bake is { } bake && Bounds.Width > 0
             && (bake.RowsOverflow || CardParts.Default.Rows.Text * bake.RowsScale * Bounds.Width / CardParts.Default.Size.Width < PrintedTextFloor * _textScale)
         : _rows is { IsVisible: true, Overflows: true };
     /// <summary>
@@ -62,7 +62,7 @@ public sealed class CardFace : Panel
     private CardParts Parts => PrintedCards.Parts(_board);
     private readonly string? _artist;
     private readonly BakedImage? _baked;
-    private readonly Border? _printedArt, _cover;
+    private readonly Border? _printedArt;
     private PrintedBake? _bake;
     private int _bakeWidth;
 
@@ -126,13 +126,7 @@ public sealed class CardFace : Panel
             }
             Children.Add(_printedArt);
             if (!trainer) Children.Add(_baked);
-            if (!_board)
-            {
-                // Over the printed rows while the Active's action rows are drawn there (HideRows): the background's colour, no printed text.
-                _cover = new Border { Background = new SolidColorBrush(trainer ? parts.Trainer.Cover : parts.Types[face!.Types.Length > 0 ? face.Types[0] : EnergyType.Colorless].Tint), IsVisible = false, Name = "printed_rows_cover" };
-                Children.Add(_cover);
-                return;
-            }
+            if (!_board) return;
         }
         foreach (var slot in _tier.For(Kind))
         {
@@ -170,14 +164,6 @@ public sealed class CardFace : Panel
 
     /// <summary>The control drawn for a template slot ("name", "type", ...), or null when the face does not draw it.</summary>
     public Control? SlotControl(string name) => Children.FirstOrDefault(c => c.GetValue(SlotProperty)?.Name == name);
-
-    /// <summary>Hides the Full tier's printed rows (and their "more" note) where the Active card's action rows are drawn over them.</summary>
-    public void HideRows()
-    {
-        if (_cover != null) _cover.IsVisible = true;
-        if (_rows != null) _rows.IsVisible = false;
-        if (_more != null) _more.IsVisible = false;
-    }
 
     /// <summary>
     /// The tier a hand-sized card is drawn in: a Pokémon is its printed Full card scaled down (the same bake the preview and inspection
@@ -669,7 +655,6 @@ public sealed class CardFace : Panel
         var artBox = PrintedCard.ArtBox(Card, parts);
         // A Pokémon's art lies under the bake's hole: two construction pixels larger on each side, so no seam opens at the hole's scaled edge.
         _printedArt!.Arrange(On(PrintedCard.TrainerKind(Card.Face) == null ? artBox.Inflate(2) : artBox));
-        _cover?.Arrange(On(PrintedCard.RowsBox(Card, parts)));
         if (size.Width <= 0) return;
         double scaling = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
         int width = PrintedCards.Bucket(size.Width * scaling);

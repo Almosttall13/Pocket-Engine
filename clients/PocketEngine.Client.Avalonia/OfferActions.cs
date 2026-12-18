@@ -72,7 +72,8 @@ internal sealed class OfferActions(TableContext table, OverlayHost overlay)
         ImmutableArray<ActionPresentation> Bound(CardRowPresentation row) => [.. offers.Where(a => a.DisplayRowId == row.Id)];
         var rows = new List<CardActionRow>();
         CardActionRow Row(string kind, CardRowPresentation? printed, ImmutableArray<ActionPresentation> bound) =>
-            new(kind, printed, bound, bound.IsEmpty ? UnavailableReason(decision, card, printed?.Id ?? "retreat") : null);
+            new(kind, printed, bound, bound.IsEmpty ? UnavailableReason(decision, card, printed?.Id ?? "retreat") : null,
+                bound.IsEmpty && decision.Unavailable.Any(u => u.CardId == card.InstanceId && u.RowId == (printed?.Id ?? "retreat") && u.Code is "NOT_ENOUGH_ENERGY" or "RETREAT_COST"));
         foreach (var ability in face.Abilities) rows.Add(Row("ability", ability, Bound(ability)));
         if (bench) return rows.Any(r => r.Usable) ? rows : null;
         foreach (var attack in face.Attacks) rows.Add(Row("attack", attack, Bound(attack)));

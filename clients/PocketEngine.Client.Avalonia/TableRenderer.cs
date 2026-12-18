@@ -178,7 +178,7 @@ internal sealed class TableRenderer(TableContext table)
             width = PrintedCards.Bucket(shown * scaling);
         }
         // The printed card holds printed values only, so a card is baked once however the match changes it.
-        var cards = model.Hand.Cards
+        var cards = (model.Player.Active.Pokemon is { } own ? new[] { CardInspection.UnderPlates(own) } : []).Concat(model.Hand.Cards)
             .Concat(model.Player.Bench.Select(s => s.Pokemon).Prepend(model.Player.Active.Pokemon).OfType<CardPresentation>())
             .Concat(model.Opponent.Bench.Select(s => s.Pokemon).Prepend(model.Opponent.Active.Pokemon).OfType<CardPresentation>())
             // A malformed choice (INT-15) may carry no candidate or option lists at all; it has no cards of its own to bake.

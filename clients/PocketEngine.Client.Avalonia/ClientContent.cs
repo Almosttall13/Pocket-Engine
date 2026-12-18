@@ -10,7 +10,11 @@ namespace PocketEngine.Client.Avalonia;
 /// the plain art well, and its name per locale.
 /// </summary>
 public sealed record EnergyStyle(string Fill, string Letter, string Symbol, string FrameLight, string FrameDark, string Well,
-    ImmutableDictionary<string, string> Names);
+    ImmutableDictionary<string, string> Names)
+{
+    /// <summary>The edge and middle colours of an attack or ability plate, lighter than the card frame's so text on it stays readable.</summary>
+    public (string Edge, string Middle) Plate { get; init; } = (FrameDark, FrameLight);
+}
 
 /// <summary>
 /// Client text and theme read from packaged data instead of code: Assets/Strings/strings.{locale}.json and
@@ -63,7 +67,9 @@ public static class ClientContent
             { throw new InvalidDataException("Energy type '" + entry.Name + "' has a symbol that is not SVG path data: " + error.Message, error); }
             foreach (var color in new[] { "fill", "frameLight", "frameDark", "well" })
                 if (!global::Avalonia.Media.Color.TryParse(Need(color), out _)) throw new InvalidDataException("Energy type '" + entry.Name + "' " + color + " is not a colour.");
-            styles[type] = new(Need("fill"), Need("letter"), symbol, Need("frameLight"), Need("frameDark"), Need("well"), names);
+            var plate = value.GetProperty("plate").EnumerateArray().Select(c => c.GetString() ?? "").ToArray();
+            if (plate.Length != 2 || plate.Any(c => !global::Avalonia.Media.Color.TryParse(c, out _))) throw new InvalidDataException("Energy type '" + entry.Name + "' needs a plate of two colours.");
+            styles[type] = new(Need("fill"), Need("letter"), symbol, Need("frameLight"), Need("frameDark"), Need("well"), names) { Plate = (plate[0], plate[1]) };
         }
         foreach (var type in Enum.GetValues<EnergyType>())
             if (!styles.ContainsKey(type)) throw new InvalidDataException("Energy type '" + type + "' has no entry in energy-types.json.");
