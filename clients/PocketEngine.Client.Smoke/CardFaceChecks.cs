@@ -499,6 +499,7 @@ public static class CardFaceChecks
                 frame.Save(Path.Combine("artifacts", "card-values-" + (spanish ? "es-150" : "en") + "-360x640.png"), PngBitmapEncoderOptions.Default);
             phone.Close(); Dispatcher.UIThread.RunJobs();
 
+            PlateGeometry(modified, spanish, scale, cache);
             // An unmet cost greys what the attached Energy does not pay: its own type first, then Colorless with what is left.
             EnergyType l = EnergyType.Lightning, c = EnergyType.Colorless, w = EnergyType.Water;
             Require(CardActionRow.Unpaid([l, l, c], [l]).SequenceEqual([false, true, true]) && CardActionRow.Unpaid([l, l, c], [w, l]).SequenceEqual([false, true, false])
@@ -523,6 +524,62 @@ public static class CardFaceChecks
                 frame.Save(Path.Combine("artifacts", "card-values-rows-" + (spanish ? "es-150" : "en") + "-360x640.png"), PngBitmapEncoderOptions.Default);
             active.Close(); Dispatcher.UIThread.RunJobs();
         }
+    }
+
+    /// <summary>
+    /// The action plates keep their places whatever they cost: retreat is one size and its word, and an attack's name, start at one x for 0 to 5
+    /// Energy. Each Tool has a marker, up the left side in line with the plates. A Benched Pokémon's ability sits just under the art frame.
+    /// </summary>
+    private static void PlateGeometry(CardPresentation basis, bool spanish, double scale, ArtworkCache cache)
+    {
+        ImmutableArray<ActionPresentation> none = [];
+        ToolFacePresentation[] tools = [new("A2:A2-147", "Giant Cape", "Tool text"), new("C1:C1-123", "Eviolite", "Tool text")];
+        bool settled = false;
+        CardInspection Show(CardPresentation card, CardActionRow[] rows, string? capture)
+        {
+            var shown = new CardInspection(card, spanish, scale, cache, null, () => true, () => { }, rows: rows);
+            var window = new Window { Width = 360, Height = 640, Content = shown };
+            window.Show(); Pump(); Pump();
+            settled = shown.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "tool_letter").All(t => t is { IsVisible: true, IsMeasureValid: true, IsArrangeValid: true });
+            if (capture != null)
+            {
+                using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered plate frame.");
+                frame.Save(Path.Combine("artifacts", "plates-" + capture + (spanish ? "-es-150" : "-en") + ".png"), PngBitmapEncoderOptions.Default);
+            }
+            window.Close(); Dispatcher.UIThread.RunJobs();
+            return shown;
+        }
+        static Rect Box(Control control, Visual to) => new(control.TranslatePoint(default, to)!.Value, control.Bounds.Size);
+        static Control Named(CardInspection shown, string name) => shown.GetVisualDescendants().OfType<Control>().First(c => c.Name == name);
+        var face = basis.Face! with { Tools = [] };
+        (Rect Retreat, double Word, double Attack)? first = null;
+        for (int cost = 0; cost <= 5; cost++)
+        {
+            var attack = face.Attacks[0] with { Cost = [.. Enumerable.Repeat(EnergyType.Lightning, cost)], EffectiveCost = null };
+            var card = basis with { Face = face with { Attacks = [attack], RetreatCost = cost, EffectiveRetreatCost = null } };
+            var shown = Show(card, [new CardActionRow("attack", attack, none), new CardActionRow("retreat", null, none)], cost == 5 ? "cost5" : null);
+            var now = (Box(shown.ActionRows[1], shown), Box(Named(shown, "retreat_label"), shown).X, Box(Named(shown, "attack_label"), shown).X);
+            first ??= now;
+            Require(Math.Abs(now.Item1.X - first.Value.Retreat.X) < .5 && Math.Abs(now.Item1.Width - first.Value.Retreat.Width) < .5 && Math.Abs(now.Item1.Height - first.Value.Retreat.Height) < .5
+                && Math.Abs(now.Item2 - first.Value.Word) < .5 && Math.Abs(now.Item3 - first.Value.Attack) < .5, $"A cost of {cost} moves or resizes the plates: {now} / {first}.");
+        }
+        // At the standard size in English the printed weakness bonus ("+20" ends at 300 of the card's 745) stays in view beside retreat.
+        if (!spanish)
+        {
+            var bar = Show(basis, [new CardActionRow("retreat", null, none)], null);
+            double end = bar.CardBounds.X + bar.CardBounds.Width * 300 / 745;
+            Require(Box(bar.ActionRows[0], bar).X >= end, $"Retreat at {Box(bar.ActionRows[0], bar).X:0.#} covers the weakness bonus, which ends at {end:0.#}.");
+        }
+        var held = Show(basis with { Face = face with { Tools = [.. tools] } }, [new CardActionRow("attack", face.Attacks[0], none), new CardActionRow("retreat", null, none)], "tools");
+        var letters = held.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "tool_letter").ToArray();
+        Require(settled && letters.Length == 2, "A Tool marker without art does not settle to draw its T.");
+        var markers = held.GetVisualDescendants().OfType<ToolMarker>().Select(m => Box(m, held)).ToArray();
+        var top = Box(held.ActionRows[0], held);
+        Require(markers.Length == 2 && markers.All(m => Math.Abs(m.X - top.X) < .5 && m.Bottom <= top.Y && m.Y >= held.CardBounds.Y) && markers[1].Bottom <= markers[0].Y,
+            "The Tool markers do not stack above the plates on their left edge: " + string.Join(", ", markers) + " / " + top + ".");
+        var bench = Show(basis with { Face = face with { Tools = [.. tools] } }, [new CardActionRow("ability", new CardRowPresentation("ability:a", "Static Field", "Once during your turn, you may attach a Lightning Energy.", [], null), none)], "bench");
+        double frameBottom = bench.CardBounds.Y + bench.CardBounds.Height * 532 / 1040, under = Box(bench.ActionRows[0], bench).Y - frameBottom;
+        Require(under is >= 0 and < 8, $"A Benched Pokémon's ability is {under:0.#} dp below the art frame.");
     }
 
     /// <summary>Text the Full face cannot hold is reachable in the inspection's scrollable details.</summary>

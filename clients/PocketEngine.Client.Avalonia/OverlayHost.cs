@@ -132,7 +132,7 @@ internal sealed class OverlayHost
         _table.ClearAdmissions(this);
         var rows = Offers.RowsFor(card);
         Inspection = new CardInspection(card, _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card),
-            () => token.IsLive, Close, Offers.CardActions(card, token), rows: rows);
+            () => token.IsLive, Close, Offers.CardActions(card, token), rows: rows, toolArt: _table.Art);
         if (rows != null) Offers.BindRows(Inspection, token);
         string id = card.InstanceId;
         bool inPlace = rows != null && model.Player.Active.Pokemon?.InstanceId == id;

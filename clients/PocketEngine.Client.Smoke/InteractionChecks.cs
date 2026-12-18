@@ -349,7 +349,7 @@ public static class InteractionChecks
         }, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine("Hold/pan/hover, 300 ms Full preview placement, Active card rows (C1), candidate cues, cancellation, expanded drop, busy/catch-up, peeking and old-scope control checks passed.");
 
-        // The plates run from the card's left edge (retreat: its middle) a little past its right edge, on the window, retreat over the printed retreat bar;
+        // The plates run from the card's left edge (retreat: a little left of its middle) a little past its right edge, on the window, retreat over the printed retreat bar;
         // they are opaque, shaded left to right when usable and one grey when not, and keep their text inside.
         void CheckRows(CardInspection c, Rect cardBox)
         {
@@ -359,7 +359,7 @@ public static class InteractionChecks
                 var surface = (Border)button.Content!;
                 var rowBox = new Rect(surface.TranslatePoint(default, host)!.Value, surface.Bounds.Size);
                 Require(rowBox.Right > cardBox.Right && rowBox.Right <= host.Bounds.Width - 4 && rowBox.Left >= cardBox.Left - .5
-                    && (row.Kind == "retreat" ? Math.Abs(rowBox.Left - cardBox.Center.X) < 1 : rowBox.Left < cardBox.Left + cardBox.Width * .05),
+                    && (row.Kind == "retreat" ? Math.Abs(rowBox.Left - (cardBox.Left + cardBox.Width * .41)) < 1 : rowBox.Left < cardBox.Left + cardBox.Width * .05),
                     "Plate " + (row.Printed?.Name ?? row.Kind) + " is out of place across the card: " + rowBox + " / " + cardBox + ".");
                 if (row.Kind == "retreat") Require(Math.Abs(rowBox.Center.Y - (cardBox.Y + cardBox.Height * .877)) < 1, "Retreat is not over the printed retreat bar: " + rowBox + " / " + cardBox + ".");
                 // The part past the card's edge takes the tap too.

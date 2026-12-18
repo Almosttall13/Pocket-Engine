@@ -14,6 +14,8 @@ public sealed class ToolMarker : Panel
 {
     private readonly CardParts _parts = CardParts.Default.Board;
     private readonly double _textScale;
+    private readonly Point _origin;
+    private readonly Size _basis;
     private readonly Border _window;
     private readonly TextBlock _letter;
     private readonly Border? _badge;
@@ -24,8 +26,11 @@ public sealed class ToolMarker : Panel
     /// <summary>The Tool frame's picture.</summary>
     public LeasedArtwork Frame { get; }
 
-    public ToolMarker(int tools, double textScale, ArtworkCache cache, ArtworkSource? art, Func<bool> authorized)
+    /// <param name="alone">The marker fills the box it is given instead of hanging where the board card has it.</param>
+    public ToolMarker(int tools, double textScale, ArtworkCache cache, ArtworkSource? art, Func<bool> authorized, bool alone = false)
     {
+        _origin = alone ? CardParts.Default.Board.Tool.Frame.Position : default;
+        _basis = alone ? CardParts.Default.Board.Tool.Frame.Size : CardParts.Default.Board.Size;
         Name = "tool_marker"; ClipToBounds = false; _textScale = textScale;
         var tool = _parts.Tool;
         _letter = SceneText.Prose("T"); _letter.Name = "tool_letter"; _letter.Foreground = Brushes.White; _letter.TextWrapping = TextWrapping.NoWrap;
@@ -55,14 +60,17 @@ public sealed class ToolMarker : Panel
         return default;
     }
 
+    /// <summary>Layout rounds the marker's box between measure and arrange; a text size that followed that would be measured again for ever and never drawn.</summary>
+    private static void SetTextSize(TextBlock text, double size) { if (Math.Abs(text.FontSize - size) > size * .02) text.FontSize = size; }
+
     private double Fit(double width)
     {
-        double unit = width / _parts.Size.Width;
+        double unit = width / _basis.Width;
         var tool = _parts.Tool;
-        _letter.FontSize = Math.Max(1, tool.Art.Height * .7 * unit);
+        SetTextSize(_letter, Math.Max(1, tool.Art.Height * .7 * unit));
         if (_count != null && _badge != null)
         {
-            _count.FontSize = Math.Max(tool.BadgeSize * unit, tool.BadgeMin * _textScale);
+            SetTextSize(_count, Math.Max(tool.BadgeSize * unit, tool.BadgeMin * _textScale));
             _badge.Padding = new Thickness(_count.FontSize * .3, 0); _badge.CornerRadius = new CornerRadius(_count.FontSize * .6);
             _badge.Measure(Size.Infinity);
         }
@@ -75,10 +83,10 @@ public sealed class ToolMarker : Panel
         double unit = Fit(finalSize.Width);
         var tool = _parts.Tool;
         // Units follow the card's width across and its height down, as the printed card's slots do.
-        double down = finalSize.Height / _parts.Size.Height;
-        Rect At(Rect r) => new(r.X * unit, r.Y * down, r.Width * unit, r.Height * down);
+        double down = finalSize.Height / _basis.Height;
+        Rect At(Rect r) => new((r.X - _origin.X) * unit, (r.Y - _origin.Y) * down, r.Width * unit, r.Height * down);
         _window.Arrange(At(tool.Art)); Frame.Arrange(At(tool.Frame));
-        _badge?.Arrange(new Rect(new Point(tool.BadgeCorner.X * unit - _badge.DesiredSize.Width, tool.BadgeCorner.Y * down - _badge.DesiredSize.Height), _badge.DesiredSize));
+        _badge?.Arrange(new Rect(new Point((tool.BadgeCorner.X - _origin.X) * unit - _badge.DesiredSize.Width, (tool.BadgeCorner.Y - _origin.Y) * down - _badge.DesiredSize.Height), _badge.DesiredSize));
         return finalSize;
     }
 }

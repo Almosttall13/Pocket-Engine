@@ -56,7 +56,8 @@ public sealed class CardInspection : Panel
     public Rect CardBounds { get; private set; }
 
     public CardInspection(CardPresentation card, bool spanish, double scale, ArtworkCache cache, ArtworkSource? art,
-        Func<bool> authorized, Action close, IEnumerable<Control>? actions = null, bool passive = false, IReadOnlyList<CardActionRow>? rows = null)
+        Func<bool> authorized, Action close, IEnumerable<Control>? actions = null, bool passive = false, IReadOnlyList<CardActionRow>? rows = null,
+        Func<string, ArtworkSource?>? toolArt = null)
     {
         Card = card; _passive = passive;
         SceneTextBlock.SetTier(this, "full");
@@ -67,7 +68,14 @@ public sealed class CardInspection : Panel
         var buttons = new List<Button>();
         ActionStack? rowPanel = plates ? Rows(card, rows!, spanish, scale, buttons) : null;
         ActionRows = buttons;
-        _host = new CardHost(Face, rowPanel);
+        // Over the plates, a marker for each attached Tool (the board card shows only the first).
+        var tools = !plates ? [] : (card.Face?.Tools ?? []).Select(tool =>
+        {
+            var marker = new ToolMarker(1, scale, cache, toolArt?.Invoke(tool.DefinitionKey), authorized, alone: true) { IsHitTestVisible = false };
+            global::Avalonia.Automation.AutomationProperties.SetName(marker, tool.Name);
+            return marker;
+        }).ToArray();
+        _host = new CardHost(Face, rowPanel, tools);
         Children.Add(_host);
 
         var notes = new StackPanel { Spacing = 6, Margin = new Thickness(12, 10) };
@@ -97,6 +105,8 @@ public sealed class CardInspection : Panel
             };
     }
     private readonly Border _notes;
+    /// <summary>Retreat is packed tighter than the other plates, so a cost of five leaves the printed weakness bonus beside it in view.</summary>
+    private const double RetreatPadding = 7;
 
     /// <summary>Everything the face does not show, in reading order. Nothing is added for the preview, which is the face alone.</summary>
     private static void Notes(StackPanel body, CardPresentation card, bool spanish, double scale, ArtworkCache cache, ArtworkSource? art, Func<bool> authorized)
@@ -186,11 +196,18 @@ public sealed class CardInspection : Panel
         var templates = CardTemplates.Default;
         var style = templates.Actions;
         var dark = templates.Color("actionRowInk");
-        var panel = new ActionStack(style) { Name = "action_rows" };
+        // A Benched Pokémon brings its ability alone: it sits just under the art frame, where the card prints it.
+        bool underArt = PrintedCard.TrainerKind(card.Face) == null && rows.All(r => r.Kind == "ability");
+        var panel = new ActionStack(style, underArt) { Name = "action_rows" };
+        // Every cost sits in a slot of one width, room for CostSlots Energy, so what follows it starts at the same place on every plate. The
+        // Energy keeps its size at larger text, or the slot would leave the name no room.
+        double disc = style.Cost + 2, slotWidth = disc * style.CostSlots;
+        Control Slot(Control cost) => new Border { Name = "cost_slot", MinWidth = slotWidth, VerticalAlignment = VerticalAlignment.Center,
+            Child = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { cost } } };
         // Each Energy sits on a white disc, as the printed cost does.
         Control Icon(EnergyType type, bool unpaid)
         {
-            double size = style.Cost * scale;
+            double size = style.Cost;
             var icon = new Border { Width = size + 2, Height = size + 2, CornerRadius = new CornerRadius(size), Background = Brushes.White, Padding = new Thickness(1),
                 Child = SemanticIcons.EnergyDisc(type, unpaid) };
             ToolTip.SetTip(icon, SceneText.Energy(type, spanish));
@@ -198,7 +215,7 @@ public sealed class CardInspection : Panel
         }
         StackPanel Icons(ImmutableArray<EnergyType> types, bool unmet)
         {
-            var icons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+            var icons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             var unpaid = unmet ? CardActionRow.Unpaid(types, card.AttachedEnergy) : [];
             for (int i = 0; i < types.Length; i++) icons.Children.Add(Icon(types[i], unmet && unpaid[i]));
             return icons;
@@ -207,7 +224,7 @@ public sealed class CardInspection : Panel
         var changedBox = templates.Box("badgeChanged");
         var changedInk = new SolidColorBrush(changedBox.Ink);
         Control Changed(Control value, string name) => new Border { Background = new SolidColorBrush(changedBox.Fill), Child = value, Name = name,
-            CornerRadius = new CornerRadius(style.Cost * scale * changedBox.Radius), Padding = new Thickness(4 * scale, 1 * scale), VerticalAlignment = VerticalAlignment.Center };
+            CornerRadius = new CornerRadius(style.Cost * scale * changedBox.Radius), Padding = new Thickness(name == "attack_damage_changed" ? 4 * scale : 2, 1), VerticalAlignment = VerticalAlignment.Center };
         foreach (var row in rows)
         {
             // Shaded left to right, edge, middle, edge; one plain grey when it cannot be used.
@@ -217,7 +234,7 @@ public sealed class CardInspection : Panel
                 : PrintedCard.TrainerKind(card.Face) != null ? (templates.Color("stadiumPlate"), templates.Color("stadiumPlateMiddle"))
                 : PlateOf(EnergyType.Colorless);
             var ink = new SolidColorBrush(Contrast(edge, dark) >= Contrast(edge, Colors.White) ? dark : Colors.White);
-            var content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = 8 };
+            var content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = row.Kind == "retreat" ? 5 : 8 };
             string label;
             switch (row.Kind)
             {
@@ -234,12 +251,10 @@ public sealed class CardInspection : Panel
                 {
                     var printed = row.Printed!;
                     // The engine's cost and damage right now; a value an effect changed sits on the "changed" pill, as on the face.
-                    if (printed.ShownCost.Length > 0 || printed.CostChanged)
-                    {
-                        Control cost = printed.ShownCost.Length > 0 ? Icons(printed.ShownCost, row.CostUnmet) : Text(SceneText.Number("0", style.Damage * scale), changedInk);
-                        content.Children.Add(printed.CostChanged ? Changed(cost, "attack_cost_changed") : cost);
-                    }
+                    Control cost = printed.ShownCost.Length > 0 || !printed.CostChanged ? Icons(printed.ShownCost, row.CostUnmet) : Text(SceneText.Number("0", style.Damage * scale), changedInk);
+                    content.Children.Add(Slot(printed.CostChanged ? Changed(cost, "attack_cost_changed") : cost));
                     var name = Text(SceneText.Name(printed.Name, style.Name * scale), ink);
+                    name.Name = "attack_label";
                     name.TextWrapping = TextWrapping.Wrap; name.TextTrimming = TextTrimming.None; name.VerticalAlignment = VerticalAlignment.Center;
                     Grid.SetColumn(name, 1); content.Children.Add(name);
                     if (printed.ShownDamage is { } damage)
@@ -256,12 +271,10 @@ public sealed class CardInspection : Panel
                     // The cost on the left, the word on its right (the printed bar has them the other way round).
                     int retreat = card.Face?.ShownRetreatCost ?? 0;
                     bool changed = card.Face?.RetreatCostChanged == true;
-                    if (retreat > 0 || changed)
-                    {
-                        Control cost = retreat > 0 ? Icons([.. Enumerable.Repeat(EnergyType.Colorless, retreat)], row.CostUnmet) : Text(SceneText.Number("0", style.Damage * scale), changedInk);
-                        content.Children.Add(changed ? Changed(cost, "retreat_changed") : cost);
-                    }
+                    Control cost = retreat > 0 || !changed ? Icons([.. Enumerable.Repeat(EnergyType.Colorless, retreat)], row.CostUnmet) : Text(SceneText.Number("0", style.Damage * scale), changedInk);
+                    content.Children.Add(Slot(changed ? Changed(cost, "retreat_changed") : cost));
                     var name = Text(SceneText.Name(SceneText.T(spanish, "retreat-short"), style.Name * scale), ink);
+                    name.Name = "retreat_label";
                     name.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(name, 1); content.Children.Add(name);
                     label = SceneText.T(spanish, "retreat-cost");
                     break;
@@ -287,7 +300,7 @@ public sealed class CardInspection : Panel
             body.VerticalAlignment = VerticalAlignment.Center;
             var surface = new Border
             {
-                Child = body, MinHeight = style.RowHeight, Padding = new Thickness(10, 6), CornerRadius = new CornerRadius(style.Radius),
+                Child = body, MinHeight = style.RowHeight, Padding = new Thickness(row.Kind == "retreat" ? RetreatPadding : 10, 6), CornerRadius = new CornerRadius(style.Radius),
                 Background = Reflected(edge, middle), Name = "action_row_surface",
             };
             var button = new Button
@@ -299,9 +312,9 @@ public sealed class CardInspection : Panel
             button.Classes.Add("action-row");
             global::Avalonia.Automation.AutomationProperties.SetName(button, label);
             buttons.Add(button);
-            // A usable ability or attack wears the shared availability ring; retreat never does.
-            var ring = new Border { IsHitTestVisible = false, CornerRadius = new CornerRadius(style.Radius + templates.Ring.Width), Name = "action_ring" };
-            CardTile.ApplyRing(ring, null, row.Usable && row.Kind != "retreat", false);
+            // A usable ability or attack wears the strong availability ring; retreat never does.
+            var ring = new Border { IsHitTestVisible = false, BorderBrush = new SolidColorBrush(templates.Color("ring")), Name = "action_ring" };
+            CardTile.ApplyRing(ring, null, false, row.Usable && row.Kind != "retreat");
             ring.CornerRadius = new CornerRadius(style.Radius + ring.BorderThickness.Left);
             // A soft shadow lifts the plate off the card.
             var shadow = new Border { IsHitTestVisible = false, CornerRadius = new CornerRadius(style.Radius), Background = Brushes.Transparent,
@@ -346,7 +359,7 @@ public sealed class CardInspection : Panel
     }
 
     /// <summary>The plates, top to bottom, each placed across the card by its kind (card-templates.json "actions"). Its width is the card's.</summary>
-    private sealed class ActionStack(CardActionStyle style) : Panel
+    private sealed class ActionStack(CardActionStyle style, bool underArt) : Panel
     {
         private readonly List<(Control Plate, Control Head, bool Retreat)> _plates = [];
         private double _retreatHeight;
@@ -356,11 +369,11 @@ public sealed class CardInspection : Panel
         private (double X, double Width) Across(Control head, bool retreat, double card)
         {
             double left = card * style.Left, right = card * style.Right;
-            if (retreat) left = Math.Max(left, Math.Min(card * style.RetreatLeft, right - head.DesiredSize.Width - 20));
+            if (retreat) left = Math.Max(left, Math.Min(card * style.RetreatLeft, right - head.DesiredSize.Width - 2 * RetreatPadding));
             return (left, right - left);
         }
         /// <summary>The top of the stack on a card this size, never above <paramref name="highest"/>.</summary>
-        public double Top(double cardHeight, double highest) => Math.Max(highest,
+        public double Top(double cardHeight, double highest) => underArt ? cardHeight * style.UnderArt : Math.Max(highest,
             (_retreatHeight > 0 ? cardHeight * style.RetreatCentre + _retreatHeight / 2 : cardHeight * style.Bottom) - DesiredSize.Height);
 
         protected override Size MeasureOverride(Size availableSize)
@@ -443,16 +456,26 @@ public sealed class CardInspection : Panel
     {
         private readonly CardFace _face;
         private readonly ActionStack? _rows;
+        private readonly IReadOnlyList<ToolMarker> _tools;
         // A soft shadow lifts the card off the board.
         private readonly Border _shadow = new() { Background = Brushes.Transparent, IsHitTestVisible = false,
             BoxShadow = new BoxShadows(new BoxShadow { Blur = 18, OffsetY = 4, Color = Color.Parse("#55000000") }) };
         public bool HasRows => _rows != null;
         public double FaceWidth { get; private set; }
-        public CardHost(CardFace face, ActionStack? rows)
+        public CardHost(CardFace face, ActionStack? rows, IReadOnlyList<ToolMarker> tools)
         {
-            _face = face; _rows = rows;
+            _face = face; _rows = rows; _tools = tools;
             Children.Add(_shadow); Children.Add(face);
             if (rows != null) Children.Add(rows);
+            Children.AddRange(tools);
+        }
+        /// <summary>The size of a Tool marker over a card this wide whose plates start at <paramref name="top"/>: smaller when many Tools would pass the card's top.</summary>
+        private Size ToolSize(double w, double top)
+        {
+            var style = CardTemplates.Default.Actions;
+            var frame = CardParts.Default.Board.Tool.Frame;
+            double width = w * style.Tool, height = width * frame.Height / frame.Width, room = Math.Max(1, top / Math.Max(1, _tools.Count) - style.Gap);
+            return height <= room ? new Size(width, height) : new Size(width * room / height, room);
         }
         internal static double Aspect { get { var tier = CardTemplates.Default.Tier("full"); return tier.Size.Width / tier.Size.Height; } }
         protected override Size MeasureOverride(Size availableSize)
@@ -463,7 +486,9 @@ public sealed class CardInspection : Panel
             if (_rows != null)
             {
                 _rows.Measure(new Size(w, double.PositiveInfinity));
-                height = Math.Max(h, _rows.Top(h, h * ArtTop()) + _rows.DesiredSize.Height);
+                double top = _rows.Top(h, h * ArtTop());
+                height = Math.Max(h, top + _rows.DesiredSize.Height);
+                foreach (var tool in _tools) tool.Measure(ToolSize(w, top));
             }
             return new Size(w, height);
         }
@@ -485,7 +510,12 @@ public sealed class CardInspection : Panel
             if (_rows != null)
             {
                 // Taller plates grow up over the art, never above it, and only then past the card's bottom.
-                _rows.Arrange(new Rect(0, _rows.Top(h, h * ArtTop()), w, _rows.DesiredSize.Height));
+                double top = _rows.Top(h, h * ArtTop());
+                _rows.Arrange(new Rect(0, top, w, _rows.DesiredSize.Height));
+                // The Tools stack up the card's left side from the plates, in line with the plates' left edge.
+                var style = CardTemplates.Default.Actions;
+                var size = ToolSize(w, top);
+                for (int i = 0; i < _tools.Count; i++) _tools[i].Arrange(new Rect(new Point(w * style.Left, top - (i + 1) * (size.Height + style.Gap)), size));
             }
             return finalSize;
         }
