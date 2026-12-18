@@ -21,7 +21,7 @@
         "menu":         { "x": 0.067, "y": 0.708, "w": 0.134, "h": 0.134 },
         "opponentHand": { "x": 0.44, "y": 0.04,  "w": 0.28, "h": 0.075 }
       },
-      "bench": { "x": 0.5, "y": 0.83, "columns": 5, "columnStep": 0.255, "span": 0.945, "gap": 0.0165, "w": 0.2185, "h": 0.19, "rows": 1, "rowStep": 0 },
+      "bench": { "x": 0.5, "y": 0.83, "columns": 5, "columnStep": 0.267, "span": 0.945, "gap": 0.0165, "w": 0.2185, "h": 0.19, "rows": 1, "rowStep": 0 },
       "crowded": {
         "zones": {
           "active":       { "x": 0.5,  "y": 0.03,  "w": 0.3335, "h": 0.207, "anchor": "centre" },
