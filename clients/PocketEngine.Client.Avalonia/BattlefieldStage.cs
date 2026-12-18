@@ -89,11 +89,11 @@ public sealed class BattlefieldStage : Panel
         end.Click += (_, _) => { if (authorized()) endTurn?.Invoke(); };
         if (menu != null)
         {
-            // The menu is a round button on the board (bottom-left), at least 48 dp across on a phone; it opens the sheet that holds
+            // The menu is a round button on the board beside the Bench, in a larger area that takes the touch; it opens the sheet that holds
             // Concede, Settings and the Battle Log.
             MenuButton = ClientTheme.Menu(new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
                     Child = new TextBlock { Text = "≡", FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 20 * textScale, Foreground = ClientTheme.Brush("menuInk") } },
-                HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 0, Padding = new Thickness(6),
+                HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 0, MinWidth = 0, Padding = new Thickness(5),
                 HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center });
             AutomationProperties.SetName(MenuButton, SceneText.T(spanish, "menu"));
             MenuButton.Click += (_, _) => menu();
@@ -226,7 +226,8 @@ public sealed class BattlefieldStage : Panel
         if (EndTurnButton.Content is Viewbox label && !(label.Child is TextBlock { Tag: bool labelled } && labelled == start))
             label.Child = ButtonLabel(start ? SceneText.T(_spanish, "start") : SceneText.T(_spanish, "end-turn"), 12 * _textScale, start);
         WantZone("endTurn", false, "end-turn", "end-turn", () => EndTurnButton);
-        if (MenuButton != null) WantZone("menu", false, "menu", "menu", () => MenuButton);
+        if (MenuButton != null)
+            Want("menu", form => form.MenuZone(_benchCapacity), false, "menu", () => new MenuZone(MenuButton, _layout.MenuSize / (_layout.Forms[0].MenuZone(_benchCapacity).W)));
         // The Stadium zone on each half: the Stadium in play draws there as a Board-tier card on its owner's side; a half with none shows
         // the dashed empty zone. A ruleset without Stadiums draws neither.
         if (table?.HasStadium != false || model.Stadium != null)

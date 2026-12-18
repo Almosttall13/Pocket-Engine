@@ -302,10 +302,18 @@ public sealed class PrintedCard : Panel
         if (right is { } limit) rect = rect.WithWidth(Math.Max(1, Math.Min(rect.Width, limit - rect.X)));
         var control = new OutlinedText(text, new Typeface(slot.Role switch { "names" => ClientFonts.Names, "numbers" => ClientFonts.Numbers, _ => ClientFonts.Prose },
             slot.Italic ? FontStyle.Italic : FontStyle.Normal, slot.Bold ? FontWeight.Bold : slot.Role switch { "names" => ClientFonts.NamesWeight, "numbers" => ClientFonts.NumbersWeight, _ => ClientFonts.ProseWeight }),
-            slot.Size, ink ?? Ink(slot), new SolidColorBrush(slot.Outline ?? Colors.Black), slot.OutlineWidth) { Name = name };
+            slot.Size, ink ?? Ink(slot), OutlineBrush(slot), slot.OutlineWidth) { Name = name };
         while (control.TextWidth > rect.Width - slot.OutlineWidth && control.FontSize > slot.Min) control.FontSize = Math.Max(slot.Min, control.FontSize * .95);
         Place(control, rect);
         return rect.X + Math.Min(rect.Width, control.TextWidth + slot.OutlineWidth);
+    }
+
+    private static IBrush OutlineBrush(CardPartText slot)
+    {
+        if (slot.Outline.Length < 2) return new SolidColorBrush(slot.Outline.IsEmpty ? Colors.Black : slot.Outline[0]);
+        var brush = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Absolute), EndPoint = new RelativePoint(slot.Rect.Width, 0, RelativeUnit.Absolute) };
+        for (int i = 0; i < slot.Outline.Length; i++) brush.GradientStops.Add(new GradientStop(slot.Outline[i], i / (slot.Outline.Length - 1d)));
+        return brush;
     }
 
     /// <summary>Text drawn as its outline geometry: the outline first, then the fill over it.</summary>

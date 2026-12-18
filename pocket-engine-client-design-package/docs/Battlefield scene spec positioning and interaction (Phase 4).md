@@ -64,7 +64,7 @@ Approximate positions read off the reference image (543x726), as percent of stag
 | Energy Zone orb | bottom-right, center (80, 94) | top-left, center (26, 7) | Accepted |
 | Points | bottom-left HUD bar, at the bottom of the window over the hand (owner, 2026-12-18) | top-right HUD bar, y 0-4 | Decided |
 | Hand | bottom edge, x 29-71, y 91-100 | top edge, x 34-67, y 0-7 | Decided |
-| Menu button | bottom-left, center (6, 83) | none | Decided |
+| Menu button | left of the Bench, level with its cards' tops; above the Bench when 4 or 5 slots fill the row (owner, 2026-12-18) | none | Decided |
 | End Turn | right of the axis, about y 42-48 | none | Accepted |
 
 - **Pile order rule.** Player: deck above discard. Opponent: discard above deck. Both follow from the rotation.

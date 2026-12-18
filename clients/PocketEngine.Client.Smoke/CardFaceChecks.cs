@@ -480,6 +480,9 @@ public static class CardFaceChecks
             Require(!full.GetVisualDescendants().Any(v => v.Name is "retreat_changed" or "attack_cost_changed" or "attack_damage_changed"), "The printed card draws a changed pill.");
             Require(full.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Name == "printed_hp" && t.Text == "150"), "The printed card does not show the printed 150 HP.");
             var printedRows = full.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "printed_rows");
+            // Card data writes "[L]" and "[ L ]" (Electrical Cord); both are the icon.
+            Require(EnergyText.Parts("the [ L ] Pokémon, 2 [L] Energy", spanish).Select(p => p.Type).SequenceEqual([null, EnergyType.Lightning, null, EnergyType.Lightning, null]),
+                "A spaced Energy bracket is not an icon.");
             // [L][L][C] printed, and the ability's "a Lightning Energy" drawn as the Lightning icon.
             Require(printedRows.GetVisualDescendants().Count(v => v.Name == "energy_lightning") == 3 && printedRows.GetVisualDescendants().Count(v => v.Name == "energy_colorless") == 1,
                 "The printed cost is not [L][L][C], or the ability text's Lightning Energy is not an icon.");

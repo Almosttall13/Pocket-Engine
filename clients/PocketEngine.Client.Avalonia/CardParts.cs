@@ -23,7 +23,8 @@ public sealed record CardPartLayer(string Name, string File, Point At, bool Tint
 public sealed record CardPartText(Rect Rect, string Role, double Size, double Min, string Align, string? Ink, double Label, bool Italic, bool Bold)
 {
     /// <summary>The colour drawn around each letter, or null for none, and its width.</summary>
-    public Color? Outline { get; init; }
+    /// <summary>The outline's colours from left to right across the text's rectangle; one colour for a plain outline, none for no outline.</summary>
+    public ImmutableArray<Color> Outline { get; init; } = [];
     public double OutlineWidth { get; init; }
 }
 
@@ -255,7 +256,8 @@ public sealed class CardParts
             if (ink is not (null or "plate") && !Color.TryParse(ink, out _)) throw Bad(where + ".ink must be 'plate', a colour or left out.");
             double max = s.GetProperty("size").GetDouble(), min = s.GetProperty("min").GetDouble();
             if (!(max > 0 && min > 0 && min <= max)) throw Bad(where + " needs a positive size of at least its min.");
-            Color? outline = s.TryGetProperty("outline", out var o) ? ParseColor(o.GetString(), where + ".outline") : null;
+            ImmutableArray<Color> outline = !s.TryGetProperty("outline", out var o) ? []
+                : o.ValueKind == JsonValueKind.Array ? [.. o.EnumerateArray().Select(c => ParseColor(c.GetString(), where + ".outline"))] : [ParseColor(o.GetString(), where + ".outline")];
             texts[slot.Name] = new(rect, roleName, max, min, align, ink, s.TryGetProperty("label", out var label) ? label.GetDouble() : 0,
                 s.TryGetProperty("italic", out var italic) && italic.GetBoolean(), s.TryGetProperty("bold", out var bold) && bold.GetBoolean())
             { Outline = outline, OutlineWidth = s.TryGetProperty("outlineWidth", out var ow) ? ow.GetDouble() : 0 };

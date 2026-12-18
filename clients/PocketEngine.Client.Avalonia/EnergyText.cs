@@ -8,7 +8,7 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
-/// Card text with its Energy types drawn as Energy icons, as on a printed card: a bracketed letter ("[G]", "[P]"; the letters of
+/// Card text with its Energy types drawn as Energy icons, as on a printed card: a bracketed letter ("[G]", "[ L ]"; the letters of
 /// energy-types.json) becomes the icon, and so does a type's name next to the word Energy ("a Grass Energy", "Energía Planta"). The word
 /// Energy stays.
 /// </summary>
@@ -24,7 +24,7 @@ public static partial class EnergyText
         string letters = string.Join("", Letters.Value.Keys.Select(Regex.Escape));
         // English names come before "Energy"; Spanish names follow "Energía". Both are looked for, since a card's text may not be translated.
         string english = @"\b(?<name>" + Names("en") + @")(?=[  ]Energy)", spanish = @"(?<=Energ[íi]as?[  ])(?<es>" + Names("es") + @")\b";
-        return new Regex(@"\[(?<letter>[" + letters + @"])\]|" + english + "|" + spanish, RegexOptions.CultureInvariant);
+        return new Regex(@"\[\s*(?<letter>[" + letters + @"])\s*\]|" + english + "|" + spanish, RegexOptions.CultureInvariant);
     }
     private static readonly Lazy<Regex> Matcher = new(Pattern);
 
