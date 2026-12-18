@@ -32,12 +32,12 @@ public sealed record CardRowPresentation(string Id, string Name, string Text,
     public int? EffectiveDamage { get; init; }
     /// <summary>The cost to draw: the engine's when it gave one, the printed cost otherwise.</summary>
     public ImmutableArray<EnergyType> ShownCost => EffectiveCost ?? Cost;
-    /// <summary>The damage to draw: the engine's when it gave one, the printed damage otherwise.</summary>
-    public int? ShownDamage => EffectiveDamage ?? PrintedDamage;
+    /// <summary>The damage to draw: the engine's when it gave one, the printed damage otherwise. Null for an attack that does none (owner, 2026-12-18); damage that something in play reduced to 0 is still drawn.</summary>
+    public int? ShownDamage => (EffectiveDamage ?? PrintedDamage) is { } damage && (damage != 0 || DamageChanged) ? damage : null;
     /// <summary>True when the cost drawn differs from the printed one (in amount or types, not order).</summary>
     public bool CostChanged => EffectiveCost is { } live && !live.OrderBy(e => e).SequenceEqual(Cost.OrderBy(e => e));
     /// <summary>True when the damage drawn differs from the printed damage.</summary>
-    public bool DamageChanged => EffectiveDamage is { } live && live != PrintedDamage;
+    public bool DamageChanged => EffectiveDamage is { } live && live != (PrintedDamage ?? 0);
 }
 
 public sealed record ToolFacePresentation(string DefinitionKey, string Name, string Text);

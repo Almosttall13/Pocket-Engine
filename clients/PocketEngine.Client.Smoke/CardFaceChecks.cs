@@ -563,6 +563,14 @@ public static class CardFaceChecks
             Require(Math.Abs(now.Item1.X - first.Value.Retreat.X) < .5 && Math.Abs(now.Item1.Width - first.Value.Retreat.Width) < .5 && Math.Abs(now.Item1.Height - first.Value.Retreat.Height) < .5
                 && Math.Abs(now.Item2 - first.Value.Word) < .5 && Math.Abs(now.Item3 - first.Value.Attack) < .5, $"A cost of {cost} moves or resizes the plates: {now} / {first}.");
         }
+        // An attack that does no damage shows no number; damage changed from or to 0 still shows.
+        foreach (var (printed, live, shows) in new (int? Printed, int? Live, string? Shows)[] { (0, null, null), (0, 0, null), (null, 0, null), (40, null, "40"), (0, 20, "20"), (40, 0, "0") })
+        {
+            var attack = face.Attacks[0] with { PrintedDamage = printed, EffectiveDamage = live, Cost = [EnergyType.Colorless], EffectiveCost = null };
+            var shown = Show(basis with { Face = face with { Attacks = [attack] } }, [new CardActionRow("attack", attack, none)], null);
+            var numbers = shown.ActionRows[0].GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).Where(t => int.TryParse(t, out _)).ToArray();
+            Require(numbers.SequenceEqual(shows == null ? [] : [shows]), $"Damage printed {printed}, now {live}, shows '{string.Join(",", numbers)}', not '{shows}'.");
+        }
         // At the standard size in English the printed weakness bonus ("+20" ends at 300 of the card's 745) stays in view beside retreat.
         if (!spanish)
         {

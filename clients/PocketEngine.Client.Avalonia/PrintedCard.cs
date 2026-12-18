@@ -467,7 +467,7 @@ public sealed class PrintedCard : Panel
                 nameX = Math.Max(nameX, plateRect.Right + rows.Gap);
             }
             double right = damageSlot.Rect.Right;
-            if (attack.PrintedDamage is { } damage)
+            if (attack.PrintedDamage is { } damage and not 0)
             {
                 var value = NewText("numbers", damage.ToString(CultureInfo.InvariantCulture), _ink, damageSlot.Size);
                 Shrink(value, damageSlot.Rect.Width - 16, damageSlot.Size, damageSlot.Min);
@@ -558,7 +558,7 @@ public sealed class PrintedCard : Panel
         if (face.EvolvesFrom is { Length: > 0 } from) lines.Add(SceneText.T(spanish, "evolves-from") + from + ".");
         foreach (var ability in face.Abilities) lines.Add(SceneText.T(spanish, "ability") + ": " + ability.Name + ". " + ability.Text);
         foreach (var attack in face.Attacks)
-            lines.Add(attack.Name + (attack.PrintedDamage is { } damage ? " " + damage.ToString(CultureInfo.InvariantCulture) : "") + ". " + attack.Text);
+            lines.Add(attack.Name + (attack.PrintedDamage is { } damage and not 0 ? " " + damage.ToString(CultureInfo.InvariantCulture) : "") + ". " + attack.Text);
         if (face.Weakness is { } weak) lines.Add(SceneText.T(spanish, "weakness-short") + ": " + SceneText.Energy(weak, spanish)
             + (face.WeaknessBonus is { } bonus ? " +" + bonus.ToString(CultureInfo.InvariantCulture) : "") + ".");
         lines.Add(SceneText.T(spanish, "retreat-short") + ": " + (face.RetreatCost ?? 0).ToString(CultureInfo.InvariantCulture) + ".");
