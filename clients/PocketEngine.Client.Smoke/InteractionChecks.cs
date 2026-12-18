@@ -269,7 +269,11 @@ public static class InteractionChecks
         Require(view.Inspection == null, "Tapping a glowing attack row did not submit the attack.");
 
         // Read-only cards open the same Full card without rows.
+        // A start is ignored while the attack is still being carried out, so it waits for that to finish.
+        Until(() => !session.Busy);
+        var attacked = view.Presentation!.SessionId;
         Complete(session.StartAsync("02-attack")); Ready();
+        Require(view.Presentation!.SessionId != attacked, "The prepared attack turn did not start again.");
         var opponent = CardPoint(view.Presentation!.Opponent.Active.Pokemon!.InstanceId);
         host.MouseDown(opponent, MouseButton.Left); host.MouseUp(opponent, MouseButton.Left); Pump();
         Require(view.Inspection is { ActionRows.Count: 0 }, "An opponent card opened with rows.");
@@ -289,7 +293,6 @@ public static class InteractionChecks
         host.Width = 360; host.Height = 640; Pump();
         host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
 
-        Ready(); // the resize above is laid out and admitted again
         view.Inspect(view.Presentation!.Player.Active.Pokemon!); Pump();
         var oldButton = view.Inspection!.ActionRows.First(b => b.IsEnabled);
         Start(); before = Snapshot();
