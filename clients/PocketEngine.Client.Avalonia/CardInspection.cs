@@ -234,7 +234,7 @@ public sealed class CardInspection : Panel
                 : PrintedCard.TrainerKind(card.Face) != null ? (templates.Color("stadiumPlate"), templates.Color("stadiumPlateMiddle"))
                 : PlateOf(EnergyType.Colorless);
             var ink = new SolidColorBrush(Contrast(edge, dark) >= Contrast(edge, Colors.White) ? dark : Colors.White);
-            var content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = row.Kind == "retreat" ? 5 : 8 };
+            var content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto,Auto"), ColumnSpacing = row.Kind == "retreat" ? 5 : 8 };
             string label;
             switch (row.Kind)
             {
@@ -264,6 +264,15 @@ public sealed class CardInspection : Panel
                         value.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(value, 2); content.Children.Add(value);
                     }
                     label = printed.Name;
+                    // An attack printed on a card it evolved from says which, under its name.
+                    if (printed.FromName is { Length: > 0 } from)
+                    {
+                        string source = SceneText.T(spanish, "attack-from").Replace("{card}", from);
+                        var origin = Text(Wrapped(source, style.Text * scale), ink);
+                        origin.Name = "attack_from"; origin.FontStyle = FontStyle.Italic;
+                        Grid.SetRow(origin, 1); Grid.SetColumnSpan(origin, 3); content.Children.Add(origin);
+                        label += " (" + source + ")";
+                    }
                     break;
                 }
                 default:
@@ -284,7 +293,7 @@ public sealed class CardInspection : Panel
             {
                 var text = Text(Wrapped("", style.Text * scale), ink);
                 EnergyText.Fill(text, withText.Text, spanish);
-                Grid.SetRow(text, 1); Grid.SetColumnSpan(text, 3); content.Children.Add(text);
+                Grid.SetRow(text, row.Printed.FromName is { Length: > 0 } ? 2 : 1); Grid.SetColumnSpan(text, 3); content.Children.Add(text);
                 global::Avalonia.Automation.AutomationProperties.SetName(text, withText.Text);
             }
             // An unavailable plate says why under its content.

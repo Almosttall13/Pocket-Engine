@@ -2,6 +2,7 @@
   "ability": "Habilidad",
   "active": "Activo",
   "attached-energy": "Energía unida",
+  "attack-from": "De {card}",
   "battle-log": "Registro de batalla",
   "battle-log-earlier": "No se muestran los eventos anteriores.",
   "bench": "Banca",

@@ -112,6 +112,12 @@ public sealed record ResolutionContext
     /// <summary>The id of the attack being resolved (null outside an attack): a damage modifier can be restricted to one attack.</summary>
     public string? CurrentAttackId { get; init; }
 
+    /// <summary>
+    /// The card the attack being resolved is printed on, when it is not the attacker's own: a form it evolved from (Celebi's Time Recall, Memory Light) or the card
+    /// an attack was copied from (Mew ex). Null for the attacker's own attack and outside an attack. Read through <see cref="AttackDamage.CurrentAttack"/>.
+    /// </summary>
+    public string? CurrentAttackCardKey { get; init; }
+
     /// <summary>What the attack's damage step did - read by conditions ("if the Defending Pokemon is Knocked Out by this damage") and exposed as the `attackDamage` result.</summary>
     public AttackOutcome Outcome { get; init; } = new();
 

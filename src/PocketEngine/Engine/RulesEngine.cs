@@ -203,17 +203,19 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
             var owner = State.Player(mon.OwnerId);
             bool costTagged = costFed || mon.AttackCostModifiers.Count > 0 || owner.TeamAttackCostModifiers.Count > 0;
             bool damageTagged = damageFed || mon.OutgoingDamageModifiers.Count > 0 || owner.TeamOutgoingDamageModifiers.Count > 0;
-            var attacks = new AttackValuesView[printed.Attacks.Count];
+            // Its own attacks, then those a standing effect lets it use from the cards it evolved from (the same list admission and the generator read).
+            var usable = mon.Under.Count == 0 ? printed.Attacks.Select(a => new Legality.UsableAttack(mon.DefinitionKey, a, false)).ToList() : _legality.UsableAttacks(State, mon);
+            var attacks = new AttackValuesView[usable.Count];
             for (int i = 0; i < attacks.Length; i++)
             {
-                var attack = printed.Attacks[i];
+                var attack = usable[i].Attack;
                 // Several ways to pay (an alternate cost whose condition holds): the cheapest, the first of equals, which is the printed cost when nothing changes it.
                 var cost = costTagged || attack.AlternateCosts != null ? EnergyAccounting.AttackCosts(read, mon, attack).MinBy(option => option.Count) ?? attack.Cost : attack.Cost;
                 int? damage = attack.Damage;
                 // As AttackDamage.Apply: the attacker's own bonuses apply only to an attack that really does damage, read with this attack in progress so a tag naming it counts.
                 if (damage is > 0 && damageTagged)
-                    damage = Math.Max(0, damage.Value + Modifiers.Sum(read with { CurrentAttackId = attack.Id, CurrentAttackCost = attack.Cost }, mon, ModifierChannel.OutgoingDamage));
-                attacks[i] = new AttackValuesView(attack.Id, cost.Select(EnergyTypes.Parse).ToArray(), damage);
+                    damage = Math.Max(0, damage.Value + Modifiers.Sum(read with { CurrentAttackId = attack.Id, CurrentAttackCardKey = usable[i].Granted ? usable[i].CardKey : null, CurrentAttackCost = attack.Cost }, mon, ModifierChannel.OutgoingDamage));
+                attacks[i] = new AttackValuesView(attack.Id, cost.Select(EnergyTypes.Parse).ToArray(), damage) { FromCardKey = usable[i].Granted ? usable[i].CardKey : null };
             }
             int retreat = retreatFed || mon.RetreatCostModifiers.Count > 0 ? Modifiers.EffectiveRetreatCost(read, mon, printed) : Math.Max(0, printed.RetreatCost);
             return new(Modifiers.MaxHp(read, mon), retreat, attacks);

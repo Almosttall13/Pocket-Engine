@@ -132,6 +132,9 @@ public sealed record ResolutionSnapshot
     public bool ChoiceConsumed { get; init; }
     public List<string>? CurrentAttackCost { get; init; }
     public string? CurrentAttackId { get; init; }
+    /// <summary>Left out of a save when null (the attacker's own attack), so a save made before it existed reads and compares the same.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CurrentAttackCardKey { get; init; }
     public WeaknessBonus? AttackWeakness { get; init; }
     public bool OutgoingDamageVoided { get; init; }
     public Dictionary<string, ResolvedResult> Results { get; init; } = new();
@@ -146,6 +149,7 @@ public sealed record ResolutionSnapshot
         ChoiceConsumed = ctx.ChoiceConsumed.Value,
         CurrentAttackCost = ctx.CurrentAttackCost?.ToList(),
         CurrentAttackId = ctx.CurrentAttackId,
+        CurrentAttackCardKey = ctx.CurrentAttackCardKey,
         AttackWeakness = CopyOf(ctx.AttackWeakness),
         OutgoingDamageVoided = ctx.OutgoingDamageVoided.Value,
         Results = new Dictionary<string, ResolvedResult>(ctx.Results),

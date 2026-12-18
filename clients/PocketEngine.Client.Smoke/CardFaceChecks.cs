@@ -585,6 +585,15 @@ public static class CardFaceChecks
         var top = Box(held.ActionRows[0], held);
         Require(markers.Length == 2 && markers.All(m => Math.Abs(m.X - top.X) < .5 && m.Bottom <= top.Y && m.Y >= held.CardBounds.Y) && markers[1].Bottom <= markers[0].Y,
             "The Tool markers do not stack above the plates on their left edge: " + string.Join(", ", markers) + " / " + top + ".");
+        // An attack used from a card it evolved from (Memory Light, Celebi's Time Recall; issue 110) is a plate of its own after the card's attacks, naming that card.
+        var borrowed = new CardRowPresentation(CardRowPresentation.AttackRowId("bite", "C1:C1-075"), "Bite", "", [EnergyType.Colorless], 20) { FromCardKey = "C1:C1-075", FromName = "Larvitar" };
+        var grown = Show(basis with { Face = face with { GrantedAttacks = [borrowed] } },
+            [new CardActionRow("attack", face.Attacks[0], none), new CardActionRow("attack", borrowed, none), new CardActionRow("retreat", null, none)], "borrowed");
+        string from = SceneText.T(spanish, "attack-from").Replace("{card}", "Larvitar");
+        Require(grown.ActionRows.Count == 3 && grown.ActionRows[1].GetVisualDescendants().OfType<TextBlock>().Any(t => t.Name == "attack_from" && t.Text == from)
+            && !grown.ActionRows[0].GetVisualDescendants().Any(v => v.Name == "attack_from"), "A borrowed attack's plate does not say which card it comes from, or its own attack does.");
+        Require(grown.ActionRows[1].GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "20"), "A borrowed attack's plate does not show its damage.");
+        Require(Box(grown.ActionRows[1], grown).Bottom <= Box(grown.ActionRows[2], grown).Y + .5, "A borrowed attack's plate overlaps retreat.");
         var bench = Show(basis with { Face = face with { Tools = [.. tools] } }, [new CardActionRow("ability", new CardRowPresentation("ability:a", "Static Field", "Once during your turn, you may attach a Lightning Energy.", [], null), none)], "bench");
         double frameBottom = bench.CardBounds.Y + bench.CardBounds.Height * 532 / 1040, under = Box(bench.ActionRows[0], bench).Y - frameBottom;
         Require(under is >= 0 and < 8, $"A Benched Pokémon's ability is {under:0.#} dp below the art frame.");

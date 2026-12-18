@@ -28,7 +28,7 @@ public static class CardEquality
         if (a is null || b is null) return false;
         return a.Name == b.Name && a.Kind == b.Kind && a.Stage == b.Stage && a.PrintedHp == b.PrintedHp && Seq(a.Types, b.Types)
             && a.EvolvesFrom == b.EvolvesFrom && a.Weakness == b.Weakness && a.RetreatCost == b.RetreatCost
-            && Seq(a.Attacks, b.Attacks, Same) && Seq(a.Abilities, b.Abilities, Same) && a.RulesText == b.RulesText
+            && Seq(a.Attacks, b.Attacks, Same) && Seq(a.GrantedAttacks, b.GrantedAttacks, Same) && Seq(a.Abilities, b.Abilities, Same) && a.RulesText == b.RulesText
             && Seq(a.Tools, b.Tools, (x, y) => x == y) && a.EvolutionStackCount == b.EvolutionStackCount
             && a.WeaknessBonus == b.WeaknessBonus && Seq(a.Traits, b.Traits) && a.EffectiveRetreatCost == b.EffectiveRetreatCost;
     }
@@ -38,7 +38,8 @@ public static class CardEquality
         if (ReferenceEquals(a, b)) return true;
         if (a is null || b is null) return false;
         return a.Id == b.Id && a.Name == b.Name && a.Text == b.Text && Seq(a.Cost, b.Cost) && a.PrintedDamage == b.PrintedDamage
-            && (a.EffectiveCost is { } x ? b.EffectiveCost is { } y && Seq(x, y) : b.EffectiveCost is null) && a.EffectiveDamage == b.EffectiveDamage;
+            && (a.EffectiveCost is { } x ? b.EffectiveCost is { } y && Seq(x, y) : b.EffectiveCost is null) && a.EffectiveDamage == b.EffectiveDamage
+            && a.FromCardKey == b.FromCardKey && a.FromName == b.FromName;
     }
 
     private static bool Seq<T>(ImmutableArray<T> a, ImmutableArray<T> b) => Seq(a, b, (x, y) => EqualityComparer<T>.Default.Equals(x, y));

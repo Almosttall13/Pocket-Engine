@@ -17,7 +17,10 @@ public sealed record CardView(
     public int? MaxHp { get; init; }
     /// <summary>For a Pokemon in play: the Retreat Cost the rules would charge right now, with Tools, Abilities, Stadiums and timed effects applied (X Speed, Leaf Cape); null off the board.</summary>
     public int? RetreatCost { get; init; }
-    /// <summary>For a Pokemon in play: each attack printed on its card as the rules see it right now (see <see cref="AttackValuesView"/>), in printed order; empty off the board.</summary>
+    /// <summary>
+    /// For a Pokemon in play: each attack it may declare as the rules see it right now (see <see cref="AttackValuesView"/>): those printed on its card in printed
+    /// order, then any it may use from the cards it evolved from (Celebi's Time Recall, Memory Light), each with <see cref="AttackValuesView.FromCardKey"/> set; empty off the board.
+    /// </summary>
     public IReadOnlyList<AttackValuesView> Attacks { get; init; } = Array.Empty<AttackValuesView>();
     public IReadOnlyList<StandingEffectView> StandingEffects { get; init; } = Array.Empty<StandingEffectView>();
 }
@@ -27,7 +30,14 @@ public sealed record CardView(
 /// Barry, a condition that lets it be paid another way - the cheapest way it may be paid). `Damage` is its printed damage plus what the attacker's own side adds to it (Giovanni,
 /// a Tool, a Stadium, "+X during your next turn"), before anything about the defender (Weakness, reductions); null when the card prints no damage (damage computed by effects).
 /// </summary>
-public sealed record AttackValuesView(string AttackId, IReadOnlyList<EnergyType> Cost, int? Damage);
+public sealed record AttackValuesView(string AttackId, IReadOnlyList<EnergyType> Cost, int? Damage)
+{
+    /// <summary>
+    /// The card the attack is printed on when it is not the Pokemon's own: a form it evolved from, whose attacks a standing effect lets it use (Celebi's Time Recall,
+    /// Memory Light). Declare it with this key as <see cref="Actions.AttackAction.FromCardKey"/>. Null for an attack printed on the Pokemon's own card.
+    /// </summary>
+    public string? FromCardKey { get; init; }
+}
 
 /// <summary>What the rules say about a Pokemon in play right now, for a view: computed by the engine, so a client never re-derives modifiers.</summary>
 internal sealed record BoardValues(int MaxHp, int RetreatCost, IReadOnlyList<AttackValuesView> Attacks);

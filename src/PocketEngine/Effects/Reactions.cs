@@ -147,7 +147,7 @@ public static class Reactions
                     {
                         DeclaredOrigin = EffectOrigin.Ability, Choice = ChoiceData.Empty, ChoiceConsumed = new ChoiceConsumption(),
                         Results = new Dictionary<string, ResolvedResult> { [HolderId] = Seed(occupant) },
-                        CurrentAttackCost = null, CurrentAttackId = null, AttackWeakness = null, Outcome = new AttackOutcome(),
+                        CurrentAttackCost = null, CurrentAttackId = null, CurrentAttackCardKey = null, AttackWeakness = null, Outcome = new AttackOutcome(),
                     };
                     EffectResult last; IReadOnlyList<EffectData>? remaining;
                     run.Engine.BeginNestedEffects();
@@ -254,7 +254,7 @@ public static class Reactions
         {
             ActingPlayerId = holder.OwnerId, SourceInstanceId = holder.InstanceId, DeclaredOrigin = EffectOrigin.Ability, ReasonOverride = DamageReason.Reaction,
             Choice = ChoiceData.Empty, ChoiceConsumed = new ChoiceConsumption(), Results = results,
-            CurrentAttackCost = null, CurrentAttackId = null, AttackWeakness = null, Outcome = new AttackOutcome(),
+            CurrentAttackCost = null, CurrentAttackId = null, CurrentAttackCardKey = null, AttackWeakness = null, Outcome = new AttackOutcome(),
         };
     }
 

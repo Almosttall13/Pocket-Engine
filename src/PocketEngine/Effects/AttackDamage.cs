@@ -25,11 +25,17 @@ public static class AttackDamage
     /// A hit on the attacker's OWN Pokemon (recoil) is left alone: reductions and immunities are protections against the opponent's attacks.
     /// If an earlier effect voided this attack (DamagePrevention outgoing), everything it deals is 0.
     /// </summary>
-    /// <summary>Does the attack in progress "not get affected by any effects on the opponent's Active Pokemon" (<see cref="AttackDefinition.IgnoresOpposingEffects"/>)? Read from the card the attacker is, by the attack's id.</summary>
-    private static bool IgnoresOpposingEffects(ResolutionContext ctx, CardInstance? attacker)
+    /// <summary>Does the attack in progress "not get affected by any effects on the opponent's Active Pokemon" (<see cref="AttackDefinition.IgnoresOpposingEffects"/>)? Read from the card the attack is printed on.</summary>
+    private static bool IgnoresOpposingEffects(ResolutionContext ctx, CardInstance? attacker) => CurrentAttack(ctx, attacker)?.IgnoresOpposingEffects ?? false;
+
+    /// <summary>
+    /// The attack in progress as printed: found by its id on the card it is printed on - <see cref="ResolutionContext.CurrentAttackCardKey"/> when it is not the attacker's own
+    /// (an attack of a form it evolved from, a copied attack), the attacker's own card otherwise. Null outside an attack or when the card is unknown.
+    /// </summary>
+    internal static AttackDefinition? CurrentAttack(ResolutionContext ctx, CardInstance? attacker)
     {
-        if (attacker == null || ctx.CurrentAttackId == null || !ctx.CardDB.Has(attacker.DefinitionKey)) return false;
-        return ctx.CardDB.Get(attacker.DefinitionKey).InPlayPokemon?.Attacks.Any(a => a.Id == ctx.CurrentAttackId && a.IgnoresOpposingEffects) ?? false;
+        if (ctx.CurrentAttackId == null || (ctx.CurrentAttackCardKey ?? attacker?.DefinitionKey) is not { } key || !ctx.CardDB.Has(key)) return null;
+        return ctx.CardDB.Get(key).InPlayPokemon?.Attacks.FirstOrDefault(a => a.Id == ctx.CurrentAttackId);
     }
 
     public static int Apply(ResolutionContext ctx, CardInstance target, int amount) => ApplyDetailed(ctx, target, amount).Amount;

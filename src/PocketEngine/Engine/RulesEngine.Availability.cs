@@ -12,13 +12,18 @@ public enum MoveKind { Attack, Ability, Retreat }
 /// the refusal's stable code (<see cref="Refusal.Code"/>, such as NOT_ENOUGH_ENERGY or ALREADY_RETREATED), for a client to put in its own words; `Message`
 /// is the engine's English diagnostic.
 /// </summary>
-public sealed record UnavailableMove(string SourceInstanceId, MoveKind Kind, string? MoveId, string Code, string Message);
+public sealed record UnavailableMove(string SourceInstanceId, MoveKind Kind, string? MoveId, string Code, string Message)
+{
+    /// <summary>For an attack printed on a card the Pokemon evolved from (Celebi's Time Recall, Memory Light): that card; null for its own attacks and other moves.</summary>
+    public string? FromCardKey { get; init; }
+}
 
 /// <summary>Questions a client asks to explain its controls: why a move is unavailable, and every way a retreat can be paid.</summary>
 public sealed partial class RulesEngine
 {
     /// <summary>
-    /// Every attack and ability printed on `playerId`'s own Pokemon in play (and the Stadium's, if it has one), and their Active's retreat, that admission refuses
+    /// Every attack and ability printed on `playerId`'s own Pokemon in play (and the Stadium's, if it has one), every attack their Active may use from a card it evolved
+    /// from (Celebi's Time Recall, Memory Light), and their Active's retreat, that admission refuses
     /// right now, each with the refusal. Reads only: the same admission as <see cref="WouldAdmit"/>, asked with the move as the generator would name it
     /// (a retreat to the first Benched Pokemon, paid in the canonical way). Moves that are admitted are left out. Empty outside an in-progress game, while a choice
     /// is pending and while the engine is faulted, when there is no turn to explain.
@@ -30,15 +35,19 @@ public sealed partial class RulesEngine
         if (_fault != null || State.Status != GameStatus.InProgress || State.PendingChoice != null || !State.Players.ContainsKey(playerId)) return moves;
         var player = State.Player(playerId);
 
-        void Ask(PlayerAction probe, string source, MoveKind kind, string? id, Func<Refusal, string>? code = null)
+        void Ask(PlayerAction probe, string source, MoveKind kind, string? id, Func<Refusal, string>? code = null, string? fromCardKey = null)
         {
-            if (Admit(probe) is { } why) moves.Add(new(source, kind, id, code?.Invoke(why) ?? why.Code, why.Message));
+            if (Admit(probe) is { } why) moves.Add(new(source, kind, id, code?.Invoke(why) ?? why.Code, why.Message) { FromCardKey = fromCardKey });
         }
 
         if (player.Active is { } active)
         {
-            foreach (var attack in _cardDB.Get(active.DefinitionKey).InPlayPokemon?.Attacks ?? new())
-                Ask(new AttackAction(playerId, attack.Id), active.InstanceId, MoveKind.Attack, attack.Id);
+            // Its own attacks and those it may use from the cards it evolved from (Celebi's Time Recall, Memory Light), each named as the generator names it.
+            foreach (var usable in _legality.UsableAttacks(State, active))
+            {
+                string? from = usable.Granted ? usable.CardKey : null;
+                Ask(new AttackAction(playerId, usable.Attack.Id, null, from), active.InstanceId, MoveKind.Attack, usable.Attack.Id, fromCardKey: from);
+            }
 
             var read = _ctx.Contexts.Read(State, playerId, active.InstanceId);
             int cost = _legality.EffectiveRetreatCost(read, active);

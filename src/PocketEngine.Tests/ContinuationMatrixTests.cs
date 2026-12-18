@@ -53,7 +53,7 @@ public static class ContinuationMatrixTests
             ContextId = "choice-3", TargetInstanceId = c.MonId, EnergyType = "fire", InstanceIds = new[] { c.MonId, c.MonId + "x" },
             Selected = new[] { new Candidate(c.MonId, 2) }, Allocations = new[] { new Candidate(c.MonId, 3) },
         },
-        ChoiceConsumed = true, CurrentAttackCost = new() { "fire", "colorless" }, CurrentAttackId = c.AttackId,
+        ChoiceConsumed = true, CurrentAttackCost = new() { "fire", "colorless" }, CurrentAttackId = c.AttackId, CurrentAttackCardKey = c.AttackOwnerKey,
         AttackWeakness = new WeaknessBonus { TargetInstanceId = c.MonId, Amount = 20, Consumed = true }, OutgoingDamageVoided = true,
         Results = new()
         {

@@ -20,6 +20,12 @@ public sealed record CardFacePresentation(string Name, string Kind, string Stage
     public int? ShownRetreatCost => EffectiveRetreatCost ?? RetreatCost;
     /// <summary>True when something in play changed the Retreat Cost from the printed one, so a face marks it as changed.</summary>
     public bool RetreatCostChanged => EffectiveRetreatCost is { } live && live != (RetreatCost ?? 0);
+    /// <summary>
+    /// For a Pokémon in play: the attacks it may also use right now that are printed on the cards it evolved from (Celebi's Time Recall, Memory Light), most recent
+    /// form first, each with <see cref="CardRowPresentation.FromCardKey"/> and <see cref="CardRowPresentation.FromName"/> set. Not printed on this card, so a printed
+    /// face leaves them out; the Active's action rows draw them after its own attacks. Empty off the board and when nothing grants any.
+    /// </summary>
+    public ImmutableArray<CardRowPresentation> GrantedAttacks { get; init; } = [];
 }
 
 /// <summary>A printed ability or attack. For an attack of a Pokémon in play, <see cref="EffectiveCost"/> and <see cref="EffectiveDamage"/> are what the engine would use right now.</summary>
@@ -38,6 +44,16 @@ public sealed record CardRowPresentation(string Id, string Name, string Text,
     public bool CostChanged => EffectiveCost is { } live && !live.OrderBy(e => e).SequenceEqual(Cost.OrderBy(e => e));
     /// <summary>True when the damage drawn differs from the printed damage.</summary>
     public bool DamageChanged => EffectiveDamage is { } live && live != (PrintedDamage ?? 0);
+    /// <summary>For an attack printed on a card the Pokémon evolved from (<see cref="CardFacePresentation.GrantedAttacks"/>): that card's key; null for a row of the card's own.</summary>
+    public string? FromCardKey { get; init; }
+    /// <summary>The display name of <see cref="FromCardKey"/>'s card, for "from Larvitar"; null for a row of the card's own.</summary>
+    public string? FromName { get; init; }
+
+    /// <summary>
+    /// The row id of an attack: "attack:" and its id for an attack on the card's own face, "attack:" + the card it is printed on + "/" + its id for one used from a card
+    /// the Pokémon evolved from, so the two never share an id. Action rows, offers (<c>ActionPresentation.DisplayRowId</c>) and refusals (<c>UnavailableRowPresentation.RowId</c>) all use it.
+    /// </summary>
+    public static string AttackRowId(string attackId, string? fromCardKey) => fromCardKey == null ? "attack:" + attackId : "attack:" + fromCardKey + "/" + attackId;
 }
 
 public sealed record ToolFacePresentation(string DefinitionKey, string Name, string Text);

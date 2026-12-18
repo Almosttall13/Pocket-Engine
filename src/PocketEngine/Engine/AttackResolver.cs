@@ -122,6 +122,7 @@ internal sealed class AttackResolver
             Choice = action.Choice ?? ChoiceData.Empty,
             CurrentAttackCost = attack.Cost,
             CurrentAttackId = attack.Id,
+            CurrentAttackCardKey = action.FromCardKey,
             DeclaredOrigin = EffectOrigin.Attack,
             AttackWeakness = weaknessBonus,
         };

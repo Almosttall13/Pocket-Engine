@@ -57,7 +57,8 @@ internal sealed class OfferActions(TableContext table, OverlayHost overlay)
     }
 
     /// <summary>
-    /// The C1 rows for a tapped card, or null when it opens read-only. Your Active shows every ability, every attack and retreat
+    /// The C1 rows for a tapped card, or null when it opens read-only. Your Active shows every ability, every attack (its own, then any it may use from the cards
+    /// it evolved from) and retreat
     /// whenever the table admits input outside a pending choice, each row usable only by a current offer bound to it; a Benched
     /// Pokémon, or the Stadium in play (whoever played it), shows its abilities, and only when one of them is offered.
     /// </summary>
@@ -77,6 +78,8 @@ internal sealed class OfferActions(TableContext table, OverlayHost overlay)
         foreach (var ability in face.Abilities) rows.Add(Row("ability", ability, Bound(ability)));
         if (bench) return rows.Any(r => r.Usable) ? rows : null;
         foreach (var attack in face.Attacks) rows.Add(Row("attack", attack, Bound(attack)));
+        // Then the attacks it may use from the cards it evolved from (Celebi's Time Recall, Memory Light): not printed on it, but rows of the Active like its own.
+        foreach (var attack in face.GrantedAttacks) rows.Add(Row("attack", attack, Bound(attack)));
         rows.Add(Row("retreat", null, [.. offers.Where(a => a.Role == ActionRole.Retreat)]));
         return rows;
     }
