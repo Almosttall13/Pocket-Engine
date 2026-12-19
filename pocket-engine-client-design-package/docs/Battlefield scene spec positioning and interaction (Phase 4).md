@@ -62,9 +62,9 @@ Approximate positions read off the reference image (543x726), as percent of stag
 | Discard | screen-right, lower: x 79-93, y 67-79 | screen-left, upper of the two: x 13-24, y 17-27 | Decided |
 | Stadium zone | screen-left: x 14-29, y 49-63 | screen-right: x 70-84, y 27-41 | Decided |
 | Energy Zone orb | bottom-right, center (80, 94) | top-left, center (26, 7) | Accepted |
-| Points | bottom-left HUD bar, y 96-100 | top-right HUD bar, y 0-4 | Decided |
+| Points | bottom-left HUD bar, at the bottom of the window over the hand (owner, 2026-12-18) | top-right HUD bar, y 0-4 | Decided |
 | Hand | bottom edge, x 29-71, y 91-100 | top edge, x 34-67, y 0-7 | Decided |
-| Menu button | bottom-left, center (6, 83) | none | Decided |
+| Menu button | left of the Bench, level with its cards' tops; above the Bench when 4 or 5 slots fill the row (owner, 2026-12-18) | none | Decided |
 | End Turn | right of the axis, about y 42-48 | none | Accepted |
 
 - **Pile order rule.** Player: deck above discard. Opponent: discard above deck. Both follow from the rotation.
@@ -191,7 +191,7 @@ Wireframes C1 to C3, G1 and G2 (later boards are in section 13) in the Design ar
 
 | State | What happens | Notes |
 | --- | --- | --- |
-| Card actions (C1) | Tap an Active or Benched Pokémon with a usable action. The card enlarges and its ability, attacks and retreat become rows | Usable rows glow, unavailable rows are grey, the board is lightly dimmed, tapping outside closes it |
+| Card actions (C1) | Tap an Active or Benched Pokémon with a usable action. The card enlarges and its ability, attacks and retreat become plates over it (owner, 2026-12-18): retreat over the printed retreat bar, one size for every cost (room for five Energy) and a little past the card's right edge, cost first; attacks and abilities stacked above it, right edges aligned, from the card's left edge, attack names starting after room for five Energy; a marker for each attached Tool up the left side above them. A Benched Pokémon's ability sits just under the art frame. Names stay on one line, drawn smaller when long, and a cost of 0 shows nothing. Attached Energy is a line below retreat from the plates' left edge (more than five: one of each type with its count); a live badge with the HP left and the type symbol covers the printed HP | Usable plates are shaded dark, light, dark from left to right: abilities and attacks in the Pokémon's type colour with the blue glow, retreat in light grey without it. Unavailable plates are `#9CA8B4`, with the reason only in their spoken name; Energy the cost lacks is grey. The board is lightly dimmed, tapping outside closes it |
 | Confirm (G1) | Some cards ask first, for example "Use the effect of Kid's Room?" with the card enlarged and No and Yes buttons | Pending choice of kind Confirm |
 | Pick cards from the hand (G2) | A tray with one numbered slot per required card, eligible hand cards glow, OK enables when the count is allowed | Slot count comes from the pending choice's MinCount, MaxCount and Cardinality. A range needs a rule: show MaxCount slots and enable OK from MinCount |
 | Pick a target, card parked (C2) | A card released off target inside the stage parks on the left; eligible targets glow and a banner states the request | Backdrop tap cancels an unsubmitted draft only. Required engine choices use their issued response semantics |

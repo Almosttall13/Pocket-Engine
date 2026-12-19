@@ -99,7 +99,7 @@ public sealed partial class BattlefieldProjector
                 : MessageRef.Create("unavailable.other", new TextArgument("reason", move.Message));
             return new UnavailableRowPresentation(move.SourceInstanceId, move.Kind switch
             {
-                PocketEngine.Engine.MoveKind.Attack => "attack:" + move.MoveId,
+                PocketEngine.Engine.MoveKind.Attack => CardRowPresentation.AttackRowId(move.MoveId!, move.FromCardKey),
                 PocketEngine.Engine.MoveKind.Ability => "ability:" + move.MoveId,
                 _ => "retreat",
             }, move.Code) { Message = message, Text = _resolver.Resolve(message) };
@@ -285,7 +285,7 @@ public sealed partial class BattlefieldProjector
             Message = message,
             DisplayRowId = action switch
             {
-                AttackAction attackRow => "attack:" + attackRow.AttackId,
+                AttackAction attackRow => CardRowPresentation.AttackRowId(attackRow.AttackId, attackRow.FromCardKey),
                 UseAbilityAction abilityRow => "ability:" + abilityRow.AbilityId,
                 _ => null,
             },

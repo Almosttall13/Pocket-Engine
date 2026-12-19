@@ -51,7 +51,7 @@ This is the layout approved on wireframe F.
 
 - **Name** sits in a pill at the top-left. **HP** is a badge beside the type icon, showing remaining HP (`MaxHp` minus `Damage`), not the printed number. When `MaxHp` differs from the definition, the badge uses a changed colour.
 - **Attached Energy** straddles the bottom edge: half on the card, half below, overlapping left to right.
-- **Tools** hang on a tab outside the left edge, about 10 dp clear of the card and about 4 dp of height below the row, so the tab never covers a neighbour. Tool tabs stay on the screen's left for both players (the opponent's board is rotated 180°, the tab is not).
+- **Tools** (updated 2026-12-18, owner): the first Tool's art in the Tool frame, over the card's lower left edge and about 16% of the card's width outside it, with no name; a +X badge at its bottom right counts X more Tools. It stays on the screen's left for both players (the opponent's board is rotated 180°, the marker is not). The evolution count is no longer drawn on the board card.
 - **Marker.** A buff or debuff marker sits under HP; condition markers stack below it. Under the standard rules the Bench has no conditions; consume the published state rather than implementing a separate condition-legality rule in Scene. Bench markers sit inside the corner to preserve Tool spacing.
 - **Essential text** (name, HP, damage taken, Energy count) stays at 10 to 12 sp at the smallest supported window (360x640 dp). Nothing essential is smaller.
 - **Damage** is shown as a number on the card face, in the same place for both players.

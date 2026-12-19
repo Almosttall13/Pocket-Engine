@@ -2,6 +2,7 @@
   "ability": "Ability",
   "active": "Active",
   "attached-energy": "Attached Energy",
+  "attack-from": "From {card}",
   "battle-log": "Battle Log",
   "battle-log-earlier": "Earlier events are not shown.",
   "bench": "Bench",

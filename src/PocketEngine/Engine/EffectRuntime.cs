@@ -123,7 +123,7 @@ internal sealed class EffectRuntime : IWorkScheduler, IFrameRunner
         {
             var copied = new EffectListRef(EffectListKind.AttackBeforeDamage, copiedKey, copiedId);
             var attack = copied.Attack(_cardDB);
-            Defer(new EffectsFrame(copied, 0, f.FollowUp, ResolutionSnapshot.Of(ctx) with { CurrentAttackId = attack.Id, CurrentAttackCost = attack.Cost.ToList() }));
+            Defer(new EffectsFrame(copied, 0, f.FollowUp, ResolutionSnapshot.Of(ctx) with { CurrentAttackId = attack.Id, CurrentAttackCardKey = copiedKey, CurrentAttackCost = attack.Cost.ToList() }));
             return;
         }
         // "Choose 1: ① ... ②" (Choose, the last effect of a Supporter or Item): the picked option's effects run now, in a frame of their own, and the follow-up (discarding the Trainer card)
@@ -173,6 +173,7 @@ internal sealed class EffectRuntime : IWorkScheduler, IFrameRunner
         ChoiceConsumed = new ChoiceConsumption { Value = s.ChoiceConsumed },
         CurrentAttackCost = s.CurrentAttackCost?.ToList(),
         CurrentAttackId = s.CurrentAttackId,
+        CurrentAttackCardKey = s.CurrentAttackCardKey,
         AttackWeakness = ResolutionSnapshot.CopyOf(s.AttackWeakness),
         OutgoingDamageVoided = new OutgoingDamageVoid { Value = s.OutgoingDamageVoided },
         Results = new Dictionary<string, PocketEngine.Targeting.ResolvedResult>(s.Results),

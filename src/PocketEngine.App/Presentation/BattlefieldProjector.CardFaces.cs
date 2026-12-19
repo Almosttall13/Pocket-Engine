@@ -28,15 +28,30 @@ public sealed partial class BattlefieldProjector
             WeaknessBonus = pokemon?.Weakness != null ? _weaknessBonus : null,
             Traits = Traits(pokemon),
             EffectiveRetreatCost = pokemon != null ? instance?.RetreatCost : null,
+            GrantedAttacks = GrantedAttacks(instance),
         };
     }
 
-    /// <summary>An attack row: printed values, and for a Pokémon in play the engine's current cost and damage for it (matched by attack id).</summary>
-    private CardRowPresentation AttackRow(AttackDefinition attack, CardView? instance)
+    /// <summary>The attacks a Pokémon in play may use from the cards it evolved from, as the engine lists them (Celebi's Time Recall, Memory Light): rows of their own, after its printed attacks.</summary>
+    private ImmutableArray<CardRowPresentation> GrantedAttacks(CardView? instance)
     {
-        var row = new CardRowPresentation("attack:" + attack.Id, Resolve(attack.Name), Resolve(attack.Text),
-            attack.Cost.Select(type => PresentationAdapter.ToView(EnergyTypes.Parse(type))).ToImmutableArray(), attack.Damage);
-        if (instance?.Attacks.FirstOrDefault(a => a.AttackId == attack.Id) is not { } live) return row;
+        if (instance == null) return [];
+        var rows = ImmutableArray.CreateBuilder<CardRowPresentation>();
+        foreach (var live in instance.Attacks)
+        {
+            if (live.FromCardKey is not { } from || !cards.Has(from) || cards.Get(from) is not { } source
+                || source.InPlayPokemon?.Attacks.FirstOrDefault(a => a.Id == live.AttackId) is not { } attack) continue;
+            rows.Add(AttackRow(attack, instance, from) with { FromName = Resolve(source.DisplayName, source.Name) });
+        }
+        return rows.ToImmutable();
+    }
+
+    /// <summary>An attack row: printed values, and for a Pokémon in play the engine's current cost and damage for it (matched by attack id).</summary>
+    private CardRowPresentation AttackRow(AttackDefinition attack, CardView? instance, string? fromCardKey = null)
+    {
+        var row = new CardRowPresentation(CardRowPresentation.AttackRowId(attack.Id, fromCardKey), Resolve(attack.Name), Resolve(attack.Text),
+            attack.Cost.Select(type => PresentationAdapter.ToView(EnergyTypes.Parse(type))).ToImmutableArray(), attack.Damage) { FromCardKey = fromCardKey };
+        if (instance?.Attacks.FirstOrDefault(a => a.AttackId == attack.Id && a.FromCardKey == fromCardKey) is not { } live) return row;
         return row with
         {
             EffectiveCost = live.Cost.Select(PresentationAdapter.ToView).ToImmutableArray(),

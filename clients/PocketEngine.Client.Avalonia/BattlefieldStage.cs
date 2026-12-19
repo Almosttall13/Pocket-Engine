@@ -68,6 +68,8 @@ public sealed class BattlefieldStage : Panel
     public OpponentHandFan OpponentHand { get; private set; } = null!;
     /// <summary>The round menu button on the board, which opens the menu sheet.</summary>
     public Button? MenuButton { get; }
+    /// <summary>The player's HUD bar, which the table places over the hand.</summary>
+    public PlayerHudBar PlayerHud { get; } = new();
     /// <summary>The marker for effects on the whole player, above the menu; null when no effect lasts on the player.</summary>
     public Button? PlayerEffects { get; private set; }
     /// <summary>The card tiles in play (both boards and the Stadium), registered as they are drawn (no walk of the visual tree finds them).</summary>
@@ -87,11 +89,11 @@ public sealed class BattlefieldStage : Panel
         end.Click += (_, _) => { if (authorized()) endTurn?.Invoke(); };
         if (menu != null)
         {
-            // The menu is a round button on the board (bottom-left), at least 48 dp across on a phone; it opens the sheet that holds
+            // The menu is a round button on the board beside the Bench, in a larger area that takes the touch; it opens the sheet that holds
             // Concede, Settings and the Battle Log.
             MenuButton = ClientTheme.Menu(new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
                     Child = new TextBlock { Text = "≡", FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 20 * textScale, Foreground = ClientTheme.Brush("menuInk") } },
-                HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 0, Padding = new Thickness(6),
+                HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 0, MinWidth = 0, Padding = new Thickness(5),
                 HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center });
             AutomationProperties.SetName(MenuButton, SceneText.T(spanish, "menu"));
             MenuButton.Click += (_, _) => menu();
@@ -144,7 +146,7 @@ public sealed class BattlefieldStage : Panel
             {
                 // Each empty slot of the player's Bench is its own target: a tap or a drop there plays into that slot (the engine offers one play per empty slot).
                 if (slot.Pokemon is { } card)
-                    return CardTile.BoardCard(card, _textScale, _cache, _art.GetValueOrDefault(card.ArtworkKey), _authorized, _spanish);
+                    return CardTile.BoardCard(card, _textScale, _cache, _art.GetValueOrDefault(card.ArtworkKey), key => _art.GetValueOrDefault(key), _authorized, _spanish);
                 var empty = new EmptyZone(bench ? SceneText.T(_spanish, "bench") : SceneText.T(_spanish, "active"), _textScale);
                 // The whole rectangle of the player's empty Bench slot takes a tap (the table's input reads its typed target).
                 if (bench && !opponent && slot.BenchNumber is int number) InputTargets.Set(empty, new InputTarget(TargetKind.EmptyBench, Number: number));
@@ -198,10 +200,13 @@ public sealed class BattlefieldStage : Panel
                 EnergyButton = zone as Button;
                 EnergyOrbPanel = (zone as Button)?.Content as OrbPanel;
             }
-            // The HUD bar: a dark bar flush on the player's bottom-left corner (the opponent's top-right) with the name, the reserved
+            // The HUD bar: a dark bar flush on the window's bottom-left corner (the opponent's top-right) with the name, the reserved
             // timer slot and one pip per point the ruleset asks for.
-            WantZone("hud", opponent, board.PlayerId + ":hud", "hud:" + board.Points + "/" + pointsToWin,
-                () => Hud(board.PlayerId, opponent ? SceneText.T(_spanish, "opponent") : SceneText.T(_spanish, "you"), board.Points, pointsToWin, opponent, _textScale, _spanish));
+            // The player's own bar sits at the bottom of the window over the hand, so the table draws it there (PlayerHudBar).
+            string hudKey = "hud:" + board.PlayerId + ":" + board.Points + "/" + pointsToWin;
+            Control DrawHud() => Hud(board.PlayerId, opponent ? SceneText.T(_spanish, "opponent") : SceneText.T(_spanish, "you"), board.Points, pointsToWin, opponent, _textScale, _spanish);
+            if (opponent) WantZone("hud", true, board.PlayerId + ":hud", hudKey, DrawHud);
+            else PlayerHud.Show(hudKey, DrawHud);
             // An effect on the whole player (a Supporter that lasts the turn) is a larger marker at the left edge above the menu.
             if (!board.StandingEffects.IsEmpty)
             {
@@ -221,7 +226,8 @@ public sealed class BattlefieldStage : Panel
         if (EndTurnButton.Content is Viewbox label && !(label.Child is TextBlock { Tag: bool labelled } && labelled == start))
             label.Child = ButtonLabel(start ? SceneText.T(_spanish, "start") : SceneText.T(_spanish, "end-turn"), 12 * _textScale, start);
         WantZone("endTurn", false, "end-turn", "end-turn", () => EndTurnButton);
-        if (MenuButton != null) WantZone("menu", false, "menu", "menu", () => MenuButton);
+        if (MenuButton != null)
+            Want("menu", form => form.MenuZone(_benchCapacity), false, "menu", () => new MenuZone(MenuButton, _layout.MenuSize / (_layout.Forms[0].MenuZone(_benchCapacity).W)));
         // The Stadium zone on each half: the Stadium in play draws there as a Board-tier card on its owner's side; a half with none shows
         // the dashed empty zone. A ruleset without Stadiums draws neither.
         if (table?.HasStadium != false || model.Stadium != null)
@@ -553,6 +559,8 @@ public sealed class BattlefieldStage : Panel
             var rect = new Rect(left + width * x, top + height * y, width * w, width * zone.H);
             item.Control.Arrange(rect); snapshot.Add(new(item.Id, rect, item.Opponent));
         }
+        var hud = form.Zone("hud", form.IsCrowded(_benchCapacity));
+        PlayerHud.Follow(new Rect(left + width * (hud.X - hud.W / 2), 0, width * hud.W, width * hud.H));
         LayoutSnapshot = snapshot.ToImmutable();
         TargetSnapshot = LayoutSnapshot.Where(p => _targets.ContainsKey(p.Id)).Select(p => new DropTarget(_targets[p.Id].Card, _targets[p.Id].EmptyBench, p.Bounds)).ToImmutableArray();
         return finalSize;

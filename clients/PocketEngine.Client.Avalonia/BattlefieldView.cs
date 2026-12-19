@@ -240,6 +240,9 @@ public sealed class BattlefieldView : UserControl
         var hand = _table.Table.Build(columns);
         _table.Panels.BuildTabs(columns);
         root.Children.Add(hand);
+        // The player's points bar lies over the hand, at the bottom of the window.
+        var hud = _table.Table.Stage!.PlayerHud;
+        Grid.SetRowSpan(hud, 2); root.Children.Add(hud);
         _table.Choice.Invalidate();
         _table.Feedback.Rebuilt();
         // From the bottom: the choice and the result under previews, the carry and the parked card; the banners under the overlay; the notice on top.

@@ -121,7 +121,10 @@ internal sealed class TableRenderer(TableContext table)
     public void Docked(double dock, Size bounds)
     {
         if (HandScroll != null) HandScroll.Margin = new Thickness(dock, 0, dock, 0);
+        if (Stage != null) Stage.PlayerHud.Margin = new Thickness(dock, 0, dock, 0);
         _hand?.SetReference(bounds.Width - 2 * dock, bounds.Height);
+        // The hand reaches up over the stage's bottom edge, so it stands higher without taking room from the board.
+        if (HandArea != null && _hand != null) HandArea.Margin = new Thickness(0, -_hand.Lap, 0, 0);
     }
 
     /// <summary>The stage's width before it is laid out: the middle column, capped at the 3:4 portrait stage.</summary>
@@ -175,7 +178,7 @@ internal sealed class TableRenderer(TableContext table)
             width = PrintedCards.Bucket(shown * scaling);
         }
         // The printed card holds printed values only, so a card is baked once however the match changes it.
-        var cards = model.Hand.Cards
+        var cards = (model.Player.Active.Pokemon is { } own ? new[] { CardInspection.UnderPlates(own) } : []).Concat(model.Hand.Cards)
             .Concat(model.Player.Bench.Select(s => s.Pokemon).Prepend(model.Player.Active.Pokemon).OfType<CardPresentation>())
             .Concat(model.Opponent.Bench.Select(s => s.Pokemon).Prepend(model.Opponent.Active.Pokemon).OfType<CardPresentation>())
             // A malformed choice (INT-15) may carry no candidate or option lists at all; it has no cards of its own to bake.

@@ -136,7 +136,7 @@ public static class TableContractChecks
     private static void CheckBenchGeometry()
     {
         string[] mirrored = ["active", "deck", "discard", "energy", "hud", "effects"];
-        string[] single = ["endTurn", "menu", "opponentHand"];
+        string[] single = ["endTurn", "opponentHand"];
         foreach (var form in TableLayout.Default.Forms)
             foreach (double aspect in new[] { form.MinAspect, form.MaxAspect })
                 for (int capacity = 1; capacity <= 8; capacity++)
@@ -158,6 +158,9 @@ public static class TableContractChecks
                         placed.AddRange(slots.Select((slot, i) => (side + "bench " + i, Place(slot, opponent))));
                     }
                     placed.AddRange(single.Select(id => (id, Place(form.Zone(id, crowded), false))));
+                    placed.Add(("menu", Place(form.MenuZone(capacity), false)));
+                    // A Bench of 3 (today's rulesets) has the menu button beside it; only a Bench that fills the row sends it above.
+                    Require(form.MenuZone(capacity) == form.Zone(capacity is 4 or 5 ? "menu" : "menuBeside", crowded), $"The menu button is in the wrong place with Bench {capacity}.");
                     var stage = new Rect(0, 0, 1, 1).Inflate(1e-9);
                     foreach (var (id, rect) in placed)
                         Require(stage.Contains(rect), $"{id} leaves the stage with Bench {capacity} in form {form.Name} at aspect {aspect}.");
@@ -230,16 +233,26 @@ public static class TableContractChecks
         Require(bar != null, $"{id}: no HUD bar names \"{expected}\" points.");
         int pips = bar!.GetVisualDescendants().OfType<StackPanel>().First(p => p.Name == "hud_pips").Children.Count;
         Require(pips == points, $"{id}: the HUD bar draws {pips} pips for {points} points.");
-        // The bars sit flush on the stage's corners: the player's bottom-left, the opponent's top-right.
-        var ownHud = stage.LayoutSnapshot.Single(p => p.Id == model.Player.PlayerId + ":hud").Bounds;
+        // The opponent's bar sits flush on the stage's top-right corner, the player's on the window's bottom-left, over the hand and out of its input's way.
+        var ownHud = stage.PlayerHud.Placed;
         var otherHud = stage.LayoutSnapshot.Single(p => p.Id == model.Opponent.PlayerId + ":hud").Bounds;
-        // Nothing on the board sits lower than the player's bar or higher than the opponent's, and the two are turned about the centre.
-        Require(stage.LayoutSnapshot.All(p => p.Bounds.Bottom <= ownHud.Bottom + .5) && stage.LayoutSnapshot.All(p => p.Bounds.Top >= otherHud.Top - .5)
-            && Math.Abs(ownHud.Left + otherHud.Right - stage.Bounds.Width) < 1 && Math.Abs(ownHud.Bottom + otherHud.Top - stage.Bounds.Height) < 1,
-            $"{id}: the HUD bars are not flush on the stage corners: {ownHud} / {otherHud}.");
-        // The menu button meets the 48 dp touch minimum on a 360 dp phone.
+        var ownBar = stage.PlayerHud.Children.Single();
+        double below = view.Bounds.Height - ownBar.TranslatePoint(new Point(0, ownBar.Bounds.Height), view)!.Value.Y;
+        Require(stage.LayoutSnapshot.All(p => p.Bounds.Top >= otherHud.Top - .5) && Math.Abs(otherHud.Top) < 1
+            && Math.Abs(ownHud.Left + otherHud.Right - stage.Bounds.Width) < 1 && Math.Abs(below) < 1 && ownHud.Size.Width > 0
+            && Math.Abs(ownHud.Width - otherHud.Width) < 1 && Math.Abs(ownHud.Height - otherHud.Height) < 1 && !stage.PlayerHud.IsHitTestVisible,
+            $"{id}: the HUD bars are not flush on their corners: {ownHud}, {below:0.#} dp above the bottom / {otherHud}.");
+        if (view.Hand is { Expanded: false } fan && fan.Children.Count > 0)
+        {
+            // The raised hand: most of each card shows, and the board keeps its size because the hand reaches over the stage's bottom edge.
+            var middle = fan.Children[fan.Children.Count / 2];
+            double cardTop = middle.Bounds.Y + fan.TranslatePoint(default, view)!.Value.Y;
+            Require(view.Bounds.Height - cardTop > middle.Bounds.Height * .85 && cardTop >= stage.TranslatePoint(new Point(0, stage.Bounds.Height), view)!.Value.Y - 1,
+                $"{id}: the hand's top is at {cardTop:0.#}.");
+        }
+        // The menu button is drawn smaller than a fingertip; the area round it that opens the menu is 48 dp tall and, left of the Bench, 44 dp wide on a 360 dp phone.
         var menuBounds = stage.LayoutSnapshot.Single(p => p.Id == "menu").Bounds;
-        Require(menuBounds.Width >= 48 - .5 && menuBounds.Height >= 48 - .5, $"{id}: the menu button is {menuBounds.Width:0.#} x {menuBounds.Height:0.#} dp, under the 48 dp touch minimum.");
+        Require(menuBounds.Width >= 43.5 && menuBounds.Height >= 48 - .5, $"{id}: the menu button is {menuBounds.Width:0.#} x {menuBounds.Height:0.#} dp, under the touch minimum.");
         var cards = stage.LayoutSnapshot.Where(p => p.Id.Contains(":bench:", StringComparison.Ordinal) || p.Id.EndsWith(":active", StringComparison.Ordinal)).ToArray();
         var huds = stage.LayoutSnapshot.Where(p => p.Id.EndsWith(":energy", StringComparison.Ordinal) || p.Id.EndsWith(":deck", StringComparison.Ordinal)
             || p.Id.EndsWith(":discard", StringComparison.Ordinal) || p.Id.EndsWith(":hud", StringComparison.Ordinal) || p.Id.EndsWith(":effects", StringComparison.Ordinal)

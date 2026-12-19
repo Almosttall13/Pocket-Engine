@@ -55,6 +55,15 @@ public sealed class TableForm
         crowded && _crowdedZones.TryGetValue(id, out var zone) ? zone
         : _zones.TryGetValue(id, out zone) ? zone : throw new KeyNotFoundException("Table layout has no zone '" + id + "' in form '" + Name + "'.");
 
+    /// <summary>Where the menu button goes: beside the Bench when the form has that zone and a Bench of this many slots leaves it free.</summary>
+    public ZoneRect MenuZone(int benchCapacity)
+    {
+        bool crowded = IsCrowded(benchCapacity);
+        if (!_zones.ContainsKey("menuBeside")) return Zone("menu", crowded);
+        var beside = Zone("menuBeside", crowded);
+        return BenchSlots(benchCapacity).All(slot => slot.X - slot.W / 2 >= beside.X + beside.W / 2) ? beside : Zone("menu", crowded);
+    }
+
     /// <summary>Slot rects for a Bench of <paramref name="capacity"/> slots, in slot order.</summary>
     public ImmutableArray<ZoneRect> BenchSlots(int capacity)
     {
@@ -93,7 +102,9 @@ public sealed class TableLayout
     public ImmutableArray<TableForm> Forms { get; }
     /// <summary>How both hands fan out.</summary>
     public HandStyle Hand { get; }
-    private TableLayout(ImmutableArray<TableForm> forms, HandStyle hand) { Forms = forms; Hand = hand; }
+    /// <summary>The round menu button's diameter, as a fraction of the stage's width.</summary>
+    public double MenuSize { get; }
+    private TableLayout(ImmutableArray<TableForm> forms, HandStyle hand, double menuSize) { Forms = forms; Hand = hand; MenuSize = menuSize; }
 
     /// <summary>The form whose aspect range holds <paramref name="aspect"/>, or the one nearest to it.</summary>
     public TableForm FormFor(double aspect)
@@ -128,7 +139,9 @@ public sealed class TableLayout
             forms.Add(new(name, min, max, zones, bench, crowdedZones, crowdedBench));
         }
         if (forms.Count == 0) throw new InvalidDataException("Table layout has no forms.");
-        return new(forms.ToImmutable(), root.TryGetProperty("hand", out var hand) ? ParseHand(hand) : HandStyle.Default);
+        double menuSize = root.TryGetProperty("menuSize", out var size) ? size.GetDouble() : 0.134;
+        if (!(menuSize is > 0 and <= 1)) throw new InvalidDataException("Table layout has an invalid menuSize.");
+        return new(forms.ToImmutable(), root.TryGetProperty("hand", out var hand) ? ParseHand(hand) : HandStyle.Default, menuSize);
     }
 
     /// <summary>Zones every form must place.</summary>
@@ -169,11 +182,11 @@ public sealed class TableLayout
         double Number(string name, double fallback) => element.TryGetProperty(name, out var value) ? value.GetDouble() : fallback;
         var hand = new HandStyle(Number("span", basis.Span), Number("cardWidth", basis.CardWidth), Number("expandedWidth", basis.ExpandedWidth),
             Number("step", basis.Step), Number("minStrip", basis.MinStrip),
-            element.TryGetProperty("fallbackLimit", out var limit) ? limit.GetInt32() : basis.FallbackLimit, Number("peek", basis.Peek),
+            element.TryGetProperty("fallbackLimit", out var limit) ? limit.GetInt32() : basis.FallbackLimit, Number("peek", basis.Peek), Number("lap", basis.Lap),
             Number("tilt", basis.Tilt), Number("maxTilt", basis.MaxTilt), Number("arc", basis.Arc), Number("raise", basis.Raise),
             Number("maxSpanPerHeight", basis.MaxSpanPerHeight), Number("backPeek", basis.BackPeek));
         if (!(hand.Span is > 0 and <= 1 && hand.CardWidth > 0 && hand.ExpandedWidth >= hand.CardWidth && hand.Step is > 0 and <= 1
-            && hand.MinStrip > 0 && hand.MinStrip <= hand.Step && hand.FallbackLimit >= 1 && hand.Peek is > 0 and <= 1 && hand.BackPeek is > 0 and <= 1
+            && hand.MinStrip > 0 && hand.MinStrip <= hand.Step && hand.FallbackLimit >= 1 && hand.Peek is > 0 and <= 1 && hand.Lap >= 0 && hand.Lap < hand.Peek && hand.BackPeek is > 0 and <= 1
             && hand.MaxTilt >= 0 && hand.Arc >= 0 && hand.Raise >= 0 && hand.MaxSpanPerHeight > 0))
             throw new InvalidDataException("Table layout has an invalid hand block.");
         return hand;

@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -74,6 +75,7 @@ public static class CardFaceChecks
         }
         BoardGalleries(scenes, cases, goldens, updateGoldens, compare, failures);
         CheckInspection(scenes, cases.Single(c => c.Id == "long-text-es-150").Card);
+        ToolMarkers(scenes);
         CheckModified(cases.Single(c => c.Id == "modified").Card, cases.Single(c => c.Id == "stage2").Card);
         if (failures.Count > 0) throw new InvalidOperationException("Card faces differ from their golden images (artifacts/card-*.png):\n" + string.Join("\n", failures));
         Console.WriteLine(updateGoldens ? $"Card goldens rewritten: {cases.Length} galleries in {goldens}."
@@ -269,7 +271,7 @@ public static class CardFaceChecks
     /// The board cards on their own, larger, so each of the board card's elements is held to a golden image: the stage plate, the name
     /// (shrunk, or without its "ex" for the ex or Mega ex icon), the art in its hole under the art frame and the plain art background when
     /// there is no art, the weakness symbol and bonus or none, retreat icons from none to six, and the live HP badge (changed or not),
-    /// damage, markers, evolution stack and attached Energy over the card. English at 1x and Spanish at 1.5x (artifacts/board-*.png).
+    /// damage, markers and attached Energy over the card. English at 1x and Spanish at 1.5x (artifacts/board-*.png).
     /// </summary>
     private static void BoardGalleries(PreparedScenes scenes, (string Id, CardPresentation Card, bool Spanish, double Scale)[] cases, string goldens,
         bool updateGoldens, bool compare, List<string> failures)
@@ -308,7 +310,7 @@ public static class CardFaceChecks
 
     /// <summary>
     /// A Pokémon on the board: the simplified board card, baked at its shown width with the board card's proportions, with only the template's
-    /// live slots over it (HP always; damage, markers, the evolution stack and Energy when the card has them) and nothing it prints drawn
+    /// live slots over it (HP always; damage, markers and Energy when the card has them) and nothing it prints drawn
     /// twice. The printed board card has the art box cut out of the layers under the art, no type symbol and no printed HP, the stage and
     /// the name (without "ex" beside its icon), the weakness symbol and one retreat icon per Energy of the cost, every text on the card.
     /// </summary>
@@ -323,7 +325,6 @@ public static class CardFaceChecks
                 "hp" => true,
                 "damage" => card.Damage > 0,
                 "energy" => !card.AttachedEnergy.IsEmpty,
-                "stack" => card.Face!.EvolutionStackCount > 0,
                 "markers" => face.SlotControl("markers") != null,
                 _ => false,
             }), id + "/board: the " + slot.Name + " slot is " + (face.SlotControl(slot.Name) != null ? "drawn" : "missing") + ".");
@@ -370,6 +371,79 @@ public static class CardFaceChecks
         bitmap.Save(Path.Combine("artifacts", "printed-board-" + id.Replace('/', '-') + ".png"), PngBitmapEncoderOptions.Default);
     }
 
+    /// <summary>
+    /// The attached Tool's marker, on the whole table at phone size (artifacts/tool-marker-*.png): the first Tool's art in the Tool frame
+    /// where card-parts.json places it, on the screen's left for both players; a T when that Tool has no art; a +X badge only for more than
+    /// one Tool; and a hit on it is a hit on the Pokémon's card.
+    /// </summary>
+    private static void ToolMarkers(PreparedScenes scenes)
+    {
+        var basis = scenes.English.Player.Active.Pokemon!;
+        static ToolFacePresentation Tool(string key) => new(key, key, "Tool text");
+        ToolFacePresentation cape = Tool("A2:A2-147"), eviolite = Tool("C1:C1-123"), none = Tool("golden:no-art");
+        Require(scenes.Artwork.ContainsKey(cape.DefinitionKey) && scenes.Artwork.ContainsKey(eviolite.DefinitionKey), "The Tool marker check's Tools have no art.");
+        CardPresentation Holder(string id, params ToolFacePresentation[] tools) =>
+            basis with { InstanceId = id, AttachedTools = [.. tools.Select(t => t.Name)], Face = basis.Face! with { Tools = [.. tools], EvolutionStackCount = 1 } };
+        var model = scenes.English with
+        {
+            Player = scenes.English.Player with
+            {
+                Active = new PokemonSlotPresentation(null, Holder("tools-one", eviolite)),
+                Bench = [new(1, Holder("tools-two", cape, eviolite)), new(2, Holder("tools-no-art", none)), new(3, Holder("tools-none"))],
+            },
+            Opponent = scenes.English.Opponent with
+            {
+                Active = new PokemonSlotPresentation(null, Holder("tools-foe", cape)),
+                Bench = [new(1, Holder("tools-foe-bench", eviolite)), new(2, Holder("tools-foe-none"))],
+            },
+        };
+        foreach (var (id, scale, render) in new[] { ("en-360x640", 1.0, 1.0), ("en-render2", 1.0, 2.0), ("en-150-360x640", 1.5, 1.0) })
+        {
+            var view = new BattlefieldView(scenes with { English = model, Spanish = model }, false, scale);
+            var host = new Window { Width = 360, Height = 640, Content = view };
+            host.Show(); Pump(); host.SetRenderScaling(render); Pump(); Pump();
+            using (var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered Tool marker frame."))
+                frame.Save(Path.Combine("artifacts", "tool-marker-" + id + ".png"), PngBitmapEncoderOptions.Default);
+            var construction = CardParts.Default.Board;
+            foreach (var tile in view.Stage!.Tiles.Where(t => t.Card.InstanceId.StartsWith("tools-", StringComparison.Ordinal)))
+            {
+                string name = id + "/" + tile.Card.InstanceId;
+                var tools = tile.Card.Face!.Tools;
+                var marker = (tile.Parent as Grid)?.Children.OfType<ToolMarker>().SingleOrDefault();
+                Require((marker != null) == (tools.Length > 0), name + ": the Tool marker does not follow its Tools.");
+                if (marker == null) continue;
+                var at = marker.Frame.TranslatePoint(default, tile)!.Value;
+                double unit = tile.Bounds.Width / construction.Size.Width;
+                Require(Math.Abs(at.X - construction.Tool.Frame.X * unit) <= 1.01 && Math.Abs(marker.Frame.Bounds.Width - construction.Tool.Frame.Width * unit) <= 1.01
+                    && at.X < 0 && at.Y > tile.Bounds.Height / 3, name + ": the Tool frame is not at the card's lower left.");
+                Require(marker.Frame.HasArtwork, name + ": the Tool frame did not load.");
+                bool hasArt = tools[0].DefinitionKey != none.DefinitionKey;
+                Require(marker.Artwork.HasArtwork == hasArt, name + ": the first Tool's art is " + (hasArt ? "missing." : "drawn from nowhere."));
+                var texts = marker.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text).ToArray();
+                Require(texts.SequenceEqual(tools.Length > 1 ? ["+" + (tools.Length - 1)] : hasArt ? Array.Empty<string?>() : ["T"]), name + ": the marker shows '" + string.Join(",", texts) + "'.");
+                // A point on the part that hangs outside the card.
+                var point = marker.Frame.TranslatePoint(new Point(marker.Frame.Bounds.Width * .15, marker.Frame.Bounds.Height / 2), host)!.Value;
+                Control? hit = host.InputHitTest(point) as Control;
+                while (hit != null && !ReferenceEquals(hit, tile.Parent)) hit = hit.GetVisualParent() as Control;
+                Require(hit != null, name + ": a touch on the Tool marker misses its Pokémon.");
+            }
+            // On a Bench of 3 a marker keeps clear of the card to its left and of that card's ring (owner, 2026-12-18); a bigger Bench may overlap.
+            foreach (var side in new[] { "tools-foe", "tools-" })
+            {
+                var row = view.Stage.Tiles.Where(t => t.Card.InstanceId.StartsWith("tools-foe", StringComparison.Ordinal) == (side == "tools-foe")
+                    && t.Bounds.Width < view.Stage.Bounds.Width * .3).Select(t => (Tile: t, At: new Rect(t.TranslatePoint(default, host)!.Value, t.Bounds.Size))).OrderBy(t => t.At.X).ToArray();
+                for (int i = 1; i < row.Length; i++)
+                    if ((row[i].Tile.Parent as Grid)?.Children.OfType<ToolMarker>().SingleOrDefault() is { } marker)
+                    {
+                        double gap = marker.Frame.TranslatePoint(default, host)!.Value.X - row[i - 1].At.Right;
+                        Console.WriteLine($"Tool marker {id} {row[i].Tile.Card.InstanceId}: {gap:0.0} dp from the card to its left.");
+                        Require(gap > CardTemplates.Default.Ring.StrongWidth, id + "/" + row[i].Tile.Card.InstanceId + ": the Tool marker reaches the next card's ring.");
+                    }
+            }
+            host.Close(); Dispatcher.UIThread.RunJobs();
+        }
+    }
+
     /// <summary>The printed card a face bakes, laid out at the construction size.</summary>
     private static PrintedCard Printed(CardPresentation card, bool spanish, string? artist = null)
     {
@@ -406,6 +480,9 @@ public static class CardFaceChecks
             Require(!full.GetVisualDescendants().Any(v => v.Name is "retreat_changed" or "attack_cost_changed" or "attack_damage_changed"), "The printed card draws a changed pill.");
             Require(full.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Name == "printed_hp" && t.Text == "150"), "The printed card does not show the printed 150 HP.");
             var printedRows = full.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "printed_rows");
+            // Card data writes "[L]" and "[ L ]" (Electrical Cord); both are the icon.
+            Require(EnergyText.Parts("the [ L ] Pokémon, 2 [L] Energy", spanish).Select(p => p.Type).SequenceEqual([null, EnergyType.Lightning, null, EnergyType.Lightning, null]),
+                "A spaced Energy bracket is not an icon.");
             // [L][L][C] printed, and the ability's "a Lightning Energy" drawn as the Lightning icon.
             Require(printedRows.GetVisualDescendants().Count(v => v.Name == "energy_lightning") == 3 && printedRows.GetVisualDescendants().Count(v => v.Name == "energy_colorless") == 1,
                 "The printed cost is not [L][L][C], or the ability text's Lightning Energy is not an icon.");
@@ -422,6 +499,18 @@ public static class CardFaceChecks
                 frame.Save(Path.Combine("artifacts", "card-values-" + (spanish ? "es-150" : "en") + "-360x640.png"), PngBitmapEncoderOptions.Default);
             phone.Close(); Dispatcher.UIThread.RunJobs();
 
+            PlateGeometry(modified, spanish, scale, cache);
+            // An unmet cost greys what the attached Energy does not pay: its own type first, then Colorless with what is left.
+            EnergyType l = EnergyType.Lightning, c = EnergyType.Colorless, w = EnergyType.Water;
+            Require(CardActionRow.Unpaid([l, l, c], [l]).SequenceEqual([false, true, true]) && CardActionRow.Unpaid([l, l, c], [w, l]).SequenceEqual([false, true, false])
+                && CardActionRow.Unpaid([c, c], [w]).SequenceEqual([false, true]), "The wrong Energy of an unmet cost is grey.");
+            foreach (var (type, style) in ClientContent.EnergyTypes)
+                foreach (string plate in new[] { style.Plate.Edge, style.Plate.Middle })
+                {
+                    var ink = CardInspection.Contrast(Color.Parse(style.Plate.Edge), CardTemplates.Default.Color("actionRowInk")) >= CardInspection.Contrast(Color.Parse(style.Plate.Edge), Colors.White)
+                        ? CardTemplates.Default.Color("actionRowInk") : Colors.White;
+                    Require(CardInspection.Contrast(Color.Parse(plate), ink) >= 4.5, "Text on the " + type + " plate is under 4.5:1 on " + plate + ".");
+                }
             // The Active card's action rows draw the same values on the same pill.
             ImmutableArray<ActionPresentation> none = [];
             var rows = new CardInspection(modified, spanish, scale, cache, null, () => true, () => { },
@@ -429,12 +518,135 @@ public static class CardFaceChecks
             var active = new Window { Width = 360, Height = 640, Content = rows };
             active.Show(); Pump();
             var panel = rows.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "action_rows");
-            foreach (var name in new[] { "attack_cost_changed", "attack_damage_changed", "retreat_changed" })
+            foreach (var name in new[] { "attack_cost_changed", "attack_damage_changed" })
                 Require(panel.GetVisualDescendants().Any(c => c.Name == name), "The action rows draw no " + name + " pill.");
             using (var frame = active.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered action-row frame."))
                 frame.Save(Path.Combine("artifacts", "card-values-rows-" + (spanish ? "es-150" : "en") + "-360x640.png"), PngBitmapEncoderOptions.Default);
             active.Close(); Dispatcher.UIThread.RunJobs();
         }
+    }
+
+    /// <summary>
+    /// The action plates keep their places whatever they cost: retreat is one size and its word, and an attack's name, start at one x for 0 to 5
+    /// Energy. Each Tool has a marker, up the left side in line with the plates. A Benched Pokémon's ability sits just under the art frame.
+    /// </summary>
+    private static void PlateGeometry(CardPresentation basis, bool spanish, double scale, ArtworkCache cache)
+    {
+        ImmutableArray<ActionPresentation> none = [];
+        ToolFacePresentation[] tools = [new("A2:A2-147", "Giant Cape", "Tool text"), new("C1:C1-123", "Eviolite", "Tool text")];
+        bool settled = false;
+        CardInspection Show(CardPresentation card, CardActionRow[] rows, string? capture)
+        {
+            var shown = new CardInspection(card, spanish, scale, cache, null, () => true, () => { }, rows: rows);
+            var window = new Window { Width = 360, Height = 640, Content = shown };
+            window.Show(); Pump(); Pump();
+            settled = shown.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "tool_letter").All(t => t is { IsVisible: true, IsMeasureValid: true, IsArrangeValid: true });
+            if (capture != null)
+            {
+                using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered plate frame.");
+                frame.Save(Path.Combine("artifacts", "plates-" + capture + (spanish ? "-es-150" : "-en") + ".png"), PngBitmapEncoderOptions.Default);
+            }
+            window.Close(); Dispatcher.UIThread.RunJobs();
+            return shown;
+        }
+        static Rect Box(Control control, Visual to) => new(control.TranslatePoint(default, to)!.Value, control.Bounds.Size);
+        static Control Named(CardInspection shown, string name) => shown.GetVisualDescendants().OfType<Control>().First(c => c.Name == name);
+        var face = basis.Face! with { Tools = [] };
+        (Rect Retreat, double Word, double Attack)? first = null;
+        for (int cost = 0; cost <= 5; cost++)
+        {
+            var attack = face.Attacks[0] with { Cost = [.. Enumerable.Repeat(EnergyType.Lightning, cost)], EffectiveCost = null };
+            var card = basis with { Face = face with { Attacks = [attack], RetreatCost = cost, EffectiveRetreatCost = null } };
+            var shown = Show(card, [new CardActionRow("attack", attack, none), new CardActionRow("retreat", null, none)], cost == 5 ? "cost5" : null);
+            var now = (Box(shown.ActionRows[1], shown), Box(Named(shown, "retreat_label"), shown).X, Box(Named(shown, "attack_label"), shown).X);
+            first ??= now;
+            Require(Math.Abs(now.Item1.X - first.Value.Retreat.X) < .5 && Math.Abs(now.Item1.Width - first.Value.Retreat.Width) < .5 && Math.Abs(now.Item1.Height - first.Value.Retreat.Height) < .5
+                && Math.Abs(now.Item2 - first.Value.Word) < .5 && Math.Abs(now.Item3 - first.Value.Attack) < .5, $"A cost of {cost} moves or resizes the plates: {now} / {first}.");
+        }
+        // An attack that does no damage shows no number; damage changed from or to 0 still shows.
+        foreach (var (printed, live, shows) in new (int? Printed, int? Live, string? Shows)[] { (0, null, null), (0, 0, null), (null, 0, null), (40, null, "40"), (0, 20, "20"), (40, 0, "0") })
+        {
+            var attack = face.Attacks[0] with { PrintedDamage = printed, EffectiveDamage = live, Cost = [EnergyType.Colorless], EffectiveCost = null };
+            var shown = Show(basis with { Face = face with { Attacks = [attack] } }, [new CardActionRow("attack", attack, none)], null);
+            var numbers = shown.ActionRows[0].GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).Where(t => int.TryParse(t, out _)).ToArray();
+            Require(numbers.SequenceEqual(shows == null ? [] : [shows]), $"Damage printed {printed}, now {live}, shows '{string.Join(",", numbers)}', not '{shows}'.");
+        }
+        // A cost that something in play brought to 0 shows nothing: no number and no pill.
+        {
+            var free = face.Attacks[0] with { Cost = [EnergyType.Colorless], EffectiveCost = [], PrintedDamage = null, EffectiveDamage = null };
+            var shown = Show(basis with { Face = face with { Attacks = [free], RetreatCost = 2, EffectiveRetreatCost = 0 } }, [new CardActionRow("attack", free, none), new CardActionRow("retreat", null, none)], null);
+            Require(shown.ActionRows.All(b => !b.GetVisualDescendants().Any(v => v is TextBlock { Text: "0" } || v.Name is "attack_cost_changed" or "retreat_changed")), "A cost of 0 is drawn.");
+            var cheaper = Show(basis with { Face = face with { RetreatCost = 2, EffectiveRetreatCost = 1 } }, [new CardActionRow("retreat", null, none)], null);
+            Require(cheaper.ActionRows[0].GetVisualDescendants().Any(v => v.Name == "retreat_changed"), "A changed Retreat Cost draws no pill.");
+        }
+        // Names stay on one line inside their plate, drawn smaller when they are long; a short one keeps its size.
+        foreach (var (kind, text) in new[] { ("attack", "Extraordinarily Long Thunder Hammering"), ("ability", "Extraordinarily Long Thunder Hammering"), ("attack", "Bite") })
+        {
+            var named = new CardRowPresentation(kind + ":long", text, "", [EnergyType.Colorless], 120);
+            var button = Show(basis, [new CardActionRow(kind, named, none)], null).ActionRows[0];
+            var name = (TextBlock)button.GetVisualDescendants().OfType<Control>().First(c => c.Name == kind + "_label");
+            var from2 = name.TranslatePoint(default, button)!.Value; var to = name.TranslatePoint(new Point(name.Bounds.Width, name.Bounds.Height), button)!.Value;
+            double drawn = (to.Y - from2.Y) / name.Bounds.Height;
+            Require(name.TextLayout.TextLines.Count == 1 && to.X <= button.Bounds.Width + .5 && (text == "Bite" ? drawn > .99 : drawn < .99), $"The name '{text}' ({kind}) is not one line that fits: ends at {to.X:0.#} of {button.Bounds.Width:0.#}, drawn at {drawn:0.##}.");
+            if (kind == "attack") Require(button.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "120") is var hit && to.X <= hit.TranslatePoint(default, button)!.Value.X, "The name runs into the damage.");
+        }
+        // The attached Energy is a line under retreat from the plates' left edge: one each up to five, then one of each type with its count.
+        foreach (var (energy, icons, counts) in new (EnergyType[] Energy, int Icons, string[] Counts)[]
+        {
+            ([], 0, []), ([EnergyType.Lightning], 1, []), ([EnergyType.Lightning, EnergyType.Water, EnergyType.Lightning, EnergyType.Water, EnergyType.Fire], 5, []),
+            ([.. Enumerable.Repeat(EnergyType.Lightning, 4), EnergyType.Water, EnergyType.Water], 2, ["4", "2"]),
+        })
+        {
+            var shown = Show(basis with { AttachedEnergy = [.. energy], Face = face }, [new CardActionRow("attack", face.Attacks[0], none), new CardActionRow("retreat", null, none)], energy.Length == 0 ? null : "energy" + energy.Length);
+            var line = shown.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "attached_energy_line");
+            Require((line != null) == (icons > 0), "The Energy line shows with no Energy, or not with some.");
+            if (line == null) continue;
+            Rect at = Box(line, shown), attack = Box(shown.ActionRows[0], shown), retreat = Box(shown.ActionRows[1], shown);
+            Require(Math.Abs(at.X - attack.X) < .5 && at.Y >= retreat.Bottom && at.Y - retreat.Bottom < 8, $"The Energy line {at} is not just under retreat {retreat} on the plates' left edge {attack.X:0.#}.");
+            var drawnCounts = line.GetVisualDescendants().OfType<Control>().Where(t => t.Name == "attached_energy_count").Select(t => global::Avalonia.Automation.AutomationProperties.GetName(t)!).ToArray();
+            int drawnIcons = line.GetVisualDescendants().OfType<Border>().Count(b => b.CornerRadius.TopLeft == CardTemplates.Default.Actions.Cost);
+            var parts = line.GetVisualDescendants().OfType<Control>().Where(c => c.Name == "attached_energy_count" || c is Border { CornerRadius.TopLeft: var round } && round == CardTemplates.Default.Actions.Cost).Select(c => Box(c, shown)).ToArray();
+            Require(parts.All(p => p.Width > 4) && parts.Zip(parts.Skip(1)).All(p => p.First.Right <= p.Second.X + .5), "Energy icons and counts overlap: " + string.Join(" | ", parts) + ".");
+            Require(drawnCounts.SequenceEqual(counts) && drawnIcons == icons, $"{energy.Length} Energy draw {drawnIcons} icons and counts '{string.Join(",", drawnCounts)}'.");
+        }
+        Show(basis with { AttachedEnergy = [.. Enumerable.Repeat(EnergyType.Darkness, 7)], Face = face with { Types = [EnergyType.Darkness] } }, [new CardActionRow("retreat", null, none)], "energy-dark");
+        // The HP left covers the printed HP and type symbol, and leaves the name clear.
+        foreach (var (most, damage, left) in new[] { (150, 0, "150"), (150, 130, "20"), (170, 10, "160") })
+        {
+            var shown = Show(basis with { MaxHp = most, Damage = damage, Face = face with { PrintedHp = 150 } }, [new CardActionRow("retreat", null, none)], damage == 130 ? "hp" : null);
+            var badge = Named(shown, "live_hp"); var value = (TextBlock)Named(shown, "live_hp_value");
+            double unit = shown.CardBounds.Width / 745;
+            Point a = badge.TranslatePoint(default, shown)!.Value, b = badge.TranslatePoint(new Point(badge.Bounds.Width, badge.Bounds.Height), shown)!.Value;
+            var printed = PrintedCard.HpAndType(face with { PrintedHp = 150 }, spanish);
+            Require(value.Text == left && a.X <= shown.CardBounds.X + printed.X * unit && b.X >= shown.CardBounds.X + printed.Right * unit && a.Y <= shown.CardBounds.Y + printed.Y * unit && b.Y >= shown.CardBounds.Y + printed.Bottom * unit
+                && a.X > shown.CardBounds.X + (printed.X - 14) * unit, $"The live HP '{value.Text}' at {a} to {b} does not cover the printed HP {printed}, or covers the name.");
+        }
+        // At the standard size in English the printed weakness bonus ("+20" ends at 300 of the card's 745) stays in view beside retreat.
+        if (!spanish)
+        {
+            var bar = Show(basis, [new CardActionRow("retreat", null, none)], null);
+            double end = bar.CardBounds.X + bar.CardBounds.Width * 300 / 745;
+            Require(Box(bar.ActionRows[0], bar).X >= end, $"Retreat at {Box(bar.ActionRows[0], bar).X:0.#} covers the weakness bonus, which ends at {end:0.#}.");
+        }
+        var held = Show(basis with { Face = face with { Tools = [.. tools] } }, [new CardActionRow("attack", face.Attacks[0], none), new CardActionRow("retreat", null, none)], "tools");
+        var letters = held.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "tool_letter").ToArray();
+        Require(settled && letters.Length == 2, "A Tool marker without art does not settle to draw its T.");
+        var markers = held.GetVisualDescendants().OfType<ToolMarker>().Select(m => Box(m, held)).ToArray();
+        var top = Box(held.ActionRows[0], held);
+        Require(markers.Length == 2 && markers.All(m => Math.Abs(m.X - top.X) < .5 && m.Bottom <= top.Y && m.Y >= held.CardBounds.Y) && markers[1].Bottom <= markers[0].Y,
+            "The Tool markers do not stack above the plates on their left edge: " + string.Join(", ", markers) + " / " + top + ".");
+        // An attack used from a card it evolved from (Memory Light, Celebi's Time Recall; issue 110) is a plate of its own after the card's attacks; its card is spoken, not drawn.
+        var borrowed = new CardRowPresentation(CardRowPresentation.AttackRowId("bite", "C1:C1-075"), "Bite", "", [EnergyType.Colorless], 20) { FromCardKey = "C1:C1-075", FromName = "Larvitar" };
+        var grown = Show(basis with { Face = face with { GrantedAttacks = [borrowed] } },
+            [new CardActionRow("attack", face.Attacks[0], none), new CardActionRow("attack", borrowed, none), new CardActionRow("retreat", null, none)], "borrowed");
+        string from = SceneText.T(spanish, "attack-from").Replace("{card}", "Larvitar");
+        Require(grown.ActionRows.Count == 3 && grown.ActionRows[1].GetVisualDescendants().OfType<TextBlock>().All(t => t.Text != from)
+            && global::Avalonia.Automation.AutomationProperties.GetName(grown.ActionRows[1])!.Contains(from, StringComparison.Ordinal), "A borrowed attack's plate draws which card it comes from, or does not speak it.");
+        Require(grown.ActionRows[1].GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "20"), "A borrowed attack's plate does not show its damage.");
+        Require(Box(grown.ActionRows[1], grown).Bottom <= Box(grown.ActionRows[2], grown).Y + .5, "A borrowed attack's plate overlaps retreat.");
+        var bench = Show(basis with { Face = face with { Tools = [.. tools] } }, [new CardActionRow("ability", new CardRowPresentation("ability:a", "Static Field", "Once during your turn, you may attach a Lightning Energy.", [], null), none)], "bench");
+        double frameBottom = bench.CardBounds.Y + bench.CardBounds.Height * 532 / 1040, under = Box(bench.ActionRows[0], bench).Y - frameBottom;
+        Require(under is >= 0 and < 8, $"A Benched Pokémon's ability is {under:0.#} dp below the art frame.");
     }
 
     /// <summary>Text the Full face cannot hold is reachable in the inspection's scrollable details.</summary>

@@ -31,11 +31,18 @@ public static class SemanticIcons
         return grid;
     }
     /// <summary>The disc and symbol of an Energy type, stretched to whatever square it is given.</summary>
-    public static Control EnergyDisc(EnergyType type)
+    /// <param name="unpaid">Drawn in greys: an Energy of a cost the Pokémon does not have.</param>
+    public static Control EnergyDisc(EnergyType type, bool unpaid = false)
     {
         var style = ClientContent.EnergyTypes[type];
         var background = Color.Parse(style.Fill);
-        var disc = new Grid { Name = "energy_" + type.ToString().ToLowerInvariant() };
+        if (unpaid)
+        {
+            // Never light: a Colorless Energy is nearly white when it is paid.
+            byte grey = (byte)Math.Min(140, background.R * .299 + background.G * .587 + background.B * .114);
+            background = Color.FromRgb(grey, grey, grey);
+        }
+        var disc = new Grid { Name = "energy_" + type.ToString().ToLowerInvariant() + (unpaid ? "_unpaid" : "") };
         disc.Children.Add(new Ellipse { Fill = new SolidColorBrush(background), Stroke = Brush.Parse("#5E655F"), StrokeThickness = 1 });
         disc.Children.Add(new Viewbox
         {

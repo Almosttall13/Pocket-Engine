@@ -136,10 +136,6 @@ public sealed class PrintedCard : Panel
     public static Rect ArtBox(CardPresentation card, CardParts? parts = null) =>
         (parts ?? CardParts.Default).Boxes[TrainerKind(card.Face) != null ? "trainerArt" : "art"];
 
-    /// <summary>The construction rectangle of the printed text that live boxes may cover (the Pokémon's rows, the Trainer's effect).</summary>
-    public static Rect RowsBox(CardPresentation card, CardParts? parts = null) =>
-        (parts ?? CardParts.Default).Boxes[TrainerKind(card.Face) != null ? "trainerEffect" : "rows"];
-
     /// <summary>
     /// The printed Trainer: its kind's template, the kind in its colour with a white outline and "TRAINER" on the top bar, the name on
     /// the bar below, the card's effect centred in the text box and the kind's rule in the coloured box, both justified, and the credit.
@@ -204,7 +200,7 @@ public sealed class PrintedCard : Panel
         Children.Add(child);
     }
 
-    private TextBlock NewText(string role, string text, IBrush ink, double size) => new()
+    private static TextBlock NewText(string role, string text, IBrush ink, double size) => new()
     {
         Text = text, Foreground = ink, FontSize = size,
         FontFamily = role switch { "names" => ClientFonts.Names, "numbers" => ClientFonts.Numbers, _ => ClientFonts.Prose },
@@ -244,9 +240,23 @@ public sealed class PrintedCard : Panel
     /// <summary>"HP" in small letters, then the printed HP, right-aligned in the HP slot. The HP left shows in the card's overlays, not here.</summary>
     private Rect Hp(CardPresentation card, CardFacePresentation face, bool spanish)
     {
-        var slot = _parts.Texts["hp"];
-        var label = NewText("numbers", SceneText.T(spanish, "hp"), _ink, slot.Label);
-        var value = NewText(slot.Role, (face.PrintedHp ?? 0).ToString(CultureInfo.InvariantCulture), _ink, slot.Size);
+        var (row, rect) = HpRow(_parts, face, spanish, _ink);
+        Place(row, rect);
+        return rect;
+    }
+
+    /// <summary>The part of the Full card, in its own units, that the printed HP and the type symbol take: what a live HP overlay has to cover.</summary>
+    public static Rect HpAndType(CardFacePresentation face, bool spanish)
+    {
+        var parts = CardParts.Default;
+        return HpRow(parts, face, spanish, Brushes.Black).Rect.Union(parts.Boxes["type"]);
+    }
+
+    private static (Control Row, Rect Rect) HpRow(CardParts parts, CardFacePresentation face, bool spanish, IBrush ink)
+    {
+        var slot = parts.Texts["hp"];
+        var label = NewText("numbers", SceneText.T(spanish, "hp"), ink, slot.Label);
+        var value = NewText(slot.Role, (face.PrintedHp ?? 0).ToString(CultureInfo.InvariantCulture), ink, slot.Size);
         value.Name = "printed_hp";
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { label, value }, Name = "printed_hp_row" };
         label.VerticalAlignment = VerticalAlignment.Bottom; label.Margin = new Thickness(0, 0, 0, slot.Size * .12);
@@ -260,8 +270,7 @@ public sealed class PrintedCard : Panel
         double width = Math.Min(slot.Rect.Width, row.DesiredSize.Width);
         var rect = new Rect(slot.Rect.Right - width, slot.Rect.Y, width, slot.Rect.Height);
         row.VerticalAlignment = VerticalAlignment.Center;
-        Place(row, rect);
-        return rect;
+        return (row, rect);
     }
 
     /// <summary>"Illus." in bold italics, then the artist, under the weakness bar.</summary>
@@ -302,10 +311,18 @@ public sealed class PrintedCard : Panel
         if (right is { } limit) rect = rect.WithWidth(Math.Max(1, Math.Min(rect.Width, limit - rect.X)));
         var control = new OutlinedText(text, new Typeface(slot.Role switch { "names" => ClientFonts.Names, "numbers" => ClientFonts.Numbers, _ => ClientFonts.Prose },
             slot.Italic ? FontStyle.Italic : FontStyle.Normal, slot.Bold ? FontWeight.Bold : slot.Role switch { "names" => ClientFonts.NamesWeight, "numbers" => ClientFonts.NumbersWeight, _ => ClientFonts.ProseWeight }),
-            slot.Size, ink ?? Ink(slot), new SolidColorBrush(slot.Outline ?? Colors.Black), slot.OutlineWidth) { Name = name };
+            slot.Size, ink ?? Ink(slot), OutlineBrush(slot), slot.OutlineWidth) { Name = name };
         while (control.TextWidth > rect.Width - slot.OutlineWidth && control.FontSize > slot.Min) control.FontSize = Math.Max(slot.Min, control.FontSize * .95);
         Place(control, rect);
         return rect.X + Math.Min(rect.Width, control.TextWidth + slot.OutlineWidth);
+    }
+
+    private static IBrush OutlineBrush(CardPartText slot)
+    {
+        if (slot.Outline.Length < 2) return new SolidColorBrush(slot.Outline.IsEmpty ? Colors.Black : slot.Outline[0]);
+        var brush = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Absolute), EndPoint = new RelativePoint(slot.Rect.Width, 0, RelativeUnit.Absolute) };
+        for (int i = 0; i < slot.Outline.Length; i++) brush.GradientStops.Add(new GradientStop(slot.Outline[i], i / (slot.Outline.Length - 1d)));
+        return brush;
     }
 
     /// <summary>Text drawn as its outline geometry: the outline first, then the fill over it.</summary>
@@ -463,7 +480,7 @@ public sealed class PrintedCard : Panel
                 nameX = Math.Max(nameX, plateRect.Right + rows.Gap);
             }
             double right = damageSlot.Rect.Right;
-            if (attack.PrintedDamage is { } damage)
+            if (attack.PrintedDamage is { } damage and not 0)
             {
                 var value = NewText("numbers", damage.ToString(CultureInfo.InvariantCulture), _ink, damageSlot.Size);
                 Shrink(value, damageSlot.Rect.Width - 16, damageSlot.Size, damageSlot.Min);
@@ -554,7 +571,7 @@ public sealed class PrintedCard : Panel
         if (face.EvolvesFrom is { Length: > 0 } from) lines.Add(SceneText.T(spanish, "evolves-from") + from + ".");
         foreach (var ability in face.Abilities) lines.Add(SceneText.T(spanish, "ability") + ": " + ability.Name + ". " + ability.Text);
         foreach (var attack in face.Attacks)
-            lines.Add(attack.Name + (attack.PrintedDamage is { } damage ? " " + damage.ToString(CultureInfo.InvariantCulture) : "") + ". " + attack.Text);
+            lines.Add(attack.Name + (attack.PrintedDamage is { } damage and not 0 ? " " + damage.ToString(CultureInfo.InvariantCulture) : "") + ". " + attack.Text);
         if (face.Weakness is { } weak) lines.Add(SceneText.T(spanish, "weakness-short") + ": " + SceneText.Energy(weak, spanish)
             + (face.WeaknessBonus is { } bonus ? " +" + bonus.ToString(CultureInfo.InvariantCulture) : "") + ".");
         lines.Add(SceneText.T(spanish, "retreat-short") + ": " + (face.RetreatCost ?? 0).ToString(CultureInfo.InvariantCulture) + ".");

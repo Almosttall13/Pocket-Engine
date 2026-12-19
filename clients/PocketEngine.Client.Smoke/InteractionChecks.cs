@@ -242,12 +242,21 @@ public static class InteractionChecks
             Require(row.Usable == (row.Kind == "attack" ? offered.Contains(row.Printed!.Id) : row.Usable) && button.IsEnabled == row.Usable,
                 "Row " + (row.Printed?.Name ?? row.Kind) + " is usable without an offer, or greyed with one.");
             var ring = ((Panel)button.Parent!).Children.OfType<Border>().Single(b => b.Name == "action_ring");
-            Require(ring.IsVisible == row.Usable, "A usable row did not glow, or an unavailable one did.");
+            Require(ring.IsVisible == (row.Usable && row.Kind != "retreat"), "A usable ability or attack did not glow, or an unavailable one or retreat did.");
         }
         Save("active-actions-360x640");
         var cardBox = new Rect(card.TranslatePoint(card.CardBounds.Position, host)!.Value, card.CardBounds.Size);
         CheckRows(card, cardBox);
         Require(cardBox.Contains(activePoint) && cardBox.Width > CardTileWidth(activeId), "The Active did not enlarge in place.");
+        // On a taller phone (the Moto G) the card and its plates still leave the menu button in view.
+        host.Height = 720; Pump(); Pump();
+        var tall = view.Inspection ?? throw new InvalidOperationException("The Active closed when the window grew.");
+        var menuButton = view.Stage!.MenuButton!;
+        double menuRight = menuButton.TranslatePoint(new Point(menuButton.Bounds.Width, 0), host)!.Value.X;
+        Require(tall.TranslatePoint(tall.CardBounds.Position, host)!.Value.X >= menuRight, "The enlarged Active covers the menu button on a tall phone.");
+        CheckRows(tall, new Rect(tall.TranslatePoint(tall.CardBounds.Position, host)!.Value, tall.CardBounds.Size));
+        Save("active-actions-360x720");
+        host.Height = 640; Pump(); Ready();
         host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
         Require(view.Inspection == null && Snapshot() == before, "Escape did not close the Active's rows without a change.");
         host.MouseDown(activePoint, MouseButton.Left); host.MouseUp(activePoint, MouseButton.Left); Pump();
@@ -260,7 +269,11 @@ public static class InteractionChecks
         Require(view.Inspection == null, "Tapping a glowing attack row did not submit the attack.");
 
         // Read-only cards open the same Full card without rows.
+        // A start is ignored while the attack is still being carried out, so it waits for that to finish.
+        Until(() => !session.Busy);
+        var attacked = view.Presentation!.SessionId;
         Complete(session.StartAsync("02-attack")); Ready();
+        Require(view.Presentation!.SessionId != attacked, "The prepared attack turn did not start again.");
         var opponent = CardPoint(view.Presentation!.Opponent.Active.Pokemon!.InstanceId);
         host.MouseDown(opponent, MouseButton.Left); host.MouseUp(opponent, MouseButton.Left); Pump();
         Require(view.Inspection is { ActionRows.Count: 0 }, "An opponent card opened with rows.");
@@ -291,13 +304,13 @@ public static class InteractionChecks
         var unavailable = view.Inspection ?? throw new InvalidOperationException("Tapping the Active did not open it before Energy.");
         Require(unavailable.ActionRows.Any(b => !((CardActionRow)b.Tag!).Usable), "The prepared turn's Active should have an unavailable row.");
         CheckRows(unavailable, new Rect(unavailable.TranslatePoint(unavailable.CardBounds.Position, host)!.Value, unavailable.CardBounds.Size));
-        // Each greyed attack or retreat row says why, from the engine's refusal (no Energy yet), under its content.
+        // Each greyed attack or retreat row has the engine's refusal (no Energy yet) in its spoken name, and draws no line for it (owner, 2026-12-18).
         foreach (var button in unavailable.ActionRows.Where(b => ((CardActionRow)b.Tag!) is { Usable: false, Kind: "attack" or "retreat" }))
         {
             var row = (CardActionRow)button.Tag!;
             Require(!string.IsNullOrWhiteSpace(row.Reason), "Unavailable row " + (row.Printed?.Name ?? row.Kind) + " gives no reason.");
-            Require(button.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Name == "unavailable_reason" && t.Text == row.Reason),
-                "Unavailable row " + (row.Printed?.Name ?? row.Kind) + " does not show its reason.");
+            Require(global::Avalonia.Automation.AutomationProperties.GetName(button)?.Contains(row.Reason!, StringComparison.Ordinal) == true
+                && !button.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == row.Reason), "Unavailable row " + (row.Printed?.Name ?? row.Kind) + " draws its reason, or does not speak it.");
         }
         Save("active-actions-unavailable-360x640");
         host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
@@ -336,7 +349,8 @@ public static class InteractionChecks
         }, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine("Hold/pan/hover, 300 ms Full preview placement, Active card rows (C1), candidate cues, cancellation, expanded drop, busy/catch-up, peeking and old-scope control checks passed.");
 
-        // Moto G check: rows sit inside the card's sides, are opaque whether usable or not, and keep their text inside the row.
+        // The plates run from the card's left edge (retreat: a little left of its middle) a little past its right edge, on the window, retreat over the printed retreat bar;
+        // they are opaque, shaded left to right when usable and one grey when not, and keep their text inside.
         void CheckRows(CardInspection c, Rect cardBox)
         {
             foreach (var button in c.ActionRows)
@@ -344,8 +358,16 @@ public static class InteractionChecks
                 var row = (CardActionRow)button.Tag!;
                 var surface = (Border)button.Content!;
                 var rowBox = new Rect(surface.TranslatePoint(default, host)!.Value, surface.Bounds.Size);
-                Require(rowBox.Left >= cardBox.Left - .5 && rowBox.Right <= cardBox.Right + .5, "Row " + (row.Printed?.Name ?? row.Kind) + " is wider than the card: " + rowBox + " / " + cardBox + ".");
-                Require(surface.Background is global::Avalonia.Media.ISolidColorBrush { Color.A: 255, Opacity: 1 } && surface.GetSelfAndVisualAncestors().TakeWhile(v => v != c).All(v => v.Opacity == 1),
+                Require(rowBox.Right > cardBox.Right && rowBox.Right <= host.Bounds.Width - 4 && rowBox.Left >= cardBox.Left - .5
+                    && (row.Kind == "retreat" ? Math.Abs(rowBox.Left - (cardBox.Left + cardBox.Width * .41)) < 1 : rowBox.Left < cardBox.Left + cardBox.Width * .05),
+                    "Plate " + (row.Printed?.Name ?? row.Kind) + " is out of place across the card: " + rowBox + " / " + cardBox + ".");
+                if (row.Kind == "retreat") Require(Math.Abs(rowBox.Center.Y - (cardBox.Y + cardBox.Height * .877)) < 1, "Retreat is not over the printed retreat bar: " + rowBox + " / " + cardBox + ".");
+                // The part past the card's edge takes the tap too.
+                if (row.Usable) Require(host.InputHitTest(new Point(rowBox.Right - 3, rowBox.Center.Y)) is Visual hit && (hit == button || button.IsVisualAncestorOf(hit)), "The plate's overhang does not take a tap.");
+                var stops = (surface.Background as global::Avalonia.Media.LinearGradientBrush)?.GradientStops.Select(s => s.Color).ToArray() ?? [];
+                Require(stops.Length == 3 && stops[0] == stops[2] && (stops[0] != stops[1]) == row.Usable && (row.Usable || stops[0] == global::Avalonia.Media.Color.Parse("#9CA8B4")),
+                    "Plate " + (row.Printed?.Name ?? row.Kind) + " has the wrong shading.");
+                Require(stops.All(c => c.A == 255) && surface.GetSelfAndVisualAncestors().TakeWhile(v => v != c).All(v => v.Opacity == 1),
                     "Row " + (row.Printed?.Name ?? row.Kind) + " is see-through over the card: " + string.Join(", ", surface.GetSelfAndVisualAncestors().TakeWhile(v => v != c).Where(v => v.Opacity != 1).Select(v => v.GetType().Name + " " + v.Opacity)) + " / " + surface.Background + ".");
                 foreach (var text in surface.GetVisualDescendants().OfType<TextBlock>())
                 {

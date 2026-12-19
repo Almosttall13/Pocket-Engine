@@ -94,27 +94,20 @@ public sealed class CardTile : Border
             Children = { SceneText.Prose(label, 10 * scale), SceneText.Number(count.ToString(System.Globalization.CultureInfo.InvariantCulture), 10 * scale) } },
     };
 
-    public static Control BoardCard(CardPresentation card, double scale, ArtworkCache cache, ArtworkSource? art, Func<bool> authorized, bool spanish = false)
+    /// <param name="artwork">The art of a card by its definition key, for the attached Tool's marker; null when it has none.</param>
+    public static Control BoardCard(CardPresentation card, double scale, ArtworkCache cache, ArtworkSource? art, Func<string, ArtworkSource?> artwork,
+        Func<bool> authorized, bool spanish = false)
     {
-        // The host is the card in play for input too, so a tap on a Tool tab beside the card is a tap on the card.
+        // The host is the card in play for input too, so a tap on the Tool marker beside the card is a tap on the card.
         var host = new Grid();
         InputTargets.Set(host, InputTarget.Card(TargetKind.BoardCard, card.InstanceId));
         var tile = new CardTile(card, false, scale, cache, art, authorized, spanish); host.Children.Add(tile);
         int tools = card.Face?.Tools.Length ?? card.AttachedTools.Length;
         if (tools > 0)
         {
-            // Tool tabs hang outside the card's left edge (about 10 dp at 1x text) on the screen's left for both players.
-            double tabWidth = 14 * scale;
-            var tabs = new StackPanel { Width = tabWidth, Spacing = 1, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(4 - tabWidth, 4, 0, 0),
-                Name = "tool_tabs" };
-            for (int i = 0; i < Math.Min(tools, 2); i++)
-            {
-                var tab = new Border { Background = Brush.Parse("#E3C85A"), BorderBrush = Brush.Parse("#594F29"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3),
-                    Child = tools > 2 ? SceneText.Number("+" + tools, 10 * scale) : SceneText.Prose("T", 10 * scale) };
-                if (tab.Child is TextBlock label) { label.HorizontalAlignment = HorizontalAlignment.Center; label.TextAlignment = TextAlignment.Center; }
-                tabs.Children.Add(tab); if (tools > 2) break;
-            }
-            host.Children.Add(tabs); ToolTip.SetTip(host, string.Join("\n", card.Face?.Tools.Select(t => t.Name) ?? card.AttachedTools));
+            var first = card.Face is { Tools.Length: > 0 } face ? artwork(face.Tools[0].DefinitionKey) : null;
+            host.Children.Add(new ToolMarker(tools, scale, cache, first, authorized));
+            ToolTip.SetTip(host, string.Join("\n", card.Face?.Tools.Select(t => t.Name) ?? card.AttachedTools));
         }
         return host;
     }

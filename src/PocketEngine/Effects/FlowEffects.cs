@@ -172,7 +172,7 @@ internal static class FlowEffects
     {
         if (ctx.Origin != EffectOrigin.Attack || ctx.CurrentAttackId == null) return 0;
         var attacker = ctx.State.Player(ctx.ActingPlayerId).FindInstance(ctx.SourceInstanceId);
-        var attack = attacker == null ? null : ctx.CardDB.Get(attacker.DefinitionKey).InPlayPokemon?.Attacks.FirstOrDefault(a => a.Id == ctx.CurrentAttackId);
+        var attack = attacker == null ? null : AttackDamage.CurrentAttack(ctx, attacker);
         if (attack == null) return 0;
         int extra = 0;
         foreach (var (_, mod) in Modifiers.PassiveSources(ctx, ModifierChannel.CoinCount, (h, _) => h.OwnerId == ctx.ActingPlayerId))
