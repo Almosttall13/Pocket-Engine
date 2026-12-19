@@ -304,13 +304,13 @@ public static class InteractionChecks
         var unavailable = view.Inspection ?? throw new InvalidOperationException("Tapping the Active did not open it before Energy.");
         Require(unavailable.ActionRows.Any(b => !((CardActionRow)b.Tag!).Usable), "The prepared turn's Active should have an unavailable row.");
         CheckRows(unavailable, new Rect(unavailable.TranslatePoint(unavailable.CardBounds.Position, host)!.Value, unavailable.CardBounds.Size));
-        // Each greyed attack or retreat row says why, from the engine's refusal (no Energy yet), under its content.
+        // Each greyed attack or retreat row has the engine's refusal (no Energy yet) in its spoken name, and draws no line for it (owner, 2026-12-18).
         foreach (var button in unavailable.ActionRows.Where(b => ((CardActionRow)b.Tag!) is { Usable: false, Kind: "attack" or "retreat" }))
         {
             var row = (CardActionRow)button.Tag!;
             Require(!string.IsNullOrWhiteSpace(row.Reason), "Unavailable row " + (row.Printed?.Name ?? row.Kind) + " gives no reason.");
-            Require(button.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Name == "unavailable_reason" && t.Text == row.Reason),
-                "Unavailable row " + (row.Printed?.Name ?? row.Kind) + " does not show its reason.");
+            Require(global::Avalonia.Automation.AutomationProperties.GetName(button)?.Contains(row.Reason!, StringComparison.Ordinal) == true
+                && !button.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == row.Reason), "Unavailable row " + (row.Printed?.Name ?? row.Kind) + " draws its reason, or does not speak it.");
         }
         Save("active-actions-unavailable-360x640");
         host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();

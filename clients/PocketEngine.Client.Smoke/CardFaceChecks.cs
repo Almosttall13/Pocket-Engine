@@ -518,7 +518,7 @@ public static class CardFaceChecks
             var active = new Window { Width = 360, Height = 640, Content = rows };
             active.Show(); Pump();
             var panel = rows.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "action_rows");
-            foreach (var name in new[] { "attack_cost_changed", "attack_damage_changed", "retreat_changed" })
+            foreach (var name in new[] { "attack_cost_changed", "attack_damage_changed" })
                 Require(panel.GetVisualDescendants().Any(c => c.Name == name), "The action rows draw no " + name + " pill.");
             using (var frame = active.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered action-row frame."))
                 frame.Save(Path.Combine("artifacts", "card-values-rows-" + (spanish ? "es-150" : "en") + "-360x640.png"), PngBitmapEncoderOptions.Default);
@@ -571,6 +571,56 @@ public static class CardFaceChecks
             var numbers = shown.ActionRows[0].GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).Where(t => int.TryParse(t, out _)).ToArray();
             Require(numbers.SequenceEqual(shows == null ? [] : [shows]), $"Damage printed {printed}, now {live}, shows '{string.Join(",", numbers)}', not '{shows}'.");
         }
+        // A cost that something in play brought to 0 shows nothing: no number and no pill.
+        {
+            var free = face.Attacks[0] with { Cost = [EnergyType.Colorless], EffectiveCost = [], PrintedDamage = null, EffectiveDamage = null };
+            var shown = Show(basis with { Face = face with { Attacks = [free], RetreatCost = 2, EffectiveRetreatCost = 0 } }, [new CardActionRow("attack", free, none), new CardActionRow("retreat", null, none)], null);
+            Require(shown.ActionRows.All(b => !b.GetVisualDescendants().Any(v => v is TextBlock { Text: "0" } || v.Name is "attack_cost_changed" or "retreat_changed")), "A cost of 0 is drawn.");
+            var cheaper = Show(basis with { Face = face with { RetreatCost = 2, EffectiveRetreatCost = 1 } }, [new CardActionRow("retreat", null, none)], null);
+            Require(cheaper.ActionRows[0].GetVisualDescendants().Any(v => v.Name == "retreat_changed"), "A changed Retreat Cost draws no pill.");
+        }
+        // Names stay on one line inside their plate, drawn smaller when they are long; a short one keeps its size.
+        foreach (var (kind, text) in new[] { ("attack", "Extraordinarily Long Thunder Hammering"), ("ability", "Extraordinarily Long Thunder Hammering"), ("attack", "Bite") })
+        {
+            var named = new CardRowPresentation(kind + ":long", text, "", [EnergyType.Colorless], 120);
+            var button = Show(basis, [new CardActionRow(kind, named, none)], null).ActionRows[0];
+            var name = (TextBlock)button.GetVisualDescendants().OfType<Control>().First(c => c.Name == kind + "_label");
+            var from2 = name.TranslatePoint(default, button)!.Value; var to = name.TranslatePoint(new Point(name.Bounds.Width, name.Bounds.Height), button)!.Value;
+            double drawn = (to.Y - from2.Y) / name.Bounds.Height;
+            Require(name.TextLayout.TextLines.Count == 1 && to.X <= button.Bounds.Width + .5 && (text == "Bite" ? drawn > .99 : drawn < .99), $"The name '{text}' ({kind}) is not one line that fits: ends at {to.X:0.#} of {button.Bounds.Width:0.#}, drawn at {drawn:0.##}.");
+            if (kind == "attack") Require(button.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "120") is var hit && to.X <= hit.TranslatePoint(default, button)!.Value.X, "The name runs into the damage.");
+        }
+        // The attached Energy is a line under retreat from the plates' left edge: one each up to five, then one of each type with its count.
+        foreach (var (energy, icons, counts) in new (EnergyType[] Energy, int Icons, string[] Counts)[]
+        {
+            ([], 0, []), ([EnergyType.Lightning], 1, []), ([EnergyType.Lightning, EnergyType.Water, EnergyType.Lightning, EnergyType.Water, EnergyType.Fire], 5, []),
+            ([.. Enumerable.Repeat(EnergyType.Lightning, 4), EnergyType.Water, EnergyType.Water], 2, ["4", "2"]),
+        })
+        {
+            var shown = Show(basis with { AttachedEnergy = [.. energy], Face = face }, [new CardActionRow("attack", face.Attacks[0], none), new CardActionRow("retreat", null, none)], energy.Length == 0 ? null : "energy" + energy.Length);
+            var line = shown.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "attached_energy_line");
+            Require((line != null) == (icons > 0), "The Energy line shows with no Energy, or not with some.");
+            if (line == null) continue;
+            Rect at = Box(line, shown), attack = Box(shown.ActionRows[0], shown), retreat = Box(shown.ActionRows[1], shown);
+            Require(Math.Abs(at.X - attack.X) < .5 && at.Y >= retreat.Bottom && at.Y - retreat.Bottom < 8, $"The Energy line {at} is not just under retreat {retreat} on the plates' left edge {attack.X:0.#}.");
+            var drawnCounts = line.GetVisualDescendants().OfType<Control>().Where(t => t.Name == "attached_energy_count").Select(t => global::Avalonia.Automation.AutomationProperties.GetName(t)!).ToArray();
+            int drawnIcons = line.GetVisualDescendants().OfType<Border>().Count(b => b.CornerRadius.TopLeft == CardTemplates.Default.Actions.Cost);
+            var parts = line.GetVisualDescendants().OfType<Control>().Where(c => c.Name == "attached_energy_count" || c is Border { CornerRadius.TopLeft: var round } && round == CardTemplates.Default.Actions.Cost).Select(c => Box(c, shown)).ToArray();
+            Require(parts.All(p => p.Width > 4) && parts.Zip(parts.Skip(1)).All(p => p.First.Right <= p.Second.X + .5), "Energy icons and counts overlap: " + string.Join(" | ", parts) + ".");
+            Require(drawnCounts.SequenceEqual(counts) && drawnIcons == icons, $"{energy.Length} Energy draw {drawnIcons} icons and counts '{string.Join(",", drawnCounts)}'.");
+        }
+        Show(basis with { AttachedEnergy = [.. Enumerable.Repeat(EnergyType.Darkness, 7)], Face = face with { Types = [EnergyType.Darkness] } }, [new CardActionRow("retreat", null, none)], "energy-dark");
+        // The HP left covers the printed HP and type symbol, and leaves the name clear.
+        foreach (var (most, damage, left) in new[] { (150, 0, "150"), (150, 130, "20"), (170, 10, "160") })
+        {
+            var shown = Show(basis with { MaxHp = most, Damage = damage, Face = face with { PrintedHp = 150 } }, [new CardActionRow("retreat", null, none)], damage == 130 ? "hp" : null);
+            var badge = Named(shown, "live_hp"); var value = (TextBlock)Named(shown, "live_hp_value");
+            double unit = shown.CardBounds.Width / 745;
+            Point a = badge.TranslatePoint(default, shown)!.Value, b = badge.TranslatePoint(new Point(badge.Bounds.Width, badge.Bounds.Height), shown)!.Value;
+            var printed = PrintedCard.HpAndType(face with { PrintedHp = 150 }, spanish);
+            Require(value.Text == left && a.X <= shown.CardBounds.X + printed.X * unit && b.X >= shown.CardBounds.X + printed.Right * unit && a.Y <= shown.CardBounds.Y + printed.Y * unit && b.Y >= shown.CardBounds.Y + printed.Bottom * unit
+                && a.X > shown.CardBounds.X + (printed.X - 14) * unit, $"The live HP '{value.Text}' at {a} to {b} does not cover the printed HP {printed}, or covers the name.");
+        }
         // At the standard size in English the printed weakness bonus ("+20" ends at 300 of the card's 745) stays in view beside retreat.
         if (!spanish)
         {
@@ -585,13 +635,13 @@ public static class CardFaceChecks
         var top = Box(held.ActionRows[0], held);
         Require(markers.Length == 2 && markers.All(m => Math.Abs(m.X - top.X) < .5 && m.Bottom <= top.Y && m.Y >= held.CardBounds.Y) && markers[1].Bottom <= markers[0].Y,
             "The Tool markers do not stack above the plates on their left edge: " + string.Join(", ", markers) + " / " + top + ".");
-        // An attack used from a card it evolved from (Memory Light, Celebi's Time Recall; issue 110) is a plate of its own after the card's attacks, naming that card.
+        // An attack used from a card it evolved from (Memory Light, Celebi's Time Recall; issue 110) is a plate of its own after the card's attacks; its card is spoken, not drawn.
         var borrowed = new CardRowPresentation(CardRowPresentation.AttackRowId("bite", "C1:C1-075"), "Bite", "", [EnergyType.Colorless], 20) { FromCardKey = "C1:C1-075", FromName = "Larvitar" };
         var grown = Show(basis with { Face = face with { GrantedAttacks = [borrowed] } },
             [new CardActionRow("attack", face.Attacks[0], none), new CardActionRow("attack", borrowed, none), new CardActionRow("retreat", null, none)], "borrowed");
         string from = SceneText.T(spanish, "attack-from").Replace("{card}", "Larvitar");
-        Require(grown.ActionRows.Count == 3 && grown.ActionRows[1].GetVisualDescendants().OfType<TextBlock>().Any(t => t.Name == "attack_from" && t.Text == from)
-            && !grown.ActionRows[0].GetVisualDescendants().Any(v => v.Name == "attack_from"), "A borrowed attack's plate does not say which card it comes from, or its own attack does.");
+        Require(grown.ActionRows.Count == 3 && grown.ActionRows[1].GetVisualDescendants().OfType<TextBlock>().All(t => t.Text != from)
+            && global::Avalonia.Automation.AutomationProperties.GetName(grown.ActionRows[1])!.Contains(from, StringComparison.Ordinal), "A borrowed attack's plate draws which card it comes from, or does not speak it.");
         Require(grown.ActionRows[1].GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "20"), "A borrowed attack's plate does not show its damage.");
         Require(Box(grown.ActionRows[1], grown).Bottom <= Box(grown.ActionRows[2], grown).Y + .5, "A borrowed attack's plate overlaps retreat.");
         var bench = Show(basis with { Face = face with { Tools = [.. tools] } }, [new CardActionRow("ability", new CardRowPresentation("ability:a", "Static Field", "Once during your turn, you may attach a Lightning Energy.", [], null), none)], "bench");

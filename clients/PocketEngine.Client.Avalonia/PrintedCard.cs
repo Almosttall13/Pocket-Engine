@@ -200,7 +200,7 @@ public sealed class PrintedCard : Panel
         Children.Add(child);
     }
 
-    private TextBlock NewText(string role, string text, IBrush ink, double size) => new()
+    private static TextBlock NewText(string role, string text, IBrush ink, double size) => new()
     {
         Text = text, Foreground = ink, FontSize = size,
         FontFamily = role switch { "names" => ClientFonts.Names, "numbers" => ClientFonts.Numbers, _ => ClientFonts.Prose },
@@ -240,9 +240,23 @@ public sealed class PrintedCard : Panel
     /// <summary>"HP" in small letters, then the printed HP, right-aligned in the HP slot. The HP left shows in the card's overlays, not here.</summary>
     private Rect Hp(CardPresentation card, CardFacePresentation face, bool spanish)
     {
-        var slot = _parts.Texts["hp"];
-        var label = NewText("numbers", SceneText.T(spanish, "hp"), _ink, slot.Label);
-        var value = NewText(slot.Role, (face.PrintedHp ?? 0).ToString(CultureInfo.InvariantCulture), _ink, slot.Size);
+        var (row, rect) = HpRow(_parts, face, spanish, _ink);
+        Place(row, rect);
+        return rect;
+    }
+
+    /// <summary>The part of the Full card, in its own units, that the printed HP and the type symbol take: what a live HP overlay has to cover.</summary>
+    public static Rect HpAndType(CardFacePresentation face, bool spanish)
+    {
+        var parts = CardParts.Default;
+        return HpRow(parts, face, spanish, Brushes.Black).Rect.Union(parts.Boxes["type"]);
+    }
+
+    private static (Control Row, Rect Rect) HpRow(CardParts parts, CardFacePresentation face, bool spanish, IBrush ink)
+    {
+        var slot = parts.Texts["hp"];
+        var label = NewText("numbers", SceneText.T(spanish, "hp"), ink, slot.Label);
+        var value = NewText(slot.Role, (face.PrintedHp ?? 0).ToString(CultureInfo.InvariantCulture), ink, slot.Size);
         value.Name = "printed_hp";
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { label, value }, Name = "printed_hp_row" };
         label.VerticalAlignment = VerticalAlignment.Bottom; label.Margin = new Thickness(0, 0, 0, slot.Size * .12);
@@ -256,8 +270,7 @@ public sealed class PrintedCard : Panel
         double width = Math.Min(slot.Rect.Width, row.DesiredSize.Width);
         var rect = new Rect(slot.Rect.Right - width, slot.Rect.Y, width, slot.Rect.Height);
         row.VerticalAlignment = VerticalAlignment.Center;
-        Place(row, rect);
-        return rect;
+        return (row, rect);
     }
 
     /// <summary>"Illus." in bold italics, then the artist, under the weakness bar.</summary>

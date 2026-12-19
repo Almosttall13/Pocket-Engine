@@ -75,7 +75,10 @@ public sealed class CardInspection : Panel
             global::Avalonia.Automation.AutomationProperties.SetName(marker, tool.Name);
             return marker;
         }).ToArray();
-        _host = new CardHost(Face, rowPanel, tools);
+        // A Pokémon's plates come with what it has right now: the HP left over the printed HP, and its Energy in a line below retreat.
+        bool pokemon = plates && PrintedCard.TrainerKind(card.Face) == null;
+        var hp = pokemon ? LiveHp(card, spanish) : null;
+        _host = new CardHost(Face, rowPanel, tools, hp, hp == null ? default : PrintedCard.HpAndType(card.Face!, spanish), pokemon ? EnergyLine(card, spanish, scale) : null);
         Children.Add(_host);
 
         var notes = new StackPanel { Spacing = 6, Margin = new Thickness(12, 10) };
@@ -204,20 +207,11 @@ public sealed class CardInspection : Panel
         double disc = style.Cost + 2, slotWidth = disc * style.CostSlots;
         Control Slot(Control cost) => new Border { Name = "cost_slot", MinWidth = slotWidth, VerticalAlignment = VerticalAlignment.Center,
             Child = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { cost } } };
-        // Each Energy sits on a white disc, as the printed cost does.
-        Control Icon(EnergyType type, bool unpaid)
-        {
-            double size = style.Cost;
-            var icon = new Border { Width = size + 2, Height = size + 2, CornerRadius = new CornerRadius(size), Background = Brushes.White, Padding = new Thickness(1),
-                Child = SemanticIcons.EnergyDisc(type, unpaid) };
-            ToolTip.SetTip(icon, SceneText.Energy(type, spanish));
-            return icon;
-        }
         StackPanel Icons(ImmutableArray<EnergyType> types, bool unmet)
         {
             var icons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             var unpaid = unmet ? CardActionRow.Unpaid(types, card.AttachedEnergy) : [];
-            for (int i = 0; i < types.Length; i++) icons.Children.Add(Icon(types[i], unmet && unpaid[i]));
+            for (int i = 0; i < types.Length; i++) icons.Children.Add(Disc(types[i], unmet && unpaid[i], spanish));
             return icons;
         }
         TextBlock Text(TextBlock block, IBrush brush) { block.Foreground = brush; return block; }
@@ -234,7 +228,7 @@ public sealed class CardInspection : Panel
                 : PrintedCard.TrainerKind(card.Face) != null ? (templates.Color("stadiumPlate"), templates.Color("stadiumPlateMiddle"))
                 : PlateOf(EnergyType.Colorless);
             var ink = new SolidColorBrush(Contrast(edge, dark) >= Contrast(edge, Colors.White) ? dark : Colors.White);
-            var content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto,Auto"), ColumnSpacing = row.Kind == "retreat" ? 5 : 8 };
+            var content = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = row.Kind == "retreat" ? 5 : 8 };
             string label;
             switch (row.Kind)
             {
@@ -242,8 +236,8 @@ public sealed class CardInspection : Panel
                 {
                     content.Children.Add(AbilityBadge(spanish, style.Tag * scale));
                     var name = Text(SceneText.Name(row.Printed!.Name, style.Name * scale), ink);
-                    name.TextWrapping = TextWrapping.Wrap; name.TextTrimming = TextTrimming.None; name.VerticalAlignment = VerticalAlignment.Center;
-                    Grid.SetColumn(name, 1); Grid.SetColumnSpan(name, 2); content.Children.Add(name);
+                    name.Name = "ability_label";
+                    var line = OneLine(name); Grid.SetColumn(line, 1); Grid.SetColumnSpan(line, 2); content.Children.Add(line);
                     label = SceneText.T(spanish, "ability") + ": " + row.Printed.Name;
                     break;
                 }
@@ -251,12 +245,12 @@ public sealed class CardInspection : Panel
                 {
                     var printed = row.Printed!;
                     // The engine's cost and damage right now; a value an effect changed sits on the "changed" pill, as on the face.
-                    Control cost = printed.ShownCost.Length > 0 || !printed.CostChanged ? Icons(printed.ShownCost, row.CostUnmet) : Text(SceneText.Number("0", style.Damage * scale), changedInk);
-                    content.Children.Add(Slot(printed.CostChanged ? Changed(cost, "attack_cost_changed") : cost));
+                    // A cost of 0 shows nothing, changed or not (owner, 2026-12-18); its room stays, so the name keeps its place.
+                    var cost = Icons(printed.ShownCost, row.CostUnmet);
+                    content.Children.Add(Slot(printed is { CostChanged: true, ShownCost.Length: > 0 } ? Changed(cost, "attack_cost_changed") : cost));
                     var name = Text(SceneText.Name(printed.Name, style.Name * scale), ink);
                     name.Name = "attack_label";
-                    name.TextWrapping = TextWrapping.Wrap; name.TextTrimming = TextTrimming.None; name.VerticalAlignment = VerticalAlignment.Center;
-                    Grid.SetColumn(name, 1); content.Children.Add(name);
+                    var line = OneLine(name); Grid.SetColumn(line, 1); content.Children.Add(line);
                     if (printed.ShownDamage is { } damage)
                     {
                         Control value = Text(SceneText.Number(damage.ToString(CultureInfo.InvariantCulture), style.Damage * scale), printed.DamageChanged ? changedInk : ink);
@@ -264,15 +258,8 @@ public sealed class CardInspection : Panel
                         value.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(value, 2); content.Children.Add(value);
                     }
                     label = printed.Name;
-                    // An attack printed on a card it evolved from says which, under its name.
-                    if (printed.FromName is { Length: > 0 } from)
-                    {
-                        string source = SceneText.T(spanish, "attack-from").Replace("{card}", from);
-                        var origin = Text(Wrapped(source, style.Text * scale), ink);
-                        origin.Name = "attack_from"; origin.FontStyle = FontStyle.Italic;
-                        Grid.SetRow(origin, 1); Grid.SetColumnSpan(origin, 3); content.Children.Add(origin);
-                        label += " (" + source + ")";
-                    }
+                    // Which earlier Evolution a borrowed attack comes from is only spoken (owner, 2026-12-18: no context lines on the plates).
+                    if (printed.FromName is { Length: > 0 } from) label += " (" + SceneText.T(spanish, "attack-from").Replace("{card}", from) + ")";
                     break;
                 }
                 default:
@@ -280,11 +267,11 @@ public sealed class CardInspection : Panel
                     // The cost on the left, the word on its right (the printed bar has them the other way round).
                     int retreat = card.Face?.ShownRetreatCost ?? 0;
                     bool changed = card.Face?.RetreatCostChanged == true;
-                    Control cost = retreat > 0 || !changed ? Icons([.. Enumerable.Repeat(EnergyType.Colorless, retreat)], row.CostUnmet) : Text(SceneText.Number("0", style.Damage * scale), changedInk);
-                    content.Children.Add(Slot(changed ? Changed(cost, "retreat_changed") : cost));
+                    var cost = Icons([.. Enumerable.Repeat(EnergyType.Colorless, retreat)], row.CostUnmet);
+                    content.Children.Add(Slot(changed && retreat > 0 ? Changed(cost, "retreat_changed") : cost));
                     var name = Text(SceneText.Name(SceneText.T(spanish, "retreat-short"), style.Name * scale), ink);
                     name.Name = "retreat_label";
-                    name.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(name, 1); content.Children.Add(name);
+                    var line = OneLine(name); Grid.SetColumn(line, 1); content.Children.Add(line);
                     label = SceneText.T(spanish, "retreat-cost");
                     break;
                 }
@@ -293,23 +280,16 @@ public sealed class CardInspection : Panel
             {
                 var text = Text(Wrapped("", style.Text * scale), ink);
                 EnergyText.Fill(text, withText.Text, spanish);
-                Grid.SetRow(text, row.Printed.FromName is { Length: > 0 } ? 2 : 1); Grid.SetColumnSpan(text, 3); content.Children.Add(text);
+                Grid.SetRow(text, 1); Grid.SetColumnSpan(text, 3); content.Children.Add(text);
                 global::Avalonia.Automation.AutomationProperties.SetName(text, withText.Text);
             }
-            // An unavailable plate says why under its content.
-            Control body = content;
-            if (!row.Usable && !string.IsNullOrWhiteSpace(row.Reason))
-            {
-                var reason = Text(Wrapped(row.Reason, style.Text * scale), ink);
-                reason.Name = "unavailable_reason"; reason.FontStyle = FontStyle.Italic;
-                body = new StackPanel { Spacing = 2, Children = { content, reason } };
-                label += ". " + row.Reason;
-            }
+            // Its grey shade and icons show that a plate is unavailable; why is only spoken.
+            if (!row.Usable && !string.IsNullOrWhiteSpace(row.Reason)) label += ". " + row.Reason;
             // The plate's own surface is its content, so the theme's disabled (translucent) button background cannot show through.
-            body.VerticalAlignment = VerticalAlignment.Center;
+            content.VerticalAlignment = VerticalAlignment.Center;
             var surface = new Border
             {
-                Child = body, MinHeight = style.RowHeight, Padding = new Thickness(row.Kind == "retreat" ? RetreatPadding : 10, 6), CornerRadius = new CornerRadius(style.Radius),
+                Child = content, MinHeight = style.RowHeight, Padding = new Thickness(row.Kind == "retreat" ? RetreatPadding : 10, 6), CornerRadius = new CornerRadius(style.Radius),
                 Background = Reflected(edge, middle), Name = "action_row_surface",
             };
             var button = new Button
@@ -331,6 +311,66 @@ public sealed class CardInspection : Panel
             panel.Add(new Grid { Children = { shadow, button, ring } }, content, row.Kind == "retreat");
         }
         return panel;
+    }
+
+    /// <summary>A name on one line: where it would not fit it is drawn smaller, never wrapped or cut.</summary>
+    private static Viewbox OneLine(TextBlock name)
+    {
+        name.TextWrapping = TextWrapping.NoWrap; name.TextTrimming = TextTrimming.None;
+        return new Viewbox { Child = name, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+    }
+
+    /// <summary>The Energy attached to the Pokémon, one line under retreat: every Energy up to the room a cost has, then one of each type with its count. Null with none.</summary>
+    private static Control? EnergyLine(CardPresentation card, bool spanish, double scale)
+    {
+        if (card.AttachedEnergy.IsEmpty) return null;
+        var style = CardTemplates.Default.Actions;
+        bool grouped = card.AttachedEnergy.Length > style.CostSlots;
+        var line = new StackPanel { Orientation = Orientation.Horizontal, Name = "attached_energy_line", IsHitTestVisible = false, Spacing = grouped ? 6 : 0 };
+        foreach (var (type, count) in grouped ? card.AttachedEnergy.GroupBy(e => e).Select(g => (g.Key, g.Count())) : card.AttachedEnergy.Select(e => (e, 1)))
+        {
+            var icon = Disc(type, false, spanish);
+            if (!grouped) { line.Children.Add(icon); continue; }
+            // In the card's ink with a thin outline against it: at large text a count runs onto the card's silver edge, where Darkness's white would be lost.
+            var ink = CardParts.Default.Types[card.Face is { Types: [var own, ..] } ? own : EnergyType.Colorless].Ink;
+            string text = count.ToString(CultureInfo.InvariantCulture);
+            var number = new PrintedCard.OutlinedText(text, new Typeface(ClientFonts.Numbers, FontStyle.Normal, ClientFonts.NumbersWeight), style.Text * scale,
+                new SolidColorBrush(ink), new SolidColorBrush(SemanticIcons.IsLight(ink) ? CardTemplates.Default.Color("actionRowInk") : Colors.White), 1.5)
+                { Name = "attached_energy_count", VerticalAlignment = VerticalAlignment.Center };
+            // Outlined text asks for no room of its own.
+            number.Width = number.TextWidth + 3; number.Height = Math.Max(style.Cost + 2, style.Text * scale * 1.25);
+            global::Avalonia.Automation.AutomationProperties.SetName(number, text);
+            line.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Children = { icon, number } });
+        }
+        global::Avalonia.Automation.AutomationProperties.SetName(line, SceneText.T(spanish, "attached-energy") + ": " + Energies(card.AttachedEnergy, spanish));
+        return line;
+    }
+
+    /// <summary>The HP left and the type symbol, over the printed HP: the board card's HP badge at the printed card's size (red when something changed the maximum).</summary>
+    private static Border? LiveHp(CardPresentation card, bool spanish)
+    {
+        if (card.Face is not { Types: [var type, ..] } face || (card.MaxHp ?? face.PrintedHp) is not { } most) return null;
+        var box = CardTemplates.Default.Box(card.MaxHp is { } live && live != face.PrintedHp ? "badgeChanged" : "badge");
+        var slot = CardParts.Default.Texts["hp"];
+        string left = Math.Max(0, most - card.Damage).ToString(CultureInfo.InvariantCulture);
+        var number = SceneText.Number(left, slot.Size); number.Name = "live_hp_value"; number.Foreground = new SolidColorBrush(box.Ink);
+        var line = OneLine(number); line.HorizontalAlignment = HorizontalAlignment.Right; line.Margin = new Thickness(0, 0, 9, 0);
+        var symbol = new Border { Width = 52, Height = 52, CornerRadius = new CornerRadius(26), Background = Brushes.White, Padding = new Thickness(3), Child = SemanticIcons.EnergyDisc(type) };
+        Grid.SetColumn(symbol, 1);
+        var badge = new Border { Name = "live_hp", IsHitTestVisible = false, Background = new SolidColorBrush(box.Fill), Padding = new Thickness(14, 0, 6, 0),
+            Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Children = { line, symbol } } };
+        global::Avalonia.Automation.AutomationProperties.SetName(badge, SceneText.T(spanish, "hp") + " " + left + " / " + most.ToString(CultureInfo.InvariantCulture));
+        return badge;
+    }
+
+    /// <summary>An Energy on a white disc, as the printed cost has it.</summary>
+    private static Border Disc(EnergyType type, bool unpaid, bool spanish)
+    {
+        double size = CardTemplates.Default.Actions.Cost;
+        var icon = new Border { Width = size + 2, Height = size + 2, CornerRadius = new CornerRadius(size), Background = Brushes.White, Padding = new Thickness(1),
+            Child = SemanticIcons.EnergyDisc(type, unpaid) };
+        ToolTip.SetTip(icon, SceneText.Energy(type, spanish));
+        return icon;
     }
 
     private static (Color Edge, Color Middle) PlateOf(EnergyType type)
@@ -372,6 +412,7 @@ public sealed class CardInspection : Panel
     {
         private readonly List<(Control Plate, Control Head, bool Retreat)> _plates = [];
         private double _retreatHeight;
+        public bool HasRetreat => _plates.Any(p => p.Retreat);
         public void Add(Control plate, Control head, bool retreat) { _plates.Add((plate, head, retreat)); Children.Add(plate); }
 
         /// <summary>Where the plates go across a card this wide. A retreat whose cost and word need more room starts further left.</summary>
@@ -471,12 +512,30 @@ public sealed class CardInspection : Panel
             BoxShadow = new BoxShadows(new BoxShadow { Blur = 18, OffsetY = 4, Color = Color.Parse("#55000000") }) };
         public bool HasRows => _rows != null;
         public double FaceWidth { get; private set; }
-        public CardHost(CardFace face, ActionStack? rows, IReadOnlyList<ToolMarker> tools)
+        private readonly Viewbox? _hp;
+        private readonly Rect _hpAt;
+        private readonly Control? _energy;
+        public CardHost(CardFace face, ActionStack? rows, IReadOnlyList<ToolMarker> tools, Border? hp, Rect hpAt, Control? energy)
         {
-            _face = face; _rows = rows; _tools = tools;
+            _face = face; _rows = rows; _tools = tools; _energy = energy;
             Children.Add(_shadow); Children.Add(face);
             if (rows != null) Children.Add(rows);
             Children.AddRange(tools);
+            if (hp != null)
+            {
+                // Drawn in the printed card's units and scaled with it, a little larger than what it covers.
+                _hpAt = hpAt.Inflate(new Thickness(10, 6));
+                hp.Width = _hpAt.Width; hp.Height = _hpAt.Height; hp.CornerRadius = new CornerRadius(_hpAt.Height / 2);
+                _hp = new Viewbox { Child = hp, IsHitTestVisible = false }; Children.Add(_hp);
+            }
+            if (energy != null) Children.Add(energy);
+        }
+        private static Rect OnCard(Rect units, double w) { double unit = w / CardParts.Default.Size.Width; return new Rect(units.X * unit, units.Y * unit, units.Width * unit, units.Height * unit); }
+        /// <summary>The Energy line's top: just under retreat, or under the printed retreat bar when only an ability is drawn.</summary>
+        private double EnergyTop(double h, double top)
+        {
+            var style = CardTemplates.Default.Actions;
+            return Math.Max(_rows!.HasRetreat ? 0 : h * style.RetreatCentre + style.RowHeight / 2, top + _rows.DesiredSize.Height) + style.EnergyGap;
         }
         /// <summary>The size of a Tool marker over a card this wide whose plates start at <paramref name="top"/>: smaller when many Tools would pass the card's top.</summary>
         private Size ToolSize(double w, double top)
@@ -497,6 +556,8 @@ public sealed class CardInspection : Panel
                 _rows.Measure(new Size(w, double.PositiveInfinity));
                 double top = _rows.Top(h, h * ArtTop());
                 height = Math.Max(h, top + _rows.DesiredSize.Height);
+                _hp?.Measure(OnCard(_hpAt, w).Size);
+                if (_energy != null) { _energy.Measure(Size.Infinity); height = Math.Max(height, EnergyTop(h, top) + _energy.DesiredSize.Height); }
                 foreach (var tool in _tools) tool.Measure(ToolSize(w, top));
             }
             return new Size(w, height);
@@ -521,6 +582,8 @@ public sealed class CardInspection : Panel
                 // Taller plates grow up over the art, never above it, and only then past the card's bottom.
                 double top = _rows.Top(h, h * ArtTop());
                 _rows.Arrange(new Rect(0, top, w, _rows.DesiredSize.Height));
+                _hp?.Arrange(OnCard(_hpAt, w));
+                _energy?.Arrange(new Rect(new Point(w * CardTemplates.Default.Actions.Left, EnergyTop(h, top)), _energy.DesiredSize));
                 // The Tools stack up the card's left side from the plates, in line with the plates' left edge.
                 var style = CardTemplates.Default.Actions;
                 var size = ToolSize(w, top);
