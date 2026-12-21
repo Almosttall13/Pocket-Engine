@@ -30,6 +30,14 @@ public sealed record Placement(string Id, PlacementKind Kind, InputRect Bounds)
     public double Angle { get; init; }
     /// <summary>What the placement is followed by from one snapshot to the next: its card, wherever that moves, or otherwise its name.</summary>
     public string Key => CardId == null ? Id : "card:" + CardId;
+
+    /// <summary>
+    /// Whether this is not the same placement as <paramref name="other"/>: another name, kind, half or card, or a rectangle or angle more than
+    /// <paramref name="tolerance"/> dp or degrees away.
+    /// </summary>
+    public bool DiffersFrom(Placement other, double tolerance) => Id != other.Id || Kind != other.Kind || Opponent != other.Opponent || CardId != other.CardId
+        || Math.Abs(Bounds.X - other.Bounds.X) > tolerance || Math.Abs(Bounds.Y - other.Bounds.Y) > tolerance
+        || Math.Abs(Bounds.Width - other.Bounds.Width) > tolerance || Math.Abs(Bounds.Height - other.Bounds.Height) > tolerance || Math.Abs(Angle - other.Angle) > tolerance;
 }
 
 /// <summary>The names of the placements that do not depend on the match.</summary>
@@ -212,8 +220,8 @@ public sealed class TableGeometry
     /// <summary>The table's geometry for <paramref name="input"/>. The same input gives the same geometry on every host.</summary>
     public static TableGeometry Create(TableLayout layout, TableGeometryInput input)
     {
-        if (!(double.IsFinite(input.Width) && double.IsFinite(input.Height) && input.Width >= 0 && input.Height >= 0 && input.RenderScale > 0))
-            throw new ArgumentOutOfRangeException(nameof(input), "The table needs a finite size and a positive render scale.");
+        if (!(double.IsFinite(input.Width) && double.IsFinite(input.Height) && double.IsFinite(input.RenderScale) && input.Width >= 0 && input.Height >= 0 && input.RenderScale > 0))
+            throw new ArgumentOutOfRangeException(nameof(input), "The table needs a finite size and a finite, positive render scale.");
         return new(layout, input);
     }
 
@@ -265,8 +273,9 @@ public sealed class TableGeometry
 
     /// <summary>
     /// What differs from <paramref name="before"/> to <paramref name="after"/>, by <see cref="Placement.Key"/>: a card that went from the hand to
-    /// the Bench is one change with both places, and something only one snapshot has is a change with one. Differences under
-    /// <paramref name="tolerance"/> dp (or degrees) do not count.
+    /// the Bench is one change with both places, and something only one snapshot has is a change with one. What counts as a
+    /// difference is <see cref="Placement.DiffersFrom"/>. The key decides which placements are paired, so another card in the same slot is never
+    /// one change: the old card's key has a change with no after or with its new place, and the new card's key has its own.
     /// </summary>
     public static ImmutableArray<PlacementChange> Compare(TableGeometry before, TableGeometry after, double tolerance = 0.01)
     {
@@ -278,14 +287,11 @@ public sealed class TableGeometry
         {
             if (!seen.Add(placement.Key)) continue;
             if (!old.TryGetValue(placement.Key, out var was)) changes.Add(new(placement.Key, null, placement));
-            else if (was.Id != placement.Id || Differ(was, placement)) changes.Add(new(placement.Key, was, placement));
+            else if (was.DiffersFrom(placement, tolerance)) changes.Add(new(placement.Key, was, placement));
         }
         foreach (var (key, placement) in old)
             if (!seen.Contains(key)) changes.Add(new(key, placement, null));
         return changes.ToImmutable();
-
-        bool Differ(Placement a, Placement b) => Math.Abs(a.Bounds.X - b.Bounds.X) > tolerance || Math.Abs(a.Bounds.Y - b.Bounds.Y) > tolerance
-            || Math.Abs(a.Bounds.Width - b.Bounds.Width) > tolerance || Math.Abs(a.Bounds.Height - b.Bounds.Height) > tolerance || Math.Abs(a.Angle - b.Angle) > tolerance;
     }
 
     /// <summary>Rounds to whole physical pixels exactly as the scene's layout pass does, so what is computed here is what is drawn.</summary>

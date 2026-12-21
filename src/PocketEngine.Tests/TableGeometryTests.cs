@@ -112,6 +112,33 @@ public static class TableGeometryTests
         Check.Seq(before.Placements.Select(p => p.Id), larger.Placements.Select(p => p.Id));
         Check.True(TableGeometry.Compare(before, larger).All(c => c.Before?.Id == c.After?.Id), "a resize only moves things");
         Check.Eq(before.Placements.Length, before.Placements.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count(), "every name is used once");
+
+        // A placement that becomes another kind of thing, or changes sides, has changed even where its rectangle has not. The stage's middle
+        // line is the one place where both halves put a zone in the same rectangle.
+        var middle = input with { Stage = [new("shared", "endTurn")] };
+        var own = TableGeometry.Create(CentredEndTurn(), middle);
+        var theirs = TableGeometry.Create(CentredEndTurn(), middle with { Stage = [new("shared", "endTurn", Opponent: true)] });
+        Same([own.Find("shared")!.Bounds.X, own.Find("shared")!.Bounds.Y, own.Find("shared")!.Bounds.Width, own.Find("shared")!.Bounds.Height], theirs.Find("shared")!.Bounds, 1e-6, "same place");
+        var side = TableGeometry.Compare(own, theirs).Single();
+        Check.True(side.Key == "shared" && !side.Before!.Opponent && side.After!.Opponent, "a change of side is a change");
+
+        // The rule itself, one property at a time.
+        var place = new Placement("slot", PlacementKind.Zone, new(10, 20, 30, 40)) { CardId = "x", Angle = 2 };
+        Check.False(place.DiffersFrom(place with { Bounds = new(10.005, 20, 30, 40), Angle = 2.005 }, 0.01), "less than the tolerance is no change");
+        foreach (var other in new[] { place with { Id = "other" }, place with { Kind = PlacementKind.HandCard }, place with { Opponent = true }, place with { CardId = "y" }, place with { CardId = null },
+            place with { Angle = 3 }, place with { Bounds = new(11, 20, 30, 40) }, place with { Bounds = new(10, 21, 30, 40) }, place with { Bounds = new(10, 20, 31, 40) }, place with { Bounds = new(10, 20, 30, 41) } })
+            Check.True(place.DiffersFrom(other, 0.01) && other.DiffersFrom(place, 0.01), "a change: " + other);
+        // A property added to Placement must be compared too, or be left out here on purpose: Key follows from Id and CardId.
+        Check.Seq(["Angle", "Bounds", "CardId", "Id", "Kind", "Opponent"], typeof(Placement).GetProperties().Where(p => p.CanWrite).Select(p => p.Name).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>The packaged layout with End Turn moved to the middle of the stage, where it is its own mirror image.</summary>
+    private static TableLayout CentredEndTurn()
+    {
+        string json = File.ReadAllText(Path.Combine(World.RepoRoot(), "clients/PocketEngine.Client.Avalonia/Assets/Layout/table.json"));
+        string centred = Regex.Replace(json, @"(""endTurn"":\s*\{\s*""x"":\s*)[\d.]+", "${1}0.5");
+        Check.True(centred != json, "found End Turn in table.json");
+        return TableLayout.Parse(centred);
     }
 
     private static void CheckInputs()
@@ -141,7 +168,13 @@ public static class TableGeometryTests
         var active = input.Stage[0];
         Check.Eq(phone.Find(active.Id)!.Bounds, phone.Place(active with { Id = "moment:0", CardId = null }).Bounds);
         Check.Eq(5, phone.Placements.Count(p => p.Kind == PlacementKind.CardBack));
-        Check.Throws<ArgumentOutOfRangeException>(() => TableGeometry.Create(layout, input with { Width = double.PositiveInfinity }));
+        foreach (double bad in new[] { double.PositiveInfinity, double.NaN, -1 })
+        {
+            Check.Throws<ArgumentOutOfRangeException>(() => TableGeometry.Create(layout, input with { Width = bad }));
+            Check.Throws<ArgumentOutOfRangeException>(() => TableGeometry.Create(layout, input with { Height = bad }));
+            Check.Throws<ArgumentOutOfRangeException>(() => TableGeometry.Create(layout, input with { RenderScale = bad }));
+        }
+        Check.Throws<ArgumentOutOfRangeException>(() => TableGeometry.Create(layout, input with { RenderScale = 0 }));
     }
 
     private static void CheckOverlays()
