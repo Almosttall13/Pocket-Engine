@@ -32,6 +32,10 @@ public static class LayoutGridChecks
     private static readonly Dictionary<string, double> _phoneText = new(StringComparer.Ordinal);
     private static string _size = "", _where = "";
     private static bool _large;
+    /// <summary>The surface being measured was open while the window was resized.</summary>
+    private static bool _resized;
+    /// <summary>Where each surface and its controls are when it is opened at a size, by setting, size and name.</summary>
+    private static readonly Dictionary<string, Rect> _opened = new(StringComparer.Ordinal);
     private static Window? _window;
     private static int _cases, _surfaces, _texts;
 
@@ -60,7 +64,7 @@ public static class LayoutGridChecks
         var problems = KnownFault.Disagreements(_found.Where(f => judged.Contains(f.Fault.Rule)), known.Where(k => judged.Contains(k.Rule)), Tolerance, complete: true)
             .AddRange(KnownFault.Disagreements(_found.Where(f => !judged.Contains(f.Fault.Rule)), known, Tolerance, complete: false));
         if (problems.Length > 0) throw new InvalidOperationException("The layout grid and the known faults in " + Rules + " disagree:\n" + string.Join("\n", problems));
-        Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Layout grid (M5 L2): {_cases} tables and {_surfaces} surfaces drawn over {LayoutRules.Sizes.Length} sizes, both languages and both text sizes, and {_texts} texts measured in {clock.Elapsed.TotalSeconds:0} s; every fault is a known L3 item."));
+        Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Layout grid (M5 L2): {_cases} tables and {_surfaces} surfaces drawn over {LayoutRules.Sizes.Length} sizes, both languages and both text sizes, and {_texts} texts measured in {clock.Elapsed.TotalSeconds:0} s; every fault is a known L3 or L4 item."));
     }
 
     /// <summary>The measuring itself: text that is too wide, cut or too small is found, and text that fits is not.</summary>
@@ -151,7 +155,11 @@ public static class LayoutGridChecks
 
     // ---- What opens over it ----
 
-    /// <summary>The surfaces, at every size in both languages and text sizes: one live match, resized and redrawn.</summary>
+    /// <summary>
+    /// The surfaces, at every size in both languages and text sizes, measured twice. Opened (or, for a choice, drawn again) at each size: is the
+    /// layout for that size right? Then opened once on a phone and once on a large window and carried through every size by ordinary resizes, with
+    /// nothing drawn again: does an open surface follow the window? The second is reported under rules of its own.
+    /// </summary>
     private static void Surfaces(PreparedScenes scenes)
     {
         var session = new ClientSession(scenes.Catalog!);
@@ -163,22 +171,43 @@ public static class LayoutGridChecks
             Complete(session.StartAsync(scenario)); Ready();
         }
         void Ready() => Until(() => view.Presentation is { IsReadOnly: false } && session.CanAdmit(DisplayStamp.Of(view.Presentation)) && view.Stage?.IsArrangeValid == true);
-        // A choice's surfaces take their widths from the window when they are drawn, so they are drawn again at each size.
-        void Each(string name, Action check, bool redraw = false)
+        // open puts the surfaces on screen for the window as it is; surfaces names them; close, if any, takes them away.
+        void Each(string name, Action open, Func<(string Name, Control Surface)[]> surfaces, Action? close = null)
         {
             foreach (bool spanish in new[] { false, true })
                 foreach (double text in new[] { 1, 1.5 })
                 {
+                    string setting = Setting(spanish, text);
                     view.SetLanguage(spanish); view.SetTextScale(text); Pump(); Ready();
                     foreach (var size in LayoutRules.Sizes)
                     {
                         Resize(window, view, size);
-                        if (redraw) { view.SetTextScale(text); Pump(); Ready(); }
-                        _where = $"{name}, {size.Class} {size}, {Setting(spanish, text)}";
-                        check();
+                        _where = $"{name}, {size.Class} {size}, {setting}";
+                        open();
+                        foreach (var (surface, control) in surfaces()) Surface(surface, control, view, setting);
+                        close?.Invoke();
+                    }
+                    // 899 dp is the widest table whose side panels are drawers, so every surface can be opened there.
+                    foreach (var from in LayoutRules.Sizes.Where(s => s.ToString() is "360x640" or "899x1440"))
+                    {
+                        Resize(window, view, from);
+                        _where = $"{name}, opened at {from}, {setting}";
+                        open();
+                        _resized = true;
+                        foreach (var size in LayoutRules.Sizes.Where(s => s != from))
+                        {
+                            Resize(window, view, size);
+                            _where = $"{name}, {size.Class} {size}, opened at {from} and resized, {setting}";
+                            foreach (var (surface, control) in surfaces()) Surface(surface, control, view, setting);
+                        }
+                        _resized = false;
+                        close?.Invoke();
                     }
                 }
         }
+        // A choice is on screen as long as it is asked. Setting the text size again draws it again.
+        void Redraw() { view.SetTextScale(view.Settings.TextScale); Pump(); Ready(); }
+        void Close() { view.CloseOverlay(); Pump(); }
         T Named<T>(string name) where T : Control => view.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name && c.IsEffectivelyVisible)
             ?? throw new InvalidOperationException(_where + ": there is no " + name + " on screen.");
         void Press(Button button) { button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pump(); }
@@ -187,72 +216,66 @@ public static class LayoutGridChecks
         void Menu(string? item) { view.CloseOverlay(); Press(view.Stage!.MenuButton!); if (item != null) Press(Named<Button>("menu_" + item)); }
 
         Start("02-attack");
-        Each("sheets", () =>
+        foreach (var (name, item) in new[] { ("menu", null), ("new match", "new-match"), ("concede", "concede"), ("settings", "settings"), ("battle log", "battle-log") })
+            Each(name, () => Menu(item), () => [(name, Sheet())], Close);
+        // Match status opens from its edge tab; where the panels are docked there is none.
+        bool statusOpen = false;
+        Each("match status", () =>
         {
-            Menu(null); Surface("menu", Sheet(), view);
-            Menu("new-match"); Surface("new match", Sheet(), view);
-            Menu("concede"); Surface("concede", Sheet(), view);
-            Menu("settings"); Surface("settings", Sheet(), view);
-            Menu("battle-log"); Surface("battle log", Sheet(), view);
-            view.CloseOverlay(); Pump();
-            // Match status opens from its edge tab, or is docked.
-            if (view.Geometry!.Dock == 0)
-            {
-                Press(view.GetVisualDescendants().OfType<Button>().Last(b => b.IsEffectivelyVisible && b.Width == TableGeometry.TabWidth && b.Height == TableGeometry.TabHeight));
-                Named<StackPanel>("match_status"); Surface("match status", Sheet(), view);
-                view.CloseOverlay(); Pump();
-            }
-        });
-        Each("inspection", () =>
-        {
-            foreach (var (name, card) in new[] { ("actions", view.Presentation!.Player.Active.Pokemon!), ("inspection", view.Presentation!.Opponent.Active.Pokemon!) })
-            {
-                view.Inspect(card); Pump();
-                Surface(name, view.Inspection!, view);
-                view.CloseOverlay(); Pump();
-            }
-        });
+            if (!(statusOpen = view.Geometry!.Dock == 0)) return;
+            Press(view.GetVisualDescendants().OfType<Button>().Last(b => b.IsEffectivelyVisible && b.Width == TableGeometry.TabWidth && b.Height == TableGeometry.TabHeight));
+        }, () => statusOpen ? [("match status", Sheet())] : [], Close);
+        Each("actions", () => { view.Inspect(view.Presentation!.Player.Active.Pokemon!); Pump(); }, () => [("actions", view.Inspection!)], Close);
+        Each("inspection", () => { view.Inspect(view.Presentation!.Opponent.Active.Pokemon!); Pump(); }, () => [("inspection", view.Inspection!)], Close);
         Start("03-choice");
-        Each("list choice", () => { Surface("list choice", Named<Border>("list_pick_tray"), view); Surface("choice banner", Named<Border>("choice_banner"), view); }, redraw: true);
+        Each("list choice", Redraw, () => [("list choice", Named<Border>("list_pick_tray")), ("list choice banner", Named<Border>("choice_banner"))]);
         Start("04-yes-no");
-        Each("yes or no", () => Surface("yes or no", Named<Border>("confirm_surface"), view), redraw: true);
+        Each("yes or no", Redraw, () => [("yes or no", Named<Border>("confirm_surface"))]);
         Start("05-board-pick");
-        Each("board choice", () => { Surface("choice banner", Named<Border>("choice_banner"), view); Surface("choice eye", Named<Button>("choice_eye"), view); }, redraw: true);
+        Each("board choice", Redraw, () => [("choice banner", Named<Border>("choice_banner")), ("choice eye", Named<Button>("choice_eye"))]);
         Start("00-new-match");
-        Each("opening", () => Surface("opening", Named<Border>("opening_tray"), view), redraw: true);
+        Each("opening", Redraw, () => [("opening", Named<Border>("opening_tray"))]);
         Start("01-card-energy");
-        Each("play zone", () =>
+        ActionPresentation Play() => view.Presentation!.Decision!.Actions.First(a => a is { Role: ActionRole.PlayTrainer, HandCardId: not null, TargetCardId: null, TargetsEmptyBench: false });
+        void Carry()
         {
-            var play = view.Presentation!.Decision!.Actions.First(a => a is { Role: ActionRole.PlayTrainer, HandCardId: not null, TargetCardId: null, TargetsEmptyBench: false });
-            var tile = view.Hand!.Children.OfType<CardTile>().First(t => t.Card.InstanceId == play.HandCardId);
+            string card = Play().HandCardId!;
+            var tile = view.Hand!.Children.OfType<CardTile>().First(t => t.Card.InstanceId == card);
             var from = tile.TranslatePoint(view.Hand!.VisiblePoint(tile), window)!.Value;
             window.MouseDown(from, MouseButton.Left); window.MouseMove(new Point(from.X, from.Y - 16));
             Until(() => session.IsTargeting && view.PlayZone is { IsVisible: true, Bounds.Width: > 0 });
-            Surface("play zone", view.PlayZone!, view);
-            // Let go on the opponent's side, the card parks at the stage's edge until it is played or put back.
+        }
+        // Let go on the opponent's side, a carried card is not played; it is put back.
+        void LetGo()
+        {
             var above = view.Stage!.TranslatePoint(new Point(view.Stage!.Bounds.Width / 2, view.Stage!.Bounds.Height * .08), window)!.Value;
             window.MouseMove(above); window.MouseUp(above, MouseButton.Left);
             Until(() => !view.Dragging);
-            var parked = Named<CardTile>("parked_card");
-            Surface("parked card", parked, view);
-            Report(LayoutRules.SurfaceTap, "parked card", LayoutRules.MinTap - Math.Min(parked.Bounds.Width, parked.Bounds.Height), $"{Say(Box(parked, view))}");
-            Complete(session.CancelTargetAsync()); Ready();
-        });
+            PutBack();
+        }
+        void PutBack() { Complete(session.CancelTargetAsync()); Ready(); }
+        Each("play zone", Carry, () => [("play zone", view.PlayZone ?? throw new InvalidOperationException(_where + ": the play zone is gone."))], LetGo);
+        // A tapped card that needs another step parks at the stage's edge.
+        Each("parked card", () => { Complete(session.SelectSourceAsync(DisplayStamp.Of(view.Presentation!), Play().HandCardId!)); Ready(); }, () => [("parked card", Named<CardTile>("parked_card"))], PutBack);
         window.Close(); Pump();
         Complete(session.CloseAsync());
     }
 
     /// <summary>One surface: on screen, its controls large enough, its text whole and inside its control or the surface.</summary>
-    private static void Surface(string name, Control surface, BattlefieldView view)
+    private static void Surface(string name, Control surface, BattlefieldView view, string setting)
     {
         _surfaces++;
+        int part = 0;
         var window = new Rect(view.Bounds.Size);
         var box = Box(surface, view);
+        Place(name, box);
+        if (surface is CardTile) Report(LayoutRules.SurfaceTap, name, LayoutRules.MinTap - Math.Min(box.Width, box.Height), $"{Say(box)}");
         Report(LayoutRules.SurfaceOnScreen, name, new[] { -box.X, -box.Y, box.Right - window.Right, box.Bottom - window.Bottom }.Max(), $"{Say(box)} in {Say(window)}");
         foreach (var button in surface.GetVisualDescendants().OfType<Button>().Prepend(surface as Button).OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Bounds.Width > 0 && b.TemplatedParent == null))
         {
             var tap = Box(button, view);
             string control = name + " " + NameOf(button);
+            Place(control, tap);
             Report(LayoutRules.SurfaceTap, control, LayoutRules.MinTap - Math.Min(tap.Width, tap.Height), $"{Say(tap)}");
             // What a scroller holds may be below its edge, but not beside it.
             bool scrolls = button.GetVisualAncestors().TakeWhile(a => a != surface).OfType<ScrollViewer>().Any();
@@ -260,6 +283,10 @@ public static class LayoutGridChecks
             if (!scrolls) beyond = Math.Max(beyond, Math.Max(-tap.Y, tap.Bottom - window.Bottom));
             Report(LayoutRules.SurfaceOnScreen, control, beyond, $"{Say(tap)} in {Say(window)}");
         }
+        // The cards and card slots a surface holds have a place too.
+        foreach (var held in surface.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible && c.Bounds.Width > 0
+            && (c is CardTile || c is CardFace && !c.GetVisualAncestors().OfType<CardTile>().Any() || c is Border { Name: { } slot } && Regex.IsMatch(slot, "^(choice|opening)_slot_(\\d+|active|bench_\\d+)$"))))
+            Place(name + (held is Border ? " slot" : " card"), Box(held, view));
         foreach (var text in Texts(surface))
         {
             if (text.GetVisualAncestors().OfType<CardFace>().Any()) continue; // a card's own text: LargeTextChecks and CardFaceChecks
@@ -274,6 +301,15 @@ public static class LayoutGridChecks
             Report(LayoutRules.SurfaceTextFit, what, beyond, $"\"{Short(text)}\" at {Say(ink)} in {Say(new Rect(holder.Bounds.Size))}");
             Report(LayoutRules.SurfaceTextFit, what + " cut", Cut(text) ? text.FontSize * scale : 0, $"\"{Short(text)}\" is cut in {Say(new Rect(holder.Bounds.Size))}", when: !IsName(text));
             Report(LayoutRules.SurfaceTextSize, what, LayoutRules.MinText - text.FontSize * scale, $"\"{Short(text)}\" is drawn at {text.FontSize * scale:0.##} dp");
+        }
+
+        // Opened at this size, its place is noted; resized to it, it should be in that place.
+        void Place(string what, Rect at)
+        {
+            string key = $"{setting}/{_size}/{name}/{part++}";
+            if (!_resized) _opened[key] = at;
+            else if (_opened.TryGetValue(key, out var opened))
+                Report(LayoutRules.ResizedPlace, what, new[] { at.X - opened.X, at.Y - opened.Y, at.Right - opened.Right, at.Bottom - opened.Bottom }.Max(Math.Abs), $"{Say(at)}, but {Say(opened)} when opened at this size");
         }
     }
 
@@ -308,8 +344,15 @@ public static class LayoutGridChecks
     private static void Found(IEnumerable<LayoutFault> faults) { foreach (var fault in faults) _found.Add((_size, _where, fault)); }
     private static void Report(string rule, string what, double by, FormattableString detail, bool when = true)
     {
-        if (when && by > (rule is LayoutRules.TextFit or LayoutRules.SurfaceTextFit or LayoutRules.SurfaceOnScreen ? .5 : LayoutRules.Slack))
-            _found.Add((_size, _where, new(rule, what, null, by, detail.ToString(CultureInfo.InvariantCulture))));
+        if (!when || by <= (rule is LayoutRules.TextFit or LayoutRules.SurfaceTextFit or LayoutRules.SurfaceOnScreen ? .5 : rule == LayoutRules.ResizedPlace ? Tolerance : LayoutRules.Slack)) return;
+        if (_resized && rule != LayoutRules.ResizedPlace)
+        {
+            // A fault the surface also has when it is opened at this size is not the resize's (a control too small to tap is so at any size,
+            // and match status cannot be opened where it is docked).
+            if (_found.Any(f => (f.Size == _size || rule == LayoutRules.SurfaceTap) && f.Fault.Rule == rule && f.Fault.What == what && f.Fault.Short + Tolerance >= by)) return;
+            rule = LayoutRules.Resized + rule;
+        }
+        _found.Add((_size, _where, new(rule, what, null, by, detail.ToString(CultureInfo.InvariantCulture))));
     }
 
     /// <summary>The prepared match with this many Bench slots and hand cards: Pokémon and empty slots, two-digit piles, and effects on both players.</summary>

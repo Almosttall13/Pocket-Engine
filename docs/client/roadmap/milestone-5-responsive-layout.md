@@ -116,7 +116,7 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 - A size grid: every class, both text sizes, English and Spanish, a Bench of 3 and 5, a hand of 1 and 10 cards.
 - Portable tests check overlap, on-screen, tap-target size and mirror symmetry. A headless smoke section checks text fit, which needs Avalonia to measure.
 
-**Success:** the grid runs in client CI on every client PR; each failure names the size, the setting and the two rectangles; today's code passes, or each failure is logged as an L3 item.
+**Success:** the grid runs in client CI on every client PR; each failure names the size, the setting and the two rectangles; today's code passes, or each failure is logged as an L3 item (a resize fault as an L4 item).
 
 **Result (2026-12-21):**
 
@@ -124,7 +124,7 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 - **Geometry, without a window** (`LayoutGridTests`): tap targets, gaps, on screen, mirror symmetry, empty bands, plate sizes and docks, also with the hand expanded and at three render scales.
 - **Drawn, headless** (`LayoutGridChecks`, `--layout-grid-only`): text fit, size and growth on the table, and the sheets, drawers, choices, inspected cards, play zone and parked card over it, which L1 left out of the snapshot. It also checks that the scene draws what the portable half judges. It is a step of its own in client CI, which now runs the portable layout tests too: a change to `table.json` alone did not run them before.
 - **Today's code** breaks tap target, gap, on-screen, empty-band, plate and dock rules. Text fit and symmetry hold everywhere. The faults are logged as [nine L3 items](../architecture/layout-rules.md#what-the-grid-finds-today), and the grid holds the table to exactly that list: a new or worse fault fails, and so does a listed one that is gone.
-- **For L4.** A choice's surfaces take their widths from the window when they are drawn and do not follow a resize: with Yes/No open, going from 1080 to 360 dp wide leaves Yes 72 dp outside the window. The grid draws them again at each size, so this is not in its list.
+- **For L4.** A choice's surfaces take their widths from the window when they are drawn and do not follow a resize: with Yes/No open, going from 1080 to 360 dp wide leaves Yes 72 dp outside the window. The grid measures open surfaces after an ordinary resize, apart from its measurement of freshly drawn ones, and lists this as item L4-1 (seven rows). Sheets, drawers, inspected cards, the play zone and the parked card do follow a resize.
 
 ## L3: Forms and surroundings
 
@@ -149,7 +149,7 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 | --- | --- | --- |
 | Table forms | 1 (`portrait`) | One per stage shape in the size-class table (at least `portrait` and `tall`) |
 | Sizes checked automatically | 4 fixed sizes, by screenshot; 17 since L2 | Full grid in client CI: every class, both text sizes, both languages |
-| Geometry violations in the grid | 54 listed faults in nine L3 items (L2) | 0 |
+| Geometry violations in the grid | 61 listed faults: 54 in nine L3 items, 7 in one L4 item (L2) | 0 |
 | Where table geometry is computed | Avalonia scene components | Client.Core, tested by the portable runner |
 | State kept across a resize | Not checked | Match, open choice, drag and draft kept in every smoke case |
 | Full builds on a resize within one class | Not measured | 0 |

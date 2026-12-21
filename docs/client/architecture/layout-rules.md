@@ -39,7 +39,7 @@ Two independent questions decide a layout. Neither asks what kind of device it i
 
 ## What the grid finds today
 
-L2's size grid measures every rule above at 17 sizes (each class's reference size, the ends of its range and both sides of each breakpoint), with a Bench of 3 and 5, a hand of 1 and 10, both text sizes and both languages. These are the faults it finds in today's table, and L3's work list:
+L2's size grid measures every rule above at 17 sizes (each class's reference size, the ends of its range and both sides of each breakpoint), with a Bench of 3 and 5, a hand of 1 and 10, both text sizes and both languages. It also carries each open surface through every size by ordinary window resizes. These are the faults it finds today: L3's work list, and one item for L4:
 
 | Item | What is wrong | Where |
 | --- | --- | --- |
@@ -52,8 +52,9 @@ L2's size grid measures every rule above at 17 sizes (each class's reference siz
 | L3-7 | The stage leaves bands empty: up to 121 dp above and below on tall screens (144 beside docks), up to 47 dp a side on 3:4 screens and 85 with the hand expanded | Tall phones, 3:4 windows |
 | L3-8 | Plates grow past 1.5 times their phone size, and text does not grow at all: End Turn's label is 12 dp on a 168 x 100 button at 800 x 1280 | 600 dp and wider |
 | L3-9 | The side panels dock in a portrait window | 900 dp and wider |
+| L4-1 | An open choice does not follow a window resize: Yes and No, the opening tray and the slots of a list choice keep the widths they were drawn with. Opened on a large window and resized to 360 wide, Yes is 72 dp outside the window and the opening tray's last slot is cut | Every size, after a resize only |
 
-No rule about symmetry or about text fitting is broken: at every size, language and text size, text on the table and on the surfaces over it is whole, inside its place and at least 9 dp. The faults of L3-1, L3-4 and L3-5 have a mirrored twin on the opponent's half where the exact list names one.
+No rule about symmetry or about text fitting is broken: at every size, language and text size, text on the table and on the surfaces over it is whole, inside its place and at least 9 dp (after a resize, L4-1 is the exception). The faults of L3-1, L3-4 and L3-5 have a mirrored twin on the opponent's half where the exact list names one.
 
 ### The exact list
 
@@ -115,6 +116,13 @@ The grid reads these rows. It fails on a fault that is not here, at a size that 
 | L3-8 | text growth | opponent stadium | 7.5 | 800x1280, 600x960, 768x1024, 899x1440, 720x960, 605x1440, 900x1200, 1080x1440 |
 | L3-8 | text growth | player-hud | 8.3 | 800x1280, 600x960, 768x1024, 899x1440, 720x960, 605x1440, 900x1200, 1080x1440 |
 | L3-9 | drawers | side panels | 220.0 | 900x1200, 1080x1440 |
+| L4-1 | resized surface place | list choice slot | 297.0 | every size |
+| L4-1 | resized surface place | yes or no confirm_no | 52.0 | every size |
+| L4-1 | resized surface place | yes or no confirm_yes | 96.0 | every size |
+| L4-1 | resized surface on screen | yes or no confirm_yes | 72.0 | 360x720, 360x857, 412x915, 360x648, 360x640, 412x660 |
+| L4-1 | resized surface place | opening | 33.0 | every size |
+| L4-1 | resized surface place | opening slot | 84.0 | every size |
+| L4-1 | resized surface text fit | opening text | 33.7 | 360x720, 360x857, 360x648, 360x640 |
 
 The `portrait` form fits without empty bands from about 0.503 to 0.65 of usable aspect. So the reference phone, at 0.5, is only just past its limit (2 dp above and below); what `tall` gives it is a better use of the 80 dp it has over a 16:9 phone, not the removal of bars.
 
@@ -124,6 +132,8 @@ The grid has two halves with one set of rules (`src/PocketEngine.Tests/LayoutGri
 
 - **Geometry**, without a window: tap targets, gaps, on screen, symmetry, empty bands, plates and docks, also with the hand expanded and at render scales 1, 1.75 and 2. From the repository root: `dotnet run --project src/PocketEngine.Tests -c Release -- --filter "Layout grid"`.
 - **Drawn**, in the smoke harness: text fit, size and growth on the table, and the surfaces over it (menu, New match, Concede, Settings, Battle Log, match status, an inspected card, the Active's actions, the list, board and Yes/No choices, the opening tray, the play zone and the parked card). From `clients/`: `dotnet run --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release -- --layout-grid-only`. `--part=table` or `--part=surfaces` runs half of it.
+
+The surfaces are measured in two separate passes. *Opened* judges each one as it is laid out for a size: it is opened at that size, or, for a choice that is already being asked, drawn again there. *Resized* judges what a player sees when the window changes: the surface is opened once at 360 x 640 and once at 899 x 1440, and carried through the other sizes with nothing drawn again. The second pass reports under rules that begin with "resized"; `resized surface place` compares each surface, control, card and slot with where it is when opened at that size.
 
 It does not judge safe areas (rule 7), which the geometry does not know yet, or the offer chooser, the docked side panels and the banners.
 

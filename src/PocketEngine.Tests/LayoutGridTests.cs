@@ -16,7 +16,7 @@ public static class LayoutGridTests
 
     public static IEnumerable<(string, Action)> All()
     {
-        yield return ("Layout grid (M5 L2): every size, Bench and hand keeps the layout rules, or breaks them exactly as layout-rules.md lists for L3", CheckGrid);
+        yield return ("Layout grid (M5 L2): every size, Bench and hand keeps the layout rules, or breaks them exactly as layout-rules.md lists", CheckGrid);
         yield return ("Layout grid (M5 L2): the grid covers every size class, both ends of the aspect range and both sides of each breakpoint", CheckSizes);
         yield return ("Layout grid (M5 L2): each rule finds a table that breaks it, and names the two rectangles", CheckRules);
         yield return ("Layout grid (M5 L2): a new, moved, worse, fixed or eased fault disagrees with the known list", CheckKnown);
@@ -106,9 +106,10 @@ public static class LayoutGridTests
 
     private static void CheckKnown()
     {
-        var known = KnownFault.Read("# Page\n\n" + KnownFault.Heading + "\n\n| L3-1 | gap | a / b | 2.0 | 360x640, 360x720 |\n| L3-2 | tap target | c | 3.0 | every size |\n\n## Next\n| L3-3 | gap | not / read | 1.0 | 360x640 |\n");
-        Check.Eq(2, known.Length); Check.Eq("gap: a / b", known[0].Name); Check.Eq(LayoutRules.Sizes.Length, known[1].Sizes.Length);
-        known = known.RemoveAt(1);
+        var known = KnownFault.Read("# Page\n\n" + KnownFault.Heading + "\n\n| L3-1 | gap | a / b | 2.0 | 360x640, 360x720 |\n| L3-2 | tap target | c | 3.0 | every size |\n| L4-1 | resized surface place | d | 4.0 | 360x640 |\n\n## Next\n| L3-3 | gap | not / read | 1.0 | 360x640 |\n");
+        Check.Eq(3, known.Length); Check.Eq("gap: a / b", known[0].Name); Check.Eq(LayoutRules.Sizes.Length, known[1].Sizes.Length);
+        Check.Eq("L4-1", known[2].Item); Check.True(LayoutRules.Surfaces.Contains(known[2].Rule), "a resize fault belongs to the drawn half");
+        known = known.RemoveRange(1, 2);
         static (string, string, LayoutFault) Fault(string size, double by, string other = "b") => (size, "case at " + size, new(LayoutRules.Gap, "a", other, by, "[1, 2, 3 x 4] and [5, 6, 7 x 8]"));
         ImmutableArray<string> Of(params (string, string, LayoutFault)[] found) => KnownFault.Disagreements(found, known, 0.06, complete: true, exact: true);
         Check.True(Of(Fault("360x640", 2), Fault("360x720", 1)).IsEmpty, "found as listed");

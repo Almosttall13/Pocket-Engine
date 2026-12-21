@@ -42,10 +42,15 @@ public static class LayoutRules
         PlateSize = "plate size",
         TextFit = "text fit", TextSize = "text size", TextGrowth = "text growth", SurfaceTap = "surface tap target", SurfaceOnScreen = "surface on screen",
         SurfaceTextFit = "surface text fit", SurfaceTextSize = "surface text size";
+    /// <summary>Begins the name of a surface's rule when it was open while the window was resized, and nothing was drawn again.</summary>
+    public const string Resized = "resized ";
+    /// <summary>After a resize an open surface and its controls are where they would be had it been opened at that size.</summary>
+    public const string ResizedPlace = Resized + "surface place";
     /// <summary>The rules for text on the table, which only the smoke harness can judge: text has to be measured.</summary>
     public static ImmutableHashSet<string> TableText { get; } = [TextFit, TextSize, TextGrowth];
     /// <summary>The rules for what opens over the table, which only the smoke harness can judge: it has to be open.</summary>
-    public static ImmutableHashSet<string> Surfaces { get; } = [SurfaceTap, SurfaceOnScreen, SurfaceTextFit, SurfaceTextSize];
+    public static ImmutableHashSet<string> Surfaces { get; } =
+        [SurfaceTap, SurfaceOnScreen, SurfaceTextFit, SurfaceTextSize, Resized + SurfaceTap, Resized + SurfaceOnScreen, Resized + SurfaceTextFit, Resized + SurfaceTextSize, ResizedPlace];
     public const double MinTap = 48, MinGap = 4, SymmetryTolerance = 0.5, MinText = 9, MaxGrowth = 1.5, GrowthWidth = 360, LargeWidth = 600, MinAspect = 0.42, MaxAspect = 0.75;
     /// <summary>Less than this is rounding, not a fault.</summary>
     public const double Slack = 0.05;
@@ -190,7 +195,7 @@ public static class LayoutRules
 }
 
 /// <summary>
-/// The faults that are known and waiting for L3, read from the table under "The exact list" in layout-rules.md. The table is the only
+/// The faults that are known and waiting for L3 or L4, read from the table under "The exact list" in layout-rules.md. The table is the only
 /// list: a fault that is not in it fails the grid, and so does a row that no longer describes what is found, so a fix takes its row away.
 /// </summary>
 public sealed record KnownFault(string Item, string Name, double Worst, ImmutableArray<string> Sizes)
@@ -206,7 +211,7 @@ public sealed record KnownFault(string Item, string Name, double Worst, Immutabl
         int end = section.IndexOf("\n#", StringComparison.Ordinal);
         if (end >= 0) section = section[..end];
         var known = ImmutableArray.CreateBuilder<KnownFault>();
-        foreach (string line in section.Split('\n').Where(l => l.StartsWith("| L3-", StringComparison.Ordinal)))
+        foreach (string line in section.Split('\n').Where(l => l.StartsWith("| L3-", StringComparison.Ordinal) || l.StartsWith("| L4-", StringComparison.Ordinal)))
         {
             string[] cells = [.. line.Trim().Trim('|').Split('|').Select(c => c.Trim())];
             if (cells.Length != 5) throw new InvalidDataException("A row of the known faults needs five cells: " + line);
@@ -239,7 +244,7 @@ public sealed record KnownFault(string Item, string Name, double Worst, Immutabl
             {
                 var sizes = LayoutRules.Sizes.Select(s => s.ToString()).Where(s => faults.Any(f => f.Size == s)).ToArray();
                 problems.Add(string.Create(CultureInfo.InvariantCulture,
-                    $"    as a row: | {row?.Item ?? "L3-?"} | {faults[0].Fault.Rule} | {name[(faults[0].Fault.Rule.Length + 2)..]} | {faults.Max(f => f.Fault.Short):0.0} | {(sizes.Length == LayoutRules.Sizes.Length ? EverySize : string.Join(", ", sizes))} |"));
+                    $"    as a row: | {row?.Item ?? "L?-?"} | {faults[0].Fault.Rule} | {name[(faults[0].Fault.Rule.Length + 2)..]} | {faults.Max(f => f.Fault.Short):0.0} | {(sizes.Length == LayoutRules.Sizes.Length ? EverySize : string.Join(", ", sizes))} |"));
             }
         }
         if (!complete) return problems.ToImmutable();
