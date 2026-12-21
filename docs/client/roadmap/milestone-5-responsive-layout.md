@@ -1,6 +1,6 @@
 # Milestone 5: responsive layout
 
-**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. L0 and L1 Done; L2–L5 Not started.
+**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. L0 to L2 Done; L3–L5 Not started.
 **Follows:** [Milestone 4: client foundations](milestone-4-client-foundations.md), accepted 2026-12-17.
 **Next:** card animation, then gameplay completeness. Each gets its own roadmap page when it starts.
 
@@ -64,7 +64,7 @@ Every device is portrait-locked: Android phones and tablets through the activity
 | --- | --- | --- | --- |
 | L0 Size classes and rules | Exact breakpoints, written layout rules, a baseline screenshot set per class | S (1–2 days) | Done |
 | L1 Portable geometry | `TableGeometry` in Client.Core, keyed by stable ids; the scene draws from it | M (4–6 days) | Done |
-| L2 Geometry acceptance | Size grid in client CI: overlap, on-screen, tap targets, symmetry, text fit | M (3–5 days) | Not started |
+| L2 Geometry acceptance | Size grid in client CI: overlap, on-screen, tap targets, symmetry, text fit | M (3–5 days) | Done |
 | L3 Forms and surroundings | The `tall` form, overlays per class, tablet cap, Android safe areas | L (7–10 days) | Not started |
 | L4 Resize and windows | Portrait-held desktop windows; resize keeps match, choice, drag and draft | S–M (2–4 days) | Not started |
 | L5 Exit review | Exit targets measured, documents updated | S (1–2 days) | Not started |
@@ -116,10 +116,19 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 - A size grid: every class, both text sizes, English and Spanish, a Bench of 3 and 5, a hand of 1 and 10 cards.
 - Portable tests check overlap, on-screen, tap-target size and mirror symmetry. A headless smoke section checks text fit, which needs Avalonia to measure.
 
-**Success:** the grid runs in client CI on every client PR; each failure names the size, the setting and the two rectangles; today's code passes, or each failure is logged as an L3 item.
+**Success:** the grid runs in client CI on every client PR; each failure names the size, the setting and the two rectangles; today's code passes, or each failure is logged as an L3 item (a resize fault as an L4 item).
+
+**Result (2026-12-21):**
+
+- **The grid.** 17 sizes: each class's reference size, the ends of the aspect range, and both sides of 9:16, 600 dp and 900 dp. At each, a Bench of 3 and 5, a hand of 1 and 10, both text sizes and both languages.
+- **Geometry, without a window** (`LayoutGridTests`): tap targets, gaps, on screen, mirror symmetry, empty bands, plate sizes and docks, also with the hand expanded and at three render scales.
+- **Drawn, headless** (`LayoutGridChecks`, `--layout-grid-only`): text fit, size and growth on the table, and the sheets, drawers, choices, inspected cards, play zone and parked card over it, which L1 left out of the snapshot. It also checks that the scene draws what the portable half judges. It is a step of its own in client CI, which now runs the portable layout tests too: a change to `table.json` alone did not run them before.
+- **Today's code** breaks tap target, gap, on-screen, empty-band, plate and dock rules. Text fit and symmetry hold everywhere. The faults are logged as [nine L3 items](../architecture/layout-rules.md#what-the-grid-finds-today), and the grid holds the table to exactly that list: a new or worse fault fails, and so does a listed one that is gone.
+- **For L4.** A choice's surfaces take their widths from the window when they are drawn and do not follow a resize: with Yes/No open, going from 1080 to 360 dp wide leaves Yes 72 dp outside the window. The grid measures open surfaces after an ordinary resize, apart from its measurement of freshly drawn ones, and lists this as item L4-1 (seven rows). Sheets, drawers, inspected cards, the play zone and the parked card do follow a resize.
 
 ## L3: Forms and surroundings
 
+- The nine items [the grid lists](../architecture/layout-rules.md#what-the-grid-finds-today); a fix takes its rows out of that list.
 - The `tall` form in `table.json`.
 - Overlay surfaces (inspection, choice sheets, New match, menu, drawers) sized per class.
 - The text and plate cap for tablets; Android safe areas.
@@ -130,6 +139,7 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 
 - Desktop windows open at a portrait size that fits the screen and are held to portrait proportions while resizing; the minimum stays 360 × 640.
 - Live resize and Android window-size changes keep the match, an open choice, a drag in progress and any draft.
+- An open choice's surfaces follow the new size (found in L2).
 
 **Success:** smoke checks resize mid-choice and mid-drag; no full scene rebuild on a resize within one class.
 
@@ -138,8 +148,8 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 | Measure | Today (2026-12-21) | Exit target |
 | --- | --- | --- |
 | Table forms | 1 (`portrait`) | One per stage shape in the size-class table (at least `portrait` and `tall`) |
-| Sizes checked automatically | 4 fixed sizes, by screenshot | Full grid in client CI: every class, both text sizes, both languages |
-| Geometry violations in the grid | Not measured | 0 |
+| Sizes checked automatically | 4 fixed sizes, by screenshot; 17 since L2 | Full grid in client CI: every class, both text sizes, both languages |
+| Geometry violations in the grid | 61 listed faults: 54 in nine L3 items, 7 in one L4 item (L2) | 0 |
 | Where table geometry is computed | Avalonia scene components | Client.Core, tested by the portable runner |
 | State kept across a resize | Not checked | Match, open choice, drag and draft kept in every smoke case |
 | Full builds on a resize within one class | Not measured | 0 |
