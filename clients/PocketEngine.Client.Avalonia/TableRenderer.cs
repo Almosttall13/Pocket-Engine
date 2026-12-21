@@ -17,6 +17,7 @@ internal sealed class TableRenderer(TableContext table)
     private Border? _handPill;
     private SceneToken _build = SceneToken.None;
     private bool _handExpanded;
+    private int _handLimit;
 
     public BattlefieldStage? Stage { get; private set; }
     public HandFan? Hand => _hand;
@@ -45,8 +46,9 @@ internal sealed class TableRenderer(TableContext table)
         Grid.SetColumn(stage, 1); columns.Children.Add(stage);
         // The hand fans along the bottom edge under the stage. Its overlap comes from the ruleset's hand limit; the first touch hold
         // expands it and shows the "Hand N" pill. A hand larger than the limit planned for pans sideways.
-        int handLimit = table.Presentation?.Table?.HandLimit ?? TableLayout.Default.Hand.FallbackLimit;
-        _hand = new HandFan(TableLayout.Default.Hand, handLimit) { Name = "hand_fan", HorizontalAlignment = HorizontalAlignment.Center };
+        var style = PackagedLayout.Default.Hand;
+        _handLimit = table.Presentation?.Table?.HandLimit ?? style.FallbackLimit;
+        _hand = new HandFan(style) { Name = "hand_fan", HorizontalAlignment = HorizontalAlignment.Center };
         HandScroll = new ScrollViewer { Content = _hand, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         _handPill = new Border { Name = "hand_pill", Background = ClientTheme.Brush("surface"), BorderBrush = ClientTheme.Brush("surfaceLine"), BorderThickness = new Thickness(1),
@@ -115,16 +117,35 @@ internal sealed class TableRenderer(TableContext table)
     {
         if (_hand != null) _hand.Expanded = _handExpanded;
         if (_handPill != null) _handPill.IsVisible = _handExpanded;
+        table.View.InvalidateMeasure(); // the hand's cards or its height changed, and with them the table's geometry
     }
 
-    /// <summary>The docks took <paramref name="dock"/> on each side: the hand keeps to the stage's column.</summary>
-    public void Docked(double dock, Size bounds)
+    /// <summary>Where everything on the table is, as last measured; null before the first layout.</summary>
+    public TableGeometry? Geometry { get; private set; }
+
+    /// <summary>
+    /// The table is being measured at <paramref name="size"/>: works out its geometry (Milestone 5 L1) and passes it to everything that draws from
+    /// it. Nothing is laid out again when it is the geometry they already have.
+    /// </summary>
+    /// <returns>The geometry; its hand row is the height of the table's lower row.</returns>
+    public TableGeometry? Measure(Size size)
     {
-        if (HandScroll != null) HandScroll.Margin = new Thickness(dock, 0, dock, 0);
-        if (Stage != null) Stage.PlayerHud.Margin = new Thickness(dock, 0, dock, 0);
-        _hand?.SetReference(bounds.Width - 2 * dock, bounds.Height);
+        if (Stage == null || _hand == null || _handPill == null || HandScroll == null || HandArea == null) return null;
+        _handPill.Measure(Size.Infinity);
+        var geometry = TableGeometry.Create(PackagedLayout.Default, new(double.IsFinite(size.Width) ? size.Width : 360, double.IsFinite(size.Height) ? size.Height : 640)
+        {
+            RenderScale = table.TopLevel?.RenderScaling ?? 1, BenchCapacity = Stage.BenchCapacity, Stage = Stage.Placed,
+            Hand = [.. _hand.Children.OfType<CardTile>().Select(t => t.Card.InstanceId)], HandLimit = _handLimit, HandExpanded = _handExpanded,
+            HandPillHeight = _handPill.DesiredSize.Height, OpponentHand = Stage.OpponentHand.Children.Count,
+            HandCardAspect = HandFan.CardAspect, CardBackAspect = OpponentHandFan.BackAspect,
+        });
+        geometry = Geometry = Geometry?.SameAs(geometry) == true ? Geometry : geometry;
+        var docks = new Thickness(geometry.Dock, 0, geometry.Dock, 0);
+        HandScroll.Margin = docks; Stage.PlayerHud.Margin = docks;
         // The hand reaches up over the stage's bottom edge, so it stands higher without taking room from the board.
-        if (HandArea != null && _hand != null) HandArea.Margin = new Thickness(0, -_hand.Lap, 0, 0);
+        HandArea.Margin = new Thickness(0, -geometry.HandLap, 0, 0);
+        Stage.Follow(geometry); _hand.Follow(geometry);
+        return geometry;
     }
 
     /// <summary>The stage's width before it is laid out: the middle column, capped at the 3:4 portrait stage.</summary>
@@ -134,7 +155,7 @@ internal sealed class TableRenderer(TableContext table)
         {
             if (Stage is { Bounds.Width: > 0 } stage) return stage.Bounds.Width;
             var bounds = table.View.Bounds;
-            return Math.Max(240, Math.Min(bounds.Width - (bounds.Width >= SidePanels.WideWidth ? 2 * SidePanels.DockWidth : 0), bounds.Height * .75));
+            return Math.Max(240, Math.Min(bounds.Width - 2 * TableGeometry.DockFor(bounds.Width), bounds.Height * .75));
         }
     }
 
@@ -174,7 +195,7 @@ internal sealed class TableRenderer(TableContext table)
         if (width <= 0)
         {
             double scaling = table.TopLevel?.RenderScaling ?? TopLevel.GetTopLevel(table.View)?.RenderScaling ?? 1;
-            double shown = table.View.Bounds.Width > 0 ? Math.Min(420, table.View.Bounds.Width) : 360;
+            double shown = table.View.Bounds.Width > 0 ? Math.Min(OverlaySurface.FullCardMaxWidth, table.View.Bounds.Width) : 360;
             width = PrintedCards.Bucket(shown * scaling);
         }
         // The printed card holds printed values only, so a card is baked once however the match changes it.

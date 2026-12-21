@@ -1,6 +1,6 @@
 # Milestone 5: responsive layout
 
-**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. L0 Started (this page is its first step); L1–L5 Not started.
+**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. L0 and L1 Done; L2–L5 Not started.
 **Follows:** [Milestone 4: client foundations](milestone-4-client-foundations.md), accepted 2026-12-17.
 **Next:** card animation, then gameplay completeness. Each gets its own roadmap page when it starts.
 
@@ -62,8 +62,8 @@ Every device is portrait-locked: Android phones and tablets through the activity
 
 | Phase | Result | Effort | Status |
 | --- | --- | --- | --- |
-| L0 Size classes and rules | Exact breakpoints, written layout rules, a baseline screenshot set per class | S (1–2 days) | Started |
-| L1 Portable geometry | `TableGeometry` in Client.Core, keyed by stable ids; the scene draws from it | M (4–6 days) | Not started |
+| L0 Size classes and rules | Exact breakpoints, written layout rules, a baseline screenshot set per class | S (1–2 days) | Done |
+| L1 Portable geometry | `TableGeometry` in Client.Core, keyed by stable ids; the scene draws from it | M (4–6 days) | Done |
 | L2 Geometry acceptance | Size grid in client CI: overlap, on-screen, tap targets, symmetry, text fit | M (3–5 days) | Not started |
 | L3 Forms and surroundings | The `tall` form, overlays per class, tablet cap, Android safe areas | L (7–10 days) | Not started |
 | L4 Resize and windows | Portrait-held desktop windows; resize keeps match, choice, drag and draft | S–M (2–4 days) | Not started |
@@ -90,7 +90,7 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 - Record one baseline screenshot set per class from today's code, at both text sizes, in English and Spanish.
 - Add this roadmap to the docs index (done with this page).
 
-**Progress (2026-12-21):** the breakpoints, the rules and the list of what breaks them today are proposed in [Layout rules and size classes](../architecture/layout-rules.md), with the baseline set beside it. The owner's acceptance is what remains.
+**Result (2026-12-21):** the breakpoints, the rules and the list of what breaks them today are in [Layout rules and size classes](../architecture/layout-rules.md), with the baseline set beside it. The owner accepted them by merging PR 117.
 
 **Success:** the owner accepts the breakpoints and the rules; the baseline set is stored under `docs/client/`.
 
@@ -101,6 +101,15 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 - `BattlefieldStage`, `HandFan` and `SidePanels` draw from the snapshot.
 
 **Success:** the same pixels as before at the L0 baseline sizes; an architecture test keeps the geometry free of Avalonia; two snapshots can be compared id by id.
+
+**Result (2026-12-21):**
+
+- **In Client.Core (`Layout/`):** `TableLayout` with its forms, Bench and zones, `HandStyle`, `OverlaySurface` and `TableGeometry`. The Avalonia assembly keeps `PackagedLayout`, which only opens `table.json`.
+- **The snapshot.** `TableGeometry.Create` takes the window size, the render scale, the Bench size and what there is to place, and returns every zone, Bench slot, hand card, card back, side panel, edge tab and HUD bar in window coordinates, and the most room each overlay surface may take. The table works it out once as it is measured, before anything on it; the stage, both hands, the HUD bar and the side panels draw from it.
+- **What still needs the scene.** How tall a sheet is, and the height of the "Hand N" pill, follow their text, so only Avalonia can measure them. The pill's height is an input, and it is the only way text size reaches the geometry today.
+- **Comparing.** `TableGeometry.Compare` follows a card by its instance id, so a card played from the hand to the Bench is one change with both places.
+- **Not in the snapshot.** The play zone, the parked card and the choice surfaces still take their place in the scene, from the zones the stage drew.
+- **Evidence.** At the four baseline sizes, the 16 records and all 48 captures are identical to the code before the move. So are five more sizes, among them 1200 × 800 with the panels docked. `TableGeometryTests` reproduces the 16 records in the portable runner, with no window. `GeometryChecks` in the smoke harness checks that what is drawn is where the snapshot says, also with the hand expanded and at render scale 1.75.
 
 ## L2: Geometry acceptance
 

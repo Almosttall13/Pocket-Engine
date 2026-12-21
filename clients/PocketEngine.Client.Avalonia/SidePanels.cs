@@ -12,7 +12,6 @@ namespace PocketEngine.Client.Avalonia;
 /// </summary>
 internal sealed class SidePanels(TableContext table)
 {
-    public const double WideWidth = 900, DockWidth = 220;
     /// <summary>The most lines the Battle Log draws; earlier lines are summarised by one note.</summary>
     public const int MaxLogLines = 400;
     private StackPanel? _leftDock, _rightDock;
@@ -20,9 +19,6 @@ internal sealed class SidePanels(TableContext table)
     private Button? _leftTab, _rightTab;
     private Grid? _columns;
     private bool _populated;
-
-    /// <summary>Whether the panels are docked at the width the table has now.</summary>
-    public bool Wide { get; private set; }
 
     /// <summary>Puts the docks into the table's outer columns (a full build), under the stage.</summary>
     public void BuildDocks(Grid columns)
@@ -48,23 +44,22 @@ internal sealed class SidePanels(TableContext table)
         _leftDock.Children.Add(Content(true)); _rightDock.Children.Add(Content(false));
     }
 
-    /// <summary>Docks the panels on a wide table, or shows the edge tabs on a narrow one. Returns the width the docks take on each side.</summary>
-    public double Dock(double width)
+    /// <summary>The table's geometry changed: the panels dock on a wide table, or the edge tabs show on a narrow one.</summary>
+    public void Follow(TableGeometry geometry)
     {
-        bool wide = Wide = width >= WideWidth;
-        if (_columns == null || _leftDock == null || _rightDock == null) return 0;
+        if (_columns == null || _leftDock == null || _rightDock == null) return;
+        bool wide = geometry.Dock > 0;
         if (wide && !_populated)
         {
             _populated = true;
             _leftDock.Children.Add(Content(true));
             _rightDock.Children.Add(Content(false));
         }
-        _columns.ColumnDefinitions[0].Width = new GridLength(wide ? DockWidth : 0);
-        _columns.ColumnDefinitions[2].Width = new GridLength(wide ? DockWidth : 0);
+        _columns.ColumnDefinitions[0].Width = new GridLength(geometry.Dock);
+        _columns.ColumnDefinitions[2].Width = new GridLength(geometry.Dock);
         _leftDock.IsVisible = _rightDock.IsVisible = wide;
         if (_leftSurface != null && _rightSurface != null) _leftSurface.IsVisible = _rightSurface.IsVisible = wide;
         if (_leftTab != null && _rightTab != null) _leftTab.IsVisible = _rightTab.IsVisible = !wide;
-        return wide ? DockWidth : 0;
     }
 
     /// <summary>A side panel's surface: a rounded card that scrolls when its content is taller than the window.</summary>
@@ -74,7 +69,7 @@ internal sealed class SidePanels(TableContext table)
         // The left panel is the Battle Log: it shows its newest line.
         if (column == 0) ScrollToEndOnce(scroll);
         var surface = new Border { Background = ClientTheme.Brush("surface"), BorderBrush = ClientTheme.Brush("surfaceLine"), BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(12), Margin = new Thickness(8, 4, 8, 8), IsVisible = false, Child = scroll };
+            CornerRadius = new CornerRadius(12), Margin = new Thickness(TableGeometry.DockMargin, TableGeometry.DockTopMargin, TableGeometry.DockMargin, TableGeometry.DockMargin), IsVisible = false, Child = scroll };
         Grid.SetColumn(surface, column);
         return surface;
     }
@@ -94,7 +89,7 @@ internal sealed class SidePanels(TableContext table)
     /// <summary>A tab at mid-height on the window's edge that opens a side panel while it is not docked.</summary>
     private Button EdgeTab(bool left)
     {
-        var tab = new Button { Content = SceneText.Name(left ? "›" : "‹", 18), Width = 28, MinHeight = 56, Padding = new Thickness(0),
+        var tab = new Button { Content = SceneText.Name(left ? "›" : "‹", 18), Width = TableGeometry.TabWidth, Height = TableGeometry.TabHeight, Padding = new Thickness(0),
             Background = ClientTheme.Brush("edgeTab"), BorderBrush = ClientTheme.Brush("surfaceLine"),
             CornerRadius = left ? new CornerRadius(0, 10, 10, 0) : new CornerRadius(10, 0, 0, 10),
             HorizontalAlignment = left ? HorizontalAlignment.Left : HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };

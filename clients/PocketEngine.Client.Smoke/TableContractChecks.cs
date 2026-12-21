@@ -124,7 +124,7 @@ public static class TableContractChecks
         Require(ClientContent.Text("es", "no-such-key") == "no-such-key", "A missing string must fall back to its key.");
         Require(Enum.GetValues<EnergyType>().All(ClientContent.EnergyTypes.ContainsKey), "An Energy type has no theme entry.");
         Require(ClientTheme.RequiredColors.All(ClientTheme.Palette.ContainsKey), "table-theme.json lacks a colour role.");
-        foreach (var form in TableLayout.Default.Forms)
+        foreach (var form in PackagedLayout.Default.Forms)
             foreach (string zone in TableLayout.RequiredZones) _ = form.Zone(zone, crowded: false);
     }
 
@@ -137,7 +137,7 @@ public static class TableContractChecks
     {
         string[] mirrored = ["active", "deck", "discard", "energy", "hud", "effects"];
         string[] single = ["endTurn", "opponentHand"];
-        foreach (var form in TableLayout.Default.Forms)
+        foreach (var form in PackagedLayout.Default.Forms)
             foreach (double aspect in new[] { form.MinAspect, form.MaxAspect })
                 for (int capacity = 1; capacity <= 8; capacity++)
                 {
@@ -184,7 +184,7 @@ public static class TableContractChecks
     /// </summary>
     private static void CheckHandFan()
     {
-        var style = TableLayout.Default.Hand;
+        var style = PackagedLayout.Default.Hand;
         const double span = 331, preferred = 100;
         foreach (int limit in new[] { 1, 5, 10, 20, 60 })
         {
@@ -215,6 +215,11 @@ public static class TableContractChecks
         var window = new Window { Width = 360, Height = 640, Content = view };
         window.Show(); Pump();
         CheckStage(view, bench, points, id);
+        // The geometry is what is drawn, at rest, with the hand expanded and at a fractional render scale.
+        GeometryChecks.Drawn(view, id);
+        view.ExpandHand(true); Pump(); GeometryChecks.Drawn(view, id + " with the hand expanded");
+        window.SetRenderScaling(1.75); Pump(); GeometryChecks.Drawn(view, id + " expanded at render scale 1.75");
+        view.ExpandHand(false); Pump(); GeometryChecks.Drawn(view, id + " at render scale 1.75");
         window.Close(); Pump();
     }
 

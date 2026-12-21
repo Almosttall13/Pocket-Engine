@@ -108,13 +108,22 @@ internal sealed class OverlayHost
         if (drawer == DrawerKind.History) SidePanels.ScrollToEndOnce(scroll);
         Layer.Children.Clear(); Layer.Background = ClientTheme.Brush("scrim");
         // The menu is a sheet over the board's lower left, by the menu button; the other panels sit in the middle.
-        // New match is a sheet from the bottom edge, as wide as the board up to 440, and only as tall as its list needs.
-        bool sheet = drawer is DrawerKind.Menu or DrawerKind.Concede, bottomSheet = drawer == DrawerKind.NewMatch;
-        Layer.Children.Add(new Border { Name = bottomSheet ? "new_match_sheet" : null, Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14),
-            Margin = new Thickness(10), Padding = new Thickness(6), MaxWidth = sheet ? 320 : 440, MinWidth = sheet ? 260 : 0, Child = root,
-            HorizontalAlignment = sheet ? HorizontalAlignment.Left : HorizontalAlignment.Stretch,
-            VerticalAlignment = sheet || bottomSheet ? VerticalAlignment.Bottom : VerticalAlignment.Stretch });
+        // New match is a sheet from the bottom edge, only as tall as its list needs.
+        var surface = drawer switch { DrawerKind.Menu or DrawerKind.Concede => OverlaySurface.Menu, DrawerKind.NewMatch => OverlaySurface.NewMatch, _ => OverlaySurface.Drawer };
+        Layer.Children.Add(Placed(surface, new Border { Name = drawer == DrawerKind.NewMatch ? "new_match_sheet" : null, Background = ClientTheme.Brush("surface"),
+            CornerRadius = new CornerRadius(14), Padding = new Thickness(6), Child = root }));
         Layer.IsVisible = true; close.Focus();
+    }
+
+    /// <summary>Gives a surface the room <paramref name="surface"/> allows it, which is its rectangle in the table's geometry.</summary>
+    private static Border Placed(OverlaySurface surface, Border border)
+    {
+        border.Margin = new Thickness(surface.Margin); border.MinWidth = surface.MinWidth; border.MaxWidth = surface.MaxWidth;
+        border.HorizontalAlignment = surface.Horizontal switch { SurfaceAlign.Start => HorizontalAlignment.Left, SurfaceAlign.End => HorizontalAlignment.Right,
+            SurfaceAlign.Centre => HorizontalAlignment.Center, _ => HorizontalAlignment.Stretch };
+        border.VerticalAlignment = surface.Vertical switch { SurfaceAlign.Start => VerticalAlignment.Top, SurfaceAlign.End => VerticalAlignment.Bottom,
+            SurfaceAlign.Centre => VerticalAlignment.Center, _ => VerticalAlignment.Stretch };
+        return border;
     }
 
     /// <summary>
@@ -149,8 +158,8 @@ internal sealed class OverlayHost
         _table.ClearAdmissions(this);
         Inspection = null;
         Layer.Children.Clear(); Layer.Background = ClientTheme.Brush("scrim");
-        Layer.Children.Add(new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14), Margin = new Thickness(8), MaxWidth = 440,
-            VerticalAlignment = VerticalAlignment.Center, Child = new ScrollViewer { Content = Offers.Chooser(actions, stamp) } });
+        Layer.Children.Add(Placed(OverlaySurface.Offers, new Border { Background = ClientTheme.Brush("surface"), CornerRadius = new CornerRadius(14),
+            Child = new ScrollViewer { Content = Offers.Chooser(actions, stamp) } }));
         Layer.IsVisible = true;
     }
 

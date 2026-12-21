@@ -9,7 +9,7 @@ namespace PocketEngine.Client.Avalonia;
 /// </summary>
 public sealed class AnchorPanel : Panel
 {
-    private const double Edge = 8;
+    private static readonly double Edge = OverlaySurface.Inspection.Margin;
     private readonly Control _child;
     private readonly Func<Point?>? _anchor;
     public AnchorPanel(Control child, Func<Point?>? anchor)

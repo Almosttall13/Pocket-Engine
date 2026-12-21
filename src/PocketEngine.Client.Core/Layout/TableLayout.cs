@@ -1,9 +1,8 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.Json;
-using Avalonia.Platform;
 
-namespace PocketEngine.Client.Avalonia;
+namespace PocketEngine.Client.Core;
 
 /// <summary>A zone's place on one player's half: centre (fractions of stage width and height) and size (fractions of stage width).</summary>
 public sealed record ZoneRect(double X, double Y, double W, double H)
@@ -86,19 +85,12 @@ public sealed class TableForm
 }
 
 /// <summary>
-/// The table's geometry, read from Assets/Layout/table.json. Code places nothing at fixed coordinates: every zone, and the Bench
-/// slots the ruleset asks for, come from this data, identically on every host.
+/// The table's layout data, parsed from table.json (the scene packages it and opens it, PackagedLayout). Code places nothing at fixed
+/// coordinates: every zone, and the Bench slots the ruleset asks for, come from this data, identically on every host. What it means for
+/// one window is a <see cref="TableGeometry"/>.
 /// </summary>
 public sealed class TableLayout
 {
-    private static readonly Lazy<TableLayout> Packaged = new(() =>
-    {
-        using var input = AssetLoader.Open(new Uri(SceneResources.ResourceRoot + "Layout/table.json"));
-        using var reader = new StreamReader(input);
-        return Parse(reader.ReadToEnd());
-    });
-    /// <summary>The packaged layout.</summary>
-    public static TableLayout Default => Packaged.Value;
     public ImmutableArray<TableForm> Forms { get; }
     /// <summary>How both hands fan out.</summary>
     public HandStyle Hand { get; }
