@@ -3,6 +3,7 @@
 **Status:** Done. The owner accepted the milestone on 2026-12-12 and its exit on 2026-12-17. B0 done 2026-12-12; B1, B2 and B4 2026-12-13; B3, B5 and B6 2026-12-17.
 **Source:** the [client audit of December 2026](../architecture/client-audit-2026-12.md). Debt IDs (TD-nn) refer to its register.
 **Follows:** the [cross-platform client roadmap](cross-platform-client-roadmap.md). Its A5 phase is signed off with deferred follow-ups (PR #94).
+**Followed by:** [Milestone 5: responsive layout](milestone-5-responsive-layout.md).
 
 ## Goal
 

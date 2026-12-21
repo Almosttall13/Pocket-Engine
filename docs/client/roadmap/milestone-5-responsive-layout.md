@@ -1,0 +1,160 @@
+# Milestone 5: responsive layout
+
+**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. L0 Started (this page is its first step); L1–L5 Not started.
+**Follows:** [Milestone 4: client foundations](milestone-4-client-foundations.md), accepted 2026-12-17.
+**Next:** card animation, then gameplay completeness. Each gets its own roadmap page when it starts.
+
+## Goal
+
+Make the table lay out correctly on every phone, tablet and desktop window in a supported range, proven by automated geometry tests instead of screenshots at a few fixed sizes. The milestone is the groundwork for the animation milestone that follows: once every card's place comes from one portable geometry snapshot, an animation is a move from one snapshot's rectangle to the next.
+
+At the end of the milestone:
+
+- Every size class in the accepted table has a layout, and screen areas outside the range clamp to the nearest class in a way the owner accepts.
+- Table geometry (zones, Bench slots, hand, overlay surfaces) is computed in `PocketEngine.Client.Core` from window size, render scale, text size and Bench capacity, with no Avalonia types, and the scene draws from it.
+- A size-grid check runs in client CI on every client PR and finds no overlap, off-screen element, undersized tap target or overflowing text.
+- Resizing a desktop window or changing the Android window size keeps the match, the open choice and any drag or draft.
+- The owner has checked the table by hand on the reference phone, one tablet and the desktop at two window sizes.
+
+## Starting point
+
+The table is already data-driven, but it has one shape: a portrait stage that every screen is fitted to. On main at `5b64bbd`:
+
+| Area | Today | Where |
+| --- | --- | --- |
+| Table forms | One form, `portrait`, for stage aspect ratios 0.5625 to 0.75 (9:16 to 3:4). Every zone and the Bench slots come from `table.json`; a `crowded` variant handles larger Benches | `TableLayout.cs`, `Assets/Layout/table.json` |
+| Other aspect ratios | `FormFor` picks the nearest form and the stage is clamped to its range. A 20:9 phone such as the Moto G Power (720 × 1600, aspect 0.45) gets the portrait stage at its limit | `BattlefieldStage.cs` |
+| Wide windows | At 900 px or wider, the battle log and status panels dock 220 px on each side of the stage; below that they are drawers | `SidePanels.cs` |
+| Hand | The fan scales with the stage width from the `hand` block of `table.json` | `HandFan.cs` |
+| Overlays | Card inspection is capped at 420 px wide; sheets and drawers size themselves in their components | `TableRenderer.cs`, `OverlayHost.cs` |
+| Android | Locked to portrait (`ScreenOrientation.Portrait`) | `MainActivity.cs` |
+| Desktop | The window opens at 360 × 640, which is also its minimum size | `App.cs` |
+| Text | Standard (1) and Large (1.5), in English and Spanish | `SettingsStore.cs` |
+| Checks | Smoke checks run mostly at 360 × 640, with 1366 × 768, 360 × 720 and 360 × 780 for a few cases; layout is otherwise accepted from screenshots | `clients/PocketEngine.Client.Smoke` |
+| Component sizes | `BattlefieldStage` is 568 lines against M4's 600-line limit | `SceneDecompositionTests` |
+
+The design package defines the scene as a portrait stage, with the opponent's half turned 180 degrees about the centre. M5 keeps that rule, and every device stays portrait-locked (owner, 2026-12-21).
+
+## Size classes
+
+Four size classes, all portrait, accepted by the owner on 2026-12-21. L0 fixes the exact breakpoints and the layout rules.
+
+| Class | Examples | Available space | Stage | Around the stage |
+| --- | --- | --- | --- | --- |
+| Tall phone | Moto G Power (720 × 1600), 360 × 780 | Aspect 0.42 to 0.5625 | New `tall` form: same zones, using the extra height for the hand and the gap between the Active Spots instead of clamping | Safe areas and gesture insets kept clear |
+| Phone | 360 × 640, 3:4 phones | Aspect 0.5625 to 0.75 | Today's `portrait` form, unchanged | Drawers for the battle log and status |
+| Tablet | 7 to 11 inch tablets, at least 600 dp wide | Aspect about 0.6 to 0.75 | `portrait` form at a larger scale; text and plates stop growing past a cap so cards do not look blown up | Drawers |
+| Desktop window | Any portrait window from 360 × 640 up to the screen's height | Held to portrait proportions by the window (aspect 0.42 to 0.75) | The `tall` or `portrait` form, whichever the window's shape matches | Drawers |
+
+Every device is portrait-locked: Android phones and tablets through the activity, and desktop windows by keeping their width at most 0.75 of their height while resizing. A screen area that is not portrait (for example an Android split-screen half) keeps today's behaviour, the portrait stage clamped to fit, and is not designed further.
+
+## Scope and rules
+
+- **Layout only.** A player sees the same game at every size: no new cards, choices, screens or rules. A change to what a screen shows needs an owner decision and its own PR.
+- **Data first.** New forms and breakpoints go in `table.json` and the size-class table, not in code constants. Code places nothing at fixed coordinates, as today.
+- **Deterministic checks gate, screenshots inform.** CI fails on geometry violations and counts. Screenshots are for the owner's review, never a CI gate.
+- **Animation-ready, not animated.** L1's snapshot is keyed so that the animation milestone can compare two of them card by card. No motion is added in M5.
+- **Every PR stays green.** The portable suite, the smoke harness and both Release builds pass at every PR, as in M4.
+
+**Out of scope:** gameplay completeness and decision coverage, results, match history, session recovery, card animation, new card faces, landscape on any device, iOS, screen readers (D20), Linux CI (S2 of Milestone 4, still waiting for the owner's decision on Linux support).
+
+## Phase status
+
+| Phase | Result | Effort | Status |
+| --- | --- | --- | --- |
+| L0 Size classes and rules | Exact breakpoints, written layout rules, a baseline screenshot set per class | S (1–2 days) | Started |
+| L1 Portable geometry | `TableGeometry` in Client.Core, keyed by stable ids; the scene draws from it | M (4–6 days) | Not started |
+| L2 Geometry acceptance | Size grid in client CI: overlap, on-screen, tap targets, symmetry, text fit | M (3–5 days) | Not started |
+| L3 Forms and surroundings | The `tall` form, overlays per class, tablet cap, Android safe areas | L (7–10 days) | Not started |
+| L4 Resize and windows | Portrait-held desktop windows; resize keeps match, choice, drag and draft | S–M (2–4 days) | Not started |
+| L5 Exit review | Exit targets measured, documents updated | S (1–2 days) | Not started |
+
+Effort is focused engineering time including verification. It is provisional, not a schedule. The total is about 18–29 days. Statuses are Not started, Started and Done, as in M4. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
+
+```mermaid
+flowchart LR
+    L0["L0 Size classes"] --> L1["L1 Portable geometry"]
+    L1 --> L2["L2 Geometry acceptance"]
+    L2 --> L3["L3 Forms and surroundings"]
+    L2 --> L4["L4 Resize and windows"]
+    L3 --> L5["L5 Exit review"]
+    L4 --> L5
+```
+
+L1 is the phase everything else waits on: the grid tests the snapshot, the new forms are drawn from it, and the animation milestone will compare two snapshots to move cards. L3 and L4 touch different code (forms and overlays against resize handling) and can run side by side once L2's grid is in CI.
+
+## L0: Size classes and rules
+
+- Fix the breakpoints of the size-class table above.
+- Write the layout rules: minimum tap target, minimum gap between zones, the text-fit rule, safe areas and gesture insets, and the text and plate cap for tablets.
+- Record one baseline screenshot set per class from today's code, at both text sizes, in English and Spanish.
+- Add this roadmap to the docs index (done with this page).
+
+**Success:** the owner accepts the breakpoints and the rules; the baseline set is stored under `docs/client/`.
+
+## L1: Portable geometry
+
+- Move `TableLayout`, `TableForm`, `BenchGeometry` and `HandStyle` to Client.Core. Only the asset loading stays in the Avalonia assembly.
+- Add a `TableGeometry` snapshot that holds every rectangle the scene places (zones, Bench slots, hand cards, menu, overlay surfaces), keyed by stable ids (zone name, card instance id).
+- `BattlefieldStage`, `HandFan` and `SidePanels` draw from the snapshot.
+
+**Success:** the same pixels as before at the L0 baseline sizes; an architecture test keeps the geometry free of Avalonia; two snapshots can be compared id by id.
+
+## L2: Geometry acceptance
+
+- A size grid: every class, both text sizes, English and Spanish, a Bench of 3 and 5, a hand of 1 and 10 cards.
+- Portable tests check overlap, on-screen, tap-target size and mirror symmetry. A headless smoke section checks text fit, which needs Avalonia to measure.
+
+**Success:** the grid runs in client CI on every client PR; each failure names the size, the setting and the two rectangles; today's code passes, or each failure is logged as an L3 item.
+
+## L3: Forms and surroundings
+
+- The `tall` form in `table.json`.
+- Overlay surfaces (inspection, choice sheets, New match, menu, drawers) sized per class.
+- The text and plate cap for tablets; Android safe areas.
+
+**Success:** the grid is green for every class; the owner approves one screenshot set per class.
+
+## L4: Resize and windows
+
+- Desktop windows open at a portrait size that fits the screen and are held to portrait proportions while resizing; the minimum stays 360 × 640.
+- Live resize and Android window-size changes keep the match, an open choice, a drag in progress and any draft.
+
+**Success:** smoke checks resize mid-choice and mid-drag; no full scene rebuild on a resize within one class.
+
+## L5: Exit review
+
+| Measure | Today (2026-12-21) | Exit target |
+| --- | --- | --- |
+| Table forms | 1 (`portrait`) | One per stage shape in the size-class table (at least `portrait` and `tall`) |
+| Sizes checked automatically | 4 fixed sizes, by screenshot | Full grid in client CI: every class, both text sizes, both languages |
+| Geometry violations in the grid | Not measured | 0 |
+| Where table geometry is computed | Avalonia scene components | Client.Core, tested by the portable runner |
+| State kept across a resize | Not checked | Match, open choice, drag and draft kept in every smoke case |
+| Full builds on a resize within one class | Not measured | 0 |
+| Largest scene-layer component | 600 lines (`ChoicePresenter`); `BattlefieldStage` 568 | Still at most 600 |
+| Startup on the Moto G Power | 4.3–4.4 s to the start screen, about 1.1 s Start to deal (accepted 2026-12-17) | Not worse beyond run-to-run noise; AOT profile re-recorded if startup code moved |
+| Perf scenario counts | M4 exit: 2 full builds, 0 tree walks over the scenario | Same or better |
+
+## Owner decisions
+
+| # | Decision | Answer (owner, 2026-12-21) |
+| --- | --- | --- |
+| 1 | The milestone: phases, order and exit targets | Accepted as proposed |
+| 2 | One portrait stage on every screen, or a separate landscape table | One portrait stage on every screen |
+| 3 | Orientation | Every device portrait-locked, tablets and desktop windows included; landscape is not considered in any case |
+| 4 | Reference tablet | The Android emulator at 800 × 1280 first, with a hand check on a device before L5 if one is available |
+| 5 | Desktop window size | Opens at a portrait size that fits the screen and is held to portrait proportions while resizing; minimum stays 360 × 640 |
+| 6 | Linux desktop in the hand checks | Not in M5; it stays with the S2 decision |
+
+## Risks
+
+| Risk | Effect | Handling |
+| --- | --- | --- |
+| Moving geometry out of `BattlefieldStage` changes pixels | Golden images and hand-tuned spacing (PRs 111 and 112) regress | L1 must match the L0 baseline before any form changes |
+| Text fit can only be measured with Avalonia | The grid splits into a fast portable part and a slower headless part | Run the full text grid nightly and a reduced grid on PRs if CI time grows |
+| No tablet on record | Tablet layout is judged from the emulator only | Decision 4: the emulator first, a device check before L5 |
+| The Linux `OutOfMemoryException` in `ResourceChecks` | Headless grid runs on Linux may hit it | Run the grid as its own `--x-only` section, as the perf scenario does |
+| Startup drift | More forms and the geometry snapshot add launch work | Parse `table.json` once, as today; measure in L5 |
+| Scope creep into gameplay or animation | The milestone stops being about layout | The scope rules above; new needs go to the next milestones |
+| Owner device time | Each class needs a hand check | Batch the hand checks into L3's screenshot review and L5 |
