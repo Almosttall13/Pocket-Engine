@@ -17,8 +17,8 @@ public sealed record DropTarget(string? CardId, int? EmptyBenchNumber, Rect Boun
 }
 
 /// <summary>
-/// One player-half layout mirrored about stage center. Text stays upright. Where each zone sits comes from <see cref="TableLayout"/>
-/// data, and how many Bench slots there are, the points target and which zones exist come from the ruleset's <see cref="TableShape"/>.
+/// One player-half layout mirrored about stage center. Text stays upright. Where each zone sits comes from the table's
+/// <see cref="TableGeometry"/>, and how many Bench slots there are, the points target and which zones exist come from the ruleset's <see cref="TableShape"/>.
 /// <para>
 /// The stage is built once per match and kept across publications (Milestone 4 B4): <see cref="Update"/> reconciles its items by id. An item
 /// whose content draws the same is kept as it is; a card in play is kept while its projection is the same card drawn the same
@@ -27,13 +27,12 @@ public sealed record DropTarget(string? CardId, int? EmptyBenchNumber, Rect Boun
 /// </summary>
 public sealed class BattlefieldStage : Panel
 {
-    /// <summary>One thing on the stage: its control, where its zone is, and what it was drawn from.</summary>
-    private sealed class Item(Control control, Func<TableForm, ZoneRect?> rect, bool opponent, string id, string key, CardPresentation? card)
+    /// <summary>One thing on the stage: its control, which zone it is in, and what it was drawn from.</summary>
+    private sealed class Item(Control control, StageItem place, string key, CardPresentation? card)
     {
         public Control Control { get; set; } = control;
-        public Func<TableForm, ZoneRect?> Rect { get; } = rect;
-        public bool Opponent { get; } = opponent;
-        public string Id { get; } = id;
+        public StageItem Place { get; } = place;
+        public string Id => Place.Id;
         public string Key { get; set; } = key;
         public CardPresentation? Card { get; set; } = card;
         public bool Overlay { get; init; }
@@ -53,12 +52,16 @@ public sealed class BattlefieldStage : Panel
     private readonly Func<bool> _authorized;
     private readonly Action? _energyTarget, _effects;
     private int _benchCapacity;
-    private TableForm? _form;
+    private TableGeometry? _geometry;
     public ImmutableArray<StagePlacement> LayoutSnapshot { get; private set; } = [];
     public ImmutableArray<DropTarget> TargetSnapshot { get; private set; } = [];
     public int EligibleEmptyTargetCount { get; private set; }
-    /// <summary>The layout form used at the last arrange.</summary>
-    public TableForm Form => _form ?? _layout.Forms[0];
+    /// <summary>The layout form the stage has.</summary>
+    public TableForm Form => _geometry?.Form ?? _layout.Forms[0];
+    /// <summary>The Bench size both halves are laid out for.</summary>
+    public int BenchCapacity => _benchCapacity;
+    /// <summary>What the table's geometry has to place on the stage: everything drawn on it but the overlays, which follow their slot.</summary>
+    public ImmutableArray<StageItem> Placed => [.. _items.Where(i => !i.Overlay).Select(i => i.Place)];
     public Button EndTurnButton { get; }
     /// <summary>The player's Energy Zone, which is the attach source: tap it, then tap the recipient. Null when the stage is read-only.</summary>
     public Button? EnergyButton { get; private set; }
@@ -82,7 +85,7 @@ public sealed class BattlefieldStage : Panel
         Action? endTurn = null, Action? energyTarget = null, TableLayout? layout = null, Action? menu = null, Action? effects = null)
     {
         Background = ClientTheme.Brush("table");
-        _layout = layout ?? TableLayout.Default;
+        _layout = layout ?? PackagedLayout.Default;
         _spanish = spanish; _textScale = textScale; _cache = cache; _art = art; _authorized = authorized; _energyTarget = energyTarget; _effects = effects;
         var end = EndTurnButton = ClientTheme.Primary(new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly },
             IsEnabled = endTurn != null, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 40, Padding = new Thickness(4, 0) });
@@ -116,12 +119,10 @@ public sealed class BattlefieldStage : Panel
         _targets.Clear(); _cardItems.Clear(); _emptySlots.Clear(); _tiles.Clear();
         var wanted = new List<Item>();
         var previous = _items.Where(i => !i.Overlay).ToDictionary(i => i.Id, StringComparer.Ordinal);
-        bool Crowded(TableForm form) => form.IsCrowded(_benchCapacity);
-        ZoneRect Zone(TableForm form, string id) => form.Zone(id, Crowded(form));
         // An item drawn from `key` (and `card`, for a card in play): kept when the last publication drew the same, drawn by `draw` otherwise.
-        Control Want(string id, Func<TableForm, ZoneRect?> rect, bool opponent, string key, Func<Control> draw, CardPresentation? card = null)
+        Control Want(StageItem place, string key, Func<Control> draw, CardPresentation? card = null)
         {
-            if (previous.TryGetValue(id, out var item) && item.Key == key && CardEquality.Same(item.Card, card))
+            if (previous.TryGetValue(place.Id, out var item) && item.Place == place && item.Key == key && CardEquality.Same(item.Card, card))
             {
                 if (card != null) { kept++; ClientPerf.TileReconciled(); }
                 item.Card = card;
@@ -130,11 +131,11 @@ public sealed class BattlefieldStage : Panel
             }
             if (card != null) created++;
             var control = draw();
-            wanted.Add(new Item(control, rect, opponent, id, key, card));
+            wanted.Add(new Item(control, place, key, card));
             return control;
         }
         Control WantZone(string zone, bool opponent, string id, string key, Func<Control> draw, CardPresentation? card = null) =>
-            Want(id, form => Zone(form, zone), opponent, key, draw, card);
+            Want(new StageItem(id, zone, opponent, CardId: card?.InstanceId), key, draw, card);
         int? pointsToWin = model.PointsToWin ?? table?.PointsToWin;
         bool energyPreview = table?.EnergyPreview ?? true;
         EnergyButton = null; EnergyOrbPanel = null; PlayerEffects = null;
@@ -152,9 +153,9 @@ public sealed class BattlefieldStage : Panel
                 if (bench && !opponent && slot.BenchNumber is int number) InputTargets.Set(empty, new InputTarget(TargetKind.EmptyBench, Number: number));
                 return empty;
             };
-            void Pokemon(string id, Func<TableForm, ZoneRect?> rect, PokemonSlotPresentation slot, bool bench, int index)
+            void Pokemon(string id, PokemonSlotPresentation slot, bool bench, int index)
             {
-                var control = Want(id, rect, opponent, Slot(slot, bench), DrawSlot(slot, bench), slot.Pokemon);
+                var control = Want(new StageItem(id, bench ? StageItem.Bench : "active", opponent, index, slot.Pokemon?.InstanceId), Slot(slot, bench), DrawSlot(slot, bench), slot.Pokemon);
                 if (slot.Pokemon is { } card)
                 {
                     _targets[id] = (card.InstanceId, null); _cardItems[card.InstanceId] = id;
@@ -172,18 +173,15 @@ public sealed class BattlefieldStage : Panel
                 for (int i = 0; i < _benchCapacity; i++)
                 {
                     int index = i;
-                    Want(board.PlayerId + ":bench:" + i, form => form.BenchSlots(_benchCapacity)[index], opponent, "hidden:" + (i < placed - 1),
+                    Want(new StageItem(board.PlayerId + ":bench:" + i, StageItem.Bench, opponent, index), "hidden:" + (i < placed - 1),
                         () => Hidden("opening_hidden_bench_" + (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), index < placed - 1, SceneText.T(_spanish, "bench"), false));
                 }
             }
             else
             {
-                Pokemon(board.PlayerId + ":active", form => Zone(form, "active"), board.Active, false, 0);
+                Pokemon(board.PlayerId + ":active", board.Active, false, 0);
                 for (int i = 0; i < board.Bench.Length; i++)
-                {
-                    int index = i;
-                    Pokemon(board.PlayerId + ":bench:" + i, form => form.BenchSlots(_benchCapacity)[index], board.Bench[i], true, i);
-                }
+                    Pokemon(board.PlayerId + ":bench:" + i, board.Bench[i], true, i);
             }
             WantZone("deck", opponent, board.PlayerId + ":deck", "pile:" + board.DeckCount, () => Pile(SceneText.T(_spanish, "deck"), board.DeckCount, "deck", _textScale));
             WantZone("discard", opponent, board.PlayerId + ":discard", "pile:" + board.Discard.Length,
@@ -219,15 +217,14 @@ public sealed class BattlefieldStage : Panel
         Board(model.Player, false); Board(model.Opponent, true);
         // The opponent's hand: a fan of card backs hanging from the top edge, built from the public count only. The count itself is the
         // fan's accessible name and tooltip; the overlap follows the ruleset's hand limit, as the player's hand does.
-        int handLimit = table?.HandLimit ?? _layout.Hand.FallbackLimit;
         int handCount = model.Opponent.HandCount;
-        OpponentHand = (OpponentHandFan)WantZone("opponentHand", false, "opponent-hand-count", "hand:" + handCount + "/" + handLimit, () => new OpponentHandFan(_layout.Hand, handCount, handLimit,
+        OpponentHand = (OpponentHandFan)WantZone(StageItem.OpponentHand, false, "opponent-hand-count", "hand:" + handCount, () => new OpponentHandFan(handCount,
             SceneText.T(_spanish, "opponent-hand") + ": " + handCount.ToString(System.Globalization.CultureInfo.InvariantCulture), _textScale) { Name = "opponent_hand" });
         if (EndTurnButton.Content is Viewbox label && !(label.Child is TextBlock { Tag: bool labelled } && labelled == start))
             label.Child = ButtonLabel(start ? SceneText.T(_spanish, "start") : SceneText.T(_spanish, "end-turn"), 12 * _textScale, start);
         WantZone("endTurn", false, "end-turn", "end-turn", () => EndTurnButton);
         if (MenuButton != null)
-            Want("menu", form => form.MenuZone(_benchCapacity), false, "menu", () => new MenuZone(MenuButton, _layout.MenuSize / (_layout.Forms[0].MenuZone(_benchCapacity).W)));
+            Want(new StageItem("menu", StageItem.Menu), "menu", () => new MenuZone(MenuButton, _layout.MenuSize / (_layout.Forms[0].MenuZone(_benchCapacity).W)));
         // The Stadium zone on each half: the Stadium in play draws there as a Board-tier card on its owner's side; a half with none shows
         // the dashed empty zone. A ruleset without Stadiums draws neither.
         if (table?.HasStadium != false || model.Stadium != null)
@@ -319,7 +316,7 @@ public sealed class BattlefieldStage : Panel
         if (slot == null) return false;
         overlay.IsHitTestVisible = false;
         Children.Add(overlay);
-        _items.Add(new Item(overlay, slot.Rect, slot.Opponent, "moment:" + (_overlays++).ToString(System.Globalization.CultureInfo.InvariantCulture), "", null) { Overlay = true });
+        _items.Add(new Item(overlay, slot.Place with { Id = "moment:" + (_overlays++).ToString(System.Globalization.CultureInfo.InvariantCulture), CardId = null }, "", null) { Overlay = true });
         InvalidateMeasure();
         return true;
     }
@@ -522,46 +519,42 @@ public sealed class BattlefieldStage : Panel
         return button;
     }
 
-    private TableForm FormFor(Size available) => _layout.FormFor(available.Width / available.Height);
-    /// <summary>The stage size for the available space: the form's aspect range, clamped, filling as much as fits.</summary>
-    private static Size StageSize(Size available, TableForm form)
+    /// <summary>The table's geometry changed: the stage draws its items where it says.</summary>
+    internal void Follow(TableGeometry geometry)
     {
-        if (!double.IsFinite(available.Width)) return new(360, 360 / form.MaxAspect);
-        if (!double.IsFinite(available.Height)) return new(available.Width, available.Width / form.MaxAspect);
-        double aspect = Math.Clamp(available.Width / Math.Max(1, available.Height), form.MinAspect, form.MaxAspect);
-        double width = Math.Min(available.Width, available.Height * aspect);
-        return new(width, width / aspect);
+        OpponentHand?.Follow(geometry); // drawn anew by a publication that changed its count
+        if (ReferenceEquals(geometry, _geometry)) return;
+        _geometry = geometry; InvalidateMeasure();
+        var hud = geometry.Find(GeometryIds.PlayerHud)!.Bounds;
+        PlayerHud.Follow(new Rect(hud.X - geometry.StageArea.X, hud.Y, hud.Width, hud.Height));
+    }
+
+    /// <summary>Where an item goes, in stage coordinates.</summary>
+    private Rect? PlaceOf(Item item)
+    {
+        if (_geometry is not { } geometry) return null;
+        var bounds = (item.Overlay ? geometry.Place(item.Place) : geometry.Find(item.Id))?.Bounds;
+        return bounds is { } b ? new Rect(b.X - geometry.StageArea.X, b.Y - geometry.StageArea.Y, b.Width, b.Height) : null;
     }
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var form = FormFor(availableSize);
-        var size = StageSize(availableSize, form);
         foreach (var item in _items)
         {
-            if (item.Rect(form) is not { } rect) { item.Control.IsVisible = false; continue; }
-            item.Control.IsVisible = true;
-            item.Control.Measure(new Size(size.Width * rect.W, size.Width * rect.H));
+            var place = PlaceOf(item);
+            item.Control.IsVisible = place != null;
+            if (place is { } rect) item.Control.Measure(rect.Size);
         }
-        return size;
+        return _geometry is { } geometry ? new Size(geometry.Stage.Width, geometry.Stage.Height) : default;
     }
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var form = _form = FormFor(finalSize);
-        var size = StageSize(finalSize, form);
-        double width = size.Width, height = size.Height;
-        double left = (finalSize.Width - width) / 2, top = (finalSize.Height - height) / 2;
         var snapshot = ImmutableArray.CreateBuilder<StagePlacement>();
         foreach (var item in _items)
         {
-            if (item.Rect(form) is not { } zone) { item.Control.IsVisible = false; continue; }
-            item.Control.IsVisible = true;
-            var (x, y, w, _) = zone.Place(height > 0 ? width / height : 1, item.Opponent);
-            var rect = new Rect(left + width * x, top + height * y, width * w, width * zone.H);
-            item.Control.Arrange(rect); snapshot.Add(new(item.Id, rect, item.Opponent));
+            if (PlaceOf(item) is not { } rect) continue;
+            item.Control.Arrange(rect); snapshot.Add(new(item.Id, rect, item.Place.Opponent));
         }
-        var hud = form.Zone("hud", form.IsCrowded(_benchCapacity));
-        PlayerHud.Follow(new Rect(left + width * (hud.X - hud.W / 2), 0, width * hud.W, width * hud.H));
         LayoutSnapshot = snapshot.ToImmutable();
         TargetSnapshot = LayoutSnapshot.Where(p => _targets.ContainsKey(p.Id)).Select(p => new DropTarget(_targets[p.Id].Card, _targets[p.Id].EmptyBench, p.Bounds)).ToImmutableArray();
         return finalSize;

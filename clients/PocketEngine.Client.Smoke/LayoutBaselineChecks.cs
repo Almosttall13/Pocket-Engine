@@ -54,6 +54,7 @@ public static class LayoutBaselineChecks
         Settle(view);
         var surfaces = new SortedDictionary<string, object>(StringComparer.Ordinal);
         Save(window, id + "-board");
+        GeometryChecks.Drawn(view, id);
         var stage = view.Stage!;
         var origin = stage.TranslatePoint(default, view)!.Value;
         var zones = new SortedDictionary<string, double[]>(StringComparer.Ordinal);

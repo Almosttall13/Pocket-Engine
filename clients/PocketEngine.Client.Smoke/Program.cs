@@ -160,7 +160,7 @@ void Capture(string id, PreparedScenes data, bool spanish, double scale, int wid
         var last = fan.Children.OfType<CardTile>().Last();
         var strip = last.TranslatePoint(fan.VisiblePoint(last), host);
         if (strip is not { } point || point.X < 0 || point.X > width || point.Y < 0 || point.Y > height) throw new InvalidOperationException("Crowded hand's last card is unreachable.");
-        if (fan.Children.Count > 1 && fan.CardStep < fan.CardSize.Width * PocketEngine.Client.Avalonia.TableLayout.Default.Hand.MinStrip - .01)
+        if (fan.Children.Count > 1 && fan.CardStep < fan.CardSize.Width * PocketEngine.Client.Avalonia.PackagedLayout.Default.Hand.MinStrip - .01)
             throw new InvalidOperationException("Crowded hand shows less than the minimum strip of each card.");
     }
     if (inspect)
@@ -185,6 +185,7 @@ void Capture(string id, PreparedScenes data, bool spanish, double scale, int wid
         if (frame.PixelSize.Width != (int)(width * renderScale) || frame.PixelSize.Height != (int)(height * renderScale)) throw new InvalidOperationException("Render-scale capture has incorrect physical dimensions.");
         frame.Save("artifacts/" + id + ".png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
     }
+    if (!inspect && !menu) PocketEngine.Client.Smoke.GeometryChecks.Drawn(view, id);
     var metrics = view.Artwork.Metrics;
     if (metrics.PeakBytes > 16 * 1024 * 1024) throw new InvalidOperationException("Artwork budget exceeded.");
     captures.Add(new { Id = id, Width = width, Height = height, Locale = spanish ? "es" : "en", TextScale = scale, RenderScale = renderScale,

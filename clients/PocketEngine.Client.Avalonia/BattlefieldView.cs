@@ -43,7 +43,6 @@ public sealed class BattlefieldView : UserControl
         Background = ClientTheme.Brush("table");
         Content = new TextBlock { Text = "Pocket Engine", Foreground = ClientTheme.Brush("ink"), FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 24,
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        SizeChanged += (_, _) => UpdateDocking();
         LayoutUpdated += (_, _) => _scene.LayoutUpdated();
         diagnostics.Constructed();
     }
@@ -55,6 +54,8 @@ public sealed class BattlefieldView : UserControl
     public ScrollViewer? HandScroll => _table.Table.HandScroll;
     /// <summary>The player's hand.</summary>
     public HandFan? Hand => _table.Table.Hand;
+    /// <summary>Where everything on the table is, as last laid out: the snapshot the stage, the hand and the panels draw from.</summary>
+    public TableGeometry? Geometry => _root == null ? null : _table.Table.Geometry;
     public CardInspection? Inspection => _table.Overlay.Inspection;
     public BattlefieldPresentation? Presentation => _table.Presentation;
     public ClientSession? Session => _table.Session;
@@ -95,6 +96,8 @@ public sealed class BattlefieldView : UserControl
 
     public void OpenNewMatch() => _table.Overlay.Open(DrawerKind.NewMatch);
     public void Inspect(CardPresentation card) => _table.Overlay.Inspect(card);
+    /// <summary>Checks only: expands or collapses the hand, as a touch hold and a press elsewhere do.</summary>
+    internal void ExpandHand(bool expanded) => _table.Table.ExpandHand(expanded);
     public void CloseOverlay() => _table.Overlay.Close();
     internal void ShowOfferChooser(ImmutableArray<ActionPresentation> actions, DisplayStamp stamp) => _table.Overlay.ShowOffers(actions, stamp);
     /// <summary>Draws the table again in English or Spanish, as Settings does.</summary>
@@ -104,7 +107,7 @@ public sealed class BattlefieldView : UserControl
 
     // ----- Attach and detach -----
 
-    protected override Size MeasureOverride(Size availableSize) => _scene.Diagnostics.Measure(() => base.MeasureOverride(availableSize));
+    protected override Size MeasureOverride(Size availableSize) => _scene.Diagnostics.Measure(() => { Follow(availableSize); return base.MeasureOverride(availableSize); });
     protected override Size ArrangeOverride(Size finalSize) => _scene.Diagnostics.Arrange(() => base.ArrangeOverride(finalSize));
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -253,15 +256,19 @@ public sealed class BattlefieldView : UserControl
             Grid.SetRowSpan(layer, 2); root.Children.Add(layer);
         }
         _replaced = false;
-        Content = root; UpdateDocking();
+        Content = root;
     }
 
-    private void UpdateDocking()
+    /// <summary>
+    /// Works out the table's geometry for the size it is being measured at, before anything on it is measured, and gives the rows, docks and
+    /// layers their room from it.
+    /// </summary>
+    private void Follow(Size size)
     {
-        if (_root == null) return;
-        double dock = _table.Panels.Dock(Bounds.Width);
-        var margin = new Thickness(dock, 0, dock, 0);
+        if (_root == null || _table.Table.Measure(size) is not { } geometry) return;
+        _root.RowDefinitions[1].Height = new GridLength(geometry.HandRow);
+        _table.Panels.Follow(geometry);
+        var margin = new Thickness(geometry.Dock, 0, geometry.Dock, 0);
         _table.Choice.Layer.Margin = margin; _table.Feedback.StatusLayer.Margin = margin;
-        _table.Table.Docked(dock, Bounds.Size);
     }
 }

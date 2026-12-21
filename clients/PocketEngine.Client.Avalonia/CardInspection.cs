@@ -41,7 +41,7 @@ public sealed record CardActionRow(string Kind, CardRowPresentation? Printed, Im
 /// </summary>
 public sealed class CardInspection : Panel
 {
-    private const double Gap = 8, MaxCardWidth = 420, NotesMaxWidth = 440;
+    private const double Gap = 8, MaxCardWidth = OverlaySurface.FullCardMaxWidth, NotesMaxWidth = 440;
     private readonly CardHost _host;
     private readonly StackPanel? _buttons;
     private readonly bool _passive;

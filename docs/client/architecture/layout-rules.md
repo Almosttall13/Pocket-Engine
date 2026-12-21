@@ -1,6 +1,6 @@
 # Layout rules and size classes (Milestone 5 L0)
 
-**Status:** Proposed on 2026-12-21. The owner accepts this page by merging it; L0 of [Milestone 5](../roadmap/milestone-5-responsive-layout.md) is then Done.
+**Status:** Accepted by the owner on 2026-12-21, by merging PR 117. This is the result of L0 of [Milestone 5](../roadmap/milestone-5-responsive-layout.md).
 
 These are the exact breakpoints and rules the layout is built to (L1, L3, L4) and tested against (L2). Every size is in dp of the **usable area**: the window without the system bars and display cutouts. On the Moto G Power with three-button navigation that is about 360 × 720, not the panel's 360 × 800.
 
@@ -65,4 +65,4 @@ Run it again from `clients/`:
 dotnet run --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release -- --layout-baseline-only
 ```
 
-It writes to `artifacts/layout-baseline/`, with captures of the action card and the New match sheet as well. `--size=360x720` records one reference size, and any other size is measured as a probe. Two runs on one machine gave identical files. Another operating system may draw text slightly differently, so L1 compares the JSON files, and compares captures only with ones made on the same machine.
+It writes to `artifacts/layout-baseline/`, with captures of the action card and the New match sheet as well. `--size=360x720` records one reference size, and any other size is measured as a probe. Two runs on one machine gave identical files. Another operating system may draw text slightly differently, so compare the JSON files, and compare captures only with ones made on the same machine. The portable test `TableGeometryTests` reproduces the JSON files without a window.
