@@ -398,6 +398,7 @@ public sealed class BattlefieldStage : Panel
     {
         var label = SceneText.Name(text, size);
         label.Tag = start;
+        label.Foreground = ClientTheme.Brush("primaryInk"); // the label joins the button after ClientTheme.Primary has inked its content
         label.TextAlignment = TextAlignment.Center; label.VerticalAlignment = VerticalAlignment.Center;
         label.TextWrapping = TextWrapping.Wrap; label.TextTrimming = TextTrimming.None;
         return label;

@@ -226,6 +226,10 @@ public static class TableContractChecks
         Require(playerSlots == bench, $"{id}: expected {bench} Bench slots, drew {playerSlots}.");
         int opponentSlots = stage.LayoutSnapshot.Count(p => p.Id.StartsWith(model.Opponent.PlayerId + ":bench:", StringComparison.Ordinal));
         Require(model.Opponent.OpeningHidden || opponentSlots == bench, $"{id}: expected {bench} opponent Bench slots, drew {opponentSlots}.");
+        // End Turn's label (Start before a match) is drawn after the button is styled, and still takes the primary button's ink.
+        var endTurn = stage.EndTurnButton.GetVisualDescendants().OfType<TextBlock>().Single();
+        Require(endTurn.Foreground is global::Avalonia.Media.ISolidColorBrush ink && ink.Color == ((global::Avalonia.Media.ISolidColorBrush)ClientTheme.Brush("primaryInk")).Color,
+            $"{id}: the \"{endTurn.Text}\" label is not in the primary button's ink.");
         // The HUD bar draws one pip per point the ruleset asks for, and its accessible name carries the count.
         string expected = model.Player.Points + " / " + points;
         var bar = view.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "hud_bar"

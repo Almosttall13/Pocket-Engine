@@ -23,7 +23,7 @@ The table is already data-driven, but it has one shape: a portrait stage that ev
 | Area | Today | Where |
 | --- | --- | --- |
 | Table forms | One form, `portrait`, for stage aspect ratios 0.5625 to 0.75 (9:16 to 3:4). Every zone and the Bench slots come from `table.json`; a `crowded` variant handles larger Benches | `TableLayout.cs`, `Assets/Layout/table.json` |
-| Other aspect ratios | `FormFor` picks the nearest form and the stage is clamped to its range. A 20:9 phone such as the Moto G Power (720 × 1600, aspect 0.45) gets the portrait stage at its limit | `BattlefieldStage.cs` |
+| Other aspect ratios | `FormFor` picks the nearest form and the stage is clamped to its range. A 20:9 phone such as the Moto G Power (usable area about 360 × 720 dp, aspect 0.5) gets the portrait stage at its limit | `BattlefieldStage.cs` |
 | Wide windows | At 900 px or wider, the battle log and status panels dock 220 px on each side of the stage; below that they are drawers | `SidePanels.cs` |
 | Hand | The fan scales with the stage width from the `hand` block of `table.json` | `HandFan.cs` |
 | Overlays | Card inspection is capped at 420 px wide; sheets and drawers size themselves in their components | `TableRenderer.cs`, `OverlayHost.cs` |
@@ -37,7 +37,7 @@ The design package defines the scene as a portrait stage, with the opponent's ha
 
 ## Size classes
 
-Four size classes, all portrait, accepted by the owner on 2026-12-21. L0 fixes the exact breakpoints and the layout rules.
+Four size classes, all portrait, accepted by the owner on 2026-12-21. The exact breakpoints and the layout rules are in [Layout rules and size classes](../architecture/layout-rules.md) (L0); its measurements correct two points here: aspects are of the usable area without the system bars, and text does not grow on tablets today, so the cap comes with growth up to it.
 
 | Class | Examples | Available space | Stage | Around the stage |
 | --- | --- | --- | --- | --- |
@@ -89,6 +89,8 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 - Write the layout rules: minimum tap target, minimum gap between zones, the text-fit rule, safe areas and gesture insets, and the text and plate cap for tablets.
 - Record one baseline screenshot set per class from today's code, at both text sizes, in English and Spanish.
 - Add this roadmap to the docs index (done with this page).
+
+**Progress (2026-12-21):** the breakpoints, the rules and the list of what breaks them today are proposed in [Layout rules and size classes](../architecture/layout-rules.md), with the baseline set beside it. The owner's acceptance is what remains.
 
 **Success:** the owner accepts the breakpoints and the rules; the baseline set is stored under `docs/client/`.
 
