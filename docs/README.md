@@ -73,6 +73,7 @@ The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/
 - [Client match files](client/client-match-files.md)
 - [Windows Playable Client (retired)](client/playable-client-guide.md)
 - [Milestone 4: client foundations](client/roadmap/milestone-4-client-foundations.md)
+- [Milestone 5: responsive layout](client/roadmap/milestone-5-responsive-layout.md)
 - [Pocket Engine — Windows Client Roadmap (Third Draft)](client/roadmap/windows-client-roadmap.md)
 
 ## Simulation
