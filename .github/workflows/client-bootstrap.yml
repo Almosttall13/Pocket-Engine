@@ -66,12 +66,16 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           dotnet run --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      # Its own process: the table and every surface over it at 17 sizes, in both languages and text sizes (Milestone 5 L2).
+      - name: Check the layout grid (text fit, surfaces and tap targets at every size)
+        working-directory: clients
+        run: dotnet run --no-build --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release -- --layout-grid-only
       - name: Verify v4 fixture generation
         run: dotnet run --project tools/PrepareClientFixtures -c Release
       - name: Profile content startup on the host (diagnostic only)
         run: dotnet run --project tools/ProfileClientStartup -c Release -- --output clients/artifacts/startup-host-profile.json
       - name: Verify portable client boundaries and documentation
-        run: dotnet run --project src/PocketEngine.Tests -c Release -- --filter "Battlefield presentation:" --filter presentation-boundary --filter APP- --filter "Energy Preview:" --filter "Docs:" --filter client-contract-coverage
+        run: dotnet run --project src/PocketEngine.Tests -c Release -- --filter "Battlefield presentation:" --filter presentation-boundary --filter APP- --filter "Energy Preview:" --filter "Docs:" --filter client-contract-coverage --filter "Table geometry" --filter "Layout grid"
       - name: Check shipped card art (WebP only, 128 KB cap)
         working-directory: clients
         shell: pwsh
