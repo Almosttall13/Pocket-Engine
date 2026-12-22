@@ -139,6 +139,8 @@ public static class TableGeometryTests
     {
         string json = File.ReadAllText(Path.Combine(World.RepoRoot(), "clients/PocketEngine.Client.Avalonia/Assets/Layout/table.json"));
         string centred = Regex.Replace(json, @"(""endTurn"":\s*\{\s*""x"":\s*)[\d.]+", "${1}0.5");
+        // At every stop, half of it above the stage's middle line.
+        centred = Regex.Replace(centred, @"""endTurn"":\s*\{[^}]*\}", zone => Regex.Replace(Regex.Replace(zone.Value, @"(""y"":\s*)[\d.]+", "${1}-0.06"), @"(""h"":\s*)[\d.]+", "${1}0.12"));
         Check.True(centred != json, "found End Turn in table.json");
         return TableLayout.Parse(centred);
     }

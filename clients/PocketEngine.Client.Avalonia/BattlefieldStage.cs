@@ -88,7 +88,7 @@ public sealed class BattlefieldStage : Panel
         _layout = layout ?? PackagedLayout.Default;
         _spanish = spanish; _textScale = textScale; _cache = cache; _art = art; _authorized = authorized; _energyTarget = energyTarget; _effects = effects;
         var end = EndTurnButton = ClientTheme.Primary(new Button { Content = new PlateBox(),
-            IsEnabled = endTurn != null, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 0, Padding = new Thickness(4, 0) });
+            IsEnabled = endTurn != null, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 0, Padding = new Thickness(3, 0) });
         end.Click += (_, _) => { if (authorized()) endTurn?.Invoke(); };
         if (menu != null)
         {
