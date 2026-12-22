@@ -64,7 +64,7 @@ public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, st
         _ => throw new InvalidOperationException($"Unknown effect list kind {Kind}"),
     };
 
-    public static string ReactionId(string? abilityId, int index) => abilityId == null ? $"tool:{index}" : $"ability:{abilityId}:{index}";
+    public static string ReactionId(string? abilityId, int index) => abilityId == null ? $"tool:{index}" : $"{AbilityReaction}{abilityId}:{index}";
 
     private IReadOnlyList<EffectData> ChooseOptionOf(CardDatabase db)
     {
@@ -75,7 +75,7 @@ public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, st
     private IReadOnlyList<EffectData> AttackChooseOptionOf(CardDatabase db)
     {
         var parts = (Id ?? "").Split(':');
-        var attackId = string.Join(":", parts[..^2]);
+        string? attackId = Move().AttackId;
         var attack = db.Get(DefinitionKey).InPlayPokemon!.Attacks.First(a => a.Id == attackId);
         return attack.Effects[int.Parse(parts[^2])].Options![int.Parse(parts[^1])].Effects;
     }
@@ -86,9 +86,25 @@ public sealed record EffectListRef(EffectListKind Kind, string DefinitionKey, st
     {
         var parts = (Id ?? "").Split(':');
         var card = db.Get(DefinitionKey);
-        var effects = parts[0] == "tool" ? card.Trainer!.Effects : card.InPlayPokemon!.Abilities.First(a => a.Id == parts[1]).Effects;
+        var effects = parts[0] == "tool" ? card.Trainer!.Effects : card.InPlayPokemon!.Abilities.First(a => a.Id == Move().AbilityId).Effects;
         return effects[int.Parse(parts[^1])].Then ?? new List<EffectData>();
     }
+
+    /// <summary>
+    /// The attack or Ability on the card this list belongs to; neither for a Trainer card's own effects. How <see cref="Id"/> holds them is part of the
+    /// save format, so it is read here and nowhere else. (A method, not a property: a property would be written to saves.)
+    /// </summary>
+    public (string? AttackId, string? AbilityId) Move() => Kind switch
+    {
+        EffectListKind.AttackBeforeDamage or EffectListKind.AttackAfterDamage => (Id, null),
+        EffectListKind.AttackChooseOption => (WithoutNumbers(Id, 2), null),
+        EffectListKind.Ability => (null, Id),
+        EffectListKind.ReactionThen when Id?.StartsWith(AbilityReaction, StringComparison.Ordinal) == true => (null, WithoutNumbers(Id[AbilityReaction.Length..], 1)),
+        _ => (null, null),
+    };
+    private const string AbilityReaction = "ability:";
+    /// <summary>An id without the numbers written after it, each behind a ':' (the id itself may hold one).</summary>
+    private static string? WithoutNumbers(string? id, int numbers) => id?.Split(':') is { } parts && parts.Length > numbers ? string.Join(":", parts[..^numbers]) : null;
 
     /// <summary>The attack this list belongs to (attack kinds only).</summary>
     public AttackDefinition Attack(CardDatabase db) => db.Get(DefinitionKey).InPlayPokemon!.Attacks.First(a => a.Id == Id);

@@ -56,11 +56,14 @@ public static class SpanishMessagesTests
             foreach (var reason in Enum.GetValues<PocketEngine.Presentation.WinReason>()) Check.True(es!.Names.ContainsKey("reason." + reason), "reason." + reason);
         });
 
-        yield return ("a catalog that names an unknown key or changes a message's placeholders is refused", () =>
+        yield return ("a catalog that names an unknown key, changes a message's placeholders or leaves a wording empty is refused", () =>
         {
             Stream Json(string text) => new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text));
             Check.Throws<InvalidDataException>(() => MessageCatalog.Parse("xx", Json("""{ "messages": { "history.nope": "x" } }""")));
             Check.Throws<InvalidDataException>(() => MessageCatalog.Parse("xx", Json("""{ "messages": { "history.knockout": "{carta} KO" } }""")));
+            foreach (string section in new[] { "messages", "names", "texts" })
+                foreach (string empty in new[] { "", " " })
+                    Check.Throws<InvalidDataException>(() => MessageCatalog.Parse("xx", Json($$"""{ "{{section}}": { "choice.yes": "{{empty}}" } }""")));
             Check.Eq("{card} KO", MessageCatalog.Parse("xx", Json("""{ "messages": { "history.knockout": "{card} KO" } }""")).Messages["history.knockout"]);
         });
 

@@ -113,14 +113,7 @@ public sealed record ChoiceSourceView(string DefinitionKey, string? AttackId = n
     /// <summary>Read from the frame that waits for the answer, so nothing more has to be saved with the choice.</summary>
     internal static ChoiceSourceView? Of(GameState state) => state.Continuations.Awaiting switch
     {
-        EffectsFrame { List: var list } => list.Kind switch
-        {
-            EffectListKind.AttackBeforeDamage or EffectListKind.AttackAfterDamage => new(list.DefinitionKey, AttackId: list.Id),
-            EffectListKind.AttackChooseOption => new(list.DefinitionKey, AttackId: string.Join(":", list.Id!.Split(':')[..^2])),
-            EffectListKind.Ability => new(list.DefinitionKey, AbilityId: list.Id),
-            EffectListKind.ReactionThen when list.Id?.Split(':') is ["ability", var ability, _] => new(list.DefinitionKey, AbilityId: ability),
-            _ => new(list.DefinitionKey),
-        },
+        EffectsFrame { List: var list } => list.Move() is var (attack, ability) ? new(list.DefinitionKey, attack, ability) : null,
         TriggerOfferFrame offer => state.Players.Values.SelectMany(p => p.AllBoardPokemon()).FirstOrDefault(p => p.InstanceId == offer.InstanceId) is { } holder
             ? new(holder.DefinitionKey, AbilityId: offer.AbilityId) : null,
         _ => null,

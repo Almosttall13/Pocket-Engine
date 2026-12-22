@@ -65,6 +65,7 @@ public static class GameplayCoverageTests
         var search = new ChoicePresentation("c", ChoiceKindView.Instance, "Choose 1", 1, 1, [new("a", "Pikachu", null) { Card = Card("a", "X:1") }, new("b", "Pikachu", null) { Card = Card("b", "X:2") }], [], null) { Source = "Poké Ball" };
         Check.Seq([], Rules(search, search with { Prompt = "Elige 1" }, "deck"), "cards drawn as cards");
         Check.Seq([GameplayCoverage.EnglishQuestion], Rules(search, search, "deck"));
+        foreach (string? empty in new[] { null, "", " " }) Check.Seq([GameplayCoverage.EnglishQuestion], Rules(search, search with { Prompt = empty }, "deck"), "an empty translation is no translation");
         Check.Seq([GameplayCoverage.NoQuestion], Rules(search with { Prompt = "" }, search with { Prompt = "" }, "deck"));
         Check.Seq([GameplayCoverage.NoSource], Rules(search with { Source = null }, search with { Prompt = "Elige 1" }, "deck"));
         // One Tool on two Pokémon is two answers: drawn as the same card, each has to say which Pokémon it is on.
@@ -80,6 +81,7 @@ public static class GameplayCoverageTests
         // An option that is worded the same in both languages, one that shows an id, and a choice the client refuses.
         var modes = Options(ChoiceKindView.Mode, "Heal 20", "Draw");
         Check.Seq([GameplayCoverage.EnglishAnswer], Rules(modes, Options(ChoiceKindView.Mode, "Cura 20", "Draw") with { Prompt = "Elige 1" }));
+        Check.Seq([GameplayCoverage.EnglishAnswer], Rules(modes, Options(ChoiceKindView.Mode, "Cura 20", " ") with { Prompt = "Elige 1" }), "nor is an empty answer");
         var raw = Options(ChoiceKindView.Attack, "option0", "Tackle");
         Check.Seq([GameplayCoverage.RawAnswer], Rules(raw, raw with { Prompt = "Elige 1" }));
         var broken = modes with { MinCount = 2, MaxCount = 1 };

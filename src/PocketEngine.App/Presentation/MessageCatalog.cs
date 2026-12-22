@@ -63,8 +63,12 @@ public sealed class MessageCatalog
         if (!root.TryGetProperty(name, out var element)) return section;
         if (element.ValueKind != JsonValueKind.Object) throw new InvalidDataException($"messages.{language}.json: '{name}' must be an object");
         foreach (var property in element.EnumerateObject())
-            section[property.Name] = property.Value.ValueKind == JsonValueKind.String ? property.Value.GetString()!
-                : throw new InvalidDataException($"messages.{language}.json: '{name}.{property.Name}' must be a string");
+        {
+            if (property.Value.ValueKind != JsonValueKind.String) throw new InvalidDataException($"messages.{language}.json: '{name}.{property.Name}' must be a string");
+            // An empty wording would be shown as nothing. Leaving the entry out says it in English.
+            if (string.IsNullOrWhiteSpace(property.Value.GetString())) throw new InvalidDataException($"messages.{language}.json: '{name}.{property.Name}' is empty");
+            section[property.Name] = property.Value.GetString()!;
+        }
         return section;
     }
 }

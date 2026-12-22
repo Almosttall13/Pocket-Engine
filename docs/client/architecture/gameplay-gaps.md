@@ -24,7 +24,7 @@ Hidden information stays out of it. Events are read only after the engine has fi
 | no question | Nothing says what is being asked | G1 |
 | no source | Nothing names the card or effect that asks. Choosing a new Active Pokémon is asked by the rules, so it has none | G1 |
 | wrong count | The number in the question, or in the count the client shows with it, does not fit the number of answers it takes | G1 |
-| English question, English answer | The Spanish text is the English text. A card file can give the Spanish itself, or `texts` in `data/locales/messages.es.json` can | G1 |
+| English question, English answer | The Spanish text is the English text, or is empty. A card file can give the Spanish itself, or `texts` in `data/locales/messages.es.json` can | G1 |
 | raw answer | An answer shows an internal id | G1 |
 | no Battle Log line | An event type leaves no line for a player who is sent it | G2 |
 | cards not shown | Cards were looked at or revealed and the client does not show them | G2 |

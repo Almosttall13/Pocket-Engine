@@ -225,6 +225,22 @@ public static class ContinuationMatrixTests
             Check.Eq(registered.Count, registered.Select(r => r.TypeDiscriminator).Distinct().Count());
         });
 
+        yield return ("Matrix: an effect list says which attack or Ability it belongs to, whatever its id holds, and saves no more than its id", () =>
+        {
+            static (string?, string?) Of(EffectListKind kind, string? id) => new EffectListRef(kind, "X:1", id).Move();
+            foreach (string id in new[] { "spark", "spark:2", "a:0:1" })
+            {
+                Check.Eq((id, null), Of(EffectListKind.AttackBeforeDamage, id)); Check.Eq((id, null), Of(EffectListKind.AttackAfterDamage, id));
+                Check.Eq((id, null), Of(EffectListKind.AttackChooseOption, EffectListRef.AttackChooseOptionId(id, 3, 12)));
+                Check.Eq((null, id), Of(EffectListKind.Ability, id));
+                Check.Eq((null, id), Of(EffectListKind.ReactionThen, EffectListRef.ReactionId(id, 4)));
+            }
+            Check.Eq((null, null), Of(EffectListKind.ReactionThen, EffectListRef.ReactionId(null, 4)), "a Tool's reaction is the card's own");
+            Check.Eq((null, null), Of(EffectListKind.AttackChooseOption, "0:1"), "an id without the attack names none");
+            Check.Eq((null, null), Of(EffectListKind.ChooseOption, "0:1")); Check.Eq((null, null), Of(EffectListKind.Trainer, null));
+            Check.Seq(["Kind", "DefinitionKey", "Id"], System.Text.Json.JsonSerializer.SerializeToElement(new EffectListRef(EffectListKind.Ability, "X:1", "a")).EnumerateObject().Select(p => p.Name));
+        });
+
         yield return ("Matrix: every frame type has a sample, and no sample is for a frame that does not exist", () =>
         {
             var (_, state) = Game();

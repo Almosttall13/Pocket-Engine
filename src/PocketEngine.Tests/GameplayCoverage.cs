@@ -118,7 +118,7 @@ internal static class GameplayCoverage
     }
 
     /// <summary>Whether the message catalog has the Spanish for a text a card's data writes in English only.</summary>
-    private static bool Translated(string english) => MessageCatalog.For("es")?.Texts.ContainsKey(english) == true;
+    private static bool Translated(string english) => !string.IsNullOrWhiteSpace(MessageCatalog.For("es")?.Texts.GetValueOrDefault(english));
 
     public static CardCoverage Cover(CardDefinition card)
     {
@@ -550,7 +550,7 @@ internal static class QuestionReader
         // One gap for each pile the answers come from: which piles come together depends on the match.
         void Each(string rule, string detail) { foreach (string what in places.Count == 0 ? [kind] : places.Select(p => kind + " from " + p)) Gap(rule, what, detail); }
         if (string.IsNullOrWhiteSpace(english)) Each(GameplayCoverage.NoQuestion, asks);
-        else if (english == spanishText) Gap(GameplayCoverage.EnglishQuestion, asks, english);
+        else if (Untranslated(english, spanishText)) Gap(GameplayCoverage.EnglishQuestion, asks, english);
         // The rules themselves ask for a new Active Pokémon; every other question comes from a card, and says which.
         if (asks != "prompt.new-active" && string.IsNullOrWhiteSpace(choice.Source)) Gap(GameplayCoverage.NoSource, asks, english);
         if (CountProblem(prompt, choice) is { } wrong) Gap(GameplayCoverage.WrongCount, asks, wrong);
@@ -576,12 +576,14 @@ internal static class QuestionReader
         if (asText && draft.Entries.Any(e => e.Label.Length == 0 || e.Label == e.Id || System.Text.RegularExpressions.Regex.IsMatch(e.Label, @"\b(ci|t)-\d+"))) Each(GameplayCoverage.RawAnswer, Labels(draft));
         if (choice.Kind == ChoiceKindView.Mode)
             foreach (var (option, translated) in choice.Options.Zip(spanish.Options))
-                if (option.Label == translated.Label) Gap(GameplayCoverage.EnglishAnswer, option.Label, option.Label);
+                if (Untranslated(option.Label, translated.Label)) Gap(GameplayCoverage.EnglishAnswer, option.Label, option.Label);
         return (new(choice.Kind, asks, from, layout, asText, apart, english, spanishText), gaps.ToImmutable());
     }
 
     /// <summary>What an answer is given on, when that makes it another answer than its twin: the Pokémon a Tool is attached to.</summary>
     private static string Pile(string id) => CandidateIds.TryTool(id, out string host) ? host : "";
+    /// <summary>The Spanish is the English again, or nothing at all.</summary>
+    private static bool Untranslated(string english, string? spanish) => string.IsNullOrWhiteSpace(spanish) || english == spanish;
     private static string Labels(ChoiceDraft draft) => string.Join(" / ", draft.Entries.Take(8).Select(e => e.Label));
     public static string Kind(ChoiceKindView kind) => kind switch { ChoiceKindView.EnergyType => "Energy type", ChoiceKindView.Distribute => "divide", _ => kind.ToString().ToLowerInvariant() };
 
@@ -751,7 +753,7 @@ internal sealed record CardTexts(IReadOnlyDictionary<string, List<(string Proper
                         named.UnionWith(Values(names));
                     if (FilterOf(element, property) is { } filter) fits.Add(filter);
                     if (property is not ("prompt" or "label") || element.ValueKind is not (JsonValueKind.String or JsonValueKind.Object)) return;
-                    string? In(string language) => element.ValueKind == JsonValueKind.Object && element.TryGetProperty(language, out var text) && text.GetString() is { Length: > 0 } words ? words : null;
+                    string? In(string language) => element.ValueKind == JsonValueKind.Object && element.TryGetProperty(language, out var text) && text.GetString() is { } words && !string.IsNullOrWhiteSpace(words) ? words : null;
                     var written = new Written(key, element.ValueKind == JsonValueKind.String ? element.GetString()! : In("en") ?? "", In("es"));
                     (property == "prompt" ? prompts : labels).Add(written);
                 }
