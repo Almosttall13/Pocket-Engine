@@ -152,11 +152,20 @@ public sealed record ChoiceOptionPresentation(string Id, string Label, string? C
 public sealed record ChoiceCandidatePresentation(string Id, string Label, int Limit, string? CardId, string? ArtworkKey = null)
 {
     public bool IsCardSelection { get; init; }
-    public EnergyType? AllocationEnergy { get; init; }
+    /// <summary>The type of Energy one unit of this answer is: what is attached, taken or divided. Null when the answer is not Energy.</summary>
+    public EnergyType? Energy { get; init; }
     public CardPresentation? Card { get; init; }
+    /// <summary>The Pokémon in play this answer is about when it is not the answer itself: the one that has the Energy or the Tool, or that the Energy goes to.</summary>
+    public CardPresentation? Host { get; init; }
+    /// <summary>Where the answer is, for a card that looks the same elsewhere ("Pikachu (Player 1 Bench 2)" for a Tool on it); null when the card says it all.</summary>
+    public string? Place { get; init; }
 }
 public sealed record ChoicePresentation(string ContextId, ChoiceKindView Kind, string? Prompt, int MinCount, int MaxCount,
-    ImmutableArray<ChoiceOptionPresentation> Options, ImmutableArray<ChoiceCandidatePresentation> Candidates, AllocationView? Allocation);
+    ImmutableArray<ChoiceOptionPresentation> Options, ImmutableArray<ChoiceCandidatePresentation> Candidates, AllocationView? Allocation)
+{
+    /// <summary>What asks, in the viewer's language ("Moltres ex · Inferno Dance", "Potion"); null when the rules ask.</summary>
+    public string? Source { get; init; }
+}
 public sealed record DecisionPresentation(DecisionToken Token, string Prompt, ImmutableArray<ActionPresentation> Actions,
     OpeningPresentation? Opening, ChoicePresentation? Choice)
 {

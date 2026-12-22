@@ -126,16 +126,46 @@ public sealed partial class BattlefieldProjector
         if (view.PendingChoice is not { Options: not null } pending || pending.PlayerId != viewer) return null;
         var allocation = pending.Cardinality as DistributeCardinality;
         string? prompt = PromptMessage(pending) is { } message ? _resolver.Resolve(message) : pending.Prompt;
-        return new ChoicePresentation(pending.ContextId, PresentationAdapter.ToView(pending.Kind), prompt, pending.MinCount, pending.MaxCount,
+        // An ordering takes every card and an exact division its whole total: the engine accepts nothing else, though the bounds it writes on them say less.
+        var (min, max) = pending.Kind == ChoiceKind.Order ? (pending.Options.Count, pending.Options.Count)
+            : allocation is { Exact: true } ? (allocation.Total, allocation.Total) : (pending.MinCount, pending.MaxCount);
+        // "Divide 2 Fire Energy": the candidates are the Pokémon, and the question names the Energy.
+        string? divided = allocation == null ? null : pending.PromptMessage?.Args?.FirstOrDefault(arg => arg.Kind == PromptArg.EnergyKind)?.Value;
+        return new ChoicePresentation(pending.ContextId, PresentationAdapter.ToView(pending.Kind), prompt, min, max,
             pending.Options.Select((id, index) => (pending.Kind == ChoiceKind.Mode
                 ? new ChoiceOptionPresentation(id, _resolver.LocalizedName(pending.LocalizedOptionLabels?.ElementAtOrDefault(index)?.Values,
                     pending.OptionLabels?.ElementAtOrDefault(index) ?? id), null)
                 : new ChoiceOptionPresentation(id, ChoiceLabel(pending.Kind, view, id), VisibleCardId(view, id))) with { Card = ChoiceCard(view, id) }).ToImmutableArray(),
-            (pending.Candidates ?? []).Select(candidate => new ChoiceCandidatePresentation(candidate.Id,
-                _text.CandidateName(view, candidate.Id), allocation == null
-                    ? candidate.Count : Math.Min(allocation.Total, Multisets.Capacity(candidate, allocation)),
-                VisibleCardId(view, candidate.Id), ChoiceArtwork(view, candidate.Id)) { Card = ChoiceCard(view, candidate.Id), IsCardSelection = CandidateIds.TryCard(candidate.Id, out _) || CandidateIds.TryPokemon(candidate.Id, out _), AllocationEnergy = CandidateIds.TryEnergyAssign(candidate.Id, out _, out var energy) ? PresentationAdapter.ToView(EnergyTypes.Parse(energy)) : null }).ToImmutableArray(),
-            PresentationAdapter.ToView(allocation));
+            (pending.Candidates ?? []).Select(candidate => Candidate(view, candidate, allocation, divided)).ToImmutableArray(),
+            PresentationAdapter.ToView(allocation)) { Source = ChoiceSource(pending.Source) };
+    }
+
+    private ChoiceCandidatePresentation Candidate(GameView view, Candidate candidate, DistributeCardinality? allocation, string? divided)
+    {
+        string id = candidate.Id;
+        bool tool = CandidateIds.TryTool(id, out var host);
+        string? energy = CandidateIds.TryAttachedEnergy(id, out var holder, out var type) || CandidateIds.TryEnergyAssign(id, out holder, out type)
+            || CandidateIds.TryDiscardEnergy(id, out _, out type) ? type : divided;
+        if (!tool) host = holder;
+        return new ChoiceCandidatePresentation(id, _text.CandidateName(view, id),
+            allocation == null ? candidate.Count : Math.Min(allocation.Total, Multisets.Capacity(candidate, allocation)), VisibleCardId(view, id), ChoiceArtwork(view, id))
+        {
+            Card = ChoiceCard(view, id), IsCardSelection = CandidateIds.TryCard(id, out _) || CandidateIds.TryPokemon(id, out _),
+            Energy = energy != null && EnergyTypes.IsKnown(energy) ? PresentationAdapter.ToView(EnergyTypes.Parse(energy)) : null,
+            Host = view.Players.Values.Select(player => player.Find(host)).FirstOrDefault(card => card != null) is { } on ? Card(on) : null,
+            Place = tool ? _text.VisibleName(view, host) : null,
+        };
+    }
+
+    /// <summary>The card that asks, with the attack or Ability on it that does.</summary>
+    private string? ChoiceSource(ChoiceSourceView? source)
+    {
+        if (source == null || !cards.Has(source.DefinitionKey)) return null;
+        var pokemon = cards.Get(source.DefinitionKey).InPlayPokemon;
+        var move = source.AttackId is { } attack ? pokemon?.Attacks.FirstOrDefault(a => a.Id == attack)?.Name
+            : source.AbilityId is { } ability ? pokemon?.Abilities.FirstOrDefault(a => a.Id == ability)?.Name : null;
+        string card = _text.Shown(source.DefinitionKey), named = _text.Shown(move);
+        return named.Length == 0 ? card : _resolver.Text("choice.source", new TextArgument("card", card), new TextArgument("move", named));
     }
 
     /// <summary>What a pending choice asks, in this projection's language; null when the engine gave no prompt.</summary>
@@ -160,6 +190,9 @@ public sealed partial class BattlefieldProjector
 
     private string? ChoiceArtwork(GameView view, string id)
     {
+        if (view.Stadium is { } stadium && stadium.InstanceId == CandidateIds.ToRaw(id)) return stadium.DefinitionKey;
+        // An attached Tool is a card of its own, named by the choice.
+        if (CandidateIds.TryTool(id, out _)) return view.PendingChoice?.CardKeys?.GetValueOrDefault(id);
         if (!CandidateIds.TryCard(id, out string instanceId) && !CandidateIds.TryPokemon(id, out instanceId))
         {
             // Instance choices use raw ids. Only the viewer's explicit disclosure may resolve a hidden card.

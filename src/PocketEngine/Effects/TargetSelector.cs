@@ -371,6 +371,10 @@ public static class TargetSelector
         if (TryReadSubset(cands, supplied, emin, emax) is { } answered)
             return new SelectionOutcome { Kind = SelectionKind.Supplied, Targets = answered };
 
+        // A count worked out from the game ("until they have 4 cards in their hand", Nasty Notice) is asked for as the number it came to.
+        if (spec.Selection.Cardinality is ExactlyCardinality { Per: not null })
+            spec = spec with { Selection = spec.Selection with { Cardinality = new ExactlyCardinality(emax) } };
+
         return new SelectionOutcome
         {
             Kind = SelectionKind.Pending,

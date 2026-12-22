@@ -56,19 +56,25 @@ public static class GameplayCoverageTests
     {
         var model = Fixture.Model();
         ChoiceCandidatePresentation Pick(string id, string label, CardPresentation? card) => new(id, label, 1, null, card?.DefinitionKey) { Card = card, IsCardSelection = card != null };
-        ChoicePresentation Select(string prompt, params ChoiceCandidatePresentation[] candidates) => new("c", ChoiceKindView.Select, prompt, 1, 1, [], [.. candidates], null);
-        ChoicePresentation Options(ChoiceKindView kind, params string[] labels) => new("c", kind, "Choose 1", 1, 1, [.. labels.Select((l, i) => new ChoiceOptionPresentation("option" + i, l, null))], [], null);
+        ChoicePresentation Select(string prompt, params ChoiceCandidatePresentation[] candidates) => new("c", ChoiceKindView.Select, prompt, 1, 1, [], [.. candidates], null) { Source = "Pikachu" };
+        ChoicePresentation Options(ChoiceKindView kind, params string[] labels) => new("c", kind, "Choose 1", 1, 1, [.. labels.Select((l, i) => new ChoiceOptionPresentation("option" + i, l, null))], [], null) { Source = "Pikachu" };
         string[] Rules(ChoicePresentation english, ChoicePresentation spanish, params string[] places) =>
             [.. QuestionReader.Read(english, spanish, model, "asks", places, null).Gaps.Select(g => g.Rule).Distinct().Order(StringComparer.Ordinal)];
 
         // A deck search drawn as cards, worded in both languages, is sound.
-        var search = new ChoicePresentation("c", ChoiceKindView.Instance, "Choose 1", 1, 1, [new("a", "Pikachu", null) { Card = Card("a", "X:1") }, new("b", "Pikachu", null) { Card = Card("b", "X:2") }], [], null);
+        var search = new ChoicePresentation("c", ChoiceKindView.Instance, "Choose 1", 1, 1, [new("a", "Pikachu", null) { Card = Card("a", "X:1") }, new("b", "Pikachu", null) { Card = Card("b", "X:2") }], [], null) { Source = "Poké Ball" };
         Check.Seq([], Rules(search, search with { Prompt = "Elige 1" }, "deck"), "cards drawn as cards");
         Check.Seq([GameplayCoverage.EnglishQuestion], Rules(search, search, "deck"));
         Check.Seq([GameplayCoverage.NoQuestion], Rules(search with { Prompt = "" }, search with { Prompt = "" }, "deck"));
-        // Two prints of one name as rows of text cannot be told apart; two copies of one print are the same answer.
-        var prints = Select("Choose 1", Pick("a", "Pikachu", Card("a", "X:1")), Pick("b", "Pikachu", Card("b", "X:2")));
-        var copies = Select("Choose 1", Pick("a", "Pikachu", Card("a", "X:1")), Pick("b", "Pikachu", Card("b", "X:1")));
+        Check.Seq([GameplayCoverage.NoSource], Rules(search with { Source = null }, search with { Prompt = "Elige 1" }, "deck"));
+        // One Tool on two Pokémon is two answers: drawn as the same card, each has to say which Pokémon it is on.
+        ChoiceCandidatePresentation Tool(string host, string? place) => Pick("tool:" + host + "/t", "Cape", Card(host + "/t", "X:3")) with { Place = place };
+        var tools = Select("Choose 1", Tool("a", "Pikachu"), Tool("b", "Eevee")); var unplaced = Select("Choose 1", Tool("a", null), Tool("b", null));
+        Check.Seq([], Rules(tools, tools with { Prompt = "Elige 1" }, "attached Tools"));
+        Check.Seq([GameplayCoverage.SameAnswers], Rules(unplaced, unplaced with { Prompt = "Elige 1" }, "attached Tools"));
+        // Cards that take a count are rows of text. Two prints of one name cannot be told apart there; two copies of one print are the same answer.
+        var prints = Select("Choose 1", Pick("a", "Pikachu", Card("a", "X:1")), Pick("b", "Pikachu", Card("b", "X:2")) with { Limit = 2 });
+        var copies = Select("Choose 1", Pick("a", "Pikachu", Card("a", "X:1")), Pick("b", "Pikachu", Card("b", "X:1")) with { Limit = 2 });
         Check.Seq([GameplayCoverage.CardsAsText, GameplayCoverage.SameAnswers], Rules(prints, prints with { Prompt = "Elige 1" }, "hand"));
         Check.Seq([GameplayCoverage.CardsAsText], Rules(copies, copies with { Prompt = "Elige 1" }, "hand"));
         // An option that is worded the same in both languages, one that shows an id, and a choice the client refuses.

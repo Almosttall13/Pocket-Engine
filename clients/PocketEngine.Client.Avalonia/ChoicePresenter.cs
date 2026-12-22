@@ -22,7 +22,7 @@ internal sealed class ChoicePresenter
     private readonly TableContext _table;
     private Path? _spotlight;
     private string _spotlightKey = "";
-    private Control? _banner, _eye, _handTray;
+    private Control? _banner, _controls, _eye, _handTray;
     private ChoiceLayout? _choiceLayout;
     private readonly HashSet<string> _choiceTargets = new(StringComparer.Ordinal);
     private ChoiceDraft? _choiceDraft;
@@ -32,12 +32,10 @@ internal sealed class ChoicePresenter
     private Button? _readyButton;
     /// <summary>What the layer was last drawn from; the same key draws nothing again.</summary>
     private string? _drawn;
-    /// <summary>List-pick candidates, registered with the table's tiles while they are drawn.</summary>
-    private readonly List<CardTile> _candidates = [];
 
     public ChoicePresenter(TableContext table)
     {
-        _table = table; Fit = new StageFit(table); Answers = new ChoiceAnswers(table);
+        _table = table; Fit = new StageFit(table); Answers = new ChoiceAnswers(table); Trays = new ChoiceTrays(table); Board = new BoardPick(table);
         // The choice treatments draw over the board and the hand, under previews, the drag ghost, the parked card and the overlay.
         Layer = new Grid { Name = "choice_layer" };
         Grid.SetRowSpan(Layer, 2);
@@ -60,8 +58,12 @@ internal sealed class ChoicePresenter
     public bool IsCandidate(string card) => _choiceTargets.Contains(card);
     /// <summary>The confirmation and the right panel's text list of answers.</summary>
     public ChoiceAnswers Answers { get; }
+    /// <summary>The hand pick's band of slots and the full-height list.</summary>
+    public ChoiceTrays Trays { get; }
+    /// <summary>The buttons and counts of a pick of several, or of Energy, on the board.</summary>
+    private BoardPick Board { get; }
     /// <summary>The list-pick candidates drawn now.</summary>
-    public IReadOnlyList<CardTile> Candidates => _candidates;
+    public IReadOnlyList<CardTile> Candidates => Trays.Candidates;
     /// <summary>The engine choice waiting on this player, when the table shows one.</summary>
     public ChoicePresentation? PendingChoice => _table.Session == null || _table.Session.Started ? _table.Presentation?.Decision?.Choice : null;
     /// <summary>The player's opening placement waiting on this table, when it shows one.</summary>
@@ -85,9 +87,8 @@ internal sealed class ChoicePresenter
         _drawn = key;
         _table.ClearAdmissions(this);
         Layer.Children.Clear(); Fit.Clear();
-        _spotlight = null; _spotlightKey = ""; _banner = null; _eye = null; _handTray = null; _choiceLayout = null; _choiceDraft = null; _opening = null; _readyButton = null;
-        _choiceTargets.Clear(); Unsupported = false; _table.Interaction.ClearPickSlots();
-        _candidates.Clear();
+        _spotlight = null; _spotlightKey = ""; _banner = null; _controls = null; _eye = null; _handTray = null; _choiceLayout = null; _choiceDraft = null; _opening = null; _readyButton = null;
+        _choiceTargets.Clear(); Board.Clear(); Trays.Forget(); Unsupported = false; _table.Interaction.ClearPickSlots();
         var choice = PendingChoice;
         bool targeting = session?.Started == true && session.IsTargeting && choice == null;
         if (model.Result != null && (session == null || session.Started)) return;
@@ -115,23 +116,24 @@ internal sealed class ChoicePresenter
         }
         var draft = _choiceDraft = ChoiceDraft.Of(choice!, session);
         var layout = _choiceLayout = ChoiceDraft.Classify(model, choice!);
-        foreach (var entry in draft.Entries) if (entry.CardId is { } id) _choiceTargets.Add(id);
+        foreach (var entry in draft.Entries) if ((draft.OnPokemon ? entry.Host?.InstanceId : entry.CardId) is { } id) _choiceTargets.Add(id);
         string prompt = choice!.Prompt ?? model.Decision!.Prompt;
         var stamp = DisplayStamp.Of(model);
         switch (layout)
         {
             case ChoiceLayout.Board:
                 AddSpotlight();
-                if (draft.ResolvesOnPick) AddBanner(prompt);
-                else AddBanner(prompt, OkButton(stamp));
+                if (draft.ResolvesOnPick) AddQuestion(draft, prompt);
+                else AddQuestion(draft, prompt, Board.Controls(draft, stamp));
+                if (draft.OnPokemon) Board.AddCounts(draft, Layer);
                 break;
             case ChoiceLayout.Hand:
                 _table.Table.ExpandHand(true);
-                AddSpotlight(); AddBanner(prompt);
-                Layer.Children.Add(_handTray = HandTray(draft, stamp));
+                AddSpotlight(); AddQuestion(draft, prompt);
+                Layer.Children.Add(_handTray = Trays.Hand(draft, stamp));
                 break;
             case ChoiceLayout.List:
-                Layer.Children.Add(ListTray(draft, prompt, stamp));
+                Layer.Children.Add(Trays.List(draft, prompt, stamp));
                 break;
             case ChoiceLayout.Confirm:
                 Layer.Children.Add(Answers.Confirm(draft, prompt, this));
@@ -148,7 +150,7 @@ internal sealed class ChoicePresenter
             var placed = OpeningDraft.Of(opening, session);
             return placed.Active + ">" + string.Join(",", placed.Bench);
         }
-        return PendingChoice is { } choice && ChoiceDraft.IsSupported(choice) ? Picks(ChoiceDraft.Of(choice, session)) : "";
+        return PendingChoice is { } choice && ChoiceDraft.IsSupported(choice) && ChoiceDraft.Of(choice, session) is var draft ? Picks(draft) + "|" + Board.TypeFor(draft) : "";
     }
 
     /// <summary>
@@ -199,16 +201,17 @@ internal sealed class ChoicePresenter
         return ok;
     }
 
-    private void AddBanner(string text, Control? below = null)
+    private void AddBanner(string text) => AddBanner(ChoiceSurfaces.Banner(text, _table.TextScale), null);
+
+    /// <summary>The question on the board or over the hand, with the card that asks it. A pick of several on the board has no slots, so the question counts them.</summary>
+    private void AddQuestion(ChoiceDraft draft, string prompt, Control? below = null) =>
+        AddBanner(ChoiceSurfaces.Question(prompt, draft.Choice.Source, below == null ? null : draft.CountText(_table.Spanish), _table.TextScale, _table.Spanish), below);
+
+    /// <summary>The banner, and what goes under it. They are placed apart (<see cref="Position"/>): where they do not fit together, the buttons go over the hand.</summary>
+    private void AddBanner(Border banner, Control? below)
     {
-        var banner = ChoiceSurfaces.Banner(text, _table.TextScale);
-        if (below == null) { banner.MaxWidth = 560; _banner = banner; }
-        else
-        {
-            var group = new StackPanel { Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, MaxWidth = 560,
-                Children = { banner, below } };
-            _banner = group;
-        }
+        banner.MaxWidth = 560; _banner = banner;
+        if (below != null) { below.HorizontalAlignment = HorizontalAlignment.Center; below.VerticalAlignment = VerticalAlignment.Top; Layer.Children.Add(_controls = below); }
         Layer.Children.Add(_banner);
     }
 
@@ -225,155 +228,6 @@ internal sealed class ChoicePresenter
         var token = _table.Token;
         eye.Click += (_, _) => { if (_table.Session != null && token.IsLive) _table.Session.Peek(!hidden); };
         _eye = eye; Layer.Children.Add(eye);
-    }
-
-    /// <summary>Board G2: a band over the board with one numbered slot per card the effect needs, then OK.</summary>
-    private Control HandTray(ChoiceDraft draft, DisplayStamp stamp)
-    {
-        var content = new StackPanel { Spacing = 12, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(8, 14) };
-        content.Children.Add(Slots(draft, 92));
-        AddValidation(content);
-        content.Children.Add(OkButton(stamp));
-        return new Border { Name = "hand_pick_tray", Background = ClientTheme.Brush("tray"), Child = content, VerticalAlignment = VerticalAlignment.Top };
-    }
-
-    /// <summary>
-    /// The numbered slots: MaxCount of them (a range shows MaxCount slots with OK enabled from MinCount), each holding its pick in
-    /// order. Tapping a filled slot takes the pick back. Very large counts keep six slots and a count.
-    /// </summary>
-    private Control Slots(ChoiceDraft draft, double maxWidth)
-    {
-        var row = new StackPanel { Name = "choice_slots", Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 2 };
-        _table.Interaction.RegisterPickSlot(row, PickSlotKind.ChoiceRow);
-        int shown = Math.Clamp(draft.Choice.MaxCount, 1, 6);
-        var picked = draft.Picked.ToArray();
-        for (int i = 0; i < shown; i++)
-        {
-            Control? face = null;
-            if (i < picked.Length)
-            {
-                var entry = picked[i];
-                var token = _table.Token;
-                var holder = new Border { Background = Brushes.Transparent, Name = "choice_slot_card" };
-                holder.Child = entry.Card != null
-                    ? new CardFace(entry.Card, CardFace.HandTier(entry.Card), _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(entry.Card),
-                        () => token.IsLive, ArtworkPriority.Hand)
-                    : new Border { Background = ClientTheme.Brush("banner"), CornerRadius = new CornerRadius(8), Padding = new Thickness(4), Child = SceneText.Prose(entry.Label, 12 * _table.TextScale) };
-                // Tapping the pick takes it back (the table's input reads the typed target).
-                InputTargets.Set(holder, new InputTarget(TargetKind.ChoiceSlotCard, entry.CardId, Entry: entry.Id));
-                face = holder;
-            }
-            var slot = ChoiceSurfaces.Slot(i + 1, face);
-            Fit.Add(stage => ChoiceSurfaces.SizeSlot(slot, Math.Min(maxWidth * Math.Min(_table.TextScale, 1.2), (stage - 40) / shown - 4), _table.TextScale));
-            _table.Interaction.RegisterPickSlot(slot, PickSlotKind.ChoiceSlot, i + 1);
-            row.Children.Add(slot);
-        }
-        if (draft.Choice.MaxCount > shown)
-            row.Children.Add(SceneText.Number(draft.Count.ToString(CultureInfo.InvariantCulture) + " / " + draft.Choice.MaxCount.ToString(CultureInfo.InvariantCulture), 16 * _table.TextScale));
-        return row;
-    }
-
-    private void AddValidation(Panel panel)
-    {
-        if (_table.Session?.ValidationTextIn(_table.Spanish) is { Length: > 0 } text)
-        {
-            var line = SceneText.Prose(text, 13 * _table.TextScale); line.TextAlignment = TextAlignment.Center; line.HorizontalAlignment = HorizontalAlignment.Center;
-            panel.Children.Add(line);
-        }
-    }
-
-    /// <summary>
-    /// Board G3: a full-height tray over the board with the prompt pill at the top, the numbered slots, then the candidates in a grid
-    /// that scrolls. Tapping a candidate picks it; holding one shows it whole without picking it. Choices whose answers are not cards
-    /// (modes, Energy types, quantities) list them as pills, with a count for quantities.
-    /// </summary>
-    private Control ListTray(ChoiceDraft draft, string prompt, DisplayStamp stamp)
-    {
-        var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto"), RowSpacing = 14, Margin = new Thickness(12, 16, 12, 12) };
-        var banner = ChoiceSurfaces.Banner(prompt, _table.TextScale); banner.MaxWidth = 520;
-        grid.Children.Add(banner);
-        bool cards = draft.ListsCards;
-        var header = new StackPanel { Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center };
-        if (cards) header.Children.Add(Slots(draft, 96));
-        else header.Children.Add(ChoiceSurfaces.Centered(SceneText.Prose(draft.CountText(_table.Spanish), 14 * _table.TextScale)));
-        if (draft.Choice.Kind == ChoiceKindView.Order) header.Children.Add(ChoiceSurfaces.Centered(SceneText.Prose(_table.T("choice-order-help"), 13 * _table.TextScale)));
-        Grid.SetRow(header, 1); grid.Children.Add(header);
-        var token = _table.Token;
-        bool Authorized() => token.IsLive;
-        Panel body;
-        if (cards)
-        {
-            // Three candidates across on a phone; each a Mini card the width of a slot or a little more.
-            var wrap = new WrapPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, ItemSpacing = 12, LineSpacing = 12 };
-            foreach (var entry in draft.Entries)
-            {
-                if (entry.Card is not { } card) continue;
-                // Tapping a candidate picks it; holding it shows it whole; dragging it to a slot picks it too (the table's input).
-                var tile = new CardTile(card, true, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, _table.Spanish)
-                    { Kind = TargetKind.CandidateCard };
-                Fit.Add(stage => { tile.Width = Math.Clamp((stage - 80) / 3, 72, 150); tile.Height = tile.Width * 1.38; });
-                tile.Name = "choice_candidate_" + tile.Name;
-                _candidates.Add(tile);
-                wrap.Children.Add(tile);
-            }
-            body = wrap;
-        }
-        else
-        {
-            var list = new StackPanel { Spacing = 8, MaxWidth = 440, HorizontalAlignment = HorizontalAlignment.Stretch };
-            int index = 0;
-            foreach (var entry in draft.Entries)
-            {
-                int count = draft.CountOf(entry.Id);
-                var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
-                var label = SceneText.Name((draft.Choice.Kind == ChoiceKindView.Order && count > 0 ? (draft.Picked.ToList().FindIndex(e => e.Id == entry.Id) + 1).ToString(CultureInfo.InvariantCulture) + "  " : "")
-                    + entry.Label, 15 * _table.TextScale);
-                var pick = new Button { Name = "choice_option_" + index++.ToString(CultureInfo.InvariantCulture), Content = label, MinHeight = 48,
-                    HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(16, 4) };
-                pick.Classes.Add("pill");
-                if (count > 0) { pick.BorderBrush = ClientTheme.Brush("offer"); pick.BorderThickness = new Thickness(3); }
-                _table.AddAdmission(this, () => pick.IsEnabled = _table.Admits(stamp));
-                pick.Click += (_, _) => { if (Authorized()) EditChoice(d => { if (d.Quantity) d.Step(entry.Id, 1); else d.Toggle(entry.Id); }); };
-                row.Children.Add(pick);
-                if (draft.Quantity && count > 0)
-                {
-                    var stepper = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
-                    stepper.Children.Add(SceneText.Number("×" + count.ToString(CultureInfo.InvariantCulture), 18 * _table.TextScale));
-                    var less = new Button { Content = SceneText.Number("−", 18 * _table.TextScale), MinHeight = 48, MinWidth = 48 };
-                    less.Classes.Add("pill");
-                    _table.AddAdmission(this, () => less.IsEnabled = _table.Admits(stamp));
-                    less.Click += (_, _) => { if (Authorized()) EditChoice(d => d.Step(entry.Id, -1)); };
-                    stepper.Children.Add(less);
-                    Grid.SetColumn(stepper, 1); row.Children.Add(stepper);
-                }
-                list.Children.Add(row);
-            }
-            body = list;
-        }
-        var scroll = new ScrollViewer { Content = body, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
-        Grid.SetRow(scroll, 2); grid.Children.Add(scroll);
-        var footer = new StackPanel { Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center };
-        AddValidation(footer);
-        if (draft.Choice.MinCount == 0)
-        {
-            var none = new Button { Content = SceneText.Prose(_table.T("select-none"), 14 * _table.TextScale), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Center };
-            none.Classes.Add("pill");
-            _table.AddAdmission(this, () => none.IsEnabled = _table.Admits(stamp));
-            none.Click += (_, _) => { if (Authorized()) EditChoice(d => d.Clear()); };
-            footer.Children.Add(none);
-        }
-        footer.Children.Add(OkButton(stamp));
-        Grid.SetRow(footer, 3); grid.Children.Add(footer);
-        // The tray covers the board and the hand; the eye button sits over its lower left.
-        return new Border
-        {
-            Name = "list_pick_tray", Child = grid,
-            Background = new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-                GradientStops = { new GradientStop(Color.Parse("#E6E5F4"), 0), new GradientStop(ChoiceSurfaces.Opaque(ClientTheme.ColorOf("tray")), 1) },
-            },
-        };
     }
 
     /// <summary>
@@ -402,15 +256,24 @@ internal sealed class ChoicePresenter
         }
         if (_banner != null)
         {
-            double height = _banner.Bounds.Height > 0 ? _banner.Bounds.Height : 48;
+            double height = _banner.Bounds.Height > 0 ? _banner.Bounds.Height : 48, buttons = _controls == null ? 0 : (_controls.Bounds.Height > 0 ? _controls.Bounds.Height : 48) + 10;
             double preferred = stage.Top + stage.Height * .17;
-            bool Free(double y) => !holes.Any(r => r.Top < y + height + 6 && r.Bottom > y - 6);
-            double top = preferred;
-            if (!Free(preferred))
-                for (double y = stage.Top + 8; y + height < stage.Bottom; y += 4)
-                    if (Free(y)) { top = y; break; }
+            bool Free(double y, double tall) => !holes.Any(r => r.Top < y + tall + 6 && r.Bottom > y - 6);
+            double? Band(double tall)
+            {
+                if (Free(preferred, tall)) return preferred;
+                for (double y = stage.Top + 8; y + tall < stage.Bottom; y += 4) if (Free(y, tall)) return y;
+                return null;
+            }
+            // Where no band holds both, the question takes one alone and its buttons go over the hand, which has nothing to pick. With no band at all
+            // (Pokémon everywhere are eligible) the question lies over some of them; it lets taps through.
+            double? together = Band(height + buttons);
+            double top = together ?? Band(height) ?? preferred;
             ChoiceSurfaces.SetMargin(_banner, new Thickness(12, Math.Round(top), 12, 0));
+            if (_controls != null)
+                ChoiceSurfaces.SetMargin(_controls, new Thickness(12, Math.Round(together != null ? top + height + 10 : Math.Max(stage.Top, Layer.Bounds.Height - buttons + 2)), 12, 0));
         }
+        Board.PlaceCounts(Layer);
         if (_handTray != null)
         {
             double height = _handTray.Bounds.Height;
@@ -463,12 +326,19 @@ internal sealed class ChoicePresenter
     {
         bool choosing = (_choiceDraft != null || _opening != null) && _table.Session?.Peeking != true;
         var placed = choosing && _opening != null ? OpeningPlaced() : null;
-        foreach (var tile in _table.Table.Tiles.Concat(_candidates).Concat(_table.Interaction.CueTiles))
+        foreach (var tile in _table.Table.Tiles.Concat(Trays.Candidates).Concat(_table.Interaction.CueTiles))
         {
             string id = tile.Card.InstanceId;
             if (choosing)
             {
                 bool eligible = (admitted || _table.Session == null) && _choiceTargets.Contains(id) && tile.Kind != TargetKind.ParkedCard;
+                if (eligible && _choiceDraft is { OnPokemon: true } energy)
+                {
+                    // A Pokémon glows while a tap on it still does something, and keeps its ring while it has a count.
+                    bool counted = energy.Entries.Any(e => e.Host?.InstanceId == id && energy.IsSelected(e.Id)), open = !counted && energy.CanTap(id, Board.TypeFor(energy));
+                    tile.SetAvailability(open, counted, open);
+                    continue;
+                }
                 bool picked = eligible && (placed != null ? placed.IsPlaced(id) : _choiceDraft!.Entries.Any(e => e.CardId == id && _choiceDraft.IsSelected(e.Id)));
                 tile.SetAvailability(eligible && !picked, picked, eligible && !picked);
                 continue;
@@ -529,7 +399,7 @@ internal sealed class ChoicePresenter
         heading.Name = "opening_prompt"; heading.TextAlignment = TextAlignment.Center; heading.HorizontalAlignment = HorizontalAlignment.Center; heading.MaxWidth = 520;
         content.Children.Add(heading);
         content.Children.Add(groups);
-        AddValidation(content);
+        Trays.AddValidation(content);
         var ready = ClientTheme.Primary(ChoiceSurfaces.Pill("submit_opening", _table.T("ready"), _table.TextScale, 200));
         ready.Classes.Remove("pill");
         ready.IsEnabled = false;
@@ -584,7 +454,17 @@ internal sealed class ChoicePresenter
     /// <summary>A tapped candidate: it is picked or unpicked. A single target on the board answers the choice once the engine has validated it (C2).</summary>
     public void Pick(string? id)
     {
-        if (_choiceDraft is not { } draft || draft.Entries.FirstOrDefault(e => e.CardId == id) is not { } entry) return;
+        if (_choiceDraft is not { } draft) return;
+        if (draft.OnPokemon)
+        {
+            var type = Board.TypeFor(draft);
+            if (id == null || !draft.CanTap(id, type)) return;
+            EditChoice(d => d.TapPokemon(id, type), draft.ResolvesOnPick);
+            // One of each type: the next tap gives the next type.
+            if (draft.Choice.Allocation is { DistinctTypes: true }) Board.NextInTurn();
+            return;
+        }
+        if (draft.Entries.FirstOrDefault(e => e.CardId == id) is not { } entry) return;
         bool resolve = _choiceLayout == ChoiceLayout.Board && draft.ResolvesOnPick && !draft.IsSelected(entry.Id);
         EditChoice(d => d.Toggle(entry.Id), resolve);
     }

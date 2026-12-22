@@ -23,7 +23,7 @@ internal sealed class ChoiceAnswers(TableContext table)
     public Control Confirm(ChoiceDraft draft, string prompt, object owner)
     {
         var column = new StackPanel { Spacing = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16) };
-        var banner = ChoiceSurfaces.Banner(prompt, _table.TextScale); banner.MaxWidth = 460; banner.HorizontalAlignment = HorizontalAlignment.Stretch;
+        var banner = ChoiceSurfaces.Question(prompt, draft.Choice.Source, null, _table.TextScale, _table.Spanish); banner.MaxWidth = 460; banner.HorizontalAlignment = HorizontalAlignment.Stretch;
         column.Children.Add(banner);
         var token = _table.Token;
         if (draft.Entries.Select(e => e.Card).FirstOrDefault(c => c != null) is { } card)
@@ -70,7 +70,13 @@ internal sealed class ChoiceAnswers(TableContext table)
         var token = _table.Token;
         var box = new StackPanel { Spacing = 8 };
         box.Children.Add(SceneText.Name(_table.T("choice-prompt").ToUpperInvariant(), 12 * _table.TextScale));
-        var prompt = SceneText.Name(choice.Prompt ?? model.Decision!.Prompt, 14 * _table.TextScale); prompt.TextWrapping = TextWrapping.Wrap; prompt.TextTrimming = TextTrimming.None;
+        if (choice.Source is { Length: > 0 } source)
+        {
+            var asking = SceneText.Prose(source, 13 * _table.TextScale); asking.TextWrapping = TextWrapping.Wrap; asking.TextTrimming = TextTrimming.None;
+            box.Children.Add(asking);
+        }
+        string question = choice.Prompt ?? model.Decision!.Prompt;
+        var prompt = ChoiceSurfaces.WithEnergy(SceneText.Name(question, 14 * _table.TextScale), question, _table.Spanish); prompt.TextWrapping = TextWrapping.Wrap; prompt.TextTrimming = TextTrimming.None;
         box.Children.Add(prompt);
         if (layout != ChoiceLayout.Confirm) box.Children.Add(SceneText.Prose(draft.CountText(_table.Spanish), 13 * _table.TextScale));
         Panel answers = layout == ChoiceLayout.Confirm ? new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 } : new StackPanel { Spacing = 6 };
@@ -78,8 +84,8 @@ internal sealed class ChoiceAnswers(TableContext table)
         foreach (var entry in layout == ChoiceLayout.Confirm ? draft.Entries.OrderBy(e => e.Id == "yes" ? 1 : 0) : draft.Entries.AsEnumerable())
         {
             int count = draft.CountOf(entry.Id);
-            string label = entry.Label + (draft.Quantity && count > 0 ? " ×" + count.ToString(CultureInfo.InvariantCulture) : "");
-            var text = SceneText.Name(label, 13 * _table.TextScale);
+            string label = entry.Label + (entry.Place is { Length: > 0 } place ? " (" + place + ")" : "") + (draft.Quantity && count > 0 ? " ×" + count.ToString(CultureInfo.InvariantCulture) : "");
+            var text = ChoiceSurfaces.WithEnergy(SceneText.Name(label, 13 * _table.TextScale), label, _table.Spanish);
             var button = new Button { Name = "choice_text_" + index++.ToString(CultureInfo.InvariantCulture), Content = text, MinHeight = 48, CornerRadius = new CornerRadius(8),
                 BorderBrush = ClientTheme.Brush(count > 0 ? "offer" : "ink"), BorderThickness = new Thickness(2),
                 HorizontalAlignment = layout == ChoiceLayout.Confirm ? HorizontalAlignment.Left : HorizontalAlignment.Stretch,
@@ -92,7 +98,7 @@ internal sealed class ChoiceAnswers(TableContext table)
             {
                 if (!token.IsLive) return;
                 if (layout == ChoiceLayout.Confirm) _table.Choice.EditChoice(d => { d.Clear(); d.Toggle(entry.Id); }, true);
-                else _table.Choice.EditChoice(d => { if (d.Quantity) d.Step(entry.Id, 1); else d.Toggle(entry.Id); }, resolve);
+                else _table.Choice.EditChoice(d => { if (d.Quantity && d.Choice.MaxCount > 1) d.Step(entry.Id, 1); else d.Toggle(entry.Id); }, resolve);
             };
             answers.Children.Add(button);
         }

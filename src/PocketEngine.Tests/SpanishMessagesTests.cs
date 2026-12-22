@@ -107,8 +107,8 @@ public static class SpanishMessagesTests
                 .ProjectChoice(View(new PendingChoiceView("A", "c1", ChoiceKind.Select, "English", [], 1, 1) { PromptMessage = prompt }))!.Prompt!;
             Check.Eq("Reparte 3 Energía Rayo entre tus Pokémon", Prompt(ChoicePrompt.Of("prompt.energy.divide", PromptArg.Number("count", 3), PromptArg.Energy("energy", "lightning")), Es));
             Check.Eq("Divide 3 Lightning Energy among your Pokemon", Prompt(ChoicePrompt.Of("prompt.energy.divide", PromptArg.Number("count", 3), PromptArg.Energy("energy", "lightning")), En));
-            Check.Eq("Elige 2: Herramientas o Estadio", Prompt(ChoicePrompt.Of("prompt.choose.exactly", PromptArg.Number("count", 2), PromptArg.Kinds("kinds", ["tool", "stadium"])), Es));
-            Check.Eq("Choose 2 tool or stadium", Prompt(ChoicePrompt.Of("prompt.choose.exactly", PromptArg.Number("count", 2), PromptArg.Kinds("kinds", ["tool", "stadium"])), En));
+            Check.Eq("Elige 2 Herramientas o Estadios", Prompt(ChoicePrompt.Of("prompt.choose.exactly", PromptArg.Number("count", 2), PromptArg.Kinds("kinds", ["tool", "stadium"])), Es));
+            Check.Eq("Choose 2 Tools or Stadiums", Prompt(ChoicePrompt.Of("prompt.choose.exactly", PromptArg.Number("count", 2), PromptArg.Kinds("kinds", ["tool", "stadium"])), En));
             Check.Eq("Elige uno de los ataques de Ratón para usarlo como este ataque", Prompt(ChoicePrompt.Of("prompt.attack.of", PromptArg.Named("card", cards.All().Single().LocalizedName)), Es));
             // A key the App does not know yet, or arguments that do not fit it, fall back to the engine's English sentence instead of failing.
             Check.Eq("English", Prompt(ChoicePrompt.Of("prompt.from-a-newer-engine"), Es));

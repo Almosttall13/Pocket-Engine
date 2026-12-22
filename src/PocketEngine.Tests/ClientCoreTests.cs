@@ -5,6 +5,7 @@ using PocketEngine.App;
 using PocketEngine.Client.Core;
 using PocketEngine.Model;
 using PocketEngine.Presentation;
+using EnergyKind = PocketEngine.Presentation.EnergyType;
 
 namespace PocketEngine.Tests;
 
@@ -22,6 +23,7 @@ public static class ClientCoreTests
         yield return ("Client core (choice draft): the prepared deck search is a list pick, a toggle edits the session's draft through the engine, and the drafted answer can be sent", () => Complete(CheckChoiceDraft()));
         yield return ("Client core (choice layout): a confirmation, a pick of board Pokémon and a pick of hand cards are classified from the publication", () => Complete(CheckLayouts()));
         yield return ("Client core (choice draft): toggles, single picks, quantities and Energy types build the answer the engine expects", CheckDraftEditing);
+        yield return ("Client core (choice draft): Energy is given and taken by tapping Pokémon, one more a tap, with its type where that has to be said", CheckEnergyOnPokemon);
         yield return ("Client core (choice draft): malformed choices are not supported", CheckSupported);
         yield return ("Client core (opening draft): a tap fills the Active, then the Bench; a full Bench moves nothing; the session sends the validated placement", () => Complete(CheckOpening()));
         yield return ("Client core (settings): language and text size round-trip beside the New match picks; a missing, corrupt or odd file reads as the defaults", CheckSettings);
@@ -176,6 +178,18 @@ public static class ClientCoreTests
         Check.Eq(ChoiceLayout.Hand, ChoiceDraft.Classify(board, handPick));
         var mixed = handPick with { Options = handPick.Options.Add(new ChoiceOptionPresentation("deck-card", "Deck card", "deck-card")) };
         Check.Eq(ChoiceLayout.List, ChoiceDraft.Classify(board, mixed));
+        // The same cards as a select of one each (a cost to discard) are picked in the hand too, and Energy on Pokémon in play is picked on them.
+        var select = new ChoicePresentation("select", ChoiceKindView.Select, "Discard", 1, 2, [],
+            [.. hand.Select(c => new ChoiceCandidatePresentation("card:" + c.InstanceId, c.Name, 1, c.InstanceId) { Card = c, IsCardSelection = true })], null);
+        Check.Eq(ChoiceLayout.Hand, ChoiceDraft.Classify(board, select));
+        var active = board.Player.Active.Pokemon!;
+        var attached = select with { Candidates = [new("energy:" + active.InstanceId + ":fire", "Fire", 2, null) { Host = active, Energy = EnergyKind.Fire }] };
+        Check.Eq(ChoiceLayout.Board, ChoiceDraft.Classify(board, attached));
+        var discarded = attached with { Candidates = [new("energy:discard:A:fire", "Fire", 2, null) { Energy = EnergyKind.Fire }] };
+        Check.Eq(ChoiceLayout.List, ChoiceDraft.Classify(board, discarded), "Energy in the discard pile is on no Pokémon");
+        var division = (await catalog.PreviewAsync("08-energy-division", [english]))[0];
+        Check.Eq(ChoiceLayout.Board, ChoiceDraft.Classify(division, division.Decision!.Choice!), "an Energy division is made on the Pokémon");
+        Check.True(division.Decision.Choice!.Source?.Length > 0, "a question names the card that asks it");
         var energy = handPick with { Kind = ChoiceKindView.EnergyType };
         Check.Eq(ChoiceLayout.List, ChoiceDraft.Classify(board, energy));
     }
@@ -212,6 +226,48 @@ public static class ClientCoreTests
         draft.Toggle("fire"); draft.Toggle("water"); draft.Toggle("water");
         Check.Eq("water", draft.Answer().EnergyOptionId, "an Energy type is always one pick, and tapping it again keeps it");
         Check.Eq(0, ChoiceDraft.Of(type, null).Count, "no session, no draft");
+    }
+
+    private static void CheckEnergyOnPokemon()
+    {
+        CardPresentation Pokemon(string id) => new(id, "X:" + id, id, id, "", null, 0, [], [], [], []);
+        CardPresentation a = Pokemon("a"), b = Pokemon("b");
+        ChoiceCandidatePresentation On(CardPresentation host, EnergyKind type, int limit, string prefix = "energy") =>
+            new(prefix + ":" + host.InstanceId + ":" + type, type.ToString(), limit, null) { Host = host, Energy = type };
+        // Two of one type to divide: a tap gives one more; with nothing left, a tap on a Pokémon takes back what it got.
+        var divide = new ChoicePresentation("d", ChoiceKindView.Distribute, null, 2, 2, [],
+            [new("pokemon:a", "a", 2, "a") { Card = a, Energy = EnergyKind.Fire }, new("pokemon:b", "b", 2, "b") { Card = b, Energy = EnergyKind.Fire }], new AllocationView(2));
+        var draft = new ChoiceDraft(divide, null);
+        Check.True(draft.OnPokemon && !draft.AsksType && draft.NextType == null && !draft.ResolvesOnPick);
+        draft.TapPokemon("a", null); draft.TapPokemon("a", null);
+        Check.Eq(2, draft.CountOf("pokemon:a"));
+        Check.True(!draft.CanTap("b", null) && draft.CanTap("a", null), "nothing is left to give, and what was given can be taken back");
+        draft.TapPokemon("b", null); Check.Eq(2, draft.Count, "a tap that does nothing changes nothing");
+        draft.TapPokemon("a", null); Check.Eq(0, draft.Count);
+        draft.TapPokemon("a", null); draft.TapPokemon("b", null);
+        Check.True(draft.Answer().Allocations!.Value.ToHashSet().SetEquals([new ChoiceQuantity("pokemon:a", 1), new ChoiceQuantity("pokemon:b", 1)]));
+        // One Energy of one type each: the tap says everything, so it answers at once, and the last tap is the one that counts.
+        var one = new ChoicePresentation("o", ChoiceKindView.Select, null, 1, 1, [], [On(a, EnergyKind.Fire, 1), On(b, EnergyKind.Water, 3)], null);
+        draft = new ChoiceDraft(one, null);
+        Check.True(draft.OnPokemon && draft.ResolvesOnPick);
+        draft.TapPokemon("a", null); draft.TapPokemon("b", null);
+        Check.Seq([new ChoiceQuantity("energy:b:Water", 1)], draft.Answer().Selected!.Value);
+        // Two types on one Pokémon: the type has to be said, and a Pokémon without it does not answer.
+        var typed = one with { Candidates = [On(a, EnergyKind.Fire, 1), On(a, EnergyKind.Water, 1), On(b, EnergyKind.Water, 1)] };
+        draft = new ChoiceDraft(typed, null);
+        Check.True(draft.AsksType && !draft.ResolvesOnPick && draft.NextType == EnergyKind.Fire);
+        Check.True(draft.CanTap("a", EnergyKind.Fire) && !draft.CanTap("b", EnergyKind.Fire) && draft.CanTap("b", EnergyKind.Water));
+        draft.TapPokemon("b", EnergyKind.Fire); Check.Eq(0, draft.Count);
+        draft.TapPokemon("a", EnergyKind.Water); Check.True(draft.IsSelected("energy:a:Water"));
+        // One each of different types (Professor Sada): a type goes to one Pokémon only and moves to the one tapped last; the next type follows.
+        var each = new ChoicePresentation("e", ChoiceKindView.Distribute, null, 2, 2, [],
+            [.. new[] { a, b }.SelectMany(host => new[] { EnergyKind.Fire, EnergyKind.Water }.Select(type => On(host, type, 1, "assign")))], new AllocationView(2, null, true, DistinctTypes: true));
+        draft = new ChoiceDraft(each, null);
+        draft.TapPokemon("a", draft.NextType);
+        Check.True(draft.NextType == EnergyKind.Water && draft.IsSelected("assign:a:Fire"));
+        draft.TapPokemon("a", draft.NextType); Check.Eq(2, draft.Count);
+        draft.TapPokemon("b", EnergyKind.Fire);
+        Check.True(draft.IsSelected("assign:b:Fire") && !draft.IsSelected("assign:a:Fire") && draft.Count == 2, "a type already given moves");
     }
 
     private static void CheckSupported()

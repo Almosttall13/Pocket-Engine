@@ -1,4 +1,5 @@
 using PocketEngine.Actions;
+using PocketEngine.Continuations;
 using PocketEngine.Targeting;
 
 namespace PocketEngine.Model;
@@ -102,6 +103,28 @@ public sealed record PendingChoiceView(string PlayerId, string ContextId, Choice
     public ChoicePrompt? PromptMessage { get; init; }
     /// <summary>For a "mode" choice: <see cref="OptionLabels"/> in every locale the card data wrote them in; null when hidden or not a mode choice.</summary>
     public IReadOnlyList<LocalizedText>? LocalizedOptionLabels { get; init; }
+    /// <summary>The card whose effect asks; null when the rules ask (a new Active Pokemon after a Knock Out).</summary>
+    public ChoiceSourceView? Source { get; init; }
+}
+
+/// <summary>What asks a <see cref="PendingChoiceView"/>: a card, and the attack or Ability on it when it is one of those. Public: the card was played or is in play.</summary>
+public sealed record ChoiceSourceView(string DefinitionKey, string? AttackId = null, string? AbilityId = null)
+{
+    /// <summary>Read from the frame that waits for the answer, so nothing more has to be saved with the choice.</summary>
+    internal static ChoiceSourceView? Of(GameState state) => state.Continuations.Awaiting switch
+    {
+        EffectsFrame { List: var list } => list.Kind switch
+        {
+            EffectListKind.AttackBeforeDamage or EffectListKind.AttackAfterDamage => new(list.DefinitionKey, AttackId: list.Id),
+            EffectListKind.AttackChooseOption => new(list.DefinitionKey, AttackId: string.Join(":", list.Id!.Split(':')[..^2])),
+            EffectListKind.Ability => new(list.DefinitionKey, AbilityId: list.Id),
+            EffectListKind.ReactionThen when list.Id?.Split(':') is ["ability", var ability, _] => new(list.DefinitionKey, AbilityId: ability),
+            _ => new(list.DefinitionKey),
+        },
+        TriggerOfferFrame offer => state.Players.Values.SelectMany(p => p.AllBoardPokemon()).FirstOrDefault(p => p.InstanceId == offer.InstanceId) is { } holder
+            ? new(holder.DefinitionKey, AbilityId: offer.AbilityId) : null,
+        _ => null,
+    };
 }
 
 /// <summary>The Stadium in play as it can be seen (a copy: changing a view never changes the game). <see cref="AbilityUsedOnTurn"/> is the turn each player last used its ability, if they have.</summary>
@@ -170,6 +193,7 @@ public sealed record GameView(
         {
             PromptMessage = pc.PromptMessage ?? (string.IsNullOrEmpty(pc.Prompt) ? null : ChoicePrompt.Authored(LocalizedText.FromPlainString(pc.Prompt))),
             LocalizedOptionLabels = hiddenFromViewer ? null : pc.LocalizedOptionLabels,
+            Source = ChoiceSourceView.Of(state),
         };
         return new GameView(state.GameId, viewerId, state.Status, state.Phase, state.TurnNumber, state.ActivePlayerId, state.WinnerId, state.WinReason,
             state.TurnOrder.ToList(), StadiumOf(state.StadiumInPlay), players, pending);

@@ -17,7 +17,7 @@ public static class SceneDecompositionTests
     public static readonly string[] SceneFiles =
     [
         "BattlefieldView.cs", "TableContext.cs", "OverlayHost.cs", "TableSheets.cs", "NewMatchSheet.cs", "OfferActions.cs", "SidePanels.cs",
-        "ChoicePresenter.cs", "ChoiceAnswers.cs", "StageFit.cs", "FeedbackPresenter.cs", "TableRenderer.cs", "TableInteraction.cs",
+        "ChoicePresenter.cs", "ChoiceAnswers.cs", "ChoiceTrays.cs", "BoardPick.cs", "StageFit.cs", "FeedbackPresenter.cs", "TableRenderer.cs", "TableInteraction.cs",
     ];
 
     public static IEnumerable<(string, Action)> All()

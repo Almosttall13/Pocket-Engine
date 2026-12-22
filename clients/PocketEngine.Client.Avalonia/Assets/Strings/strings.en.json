@@ -125,6 +125,7 @@
   "stage-stage2": "STAGE 2",
   "start": "Start",
   "start-help": "No match yet. Press Start to pick decks and deal a new match.",
+  "start-over": "Start over",
   "status-choose-target": "Choose a target",
   "status-waiting": "Waiting for opponent…",
   "text-large": "Large",
