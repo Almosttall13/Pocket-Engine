@@ -20,7 +20,9 @@
             "id": "alluring-fireball",
             "name": {
               "en": "Alluring Fireball",
-              "es": ""
+              "es": "Bola de Fuego Cautivadora",
+              "fr": "Boule de Feu Envoûtante",
+              "de": "Verlockender Feuerball"
             },
             "cost": [
               "fire",
@@ -66,11 +68,20 @@
               }
             ],
             "text": {
-              "en": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot. If you do, this attack does 40 damage to the new Active Pokémon."
+              "en": "Switch in 1 of your opponent's Benched Pokémon to the Active Spot. If you do, this attack does 40 damage to the new Active Pokémon.",
+              "es": "Cambia 1 de los Pokémon en Banca de tu rival por el Pokémon que esté en el Puesto Activo. Si lo haces, este ataque inflige 40 puntos de daño al nuevo Pokémon Activo.",
+              "fr": "Envoyez un des Pokémon de Banc de votre adversaire sur le Poste Actif. Dans ce cas, cette attaque inflige 40 dégâts au nouveau Pokémon Actif.",
+              "de": "Wechsle 1 Pokémon von der Bank deines Gegners in die Aktive Position ein. Wenn du das machst, fügt diese Attacke dem neuen Aktiven Pokémon 40 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Braixen",
+        "es": "Braixen",
+        "fr": "Roussil",
+        "de": "Rutena"
       }
     }
   ]

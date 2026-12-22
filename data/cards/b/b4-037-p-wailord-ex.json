@@ -1,0 +1,59 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-037",
+      "name": "Wailord ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Wailmer",
+        "hp": 250,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 4,
+        "attacks": [
+          {
+            "id": "wondrous-waves",
+            "name": {
+              "en": "Wondrous Waves",
+              "es": "Olas Milagrosas",
+              "fr": "Éclaboussure Miracle",
+              "de": "Wunderwellen"
+            },
+            "cost": [
+              "water",
+              "water",
+              "water",
+              "water"
+            ],
+            "damage": 100,
+            "effects": [
+              {
+                "type": "RemoveStatus",
+                "target": "self"
+              }
+            ],
+            "text": {
+              "en": "This Pokémon recovers from all Special Conditions.",
+              "es": "Este Pokémon se recupera de todas las Condiciones Especiales.",
+              "fr": "Ce Pokémon guérit de tous les États Spéciaux.",
+              "de": "Dieses Pokémon erholt sich von allen Speziellen Zuständen."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Wailord ex",
+        "es": "Wailord ex",
+        "fr": "Wailord-ex",
+        "de": "Wailord-ex"
+      }
+    }
+  ]
+}

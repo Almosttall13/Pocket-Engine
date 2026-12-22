@@ -20,7 +20,9 @@
             "id": "perplex",
             "name": {
               "en": "Perplex",
-              "es": ""
+              "es": "Desconcierto",
+              "fr": "Affolement",
+              "de": "Perplex"
             },
             "cost": [
               "psychic"
@@ -34,11 +36,19 @@
             ],
             "text": {
               "en": "Your opponent's Active Pokémon is now Confused.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Confundido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Confus.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt verwirrt."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Inkay",
+        "es": "Inkay",
+        "fr": "Sepiatop",
+        "de": "Iscalar"
       }
     }
   ]

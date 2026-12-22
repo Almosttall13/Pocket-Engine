@@ -20,7 +20,9 @@
             "id": "volt-switch",
             "name": {
               "en": "Volt Switch",
-              "es": ""
+              "es": "Voltiocambio",
+              "fr": "Change Éclair",
+              "de": "Voltwechsel"
             },
             "cost": [
               "lightning"
@@ -63,11 +65,20 @@
               }
             ],
             "text": {
-              "en": "Switch this Pokémon with 1 of your Benched Lightning Pokémon."
+              "en": "Switch this Pokémon with 1 of your Benched Lightning Pokémon.",
+              "es": "Cambia este Pokémon por 1 de tus Pokémon [L] en Banca.",
+              "fr": "Échangez ce Pokémon avec un de vos Pokémon [L] de Banc.",
+              "de": "Tausche dieses Pokémon gegen 1 [L]-Pokémon auf deiner Bank aus."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pikachu",
+        "es": "Pikachu",
+        "fr": "Pikachu",
+        "de": "Pikachu"
       }
     }
   ]

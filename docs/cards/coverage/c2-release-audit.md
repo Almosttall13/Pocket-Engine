@@ -9,8 +9,8 @@ Written 2026-12-16, the day the set came out. It replaces the guesswork in [c2-r
 |---|---|---|
 | Card list, rarities, print numbers (C2-001 to C2-132, P-C-001 to P-C-027) | flibustier `dist/cards.json` (the deck-code map's source) | has C2 and P-C up to 027 |
 | Card text (attacks, abilities, Trainer text, HP, Weakness, Retreat) | serebii.net card pages, `/tcgpocket/legendofthesilverocean/NNN.shtml` and `/tcgpocket/promo-c/NNN.shtml` | read for C2-001 to C2-088 and P-C-011 to P-C-027 |
-| The survey dataset (chase-mew `cards.gameplay.no-image.json`) | `tools/survey/survey.py`, `data/reference/cards.json` | **has no C2 yet**, and stops at P-C-013. Re-run the survey when it does |
-| Spanish, French, German text | Centro Pokemon import (as `data/reference/localization/c1-es-fr-de-import.json`) | not imported yet |
+| The survey dataset (chase-mew `cards.gameplay.no-image.json`) | `tools/survey/survey.py`, `data/reference/cards.json` | has C2-001 to C2-088 since 2026-12-22 (`data/reference/cards.json` refreshed); still stops at P-C-013 |
+| Spanish, French, German text | Centro Pokemon import (`data/reference/localization/c2-es-fr-de-import.json`) | imported 2026-12-22: all 89 C2 files, P-C-001 to P-C-027, A3B-036, B4-037, B4-055; 316 fields per language, no conflicts |
 
 Serebii does not print a card's stage or what it evolves from; the evolution lines below come from the card names and have to be checked on the card itself at review.
 Two texts looked odd. **Xatu** (C2-043) is confirmed by the owner (2026-12-16): 10 damage, plus 40 for each Energy attached to the opponent's Active Pokemon (Alakazam's encoding with 40).
@@ -214,3 +214,7 @@ Estimated total before your review: about 4 days of work. Nothing here touches B
 | P-C-025 | Mareep | plain | Rear Kick 10 |
 | P-C-026 | Flaaffy | plain | Electric Punch 40 |
 | P-C-027 | Ampharos | twin (exact text) | Zapping Bullet 1 of your opponent's Benched Pokémon is chosen at random. This attack also does 20 damage to it. 90 |
+
+## Promotion (2026-12-22)
+
+The owner reviewed the 86 S1 cards and promoted them (`ReviewCards promote ... --by "JOHN EGBERT"`). Spanish, French and German text was then imported for 118 released cards with `tools/localization` (record: `data/reference/localization/c2-es-fr-de-import.json`; English wording exceptions, where the engine writes a type as a word and the source uses its icon: `tools/localization/c2-english-equivalences.json`). The import re-signs those cards in the ledger as "Claude (automated localization import)", with each earlier review kept in the record. The deck-code map already covered every C2 and promo print. Still in `review-needed/`: B1 Wurmple, Cascoon and Dustox; B2a Sprigatito, Floragato and Meowscarada ex; B4 Anorith and Armaldo, none of which are part of this set's scope.

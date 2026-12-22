@@ -1,0 +1,45 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-040",
+      "name": "Togetic",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Togepi",
+        "hp": 90,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "flap",
+            "name": {
+              "en": "Flap",
+              "es": "Aleteo",
+              "fr": "Battement",
+              "de": "Flattern"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Togetic",
+        "es": "Togetic",
+        "fr": "Togetic",
+        "de": "Togetic"
+      }
+    }
+  ]
+}

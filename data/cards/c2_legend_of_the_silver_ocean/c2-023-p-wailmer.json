@@ -1,0 +1,59 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-023",
+      "name": "Wailmer",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "hold-still",
+            "name": {
+              "en": "Hold Still",
+              "es": "Permanecer Inmóvil",
+              "fr": "Ne Bougez Pas",
+              "de": "Stillhalten"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "Heal",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "Heal 30 damage from this Pokémon.",
+              "es": "Cura 30 puntos de daño a este Pokémon.",
+              "fr": "Soignez 30 dégâts de ce Pokémon.",
+              "de": "Heile 30 Schadenspunkte bei diesem Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wailmer",
+        "es": "Wailmer",
+        "fr": "Wailmer",
+        "de": "Wailmer"
+      }
+    }
+  ]
+}

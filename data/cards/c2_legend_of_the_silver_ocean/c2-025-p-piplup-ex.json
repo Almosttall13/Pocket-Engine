@@ -20,7 +20,9 @@
             "id": "bratty-bubble",
             "name": {
               "en": "Bratty Bubble",
-              "es": ""
+              "es": "Burbuja Revoltosa",
+              "fr": "Bulle Friponne",
+              "de": "Neckischer Blubber"
             },
             "cost": [
               "water"
@@ -56,12 +58,21 @@
               }
             ],
             "text": {
-              "en": "Take a Water Energy from your Energy Zone and attach it to 1 of your Benched Pokémon."
+              "en": "Take a Water Energy from your Energy Zone and attach it to 1 of your Benched Pokémon.",
+              "es": "Une 1 Energía [W] de tu área de Energía a 1 de tus Pokémon en Banca.",
+              "fr": "Prenez une Énergie [W] de votre zone Énergie et attachez-la à un de vos Pokémon de Banc.",
+              "de": "Lege 1 [W]-Energie aus deinem Energiebereich an 1 Pokémon auf deiner Bank an."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Piplup ex",
+        "es": "Piplup ex",
+        "fr": "Tiplouf-ex",
+        "de": "Plinfa-ex"
       }
     }
   ]

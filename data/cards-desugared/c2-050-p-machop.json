@@ -1,0 +1,60 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-050",
+      "name": "Machop",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "training",
+            "name": {
+              "en": "Training",
+              "es": "Entrenamiento",
+              "fr": "Entraînement",
+              "de": "Training"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "fighting",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take a Fighting Energy from your Energy Zone and attach it to this Pokémon.",
+              "es": "Une 1 Energía\u00A0[F] de tu área de Energía a este Pokémon.",
+              "fr": "Prenez une\u00A0Énergie\u00A0[F] de votre zone Énergie et attachez-la à ce Pokémon.",
+              "de": "Lege 1 [F]-Energie aus deinem Energiebereich an dieses Pokémon an."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Machop",
+        "es": "Machop",
+        "fr": "Machoc",
+        "de": "Machollo"
+      }
+    }
+  ]
+}

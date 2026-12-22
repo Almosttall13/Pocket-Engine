@@ -20,7 +20,9 @@
             "id": "box-of-surprises",
             "name": {
               "en": "Box of Surprises",
-              "es": ""
+              "es": "Caja de Sorpresas",
+              "fr": "Boîte à Surprises",
+              "de": "Box voller Überraschungen"
             },
             "cost": [
               "colorless",
@@ -79,11 +81,19 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, this attack does 70 damage to your opponent's Active Pokémon. If tails, heal 30 damage from your opponent's Active Pokémon.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cara, este ataque hace 70\u00A0puntos de daño al Pokémon Activo de tu rival. Si sale cruz, cura 30\u00A0puntos de daño al Pokémon Activo de tu rival.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 70\u00A0dégâts au Pokémon Actif de votre adversaire. Si c'est pile, soignez 30\u00A0dégâts subis par le Pokémon Actif de votre adversaire.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke dem Aktiven Pokémon deines Gegners 70\u00A0Schadenspunkte zu. Heile bei Zahl 30\u00A0Schadenspunkte beim Aktiven Pokémon deines Gegners."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Delibird",
+        "es": "Delibird",
+        "fr": "Cadoizo",
+        "de": "Botogel"
       }
     }
   ]

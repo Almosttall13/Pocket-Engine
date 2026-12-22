@@ -20,7 +20,9 @@
             "id": "cutting-wind",
             "name": {
               "en": "Cutting Wind",
-              "es": ""
+              "es": "Viento Helado",
+              "fr": "Vent Glacial",
+              "de": "Schneidender Wind"
             },
             "cost": [
               "colorless",
@@ -35,7 +37,9 @@
             "id": "sea-guardians-storm",
             "name": {
               "en": "Sea Guardian's Storm",
-              "es": ""
+              "es": "Tormenta del Guardián",
+              "fr": "Tempête du Gardien des Mers",
+              "de": "Sturm des Meereswächters"
             },
             "cost": [
               "colorless",
@@ -55,12 +59,21 @@
               }
             ],
             "text": {
-              "en": "Discard all Energy from this Pokémon."
+              "en": "Discard all Energy from this Pokémon.",
+              "es": "Descarta todas las Energías de este Pokémon.",
+              "fr": "Défaussez toutes les Énergies de ce Pokémon.",
+              "de": "Lege alle Energien von diesem Pokémon ab."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Lugia ex",
+        "es": "Lugia ex",
+        "fr": "Lugia-ex",
+        "de": "Lugia-ex"
       }
     }
   ]

@@ -1,0 +1,70 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-054",
+      "name": "Whiscash",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Barboach",
+        "hp": 120,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "fight-back",
+            "name": {
+              "en": "Fight Back",
+              "es": "Devolver Golpe",
+              "fr": "Rendre les Coups",
+              "de": "Zur Wehr setzen"
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "damage",
+                    "operator": ">",
+                    "value": 0
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has damage on it, this attack does 60 more damage.",
+              "es": "Si este Pokémon ya tiene daño, este ataque hace 60 puntos de daño más.",
+              "fr": "Si ce Pokémon a subi des dégâts, cette attaque inflige 60 dégâts de plus.",
+              "de": "Wenn diesem Pokémon bereits Schaden zugefügt wurde, fügt diese Attacke 60 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Whiscash",
+        "es": "Whiscash",
+        "fr": "Barbicha",
+        "de": "Welsar"
+      }
+    }
+  ]
+}

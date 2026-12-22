@@ -1,0 +1,87 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-037",
+      "name": "Stunfisk",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "flop",
+            "name": {
+              "en": "Flop",
+              "es": "Vuelta",
+              "fr": "Flop",
+              "de": "Plumps"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "body-trap",
+            "name": {
+              "en": "Body Trap",
+              "es": "Trampa Corporal",
+              "fr": "Corps Piège",
+              "de": "Fallenkörper"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damaged",
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "attacker"
+                    },
+                    "amount": 20
+                  }
+                ],
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": [
+                      "active"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, do 20 damage to the Attacking Pokémon.",
+              "es": "Si este Pokémon está en el Puesto Activo y resulta dañado por un ataque de los Pokémon de tu rival, el Pokémon Atacante sufre 20\u00A0puntos de daño.",
+              "fr": "Si ce Pokémon est sur le Poste Actif et subit les dégâts d'une attaque d'un Pokémon de votre adversaire, le Pokémon Attaquant subit 20\u00A0dégâts.",
+              "de": "Wenn dieses Pokémon in der Aktiven Position ist und durch eine Attacke von Pokémon deines Gegners Schaden erhält, füge dem Angreifenden Pokémon 20\u00A0Schadenspunkte zu."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Stunfisk",
+        "es": "Stunfisk",
+        "fr": "Limonde",
+        "de": "Flunschlik"
+      }
+    }
+  ]
+}

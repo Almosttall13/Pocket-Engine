@@ -1,0 +1,65 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-042",
+      "name": "Natu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "triple-strike",
+            "name": {
+              "en": "Triple Strike",
+              "es": "Triple Impacto",
+              "fr": "Triple Frappe",
+              "de": "Dreifachstoß"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flips",
+                "coins": 3
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 10,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 3 coins. This attack does 10 damage for each heads.",
+              "es": "Lanza 3 monedas. Este ataque hace 10 puntos de daño por cada cara.",
+              "fr": "Lancez 3 pièces. Cette attaque inflige 10 dégâts pour chaque côté face.",
+              "de": "Wirf 3 Münzen. Diese Attacke fügt 10 Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Natu",
+        "es": "Natu",
+        "fr": "Natu",
+        "de": "Natu"
+      }
+    }
+  ]
+}

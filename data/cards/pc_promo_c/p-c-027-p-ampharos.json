@@ -1,0 +1,73 @@
+{
+  "setId": "P-C",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-C-027",
+      "name": "Ampharos",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Flaaffy",
+        "hp": 140,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "zapping-bullet",
+            "name": {
+              "en": "Zapping Bullet",
+              "es": "Bala Electrizante",
+              "fr": "Projectile Électrisé",
+              "de": "Stromgeschoss"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "colorless"
+            ],
+            "damage": 90,
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 20,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "bench"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "random"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "1 of your opponent's Benched Pokémon is chosen at random. This attack also does 20 damage to it.",
+              "es": "Se elige a un Pokémon en Banca aleatorio de tu rival. Este ataque también le hace 20 puntos de daño.",
+              "fr": "Un des Pokémon de Banc de votre adversaire est choisi au hasard. Cette attaque lui inflige aussi 20 dégâts.",
+              "de": "1 Pokémon von der Bank deines Gegners wird zufällig ausgewählt. Diese Attacke fügt auch diesem Pokémon 20 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Ampharos",
+        "es": "Ampharos",
+        "fr": "Pharamp",
+        "de": "Ampharos"
+      }
+    }
+  ]
+}

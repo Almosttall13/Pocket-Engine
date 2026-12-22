@@ -20,7 +20,9 @@
             "id": "slashing-strike",
             "name": {
               "en": "Slashing Strike",
-              "es": ""
+              "es": "Golpe Cuchillazo",
+              "fr": "Coup Déchirant",
+              "de": "Schlitzender Schlag"
             },
             "cost": [
               "darkness",
@@ -39,11 +41,20 @@
               }
             ],
             "text": {
-              "en": "During your next turn, this Pokémon can't use Slashing Strike."
+              "en": "During your next turn, this Pokémon can't use Slashing Strike.",
+              "es": "Durante tu próximo turno, este Pokémon no puede usar Golpe Cuchillazo.",
+              "fr": "Pendant votre prochain tour, ce Pokémon ne peut pas utiliser Coup Déchirant.",
+              "de": "Während deines nächsten Zuges kann dieses Pokémon Schlitzender Schlag nicht einsetzen."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Bisharp",
+        "es": "Bisharp",
+        "fr": "Scalproie",
+        "de": "Caesurio"
       }
     }
   ]

@@ -1,0 +1,67 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-049",
+      "name": "Polteageist",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Sinistea",
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "poltergeist",
+            "name": {
+              "en": "Poltergeist",
+              "es": "Poltergeist",
+              "fr": "Esprit Frappeur",
+              "de": "Poltergeist"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "RevealHand",
+                "target": "allOpponent"
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 40,
+                "per": {
+                  "subject": "opponent",
+                  "count": "handSize",
+                  "filter": {
+                    "cardType": "trainer"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Look at your opponent's hand, and this attack does 40 damage for each Trainer card you find there.",
+              "es": "Mira las cartas de la mano de tu rival. Este ataque hace 40 puntos de daño por cada carta de Entrenador que encuentres entre ellas.",
+              "fr": "Regardez la main de votre adversaire. Cette attaque inflige 40 dégâts pour chaque carte Dresseur que vous y trouvez.",
+              "de": "Schau dir die Hand deines Gegners an. Diese Attacke fügt für jede Trainerkarte, die du dort findest, 40 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Polteageist",
+        "es": "Polteageist",
+        "fr": "Polthégeist",
+        "de": "Mortipot"
+      }
+    }
+  ]
+}

@@ -20,7 +20,9 @@
             "id": "psycho-boost",
             "name": {
               "en": "Psycho Boost",
-              "es": ""
+              "es": "Psicoataque",
+              "fr": "Psycho-Boost",
+              "de": "Psyschub"
             },
             "cost": [
               "psychic",
@@ -41,11 +43,19 @@
             ],
             "text": {
               "en": "During your next turn, this Pokémon's Psycho Boost does -50 damage.",
-              "es": ""
+              "es": "Durante tu próximo turno, el ataque Psicoataque de este Pokémon hace -50 puntos de daño.",
+              "fr": "Pendant votre prochain tour, ce Pokémon inflige − 50 dégâts avec Psycho-Boost.",
+              "de": "Während deines nächsten Zuges fügt die Attacke Psyschub von diesem Pokémon − 50 Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Deoxys",
+        "es": "Deoxys",
+        "fr": "Deoxys",
+        "de": "Deoxys"
       }
     }
   ]

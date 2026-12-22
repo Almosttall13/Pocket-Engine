@@ -20,7 +20,9 @@
             "id": "wings-of-the-moone",
             "name": {
               "en": "Wings of the Moone",
-              "es": ""
+              "es": "Alas de la Luna",
+              "fr": "Ailes du Halo Lunaire",
+              "de": "Mondscheiben-Flügel"
             },
             "cost": [
               "psychic",
@@ -39,11 +41,19 @@
             ],
             "text": {
               "en": "Move all Energy from this Pokémon to your Benched Pokémon in any way you like.",
-              "es": ""
+              "es": "Mueve todas las Energías de este Pokémon a tus Pokémon en Banca de la manera que desees.",
+              "fr": "Déplacez toutes les Énergies de ce Pokémon vers vos Pokémon de Banc comme il vous plaît.",
+              "de": "Verschiebe alle Energien von diesem Pokémon beliebig auf die Pokémon auf deiner Bank."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Lunala",
+        "es": "Lunala",
+        "fr": "Lunala",
+        "de": "Lunala"
       }
     }
   ]

@@ -1,0 +1,79 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-041",
+      "name": "Togekiss",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Togetic",
+        "hp": 140,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "speed-wing",
+            "name": {
+              "en": "Speed Wing",
+              "es": "Ala Veloz",
+              "fr": "Ailes Vives",
+              "de": "Turboschwinge"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 60,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "cheering-tailwind",
+            "name": {
+              "en": "Cheering Tailwind",
+              "es": "Viento Afín Alentador",
+              "fr": "Vent Encourageant",
+              "de": "Motivierender Rückenwind"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "team",
+                "amount": 30,
+                "duration": "permanent",
+                "appliesWhen": [
+                  {
+                    "subject": "self",
+                    "check": "stage",
+                    "value": "basic"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "As long as this Pokémon is in play, attacks used by your Basic Pokémon do +30 damage to your opponent's Active Pokémon.",
+              "es": "Mientras este Pokémon esté en juego, los ataques de tus Pokémon Básicos hacen +30 puntos de daño al Pokémon Activo de tu rival.",
+              "fr": "Tant que ce Pokémon est en jeu, les attaques utilisées par vos Pokémon de base infligent + 30 dégâts au Pokémon Actif de votre adversaire.",
+              "de": "Solange dieses Pokémon im Spiel ist, fügen die Attacken deiner Basis-Pokémon dem Aktiven Pokémon deines Gegners + 30 Schadenspunkte zu."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Togekiss",
+        "es": "Togekiss",
+        "fr": "Togekiss",
+        "de": "Togekiss"
+      }
+    }
+  ]
+}

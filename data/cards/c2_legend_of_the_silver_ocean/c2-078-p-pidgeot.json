@@ -1,0 +1,70 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-078",
+      "name": "Pidgeot",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Pidgeotto",
+        "hp": 130,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "wing-attack",
+            "name": {
+              "en": "Wing Attack",
+              "es": "Ataque Ala",
+              "fr": "Cru-Ailes",
+              "de": "Flügelschlag"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "mach-draw",
+            "name": {
+              "en": "Mach Draw",
+              "es": "Robo Mach",
+              "fr": "Pioche Fulgurante",
+              "de": "Tempoziehen"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "Draw",
+                "target": "self",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may use this Ability. Draw a card.",
+              "es": "Una vez durante tu turno, puedes usar esta habilidad. Roba 1 carta.",
+              "fr": "Une fois pendant votre tour, vous pouvez utiliser ce talent. Piochez une carte.",
+              "de": "Einmal während deines Zuges kannst du diese Fähigkeit einsetzen. Ziehe 1 Karte."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Pidgeot",
+        "es": "Pidgeot",
+        "fr": "Roucarnage",
+        "de": "Tauboss"
+      }
+    }
+  ]
+}

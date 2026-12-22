@@ -1,0 +1,46 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-080",
+      "name": "Oranguru",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "whap-down",
+            "name": {
+              "en": "Whap Down",
+              "es": "Zurrar",
+              "fr": "Assommer",
+              "de": "Verdreschen"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Oranguru",
+        "es": "Oranguru",
+        "fr": "Gouroutan",
+        "de": "Kommandutan"
+      }
+    }
+  ]
+}

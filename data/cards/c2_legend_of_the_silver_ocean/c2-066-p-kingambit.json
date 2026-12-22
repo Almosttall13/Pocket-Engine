@@ -1,0 +1,60 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-066",
+      "name": "Kingambit",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Bisharp",
+        "hp": 150,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "slashing-strike",
+            "name": {
+              "en": "Slashing Strike",
+              "es": "Golpe Cuchillazo",
+              "fr": "Coup Déchirant",
+              "de": "Schlitzender Schlag"
+            },
+            "cost": [
+              "darkness",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "attack",
+                "target": "self",
+                "duration": "yourNextTurn",
+                "attackId": "slashing-strike"
+              }
+            ],
+            "text": {
+              "en": "During your next turn, this Pokémon can't use Slashing Strike.",
+              "es": "Durante tu próximo turno, este Pokémon no puede usar Golpe Cuchillazo.",
+              "fr": "Pendant votre prochain tour, ce Pokémon ne peut pas utiliser Coup Déchirant.",
+              "de": "Während deines nächsten Zuges kann dieses Pokémon Schlitzender Schlag nicht einsetzen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Kingambit",
+        "es": "Kingambit",
+        "fr": "Scalpereur",
+        "de": "Gladimperio"
+      }
+    }
+  ]
+}

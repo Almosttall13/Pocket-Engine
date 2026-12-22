@@ -1,0 +1,47 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-058",
+      "name": "Sandygast",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "hook",
+            "name": {
+              "en": "Hook",
+              "es": "Garfio",
+              "fr": "Crochet",
+              "de": "Haken"
+            },
+            "cost": [
+              "fighting",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Sandygast",
+        "es": "Sandygast",
+        "fr": "Bacabouh",
+        "de": "Sankabuh"
+      }
+    }
+  ]
+}

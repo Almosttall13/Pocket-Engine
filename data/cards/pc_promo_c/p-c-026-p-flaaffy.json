@@ -1,0 +1,46 @@
+{
+  "setId": "P-C",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-C-026",
+      "name": "Flaaffy",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Mareep",
+        "hp": 90,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "electric-punch",
+            "name": {
+              "en": "Electric Punch",
+              "es": "Puño Eléctrico",
+              "fr": "Poing Électrique",
+              "de": "Elektroschlag"
+            },
+            "cost": [
+              "lightning",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Flaaffy",
+        "es": "Flaaffy",
+        "fr": "Lainergie",
+        "de": "Waaty"
+      }
+    }
+  ]
+}

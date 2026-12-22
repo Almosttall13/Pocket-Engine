@@ -1,0 +1,56 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-067",
+      "name": "Skrelp",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "spit-poison",
+            "name": {
+              "en": "Spit Poison",
+              "es": "Escupir Veneno",
+              "fr": "Crache-Venin",
+              "de": "Giftspucke"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "poisoned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Skrelp",
+        "es": "Skrelp",
+        "fr": "Venalgue",
+        "de": "Algitt"
+      }
+    }
+  ]
+}

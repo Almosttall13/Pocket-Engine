@@ -20,7 +20,9 @@
             "id": "cut",
             "name": {
               "en": "Cut",
-              "es": ""
+              "es": "Corte",
+              "fr": "Coupe",
+              "de": "Zerschneider"
             },
             "cost": [
               "darkness"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pawniard",
+        "es": "Pawniard",
+        "fr": "Scalpion",
+        "de": "Gladiantri"
       }
     }
   ]

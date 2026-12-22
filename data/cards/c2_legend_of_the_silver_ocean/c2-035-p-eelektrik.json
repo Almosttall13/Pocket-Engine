@@ -20,7 +20,9 @@
             "id": "static-shock",
             "name": {
               "en": "Static Shock",
-              "es": ""
+              "es": "Impacto Estático",
+              "fr": "Choc Statique",
+              "de": "Statischer Schock"
             },
             "cost": [
               "lightning"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Eelektrik",
+        "es": "Eelektrik",
+        "fr": "Lampéroie",
+        "de": "Zapplalek"
       }
     }
   ]

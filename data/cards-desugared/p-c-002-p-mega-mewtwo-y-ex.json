@@ -20,7 +20,9 @@
             "id": "psychic-blaster",
             "name": {
               "en": "Psychic Blaster",
-              "es": ""
+              "es": "Psicoestruendo",
+              "fr": "Explosif Psy",
+              "de": "Psycho-Blaster"
             },
             "cost": [
               "psychic",
@@ -55,12 +57,20 @@
             ],
             "text": {
               "en": "Flip a coin for each [P] Energy attached to this Pokémon. This attack does 60 damage for each heads.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda por cada Energía\u00A0[P] unida a este Pokémon. Este ataque hace 60\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez une pièce pour chaque Énergie\u00A0[P] attachée à ce Pokémon. Cette attaque inflige 60\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 1\u00A0Münze für jede an dieses Pokémon angelegte [P]-Energie. Diese Attacke fügt 60\u00A0Schadenspunkte pro Kopf zu."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Mewtwo Y ex",
+        "es": "Mega-Mewtwo Y ex",
+        "fr": "Méga-Mewtwo Y-ex",
+        "de": "Mega-Mewtu Y-ex"
       }
     }
   ]

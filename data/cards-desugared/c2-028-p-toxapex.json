@@ -1,0 +1,71 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-028",
+      "name": "Toxapex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Mareanie",
+        "hp": 110,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "pin-missile",
+            "name": {
+              "en": "Pin Missile",
+              "es": "Pin Misil",
+              "fr": "Dard-Nuée",
+              "de": "Nadelrakete"
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 4
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 4 coins. This attack does 40 damage for each heads.",
+              "es": "Lanza 4\u00A0monedas. Este ataque hace 40\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez 4\u00A0pièces. Cette attaque inflige 40\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 4\u00A0Münzen. Diese Attacke fügt 40\u00A0Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Toxapex",
+        "es": "Toxapex",
+        "fr": "Prédastérie",
+        "de": "Aggrostella"
+      }
+    }
+  ]
+}

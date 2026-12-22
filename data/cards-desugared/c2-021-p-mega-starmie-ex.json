@@ -20,7 +20,9 @@
             "id": "galaxy-knuckle",
             "name": {
               "en": "Galaxy Knuckle",
-              "es": ""
+              "es": "Nudillo Galáctico",
+              "fr": "Poing Galaxie",
+              "de": "Galaxienhieb"
             },
             "cost": [
               "water",
@@ -38,12 +40,21 @@
               }
             ],
             "text": {
-              "en": "This Pokémon also does 20 damage to itself."
+              "en": "This Pokémon also does 20 damage to itself.",
+              "es": "Este Pokémon también se hace 20\u00A0puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 20\u00A0dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 20\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Starmie ex",
+        "es": "Mega-Starmie ex",
+        "fr": "Méga-Staross-ex",
+        "de": "Mega-Starmie-ex"
       }
     }
   ]

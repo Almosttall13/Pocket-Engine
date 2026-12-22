@@ -37,8 +37,17 @@
           }
         ],
         "text": {
-          "en": "Put 2 random Basic Lightning Pokémon from your deck into your hand."
+          "en": "Put 2 random Basic Lightning Pokémon from your deck into your hand.",
+          "es": "Pon 2 Pokémon [L] Básicos aleatorios de tu baraja en tu mano.",
+          "fr": "Ajoutez au hasard 2 Pokémon [L] de base de votre deck à votre main.",
+          "de": "Nimm 2 zufällige Basis-[L]-Pokémon aus deinem Deck auf deine Hand."
         }
+      },
+      "displayName": {
+        "en": "Canari",
+        "es": "Naria",
+        "fr": "Narica",
+        "de": "Canary"
       }
     }
   ]
