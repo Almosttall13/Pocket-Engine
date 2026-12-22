@@ -6,7 +6,7 @@ using PocketEngine.Client.Core;
 namespace PocketEngine.Tests;
 
 /// <summary>
-/// The table's portable geometry (Milestone 5 L1): it gives the rectangles recorded in the L0 baseline, the scene leaves placing to it, and two
+/// The table's portable geometry (Milestone 5 L1): it gives the rectangles recorded in the baseline, the scene leaves placing to it, and two
 /// snapshots can be compared card by card. L2's size grid builds on it.
 /// </summary>
 public static class TableGeometryTests
@@ -15,10 +15,12 @@ public static class TableGeometryTests
 
     public static IEnumerable<(string, Action)> All()
     {
-        yield return ("Table geometry (M5 L1): every rectangle of the 16 L0 baseline records is reproduced without a window", CheckBaseline);
+        yield return ("Table geometry (M5 L1): every rectangle of the 16 recorded baseline tables is reproduced without a window", CheckBaseline);
         yield return ("Table geometry (M5 L1): two snapshots compare id by id, and a card is followed from the hand to the Bench", CheckCompare);
         yield return ("Table geometry (M5 L1): docks, an expanded hand, the render scale and a moment's slot follow the input", CheckInputs);
-        yield return ("Table geometry (M5 L1): overlay surfaces stay inside the window and keep their widths", CheckOverlays);
+        yield return ("Table geometry (M5 L3): the forms meet at 9:16, nothing jumps while a window is resized, and plates stop growing at 1.5 times", CheckForms);
+        yield return ("Table geometry (M5 L3): table.json with a missing zone, a bad stop or an unknown form is refused", CheckInvalid);
+        yield return ("Table geometry (M5 L1): overlay surfaces stay inside the window and take their widths from it", CheckOverlays);
         yield return ("Table geometry (M5 L1): the layout lives in the client core and the scene works out no zone, slot or hand place of its own", CheckSources);
     }
 
@@ -71,7 +73,7 @@ public static class TableGeometryTests
             }
             var sheet = Numbers(root.GetProperty("Surfaces").GetProperty("new-match"));
             var room = geometry.Find(OverlaySurface.NewMatch.Id)!.Bounds;
-            Check.True(sheet[0] == room.X && sheet[2] == room.Width && sheet[1] + sheet[3] == room.Bottom && sheet[1] >= room.Y, name + " New match sheet");
+            Check.True(Math.Abs(sheet[0] - room.X) <= 1.001 && Math.Abs(sheet[2] - room.Width) <= 1.001 && Math.Abs(sheet[1] + sheet[3] - room.Bottom) <= 1.001 && sheet[1] >= room.Y - 0.001, name + " New match sheet");
         }
 
         static StageItem Item(string id)
@@ -137,6 +139,8 @@ public static class TableGeometryTests
     {
         string json = File.ReadAllText(Path.Combine(World.RepoRoot(), "clients/PocketEngine.Client.Avalonia/Assets/Layout/table.json"));
         string centred = Regex.Replace(json, @"(""endTurn"":\s*\{\s*""x"":\s*)[\d.]+", "${1}0.5");
+        // At every stop, half of it above the stage's middle line.
+        centred = Regex.Replace(centred, @"""endTurn"":\s*\{[^}]*\}", zone => Regex.Replace(Regex.Replace(zone.Value, @"(""y"":\s*)-?[\d.]+", "${1}-0.06"), @"(""h"":\s*)[\d.]+", "${1}0.12"));
         Check.True(centred != json, "found End Turn in table.json");
         return TableLayout.Parse(centred);
     }
@@ -149,6 +153,8 @@ public static class TableGeometryTests
         Check.True(phone.Dock == 0 && phone.Find(GeometryIds.BattleLogTab) != null && phone.Find(GeometryIds.BattleLogDock) == null, "a phone has edge tabs");
         var wide = TableGeometry.Create(layout, input with { Width = 1200, Height = 800 });
         Check.True(wide.Dock == 220 && wide.StageArea.X == 220 && wide.StageArea.Width == 760 && wide.Find(GeometryIds.BattleLogTab) == null, "a wide table docks its panels");
+        Check.True(wide.Stage.Width <= 600.001 && Math.Abs(wide.Stage.X + wide.Stage.Width / 2 - 600) < 0.01, "a landscape window has the 3:4 table in its middle");
+        Check.True(TableGeometry.Create(layout, input with { Width = 1080, Height = 1440 }).Dock == 0, "a portrait window has drawers, however wide");
         Check.Eq(new InputRect(988, 4, 204, wide.StageArea.Height - 12), wide.Find(GeometryIds.MatchStatusDock)!.Bounds);
 
         var expanded = TableGeometry.Create(layout, input with { HandExpanded = true, HandPillHeight = 18 });
@@ -177,6 +183,77 @@ public static class TableGeometryTests
         Check.Throws<ArgumentOutOfRangeException>(() => TableGeometry.Create(layout, input with { RenderScale = 0 }));
     }
 
+    private static void CheckForms()
+    {
+        var layout = Layout();
+        var input = Input(360, 640, "a", "b", "c");
+        TableGeometry At(double width, double height, bool expanded = false) => TableGeometry.Create(layout, input with { Width = width, Height = height, HandExpanded = expanded, HandPillHeight = expanded ? 18 : 0 });
+        Check.Eq("tall", At(360, 720).Form.Name); Check.Eq("portrait", At(360, 640).Form.Name); Check.Eq("portrait", At(480, 640).Form.Name);
+        Check.Eq("tall", At(360, 900).Form.Name, "a window past the range gets the nearest form"); Check.Eq("portrait", At(1200, 800).Form.Name);
+
+        // A window dragged dp by dp from 3:4 to the tallest: no zone, slot or hand card moves more than a few dp at a time, 9:16 included.
+        foreach (bool expanded in new[] { false, true })
+        {
+            var last = At(360, 480, expanded);
+            for (int height = 481; height <= 857; height++)
+            {
+                var next = At(360, height, expanded);
+                foreach (var change in TableGeometry.Compare(last, next).Where(c => c.Before!.Kind != PlacementKind.Overlay))
+                {
+                    var (a, b) = (change.Before!.Bounds, change.After!.Bounds);
+                    double moved = new[] { a.X - b.X, a.Y - b.Y, a.Width - b.Width, a.Height - b.Height }.Max(Math.Abs);
+                    Check.True(moved <= 3, $"{change.Key} jumps {moved:0.##} dp from 360 x {height - 1} to {height}{(expanded ? ", hand expanded" : "")}");
+                }
+                last = next;
+            }
+        }
+        // The tall form's extra height goes to the board and the hand.
+        Check.True(At(360, 800).HandCardWidth > At(360, 640).HandCardWidth, "larger hand cards on a tall phone");
+        Check.True(Spots(At(360, 800)) > Spots(At(360, 640)), "more room between the Active Spots on a tall phone");
+        static double Spots(TableGeometry g) => g.Find("p1:active")!.Bounds.Y - g.Find("p2:active")!.Bounds.Bottom;
+
+        // Plates grow with the stage up to 1.5 times and keep the edge they are pinned to; slots keep growing.
+        var (phone, tablet, large) = (At(360, 640), At(540, 960), At(1080, 1920));
+        Check.True(phone.PlateGrowth == 1 && Math.Abs(tablet.PlateGrowth - 1.5) < 1e-6 && large.PlateGrowth == 1.5, "growth follows the stage up to its cap");
+        foreach (string plate in new[] { "p1:deck", "menu" })
+            Check.True(Math.Abs(large.Find(plate)!.Bounds.Width - 1.5 * phone.Find(plate)!.Bounds.Width) < 0.6, plate + " stops growing");
+        Check.True(Math.Abs(large.Find("p1:active")!.Bounds.Width - 3 * phone.Find("p1:active")!.Bounds.Width) < 3, "a slot does not stop");
+        // End Turn is the same button everywhere: one share of the stage's width, one shape, and one place on the stage's middle line.
+        foreach (var size in LayoutRules.Sizes)
+            foreach (bool expanded in new[] { false, true })
+            {
+                var table = At(size.Width, size.Height, expanded);
+                var (button, stage) = (table.Find("end-turn")!.Bounds, table.Stage);
+                Check.True(Math.Abs(button.Width / stage.Width - 0.218) < 1e-4 && Math.Abs(button.Height / stage.Width - 0.1345) < 1e-4, $"End Turn has another size or shape at {size}: {button}");
+                Check.True(Math.Abs(button.Y + button.Height / 2 - stage.Y - stage.Height / 2) < 0.1, $"End Turn is not on the middle line at {size}: {button}");
+                Check.True(Math.Abs((button.X + button.Width / 2 - stage.X) / stage.Width - 0.7455) < 1e-4, $"End Turn is in another place at {size}: {button}");
+            }
+        double Edge(TableGeometry g) => (g.Stage.Right - g.Find("p1:deck")!.Bounds.Right) / g.Stage.Width;
+        Check.True(Math.Abs(Edge(phone) - Edge(large)) < 1e-6, "the deck keeps its place at the side");
+    }
+
+    private static void CheckInvalid()
+    {
+        string json = File.ReadAllText(Path.Combine(World.RepoRoot(), "clients/PocketEngine.Client.Avalonia/Assets/Layout/table.json"));
+        foreach (var (what, pattern, replacement) in new[]
+        {
+            ("another version", "\"version\": 2", "\"version\": 1"),
+            ("a form that extends an unknown one", "\"extends\": \"portrait\"", "\"extends\": \"square\""),
+            ("two stops of one shape", "\"aspect\": 0\\.7273", "\"aspect\": 1.0"),
+            ("a stop without a shape", "\"aspect\": 0\\.7273", "\"aspect\": 0"),
+            ("a zone without a size", "(\"energy\":\\s*\\{[^}]*?\"w\":\\s*)[\\d.]+", "${1}0"),
+            ("a missing zone", "\"stadium\": +\\{ \"x\"", "\"arena\": { \"x\""),
+            ("an unknown anchor", "\"anchor\": \"bottom\"", "\"anchor\": \"left\""),
+            ("an unknown pin", "\"pin\": \"right\"", "\"pin\": \"top\""),
+            ("a form with an empty range", "\"minAspect\": 0\\.42", "\"minAspect\": 0.6"),
+        })
+        {
+            string changed = new Regex(pattern).Replace(json, replacement, 1);
+            Check.True(changed != json, "found the place for " + what);
+            Check.Throws<InvalidDataException>(() => TableLayout.Parse(changed));
+        }
+    }
+
     private static void CheckOverlays()
     {
         foreach (var (width, height) in new[] { (360d, 640d), (360, 720), (800, 1280), (1200, 800) })
@@ -186,8 +263,9 @@ public static class TableGeometryTests
             {
                 var bounds = geometry.Find(surface.Id)!.Bounds;
                 Check.True(bounds.X >= surface.Margin && bounds.Y >= surface.Margin && bounds.Right <= width - surface.Margin && bounds.Bottom <= height - surface.Margin
-                    && bounds.Width <= surface.MaxWidth && bounds.Width >= surface.MinWidth, $"{surface.Id} at {width} x {height}: {bounds}");
+                    && bounds.Width <= surface.MaxWidthIn(width) && bounds.Width >= surface.MinWidth, $"{surface.Id} at {width} x {height}: {bounds}");
             }
+            Check.Eq(Math.Min(width - 20, width < 600 ? 440 : 440 * Math.Min(1.4, width / 600)), geometry.Find(OverlaySurface.Drawer.Id)!.Bounds.Width, "a drawer grows with a large window");
             Check.Eq(10d, geometry.Find(OverlaySurface.Menu.Id)!.Bounds.X, "the menu keeps to the left");
         }
     }

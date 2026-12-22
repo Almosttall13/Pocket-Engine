@@ -178,11 +178,11 @@ public sealed record CardTemplates(double ArtAspect, ImmutableDictionary<string,
         var actions = new CardActionStyle(A("height"), A("width"), A("gap"), A("rowHeight"), A("radius"), A("name"), A("text"), A("damage"), A("cost"), A("tag"),
             A("left"), A("right"), A("retreatLeft"), A("retreatCentre"), A("bottom"),
             A("underArt"), A("tool"), (int)A("costSlots"), A("energyGap"));
-        if (!(actions.Height is > .3 and <= 1 && actions.Width is > .3 and <= 1 && actions.RowHeight >= 44
+        if (!(actions.Height is > .3 and <= 1 && actions.Width is > .3 and <= 1 && actions.RowHeight >= 48
             && actions.Left < actions.RetreatLeft && actions.RetreatLeft < actions.Right && actions.RetreatCentre is > 0 and < 1 && actions.Bottom is > 0 and <= 1
             && actions.UnderArt is > 0 and < 1 && actions.Tool is > 0 and < 1 && actions.CostSlots >= 1 && actions.EnergyGap >= 0
             && actions.Name > 0 && actions.Text > 0 && actions.Damage > 0 && actions.Cost > 0 && actions.Tag > 0))
-            throw new InvalidDataException("card-templates.json: actions needs a height fraction above 0.3, rows of at least 44 dp, positive sizes and plates that run from left to right.");
+            throw new InvalidDataException("card-templates.json: actions needs a height fraction above 0.3, rows of at least 48 dp, positive sizes and plates that run from left to right.");
         return new(artAspect, tiers.ToImmutable(), boxes.ToImmutable(), colors.ToImmutable(), frames.ToImmutable(), ring, actions);
     }
 }

@@ -77,8 +77,7 @@ public static class LayoutBaselineChecks
         Save(window, id + "-new-match");
         surfaces["new-match"] = Numbers(Box(view.GetVisualDescendants().OfType<Border>().First(b => b.Name == "new_match_sheet"), view));
 
-        var bounds = stage.LayoutSnapshot.Single(p => p.Id == "end-turn").Bounds;
-        double stageWidth = bounds.Width / stage.Form.Zone("endTurn", false).W;
+        double stageWidth = view.Geometry!.Stage.Width;
         var record = new
         {
             Class = name, Width = width, Height = height, Locale = spanish ? "es" : "en", TextScale = scale, Form = stage.Form.Name,
@@ -92,7 +91,7 @@ public static class LayoutBaselineChecks
         Complete(session.CloseAsync());
     }
 
-    /// <summary>Every button on screen under <paramref name="root"/>, by name or accessible name.</summary>
+    /// <summary>Every button on screen under <paramref name="root"/>, by name or accessible name: where it takes a tap, which may be more than what is drawn.</summary>
     private static SortedDictionary<string, double[]> Targets(Visual root, Visual? relative = null)
     {
         var found = new SortedDictionary<string, double[]>(StringComparer.Ordinal);
@@ -100,7 +99,7 @@ public static class LayoutBaselineChecks
         {
             string key = button.Name ?? global::Avalonia.Automation.AutomationProperties.GetName(button) ?? "button";
             for (int n = 2; found.ContainsKey(key); n++) key = key.Split('#')[0] + "#" + n;
-            found[key] = Numbers(Box(button, relative ?? root));
+            found[key] = Numbers(Box(button.Parent is TouchZone zone ? zone : button, relative ?? root));
         }
         return found;
     }

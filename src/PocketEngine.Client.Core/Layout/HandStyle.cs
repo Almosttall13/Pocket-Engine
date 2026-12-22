@@ -40,6 +40,13 @@ public sealed record HandStyle(double Span, double CardWidth, double ExpandedWid
         return floor ? Math.Max(step, width * MinStrip) : Math.Max(0, step);
     }
 
+    /// <summary>How far the outermost of <paramref name="count"/> cards reaches past its own rectangle once it is turned about its bottom middle.</summary>
+    public double Lean(int count, double width, double height)
+    {
+        double angle = Math.Abs(Pose(0, Math.Max(1, count)).Angle) * Math.PI / 180;
+        return Math.Max(0, height * Math.Sin(angle) - width / 2 * (1 - Math.Cos(angle)));
+    }
+
     /// <summary>Turn (degrees) and drop (fraction of card height) of card <paramref name="index"/> of <paramref name="count"/>.</summary>
     public (double Angle, double Drop) Pose(int index, int count)
     {

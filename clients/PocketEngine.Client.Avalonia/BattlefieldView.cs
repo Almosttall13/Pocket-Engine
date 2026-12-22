@@ -107,7 +107,9 @@ public sealed class BattlefieldView : UserControl
 
     // ----- Attach and detach -----
 
-    protected override Size MeasureOverride(Size availableSize) => _scene.Diagnostics.Measure(() => { Follow(availableSize); return base.MeasureOverride(availableSize); });
+    // Avalonia keeps the system bars' room as the root view's padding; the table is laid out again when that changes.
+    static BattlefieldView() => AffectsMeasure<BattlefieldView>(PaddingProperty);
+    protected override Size MeasureOverride(Size availableSize) => _scene.Diagnostics.Measure(() => { Follow(availableSize.Deflate(Padding)); return base.MeasureOverride(availableSize); });
     protected override Size ArrangeOverride(Size finalSize) => _scene.Diagnostics.Arrange(() => base.ArrangeOverride(finalSize));
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -260,14 +262,16 @@ public sealed class BattlefieldView : UserControl
     }
 
     /// <summary>
-    /// Works out the table's geometry for the size it is being measured at, before anything on it is measured, and gives the rows, docks and
+    /// Works out the table's geometry for the usable area it is being measured at (the window without the system bars and cutouts, whose room
+    /// the host gives this view as padding on Android; the table's background runs beneath them), before anything on it is measured, and gives the rows, docks and
     /// layers their room from it.
     /// </summary>
     private void Follow(Size size)
     {
         if (_root == null || _table.Table.Measure(size) is not { } geometry) return;
         _root.RowDefinitions[1].Height = new GridLength(geometry.HandRow);
-        _table.Panels.Follow(geometry);
+        PlateBox.SetGrowth(_root, geometry.PlateGrowth);
+        _table.Panels.Follow(geometry); _table.Overlay.Follow(size);
         var margin = new Thickness(geometry.Dock, 0, geometry.Dock, 0);
         _table.Choice.Layer.Margin = margin; _table.Feedback.StatusLayer.Margin = margin;
     }

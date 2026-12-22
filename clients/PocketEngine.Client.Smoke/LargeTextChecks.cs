@@ -101,11 +101,13 @@ public static class LargeTextChecks
     {
         // The ink, not the block: a centred block may be wider than its text.
         var bounds = Box(text, box);
-        double ink = Math.Min(bounds.Width, text.TextLayout.WidthIncludingTrailingWhitespace * RenderScaleOf(text));
+        double scale = RenderScaleOf(text);
+        bounds = new Rect(bounds.Position, bounds.Size * scale);
+        double ink = Math.Min(bounds.Width, text.TextLayout.WidthIncludingTrailingWhitespace * scale);
         double left = bounds.X + (bounds.Width - ink) / 2;
         return left >= -.5 && left + ink <= box.Bounds.Width + .5 && bounds.Y >= -.5 && bounds.Bottom <= box.Bounds.Height + .5;
     }
-    /// <summary>A text inside a Viewbox is drawn smaller than it lays out.</summary>
+    /// <summary>A text inside a Viewbox or a PlateBox is drawn smaller than it lays out.</summary>
     private static double RenderScaleOf(Visual visual)
     {
         var origin = visual.TranslatePoint(default, TopLevel.GetTopLevel(visual)!)!.Value;

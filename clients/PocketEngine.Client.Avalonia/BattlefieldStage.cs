@@ -39,6 +39,7 @@ public sealed class BattlefieldStage : Panel
     }
     private readonly List<Item> _items = [];
     private readonly Dictionary<string, (string? Card, int? EmptyBench)> _targets = new(StringComparer.Ordinal);
+    private readonly PlateBox _endLabel = new();
     private readonly Dictionary<string, EmptyZone> _emptySlots = new(StringComparer.Ordinal);
     private readonly Dictionary<string, bool> _emptyEligibility = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _cardItems = new(StringComparer.Ordinal); // a Pokemon in play -> the stage item (slot) it is drawn in
@@ -87,15 +88,20 @@ public sealed class BattlefieldStage : Panel
         Background = ClientTheme.Brush("table");
         _layout = layout ?? PackagedLayout.Default;
         _spanish = spanish; _textScale = textScale; _cache = cache; _art = art; _authorized = authorized; _energyTarget = energyTarget; _effects = effects;
-        var end = EndTurnButton = ClientTheme.Primary(new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly },
-            IsEnabled = endTurn != null, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 40, Padding = new Thickness(4, 0) });
+        // End Turn is one picture, a pill with its label in the middle, scaled as a whole: it looks the same on every screen. The label has room
+        // to the sides at both text sizes and in both languages, and shrinks before it takes any of it.
+        var shape = _layout.Forms[0].Zone("endTurn", 0, _layout.Forms[0].MaxStage);
+        PlateBox.SetGrowth(_endLabel, 1);
+        var face = new PlateBox { Child = new Border { Width = shape.W * TableGeometry.PhoneWidth, Height = shape.H * TableGeometry.PhoneWidth, Padding = new Thickness(7, 0), Child = _endLabel } };
+        PlateBox.SetGrowth(face, 100);
+        var end = EndTurnButton = ClientTheme.Primary(new Button { Content = face, CornerRadius = new CornerRadius(999),
+            IsEnabled = endTurn != null, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 0, Padding = new Thickness(0) });
         end.Click += (_, _) => { if (authorized()) endTurn?.Invoke(); };
         if (menu != null)
         {
             // The menu is a round button on the board beside the Bench, in a larger area that takes the touch; it opens the sheet that holds
             // Concede, Settings and the Battle Log.
-            MenuButton = ClientTheme.Menu(new Button { Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
-                    Child = new TextBlock { Text = "≡", FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 20 * textScale, Foreground = ClientTheme.Brush("menuInk") } },
+            MenuButton = ClientTheme.Menu(new Button { Content = new PlateBox { Child = new TextBlock { Text = "≡", FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 20 * textScale, Foreground = ClientTheme.Brush("menuInk") } },
                 HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 0, MinWidth = 0, Padding = new Thickness(5),
                 HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center });
             AutomationProperties.SetName(MenuButton, SceneText.T(spanish, "menu"));
@@ -220,11 +226,15 @@ public sealed class BattlefieldStage : Panel
         int handCount = model.Opponent.HandCount;
         OpponentHand = (OpponentHandFan)WantZone(StageItem.OpponentHand, false, "opponent-hand-count", "hand:" + handCount, () => new OpponentHandFan(handCount,
             SceneText.T(_spanish, "opponent-hand") + ": " + handCount.ToString(System.Globalization.CultureInfo.InvariantCulture), _textScale) { Name = "opponent_hand" });
-        if (EndTurnButton.Content is Viewbox label && !(label.Child is TextBlock { Tag: bool labelled } && labelled == start))
-            label.Child = ButtonLabel(start ? SceneText.T(_spanish, "start") : SceneText.T(_spanish, "end-turn"), 12 * _textScale, start);
+        if (!(_endLabel.Child is TextBlock { Tag: bool labelled } && labelled == start))
+        {
+            string text = SceneText.T(_spanish, start ? "start" : "end-turn");
+            _endLabel.Child = ButtonLabel(text, 12 * _textScale, start); // on one line in every language
+            AutomationProperties.SetName(EndTurnButton, text);
+        }
         WantZone("endTurn", false, "end-turn", "end-turn", () => EndTurnButton);
         if (MenuButton != null)
-            Want(new StageItem("menu", StageItem.Menu), "menu", () => new MenuZone(MenuButton, _layout.MenuSize / (_layout.Forms[0].MenuZone(_benchCapacity).W)));
+            Want(new StageItem("menu", StageItem.Menu), "menu", () => new TouchZone(MenuButton, zone => TouchZone.Round(zone, _layout.MenuSize / Form.MenuZone(_benchCapacity, Form.MaxStage).W)));
         // The Stadium zone on each half: the Stadium in play draws there as a Board-tier card on its owner's side; a half with none shows
         // the dashed empty zone. A ruleset without Stadiums draws neither.
         if (table?.HasStadium != false || model.Stadium != null)
@@ -370,7 +380,7 @@ public sealed class BattlefieldStage : Panel
                 TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(2) };
             // One long word ("Stadium" at Large text) cannot wrap: it scales down to stay inside the dashed box.
-            Children.Add(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = Label, Margin = new Thickness(2) });
+            Children.Add(new PlateBox { Child = Label, Margin = new Thickness(2) });
         }
         public void SetTarget(bool target)
         {
@@ -384,8 +394,7 @@ public sealed class BattlefieldStage : Panel
     {
         Background = ClientTheme.Brush(role), CornerRadius = new CornerRadius(6), Padding = new Thickness(3),
         BorderBrush = ClientTheme.Brush("cardBackEdge"), BorderThickness = new Thickness(1),
-        Child = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly,
-            Child = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
+        Child = new PlateBox { Child = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center,
                 Children = { new TextBlock { Text = title, Foreground = ClientTheme.Brush("pileInk"), FontFamily = ClientFonts.Prose, FontWeight = ClientFonts.ProseWeight, FontSize = 10 * scale, HorizontalAlignment = HorizontalAlignment.Center },
                     new TextBlock { Text = count.ToString(System.Globalization.CultureInfo.InvariantCulture), Foreground = ClientTheme.Brush("pileInk"), FontFamily = ClientFonts.Numbers,
                         FontWeight = ClientFonts.NumbersWeight, FontSize = 16 * scale, HorizontalAlignment = HorizontalAlignment.Center } } } },
@@ -397,7 +406,7 @@ public sealed class BattlefieldStage : Panel
         label.Tag = start;
         label.Foreground = ClientTheme.Brush("primaryInk"); // the label joins the button after ClientTheme.Primary has inked its content
         label.TextAlignment = TextAlignment.Center; label.VerticalAlignment = VerticalAlignment.Center;
-        label.TextWrapping = TextWrapping.Wrap; label.TextTrimming = TextTrimming.None;
+        label.TextTrimming = TextTrimming.None;
         return label;
     }
 
@@ -486,7 +495,7 @@ public sealed class BattlefieldStage : Panel
         }
         var bar = new Border { Name = "hud_bar", Background = ClientTheme.Brush("hud"), Padding = new Thickness(8 * scale, 2),
             CornerRadius = opponent ? new CornerRadius(0, 0, 0, 8) : new CornerRadius(0, 8, 0, 0),
-            Child = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Child = row } };
+            Child = new PlateBox { HorizontalAlignment = HorizontalAlignment.Left, Child = row } };
         AutomationProperties.SetName(bar, side + ", " + who + ", " + SceneText.T(spanish, "points") + " " + points.ToString(System.Globalization.CultureInfo.InvariantCulture)
             + (target is { } goal ? " / " + goal.ToString(System.Globalization.CultureInfo.InvariantCulture) : ""));
         return bar;
@@ -494,12 +503,12 @@ public sealed class BattlefieldStage : Panel
 
     /// <summary>
     /// The marker for effects on the whole player: a white circle with an orange triangle, larger than a card's markers, with a count when
-    /// more than one effect lasts. Its tooltip and accessible name list the effects; tapping it opens the match status panel, which lists
+    /// more than one effect lasts. The circle is 36 of the zone's 48 dp, which all take the tap. Its tooltip and accessible name list the effects; tapping it opens the match status panel, which lists
     /// them as text.
     /// </summary>
     private static Button EffectsMarker(System.Collections.Immutable.ImmutableArray<string> effects, string label, double scale, Action? open)
     {
-        var face = new Grid();
+        var face = new Grid { Width = 36, Height = 36, Margin = new Thickness(6) };
         face.Children.Add(new Ellipse { Fill = ClientTheme.Brush("marker"), Stroke = ClientTheme.Brush("markerLine"), StrokeThickness = 2 });
         face.Children.Add(new global::Avalonia.Controls.Shapes.Path { Data = Geometry.Parse("M12,6 L18.5,17.5 L5.5,17.5 Z"), Fill = ClientTheme.Brush("buff"),
             Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 0, 2), RenderTransform = new ScaleTransform(.5, .5) });
@@ -510,7 +519,7 @@ public sealed class BattlefieldStage : Panel
                 HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Child = count });
             count.Foreground = ClientTheme.Brush("hudInk");
         }
-        var button = ClientTheme.Tool(new Button { Name = "player_effects", Content = face, Padding = new Thickness(0), MinHeight = 0,
+        var button = ClientTheme.Tool(new Button { Name = "player_effects", Content = new Viewbox { Stretch = Stretch.Uniform, Child = face }, Padding = new Thickness(0), MinHeight = 0,
             HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch });
         string text = label + ": " + string.Join("; ", effects);

@@ -154,8 +154,8 @@ internal sealed class TableRenderer(TableContext table)
         get
         {
             if (Stage is { Bounds.Width: > 0 } stage) return stage.Bounds.Width;
-            var bounds = table.View.Bounds;
-            return Math.Max(240, Math.Min(bounds.Width - 2 * TableGeometry.DockFor(bounds.Width), bounds.Height * .75));
+            var bounds = table.View.Bounds.Deflate(table.View.Padding);
+            return Math.Max(240, Math.Min(bounds.Width - 2 * TableGeometry.DockFor(bounds.Width, bounds.Height), bounds.Height * .75));
         }
     }
 

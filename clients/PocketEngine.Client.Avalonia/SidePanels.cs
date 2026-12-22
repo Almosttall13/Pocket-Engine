@@ -7,8 +7,8 @@ using Avalonia.Media;
 namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
-/// The side panels: the Battle Log on the left and match status on the right. They dock beside the stage on wide windows and open as drawers
-/// from the edge tabs (› and ‹) on narrower ones. Docked, they are filled when the window first becomes wide and again for each publication.
+/// The side panels: the Battle Log on the left and match status on the right. They open as drawers from the edge
+/// tabs (› and ‹), and dock beside the stage only in a wide landscape window. Docked, they are filled when the window first becomes wide and again for each publication.
 /// </summary>
 internal sealed class SidePanels(TableContext table)
 {
@@ -16,7 +16,7 @@ internal sealed class SidePanels(TableContext table)
     public const int MaxLogLines = 400;
     private StackPanel? _leftDock, _rightDock;
     private Control? _leftSurface, _rightSurface;
-    private Button? _leftTab, _rightTab;
+    private Control? _leftTab, _rightTab;
     private Grid? _columns;
     private bool _populated;
 
@@ -59,7 +59,7 @@ internal sealed class SidePanels(TableContext table)
         _columns.ColumnDefinitions[2].Width = new GridLength(geometry.Dock);
         _leftDock.IsVisible = _rightDock.IsVisible = wide;
         if (_leftSurface != null && _rightSurface != null) _leftSurface.IsVisible = _rightSurface.IsVisible = wide;
-        if (_leftTab != null && _rightTab != null) _leftTab.IsVisible = _rightTab.IsVisible = !wide;
+        if (_leftTab != null && _rightTab != null) { _leftTab.IsVisible = _rightTab.IsVisible = !wide; FitTab(_leftTab, geometry); FitTab(_rightTab, geometry); }
     }
 
     /// <summary>A side panel's surface: a rounded card that scrolls when its content is taller than the window.</summary>
@@ -86,17 +86,22 @@ internal sealed class SidePanels(TableContext table)
         }
     }
 
-    /// <summary>A tab at mid-height on the window's edge that opens a side panel while it is not docked.</summary>
-    private Button EdgeTab(bool left)
+    private static void FitTab(Control tab, TableGeometry geometry) => tab.Width = tab.Height = TableGeometry.TabTap * geometry.PlateGrowth;
+
+    /// <summary>A tab at mid-height on the window's edge that opens a side panel while it is not docked. It is narrower than the area that takes its tap.</summary>
+    private TouchZone EdgeTab(bool left)
     {
-        var tab = new Button { Content = SceneText.Name(left ? "›" : "‹", 18), Width = TableGeometry.TabWidth, Height = TableGeometry.TabHeight, Padding = new Thickness(0),
+        var tab = new Button { Name = left ? "battle_log_tab" : "match_status_tab", Content = new PlateBox { Child = SceneText.Name(left ? "›" : "‹", 18) }, Padding = new Thickness(0), MinHeight = 0,
             Background = ClientTheme.Brush("edgeTab"), BorderBrush = ClientTheme.Brush("surfaceLine"),
             CornerRadius = left ? new CornerRadius(0, 10, 10, 0) : new CornerRadius(10, 0, 0, 10),
-            HorizontalAlignment = left ? HorizontalAlignment.Left : HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+            HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
         global::Avalonia.Automation.AutomationProperties.SetName(tab, table.T(left ? "battle-log" : "match-status"));
         tab.Click += (_, _) => table.Overlay.Open(left ? DrawerKind.History : DrawerKind.Status);
-        Grid.SetColumn(tab, 1);
-        return tab;
+        const double share = TableGeometry.TabWidth / TableGeometry.TabTap;
+        var zone = new TouchZone(tab, area => new Rect(left ? 0 : area.Width * (1 - share), 0, area.Width * share, area.Height))
+            { HorizontalAlignment = left ? HorizontalAlignment.Left : HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        Grid.SetColumn(zone, 1);
+        return zone;
     }
 
     /// <summary>The Battle Log (<paramref name="history"/>) or match status, for a dock or a drawer.</summary>

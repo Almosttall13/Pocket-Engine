@@ -53,7 +53,7 @@ public static class NewMatchChecks
         Tap(Named<Button>("menu_new-match")!);
         Until(() => view.NewMatchShown && Named<Button>("newmatch_start") != null && Find<Button>("newmatch_opponent_random") != null);
         var sheet = Named<Border>("new_match_sheet")!;
-        Require(sheet.Bounds.Width <= 440 + 1 && sheet.Bounds.Bottom >= host.Bounds.Height - 30, "The New match sheet is not a bottom sheet at most 440 wide.");
+        Require(sheet.Bounds.Width <= OverlaySurface.NewMatch.MaxWidthIn(width) + 1 && sheet.Bounds.Bottom >= host.Bounds.Height - 30, "The New match sheet is not a bottom sheet of at most its width for this window.");
         foreach (var deck in decks)
         {
             Require(Find<Button>("newmatch_player_" + deck.Id) is { } row && row.IsEnabled == deck.IsPlayableUnder(ruleset), "Your deck list is missing or misstates " + deck.Id + ".");

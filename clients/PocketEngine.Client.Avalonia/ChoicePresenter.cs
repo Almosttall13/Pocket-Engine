@@ -220,7 +220,7 @@ internal sealed class ChoicePresenter
 
     private void AddEye(bool hidden)
     {
-        var eye = ChoiceSurfaces.Eye(hidden, _table.Spanish, 44);
+        var eye = ChoiceSurfaces.Eye(hidden, _table.Spanish, 48);
         var token = _table.Token;
         eye.Click += (_, _) => { if (_table.Session != null && token.IsLive) _table.Session.Peek(!hidden); };
         _eye = eye; Layer.Children.Add(eye);
@@ -356,7 +356,7 @@ internal sealed class ChoicePresenter
         AddValidation(footer);
         if (draft.Choice.MinCount == 0)
         {
-            var none = new Button { Content = SceneText.Prose(_table.T("select-none"), 14 * _table.TextScale), MinHeight = 44, HorizontalAlignment = HorizontalAlignment.Center };
+            var none = new Button { Content = SceneText.Prose(_table.T("select-none"), 14 * _table.TextScale), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Center };
             none.Classes.Add("pill");
             _table.AddAdmission(this, () => none.IsEnabled = _table.Admits(stamp));
             none.Click += (_, _) => { if (Authorized()) EditChoice(d => d.Clear()); };
@@ -422,7 +422,7 @@ internal sealed class ChoicePresenter
         }
         if (_eye != null)
         {
-            double size = _eye.Bounds.Width > 0 ? _eye.Bounds.Width : 44;
+            double size = _eye.Bounds.Width > 0 ? _eye.Bounds.Width : 48;
             Point corner;
             // In the list tray the board is covered: the eye sits at the lower left, level with OK (G3).
             if (_choiceLayout == ChoiceLayout.List && _choiceDraft != null && _table.Session?.Peeking != true)

@@ -16,6 +16,8 @@ public static class GeometryChecks
     {
         var geometry = view.Geometry ?? throw new InvalidOperationException(id + ": the table has no geometry.");
         var stage = view.Stage!; var hand = view.Hand!;
+        // The geometry is the usable area's; the view may have the system bars' room around it.
+        var usable = new Vector(view.Padding.Left, view.Padding.Top);
         Same("stage", stage, geometry.StageArea);
         foreach (var place in stage.LayoutSnapshot.Where(p => !p.Id.StartsWith("moment:", StringComparison.Ordinal)))
         {
@@ -38,7 +40,7 @@ public static class GeometryChecks
             Near("card back", backs[i].Bounds.Translate(stage.OpponentHand.TranslatePoint(default, view)!.Value), geometry.Find(GeometryIds.OpponentBack(i))!.Bounds, 1.01);
         Same("player's HUD bar", stage.PlayerHud.Children.Single(), geometry.Find(GeometryIds.PlayerHud)!.Bounds);
         if (geometry.Dock > 0) return;
-        var tabs = view.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Width == TableGeometry.TabWidth && b.Height == TableGeometry.TabHeight).ToArray();
+        var tabs = view.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Name is "battle_log_tab" or "match_status_tab").Select(b => (Control)b.Parent!).ToArray();
         if (tabs.Length != 2) throw new InvalidOperationException($"{id}: {tabs.Length} edge tabs are drawn.");
         Same("Battle Log tab", tabs[0], geometry.Find(GeometryIds.BattleLogTab)!.Bounds);
         Same("match status tab", tabs[1], geometry.Find(GeometryIds.MatchStatusTab)!.Bounds);
@@ -47,6 +49,7 @@ public static class GeometryChecks
         // Controls are drawn on whole pixels: up to one pixel from the computed place.
         void Near(string what, Rect drawn, InputRect expected, double tolerance)
         {
+            drawn = drawn.Translate(-usable);
             if (Math.Abs(drawn.X - expected.X) > tolerance || Math.Abs(drawn.Y - expected.Y) > tolerance || Math.Abs(drawn.Width - expected.Width) > tolerance
                 || Math.Abs(drawn.Height - expected.Height) > tolerance)
                 throw new InvalidOperationException($"{id}: {what} is drawn at {drawn}, not where the geometry puts it, {expected}.");

@@ -29,6 +29,8 @@ internal sealed class OverlayHost
     private readonly TableContext _table;
     private Control? _returnFocus;
     private OverlayEntry? _open;
+    private (OverlaySurface Surface, Border Border)? _placed;
+    private double _width = TableGeometry.PhoneWidth;
 
     public OverlayHost(TableContext table)
     {
@@ -74,7 +76,7 @@ internal sealed class OverlayHost
     /// <summary>Drops what was open without drawing (another match, or the table is drawn from scratch).</summary>
     public void Forget()
     {
-        _open = null; Inspection = null;
+        _open = null; Inspection = null; _placed = null;
         _table.ClearAdmissions(this);
         // Closed, the layer is hidden and empty, and back on the drawers' scrim (an inspection lightened it).
         Layer.Children.Clear(); Layer.IsVisible = false; Layer.Background = ClientTheme.Brush("scrim");
@@ -88,7 +90,7 @@ internal sealed class OverlayHost
         _returnFocus ??= _table.TopLevel?.FocusManager?.GetFocusedElement() as Control;
         Inspection = null;
         var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
-        var close = new Button { Content = SceneText.Prose(_table.T("close"), 15), MinHeight = 44, HorizontalAlignment = HorizontalAlignment.Right };
+        var close = new Button { Content = SceneText.Prose(_table.T("close"), 15), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => Close(); root.Children.Add(close);
         Button? footer = null;
         Control content = drawer switch
@@ -115,10 +117,18 @@ internal sealed class OverlayHost
         Layer.IsVisible = true; close.Focus();
     }
 
-    /// <summary>Gives a surface the room <paramref name="surface"/> allows it, which is its rectangle in the table's geometry.</summary>
-    private static Border Placed(OverlaySurface surface, Border border)
+    /// <summary>The table is laid out at <paramref name="size"/>: an open sheet gets the width it has in a window like that.</summary>
+    public void Follow(Size size)
     {
-        border.Margin = new Thickness(surface.Margin); border.MinWidth = surface.MinWidth; border.MaxWidth = surface.MaxWidth;
+        _width = size.Width;
+        if (_placed is var (surface, border)) border.MaxWidth = surface.MaxWidthIn(_width);
+    }
+
+    /// <summary>Gives a surface the room <paramref name="surface"/> allows it, which is its rectangle in the table's geometry.</summary>
+    private Border Placed(OverlaySurface surface, Border border)
+    {
+        border.Margin = new Thickness(surface.Margin); border.MinWidth = surface.MinWidth; border.MaxWidth = surface.MaxWidthIn(_width);
+        _placed = (surface, border);
         border.HorizontalAlignment = surface.Horizontal switch { SurfaceAlign.Start => HorizontalAlignment.Left, SurfaceAlign.End => HorizontalAlignment.Right,
             SurfaceAlign.Centre => HorizontalAlignment.Center, _ => HorizontalAlignment.Stretch };
         border.VerticalAlignment = surface.Vertical switch { SurfaceAlign.Start => VerticalAlignment.Top, SurfaceAlign.End => VerticalAlignment.Bottom,

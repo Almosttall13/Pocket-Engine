@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PocketEngine.Client.Avalonia;
@@ -125,7 +126,7 @@ public static class TableContractChecks
         Require(Enum.GetValues<EnergyType>().All(ClientContent.EnergyTypes.ContainsKey), "An Energy type has no theme entry.");
         Require(ClientTheme.RequiredColors.All(ClientTheme.Palette.ContainsKey), "table-theme.json lacks a colour role.");
         foreach (var form in PackagedLayout.Default.Forms)
-            foreach (string zone in TableLayout.RequiredZones) _ = form.Zone(zone, crowded: false);
+            foreach (string zone in TableLayout.RequiredZones) _ = form.Zone(zone, 3, form.MaxStage);
     }
 
     /// <summary>
@@ -135,32 +136,34 @@ public static class TableContractChecks
     /// </summary>
     private static void CheckBenchGeometry()
     {
-        string[] mirrored = ["active", "deck", "discard", "energy", "hud", "effects"];
+        string[] mirrored = ["active", "deck", "discard", "energy", "effects"];
         string[] single = ["endTurn", "opponentHand"];
         foreach (var form in PackagedLayout.Default.Forms)
-            foreach (double aspect in new[] { form.MinAspect, form.MaxAspect })
+            // Every shape the data names, and one between each two.
+            foreach (double aspect in form.StageAspects.Concat(form.StageAspects.Zip(form.StageAspects.Skip(1), (a, b) => (a + b) / 2)))
                 for (int capacity = 1; capacity <= 8; capacity++)
                 {
-                    bool crowded = form.IsCrowded(capacity);
                     // Stage units: x across the width, y down the height; a zone's height is a fraction of the width.
-                    Rect Place(ZoneRect zone, bool opponent)
+                    Rect Place(StageRect zone, bool opponent)
                     {
-                        var (x, y, w, h) = zone.Place(aspect, opponent);
-                        return new(x, y, w, h);
+                        if (opponent) zone = zone.Turned();
+                        return new(zone.X, zone.Y * aspect + .5, zone.W, zone.H * aspect);
                     }
-                    var slots = form.BenchSlots(capacity);
+                    var slots = form.BenchSlots(capacity, aspect);
                     Require(slots.Length == capacity, "Bench slot count mismatch.");
                     var placed = new List<(string Id, Rect Rect)>();
                     foreach (bool opponent in new[] { false, true })
                     {
                         string side = opponent ? "opponent " : "";
-                        placed.AddRange(mirrored.Select(id => (side + id, Place(form.Zone(id, crowded), opponent))));
+                        placed.AddRange(mirrored.Select(id => (side + id, Place(form.Zone(id, capacity, aspect), opponent))));
                         placed.AddRange(slots.Select((slot, i) => (side + "bench " + i, Place(slot, opponent))));
                     }
-                    placed.AddRange(single.Select(id => (id, Place(form.Zone(id, crowded), false))));
-                    placed.Add(("menu", Place(form.MenuZone(capacity), false)));
-                    // A Bench of 3 (today's rulesets) has the menu button beside it; only a Bench that fills the row sends it above.
-                    Require(form.MenuZone(capacity) == form.Zone(capacity is 4 or 5 ? "menu" : "menuBeside", crowded), $"The menu button is in the wrong place with Bench {capacity}.");
+                    // The player's own HUD bar lies over the hand, below the stage.
+                    placed.Add(("opponent hud", Place(form.Zone("hud", capacity, aspect), true)));
+                    placed.AddRange(single.Select(id => (id, Place(form.Zone(id, capacity, aspect), false))));
+                    placed.Add(("menu", Place(form.MenuZone(capacity, aspect), false)));
+                    // A Bench of 3 (today's rulesets) has the menu button beside it; only a Bench that fills the row sends it to the corner below.
+                    Require(form.MenuIsBeside(capacity) == capacity <= 3, $"The menu button is in the wrong place with Bench {capacity}.");
                     var stage = new Rect(0, 0, 1, 1).Inflate(1e-9);
                     foreach (var (id, rect) in placed)
                         Require(stage.Contains(rect), $"{id} leaves the stage with Bench {capacity} in form {form.Name} at aspect {aspect}.");
@@ -170,7 +173,7 @@ public static class TableContractChecks
                     // One Stadium is in play at a time, on its owner's side.
                     foreach (bool opponent in new[] { false, true })
                     {
-                        var stadium = Place(form.Zone("stadium", crowded), opponent);
+                        var stadium = Place(form.Zone("stadium", capacity, aspect), opponent);
                         Require(stage.Contains(stadium), $"Stadium leaves the stage in form {form.Name}.");
                         foreach (var (id, rect) in placed)
                             Require(!Overlap(stadium, rect), $"{(opponent ? "Opponent's" : "Player's")} Stadium overlaps {id} with Bench {capacity} in form {form.Name} at aspect {aspect}.");
@@ -220,7 +223,38 @@ public static class TableContractChecks
         view.ExpandHand(true); Pump(); GeometryChecks.Drawn(view, id + " with the hand expanded");
         window.SetRenderScaling(1.75); Pump(); GeometryChecks.Drawn(view, id + " expanded at render scale 1.75");
         view.ExpandHand(false); Pump(); GeometryChecks.Drawn(view, id + " at render scale 1.75");
+        window.SetRenderScaling(1); Pump(); SafeArea(view, id);
         window.Close(); Pump();
+    }
+
+    /// <summary>
+    /// The room system bars and a cutout take (layout rule 7), which Android has Avalonia put around the view as its padding: the table is laid
+    /// out for what is left, nothing of it or of a surface over it lies under a bar, and it gets its size back when the bars go.
+    /// </summary>
+    private static void SafeArea(BattlefieldView view, string id)
+    {
+        var before = view.Geometry!;
+        var bars = new Thickness(8, 24, 0, 48);
+        var usable = new Rect(view.Bounds.Size).Deflate(bars);
+        view.Padding = bars; Pump();
+        GeometryChecks.Drawn(view, id + " between system bars");
+        var room = view.Geometry!.StageArea;
+        Require(Math.Abs(room.Width - usable.Width) < .01 && room.Height < before.StageArea.Height, $"{id}: the stage does not give way to the system bars.");
+        Inside("the table");
+        view.Stage!.MenuButton!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pump(); Inside("the menu"); view.CloseOverlay(); Pump();
+        view.Inspect(view.Presentation!.Player.Active.Pokemon!); Pump(); Inside("an inspected card"); view.CloseOverlay(); Pump();
+        view.OpenNewMatch(); Pump(); Inside("New match"); view.CloseOverlay(); Pump();
+        view.Padding = default; Pump();
+        Require(view.Geometry!.SameAs(before), id + ": the table does not get its size back when the system bars go.");
+
+        void Inside(string what)
+        {
+            foreach (var button in view.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.Bounds.Width > 0 && b.FindAncestorOfType<ScrollViewer>() == null))
+            {
+                var at = new Rect(button.TranslatePoint(default, view)!.Value, button.Bounds.Size);
+                Require(usable.Inflate(1.01).Contains(at), $"{id}: {button.Name ?? "a button"} of {what} is at {at}, under a system bar; the usable area is {usable}.");
+            }
+        }
     }
 
     private static void CheckStage(BattlefieldView view, int bench, int points, string id)

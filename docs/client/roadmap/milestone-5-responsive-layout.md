@@ -1,6 +1,6 @@
 # Milestone 5: responsive layout
 
-**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. L0 to L2 Done; L3–L5 Not started.
+**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. L0 to L2 Done; L3 Started; L4 and L5 Not started.
 **Follows:** [Milestone 4: client foundations](milestone-4-client-foundations.md), accepted 2026-12-17.
 **Next:** card animation, then gameplay completeness. Each gets its own roadmap page when it starts.
 
@@ -65,7 +65,7 @@ Every device is portrait-locked: Android phones and tablets through the activity
 | L0 Size classes and rules | Exact breakpoints, written layout rules, a baseline screenshot set per class | S (1–2 days) | Done |
 | L1 Portable geometry | `TableGeometry` in Client.Core, keyed by stable ids; the scene draws from it | M (4–6 days) | Done |
 | L2 Geometry acceptance | Size grid in client CI: overlap, on-screen, tap targets, symmetry, text fit | M (3–5 days) | Done |
-| L3 Forms and surroundings | The `tall` form, overlays per class, tablet cap, Android safe areas | L (7–10 days) | Not started |
+| L3 Forms and surroundings | The `tall` form, overlays per class, tablet cap, Android safe areas | L (7–10 days) | Started: built, waiting for the owner's approval of the screenshots |
 | L4 Resize and windows | Portrait-held desktop windows; resize keeps match, choice, drag and draft | S–M (2–4 days) | Not started |
 | L5 Exit review | Exit targets measured, documents updated | S (1–2 days) | Not started |
 
@@ -135,6 +135,15 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 
 **Success:** the grid is green for every class; the owner approves one screenshot set per class.
 
+**Result (2026-12-22):** built; the owner's approval of the screenshots is open.
+
+- **The grid.** All nine L3 items are fixed and their 54 rows are gone. The seven rows of L4-1 are the only ones left. The grid also has a new rule: drags do not start in the side gesture strips.
+- **Forms.** `table.json` is version 2: a form gives the zones for a few stage shapes and the table moves in straight lines between them. `portrait` covers 9:16 to 3:4, `tall` adds the shapes down to 0.42. A test drags a window through the whole range and finds no jump.
+- **What moved.** The edge tabs, End Turn, Energy, effect markers and menu take taps over at least 48 dp. To make room, Bench slots are 6% narrower on phones, the Stadium sits at the outer edge, and the menu button is a little above the Bench's first slot. End Turn is one pill on the middle line, in a lane between the two Active Spots, 78 x 48 dp on a 360 dp phone and scaled with the table everywhere else, the same in both languages and at both text sizes (owner, 2026-12-21). On squarer windows the Active cards are smaller to keep the lane open.
+- **Large screens.** Plates stop at 1.5 times their phone size and board text grows with them; End Turn scales with the table instead. The enlarged Active's plates, text and Energy scale with its card. Side panels are drawers in every portrait window. Sheets and drawers widen up to 1.4 times.
+- **Safe areas.** The table and the surfaces over it are laid out for the room between the system bars. A new check found that a change of the bars alone did not lay the table out again; that is fixed. It has been checked headless only, not on a device.
+- **Baseline.** The [screenshot set](../architecture/layout-baseline) and its 16 records were made again from the new layout.
+
 ## L4: Resize and windows
 
 - Desktop windows open at a portrait size that fits the screen and are held to portrait proportions while resizing; the minimum stays 360 × 640.
@@ -147,9 +156,9 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 
 | Measure | Today (2026-12-21) | Exit target |
 | --- | --- | --- |
-| Table forms | 1 (`portrait`) | One per stage shape in the size-class table (at least `portrait` and `tall`) |
+| Table forms | 1 (`portrait`); 2 since L3 | One per stage shape in the size-class table (at least `portrait` and `tall`) |
 | Sizes checked automatically | 4 fixed sizes, by screenshot; 17 since L2 | Full grid in client CI: every class, both text sizes, both languages |
-| Geometry violations in the grid | 61 listed faults: 54 in nine L3 items, 7 in one L4 item (L2) | 0 |
+| Geometry violations in the grid | 61 listed faults: 54 in nine L3 items, 7 in one L4 item (L2); 7 since L3 | 0 |
 | Where table geometry is computed | Avalonia scene components | Client.Core, tested by the portable runner |
 | State kept across a resize | Not checked | Match, open choice, drag and draft kept in every smoke case |
 | Full builds on a resize within one class | Not measured | 0 |
