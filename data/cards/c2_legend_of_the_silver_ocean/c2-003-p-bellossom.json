@@ -1,0 +1,73 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-003",
+      "name": "Bellossom",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Gloom",
+        "hp": 130,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "petal-blizzard",
+            "name": {
+              "en": "Petal Blizzard",
+              "es": "Tormenta Floral",
+              "fr": "Tempête Florale",
+              "de": "Blütenwirbel"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 40,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 40 damage to each of your opponent's Pokémon.",
+              "es": "Este ataque hace 40 puntos de daño a cada uno de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 40 dégâts à chacun des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt jedem Pokémon deines Gegners 40 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Bellossom",
+        "es": "Bellossom",
+        "fr": "Joliflor",
+        "de": "Blubella"
+      }
+    }
+  ]
+}

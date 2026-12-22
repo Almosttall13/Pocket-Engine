@@ -20,7 +20,9 @@
             "id": "thunder-jolt",
             "name": {
               "en": "Thunder Jolt",
-              "es": ""
+              "es": "Sacudida Atronadora",
+              "fr": "Secousse Tonnerre",
+              "de": "Donnerrüttler"
             },
             "cost": [
               "lightning"
@@ -49,11 +51,19 @@
             ],
             "text": {
               "en": "This Pokémon also does 10 damage to itself.",
-              "es": ""
+              "es": "Este Pokémon también se hace 10\u00A0puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 10\u00A0dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 10\u00A0Schadenspunkte zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pikachu",
+        "es": "Pikachu",
+        "fr": "Pikachu",
+        "de": "Pikachu"
       }
     }
   ]

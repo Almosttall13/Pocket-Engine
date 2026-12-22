@@ -1,0 +1,363 @@
+{
+  "version": 1,
+  "importedOn": "2026-12-22",
+  "provider": "Centro Pokemon public card JSON",
+  "languages": [
+    "es",
+    "fr",
+    "de"
+  ],
+  "cardCount": 8,
+  "displayFieldsPerLanguage": 21,
+  "verification": "Automated source matching and display-only diff verification; no independent language review recorded.",
+  "planSha256": "4f2817ed7fe03f2a7bc9c8b8fe5f99ba9d646e3b81e219d140905b6f866d69c5",
+  "equivalences": [],
+  "cards": [
+    {
+      "id": "B1-003",
+      "file": "data/cards/b/b1-003-p-wurmple.json",
+      "beforeSha256": "d83a15b919600e6adf0c000e4378d01a3709eed826512f29079a8228177358ad",
+      "afterSha256": "3b2464aa40ad3678e5cc7fc94ac2ff1484d3a90d0ba5b5ba86215a8bf0491c69",
+      "previousReview": {
+        "hash": "86bc3e2a420be5d9",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "B1-006",
+      "file": "data/cards/b/b1-006-p-cascoon.json",
+      "beforeSha256": "8a00b43be7a1f8ddfdc6796357d0134f9524a9a4024ebbdcb97ad2fd91b66b2c",
+      "afterSha256": "afd4f57bad076d2addfb8c63ae36a311cca7c3fba6fda93b211994c65a843063",
+      "previousReview": {
+        "hash": "4ee804b427382b9b",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "B1-007",
+      "file": "data/cards/b/b1-007-p-dustox.json",
+      "beforeSha256": "32489e5c32ecd4ce355a30e10b504e526a6d47ef054759eb1ff4c5551c794afb",
+      "afterSha256": "4cc79993269a3e7105e10a0afe52ccfeedd08f00cc48bdf62cf93e25ae519727",
+      "previousReview": {
+        "hash": "9dd1a3de2dc38714",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "B2a-001",
+      "file": "data/cards/b/b2a-001-p-sprigatito.json",
+      "beforeSha256": "1bb20ece8188dc42833759790dc301258f57f58251c270ce092a35b2eb28eaf4",
+      "afterSha256": "b02883bcbc137dbcf4cba694d0bef6af39f6f20495dd38f930f7524a4190831c",
+      "previousReview": {
+        "hash": "b147535ef39eb444",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "B2a-002",
+      "file": "data/cards/b/b2a-002-p-floragato.json",
+      "beforeSha256": "e40e826e1bbe96580f8cdbb5f92465af926dcc789356f0cc1ac6a0072e468398",
+      "afterSha256": "2f8ff4c5ab6eea4d54b3d62b4518d80d4c5154a3bba23dc8556f241d2ff101a4",
+      "previousReview": {
+        "hash": "e35f61fd3b009059",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "B2a-003",
+      "file": "data/cards/b/b2a-003-p-meowscarada-ex.json",
+      "beforeSha256": "bd81f2f96ae36fb75cdda6af479f55bb55461ddab54562092527fd36f24c752d",
+      "afterSha256": "255b00387c6d1509ba135d19e19f7832054132383fc975d1abcbf8a0333957a6",
+      "previousReview": {
+        "hash": "539863f6e49feed3",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "B4-081",
+      "file": "data/cards/b/b4-081-p-anorith.json",
+      "beforeSha256": "a05c423651b8d8ee192dc2d42fe237def4c85b865baf9b010fbf46a4f8fb1e4b",
+      "afterSha256": "794f84b2dfcd7f00b6dc8bbd37cb0f1317f7a7d3e7f226b7b08fa93ca2f41f15",
+      "previousReview": {
+        "hash": "725cf1b2e99b8f45",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "B4-082",
+      "file": "data/cards/b/b4-082-p-armaldo.json",
+      "beforeSha256": "3848797e1f860efc0f22da4a7fde520e6539a2a3d72df63f56a024bf9457387a",
+      "afterSha256": "c8b27aaff0eb14dc33bbe96ab97cc85b9af47ba7263067ed0ba5d495e2933416",
+      "previousReview": {
+        "hash": "8fdd3389162aabba",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/de_DE/B1_003_Wurmple.json",
+      "fetchedAt": "2026-12-22T22:17:33.013Z",
+      "sha256": "a00bd6e6455474494a1bbb88b8a322d318f569d4ecdb1ee020952c60c6c78f93"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/de_DE/B1_006_Cascoon.json",
+      "fetchedAt": "2026-12-22T22:17:34.529Z",
+      "sha256": "902e45aeac461150b824910782a94879a1f0df27655fcaa8a5cf48614c98cd82"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/de_DE/B1_007_Dustox.json",
+      "fetchedAt": "2026-12-22T22:17:35.602Z",
+      "sha256": "5b44ccc08c3491fd4b681beea362f3a6ca86750c571aab5fab5fed62b868134d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/de_DE/catalog.json",
+      "fetchedAt": "2026-12-22T22:17:32.521Z",
+      "sha256": "e1912fdd9ad84a8b5fc39e978de8de87640106e435709cc240c6f1b388d49682"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/en_US/B1_003_Wurmple.json",
+      "fetchedAt": "2026-12-22T22:17:31.064Z",
+      "sha256": "c5287bf00e007541d94e84e5f9be44a786237ef9bf90054da1fb562063f14758"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/en_US/B1_006_Cascoon.json",
+      "fetchedAt": "2026-12-22T22:17:33.215Z",
+      "sha256": "f519855cf49d9fbbbc3289b3777f0175b7b873b1b4645acba5a6a0956cc92b2f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/en_US/B1_007_Dustox.json",
+      "fetchedAt": "2026-12-22T22:17:34.686Z",
+      "sha256": "6ef2c1f70f2d81f5ea88f7123eafed8c23e9a073b1349cde05630c05936d43bc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/en_US/catalog.json",
+      "fetchedAt": "2026-12-22T22:17:30.887Z",
+      "sha256": "aa565eeebc452d2a6e1f22c3a45b97af84befbd387e256a4c0f949db26a255c1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/es_ES/B1_003_Wurmple.json",
+      "fetchedAt": "2026-12-22T22:17:31.713Z",
+      "sha256": "b0aa144a23f3f207525e1dc1e9cfdfa19ae3d0b321fff3598988e0014673320d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/es_ES/B1_006_Cascoon.json",
+      "fetchedAt": "2026-12-22T22:17:33.821Z",
+      "sha256": "39e32a7f85c9dbf1e8c23a025645b11a008ba27fd67411e671c6f9562746b3b4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/es_ES/B1_007_Dustox.json",
+      "fetchedAt": "2026-12-22T22:17:34.990Z",
+      "sha256": "2dbc54775a9d148dc77b0dd3338d2560186fbbbebf7e21c567bef7aabdff76f7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/es_ES/catalog.json",
+      "fetchedAt": "2026-12-22T22:17:31.375Z",
+      "sha256": "86003803278db6074bdc79a3fc0b7e83cd4009e6b7579c3d5fce20a00b03a06d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/fr_FR/B1_003_Wurmple.json",
+      "fetchedAt": "2026-12-22T22:17:32.252Z",
+      "sha256": "601e4ef44b0401db099fbbab9863529e6b30556ceebc68af10888812d8cad55b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/fr_FR/B1_006_Cascoon.json",
+      "fetchedAt": "2026-12-22T22:17:33.986Z",
+      "sha256": "e39b2003d96fe870eb33b06f2b836ef595aa54056400f1350e405f95493774c0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/fr_FR/B1_007_Dustox.json",
+      "fetchedAt": "2026-12-22T22:17:35.265Z",
+      "sha256": "ca1d692e14e1d3d3f6ff801ae86021686c3b3c8c8eff74463ac9206f7499cb4a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B1_Mega_Rising/fr_FR/catalog.json",
+      "fetchedAt": "2026-12-22T22:17:31.936Z",
+      "sha256": "c7b1d7192169ffe763a2da82d1ff77c621a826cba2f728900211af485af8980c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/de_DE/B2a_001_Sprigatito.json",
+      "fetchedAt": "2026-12-22T22:17:37.954Z",
+      "sha256": "2f00873a3c79bd417c98a922eaf1fba33626147e04d874f874889a9a495229b2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/de_DE/B2a_002_Floragato.json",
+      "fetchedAt": "2026-12-22T22:17:39.500Z",
+      "sha256": "b648a5643b87dfb00c008b6021b040234518416a11b504778ffc167050191333"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/de_DE/B2a_003_Meowscarada_ex.json",
+      "fetchedAt": "2026-12-22T22:17:40.565Z",
+      "sha256": "1b0e92d83145014c2d862b54d025ebb49005fe9564520619840efe7a2ad82279"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/de_DE/catalog.json",
+      "fetchedAt": "2026-12-22T22:17:37.651Z",
+      "sha256": "248d28635cc8b77a97588209ac4c98a262a25008810fe61f768bfcfa684ecd61"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/en_US/B2a_001_Sprigatito.json",
+      "fetchedAt": "2026-12-22T22:17:36.252Z",
+      "sha256": "21aa4cf555ea7b48bf6558044e4e67309c0f5f679cd311345127b9a2265e69ed"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/en_US/B2a_002_Floragato.json",
+      "fetchedAt": "2026-12-22T22:17:38.271Z",
+      "sha256": "ead31b4e94c1b0a6e58c63b06541f97fc48334c7316628ed4adbdb6058322ae0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/en_US/B2a_003_Meowscarada_ex.json",
+      "fetchedAt": "2026-12-22T22:17:39.634Z",
+      "sha256": "f05aad6cd1dddfdd5d591c71542c9456ab1282694e3880878d8796b33f0107bd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/en_US/catalog.json",
+      "fetchedAt": "2026-12-22T22:17:35.843Z",
+      "sha256": "344e962c142ef08d666166cfdf3e6f477abfa0d56588381e8fcc006e38864745"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/es_ES/B2a_001_Sprigatito.json",
+      "fetchedAt": "2026-12-22T22:17:36.752Z",
+      "sha256": "eaf52fb00dbbedd0ff18a7fc200e1c5006c8d0290e3bb295676fce91a9639e53"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/es_ES/B2a_002_Floragato.json",
+      "fetchedAt": "2026-12-22T22:17:38.695Z",
+      "sha256": "7db7215171edf160a9e9d75bc6e9d9004f97ffc11b8ad352ae909da2b77c139f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/es_ES/B2a_003_Meowscarada_ex.json",
+      "fetchedAt": "2026-12-22T22:17:39.942Z",
+      "sha256": "edc67c8f2b8f0f196121e41df3e9d17966a760910ed01984c75f228ff5d79df8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/es_ES/catalog.json",
+      "fetchedAt": "2026-12-22T22:17:36.441Z",
+      "sha256": "0264f940fc0c4aa663f90a306a17c8eef51b721cf1d1f480c11683697449cbd8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/fr_FR/B2a_001_Sprigatito.json",
+      "fetchedAt": "2026-12-22T22:17:37.369Z",
+      "sha256": "ec9d0e0a676eb68eed1987d8a8ae593a4946b4bc9dabd2fd0858bc9112f17a23"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/fr_FR/B2a_002_Floragato.json",
+      "fetchedAt": "2026-12-22T22:17:38.858Z",
+      "sha256": "c202db60f40d5d7bce8a9569175aaa5a64763c785948d0712db703077871e478"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/fr_FR/B2a_003_Meowscarada_ex.json",
+      "fetchedAt": "2026-12-22T22:17:40.217Z",
+      "sha256": "10b8a48650280b449b8b53e4998b949078d872f697d2030903fa9460c436f86c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B2a_Paldean_Wonders/fr_FR/catalog.json",
+      "fetchedAt": "2026-12-22T22:17:37.098Z",
+      "sha256": "6e28418016ef5881593e09fb798abc01d7eadedf87575003966488fcdf7f2556"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/de_DE/B4_081_Anorith.json",
+      "fetchedAt": "2026-12-22T22:17:41.751Z",
+      "sha256": "4f94aef29a6acab624d8c506a4d1f6f37f1ee8f573515fa1dfc58af460272c71"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/de_DE/B4_082_Armaldo.json",
+      "fetchedAt": "2026-12-22T22:17:42.967Z",
+      "sha256": "bcd980c8c9509bcb938e99dbdc7f5b4358f7aa0cd8fa67c2c85e83bb3753e305"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/de_DE/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:54.154Z",
+      "sha256": "b0674455e4a334b4c0c46abd7f763c9b6df0130c89cb2759f5bad195ff720f6d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/en_US/B4_081_Anorith.json",
+      "fetchedAt": "2026-12-22T22:17:40.845Z",
+      "sha256": "6d4aa323d70dfce3c78363ba517f68c6bcbc0f053201432a1b266c594ed7fcb6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/en_US/B4_082_Armaldo.json",
+      "fetchedAt": "2026-12-22T22:17:42.038Z",
+      "sha256": "48e7242186e5b64428c2b4da742080155712890fb8bf74558f91246790068bcb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/en_US/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:52.452Z",
+      "sha256": "27e1a231c013b9c32bd2c6e8474ad4446ee9f88bd76871e3f691ab232aabf379"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/es_ES/B4_081_Anorith.json",
+      "fetchedAt": "2026-12-22T22:17:41.194Z",
+      "sha256": "94a3e1d92d76f3a50cfa75b0bdeefaf176dec88aa484f24823e18b824796499d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/es_ES/B4_082_Armaldo.json",
+      "fetchedAt": "2026-12-22T22:17:42.446Z",
+      "sha256": "dda66551cc4414df2ba46ddcff8657262a81393f645ab905f8943adaf298e73b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/es_ES/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:52.948Z",
+      "sha256": "814ecf397f5b79ab00286887a32f45590652f20df0e8c55d05232b8e73784f23"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/fr_FR/B4_081_Anorith.json",
+      "fetchedAt": "2026-12-22T22:17:41.435Z",
+      "sha256": "8e8bde475e0bfcec23f5e7883b46299085bb0e60a0070cf12c8e23eca24b93b8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/fr_FR/B4_082_Armaldo.json",
+      "fetchedAt": "2026-12-22T22:17:42.642Z",
+      "sha256": "67953e4db2a1332afe22c355711a8bf47e9ddd7869dbc0126c55ee4596588f59"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/fr_FR/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:53.559Z",
+      "sha256": "f3c679838831406ab115b6932aa065f66f027f0f21a0dbcd0c4b479448e72d68"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:43.849Z",
+      "sha256": "7f6926bf8853e052e871b4694267dac9f467ecfd3e994ed7b74b4a2f14a4e08a"
+    }
+  ],
+  "coverage": {
+    "es": {
+      "cards": 8,
+      "fields": 21,
+      "installed": 21,
+      "translated": 21,
+      "missing": 0,
+      "conflicts": 0,
+      "unavailableCards": 0
+    },
+    "fr": {
+      "cards": 8,
+      "fields": 21,
+      "installed": 21,
+      "translated": 21,
+      "missing": 0,
+      "conflicts": 0,
+      "unavailableCards": 0
+    },
+    "de": {
+      "cards": 8,
+      "fields": 21,
+      "installed": 21,
+      "translated": 21,
+      "missing": 0,
+      "conflicts": 0,
+      "unavailableCards": 0
+    }
+  },
+  "remainingPatches": 0,
+  "unresolvedIssues": 0
+}

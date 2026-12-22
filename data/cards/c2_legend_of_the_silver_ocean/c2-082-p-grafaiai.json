@@ -1,0 +1,57 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-082",
+      "name": "Grafaiai",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Shroodle",
+        "hp": 90,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "venomous-hit",
+            "name": {
+              "en": "Venomous Hit",
+              "es": "Golpe Venenoso",
+              "fr": "Frappe Venimeuse",
+              "de": "Giftiger Schlag"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "poisoned"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Grafaiai",
+        "es": "Grafaiai",
+        "fr": "Tag-Tag",
+        "de": "Affiti"
+      }
+    }
+  ]
+}

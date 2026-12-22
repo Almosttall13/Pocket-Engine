@@ -1,0 +1,73 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-061",
+      "name": "Sharpedo",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Carvanha",
+        "hp": 100,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "crunch",
+            "name": {
+              "en": "Crunch",
+              "es": "Triturar",
+              "fr": "Mâchouille",
+              "de": "Knirscher"
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "darkness"
+            ],
+            "damage": 70,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "energyType": "random",
+                "amount": 1
+              }
+            ],
+            "text": {
+              "en": "Discard a random Energy from your opponent's Active Pokémon.",
+              "es": "Descarta 1\u00A0Energía aleatoria del Pokémon Activo de tu rival.",
+              "fr": "Défaussez au hasard une\u00A0Énergie du Pokémon Actif de votre adversaire.",
+              "de": "Lege 1 zufällige Energie vom Aktiven Pokémon deines Gegners ab."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Sharpedo",
+        "es": "Sharpedo",
+        "fr": "Sharpedo",
+        "de": "Tohaido"
+      }
+    }
+  ]
+}

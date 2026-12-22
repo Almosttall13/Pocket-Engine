@@ -1,0 +1,59 @@
+{
+  "setId": "P-C",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-C-017",
+      "name": "Mega Victreebel ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Weepinbell",
+        "hp": 230,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "noxious-acid",
+            "name": {
+              "en": "Noxious Acid",
+              "es": "Ácido Nocivo",
+              "fr": "Acide Néfaste",
+              "de": "Toxische Säure"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "poisoned",
+                "poisonDamage": 30
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Poisoned. Do 30 damage to this Pokémon instead of the usual amount for this Special Condition.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado. Ese Pokémon sufre 30 puntos de daño en vez de la cantidad habitual por esta Condición Especial.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Empoisonné. Infligez 30 dégâts à ce Pokémon au lieu de la quantité habituelle pour cet État Spécial.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt vergiftet. Füge dem Pokémon 30 Schadenspunkte zu anstelle der für diesen Speziellen Zustand üblichen Menge an Schadenspunkten."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Victreebel ex",
+        "es": "Mega-Victreebel ex",
+        "fr": "Méga-Empiflor-ex",
+        "de": "Mega-Sarzenia-ex"
+      }
+    }
+  ]
+}

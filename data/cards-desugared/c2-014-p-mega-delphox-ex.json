@@ -14,6 +14,9 @@
           "fire",
           "psychic"
         ],
+        "tags": [
+          "dual_type"
+        ],
         "weakness": "water",
         "retreatCost": 1,
         "attacks": [
@@ -21,7 +24,9 @@
             "id": "mystic-flare",
             "name": {
               "en": "Mystic Flare",
-              "es": ""
+              "es": "Llamarada Mística",
+              "fr": "Flamboiement Mystique",
+              "de": "Mystische Flamme"
             },
             "cost": [
               "fire",
@@ -70,12 +75,21 @@
               }
             ],
             "text": {
-              "en": "Your opponent's Active Pokémon is now Burned and Confused."
+              "en": "Your opponent's Active Pokémon is now Burned and Confused.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Quemado y Confundido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Brûlé et Confus.",
+              "de": "Das Aktive Pokémon deines Gegners ist jetzt verbrannt und ist verwirrt."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Delphox ex",
+        "es": "Mega-Delphox ex",
+        "fr": "Méga-Goupelin-ex",
+        "de": "Mega-Fennexis-ex"
       }
     }
   ]

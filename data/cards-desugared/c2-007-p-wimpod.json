@@ -1,0 +1,46 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-007",
+      "name": "Wimpod",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "ram",
+            "name": {
+              "en": "Ram",
+              "es": "Apisonar",
+              "fr": "Collision",
+              "de": "Ramme"
+            },
+            "cost": [
+              "grass",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Wimpod",
+        "es": "Wimpod",
+        "fr": "Sovkipou",
+        "de": "Reißlaus"
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "setId": "B4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B4-081",
+      "name": "Anorith",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Claw Fossil",
+        "hp": 90,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "slash",
+            "name": {
+              "en": "Slash",
+              "es": "Cuchillada",
+              "fr": "Tranche",
+              "de": "Schlitzer"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Anorith",
+        "es": "Anorith",
+        "fr": "Anorith",
+        "de": "Anorith"
+      }
+    }
+  ]
+}

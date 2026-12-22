@@ -1,0 +1,45 @@
+{
+  "setId": "P-C",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-C-025",
+      "name": "Mareep",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "rear-kick",
+            "name": {
+              "en": "Rear Kick",
+              "es": "Patada Trasera",
+              "fr": "Ruade",
+              "de": "Rückwärtskick"
+            },
+            "cost": [
+              "lightning"
+            ],
+            "damage": 10,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mareep",
+        "es": "Mareep",
+        "fr": "Wattouat",
+        "de": "Voltilamm"
+      }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-022",
+      "name": "Lapras",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "tornado-shot",
+            "name": {
+              "en": "Tornado Shot",
+              "es": "Disparo Tornado",
+              "fr": "Tir Tornade",
+              "de": "Tornadoschuss"
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "self",
+                "energyType": "water",
+                "amount": 1
+              },
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "Discard a Water Energy from this Pokémon, and this attack also does 30 damage to 1 of your opponent's Benched Pokémon.",
+              "es": "Descarta 1 Energía [W] de este Pokémon, y este ataque también hace 30 puntos de daño a 1 de los Pokémon en Banca de tu rival.",
+              "fr": "Défaussez une Énergie [W] de ce Pokémon. Cette attaque inflige aussi 30 dégâts à un des Pokémon de Banc de votre adversaire.",
+              "de": "Lege 1 [W]-Energie von diesem Pokémon auf deinen Ablagestapel, und diese Attacke fügt auch 1 Pokémon auf der Bank deines Gegners 30 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Lapras",
+        "es": "Lapras",
+        "fr": "Lokhlass",
+        "de": "Lapras"
+      }
+    }
+  ]
+}

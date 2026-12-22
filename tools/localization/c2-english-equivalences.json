@@ -1,0 +1,128 @@
+[
+  {
+    "card": "C2-019",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "This attack does 30 damage for each Water Energy attached to this Pokémon.",
+    "source": "This attack does 30 damage for each {Water} Energy attached to this Pokémon.",
+    "reason": "Water written as a word and the Water icon describe the same per-Energy damage count."
+  },
+  {
+    "card": "C2-022",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Discard a Water Energy from this Pokémon, and this attack also does 30 damage to 1 of your opponent's Benched Pokémon.",
+    "source": "Discard a {Water} Energy from this Pokémon, and this attack also does 30 damage to 1 of your opponent’s Benched Pokémon.",
+    "reason": "Water written as a word and the Water icon describe the same one-Energy discard cost."
+  },
+  {
+    "card": "C2-025",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Take a Water Energy from your Energy Zone and attach it to 1 of your Benched Pokémon.",
+    "source": "Take a {Water} Energy from your Energy Zone and attach it to 1 of your Benched Pokémon.",
+    "reason": "Water written as a word and the Water icon describe the same Energy Zone attachment."
+  },
+  {
+    "card": "C2-029",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Switch this Pokémon with 1 of your Benched Lightning Pokémon.",
+    "source": "Switch this Pokémon with 1 of your Benched {Lightning} Pokémon.",
+    "reason": "Lightning written as a word and the Lightning icon describe the same Benched-Pokemon type filter."
+  },
+  {
+    "card": "C2-032",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "If this Pokémon has any Water Energy attached, this attack does 60 more damage.",
+    "source": "If this Pokémon has any {Water} Energy attached, this attack does 60 more damage.",
+    "reason": "Water written as a word and the Water icon describe the same attached-Energy condition."
+  },
+  {
+    "card": "C2-036",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "If this Pokémon has at least 2 extra Lightning Energy attached, this attack does 80 more damage.",
+    "source": "If this Pokémon has at least 2 extra {Lightning} Energy attached, this attack does 80 more damage.",
+    "reason": "Lightning written as a word and the Lightning icon describe the same extra-Energy condition."
+  },
+  {
+    "card": "C2-050",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Take a Fighting Energy from your Energy Zone and attach it to this Pokémon.",
+    "source": "Take a {Fighting} Energy from your Energy Zone and attach it to this Pokémon.",
+    "reason": "Fighting written as a word and the Fighting icon describe the same Energy Zone attachment."
+  },
+  {
+    "card": "C2-077",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "If your opponent's Active Pokémon is a Grass Pokémon, this attack does 40 more damage.",
+    "source": "If your opponent’s Active Pokémon is a {Grass} Pokémon, this attack does 40 more damage.",
+    "reason": "Grass written as a word and the Grass icon describe the same Active-Pokemon type condition."
+  },
+  {
+    "card": "C2-083",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Attach 2 Water Energy from your discard pile to your Active Lugia ex.",
+    "source": "Attach 2 {Water} Energy from your discard pile to your Active Lugia ex.",
+    "reason": "Water written as a word and the Water icon describe the same discard-pile attachment."
+  },
+  {
+    "card": "C2-085",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Put 2 random Basic Lightning Pokémon from your deck into your hand.",
+    "source": "Put 2 random Basic {Lightning} Pokémon from your deck into your hand.",
+    "reason": "Lightning written as a word and the Lightning icon describe the same deck-search type filter."
+  },
+  {
+    "card": "P-C-023",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "During this turn, attacks used by your Bouffalant and Volcarona cost 2 less Colorless Energy.",
+    "source": "During this turn, attacks used by your Bouffalant and Volcarona cost 2 less {Colorless} Energy.",
+    "reason": "Colorless written as a word and the Colorless icon describe the same cost reduction."
+  }
+]

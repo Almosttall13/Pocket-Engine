@@ -1,0 +1,108 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-003",
+      "name": "Meowscarada ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Floragato",
+        "hp": 160,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "flower-trick",
+            "name": {
+              "en": "Flower Trick",
+              "es": "Truco Floral",
+              "fr": "Magie Florale",
+              "de": "Blumentrick"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "Reaction",
+                "anchor": "spot",
+                "on": "endOfTurn",
+                "duration": "opponentNextTurn",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": {
+                      "en": "Choose a spot from among your opponent's Active Spot and Bench",
+                      "es": "Elige 1 puesto de entre el Puesto Activo y la Banca de tu rival"
+                    }
+                  }
+                },
+                "then": [
+                  {
+                    "type": "Damage",
+                    "amount": 70,
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "holder"
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Choose a spot from among your opponent's Active Spot and Bench. At the end of your opponent's next turn, do 70 damage to the Pokémon in the spot you chose.",
+              "es": "Elige 1 puesto de entre el Puesto Activo y la Banca de tu rival. Al final del próximo turno de tu rival, haz 70\u00A0puntos de daño al Pokémon del puesto elegido.",
+              "fr": "Choisissez un\u00A0emplacement parmi ceux situés sur le Banc de votre adversaire et sur son Poste Actif. À la fin du prochain tour de votre adversaire, infligez 70\u00A0dégâts au Pokémon situé sur l'emplacement choisi.",
+              "de": "Wähle 1\u00A0Position auf der Bank oder die Aktive Position deines Gegners aus. Füge dem Pokémon auf der Position, die du gewählt hast, am Ende des nächsten Zuges deines Gegners 70\u00A0Schadenspunkte zu."
+            }
+          },
+          {
+            "id": "solar-beam",
+            "name": {
+              "en": "Solar Beam",
+              "es": "Rayo Solar",
+              "fr": "Lance-Soleil",
+              "de": "Solarstrahl"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 80,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Meowscarada ex",
+        "es": "Meowscarada ex",
+        "fr": "Miascarade-ex",
+        "de": "Maskagato-ex"
+      }
+    }
+  ]
+}

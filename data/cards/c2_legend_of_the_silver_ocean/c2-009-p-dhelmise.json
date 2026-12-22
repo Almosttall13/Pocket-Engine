@@ -1,0 +1,57 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-009",
+      "name": "Dhelmise",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 100,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "push-down",
+            "name": {
+              "en": "Push Down",
+              "es": "Oprimir",
+              "fr": "Recul",
+              "de": "Runterdrücken"
+            },
+            "cost": [
+              "grass",
+              "grass"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "Switch",
+                "target": "activeOpponent",
+                "chooser": "opponent"
+              }
+            ],
+            "text": {
+              "en": "Switch out your opponent's Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+              "es": "Mueve el Pokémon Activo de tu rival a la Banca. (Tu rival elige el nuevo Pokémon Activo).",
+              "fr": "Échangez le Pokémon Actif de votre adversaire avec l'un de ses Pokémon de Banc. (Votre adversaire choisit le nouveau Pokémon Actif.)",
+              "de": "Wechsle das Aktive Pokémon deines Gegners auf seine Bank aus. (Dein Gegner wählt das neue Aktive Pokémon.)"
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Dhelmise",
+        "es": "Dhelmise",
+        "fr": "Sinistrail",
+        "de": "Moruda"
+      }
+    }
+  ]
+}

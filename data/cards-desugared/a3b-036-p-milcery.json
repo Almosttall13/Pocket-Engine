@@ -1,0 +1,70 @@
+{
+  "setId": "A3B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3B-036",
+      "name": "Milcery",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sweets-relay",
+            "name": {
+              "en": "Sweets Relay",
+              "es": "Relevo Dulce",
+              "fr": "Saupoudrage Sucré",
+              "de": "Süße Staffel"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "player",
+                    "check": "usedAttackLastTurn",
+                    "value": [
+                      "Sweets Relay"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If 1 of your Pokémon used Sweets Relay during your last turn, this attack does 20 more damage.",
+              "es": "Si 1 de tus Pokémon usó Relevo Dulce durante tu último turno, este ataque hace 20\u00A0puntos de daño más.",
+              "fr": "Si un de vos Pokémon a utilisé Saupoudrage Sucré lors de votre dernier tour, cette attaque inflige 20\u00A0dégâts supplémentaires.",
+              "de": "Wenn 1 deiner Pokémon während deines letzten Zuges Süße Staffel eingesetzt hat, fügt diese Attacke 20\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Milcery",
+        "es": "Milcery",
+        "fr": "Crèmy",
+        "de": "Hokumil"
+      }
+    }
+  ]
+}

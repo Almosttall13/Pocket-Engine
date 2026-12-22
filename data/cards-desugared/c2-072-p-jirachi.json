@@ -1,0 +1,98 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-072",
+      "name": "Jirachi",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "doom-desire",
+            "name": {
+              "en": "Doom Desire",
+              "es": "Deseo Oculto",
+              "fr": "Vœu Destructeur",
+              "de": "Kismetwunsch"
+            },
+            "cost": [
+              "metal",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "all",
+                "amount": "all"
+              },
+              {
+                "type": "Reaction",
+                "on": "endOfTurn",
+                "duration": "opponentNextTurn",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": [
+                      "active"
+                    ]
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "KnockOut",
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "holder"
+                    }
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Discard all Energy from this Pokémon. At the end of your opponent's next turn, Knock Out the Defending Pokémon.",
+              "es": "Descarta todas las Energías de este Pokémon. Al final del próximo turno de tu rival, deja Fuera de Combate al Pokémon Defensor.",
+              "fr": "Défaussez toutes les Énergies de ce Pokémon. À la fin du prochain tour de votre adversaire, mettez K.O. le Pokémon Défenseur.",
+              "de": "Lege alle Energien von diesem Pokémon ab. Mache das Verteidigende Pokémon am Ende des nächsten Zuges deines Gegners kampfunfähig."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Jirachi",
+        "es": "Jirachi",
+        "fr": "Jirachi",
+        "de": "Jirachi"
+      }
+    }
+  ]
+}

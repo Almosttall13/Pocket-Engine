@@ -43,8 +43,17 @@
           }
         ],
         "text": {
-          "en": "Attach 2 Water Energy from your discard pile to your Active Lugia ex."
+          "en": "Attach 2 Water Energy from your discard pile to your Active Lugia ex.",
+          "es": "Une 2 Energías\u00A0[W] de tu pila de descartes a tu Lugia ex Activo.",
+          "fr": "Attachez 2\u00A0Énergies\u00A0[W] de votre pile de défausse à votre Lugia-ex sur le Poste Actif.",
+          "de": "Lege 2\u00A0[W]-Energien aus deinem Ablagestapel an dein Lugia-ex in der Aktiven Position an."
         }
+      },
+      "displayName": {
+        "en": "Silver Feather",
+        "es": "Pluma Plateada",
+        "fr": "Argent'Aile",
+        "de": "Silberflügel"
       }
     }
   ]

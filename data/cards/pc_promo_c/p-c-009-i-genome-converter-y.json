@@ -12,7 +12,30 @@
           {
             "type": "MoveEnergy",
             "source": "benchSelf",
-            "target": { "query": { "entity": "pokemon", "zone": { "location": "bench" }, "owner": "self", "filters": [{ "check": "type", "value": "psychic" }] }, "selection": { "cardinality": { "mode": "exactly", "value": 1 }, "selectionMode": "choose", "chooser": "controller", "required": true } },
+            "target": {
+              "query": {
+                "entity": "pokemon",
+                "zone": {
+                  "location": "bench"
+                },
+                "owner": "self",
+                "filters": [
+                  {
+                    "check": "type",
+                    "value": "psychic"
+                  }
+                ]
+              },
+              "selection": {
+                "cardinality": {
+                  "mode": "exactly",
+                  "value": 1
+                },
+                "selectionMode": "choose",
+                "chooser": "controller",
+                "required": true
+              }
+            },
             "filter": {
               "type": "psychic"
             },
@@ -30,8 +53,16 @@
         ],
         "text": {
           "en": "Move all [P] Energy from 1 of your Benched [P] Pokémon to your Mega Mewtwo Y ex in the Active Spot.",
-          "es": ""
+          "es": "Mueve todas las Energías [P] de 1 de tus Pokémon [P] en Banca a tu Mega-Mewtwo Y ex en el Puesto Activo.",
+          "fr": "Déplacez toutes les Énergies [P] d'un de vos Pokémon [P] de Banc vers votre Méga-Mewtwo Y-ex sur le Poste Actif.",
+          "de": "Verschiebe alle [P]-Energien von 1 [P]-Pokémon auf deiner Bank auf dein Mega-Mewtu Y-ex in der Aktiven Position."
         }
+      },
+      "displayName": {
+        "en": "Genome Converter Y",
+        "es": "Conversor Genoma Y",
+        "fr": "Convertisseur Génomique Y",
+        "de": "Genom-Konverter Y"
       }
     }
   ]

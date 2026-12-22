@@ -1,0 +1,3920 @@
+{
+  "version": 1,
+  "importedOn": "2026-12-22",
+  "provider": "Centro Pokemon public card JSON",
+  "languages": [
+    "es",
+    "fr",
+    "de"
+  ],
+  "cardCount": 118,
+  "displayFieldsPerLanguage": 316,
+  "verification": "Automated source matching and display-only diff verification; no independent language review recorded.",
+  "planSha256": "301632dbd3e2e54fb631b1cc78ef18cfeb461460258fef6c89573c3401659a7d",
+  "equivalences": [
+    {
+      "card": "C2-019",
+      "path": [
+        "pokemon",
+        "attacks",
+        0,
+        "text"
+      ],
+      "local": "This attack does 30 damage for each Water Energy attached to this Pokémon.",
+      "source": "This attack does 30 damage for each {Water} Energy attached to this Pokémon.",
+      "reason": "Water written as a word and the Water icon describe the same per-Energy damage count."
+    },
+    {
+      "card": "C2-022",
+      "path": [
+        "pokemon",
+        "attacks",
+        0,
+        "text"
+      ],
+      "local": "Discard a Water Energy from this Pokémon, and this attack also does 30 damage to 1 of your opponent's Benched Pokémon.",
+      "source": "Discard a {Water} Energy from this Pokémon, and this attack also does 30 damage to 1 of your opponent’s Benched Pokémon.",
+      "reason": "Water written as a word and the Water icon describe the same one-Energy discard cost."
+    },
+    {
+      "card": "C2-025",
+      "path": [
+        "pokemon",
+        "attacks",
+        0,
+        "text"
+      ],
+      "local": "Take a Water Energy from your Energy Zone and attach it to 1 of your Benched Pokémon.",
+      "source": "Take a {Water} Energy from your Energy Zone and attach it to 1 of your Benched Pokémon.",
+      "reason": "Water written as a word and the Water icon describe the same Energy Zone attachment."
+    },
+    {
+      "card": "C2-029",
+      "path": [
+        "pokemon",
+        "attacks",
+        0,
+        "text"
+      ],
+      "local": "Switch this Pokémon with 1 of your Benched Lightning Pokémon.",
+      "source": "Switch this Pokémon with 1 of your Benched {Lightning} Pokémon.",
+      "reason": "Lightning written as a word and the Lightning icon describe the same Benched-Pokemon type filter."
+    },
+    {
+      "card": "C2-032",
+      "path": [
+        "pokemon",
+        "attacks",
+        0,
+        "text"
+      ],
+      "local": "If this Pokémon has any Water Energy attached, this attack does 60 more damage.",
+      "source": "If this Pokémon has any {Water} Energy attached, this attack does 60 more damage.",
+      "reason": "Water written as a word and the Water icon describe the same attached-Energy condition."
+    },
+    {
+      "card": "C2-036",
+      "path": [
+        "pokemon",
+        "attacks",
+        0,
+        "text"
+      ],
+      "local": "If this Pokémon has at least 2 extra Lightning Energy attached, this attack does 80 more damage.",
+      "source": "If this Pokémon has at least 2 extra {Lightning} Energy attached, this attack does 80 more damage.",
+      "reason": "Lightning written as a word and the Lightning icon describe the same extra-Energy condition."
+    },
+    {
+      "card": "C2-050",
+      "path": [
+        "pokemon",
+        "attacks",
+        0,
+        "text"
+      ],
+      "local": "Take a Fighting Energy from your Energy Zone and attach it to this Pokémon.",
+      "source": "Take a {Fighting} Energy from your Energy Zone and attach it to this Pokémon.",
+      "reason": "Fighting written as a word and the Fighting icon describe the same Energy Zone attachment."
+    },
+    {
+      "card": "C2-077",
+      "path": [
+        "pokemon",
+        "attacks",
+        0,
+        "text"
+      ],
+      "local": "If your opponent's Active Pokémon is a Grass Pokémon, this attack does 40 more damage.",
+      "source": "If your opponent’s Active Pokémon is a {Grass} Pokémon, this attack does 40 more damage.",
+      "reason": "Grass written as a word and the Grass icon describe the same Active-Pokemon type condition."
+    },
+    {
+      "card": "C2-083",
+      "path": [
+        "trainer",
+        "text"
+      ],
+      "local": "Attach 2 Water Energy from your discard pile to your Active Lugia ex.",
+      "source": "Attach 2 {Water} Energy from your discard pile to your Active Lugia ex.",
+      "reason": "Water written as a word and the Water icon describe the same discard-pile attachment."
+    },
+    {
+      "card": "C2-085",
+      "path": [
+        "trainer",
+        "text"
+      ],
+      "local": "Put 2 random Basic Lightning Pokémon from your deck into your hand.",
+      "source": "Put 2 random Basic {Lightning} Pokémon from your deck into your hand.",
+      "reason": "Lightning written as a word and the Lightning icon describe the same deck-search type filter."
+    },
+    {
+      "card": "P-C-023",
+      "path": [
+        "trainer",
+        "text"
+      ],
+      "local": "During this turn, attacks used by your Bouffalant and Volcarona cost 2 less Colorless Energy.",
+      "source": "During this turn, attacks used by your Bouffalant and Volcarona cost 2 less {Colorless} Energy.",
+      "reason": "Colorless written as a word and the Colorless icon describe the same cost reduction."
+    }
+  ],
+  "cards": [
+    {
+      "id": "A3B-036",
+      "file": "data/cards/a3b_eevee_grove/a3b-036-p-milcery.json",
+      "beforeSha256": "cdc35b7e456d2d3197a9666872b05832b6d3dad5f0fed70c17efdf707a8bf7bf",
+      "afterSha256": "b06636f7f416446d5b5593fef43bbc3f2c93c978874b0715a5dbfbdd14f13fee",
+      "previousReview": {
+        "hash": "db6aa1ab3e790a6e",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "B4-037",
+      "file": "data/cards/b/b4-037-p-wailord-ex.json",
+      "beforeSha256": "0ecd517a2ea09515dcb78339c5e1378df505afacc5f8e36d77ec2d1bf26ea36c",
+      "afterSha256": "7702193fa6f26bb2ce451e286aa26b2b22a7a7c2214023df73ddcfdea5b581da",
+      "previousReview": {
+        "hash": "cb324b3644d0336e",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "B4-055",
+      "file": "data/cards/b/b4-055-p-rotom-ex.json",
+      "beforeSha256": "231eb2ed1161e7f2c75dc642665780d53de4056896062258bbf6c7e7f72b8d76",
+      "afterSha256": "a7c18a21555e7c890d9b475f1d05cf8343bae8497e2d04dcb77edc46dda0edfe",
+      "previousReview": {
+        "hash": "85d278e72befe966",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-001",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-001-p-oddish.json",
+      "beforeSha256": "5e794faf4680b69ebb59782fabde8b6059d8844a4c73244deb2045a339600cb8",
+      "afterSha256": "a1ab2c23e5543e396599df1f8d454d505e30b9a0fafa0452a3cc975656f587b0",
+      "previousReview": {
+        "hash": "57191633a60c9271",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-002",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-002-p-gloom.json",
+      "beforeSha256": "d2d0cf977f3df51e110699709d758ad0c8dd6637553eb0b36c14fe80c745d187",
+      "afterSha256": "2bc6db0fa7f782828389c5b3895436e2cc819f8fe1bd6f92e87207e6e532a9ba",
+      "previousReview": {
+        "hash": "571582ac45fc55ed",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-003",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-003-p-bellossom.json",
+      "beforeSha256": "c976aab27cf6a9f6946dd8ab89902ce55c447d4c96ff576242938f675dfb1c26",
+      "afterSha256": "a13f0931acece5c689af7f892f59340c6c73e82a85a3329035745c2457dc0704",
+      "previousReview": {
+        "hash": "b182303edde6a453",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-004",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-004-p-venonat.json",
+      "beforeSha256": "9aad9fe8986ca930203be0a7450ae6beb6766ea9861f761348019589cca450e6",
+      "afterSha256": "699b35fce5ff3addc78f943efc81710734234cfd7de3d085c4f21b5ab61720ce",
+      "previousReview": {
+        "hash": "9048476ec94601f5",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-005",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-005-p-venomoth.json",
+      "beforeSha256": "e6b6e88b18cd7e268922b6bba04d3482abb976abd820062173ca364849b73823",
+      "afterSha256": "831e7f3100e655788fcda5d32a42f52b9488dff9f0a415570a0f0efd473b652e",
+      "previousReview": {
+        "hash": "9126d13885458be3",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-006",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-006-p-shuckle.json",
+      "beforeSha256": "048d0b9f61e7acd8ec7d4f487bcadead83a010f402cbae2164acc9fffc46ac88",
+      "afterSha256": "9ce37a9d27633fdef18657c7fc8e5caf4039ffdc4cb35faf97acf25de3c6711b",
+      "previousReview": {
+        "hash": "6ee996c67fef11ab",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-007",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-007-p-wimpod.json",
+      "beforeSha256": "5f613d95a95de80cf1d1f365b816f9e4eb457fdba7f852d7920823e9702cef37",
+      "afterSha256": "4032a43bfd815250c36bf13c0814690dde0ee9d2a21e4765774c6fd5f0242bb4",
+      "previousReview": {
+        "hash": "85a1684c7b77e45c",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-008",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-008-p-golisopod.json",
+      "beforeSha256": "dbaaac8855b29e926214ff460748d950fad6143958ac29ff59a0c03319ec8bcb",
+      "afterSha256": "f142dfa9a77bc2613ce3d6e8737723f212ab76e299617e8e5d848e9263b021c0",
+      "previousReview": {
+        "hash": "467fc89a8b6c3445",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-009",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-009-p-dhelmise.json",
+      "beforeSha256": "a492959644f4138305d14d0fe7136446685db62891ae037fa0c5601714619e1c",
+      "afterSha256": "5b40db064b7323c98be5d28f9a954f310c84121b5e8c9db240f8c21c8ac27c8f",
+      "previousReview": {
+        "hash": "0562c229ce7ee822",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-010",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-010-p-larvesta.json",
+      "beforeSha256": "c628ead3c1487362fe9a005f921030a366b1ee488d16ee2a3a55c1fec4bb7897",
+      "afterSha256": "6e33e605f1b76659eef3b04cc341671e5c2f59fe68256f321e5369c205260d7e",
+      "previousReview": {
+        "hash": "52d92d668a4e47b5",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-011",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-011-p-volcarona.json",
+      "beforeSha256": "031fdb512b7e13faaf78e2b93e85d516fcbd5275d9c81bcc6ea86353822c4816",
+      "afterSha256": "8f5ea3c9e198dd480ec15935df7e587f69aee9432364312ae68545ebfdf010bb",
+      "previousReview": {
+        "hash": "ceed663b2c4c9209",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-012",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-012-p-fennekin.json",
+      "beforeSha256": "47c48eac509457d380009323d701ed657a02c33b70e551f0572e342b676b5692",
+      "afterSha256": "f28f84c80cef3807c24a297b9c06fe4b84216648ec49a61d9237afd032493d44",
+      "previousReview": {
+        "hash": "120539fba3116069",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-013",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-013-p-braixen.json",
+      "beforeSha256": "aa5a79e892ed1d77454bbab2d0def544e201b9dfbf18688cec91ab176cbaeebc",
+      "afterSha256": "c2348341a9b204c0192a271f1475dd7f7f7c14f1e69eeaf4a582542b5a72b950",
+      "previousReview": {
+        "hash": "a718d309c0a88dfa",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-014",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-014-p-mega-delphox-ex.json",
+      "beforeSha256": "6b2bc3d84d31b752e05516007b8c8cbaf5998b779a3367b779874e58256308d0",
+      "afterSha256": "87a95319d2e3e94b616718f793302c9570c0f2e261637b77336de85a8013ec7a",
+      "previousReview": {
+        "hash": "68bc3fbd424ba052",
+        "reviewed": "2026-12-22",
+        "by": "Claude"
+      }
+    },
+    {
+      "id": "C2-015",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-015-p-sizzlipede.json",
+      "beforeSha256": "a1a8ed924915a736a33a6155ba2724ce875e574365605cce76bdb7fe1ebbcf80",
+      "afterSha256": "fbbd16413902b9ef5e7b31bf2b47d61e26c4b8b6b33093c953a23b9876b7e7ea",
+      "previousReview": {
+        "hash": "13287efc2a260fd3",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-016",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-016-p-centiskorch.json",
+      "beforeSha256": "c1ea561db38375d830e872c426fed844a9a87b63946dd6f649e773a2d4c29fc6",
+      "afterSha256": "eacf6c1a7ff33c5fd1729437e9276469496d74087ebb0e22ec4526b0bb94a16b",
+      "previousReview": {
+        "hash": "46f3b50dea345c88",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-017",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-017-p-horsea.json",
+      "beforeSha256": "b220b68874dc9b09c6e46ff2ed7fe9b107ca1dabb30daca1101c87c9f7ad983c",
+      "afterSha256": "856923b1152f4e4c74c557e184d718c1555e03f61e4c94a7fa08db539015a2c7",
+      "previousReview": {
+        "hash": "43bd6ecf8784fa4d",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-018",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-018-p-seadra.json",
+      "beforeSha256": "c9b69d30f47c2e9ee8c123c02cf6ea70b74f8e15c8b8af7a2905b94ad0cd8ab7",
+      "afterSha256": "65359f4f24f02e5186ae372830c8f07e86a24c848ea2e1fd8ea7609c06a07ce5",
+      "previousReview": {
+        "hash": "db0c69957a115810",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-019",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-019-p-kingdra.json",
+      "beforeSha256": "eaaec574832516fe013dfd4a156c7b6443991fec2c51f979ca2ba4a7e875f024",
+      "afterSha256": "de0a487ff6def93a32148a9ef4b16608a8f02b8ac0a980777444164758ae9082",
+      "previousReview": {
+        "hash": "80b969e4a2c3a86a",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-020",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-020-p-staryu.json",
+      "beforeSha256": "fcc010caac0728ae7620b56cb88c6d05453c5e91ce2805e7d76aca8cdca787ef",
+      "afterSha256": "624d36c4696352c78311923e195b67f4e0e5a8262b866fa76a9755a0ed1f2d9b",
+      "previousReview": {
+        "hash": "0538ddb3961e0054",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-021",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-021-p-mega-starmie-ex.json",
+      "beforeSha256": "44e0c09088a58b3c42b79a864f3914380b324603f8b22ee16fe40ea94bf35b0b",
+      "afterSha256": "2bb845237cb5580a94290c39e7131f6bea41f693f43c5ed81e648dc8974b8d43",
+      "previousReview": {
+        "hash": "ee9a530e6a62e96d",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-022",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-022-p-lapras.json",
+      "beforeSha256": "2bcc84c9ee6e3555bd1597e4af75414fd919ee8f0a957a13d6e78a8f01af0749",
+      "afterSha256": "51948d48e722bc008c8bb7297697ff6df0e6c8f194e7ee793660514d4fefbfdf",
+      "previousReview": {
+        "hash": "5f62fe199e06750c",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-023",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-023-p-wailmer.json",
+      "beforeSha256": "ee63c1355d7d72b9d12b3dbca5986f2bbdb9288c98bab7e57830d4d3dd46f4aa",
+      "afterSha256": "a65fac39b223b507bcdb16804542a0f91a5d172300da37f59a672fc19b023b5b",
+      "previousReview": {
+        "hash": "fd3cc4bcec903f59",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-024",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-024-p-wailord.json",
+      "beforeSha256": "7a7b339cc7794dc4f7e8fa62c705c05d1b3dc2eaf517ab248a25abebcb2119c9",
+      "afterSha256": "7ddfcaaeb119532886574efc46c5d8f549548602d758df6031f43969ca9edc32",
+      "previousReview": {
+        "hash": "74f597bf29b4c13e",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-025",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-025-p-piplup-ex.json",
+      "beforeSha256": "8f63d042d4c41e2ca794483ce828e62446244d500112c8d8b9764bd1623efa21",
+      "afterSha256": "3ea71c4347282d8828cdd23d16bd009e3bf0d2c239f6d1cfe5cda6dd867f61e0",
+      "previousReview": {
+        "hash": "19ada7a20ccec937",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-026",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-026-p-wishiwashi.json",
+      "beforeSha256": "5a82f96bc5f373d6401d38684e37ffc04e22e012730a28de3665022163f13ade",
+      "afterSha256": "4d4b99396bfd8db880fc260b31e82aa7a8b433dc94134746af4f78dd0022d3a8",
+      "previousReview": {
+        "hash": "8f6fae989ea0daed",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-027",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-027-p-mareanie.json",
+      "beforeSha256": "35380bab9dba9262094e78e4d997b7dd5d066a90668772ee05334690c856a8c1",
+      "afterSha256": "bf65131a0e05c424171d1d0430a87ed1721f8b3103ee7c97f505bc111c4159fe",
+      "previousReview": {
+        "hash": "6447f406da589bae",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-028",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-028-p-toxapex.json",
+      "beforeSha256": "819399ad30778b6d131572e9ebc476d8ea18a37bca60239f9af6e3f98918c6fe",
+      "afterSha256": "a39acd87f17b3a15ae1b2cb32b333bafcc36120705da7117306340bcdb769ee8",
+      "previousReview": {
+        "hash": "ea8c8e12d1bd8a91",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-029",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-029-p-pikachu.json",
+      "beforeSha256": "a3281df7d250dd5fecd7fb669d4866d2d44badf3a482db8fe261956bf786c978",
+      "afterSha256": "c639e5a1664df8cbd43ee64f1d399a45935a0e52b47da917676e7f12fa514d8f",
+      "previousReview": {
+        "hash": "e50316e3f845676a",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-030",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-030-p-alolan-raichu.json",
+      "beforeSha256": "6b1ecb63dfd958c420d97798716828b7160b7c02badadaf083030f1f20dc25b7",
+      "afterSha256": "c2d0a4b353655fae0e2e92958f42f67f2f877a7c9a4012a59e0dc3e1406b35ad",
+      "previousReview": {
+        "hash": "c49a62ce0637f2e5",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-031",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-031-p-chinchou.json",
+      "beforeSha256": "39327ae2512f99a9f762dda85c47613ad3cc18e1584988ded9bcb5bbeabe768c",
+      "afterSha256": "ebfc7add77aa0f8eefed37319e4e755e15d9b8f441b9d93208f105dc14531883",
+      "previousReview": {
+        "hash": "c8a3fbb637d447d1",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-032",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-032-p-lanturn.json",
+      "beforeSha256": "e70fd17b42de8b7c89fdb178f0ac98a0472e2cead1b6d28d6da5d338a3ce0841",
+      "afterSha256": "2ffb03297d37990de44253335ac348f8004255768db9ac0bc98c440afe04ae64",
+      "previousReview": {
+        "hash": "9acfb04dcc56aed1",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-033",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-033-p-rotom.json",
+      "beforeSha256": "981a1ff9d2b1b29405e273e94adea2dd7017d82d3553008ef534b356511ffbf5",
+      "afterSha256": "3e1f2c1e627151bdbe2020c80162a40378bcfb4ee5c05c4f44a345168d8108c4",
+      "previousReview": {
+        "hash": "bd84a57de3288f63",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-034",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-034-p-tynamo.json",
+      "beforeSha256": "c2b4538346ea539ba7d6c4abf311646046f3c8e8e8e1da21b150840d937a8b49",
+      "afterSha256": "c582d551ceb29417cb8ecbba2290a50c0bc967ffd4151d78b3ba17a2421cd861",
+      "previousReview": {
+        "hash": "dbcc8ab1faf1d413",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-035",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-035-p-eelektrik.json",
+      "beforeSha256": "01103b20bdbcedd5ce3252061677abeaf899fbb7e61fc54527c9dec5e0685909",
+      "afterSha256": "61ebbab3d95d331d746e0ac00c725065aea75edf9b9cc05e752a15145ff43f2f",
+      "previousReview": {
+        "hash": "bfb3d87ca041638e",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-036",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-036-p-mega-eelektross-ex.json",
+      "beforeSha256": "221099ef24761921e61a2a6e4efcb415e0812d83efdce36c787e2f6ece0c2a73",
+      "afterSha256": "f55029cec014fcbe6b2789b44ad1367edda7a93bb1157d0a0d6cd2bd8eb0c3b9",
+      "previousReview": {
+        "hash": "ca66459e42a999a0",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-037",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-037-p-stunfisk.json",
+      "beforeSha256": "2eb3fe05c57bd556ee521c294a8061651d22f43570eb22cf69404eab5f279651",
+      "afterSha256": "4868e98ef8ddc1c9aae6d73c8632c09f6a0e94b2c0642acbdbdae718339150d8",
+      "previousReview": {
+        "hash": "14c69b1f0016f39e",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-038",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-038-p-morpeko.json",
+      "beforeSha256": "79fb2df6833b35df2c0e422b07ffca98713451f24e808eec63e03b69160da2e0",
+      "afterSha256": "fe8fe3c570bb8fd188debedc3b67a9ca6291ef7a4bb1c2f99e1d625433b29b4e",
+      "previousReview": {
+        "hash": "e906e1bf4099afcd",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-039",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-039-p-togepi.json",
+      "beforeSha256": "3fde04641f76517cbfc337d0173cdd8a704f0194d6042de921c93154ad248a74",
+      "afterSha256": "bbdb1b9fdfdf0b14df91fb9d8cbd6597f981ec07a0d318c4eb156d84d980de44",
+      "previousReview": {
+        "hash": "b6ad8a20ff1fa626",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-040",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-040-p-togetic.json",
+      "beforeSha256": "2ee9f3984f4fc8e18b087b650676b652927a12bf7938cbc7e82f2b2b84a17502",
+      "afterSha256": "c7ce1d2af7ccf5fa0ccd23e3309da3648ee4541b46ca79d50b75f741fc198a37",
+      "previousReview": {
+        "hash": "9c3cc48121100232",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-041",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-041-p-togekiss.json",
+      "beforeSha256": "a25886dcde84a7278de7039aa8a421feb32bf7f123ef5633d2c898f6086adcb1",
+      "afterSha256": "a3fa444d05e85b4449783b6d4020ecfc74e54e6e867202c4a760bcd380a1ada4",
+      "previousReview": {
+        "hash": "68cf3e8f04ddf2a7",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-042",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-042-p-natu.json",
+      "beforeSha256": "3e5e0d56f239d7acadcc0f890f579b801f6fe41836fcb20af9bb83ce1bcc5f7d",
+      "afterSha256": "dce133bf69425485fc593653c76641d63f29e6752367dff6877eabe71cca98e3",
+      "previousReview": {
+        "hash": "a12b15ffb1108710",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-043",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-043-p-xatu.json",
+      "beforeSha256": "f1bac7aa1d089c6215034bb7946438b5c7a724a00080741294616cff2906b5ba",
+      "afterSha256": "64a729fb1041aa5a28ee8c2a5a868fbb5d12f34ea636c1fc693efba213b130fe",
+      "previousReview": {
+        "hash": "7464075edf34303f",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-044",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-044-p-sigilyph.json",
+      "beforeSha256": "a62e89cce6397497d3037117482c84ebce609077d54d52e470b00dd34755ec9b",
+      "afterSha256": "dc7070027cfc0063529bf0ceb3b3337914f44667155caf67c409da73cfbed2d4",
+      "previousReview": {
+        "hash": "3de30b296f596261",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-045",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-045-p-frillish.json",
+      "beforeSha256": "f15dab9af439a41b6b687e0c2aac46e26e870a17e81a3abe0b65822824789001",
+      "afterSha256": "7c985fbe09938a390d07509c5538b97b8a69db3855b7bb8bded4c2436edb188b",
+      "previousReview": {
+        "hash": "a6e4fba1bf47a296",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-046",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-046-p-jellicent.json",
+      "beforeSha256": "28f9a70cf0f92461cffd3520f93df5219023f557a88ee661f50d2cd48fec1497",
+      "afterSha256": "a852be6702782f364509edf189b1cfcfa06fdf60fdcf8c9f1789b9f802963ac4",
+      "previousReview": {
+        "hash": "b0c45ce2a031e626",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-047",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-047-p-hoopa.json",
+      "beforeSha256": "91d1933b8b6445c60cba47dae6d9c91a101f8b0ff1982fc1415a35097ad31bef",
+      "afterSha256": "a52ad6826056e75950920562df7b7a96cb109ec59ab412ad5764a5a7fe0b4693",
+      "previousReview": {
+        "hash": "dfb8ab806798a945",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-048",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-048-p-sinistea.json",
+      "beforeSha256": "f9e944e33dc9c3123aa4a11b0b53b636bf823bf842c51fa5cd7ca207f415e32e",
+      "afterSha256": "964b26108e968c23f172faa37b37ef9e9fccd1c2e78a7233fc9c4ece272ab59e",
+      "previousReview": {
+        "hash": "978bdd5ed5aae1f6",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-049",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-049-p-polteageist.json",
+      "beforeSha256": "b36d7b57af040cfcb87ead9d4751c1ce8b3c6ddb95ad2539721937dae8fe039c",
+      "afterSha256": "41b4aa34aa872df6d77598f1e69fb53ac415db54f569bc70cf624e3a300bccf2",
+      "previousReview": {
+        "hash": "147a203113a2da9c",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-050",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-050-p-machop.json",
+      "beforeSha256": "9d04d8da81564ac24114d0fe87e0b81a7f1cc28d7b23e3b0378e97326e967b04",
+      "afterSha256": "7e14a0d5d1f4e2fba0c63f46300009abe8043a0c046517a8592050b046249a29",
+      "previousReview": {
+        "hash": "67c0296a80f0b695",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-051",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-051-p-machoke.json",
+      "beforeSha256": "fe55f51fd54e29c6f2e93a76973068c80d27766a026cf5bd12af7355c23b3595",
+      "afterSha256": "d0806719644df871705c770bb8a0e9e81cb94ab9d603258b616a4573cc99c44f",
+      "previousReview": {
+        "hash": "fce5357757bff577",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-052",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-052-p-machamp.json",
+      "beforeSha256": "288278d3f7c76ad4c175cb71aa91ad431c416d590c5a03b7d7b24bc92ee28e5f",
+      "afterSha256": "bd78cec35c09c6fbd4ad8752cd6448107758db6b926fa39fe071b9eaae88d2a9",
+      "previousReview": {
+        "hash": "b41f70a3a4450c74",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-053",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-053-p-barboach.json",
+      "beforeSha256": "fed4859b053386ac0692ae362cf554ebb6ca4365cd4c61065a3c1858b4113a8c",
+      "afterSha256": "76000deda2cecc51f6c84afd072ace8cbe185d8b61d9c161d3ef0a2bc96fae9d",
+      "previousReview": {
+        "hash": "354d74a4c12b7960",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-054",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-054-p-whiscash.json",
+      "beforeSha256": "87f51f923c84443f28de48d307b3334315b572842b8ab87d0a6b04579d149eb0",
+      "afterSha256": "7d63910e32422064d1b498d45ff98bc9732859b0335e5d59da3d3ea6a099467b",
+      "previousReview": {
+        "hash": "b31013f804087601",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-055",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-055-p-baltoy.json",
+      "beforeSha256": "798e12f8e90dfd721c989298a2ee995b78283e6822adeaeb2d476ed140d3f11e",
+      "afterSha256": "d9b20096a15f291d471c607fe526fa095594449dc761782da882879a15bf5b9c",
+      "previousReview": {
+        "hash": "e6b48fe88e75f247",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-056",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-056-p-claydol.json",
+      "beforeSha256": "a66f9a726936e211adea696b632981dcd759a5652fa5457d3648ef733afa11a8",
+      "afterSha256": "3e52b463a1a4d1f5a2ec8b3024ff838007f039e55ae3ea9ae04899df56cf55c8",
+      "previousReview": {
+        "hash": "8dbfb6fc03c62c9a",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-057",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-057-p-relicanth.json",
+      "beforeSha256": "757b8bb7eb36454e2beb38c5a4bcbcc63be04edc39ab5cc5081d5effb310f340",
+      "afterSha256": "88c572a47d8570fa3f2bc75933b2e99eafc15514d5d74526e12bc929fc01f37d",
+      "previousReview": {
+        "hash": "5a8475c04e3d2500",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-058",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-058-p-sandygast.json",
+      "beforeSha256": "4a3c9da5c2d664e4d65ad020c4031689fe6cc451d64f7a42d329ae40ee0b2bb9",
+      "afterSha256": "8870658578423f88d26e77c02bd17c07bdc2275b7f17101cb88b7a60355183d7",
+      "previousReview": {
+        "hash": "efe4519656960a3a",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-059",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-059-p-palossand.json",
+      "beforeSha256": "c1d9eb62aa208ec731f529bdf5cf591990ff2799c43e31c6ffb131199e40e0c5",
+      "afterSha256": "dae2d9c35394fd96fd8890c2c1e09a782d79e549d9902e3f3904390793605003",
+      "previousReview": {
+        "hash": "59fbe79feb7114f8",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-060",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-060-p-carvanha.json",
+      "beforeSha256": "84df149b5115dd1a03abb57aaddd8f2c403c6faa48a6922f22337a9c6ec8bdc2",
+      "afterSha256": "22362663a5b28934eac97a35990e54a036e7c2ae6b47843f2b8c2e5a457e1492",
+      "previousReview": {
+        "hash": "c3d486fd5cbbe555",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-061",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-061-p-sharpedo.json",
+      "beforeSha256": "5b9641bdeaa7ff3046ccb98398b88773457aa340bae62052284be3c218af2770",
+      "afterSha256": "856fae4ba22b85d59cb6a55da205abd2fd33dd8e208430e1e3b01eedb899504b",
+      "previousReview": {
+        "hash": "ea22ecb04fd4bd80",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-062",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-062-p-purrloin.json",
+      "beforeSha256": "87a7a4a6648efb991e7e7ad25baba7ed7edadd7bf7390c4a0ceadd455034e30e",
+      "afterSha256": "f6de127837605583a3f88c88ea096f144312fa8a9235b4214e06831012f84c05",
+      "previousReview": {
+        "hash": "42412de024267394",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-063",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-063-p-liepard.json",
+      "beforeSha256": "5a958846b077c3dfe03d71b2e6e71f05f6d03fc706f7e6d7ca92228bd335a6c6",
+      "afterSha256": "7bac8e2f6881eea28b2e22a9574a7132193abdd1990f2b89b5bee31b01630d3b",
+      "previousReview": {
+        "hash": "8c3225e7a896b2a8",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-064",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-064-p-pawniard.json",
+      "beforeSha256": "6dca5594d38d7bd1a956632c6b9ef27a73e21b8797dc73bb1b0d29257c690e8b",
+      "afterSha256": "ffce3fdabfc0c9d81a0f61e9e03f140c019196463b292e2b5dab3d87a7c14b65",
+      "previousReview": {
+        "hash": "7a1ad9eaebe1d780",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-065",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-065-p-bisharp.json",
+      "beforeSha256": "508ef2f84071282776ac3f569ffb072506c91a3cecaa16c3bcff80390244469f",
+      "afterSha256": "3cc9ab95da432a5166814cbbe6c2c1173a224f4b72b24e352da2479c5df0f913",
+      "previousReview": {
+        "hash": "438e989ca2e01d68",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-066",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-066-p-kingambit.json",
+      "beforeSha256": "234a4ee1821b3346e71219ce60b6eb322848af642a908361fc3744adad286b1c",
+      "afterSha256": "8486881829b45895caa257d5d01b97971436f8e87eaf8f319ecad2a567aa8cf6",
+      "previousReview": {
+        "hash": "05a1fa06c3a15c4a",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-067",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-067-p-skrelp.json",
+      "beforeSha256": "c795dc5c8384afd7f926d1a506ef3a51ab769594b047ef6dc35b9542f633b9f1",
+      "afterSha256": "0744d2ca200086f23885ffc71d45b1256b0f0d3566c1fed0f37ab5461a3d82f5",
+      "previousReview": {
+        "hash": "b9612bf3785e605a",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-068",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-068-p-dragalge.json",
+      "beforeSha256": "5b840d102dc7835685a5819d2f2b199ea2bd82d8ce0f0d8342872862ca1483f3",
+      "afterSha256": "142be0f485adf1d6c503024de0c16fc0a2302e4055b03cbbdbff5a5836a0d87e",
+      "previousReview": {
+        "hash": "8046fa5e6cdad34d",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-069",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-069-p-galarian-meowth.json",
+      "beforeSha256": "4460bc56eb2275177ea9f867c4a001e39eb8f6bb426f50e8855967dbaae68b06",
+      "afterSha256": "fa497cffe3c28ebb3fb50dd1fa5baf79efe60a26e239c5248f2cf77b3efa0e30",
+      "previousReview": {
+        "hash": "7b4e0465556dee77",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-070",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-070-p-galarian-perrserker-ex.json",
+      "beforeSha256": "c2289731a6da064d9240fdda621b489db0f1ebe8065c73d1a6e3b88d87eabd04",
+      "afterSha256": "56e069fbb8176ec6f21f18e9592b395e4c99e7b26064e538d587a8599867a6b1",
+      "previousReview": {
+        "hash": "6f9a7bc02acdc626",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-071",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-071-p-mawile.json",
+      "beforeSha256": "d8c32271c09f3c24e060c49e6e0a3c73cbc42ecf8535b99bf5b47cd0ce1adc79",
+      "afterSha256": "19f1d968a46769da4050b5233c243f691951c88a10091dd97831202ec3402e69",
+      "previousReview": {
+        "hash": "98bd3b141844d95e",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-072",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-072-p-jirachi.json",
+      "beforeSha256": "6b6a0ff95f5183377cd4976465e6ee1fede8b04ca0ded8131c3ee7a73c5cf6cf",
+      "afterSha256": "f760ab7d486d4572eaf6687b4f243402ab1352b596e9beda3f45c0d5732eed30",
+      "previousReview": {
+        "hash": "0a7def35018b3893",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-073",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-073-p-dreepy.json",
+      "beforeSha256": "2b7883b5931f759ecfa0fbe2e28235a3739e360d0f39ec571cdad529b7759c09",
+      "afterSha256": "523a073d4e0a389e521d5dcd2edbc7ed0cf21edccd7913b201ec128d2daef376",
+      "previousReview": {
+        "hash": "a21d9462f67abb95",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-074",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-074-p-drakloak.json",
+      "beforeSha256": "1aa2d9623f004e900893788caecc3b384d1c999d0391ed603880c892be4d22b4",
+      "afterSha256": "2f95dd3311c98714941e781ed5cdc749f1e819073df354af27e1a577b1790a12",
+      "previousReview": {
+        "hash": "6eddcd7e3073fbc5",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-075",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-075-p-dragapult.json",
+      "beforeSha256": "6683ddc441faf1ac4f99d6ca23afed3018cfadc8fa234fb46a26ca129dc28af2",
+      "afterSha256": "e3f1c1fd05f0e30348bd809f9881c1e277e8d4f6204d91cc69764f8f17f1776b",
+      "previousReview": {
+        "hash": "08f850d362c8da17",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-076",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-076-p-pidgey.json",
+      "beforeSha256": "1db409d8cd2d7a4ae3fcf553f33d4335110052fc303a13d5586e41752310b7dc",
+      "afterSha256": "8d8094402e0a6f8281b2f03074002c798ca768fa9d7d982d7cca3a9fc3c55f68",
+      "previousReview": {
+        "hash": "c7a46b328b8266c4",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-077",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-077-p-pidgeotto.json",
+      "beforeSha256": "53ac67d51297850e25c6ff1284e71667d582884f436cf43a836868aeeb09d960",
+      "afterSha256": "efabffe1d858ab5a23e53ab3daecb39155ea9acf8cf95bdbe0c64a3d523cca83",
+      "previousReview": {
+        "hash": "4f0dcf7a3a1ceaaf",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-078",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-078-p-pidgeot.json",
+      "beforeSha256": "67d95af80de54dbe75408e93f1544b64dd47c761c578c7082b51b52a51436e2d",
+      "afterSha256": "c23a5bb4aec47c0bc5c31e15650d9503497cb66b4cb5211a5e3876a0b13698ad",
+      "previousReview": {
+        "hash": "0406c880df8dd051",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-079",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-079-p-lugia-ex.json",
+      "beforeSha256": "ba908edd74a98b0e7474c74fbc3908c548a3ce28e4628f2b5383b093d4e2c481",
+      "afterSha256": "698450ce1d81f768dbcb145f6183dcd7cf13c833a8bc6a12d7c4b3715eda7a51",
+      "previousReview": {
+        "hash": "08cbf737c8c71c8a",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-080",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-080-p-oranguru.json",
+      "beforeSha256": "f24c7a20ad658d35f40cd79c2e138cdc4e3d68f8c10127ce91fac82c60a4be8e",
+      "afterSha256": "b5c0a3973dede81fd4163c370238febc3ad9bd0563c19a7e1329b71729a49550",
+      "previousReview": {
+        "hash": "1739f4e34f4c0d82",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-081",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-081-p-shroodle.json",
+      "beforeSha256": "aee7585968be31839383c9d82b81c9afa89b8264a554825ef910aaadfd8b3ae3",
+      "afterSha256": "b989e5d7d602e64df4d98861f51e9f26f585b3cd20531b253803e6fb327cf44d",
+      "previousReview": {
+        "hash": "6c67a7b95aeb8b1a",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-082",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-082-p-grafaiai.json",
+      "beforeSha256": "c8ce99cb339cbd8a1d690bfe84596a041a58eceab642d8aff335921e673f1c22",
+      "afterSha256": "7ddcfa13236ed2a6e893aa6be4d0875482a8d091adc188d1a2120c24dfbca4ff",
+      "previousReview": {
+        "hash": "5de6c7fe9310e26a",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-083",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-083-i-silver-feather.json",
+      "beforeSha256": "1d766a02da5504fcab391b1f196ec0e0777dd18000c7addad900c21d843462ff",
+      "afterSha256": "0f6110f86bb189580672bb19b2ce2b7d18249cdd9c8b0821ecd442c16b99da69",
+      "previousReview": {
+        "hash": "d89cec10f9abbf15",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-084",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-084-t-giant-bomb.json",
+      "beforeSha256": "56538c4aea78c4ccb33c9f48e16b0009d4b0c36dead66a6fd90735e1390d57f2",
+      "afterSha256": "4a308783b1ef491a9ed2ed93561f7e2fa752ddc1a206fff68a254d60a2566f56",
+      "previousReview": {
+        "hash": "9f3853c7159ae96e",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-085",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-085-s-canari.json",
+      "beforeSha256": "74ffb355d519b4adfa2a8bc49f86906cfae7827e2638b91c423ba71211c091ac",
+      "afterSha256": "95897dcf5347b272b8cb7a0bf9f6329ed2c176a33ddc5c9cbbdb557d1098735b",
+      "previousReview": {
+        "hash": "04a1f2963fc19132",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-086",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-086-s-grimsley.json",
+      "beforeSha256": "12ccbddfc7b80bc342ddff3f40ded9fc19036451c4ff6247ecab857e0c85ad3e",
+      "afterSha256": "a64459cd60014fa839294f78c9bf8a958b8d36035dcfa355c8974f4a7beab2ae",
+      "previousReview": {
+        "hash": "0654d3d0c1ec2818",
+        "reviewed": "2026-12-17",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-087",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-087-s-young-expeditioner.json",
+      "beforeSha256": "1b7f8da22f2499681a5a2806b48a46971d48e38f1ceb29ec3097e50c1557f35e",
+      "afterSha256": "c338ebeec72fa69e5b72d94d9f951696dd32365e4623d45319fa3a2c39e9cbad",
+      "previousReview": {
+        "hash": "053f734286bc0daf",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "C2-088",
+      "file": "data/cards/c2_legend_of_the_silver_ocean/c2-088-st-sunken-temple.json",
+      "beforeSha256": "e01aad19eb84a68ea4cba84bfcc2b07036ffc2e183edd0ee672203f784d7aa00",
+      "afterSha256": "42ae617e6c6eeb018d09d97b888324f33cb81375a9e73be8c65aff42c8945e9f",
+      "previousReview": {
+        "hash": "c4f1a80a4409ccee",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-001",
+      "file": "data/cards/pc_promo_c/p-c-001-p-pikachu.json",
+      "beforeSha256": "b93d2d537e6597fc9a0343f0d51cd7749a02e7143bc16e590bf8efd6df33f958",
+      "afterSha256": "993ee3c8a8803355bfc37099c89b11f5c9e9879829f489c4ee81857db5ca8306",
+      "previousReview": {
+        "hash": "1759ee2e9b39b089",
+        "reviewed": "2026-11-21",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "P-C-002",
+      "file": "data/cards/pc_promo_c/p-c-002-p-mega-mewtwo-y-ex.json",
+      "beforeSha256": "002e64c4c999e441e656f2649b8c793f4e95bb6efcfcf11d9a5bd82a744c9e3c",
+      "afterSha256": "454ce3164d0ed992c5781edea559be0d242d8638d6bc879df8fb2d1aab995a82",
+      "previousReview": {
+        "hash": "584fd4ad3aacebb5",
+        "reviewed": "2026-11-21",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "P-C-003",
+      "file": "data/cards/pc_promo_c/p-c-003-p-deoxys.json",
+      "beforeSha256": "c713a97f0cf91b95339c07628391e8d03cad31e12f7dfcfd8598a0779cc97a30",
+      "afterSha256": "cd014478246fc12af22405b691af49e73b936ab154e4818bf6308b62b3f8012e",
+      "previousReview": {
+        "hash": "4dff7d1028001922",
+        "reviewed": "2026-11-21",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "P-C-004",
+      "file": "data/cards/pc_promo_c/p-c-004-p-inkay.json",
+      "beforeSha256": "8ae3f95b3c11542c22c9208af7e5acf116fe49ede1a5b2707c0ef728cbf02221",
+      "afterSha256": "fcc3dfa4dfb570688eeab0371b983fa582b02d7926c87469d5f8f7cd8f6c49c7",
+      "previousReview": {
+        "hash": "810e1ce4b823e7ab",
+        "reviewed": "2026-11-21",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "P-C-005",
+      "file": "data/cards/pc_promo_c/p-c-005-p-malamar.json",
+      "beforeSha256": "ce5971610b15e77d898e4cc5b8cd39a4c66b5449642820572b326ab38db8a67f",
+      "afterSha256": "0de5a26f925050753bf6aa843b30e7218ea1b002218fcddabca24337d33506e7",
+      "previousReview": {
+        "hash": "654782f08e972425",
+        "reviewed": "2026-11-21",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "P-C-006",
+      "file": "data/cards/pc_promo_c/p-c-006-p-cosmog.json",
+      "beforeSha256": "ffedbe402fffaced994b9a866dc767fe57d6a1a21f31d4b65cdea193c1b1e29b",
+      "afterSha256": "bde0728ed48d08116e2eed774471fd9041ef236dd43faf4dae6bfe709f4d370e",
+      "previousReview": {
+        "hash": "a20e2b81d6a6257e",
+        "reviewed": "2026-11-21",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "P-C-007",
+      "file": "data/cards/pc_promo_c/p-c-007-p-cosmoem.json",
+      "beforeSha256": "f9e2dd16b5b0cf00a70589eaab3ca2def7ce83ec54db99cb3ed8559792137f37",
+      "afterSha256": "918a93b5b49046588031a9aa6c5bf7e29b727bf4669c741da43ddc3998889ee6",
+      "previousReview": {
+        "hash": "5570e17dd38a5d02",
+        "reviewed": "2026-11-21",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "P-C-008",
+      "file": "data/cards/pc_promo_c/p-c-008-p-lunala.json",
+      "beforeSha256": "c2f34f536e074a1f59b3ba2c2cc7c93b870911e89e11cd8dac436a918cd9ceca",
+      "afterSha256": "10ca8c45de9b4f8ec1196e6e1380854e2005f9d87d80ec774edb73b3c58a2f4f",
+      "previousReview": {
+        "hash": "e479d360473bc8e2",
+        "reviewed": "2026-11-21",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "P-C-009",
+      "file": "data/cards/pc_promo_c/p-c-009-i-genome-converter-y.json",
+      "beforeSha256": "ad74e4508afdc9a54f9fb5adbcd76da74391587bca2362234844329f567083d7",
+      "afterSha256": "9d1ef8fecef61da66f29a14696fe18df1f7917042249fe06ad83ebe62250fd66",
+      "previousReview": {
+        "hash": "b6b782ca3ff45a0f",
+        "reviewed": "2026-11-21",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "P-C-010",
+      "file": "data/cards/pc_promo_c/p-c-010-p-stantler.json",
+      "beforeSha256": "094193cca8d3205d7fed7de901b06a4beb6d5808766f5cddec2fc699c8bc2347",
+      "afterSha256": "eb326103e8fe5b812cfcf809ef434dede06124f14185380f1d03963001d9be39",
+      "previousReview": {
+        "hash": "01f418ee44035962",
+        "reviewed": "2026-11-21",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "P-C-011",
+      "file": "data/cards/pc_promo_c/p-c-011-p-alcremie.json",
+      "beforeSha256": "15b4d1b4e5ee70797460dce7502a97fcb95dac3459b10523cefd7bcfe486decf",
+      "afterSha256": "1b9867ef993bdf1355727a62efc1c3f61edd05a21cfb92e674726a342a8fe8e2",
+      "previousReview": {
+        "hash": "fb56f45e38b2f65c",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-012",
+      "file": "data/cards/pc_promo_c/p-c-012-p-delibird.json",
+      "beforeSha256": "515269752d91ee07714d9ed9fcb750e5fc582c6932d8b92ddef7d6fd79092ecb",
+      "afterSha256": "f378def0fce12340097b6bfa90bd5caaa1bc8350c59ce3559a2795c7cb871a07",
+      "previousReview": {
+        "hash": "b20a63d9931d3cb5",
+        "reviewed": "2026-11-21",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "P-C-013",
+      "file": "data/cards/pc_promo_c/p-c-013-p-mega-dragonite-ex.json",
+      "beforeSha256": "5bfc15943641b43500fed4c7c8aaed0b88082dfebef6319e90be7acad9252160",
+      "afterSha256": "96107d9642be3338c4d1b455eeae0764359d44b4b4e8b04dac13836fbbd888bf",
+      "previousReview": {
+        "hash": "f3c4654de11ccd3b",
+        "reviewed": "2026-11-21",
+        "by": "Codex"
+      }
+    },
+    {
+      "id": "P-C-014",
+      "file": "data/cards/pc_promo_c/p-c-014-p-venomoth.json",
+      "beforeSha256": "5214f62ab1c24d65b99a9373f7493e6cec0eede4ca5511415141857c22ecd074",
+      "afterSha256": "77f3ac962ea9348a2aa0a8ab4fb2c744ec8c076170ae8a5f74b940ee4e061a83",
+      "previousReview": {
+        "hash": "8c4c1772dd697326",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-015",
+      "file": "data/cards/pc_promo_c/p-c-015-p-bellsprout.json",
+      "beforeSha256": "1a3e3e294c897afcb489cf7005a3fcbc00f5f9f3d147c1337d77fa18de032dda",
+      "afterSha256": "ae12a3b471791591346e2e3edcf74cdbd0d445bceaad63943871858178900404",
+      "previousReview": {
+        "hash": "2e54e6c59770de69",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-016",
+      "file": "data/cards/pc_promo_c/p-c-016-p-weepinbell.json",
+      "beforeSha256": "b6616d6760b63b41b1dad268e469f428c55685313abba272b7ac23de1ee1b0a4",
+      "afterSha256": "fc9ecb1f50978f44325efcdbe6b0ed25e93dca818e7aea8c7d935e970891eb9d",
+      "previousReview": {
+        "hash": "61c26e65a026b89c",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-017",
+      "file": "data/cards/pc_promo_c/p-c-017-p-mega-victreebel-ex.json",
+      "beforeSha256": "c2327aea99e55502a71879a8523fdfe2e807f63bc7f79d0935721fd5049964af",
+      "afterSha256": "79719a821979acd77151074fa5a6cdac26710ea8dcf13adac7e586e52a6c5127",
+      "previousReview": {
+        "hash": "a6b528abad5e747c",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-018",
+      "file": "data/cards/pc_promo_c/p-c-018-p-heracross.json",
+      "beforeSha256": "09aaeb8edc1944510d01f05c66d4d5351540d0b74ed7b809cc3f7e4a8c13061c",
+      "afterSha256": "3c9aae05612c9fd62092dbe9d40b1f3db3e706ad4720dcbf86bbe9fc1e3a47a6",
+      "previousReview": {
+        "hash": "c2c9342c7be0cd47",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-019",
+      "file": "data/cards/pc_promo_c/p-c-019-p-volcarona.json",
+      "beforeSha256": "55f09e5230d389d0b31fb5e4fc3f939e06a3e83dc782597be046b9480bd991cd",
+      "afterSha256": "2e5913acf61b9c9ac0a1d8f0138d9f84ab49425a226743984a6389bd15b059fd",
+      "previousReview": {
+        "hash": "9e1e1cd772d4c32d",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-020",
+      "file": "data/cards/pc_promo_c/p-c-020-p-fennekin.json",
+      "beforeSha256": "e9e31cfac8a6e4838fc3194cf7571e6248c09e30baa97ed90c06643e4ad574a2",
+      "afterSha256": "4c7c8d3c01e625154795b4483924e92b0ab29b48af6403fc7cac2ebb03f7118f",
+      "previousReview": {
+        "hash": "c3ad1e5f830f4b13",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-021",
+      "file": "data/cards/pc_promo_c/p-c-021-p-bouffalant.json",
+      "beforeSha256": "9ac711f8ad7da11bdc84ed4a3aec457a32cbe1bd63eab9164f3b5591fc1ce432",
+      "afterSha256": "496781265aa476e5c73fb08d2227b41d4881e424ad43031b6827d46fe22b5f90",
+      "previousReview": {
+        "hash": "e410929e4f55c0aa",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-022",
+      "file": "data/cards/pc_promo_c/p-c-022-p-lechonk.json",
+      "beforeSha256": "8f777272c3c84f1938192357267596d30e56e25ff83c6d10dd38301ce92b315f",
+      "afterSha256": "f3e58d01e9102e3a3cf0e7031613b6fe2c6cb67469754a035877381778b48121",
+      "previousReview": {
+        "hash": "b0f54c9a93c1ef4c",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-023",
+      "file": "data/cards/pc_promo_c/p-c-023-s-alder.json",
+      "beforeSha256": "0a8f847c309574ad1bb33f7ebd766f4d8157b405f5482d0ec6f9141b938a9d0c",
+      "afterSha256": "8b4a8f00ad39f8db1f68521ebab98a3ebc62449820d223e0ad13fddad4893fc0",
+      "previousReview": {
+        "hash": "5ec8e3cc3cbb9974",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-024",
+      "file": "data/cards/pc_promo_c/p-c-024-p-togepi.json",
+      "beforeSha256": "4e5adc170dac0fddbdf36ae753947509af5d4fa8458c74feb1fee87e8f683430",
+      "afterSha256": "41223d43c19ddb567737e44f50abe59ecc4b5a25a02029c8ec75c34b127bbd28",
+      "previousReview": {
+        "hash": "63f049f0e655f346",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-025",
+      "file": "data/cards/pc_promo_c/p-c-025-p-mareep.json",
+      "beforeSha256": "afada7fccb02241e1f1a3d78d27bd6a799adc985970c766bd5040bd9624cff5e",
+      "afterSha256": "95ce77ee770b17c73818949ba7d8f5775ebd2b4a0cc61993f12e565154fb2b3d",
+      "previousReview": {
+        "hash": "7caa6e25e9a79389",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-026",
+      "file": "data/cards/pc_promo_c/p-c-026-p-flaaffy.json",
+      "beforeSha256": "cb63eeb80fe8f61aaacefc3e96abb5fae344a3b2cf28814fee5936c6a7d53f86",
+      "afterSha256": "8fd98389568d43fd91d8e9c839687a2797bb941fd6827bf30ccbc5333268b7f1",
+      "previousReview": {
+        "hash": "1c9362c882a0a5ff",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    },
+    {
+      "id": "P-C-027",
+      "file": "data/cards/pc_promo_c/p-c-027-p-ampharos.json",
+      "beforeSha256": "c2db4c26fea04b5ac3b03ad3e71eaf28ffaccabb81f23938c41ce8d56d962f24",
+      "afterSha256": "afb6ca9e6987acb0eb1c674072340fa9716472a4b96ed1f6e7e75ac000fd9919",
+      "previousReview": {
+        "hash": "cdb8bc002a6f20b5",
+        "reviewed": "2026-12-22",
+        "by": "JOHN EGBERT"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/de_DE/A3b_036_Milcery.json",
+      "fetchedAt": "2026-12-22T21:50:47.296Z",
+      "sha256": "83cc2a472c21f7f9158dc1ab45d84d9989ebcbabcddff683ac6bdde40242f6c2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/de_DE/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:45.756Z",
+      "sha256": "b734943281813de318942b644a83cde88e30fcd370cb6f496619d451b5d5f8f5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/en_US/A3b_036_Milcery.json",
+      "fetchedAt": "2026-12-22T21:50:46.384Z",
+      "sha256": "32f1150ddc432f49a2100e64ac34fe7e833b10c6bf04c6d3f37eab0e7042632f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/en_US/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:43.951Z",
+      "sha256": "cf5fa3a0b53e9d311ef0e7cc1338f3c2d60d79deb2cd501233a88e394d80734e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/es_ES/A3b_036_Milcery.json",
+      "fetchedAt": "2026-12-22T21:50:46.705Z",
+      "sha256": "4a3f33136cd713155c3d58db37feb39739838dc33484b655381d39c3691a1d63"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/es_ES/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:44.579Z",
+      "sha256": "56a24dc76e5e8dd42fce70e54a118149ee3025046f6eda7b95e017656e9632f6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/fr_FR/A3b_036_Milcery.json",
+      "fetchedAt": "2026-12-22T21:50:47.121Z",
+      "sha256": "99cd007d07b301fb86a8ef52d808292071e85ac6eb2f43e87d10264e43a5fbad"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/A3b_Eevee_Grove/fr_FR/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:45.196Z",
+      "sha256": "aae0f44d400cc7e3f375bfdbbd0217d2dd83aed4151cb237f0f80ad9f2052846"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/de_DE/B4_037_Wailord_ex.json",
+      "fetchedAt": "2026-12-22T21:50:57.160Z",
+      "sha256": "5be7614b28587aed6201bda6bea720ecb7718b4444b7ec0feaf5390c8ac4ca11"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/de_DE/B4_055_Rotom_ex.json",
+      "fetchedAt": "2026-12-22T21:50:58.326Z",
+      "sha256": "182954ec570e5ae2c0ad9424387ac6edfa7826b011681a4351673af1b161610d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/de_DE/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:54.154Z",
+      "sha256": "b0674455e4a334b4c0c46abd7f763c9b6df0130c89cb2759f5bad195ff720f6d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/en_US/B4_037_Wailord_ex.json",
+      "fetchedAt": "2026-12-22T21:50:56.249Z",
+      "sha256": "5a2ff599dc1fc96d1a8988e8421e15879eb5a319543052299f0ccfddd28f7031"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/en_US/B4_055_Rotom_ex.json",
+      "fetchedAt": "2026-12-22T21:50:57.440Z",
+      "sha256": "2150adcbe17609ab9eda217cd96caf55e2d9349f23645fed5f2b10e3ddf68e8b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/en_US/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:52.452Z",
+      "sha256": "27e1a231c013b9c32bd2c6e8474ad4446ee9f88bd76871e3f691ab232aabf379"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/es_ES/B4_037_Wailord_ex.json",
+      "fetchedAt": "2026-12-22T21:50:56.582Z",
+      "sha256": "98cd08c5036523d32681235eeca677f1982e7cde794e2cf2e8684c752d854414"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/es_ES/B4_055_Rotom_ex.json",
+      "fetchedAt": "2026-12-22T21:50:57.751Z",
+      "sha256": "3fc73d9f83fa63c14e8f50847c1eaa8e6d9702183175d5d4bf6b3b7a97d895e3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/es_ES/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:52.948Z",
+      "sha256": "814ecf397f5b79ab00286887a32f45590652f20df0e8c55d05232b8e73784f23"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/fr_FR/B4_037_Wailord_ex.json",
+      "fetchedAt": "2026-12-22T21:50:56.890Z",
+      "sha256": "59eb24828333a9c32d00d5a817dd193ea9f1a8d9d4c39723ebdee92b8d4988ff"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/fr_FR/B4_055_Rotom_ex.json",
+      "fetchedAt": "2026-12-22T21:50:58.084Z",
+      "sha256": "600e0d091848e0cc6887028a1a9a56b640032b6ac6d568a2e3be9d6e4578c1c1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/B4_Ruler_of_the_Skies/fr_FR/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:53.559Z",
+      "sha256": "f3c679838831406ab115b6932aa065f66f027f0f21a0dbcd0c4b479448e72d68"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_001_Oddish.json",
+      "fetchedAt": "2026-12-22T21:51:18.942Z",
+      "sha256": "6617c91bdeaa4e2fc14d789a04a5b30ddd6b12803b4cb60e2810e6a01aa1c939"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_002_Gloom.json",
+      "fetchedAt": "2026-12-22T21:51:20.513Z",
+      "sha256": "650313735f9f6b534b94e056422dc3cf750fb4b265ddfae5bcf910861a8cdc44"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_003_Bellossom.json",
+      "fetchedAt": "2026-12-22T21:51:21.560Z",
+      "sha256": "b94f6724c85f73cf81cfdf04df6bb7d01927551872c6608623aaf4cbc699509a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_004_Venonat.json",
+      "fetchedAt": "2026-12-22T21:51:22.976Z",
+      "sha256": "93fc3c57447f9f4f41f2e7d053a9fe6340a0e44a17dccd54d8d9e153de6d2231"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_005_Venomoth.json",
+      "fetchedAt": "2026-12-22T21:51:24.022Z",
+      "sha256": "c7bffe5a7486e3aca882b481211fce34a1d04cdd69f6e5154ef3dd7739709696"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_006_Shuckle.json",
+      "fetchedAt": "2026-12-22T21:51:25.189Z",
+      "sha256": "9378487865d7adc7dc0d44be5c0c7e79e814ec4b012ccf9f726e71a43008514c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_007_Wimpod.json",
+      "fetchedAt": "2026-12-22T21:51:26.408Z",
+      "sha256": "24b8834bed082af040bf63b77d6a3ba8ecd545def552376d9802959ae3a27dcf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_008_Golisopod.json",
+      "fetchedAt": "2026-12-22T21:51:27.614Z",
+      "sha256": "8dd1a0665e829c8b13a8d99b44af67fe71b78817b279167418304a9c7782b62a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_009_Dhelmise.json",
+      "fetchedAt": "2026-12-22T21:51:28.788Z",
+      "sha256": "3f654d374f6fa0c594c08927092521616da8d6cb910385ce5210baa9e6b9b4b7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_010_Larvesta.json",
+      "fetchedAt": "2026-12-22T21:51:29.996Z",
+      "sha256": "1cb95b7d3e43f25e0228f0b9d0467096cf85fda8dd7eeadf509bc0441643ca4f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_011_Volcarona.json",
+      "fetchedAt": "2026-12-22T21:51:31.203Z",
+      "sha256": "cb74f3a342fdb2f39aca24a9c712c4f99617d02b07786440a0a1e8028f2ebfda"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_012_Fennekin.json",
+      "fetchedAt": "2026-12-22T21:51:32.424Z",
+      "sha256": "c7cb148d5f647de1642666e97bf5e477df2f5b28cb3ebc26f6e5ea24c46a6123"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_013_Braixen.json",
+      "fetchedAt": "2026-12-22T21:51:33.590Z",
+      "sha256": "fe86aab38d0eb95d33d0bcb1de8076c6c44232d774a26e9e311f6fc5d848e133"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_014_Mega_Delphox_ex.json",
+      "fetchedAt": "2026-12-22T21:51:34.803Z",
+      "sha256": "f9277073d9e1b275e3a855c9d6e38a9f57baf5c058aff8854bc2537b92e9fdfa"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_015_Sizzlipede.json",
+      "fetchedAt": "2026-12-22T21:51:35.985Z",
+      "sha256": "81e90bc75261ba0c35f05cbc6afb69c156ffddacb8e4963aa6cd292184445580"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_016_Centiskorch.json",
+      "fetchedAt": "2026-12-22T21:51:37.215Z",
+      "sha256": "c3a14ad9b90e533fecb13e85da76c6051f7f78e8bdebf2afe9bc40151e8a68f9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_017_Horsea.json",
+      "fetchedAt": "2026-12-22T21:51:38.420Z",
+      "sha256": "6529d09ba19e1e26ece9a43b2deb20e5a5dfc2ed25731532d5eb4f70e630e47b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_018_Seadra.json",
+      "fetchedAt": "2026-12-22T21:51:39.623Z",
+      "sha256": "8d2900a5308ad9ee831b258c5aa3a95bb006c6471fb03b09aac20c68c256d2e2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_019_Kingdra.json",
+      "fetchedAt": "2026-12-22T21:51:40.795Z",
+      "sha256": "83cc44b21e92669f0fc5d863653b221c7d6404459d512e32a7be96bbbab1b250"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_020_Staryu.json",
+      "fetchedAt": "2026-12-22T21:51:41.995Z",
+      "sha256": "d4958e63dfebd31c1e8c054aa61fb5ae51fbb8395091f6f0237c346f27a55bb5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_021_Mega_Starmie_ex.json",
+      "fetchedAt": "2026-12-22T21:51:43.194Z",
+      "sha256": "078e2cf072721f82f435e0ecb3573d3e9f2f193b6d94d610811d7765f219907b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_022_Lapras.json",
+      "fetchedAt": "2026-12-22T21:51:44.395Z",
+      "sha256": "66d0a3fe0c955cf885f4811031ef8b6d3f33d7470bc1163cd25e9ddd11ca5c08"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_023_Wailmer.json",
+      "fetchedAt": "2026-12-22T21:51:45.603Z",
+      "sha256": "4ea0e4129df6888ae3e898ca3cda17ba375ed41e83eb79564d3d7bf96b40150d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_024_Wailord.json",
+      "fetchedAt": "2026-12-22T21:51:46.810Z",
+      "sha256": "71dea84373e8ad010d2007cab5ef76eecd4e0d1bfb8fa19628e7015d07bf0d41"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_025_Piplup_ex.json",
+      "fetchedAt": "2026-12-22T21:51:48.006Z",
+      "sha256": "7e99bc6aab010a1331c215f4ab4e6e7b03f76fbe2461bbbf63cc0b39a07c50a7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_026_Wishiwashi.json",
+      "fetchedAt": "2026-12-22T21:51:49.254Z",
+      "sha256": "2775d1c23b3349a7770f60e672b4cd2c089c370f1a87129d92483579c7318954"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_027_Mareanie.json",
+      "fetchedAt": "2026-12-22T21:51:50.409Z",
+      "sha256": "6cf942db62bd4231cb09e7680be1265a252cf5309a1281f53217b2e3e0c89528"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_028_Toxapex.json",
+      "fetchedAt": "2026-12-22T21:51:51.627Z",
+      "sha256": "dc7c693a8fd1c79768834b51d14f90d2dfffe2dfdc17d0e02fc5b9a8fe6b2cec"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_029_Pikachu.json",
+      "fetchedAt": "2026-12-22T21:51:52.811Z",
+      "sha256": "12f4400a6bf0c3ceab283122c2d65292a4be5b5eaf0d7aa7074565d9705f49cf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_030_Raichu_Alora.json",
+      "fetchedAt": "2026-12-22T21:51:54.012Z",
+      "sha256": "f65bf32136a5b93c287a4543d376c5a07cb1cea84bf8a63c1dda2d3aa63292c4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_031_Chinchou.json",
+      "fetchedAt": "2026-12-22T21:51:55.193Z",
+      "sha256": "4f8c21cf07af126af0e9438c47ff3c0340879f56b25aa2f898c890b9c2c30509"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_032_Lanturn.json",
+      "fetchedAt": "2026-12-22T21:51:56.428Z",
+      "sha256": "dd904895a6dc96cb6bb44d36137a67dfa438396ba8bda996811e092d9c9690de"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_033_Rotom.json",
+      "fetchedAt": "2026-12-22T21:51:57.614Z",
+      "sha256": "367a33e0d7067d42e8270ac69b8c33016e044c1938e32de8b6ad1233d6cb2a00"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_034_Tynamo.json",
+      "fetchedAt": "2026-12-22T21:51:58.800Z",
+      "sha256": "172cc299b4128ff06d74a658eadc31024663d5c85f3a107ab274d6b3399118bb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_035_Eelektrik.json",
+      "fetchedAt": "2026-12-22T21:52:00.027Z",
+      "sha256": "4f0eb4bbeac2f384531d7d91b22a15c23eccfa882220040d5ffd715b2442a11a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_036_Mega_Eelektross_ex.json",
+      "fetchedAt": "2026-12-22T21:52:01.238Z",
+      "sha256": "09e5a11c4690f29977057277f3a7504974ed6db9b7b56ca73b7bd496fe88c2ea"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_037_Stunfisk.json",
+      "fetchedAt": "2026-12-22T21:52:02.497Z",
+      "sha256": "7fb313de03e0a764f25ec01ea63398ec411914cda4214bb584645af30e9471a5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_038_Morpeko.json",
+      "fetchedAt": "2026-12-22T21:52:03.634Z",
+      "sha256": "9519997de2900d53d1cb479c54fb10d6b329d567f7897b76c3556eaf23e7fdd8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_039_Togepi.json",
+      "fetchedAt": "2026-12-22T21:52:04.898Z",
+      "sha256": "6e39d4148ec7991d5242b8833ca03d3fe0b7833875cc060c763d94a167ec7329"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_040_Togetic.json",
+      "fetchedAt": "2026-12-22T21:52:06.034Z",
+      "sha256": "f50fa33bd6780bee773a0ed87de86ddf73141d32d36522cfaf030194f0a01421"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_041_Togekiss.json",
+      "fetchedAt": "2026-12-22T21:52:07.218Z",
+      "sha256": "82e3f76206e1a27e71750c46fd52f8c9d55c2e5c5374cbdb3cacdd59b3f01315"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_042_Natu.json",
+      "fetchedAt": "2026-12-22T21:52:08.429Z",
+      "sha256": "6f91887819e8dfec5da458b85ef8646888a8013612e8fa96a3ffa7de4f61ec49"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_043_Xatu.json",
+      "fetchedAt": "2026-12-22T21:52:09.667Z",
+      "sha256": "bde155171ae7189fdf96938a713b9d5050b1baba04ca2286553011a12d20d130"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_044_Sigilyph.json",
+      "fetchedAt": "2026-12-22T21:52:11.082Z",
+      "sha256": "28025262c5b35f54d524fa7344811f672a169990aca50b1092f213c0caf38993"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_045_Frillish.json",
+      "fetchedAt": "2026-12-22T21:52:12.143Z",
+      "sha256": "eac33f193464739ff3d7d0c6e279b1eee3b9d1b011e6d205cea8a38a36d70845"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_046_Jellicent.json",
+      "fetchedAt": "2026-12-22T21:52:13.292Z",
+      "sha256": "26c1923c439501d26cc360e019ef2e18df2290a885be0010a7f7935d401c3f4f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_047_Hoopa.json",
+      "fetchedAt": "2026-12-22T21:52:14.519Z",
+      "sha256": "f4f5760a675d462bcc4b1c954b3b2fb7bab39dcdee87add22b3877b7124d36c9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_048_Sinistea.json",
+      "fetchedAt": "2026-12-22T21:52:15.717Z",
+      "sha256": "7c271d95a41c351f8ac2c3b44572a3b56f4a645299dc8b32c9fc5528e554c9bb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_049_Polteageist.json",
+      "fetchedAt": "2026-12-22T21:52:16.900Z",
+      "sha256": "0279094caf15891d27b9d1d6feb00099123a6d3277742d2e701fb76e0a1d91a7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_050_Machop.json",
+      "fetchedAt": "2026-12-22T21:52:18.091Z",
+      "sha256": "1afe06dbee0f7dd511bb936d8f076469cfd1f99206743cc8d5bf901c20c8ee0c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_051_Machoke.json",
+      "fetchedAt": "2026-12-22T21:52:19.300Z",
+      "sha256": "0054ffe1ab7d69ee7a8441d9a711f14829cf27c68648116620690382be896d63"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_052_Machamp.json",
+      "fetchedAt": "2026-12-22T21:52:20.518Z",
+      "sha256": "8273bbd77f5e3adabb50cd660d0a08e70af498023809d6ce575c9ce22254b812"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_053_Barboach.json",
+      "fetchedAt": "2026-12-22T21:52:21.689Z",
+      "sha256": "0ca34eceb787049d04d283b15115274be62f53342e1717cc14d373e64412b3a0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_054_Whiscash.json",
+      "fetchedAt": "2026-12-22T21:52:22.889Z",
+      "sha256": "74bb7defe3a4ceb25dd4b1d964ce5fd411dc2fc53e1c80d223c9d0cb920c40c4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_055_Baltoy.json",
+      "fetchedAt": "2026-12-22T21:52:24.084Z",
+      "sha256": "53cc06f71ee32bd0a3fe7fb8fad72fe4bd1cc47be4cd8bbda78dea488d538062"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_056_Claydol.json",
+      "fetchedAt": "2026-12-22T21:52:25.316Z",
+      "sha256": "79d20b0da7e439460d0d5e0dd022557bf800b88c3192f04e7cf038cf394ab613"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_057_Relicanth.json",
+      "fetchedAt": "2026-12-22T21:52:26.499Z",
+      "sha256": "cc90888dc958558eaf10321d03524fc58f1c2d517b0a02ac013121caac94aef9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_058_Sandygast.json",
+      "fetchedAt": "2026-12-22T21:52:27.685Z",
+      "sha256": "e89eef58be21c4cc589b25c85af489044fec7794de147bc2a697c51be12094ca"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_059_Palossand.json",
+      "fetchedAt": "2026-12-22T21:52:28.873Z",
+      "sha256": "240b16b4b25ca9293ec6edf31dbe96b26ad6f2b26513031c55e09724c6250abf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_060_Carvanha.json",
+      "fetchedAt": "2026-12-22T21:52:30.098Z",
+      "sha256": "9642bebfae2f7e5345a3e8031e157f7efc4f515e59c505fe049973971bce7c9a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_061_Sharpedo.json",
+      "fetchedAt": "2026-12-22T21:52:31.311Z",
+      "sha256": "124b76ab89a65b9c1a1c470c2223c4daf49405b2d19f0e252af1c031c8a38332"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_062_Purrloin.json",
+      "fetchedAt": "2026-12-22T21:52:32.476Z",
+      "sha256": "edfd5991e3b936dac27cb000fa77675132561855a59015ac4097034a881e6f47"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_063_Liepard.json",
+      "fetchedAt": "2026-12-22T21:52:33.709Z",
+      "sha256": "9f89a9e4f1152892c489f5fa2564f9ad9c68ab096ba370165ddfe4bf0cc318e1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_064_Pawniard.json",
+      "fetchedAt": "2026-12-22T21:52:34.966Z",
+      "sha256": "5229757240c8c84a6b571554aaf02d11675e7ccc63ded0b4a42728c5c3563af7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_065_Bisharp.json",
+      "fetchedAt": "2026-12-22T21:52:36.497Z",
+      "sha256": "f6e893789a3c244188d0d58def1dffb20527d00bb4717b4e676c6c5aacb487d8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_066_Kingambit.json",
+      "fetchedAt": "2026-12-22T21:52:37.501Z",
+      "sha256": "eefa23549a7cc0a19e0c9baccfe3d0ccc7f5f0154af6d655c63f0401b0a6eec4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_067_Skrelp.json",
+      "fetchedAt": "2026-12-22T21:52:38.756Z",
+      "sha256": "c70dccb8f36e109c2d0e452738f1f9de4b498c7874da33b95297b25c3439917b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_068_Dragalge.json",
+      "fetchedAt": "2026-12-22T21:52:39.916Z",
+      "sha256": "5a6687b22a16e81fb4227eaf75efbd6bf22ed72fd82fc92678da1dc6968a4103"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_069_Meowth_Galar.json",
+      "fetchedAt": "2026-12-22T21:52:41.121Z",
+      "sha256": "ed1768c65796a3f30c8d126fba6d469792c026059f1afe5d9d081755b8b52cee"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_070_Perrserker_ex_Galar.json",
+      "fetchedAt": "2026-12-22T21:52:42.342Z",
+      "sha256": "2002e5412ec92a1e77087c9752c6e8b8a2f2e2469e2e15cc21fcdf339d863f36"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_071_Mawile.json",
+      "fetchedAt": "2026-12-22T21:52:43.531Z",
+      "sha256": "22ddb78d1803345dbe14ae745f486ba3320bb71c41b69a8fa23958c4c1a11e73"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_072_Jirachi.json",
+      "fetchedAt": "2026-12-22T21:52:44.748Z",
+      "sha256": "68f41db97c23b8f58cbe9911882107ec3010d1060ad64ca48b470e832f0558bf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_073_Dreepy.json",
+      "fetchedAt": "2026-12-22T21:52:46.283Z",
+      "sha256": "e615b2c5688a93aabaf4201ebd3d95a6b98ab5917bc59a84e88546b0a864ed0a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_074_Drakloak.json",
+      "fetchedAt": "2026-12-22T21:52:47.329Z",
+      "sha256": "8850af94619f4561b9e516046f4006e081826338c8137e2536040967178916a2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_075_Dragapult.json",
+      "fetchedAt": "2026-12-22T21:52:48.548Z",
+      "sha256": "732685c432a929d0cc705e3c0d758ea5aa369d96006b2e123ccb5fea5ce869ad"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_076_Pidgey.json",
+      "fetchedAt": "2026-12-22T21:52:49.853Z",
+      "sha256": "a159757ee673cd34492cdbe77fa41fa65a0b12ac3dd9e2d03853427e6b3db0c2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_077_Pidgeotto.json",
+      "fetchedAt": "2026-12-22T21:52:50.965Z",
+      "sha256": "71035ad7b464bcb229372729e7871b5da980fc6ffd65bdf24262f759e1bb9544"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_078_Pidgeot.json",
+      "fetchedAt": "2026-12-22T21:52:52.166Z",
+      "sha256": "603738fc2e35b2b39f4a20394c32477e8abea95b7864d67c3eaa0a3b94a49438"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_079_Lugia_ex.json",
+      "fetchedAt": "2026-12-22T21:52:53.406Z",
+      "sha256": "c54f7f86ce938e06c027df10ffa32c983eb598e8fb26de2617c8290f49ee213e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_080_Oranguru.json",
+      "fetchedAt": "2026-12-22T21:52:54.580Z",
+      "sha256": "48a70fc930c2c6bce3095dac281f5c75795df7f97f687b774545e103a72ab909"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_081_Shroodle.json",
+      "fetchedAt": "2026-12-22T21:52:55.759Z",
+      "sha256": "22b1badb8c8867a3a7d747f9f19aac3549981ae3204a0359c6781b35f63a7e9f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_082_Grafaiai.json",
+      "fetchedAt": "2026-12-22T21:52:56.972Z",
+      "sha256": "ba1d2d67ed1382a61bafbbfc94fb26726b7c4c0a0fd33b380d09747a186368c5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_083_Silver_Feather.json",
+      "fetchedAt": "2026-12-22T21:52:58.212Z",
+      "sha256": "04fb13a56687d14b6ab6ff0acea8ddb3e81a0babc410b94f6c5d018a5523c7d8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_084_Giant_Bomb.json",
+      "fetchedAt": "2026-12-22T21:52:59.382Z",
+      "sha256": "8d294f00256ca7b316993d7a89593218ce3b9f837c60caab2ff207b7ce222a1e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_085_Canari.json",
+      "fetchedAt": "2026-12-22T21:53:00.575Z",
+      "sha256": "6c5d2817b3e4c16936a121163f6850aa1b15f8378fe3acdf1efc82a5102e05b9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_086_Grimsley.json",
+      "fetchedAt": "2026-12-22T21:53:01.781Z",
+      "sha256": "b91e3c7bc52983505f705428f3e2fe67e32d55fa22e752c303f50c5425e94c2b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_087_Young_Expeditioner.json",
+      "fetchedAt": "2026-12-22T21:53:03.007Z",
+      "sha256": "485b4dd9227b0bfbfd9688e1c502562bfc97841721a7c1afbbd2aba3d9304082"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/C2_088_Sunken_Temple.json",
+      "fetchedAt": "2026-12-22T21:53:04.160Z",
+      "sha256": "e8b375239552d6e834bf68b2d07fd84aea7ac067777a610db67ffc15bddb42f0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/de_DE/catalog.json",
+      "fetchedAt": "2026-12-22T21:51:18.589Z",
+      "sha256": "d2bab41edb8391b9e3ebe00844f564df82346dd9650864f7faabdd636110b800"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_001_Oddish.json",
+      "fetchedAt": "2026-12-22T21:51:17.123Z",
+      "sha256": "f140b1022d0fc69284440995bd6ed75a9b0fa8cd78ccaec9167c7d4381736b24"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_002_Gloom.json",
+      "fetchedAt": "2026-12-22T21:51:19.228Z",
+      "sha256": "4a9e84a75326d94b258d6b23210cfe4c27fa2e69f3d64de1398add580b2834bc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_003_Bellossom.json",
+      "fetchedAt": "2026-12-22T21:51:20.642Z",
+      "sha256": "d2d1e639b9f1b87db8ee44c91d1ad169485d9449a7c88e166cf87acbec25e967"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_004_Venonat.json",
+      "fetchedAt": "2026-12-22T21:51:21.858Z",
+      "sha256": "f72b19ac1efa55a0cf1889769738314e687f515ccb5c265c7b36ea66210f3a6b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_005_Venomoth.json",
+      "fetchedAt": "2026-12-22T21:51:23.111Z",
+      "sha256": "7b2f13c0324631bc975988153ffb546fccb18d9e377e375e1d67ee5decb249ee"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_006_Shuckle.json",
+      "fetchedAt": "2026-12-22T21:51:24.266Z",
+      "sha256": "de9ffab1017c4bba4f7c3beed3a7f7ef5b4768d18f23a0858d2ace1ac5e1b8d3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_007_Wimpod.json",
+      "fetchedAt": "2026-12-22T21:51:25.483Z",
+      "sha256": "37aef6babcf92d5e82ec16770021e6ccb4fe64ccdaa8d11c3915837eb9b67fcb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_008_Golisopod.json",
+      "fetchedAt": "2026-12-22T21:51:26.707Z",
+      "sha256": "ea74ee4294f67e91961a0446f763ef86c64f66765d982018817e7a062f8862b1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_009_Dhelmise.json",
+      "fetchedAt": "2026-12-22T21:51:27.859Z",
+      "sha256": "58cc9adf9b10855dc8cc855a9f3e07c1946e9619f66c36cf36724031d81d6389"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_010_Larvesta.json",
+      "fetchedAt": "2026-12-22T21:51:29.106Z",
+      "sha256": "16ec243cc9bfb6555e5a5964a52080f0426ce88f23d9fce980dbdfac17f6638e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_011_Volcarona.json",
+      "fetchedAt": "2026-12-22T21:51:30.346Z",
+      "sha256": "545396a4172388eee3d0ab7abdef570e0f29b2e8ef3d63432fa060045d8ef912"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_012_Fennekin.json",
+      "fetchedAt": "2026-12-22T21:51:31.473Z",
+      "sha256": "ea8fae408225fd9e452e5db7ce6193c2d6ac4512ab9cc3b60c52d308605d9571"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_013_Braixen.json",
+      "fetchedAt": "2026-12-22T21:51:32.694Z",
+      "sha256": "e19feacf7726be292bf2781b083a7d27d4470596061f444ed12ee7bb9f6c0989"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_014_Mega_Delphox_ex.json",
+      "fetchedAt": "2026-12-22T21:51:33.894Z",
+      "sha256": "88dabf005bc1dfa79409511f6d5ab3cf0acb85fd6d3eaabf6e6118f44a458818"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_015_Sizzlipede.json",
+      "fetchedAt": "2026-12-22T21:51:35.065Z",
+      "sha256": "37df40297ceefd21d1df2efd8e8a4e6030ffbe5ec139feec1c3a4ae470222e5d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_016_Centiskorch.json",
+      "fetchedAt": "2026-12-22T21:51:36.280Z",
+      "sha256": "7312bd0906995e01457fdf23ce06e3bffdf5fe030d44fb45ede1ea52e1f8081f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_017_Horsea.json",
+      "fetchedAt": "2026-12-22T21:51:37.479Z",
+      "sha256": "74b4e1b277954f2942b9eaa3c9cf1f09a93ac5ab84e6084613da1d7e19661641"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_018_Seadra.json",
+      "fetchedAt": "2026-12-22T21:51:38.692Z",
+      "sha256": "f011d4cf10cec2456c18db1668746deabb997d39321b0a6e4ed35f60f97a16e6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_019_Kingdra.json",
+      "fetchedAt": "2026-12-22T21:51:39.888Z",
+      "sha256": "f92412eef06a25edd1eacd85e77855987b4c020918d493534f4e9d3008431422"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_020_Staryu.json",
+      "fetchedAt": "2026-12-22T21:51:41.112Z",
+      "sha256": "469bf9835811aa9f387bf9fdd377228c5cf14857d4feddfc769984e2a999203d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_021_Mega_Starmie_ex.json",
+      "fetchedAt": "2026-12-22T21:51:42.294Z",
+      "sha256": "7ab6c4db005164114cba5e07632e9eea5b7f0835fce6c895e798a824bfa186d8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_022_Lapras.json",
+      "fetchedAt": "2026-12-22T21:51:43.492Z",
+      "sha256": "b38f27374386bd9ec95f8c8f6457c5da67bdb5aa29652009abeae9308405edac"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_023_Wailmer.json",
+      "fetchedAt": "2026-12-22T21:51:44.685Z",
+      "sha256": "3261683725fb722eb9a2ce5b3a61028f9602443ba78ac8f5f80e01dbd4df74a7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_024_Wailord.json",
+      "fetchedAt": "2026-12-22T21:51:45.882Z",
+      "sha256": "298e6ae76dd409f49bfdf0f3e4afa3209b02cf5583cf3e323e36cd6225dbf261"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_025_Piplup_ex.json",
+      "fetchedAt": "2026-12-22T21:51:47.094Z",
+      "sha256": "7d4562caec37ba4109fe563cbb3e0c4d852b0029723b0d7ed5c454692f5e56d1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_026_Wishiwashi.json",
+      "fetchedAt": "2026-12-22T21:51:48.304Z",
+      "sha256": "cc69f1a582ebbf1847f9c5ec04d6a9c6a40a8d4b3c0cb81f3acd081daf83f299"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_027_Mareanie.json",
+      "fetchedAt": "2026-12-22T21:51:49.507Z",
+      "sha256": "8453173f9994c9f9134ea158e9ebc24e59266f7cb2943d8bb95bec158d68d097"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_028_Toxapex.json",
+      "fetchedAt": "2026-12-22T21:51:50.721Z",
+      "sha256": "8213a647c6e92fd19d7bc5e3f8c30bef64b0b1a9a06334a3c91f4ed094b66bc1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_029_Pikachu.json",
+      "fetchedAt": "2026-12-22T21:51:51.916Z",
+      "sha256": "e2d3158041a3db73954a962f912dda419166e5d9291c07a66bfcc162dec4d907"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_030_Raichu_Alora.json",
+      "fetchedAt": "2026-12-22T21:51:53.093Z",
+      "sha256": "9e248879de86656433969c4ce4a82ebeedb9f0aebfbd39e58eb401e25beb1baa"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_031_Chinchou.json",
+      "fetchedAt": "2026-12-22T21:51:54.288Z",
+      "sha256": "5fb239fbcef75ad69cc584d333e4535471381dcb8b3042d37e9c4fe41a25ad0a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_032_Lanturn.json",
+      "fetchedAt": "2026-12-22T21:51:55.488Z",
+      "sha256": "743163ef1ef595e0625fb806c2ad731fddd70cc1ac6daa12708012e3f1851b3f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_033_Rotom.json",
+      "fetchedAt": "2026-12-22T21:51:56.705Z",
+      "sha256": "49e153e8b12bd24eace606a391fb83f60c5ae954baee7360a67c215d5590a878"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_034_Tynamo.json",
+      "fetchedAt": "2026-12-22T21:51:57.932Z",
+      "sha256": "2eebcf3d1d9dffe213633b521fa961c7e7ef7e384f43ba4045a32be3c4f6219c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_035_Eelektrik.json",
+      "fetchedAt": "2026-12-22T21:51:59.103Z",
+      "sha256": "54e0e7108dfefb6d1d528c0174a67deb6e0ab707e36c997eb5577d70c1b4c4b6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_036_Mega_Eelektross_ex.json",
+      "fetchedAt": "2026-12-22T21:52:00.294Z",
+      "sha256": "bf7b9083c0a51e8ae8d46651829eff90bbf56190ec8dd48dff7cb184d278deb1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_037_Stunfisk.json",
+      "fetchedAt": "2026-12-22T21:52:01.564Z",
+      "sha256": "c13b9f31934716b64fc7fdfb87014e3464d7eaaeb718d806a22a38f4dde9a084"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_038_Morpeko.json",
+      "fetchedAt": "2026-12-22T21:52:02.712Z",
+      "sha256": "314c7c3234df04fc58dba259762214fca4653ff173f2d6674839869fe55e4335"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_039_Togepi.json",
+      "fetchedAt": "2026-12-22T21:52:03.924Z",
+      "sha256": "bc0f1610cc11acf2b5e2137c747a10d054b22069cd60df1e50d5852cb5579409"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_040_Togetic.json",
+      "fetchedAt": "2026-12-22T21:52:05.094Z",
+      "sha256": "24141630649a7039329744f1142f9c6bd0e584b6cb2f2e75cb9a3bcbec19f882"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_041_Togekiss.json",
+      "fetchedAt": "2026-12-22T21:52:06.309Z",
+      "sha256": "e540076c529277fb6678d9cf41c9375e891535778f1f8b32c4041fbdba7631b5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_042_Natu.json",
+      "fetchedAt": "2026-12-22T21:52:07.520Z",
+      "sha256": "b9da913c9f2e8e93b5a790f9c4020efb04d9d0958e676b72baf2d53b71b79cca"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_043_Xatu.json",
+      "fetchedAt": "2026-12-22T21:52:08.768Z",
+      "sha256": "335c24dfdbcf0e70db5996db8567af621ee4693c80bba63099ae59961345b578"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_044_Sigilyph.json",
+      "fetchedAt": "2026-12-22T21:52:09.907Z",
+      "sha256": "5a20e7c2a8b0e2d6c66b5d00d085c345f57f05760ee3c3ac8634dbe843687553"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_045_Frillish.json",
+      "fetchedAt": "2026-12-22T21:52:11.175Z",
+      "sha256": "4d7ace92a77325bc90d636d9ce35a303f32b865c3f4a6200ec7975d5266f4281"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_046_Jellicent.json",
+      "fetchedAt": "2026-12-22T21:52:12.424Z",
+      "sha256": "05bf9919d9e8790ad7f6e7b388f3832329313ae4f98146280527e35c859445c5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_047_Hoopa.json",
+      "fetchedAt": "2026-12-22T21:52:13.593Z",
+      "sha256": "6f06eda46630fd210836dec601a29259c1e358343d03d8e90340a6ea0a799f8e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_048_Sinistea.json",
+      "fetchedAt": "2026-12-22T21:52:14.820Z",
+      "sha256": "398b916a09350c1058008c084a078332a72d8056e13f870f02119f85dea32fed"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_049_Polteageist.json",
+      "fetchedAt": "2026-12-22T21:52:16.013Z",
+      "sha256": "32f3f7ccafa17802eadf9dd421272981f926c750be8d5a303844bd410e5c4595"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_050_Machop.json",
+      "fetchedAt": "2026-12-22T21:52:17.159Z",
+      "sha256": "493e83214916391a8b252cad5d12fde47527e51dfe2039dc29f21a94c117d600"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_051_Machoke.json",
+      "fetchedAt": "2026-12-22T21:52:18.432Z",
+      "sha256": "e83fed1fbfebb21e5e61f784827f2962105927f050f5f85e0033af96133da6ea"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_052_Machamp.json",
+      "fetchedAt": "2026-12-22T21:52:19.600Z",
+      "sha256": "12ac0ca9c233ec9ac9ca1f3a099e3c600d045dc4a8d9d68a6e13fe8b8771aa2b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_053_Barboach.json",
+      "fetchedAt": "2026-12-22T21:52:20.785Z",
+      "sha256": "03daa956d03a67b19174da96abed9da3e1ae003a11815b3cc4fe71d5c85bbcf9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_054_Whiscash.json",
+      "fetchedAt": "2026-12-22T21:52:21.964Z",
+      "sha256": "e8fdeb0a368bc8e27ef8ab635b417e368fdb47dc3f886ca0e710cc15411bc250"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_055_Baltoy.json",
+      "fetchedAt": "2026-12-22T21:52:23.169Z",
+      "sha256": "5108c7bd924b9650f4be7be08d28fc19658f3b5d446112fd29c64977fe316620"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_056_Claydol.json",
+      "fetchedAt": "2026-12-22T21:52:24.384Z",
+      "sha256": "8495c2d361eec33167111490c82cebbbe4263b5a13ad44be3d3a02965657379c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_057_Relicanth.json",
+      "fetchedAt": "2026-12-22T21:52:25.629Z",
+      "sha256": "0a139dc409fb53aa87d1c11c865f488832be0c8b763a0d1f45d3e90d31a0b2dd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_058_Sandygast.json",
+      "fetchedAt": "2026-12-22T21:52:26.800Z",
+      "sha256": "2a03696d62c2721dfbc4efe7bd15980c90f1a94777dc2722cd9e918d0cff752f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_059_Palossand.json",
+      "fetchedAt": "2026-12-22T21:52:28.014Z",
+      "sha256": "5888d46f92937828f5978af74e3da318204828f856f3c226dffaa7956c28eca8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_060_Carvanha.json",
+      "fetchedAt": "2026-12-22T21:52:29.191Z",
+      "sha256": "51f3df9d9d05273484355b4240dd28bd1af4c73c11888613c8c9f16be1abea6f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_061_Sharpedo.json",
+      "fetchedAt": "2026-12-22T21:52:30.407Z",
+      "sha256": "f2c585076ed2865b7cfea74fe1cff147ee00a946e49dd9c6cbb2cff1f477e58c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_062_Purrloin.json",
+      "fetchedAt": "2026-12-22T21:52:31.612Z",
+      "sha256": "60e13021d70a990289116a825e3395db2bbc9d48c7246d1b4c5fe585819330ef"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_063_Liepard.json",
+      "fetchedAt": "2026-12-22T21:52:32.773Z",
+      "sha256": "5e3e522990a20c3ee2716f2ddc375472a5aa4fb20b4f82ddb66bc9410bd4d189"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_064_Pawniard.json",
+      "fetchedAt": "2026-12-22T21:52:34.047Z",
+      "sha256": "175a1433246f89f33044112051d5f2e4a84979b74342bc9d2ffede7a56ae973e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_065_Bisharp.json",
+      "fetchedAt": "2026-12-22T21:52:35.392Z",
+      "sha256": "db41b9fbae33528fb92513fe8b649132bd7e0fd8c77437f981749b2cec8ff6d5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_066_Kingambit.json",
+      "fetchedAt": "2026-12-22T21:52:36.637Z",
+      "sha256": "809e57b938d6509b511f3815e97168579908f330571e57242fc268ccd15740da"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_067_Skrelp.json",
+      "fetchedAt": "2026-12-22T21:52:37.807Z",
+      "sha256": "fe98c296a6ec78836c6efc6fababce5b83efa2058a0b917a96af3b84aa5bd7bc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_068_Dragalge.json",
+      "fetchedAt": "2026-12-22T21:52:39.042Z",
+      "sha256": "21af40125f084f12bc44d246143bed5fa5e94091a80d32ba5e9373cc67bf9a44"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_069_Meowth_Galar.json",
+      "fetchedAt": "2026-12-22T21:52:40.219Z",
+      "sha256": "83c6ddf96212438169e644006a0a353beeb0122cdfbba11674c3c63ca4174588"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_070_Perrserker_ex_Galar.json",
+      "fetchedAt": "2026-12-22T21:52:41.421Z",
+      "sha256": "834eb45459b74d677d4d169ac9aedfcdad1602c099973e8814616e35ec8c6f52"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_071_Mawile.json",
+      "fetchedAt": "2026-12-22T21:52:42.588Z",
+      "sha256": "1777f48d4a0ed9f7caeb41f9cb3133f53c96bc9d1840f1da1d22c28fb824e5d4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_072_Jirachi.json",
+      "fetchedAt": "2026-12-22T21:52:43.801Z",
+      "sha256": "6fb509d8bdec1ad7a23edd7d159c1ec3b38411fa2bd3810eacaedf777b5fdfcc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_073_Dreepy.json",
+      "fetchedAt": "2026-12-22T21:52:45.009Z",
+      "sha256": "449539441d574bcf2c5ca16fadb94489a43ec753291451332b755198ef8f8cb8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_074_Drakloak.json",
+      "fetchedAt": "2026-12-22T21:52:46.418Z",
+      "sha256": "1636b0cd278939ac2c4743d14d01543f50c6b0e48d08c6c493007fb6d49acc4d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_075_Dragapult.json",
+      "fetchedAt": "2026-12-22T21:52:47.623Z",
+      "sha256": "9b898862e582dc949b0b39f6a5f5c7e970ef486e8d26b9e9d516b5db5fa859be"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_076_Pidgey.json",
+      "fetchedAt": "2026-12-22T21:52:48.846Z",
+      "sha256": "2dcc075d1fdff05d56e52a14dabd4f5489d2bad7eaf5276e553111fc3fb9369c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_077_Pidgeotto.json",
+      "fetchedAt": "2026-12-22T21:52:50.025Z",
+      "sha256": "c69d783a425bbae79a9e6f2dae9f16d98847e1daf42b5dc17f6ad8dec9eff83e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_078_Pidgeot.json",
+      "fetchedAt": "2026-12-22T21:52:51.250Z",
+      "sha256": "78f272d70d5b6a36c1c847269081d34dabdbe73b6fd94383163a98c655ac0dcb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_079_Lugia_ex.json",
+      "fetchedAt": "2026-12-22T21:52:52.482Z",
+      "sha256": "518d788914c3199213ac2983dc411e2d2ec55567f579abef49670e2ebad397f4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_080_Oranguru.json",
+      "fetchedAt": "2026-12-22T21:52:53.652Z",
+      "sha256": "269e9ccc4d54a3540fcae3234e0350b2f4be31400f1dd7ffbeb86e35bedfd791"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_081_Shroodle.json",
+      "fetchedAt": "2026-12-22T21:52:54.842Z",
+      "sha256": "956f1316a5ba4435b6122cd8680b90f3b0645db665251b396215cf245913893b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_082_Grafaiai.json",
+      "fetchedAt": "2026-12-22T21:52:56.038Z",
+      "sha256": "e3c15730763b4203d5ebc76b5065fb77b3bf34fbfff17dad0609ebe612b36cc8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_083_Silver_Feather.json",
+      "fetchedAt": "2026-12-22T21:52:57.239Z",
+      "sha256": "5b722d864b1b7697750f01e9b6154cc532aa188b11a648911b3f510c279a48f1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_084_Giant_Bomb.json",
+      "fetchedAt": "2026-12-22T21:52:58.463Z",
+      "sha256": "4084ff36a83c885a1db3f09522d9fe9d440e9d787ace847ca03e87db4714337e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_085_Canari.json",
+      "fetchedAt": "2026-12-22T21:52:59.636Z",
+      "sha256": "b30b8f5260d849d9ce17595f8e7878da555ce203af83448f1e4247f54a28f379"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_086_Grimsley.json",
+      "fetchedAt": "2026-12-22T21:53:00.983Z",
+      "sha256": "587ac7c1170bfd1ea2eea54e4c03e5a4d624f627fc345cb4909664af389f660c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_087_Young_Expeditioner.json",
+      "fetchedAt": "2026-12-22T21:53:02.070Z",
+      "sha256": "0262692e8b9f48f9b756bc8aef19e00258590af1c1c4a5d1ee5bd530d3d59c57"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/C2_088_Sunken_Temple.json",
+      "fetchedAt": "2026-12-22T21:53:03.297Z",
+      "sha256": "5af66f4aa499673b028740237ab1968b2dde208b8b7dd85e1e5f2004ae72b0c7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/en_US/catalog.json",
+      "fetchedAt": "2026-12-22T21:51:16.802Z",
+      "sha256": "d7432f24383b52b40923631e28448746440fe783e840f758ef3b518831ebd015"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_001_Oddish.json",
+      "fetchedAt": "2026-12-22T21:51:17.730Z",
+      "sha256": "49120db5b4289769eca83fd4011b074b5a5ffe7f6ad7dc6dd871df1cd6a61c6c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_002_Gloom.json",
+      "fetchedAt": "2026-12-22T21:51:19.512Z",
+      "sha256": "20c78cdc711b3a457eab53eeaf004a665da4fc825950c03ece780203e9207c9e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_003_Bellossom.json",
+      "fetchedAt": "2026-12-22T21:51:20.958Z",
+      "sha256": "f6178a8b6b6d2b47c1a84dfc1f6664bff353f54dc719f0bee6031d6753cfb72b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_004_Venonat.json",
+      "fetchedAt": "2026-12-22T21:51:22.138Z",
+      "sha256": "319a92da4461d029a9ef51c184f4c4ecfb04268df92badc311d3ac081672b197"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_005_Venomoth.json",
+      "fetchedAt": "2026-12-22T21:51:23.398Z",
+      "sha256": "c7299818d2751afe0b9ef2a1733145b858f2952df50fb921c3d03ab2189fd737"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_006_Shuckle.json",
+      "fetchedAt": "2026-12-22T21:51:24.593Z",
+      "sha256": "03e75fdaa021e540f34f1250eacf0a4c829ab982d83e8a724e89bd96a5a140f8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_007_Wimpod.json",
+      "fetchedAt": "2026-12-22T21:51:25.788Z",
+      "sha256": "e63f68eaa773c7b8bead591353828624d275fbd0972bfec8c7d2fe8824225983"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_008_Golisopod.json",
+      "fetchedAt": "2026-12-22T21:51:27.026Z",
+      "sha256": "eb8e799347179d6d54c671f7630d91bb812c4f37995714e7e08cd4f6d2ac7770"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_009_Dhelmise.json",
+      "fetchedAt": "2026-12-22T21:51:28.264Z",
+      "sha256": "5201c56dd25768f632a218ac018058a1a80dfea1832c00362a5ff73b54de20db"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_010_Larvesta.json",
+      "fetchedAt": "2026-12-22T21:51:29.390Z",
+      "sha256": "08e128f636e084f767101a8215267a2e207f3ce6bc681ff47832ede0b0b4abf2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_011_Volcarona.json",
+      "fetchedAt": "2026-12-22T21:51:30.600Z",
+      "sha256": "7a80e648ee855d54b7eace1fe0acf032d40eeb936e7d8180096883642ebf17cc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_012_Fennekin.json",
+      "fetchedAt": "2026-12-22T21:51:31.789Z",
+      "sha256": "ea22069a37a9d68781cc15e2d16cbf995404f352eb7b5d0ae34be638636cc48d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_013_Braixen.json",
+      "fetchedAt": "2026-12-22T21:51:32.995Z",
+      "sha256": "b777e37ce7d0350c9b7121f482be19e8cb14c13df2e71c3d9eb8d58f2680a598"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_014_Mega_Delphox_ex.json",
+      "fetchedAt": "2026-12-22T21:51:34.181Z",
+      "sha256": "ed05a7b89e1dbe59c1a33853343451738b5f2c9124bce431e912d769b8c5bce5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_015_Sizzlipede.json",
+      "fetchedAt": "2026-12-22T21:51:35.377Z",
+      "sha256": "fa2869d52222dff3a3b402fa9bfe1b987b4775c1bc37147018e8aa38a5820e2d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_016_Centiskorch.json",
+      "fetchedAt": "2026-12-22T21:51:36.611Z",
+      "sha256": "812e13387ed01bf2347de3369ba150f8507ebf871bf44d2807ae49401d3debbd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_017_Horsea.json",
+      "fetchedAt": "2026-12-22T21:51:37.812Z",
+      "sha256": "a93ff0ef99974a2db8c7f86c7252649586792f2b0cdd82d5041f547b91ce5236"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_018_Seadra.json",
+      "fetchedAt": "2026-12-22T21:51:39.017Z",
+      "sha256": "4e91ccb76030ea37cc2df9878625506ed0af9c2c37768ab42b01753b73da5adf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_019_Kingdra.json",
+      "fetchedAt": "2026-12-22T21:51:40.208Z",
+      "sha256": "0fa3ae81b614ef95d7cb16058470b99e9c4f5e8decfc0187b958af4d8ab055e4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_020_Staryu.json",
+      "fetchedAt": "2026-12-22T21:51:41.448Z",
+      "sha256": "6c94c3a27542d1196d96599e7ed7d5cef877be9ecea5ff6b0c7301a4a1f7eb40"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_021_Mega_Starmie_ex.json",
+      "fetchedAt": "2026-12-22T21:51:42.630Z",
+      "sha256": "6544e53089f7d0cc1e22fb90b81f93141e67ec491540dfe8de29793df1026bb4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_022_Lapras.json",
+      "fetchedAt": "2026-12-22T21:51:43.826Z",
+      "sha256": "683b1e7de9bce0a0ecc780d22dc02782236f4024ab3c8e662c733f612fdae31c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_023_Wailmer.json",
+      "fetchedAt": "2026-12-22T21:51:45.039Z",
+      "sha256": "74ccea4f7337b0c0f1f31a1357ee8b1fa9f49e0880f317da8d5f680357a8a9a9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_024_Wailord.json",
+      "fetchedAt": "2026-12-22T21:51:46.212Z",
+      "sha256": "fc50dc54826071a228cb025904e37912532bb3fc35676b2e3a737ea52f40e7d7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_025_Piplup_ex.json",
+      "fetchedAt": "2026-12-22T21:51:47.448Z",
+      "sha256": "8d9d8ec0435d6d05adb59a134df0e6fbce68d500c726fc5191e4d0c16f5932e9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_026_Wishiwashi.json",
+      "fetchedAt": "2026-12-22T21:51:48.597Z",
+      "sha256": "89559761ef66cf7bd0ca8e0294624d3351d48129c3a6298ec89d7a2870dfc30e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_027_Mareanie.json",
+      "fetchedAt": "2026-12-22T21:51:49.870Z",
+      "sha256": "450a26ef1c2f8f1de914e73e66a7a1813ec2dae1ebea38aac8df48cc873354df"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_028_Toxapex.json",
+      "fetchedAt": "2026-12-22T21:51:51.138Z",
+      "sha256": "32ae9bdfc209c09d71e21014dc03536bc2c36e9c59993f3d5071a117ebd07888"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_029_Pikachu.json",
+      "fetchedAt": "2026-12-22T21:51:52.218Z",
+      "sha256": "4b934f4f48b15ef179d13c913ab4c679cc1ced1cb729bb3f0ac95e67670f994c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_030_Raichu_Alora.json",
+      "fetchedAt": "2026-12-22T21:51:53.419Z",
+      "sha256": "2be1b9424ef5eafd5a49d359d4629e229094db7d652483969719c8eae39d4506"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_031_Chinchou.json",
+      "fetchedAt": "2026-12-22T21:51:54.601Z",
+      "sha256": "2de9948c60485f5e72ad1d1bb4f345617b7104a05d32f7daf75371e0660c4823"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_032_Lanturn.json",
+      "fetchedAt": "2026-12-22T21:51:55.792Z",
+      "sha256": "bc07c9ddd65eefa773976fac7cee0c56e51cd5889542586acbdb5d194d338bdd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_033_Rotom.json",
+      "fetchedAt": "2026-12-22T21:51:57.038Z",
+      "sha256": "0059737ce475d3e2794375fcd50f1af90422c74086ebe89c6cf350d081613b7f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_034_Tynamo.json",
+      "fetchedAt": "2026-12-22T21:51:58.222Z",
+      "sha256": "ab9e93bcf633a49807af998212d488c44ad63c6c9c9f6d85ca0f317746159cbf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_035_Eelektrik.json",
+      "fetchedAt": "2026-12-22T21:51:59.421Z",
+      "sha256": "d474ef9cd396e02097f270d26c549cbf8cdef4d926b38737629da96b257d10fe"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_036_Mega_Eelektross_ex.json",
+      "fetchedAt": "2026-12-22T21:52:00.638Z",
+      "sha256": "9637394acb33127665e73d0e44e2141b89e890efcb91a367944ffd16a768f44e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_037_Stunfisk.json",
+      "fetchedAt": "2026-12-22T21:52:01.823Z",
+      "sha256": "7991501fdf821d99c73c493abe02af3b96d4c8fb5cde9cb4bd5838d95a599742"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_038_Morpeko.json",
+      "fetchedAt": "2026-12-22T21:52:03.021Z",
+      "sha256": "296b6a503c0c6d1cd4bf34f4f8cf36fda5f10986b7e27a65e53de4e485b19a65"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_039_Togepi.json",
+      "fetchedAt": "2026-12-22T21:52:04.223Z",
+      "sha256": "7faf4dd159951e73fe18d2f8d8a09c655b310431721629297c52cb076edfaed9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_040_Togetic.json",
+      "fetchedAt": "2026-12-22T21:52:05.440Z",
+      "sha256": "ba30df165dc02538df441b3d501ed386891b4bd0d79acb2b2fdd8d5c5b39ef3f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_041_Togekiss.json",
+      "fetchedAt": "2026-12-22T21:52:06.648Z",
+      "sha256": "8475fe0e300b8a8b853127453aff2a124b02f95e5578d8d18bd45ea4610c2541"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_042_Natu.json",
+      "fetchedAt": "2026-12-22T21:52:07.841Z",
+      "sha256": "1e98d94c588ee42d2725c7af062c8b35ad359451aa01645bd185affc03a5416d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_043_Xatu.json",
+      "fetchedAt": "2026-12-22T21:52:09.018Z",
+      "sha256": "0b930179810b9ee909e0d24fa10ff62a9fd4c1902e2dce4ff809a1cf513b4e11"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_044_Sigilyph.json",
+      "fetchedAt": "2026-12-22T21:52:10.233Z",
+      "sha256": "a9bbe218da6fd650d5bb907fe27f382a4f4a1fd107774d80d1dba594a595352b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_045_Frillish.json",
+      "fetchedAt": "2026-12-22T21:52:11.491Z",
+      "sha256": "26fdd7e19988cb4eb670d7cc02792ca7cd0eaa17171b7958b640bbe58a377ca9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_046_Jellicent.json",
+      "fetchedAt": "2026-12-22T21:52:12.696Z",
+      "sha256": "f9614da9207788fa8e6e1682a95566431e964abd0c178d4d1846324d93ef3e71"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_047_Hoopa.json",
+      "fetchedAt": "2026-12-22T21:52:13.878Z",
+      "sha256": "da25983929f2a757ad5216a52538615952cafc85f3aa1b0166e3538d86337c60"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_048_Sinistea.json",
+      "fetchedAt": "2026-12-22T21:52:15.119Z",
+      "sha256": "31d723602d69cad8807adbf23dcb773b7bcc0fe097e8dadc7f6e59cff40a4cd8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_049_Polteageist.json",
+      "fetchedAt": "2026-12-22T21:52:16.310Z",
+      "sha256": "9e0ec0f029ae5ba30301a3029b40c48aa1c43534571eee197273c7c3fe6c25bf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_050_Machop.json",
+      "fetchedAt": "2026-12-22T21:52:17.548Z",
+      "sha256": "0ac67fe11d6c0bab0192aba0ecc6d00c02931bb0dafcd3fa9c13823f85b2cc81"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_051_Machoke.json",
+      "fetchedAt": "2026-12-22T21:52:18.712Z",
+      "sha256": "3502ea4c9d31a42f39a172844067f4ab44dd50852644362e06c2f0e04bc62765"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_052_Machamp.json",
+      "fetchedAt": "2026-12-22T21:52:19.915Z",
+      "sha256": "3c525609c87de2145460bed8092fac300a45a8af2708d9ddb139b1efba23ec17"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_053_Barboach.json",
+      "fetchedAt": "2026-12-22T21:52:21.113Z",
+      "sha256": "19a19e2bfbe079b84900d6b7854b05be788a572b69bd594b42ec9ed9040c102b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_054_Whiscash.json",
+      "fetchedAt": "2026-12-22T21:52:22.316Z",
+      "sha256": "58487fda5e53de05cd73383bfd4c1a2d6e53896b53b17839f5dde6478e97e0c2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_055_Baltoy.json",
+      "fetchedAt": "2026-12-22T21:52:23.494Z",
+      "sha256": "3f18b0944ec4860ab324b0f9fe617c3868579dab5c8cd672cd1bd98e83e1b8c0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_056_Claydol.json",
+      "fetchedAt": "2026-12-22T21:52:24.698Z",
+      "sha256": "a3396f0e67e35338aa1fa5af819db51d54c7dcd6fcb67d56413a1e4029109515"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_057_Relicanth.json",
+      "fetchedAt": "2026-12-22T21:52:25.894Z",
+      "sha256": "234a467f925d1bc197c9c90499c85402f8f30209f4149f91a3f34ba7144b2898"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_058_Sandygast.json",
+      "fetchedAt": "2026-12-22T21:52:27.095Z",
+      "sha256": "80e61efa96be92e8b1c9030c411939c3b1c01555dedaba5c78724bf52cdad95a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_059_Palossand.json",
+      "fetchedAt": "2026-12-22T21:52:28.348Z",
+      "sha256": "247b601c79d2aabb2bfc1b0e618564569fa35b48cb8012aa5db9010bd1759039"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_060_Carvanha.json",
+      "fetchedAt": "2026-12-22T21:52:29.550Z",
+      "sha256": "3d8135c56d741243a11c1057bd82510cbcf9947f2d19c7e2302d82d3783b6eaf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_061_Sharpedo.json",
+      "fetchedAt": "2026-12-22T21:52:30.702Z",
+      "sha256": "695909bc99e482a1bb25ab2f7e19195c16fa868bf7457e7b55037c84ab0fee4b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_062_Purrloin.json",
+      "fetchedAt": "2026-12-22T21:52:31.924Z",
+      "sha256": "63badc170058d1e5dd8685e19d4cd9d30cdc349fe829fa87ba41235f9724802a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_063_Liepard.json",
+      "fetchedAt": "2026-12-22T21:52:33.184Z",
+      "sha256": "f2a753ae40c84892858716617160efe3c68691dbc0e019f0f1a5aeae425ed882"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_064_Pawniard.json",
+      "fetchedAt": "2026-12-22T21:52:34.309Z",
+      "sha256": "9988992df7af5c861bf8082c7ade3fa91cb6d089a805dab1a1a55573676fa20e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_065_Bisharp.json",
+      "fetchedAt": "2026-12-22T21:52:35.537Z",
+      "sha256": "04164bda80b7c53b659b91fda2deac4f939eaeb2cf289ac6525c1590887340c4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_066_Kingambit.json",
+      "fetchedAt": "2026-12-22T21:52:36.889Z",
+      "sha256": "ba93a1f1139a72f826b9bfad855969c79db0939ec9424267b0f82453863a2bfe"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_067_Skrelp.json",
+      "fetchedAt": "2026-12-22T21:52:38.129Z",
+      "sha256": "d76351a0bd0c027e3d7ad9c5cb206070d78b9e15c7e44f641bfff154d2591e68"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_068_Dragalge.json",
+      "fetchedAt": "2026-12-22T21:52:39.304Z",
+      "sha256": "b9824c09b49b311321a6ea84e7e9379b1d62d97accdc5aed1498a38ae3b5b4ab"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_069_Meowth_Galar.json",
+      "fetchedAt": "2026-12-22T21:52:40.554Z",
+      "sha256": "515acaf7c00f60aab2d56ce79587b3309ef3c3cded5a11e4fd08cec03346f991"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_070_Perrserker_ex_Galar.json",
+      "fetchedAt": "2026-12-22T21:52:41.743Z",
+      "sha256": "00f53b77b48b40d468ce22859b61a0e9bf6dc228ea1a4218385f2797e5e281e4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_071_Mawile.json",
+      "fetchedAt": "2026-12-22T21:52:42.880Z",
+      "sha256": "e72a515eca45f310e18b1e4b2dacc780712f422cba0f8a73b2bbf820610f12f2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_072_Jirachi.json",
+      "fetchedAt": "2026-12-22T21:52:44.122Z",
+      "sha256": "10f728b1c4a24b7aedb9f822b30bae1db8576d351b82d1da61b8de0178ccc688"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_073_Dreepy.json",
+      "fetchedAt": "2026-12-22T21:52:45.351Z",
+      "sha256": "fe513bfc9feb7f21711dc4f0dfbb781a717e9f65da1c798838af5f8071a6b177"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_074_Drakloak.json",
+      "fetchedAt": "2026-12-22T21:52:46.798Z",
+      "sha256": "3787bb90c98159c8dfa6af06e68981301cfa1d2873d5177acefa3959ecc50f23"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_075_Dragapult.json",
+      "fetchedAt": "2026-12-22T21:52:47.950Z",
+      "sha256": "bc067392009bf8bff817bf430a7218153acaa325d2f22ec11e322c860f1008c5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_076_Pidgey.json",
+      "fetchedAt": "2026-12-22T21:52:49.170Z",
+      "sha256": "1f0b80219a32043d18bfb28ddcd3c210292739d7f6570e30e51ab301058daa66"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_077_Pidgeotto.json",
+      "fetchedAt": "2026-12-22T21:52:50.348Z",
+      "sha256": "cab2259f50795ab63389152848648e7ee81dd1df2ad6807362a5ec6a272ebad0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_078_Pidgeot.json",
+      "fetchedAt": "2026-12-22T21:52:51.577Z",
+      "sha256": "41f5e0c7596a6efa5e54ee2694fe09b44b972bae17bc6f6ccc917b1cb901c266"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_079_Lugia_ex.json",
+      "fetchedAt": "2026-12-22T21:52:52.774Z",
+      "sha256": "513aff21f568d7373ef58c9b0daac81f0f564eea34b3f86da84feacb48df1e9e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_080_Oranguru.json",
+      "fetchedAt": "2026-12-22T21:52:54.092Z",
+      "sha256": "6210a7d70374abfa1ecaa17f371a83dda0522ef1900127c9a133daf8730736bc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_081_Shroodle.json",
+      "fetchedAt": "2026-12-22T21:52:55.178Z",
+      "sha256": "ac80bc14441a53c41e67b5146d6cf5c2b73ec3af0c46b96481c9d2b1dfbff70e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_082_Grafaiai.json",
+      "fetchedAt": "2026-12-22T21:52:56.370Z",
+      "sha256": "1f081202e1133546c7bd462a7d75affb0a0a97f576a97f14583ec7392966b837"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_083_Silver_Feather.json",
+      "fetchedAt": "2026-12-22T21:52:57.566Z",
+      "sha256": "69daf7ffc37d45f033f1fdd2a132f807a2db01c9114de7a429fae0c55ed826db"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_084_Giant_Bomb.json",
+      "fetchedAt": "2026-12-22T21:52:58.772Z",
+      "sha256": "8fceda163f28b59cafa36509a9f635fee2abdf922d9e831d52b2649476123bda"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_085_Canari.json",
+      "fetchedAt": "2026-12-22T21:52:59.964Z",
+      "sha256": "b9440f7a5f589eaa90691165ead1537a1dda8513820ab6a2c4334762084f433e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_086_Grimsley.json",
+      "fetchedAt": "2026-12-22T21:53:01.222Z",
+      "sha256": "711e642b213bd4629c75fa979d58f507573c1a0209ceedfa202b365842aad161"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_087_Young_Expeditioner.json",
+      "fetchedAt": "2026-12-22T21:53:02.388Z",
+      "sha256": "c4eb1902ff6dfa41179e4d13a6fb693ab17837d8b41f9797ee2bb80accbafd16"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/C2_088_Sunken_Temple.json",
+      "fetchedAt": "2026-12-22T21:53:03.583Z",
+      "sha256": "e58eb7e11d0f7d3a2b59df97760dd546c1642cd3f2dca5843ecf9dda98e66ec4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/es_ES/catalog.json",
+      "fetchedAt": "2026-12-22T21:51:17.392Z",
+      "sha256": "30fd48c1c12fee5fea20daa726be17f6cf0d0760fe268731a09e9cae559239e0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_001_Oddish.json",
+      "fetchedAt": "2026-12-22T21:51:18.337Z",
+      "sha256": "2021ae0e691dc2e3696687f4234726ec4b1bafc8f121419364485538b5bc9729"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_002_Gloom.json",
+      "fetchedAt": "2026-12-22T21:51:20.194Z",
+      "sha256": "6c80d65a924e12272ec6a4a0cce047a85cb99cea1d2eafd094bbac0d42bafdcd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_003_Bellossom.json",
+      "fetchedAt": "2026-12-22T21:51:21.217Z",
+      "sha256": "d27038c65aff3f61952e2d3a07404682b5c7c5f97b07155b13fe73b08085c2a6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_004_Venonat.json",
+      "fetchedAt": "2026-12-22T21:51:22.435Z",
+      "sha256": "ec8b9a1588784608bec7a89110c9fd4cf8444a4115c1b520c6dce5779a356fb5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_005_Venomoth.json",
+      "fetchedAt": "2026-12-22T21:51:23.692Z",
+      "sha256": "c0de40455f13b012b3d57948339ef56e89262b4f82f78bbf398846e44dc2fdbb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_006_Shuckle.json",
+      "fetchedAt": "2026-12-22T21:51:25.009Z",
+      "sha256": "45d73c129525f87ecce14f8b48f4240dab24871a6c379ade6de4f775004de607"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_007_Wimpod.json",
+      "fetchedAt": "2026-12-22T21:51:26.085Z",
+      "sha256": "0c374552c67246c73b2562ab217084d194d80b915da466cedfc2e0bd4aeb7601"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_008_Golisopod.json",
+      "fetchedAt": "2026-12-22T21:51:27.276Z",
+      "sha256": "c25905fb05d9b41f4171c97e3ecbd9f392cb4c6990203379331a8788159ccc4f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_009_Dhelmise.json",
+      "fetchedAt": "2026-12-22T21:51:28.503Z",
+      "sha256": "c8a8416fdd3b08f6407af461511b8a5859b55d0c481bf750213d7413e31ddead"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_010_Larvesta.json",
+      "fetchedAt": "2026-12-22T21:51:29.702Z",
+      "sha256": "d89f6d1f7db08b962cce34289ff96b197bba7b3ef9ae80dcb46ac5601a2de0bc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_011_Volcarona.json",
+      "fetchedAt": "2026-12-22T21:51:30.913Z",
+      "sha256": "e099a42c452e9ba2bbbf6d586f627a203afed0b76da293dbb2b309e849669090"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_012_Fennekin.json",
+      "fetchedAt": "2026-12-22T21:51:32.120Z",
+      "sha256": "4222812430dcf8fb46c72f5f1c3ae8e6b4ce99c1ec80cf6644926df87820c249"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_013_Braixen.json",
+      "fetchedAt": "2026-12-22T21:51:33.298Z",
+      "sha256": "942df1d67498e33f8b237a312e2e5a4c984ad15971865f5ec08e9288384f1a92"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_014_Mega_Delphox_ex.json",
+      "fetchedAt": "2026-12-22T21:51:34.492Z",
+      "sha256": "4644703d11e6ef698daa6b578a6d40249089a4310ddadd62c39993a759d9dda4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_015_Sizzlipede.json",
+      "fetchedAt": "2026-12-22T21:51:35.708Z",
+      "sha256": "ff4f038d41bc8a2515b6c732b64d195ed9b0fafc693073086544f999cd7582cd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_016_Centiskorch.json",
+      "fetchedAt": "2026-12-22T21:51:36.900Z",
+      "sha256": "fa727ca3dd99428ed5ebb6134ddc3fcb14252f18c02ec867a71a7590751acf24"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_017_Horsea.json",
+      "fetchedAt": "2026-12-22T21:51:38.110Z",
+      "sha256": "69194191440e554e7e7246535828564ccba1fa7c9b212f974fd3a9e8aefd5e09"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_018_Seadra.json",
+      "fetchedAt": "2026-12-22T21:51:39.307Z",
+      "sha256": "5d9e62f4e0271fb549e3ac8862af26482e3669946f8eaa94beb82ad98084a3a4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_019_Kingdra.json",
+      "fetchedAt": "2026-12-22T21:51:40.493Z",
+      "sha256": "50316dc386bbabdc4d241ac26155e7bd464f53384303606c0022503407d37ef2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_020_Staryu.json",
+      "fetchedAt": "2026-12-22T21:51:41.702Z",
+      "sha256": "b10554671e1d11ef0a9c7105b8d8af2569e8c66c24cb8fc5136c3f4e48aacfcf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_021_Mega_Starmie_ex.json",
+      "fetchedAt": "2026-12-22T21:51:42.900Z",
+      "sha256": "405c9206b350793fdebe19c418d1cc4484e8f57f070ed08e8954c678b5eb30ee"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_022_Lapras.json",
+      "fetchedAt": "2026-12-22T21:51:44.123Z",
+      "sha256": "5550714bd60f94e8dc43e3120fe459a8cdbc841b9ee3e2b5253a17dcfad11a9d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_023_Wailmer.json",
+      "fetchedAt": "2026-12-22T21:51:45.386Z",
+      "sha256": "ab323b0aef24ace3c6010f10311e5efc09ea8337f25538b94c19bdcf75c8479b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_024_Wailord.json",
+      "fetchedAt": "2026-12-22T21:51:46.480Z",
+      "sha256": "2eebf55ac8ed3a88f5d9cca00902e1f188782e582c889d366d1eb72faf00807e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_025_Piplup_ex.json",
+      "fetchedAt": "2026-12-22T21:51:47.731Z",
+      "sha256": "c6ef62e7372352e8e7eef086cda99c4e0b2641a15c56f98166284d597f18d0eb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_026_Wishiwashi.json",
+      "fetchedAt": "2026-12-22T21:51:48.910Z",
+      "sha256": "216536bffb424e4c9b2066675036675eb7b611741721bf318f6699c292378109"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_027_Mareanie.json",
+      "fetchedAt": "2026-12-22T21:51:50.200Z",
+      "sha256": "9ead31ebf0b449233b652fb7040cea3c9e081fa4985c5ee6510d15eb804dc46d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_028_Toxapex.json",
+      "fetchedAt": "2026-12-22T21:51:51.351Z",
+      "sha256": "7578e53bdc96e5ce753ab003fc20b73e064dc097c0e9a08c7c289cb93ba37357"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_029_Pikachu.json",
+      "fetchedAt": "2026-12-22T21:51:52.530Z",
+      "sha256": "03dd36b8c1f62b3a29f173fffc4714a9c7da8e51648d7f158b6f7f21cd492adc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_030_Raichu_Alora.json",
+      "fetchedAt": "2026-12-22T21:51:53.827Z",
+      "sha256": "f7361e48cfb9bc5b40cd5faa34a6b7863ed34074bf2062e93bc76839c2250e9c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_031_Chinchou.json",
+      "fetchedAt": "2026-12-22T21:51:54.904Z",
+      "sha256": "adf994e654ac551808351afc07ef4abad61b72ee07c4de2ad38c5785680cc0f8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_032_Lanturn.json",
+      "fetchedAt": "2026-12-22T21:51:56.087Z",
+      "sha256": "e3f56d7808a9cf463e85692babed4b1a3affe28378ce921d4fc704eef1fcf72f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_033_Rotom.json",
+      "fetchedAt": "2026-12-22T21:51:57.319Z",
+      "sha256": "a27460f9f9dca20156a72b8d54b2ef75c1eb2fc9b3bed0272596423f7efe3627"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_034_Tynamo.json",
+      "fetchedAt": "2026-12-22T21:51:58.558Z",
+      "sha256": "d9bb9808ab2e59f212a59fbec73d37380c16db19fab007fdf9f32a191547c00f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_035_Eelektrik.json",
+      "fetchedAt": "2026-12-22T21:51:59.732Z",
+      "sha256": "a636efd973a105b86e80c667192606599667241d644f5d7fa0f32cbd65148f7d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_036_Mega_Eelektross_ex.json",
+      "fetchedAt": "2026-12-22T21:52:00.949Z",
+      "sha256": "5d6684e3b8b6a7663420bd031773b07b0e65fa8402597d304f1c69c5271bd4b6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_037_Stunfisk.json",
+      "fetchedAt": "2026-12-22T21:52:02.179Z",
+      "sha256": "6bb6d23d2b751bf6a01d2c71a95074d2bafb44f86aeaf1807953e63fea4c0b9c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_038_Morpeko.json",
+      "fetchedAt": "2026-12-22T21:52:03.375Z",
+      "sha256": "69f4f43564c97e7e504031e46d2206648f672b0bedfa316ababebe65bd854eda"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_039_Togepi.json",
+      "fetchedAt": "2026-12-22T21:52:04.543Z",
+      "sha256": "81201e25c102cc262dd666a4b13ac72690a9bbca0fe44182d3e20908aef3e42e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_040_Togetic.json",
+      "fetchedAt": "2026-12-22T21:52:05.714Z",
+      "sha256": "cbde12fafbeceac7978499b559e8d2f028c9ef1a2ba507bde5db8707d7d57edc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_041_Togekiss.json",
+      "fetchedAt": "2026-12-22T21:52:06.918Z",
+      "sha256": "e0fee4d0392233953e31c5653eafb0b7c3d4c8ed85d0a09e7741291872644d15"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_042_Natu.json",
+      "fetchedAt": "2026-12-22T21:52:08.126Z",
+      "sha256": "99ae54e8c0c3421da9c7ad6c1e1951cbbad0c2360a3efbb4ce3761974b81ffa7"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_043_Xatu.json",
+      "fetchedAt": "2026-12-22T21:52:09.354Z",
+      "sha256": "14031a3a36d15721bdd04523c68bf63733e6992da54d277f5f3ec5524c89edcf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_044_Sigilyph.json",
+      "fetchedAt": "2026-12-22T21:52:10.542Z",
+      "sha256": "75d335bbf67a63ffda93f09a3dace532cb971a84d8218b99124f52e62436ffaf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_045_Frillish.json",
+      "fetchedAt": "2026-12-22T21:52:11.788Z",
+      "sha256": "8eee98ddd319cc13692caf222deb8749ff539983580b874e2dccfc5c177742ce"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_046_Jellicent.json",
+      "fetchedAt": "2026-12-22T21:52:13.018Z",
+      "sha256": "4f96f3afc43942e89a605eaa09bc2ffd63d14cb8d40df866ff03e1d5e983b679"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_047_Hoopa.json",
+      "fetchedAt": "2026-12-22T21:52:14.214Z",
+      "sha256": "6befe55212f563d3fdc6cb85d1fccb1732705a9425e2e23206a88454950fa5da"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_048_Sinistea.json",
+      "fetchedAt": "2026-12-22T21:52:15.386Z",
+      "sha256": "f0f7e6148df3d414b00c08e7b30c746933912a48f8c5eb2b8850bc11056d9477"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_049_Polteageist.json",
+      "fetchedAt": "2026-12-22T21:52:16.595Z",
+      "sha256": "e3f19650ac7b51f54ed9b9e4856da8d6c976b60cdd028cb0bae9d6a250ffbf00"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_050_Machop.json",
+      "fetchedAt": "2026-12-22T21:52:17.788Z",
+      "sha256": "da37217256560d52d6446a9e33b878c706a02db17d5eb336efcc47845f48e47e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_051_Machoke.json",
+      "fetchedAt": "2026-12-22T21:52:19.006Z",
+      "sha256": "4d6176179f9c1be1c4ad57518ab39128330c3a936121dca1199c1e1f7f9c8c08"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_052_Machamp.json",
+      "fetchedAt": "2026-12-22T21:52:20.195Z",
+      "sha256": "a1448dc1add20ea421819d032d1889ea01cc7ff99acd7fc64b694e5be27e5ced"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_053_Barboach.json",
+      "fetchedAt": "2026-12-22T21:52:21.462Z",
+      "sha256": "ccffaad0a0b59337d98b0b04198b2139b29241a947334869ef843f39d1dfb492"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_054_Whiscash.json",
+      "fetchedAt": "2026-12-22T21:52:22.608Z",
+      "sha256": "fab5da7b0bb98ff9469458df996ee54728e14a7c123f9f4d44028555965b1c98"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_055_Baltoy.json",
+      "fetchedAt": "2026-12-22T21:52:23.816Z",
+      "sha256": "a230a6adced770d7c02d3e7906c27a9f2d817c37c71ba4b3774379259ccddef9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_056_Claydol.json",
+      "fetchedAt": "2026-12-22T21:52:25.006Z",
+      "sha256": "e2a942813cae393b955792724d04efa5f8d7528b6b4c36f398c60cd4f5bbcaef"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_057_Relicanth.json",
+      "fetchedAt": "2026-12-22T21:52:26.213Z",
+      "sha256": "4db901f5851cee04d5f22cbe0030783cfd6f874576adfceab1676480a8a8b0b0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_058_Sandygast.json",
+      "fetchedAt": "2026-12-22T21:52:27.406Z",
+      "sha256": "67e45614cce808d9755aa7896353376e96680ce60feb4d29eddd4dd313057878"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_059_Palossand.json",
+      "fetchedAt": "2026-12-22T21:52:28.605Z",
+      "sha256": "a5e197702ccce001b545aaf88bf75d66a2b764923c868dd29e9171754642a5c2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_060_Carvanha.json",
+      "fetchedAt": "2026-12-22T21:52:29.797Z",
+      "sha256": "534b787598aa75527e527aa052bfd9fb7c32b66dc05cadba84cc3834476b27cc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_061_Sharpedo.json",
+      "fetchedAt": "2026-12-22T21:52:31.000Z",
+      "sha256": "343b38890989d8247b992ec6ae6ffdb4444a419f1e846e5660e75d5b51566929"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_062_Purrloin.json",
+      "fetchedAt": "2026-12-22T21:52:32.236Z",
+      "sha256": "84399031ad1dd4cdfdf29cd3f8539c449a259802067bdbaa1da4700fe1c1649a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_063_Liepard.json",
+      "fetchedAt": "2026-12-22T21:52:33.477Z",
+      "sha256": "90b7b2f135d868106151fb7d2e4d5fad4d75ff3fc7bf5adc8d14b431cb2f3ff4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_064_Pawniard.json",
+      "fetchedAt": "2026-12-22T21:52:34.611Z",
+      "sha256": "c7434324595586f8926f0eb621314e5857584db64c096daf9f36025b3e07123c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_065_Bisharp.json",
+      "fetchedAt": "2026-12-22T21:52:35.832Z",
+      "sha256": "cd7813ba73fb36f43702294a43541bee98d01bbe097e782f3379643f3ac23dc8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_066_Kingambit.json",
+      "fetchedAt": "2026-12-22T21:52:37.212Z",
+      "sha256": "a63ca695e71f05badca373bfea32a072d5bd39fc7c78fe4860506015cfbe54c3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_067_Skrelp.json",
+      "fetchedAt": "2026-12-22T21:52:38.470Z",
+      "sha256": "262ff82afb624b0518bafb768d3b42fdf7e0081c426187208c2a184917759e1c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_068_Dragalge.json",
+      "fetchedAt": "2026-12-22T21:52:39.591Z",
+      "sha256": "dad9c70725f01bef419bac73235cd6c5877759f7b0744618136adac387bc6e41"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_069_Meowth_Galar.json",
+      "fetchedAt": "2026-12-22T21:52:40.811Z",
+      "sha256": "5c53b0e6731534ee5522638e1afb74f2b2c7db065be0647b01553da59248d9bf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_070_Perrserker_ex_Galar.json",
+      "fetchedAt": "2026-12-22T21:52:42.025Z",
+      "sha256": "8e55aa2b4270e1e36924aa17ec3b48b3a9246c345e2ce5d30d5d30929112ecd9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_071_Mawile.json",
+      "fetchedAt": "2026-12-22T21:52:43.218Z",
+      "sha256": "1f6d303559a2b49d0e8e1130c708336c280c3a190c5edcd683644a29d1dc63fd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_072_Jirachi.json",
+      "fetchedAt": "2026-12-22T21:52:44.434Z",
+      "sha256": "6272bb258e45b23467433d89d38c48e032ea0f3012790da64ca9b87dac0caa5a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_073_Dreepy.json",
+      "fetchedAt": "2026-12-22T21:52:46.036Z",
+      "sha256": "1d4d8cb5ae2a516d3a95f421115018ba46c008f4dd35210442c1be4848576039"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_074_Drakloak.json",
+      "fetchedAt": "2026-12-22T21:52:47.066Z",
+      "sha256": "24281973cdeb519bf6bdd08041821d24d727a0c3544194598b96f29d2e6ab556"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_075_Dragapult.json",
+      "fetchedAt": "2026-12-22T21:52:48.221Z",
+      "sha256": "f6b0819cc56bcd1c93b423967313785c5d1d65de334c832da390b5b8dd32a6b3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_076_Pidgey.json",
+      "fetchedAt": "2026-12-22T21:52:49.440Z",
+      "sha256": "24daf5610ecf0a9756fd5e27abaa2840779c143e9c70f655ef91ab908b3db032"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_077_Pidgeotto.json",
+      "fetchedAt": "2026-12-22T21:52:50.677Z",
+      "sha256": "a43d9ed7266e35f2b7e92af99eb92d33a6479899954da86a6ac5ce10d2818a33"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_078_Pidgeot.json",
+      "fetchedAt": "2026-12-22T21:52:51.848Z",
+      "sha256": "69afbd2f005f9f4bcfb19eba5f3699ae18c65696d7b29ec9e726cdee69db4d86"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_079_Lugia_ex.json",
+      "fetchedAt": "2026-12-22T21:52:53.074Z",
+      "sha256": "d532d440e476675db4f113907e49e1f76f2fa17cd42ca93247d666e700fa6634"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_080_Oranguru.json",
+      "fetchedAt": "2026-12-22T21:52:54.270Z",
+      "sha256": "4aed5f38cddeba9b93b53f76a812f15b8b63f3570e5fe15a72da16fb538afcdf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_081_Shroodle.json",
+      "fetchedAt": "2026-12-22T21:52:55.478Z",
+      "sha256": "aab739403df340fd8cabc9c8ed98f1810d2824a28fc92c458dd9a17a59899b98"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_082_Grafaiai.json",
+      "fetchedAt": "2026-12-22T21:52:56.695Z",
+      "sha256": "013bd06fac5d635123a9668d9ce23fdd4403c60c86e6dcd86cdc61c3d7d84b0d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_083_Silver_Feather.json",
+      "fetchedAt": "2026-12-22T21:52:57.884Z",
+      "sha256": "bd7f26a805cb2c8e698869c89c342ecd627b5208f3876cb466458ab7feeb44f1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_084_Giant_Bomb.json",
+      "fetchedAt": "2026-12-22T21:52:59.075Z",
+      "sha256": "3d7001b7c12cf20a35cf6be82e7b4984100c1d95c443760f46aeb3c7f865c66b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_085_Canari.json",
+      "fetchedAt": "2026-12-22T21:53:00.307Z",
+      "sha256": "a352b5f5203b7a064186e0495c652f0d0465283dcf1be7d0e55599f2ac4ac36e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_086_Grimsley.json",
+      "fetchedAt": "2026-12-22T21:53:01.497Z",
+      "sha256": "dae9a50625a3e6efa2e6f8afad9877ab4b10f64a1740ac0cdc73655fbde995bf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_087_Young_Expeditioner.json",
+      "fetchedAt": "2026-12-22T21:53:02.674Z",
+      "sha256": "cf10c29b9efc43915752aba9aa2a1400663c6ba1bef67ad67609bcd8a347ce4a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/C2_088_Sunken_Temple.json",
+      "fetchedAt": "2026-12-22T21:53:03.990Z",
+      "sha256": "87322295971f4917a518f234ed095a9932c9030ac4be6c9abdb3482e40371a75"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/C2_Legend_of_the_Silver_Ocean/fr_FR/catalog.json",
+      "fetchedAt": "2026-12-22T21:51:17.995Z",
+      "sha256": "0aceced190b3685dea4536a60527ff36435f894308ee26515efc545bd9693d6e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/catalog.json",
+      "fetchedAt": "2026-12-22T21:50:43.849Z",
+      "sha256": "7f6926bf8853e052e871b4694267dac9f467ecfd3e994ed7b74b4a2f14a4e08a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/catalog.json",
+      "fetchedAt": "2026-12-22T21:53:06.300Z",
+      "sha256": "8d471a866fdc1aee7bc3d41f3c5115c5446ca3cc9da47427e2556d792f8bf782"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_001_Pikachu.json",
+      "fetchedAt": "2026-12-22T21:53:06.612Z",
+      "sha256": "c923581c09768ff1df6d589a6d7ce01b14da9a010156ffdaeff1628e2f5d6e94"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_002_Mega_Mewtwo_Y_ex.json",
+      "fetchedAt": "2026-12-22T21:53:07.827Z",
+      "sha256": "c486b0a006e0dff920e43de491ec8f38a66a9985e3bbe4cfde7ea1add89e3f23"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_003_Deoxys.json",
+      "fetchedAt": "2026-12-22T21:53:09.029Z",
+      "sha256": "f6ec980adf9412b77e9782c184cd92c965fd33cf7a4c969a4205983a29c21bdc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_004_Inkay.json",
+      "fetchedAt": "2026-12-22T21:53:10.634Z",
+      "sha256": "e9f196709986e8d7c1381e1107d0c4cc03d6bdfd46320e420147888d0e276ffa"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_005_Malamar.json",
+      "fetchedAt": "2026-12-22T21:53:11.911Z",
+      "sha256": "1a37c85c6b4742e1f16ec0ef2ffca71c9360261293deb72152e448f47179b8bf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_006_Cosmog.json",
+      "fetchedAt": "2026-12-22T21:53:13.205Z",
+      "sha256": "fa65c30c6ceef5acb0395cbb284356974503c6de3176719440c646ea9a22e7ec"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_007_Cosmoem.json",
+      "fetchedAt": "2026-12-22T21:53:14.329Z",
+      "sha256": "4553e3cc3d1f7f9d3a5bfe3e3f75f2fcacbd08a0369cb82ef724c4f1d7406be9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_008_Lunala.json",
+      "fetchedAt": "2026-12-22T21:53:15.529Z",
+      "sha256": "e7bd08b46ba5d818123869bc7b751245fcd5625f72bec6f5bafc1270ba40eea9"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_009_Genome_Converter_Y.json",
+      "fetchedAt": "2026-12-22T21:53:16.913Z",
+      "sha256": "644cc612f660fd95bf2fc26e2d90251ad87347c5002b176e5b4b02c861488721"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_010_Stantler.json",
+      "fetchedAt": "2026-12-22T21:53:18.215Z",
+      "sha256": "63ac53270a3351bfed4a0145bb24a7e6e3b83742e6909dde885a4aad7080d24c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_011_Alcremie.json",
+      "fetchedAt": "2026-12-22T21:53:19.392Z",
+      "sha256": "86772ae8f6453995f26d834b740bce6148b593a3d3a3af09c497d5e43a9db411"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_012_Delibird.json",
+      "fetchedAt": "2026-12-22T21:53:20.567Z",
+      "sha256": "4a893171e00857208fe68f98fa343c467f86eda5d678c2b427e6feb9ba2178df"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_013_Mega_Dragonite_ex.json",
+      "fetchedAt": "2026-12-22T21:53:21.699Z",
+      "sha256": "9e76c6db8454579de2c0cb62aabdbed0c29bcc2ca1a8462672ba12b10c2797e8"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_014_Venomoth.json",
+      "fetchedAt": "2026-12-22T21:53:22.897Z",
+      "sha256": "bde66bf9173d6b22e6c12e6c2117ce7ca9eea670f934dfdb6302eb9ef43e2cff"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_015_Bellsprout.json",
+      "fetchedAt": "2026-12-22T21:53:24.139Z",
+      "sha256": "124bfa32e4c86f77bf7b88ce65d053c6bae6350513ad4d6b4ab28cd7db54836a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_016_Weepinbell.json",
+      "fetchedAt": "2026-12-22T21:53:25.320Z",
+      "sha256": "9beac91d024d11e2ac65eefaacd195a81aa9d67a15bbd5072773441e54a94407"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_017_Mega_Victreebel_ex.json",
+      "fetchedAt": "2026-12-22T21:53:26.517Z",
+      "sha256": "f4680aadd2b0e5d9fa59994fe7ed59b47bf47a5692657cd8d8393e5f3e1ba3bf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_018_Heracross.json",
+      "fetchedAt": "2026-12-22T21:53:27.719Z",
+      "sha256": "ee5abdeabd9a352595a8443677f1c5b2fa6d7a039b0169704941cdb1dc57e229"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_019_Volcarona.json",
+      "fetchedAt": "2026-12-22T21:53:28.911Z",
+      "sha256": "58b599db25313cc683877eb5efb69e7d667fb377e59671cf7a85d80dd5ea1c85"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_020_Fennekin.json",
+      "fetchedAt": "2026-12-22T21:53:30.174Z",
+      "sha256": "31efec9f5d947fc5d03aef8ceb7316e197469bedfcdc4db3ea8a20b0a7f47e8b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_021_Bouffalant.json",
+      "fetchedAt": "2026-12-22T21:53:31.328Z",
+      "sha256": "bd329e6e87cf12c9ce974033225e9261c24fa941b4ad3be721ef6c59ffd83254"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_022_Lechonk.json",
+      "fetchedAt": "2026-12-22T21:53:32.513Z",
+      "sha256": "ae32c4d36a5da41f65a285a21e85a4bb90de8083158674fafb605317f57e7be4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_023_Alder.json",
+      "fetchedAt": "2026-12-22T21:53:33.738Z",
+      "sha256": "9eb3e83c26853999674723f1e4d2f81984e694a43ae0adf4b1847aefe148385e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_024_Togepi.json",
+      "fetchedAt": "2026-12-22T21:53:34.905Z",
+      "sha256": "a39ef21021b2c1dc98de26767df3783720d57b42e433fe21f76093af392268b0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_025_Mareep.json",
+      "fetchedAt": "2026-12-22T21:53:36.156Z",
+      "sha256": "2e69c728d1e79f1cdcb7c5f98e573ca1468bfa05dd5417e0320dd2fe0d057667"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_026_Flaaffy.json",
+      "fetchedAt": "2026-12-22T21:53:37.335Z",
+      "sha256": "5bd585a82a4c4c93d9b597101880dd9ab9a765c784d21012afa05c05fa79a47d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/de_DE/PROMO-C_027_Ampharos.json",
+      "fetchedAt": "2026-12-22T21:53:38.510Z",
+      "sha256": "a4aa25d63a81bf03e54468b4576f1fa3dbf5d95543a9053729b7c73b6e885eb4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/catalog.json",
+      "fetchedAt": "2026-12-22T21:53:04.460Z",
+      "sha256": "de138785e9502b750057e1535a8411f2a248aa4f7de1af8db65c7aabfc184523"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_001_Pikachu.json",
+      "fetchedAt": "2026-12-22T21:53:04.916Z",
+      "sha256": "d9348dbb6bd4d1b22079d57a6fbc8721dc97c90b8c95474e2219d642c9033c19"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_002_Mega_Mewtwo_Y_ex.json",
+      "fetchedAt": "2026-12-22T21:53:06.885Z",
+      "sha256": "255c7c9dc422b3bbf146f075367f7476d4bac8e484fab7aa4a9fa86a71523bb3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_003_Deoxys.json",
+      "fetchedAt": "2026-12-22T21:53:08.068Z",
+      "sha256": "345928f74764e739a1b92c44c520550b50c131ef212151eac11f846121927bcd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_004_Inkay.json",
+      "fetchedAt": "2026-12-22T21:53:09.338Z",
+      "sha256": "9e3b0f83a1a0b7d6d08f17de9e23f7a1a2ce9970cf7fa08bfcfa583bc5f8a972"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_005_Malamar.json",
+      "fetchedAt": "2026-12-22T21:53:11.089Z",
+      "sha256": "5f4ea1c53cb2a699510ba52bb91d4352e375de058ab82445be5ddc3ff54e0c80"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_006_Cosmog.json",
+      "fetchedAt": "2026-12-22T21:53:12.325Z",
+      "sha256": "b72522959f75a910be4203ab9a7476b64a0cc1fa046a88eaa32069a46e73f619"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_007_Cosmoem.json",
+      "fetchedAt": "2026-12-22T21:53:13.357Z",
+      "sha256": "7a6a2bc24caac157a3d877a9de82e209c572819dabffb170ca44b70bf3a6c4c3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_008_Lunala.json",
+      "fetchedAt": "2026-12-22T21:53:14.534Z",
+      "sha256": "79d72c94ac3ec97ed112eaa93325904cf1a3fd24be68a1720221c5ac3d3d56e0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_009_Genome_Converter_Y.json",
+      "fetchedAt": "2026-12-22T21:53:15.877Z",
+      "sha256": "c9f88d5578a3daa7c7f8e1a4f7768814b0fac6c2877225ef2836e35c4bc89bbb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_010_Stantler.json",
+      "fetchedAt": "2026-12-22T21:53:17.024Z",
+      "sha256": "afcaa18a7cc8f8a414a69bbece68d09db00141c063906e80258489302e0cf33c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_011_Alcremie.json",
+      "fetchedAt": "2026-12-22T21:53:18.407Z",
+      "sha256": "7aebcb58bf90603e7717377225b9619dc0d82f5b0fd079b1f668abaca99abfbf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_012_Delibird.json",
+      "fetchedAt": "2026-12-22T21:53:19.537Z",
+      "sha256": "663c4a97fe8a98bb5ee4d11b655bc9c92be8a3f7d739c67f509d46b7f066635f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_013_Mega_Dragonite_ex.json",
+      "fetchedAt": "2026-12-22T21:53:20.882Z",
+      "sha256": "bbf46654ca8302edc06a431483877c6b63dce5ddbcb3362a6c376e8abacdc0ef"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_014_Venomoth.json",
+      "fetchedAt": "2026-12-22T21:53:22.004Z",
+      "sha256": "bbc69cd79dddd219d5ba5ec79e2a54d37692024c7b74abf8db2625931fe162a1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_015_Bellsprout.json",
+      "fetchedAt": "2026-12-22T21:53:23.201Z",
+      "sha256": "94d69b6922da4a16f53bb17a353851ad188b51aed3a1b6e1148d6a79742875a1"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_016_Weepinbell.json",
+      "fetchedAt": "2026-12-22T21:53:24.397Z",
+      "sha256": "30c1d0405da516fd42f4dde1ce0c8c641ed05550c30f985f86b07f653ab52470"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_017_Mega_Victreebel_ex.json",
+      "fetchedAt": "2026-12-22T21:53:25.745Z",
+      "sha256": "5aca92f1d70246b3075c152a7e8cc3e0f362e25de02d902a860ebf138ec54a4f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_018_Heracross.json",
+      "fetchedAt": "2026-12-22T21:53:26.811Z",
+      "sha256": "39a82071f4e7245503012865b66a406a97fd710a24fb88e86de72456d239be1d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_019_Volcarona.json",
+      "fetchedAt": "2026-12-22T21:53:28.024Z",
+      "sha256": "bb390981557a8c90010fd92a77df7068eb049ad87f3f4cc4ff984820a2cfd070"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_020_Fennekin.json",
+      "fetchedAt": "2026-12-22T21:53:29.235Z",
+      "sha256": "0800236d90408645fae5bf07071277d50c2df50f43e795f2aa570dc57a203b5d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_021_Bouffalant.json",
+      "fetchedAt": "2026-12-22T21:53:30.476Z",
+      "sha256": "f2866f1c4f8e376d47966879a938a8d71b2e9c99c00a3a6d05bc47a81a2d1746"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_022_Lechonk.json",
+      "fetchedAt": "2026-12-22T21:53:31.619Z",
+      "sha256": "facc98246c3c79f570cc7ff177089d082cdcc4f1a34ac16efbd4e7ab30b0c00a"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_023_Alder.json",
+      "fetchedAt": "2026-12-22T21:53:32.847Z",
+      "sha256": "97025397202edfeaa2cf7ebb91b32d350bc293254892e7eb3548236bd4db050d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_024_Togepi.json",
+      "fetchedAt": "2026-12-22T21:53:34.033Z",
+      "sha256": "7b5cd309d998e1709c7137890587d028216a26ab61121efe85bca129da8f65c4"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_025_Mareep.json",
+      "fetchedAt": "2026-12-22T21:53:35.225Z",
+      "sha256": "b4f2fab25192422ca50056eab6e8f05e67cd87612ad848690ba83b3336d7211e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_026_Flaaffy.json",
+      "fetchedAt": "2026-12-22T21:53:36.427Z",
+      "sha256": "168439ed13e2be1dab493e20122302f7224fb49979fc0a7428f481276f934b01"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/en_US/PROMO-C_027_Ampharos.json",
+      "fetchedAt": "2026-12-22T21:53:37.620Z",
+      "sha256": "804131ffb263a003c12eaad3428a3125d9e4e7e0620c79840593974dc4fb7b6c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/catalog.json",
+      "fetchedAt": "2026-12-22T21:53:05.046Z",
+      "sha256": "303c591d4114752db22e07e316fd63cd20ef611e8b7afb19958229ba15dd8fd2"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_001_Pikachu.json",
+      "fetchedAt": "2026-12-22T21:53:05.422Z",
+      "sha256": "561072f3e448262f246e1efd74635aba8759d690a56a177ed389bb1205f2bad6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_002_Mega_Mewtwo_Y_ex.json",
+      "fetchedAt": "2026-12-22T21:53:07.207Z",
+      "sha256": "b124a741727e1d1e2bf60b2995b07b14a6a7307e1bacc86fd258b416137dfb2f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_003_Deoxys.json",
+      "fetchedAt": "2026-12-22T21:53:08.488Z",
+      "sha256": "2727a32bfbb4427d3d57c252af355d226efa931c89fa6fb9c9186d222985cc5e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_004_Inkay.json",
+      "fetchedAt": "2026-12-22T21:53:09.826Z",
+      "sha256": "071ddfed08fd3d6bc26098cd85dcf3cc4ab777a4fd0b8a78aa20cde8d8a5d376"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_005_Malamar.json",
+      "fetchedAt": "2026-12-22T21:53:11.346Z",
+      "sha256": "9551328b2bd1580c8a37549a627cdd3db26b2a8e005adcbb50352fcdb20d5d00"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_006_Cosmog.json",
+      "fetchedAt": "2026-12-22T21:53:12.474Z",
+      "sha256": "b2edece6a4e64d67ab545c2974414500e75f4261cb0c70efc4481ccc1cba56ef"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_007_Cosmoem.json",
+      "fetchedAt": "2026-12-22T21:53:13.719Z",
+      "sha256": "a5ef4c698a14648bdc7ccbf6f2b837f4bb35597c4147255c118d6e23c2d6bceb"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_008_Lunala.json",
+      "fetchedAt": "2026-12-22T21:53:14.856Z",
+      "sha256": "da1cbc41386df173c75e6a385ffc9b2a2e19789fd060fdea3e3c468b4ea8e750"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_009_Genome_Converter_Y.json",
+      "fetchedAt": "2026-12-22T21:53:16.154Z",
+      "sha256": "44d85da65f7c5caad1b8d7446a3346c6827ca71c4010d3ae60fb89b561feaebc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_010_Stantler.json",
+      "fetchedAt": "2026-12-22T21:53:17.375Z",
+      "sha256": "5d5f7ea7ce38f56b5cd36271bb490a1168b02c82002930b92eb9423e4bf4b256"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_011_Alcremie.json",
+      "fetchedAt": "2026-12-22T21:53:18.690Z",
+      "sha256": "5d460a6ece1e2a81c2fe5e19db1764267f94d4166ac5574f4d47c22db91ccd6b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_012_Delibird.json",
+      "fetchedAt": "2026-12-22T21:53:20.096Z",
+      "sha256": "7cff2f1337f472a9be99d42c89714f24c106c7463271c0c58b9c51a2d2e11381"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_013_Mega_Dragonite_ex.json",
+      "fetchedAt": "2026-12-22T21:53:21.232Z",
+      "sha256": "187a3ffede1906a1b92af0080c9e617e2e428aefa8278ef5589be6e911f09bb0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_014_Venomoth.json",
+      "fetchedAt": "2026-12-22T21:53:22.347Z",
+      "sha256": "5e99dc3cbed233475460adc70e1954d92e147496002f1fa1d3ad401f249ce163"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_015_Bellsprout.json",
+      "fetchedAt": "2026-12-22T21:53:23.595Z",
+      "sha256": "707761a5ec035864b18e656c7fef646130895d457f4ffe37ca9173473df5526e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_016_Weepinbell.json",
+      "fetchedAt": "2026-12-22T21:53:24.715Z",
+      "sha256": "31a9ee567801bd1caafd3f8916da69cc27f0b1644e9e8e71cd411a2ce9838f35"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_017_Mega_Victreebel_ex.json",
+      "fetchedAt": "2026-12-22T21:53:25.944Z",
+      "sha256": "9165cfc6d977489a73444cbd4518ece4eb8a35e35f067d2b2c9442d9814923f0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_018_Heracross.json",
+      "fetchedAt": "2026-12-22T21:53:27.082Z",
+      "sha256": "62ff3910ea0348603429a4bc4b95129576b890989f5adfefe38172225c718ac6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_019_Volcarona.json",
+      "fetchedAt": "2026-12-22T21:53:28.346Z",
+      "sha256": "fd916e2fecbe37dc373fb7e4c19fe8de9f27030928c635293351745e1ad6eeda"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_020_Fennekin.json",
+      "fetchedAt": "2026-12-22T21:53:29.554Z",
+      "sha256": "f5d569ab42a7bb6dfd1b7a20a99c50f23abc6baf125f3a1e729dcde2598ab28c"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_021_Bouffalant.json",
+      "fetchedAt": "2026-12-22T21:53:30.734Z",
+      "sha256": "f2fc2ea9624be8bcf8a43e564e01f1778b92b60a35c4385815a5e50b2e9d7349"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_022_Lechonk.json",
+      "fetchedAt": "2026-12-22T21:53:31.913Z",
+      "sha256": "c6014b5b5e87046c5de0e55fb94cde686eadda34c30ff6325f854c8898c7ec7e"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_023_Alder.json",
+      "fetchedAt": "2026-12-22T21:53:33.132Z",
+      "sha256": "c860b181b5fc4e66b6831505b2115eed740b7465c6cd0989302c3c70d48af39b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_024_Togepi.json",
+      "fetchedAt": "2026-12-22T21:53:34.310Z",
+      "sha256": "387d842a502fb278a107578a693388dc105e0ab427543aada596a355a9e23988"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_025_Mareep.json",
+      "fetchedAt": "2026-12-22T21:53:35.519Z",
+      "sha256": "7754a22303d283a39d3b7c9a9028ca17db442fcc3d75ccd71384350b222fa975"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_026_Flaaffy.json",
+      "fetchedAt": "2026-12-22T21:53:36.763Z",
+      "sha256": "cdf9f7a624d7cf5b54d58c5a89cbe18217cccb272ae01e3cb5fc4be57954b2a0"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/es_ES/PROMO-C_027_Ampharos.json",
+      "fetchedAt": "2026-12-22T21:53:37.994Z",
+      "sha256": "d90027c1862a90e2983fa254f76521a83aa4509dcecf458cf0808cbbf7ad8877"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/catalog.json",
+      "fetchedAt": "2026-12-22T21:53:05.648Z",
+      "sha256": "d92fb2f998bcba88f37ea0f50936ab12c062196505f814c447e8a49500fa7b32"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_001_Pikachu.json",
+      "fetchedAt": "2026-12-22T21:53:05.970Z",
+      "sha256": "6c83a7bff1b1569428fbb804986dc722aaa183d2407a9eed4da2abc432b08053"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_002_Mega_Mewtwo_Y_ex.json",
+      "fetchedAt": "2026-12-22T21:53:07.490Z",
+      "sha256": "c9c49703d536c6d5639dbe72604dfe215ab9b031f239bc370dca46bfe0bdf64f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_003_Deoxys.json",
+      "fetchedAt": "2026-12-22T21:53:08.695Z",
+      "sha256": "5355c7985a3fa160487d6c3c2c72274a54c3f7aac8a0d08e27c3e7ddd74815fa"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_004_Inkay.json",
+      "fetchedAt": "2026-12-22T21:53:10.022Z",
+      "sha256": "01cdb0f85c24633f245faae801dac6df323b3752901cdb5025339b6d898afd5d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_005_Malamar.json",
+      "fetchedAt": "2026-12-22T21:53:11.502Z",
+      "sha256": "e045162fadba6f1183fdf60aef7c52f230feaf625a13942e0c2fdd34a93fb0ea"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_006_Cosmog.json",
+      "fetchedAt": "2026-12-22T21:53:12.738Z",
+      "sha256": "f1f11b3e18cdd0d709e7cf51959003735872262d49927e2994769692cb9b621b"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_007_Cosmoem.json",
+      "fetchedAt": "2026-12-22T21:53:13.931Z",
+      "sha256": "532c60e5f81af972c411e4c1e22c9eb6f5dc7b2d6317f58bea070fd22296e998"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_008_Lunala.json",
+      "fetchedAt": "2026-12-22T21:53:15.175Z",
+      "sha256": "247c8b7f1344cc696b355745c5f7b6e6e7e9ebf57d642e50dc3190fe19a2a6b5"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_009_Genome_Converter_Y.json",
+      "fetchedAt": "2026-12-22T21:53:16.424Z",
+      "sha256": "f715ef25b2743d74051ccffd7c8a5faecfbae8335c254896d8e1f265e546e35f"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_010_Stantler.json",
+      "fetchedAt": "2026-12-22T21:53:17.624Z",
+      "sha256": "f2e4a49db9db0b607de0e43001c0af0922698e5ae9972f2f7a8de2c580b8cbee"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_011_Alcremie.json",
+      "fetchedAt": "2026-12-22T21:53:18.925Z",
+      "sha256": "827f377673c2ae5256985c7b55fb540071374409fea6a410b70d36bea803ecee"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_012_Delibird.json",
+      "fetchedAt": "2026-12-22T21:53:20.202Z",
+      "sha256": "e9ae5bcf8abad5ed5f4eb476a56e9dd59b3876ee53529d13027b1fa94f133626"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_013_Mega_Dragonite_ex.json",
+      "fetchedAt": "2026-12-22T21:53:21.558Z",
+      "sha256": "f94dde32dedd405de060e84cef769eb988a0ded52037005db3b6ce2446dfb7a6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_014_Venomoth.json",
+      "fetchedAt": "2026-12-22T21:53:22.625Z",
+      "sha256": "65b420310199021e80c9febd902d21999238801496679021d6c8dc44d4b284a3"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_015_Bellsprout.json",
+      "fetchedAt": "2026-12-22T21:53:23.821Z",
+      "sha256": "c5889c7c689ce493bbb27f911d2dbb7e7eef6ceada09267f2a6ca6308fa58989"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_016_Weepinbell.json",
+      "fetchedAt": "2026-12-22T21:53:25.031Z",
+      "sha256": "8b7b759f715e7c1994b4b34ac3db6f5eaed87a5f108578eba75190c16af53935"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_017_Mega_Victreebel_ex.json",
+      "fetchedAt": "2026-12-22T21:53:26.216Z",
+      "sha256": "a1e9ea881932cdba11a095dc6f339351f0c91e250c91ebbf16de9da63215ab0d"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_018_Heracross.json",
+      "fetchedAt": "2026-12-22T21:53:27.401Z",
+      "sha256": "2f1ef7d185747a6d90791dea0314fec9dd317b836fac3b54ef0fd491c56d53bf"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_019_Volcarona.json",
+      "fetchedAt": "2026-12-22T21:53:28.622Z",
+      "sha256": "f13b21d202f851f555b33f68a939981bfdf76d7041a61847c8faaf45c9d01657"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_020_Fennekin.json",
+      "fetchedAt": "2026-12-22T21:53:29.821Z",
+      "sha256": "afa4d0f5d3c14b03288a1836664c5850441c3e15871eb06d3447427d4ece55bd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_021_Bouffalant.json",
+      "fetchedAt": "2026-12-22T21:53:31.088Z",
+      "sha256": "ff550073ccc40ce6e8d91c4833cb0440923d3138f1581a65f1129a67dcb89165"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_022_Lechonk.json",
+      "fetchedAt": "2026-12-22T21:53:32.199Z",
+      "sha256": "bb9e4b890aa6058415138440c90fbb08245b7c8362fe517d8f5806e1ff3003b6"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_023_Alder.json",
+      "fetchedAt": "2026-12-22T21:53:33.457Z",
+      "sha256": "3e20aab809027650c62981e8172fa4ba8f403275dc24618ea18e82731f4e4090"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_024_Togepi.json",
+      "fetchedAt": "2026-12-22T21:53:34.629Z",
+      "sha256": "1e1a8acb29b948ca5aa0be63c3d4b857ed1a16cbaa7ecd5e0dd11284f61c3242"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_025_Mareep.json",
+      "fetchedAt": "2026-12-22T21:53:35.813Z",
+      "sha256": "7c1034194ebaf065ad006a20a1445082f455338694633a6d1d4e38fec3a2b8dd"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_026_Flaaffy.json",
+      "fetchedAt": "2026-12-22T21:53:37.044Z",
+      "sha256": "34e98f4b8a3c2a6075688e665c0a3ffb619b26cde5166350cb169592a055b8fc"
+    },
+    {
+      "url": "https://ptcgp-assets.centropkmn.com/cards/PROMO-C/fr_FR/PROMO-C_027_Ampharos.json",
+      "fetchedAt": "2026-12-22T21:53:38.260Z",
+      "sha256": "7302fc905d46c5201a35cbf2668c7b128cb93489c11254b61e02567c61629445"
+    }
+  ],
+  "coverage": {
+    "es": {
+      "cards": 118,
+      "fields": 316,
+      "installed": 316,
+      "translated": 316,
+      "missing": 0,
+      "conflicts": 0,
+      "unavailableCards": 0
+    },
+    "fr": {
+      "cards": 118,
+      "fields": 316,
+      "installed": 316,
+      "translated": 316,
+      "missing": 0,
+      "conflicts": 0,
+      "unavailableCards": 0
+    },
+    "de": {
+      "cards": 118,
+      "fields": 316,
+      "installed": 316,
+      "translated": 316,
+      "missing": 0,
+      "conflicts": 0,
+      "unavailableCards": 0
+    }
+  },
+  "remainingPatches": 0,
+  "unresolvedIssues": 0
+}

@@ -1,0 +1,45 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-087",
+      "name": "Young Expeditioner",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "supporter",
+        "effects": [
+          {
+            "type": "DamageModifier",
+            "direction": "incoming",
+            "binding": "team",
+            "target": {
+              "type": "self"
+            },
+            "amount": -20,
+            "duration": "opponentNextTurn",
+            "appliesWhen": [
+              {
+                "subject": "self",
+                "check": "stage",
+                "value": "basic"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "During your opponent's next turn, all of your Basic Pokémon take −20 damage from attacks from your opponent's Pokémon.",
+          "es": "Durante el próximo turno de tu rival, los ataques de los Pokémon de tu rival hacen -20\u00A0puntos de daño a todos tus Pokémon Básicos.",
+          "fr": "Pendant le prochain tour de votre adversaire, tous vos Pokémon de base subissent −\u00A020\u00A0dégâts provenant des attaques des Pokémon de votre adversaire.",
+          "de": "Während des nächsten Zuges deines Gegners werden allen deinen Basis-Pokémon durch Attacken von Pokémon deines Gegners −\u00A020\u00A0Schadenspunkte zugefügt."
+        }
+      },
+      "displayName": {
+        "en": "Young Expeditioner",
+        "es": "Joven Explorador",
+        "fr": "Explorateur Novice",
+        "de": "Abenteurer-Jungspund"
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "setId": "P-C",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-C-015",
+      "name": "Bellsprout",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "trip-over",
+            "name": {
+              "en": "Trip Over",
+              "es": "Tropezón",
+              "fr": "Croche-Pied",
+              "de": "Stolperer"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flip",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "per": {
+                  "ref": "flip",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 20 more damage.",
+              "es": "Lanza 1\u00A0moneda. Si sale cara, este ataque hace 20\u00A0puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 20\u00A0dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 20\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Bellsprout",
+        "es": "Bellsprout",
+        "fr": "Chétiflor",
+        "de": "Knofensa"
+      }
+    }
+  ]
+}

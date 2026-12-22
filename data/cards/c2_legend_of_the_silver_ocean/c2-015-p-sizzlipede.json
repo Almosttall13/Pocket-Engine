@@ -1,0 +1,46 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-015",
+      "name": "Sizzlipede",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "flare",
+            "name": {
+              "en": "Flare",
+              "es": "Llama",
+              "fr": "Flamboiement",
+              "de": "Flackern"
+            },
+            "cost": [
+              "fire",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Sizzlipede",
+        "es": "Sizzlipede",
+        "fr": "Grillepattes",
+        "de": "Thermopod"
+      }
+    }
+  ]
+}

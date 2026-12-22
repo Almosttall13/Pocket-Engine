@@ -53,8 +53,16 @@
         ],
         "text": {
           "en": "Move all [P] Energy from 1 of your Benched [P] Pokémon to your Mega Mewtwo Y ex in the Active Spot.",
-          "es": ""
+          "es": "Mueve todas las Energías\u00A0[P] de 1 de tus Pokémon\u00A0[P] en Banca a tu Mega-Mewtwo Y ex en el Puesto Activo.",
+          "fr": "Déplacez toutes les Énergies\u00A0[P] d'un de vos Pokémon\u00A0[P] de Banc vers votre Méga-Mewtwo Y-ex sur le Poste Actif.",
+          "de": "Verschiebe alle [P]-Energien von 1\u00A0[P]-Pokémon auf deiner Bank auf dein Mega-Mewtu Y-ex in der Aktiven Position."
         }
+      },
+      "displayName": {
+        "en": "Genome Converter Y",
+        "es": "Conversor Genoma Y",
+        "fr": "Convertisseur Génomique Y",
+        "de": "Genom-Konverter Y"
       }
     }
   ]

@@ -1,0 +1,46 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-031",
+      "name": "Chinchou",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "gentle-slap",
+            "name": {
+              "en": "Gentle Slap",
+              "es": "Bofetada Gentil",
+              "fr": "Gifle Douce",
+              "de": "Sanfter Hieb"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Chinchou",
+        "es": "Chinchou",
+        "fr": "Loupio",
+        "de": "Lampi"
+      }
+    }
+  ]
+}

@@ -20,7 +20,9 @@
             "id": "cat-kick",
             "name": {
               "en": "Cat Kick",
-              "es": ""
+              "es": "Patada Gato",
+              "fr": "Coup d'Patte",
+              "de": "Katzenkick"
             },
             "cost": [
               "darkness"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Purrloin",
+        "es": "Purrloin",
+        "fr": "Chacripan",
+        "de": "Felilou"
       }
     }
   ]

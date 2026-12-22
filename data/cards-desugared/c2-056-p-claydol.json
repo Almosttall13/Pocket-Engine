@@ -1,0 +1,95 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-056",
+      "name": "Claydol",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Baltoy",
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "spinning-attack",
+            "name": {
+              "en": "Spinning Attack",
+              "es": "Ataque Giratorio",
+              "fr": "Attaque Tournante",
+              "de": "Rundumangriff"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "seal-in-clay",
+            "name": {
+              "en": "Seal in Clay",
+              "es": "Sello de Barro",
+              "fr": "Sceau d'Argile",
+              "de": "Lehmsiegel"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Denial",
+                "deny": "tool",
+                "target": {
+                  "type": "self"
+                },
+                "binding": "global"
+              },
+              {
+                "type": "Denial",
+                "deny": "tool",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                },
+                "binding": "global"
+              }
+            ],
+            "text": {
+              "en": "As long as this Pokémon is in play, each player can't attach any Pokémon Tools from their hand.",
+              "es": "Mientras este Pokémon esté en juego, los jugadores no pueden unir ninguna Herramienta Pokémon de su mano.",
+              "fr": "Tant que ce Pokémon est en jeu, aucun joueur ne peut attacher de cartes Outil Pokémon depuis sa main.",
+              "de": "Solange dieses Pokémon im Spiel ist, kann kein Spieler Pokémon-Ausrüstungen aus seiner Hand anlegen."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Claydol",
+        "es": "Claydol",
+        "fr": "Kaorine",
+        "de": "Lepumentas"
+      }
+    }
+  ]
+}

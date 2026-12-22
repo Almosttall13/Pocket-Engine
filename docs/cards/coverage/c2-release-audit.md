@@ -9,8 +9,8 @@ Written 2026-12-16, the day the set came out. It replaces the guesswork in [c2-r
 |---|---|---|
 | Card list, rarities, print numbers (C2-001 to C2-132, P-C-001 to P-C-027) | flibustier `dist/cards.json` (the deck-code map's source) | has C2 and P-C up to 027 |
 | Card text (attacks, abilities, Trainer text, HP, Weakness, Retreat) | serebii.net card pages, `/tcgpocket/legendofthesilverocean/NNN.shtml` and `/tcgpocket/promo-c/NNN.shtml` | read for C2-001 to C2-088 and P-C-011 to P-C-027 |
-| The survey dataset (chase-mew `cards.gameplay.no-image.json`) | `tools/survey/survey.py`, `data/reference/cards.json` | **has no C2 yet**, and stops at P-C-013. Re-run the survey when it does |
-| Spanish, French, German text | Centro Pokemon import (as `data/reference/localization/c1-es-fr-de-import.json`) | not imported yet |
+| The survey dataset (chase-mew `cards.gameplay.no-image.json`) | `tools/survey/survey.py`, `data/reference/cards.json` | has C2-001 to C2-088 since 2026-12-22 (`data/reference/cards.json` refreshed); still stops at P-C-013 |
+| Spanish, French, German text | Centro Pokemon import (`data/reference/localization/c2-es-fr-de-import.json`) | imported 2026-12-22: all 89 C2 files, P-C-001 to P-C-027, A3B-036, B4-037, B4-055; 316 fields per language, no conflicts |
 
 Serebii does not print a card's stage or what it evolves from; the evolution lines below come from the card names and have to be checked on the card itself at review.
 Two texts looked odd. **Xatu** (C2-043) is confirmed by the owner (2026-12-16): 10 damage, plus 40 for each Energy attached to the opponent's Active Pokemon (Alakazam's encoding with 40).
@@ -92,6 +92,12 @@ One thing found on the way: the "ran" check (did the forced switch happen) was t
 import es/fr/de text with `tools/localization` (decision D9), rebuild `tools/deck-codes/card-map.json` (the C2 alt-art and SSR prints must map to their cards), and add the C2 entities to `artwork.json` as art arrives.
 
 *Scheduled 2026-12-22:* Phases 3 and 4 are phase S1 of [Milestone 6](../../client/roadmap/milestone-6-gameplay-completeness.md).
+
+*S1 preparation (2026-12-22), before the owner's review:*
+- `data/reference/cards.json` refreshed from the chase-mew dataset, which now has C2: 71 of the 86 cards are compared with the official text. All agree, apart from one wording fix in Giant Bomb's text and the six "x" attacks, which have no printed base damage. P-C-014 to P-C-027 are not in the dataset yet; their text is from serebii.net. Mega Delphox ex (C2-014, already released) gained its missing `dual_type` tag, accepted by Claude as a mechanical fix.
+- `Round8PromotedCardTests` lists the 86 cards, and `CardBehaviorTests` has one entry for each of their 92 attacks, Abilities and Trainers: 36 plain-damage rows, 20 pointing at `C2CardPlayTests`, and 36 written for this. Older rows that named Baltoy, Claydol, Carvanha, Sandygast, Sharpedo, Palossand, Oranguru and Kingambit now name them by id, because C2 reprints those names.
+- A dry run (all 86 promoted in a scratch copy) passed the gameplay coverage check after one fix: Dragapult's question now has Spanish text. The other test failures in that run are the expected promotion follow-ups: the client fixtures' card-database hash and the review ledger.
+- The review sheet is `c2-review-sheet.md` in the project files. Promotion: `dotnet run --project tools/ReviewCards -- promote <ids> --by <name>`, then regenerate `data/cards-desugared`, update the client fixtures' `cardDbHash`, and import es/fr/de text (needs `ptcgp-assets.centropkmn.com` allowed).
 
 **Phase 4. After release.** Re-run `tools/survey/survey.py` once chase-mew publishes C2, check the client draws a Fire/Psychic Mega ex and a Tool that discards itself, and add a C2 deck or two for the arena.
 
@@ -208,3 +214,7 @@ Estimated total before your review: about 4 days of work. Nothing here touches B
 | P-C-025 | Mareep | plain | Rear Kick 10 |
 | P-C-026 | Flaaffy | plain | Electric Punch 40 |
 | P-C-027 | Ampharos | twin (exact text) | Zapping Bullet 1 of your opponent's Benched Pokémon is chosen at random. This attack also does 20 damage to it. 90 |
+
+## Promotion (2026-12-22)
+
+The owner reviewed the 86 S1 cards and promoted them (`ReviewCards promote ... --by "JOHN EGBERT"`). Spanish, French and German text was then imported for 118 released cards with `tools/localization` (record: `data/reference/localization/c2-es-fr-de-import.json`; English wording exceptions, where the engine writes a type as a word and the source uses its icon: `tools/localization/c2-english-equivalences.json`). The import re-signs those cards in the ledger as "Claude (automated localization import)", with each earlier review kept in the record. The deck-code map already covered every C2 and promo print. The owner's review also covered the 8 other cards in review (B1 Wurmple, Cascoon and Dustox; B2a Sprigatito, Floragato and Meowscarada ex; B4 Anorith and Armaldo), so they were promoted the same day, with their es/fr/de text (`data/reference/localization/b1-b2a-b4-review-es-fr-de-import.json`). `review-needed/` is now empty.

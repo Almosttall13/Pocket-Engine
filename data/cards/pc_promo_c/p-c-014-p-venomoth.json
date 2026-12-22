@@ -1,0 +1,93 @@
+{
+  "setId": "P-C",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-C-014",
+      "name": "Venomoth",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Venonat",
+        "hp": 80,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "flap",
+            "name": {
+              "en": "Flap",
+              "es": "Aleteo",
+              "fr": "Battement",
+              "de": "Flattern"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 50,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": [
+          {
+            "id": "stinging-scales",
+            "name": {
+              "en": "Stinging Scales",
+              "es": "Escamas Irritantes",
+              "fr": "Écailles Urticantes",
+              "de": "Stechende Schuppen"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "Damage",
+                "amount": 10,
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent",
+                    "filters": [
+                      {
+                        "check": "damage",
+                        "operator": ">",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "all"
+                    }
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may use this Ability. Do 10 damage to each of your opponent's Pokémon that has damage on it.",
+              "es": "Una vez durante tu turno, puedes usar esta habilidad. Haz 10 puntos de daño a cada uno de los Pokémon de tu rival que ya tenga daño.",
+              "fr": "Une fois pendant votre tour, vous pouvez utiliser ce talent. Infligez 10 dégâts à chaque Pokémon de votre adversaire ayant subi des dégâts.",
+              "de": "Einmal während deines Zuges kannst du diese Fähigkeit einsetzen. Füge jedem Pokémon deines Gegners, dem bereits Schaden zugefügt wurde, 10 Schadenspunkte zu."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Venomoth",
+        "es": "Venomoth",
+        "fr": "Aéromite",
+        "de": "Omot"
+      }
+    }
+  ]
+}

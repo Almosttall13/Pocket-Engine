@@ -20,7 +20,9 @@
             "id": "thunderstrike-cannon",
             "name": {
               "en": "Thunderstrike Cannon",
-              "es": ""
+              "es": "Cañón Rayo",
+              "fr": "Canon Foudroyant",
+              "de": "Donnerkanone"
             },
             "cost": [
               "lightning",
@@ -50,12 +52,21 @@
               }
             ],
             "text": {
-              "en": "If this Pokémon has at least 2 extra Lightning Energy attached, this attack does 80 more damage."
+              "en": "If this Pokémon has at least 2 extra Lightning Energy attached, this attack does 80 more damage.",
+              "es": "Si este Pokémon tiene por lo menos 2 Energías [L] adicionales unidas a él, este ataque hace 80 puntos de daño más.",
+              "fr": "Si ce Pokémon a au moins 2 Énergies [L] de plus, cette attaque inflige 80 dégâts supplémentaires.",
+              "de": "Wenn an dieses Pokémon mindestens 2 extra [L]-Energien angelegt sind, fügt diese Attacke 80 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Eelektross ex",
+        "es": "Mega-Eelektross ex",
+        "fr": "Méga-Ohmassacre-ex",
+        "de": "Mega-Zapplarang-ex"
       }
     }
   ]

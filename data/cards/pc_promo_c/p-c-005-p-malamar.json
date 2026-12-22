@@ -20,7 +20,9 @@
             "id": "pester-the-dizzy",
             "name": {
               "en": "Pester the Dizzy",
-              "es": ""
+              "es": "Saña Mareante",
+              "fr": "Accabler les Confus",
+              "de": "Piesacken der Taumelnden"
             },
             "cost": [
               "psychic"
@@ -45,11 +47,19 @@
             ],
             "text": {
               "en": "If your opponent's Active Pokémon is Confused, this attack does 90 more damage.",
-              "es": ""
+              "es": "Si el Pokémon Activo de tu rival está Confundido, este ataque hace 90 puntos de daño más.",
+              "fr": "Si le Pokémon Actif de votre adversaire est Confus, cette attaque inflige 90 dégâts de plus.",
+              "de": "Wenn das Aktive Pokémon deines Gegners verwirrt ist, fügt diese Attacke 90 Schadenspunkte mehr zu."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Malamar",
+        "es": "Malamar",
+        "fr": "Sepiatroce",
+        "de": "Calamanero"
       }
     }
   ]

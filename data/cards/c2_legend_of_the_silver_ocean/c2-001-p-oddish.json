@@ -1,0 +1,45 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-001",
+      "name": "Oddish",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "stampede",
+            "name": {
+              "en": "Stampede",
+              "es": "Estampida",
+              "fr": "Ruée",
+              "de": "Zertrampeln"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 20,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Oddish",
+        "es": "Oddish",
+        "fr": "Mystherbe",
+        "de": "Myrapla"
+      }
+    }
+  ]
+}

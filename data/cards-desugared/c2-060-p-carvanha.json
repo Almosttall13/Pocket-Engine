@@ -1,0 +1,46 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-060",
+      "name": "Carvanha",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "darkness-fang",
+            "name": {
+              "en": "Darkness Fang",
+              "es": "Colmillo de Oscuridad",
+              "fr": "Croc Obscur",
+              "de": "Fänge der Dunkelheit"
+            },
+            "cost": [
+              "darkness",
+              "darkness"
+            ],
+            "damage": 40,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Carvanha",
+        "es": "Carvanha",
+        "fr": "Carvanha",
+        "de": "Kanivanha"
+      }
+    }
+  ]
+}

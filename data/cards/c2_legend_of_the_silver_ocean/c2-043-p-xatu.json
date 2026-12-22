@@ -1,0 +1,64 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-043",
+      "name": "Xatu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Natu",
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "psychic",
+            "name": {
+              "en": "Psychic",
+              "es": "Psíquico",
+              "fr": "Psyko",
+              "de": "Psychokinese"
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "direction": "outgoing",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "per": {
+                  "subject": "activeOpponent",
+                  "count": "energyAttached"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 40 more damage for each Energy attached to your opponent's Active Pokémon.",
+              "es": "Este ataque hace 40 puntos de daño más por cada Energía unida al Pokémon Activo de tu rival.",
+              "fr": "Cette attaque inflige 40 dégâts de plus pour chaque Énergie attachée au Pokémon Actif de votre adversaire.",
+              "de": "Diese Attacke fügt für jede an das Aktive Pokémon deines Gegners angelegte Energie 40 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Xatu",
+        "es": "Xatu",
+        "fr": "Xatu",
+        "de": "Xatu"
+      }
+    }
+  ]
+}

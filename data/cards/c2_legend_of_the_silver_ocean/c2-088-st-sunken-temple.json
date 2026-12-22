@@ -1,0 +1,42 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-088",
+      "name": "Sunken Temple",
+      "cardType": "trainer",
+      "trainer": {
+        "kind": "stadium",
+        "effects": [
+          {
+            "type": "DamagePrevention",
+            "direction": "incoming",
+            "binding": "global",
+            "duration": "permanent",
+            "includesAbilityDamage": true,
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": "bench"
+              }
+            ]
+          }
+        ],
+        "text": {
+          "en": "Prevent all damage done to Benched Pokémon (both yours and your opponent's) by the opponent's attacks and Abilities.",
+          "es": "Evita todo el daño infligido a los Pokémon en Banca (tanto tuyos como de tu rival) por los ataques y habilidades del rival.",
+          "fr": "Évitez tous les dégâts infligés aux Pokémon de Banc (les vôtres et ceux de votre adversaire) par les attaques et les talents de l'adversaire.",
+          "de": "Verhindere allen Schaden, der Pokémon auf der Bank (deine und die deines Gegners) durch Attacken oder Fähigkeiten des Gegners zugefügt wird."
+        }
+      },
+      "displayName": {
+        "en": "Sunken Temple",
+        "es": "Templo Sumergido",
+        "fr": "Temple Submergé",
+        "de": "Versunkener Tempel"
+      }
+    }
+  ]
+}

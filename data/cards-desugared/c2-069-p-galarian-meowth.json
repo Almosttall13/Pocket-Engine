@@ -20,7 +20,9 @@
             "id": "metal-claw",
             "name": {
               "en": "Metal Claw",
-              "es": ""
+              "es": "Garra Metal",
+              "fr": "Griffe Acier",
+              "de": "Metallklaue"
             },
             "cost": [
               "metal"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Galarian Meowth",
+        "es": "Meowth de Galar",
+        "fr": "Miaouss de Galar",
+        "de": "Galar-Mauzi"
       }
     }
   ]

@@ -1,0 +1,70 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-006",
+      "name": "Shuckle",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "double-whip",
+            "name": {
+              "en": "Double Whip",
+              "es": "Doble Latigazo",
+              "fr": "Double Fouet",
+              "de": "Doppelpeitsche"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "id": "flips",
+                "coins": 2
+              },
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 30,
+                "per": {
+                  "ref": "flips",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip 2 coins. This attack does 30 damage for each heads.",
+              "es": "Lanza 2\u00A0monedas. Este ataque hace 30\u00A0puntos de daño por cada cara.",
+              "fr": "Lancez 2\u00A0pièces. Cette attaque inflige 30\u00A0dégâts pour chaque côté face.",
+              "de": "Wirf 2\u00A0Münzen. Diese Attacke fügt 30\u00A0Schadenspunkte pro Kopf zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Shuckle",
+        "es": "Shuckle",
+        "fr": "Caratroc",
+        "de": "Pottrott"
+      }
+    }
+  ]
+}

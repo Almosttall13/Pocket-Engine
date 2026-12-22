@@ -1,0 +1,66 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-033",
+      "name": "Rotom",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "junk-spark",
+            "name": {
+              "en": "Junk Spark",
+              "es": "Chispazo Chatarrero",
+              "fr": "Étincelle Récup",
+              "de": "Schrottfunken"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 10,
+                "per": {
+                  "subject": "player",
+                  "count": "discardSize",
+                  "filter": {
+                    "cardType": "item"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 10 more damage for each Item card in your discard pile.",
+              "es": "Este ataque hace 10\u00A0puntos de daño más por cada carta de Objeto en tu pila de descartes.",
+              "fr": "Cette attaque inflige 10\u00A0dégâts supplémentaires pour chaque carte Objet dans votre pile de défausse.",
+              "de": "Diese Attacke fügt für jede Itemkarte in deinem Ablagestapel 10\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Rotom",
+        "es": "Rotom",
+        "fr": "Motisma",
+        "de": "Rotom"
+      }
+    }
+  ]
+}

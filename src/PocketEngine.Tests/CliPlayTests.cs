@@ -86,7 +86,8 @@ internal sealed class ScriptedPlayer : TextReader
     {
         if (++_menus > 300) { Conceding = true; return "q"; }
         // The menu is printed once; after a command (board, hand...) only the prompt comes back, so remember the last menu.
-        int turnAt = fresh.LastIndexOf("Your turn", StringComparison.Ordinal);
+        // "Your turn (" and not "Your turn": a card text in the hand view can say "Your turn ends." (Kiawe), which is no menu.
+        int turnAt = fresh.LastIndexOf("Your turn (", StringComparison.Ordinal);
         if (turnAt >= 0) _menu = Numbered.Matches(fresh[turnAt..]).Select(m => (N: m.Groups[1].Value, Label: m.Groups[2].Value)).ToList();
         // Now and then: a command that must not cost a move, a nonsense answer, or a bad card reference.
         int dice = _rnd.Next(40);

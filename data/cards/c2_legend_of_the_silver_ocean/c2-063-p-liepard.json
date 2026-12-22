@@ -20,7 +20,9 @@
             "id": "spike-draw",
             "name": {
               "en": "Spike Draw",
-              "es": ""
+              "es": "Robo Pico",
+              "fr": "Pique-Pioche",
+              "de": "Stachelzug"
             },
             "cost": [
               "darkness"
@@ -34,11 +36,20 @@
               }
             ],
             "text": {
-              "en": "Draw a card."
+              "en": "Draw a card.",
+              "es": "Roba 1 carta.",
+              "fr": "Piochez une carte.",
+              "de": "Ziehe 1 Karte."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Liepard",
+        "es": "Liepard",
+        "fr": "Léopardus",
+        "de": "Kleoparda"
       }
     }
   ]

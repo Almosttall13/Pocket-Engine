@@ -20,7 +20,9 @@
             "id": "draconic-meteor",
             "name": {
               "en": "Draconic Meteor",
-              "es": ""
+              "es": "Meteoro Dracónico",
+              "fr": "Météore Draconien",
+              "de": "Drachenmeteor"
             },
             "cost": [
               "water",
@@ -56,12 +58,20 @@
             ],
             "text": {
               "en": "1 of your opponent's Pokémon is chosen at random. Do 250 damage to it.",
-              "es": ""
+              "es": "Se elige a un Pokémon aleatorio de tu rival. Hazle 250 puntos de daño.",
+              "fr": "Un des Pokémon de votre adversaire est choisi au hasard. Il subit 250 dégâts.",
+              "de": "1 Pokémon des Gegners wird zufällig ausgewählt.\nFüge diesem Pokémon 250 Schadenspunkte zu."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Dragonite ex",
+        "es": "Mega-Dragonite ex",
+        "fr": "Méga-Dracolosse-ex",
+        "de": "Mega-Dragoran-ex"
       }
     }
   ]

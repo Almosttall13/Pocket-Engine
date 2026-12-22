@@ -1,0 +1,98 @@
+{
+ "setId": "B1",
+ "setVersion": 1,
+ "cards": [
+  {
+   "id": "B1-007",
+   "name": "Dustox",
+   "cardType": "pokemon",
+   "pokemon": {
+    "stage": "stage2",
+    "evolvesFrom": "Cascoon",
+    "hp": 130,
+    "types": [
+     "grass"
+    ],
+    "weakness": "fire",
+    "retreatCost": 1,
+    "attacks": [
+     {
+      "id": "select-powder",
+      "name": {
+       "en": "Select Powder",
+       "es": "Polvo Selección",
+       "fr": "Poudre Select",
+       "de": "Auswahlpuder"
+      },
+      "cost": [
+       "grass"
+      ],
+      "damage": 60,
+      "effects": [
+       {
+        "type": "Choose",
+        "options": [
+         {
+          "id": "poisoned",
+          "label": {
+           "en": "Poisoned",
+           "es": "Envenenado"
+          },
+          "effects": [
+           {
+            "type": "ApplyStatus",
+            "target": "activeOpponent",
+            "status": "poisoned"
+           }
+          ],
+          "condition": [
+           {
+            "subject": "attack",
+            "check": "defenderKnockedOut",
+            "negate": true
+           }
+          ]
+         },
+         {
+          "id": "confused",
+          "label": {
+           "en": "Confused",
+           "es": "Confundido"
+          },
+          "effects": [
+           {
+            "type": "ApplyStatus",
+            "target": "activeOpponent",
+            "status": "confused"
+           }
+          ],
+          "condition": [
+           {
+            "subject": "attack",
+            "check": "defenderKnockedOut",
+            "negate": true
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "text": {
+       "en": "Choose either Poisoned or Confused. Your opponent's Active Pokémon is now affected by that Special Condition.",
+       "es": "Elige entre Envenenado o Confundido. El Pokémon Activo de tu rival pasa a estar afectado por esa Condición Especial.",
+       "fr": "Choisissez entre Empoisonné et Confus. Le Pokémon Actif de votre adversaire est maintenant affecté par cet État Spécial.",
+       "de": "Wähle einen der folgenden Speziellen Zustände: vergiftet oder verwirrt. Das Aktive Pokémon deines Gegner ist jetzt von diesem Speziellen Zustand betroffen."
+      }
+     }
+    ],
+    "abilities": []
+   },
+   "displayName": {
+    "en": "Dustox",
+    "es": "Dustox",
+    "fr": "Papinox",
+    "de": "Pudox"
+   }
+  }
+ ]
+}

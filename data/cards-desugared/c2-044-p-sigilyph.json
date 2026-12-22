@@ -1,0 +1,67 @@
+{
+  "setId": "C2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "C2-044",
+      "name": "Sigilyph",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 80,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "powerjack",
+            "name": {
+              "en": "Powerjack",
+              "es": "Levantapoder",
+              "fr": "Emprise Puissante",
+              "de": "Kraftumleitung"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 40,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "activeOpponent",
+                    "check": "hasAbility"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If your opponent's Active Pokémon has an Ability, this attack does 40 more damage.",
+              "es": "Si el Pokémon Activo de tu rival tiene una habilidad, este ataque hace 40\u00A0puntos de daño más.",
+              "fr": "Si le Pokémon Actif de votre adversaire a un talent, cette attaque inflige 40\u00A0dégâts supplémentaires.",
+              "de": "Wenn das Aktive Pokémon deines Gegners eine Fähigkeit hat, fügt diese Attacke 40\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Sigilyph",
+        "es": "Sigilyph",
+        "fr": "Cryptéro",
+        "de": "Symvolara"
+      }
+    }
+  ]
+}

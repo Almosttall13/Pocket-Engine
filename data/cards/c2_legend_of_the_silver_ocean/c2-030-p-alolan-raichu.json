@@ -20,7 +20,9 @@
             "id": "zip-zap-surfing",
             "name": {
               "en": "Zip-Zap Surfing",
-              "es": ""
+              "es": "Surfeo Electrizante",
+              "fr": "Surf Électrisant",
+              "de": "Schockwellensurfer"
             },
             "cost": [
               "lightning",
@@ -42,11 +44,20 @@
               }
             ],
             "text": {
-              "en": "During this turn, if this Pokémon moved from your Bench to the Active Spot, your opponent's Active Pokémon is now Paralyzed."
+              "en": "During this turn, if this Pokémon moved from your Bench to the Active Spot, your opponent's Active Pokémon is now Paralyzed.",
+              "es": "Si este Pokémon se ha movido de tu Banca al Puesto Activo en este turno, el Pokémon Activo de tu rival pasa a estar Paralizado.",
+              "fr": "Pendant ce tour, si ce Pokémon a été déplacé de votre Banc vers le Poste Actif, le Pokémon Actif de votre adversaire est maintenant Paralysé.",
+              "de": "Wenn dieses Pokémon während dieses Zuges von deiner Bank in die Aktive Position gewechselt ist, ist das Aktive Pokémon deines Gegners jetzt paralysiert."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Raichu",
+        "es": "Raichu de Alola",
+        "fr": "Raichu d'Alola",
+        "de": "Alola-Raichu"
       }
     }
   ]

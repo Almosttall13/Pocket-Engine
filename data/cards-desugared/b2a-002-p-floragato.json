@@ -1,0 +1,45 @@
+{
+  "setId": "B2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2a-002",
+      "name": "Floragato",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Sprigatito",
+        "hp": 90,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "leaf-step",
+            "name": {
+              "en": "Leaf Step",
+              "es": "Paso Hoja",
+              "fr": "Enjambée de Feuillage",
+              "de": "Blattschritt"
+            },
+            "cost": [
+              "grass"
+            ],
+            "damage": 30,
+            "effects": [],
+            "text": {}
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Floragato",
+        "es": "Floragato",
+        "fr": "Matourgeon",
+        "de": "Feliospa"
+      }
+    }
+  ]
+}
