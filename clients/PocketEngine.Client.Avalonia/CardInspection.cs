@@ -41,6 +41,8 @@ public sealed record CardActionRow(string Kind, CardRowPresentation? Printed, Im
 /// </summary>
 public sealed class CardInspection : Panel
 {
+    /// <summary>About the width the enlarged Active has on a 360 dp phone, which the plates' text and rows are sized for.</summary>
+    private const double PhoneCardWidth = 270;
     private const double Gap = 8, MaxCardWidth = OverlaySurface.FullCardMaxWidth, NotesMaxWidth = 440;
     private readonly CardHost _host;
     private readonly StackPanel? _buttons;
@@ -545,6 +547,14 @@ public sealed class CardInspection : Panel
             double width = w * style.Tool, height = width * frame.Height / frame.Width, room = Math.Max(1, top / Math.Max(1, _tools.Count) - style.Gap);
             return height <= room ? new Size(width, height) : new Size(width * room / height, room);
         }
+        /// <summary>How much larger the plates and the Energy line are drawn than on a phone: with the card, so a larger card's plates keep their look.</summary>
+        private static double Growth(double w) => Math.Max(1, w / PhoneCardWidth);
+        private static void Draw(Control control, Point at, Size size, double growth)
+        {
+            control.RenderTransformOrigin = RelativePoint.TopLeft;
+            control.RenderTransform = growth > 1 ? new ScaleTransform(growth, growth) : null;
+            control.Arrange(new Rect(at * growth, size));
+        }
         internal static double Aspect { get { var tier = CardTemplates.Default.Tier("full"); return tier.Size.Width / tier.Size.Height; } }
         protected override Size MeasureOverride(Size availableSize)
         {
@@ -553,12 +563,15 @@ public sealed class CardInspection : Panel
             double height = h;
             if (_rows != null)
             {
-                _rows.Measure(new Size(w, double.PositiveInfinity));
-                double top = _rows.Top(h, h * ArtTop());
-                height = Math.Max(h, top + _rows.DesiredSize.Height);
+                // Everything over the card is laid out as on a card of the phone's size, then scaled.
+                double grow = Growth(w), unitW = w / grow, unitH = h / grow;
+                _rows.Measure(new Size(unitW, double.PositiveInfinity));
+                double top = _rows.Top(unitH, unitH * ArtTop());
+                height = Math.Max(unitH, top + _rows.DesiredSize.Height);
                 _hp?.Measure(OnCard(_hpAt, w).Size);
-                if (_energy != null) { _energy.Measure(Size.Infinity); height = Math.Max(height, EnergyTop(h, top) + _energy.DesiredSize.Height); }
-                foreach (var tool in _tools) tool.Measure(ToolSize(w, top));
+                if (_energy != null) { _energy.Measure(Size.Infinity); height = Math.Max(height, EnergyTop(unitH, top) + _energy.DesiredSize.Height); }
+                foreach (var tool in _tools) tool.Measure(ToolSize(unitW, top) * grow);
+                height *= grow;
             }
             return new Size(w, height);
         }
@@ -580,14 +593,14 @@ public sealed class CardInspection : Panel
             if (_rows != null)
             {
                 // Taller plates grow up over the art, never above it, and only then past the card's bottom.
-                double top = _rows.Top(h, h * ArtTop());
-                _rows.Arrange(new Rect(0, top, w, _rows.DesiredSize.Height));
+                double grow = Growth(w), unitW = w / grow, unitH = h / grow, top = _rows.Top(unitH, unitH * ArtTop());
+                Draw(_rows, new Point(0, top), new Size(unitW, _rows.DesiredSize.Height), grow);
                 _hp?.Arrange(OnCard(_hpAt, w));
-                _energy?.Arrange(new Rect(new Point(w * CardTemplates.Default.Actions.Left, EnergyTop(h, top)), _energy.DesiredSize));
+                if (_energy != null) Draw(_energy, new Point(unitW * CardTemplates.Default.Actions.Left, EnergyTop(unitH, top)), _energy.DesiredSize, grow);
                 // The Tools stack up the card's left side from the plates, in line with the plates' left edge.
                 var style = CardTemplates.Default.Actions;
-                var size = ToolSize(w, top);
-                for (int i = 0; i < _tools.Count; i++) _tools[i].Arrange(new Rect(new Point(w * style.Left, top - (i + 1) * (size.Height + style.Gap)), size));
+                var size = ToolSize(unitW, top);
+                for (int i = 0; i < _tools.Count; i++) _tools[i].Arrange(new Rect(new Point(unitW * style.Left, top - (i + 1) * (size.Height + style.Gap)) * grow, size * grow));
             }
             return finalSize;
         }

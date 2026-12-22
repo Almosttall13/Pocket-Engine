@@ -34,7 +34,7 @@ Two independent questions decide a layout. Neither asks what kind of device it i
 3. **On screen.** Every zone and overlay surface lies inside the usable area. The hand is exempt at its bottom edge, where cards are cut by `peek`.
 4. **Symmetry.** The opponent's half is the player's turned about the stage's centre, within 0.5 dp.
 5. **Text fit.** At both text sizes and in both languages, text stays inside its zone. Controls and zone labels are never cut; they may wrap, then shrink to no less than 9 dp. Card names, player names and deck names may end in an ellipsis, with the full text one tap or hover away. Rules text is never cut; it scrolls.
-6. **Text and plates on large screens.** Board text and plates (piles, HUD bars, zone labels, menu) grow with the stage's width, measured against 360 dp, and stop at 1.5 times their phone size. Large text multiplies on top. Cards and slots keep growing with the stage. So does End Turn, label included (owner, 2026-12-21): it is one button of one size, shape and place beside the Active Spot, whatever the screen, the language or the text size.
+6. **Text and plates on large screens.** Board text and plates (piles, HUD bars, zone labels, menu) grow with the stage's width, measured against 360 dp, and stop at 1.5 times their phone size. Large text multiplies on top. Cards and slots keep growing with the stage. So does End Turn, label included (owner, 2026-12-21): it is one button of one size, shape and place, on the middle line between the Active Spots, whatever the screen, the language or the text size.
 7. **Safe areas.** Nothing is placed under a system bar or cutout; the table's background may run beneath them. Taps may sit in the side gesture strips, but no drag starts there, and the hand's cards can be picked up above the bottom gesture strip. The side strips count as 24 dp wide: the Energy Zone stays clear of them, and every hand card shows at least 12 dp between them.
 
 ## What the grid finds today
@@ -65,7 +65,7 @@ The grid reads these rows. It fails on a fault that is not here, at a size that 
 
 `table.json` places the zones for a few stage shapes, called stops, and everything between two stops moves in a straight line, so a gap that is kept at both is kept in between and nothing jumps while a window is resized.
 
-- **`portrait`** has stops at stage aspects 1.0 (a 3:4 window with its hand expanded), 0.7273 and 0.633 (9:16 with its hand collapsed). No portrait window in the range leaves an empty band.
+- **`portrait`** has stops at stage aspects 1.0 (a 3:4 window with its hand expanded), 0.8696, 0.7273 and 0.633 (9:16 with its hand collapsed). No portrait window in the range leaves an empty band.
 - **`tall`** extends `portrait` with one more stop, 0.465, for the tallest window. Its extra height opens the middle of the table and the rows of each half, and gives larger hand cards. At 9:16 the two forms are the same.
 - **Plates** stop at 1.5 times the size the form gives them on a 360 dp stage. Text on the board grows by the same factor.
 - **Overlay surfaces** keep their phone widths below 600 dp. From there the sheets and drawers widen with the window, up to 1.4 times (440 to 616 dp).

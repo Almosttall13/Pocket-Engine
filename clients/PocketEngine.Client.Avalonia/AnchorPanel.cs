@@ -4,8 +4,7 @@ using Avalonia.Controls;
 namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
-/// Holds one overlay control in the middle across; at the height of an anchor point when there is one (the Active card that enlarges in place,
-/// whose spot is a little off the middle to make room for End Turn) or in the middle down otherwise, always kept inside the panel's margin. Empty space is not hit-testable, so a tap there reaches the backdrop behind.
+/// Holds one overlay control in the middle across; at the height of an anchor point when there is one (the Active card that enlarges in place) or in the middle down otherwise, always kept inside the panel's margin. Empty space is not hit-testable, so a tap there reaches the backdrop behind.
 /// </summary>
 public sealed class AnchorPanel : Panel
 {

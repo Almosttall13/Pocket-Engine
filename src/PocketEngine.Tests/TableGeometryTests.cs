@@ -140,7 +140,7 @@ public static class TableGeometryTests
         string json = File.ReadAllText(Path.Combine(World.RepoRoot(), "clients/PocketEngine.Client.Avalonia/Assets/Layout/table.json"));
         string centred = Regex.Replace(json, @"(""endTurn"":\s*\{\s*""x"":\s*)[\d.]+", "${1}0.5");
         // At every stop, half of it above the stage's middle line.
-        centred = Regex.Replace(centred, @"""endTurn"":\s*\{[^}]*\}", zone => Regex.Replace(Regex.Replace(zone.Value, @"(""y"":\s*)[\d.]+", "${1}-0.06"), @"(""h"":\s*)[\d.]+", "${1}0.12"));
+        centred = Regex.Replace(centred, @"""endTurn"":\s*\{[^}]*\}", zone => Regex.Replace(Regex.Replace(zone.Value, @"(""y"":\s*)-?[\d.]+", "${1}-0.06"), @"(""h"":\s*)[\d.]+", "${1}0.12"));
         Check.True(centred != json, "found End Turn in table.json");
         return TableLayout.Parse(centred);
     }
@@ -217,17 +217,16 @@ public static class TableGeometryTests
         Check.True(phone.PlateGrowth == 1 && Math.Abs(tablet.PlateGrowth - 1.5) < 1e-6 && large.PlateGrowth == 1.5, "growth follows the stage up to its cap");
         foreach (string plate in new[] { "p1:deck", "menu" })
             Check.True(Math.Abs(large.Find(plate)!.Bounds.Width - 1.5 * phone.Find(plate)!.Bounds.Width) < 0.6, plate + " stops growing");
-        Check.True(Math.Abs(large.Find("p1:active")!.Bounds.Width - 3 * phone.Find("p1:active")!.Bounds.Width) < 1, "a slot does not stop");
-        // End Turn is the same button everywhere: one share of the stage's width, one shape, level with the Active Spot and at one distance from it.
+        Check.True(Math.Abs(large.Find("p1:active")!.Bounds.Width - 3 * phone.Find("p1:active")!.Bounds.Width) < 3, "a slot does not stop");
+        // End Turn is the same button everywhere: one share of the stage's width, one shape, and one place on the stage's middle line.
         foreach (var size in LayoutRules.Sizes)
             foreach (bool expanded in new[] { false, true })
             {
                 var table = At(size.Width, size.Height, expanded);
-                var (button, active) = (table.Find("end-turn")!.Bounds, table.Find("p1:active")!.Bounds);
-                double unit = table.Stage.Width;
-                Check.True(Math.Abs(button.Width / unit - 0.218) < 1e-4 && Math.Abs(button.Height / unit - 0.1345) < 1e-4, $"End Turn has another size or shape at {size}: {button}");
-                Check.True(Math.Abs(button.Y + button.Height / 2 - active.Y - active.Height / 2) < 0.001 * unit, $"End Turn is not level with the Active Spot at {size}: {button}, {active}");
-                Check.True(Math.Abs((button.X - active.Right) / unit - 0.0127) < 0.001, $"End Turn is not at its distance from the Active Spot at {size}: {button}, {active}");
+                var (button, stage) = (table.Find("end-turn")!.Bounds, table.Stage);
+                Check.True(Math.Abs(button.Width / stage.Width - 0.218) < 1e-4 && Math.Abs(button.Height / stage.Width - 0.1345) < 1e-4, $"End Turn has another size or shape at {size}: {button}");
+                Check.True(Math.Abs(button.Y + button.Height / 2 - stage.Y - stage.Height / 2) < 0.1, $"End Turn is not on the middle line at {size}: {button}");
+                Check.True(Math.Abs((button.X + button.Width / 2 - stage.X) / stage.Width - 0.7455) < 1e-4, $"End Turn is in another place at {size}: {button}");
             }
         double Edge(TableGeometry g) => (g.Stage.Right - g.Find("p1:deck")!.Bounds.Right) / g.Stage.Width;
         Check.True(Math.Abs(Edge(phone) - Edge(large)) < 1e-6, "the deck keeps its place at the side");

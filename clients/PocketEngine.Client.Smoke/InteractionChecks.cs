@@ -256,7 +256,17 @@ public static class InteractionChecks
         Require(tall.TranslatePoint(tall.CardBounds.Position, host)!.Value.X >= menuRight, "The enlarged Active covers the menu button on a tall phone.");
         CheckRows(tall, new Rect(tall.TranslatePoint(tall.CardBounds.Position, host)!.Value, tall.CardBounds.Size));
         Save("active-actions-360x720");
-        host.Height = 640; Pump(); Ready();
+        // On a tablet the card is larger, and its plates with it: they take the same share of it as on the phone (owner, 2026-12-21).
+        double phoneShare = PlateShare(tall);
+        host.Width = 800; host.Height = 1280; Pump(); Pump();
+        var large = view.Inspection ?? throw new InvalidOperationException("The Active closed when the window grew.");
+        Require(large.CardBounds.Width > tall.CardBounds.Width - 1 && Math.Abs(PlateShare(large) - phoneShare) < .01, $"The plates do not grow with the enlarged Active: {PlateShare(large):0.###} of its width, {phoneShare:0.###} on a phone.");
+        host.Width = 360; host.Height = 640; Pump(); Ready();
+        static double PlateShare(CardInspection c)
+        {
+            var row = c.ActionRows[^1];
+            return (row.TranslatePoint(new Point(0, row.Bounds.Height), c)!.Value.Y - row.TranslatePoint(default, c)!.Value.Y) / c.CardBounds.Width;
+        }
         host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
         Require(view.Inspection == null && Snapshot() == before, "Escape did not close the Active's rows without a change.");
         host.MouseDown(activePoint, MouseButton.Left); host.MouseUp(activePoint, MouseButton.Left); Pump();
