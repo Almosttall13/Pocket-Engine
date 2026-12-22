@@ -57,7 +57,7 @@ public sealed record StageItem(string Id, string Zone, bool Opponent = false, in
 {
     /// <summary>The Bench, whose slots are generated from the ruleset's Bench size.</summary>
     public const string Bench = "bench";
-    /// <summary>The menu button, beside the Bench or above it (<see cref="TableForm.MenuZone"/>).</summary>
+    /// <summary>The menu button, beside the Bench or in the corner below it (<see cref="TableForm.MenuZone"/>).</summary>
     public const string Menu = "menu";
     /// <summary>The opponent's hand, which is filled with card backs.</summary>
     public const string OpponentHand = "opponentHand";
@@ -101,18 +101,20 @@ public sealed record PlacementChange(string Key, Placement? Before, Placement? A
 /// </summary>
 public sealed class TableGeometry
 {
-    /// <summary>From this width the side panels dock beside the stage; below it they open from the edge tabs.</summary>
+    /// <summary>From this width a landscape window docks the side panels beside the stage; anywhere else they open from the edge tabs.</summary>
     public const double WideWidth = 900;
     /// <summary>The width one docked side panel takes from the stage.</summary>
     public const double DockWidth = 220;
     /// <summary>The room a docked side panel leaves inside its column.</summary>
     public const double DockMargin = 8, DockTopMargin = 4;
-    /// <summary>An edge tab's size.</summary>
-    public const double TabWidth = 28, TabHeight = 56;
+    /// <summary>The square an edge tab takes taps over on a phone, and how wide the tab drawn at its outer side is.</summary>
+    public const double TabTap = 48, TabWidth = 28;
+    /// <summary>The stage width plates, tabs and board text are sized for; on a wider stage they grow with it, up to <see cref="MaxPlateGrowth"/> times.</summary>
+    public const double PhoneWidth = 360, MaxPlateGrowth = 1.5;
 
     private readonly int _benchCapacity;
     private readonly double _aspect;
-    private readonly ImmutableArray<ZoneRect> _bench;
+    private readonly ImmutableArray<StageRect> _bench;
     private readonly ImmutableDictionary<string, Placement> _byId;
 
     /// <summary>The layout form the window gets.</summary>
@@ -121,6 +123,8 @@ public sealed class TableGeometry
     public InputRect StageArea { get; }
     /// <summary>The stage: the table's portrait shape, fitted into <see cref="StageArea"/>.</summary>
     public InputRect Stage { get; }
+    /// <summary>How much larger than on a phone the plates, the edge tabs and the text on the board are: 1 to <see cref="MaxPlateGrowth"/>.</summary>
+    public double PlateGrowth { get; }
     /// <summary>What each docked side panel takes from the sides, 0 when they are not docked.</summary>
     public double Dock { get; }
     /// <summary>The height the hand takes from the stage at the bottom of the window.</summary>
@@ -141,11 +145,13 @@ public sealed class TableGeometry
     private TableGeometry(TableLayout layout, TableGeometryInput input)
     {
         var pixels = new PixelGrid(input.RenderScale);
-        var style = layout.Hand;
         double windowWidth = pixels.Up(input.Width), windowHeight = pixels.Up(input.Height);
+        double window = windowWidth / Math.Max(1, windowHeight);
+        Form = layout.FormFor(window);
+        var style = layout.HandFor(window);
         var placements = ImmutableArray.CreateBuilder<Placement>();
 
-        Dock = DockFor(windowWidth);
+        Dock = DockFor(windowWidth, windowHeight);
         double middle = Math.Max(0, windowWidth - 2 * Dock);
 
         // The hand, which decides how much height is left for the stage. It is laid out against the stage column's width, capped by the
@@ -154,7 +160,9 @@ public sealed class TableGeometry
         double collapsed = style.FitWidth(reference * style.CardWidth, span, input.HandLimit);
         HandCardWidth = input.HandExpanded ? style.FitWidth(reference * style.ExpandedWidth, span, input.HandLimit) : collapsed;
         HandCardHeight = HandCardWidth * input.HandCardAspect;
-        HandStep = style.StepFor(input.Hand.Length, HandCardWidth, span);
+        // An outer card leans out past its own rectangle: the fan keeps that much room to the sides.
+        double lean = style.Lean(input.Hand.Length, HandCardWidth, HandCardHeight);
+        HandStep = style.StepFor(input.Hand.Length, HandCardWidth, Math.Min(span, middle - 2 * (lean + 1)));
         HandLap = collapsed * input.HandCardAspect * style.Lap;
         double headroom = HandCardHeight * style.Raise + HandStyle.RingPad;
         double shown = HandCardHeight * (input.HandExpanded ? 1 + style.Arc : style.Peek);
@@ -164,15 +172,15 @@ public sealed class TableGeometry
         double handTop = pixels.Round(windowHeight - HandRow - HandLap);
         HandFan = new(Dock + pixels.Round(Math.Max(0, middle - fanWidth) / 2), handTop + input.HandPillHeight, fanWidth, fanHeight);
 
-        // The stage: the form's shape, as large as fits, in the middle of what the hand and the docks leave.
+        // The stage: as wide as the window or, in one squarer than the layout goes, as wide as the squarest it covers; and as high as the hand leaves.
         StageArea = new(Dock, 0, pixels.Up(middle), pixels.Up(windowHeight - HandRow));
-        double areaAspect = StageArea.Width / StageArea.Height;
-        Form = layout.FormFor(areaAspect);
-        _aspect = Math.Clamp(StageArea.Width / Math.Max(1, StageArea.Height), Form.MinAspect, Form.MaxAspect);
-        double width = Math.Min(StageArea.Width, StageArea.Height * _aspect), height = width / _aspect;
+        double room = Math.Min(StageArea.Width, windowHeight * layout.MaxAspect);
+        _aspect = Math.Clamp(room / Math.Max(1, StageArea.Height), Form.MinStage, Form.MaxStage);
+        double width = Math.Min(room, StageArea.Height * _aspect), height = width / _aspect;
         Stage = new(StageArea.X + (StageArea.Width - width) / 2, StageArea.Y + (StageArea.Height - height) / 2, width, height);
+        PlateGrowth = Math.Clamp(width / PhoneWidth, 1, MaxPlateGrowth);
         _benchCapacity = input.BenchCapacity;
-        _bench = Form.BenchSlots(_benchCapacity);
+        _bench = Form.BenchSlots(_benchCapacity, _aspect);
 
         foreach (var item in input.Stage) placements.Add(Place(item));
         if (input.Stage.FirstOrDefault(i => i.Zone == StageItem.OpponentHand) is { } backs)
@@ -192,9 +200,8 @@ public sealed class TableGeometry
         }
 
         // The player's HUD bar has its zone's width and height, but lies over the hand at the bottom of the window.
-        var hud = Form.Zone("hud", Form.IsCrowded(_benchCapacity));
-        placements.Add(new(GeometryIds.PlayerHud, PlacementKind.Surround,
-            new(Stage.X + width * (hud.X - hud.W / 2), windowHeight - width * hud.H, width * hud.W, width * hud.H)));
+        var hud = OnStage(Form.Zone("hud", _benchCapacity, _aspect));
+        placements.Add(new(GeometryIds.PlayerHud, PlacementKind.Surround, hud with { Y = windowHeight - hud.Height }));
 
         if (Dock > 0)
         {
@@ -204,9 +211,10 @@ public sealed class TableGeometry
         }
         else
         {
-            var tab = new InputRect(StageArea.X, pixels.Round((StageArea.Height - TabHeight) / 2), TabWidth, TabHeight);
+            double size = TabTap * PlateGrowth;
+            var tab = new InputRect(StageArea.X, StageArea.Y + (StageArea.Height - size) / 2, size, size);
             placements.Add(new(GeometryIds.BattleLogTab, PlacementKind.Surround, tab));
-            placements.Add(new(GeometryIds.MatchStatusTab, PlacementKind.Surround, tab with { X = StageArea.Right - TabWidth }));
+            placements.Add(new(GeometryIds.MatchStatusTab, PlacementKind.Surround, tab with { X = StageArea.Right - size }));
         }
 
         foreach (var surface in OverlaySurface.All) placements.Add(new(surface.Id, PlacementKind.Overlay, surface.Within(windowWidth, windowHeight)));
@@ -225,8 +233,8 @@ public sealed class TableGeometry
         return new(layout, input);
     }
 
-    /// <summary>The width a docked side panel takes on each side of a table this wide: 0 when the panels are drawers.</summary>
-    public static double DockFor(double width) => width >= WideWidth ? DockWidth : 0;
+    /// <summary>The width a docked side panel takes on each side of a window this size: 0 when the panels are drawers, as in every portrait window.</summary>
+    public static double DockFor(double width, double height) => width >= WideWidth && width > height ? DockWidth : 0;
 
     /// <summary>The placement with this name, or null.</summary>
     public Placement? Find(string id) => _byId.GetValueOrDefault(id);
@@ -240,12 +248,18 @@ public sealed class TableGeometry
         var zone = item.Zone switch
         {
             StageItem.Bench => _bench[item.BenchIndex],
-            StageItem.Menu => Form.MenuZone(_benchCapacity),
-            _ => Form.Zone(item.Zone, Form.IsCrowded(_benchCapacity)),
+            StageItem.Menu => Form.MenuZone(_benchCapacity, _aspect),
+            _ => Form.Zone(item.Zone, _benchCapacity, _aspect),
         };
-        var (x, y, w, _) = zone.Place(_aspect, item.Opponent);
-        return new(item.Id, PlacementKind.Zone, new(Stage.X + Stage.Width * x, Stage.Y + Stage.Height * y, Stage.Width * w, Stage.Width * zone.H))
-        { Opponent = item.Opponent, CardId = item.CardId };
+        return new(item.Id, PlacementKind.Zone, OnStage(zone, item.Opponent)) { Opponent = item.Opponent, CardId = item.CardId };
+    }
+
+    /// <summary>A zone in window coordinates; a plate no larger than <see cref="MaxPlateGrowth"/> times its size on a phone.</summary>
+    private InputRect OnStage(StageRect zone, bool opponent = false)
+    {
+        zone = zone.Held(MaxPlateGrowth * PhoneWidth / Math.Max(1, Stage.Width));
+        if (opponent) zone = zone.Turned();
+        return new(Stage.X + Stage.Width * zone.X, Stage.Y + Stage.Height / 2 + Stage.Width * zone.Y, Stage.Width * zone.W, Stage.Width * zone.H);
     }
 
     /// <summary>

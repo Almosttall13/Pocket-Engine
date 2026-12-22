@@ -131,7 +131,7 @@ public static class InteractionChecks
 
         // A real drop just inside an ineligible Active must still find a nearby eligible Bench. The collapsed hand leaves a 360x640
         // stage tall enough that the Active and Bench sit further apart than the hit slop, so this runs on a shorter window.
-        host.Height = 600; Pump();
+        host.Height = 560; Pump();
         BeginMouseDrag();
         var active = view.Stage!.LayoutSnapshot.Single(p => p.Id == view.Presentation!.Player.PlayerId + ":active");
         var benchTarget = view.Stage.TargetSnapshot.Where(t => t.EmptyBench).MinBy(t => Math.Abs(t.Bounds.Center.X - active.Bounds.Center.X))!.Bounds; // the empty slot nearest the Active

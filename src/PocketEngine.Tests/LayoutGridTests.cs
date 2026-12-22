@@ -59,7 +59,7 @@ public static class LayoutGridTests
         Check.True(aspects.Min() is >= 0.419 and < 0.4215 && aspects.Max() == LayoutRules.MaxAspect, "the grid reaches both ends of the range");
         Check.True(aspects.Any(a => a is < 0.5625 and > 0.55) && aspects.Any(a => a is >= 0.5625 and < 0.57), "both sides of 9:16, where the form changes");
         Check.True(sizes.Any(s => s.Width is < 600 and >= 590) && sizes.Any(s => s.Width == 600), "both sides of 600 dp, where the scale changes");
-        Check.True(sizes.Any(s => s.Width is < 900 and >= 890) && sizes.Any(s => s.Width == 900), "both sides of 900 dp, where the side panels dock");
+        Check.True(sizes.Any(s => s.Width is < 900 and >= 890) && sizes.Any(s => s.Width == 900), "both sides of 900 dp, where the side panels of a landscape window dock");
         Check.True(sizes.All(s => s is { Width: >= 360, Height: >= 640 } && s.Width < s.Height), "every size is a portrait window of at least 360 x 640");
         Check.Eq(sizes.Length, sizes.Select(s => s.ToString()).Distinct().Count());
     }
@@ -67,38 +67,47 @@ public static class LayoutGridTests
     private static void CheckRules()
     {
         string json = Json();
-        var at = new GridCase(LayoutRules.Sizes.First(s => s.ToString() == "360x640"), 3, 1);
         var layout = TableLayout.Parse(json);
-        var today = Judge(layout, at).Select(f => f.Name).ToHashSet(StringComparer.Ordinal);
-        // Moves one zone of the first form and gives what that breaks beyond today's faults.
-        LayoutFault[] Break(string zone, string property, string value)
+        // The table breaks no rule today, so what a changed table breaks is all that is found.
+        LayoutFault[] At(TableLayout table, string size, int hand = 1, int pill = 0) =>
+            [.. Judge(table, new GridCase(LayoutRules.Sizes.First(s => s.ToString() == size), 3, hand) { Expanded = pill > 0, Pill = pill })];
+        // table.json with one number of the first form's own zones changed: what a stage of 9:16 with a collapsed hand is drawn from.
+        TableLayout Change(string zone, string property, string value) => Edit("(\"" + zone + "\":\\s*\\{[^}]*?\"" + property + "\":\\s*)[\\d.]+", "${1}" + value);
+        TableLayout Edit(string pattern, string replacement)
         {
-            string changed = new Regex("(\"" + zone + "\":\\s*\\{[^}]*?\"" + property + "\":\\s*)[\\d.]+").Replace(json, "${1}" + value, 1);
-            Check.True(changed != json, "found " + zone + "." + property + " in table.json");
-            return [.. Judge(TableLayout.Parse(changed), at).Where(f => !today.Contains(f.Name))];
+            string changed = new Regex(pattern).Replace(json, replacement, 1);
+            Check.True(changed != json, "found " + pattern + " in table.json");
+            return TableLayout.Parse(changed);
         }
-        var overlap = Break("deck", "y", "0.68").Single(f => f.Name == "gap: deck / discard");
+        LayoutFault[] Break(string zone, string property, string value, int hand = 1) => At(Change(zone, property, value), "360x640", hand);
+        Check.True(At(layout, "360x640").Length == 0 && At(layout, "360x640", 10).Length == 0, "nothing is broken before the change");
+
+        var overlap = Break("deck", "y", "0.17").Single(f => f.Name == "gap: deck / discard");
         Check.True(overlap.Short > LayoutRules.MinGap && overlap.Detail.StartsWith("Player 1:deck [", StringComparison.Ordinal) && overlap.Detail.Contains(" and Player 1:discard [", StringComparison.Ordinal)
             && overlap.Detail.Contains("overlap by", StringComparison.Ordinal), overlap.Detail);
-        Check.True(Break("deck", "y", "0.61").Any(f => f.Name == "gap: deck / discard" && f.Short < LayoutRules.MinGap), "closer than the smallest gap, without touching");
+        Check.True(Break("deck", "y", "0.1055").Any(f => f.Name == "gap: deck / discard" && f.Short < LayoutRules.MinGap), "closer than the smallest gap, without touching");
         Check.True(Break("deck", "x", "0.97").Any(f => f.Name == "on screen: deck"), "a zone over the window's edge");
         Check.True(Break("active", "w", "0.12").Any(f => f.Name == "tap target: active"), "a slot too narrow to tap");
-        Check.True(Break("energy", "y", "0.99").Any(f => f.Name == "gap: energy / hand card") || Judge(TableLayout.Parse(json.Replace("\"y\": 0.95, ", "\"y\": 0.99, ", StringComparison.Ordinal)), at with { Hand = 10 })
-            .Any(f => f.Name == "gap: energy / hand card"), "a hand card over the Energy Zone");
+        Check.True(Break("energy", "y", "0.70", 10).Any(f => f.Name == "gap: energy / hand card"), "a hand card over the Energy Zone");
+        Check.True(Break("energy", "x", "0.9").Any(f => f.Name == "drag start: energy"), "an Energy Zone in the back gesture's strip");
+        Check.True(At(Edit("(\"cardWidth\":\\s*)[\\d.]+", "${1}0.05"), "360x640", 10).Any(f => f.Name == "drag start: hand card"), "a hand card too thin to pick up");
 
         // The opponent's deck where the player's discard pile is mirrored.
-        var input = Input(at);
+        var input = Input(new GridCase(LayoutRules.Sizes.First(s => s.ToString() == "360x640"), 3, 1));
         var crossed = input with { Stage = [.. input.Stage.Select(i => i.Id == "Player 2:deck" ? i with { Zone = "discard" } : i)] };
         Check.True(LayoutRules.Judge(TableGeometry.Create(layout, crossed), layout, crossed).Any(f => f.Name == "symmetry: deck / opponent deck"), "halves that are not mirrored");
-        Check.False(today.Any(n => n.StartsWith(LayoutRules.Symmetry, StringComparison.Ordinal)));
         var tight = TableLayout.Parse(json.Replace("\"minStrip\": 0.22", "\"minStrip\": 0.6", StringComparison.Ordinal));
-        var full = Input(at with { Hand = 10 });
+        var full = input with { Hand = [.. Enumerable.Range(0, 10).Select(i => "card-" + i.ToString(CultureInfo.InvariantCulture))] };
         Check.True(LayoutRules.Judge(TableGeometry.Create(layout, full), tight, full).Any(f => f.Rule == LayoutRules.HandStrip), "hand cards that show too little");
 
-        LayoutFault[] At(string size) => [.. Judge(layout, at with { Size = LayoutRules.Sizes.First(s => s.ToString() == size) })];
-        Check.True(At("360x857").Any(f => f.Name == "empty band: ends") && At("480x640").Any(f => f.Name == "empty band: sides"), "a stage that leaves its area empty");
-        Check.True(At("900x1200").Any(f => f.Rule == LayoutRules.Drawers) && At("899x1440").All(f => f.Rule != LayoutRules.Drawers), "docks in a portrait window");
-        Check.True(At("800x1280").Any(f => f.Name == "plate size: end-turn") && At("599x1064").All(f => f.Rule != LayoutRules.PlateSize), "plates past their cap");
+        // A form whose tallest or squarest stage is not as tall or square as its windows leave room for.
+        Check.True(At(Edit("\"aspect\": 0\\.465", "\"aspect\": 0.55"), "360x857").Any(f => f.Name == "empty band: ends"), "a band above and below the stage");
+        Check.True(At(Edit("\"aspect\": 1\\.0", "\"aspect\": 0.74"), "480x640").Any(f => f.Name == "empty band: sides"), "a band beside the stage");
+        var noCap = Edit("(\"endTurn\":[^}]*?), \"plate\": true", "$1");
+        Check.True(At(noCap, "800x1280").Any(f => f.Name == "plate size: end-turn") && At(noCap, "599x1064").All(f => f.Rule != LayoutRules.PlateSize), "plates past their cap");
+        // The docks of a landscape window, judged as if the window were portrait.
+        var docked = TableGeometry.Create(layout, input with { Width = 1200, Height = 800 });
+        Check.True(LayoutRules.Judge(docked, layout, input with { Width = 1200, Height = 1600 }).Any(f => f.Rule == LayoutRules.Drawers), "docks in a portrait window");
         // A turned hand card is judged by the box around it.
         var turned = LayoutRules.Turned(new Placement("hand:x", PlacementKind.HandCard, new(0, 0, 60, 80)) { Angle = 90 });
         Check.True(Math.Abs(turned.X - 30) < 1e-9 && Math.Abs(turned.Y - 50) < 1e-9 && Math.Abs(turned.Width - 80) < 1e-9 && Math.Abs(turned.Height - 60) < 1e-9, turned.ToString());

@@ -64,7 +64,7 @@ public static class LayoutGridChecks
         var problems = KnownFault.Disagreements(_found.Where(f => judged.Contains(f.Fault.Rule)), known.Where(k => judged.Contains(k.Rule)), Tolerance, complete: true)
             .AddRange(KnownFault.Disagreements(_found.Where(f => !judged.Contains(f.Fault.Rule)), known, Tolerance, complete: false));
         if (problems.Length > 0) throw new InvalidOperationException("The layout grid and the known faults in " + Rules + " disagree:\n" + string.Join("\n", problems));
-        Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Layout grid (M5 L2): {_cases} tables and {_surfaces} surfaces drawn over {LayoutRules.Sizes.Length} sizes, both languages and both text sizes, and {_texts} texts measured in {clock.Elapsed.TotalSeconds:0} s; every fault is a known L3 or L4 item."));
+        Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Layout grid (M5 L2): {_cases} tables and {_surfaces} surfaces drawn over {LayoutRules.Sizes.Length} sizes, both languages and both text sizes, and {_texts} texts measured in {clock.Elapsed.TotalSeconds:0} s; every fault is a known item of layout-rules.md."));
     }
 
     /// <summary>The measuring itself: text that is too wide, cut or too small is found, and text that fits is not.</summary>
@@ -146,10 +146,10 @@ public static class LayoutGridChecks
             if (card) continue;
             double shown = text.FontSize * scale;
             Report(LayoutRules.TextSize, zone, LayoutRules.MinText - shown, $"\"{Short(text)}\" is drawn at {shown:0.##} dp");
-            if (_size == "360x640") _phoneText[id] = text.FontSize;
-            // Only from 600 dp of width; text that fills its zone's width or height has grown as far as it can.
-            else if (_large && scale > .999 && _phoneText.TryGetValue(id, out double phone))
-                Report(LayoutRules.TextGrowth, zone, phone * growth - shown, $"\"{Short(text)}\" is {shown:0.##} dp, {phone:0.##} on the phone, should be {phone * growth:0.##}");
+            if (_size == "360x640") _phoneText[id] = shown;
+            // Only from 600 dp of width, and from the size it has on the phone, where it may be shrunk to fit; controls are drawn on whole pixels, so within 1%.
+            else if (_large && _phoneText.TryGetValue(id, out double phone))
+                Report(LayoutRules.TextGrowth, zone, phone * growth * .99 - shown, $"\"{Short(text)}\" is {shown:0.##} dp, {phone:0.##} on the phone, should be {phone * growth:0.##}");
         }
     }
 
@@ -223,7 +223,7 @@ public static class LayoutGridChecks
         Each("match status", () =>
         {
             if (!(statusOpen = view.Geometry!.Dock == 0)) return;
-            Press(view.GetVisualDescendants().OfType<Button>().Last(b => b.IsEffectivelyVisible && b.Width == TableGeometry.TabWidth && b.Height == TableGeometry.TabHeight));
+            Press(view.GetVisualDescendants().OfType<Button>().Single(b => b.IsEffectivelyVisible && b.Name == "match_status_tab"));
         }, () => statusOpen ? [("match status", Sheet())] : [], Close);
         Each("actions", () => { view.Inspect(view.Presentation!.Player.Active.Pokemon!); Pump(); }, () => [("actions", view.Inspection!)], Close);
         Each("inspection", () => { view.Inspect(view.Presentation!.Opponent.Active.Pokemon!); Pump(); }, () => [("inspection", view.Inspection!)], Close);

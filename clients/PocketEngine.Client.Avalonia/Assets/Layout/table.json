@@ -1,7 +1,9 @@
 {
-  "version": 1,
-  "_comment": "Where each zone of the table sits. The stage is portrait on every host, from 9:16 up to 3:4; a wider window keeps the stage at 3:4 and gives the extra width to the side panels. Each form covers a range of stage aspect ratios (width / height); the stage uses the form whose range holds the space it is given, or the nearest one. There is one form today. Every rect is one player's half: x and y are the centre as fractions of the stage width and height, w and h are fractions of the stage width. The opponent's half is the same rects turned about the stage centre. A zone anchored at the bottom (anchor bottom) has y as its bottom edge instead of its centre, so it sits flush on the stage edge at every aspect ratio (the HUD bars; the opponent's copy sits flush on the top edge). A zone anchored at the centre (anchor centre) has y as the distance from the stage's middle line down to its top edge, in fractions of the stage width, so the two Active Spots keep a gap of twice y of the width at every aspect ratio. The menu button is at least 48 dp across on a 360 dp stage (0.134 of the width). hud is a player's HUD bar (name, reserved timer slot, point pips) and effects is the larger marker for an effect on the whole player, beside the menu (above the Stadium zone when a crowded Bench takes the menu's row), clear of the edge tabs at mid-height. Bench slots are generated from the ruleset's Bench size: up to bench.columns per row, and when the Bench needs more rows the crowded block replaces the zones and bench values it names.",
-  "_menu": "The menu button sits in menuBeside, left of the Bench, level with the top of its cards and clear of the first card's Tool marker; a Bench that fills the row leaves no room there, and the button goes to menu, above the Bench. The zone is what a touch can hit; the round button drawn in its middle is menuSize of the stage's width across.",
+  "version": 2,
+  "_comment": "Where each zone of the table sits. Every rect is one player's half and every number is a share of the stage's width: x is the centre across the stage, y the zone's top edge below the stage's middle line, w and h its size. The opponent's half is the same rects turned about the stage's centre. A zone with anchor bottom has y as the room between its bottom edge and the stage's bottom edge, one with anchor top the room under the stage's top edge. A form covers the windows whose width / height is from minAspect to maxAspect; its stops say where the zones are on a stage of that aspect, and between two stops everything moves in a straight line, so nothing jumps while a window is resized. A stop names only what differs from the form's own zones. The tall form extends portrait: it has the same stops and one more, for the height a tall phone has beyond 9:16, so at 9:16 both are the same.",
+  "_plates": "plate marks a zone that stops growing, across and down, at 1.5 times the size the form gives it on a 360 dp stage (layout-rules.md, rule 6); pin keeps its left or right edge in place when it does, otherwise its centre stays.",
+  "_menu": "The menu button sits in menuBeside, left of the Bench and above where the first slot's Tool marker hangs out; a Bench that fills the row leaves no room there, and the button goes to menu, in the corner below the Bench. The zone is what a touch can hit, at least 48 dp; the round button drawn in its middle is menuSize of a phone's width across.",
+  "_zones": "hud is a player's HUD bar (name, reserved timer slot, point pips) and effects the marker for an effect on the whole player, beside the Stadium. The edge tabs lie at the ends of the middle line, 48 dp wide on a phone, with End Turn between the right one and the Active Spots. The Energy Zone, which drags start from, stays 24 dp clear of the side, where Android's back gesture starts. bench.y is the bottom edge of the Bench; its columnStep leaves a slot's Tool marker, which hangs out to the left, clear of the next card's ring; its slots are generated from the ruleset's Bench size, up to bench.columns per row, and when the Bench needs more rows the crowded block replaces the zones and bench values it names.",
   "menuSize": 0.10,
   "_hand": "How both hands fan out. Widths are fractions of the hand's reference width: the stage width on a phone, capped at maxSpanPerHeight of the window height on wide windows. step and minStrip are fractions of a card's width: neighbours sit step apart while the fan has room, and a full hand (the ruleset's hand.maxSize, or fallbackLimit when it has none) still shows minStrip of every card, which sets the card width. Past the limit the player's hand pans. peek is how much of a collapsed card shows above the bottom edge; the first touch hold expands the hand to expandedWidth and shows every card whole. Each card turns tilt degrees per place from the middle (at most maxTilt) and the outer cards drop by arc of a card height; a card under the mouse rises by raise. The opponent's backs hang from the top edge inside the opponentHand zone and show backPeek of their height.",
   "_lap": "peek is how much of a card shows above the window's bottom edge, lap how much of that height the hand reaches up over the stage's bottom edge (the board keeps its size: the hand takes peek - lap from it). The player's HUD bar takes its width and height from the zone 'hud' but sits at the bottom of the window, over the hand.",
@@ -13,30 +15,69 @@
       "minAspect": 0.5625,
       "maxAspect": 0.75,
       "zones": {
-        "active":       { "x": 0.5,  "y": 0.04,  "w": 0.3335, "h": 0.282, "anchor": "centre" },
-        "deck":         { "x": 0.945, "y": 0.60,  "w": 0.10, "h": 0.14 },
-        "discard":      { "x": 0.945, "y": 0.705, "w": 0.10, "h": 0.14 },
-        "energy":       { "x": 0.88, "y": 0.95,  "w": 0.16, "h": 0.13 },
-        "hud":          { "x": 0.21, "y": 1.0,   "w": 0.42, "h": 0.06,  "anchor": "bottom" },
-        "effects":      { "x": 0.19, "y": 0.71,  "w": 0.09, "h": 0.09 },
-        "stadium":      { "x": 0.13, "y": 0.603, "w": 0.16, "h": 0.145 },
-        "endTurn":      { "x": 0.785, "y": 0.5,  "w": 0.21, "h": 0.125 },
-        "menu":         { "x": 0.067, "y": 0.708, "w": 0.134, "h": 0.134 },
-        "menuBeside":   { "x": 0.061, "y": 0.786, "w": 0.122, "h": 0.134 },
-        "opponentHand": { "x": 0.44, "y": 0.04,  "w": 0.28, "h": 0.075 }
+        "active":       { "x": 0.5,    "y": 0.04,     "w": 0.3335, "h": 0.282 },
+        "deck":         { "x": 0.945,  "y": 0.0865,   "w": 0.10,   "h": 0.14, "plate": true, "pin": "right" },
+        "discard":      { "x": 0.945,  "y": 0.2505,   "w": 0.10,   "h": 0.14, "plate": true, "pin": "right" },
+        "energy":       { "x": 0.865,  "y": 0.638,   "w": 0.1345, "h": 0.1345 },
+        "hud":          { "x": 0.21,   "y": 0,        "w": 0.42,   "h": 0.06, "anchor": "bottom", "plate": true, "pin": "left" },
+        "effects":      { "x": 0.244,  "y": 0.0885,   "w": 0.1345, "h": 0.1345, "plate": true },
+        "stadium":      { "x": 0.09,   "y": 0.0885,   "w": 0.15,   "h": 0.145 },
+        "endTurn":      { "x": 0.7665, "y": -0.06725, "w": 0.176,  "h": 0.1345, "plate": true },
+        "menu":         { "x": 0.0675, "y": 0.638,   "w": 0.1345, "h": 0.1345, "plate": true },
+        "menuBeside":   { "x": 0.0675, "y": 0.36,     "w": 0.1345, "h": 0.1345, "plate": true },
+        "opponentHand": { "x": 0.44,   "y": 0.025,    "w": 0.28,   "h": 0.075, "anchor": "top" }
       },
-      "bench": { "x": 0.5, "y": 0.83, "columns": 5, "columnStep": 0.267, "span": 0.945, "gap": 0.0165, "w": 0.2185, "h": 0.19, "rows": 1, "rowStep": 0 },
+      "bench": { "x": 0.5, "y": 0.62, "columns": 5, "columnStep": 0.2515, "span": 0.945, "gap": 0.0165, "w": 0.205, "h": 0.1783, "rows": 1, "rowStep": 0 },
       "crowded": {
-        "zones": {
-          "active":       { "x": 0.5,  "y": 0.03,  "w": 0.3335, "h": 0.207, "anchor": "centre" },
-          "energy":       { "x": 0.9,  "y": 0.96,  "w": 0.16, "h": 0.10 },
-          "hud":          { "x": 0.15, "y": 1.0,   "w": 0.30, "h": 0.06,  "anchor": "bottom" },
-          "effects":      { "x": 0.19, "y": 0.418, "w": 0.09, "h": 0.09 },
-          "stadium":      { "x": 0.13, "y": 0.605, "w": 0.16, "h": 0.14 },
-          "opponentHand": { "x": 0.57, "y": 0.04,  "w": 0.20, "h": 0.075 }
+        "zones": { "active": { "h": 0.207 } },
+        "bench": { "columns": 3, "columnStep": 0.28, "span": 0.80, "gap": 0.06, "w": 0.22, "h": 0.13, "rows": 2, "rowStep": 0.142 }
+      },
+      "stops": [
+        {
+          "_comment": "A 3:4 window with its hand expanded: the squarest stage there is. No stage this square is less than 480 dp wide, so 0.1005 of it is still 48 dp.",
+          "aspect": 1.0,
+          "zones": {
+            "active": { "y": 0.008, "w": 0.2744, "h": 0.232 }, "deck": { "y": 0.0757, "h": 0.0789 }, "discard": { "y": 0.1631, "h": 0.0789 },
+            "energy": { "y": 0.396, "h": 0.1005 }, "effects": { "y": 0.0765 }, "stadium": { "y": 0.0765, "h": 0.1345 },
+            "menu": { "y": 0.396, "h": 0.1005 }, "menuBeside": { "y": 0.2505 }, "opponentHand": { "y": 0.01, "h": 0.06 }
+          },
+          "bench": { "y": 0.3865, "w": 0.1565, "h": 0.136 },
+          "crowded": {
+            "zones": { "active": { "h": 0.19 }, "effects": { "h": 0.12 }, "stadium": { "h": 0.12 } },
+            "bench": { "w": 0.15, "h": 0.085, "rowStep": 0.095 }
+          }
         },
-        "bench": { "x": 0.52, "y": 0.73, "columns": 3, "columnStep": 0.28, "span": 0.80, "gap": 0.06, "w": 0.22, "h": 0.13, "rows": 2, "rowStep": 0.13 }
-      }
+        {
+          "_comment": "A 360 x 640 phone with its hand expanded.",
+          "aspect": 0.7273,
+          "zones": {
+            "active": { "y": 0.034 }, "deck": { "y": 0.0785, "h": 0.1193 }, "discard": { "y": 0.209, "h": 0.1193 },
+            "energy": { "y": 0.5415 }, "effects": { "y": 0.0815 }, "stadium": { "y": 0.0815, "h": 0.137 },
+            "menu": { "y": 0.5415 }, "menuBeside": { "y": 0.268 }
+          },
+          "bench": { "y": 0.5295 }
+        },
+        { "_comment": "A 9:16 window with its hand collapsed.", "aspect": 0.633 }
+      ]
+    },
+    {
+      "name": "tall",
+      "extends": "portrait",
+      "minAspect": 0.42,
+      "maxAspect": 0.5625,
+      "_hand": "The hand's card widths at minAspect; from 9:16 on they grow towards these.",
+      "hand": { "cardWidth": 0.20, "expandedWidth": 0.26 },
+      "stops": [
+        {
+          "_comment": "The tallest window: its extra height opens the middle of the table and the rows of each half.",
+          "aspect": 0.465,
+          "zones": {
+            "active": { "y": 0.10 }, "deck": { "y": 0.125 }, "discard": { "y": 0.30 }, "energy": { "y": 0.90 }, "effects": { "y": 0.125 },
+            "stadium": { "y": 0.125 }, "menu": { "y": 0.90 }, "menuBeside": { "y": 0.51 }
+          },
+          "bench": { "y": 0.77 }
+        }
+      ]
     }
   ]
 }

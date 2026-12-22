@@ -6,7 +6,7 @@ namespace PocketEngine.Client.Core;
 public enum SurfaceAlign { Start, Centre, End, Stretch }
 
 /// <summary>
-/// The room a surface over the table may take: a margin to the window's edges, the widest it gets, and where it sits when its content needs
+/// The room a surface over the table may take: a margin to the window's edges, the widest it gets on a phone, and where it sits when its content needs
 /// less than that. How tall a surface is within it depends on its content.
 /// </summary>
 public sealed record OverlaySurface(string Id, double Margin, double MinWidth, double MaxWidth, SurfaceAlign Horizontal, SurfaceAlign Vertical)
@@ -27,10 +27,14 @@ public sealed record OverlaySurface(string Id, double Margin, double MinWidth, d
     /// <summary>The widest a Full card is drawn, in inspection and in previews.</summary>
     public const double FullCardMaxWidth = 420;
 
+    /// <summary>The widest the surface gets in a window this wide: <see cref="MaxWidth"/> up to the large scale's 600 dp, then with the window up to 1.4 times that.</summary>
+    public double MaxWidthIn(double width) => MaxWidth * Math.Clamp(width / LargeWidth, 1, 1.4);
+    private const double LargeWidth = 600;
+
     /// <summary>The most room the surface may take in a window of this size.</summary>
     public InputRect Within(double width, double height)
     {
-        double room = Math.Max(0, width - 2 * Margin), wide = Math.Min(room, MaxWidth);
+        double room = Math.Max(0, width - 2 * Margin), wide = Math.Min(room, MaxWidthIn(width));
         double x = Horizontal switch { SurfaceAlign.Start => Margin, SurfaceAlign.End => Margin + room - wide, _ => Margin + (room - wide) / 2 };
         return new(x, Margin, wide, Math.Max(0, height - 2 * Margin));
     }

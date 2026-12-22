@@ -39,7 +39,7 @@ public sealed record LayoutFault(string Rule, string What, string? Other, double
 public static class LayoutRules
 {
     public const string Tap = "tap target", Gap = "gap", OnScreen = "on screen", Symmetry = "symmetry", Range = "empty band", Drawers = "drawers", HandStrip = "hand strip",
-        PlateSize = "plate size",
+        PlateSize = "plate size", DragStart = "drag start",
         TextFit = "text fit", TextSize = "text size", TextGrowth = "text growth", SurfaceTap = "surface tap target", SurfaceOnScreen = "surface on screen",
         SurfaceTextFit = "surface text fit", SurfaceTextSize = "surface text size";
     /// <summary>Begins the name of a surface's rule when it was open while the window was resized, and nothing was drawn again.</summary>
@@ -51,7 +51,9 @@ public static class LayoutRules
     /// <summary>The rules for what opens over the table, which only the smoke harness can judge: it has to be open.</summary>
     public static ImmutableHashSet<string> Surfaces { get; } =
         [SurfaceTap, SurfaceOnScreen, SurfaceTextFit, SurfaceTextSize, Resized + SurfaceTap, Resized + SurfaceOnScreen, Resized + SurfaceTextFit, Resized + SurfaceTextSize, ResizedPlace];
-    public const double MinTap = 48, MinGap = 4, SymmetryTolerance = 0.5, MinText = 9, MaxGrowth = 1.5, GrowthWidth = 360, LargeWidth = 600, MinAspect = 0.42, MaxAspect = 0.75;
+    public const double MinTap = 48, MinGap = 4, SymmetryTolerance = 0.5, MinText = 9, MinStrip = 12, MaxGrowth = 1.5, GrowthWidth = 360, LargeWidth = 600, MinAspect = 0.42, MaxAspect = 0.75;
+    /// <summary>How far from the sides Android's back gesture starts: a drag that begins there never reaches the table.</summary>
+    public const double GestureStrip = 24;
     /// <summary>Less than this is rounding, not a fault.</summary>
     public const double Slack = 0.05;
 
@@ -99,6 +101,16 @@ public static class LayoutRules
         foreach (var control in geometry.Placements.Where(IsControl))
             Fault(Tap, control, null, MinTap - Math.Min(control.Bounds.Width, control.Bounds.Height), Say($"needs {MinTap} x {MinTap}"));
 
+        // Drags start from the Energy Zone, clear of the side gesture strips, and from the hand, of which each card must show something beside them.
+        foreach (var source in geometry.Placements.Where(p => NameOf(p) == "energy"))
+            Fault(DragStart, source, null, GestureStrip - Math.Min(source.Bounds.X, width - source.Bounds.Right), Say($"in the {GestureStrip} dp beside the window's edge, where the back gesture starts"));
+        var held = geometry.Placements.Where(p => p.Kind == PlacementKind.HandCard).ToArray();
+        for (int i = 0; i < held.Length; i++)
+        {
+            double from = Math.Max(held[i].Bounds.X, GestureStrip), to = Math.Min(i == held.Length - 1 ? held[i].Bounds.Right : held[i].Bounds.X + geometry.HandStep, width - GestureStrip);
+            Fault(DragStart, held[i], null, MinStrip - (to - from), Say($"shows {to - from:0.##} beside the gesture strips, needs {MinStrip}"));
+        }
+
         // The board: every zone, and the edge tabs that lie over it. The opponent's HUD bar and hand may touch.
         var board = geometry.Placements.Where(p => p.Kind == PlacementKind.Zone || p.Id is GeometryIds.BattleLogTab or GeometryIds.MatchStatusTab).ToArray();
         for (int i = 0; i < board.Length; i++)
@@ -135,7 +147,7 @@ public static class LayoutRules
 
         // On a large table, plates grow with the stage up to 1.5 times what they are on the reference phone.
         var phone = TableGeometry.Create(layout, input with { Width = GrowthWidth, Height = 640, RenderScale = 1 });
-        foreach (var plate in geometry.Placements.Where(p => width >= LargeWidth && NameOf(p) is "end-turn" or "deck" or "opponent deck" or "discard" or "opponent discard" or "opponent hud" or GeometryIds.PlayerHud))
+        foreach (var plate in geometry.Placements.Where(p => width >= LargeWidth && NameOf(p) is "end-turn" or "deck" or "opponent deck" or "discard" or "opponent discard" or "opponent hud" or GeometryIds.PlayerHud or "effects" or "opponent effects" or "menu"))
             if (phone.Find(plate.Id) is { } small)
             {
                 double most = small.Bounds.Width / phone.Stage.Width * GrowthWidth * MaxGrowth;

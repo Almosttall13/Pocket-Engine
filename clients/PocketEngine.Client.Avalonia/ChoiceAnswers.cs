@@ -78,7 +78,7 @@ internal sealed class ChoiceAnswers(TableContext table)
             int count = draft.CountOf(entry.Id);
             string label = entry.Label + (draft.Quantity && count > 0 ? " ×" + count.ToString(CultureInfo.InvariantCulture) : "");
             var text = SceneText.Name(label, 13 * _table.TextScale);
-            var button = new Button { Name = "choice_text_" + index++.ToString(CultureInfo.InvariantCulture), Content = text, MinHeight = 44, CornerRadius = new CornerRadius(8),
+            var button = new Button { Name = "choice_text_" + index++.ToString(CultureInfo.InvariantCulture), Content = text, MinHeight = 48, CornerRadius = new CornerRadius(8),
                 BorderBrush = ClientTheme.Brush(count > 0 ? "offer" : "ink"), BorderThickness = new Thickness(2),
                 HorizontalAlignment = layout == ChoiceLayout.Confirm ? HorizontalAlignment.Left : HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = layout == ChoiceLayout.Confirm ? HorizontalAlignment.Center : HorizontalAlignment.Left, MinWidth = layout == ChoiceLayout.Confirm ? 88 : 0 };

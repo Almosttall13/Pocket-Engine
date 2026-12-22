@@ -12,7 +12,7 @@ namespace PocketEngine.Client.Avalonia;
 /// The New match sheet: your deck and the AI's deck, each picked from the decks the content carries, then Start. Every deck is listed with its
 /// name and Energy types; one that cannot be played under the chosen ruleset is shown greyed with the engine's reason. The AI's list starts
 /// with Random, the default. The picks and the Developer section's ruleset are remembered between launches (<see cref="NewMatchPreferences"/>).
-/// The same sheet serves every host: anchored to the bottom, as wide as the board up to 440, scrolling when the list is taller than the window.
+/// The same sheet serves every host: anchored to the bottom, as wide as the board up to 440 (more on a large table), scrolling when the list is taller than the window.
 /// </summary>
 internal sealed class NewMatchSheet(TableContext table, OverlayHost overlay)
 {
@@ -132,7 +132,7 @@ internal sealed class NewMatchSheet(TableContext table, OverlayHost overlay)
         string current = NewMatchRuleset(session);
         foreach (string id in session.RulesetIds)
         {
-            var button = new Button { Name = "newmatch_ruleset_" + id, Content = SceneText.Prose(id, 14 * textScale), MinHeight = 44, HorizontalAlignment = HorizontalAlignment.Stretch };
+            var button = new Button { Name = "newmatch_ruleset_" + id, Content = SceneText.Prose(id, 14 * textScale), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch };
             bool selected = id == current;
             if (selected) ClientTheme.Primary(button);
             var token = table.Token;
