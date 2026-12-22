@@ -222,7 +222,7 @@ public sealed class BattlefieldStage : Panel
         if (EndTurnButton.Content is PlateBox label && !(label.Child is TextBlock { Tag: bool labelled } && labelled == start))
         {
             string text = SceneText.T(_spanish, start ? "start" : "end-turn");
-            label.Child = ButtonLabel(text.Replace(' ', '\n'), 14 * _textScale, start); // a word a line: the button is narrow
+            label.Child = ButtonLabel(text, 14 * _textScale, start); // on one line in every language, as large as the button lets it be
             AutomationProperties.SetName(EndTurnButton, text);
         }
         WantZone("endTurn", false, "end-turn", "end-turn", () => EndTurnButton);
