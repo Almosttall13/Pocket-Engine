@@ -1,6 +1,6 @@
 # Milestone 5: responsive layout
 
-**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. L0 to L4 Done; L5 Started.
+**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. **Done:** L0 to L5 are Done and the owner accepted the exit on 2026-12-22.
 **Follows:** [Milestone 4: client foundations](milestone-4-client-foundations.md), accepted 2026-12-17.
 **Next:** card animation, then gameplay completeness. Each gets its own roadmap page when it starts.
 
@@ -67,7 +67,7 @@ Every device is portrait-locked: Android phones and tablets through the activity
 | L2 Geometry acceptance | Size grid in client CI: overlap, on-screen, tap targets, symmetry, text fit | M (3–5 days) | Done |
 | L3 Forms and surroundings | The `tall` form, overlays per class, tablet cap, Android safe areas | L (7–10 days) | Done |
 | L4 Resize and windows | Portrait-held desktop windows; resize keeps match, choice, drag and draft | S–M (2–4 days) | Done |
-| L5 Exit review | Exit targets measured, documents updated | S (1–2 days) | Started: measured, waiting for the owner to accept the exit |
+| L5 Exit review | Exit targets measured, documents updated | S (1–2 days) | Done |
 
 Effort is focused engineering time including verification. It is provisional, not a schedule. The total is about 18–29 days. Statuses are Not started, Started and Done, as in M4. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
 
@@ -210,6 +210,7 @@ Measured on `main` at e7811c2 (L4 merged).
 - **Desktop window (Windows).** `Test-DesktopWindow.ps1` passes its 7 checks on the owner's PC: 497 × 884 at the start, held at 0.75 from either edge, and a landscape size put right.
 - **A crash, fixed.** On Android 16, leaving with Back while the opening placement was open and opening the app again crashed it, and the match was lost. The new table is first measured 1 dp wide, and L4's sizing gave the slots a negative width. A picked list choice failed the same way in the harness. `StageFit` now has a narrowest size, and `ResizeChecks` opens the table again at 1 dp with a list choice, Yes/No and the opening. On the emulator the opening, a list choice and Yes/No now survive it.
 - **Left open: the Back key on Android 16.** One press of a keyboard's Back key counts as Back twice: it closes the menu, then leaves the app. The on-screen button and the swipe work. `EnableOnBackInvokedCallback = false` on the activity stops it, but Back then does nothing when nothing is open, as on the Moto G. This is input, not layout, and is not changed here.
+- **Accepted (owner, 2026-12-22).** The owner accepted the milestone's exit without a check on a real tablet: the tablet layout rests on the Android 16 emulator.
 
 ## Owner decisions
 
