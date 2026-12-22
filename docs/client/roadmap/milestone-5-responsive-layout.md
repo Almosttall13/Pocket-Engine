@@ -1,6 +1,6 @@
 # Milestone 5: responsive layout
 
-**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. L0 to L3 Done; L4 Started; L5 Not started.
+**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. L0 to L4 Done; L5 Started.
 **Follows:** [Milestone 4: client foundations](milestone-4-client-foundations.md), accepted 2026-12-17.
 **Next:** card animation, then gameplay completeness. Each gets its own roadmap page when it starts.
 
@@ -66,8 +66,8 @@ Every device is portrait-locked: Android phones and tablets through the activity
 | L1 Portable geometry | `TableGeometry` in Client.Core, keyed by stable ids; the scene draws from it | M (4–6 days) | Done |
 | L2 Geometry acceptance | Size grid in client CI: overlap, on-screen, tap targets, symmetry, text fit | M (3–5 days) | Done |
 | L3 Forms and surroundings | The `tall` form, overlays per class, tablet cap, Android safe areas | L (7–10 days) | Done |
-| L4 Resize and windows | Portrait-held desktop windows; resize keeps match, choice, drag and draft | S–M (2–4 days) | Started: built, waiting for the owner to try it |
-| L5 Exit review | Exit targets measured, documents updated | S (1–2 days) | Not started |
+| L4 Resize and windows | Portrait-held desktop windows; resize keeps match, choice, drag and draft | S–M (2–4 days) | Done |
+| L5 Exit review | Exit targets measured, documents updated | S (1–2 days) | Started |
 
 Effort is focused engineering time including verification. It is provisional, not a schedule. The total is about 18–29 days. Statuses are Not started, Started and Done, as in M4. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
 
@@ -152,7 +152,7 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 
 **Success:** smoke checks resize mid-choice and mid-drag; no full scene rebuild on a resize within one class.
 
-**Result (2026-12-22):** built; a hand check on a Windows desktop is open.
+**Result (2026-12-22):** built, and accepted by the owner by merging PR 123. The device checks are part of L5.
 
 - **An open choice follows the window.** Its slots, candidates, card and answers are sized again as the table is measured (`StageFit`), not only when they are drawn. The seven rows of L4-1 are gone, and the grid's list of known faults is empty.
 - **What is carried stays carried.** A held card or Energy keeps following the pointer and takes the new size; its play zone, the parked card and a hovered card's preview move with the table.
@@ -173,6 +173,27 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 | Largest scene-layer component | 600 lines (`ChoicePresenter`); `BattlefieldStage` 568 | Still at most 600 |
 | Startup on the Moto G Power | 4.3–4.4 s to the start screen, about 1.1 s Start to deal (accepted 2026-12-17) | Not worse beyond run-to-run noise; AOT profile re-recorded if startup code moved |
 | Perf scenario counts | M4 exit: 2 full builds, 0 tree walks over the scenario | Same or better |
+
+### L5 result (2026-12-22)
+
+Measured on `main` at e7811c2 (L4 merged).
+
+| Measure | Exit target | Measured | Met |
+| --- | --- | --- | --- |
+| Table forms | One per stage shape, at least `portrait` and `tall` | 2: `portrait` and `tall` | Yes |
+| Sizes checked automatically | Full grid in client CI | 17 sizes, a Bench of 3 and 5, a hand of 1 and 10, both text sizes, both languages, in client CI: 272 tables and 3,136 surfaces drawn, about 36,000 texts measured | Yes |
+| Geometry violations in the grid | 0 | 0, and the list of known faults is empty | Yes |
+| Where table geometry is computed | Client.Core, tested by the portable runner | `src/PocketEngine.Client.Core/Layout`, held by `TableGeometryTests` and `LayoutGridTests` | Yes |
+| State kept across a resize | Match, open choice, drag and draft in every smoke case | Kept through 92 resizes (`--resize-only`) | Yes |
+| Full builds on a resize within one class | 0 | 0, and 0 across classes | Yes |
+| Largest scene-layer component | At most 600 lines | 608 (`CardInspection`) as L4 left it; 599 (`ChoicePresenter`) after the fix below; `BattlefieldStage` 571 | Yes, after a fix |
+| Startup on the Moto G Power | Not worse beyond run-to-run noise | Being measured | Pending |
+| Perf scenario counts | 2 full builds, 0 tree walks, or better | 2 full builds, 0 tree walks in three runs | Yes |
+
+- **Component size.** `CardInspection` had grown to 608 lines in L3 without failing a check, because the check read a list of files it was not on. The notes below an inspected card are now in `CardNotes`, moved unchanged, and the check reads every file of the scene except the card renderer.
+- **Perf scenario (headless, Linux, three runs).** Within `clients/perf-budget.json`: 12 steps, 36 publications, 2 full builds, 40 tiles and 1,714–1,721 controls created, 70–72 layout passes, 0 tree walks. At M4's exit it was 37–38 publications, 1,724–1,729 controls and 78–79 layout passes. Image peaks summed 50.0 MiB (M4: 48.9–49.0), the most held at once 47.7 MiB of the 128 MiB budget.
+- **Other checks (headless, Linux).** The portable suite passes (3,073 tests).
+- **Device checks.** The phone, tablet emulator and Windows desktop checks are in progress; their results are added here.
 
 ## Owner decisions
 
