@@ -93,6 +93,12 @@ import es/fr/de text with `tools/localization` (decision D9), rebuild `tools/dec
 
 *Scheduled 2026-12-22:* Phases 3 and 4 are phase S1 of [Milestone 6](../../client/roadmap/milestone-6-gameplay-completeness.md).
 
+*S1 preparation (2026-12-22), before the owner's review:*
+- `data/reference/cards.json` refreshed from the chase-mew dataset, which now has C2: 71 of the 86 cards are compared with the official text. All agree, apart from one wording fix in Giant Bomb's text and the six "x" attacks, which have no printed base damage. P-C-014 to P-C-027 are not in the dataset yet; their text is from serebii.net. Mega Delphox ex (C2-014, already released) gained its missing `dual_type` tag, accepted by Claude as a mechanical fix.
+- `Round8PromotedCardTests` lists the 86 cards, and `CardBehaviorTests` has one entry for each of their 92 attacks, Abilities and Trainers: 36 plain-damage rows, 20 pointing at `C2CardPlayTests`, and 36 written for this. Older rows that named Baltoy, Claydol, Carvanha, Sandygast, Sharpedo, Palossand, Oranguru and Kingambit now name them by id, because C2 reprints those names.
+- A dry run (all 86 promoted in a scratch copy) passed the gameplay coverage check after one fix: Dragapult's question now has Spanish text. The other test failures in that run are the expected promotion follow-ups: the client fixtures' card-database hash and the review ledger.
+- The review sheet is `c2-review-sheet.md` in the project files. Promotion: `dotnet run --project tools/ReviewCards -- promote <ids> --by <name>`, then regenerate `data/cards-desugared`, update the client fixtures' `cardDbHash`, and import es/fr/de text (needs `ptcgp-assets.centropkmn.com` allowed).
+
 **Phase 4. After release.** Re-run `tools/survey/survey.py` once chase-mew publishes C2, check the client draws a Fire/Psychic Mega ex and a Tool that discards itself, and add a C2 deck or two for the arena.
 
 Estimated total before your review: about 4 days of work. Nothing here touches B5.

@@ -1,7 +1,7 @@
 {
   "03-choice": {
     "File": "03-choice.pocketmatch",
-    "SHA256": "9f02e5aee16e3a3dccf886d9129102873b648d62f3d8e7f1717b8430bf6c9085",
+    "SHA256": "5379d4eef2c4fe85638dadae92c374901a2d24c5b3b329c7811cf24d20624211",
     "Seed": 1,
     "Step": 1,
     "Turn": 1,
@@ -13,7 +13,7 @@
   },
   "01-card-energy": {
     "File": "01-card-energy.pocketmatch",
-    "SHA256": "fda408407d3d32c81925d60728d02701899fdfddd9b4a7404a65dcfed01c88f5",
+    "SHA256": "b1871662adb86f44b296dfe6f022eeffbc833878cf6aa906d8a4f62a9e040548",
     "Seed": 1,
     "Step": 6,
     "Turn": 3,
@@ -25,7 +25,7 @@
   },
   "02-attack": {
     "File": "02-attack.pocketmatch",
-    "SHA256": "0256892708d5cf27e28662d3d5403ea0b1105f2e15e5235255c12df8db8e12e0",
+    "SHA256": "36b8b09889dd2e00601b35f479e919f8939d47ff490d6578d264f2410d3f64ed",
     "Seed": 1,
     "Step": 8,
     "Turn": 3,
@@ -37,7 +37,7 @@
   },
   "00-new-match": {
     "File": "00-new-match.pocketmatch",
-    "SHA256": "77e15b93ae625a20429db078322ff37aad14f160f865b096aec972003a093f93",
+    "SHA256": "fce7895bb5bd2a8abf3b49a47047ad76a555f4b8c3f27f7cccd0d86b9b1c95bd",
     "Seed": 44,
     "Step": 0,
     "Turn": 0,
@@ -49,7 +49,7 @@
   },
   "04-yes-no": {
     "File": "04-yes-no.pocketmatch",
-    "SHA256": "e4becf9f94fb03fb7293336bd6e8fb6b89724512f0fbb703be5abc2b9d152511",
+    "SHA256": "34f27be0ac1b98ec8077671d48856e8deaf2768f65a99f4d477f2b6a7c6745aa",
     "Seed": 3,
     "Step": 18,
     "Turn": 4,
@@ -61,7 +61,7 @@
   },
   "05-board-pick": {
     "File": "05-board-pick.pocketmatch",
-    "SHA256": "3061c40bae129cfc2057f0d97f4c0bf37ff63cf2b8c569e4044594754a8c810d",
+    "SHA256": "e4ff233e8e5412218dce8ed0cc753192684ca26555af47a1d02d18b38ee808bc",
     "Seed": 2,
     "Step": 12,
     "Turn": 4,
@@ -73,7 +73,7 @@
   },
   "06-attack-choice": {
     "File": "06-attack-choice.pocketmatch",
-    "SHA256": "4935ea4579e45aede541bec743eac80cadbd88a8744497cbbbb4ac57c8212178",
+    "SHA256": "7d62febf99c0df882f4b2c4d7847bd6c5b077af2d59cb860daf9042f1189463b",
     "Seed": 1,
     "Step": 22,
     "Turn": 5,
@@ -85,7 +85,7 @@
   },
   "07-mode": {
     "File": "07-mode.pocketmatch",
-    "SHA256": "42a7f216a146969ac611b655456f82c2cacf48626ab2cbc40e4861275414fe87",
+    "SHA256": "ffe7b4b425ef33fa480c500563e0831b03ea106d2a94a72147b5a4e9502a848c",
     "Seed": 2,
     "Step": 64,
     "Turn": 14,
@@ -97,7 +97,7 @@
   },
   "08-energy-division": {
     "File": "08-energy-division.pocketmatch",
-    "SHA256": "ec6d407a1c93c24bd0d98bf8f4a00455437637eec737ebf4257f3ecd46b4d0b1",
+    "SHA256": "34cedd2f0baa1607caa7ef67d58d1240d920349309a2276e28b95dfdebe7acca",
     "Seed": 2,
     "Step": 52,
     "Turn": 12,
@@ -109,7 +109,7 @@
   },
   "09-ordering": {
     "File": "09-ordering.pocketmatch",
-    "SHA256": "b8c17820ab03aba018fbdba7df91d6c177a427b7af57a27ae465144bbab1d996",
+    "SHA256": "ebf365617e3af3d6cdd616c7ab7e59a8a349c3ad73a87769f92bd2df59b3fb9a",
     "Seed": 10,
     "Step": 16,
     "Turn": 4,

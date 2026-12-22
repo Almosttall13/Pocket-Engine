@@ -14,6 +14,9 @@
           "fire",
           "psychic"
         ],
+        "tags": [
+          "dual_type"
+        ],
         "weakness": "water",
         "retreatCost": 1,
         "attacks": [

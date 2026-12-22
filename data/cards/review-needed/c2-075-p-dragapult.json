@@ -51,7 +51,10 @@
                     "selectionMode": "choose",
                     "chooser": "controller",
                     "required": true,
-                    "prompt": "Choose 2 of your opponent's Pokémon"
+                    "prompt": {
+                      "en": "Choose 2 of your opponent's Pokémon",
+                      "es": "Elige 2 de los Pokémon de tu rival"
+                    }
                   }
                 }
               }
