@@ -20,5 +20,6 @@ Thumbs.db
 # Build/test output
 test-output.txt
 test-output-preview.txt
+test-output-gameplay-coverage.txt
 # Simulation run output (tournament run; see docs/simulation-platform.md)
 sim-results/

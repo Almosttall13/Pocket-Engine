@@ -80,7 +80,7 @@ jobs:
       - name: Profile content startup on the host (diagnostic only)
         run: dotnet run --project tools/ProfileClientStartup -c Release -- --output clients/artifacts/startup-host-profile.json
       - name: Verify portable client boundaries and documentation
-        run: dotnet run --project src/PocketEngine.Tests -c Release -- --filter "Battlefield presentation:" --filter presentation-boundary --filter APP- --filter "Energy Preview:" --filter "Docs:" --filter client-contract-coverage --filter "Table geometry" --filter "Layout grid"
+        run: dotnet run --project src/PocketEngine.Tests -c Release -- --filter "Battlefield presentation:" --filter presentation-boundary --filter APP- --filter "Energy Preview:" --filter "Docs:" --filter client-contract-coverage --filter "Table geometry" --filter "Layout grid" --filter "Gameplay coverage"
       - name: Check shipped card art (WebP only, 128 KB cap)
         working-directory: clients
         shell: pwsh

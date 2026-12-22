@@ -292,7 +292,7 @@ internal sealed class ChoicePresenter
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto"), RowSpacing = 14, Margin = new Thickness(12, 16, 12, 12) };
         var banner = ChoiceSurfaces.Banner(prompt, _table.TextScale); banner.MaxWidth = 520;
         grid.Children.Add(banner);
-        bool cards = !draft.Quantity && draft.Entries.Any(e => e.Card != null);
+        bool cards = draft.ListsCards;
         var header = new StackPanel { Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center };
         if (cards) header.Children.Add(Slots(draft, 96));
         else header.Children.Add(ChoiceSurfaces.Centered(SceneText.Prose(draft.CountText(_table.Spanish), 14 * _table.TextScale)));

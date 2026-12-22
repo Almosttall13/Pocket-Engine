@@ -28,6 +28,8 @@ public sealed class ChoiceDraft
     public IReadOnlyList<ChoiceEntry> Entries { get; }
     /// <summary>True when each entry takes a count (Select, Distribute) rather than being picked once.</summary>
     public bool Quantity { get; }
+    /// <summary>True when a list of these answers shows them as cards; otherwise each is a row of text (counts, modes, attacks, Energy).</summary>
+    public bool ListsCards => !Quantity && Entries.Any(e => e.Card != null);
     public ChoiceDraft(ChoicePresentation choice, ChoiceAnswer? answer)
     {
         Choice = choice;
