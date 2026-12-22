@@ -371,10 +371,15 @@ public static class TargetSelector
         if (TryReadSubset(cands, supplied, emin, emax) is { } answered)
             return new SelectionOutcome { Kind = SelectionKind.Supplied, Targets = answered };
 
+        // A count worked out from the game ("until they have 4 cards in their hand", Nasty Notice) is asked for as the number it came to. Only the message
+        // says it: the English prompt is saved and hashed, so a match saved while it is asked still loads.
+        var asked = spec.Selection.Cardinality is ExactlyCardinality { Per: not null }
+            ? spec with { Selection = spec.Selection with { Cardinality = new ExactlyCardinality(emax) } } : spec;
+
         return new SelectionOutcome
         {
             Kind = SelectionKind.Pending,
-            Request = new SelectionRequest("select", chooser, cands, emin, emax, null, VisibilityOf(spec.Query), spec.Selection.Prompt ?? Describe(spec), DescribeMessage(spec)),
+            Request = new SelectionRequest("select", chooser, cands, emin, emax, null, VisibilityOf(spec.Query), spec.Selection.Prompt ?? Describe(spec), DescribeMessage(asked)),
         };
     }
 

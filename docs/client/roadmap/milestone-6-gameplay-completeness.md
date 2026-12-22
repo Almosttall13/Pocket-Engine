@@ -62,7 +62,7 @@ How the original gameplay outline is covered:
 | Phase | Result | Effort | Needs | Status |
 | --- | --- | --- | --- | --- |
 | G0 Coverage check | Every released card's decisions and effects checked in CI, with a list of known gaps | 2–3 days | – | Done |
-| G1 Clear decisions | Cards shown as cards, correct questions, Spanish throughout | 4–7 days | G0 | Not started |
+| G1 Clear decisions | Cards shown as cards, correct questions, Spanish throughout | 4–7 days | G0 | Done |
 | G2 Nothing hidden by accident | Revealed cards, discard piles, complete Battle Log | 4–6 days | G0 | Not started |
 | G3 Results view | Outcome, points, turns and key moments | 2–4 days | G2 | Not started |
 | G4 Match history | Past results kept on the device | 2–4 days | G3 | Not started |
@@ -112,6 +112,14 @@ Found beyond the starting point above, for G1: four answers with no Spanish text
 - Fix Nasty Notice's count and every question that has no Spanish text.
 
 **Success:** no text row stands in for a card, no two answers look the same unless they are identical copies, and no English question appears in Spanish.
+
+**Result:** all 46 G1 rows are gone from the [gap list](../architecture/gameplay-gaps.md), and the check finds no new ones.
+
+- **Cards:** cards from a hand are picked in the hand, and cards from a discard pile, Tools and Stadiums are drawn as cards. A Tool says which Pokémon it is on.
+- **Energy:** Energy is divided, moved and discarded by tapping the Pokémon. Each shows what it gets or loses. Where a tap does not say which type is meant, the types are buttons under the question.
+- **Questions:** every question names the card, and the attack or Ability, that asks it. The check has a new rule for this.
+- **Counts:** Nasty Notice says how many cards it takes. A division and an ordering ask for exactly what they take.
+- **Spanish:** the 34 English texts are in `data/locales/messages.es.json`, under `texts`. The card files did not change, so no card needs another review. The owner has still to check the wording.
 
 ## G2: Nothing hidden by accident
 

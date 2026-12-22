@@ -38,10 +38,44 @@ internal static class ChoiceSurfaces
         var label = SceneText.Prose(text, 16 * scale);
         label.TextAlignment = TextAlignment.Center; label.HorizontalAlignment = HorizontalAlignment.Center;
         label.Foreground = ClientTheme.Brush(waiting ? "danger" : "bannerInk");
+        return Pill(waiting ? "waiting_pill" : "choice_banner", label, scale, 999);
+    }
+
+    /// <summary>
+    /// The pill that states a pending choice: the card and move that ask in small bold text, the question under them with its Energy types
+    /// drawn as symbols, and under that how much is picked when the board has no slots to show it.
+    /// </summary>
+    public static Border Question(string prompt, string? source, string? count, double scale, bool spanish)
+    {
+        var lines = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center };
+        void Line(TextBlock line, string name)
+        {
+            line.Name = name; line.TextAlignment = TextAlignment.Center; line.HorizontalAlignment = HorizontalAlignment.Center;
+            line.TextWrapping = TextWrapping.Wrap; line.TextTrimming = TextTrimming.None; line.Foreground = ClientTheme.Brush("bannerInk");
+            lines.Children.Add(line);
+        }
+        if (source is { Length: > 0 }) Line(SceneText.Name(source, 12 * scale), "choice_source");
+        Line(WithEnergy(SceneText.Prose(prompt, 16 * scale), prompt, spanish), "choice_question");
+        if (count != null) Line(SceneText.Prose(count, 13 * scale), "choice_count");
+        return Pill("choice_banner", lines, scale, lines.Children.Count > 1 ? 26 : 999);
+    }
+
+    /// <summary>Draws the Energy types a line names as symbols, keeping its words for screen readers.</summary>
+    public static TextBlock WithEnergy(TextBlock block, string text, bool spanish)
+    {
+        if (!EnergyText.Parts(text, spanish).Any(part => part.Type != null)) return block;
+        block.Text = null;
+        EnergyText.Fill(block, text, spanish);
+        AutomationProperties.SetName(block, text);
+        return block;
+    }
+
+    private static Border Pill(string name, Control content, double scale, double radius)
+    {
         return new Border
         {
-            Name = waiting ? "waiting_pill" : "choice_banner", Background = ClientTheme.Brush("banner"), CornerRadius = new CornerRadius(999),
-            Padding = new Thickness(22 * Math.Min(scale, 1.2), 10), MinHeight = 44, Child = label, IsHitTestVisible = false,
+            Name = name, Background = ClientTheme.Brush("banner"), CornerRadius = new CornerRadius(radius),
+            Padding = new Thickness(22 * Math.Min(scale, 1.2), 10), MinHeight = 44, Child = content, IsHitTestVisible = false,
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top,
             BoxShadow = new BoxShadows(new BoxShadow { OffsetY = 2, Blur = 10, Color = Color.FromArgb(0x40, 0x10, 0x18, 0x16) }),
         };

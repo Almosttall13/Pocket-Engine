@@ -233,6 +233,9 @@ public static class LayoutGridChecks
         Each("yes or no", Redraw, () => [("yes or no", Named<Border>("confirm_surface"))]);
         Start("05-board-pick");
         Each("board choice", Redraw, () => [("choice banner", Named<Border>("choice_banner")), ("choice eye", Named<Button>("choice_eye"))]);
+        // The Energy division has the board's largest question: the card that asks, the count, and its buttons.
+        Start("08-energy-division");
+        Each("energy division", Redraw, () => [("energy question", Named<Border>("choice_banner")), ("energy buttons", Named<StackPanel>("board_pick_controls"))]);
         Start("00-new-match");
         Each("opening", Redraw, () => [("opening", Named<Border>("opening_tray"))]);
         Start("01-card-energy");
@@ -356,7 +359,7 @@ public static class LayoutGridChecks
     }
 
     /// <summary>The prepared match with this many Bench slots and hand cards: Pokémon and empty slots, two-digit piles, and effects on both players.</summary>
-    private static BattlefieldPresentation Model(BattlefieldPresentation basis, int bench, int hand)
+    internal static BattlefieldPresentation Model(BattlefieldPresentation basis, int bench, int hand)
     {
         var pokemon = basis.Player.Active.Pokemon!;
         CardPresentation Card(string id, CardPresentation card) => card with { InstanceId = "grid-" + id };

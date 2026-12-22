@@ -20,7 +20,7 @@ internal static class PromptMessages
         if (!EnglishTextResolver.Templates.ContainsKey(prompt.Key)) return fallback;
         try
         {
-            var message = new MessageRef(prompt.Key, [.. (prompt.Args ?? []).Select(arg => Argument(arg, resolver))]);
+            var message = new MessageRef(prompt.Key, [.. (prompt.Args ?? []).Select(arg => Argument(arg, resolver, One(prompt)))]);
             resolver.Resolve(message); // the arguments must fit the template
             return message;
         }
@@ -31,16 +31,29 @@ internal static class PromptMessages
         new(name, text.Values.TryGetValue("en", out var english) && !string.IsNullOrWhiteSpace(english) ? english : text.Values.Values.FirstOrDefault() ?? fallback,
             text.Values.ToImmutableDictionary(StringComparer.Ordinal));
 
-    private static MessageArgument Argument(PromptArg arg, EnglishTextResolver resolver) => arg.Kind switch
+    /// <summary>Whether the question is about one thing: "Choose 1 card", "Choose 0-1 card", but "Choose 2 cards".</summary>
+    private static bool One(ChoicePrompt prompt) => prompt.Args?.LastOrDefault(a => a.Kind == PromptArg.NumberKind)?.Value == "1";
+
+    private static MessageArgument Argument(PromptArg arg, EnglishTextResolver resolver, bool one) => arg.Kind switch
     {
         PromptArg.NumberKind => new NumberArgument(arg.Name, long.Parse(arg.Value, System.Globalization.CultureInfo.InvariantCulture)),
         PromptArg.EnergyKind when EnergyTypes.IsKnown(arg.Value) => new EnergyArgument(arg.Name, PresentationAdapter.ToView(EnergyTypes.Parse(arg.Value))),
-        PromptArg.KindsKind => new TextArgument(arg.Name, Kinds(arg.Value, resolver)),
+        PromptArg.KindsKind => new TextArgument(arg.Name, Kinds(arg.Value, resolver, one)),
         PromptArg.NameKind when arg.Localized is { } localized => Name(arg.Name, localized, arg.Value),
         _ => new TextArgument(arg.Name, arg.Value),
     };
 
-    /// <summary>"pokemon|card" in this language: each kind from the catalog's `kind.*`, joined by its `list.or` (" or ").</summary>
-    public static string Kinds(string kinds, EnglishTextResolver resolver) =>
-        string.Join(resolver.Named("list.or", " or "), kinds.Split('|').Select(kind => resolver.Named("kind." + kind, kind)));
+    /// <summary>"pokemon|card" in this language: each kind from the catalog's `kind.*` (`kind.one.*` for a single one), joined by its `list.or` (" or ").</summary>
+    public static string Kinds(string kinds, EnglishTextResolver resolver, bool one) =>
+        string.Join(resolver.Named("list.or", " or "), kinds.Split('|').Select(kind => resolver.Named((one ? "kind.one." : "kind.") + kind, English(kind, one))));
+
+    private static string English(string kind, bool one) => kind switch
+    {
+        "pokemon" => "Pokémon",
+        "energy" => "Energy",
+        "card" => one ? "card" : "cards",
+        "tool" => one ? "Tool" : "Tools",
+        "stadium" => one ? "Stadium" : "Stadiums",
+        _ => kind,
+    };
 }

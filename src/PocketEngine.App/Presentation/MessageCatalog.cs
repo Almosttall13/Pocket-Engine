@@ -7,15 +7,18 @@ namespace PocketEngine.App.Presentation;
 /// <summary>
 /// One language's wording of the App's messages: data/locales/messages.&lt;language&gt;.json, embedded in this assembly. `messages` words keys the English templates
 /// declare (<see cref="EnglishTextResolver.Templates"/>), each with exactly the English placeholders; `names` names the values messages carry
-/// (energy.&lt;EnergyType&gt;, status.&lt;StatusCondition&gt;, reason.&lt;WinReason&gt;, kind.&lt;entity&gt;, list.or). A catalog that breaks either rule is refused when first read.
+/// (energy.&lt;EnergyType&gt;, status.&lt;StatusCondition&gt;, reason.&lt;WinReason&gt;, kind.&lt;entity&gt;, kind.one.&lt;entity&gt;, list.or); `texts` words the questions and answers
+/// that card data writes out in English only, by their English text. A catalog that breaks a rule is refused when first read.
 /// </summary>
 public sealed class MessageCatalog
 {
     public string Language { get; }
     public FrozenDictionary<string, string> Messages { get; }
     public FrozenDictionary<string, string> Names { get; }
-    private MessageCatalog(string language, FrozenDictionary<string, string> messages, FrozenDictionary<string, string> names)
-    { Language = language; Messages = messages; Names = names; }
+    /// <summary>Text authored in card data without this language, by its English: a translation here changes no card, so no card has to be reviewed again.</summary>
+    public FrozenDictionary<string, string> Texts { get; }
+    private MessageCatalog(string language, FrozenDictionary<string, string> messages, FrozenDictionary<string, string> names, FrozenDictionary<string, string> texts)
+    { Language = language; Messages = messages; Names = names; Texts = texts; }
 
     private const string Prefix = "PocketEngine.App.Locales.messages.";
     private static readonly Lazy<FrozenDictionary<string, MessageCatalog>> All = new(Load);
@@ -50,7 +53,8 @@ public sealed class MessageCatalog
             if (!placeholders.SetEquals(template.Arguments.Keys))
                 throw new InvalidDataException($"messages.{language}.json: '{key}' must use the placeholders {{{string.Join("}, {", template.Arguments.Keys)}}}");
         }
-        return new(language, messages.ToFrozenDictionary(StringComparer.Ordinal), Section(root, "names", language).ToFrozenDictionary(StringComparer.Ordinal));
+        return new(language, messages.ToFrozenDictionary(StringComparer.Ordinal), Section(root, "names", language).ToFrozenDictionary(StringComparer.Ordinal),
+            Section(root, "texts", language).ToFrozenDictionary(StringComparer.Ordinal));
     }
 
     private static Dictionary<string, string> Section(JsonElement root, string name, string language)
@@ -59,8 +63,12 @@ public sealed class MessageCatalog
         if (!root.TryGetProperty(name, out var element)) return section;
         if (element.ValueKind != JsonValueKind.Object) throw new InvalidDataException($"messages.{language}.json: '{name}' must be an object");
         foreach (var property in element.EnumerateObject())
-            section[property.Name] = property.Value.ValueKind == JsonValueKind.String ? property.Value.GetString()!
-                : throw new InvalidDataException($"messages.{language}.json: '{name}.{property.Name}' must be a string");
+        {
+            if (property.Value.ValueKind != JsonValueKind.String) throw new InvalidDataException($"messages.{language}.json: '{name}.{property.Name}' must be a string");
+            // An empty wording would be shown as nothing. Leaving the entry out says it in English.
+            if (string.IsNullOrWhiteSpace(property.Value.GetString())) throw new InvalidDataException($"messages.{language}.json: '{name}.{property.Name}' is empty");
+            section[property.Name] = property.Value.GetString()!;
+        }
         return section;
     }
 }

@@ -51,9 +51,9 @@ public sealed class CardCoverage(string key)
 /// </summary>
 internal static class GameplayCoverage
 {
-    public const string NotDrawn = "can't be drawn", CardsAsText = "cards as text", SameAnswers = "same answers", NoQuestion = "no question", WrongCount = "wrong count",
+    public const string NotDrawn = "can't be drawn", CardsAsText = "cards as text", SameAnswers = "same answers", NoQuestion = "no question", NoSource = "no source", WrongCount = "wrong count",
         EnglishQuestion = "English question", EnglishAnswer = "English answer", RawAnswer = "raw answer", NoLine = "no Battle Log line", CardsNotShown = "cards not shown", NotReached = "not reached";
-    public static readonly string[] Rules = [NotDrawn, CardsAsText, SameAnswers, NoQuestion, WrongCount, EnglishQuestion, EnglishAnswer, RawAnswer, NoLine, CardsNotShown, NotReached];
+    public static readonly string[] Rules = [NotDrawn, CardsAsText, SameAnswers, NoQuestion, NoSource, WrongCount, EnglishQuestion, EnglishAnswer, RawAnswer, NoLine, CardsNotShown, NotReached];
 
     public const int MatchesPerCard = 1, TablesPerMove = 4;
     private const int MaxSteps = 400, PassiveSteps = 24;
@@ -102,8 +102,8 @@ internal static class GameplayCoverage
     public static IReadOnlyList<GameplayGap> Gaps(IReadOnlyList<CardCoverage> swept)
     {
         var gaps = swept.SelectMany(c => c.Gaps.Values).ToList();
-        gaps.AddRange(Texts.Value.Prompts.Where(p => p.Spanish == null).Select(p => new GameplayGap(EnglishQuestion, p.English, p.Card)));
-        gaps.AddRange(Texts.Value.Labels.Where(l => l.Spanish == null).Select(l => new GameplayGap(EnglishAnswer, l.English, l.Card)));
+        gaps.AddRange(Texts.Value.Prompts.Where(p => p.Spanish == null && !Translated(p.English)).Select(p => new GameplayGap(EnglishQuestion, p.English, p.Card)));
+        gaps.AddRange(Texts.Value.Labels.Where(l => l.Spanish == null && !Translated(l.English)).Select(l => new GameplayGap(EnglishAnswer, l.English, l.Card)));
         gaps.AddRange(EventReader.ReadEveryType());
         foreach (var card in swept)
         {
@@ -116,6 +116,9 @@ internal static class GameplayCoverage
         gaps.AddRange(Enum.GetValues<ChoiceKindView>().Except(asked.Select(q => q.Kind)).Select(k => new GameplayGap(NotReached, QuestionReader.Kind(k) + " choice", "no card asked for one")));
         return [.. gaps.DistinctBy(g => g.Name).OrderBy(g => Array.IndexOf(Rules, g.Rule)).ThenBy(g => g.What, StringComparer.Ordinal)];
     }
+
+    /// <summary>Whether the message catalog has the Spanish for a text a card's data writes in English only.</summary>
+    private static bool Translated(string english) => !string.IsNullOrWhiteSpace(MessageCatalog.For("es")?.Texts.GetValueOrDefault(english));
 
     public static CardCoverage Cover(CardDefinition card)
     {
@@ -547,7 +550,9 @@ internal static class QuestionReader
         // One gap for each pile the answers come from: which piles come together depends on the match.
         void Each(string rule, string detail) { foreach (string what in places.Count == 0 ? [kind] : places.Select(p => kind + " from " + p)) Gap(rule, what, detail); }
         if (string.IsNullOrWhiteSpace(english)) Each(GameplayCoverage.NoQuestion, asks);
-        else if (english == spanishText) Gap(GameplayCoverage.EnglishQuestion, asks, english);
+        else if (Untranslated(english, spanishText)) Gap(GameplayCoverage.EnglishQuestion, asks, english);
+        // The rules themselves ask for a new Active Pokémon; every other question comes from a card, and says which.
+        if (asks != "prompt.new-active" && string.IsNullOrWhiteSpace(choice.Source)) Gap(GameplayCoverage.NoSource, asks, english);
         if (CountProblem(prompt, choice) is { } wrong) Gap(GameplayCoverage.WrongCount, asks, wrong);
         if (ShownCountProblem(choice) is { } shown) Gap(GameplayCoverage.WrongCount, "count shown with " + kind, shown);
         if (!ChoiceDraft.IsSupported(choice))
@@ -559,20 +564,26 @@ internal static class QuestionReader
         var layout = ChoiceDraft.Classify(model, choice);
         // The list tray draws cards when ChoiceDraft.ListsCards says so; everything else in it is a row of text.
         bool list = layout == ChoiceLayout.List, cards = draft.Entries.Any(e => e.Card != null), asText = list && !draft.ListsCards;
-        // An Energy on a Pokémon stands for that Pokémon too: "Fire on Moltres ex (Bench 1)" is an answer on the board.
+        // An Energy on a Pokémon stands for that Pokémon too: it is picked by tapping the Pokémon, never from a row that names it.
         if (asText && (cards || places.Any(p => p is "attached Energy" || p.Contains("Pokémon in play", StringComparison.Ordinal)))) Each(GameplayCoverage.CardsAsText, Labels(draft));
         if (list && !asText && draft.Entries.Any(e => e.Card == null)) Each(GameplayCoverage.NotDrawn, "left out of the cards: " + Labels(draft));
         // Two copies of one card in a pile are the same answer; two different answers must not read the same.
         bool apart = !asText || !draft.Entries.GroupBy(e => e.Label, StringComparer.Ordinal)
             .Any(g => g.Select(e => e.Card is { } c ? c.DefinitionKey : e.Id).Distinct(StringComparer.Ordinal).Count() > 1);
+        // Drawn as cards, two answers look the same when the card and its caption are the same; only copies in one pile may (a Tool on two Pokémon is two answers).
+        if (list && !asText && draft.Entries.Where(e => e.Card != null).GroupBy(e => (e.Card!.DefinitionKey, e.Place)).Any(g => g.Select(e => Pile(e.Id)).Distinct(StringComparer.Ordinal).Count() > 1)) apart = false;
         if (!apart) Each(GameplayCoverage.SameAnswers, Labels(draft));
         if (asText && draft.Entries.Any(e => e.Label.Length == 0 || e.Label == e.Id || System.Text.RegularExpressions.Regex.IsMatch(e.Label, @"\b(ci|t)-\d+"))) Each(GameplayCoverage.RawAnswer, Labels(draft));
         if (choice.Kind == ChoiceKindView.Mode)
             foreach (var (option, translated) in choice.Options.Zip(spanish.Options))
-                if (option.Label == translated.Label) Gap(GameplayCoverage.EnglishAnswer, option.Label, option.Label);
+                if (Untranslated(option.Label, translated.Label)) Gap(GameplayCoverage.EnglishAnswer, option.Label, option.Label);
         return (new(choice.Kind, asks, from, layout, asText, apart, english, spanishText), gaps.ToImmutable());
     }
 
+    /// <summary>What an answer is given on, when that makes it another answer than its twin: the Pokémon a Tool is attached to.</summary>
+    private static string Pile(string id) => CandidateIds.TryTool(id, out string host) ? host : "";
+    /// <summary>The Spanish is the English again, or nothing at all.</summary>
+    private static bool Untranslated(string english, string? spanish) => string.IsNullOrWhiteSpace(spanish) || english == spanish;
     private static string Labels(ChoiceDraft draft) => string.Join(" / ", draft.Entries.Take(8).Select(e => e.Label));
     public static string Kind(ChoiceKindView kind) => kind switch { ChoiceKindView.EnergyType => "Energy type", ChoiceKindView.Distribute => "divide", _ => kind.ToString().ToLowerInvariant() };
 
@@ -742,7 +753,7 @@ internal sealed record CardTexts(IReadOnlyDictionary<string, List<(string Proper
                         named.UnionWith(Values(names));
                     if (FilterOf(element, property) is { } filter) fits.Add(filter);
                     if (property is not ("prompt" or "label") || element.ValueKind is not (JsonValueKind.String or JsonValueKind.Object)) return;
-                    string? In(string language) => element.ValueKind == JsonValueKind.Object && element.TryGetProperty(language, out var text) && text.GetString() is { Length: > 0 } words ? words : null;
+                    string? In(string language) => element.ValueKind == JsonValueKind.Object && element.TryGetProperty(language, out var text) && text.GetString() is { } words && !string.IsNullOrWhiteSpace(words) ? words : null;
                     var written = new Written(key, element.ValueKind == JsonValueKind.String ? element.GetString()! : In("en") ?? "", In("es"));
                     (property == "prompt" ? prompts : labels).Add(written);
                 }

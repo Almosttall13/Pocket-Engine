@@ -64,13 +64,13 @@ public sealed partial class EnglishTextResolver
     public string EnergyName(PocketEngine.Presentation.EnergyType type) => Named("energy." + type, type.ToString());
     /// <summary>A word from the catalog's `names` (energy.Grass, status.Asleep, reason.Points, kind.pokemon, list.or), else <paramref name="english"/>.</summary>
     public string Named(string key, string english) => _catalog?.Names.GetValueOrDefault(key) ?? english;
-    /// <summary>A locale map's entry for this language, else its English, else <paramref name="fallback"/>.</summary>
+    /// <summary>A locale map's entry for this language, else the catalog's wording of its English, else its English, else <paramref name="fallback"/>.</summary>
     public string LocalizedName(IReadOnlyDictionary<string, string>? locales, string fallback)
     {
         if (locales != null)
         {
             if (locales.TryGetValue(Language, out var localized) && !string.IsNullOrWhiteSpace(localized)) return localized;
-            if (locales.TryGetValue("en", out var english) && !string.IsNullOrWhiteSpace(english)) return english;
+            if (locales.TryGetValue("en", out var english) && !string.IsNullOrWhiteSpace(english)) return _catalog?.Texts.GetValueOrDefault(english) ?? english;
         }
         return fallback;
     }
@@ -187,6 +187,7 @@ public sealed partial class EnglishTextResolver
         Add("unavailable.NO_VALID_TARGET", "There is nothing it can target right now.");
         Add("unavailable.other", "{reason}", ("reason", T));
         Add("choice.yes", "Yes"); Add("choice.no", "No"); Add("cost.free", "Free");
+        Add("choice.source", "{card} · {move}", ("card", T), ("move", T));
         Add("choice.attack.source", "{attack} · {card}", ("attack", T), ("card", T));
         Add("action.target", "{action} → {target}", ("action", typeof(NestedMessageArgument)), ("target", T));
         Add("action.bench", "Bench {card}", ("card", T));

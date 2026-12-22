@@ -56,11 +56,14 @@ public static class SpanishMessagesTests
             foreach (var reason in Enum.GetValues<PocketEngine.Presentation.WinReason>()) Check.True(es!.Names.ContainsKey("reason." + reason), "reason." + reason);
         });
 
-        yield return ("a catalog that names an unknown key or changes a message's placeholders is refused", () =>
+        yield return ("a catalog that names an unknown key, changes a message's placeholders or leaves a wording empty is refused", () =>
         {
             Stream Json(string text) => new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text));
             Check.Throws<InvalidDataException>(() => MessageCatalog.Parse("xx", Json("""{ "messages": { "history.nope": "x" } }""")));
             Check.Throws<InvalidDataException>(() => MessageCatalog.Parse("xx", Json("""{ "messages": { "history.knockout": "{carta} KO" } }""")));
+            foreach (string section in new[] { "messages", "names", "texts" })
+                foreach (string empty in new[] { "", " " })
+                    Check.Throws<InvalidDataException>(() => MessageCatalog.Parse("xx", Json($$"""{ "{{section}}": { "choice.yes": "{{empty}}" } }""")));
             Check.Eq("{card} KO", MessageCatalog.Parse("xx", Json("""{ "messages": { "history.knockout": "{card} KO" } }""")).Messages["history.knockout"]);
         });
 
@@ -107,8 +110,8 @@ public static class SpanishMessagesTests
                 .ProjectChoice(View(new PendingChoiceView("A", "c1", ChoiceKind.Select, "English", [], 1, 1) { PromptMessage = prompt }))!.Prompt!;
             Check.Eq("Reparte 3 Energía Rayo entre tus Pokémon", Prompt(ChoicePrompt.Of("prompt.energy.divide", PromptArg.Number("count", 3), PromptArg.Energy("energy", "lightning")), Es));
             Check.Eq("Divide 3 Lightning Energy among your Pokemon", Prompt(ChoicePrompt.Of("prompt.energy.divide", PromptArg.Number("count", 3), PromptArg.Energy("energy", "lightning")), En));
-            Check.Eq("Elige 2: Herramientas o Estadio", Prompt(ChoicePrompt.Of("prompt.choose.exactly", PromptArg.Number("count", 2), PromptArg.Kinds("kinds", ["tool", "stadium"])), Es));
-            Check.Eq("Choose 2 tool or stadium", Prompt(ChoicePrompt.Of("prompt.choose.exactly", PromptArg.Number("count", 2), PromptArg.Kinds("kinds", ["tool", "stadium"])), En));
+            Check.Eq("Elige 2 Herramientas o Estadios", Prompt(ChoicePrompt.Of("prompt.choose.exactly", PromptArg.Number("count", 2), PromptArg.Kinds("kinds", ["tool", "stadium"])), Es));
+            Check.Eq("Choose 2 Tools or Stadiums", Prompt(ChoicePrompt.Of("prompt.choose.exactly", PromptArg.Number("count", 2), PromptArg.Kinds("kinds", ["tool", "stadium"])), En));
             Check.Eq("Elige uno de los ataques de Ratón para usarlo como este ataque", Prompt(ChoicePrompt.Of("prompt.attack.of", PromptArg.Named("card", cards.All().Single().LocalizedName)), Es));
             // A key the App does not know yet, or arguments that do not fit it, fall back to the engine's English sentence instead of failing.
             Check.Eq("English", Prompt(ChoicePrompt.Of("prompt.from-a-newer-engine"), Es));

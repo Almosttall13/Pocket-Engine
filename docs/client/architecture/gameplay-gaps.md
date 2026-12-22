@@ -1,6 +1,6 @@
 # Gameplay gaps (Milestone 6 G0)
 
-What the client still gets wrong when it plays the released cards under `pocket-v4`, and the check that keeps this list true. [Milestone 6](../roadmap/milestone-6-gameplay-completeness.md) takes its work from here: G1 removes the rows about questions, G2 the rows about the Battle Log and revealed cards.
+What the client still gets wrong when it plays the released cards under `pocket-v4`, and the check that keeps this list true. [Milestone 6](../roadmap/milestone-6-gameplay-completeness.md) takes its work from here: G1 removed the 46 rows about questions, and G2 removes the rows about the Battle Log and revealed cards.
 
 ## What the check does
 
@@ -20,10 +20,11 @@ Hidden information stays out of it. Events are read only after the engine has fi
 | --- | --- | --- |
 | can't be drawn | The client refuses the question, or leaves out one of its answers | G1 |
 | cards as text | Cards, or Pokémon in play, are offered as rows of text | G1 |
-| same answers | Two different answers read the same. Identical copies of one card do not count | G1 |
+| same answers | Two different answers read or look the same. Identical copies of one card do not count, but one Tool on two Pokémon does | G1 |
 | no question | Nothing says what is being asked | G1 |
+| no source | Nothing names the card or effect that asks. Choosing a new Active Pokémon is asked by the rules, so it has none | G1 |
 | wrong count | The number in the question, or in the count the client shows with it, does not fit the number of answers it takes | G1 |
-| English question, English answer | The Spanish text is the English text | G1 |
+| English question, English answer | The Spanish text is the English text, or is empty. A card file can give the Spanish itself, or `texts` in `data/locales/messages.es.json` can | G1 |
 | raw answer | An answer shows an internal id | G1 |
 | no Battle Log line | An event type leaves no line for a player who is sent it | G2 |
 | cards not shown | Cards were looked at or revealed and the client does not show them | G2 |
@@ -35,52 +36,6 @@ The check reads the rows of this table. It fails on a gap that is not here and o
 
 | Phase | Rule | What |
 | --- | --- | --- |
-| G1 | cards as text | divide from Energy for Pokémon in play |
-| G1 | cards as text | divide from Pokémon in play |
-| G1 | cards as text | select from Stadium |
-| G1 | cards as text | select from attached Energy |
-| G1 | cards as text | select from attached Tools |
-| G1 | cards as text | select from discard pile |
-| G1 | cards as text | select from hand |
-| G1 | same answers | select from discard pile |
-| G1 | same answers | select from hand |
-| G1 | wrong count | count shown with divide |
-| G1 | wrong count | count shown with order |
-| G1 | wrong count | prompt.choose.exactly |
-| G1 | English question | Choose 1 of your Basic Pokémon in play |
-| G1 | English question | Choose 1 of your Benched Pokémon |
-| G1 | English question | Choose 1 of your Benched [L] Pokémon |
-| G1 | English question | Choose 1 of your Electivire or Luxray |
-| G1 | English question | Choose 1 of your Grass Pokémon in play |
-| G1 | English question | Choose 1 of your Palossand or Mimikyu that has damage on it |
-| G1 | English question | Choose 1 of your Stage 2 Pokémon |
-| G1 | English question | Choose 1 of your Water Pokémon with a maximum HP of 50 or less |
-| G1 | English question | Choose 1 of your damaged Pokémon |
-| G1 | English question | Choose 1 of your opponent's Benched Basic Pokémon |
-| G1 | English question | Choose 1 of your opponent's Benched Pokémon |
-| G1 | English question | Choose 1 of your opponent's damaged Benched Pokémon |
-| G1 | English question | Choose Golem or Onix |
-| G1 | English question | Choose a Basic Pokémon from your opponent's discard pile |
-| G1 | English question | Choose a Pokémon to shuffle into your deck for each Pokémon you put into your hand |
-| G1 | English question | Choose a Psychic Pokémon with 2 or more Psychic Energy |
-| G1 | English question | Choose a Water Pokémon that is not an ex |
-| G1 | English question | Choose a damaged Colorless Pokémon |
-| G1 | English question | Choose one of your Benched Pokemon (grass-type) |
-| G1 | English question | Choose one of your Benched Pokémon |
-| G1 | English question | Choose one of your opponent's Pokemon |
-| G1 | English question | Choose one of your opponent's Pokémon |
-| G1 | English question | Choose one of your own Pokemon |
-| G1 | English question | Choose one of your own Pokemon (water-type) |
-| G1 | English question | Choose your Carracosta or Jellicent |
-| G1 | English question | Choose your Mew ex in the Active Spot |
-| G1 | English question | Choose your Miltank |
-| G1 | English question | Choose your Muk or Weezing in the Active Spot |
-| G1 | English question | Choose your Shiinotic or Tsareena |
-| G1 | English question | Your Active Pokémon that has damage on it |
-| G1 | English answer | During this turn, attacks used by your Pokémon that evolve from Eevee do +10 damage to your opponent's Active Pokémon. |
-| G1 | English answer | Heal 20 damage from each of your Pokémon that evolves from Eevee. |
-| G1 | English answer | Leave your deck as it is. |
-| G1 | English answer | Shuffle your deck. |
 | G2 | no Battle Log line | ActionDenied |
 | G2 | no Battle Log line | AttackCopied |
 | G2 | no Battle Log line | AttackFailedConfusion |
@@ -149,9 +104,7 @@ The check reads the rows of this table. It fails on a gap that is not here and o
 
 ## Notes on the list
 
-- **Wrong count** in a question is one card, Nasty Notice (B2B-065): it asks to "Choose 0 card" and takes 2 to 6.
-- **The count shown with a division or an ordering** was not in the milestone plan. Dividing 2 Energy says "Choose 0 to 2" and offers "Select none", but the engine takes exactly 2. Ordering 3 cards draws one slot, and also offers "Select none".
-- **English answer** was not in the milestone plan. The four texts are the choices on A3-145, A3B-066, A4B-308 and A4B-309.
+- **No G1 rows are left.** The G1 rules still run, so a new card that asks an unclear question fails the check.
 - **No Battle Log line** includes bookkeeping such as `PhaseChanged`. G2 decides which types get a line and which are deliberately silent.
 - **Not reached** holds no released card. Every move of all of them was used. The rows are eleven general questions and one kind of choice, naming an Energy type, that the engine supports and no released card uses. A new card that asks one takes its row away.
 - **Never a question in practice.** Koga, Budding Expeditioner and Lyra have written questions that only ever offer the one Active Pokémon, so the engine does not ask. Their texts are read from the card files.

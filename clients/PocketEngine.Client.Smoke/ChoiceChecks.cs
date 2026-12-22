@@ -194,7 +194,7 @@ public static class ChoiceChecks
             "The engine received " + string.Join(", ", picks) + " for the board pick, not " + pickedCandidate.Id + ".");
 
         // The other kinds of question the engine asks (Milestone 6 G0), each drawn, answered by hand and received by the engine in a
-        // prepared match. All four are lists today; G1 changes how some of them are drawn, not what the engine has to receive.
+        // prepared match.
         // An attack to copy (Ditto) and a mode (Rotom Dex): one row of text per answer, one pick.
         foreach (var (scenario, kind) in new[] { ("06-attack-choice", ChoiceKindView.Attack), ("07-mode", ChoiceKindView.Mode) })
         {
@@ -202,14 +202,24 @@ public static class ChoiceChecks
             Tap(Named<Button>("choice_option_" + (asked.Options.Length - 1))!);
             Answer(scenario, asked, r => r.GetProperty("instanceIds").EnumerateArray().Select(id => id.GetString()!), [asked.Options[^1].Id]);
         }
-        // Energy to divide (Moltres ex): a tap on a Pokémon's row gives it one more; the first gets one and the last the rest.
-        var division = Asked("08-energy-division", ChoiceKindView.Distribute);
-        Tap(Named<Button>("choice_option_0")!);
-        for (int given = 1; given < division.MaxCount; given++)
-        {
-            Until(() => Admitted() && ChoiceDraft.Of(view.Presentation!.Decision!.Choice!, session).Count == given);
-            Tap(Named<Button>("choice_option_" + (division.Candidates.Length - 1))!);
-        }
+        // Energy to divide (Moltres ex): a tap on a Pokémon on the board gives it one more; the first gets one and the last the rest.
+        var division = Asked("08-energy-division", ChoiceKindView.Distribute, ChoiceLayout.Board);
+        CardTile Receiver(int index) => BoardTile(division.Candidates[index].Card!.InstanceId);
+        CardTile BoardTile(string id) => view.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == id && t.Name != "parked_card" && t.IsEffectivelyVisible);
+        void Given(int count) => Until(() => Admitted() && ChoiceDraft.Of(view.Presentation!.Decision!.Choice!, session).Count == count);
+        int Badges() => view.GetVisualDescendants().OfType<Border>().Count(b => b.Name == "choice_energy_count" && b.IsEffectivelyVisible);
+        Require(division.Source is { Length: > 0 } && Named<TextBlock>("choice_source")?.Text == division.Source, "The division does not name the card that asks.");
+        Require(division.Candidates.All(c => BoardTile(c.Card!.InstanceId).RingVisible), "A Pokémon that can get Energy does not glow.");
+        Require(Named<Button>("choice_clear") == null, "Start over shows before anything is given.");
+        Tap(Receiver(0)); Given(1); Pump();
+        Require(Badges() == 1 && Named<Button>("choice_clear") != null, "The Pokémon does not show the Energy it was given, or there is no way to start again.");
+        Tap(Named<Button>("choice_clear")!); Given(0); Pump();
+        Require(Badges() == 0, "Starting again left Energy on a Pokémon.");
+        Tap(Receiver(0));
+        for (int given = 1; given < division.MaxCount; given++) { Given(given); Tap(Receiver(division.Candidates.Length - 1)); }
+        Given(division.MaxCount); Pump();
+        var controls = Box(Named<Border>("choice_banner")!).Union(Box(Named<StackPanel>("board_pick_controls")!));
+        Require(division.Candidates.All(c => !Box(BoardTile(c.Card!.InstanceId)).Intersects(controls)), "The question or its buttons cover a Pokémon that can get Energy.");
         Answer("08-energy-division", division, r => r.GetProperty("allocations").EnumerateArray().Select(q => q.GetProperty("id").GetString() + " x" + q.GetProperty("count").GetInt32()).Order(StringComparer.Ordinal),
             [.. new[] { division.Candidates[0].Id + " x1", division.Candidates[^1].Id + " x" + (division.MaxCount - 1) }.Order(StringComparer.Ordinal)]);
         // Cards to put in order (Hiker): they are cards, and the order of the taps is the order the engine receives.
@@ -257,6 +267,45 @@ public static class ChoiceChecks
             foreach (var tile in v.GetVisualDescendants().OfType<CardTile>().Where(t => board.Any(c => c.InstanceId == t.Card.InstanceId)))
                 Require(!Box(tile, v).Intersects(Box(pill, v)), "The banner covers an eligible card.");
         });
+        // A full table: three Pokémon on each Bench.
+        static PlayerBoardPresentation Crowd(PlayerBoardPresentation side) => side with { Bench = [.. side.Bench.Select((slot, i) => slot with { Pokemon = side.Active.Pokemon! with { InstanceId = side.Active.Pokemon.InstanceId + "-bench" + i } })] };
+        static BattlefieldPresentation Full(BattlefieldPresentation basis) => LayoutGridChecks.Model(basis, 3, 5) is var table ? table with { Player = Crowd(table.Player), Opponent = Crowd(table.Opponent) } : basis;
+        static CardPresentation[] InPlay(PlayerBoardPresentation side) => [.. side.Bench.Select(s => s.Pokemon).Prepend(side.Active.Pokemon).OfType<CardPresentation>()];
+        BattlefieldPresentation full = Full(english), fullSpanish = Full(scenes.Spanish);
+        CardPresentation[] own = InPlay(full.Player), everyone = [.. own, .. InPlay(full.Opponent)];
+        // The longest question the released cards ask on the board is Professor Sada's, in Spanish.
+        // A cost paid from the hand, Tools on two Pokémon, and Energy of several types on Pokémon of both players: cards and Pokémon, never rows of text.
+        var handSelect = new ChoicePresentation("hand-select", ChoiceKindView.Select, "Choose any number of cards from your hand", 0, 2, [],
+            [.. hand.Select(c => new ChoiceCandidatePresentation("card:" + c.InstanceId, c.Name, 1, c.InstanceId) { Card = c, IsCardSelection = true })], null) { Source = "Lisia" };
+        Gallery("hand-select-360x640", handSelect, ChoiceLayout.Hand, v =>
+        {
+            Require(v.GetVisualDescendants().OfType<CardTile>().Where(t => hand.Any(c => c.InstanceId == t.Card.InstanceId)).All(t => t.RingVisible), "Hand cards a select offers do not glow.");
+            Require(v.GetVisualDescendants().OfType<Button>().Any(b => b.Name == "choice_clear"), "A hand pick that may be empty has no Select none.");
+        });
+        var toolPick = new ChoicePresentation("tools", ChoiceKindView.Select, "Choose 1 Tool", 1, 1, [],
+            [.. own.Take(2).Select((c, i) => new ChoiceCandidatePresentation("tool:" + c.InstanceId + "/t" + i, stadium.Name, 1, null) { Card = stadium with { InstanceId = "tool:" + c.InstanceId + "/t" + i }, Place = c.Name })], null) { Source = "Guzma" };
+        Gallery("tool-pick-360x640", toolPick, ChoiceLayout.List, v =>
+        {
+            Require(v.GetVisualDescendants().OfType<CardTile>().Count(t => t.Name?.StartsWith("choice_candidate_", StringComparison.Ordinal) == true) == 2, "Attached Tools are not drawn as cards.");
+            Require(v.GetVisualDescendants().OfType<TextBlock>().Where(t => t.Name == "choice_place").Select(t => t.Text).SequenceEqual(own.Take(2).Select(c => c.Name)), "A Tool does not say which Pokémon it is on.");
+        });
+        ChoicePresentation Typed(string prompt, CardPresentation[] hosts) => new("typed", ChoiceKindView.Select, prompt, 2, 2, [],
+            [.. hosts.SelectMany(c => new[] { EnergyType.Fire, EnergyType.Water, EnergyType.Lightning, EnergyType.Grass }.Select(type =>
+                new ChoiceCandidatePresentation("energy:" + c.InstanceId + ":" + type, type.ToString(), 2, null) { Host = c, Energy = type }))], null) { Source = "Pikachu ex · Circle Circuit" };
+        // The question lets a tap through to a card under it; its buttons do not.
+        void CheckTypes(BattlefieldView v, CardPresentation[] hosts, bool clear = true)
+        {
+            var types = v.GetVisualDescendants().OfType<Button>().Where(b => b.Name?.StartsWith("choice_type_", StringComparison.Ordinal) == true).ToArray();
+            Require(types.Length == 4 && types.All(t => t.Bounds.Width >= 48 && t.Bounds.Height >= 48), "The types of Energy to choose from are missing or too small to tap.");
+            var controls = Box(v.GetVisualDescendants().OfType<StackPanel>().Single(b => b.Name == "board_pick_controls"), v);
+            var ask = Box(v.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "choice_banner"), v);
+            Require(new Rect(v.Bounds.Size).Contains(ask.Union(controls)) && !ask.Intersects(controls), "The question and its buttons leave the screen or cover each other: " + ask + ", " + controls + ".");
+            foreach (var tile in v.GetVisualDescendants().OfType<CardTile>().Where(t => hosts.Any(c => c.InstanceId == t.Card.InstanceId)))
+                Require(!Box(tile, v).Intersects(controls) && !(clear && Box(tile, v).Intersects(ask)), "The question or its buttons cover " + tile.Card.InstanceId + ".");
+        }
+        Gallery("energy-types-360x640", Typed("Choose 2 Energy", own), ChoiceLayout.Board, v => CheckTypes(v, own), on: full);
+        Gallery("energy-types-es-150-360x640", Typed("Elige 3 tipos distintos de Energía de tu pila de descartes de Energía y el Pokémon al que va cada una", own), ChoiceLayout.Board, v => CheckTypes(v, own), spanish: true, scale: 1.5, on: fullSpanish);
+        Gallery("energy-types-both-360x640", Typed("Choose 2 Energy", everyone), ChoiceLayout.Board, v => CheckTypes(v, everyone, clear: false), on: full);
         Gallery("board-pick-es-150-360x640", boardPick with { Prompt = "Elige un Pokémon para curarlo" }, ChoiceLayout.Board, _ => { }, spanish: true, scale: 1.5);
 
         File.WriteAllText("artifacts/choice-evidence.json", JsonSerializer.Serialize(new
@@ -267,24 +316,24 @@ public static class ChoiceChecks
         }, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine("Choice treatments: list pick (G3) with drag to slot, opening placement, eye button, text list, parked target (C2), waiting pill (R), confirm (G1), hand pick (G2) and board pick, and an attack, a mode, an Energy division and an ordering, live against the engine, passed.");
 
-        void Gallery(string name, ChoicePresentation pending, ChoiceLayout expected, Action<BattlefieldView> check, bool spanish = false, double scale = 1)
+        void Gallery(string name, ChoicePresentation pending, ChoiceLayout expected, Action<BattlefieldView> check, bool spanish = false, double scale = 1, BattlefieldPresentation? on = null)
         {
-            var model = (spanish ? scenes.Spanish : scenes.English) with { Decision = new DecisionPresentation(token, pending.Prompt!, [], null, pending) };
+            var model = (on ?? (spanish ? scenes.Spanish : scenes.English)) with { Decision = new DecisionPresentation(token, pending.Prompt!, [], null, pending) };
             var still = new BattlefieldView(scenes with { English = model, Spanish = model }, spanish, scale);
             var window = new Window { Width = 360, Height = 640, Content = still }; window.Show(); Pump(); Pump();
             Require(still.ChoiceShown == expected, name + " is drawn as " + still.ChoiceShown + ", not " + expected + ".");
-            check(still);
             Pump();
             using (var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for " + name + "."))
                 frame.Save("artifacts/" + name + ".png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            check(still); // after the picture, so a failure leaves it to look at
             window.Close(); Pump();
         }
-        // The prepared match stops at a question of this kind, drawn in the list tray with OK off until it is answered.
-        ChoicePresentation Asked(string scenario, ChoiceKindView kind)
+        // The prepared match stops at a question of this kind, drawn in the list tray (or on the board) with OK off until it is answered.
+        ChoicePresentation Asked(string scenario, ChoiceKindView kind, ChoiceLayout layout = ChoiceLayout.List)
         {
             Complete(session.StartAsync(scenario)); Ready();
             var asked = view.Presentation!.Decision!.Choice ?? throw new InvalidOperationException(scenario + " has no choice.");
-            Require(asked.Kind == kind && view.ChoiceShown == ChoiceLayout.List && Named<Border>("list_pick_tray") != null, scenario + " is drawn as " + asked.Kind + " / " + view.ChoiceShown + ".");
+            Require(asked.Kind == kind && view.ChoiceShown == layout && (layout == ChoiceLayout.List) == (Named<Border>("list_pick_tray") != null), scenario + " is drawn as " + asked.Kind + " / " + view.ChoiceShown + ".");
             Require(!Named<Button>("submit_choice")!.IsEnabled, scenario + ": OK is enabled before the question is answered.");
             Save(scenario + "-360x640");
             return asked;
