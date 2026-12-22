@@ -43,11 +43,13 @@ public static class ResizeChecks
         LetGo(Middle(Named<Border>("choice_slot_1")));
         Until(() => Admitted() && session.CanSubmit && ChoiceDraft.Of(view.Presentation!.Decision!.Choice!, session).IsSelected(choice.Options[0].Id));
         Resize(360, 640);
+        Reopened("a picked list choice", () => Named<Border>("list_pick_tray"));
         Answer(() => Tap(Named<Button>("submit_choice")), "a list pick");
 
         // Yes and No: both stay in reach, and Yes answers.
         Resize(1080, 1440); Start("04-yes-no");
         Resized("Yes and No", () => Named<Border>("confirm_surface"), () => new[] { "confirm_no", "confirm_yes" }.All(n => new Rect(host.ClientSize).Contains(Box(Named<Button>(n)))), unlessHeight: 420);
+        Reopened("Yes and No", () => Named<Border>("confirm_surface"));
         Answer(() => Tap(Named<Button>("confirm_yes")), "Yes");
 
         // The opening: the placed Active stays placed, and Ready sends it.
@@ -55,6 +57,9 @@ public static class ResizeChecks
         string active = view.Presentation!.Decision!.Opening!.Candidates[1].InstanceId;
         Tap(HandTile(active)); Until(() => Admitted() && session.OpeningDraft?.ActiveId == active);
         Resized("the opening", () => Named<Border>("opening_tray"), () => session.OpeningDraft?.ActiveId == active && view.HandExpanded);
+        // Android measures a reopened app's table in a window 1 dp wide before it has its size (L5): the placement is drawn there and survives it.
+        Reopened("the opening", () => Named<Border>("opening_tray"));
+        Require(session.OpeningDraft?.ActiveId == active, "The Active placed before the app was reopened is no longer placed.");
         long revision = view.Presentation!.Revision;
         Tap(Named<Button>("submit_opening")); Until(() => view.Presentation!.Revision > revision && Admitted() && view.Presentation.Decision?.Opening == null);
         Require(view.Presentation!.Player.Active.Pokemon?.InstanceId == active, "The Active placed before the resizes is not the one in play.");
@@ -120,6 +125,19 @@ public static class ResizeChecks
                 Require(height == unlessHeight || kept(), where + ": it did not keep its state or place.");
                 Require(match == JsonSerializer.Serialize(view.Presentation), where + ": the match changed.");
             }
+        }
+        // A new table over the same match, first laid out in a window with next to no width, then at the window's own size.
+        void Reopened(string what, Func<Control> surface)
+        {
+            string match = JsonSerializer.Serialize(view.Presentation);
+            var (width, height) = (host.Width, host.Height);
+            host.Content = null; Pump();
+            host.Width = 1; host.Height = 1; Pump();
+            view = new BattlefieldView(scenes, liveFactory: _ => session);
+            host.Content = view; Pump();
+            host.Width = width; host.Height = height; Pump(); Until(Admitted);
+            Require(new Rect(host.ClientSize).Contains(Box(surface())), $"Reopened with {what}, its surface is not inside the window.");
+            Require(match == JsonSerializer.Serialize(view.Presentation), $"Reopened with {what}, the match changed.");
         }
         void Resize(int width, int height)
         {
