@@ -180,6 +180,8 @@ public sealed class TableLayout
     public double MenuSize { get; }
     /// <summary>The squarest window the table is laid out for; in a wider one it keeps this shape, in the middle.</summary>
     public double MaxAspect => Forms.Max(f => f.MaxAspect);
+    /// <summary>The narrowest window a form covers, as width over height.</summary>
+    public double MinAspect => Forms.Min(f => f.MinAspect);
     private TableLayout(ImmutableArray<TableForm> forms, HandStyle hand, double menuSize) { Forms = forms; Hand = hand; MenuSize = menuSize; }
 
     /// <summary>The form whose range holds a window of <paramref name="aspect"/> (width / height), or the one nearest to it. Where two meet, the first.</summary>

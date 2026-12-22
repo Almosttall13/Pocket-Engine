@@ -5,7 +5,11 @@ using Avalonia.Android;
 namespace PocketEngine.Client.Android;
 
 [Activity(Label = "Pocket Engine", Theme = "@style/Theme.AppCompat.DayNight.NoActionBar", MainLauncher = true, Exported = true, ScreenOrientation = ScreenOrientation.Portrait,
-    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.UiMode)]
+    // A change of the window's size (split screen, a free-form window, a fold) also changes these two; without them Android would make the activity again,
+    // and with it the table, which loses a card being carried.
+    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode)]
+// Android 16 ignores the portrait lock on screens at least 600 dp wide unless the activity asks to keep it (honoured up to target SDK 36).
+[Property("android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY", Value = "true")]
 public sealed class MainActivity : AvaloniaMainActivity
 {
     protected override void OnCreate(global::Android.OS.Bundle? savedInstanceState)

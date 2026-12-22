@@ -28,17 +28,19 @@ internal sealed class ChoiceAnswers(TableContext table)
         var token = _table.Token;
         if (draft.Entries.Select(e => e.Card).FirstOrDefault(c => c != null) is { } card)
         {
-            double width = Math.Min(280, _table.Table.StageWidth * .7);
-            column.Children.Add(new CardFace(card, "full", _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card),
-                () => token.IsLive, ArtworkPriority.Full) { Width = width, Height = width * 1.4, HorizontalAlignment = HorizontalAlignment.Center });
+            var face = new CardFace(card, "full", _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card),
+                () => token.IsLive, ArtworkPriority.Full) { HorizontalAlignment = HorizontalAlignment.Center };
+            _table.Choice.Fit.Add(stage => { face.Width = Math.Min(280, stage * .7); face.Height = face.Width * 1.4; });
+            column.Children.Add(face);
         }
         var answers = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, HorizontalAlignment = HorizontalAlignment.Center };
         var stamp = DisplayStamp.Of(_table.Model!);
-        double pill = Math.Min(200, (_table.Table.StageWidth - 64) / Math.Max(2, draft.Entries.Count));
+        int count = Math.Max(2, draft.Entries.Count);
         // No comes first and Yes second, as in the real game; other answers keep the engine's order.
         foreach (var entry in draft.Entries.OrderBy(e => e.Id == "yes" ? 1 : 0))
         {
-            var button = ChoiceSurfaces.Pill("confirm_" + entry.Id, entry.Label, _table.TextScale, pill);
+            var button = ChoiceSurfaces.Pill("confirm_" + entry.Id, entry.Label, _table.TextScale, 200);
+            _table.Choice.Fit.Add(stage => button.Width = Math.Min(200, (stage - 64) / count));
             if (entry.Id == "yes") { button.Classes.Remove("pill"); ClientTheme.Affirm(button); }
             _table.AddAdmission(owner, () => button.IsEnabled = _table.Admits(stamp));
             button.IsEnabled = _table.Admits(stamp);

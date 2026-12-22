@@ -90,10 +90,11 @@ public sealed class App : Application
     }
     /// <summary>How long each opponent move stays on screen before the next one (the Moto G showed a whole opponent turn and a KO in under 3 s).</summary>
     public static readonly TimeSpan OpponentPacing = TimeSpan.FromMilliseconds(900);
-    // Start desktop development at the phone reference size; wider windows remain resizable.
+    /// <summary>The desktop window: always portrait, opened at a size that fits the screen (<see cref="DesktopWindow"/>).</summary>
     public static Window CreateDesktopWindow()
     {
-        var window = new Window { Title = "Pocket Engine", Width = 360, Height = 640, MinWidth = 360, MinHeight = 640, Content = CreateBattlefieldView() };
+        var window = new Window { Title = "Pocket Engine", Content = CreateBattlefieldView() };
+        DesktopWindow.KeepPortrait(window);
         // TD-07 (owner decision 2026-12-12): a window that loses focus keeps the table live; only a minimized window pauses it.
         window.PropertyChanged += (_, e) =>
         {

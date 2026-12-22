@@ -26,6 +26,8 @@ Two independent questions decide a layout. Neither asks what kind of device it i
 - **The form follows the usable area, not the stage.** The stage is what is left above the hand, so its shape depends on the hand, which the form decides.
 - **No jump at 0.5625.** At exactly 9:16 the two forms place everything the same. `tall` only shares out the height beyond 16:9, so a window dragged across the breakpoint changes smoothly.
 - **Drawers at every size.** The 220 dp side docks open only in a window that is wider than it is high and at least 900 dp wide.
+- **A desktop window stays in the range.** It opens at 9:16, at most 85% of the screen's height and at most 720 × 1280. While it is resized its height is the player's and its width is held between 0.42 and 0.75 of it, never under 360 × 640. It cannot be maximized. The range is `table.json`'s (`PortraitWindow` in Client.Core).
+- **A resize only lays out.** Whatever is open or being carried stays as it is and follows the new size; nothing is drawn again.
 
 ## Rules
 
@@ -39,27 +41,14 @@ Two independent questions decide a layout. Neither asks what kind of device it i
 
 ## What the grid finds today
 
-L2's size grid measures every rule above at 17 sizes (each class's reference size, the ends of its range and both sides of each breakpoint), with a Bench of 3 and 5, a hand of 1 and 10, both text sizes and both languages. It also carries each open surface through every size by ordinary window resizes. L3 fixed the nine items it first listed (L3-1 to L3-9). One item is left, for L4:
-
-| Item | What is wrong | Where |
-| --- | --- | --- |
-| L4-1 | An open choice does not follow a window resize: Yes and No, the opening tray and the slots of a list choice keep the widths they were drawn with. Opened on a large window and resized to 360 wide, Yes is 72 dp outside the window and the opening tray's last slot is cut | Every size, after a resize only |
-
-Every other rule holds: at every size, language and text size, text on the table and on the surfaces over it is whole, inside its place and at least 9 dp (after a resize, L4-1 is the exception).
+L2's size grid measures every rule above at 17 sizes (each class's reference size, the ends of its range and both sides of each breakpoint), with a Bench of 3 and 5, a hand of 1 and 10, both text sizes and both languages. It also carries each open surface through every size by ordinary window resizes. L3 fixed the nine items it first listed (L3-1 to L3-9) and L4 the last one (L4-1: an open choice did not follow a window resize). Nothing is left: every rule holds at every size, language and text size, on the table and on the surfaces over it, opened at a size or resized to it.
 
 ### The exact list
 
-The grid reads these rows. It fails on a fault that is not here, at a size that is not named, or worse than its row; and on a row that is no longer true, so a fix takes its row away. "Worst" is how far the rule is missed. The failure message gives the size, the setting, both rectangles and the row as it should be. Do not add a row to let a new fault through without the owner's agreement.
+The grid reads the rows of this table, and there are none now. It fails on a fault that is not here, at a size that is not named, or worse than its row; and on a row that is no longer true, so a fix takes its row away. "Worst" is how far the rule is missed. The failure message gives the size, the setting, both rectangles and the row as it should be. Do not add a row to let a new fault through without the owner's agreement.
 
 | Item | Rule | What | Worst, dp | Sizes |
 | --- | --- | --- | --- | --- |
-| L4-1 | resized surface place | list choice slot | 297.0 | every size |
-| L4-1 | resized surface place | yes or no confirm_no | 52.0 | every size |
-| L4-1 | resized surface place | yes or no confirm_yes | 96.0 | every size |
-| L4-1 | resized surface on screen | yes or no confirm_yes | 72.0 | 360x720, 360x857, 412x915, 360x648, 360x640, 412x660 |
-| L4-1 | resized surface place | opening | 33.0 | every size |
-| L4-1 | resized surface place | opening slot | 84.0 | every size |
-| L4-1 | resized surface text fit | opening text | 33.7 | 360x720, 360x857, 360x648, 360x640 |
 
 ### How the layout keeps the rules
 

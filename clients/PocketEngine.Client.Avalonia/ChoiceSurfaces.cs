@@ -76,28 +76,34 @@ internal static class ChoiceSurfaces
     /// <summary>
     /// One numbered slot per card the choice needs (boards G2, G3): a pale card outline with its number, or the picked card in it.
     /// </summary>
-    public static Border Slot(int number, Control? content, double width, double height, double scale)
+    public static Border Slot(int number, Control? content)
     {
-        var slot = Slot(number.ToString(CultureInfo.InvariantCulture), content, width, height, scale);
+        var slot = Slot(number.ToString(CultureInfo.InvariantCulture), content);
         slot.Name = "choice_slot_" + number.ToString(CultureInfo.InvariantCulture);
         return slot;
     }
 
-    /// <summary>An empty slot shows <paramref name="label"/> (a number, or a word such as "Active"), scaled down to fit.</summary>
-    public static Border Slot(string label, Control? content, double width, double height, double scale)
+    /// <summary>An empty slot shows <paramref name="label"/> (a number, or a word such as "Active"), scaled down to fit. Its size comes from <see cref="SizeSlot"/>.</summary>
+    public static Border Slot(string label, Control? content)
     {
         Control child = content ?? new Viewbox
         {
             Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(4),
-            Child = new TextBlock { Text = label, FontFamily = ClientFonts.Numbers, FontWeight = ClientFonts.NumbersWeight,
-                FontSize = Math.Min(height * .45, 64 * scale), Foreground = ClientTheme.Brush("slotInk") },
+            Child = new TextBlock { Text = label, FontFamily = ClientFonts.Numbers, FontWeight = ClientFonts.NumbersWeight, Foreground = ClientTheme.Brush("slotInk") },
         };
         return new Border
         {
-            Width = width, Height = height, CornerRadius = new CornerRadius(8),
+            CornerRadius = new CornerRadius(8),
             Background = content == null ? ClientTheme.Brush("slot") : null, BorderBrush = ClientTheme.Brush("trayLine"),
             BorderThickness = new Thickness(content == null ? 1.5 : 0), Child = child, Margin = new Thickness(2),
         };
+    }
+
+    /// <summary>Makes a slot <paramref name="width"/> wide with a card's shape, and an empty one's label the size that goes with it.</summary>
+    public static void SizeSlot(Border slot, double width, double scale)
+    {
+        slot.Width = width; slot.Height = width * 1.38;
+        if (slot.Child is Viewbox { Child: TextBlock label }) label.FontSize = Math.Min(slot.Height * .45, 64 * scale);
     }
 
     /// <summary>A wide answer pill: OK in the trays, No and Yes on a confirmation.</summary>

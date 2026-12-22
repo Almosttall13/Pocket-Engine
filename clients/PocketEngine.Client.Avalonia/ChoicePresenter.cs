@@ -37,8 +37,7 @@ internal sealed class ChoicePresenter
 
     public ChoicePresenter(TableContext table)
     {
-        _table = table;
-        Answers = new ChoiceAnswers(table);
+        _table = table; Fit = new StageFit(table); Answers = new ChoiceAnswers(table);
         // The choice treatments draw over the board and the hand, under previews, the drag ghost, the parked card and the overlay.
         Layer = new Grid { Name = "choice_layer" };
         Grid.SetRowSpan(Layer, 2);
@@ -53,6 +52,8 @@ internal sealed class ChoicePresenter
     public bool OpeningShown => _opening != null;
     /// <summary>The opening tray's Ready while it is drawn.</summary>
     public Button? ReadyButton => _opening != null ? _readyButton : null;
+    /// <summary>The sizes in the layer that follow the stage's width, also while the window is resized.</summary>
+    public StageFit Fit { get; }
     /// <summary>The choice's draft while one is drawn.</summary>
     public ChoiceDraft? Draft => _choiceDraft;
     /// <summary>Whether the card is one the pending choice or the opening can pick.</summary>
@@ -83,7 +84,7 @@ internal sealed class ChoicePresenter
         if (key == _drawn) return;
         _drawn = key;
         _table.ClearAdmissions(this);
-        Layer.Children.Clear();
+        Layer.Children.Clear(); Fit.Clear();
         _spotlight = null; _spotlightKey = ""; _banner = null; _eye = null; _handTray = null; _choiceLayout = null; _choiceDraft = null; _opening = null; _readyButton = null;
         _choiceTargets.Clear(); Unsupported = false; _table.Interaction.ClearPickSlots();
         _candidates.Clear();
@@ -245,8 +246,6 @@ internal sealed class ChoicePresenter
         var row = new StackPanel { Name = "choice_slots", Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Spacing = 2 };
         _table.Interaction.RegisterPickSlot(row, PickSlotKind.ChoiceRow);
         int shown = Math.Clamp(draft.Choice.MaxCount, 1, 6);
-        double width = Math.Min(maxWidth * Math.Min(_table.TextScale, 1.2), (_table.Table.StageWidth - 40) / shown - 4);
-        double height = width * 1.38;
         var picked = draft.Picked.ToArray();
         for (int i = 0; i < shown; i++)
         {
@@ -264,7 +263,8 @@ internal sealed class ChoicePresenter
                 InputTargets.Set(holder, new InputTarget(TargetKind.ChoiceSlotCard, entry.CardId, Entry: entry.Id));
                 face = holder;
             }
-            var slot = ChoiceSurfaces.Slot(i + 1, face, width, height, _table.TextScale);
+            var slot = ChoiceSurfaces.Slot(i + 1, face);
+            Fit.Add(stage => ChoiceSurfaces.SizeSlot(slot, Math.Min(maxWidth * Math.Min(_table.TextScale, 1.2), (stage - 40) / shown - 4), _table.TextScale));
             _table.Interaction.RegisterPickSlot(slot, PickSlotKind.ChoiceSlot, i + 1);
             row.Children.Add(slot);
         }
@@ -304,14 +304,14 @@ internal sealed class ChoicePresenter
         if (cards)
         {
             // Three candidates across on a phone; each a Mini card the width of a slot or a little more.
-            double width = Math.Clamp((_table.Table.StageWidth - 80) / 3, 72, 150);
             var wrap = new WrapPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, ItemSpacing = 12, LineSpacing = 12 };
             foreach (var entry in draft.Entries)
             {
                 if (entry.Card is not { } card) continue;
                 // Tapping a candidate picks it; holding it shows it whole; dragging it to a slot picks it too (the table's input).
                 var tile = new CardTile(card, true, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, _table.Spanish)
-                    { Kind = TargetKind.CandidateCard, Width = width, Height = width * 1.38 };
+                    { Kind = TargetKind.CandidateCard };
+                Fit.Add(stage => { tile.Width = Math.Clamp((stage - 80) / 3, 72, 150); tile.Height = tile.Width * 1.38; });
                 tile.Name = "choice_candidate_" + tile.Name;
                 _candidates.Add(tile);
                 wrap.Children.Add(tile);
@@ -503,12 +503,11 @@ internal sealed class ChoicePresenter
         var bench = placed.Bench;
         var cards = opening.Candidates.ToDictionary(c => c.InstanceId, StringComparer.Ordinal);
         int places = Math.Max(0, opening.BenchLimit);
-        double width = Math.Min(80 * Math.Min(_table.TextScale, 1.2), (_table.Table.StageWidth - 48) / (places + 1) - 6);
-        double height = width * 1.38;
         Control Slot(string name, PickSlotKind kind, int number, string label, string? id)
         {
-            var slot = ChoiceSurfaces.Slot(label, id != null && cards.TryGetValue(id, out var card) ? PlacedFace(card) : null, width, height, _table.TextScale);
+            var slot = ChoiceSurfaces.Slot(label, id != null && cards.TryGetValue(id, out var card) ? PlacedFace(card) : null);
             slot.Name = name;
+            Fit.Add(stage => ChoiceSurfaces.SizeSlot(slot, Math.Min(80 * Math.Min(_table.TextScale, 1.2), (stage - 48) / (places + 1) - 6), _table.TextScale));
             _table.Interaction.RegisterPickSlot(slot, kind, number);
             return slot;
         }

@@ -19,6 +19,7 @@ public static class TableGeometryTests
         yield return ("Table geometry (M5 L1): two snapshots compare id by id, and a card is followed from the hand to the Bench", CheckCompare);
         yield return ("Table geometry (M5 L1): docks, an expanded hand, the render scale and a moment's slot follow the input", CheckInputs);
         yield return ("Table geometry (M5 L3): the forms meet at 9:16, nothing jumps while a window is resized, and plates stop growing at 1.5 times", CheckForms);
+        yield return ("Table geometry (M5 L4): a desktop window opens portrait on its screen, and a dragged edge never makes it wider or narrower than the table's forms", CheckWindow);
         yield return ("Table geometry (M5 L3): table.json with a missing zone, a bad stop or an unknown form is refused", CheckInvalid);
         yield return ("Table geometry (M5 L1): overlay surfaces stay inside the window and take their widths from it", CheckOverlays);
         yield return ("Table geometry (M5 L1): the layout lives in the client core and the scene works out no zone, slot or hand place of its own", CheckSources);
@@ -268,6 +269,26 @@ public static class TableGeometryTests
             Check.Eq(Math.Min(width - 20, width < 600 ? 440 : 440 * Math.Min(1.4, width / 600)), geometry.Find(OverlaySurface.Drawer.Id)!.Bounds.Width, "a drawer grows with a large window");
             Check.Eq(10d, geometry.Find(OverlaySurface.Menu.Id)!.Bounds.X, "the menu keeps to the left");
         }
+    }
+
+    private static void CheckWindow()
+    {
+        var layout = Layout(); var shape = new PortraitWindow(layout);
+        Check.Eq((0.42, 0.75), (layout.MinAspect, layout.MaxAspect), "the range the window is held to is table.json's");
+        foreach (var (screenWidth, screenHeight, width, height) in new[]
+            { (1920d, 1040d, 497d, 884d), (3840d, 2120d, 720d, 1280d), (1366d, 728d, 360d, 640d), (1080d, 1880d, 720d, 1280d), (700d, 1400d, 594d, 1057d), (0d, 0d, 360d, 640d) })
+            Check.Eq((width, height), shape.Opening(screenWidth, screenHeight), $"opened on {screenWidth} x {screenHeight}");
+        Check.Seq([576d, 360, 504, 720], new[] { (1366d, 768d), (360, 640), (360, 1200), (720, 960) }.Select(s => shape.WidthFor(s.Item1, s.Item2)), "the width follows the height");
+        // A table of 500 x 800 in a frame of 16 x 40, at 100, 50.
+        var outline = new InputRect(100, 50, 516, 840);
+        InputRect Drag(SizingEdge edge, double left = 0, double top = 0, double right = 0, double bottom = 0) =>
+            shape.Sizing(new(outline.X + left, outline.Y + top, outline.Width + right - left, outline.Height + bottom - top), edge, 16, 40);
+        Check.Eq(outline, Drag(SizingEdge.Right), "a shape in the range is left alone");
+        Check.Eq(outline with { Width = 616 }, Drag(SizingEdge.Right, right: 900), "the right edge stops at 3:4");
+        Check.Eq(outline with { X = 0, Width = 616 }, Drag(SizingEdge.Left, left: -900), "the left edge stops, and the right one stays");
+        Check.Eq(outline with { X = 264, Width = 352 }, Drag(SizingEdge.BottomLeft, left: 300), "the narrowest shape, by a left corner");
+        Check.Eq(outline with { Width = 496, Height = 680 }, Drag(SizingEdge.Bottom, bottom: -160), "lower, the right edge comes in");
+        Check.Eq(outline with { Width = 604, Height = 1440 }, Drag(SizingEdge.Bottom, bottom: 600), "higher, it goes out");
     }
 
     private static void CheckSources()

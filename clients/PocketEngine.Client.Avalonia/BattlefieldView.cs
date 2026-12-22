@@ -271,7 +271,7 @@ public sealed class BattlefieldView : UserControl
         if (_root == null || _table.Table.Measure(size) is not { } geometry) return;
         _root.RowDefinitions[1].Height = new GridLength(geometry.HandRow);
         PlateBox.SetGrowth(_root, geometry.PlateGrowth);
-        _table.Panels.Follow(geometry); _table.Overlay.Follow(size);
+        _table.Panels.Follow(geometry); _table.Overlay.Follow(size); _table.Choice.Fit.Follow(geometry.StageArea.Width);
         var margin = new Thickness(geometry.Dock, 0, geometry.Dock, 0);
         _table.Choice.Layer.Margin = margin; _table.Feedback.StatusLayer.Margin = margin;
     }
