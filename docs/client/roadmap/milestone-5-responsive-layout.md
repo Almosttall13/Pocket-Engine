@@ -2,7 +2,7 @@
 
 **Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. **Done:** L0 to L5 are Done and the owner accepted the exit on 2026-12-22.
 **Follows:** [Milestone 4: client foundations](milestone-4-client-foundations.md), accepted 2026-12-17.
-**Next:** card animation, then gameplay completeness. Each gets its own roadmap page when it starts.
+**Next:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), then card animation as Milestone 7 (owner, 2026-12-22).
 
 ## Goal
 

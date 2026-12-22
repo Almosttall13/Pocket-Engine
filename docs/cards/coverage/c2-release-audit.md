@@ -91,6 +91,8 @@ One thing found on the way: the "ran" check (did the forced switch happen) was t
 **Phase 3. Release (half a day of tooling, plus your review).** `ReviewCards sheet` and `accept` the first card by hand into a new `data/cards/c2_legend_of_the_silver_ocean/` (as the C1 README describes), `promote` the rest, regenerate `data/cards-desugared`,
 import es/fr/de text with `tools/localization` (decision D9), rebuild `tools/deck-codes/card-map.json` (the C2 alt-art and SSR prints must map to their cards), and add the C2 entities to `artwork.json` as art arrives.
 
+*Scheduled 2026-12-22:* Phases 3 and 4 are phase S1 of [Milestone 6](../../client/roadmap/milestone-6-gameplay-completeness.md).
+
 **Phase 4. After release.** Re-run `tools/survey/survey.py` once chase-mew publishes C2, check the client draws a Fire/Psychic Mega ex and a Tool that discards itself, and add a C2 deck or two for the arena.
 
 Estimated total before your review: about 4 days of work. Nothing here touches B5.
