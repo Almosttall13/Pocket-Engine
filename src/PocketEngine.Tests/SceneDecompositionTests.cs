@@ -175,8 +175,14 @@ public static class SceneDecompositionTests
             Check.True(File.Exists(path), name + " exists");
             string text = File.ReadAllText(path);
             Check.False(Regex.IsMatch(text, @"\b(GetVisualDescendants|GetLogicalDescendants|ClientPerf\.Walk)\b"), name + " walks the control tree");
-            int length = text.Split('\n').Length;
-            Check.True(length <= 601, $"{name} is at most 600 lines, the milestone's exit target for a scene component (it is {length})");
+        }
+        // Every file but the card renderer, so a new component is held to the limit without being listed.
+        foreach (string file in Directory.GetFiles(scene, "*.cs"))
+        {
+            string name = Path.GetFileName(file);
+            if (name is "PrintedCard.cs" or "CardFace.cs" or "CardParts.cs") continue;
+            int length = File.ReadAllText(file).Split('\n').Length;
+            Check.True(length <= 601, $"{name} is at most 600 lines, the milestones' exit target for a scene component (it is {length})");
         }
         var settable = new Regex(@"static\s+TimeSpan\s+\w+\s*\{\s*get;\s*(?:internal\s+|private\s+)?set;");
         foreach (string file in Directory.GetFiles(scene, "*.cs"))

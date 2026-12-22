@@ -1,6 +1,6 @@
 # Milestone 5: responsive layout
 
-**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. L0 to L3 Done; L4 Started; L5 Not started.
+**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. **Done:** L0 to L5 are Done and the owner accepted the exit on 2026-12-22.
 **Follows:** [Milestone 4: client foundations](milestone-4-client-foundations.md), accepted 2026-12-17.
 **Next:** card animation, then gameplay completeness. Each gets its own roadmap page when it starts.
 
@@ -66,8 +66,8 @@ Every device is portrait-locked: Android phones and tablets through the activity
 | L1 Portable geometry | `TableGeometry` in Client.Core, keyed by stable ids; the scene draws from it | M (4–6 days) | Done |
 | L2 Geometry acceptance | Size grid in client CI: overlap, on-screen, tap targets, symmetry, text fit | M (3–5 days) | Done |
 | L3 Forms and surroundings | The `tall` form, overlays per class, tablet cap, Android safe areas | L (7–10 days) | Done |
-| L4 Resize and windows | Portrait-held desktop windows; resize keeps match, choice, drag and draft | S–M (2–4 days) | Started: built, waiting for the owner to try it |
-| L5 Exit review | Exit targets measured, documents updated | S (1–2 days) | Not started |
+| L4 Resize and windows | Portrait-held desktop windows; resize keeps match, choice, drag and draft | S–M (2–4 days) | Done |
+| L5 Exit review | Exit targets measured, documents updated | S (1–2 days) | Done |
 
 Effort is focused engineering time including verification. It is provisional, not a schedule. The total is about 18–29 days. Statuses are Not started, Started and Done, as in M4. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
 
@@ -141,7 +141,7 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 - **Forms.** `table.json` is version 2: a form gives the zones for a few stage shapes and the table moves in straight lines between them. `portrait` covers 9:16 to 3:4, `tall` adds the shapes down to 0.42. A test drags a window through the whole range and finds no jump.
 - **What moved.** The edge tabs, End Turn, Energy, effect markers and menu take taps over at least 48 dp. To make room, Bench slots are 6% narrower on phones, the Stadium sits at the outer edge, and the menu button is a little above the Bench's first slot. End Turn is one pill on the middle line, in a lane between the two Active Spots, 78 x 48 dp on a 360 dp phone and scaled with the table everywhere else, the same in both languages and at both text sizes (owner, 2026-12-21). On squarer windows the Active cards are smaller to keep the lane open.
 - **Large screens.** Plates stop at 1.5 times their phone size and board text grows with them; End Turn scales with the table instead. The enlarged Active's plates, text and Energy scale with its card. Side panels are drawers in every portrait window. Sheets and drawers widen up to 1.4 times.
-- **Safe areas.** The table and the surfaces over it are laid out for the room between the system bars. A new check found that a change of the bars alone did not lay the table out again; that is fixed. It has been checked headless only, not on a device.
+- **Safe areas.** The table and the surfaces over it are laid out for the room between the system bars. A new check found that a change of the bars alone did not lay the table out again; that is fixed. It was checked on the Moto G Power in L5.
 - **Baseline.** The [screenshot set](../architecture/layout-baseline) and its 16 records were made again from the new layout.
 
 ## L4: Resize and windows
@@ -152,13 +152,13 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 
 **Success:** smoke checks resize mid-choice and mid-drag; no full scene rebuild on a resize within one class.
 
-**Result (2026-12-22):** built; a hand check on a Windows desktop is open.
+**Result (2026-12-22):** built, and accepted by the owner by merging PR 123. The device checks are part of L5.
 
 - **An open choice follows the window.** Its slots, candidates, card and answers are sized again as the table is measured (`StageFit`), not only when they are drawn. The seven rows of L4-1 are gone, and the grid's list of known faults is empty.
 - **What is carried stays carried.** A held card or Energy keeps following the pointer and takes the new size; its play zone, the parked card and a hovered card's preview move with the table.
 - **Checked against the engine** (`ResizeChecks`, `--resize-only`, part of the full smoke run): a picked list choice, Yes/No, the opening, a carried card, candidate and Energy, the play zone, a parked card, a preview and New match go through 11 sizes, in and out of the range, and are then answered or dropped. Every resize, across classes too, makes 0 full builds, 0 updates and 0 new tiles.
 - **The desktop window** opens at 9:16 on its screen, is held between 0.42 and 0.75 and has no maximize button, so the docked side panels no longer appear on a desktop with a landscape screen. On Windows the outline is held while an edge is dragged; a size the system sets, such as a snap to half the screen, is put right just after. `clients/tools/Test-DesktopWindow.ps1` checks the native window in client CI.
-- **Android.** The activity handles a changed window size itself instead of being made again, and asks Android 16 to keep the portrait lock on tablets, which it otherwise ignores for an app that targets SDK 36. Android has announced that SDK 37 takes this request away. Neither has been tried on a device.
+- **Android.** The activity handles a changed window size itself instead of being made again, and asks Android 16 to keep the portrait lock on tablets, which it otherwise ignores for an app that targets SDK 36. Android has announced that SDK 37 takes this request away. Both were tried on an Android 16 emulator in L5.
 
 ## L5: Exit review
 
@@ -173,6 +173,44 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 | Largest scene-layer component | 600 lines (`ChoicePresenter`); `BattlefieldStage` 568 | Still at most 600 |
 | Startup on the Moto G Power | 4.3–4.4 s to the start screen, about 1.1 s Start to deal (accepted 2026-12-17) | Not worse beyond run-to-run noise; AOT profile re-recorded if startup code moved |
 | Perf scenario counts | M4 exit: 2 full builds, 0 tree walks over the scenario | Same or better |
+
+### L5 result (2026-12-22)
+
+Measured on `main` at e7811c2 (L4 merged).
+
+| Measure | Exit target | Measured | Met |
+| --- | --- | --- | --- |
+| Table forms | One per stage shape, at least `portrait` and `tall` | 2: `portrait` and `tall` | Yes |
+| Sizes checked automatically | Full grid in client CI | 17 sizes, a Bench of 3 and 5, a hand of 1 and 10, both text sizes, both languages, in client CI: 272 tables and 3,136 surfaces drawn, about 36,000 texts measured | Yes |
+| Geometry violations in the grid | 0 | 0, and the list of known faults is empty | Yes |
+| Where table geometry is computed | Client.Core, tested by the portable runner | `src/PocketEngine.Client.Core/Layout`, held by `TableGeometryTests` and `LayoutGridTests` | Yes |
+| State kept across a resize | Match, open choice, drag and draft in every smoke case | Kept through 92 resizes (`--resize-only`) | Yes |
+| Full builds on a resize within one class | 0 | 0, and 0 across classes | Yes |
+| Largest scene-layer component | At most 600 lines | 608 (`CardInspection`) as L4 left it; 599 (`ChoicePresenter`) after the fix below; `BattlefieldStage` 571 | Yes, after a fix |
+| Startup on the Moto G Power | Not worse beyond run-to-run noise | Start screen 4,275 / 4,272 / 4,316 ms and Start to deal 1,033 / 1,023 / 1,078 ms (medians of three series of five launches, main's profile) | Yes |
+| Perf scenario counts | 2 full builds, 0 tree walks, or better | 2 full builds, 0 tree walks in three runs | Yes |
+
+- **Component size.** `CardInspection` had grown to 608 lines in L3 without failing a check, because the check read a list of files it was not on. The notes below an inspected card are now in `CardNotes`, moved unchanged, and the check reads every file of the scene except the card renderer.
+- **Perf scenario (headless, Linux, three runs).** Within `clients/perf-budget.json`: 12 steps, 36 publications, 2 full builds, 40 tiles and 1,714–1,721 controls created, 70–72 layout passes, 0 tree walks. At M4's exit it was 37–38 publications, 1,724–1,729 controls and 78–79 layout passes. Image peaks summed 50.0 MiB (M4: 48.9–49.0), the most held at once 47.7 MiB of the 128 MiB budget.
+- **Other checks (headless, Linux).** The portable suite passes (3,073 tests).
+- **AOT profile and startup (Moto G Power).** FullAot arm64 Release. L1 moved startup code, so `startup.aprof` was recorded again (2,802,599 → 2,848,853 bytes) and compared, five launches per series, in ms:
+
+  | Series, in the order run | Launch to start screen | Median | Start to deal | Median |
+  | --- | --- | --- | --- | --- |
+  | New profile, 1 | 4,402 / 4,322 / 4,201 / 4,266 / 4,158 | 4,266 | 1,014 / 1,058 / 948 / 1,105 / 1,046 | 1,046 |
+  | Main's profile, 1 | 4,496 / 4,299 / 4,186 / 4,275 / 4,140 | 4,275 | 1,089 / 988 / 1,033 / 1,021 / 1,055 | 1,033 |
+  | Main's profile, 2 | 4,662 / 4,658 / 4,272 / 4,206 / 4,249 | 4,272 | 1,056 / 1,023 / 1,116 / 1,017 / 963 | 1,023 |
+  | New profile, 2 | 4,576 / 4,156 / 4,300 / 4,157 / 4,138 | 4,157 | 1,049 / 1,073 / 1,079 / 1,076 / 1,105 | 1,076 |
+  | New profile, 3 | 4,625 / 4,271 / 4,238 / 4,295 / 4,180 | 4,271 | 1,075 / 1,043 / 1,016 / 977 / 787 | 1,016 |
+  | Main's profile, 3 | 4,677 / 4,277 / 4,367 / 4,316 / 4,167 | 4,316 | 1,042 / 1,078 / 1,077 / 1,092 / 1,099 | 1,078 |
+
+  The profiles are the same within noise, so **main's is kept** and the new one is not committed. A PC build ran during the first series and may have touched the first launch of the second, so the last two were added with nothing else running. Battery 35–36% charging over USB, 22.9–24.5 °C. The APK with main's profile is 48,747,402 bytes.
+- **System bars (Moto G Power, 3-button navigation).** Nothing sits under the status bar or the navigation bar on the start screen, New match, the opening, the table, the menu and the Active's actions. Cards picked up 16 and 21 px above the navigation bar were placed. Gesture navigation was not tried.
+- **Tablet (Android 16 emulator, 800 × 1280 dp).** The same screens stay clear of the system bars. With the system turned to landscape the app stays portrait. In split screen, with the divider moved both ways, the match and a placed opening Active are kept in the same activity. In the smallest split (about 252 × 393 dp, below the supported sizes) the edge tabs overlap the Deck and the Stadium. No real tablet was available to test.
+- **Desktop window (Windows).** `Test-DesktopWindow.ps1` passes its 7 checks on the owner's PC: 497 × 884 at the start, held at 0.75 from either edge, and a landscape size put right.
+- **A crash, fixed.** On Android 16, leaving with Back while the opening placement was open and opening the app again crashed it, and the match was lost. The new table is first measured 1 dp wide, and L4's sizing gave the slots a negative width. A picked list choice failed the same way in the harness. `StageFit` now has a narrowest size, and `ResizeChecks` opens the table again at 1 dp with a list choice, Yes/No and the opening. On the emulator the opening, a list choice and Yes/No now survive it.
+- **Left open: the Back key on Android 16.** One press of a keyboard's Back key counts as Back twice: it closes the menu, then leaves the app. The on-screen button and the swipe work. `EnableOnBackInvokedCallback = false` on the activity stops it, but Back then does nothing when nothing is open, as on the Moto G. This is input, not layout, and is not changed here.
+- **Accepted (owner, 2026-12-22).** The owner accepted the milestone's exit without a check on a real tablet: the tablet layout rests on the Android 16 emulator.
 
 ## Owner decisions
 
