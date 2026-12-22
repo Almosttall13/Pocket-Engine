@@ -145,9 +145,10 @@ public static class LayoutRules
             Fault(Symmetry, own, theirs, off - SymmetryTolerance, Say($"{off:0.##} from the player's half turned about the stage's centre"));
         }
 
+        // End Turn is not one of them: it scales with the stage as the cards do, so it looks the same on every table (owner, 2026-12-21).
         // On a large table, plates grow with the stage up to 1.5 times what they are on the reference phone.
         var phone = TableGeometry.Create(layout, input with { Width = GrowthWidth, Height = 640, RenderScale = 1 });
-        foreach (var plate in geometry.Placements.Where(p => width >= LargeWidth && NameOf(p) is "end-turn" or "deck" or "opponent deck" or "discard" or "opponent discard" or "opponent hud" or GeometryIds.PlayerHud or "effects" or "opponent effects" or "menu"))
+        foreach (var plate in geometry.Placements.Where(p => width >= LargeWidth && NameOf(p) is "deck" or "opponent deck" or "discard" or "opponent discard" or "opponent hud" or GeometryIds.PlayerHud or "effects" or "opponent effects" or "menu"))
             if (phone.Find(plate.Id) is { } small)
             {
                 double most = small.Bounds.Width / phone.Stage.Width * GrowthWidth * MaxGrowth;

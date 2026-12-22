@@ -103,8 +103,8 @@ public static class LayoutGridTests
         // A form whose tallest or squarest stage is not as tall or square as its windows leave room for.
         Check.True(At(Edit("\"aspect\": 0\\.465", "\"aspect\": 0.55"), "360x857").Any(f => f.Name == "empty band: ends"), "a band above and below the stage");
         Check.True(At(Edit("\"aspect\": 1\\.0", "\"aspect\": 0.74"), "480x640").Any(f => f.Name == "empty band: sides"), "a band beside the stage");
-        var noCap = Edit("(\"endTurn\":[^}]*?), \"plate\": true", "$1");
-        Check.True(At(noCap, "800x1280").Any(f => f.Name == "plate size: end-turn") && At(noCap, "599x1064").All(f => f.Rule != LayoutRules.PlateSize), "plates past their cap");
+        var noCap = Edit("(\"deck\":[^}]*?), \"plate\": true", "$1");
+        Check.True(At(noCap, "800x1280").Any(f => f.Name == "plate size: deck") && At(noCap, "599x1064").All(f => f.Rule != LayoutRules.PlateSize), "plates past their cap");
         // The docks of a landscape window, judged as if the window were portrait.
         var docked = TableGeometry.Create(layout, input with { Width = 1200, Height = 800 });
         Check.True(LayoutRules.Judge(docked, layout, input with { Width = 1200, Height = 1600 }).Any(f => f.Rule == LayoutRules.Drawers), "docks in a portrait window");

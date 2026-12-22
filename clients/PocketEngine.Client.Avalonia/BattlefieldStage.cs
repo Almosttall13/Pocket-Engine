@@ -39,6 +39,7 @@ public sealed class BattlefieldStage : Panel
     }
     private readonly List<Item> _items = [];
     private readonly Dictionary<string, (string? Card, int? EmptyBench)> _targets = new(StringComparer.Ordinal);
+    private readonly PlateBox _endLabel = new();
     private readonly Dictionary<string, EmptyZone> _emptySlots = new(StringComparer.Ordinal);
     private readonly Dictionary<string, bool> _emptyEligibility = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _cardItems = new(StringComparer.Ordinal); // a Pokemon in play -> the stage item (slot) it is drawn in
@@ -87,8 +88,14 @@ public sealed class BattlefieldStage : Panel
         Background = ClientTheme.Brush("table");
         _layout = layout ?? PackagedLayout.Default;
         _spanish = spanish; _textScale = textScale; _cache = cache; _art = art; _authorized = authorized; _energyTarget = energyTarget; _effects = effects;
-        var end = EndTurnButton = ClientTheme.Primary(new Button { Content = new PlateBox(),
-            IsEnabled = endTurn != null, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 0, Padding = new Thickness(3, 0) });
+        // End Turn is one picture, a pill with its label in the middle, scaled as a whole: it looks the same on every screen. The label has room
+        // to the sides at both text sizes and in both languages, and shrinks before it takes any of it.
+        var shape = _layout.Forms[0].Zone("endTurn", 0, _layout.Forms[0].MaxStage);
+        PlateBox.SetGrowth(_endLabel, 1);
+        var face = new PlateBox { Child = new Border { Width = shape.W * TableGeometry.PhoneWidth, Height = shape.H * TableGeometry.PhoneWidth, Padding = new Thickness(7, 0), Child = _endLabel } };
+        PlateBox.SetGrowth(face, 100);
+        var end = EndTurnButton = ClientTheme.Primary(new Button { Content = face, CornerRadius = new CornerRadius(999),
+            IsEnabled = endTurn != null, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch, MinHeight = 0, Padding = new Thickness(0) });
         end.Click += (_, _) => { if (authorized()) endTurn?.Invoke(); };
         if (menu != null)
         {
@@ -219,10 +226,10 @@ public sealed class BattlefieldStage : Panel
         int handCount = model.Opponent.HandCount;
         OpponentHand = (OpponentHandFan)WantZone(StageItem.OpponentHand, false, "opponent-hand-count", "hand:" + handCount, () => new OpponentHandFan(handCount,
             SceneText.T(_spanish, "opponent-hand") + ": " + handCount.ToString(System.Globalization.CultureInfo.InvariantCulture), _textScale) { Name = "opponent_hand" });
-        if (EndTurnButton.Content is PlateBox label && !(label.Child is TextBlock { Tag: bool labelled } && labelled == start))
+        if (!(_endLabel.Child is TextBlock { Tag: bool labelled } && labelled == start))
         {
             string text = SceneText.T(_spanish, start ? "start" : "end-turn");
-            label.Child = ButtonLabel(text, 14 * _textScale, start); // on one line in every language, as large as the button lets it be
+            _endLabel.Child = ButtonLabel(text, 12 * _textScale, start); // on one line in every language
             AutomationProperties.SetName(EndTurnButton, text);
         }
         WantZone("endTurn", false, "end-turn", "end-turn", () => EndTurnButton);
