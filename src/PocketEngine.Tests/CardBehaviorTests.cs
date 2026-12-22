@@ -2481,6 +2481,17 @@ public static class CardBehaviorTests
         Row("P-C-024", "fairy-wind", "10 damage", Hits("P-C-024", "fairy-wind", 10));
         Row("P-C-025", "rear-kick", "10 damage", Hits("P-C-025", "rear-kick", 10));
         Row("P-C-026", "electric-punch", "40 damage", Hits("P-C-026", "electric-punch", 40));
+
+        // The other cards that were in review on 2026-12-22, promoted with the Silver Ocean round.
+        Row("B1-003", "ram", "20 damage", Hits("B1-003", "ram", 20));
+        Elsewhere("B1-006", "harden", "b1 G1 Harden: damage of 40 or less is prevented, 50 is not");
+        Elsewhere("B1-007", "select-powder", "b1 G2 Select Powder: each pick gives exactly its Special Condition");
+        Row("B2a-001", "leafage", "20 damage", Hits("B2a-001", "leafage", 20));
+        Row("B2a-002", "leaf-step", "30 damage", Hits("B2a-002", "leaf-step", 30));
+        Elsewhere("B2a-003", "flower-trick", "spot reaction: Meowscarada ex's Flower Trick does 70 to the Pokemon in the chosen Bench spot");
+        Row("B2a-003", "solar-beam", "80 damage", Hits("B2a-003", "solar-beam", 80));
+        Row("B4-081", "slash", "40 damage", Hits("B4-081", "slash", 40));
+        Elsewhere("B4-082", "abyssal-drop", "spot reaction: Armaldo's Abyssal Drop discards all its Energy");
         Row("P-C-027", "zapping-bullet", "90 damage, and 20 to one of the opponent's Benched Pokemon chosen at random", () =>
         {
             var d = new Duel("P-C-027", Pay("P-C-027", "zapping-bullet")).Attack("zapping-bullet");

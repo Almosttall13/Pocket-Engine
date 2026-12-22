@@ -3,7 +3,7 @@ using static PocketEngine.Tests.TestRunner;
 namespace PocketEngine.Tests;
 
 /// <summary>
-/// Round 8, Legend of the Silver Ocean (C2): the 86 cards of phase S1 of Milestone 6. These are the other 68 C2 cards, the 15 new promos (P-C-011, P-C-014 to P-C-027), Wailord ex (B4-037) and
+/// Round 8, Legend of the Silver Ocean (C2): the 86 cards of phase S1 of Milestone 6, and the 8 other cards that were in review (B1 Wurmple line, B2a Sprigatito line, B4 Anorith and Armaldo), which the owner passed in the same review. These are the other 68 C2 cards, the 15 new promos (P-C-011, P-C-014 to P-C-027), Wailord ex (B4-037) and
 /// Rotom ex (B4-055), which the set reprints, and Milcery (A3B-036), which Alcremie evolves from. They are listed here BEFORE the owner's review moves them out of review-needed/, so
 /// <see cref="CardBehaviorTests"/> already holds and runs one entry for each attack, Ability and Trainer; <see cref="C2CardPlayTests"/> plays the new mechanics.
 /// </summary>
@@ -14,6 +14,14 @@ public static class Round8PromotedCardTests
         ("A3B:A3B-036", "Milcery", false),
         ("B4:B4-037", "Wailord ex", false),
         ("B4:B4-055", "Rotom ex", false),
+        ("B1:B1-003", "Wurmple", false),
+        ("B1:B1-006", "Cascoon", false),
+        ("B1:B1-007", "Dustox", false),
+        ("B2a:B2a-001", "Sprigatito", false),
+        ("B2a:B2a-002", "Floragato", false),
+        ("B2a:B2a-003", "Meowscarada ex", false),
+        ("B4:B4-081", "Anorith", false),
+        ("B4:B4-082", "Armaldo", false),
         ("C2:C2-001", "Oddish", false),
         ("C2:C2-002", "Gloom", false),
         ("C2:C2-003", "Bellossom", false),
@@ -109,7 +117,7 @@ public static class Round8PromotedCardTests
                 Assert.Equal(name, def.Name, key);
                 Assert.Equal(trainer, def.Trainer != null, $"{key}: Trainer flag");
             }
-            Assert.Equal(86, Cards.Length, "the 86 cards");
+            Assert.Equal(94, Cards.Length, "the 86 cards of S1 and the 8 other cards in review on 2026-12-22");
         });
     }
 }

@@ -19,7 +19,10 @@
      {
       "id": "ram",
       "name": {
-       "en": "Ram"
+       "en": "Ram",
+       "es": "Apisonar",
+       "fr": "Collision",
+       "de": "Ramme"
       },
       "cost": [
        "grass"
@@ -30,6 +33,12 @@
      }
     ],
     "abilities": []
+   },
+   "displayName": {
+    "en": "Wurmple",
+    "es": "Wurmple",
+    "fr": "Chenipotte",
+    "de": "Waumpel"
    }
   }
  ]

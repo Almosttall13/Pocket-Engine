@@ -20,7 +20,9 @@
             "id": "abyssal-drop",
             "name": {
               "en": "Abyssal Drop",
-              "es": ""
+              "es": "Caída Abisal",
+              "fr": "Chute Abyssale",
+              "de": "Abgrundtiefer Fall"
             },
             "cost": [
               "fighting",
@@ -60,7 +62,10 @@
                     },
                     "selectionMode": "choose",
                     "chooser": "controller",
-                    "prompt": "Choose a spot from among your opponent's Active Spot and Bench"
+                    "prompt": {
+                      "en": "Choose a spot from among your opponent's Active Spot and Bench",
+                      "es": "Elige 1 puesto de entre el Puesto Activo y la Banca de tu rival"
+                    }
                   }
                 },
                 "then": [
@@ -76,11 +81,19 @@
             ],
             "text": {
               "en": "Discard all Energy from this Pokémon. Choose a spot from among your opponent's Active Spot and Bench. At the end of your opponent's next turn, Knock Out the Pokémon in the spot you chose.",
-              "es": ""
+              "es": "Descarta todas las Energías de este Pokémon. Elige 1 puesto de entre el Puesto Activo y la Banca de tu rival. Al final del próximo turno de tu rival, deja Fuera de Combate al Pokémon del puesto elegido.",
+              "fr": "Défaussez toutes les Énergies de ce Pokémon. Choisissez un\u00A0emplacement parmi ceux situés sur le Poste Actif et sur le Banc de votre adversaire. À la fin du prochain tour de votre adversaire, mettez K.O. le Pokémon situé sur l'emplacement choisi.",
+              "de": "Lege alle Energien von diesem Pokémon ab. Wähle 1\u00A0Position auf der Bank oder die Aktive Position deines Gegners aus. Mache das Pokémon auf der Position, die du gewählt hast, am Ende des nächsten Zuges deines Gegners kampfunfähig."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Armaldo",
+        "es": "Armaldo",
+        "fr": "Armaldo",
+        "de": "Armaldo"
       }
     }
   ]

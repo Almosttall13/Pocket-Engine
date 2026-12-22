@@ -1,15 +1,15 @@
 {
-  "setId": "B2a",
+  "setId": "B1",
   "setVersion": 1,
   "cards": [
     {
-      "id": "B2a-001",
-      "name": "Sprigatito",
+      "id": "B1-003",
+      "name": "Wurmple",
       "cardType": "pokemon",
       "pokemon": {
         "stage": "basic",
         "evolvesFrom": null,
-        "hp": 60,
+        "hp": 50,
         "types": [
           "grass"
         ],
@@ -17,10 +17,12 @@
         "retreatCost": 1,
         "attacks": [
           {
-            "id": "leafage",
+            "id": "ram",
             "name": {
-              "en": "Leafage",
-              "es": ""
+              "en": "Ram",
+              "es": "Apisonar",
+              "fr": "Collision",
+              "de": "Ramme"
             },
             "cost": [
               "grass"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Wurmple",
+        "es": "Wurmple",
+        "fr": "Chenipotte",
+        "de": "Waumpel"
       }
     }
   ]

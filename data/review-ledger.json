@@ -2517,6 +2517,21 @@
       "reviewed": "2026-11-24",
       "by": "Codex"
     },
+    "B1-003": {
+      "hash": "c33ce45cfb653225",
+      "reviewed": "2026-12-22",
+      "by": "Claude (automated localization import)"
+    },
+    "B1-006": {
+      "hash": "08217e44cc901bcd",
+      "reviewed": "2026-12-22",
+      "by": "Claude (automated localization import)"
+    },
+    "B1-007": {
+      "hash": "ae86895ed76d5d1a",
+      "reviewed": "2026-12-22",
+      "by": "Claude"
+    },
     "B1-025": {
       "hash": "6956e0f7dd6ca9ed",
       "reviewed": "2026-11-24",
@@ -2812,6 +2827,21 @@
       "reviewed": "2026-10-27",
       "by": "baseline",
       "note": "released before the ledger existed"
+    },
+    "B2a-001": {
+      "hash": "04d6c0de774d499f",
+      "reviewed": "2026-12-22",
+      "by": "Claude (automated localization import)"
+    },
+    "B2a-002": {
+      "hash": "1d232ae79923aa5a",
+      "reviewed": "2026-12-22",
+      "by": "Claude (automated localization import)"
+    },
+    "B2a-003": {
+      "hash": "8a33aa3a1e13209b",
+      "reviewed": "2026-12-22",
+      "by": "Claude"
     },
     "B2a-086": {
       "hash": "fdc9720abc78687e",
@@ -3341,6 +3371,16 @@
       "hash": "e895885c03a2dacf",
       "reviewed": "2026-11-02",
       "by": "DJP"
+    },
+    "B4-081": {
+      "hash": "a45c6862fea4a728",
+      "reviewed": "2026-12-22",
+      "by": "Claude (automated localization import)"
+    },
+    "B4-082": {
+      "hash": "5f73c4eedcc92a18",
+      "reviewed": "2026-12-22",
+      "by": "Claude"
     },
     "B4-116": {
       "hash": "fa3f4dd5829a10b1",

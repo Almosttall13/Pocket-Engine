@@ -20,7 +20,9 @@
             "id": "slash",
             "name": {
               "en": "Slash",
-              "es": ""
+              "es": "Cuchillada",
+              "fr": "Tranche",
+              "de": "Schlitzer"
             },
             "cost": [
               "fighting"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Anorith",
+        "es": "Anorith",
+        "fr": "Anorith",
+        "de": "Anorith"
       }
     }
   ]

@@ -1,15 +1,15 @@
 {
-  "setId": "B1",
+  "setId": "B2a",
   "setVersion": 1,
   "cards": [
     {
-      "id": "B1-003",
-      "name": "Wurmple",
+      "id": "B2a-001",
+      "name": "Sprigatito",
       "cardType": "pokemon",
       "pokemon": {
         "stage": "basic",
         "evolvesFrom": null,
-        "hp": 50,
+        "hp": 60,
         "types": [
           "grass"
         ],
@@ -17,9 +17,12 @@
         "retreatCost": 1,
         "attacks": [
           {
-            "id": "ram",
+            "id": "leafage",
             "name": {
-              "en": "Ram"
+              "en": "Leafage",
+              "es": "Follaje",
+              "fr": "Feuillage",
+              "de": "Blattwerk"
             },
             "cost": [
               "grass"
@@ -30,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Sprigatito",
+        "es": "Sprigatito",
+        "fr": "Poussacha",
+        "de": "Felori"
       }
     }
   ]

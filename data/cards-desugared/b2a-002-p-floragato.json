@@ -20,7 +20,9 @@
             "id": "leaf-step",
             "name": {
               "en": "Leaf Step",
-              "es": ""
+              "es": "Paso Hoja",
+              "fr": "Enjambée de Feuillage",
+              "de": "Blattschritt"
             },
             "cost": [
               "grass"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Floragato",
+        "es": "Floragato",
+        "fr": "Matourgeon",
+        "de": "Feliospa"
       }
     }
   ]

@@ -19,7 +19,10 @@
           {
             "id": "select-powder",
             "name": {
-              "en": "Select Powder"
+              "en": "Select Powder",
+              "es": "Polvo Selección",
+              "fr": "Poudre Select",
+              "de": "Auswahlpuder"
             },
             "cost": [
               "grass"
@@ -32,7 +35,8 @@
                   {
                     "id": "poisoned",
                     "label": {
-                      "en": "Poisoned"
+                      "en": "Poisoned",
+                      "es": "Envenenado"
                     },
                     "effects": [
                       {
@@ -52,7 +56,8 @@
                   {
                     "id": "confused",
                     "label": {
-                      "en": "Confused"
+                      "en": "Confused",
+                      "es": "Confundido"
                     },
                     "effects": [
                       {
@@ -73,11 +78,20 @@
               }
             ],
             "text": {
-              "en": "Choose either Poisoned or Confused. Your opponent's Active Pokémon is now affected by that Special Condition."
+              "en": "Choose either Poisoned or Confused. Your opponent's Active Pokémon is now affected by that Special Condition.",
+              "es": "Elige entre Envenenado o Confundido. El Pokémon Activo de tu rival pasa a estar afectado por esa Condición Especial.",
+              "fr": "Choisissez entre Empoisonné et Confus. Le Pokémon Actif de votre adversaire est maintenant affecté par cet État Spécial.",
+              "de": "Wähle einen der folgenden Speziellen Zustände: vergiftet oder verwirrt. Das Aktive Pokémon deines Gegner ist jetzt von diesem Speziellen Zustand betroffen."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Dustox",
+        "es": "Dustox",
+        "fr": "Papinox",
+        "de": "Pudox"
       }
     }
   ]

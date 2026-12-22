@@ -20,7 +20,9 @@
             "id": "leafage",
             "name": {
               "en": "Leafage",
-              "es": ""
+              "es": "Follaje",
+              "fr": "Feuillage",
+              "de": "Blattwerk"
             },
             "cost": [
               "grass"
@@ -31,6 +33,12 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Sprigatito",
+        "es": "Sprigatito",
+        "fr": "Poussacha",
+        "de": "Felori"
       }
     }
   ]
