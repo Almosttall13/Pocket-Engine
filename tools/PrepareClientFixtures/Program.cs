@@ -81,9 +81,16 @@ if (prepared.Count != 3) throw new InvalidOperationException("Could not prepare 
 await PrepareNewMatch();
 await PrepareYesNo();
 await PrepareBoardPick();
+// The kinds of question no match above asks (Milestone 6 G0), each from a released card in a deck that holds two of it.
+var fire = DeckWith("charizard-ex-moltres-ex", ("Potion", "A3:A3-145"), ("Sabrina", "A3:A3-145"), ("Growlithe", "A1:A1-205"), ("Arcanine ex", "A1:A1-205"));
+var fighting = DeckWith("lycanroc-ex", ("Rika", "A4:A4-161"));
+await PrepareQuestion("06-attack-choice", fire, choice => choice.Kind == ChoiceKind.Attack && choice.Options?.Count >= 2);                        // Ditto: Copy Anything
+await PrepareQuestion("07-mode", fire, choice => choice.Kind == ChoiceKind.Mode);                                                                // Rotom Dex: shuffle or not
+await PrepareQuestion("08-energy-division", fire, choice => choice is { Kind: ChoiceKind.Distribute, MaxCount: >= 2, Candidates.Count: >= 2 });  // Moltres ex: Inferno Dance
+await PrepareQuestion("09-ordering", fighting, choice => choice.Kind == ChoiceKind.Order && choice.Options?.Count >= 3);                         // Hiker: the top of the deck
 await PrepareTableContract();
 await File.WriteAllTextAsync(Path.Combine(directory, "manifest.json"), JsonSerializer.Serialize(prepared, new JsonSerializerOptions { WriteIndented = true }));
-Console.WriteLine("Prepared six pocket-v4 fixtures: replay, production restore, intended human decisions and both public Energy previews verified.");
+Console.WriteLine($"Prepared {prepared.Count} pocket-v4 fixtures: replay, production restore, intended human decisions and both public Energy previews verified.");
 
 
 // A new match at its setup: the decks are shuffled and the opening hands dealt, and nothing else has happened, so the human places
@@ -224,6 +231,66 @@ async Task PrepareBoardPick()
         return choice.Candidates is { Count: >= 2 } candidates
             && candidates.All(c => c.Count == 1 && CandidateIds.TryPokemon(c.Id, out var id) && board.Contains(id));
     }
+}
+
+
+// A packaged deck with some of its cards changed for others: every copy of the named card becomes the card with that key.
+(List<string> Energy, List<DeckListEntry> Cards) DeckWith(string deckId, params (string Name, string Key)[] changes)
+{
+    var deck = DeckList.LoadFromFile(Path.Combine(root, "data/decks/" + deckId + ".json"));
+    var entries = deck.Resolve(cards);
+    foreach (var (name, key) in changes)
+    {
+        int at = entries.FindIndex(e => cards.Get(e.Key).Name == name);
+        if (at < 0) throw new InvalidOperationException($"Deck {deckId} has no {name} to change.");
+        entries[at] = new DeckListEntry(key, entries[at].Count);
+    }
+    return (deck.EnergyTypes, [.. entries.GroupBy(e => e.Key).Select(g => new DeckListEntry(g.Key, g.Sum(e => e.Count)))]);
+}
+
+
+// One kind of question: Player 1 plays the deck until the engine asks them a question that fits, and the match is saved there.
+async Task PrepareQuestion(string name, (List<string> Energy, List<DeckListEntry> Cards) deck, Func<PendingChoiceView, bool> fits)
+{
+    for (long seed = 1; seed <= 64; seed++)
+    {
+        var engine = new RulesEngine(rules, cards, new EventBus(), new Rng(seed)) { RecordActions = true };
+        engine.StartGame("avalonia-" + name + "-" + seed,
+            [new("Player 1", deck.Energy, deck.Cards), new("Player 2", decks[1].EnergyTypes, decks[1].Resolve(cards))], seed);
+        var driver = new GameDriver(engine, cards, GameDriver.AgentRng(seed));
+        driver.Setup();
+        for (int step = 0; step < 300; step++)
+        {
+            var view = engine.ViewFor("Player 1");
+            if (view.Status != GameStatus.InProgress) break;
+            if (view.PendingChoice is { PlayerId: "Player 1" } choice && fits(choice))
+            {
+                var file = new LocalMatchFile(LocalMatchFile.CurrentVersion, [SeatController.Human, SeatController.Heuristic], null, engine.ExportRecording().ToJson());
+                string path = Path.Combine(directory, name + ".pocketmatch");
+                await file.WriteAsync(path);
+                var read = await LocalMatchFile.ReadAsync(path);
+                var replay = GameReplay.Begin(read.ReadRecording(), rules, cards).Finish();
+                if (replay.ViewFor("Player 1").Players.Values.Any(player => player.EnergyPreview == null))
+                    throw new InvalidOperationException("Both public previews must survive replay: " + name);
+                await using var restored = LocalGameSession.Restore(rules, cards, read);
+                var progress = await restored.AdvanceResultAsync();
+                var update = await restored.ReadResultAsync("Player 1");
+                if (!progress.Outcome.Succeeded || progress.Value?.WaitingPlayerId != "Player 1" || !update.Outcome.Succeeded
+                    || update.Value?.View.PendingChoice is not { } again || !fits(again))
+                    throw new InvalidOperationException("Fixture did not restore at the human's question: " + name);
+                prepared[name] = new
+                {
+                    File = name + ".pocketmatch", SHA256 = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path))).ToLowerInvariant(),
+                    Seed = seed, Step = step, Turn = view.TurnNumber, Human = "Player 1",
+                    Choice = choice.Kind.ToString(), Ruleset = rules.RulesetId,
+                    BothPublicPreviewsPresent = true, ReplayAndProductionRestoreVerified = true,
+                };
+                return;
+            }
+            if (!driver.Step(step)) break;
+        }
+    }
+    throw new InvalidOperationException("Could not record a question for Player 1: " + name);
 }
 
 

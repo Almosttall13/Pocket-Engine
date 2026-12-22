@@ -17,6 +17,8 @@ case "$tier" in
 esac
 export POCKET_SMOKE_GAMES="${POCKET_SMOKE_GAMES:-$default_games}"
 export POCKET_SMOKE_SEED="${POCKET_SMOKE_SEED:-0}"
+# Every question the gameplay coverage check saw, for a person to read (docs/client/architecture/gameplay-gaps.md); uploaded with the test output.
+export POCKET_COVERAGE_REPORT="$PWD/test-output-gameplay-coverage.txt"
 if [ "$tier" = docs ]; then
   # Tests read README.md and docs/ (generated tables, save format, architecture), so a docs change still runs them; only the sweeps are skipped.
   dotnet build PocketEngine.sln -c Release --nologo

@@ -70,5 +70,53 @@
     "Ruleset": "pocket-v4",
     "BothPublicPreviewsPresent": true,
     "ReplayAndProductionRestoreVerified": true
+  },
+  "06-attack-choice": {
+    "File": "06-attack-choice.pocketmatch",
+    "SHA256": "4935ea4579e45aede541bec743eac80cadbd88a8744497cbbbb4ac57c8212178",
+    "Seed": 1,
+    "Step": 22,
+    "Turn": 5,
+    "Human": "Player 1",
+    "Choice": "Attack",
+    "Ruleset": "pocket-v4",
+    "BothPublicPreviewsPresent": true,
+    "ReplayAndProductionRestoreVerified": true
+  },
+  "07-mode": {
+    "File": "07-mode.pocketmatch",
+    "SHA256": "42a7f216a146969ac611b655456f82c2cacf48626ab2cbc40e4861275414fe87",
+    "Seed": 2,
+    "Step": 64,
+    "Turn": 14,
+    "Human": "Player 1",
+    "Choice": "Mode",
+    "Ruleset": "pocket-v4",
+    "BothPublicPreviewsPresent": true,
+    "ReplayAndProductionRestoreVerified": true
+  },
+  "08-energy-division": {
+    "File": "08-energy-division.pocketmatch",
+    "SHA256": "ec6d407a1c93c24bd0d98bf8f4a00455437637eec737ebf4257f3ecd46b4d0b1",
+    "Seed": 2,
+    "Step": 52,
+    "Turn": 12,
+    "Human": "Player 1",
+    "Choice": "Distribute",
+    "Ruleset": "pocket-v4",
+    "BothPublicPreviewsPresent": true,
+    "ReplayAndProductionRestoreVerified": true
+  },
+  "09-ordering": {
+    "File": "09-ordering.pocketmatch",
+    "SHA256": "b8c17820ab03aba018fbdba7df91d6c177a427b7af57a27ae465144bbab1d996",
+    "Seed": 10,
+    "Step": 16,
+    "Turn": 4,
+    "Human": "Player 1",
+    "Choice": "Order",
+    "Ruleset": "pocket-v4",
+    "BothPublicPreviewsPresent": true,
+    "ReplayAndProductionRestoreVerified": true
   }
 }

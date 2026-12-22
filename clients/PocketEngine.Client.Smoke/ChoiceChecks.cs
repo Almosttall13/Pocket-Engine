@@ -184,13 +184,7 @@ public static class ChoiceChecks
         Until(() => view.Presentation!.Revision > revision && view.Presentation.Decision?.Choice?.ContextId != boardChoice.ContextId && Admitted());
         Require(view.ChoiceShown != ChoiceLayout.Board || view.Presentation!.Decision?.Choice?.ContextId != boardChoice.ContextId, "Tapping an offered Pokémon did not answer the board pick.");
         // What the engine received: the saved match holds Player 1's answer to that choice, and it names the tapped Pokémon alone.
-        string answered = Path.GetFullPath("artifacts/board-pick-answered.pocketmatch");
-        Complete(session.Controller.SaveAsync(answered));
-        // The view layer does not take engine types, so the saved recording is read as JSON: its actions are what the engine admitted.
-        using var recording = JsonDocument.Parse(PocketEngine.App.LocalMatchFile.ReadAsync(answered).GetAwaiter().GetResult().RecordingJson);
-        var submitted = recording.RootElement.GetProperty("actions").EnumerateArray()
-            .Where(a => a.GetProperty("type").GetString() == "submitChoice" && a.GetProperty("response").GetProperty("contextId").GetString() == boardChoice.ContextId)
-            .ToArray();
+        var submitted = Submitted(boardChoice.ContextId);
         Require(submitted.Length == 1, "The engine received " + submitted.Length + " answers to the board pick, not one.");
         var response = submitted[0].GetProperty("response");
         var picks = response.TryGetProperty("selected", out var selected)
@@ -198,6 +192,35 @@ public static class ChoiceChecks
             : response.GetProperty("instanceIds").EnumerateArray().Select(id => ("pokemon:" + id.GetString(), 1)).ToArray();
         Require(submitted[0].GetProperty("playerId").GetString() == "Player 1" && picks.SequenceEqual([(pickedCandidate.Id, 1)]),
             "The engine received " + string.Join(", ", picks) + " for the board pick, not " + pickedCandidate.Id + ".");
+
+        // The other kinds of question the engine asks (Milestone 6 G0), each drawn, answered by hand and received by the engine in a
+        // prepared match. All four are lists today; G1 changes how some of them are drawn, not what the engine has to receive.
+        // An attack to copy (Ditto) and a mode (Rotom Dex): one row of text per answer, one pick.
+        foreach (var (scenario, kind) in new[] { ("06-attack-choice", ChoiceKindView.Attack), ("07-mode", ChoiceKindView.Mode) })
+        {
+            var asked = Asked(scenario, kind);
+            Tap(Named<Button>("choice_option_" + (asked.Options.Length - 1))!);
+            Answer(scenario, asked, r => r.GetProperty("instanceIds").EnumerateArray().Select(id => id.GetString()!), [asked.Options[^1].Id]);
+        }
+        // Energy to divide (Moltres ex): a tap on a Pokémon's row gives it one more; the first gets one and the last the rest.
+        var division = Asked("08-energy-division", ChoiceKindView.Distribute);
+        Tap(Named<Button>("choice_option_0")!);
+        for (int given = 1; given < division.MaxCount; given++)
+        {
+            Until(() => Admitted() && ChoiceDraft.Of(view.Presentation!.Decision!.Choice!, session).Count == given);
+            Tap(Named<Button>("choice_option_" + (division.Candidates.Length - 1))!);
+        }
+        Answer("08-energy-division", division, r => r.GetProperty("allocations").EnumerateArray().Select(q => q.GetProperty("id").GetString() + " x" + q.GetProperty("count").GetInt32()).Order(StringComparer.Ordinal),
+            [.. new[] { division.Candidates[0].Id + " x1", division.Candidates[^1].Id + " x" + (division.MaxCount - 1) }.Order(StringComparer.Ordinal)]);
+        // Cards to put in order (Hiker): they are cards, and the order of the taps is the order the engine receives.
+        var ordering = Asked("09-ordering", ChoiceKindView.Order);
+        Require(Candidates().Length == ordering.Options.Length && ordering.Options.Length >= 3, "The cards to put in order are not all drawn as cards.");
+        for (int put = 0; put < ordering.Options.Length; put++)
+        {
+            Until(() => Admitted() && ChoiceDraft.Of(view.Presentation!.Decision!.Choice!, session).Count == put);
+            Tap(Candidates()[ordering.Options.Length - 1 - put]);
+        }
+        Answer("09-ordering", ordering, r => r.GetProperty("instanceIds").EnumerateArray().Select(id => id.GetString()!), [.. ordering.Options.Reverse().Select(o => o.Id)]);
         Complete(session.CloseAsync()); host.Close(); Pump(); Complete(session.Controller.DrainShutdownAsync());
 
         // G1, G2 and a board pick (C2 without a parked card), drawn read-only from a choice added to the prepared scene.
@@ -240,9 +263,9 @@ public static class ChoiceChecks
         {
             Scope = "Choice treatments on the table (plan step 7): boards C2, G1, G2, G3 and R",
             ListPickTraySlotsAndOk = true, EyeHidesAndRestoresWithDraft = true, RightPanelTextList = true, ParkedCardTargetsAndBanner = true,
-            WaitingPillAfterDelayNoGlow = true, ConfirmNoYes = true, LiveYesNoScenario = true, LiveBoardPickAnswersEngine = true, ListPickDragToSlot = true, OpeningPlacementChoosesAnyBasic = true, NewMatchFromDecksOpensPlacement = true, HandPickSlotsAndGlow = true, BoardPickGlowAndBannerClear = true,
+            WaitingPillAfterDelayNoGlow = true, ConfirmNoYes = true, LiveYesNoScenario = true, LiveBoardPickAnswersEngine = true, LiveAttackModeDivisionAndOrderAnswerEngine = true, ListPickDragToSlot = true, OpeningPlacementChoosesAnyBasic = true, NewMatchFromDecksOpensPlacement = true, HandPickSlotsAndGlow = true, BoardPickGlowAndBannerClear = true,
         }, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine("Choice treatments: list pick (G3) with drag to slot, opening placement, eye button, text list, parked target (C2), waiting pill (R), confirm (G1), hand pick (G2) and board pick, live against the engine, passed.");
+        Console.WriteLine("Choice treatments: list pick (G3) with drag to slot, opening placement, eye button, text list, parked target (C2), waiting pill (R), confirm (G1), hand pick (G2) and board pick, and an attack, a mode, an Energy division and an ordering, live against the engine, passed.");
 
         void Gallery(string name, ChoicePresentation pending, ChoiceLayout expected, Action<BattlefieldView> check, bool spanish = false, double scale = 1)
         {
@@ -255,6 +278,37 @@ public static class ChoiceChecks
             using (var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for " + name + "."))
                 frame.Save("artifacts/" + name + ".png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             window.Close(); Pump();
+        }
+        // The prepared match stops at a question of this kind, drawn in the list tray with OK off until it is answered.
+        ChoicePresentation Asked(string scenario, ChoiceKindView kind)
+        {
+            Complete(session.StartAsync(scenario)); Ready();
+            var asked = view.Presentation!.Decision!.Choice ?? throw new InvalidOperationException(scenario + " has no choice.");
+            Require(asked.Kind == kind && view.ChoiceShown == ChoiceLayout.List && Named<Border>("list_pick_tray") != null, scenario + " is drawn as " + asked.Kind + " / " + view.ChoiceShown + ".");
+            Require(!Named<Button>("submit_choice")!.IsEnabled, scenario + ": OK is enabled before the question is answered.");
+            Save(scenario + "-360x640");
+            return asked;
+        }
+        void Answer(string scenario, ChoicePresentation asked, Func<JsonElement, IEnumerable<string>> read, string[] expected)
+        {
+            Until(() => Admitted() && session.Controller.Interaction.CanSubmit && Named<Button>("submit_choice")?.IsEnabled == true);
+            Save(scenario + "-answered-360x640");
+            long before = view.Presentation!.Revision;
+            Tap(Named<Button>("submit_choice")!); Until(() => view.Presentation!.Revision > before && Admitted());
+            var sent = Submitted(asked.ContextId);
+            Require(sent.Length == 1, scenario + ": the engine received " + sent.Length + " answers, not one.");
+            string[] received = [.. read(sent[0].GetProperty("response"))];
+            Require(received.SequenceEqual(expected), scenario + ": the engine received " + string.Join(", ", received) + ", not " + string.Join(", ", expected) + ".");
+        }
+        // The view layer does not take engine types, so the saved recording is read as JSON: its actions are what the engine admitted.
+        JsonElement[] Submitted(string contextId)
+        {
+            string saved = Path.GetFullPath("artifacts/choice-answered.pocketmatch");
+            Complete(session.Controller.SaveAsync(saved));
+            using var recording = JsonDocument.Parse(PocketEngine.App.LocalMatchFile.ReadAsync(saved).GetAwaiter().GetResult().RecordingJson);
+            return [.. recording.RootElement.GetProperty("actions").EnumerateArray()
+                .Where(a => a.GetProperty("type").GetString() == "submitChoice" && a.GetProperty("response").GetProperty("contextId").GetString() == contextId)
+                .Select(a => a.Clone())];
         }
         bool Admitted() => view.Presentation != null && session.CanAdmit(DisplayStamp.Of(view.Presentation));
         void Ready() => Until(Admitted);

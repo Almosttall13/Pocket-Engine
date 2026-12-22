@@ -61,7 +61,7 @@ How the original gameplay outline is covered:
 
 | Phase | Result | Effort | Needs | Status |
 | --- | --- | --- | --- | --- |
-| G0 Coverage check | Every released card's decisions and effects checked in CI, with a list of known gaps | 2–3 days | – | Not started |
+| G0 Coverage check | Every released card's decisions and effects checked in CI, with a list of known gaps | 2–3 days | – | Done |
 | G1 Clear decisions | Cards shown as cards, correct questions, Spanish throughout | 4–7 days | G0 | Not started |
 | G2 Nothing hidden by accident | Revealed cards, discard piles, complete Battle Log | 4–6 days | G0 | Not started |
 | G3 Results view | Outcome, points, turns and key moments | 2–4 days | G2 | Not started |
@@ -95,6 +95,15 @@ G1, G2, G5 and S1 can run side by side once G0 is in CI. If the milestone has to
 - Add prepared matches for the kinds that have none: attack, mode, Energy division and ordering.
 
 **Success:** CI fails on a new gap and on a listed gap that has been fixed, as the Milestone 5 layout grid did.
+
+**Result (2026-12-22):** the check, its rules and its list are in [Gameplay gaps](../architecture/gameplay-gaps.md).
+
+- **Reach.** All 918 released cards are played: one full match each and 4,100 prepared tables, 10,749 decisions. Every attack, Ability and Trainer effect was used, and no decision is one the client refuses to draw.
+- **Both ways.** A gap with no row failed the check, and so did a row whose gap was fixed. Both were tried on the real cards.
+- **Prepared matches.** Attack, mode, Energy division and ordering each have one. The smoke harness draws it, answers it by hand and checks what the engine received.
+- **The list** has 111 rows: 46 for G1, 53 for G2, and 12 for questions and kinds of choice that no released card uses.
+
+Found beyond the starting point above, for G1: four answers with no Spanish text, attached Energy, attached Tools and Stadiums drawn as text rows, and a count that says "Choose 0 to 2" or shows one slot when a division or an ordering takes everything.
 
 ## G1: Clear decisions
 
