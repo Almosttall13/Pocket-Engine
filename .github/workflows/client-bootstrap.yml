@@ -70,6 +70,11 @@ jobs:
       - name: Check the layout grid (text fit, surfaces and tap targets at every size)
         working-directory: clients
         run: dotnet run --no-build --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release -- --layout-grid-only
+      # The native window's part of Milestone 5 L4: a headless window has no edges to drag.
+      - name: Check that the real desktop window stays portrait
+        working-directory: clients
+        shell: pwsh
+        run: ./tools/Test-DesktopWindow.ps1
       - name: Verify v4 fixture generation
         run: dotnet run --project tools/PrepareClientFixtures -c Release
       - name: Profile content startup on the host (diagnostic only)

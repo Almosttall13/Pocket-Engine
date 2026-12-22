@@ -25,7 +25,8 @@ internal sealed class TableInteraction : IIntentFacts
     /// <summary>The translucent play zone shown while a card that plays without a board target is held; null for any other drag.</summary>
     private Border? _playZone;
     private ImmutableArray<ActionPresentation> _playOffers = [];
-    private string? _previewCard;
+    /// <summary>The read-only preview on screen: the control it was opened from, its card, and the table's size it was placed for.</summary>
+    private (Control Tile, CardPresentation Card, Size At)? _preview;
     private Control? _parked;
     /// <summary>The pick slots the choice or opening tray drew, typed (the hit tester's slot registry).</summary>
     private readonly List<(Control Control, PickSlotKind Kind, int Number)> _pickSlots = [];
@@ -221,18 +222,20 @@ internal sealed class TableInteraction : IIntentFacts
 
     private void ClosePreview(string? card)
     {
-        if (card == null || _previewCard != card) return;
-        PreviewLayer.Children.Clear(); _previewCard = null;
+        if (card != null && _preview?.Card.InstanceId == card) ClearPreview();
     }
 
     // ----- Drawing a carry -----
 
-    /// <summary>The table was laid out: the parked card and a carry's play zone follow it.</summary>
+    /// <summary>The table was laid out: the parked card, what is carried, its play zone and the read-only preview follow it.</summary>
     public void LaidOut()
     {
         PositionParked();
-        if (_carry != CarryKind.None) MoveGhost(); // The play zone follows the table as it is laid out now.
+        if (_carry != CarryKind.None) { SizeGhost(); MoveGhost(); }
+        if (_preview is not { } preview || preview.At == _table.View.Bounds.Size) return;
+        ClearPreview(); ShowPassivePreview(preview.Tile, preview.Card);
     }
+    private void ClearPreview() { PreviewLayer.Children.Clear(); _preview = null; }
 
     /// <summary>The parked card's layer, over the carry.</summary>
     public Grid ParkedLayer { get; } = new();
@@ -244,7 +247,7 @@ internal sealed class TableInteraction : IIntentFacts
     public void Rendered(bool rebuilt)
     {
         _input.Interrupt();
-        PreviewLayer.Children.Clear(); _previewCard = null;
+        ClearPreview();
         if (_carry != CarryKind.None) { if (rebuilt) DrawGhost(); }
         RefreshParked(rebuilt);
     }
@@ -270,7 +273,7 @@ internal sealed class TableInteraction : IIntentFacts
     /// <summary>Something opened over the table: the read-only preview goes and the parked card hides until it closes.</summary>
     public void HidePreviewAndParked()
     {
-        PreviewLayer.Children.Clear(); _previewCard = null;
+        ClearPreview();
         if (_parked != null) _parked.IsVisible = false;
     }
 
@@ -286,7 +289,7 @@ internal sealed class TableInteraction : IIntentFacts
     /// <summary>Back or Escape: one step, in the state machine's order (invariant 3). A required engine choice is never abandoned.</summary>
     public void Back()
     {
-        PreviewLayer.Children.Clear(); _previewCard = null;
+        ClearPreview();
         switch (_table.Machine.Back(gesture: Gesturing, overlay: _table.Overlay.Closable, choicePending: _table.Model?.Decision?.Choice != null))
         {
             case BackStep.CancelGesture: CancelDrag(); return;
@@ -354,7 +357,7 @@ internal sealed class TableInteraction : IIntentFacts
         }
         area = area.Deflate(6);
         if (area.Height < 96 || area.Width < 64) return;
-        var token = _table.Token; _previewCard = card.InstanceId;
+        var token = _table.Token; _preview = (tile, card, _table.View.Bounds.Size);
         var preview = new CardInspection(card, _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card),
             () => token.IsLive, () => { }, passive: true)
         { IsHitTestVisible = false, Width = area.Width, Height = area.Height, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
@@ -376,7 +379,7 @@ internal sealed class TableInteraction : IIntentFacts
         // A card the engine offers to play without naming a Pokemon or a Bench slot (Professor's Research, a Stadium) gets the play zone.
         _playOffers = _carry == CarryKind.Card ? session.PlayOffers(card!.InstanceId) : [];
         _input.CaptureCarry();
-        PreviewLayer.Children.Clear(); _previewCard = null;
+        ClearPreview();
         if (_carry == CarryKind.Card) Run(intent, () => session.SelectSourceAsync(stamp, card!.InstanceId));
         else if (_carry == CarryKind.Energy) Run(intent, () => session.SelectEnergyAsync(stamp));
         DrawGhost();
@@ -399,9 +402,8 @@ internal sealed class TableInteraction : IIntentFacts
             // The Energy follows the pointer as a disc the size of the orb's large disc.
             if (_table.Model?.Player.EnergyZone.Next is not { } energy) return;
             DragLayer.Children.Clear();
-            double diameter = _table.Table.Stage?.EnergyOrbPanel is { Diameter: > 0 } orb ? orb.Diameter : 40;
-            _ghost = new Grid { Name = "energy_ghost", Width = diameter, Height = diameter, IsHitTestVisible = false, Children = { SemanticIcons.EnergyDisc(energy) } };
-            DragLayer.Children.Add(_ghost); MoveGhost();
+            _ghost = new Grid { Name = "energy_ghost", IsHitTestVisible = false, Children = { SemanticIcons.EnergyDisc(energy) } };
+            DragLayer.Children.Add(_ghost); SizeGhost(); MoveGhost();
             return;
         }
         if (_dragCard == null) return;
@@ -415,10 +417,15 @@ internal sealed class TableInteraction : IIntentFacts
         }
         _ghost = new CardTile(_dragCard, true, _table.TextScale, _table.Artwork, _table.Art(_dragCard),
             () => _dragStamp.HasValue && _table.Model != null && _dragStamp == DisplayStamp.Of(_table.Model), _table.Spanish) { IsHitTestVisible = false };
-        // The ghost is the size of a whole hand card.
-        var size = _table.Table.Hand is { CardSize.Width: > 0 } fan ? fan.CardSize : new Size(72, 100);
+        DragLayer.Children.Add(_ghost); SizeGhost(); MoveGhost();
+    }
+    /// <summary>A held card is the size of a whole hand card and held Energy the size of the orb's large disc, at the window's size now.</summary>
+    private void SizeGhost()
+    {
+        if (_ghost == null) return;
+        double disc = _table.Table.Stage?.EnergyOrbPanel is { Diameter: > 0 } orb ? orb.Diameter : 40;
+        var size = _carry == CarryKind.Energy ? new Size(disc, disc) : _table.Table.Hand is { CardSize.Width: > 0 } fan ? fan.CardSize : new Size(72, 100);
         _ghost.Width = size.Width; _ghost.Height = size.Height;
-        DragLayer.Children.Add(_ghost); MoveGhost();
     }
     private void MoveGhost()
     {

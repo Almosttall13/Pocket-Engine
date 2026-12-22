@@ -1,6 +1,6 @@
 # Milestone 5: responsive layout
 
-**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. L0 to L2 Done; L3 Started; L4 and L5 Not started.
+**Status:** Accepted by the owner on 2026-12-21, with one change: every device stays portrait-locked and landscape is not considered in any case. L0 to L3 Done; L4 Started; L5 Not started.
 **Follows:** [Milestone 4: client foundations](milestone-4-client-foundations.md), accepted 2026-12-17.
 **Next:** card animation, then gameplay completeness. Each gets its own roadmap page when it starts.
 
@@ -65,8 +65,8 @@ Every device is portrait-locked: Android phones and tablets through the activity
 | L0 Size classes and rules | Exact breakpoints, written layout rules, a baseline screenshot set per class | S (1–2 days) | Done |
 | L1 Portable geometry | `TableGeometry` in Client.Core, keyed by stable ids; the scene draws from it | M (4–6 days) | Done |
 | L2 Geometry acceptance | Size grid in client CI: overlap, on-screen, tap targets, symmetry, text fit | M (3–5 days) | Done |
-| L3 Forms and surroundings | The `tall` form, overlays per class, tablet cap, Android safe areas | L (7–10 days) | Started: built, waiting for the owner's approval of the screenshots |
-| L4 Resize and windows | Portrait-held desktop windows; resize keeps match, choice, drag and draft | S–M (2–4 days) | Not started |
+| L3 Forms and surroundings | The `tall` form, overlays per class, tablet cap, Android safe areas | L (7–10 days) | Done |
+| L4 Resize and windows | Portrait-held desktop windows; resize keeps match, choice, drag and draft | S–M (2–4 days) | Started: built, waiting for the owner to try it |
 | L5 Exit review | Exit targets measured, documents updated | S (1–2 days) | Not started |
 
 Effort is focused engineering time including verification. It is provisional, not a schedule. The total is about 18–29 days. Statuses are Not started, Started and Done, as in M4. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
@@ -135,7 +135,7 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 
 **Success:** the grid is green for every class; the owner approves one screenshot set per class.
 
-**Result (2026-12-22):** built; the owner's approval of the screenshots is open.
+**Result (2026-12-22):** built, and the screenshots approved by the owner by merging PR 122.
 
 - **The grid.** All nine L3 items are fixed and their 54 rows are gone. The seven rows of L4-1 are the only ones left. The grid also has a new rule: drags do not start in the side gesture strips.
 - **Forms.** `table.json` is version 2: a form gives the zones for a few stage shapes and the table moves in straight lines between them. `portrait` covers 9:16 to 3:4, `tall` adds the shapes down to 0.42. A test drags a window through the whole range and finds no jump.
@@ -152,16 +152,24 @@ L1 is the phase everything else waits on: the grid tests the snapshot, the new f
 
 **Success:** smoke checks resize mid-choice and mid-drag; no full scene rebuild on a resize within one class.
 
+**Result (2026-12-22):** built; a hand check on a Windows desktop is open.
+
+- **An open choice follows the window.** Its slots, candidates, card and answers are sized again as the table is measured (`StageFit`), not only when they are drawn. The seven rows of L4-1 are gone, and the grid's list of known faults is empty.
+- **What is carried stays carried.** A held card or Energy keeps following the pointer and takes the new size; its play zone, the parked card and a hovered card's preview move with the table.
+- **Checked against the engine** (`ResizeChecks`, `--resize-only`, part of the full smoke run): a picked list choice, Yes/No, the opening, a carried card, candidate and Energy, the play zone, a parked card, a preview and New match go through 11 sizes, in and out of the range, and are then answered or dropped. Every resize, across classes too, makes 0 full builds, 0 updates and 0 new tiles.
+- **The desktop window** opens at 9:16 on its screen, is held between 0.42 and 0.75 and has no maximize button, so the docked side panels no longer appear on a desktop with a landscape screen. On Windows the outline is held while an edge is dragged; a size the system sets, such as a snap to half the screen, is put right just after. `clients/tools/Test-DesktopWindow.ps1` checks the native window in client CI.
+- **Android.** The activity handles a changed window size itself instead of being made again, and asks Android 16 to keep the portrait lock on tablets, which it otherwise ignores for an app that targets SDK 36. Android has announced that SDK 37 takes this request away. Neither has been tried on a device.
+
 ## L5: Exit review
 
 | Measure | Today (2026-12-21) | Exit target |
 | --- | --- | --- |
 | Table forms | 1 (`portrait`); 2 since L3 | One per stage shape in the size-class table (at least `portrait` and `tall`) |
 | Sizes checked automatically | 4 fixed sizes, by screenshot; 17 since L2 | Full grid in client CI: every class, both text sizes, both languages |
-| Geometry violations in the grid | 61 listed faults: 54 in nine L3 items, 7 in one L4 item (L2); 7 since L3 | 0 |
+| Geometry violations in the grid | 61 listed faults: 54 in nine L3 items, 7 in one L4 item (L2); 7 since L3; 0 since L4 | 0 |
 | Where table geometry is computed | Avalonia scene components | Client.Core, tested by the portable runner |
-| State kept across a resize | Not checked | Match, open choice, drag and draft kept in every smoke case |
-| Full builds on a resize within one class | Not measured | 0 |
+| State kept across a resize | Not checked; kept in every smoke case since L4 | Match, open choice, drag and draft kept in every smoke case |
+| Full builds on a resize within one class | Not measured; 0 since L4 | 0 |
 | Largest scene-layer component | 600 lines (`ChoicePresenter`); `BattlefieldStage` 568 | Still at most 600 |
 | Startup on the Moto G Power | 4.3–4.4 s to the start screen, about 1.1 s Start to deal (accepted 2026-12-17) | Not worse beyond run-to-run noise; AOT profile re-recorded if startup code moved |
 | Perf scenario counts | M4 exit: 2 full builds, 0 tree walks over the scenario | Same or better |
