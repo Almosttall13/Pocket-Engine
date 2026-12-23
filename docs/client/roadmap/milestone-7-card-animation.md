@@ -1,6 +1,6 @@
 # Milestone 7: card animation
 
-**Status:** Accepted by the owner on 2026-12-23. No phase has started.
+**Status:** Accepted by the owner on 2026-12-23. A1 is done; no other phase has started.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
 
 ## Goal
@@ -75,7 +75,7 @@ These phases are Milestone 7's own. They are not the A0–A5 phases of the [cros
 | Phase | Result | Effort | Needs | Status |
 | --- | --- | --- | --- | --- |
 | A0 Phone trial | Best drawing method chosen, times tuned with the owner | 1–2 days | – | Not started |
-| A1 Motion plan | Every board change becomes an ordered plan, checked for all released cards | 3–4 days | – | Not started |
+| A1 Motion plan | Every board change becomes an ordered plan, checked for all released cards | 3–4 days | – | Done |
 | A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Not started |
 | A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Not started |
 | A4 Match start and settings | Deal, reveal, shuffle, and a motion setting | 2–3 days | A2 | Not started |
@@ -96,6 +96,14 @@ Move one, two and ten real cards on the Moto G Power with two drawing methods, a
 Build the comparison and the ordering, and add the missing detail to the engine's events: which Pokémon switched, and which copy of a Trainer was played. Check first whether that affects saved matches and recordings.
 
 **Success:** in Milestone 6's coverage check, every visible card change for all 1,012 released cards is in a plan, every plan ends on the published board, and no plan contains a card that player may not see. A new card that breaks this fails the build.
+
+**Result (2026-12-23):** met. The [motion plan](../architecture/motion-plan.md) is made and checked for both players in every match and prepared table of the coverage check:
+
+- 257,450 plans over all 1,012 released cards. Every visible change is in a plan, every plan ends on the published board, and none names a card its player may not see.
+- An attack that Knocks Out plays in the order given above, and no plan is longer than 2.5 seconds.
+- The two event additions leave saved matches and recordings alone, because those hold no events. In the reference logs of 48 seeded matches, nothing else changed.
+
+Nothing on screen moves yet. That is A2.
 
 ## A2: Single moves
 

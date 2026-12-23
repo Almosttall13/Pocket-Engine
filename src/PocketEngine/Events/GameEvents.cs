@@ -127,7 +127,8 @@ public sealed record DamageMoved(string PlayerId, string FromInstanceId, string 
 public sealed record CardsShuffledIntoDeck(string PlayerId, int Count, object? Cards,
     [property: OmitWhenNull] string? Audience = null, [property: OmitWhenNull] List<string>? Redact = null) : GameEventData;
 public sealed record CardsDiscarded(string? PlayerId, int Count) : GameEventData;
-public sealed record TrainerPlayed(string PlayerId, string DefinitionKey, TrainerKind Kind) : GameEventData;
+/// <summary>A Trainer card was played from the hand. `InstanceId` is the copy that was played: public, because the card is face up from here on.</summary>
+public sealed record TrainerPlayed(string PlayerId, string DefinitionKey, TrainerKind Kind, [property: OmitWhenNull] string? InstanceId = null) : GameEventData;
 /// <summary>A player used the Stadium in play's ability (Arcade, Area Zero, ...).</summary>
 public sealed record StadiumAbilityUsed(string PlayerId, string InstanceId, string AbilityId) : GameEventData;
 /// <summary>The Stadium in play's own trigger ran (Hiking Trail, Soothing Shore at the end of a turn).</summary>
@@ -141,6 +142,8 @@ public sealed record PokemonEvolved(string PlayerId, string InstanceId, string P
 /// <summary>A Pokemon evolved, so every effect that was on it ended (CardInstance.EndEffects): `count` of them. Effects on other Pokemon are untouched. Only emitted when there was at least one.</summary>
 public sealed record EffectsEnded(string PlayerId, string InstanceId, int Count) : GameEventData;
 public sealed record RetreatDeclared(string PlayerId, string NewActiveInstanceId) : GameEventData;
+/// <summary>An effect switched `PlayerId`'s Active Pokemon (Sabrina, U-turn): `InstanceId` came in from the Bench, and `BenchedInstanceId` took its Bench slot. A retreat is a <see cref="RetreatDeclared"/>.</summary>
+public sealed record ActiveSwitched(string PlayerId, string InstanceId, string BenchedInstanceId) : GameEventData;
 public sealed record ActivePromoted(string PlayerId, string InstanceId) : GameEventData;
 /// <summary>
 /// `definitionKey` is what the Pokemon WAS (its top card): once it is in the discard pile an evolved Pokemon is separate cards again, and its id names the Basic at the bottom.

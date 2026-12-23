@@ -168,6 +168,7 @@ public sealed class EventNarrator
                 $"{string.Join(", ", picked.Select(DescribeCandidate))}.",
             PokemonKnockedOut e => $"*** {DefName(e.DefinitionKey)} ({e.PlayerId}) was knocked out! ***",
             PointAwarded e => $"{e.PlayerId} now has {e.Points} point(s).",
+            ActiveSwitched e => $"{e.PlayerId}'s {Mon(e.PlayerId, e.BenchedInstanceId)} switches with {Mon(e.PlayerId, e.InstanceId)}.",
             ActivePromoted e => $"{e.PlayerId} promotes {Mon(e.PlayerId, e.InstanceId)} to Active.",
             EnergyPreviewUpdated e => $"  {e.PlayerId}'s Energy Zone will generate {Text.Cap(e.EnergyType)} next.",
             NextEnergyChanged e => $"  {e.PlayerId}'s next Energy is changed to {Text.Cap(e.EnergyType)}.",

@@ -446,7 +446,7 @@ public static class ClientCoreTests
 
     private static PreparedMatchCatalog? _catalog;
     /// <summary>The packaged content as the client loads it: every card set, ruleset, prepared match and deck.</summary>
-    private static PreparedMatchCatalog Catalog()
+    internal static PreparedMatchCatalog Catalog()
     {
         if (_catalog != null) return _catalog;
         string root = World.RepoRoot(), cards = Path.Combine(root, "data/cards");
@@ -465,7 +465,7 @@ public static class ClientCoreTests
     private static void Complete(Task task) => task.WaitAsync(TimeSpan.FromSeconds(60)).GetAwaiter().GetResult();
 
     /// <summary>A single-threaded synchronization context like a UI thread's: the controller and the session live on it.</summary>
-    private sealed class SingleThreadHost : IDisposable
+    internal sealed class SingleThreadHost : IDisposable
     {
         private sealed class HostContext(BlockingCollection<Action> queue) : SynchronizationContext
         {

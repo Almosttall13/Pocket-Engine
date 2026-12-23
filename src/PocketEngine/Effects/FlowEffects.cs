@@ -273,7 +273,9 @@ internal static class FlowEffects
 
         var chosen = PokemonOf(ctx, resolution.Targets).FirstOrDefault();
         if (chosen == null) return EffectResult.DidNothing;
+        string benched = targetPlayer.Active.InstanceId;
         ctx.Engine.SwitchActive(targetPlayer.PlayerId, chosen.InstanceId);
+        ctx.Events.Emit(new ActiveSwitched(PlayerId: targetPlayer.PlayerId, InstanceId: chosen.InstanceId, BenchedInstanceId: benched));
         return EffectResult.ForTarget(chosen.InstanceId);
     }
 }

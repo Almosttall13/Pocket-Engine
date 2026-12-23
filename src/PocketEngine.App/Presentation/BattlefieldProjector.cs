@@ -75,7 +75,7 @@ public sealed partial class BattlefieldProjector
 
     private EventCuePresentation ProjectEvents(SeatUpdate update, long revision)
     {
-        if (update.Events.Count == 0) return EventCuePresentation.Empty;
+        if (update.Events.Count == 0) return EventCuePresentation.Empty with { TableFrom = update.NextEventSequence };
         var history = new MatchHistory(cards, Culture);
         history.Add(update, revision);
         return history.Snapshot();

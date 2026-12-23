@@ -49,6 +49,7 @@ The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/
 - [Input and intents (Milestone 4 B3)](client/architecture/input-and-intents.md)
 - [Layout rules and size classes (Milestone 5 L0)](client/architecture/layout-rules.md)
 - [Gameplay gaps (Milestone 6 G0)](client/architecture/gameplay-gaps.md)
+- [Motion plan (Milestone 7 A1)](client/architecture/motion-plan.md)
 - [Phase 2b adoption-exception review](client/architecture/phase2b-adoption-review.md)
 - [Phase 2a exit review](client/architecture/phase2a-exit-review.md)
 - [Phase 3 exit review](client/architecture/phase3-exit-review.md)

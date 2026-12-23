@@ -150,6 +150,7 @@
     "history.evolved": "{player} hizo evolucionar a {from} en {card}.",
     "history.devolved": "{from} involucionó a {card}.",
     "history.retreated": "{player} se retiró a {card}.",
+    "history.switched": "{from} se cambió por {card}.",
     "history.promoted": "{player} subió a {card} al puesto Activo.",
     "history.knockout": "{card} quedó Fuera de Combate.",
     "history.tool": "{player} unió {tool} a {card}.",

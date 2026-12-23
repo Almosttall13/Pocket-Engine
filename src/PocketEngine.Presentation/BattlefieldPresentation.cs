@@ -56,6 +56,12 @@ public sealed record EventCuePresentation(ImmutableArray<string> History, string
     public MessageRef RecentMessage { get; init; } = MessageRef.Empty;
     /// <summary>What happened to cards in the events this publication added (hits, heals, Knockouts, coin flips), in event order, for the table to show on the cards themselves.</summary>
     public ImmutableArray<CardMomentPresentation> Moments { get; init; } = [];
+    /// <summary>What happened on the table in the events this publication added, in the engine's order: what a motion plan is made from. Only this publication's, like <see cref="Moments"/>.</summary>
+    public ImmutableArray<TableEventPresentation> Table { get; init; } = [];
+    /// <summary>The cursor (<see cref="BattlefieldPresentation.EventCursor"/>) this publication's events start at. A table that shows an older board missed some of them.</summary>
+    public int TableFrom { get; init; }
+    /// <summary>The Item or Supporter whose effect is not over yet, if one is.</summary>
+    public ResolvingTrainerPresentation? Resolving { get; init; }
     /// <summary>Every time this match that cards were shown to the viewer, oldest first. They stay here, so a table that skipped a publication still shows them; it remembers which it closed.</summary>
     public ImmutableArray<RevealPresentation> Reveals { get; init; } = [];
     /// <summary>What each player has done in the match so far, for the results view. A player who has done nothing yet has none.</summary>
