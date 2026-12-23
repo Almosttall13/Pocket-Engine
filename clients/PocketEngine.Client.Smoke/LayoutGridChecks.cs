@@ -170,7 +170,8 @@ public static class LayoutGridChecks
         {
             Complete(session.StartAsync(scenario)); Ready();
         }
-        void Ready() => Until(() => view.Presentation is { IsReadOnly: false } && session.CanAdmit(DisplayStamp.Of(view.Presentation)) && view.Stage?.IsArrangeValid == true);
+        // A match that cannot go on admits nothing: it is ready once its notice is laid out.
+        void Ready() => Until(() => session.Trouble != MatchTrouble.None ? view.Stage?.IsArrangeValid == true : view.Presentation is { IsReadOnly: false } && session.CanAdmit(DisplayStamp.Of(view.Presentation)) && view.Stage?.IsArrangeValid == true);
         // open puts the surfaces on screen for the window as it is; surfaces names them; close, if any, takes them away.
         void Each(string name, Action open, Func<(string Name, Control Surface)[]> surfaces, Action? close = null)
         {
@@ -281,6 +282,17 @@ public static class LayoutGridChecks
         }
         Each("final board", () => { Redraw(); if (view.ResultShown) Press(Named<Button>("result_look")); }, () => [("result button", view.Stage!.EndTurnButton)]);
         view.ShowPreview(null); Pump();
+        // A match that cannot go on says so where its result would be: paused, when nothing was lost, and stopped.
+        foreach (bool stopped in new[] { false, true })
+        {
+            using var failure = StoppedChecks.FailNext(session, stopped);
+            Start("01-card-energy");
+            failure.Arm();
+            Complete(session.SubmitAsync(DisplayStamp.Of(view.Presentation!), view.Presentation!.Decision!.Actions.First(a => a.Role == ActionRole.EndTurn).Id));
+            Ready();
+            string name = stopped ? "stopped match" : "paused match";
+            Each(name, Redraw, () => [(name, Named<StackPanel>("stopped_notice"))]);
+        }
         window.Close(); Pump();
         Complete(session.CloseAsync());
     }

@@ -22,6 +22,7 @@ The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/
 
 ## Card authoring, schemas and coverage
 
+- [Write your first card](cards/authoring-start.md)
 - [Authoring Cards & Effects: A Practical Guide](cards/authoring-cards-and-effects.md)
 - [C2 rumor readiness note](cards/coverage/c2-rumor-readiness.md)
 - [C2 Legend of the Silver Ocean release audit and plan](cards/coverage/c2-release-audit.md)

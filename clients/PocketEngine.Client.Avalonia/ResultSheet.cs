@@ -37,8 +37,8 @@ internal sealed class ResultSheet
     public Grid Layer { get; }
     public bool Visible => Layer.IsVisible;
 
-    /// <summary>Whether <paramref name="model"/> is a finished match the table can show the result of.</summary>
-    public static bool Finished(TableContext table, BattlefieldPresentation model) => model.Result != null && table.Session is null or { Started: true };
+    /// <summary>Whether <paramref name="model"/> is a finished match the table can show the result of. One that cannot go on shows <see cref="StoppedNotice"/> instead.</summary>
+    public static bool Finished(TableContext table, BattlefieldPresentation model) => model.Result != null && table.Session is null or { Started: true, Trouble: MatchTrouble.None };
 
     /// <summary>A render: a match that has just ended opens its result, the same one stays as the player left it, and any other match closes it.</summary>
     public void Rendered(BattlefieldPresentation model, bool rebuilt)

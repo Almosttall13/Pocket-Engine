@@ -16,7 +16,7 @@ namespace PocketEngine.Client.Avalonia;
 /// What the table tells the player without asking anything (Milestone 4 B4, TD-12): card moments on the cards themselves, the match-start banners
 /// (who goes first, the boards revealed, your first turn's limits), "Waiting for opponent…" and the safe error notice.
 /// What shows and for how long is the Core <see cref="FeedbackQueue"/>'s, keyed by session and event sequence and timed by the host's clock with
-/// the host's <see cref="FeedbackTimings"/>; this presenter only draws it, in three layers: the status layer (waiting) where a choice
+/// the host's <see cref="FeedbackTimings"/>; this presenter only draws it, in three layers: the status layer (waiting, or a match that cannot go on) where a choice
 /// would be, the banner layer under the overlay and the notice layer over everything. None of it takes input except a
 /// tap on the notice, which hides it. The finished match's result is the <see cref="ResultSheet"/>'s.
 /// </summary>
@@ -31,7 +31,8 @@ internal sealed class FeedbackPresenter
     private FeedbackBanner? _bannerKind;
     private string? _bannerText;
     private (string Title, string Detail)? _firstTurnText;
-    private Grid? _status;
+    private Control? _status;
+    private bool _statusWaiting;
     private DispatcherTimer? _bannerTimer;
     private long _noticeNumber;
 
@@ -44,7 +45,7 @@ internal sealed class FeedbackPresenter
         NoticeLayer = new Grid { Name = "notice_layer" }; Grid.SetRowSpan(NoticeLayer, 2);
     }
 
-    /// <summary>The waiting pill, drawn where a choice would be (under previews, the carry and the overlay).</summary>
+    /// <summary>The waiting pill or the stopped notice, drawn where a choice would be (under previews, the carry and the overlay).</summary>
     public Grid StatusLayer { get; }
     /// <summary>The match-start banners, under the overlay.</summary>
     public Grid BannerLayer { get; }
@@ -54,7 +55,7 @@ internal sealed class FeedbackPresenter
 
     /// <summary>The moments on screen now, each with the slot it is drawn on ("p1:active", "p2:bench:0").</summary>
     public IReadOnlyList<(CardMomentPresentation Moment, string Slot)> MomentsShown { get; private set; } = [];
-    public bool WaitingShown => _queue.WaitingShown && _status != null;
+    public bool WaitingShown => _queue.WaitingShown && _statusWaiting;
     public string? BannerText(FeedbackBanner kind) => _banner is { Parent: not null, IsVisible: true } && _bannerKind == kind ? _bannerText : null;
     public string? NoticeText => _notice is { Parent: not null, IsVisible: true } ? (_notice.Child as TextBlock)?.Text : null;
 
@@ -76,15 +77,16 @@ internal sealed class FeedbackPresenter
     private void ShowStatus(BattlefieldPresentation model)
     {
         var session = _table.Session;
+        if (session is { Trouble: not MatchTrouble.None }) { _queue.WaitingInterrupted(); SetStatus(StoppedNotice.Create(_table, session)); return; }
         if (model.Result != null && (session == null || session.Started)) { _queue.WaitingInterrupted(); SetStatus(null); return; } // the results view shows it
         if (_table.Choice.PendingChoice != null || _table.Choice.PendingOpening != null || session?.IsTargeting == true) _queue.WaitingInterrupted();
-        SetStatus(_queue.WaitingShown ? Waiting() : null);
+        SetStatus(_queue.WaitingShown ? Waiting() : null, waiting: true);
     }
 
-    private void SetStatus(Grid? status)
+    private void SetStatus(Control? status, bool waiting = false)
     {
         StatusLayer.Children.Clear();
-        _status = status;
+        _status = status; _statusWaiting = waiting && status != null;
         if (status != null) { StatusLayer.Children.Add(status); Position(); }
     }
 
@@ -101,7 +103,7 @@ internal sealed class FeedbackPresenter
         bool was = WaitingShown;
         bool now = _queue.Waiting(busy);
         if (now == was) return;
-        SetStatus(now ? Waiting() : null);
+        SetStatus(now ? Waiting() : null, waiting: true);
         if (now) _table.Choice.ApplyTileCues(false);
     }
 
@@ -112,12 +114,12 @@ internal sealed class FeedbackPresenter
         return new Grid { Name = "waiting_wash", Children = { new Border { Background = ClientTheme.Brush("scrimLight"), IsHitTestVisible = false }, pill } };
     }
 
-    /// <summary>Places the waiting pill in the upper part of the board once the stage is laid out.</summary>
+    /// <summary>Places the waiting pill or the stopped notice in the upper part of the board once the stage is laid out.</summary>
     public void Position()
     {
         if (_status == null || _table.Table.Stage is not { } stage || stage.TranslatePoint(default, StatusLayer) is not { } origin) return;
-        // The waiting wash covers the table; its pill sits a sixth of the way down the board.
-        var target = _status.Children[1];
+        // The waiting wash covers the table; its pill and the stopped notice sit a sixth of the way down the board.
+        var target = _statusWaiting && _status is Grid wash ? wash.Children[1] : _status;
         var margin = new Thickness(12, Math.Round(origin.Y + stage.Bounds.Height * .17), 12, 0);
         if (target.Margin != margin) target.Margin = margin;
     }
