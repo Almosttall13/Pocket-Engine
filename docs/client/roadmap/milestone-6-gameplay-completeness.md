@@ -137,7 +137,7 @@ Found beyond the starting point above, for G1: four answers with no Spanish text
 - **The check:** it now fails on an event type with neither a line nor a listed reason, and on a card a player is told about but not shown.
 - **To try it:** the prepared match "Revealed cards scenario" (Settings, Developer) opens on a turn with Hand Scope in hand and cards in both discard piles.
 
-The owner has still to check the Spanish wording.
+The owner reviewed the Spanish wording on 2026-12-22, and the changes are in.
 
 ## G3: Results view
 
