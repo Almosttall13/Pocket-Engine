@@ -56,10 +56,24 @@ public sealed class PrintedCard : Panel
                 part.Clip = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(at.Size)),
                     new RectangleGeometry(hole.Translate(new Vector(-at.X, -at.Y))));
             Place(part, at);
+            // A dual-type Pokémon (Mega Delphox ex: Fire and Psychic) is split on the diagonal: the second type's background covers the
+            // lower right half, from the top right corner to the bottom left one, as on the printed card.
+            if (layer.Tint && SecondType(face) is { } second)
+                Place(new PartLayer(_parts.Background(second)) { Name = "part_second_type", Clip = SecondHalf(at, part.Clip) }, at);
         }
         IsBoard = _parts.IsBoard;
         // The type symbol sits where the construction file's black dot was, on the white disc. The board card has none.
-        if (!IsBoard) Place(SemanticIcons.EnergyDisc(Type), _parts.Boxes["type"]);
+        // A dual-type Pokémon prints both symbols in reading order, its first type then its second, ending where the single symbol
+        // would be, and its HP before both.
+        if (!IsBoard)
+        {
+            if (SecondType(face) is { } other)
+            {
+                Place(SemanticIcons.EnergyDisc(Type), SecondTypeBox(_parts));
+                Place(new Border { Name = "printed_second_type", Child = SemanticIcons.EnergyDisc(other) }, _parts.Boxes["type"]);
+            }
+            else Place(SemanticIcons.EnergyDisc(Type), _parts.Boxes["type"]);
+        }
 
         string stageKey = "stage-" + face.Stage.ToLowerInvariant();
         Fit("stage", ClientContent.HasText(SceneText.Locale(spanish), stageKey) ? SceneText.T(spanish, stageKey) : face.Stage);
@@ -245,11 +259,32 @@ public sealed class PrintedCard : Panel
         return rect;
     }
 
-    /// <summary>The part of the Full card, in its own units, that the printed HP and the type symbol take: what a live HP overlay has to cover.</summary>
+    /// <summary>The part of the Full card, in its own units, that the printed HP and the type symbols take: what a live HP overlay has to cover.</summary>
     public static Rect HpAndType(CardFacePresentation face, bool spanish)
     {
         var parts = CardParts.Default;
-        return HpRow(parts, face, spanish, Brushes.Black).Rect.Union(parts.Boxes["type"]);
+        var rect = HpRow(parts, face, spanish, Brushes.Black).Rect.Union(parts.Boxes["type"]);
+        return SecondType(face) != null ? rect.Union(SecondTypeBox(parts)) : rect;
+    }
+
+    /// <summary>A dual-type Pokémon's second type, or null: only a Pokémon printed with two different types has one.</summary>
+    public static EnergyType? SecondType(CardFacePresentation face) =>
+        face.Types.Length > 1 && face.Types[1] != face.Types[0] ? face.Types[1] : null;
+
+    private static double SecondTypeShift(CardParts parts) => parts.Boxes["type"].Width * 1.12;
+
+    /// <summary>Where a dual-type Pokémon's first type symbol goes: the type box's size, just left of it, with a small gap.</summary>
+    private static Rect SecondTypeBox(CardParts parts)
+    {
+        var box = parts.Boxes["type"];
+        return box.Translate(new Vector(-(box.Width + box.Width * .12), 0));
+    }
+
+    /// <summary>The lower right half of a layer placed at <paramref name="at"/>, in the layer's own units, minus anything the layer already had cut out.</summary>
+    private static Geometry SecondHalf(Rect at, Geometry? cut)
+    {
+        var half = new PolylineGeometry([new Point(at.Width, 0), new Point(at.Width, at.Height), new Point(0, at.Height)], true);
+        return cut == null ? half : new CombinedGeometry(GeometryCombineMode.Intersect, half, cut);
     }
 
     private static (Control Row, Rect Rect) HpRow(CardParts parts, CardFacePresentation face, bool spanish, IBrush ink)
@@ -268,7 +303,9 @@ public sealed class PrintedCard : Panel
             row.Measure(Size.Infinity);
         }
         double width = Math.Min(slot.Rect.Width, row.DesiredSize.Width);
-        var rect = new Rect(slot.Rect.Right - width, slot.Rect.Y, width, slot.Rect.Height);
+        // A second type symbol takes the space at the HP slot's right end, so the HP moves left by as much.
+        double right = SecondType(face) != null ? slot.Rect.Right - SecondTypeShift(parts) : slot.Rect.Right;
+        var rect = new Rect(right - width, slot.Rect.Y, width, slot.Rect.Height);
         row.VerticalAlignment = VerticalAlignment.Center;
         return (row, rect);
     }

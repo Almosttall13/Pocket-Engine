@@ -1,0 +1,87 @@
+{
+  "deckId": "mega-victreebel-ex",
+  "displayName": "Mega Victreebel ex",
+  "energyTypes": [
+    "grass"
+  ],
+  "cards": [
+    {
+      "set": "P-C",
+      "id": "P-C-015",
+      "name": "Bellsprout",
+      "count": 2
+    },
+    {
+      "set": "P-C",
+      "id": "P-C-016",
+      "name": "Weepinbell",
+      "count": 1
+    },
+    {
+      "set": "P-C",
+      "id": "P-C-017",
+      "name": "Mega Victreebel ex",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-004",
+      "name": "Venonat",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-005",
+      "name": "Venomoth",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-144",
+      "name": "Rare Candy",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-219",
+      "name": "Erika",
+      "count": 1
+    },
+    {
+      "set": "A1",
+      "id": "A1-225",
+      "name": "Sabrina",
+      "count": 1
+    },
+    {
+      "set": "C2",
+      "id": "C2-084",
+      "name": "Giant Bomb",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    }
+  ]
+}

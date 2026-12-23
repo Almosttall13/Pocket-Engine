@@ -142,6 +142,10 @@ public static class CardFaceChecks
         // A Mega ex: yellow outlined name without "ex", the Mega ex icon, the Mega banner naming its base Pokémon and the Mega ex rule.
         var mega = Card("mega", Face("Mega Cutiefly ex", "Basic", 170, [EnergyType.Psychic], EnergyType.Metal, 1,
             [new("attack:m", "Pollen Storm", "Your opponent's Active Pokémon is now Asleep.", [EnergyType.Psychic, EnergyType.Colorless], 90)], []) with { Traits = ["mega-ex"] });
+        // A dual-type Mega ex (Mega Delphox ex, Fire and Psychic): both type symbols beside the HP, and the background split on the diagonal.
+        var dual = Card("dual-type", Face("Mega Delphox ex", "Stage2", 210, [EnergyType.Fire, EnergyType.Psychic], EnergyType.Water, 2,
+            [new("attack:d", "Mystic Flare", "Your opponent's Active Pokémon is now Burned and Confused.", [EnergyType.Fire, EnergyType.Psychic, EnergyType.Colorless], 110)], [],
+            evolvesFrom: "Braixen") with { Traits = ["mega-ex"] });
         // A Pokémon in play whose values the engine changed: Retreat Cost 2 → 0 (a Tool), the attack 1 [C] cheaper and +30 damage, +20 maximum HP.
         var modified = stage2 with
         {
@@ -157,7 +161,7 @@ public static class CardFaceChecks
             ("basic", basic, false, 1), ("stage2", stage2, false, 1), ("modified", modified, false, 1), ("supporter", trainer, false, 1), ("tool", tool, false, 1),
             ("missing-art", missing, false, 1), ("long-name-en", longEn, false, 1), ("long-name-es", longEs, true, 1),
             ("long-text-es-150", longText, true, 1.5), ("stress-es-150", stress, true, 1.5),
-            ("mega", mega, false, 1), ("stadium", stadium, false, 1),
+            ("mega", mega, false, 1), ("dual-type", dual, false, 1), ("stadium", stadium, false, 1),
         ];
     }
 
@@ -199,6 +203,17 @@ public static class CardFaceChecks
         int Symbols(string type) => printed.GetVisualDescendants().Count(v => v.Name == "energy_" + type);
         Require(Symbols(cardFace.Types[0].ToString().ToLowerInvariant()) >= 1, id + "/printed: no type symbol.");
         if (cardFace.Weakness is { } weak) Require(Symbols(weak.ToString().ToLowerInvariant()) >= 1, id + "/printed: no weakness symbol.");
+        if (PrintedCard.SecondType(cardFace) is { } second)
+        {
+            // A dual-type Pokémon: the second symbol stands in the type box with the first left of it, the HP ends before both, and the
+            // second background is drawn.
+            var secondDisc = printed.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "printed_second_type");
+            Require(secondDisc?.GetVisualDescendants().Any(v => v.Name == "energy_" + second.ToString().ToLowerInvariant()) == true, id + "/printed: no second type symbol.");
+            Require(printed.GetVisualDescendants().Any(v => v.Name == "part_second_type"), id + "/printed: no second type background.");
+            var hp = printed.GetVisualDescendants().OfType<Control>().First(c => c.Name == "printed_hp_row");
+            var hpRight = hp.TranslatePoint(new Point(hp.Bounds.Width, 0), printed)!.Value.X;
+            Require(hpRight <= secondDisc!.TranslatePoint(default, printed)!.Value.X - secondDisc!.Bounds.Width + 1, id + "/printed: the HP runs into the type symbols.");
+        }
         int retreat = Math.Min(cardFace.RetreatCost ?? 0, parts.Icons["retreatIcons"].Count);
         var retreatTop = parts.Icons["retreatIcons"].First.Y;
         int drawn = printed.GetVisualDescendants().OfType<Control>().Count(c => c.Name == "energy_colorless" && c.TranslatePoint(default, printed) is { } p && Math.Abs(p.Y - retreatTop) < 1);
@@ -219,7 +234,8 @@ public static class CardFaceChecks
             Require(Named(isMega ? "part_mega-ex-rule" : "part_ex-rule") != null && Named("printed_rule_text") != null, id + "/printed: no ex rule banner.");
         }
         Require((Named("part_mega_banner") != null) == isMega, id + "/printed: the Mega banner is " + (isMega ? "missing." : "drawn on a card that is not a Mega ex."));
-        if (isMega) Require(Named("printed_mega_base") is PrintedCard.OutlinedText { Text: "Cutiefly" }, id + "/printed: the Mega banner does not name Cutiefly.");
+        string megaBase = cardFace.Name.Replace("Mega ", "", StringComparison.Ordinal).Replace(" ex", "", StringComparison.Ordinal);
+        if (isMega) Require(Named("printed_mega_base") is PrintedCard.OutlinedText { Text: var shown } && shown == megaBase, id + "/printed: the Mega banner does not name " + megaBase + ".");
         var credited = Printed(card, spanish, "Golden Artist");
         Require(credited.GetVisualDescendants().OfType<TextBlock>().SingleOrDefault(t => t.Name == "printed_credit") is { } credit
             && credit.Inlines!.OfType<global::Avalonia.Controls.Documents.Run>().Select(r => r.Text).SequenceEqual([SceneText.T(spanish, "illustration-short"), " Golden Artist"])
