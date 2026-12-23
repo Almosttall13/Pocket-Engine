@@ -301,12 +301,17 @@ internal sealed class TableInteraction : IIntentFacts
         }
     }
 
-    /// <summary>Something lies over the table: the overlay, or revealed cards or a discard pile.</summary>
-    private bool OverTable => _table.Overlay.Visible || _table.Cards.Visible;
+    /// <summary>Something lies over the table: the overlay, revealed cards or a discard pile, or the result.</summary>
+    private bool OverTable => _table.Overlay.Visible || _table.Cards.Visible || _table.Results.Visible;
     /// <summary>Whether what is on top closes with Back or a tap beside it.</summary>
-    private bool Closable => _table.Overlay.Visible ? _table.Overlay.Closable : _table.Cards.Visible;
-    /// <summary>Closes what is on top: a card inspected from the sheet first, then the sheet.</summary>
-    private void CloseTop() { if (_table.Overlay.Visible) _table.Overlay.Close(); else _table.Cards.Close(); }
+    private bool Closable => _table.Overlay.Visible ? _table.Overlay.Closable : _table.Cards.Visible || _table.Results.Visible;
+    /// <summary>Closes what is on top: a card inspected from the sheet first, then the sheet, then the result, which leaves the final board.</summary>
+    private void CloseTop()
+    {
+        if (_table.Overlay.Visible) _table.Overlay.Close();
+        else if (_table.Cards.Visible) _table.Cards.Close();
+        else _table.Results.LookAtBoard();
+    }
 
     /// <summary>
     /// Android Back reaches the table's input as a gesture, like the pointer (Milestone 4 B3). The table takes it whenever the state machine's

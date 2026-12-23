@@ -339,9 +339,37 @@ public static class InteractionChecks
         Tap(MenuItem("menu_concede")); Tap(MenuItem("concede_confirm"));
         Until(() => view.Presentation?.Result is { Reason: WinReason.Concede } r && r.WinnerId != view.Presentation.ViewerId);
         Until(() => !session.Busy);
-        Until(() => view.GetVisualDescendants().OfType<Border>().Any(b => b.Name == "result_banner" && b.Bounds.Width > 0));
+        Until(() => view.ResultShown && view.GetVisualDescendants().OfType<Border>().Any(b => b.Name == "result_sheet" && b.Bounds.Width > 0));
         Require(!session.CanConcede && view.Presentation!.Decision == null, "A conceded match still offers Concede or a decision.");
         Save("concede-result-360x640");
+        // The results view: the Battle Log opens over it and closes back to it. Look at the board, Escape and a tap beside it leave the final board, whose
+        // cards still open, and End Turn, now Result, brings it back.
+        Tap(MenuItem("result_battle_log"));
+        Require(view.GetVisualDescendants().OfType<StackPanel>().Any(p => p.Name == "battle_log"), "The result does not open the Battle Log.");
+        host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
+        Require(view.ResultShown && !view.GetVisualDescendants().OfType<StackPanel>().Any(p => p.Name == "battle_log"), "Closing the Battle Log did not go back to the result.");
+        string resultLabel = global::Avalonia.Automation.AutomationProperties.GetName(view.Stage!.EndTurnButton) ?? "";
+        Require(resultLabel == SceneText.T(false, "result"), "End Turn is not Result after the match: " + resultLabel);
+        foreach (var (way, putAway) in new (string, Action)[]
+        {
+            ("Look at the board", () => Tap(MenuItem("result_look"))),
+            ("Escape", () => { host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump(); }),
+            ("a tap beside it", () => { host.MouseDown(new Point(180, 3), MouseButton.Left); host.MouseUp(new Point(180, 3), MouseButton.Left); Pump(); }),
+        })
+        {
+            putAway();
+            Require(!view.ResultShown, way + " did not put the result away.");
+            view.SetLanguage(true); view.SetLanguage(false); Pump();
+            Require(!view.ResultShown, "The result came back by itself after " + way + ".");
+            Until(() => view.Stage!.EndTurnButton is { IsEnabled: true, Bounds.Width: > 0 });
+            Tap(view.Stage!.EndTurnButton);
+            Require(view.ResultShown, "Result did not open the result again after " + way + ".");
+        }
+        Tap(MenuItem("result_look"));
+        Save("result-final-board-360x640");
+        view.Inspect(view.Presentation!.Player.Active.Pokemon!); Pump();
+        Require(view.Inspection != null, "A card on the final board does not open.");
+        view.CloseOverlay(); Pump();
         Tap(view.Stage!.MenuButton!);
         Require(!MenuItem("menu_concede").IsEnabled, "Concede stays live after the match ended.");
         host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();

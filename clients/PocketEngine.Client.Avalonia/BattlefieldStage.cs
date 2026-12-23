@@ -81,7 +81,7 @@ public sealed class BattlefieldStage : Panel
     public IEnumerable<CardTile> Tiles => _tiles.Values;
 
     /// <param name="authorized">Whether the stage is still the one on screen; its buttons and artwork requests check it.</param>
-    /// <param name="endTurn">End Turn (Start before a match); it reads what is on screen when pressed.</param>
+    /// <param name="endTurn">End Turn (Start before a match, Result after one); it reads what is on screen when pressed.</param>
     /// <param name="energyTarget">A tap on the player's Energy orb; null for a read-only stage.</param>
     /// <param name="discard">A tap on the discard pile of the player with this id.</param>
     public BattlefieldStage(bool spanish, double textScale, ArtworkCache cache, IReadOnlyDictionary<string, ArtworkSource> art, Func<bool> authorized,
@@ -116,9 +116,9 @@ public sealed class BattlefieldStage : Panel
 
     /// <summary>
     /// Draws <paramref name="model"/>: items whose content is unchanged are kept, the rest are drawn again in place, items that are gone are
-    /// removed. <paramref name="start"/> labels End Turn as Start (before any match).
+    /// removed. <paramref name="start"/> labels End Turn as Start (before any match) and <paramref name="result"/> as Result (after one).
     /// </summary>
-    public void Update(BattlefieldPresentation model, bool start)
+    public void Update(BattlefieldPresentation model, bool start, bool result = false)
     {
         int kept = 0, created = 0;
         var table = model.Table;
@@ -228,10 +228,11 @@ public sealed class BattlefieldStage : Panel
         int handCount = model.Opponent.HandCount;
         OpponentHand = (OpponentHandFan)WantZone(StageItem.OpponentHand, false, "opponent-hand-count", "hand:" + handCount, () => new OpponentHandFan(handCount,
             SceneText.T(_spanish, "opponent-hand") + ": " + handCount.ToString(System.Globalization.CultureInfo.InvariantCulture), _textScale) { Name = "opponent_hand" });
-        if (!(_endLabel.Child is TextBlock { Tag: bool labelled } && labelled == start))
+        string label = start ? "start" : result ? "result" : "end-turn";
+        if (!(_endLabel.Child is TextBlock { Tag: string labelled } && labelled == label))
         {
-            string text = SceneText.T(_spanish, start ? "start" : "end-turn");
-            _endLabel.Child = ButtonLabel(text, 12 * _textScale, start); // on one line in every language
+            string text = SceneText.T(_spanish, label);
+            _endLabel.Child = ButtonLabel(text, 12 * _textScale, label); // on one line in every language
             AutomationProperties.SetName(EndTurnButton, text);
         }
         WantZone("endTurn", false, "end-turn", "end-turn", () => EndTurnButton);
@@ -417,10 +418,10 @@ public sealed class BattlefieldStage : Panel
                         FontWeight = ClientFonts.NumbersWeight, FontSize = 16 * scale, HorizontalAlignment = HorizontalAlignment.Center } } } },
     };
 
-    private static TextBlock ButtonLabel(string text, double size, bool start)
+    private static TextBlock ButtonLabel(string text, double size, string key)
     {
         var label = SceneText.Name(text, size);
-        label.Tag = start;
+        label.Tag = key;
         label.Foreground = ClientTheme.Brush("primaryInk"); // the label joins the button after ClientTheme.Primary has inked its content
         label.TextAlignment = TextAlignment.Center; label.VerticalAlignment = VerticalAlignment.Center;
         label.TextTrimming = TextTrimming.None;

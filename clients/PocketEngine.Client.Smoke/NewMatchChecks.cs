@@ -93,6 +93,11 @@ public static class NewMatchChecks
                 if (seen.Add(live.Turn.FirstPlayerId == live.ViewerId)) Save(host, capture + (live.Turn.FirstPlayerId == live.ViewerId ? "-coin-you" : "-coin-opponent"));
             }
             Require(seen.Count == 2, "Sixteen deals never showed both coin results.");
+            // Conceded while the banner is still up: the result is not covered by it.
+            Complete(session.StartNewMatchAsync("pikachu-ex", "honey-gather")); Until(() => view.CoinBannerShown);
+            Complete(session.ConcedeAsync()); Until(() => view.Presentation?.Result != null);
+            Require(!view.CoinBannerShown, "The first-player banner covers the result of a match conceded at its start.");
+            Until(() => view.ResultShown);
         }
 
         var saved = NewMatchPreferences.Load();

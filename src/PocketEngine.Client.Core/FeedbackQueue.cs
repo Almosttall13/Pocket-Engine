@@ -68,6 +68,13 @@ public sealed class FeedbackQueue
     /// <summary>Milliseconds a moment first shown at <paramref name="start"/> has left on screen (0 once it is over).</summary>
     public long MomentRemaining(long start) => Math.Max(0, Ms(Timings.Moment) - (Now - start));
 
+    /// <summary>
+    /// Milliseconds the result still waits, so that the hit or Knock Out that ended the match is seen on the board first. Nothing on a card ends a match that
+    /// was conceded, so its result does not wait.
+    /// </summary>
+    public long ResultRemaining(ResultPresentation result) =>
+        result.Reason == WinReason.Concede || _moments.Count == 0 ? 0 : _moments.Max(m => MomentRemaining(m.Start));
+
     // ----- Match-start banners -----
 
     /// <summary>

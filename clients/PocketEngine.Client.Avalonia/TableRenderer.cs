@@ -68,7 +68,7 @@ internal sealed class TableRenderer(TableContext table)
     {
         if (Stage == null || _hand == null || _handPill == null) return;
         if (newPublication) _handExpanded = false;
-        Stage.Update(model, start: table.Session is { Started: false });
+        Stage.Update(model, start: table.Session is { Started: false }, result: ResultSheet.Finished(table, model));
         var build = _build;
         bool Authorized() => build.IsLive;
         var current = _hand.Children.OfType<CardTile>().ToDictionary(t => t.Card.InstanceId, StringComparer.Ordinal);
@@ -84,18 +84,22 @@ internal sealed class TableRenderer(TableContext table)
         // End Turn and the Energy orb follow admission (the coordinator refreshes it on every change and layout acknowledgement).
         table.ClearAdmissions(this);
         var stage = Stage;
-        table.AddAdmission(this, () => stage.EndTurnButton.IsEnabled = table.Session is { Started: false, Busy: false }
+        table.AddAdmission(this, () => stage.EndTurnButton.IsEnabled = table.Session is { Started: false, Busy: false } || table.Model is { } shown && ResultSheet.Finished(table, shown)
             || table.Stamp is { } stamp && table.Admits(stamp) && table.Model?.Decision?.Actions.Any(a => a.Role == ActionRole.EndTurn) == true);
         if (stage.EnergyButton is { } energy)
             table.AddAdmission(this, () => energy.IsEnabled = table.Stamp is { } stamp && table.Admits(stamp)
                 && table.Model?.Decision?.Actions.Any(a => a.Role == ActionRole.AttachEnergy) == true);
     }
 
-    /// <summary>End Turn on the publication on screen; before any match, Start opens New match (prepared matches are under Settings > Developer).</summary>
+    /// <summary>
+    /// End Turn on the publication on screen; before any match, Start opens New match (prepared matches are under Settings > Developer); after one, Result
+    /// opens the results view again.
+    /// </summary>
     private void EndTurn()
     {
         if (table.Session is not { } session) return;
         if (!session.Started) { table.Overlay.Open(DrawerKind.NewMatch); return; }
+        if (table.Model is { } model && ResultSheet.Finished(table, model)) { table.Results.Open(); return; }
         if (table.Stamp is not { } stamp) return;
         var offered = table.Model?.Decision?.Actions.Where(a => a.Role == ActionRole.EndTurn).ToArray() ?? [];
         if (offered.Length == 1) table.Run(IntentKind.EndTurn, () => session.SubmitAsync(stamp, offered[0].Id));

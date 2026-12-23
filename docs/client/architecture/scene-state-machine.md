@@ -9,7 +9,7 @@ The table's lifecycle is three small machines instead of about twenty flags and 
 - **Match phase**: where the match on screen is for the player, read from the session after every change.
 - **Admission**: whether input for a publication may go to the session. It is orthogonal to the other two and keeps the session's exact A4 rule.
 
-Gestures now go through the input pipeline (B3, [Input and intents](input-and-intents.md)); since B4 the view is a composition root over components (`OverlayHost`, `ChoicePresenter`, `FeedbackPresenter`, `TableRenderer`, `TableInteraction`, `SidePanels`) that keep the small states of their own; the machine decides what happens to them when the surface or the publication changes, and in which order Back takes them.
+Gestures now go through the input pipeline (B3, [Input and intents](input-and-intents.md)); since B4 the view is a composition root over components (`OverlayHost`, `ChoicePresenter`, `FeedbackPresenter`, `ResultSheet`, `TableRenderer`, `TableInteraction`, `SidePanels`) that keep the small states of their own; the machine decides what happens to them when the surface or the publication changes, and in which order Back takes them.
 
 ## Who does what
 
@@ -163,7 +163,7 @@ When the session's current publication belongs to another match than the one dra
 
 ## Back and Escape
 
-`SceneBack.Next` takes one step, in this order: cancel a drag; close an open overlay (a drawer or an inspected card); cancel targeting (and close the offer chooser); leave peeking, which brings the choice back; with a required choice pending, do nothing more (`KeepChoice`); otherwise nothing is open. Android's Back is the table's whenever `SceneBack.Next` has a step to take: a carried card, an open overlay, targeting or peeking (`SceneBack.Handles`, which reads the same order); otherwise the platform takes it and leaves the app. Until the B4 review it left out the carried card and peeking, so Back during a pick drag or while peeking left the app.
+`SceneBack.Next` takes one step, in this order: cancel a drag; close an open overlay (a drawer or an inspected card, then the result of a finished match, which leaves the final board); cancel targeting (and close the offer chooser); leave peeking, which brings the choice back; with a required choice pending, do nothing more (`KeepChoice`); otherwise nothing is open. Android's Back is the table's whenever `SceneBack.Next` has a step to take: a carried card, an open overlay, targeting or peeking (`SceneBack.Handles`, which reads the same order); otherwise the platform takes it and leaves the app. Until the B4 review it left out the carried card and peeking, so Back during a pick drag or while peeking left the app.
 
 ## Invariants
 

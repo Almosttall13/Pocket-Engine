@@ -116,8 +116,12 @@ public static class MatchFlowChecks
         }
         var done = view.Presentation!;
         Require(done.Turn.Status == MatchStatusView.Finished && done.Result != null, "The match did not finish.");
-        table.Until(() => table.Named<Button>("result_play_again") != null && table.Named<Button>("result_change_decks") != null && table.Named<Border>("result_banner") != null);
+        // The hit that ended it is seen on the board before the result covers it.
+        Require(view.MomentsShown.Count > 0 && !view.ResultShown, "The result covers the hit that ended the match: " + done.Result!.Reason + ", result shown " + view.ResultShown + ", " + view.MomentsShown.Count + " moments shown of "
+            + done.Events.Moments.Length + ".");
+        table.Until(() => table.Named<Button>("result_play_again") != null && table.Named<Button>("result_change_decks") != null && table.Named<Border>("result_sheet") != null);
         table.Save("match-flow-finished");
+        Require(done.Events.Tallies.Any(t => t.DamageDealt > 0), "The match ended without any damage counted.");
 
         // Play again deals the same decks under the same ruleset.
         Require(table.Session.LastDecks is { PlayerDeck: "pikachu-ex", OpponentDeck: "honey-gather", RulesetId: "pocket-v4" }, "The match's decks were not kept for Play again.");

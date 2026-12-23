@@ -270,6 +270,18 @@ public static class LayoutGridChecks
         Each("play zone", Carry, () => [("play zone", view.PlayZone ?? throw new InvalidOperationException(_where + ": the play zone is gone."))], LetGo);
         // A tapped card that needs another step parks at the stage's edge.
         Each("parked card", () => { Complete(session.SelectSourceAsync(DisplayStamp.Of(view.Presentation!), Play().HandCardId!)); Ready(); }, () => [("parked card", Named<CardTile>("parked_card"))], PutBack);
+        // Every way a match can end, on the final board of one that was conceded: the engine's own endings are ResultTests'. Two-digit turns and four-digit damage.
+        var names = session.Decks.OrderByDescending(d => d.DisplayName.Length).Take(2).ToArray();
+        Complete(session.StartNewMatchAsync(names[0].Id, names[1].Id)); Ready();
+        Complete(session.ConcedeAsync()); Until(() => view.ResultShown); Ready();
+        var ended = view.Presentation!;
+        foreach (var (reason, who) in LayoutEndings.All)
+        {
+            view.ShowPreview(LayoutEndings.Of(ended, reason, who)); Pump();
+            Each($"result {reason} {who}", () => { if (!view.ResultShown) Press(view.Stage!.EndTurnButton); Redraw(); }, () => [("result", Named<Border>("result_sheet"))]);
+        }
+        Each("final board", () => { Redraw(); if (view.ResultShown) Press(Named<Button>("result_look")); }, () => [("result button", view.Stage!.EndTurnButton)]);
+        view.ShowPreview(null); Pump();
         // A match that cannot go on says so where its result would be: paused, when nothing was lost, and stopped.
         foreach (bool stopped in new[] { false, true })
         {

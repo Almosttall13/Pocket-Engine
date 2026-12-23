@@ -10,7 +10,7 @@ namespace PocketEngine.Client.Avalonia;
 /// <summary>
 /// The table (Milestone 4 B4: a thin shell). It wires the components and passes the coordinator's calls on: <see cref="TableRenderer"/> draws the
 /// stage and the hand, <see cref="ChoicePresenter"/> the pending choice and the opening placement, <see cref="FeedbackPresenter"/> moments,
-/// banners, waiting, the result and the error notice, <see cref="OverlayHost"/> drawers, inspection and the offer chooser,
+/// banners, waiting and the error notice, <see cref="ResultSheet"/> the finished match, <see cref="OverlayHost"/> drawers, inspection and the offer chooser,
 /// <see cref="CardSheet"/> revealed cards and discard piles, <see cref="SidePanels"/> the Battle Log and match status, and <see cref="TableInteraction"/> input and the carry. Lifecycle is the
 /// <see cref="SceneCoordinator"/>'s. A render rebuilds the table only for a change of scope; a publication in the same match updates it.
 /// </summary>
@@ -36,6 +36,7 @@ public sealed class BattlefieldView : UserControl
         _table = new TableContext(this, _scene, Artwork) { Scenes = scenes, Spanish = spanish, TextScale = textScale };
         _table.Overlay = new OverlayHost(_table);
         _table.Cards = new CardSheet(_table);
+        _table.Results = new ResultSheet(_table);
         _table.Panels = new SidePanels(_table);
         _table.Choice = new ChoicePresenter(_table);
         _table.Feedback = new FeedbackPresenter(_table, host.Feedback);
@@ -83,6 +84,8 @@ public sealed class BattlefieldView : UserControl
     public ImmutableArray<CardPresentation> SheetCards => _table.Cards.Cards;
     /// <summary>Whether that sheet is open.</summary>
     public bool CardSheetShown => _table.Cards.Visible;
+    /// <summary>Whether the results view is open; false while the player looks at the final board.</summary>
+    public bool ResultShown => _table.Results.Visible;
     /// <summary>Whether the New match sheet is open.</summary>
     public bool NewMatchShown => _table.Overlay.NewMatchShown;
     public bool CoinBannerShown => CoinBannerText != null;
@@ -205,10 +208,10 @@ public sealed class BattlefieldView : UserControl
     internal void RenderInteraction() => Render();
 
     /// <summary>
-    /// Smoke checks only: draws <paramref name="model"/> in place of the prepared preview, through the same render path a publication takes,
-    /// so a check can change the presentation under a table with no session and see how it is reconciled.
+    /// Smoke checks only: draws <paramref name="model"/> in place of the prepared preview or the session's match, through the same render path a
+    /// publication takes, so a check can change the presentation and see how it is reconciled. Null draws the session's match again.
     /// </summary>
-    internal void ShowPreview(BattlefieldPresentation model) { _preview = model; Render(); }
+    internal void ShowPreview(BattlefieldPresentation? model) { _preview = model; Render(); }
     private BattlefieldPresentation? _preview;
 
     private bool Draw()
@@ -216,7 +219,7 @@ public sealed class BattlefieldView : UserControl
         var scenes = _table.Scenes!;
         long buildStart = _scene.Diagnostics.BuildStarted();
         var session = _table.Session;
-        var model = session?.Started == true ? session.Project(_table.Spanish) : _preview ?? (_table.Spanish ? scenes.Spanish : scenes.English);
+        var model = _preview ?? (session?.Started == true ? session.Project(_table.Spanish) : _table.Spanish ? scenes.Spanish : scenes.English);
         if (model == null) return false;
         var stamp = DisplayStamp.Of(model);
         // Invariant 4: the same publication drawn again keeps inspection, the open drawer and the offer chooser; a new one closes them.
@@ -232,6 +235,7 @@ public sealed class BattlefieldView : UserControl
         _table.Interaction.Rendered(change == SceneChange.Rebuild);
         _table.Cards.Rendered(newPublication: publication != PublicationChange.Same, rebuilt: change == SceneChange.Rebuild);
         _table.Feedback.Show(model);
+        _table.Results.Rendered(model, rebuilt: change == SceneChange.Rebuild);
         _table.Choice.Show();
         _table.Table.Prebake(model);
         _table.Overlay.Rendered(publication);
@@ -258,8 +262,8 @@ public sealed class BattlefieldView : UserControl
         Grid.SetRowSpan(hud, 2); root.Children.Add(hud);
         _table.Choice.Invalidate();
         _table.Feedback.Rebuilt();
-        // From the bottom: the choice and the result, then revealed cards or a discard pile, under previews, the carry and the parked card; the banners under the overlay; the notice on top.
-        foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer, _table.Cards.Layer, _table.Interaction.PreviewLayer, _table.Interaction.DragLayer,
+        // From the bottom: the choice and the waiting pill, the result, then revealed cards or a discard pile, under previews, the carry and the parked card; the banners under the overlay; the notice on top.
+        foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer, _table.Results.Layer, _table.Cards.Layer, _table.Interaction.PreviewLayer, _table.Interaction.DragLayer,
             _table.Interaction.ParkedLayer, _table.Feedback.BannerLayer, _table.Overlay.Layer, _table.Feedback.NoticeLayer })
         {
             (layer.Parent as Panel)?.Children.Remove(layer);
@@ -279,7 +283,7 @@ public sealed class BattlefieldView : UserControl
         if (_root == null || _table.Table.Measure(size) is not { } geometry) return;
         _root.RowDefinitions[1].Height = new GridLength(geometry.HandRow);
         PlateBox.SetGrowth(_root, geometry.PlateGrowth);
-        _table.Panels.Follow(geometry); _table.Overlay.Follow(size); _table.Cards.Follow(size); _table.Choice.Fit.Follow(geometry.StageArea.Width);
+        _table.Panels.Follow(geometry); _table.Overlay.Follow(size); _table.Cards.Follow(size); _table.Results.Follow(size); _table.Choice.Fit.Follow(geometry.StageArea.Width);
         var margin = new Thickness(geometry.Dock, 0, geometry.Dock, 0);
         _table.Choice.Layer.Margin = margin; _table.Feedback.StatusLayer.Margin = margin;
     }
