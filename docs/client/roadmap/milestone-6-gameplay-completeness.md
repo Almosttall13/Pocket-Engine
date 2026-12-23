@@ -67,8 +67,8 @@ How the original gameplay outline is covered:
 | G3 Results view | Outcome, points, turns and key moments | 2–4 days | G2 | Done |
 | G4 Match history | Past results kept on the device | 2–4 days | G3 | Done |
 | G5 Engine follow-through | Whole-action guarantee tested, authoring start guide | 2–3 days | G0 | Done |
-| S1 Silver Ocean (C2) release | The rest of the set promoted, with Spanish text, and covered by the check | 1–2 days, plus the owner's review | G0 | Not started |
-| G6 Exit review | Targets measured, owner playthroughs | 1–2 days | All | Not started |
+| S1 Silver Ocean (C2) release | The rest of the set promoted, with Spanish text, and covered by the check | 1–2 days, plus the owner's review | G0 | Done |
+| G6 Exit review | Targets measured, owner playthroughs | 1–2 days | All | Started |
 
 Effort is focused engineering time including verification. It is provisional, not a schedule. The total is about 18–31 days. Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
 
@@ -202,7 +202,7 @@ The owner has still to check the Spanish wording: "Historial de partidas", "Borr
 
 **Success:** all 86 cards are released with Spanish text, and the coverage check includes them with no unlisted gap.
 
-The other 8 cards in review are not Silver Ocean cards: Wurmple, Cascoon and Dustox (B1), the Sprigatito line (B2a), and Anorith and Armaldo (B4). They stay in review and join the check when they are promoted.
+**Result (2026-12-22):** the owner reviewed the 86 cards and they are released, with Spanish, French and German text. The coverage check plays them all and finds no gap. The other 8 cards in review were not Silver Ocean cards (Wurmple, Cascoon and Dustox, the Sprigatito line, Anorith and Armaldo). The same review covered them, so they were released the same day and nothing is left in review. A dual-type card draws both types, and two sample decks use the new cards ([audit](../../cards/coverage/c2-release-audit.md#promotion-2026-12-22)).
 
 ## G6: Exit review
 
@@ -216,6 +216,33 @@ The other 8 cards in review are not Silver Ocean cards: Wurmple, Cascoon and Dus
 | Layout grid violations | 0 | 0, new screens included |
 | Startup on the Moto G Power | About 4.3 s to the start screen | No worse beyond normal variation |
 | Owner playthroughs | – | 3 full matches on the phone, 2 on Windows |
+
+### G6 result so far (2026-12-23)
+
+Measured on `main` at af6b728 (G4 merged), from its CI runs and a second run of the coverage check on Linux. The milestone is not accepted yet.
+
+| Measure | Exit target | Measured | Met |
+| --- | --- | --- | --- |
+| Decisions the client can't draw | 0 | 0 of 11,774 | Yes |
+| Released cards covered by the check | All, in CI, Silver Ocean included | 1,012 of 1,012, in CI on Linux and Windows: one match each and 4,504 prepared tables | Yes |
+| Card choices drawn as text rows | 0 | 0. Rows of text are left for attacks, modes and Energy in the Energy discard pile, which are not cards | Yes |
+| Questions without Spanish | 0 | Every question is worded in Spanish, but some name a card, attack or Ability in English ([G6-1](#g6-1)) | Not fully |
+| Event types with no line and no reason | 0 | 0; three are silent on purpose | Yes |
+| Layout grid violations | 0, new screens included | 0 over 17 sizes, both languages and both text sizes: 272 tables and 7,448 surfaces, 96,570 texts measured | Yes |
+| Startup on the Moto G Power | No worse beyond normal variation | Not measured yet | – |
+| Owner playthroughs | 3 full matches on the phone, 2 on Windows | Not played yet | – |
+
+- **Other checks.** The portable suite passes on Linux and Windows (3,200 tests), with the 1,000-game sweep. The desktop build, the full smoke harness, the native window check and the three Android builds pass.
+- **Performance scenario.** Within `clients/perf-budget.json`: 2 full builds, 0 tree walks. The most image memory held at once is 67.3 MiB of the 128 MiB budget. Milestone 5 ended at 47.7 MiB.
+- **Still to try by hand.** Match history has not been opened on a phone. The phone matches cover it.
+
+<a id="g6-1"></a>**G6-1: English card names in Spanish.** 386 of the 1,012 released cards have a name, attack, Ability or rules text with no Spanish. All of them are from sets before Silver Ocean. The client falls back to English, as decision D3 allows, but the English then stands inside Spanish sentences:
+
+- One question carries it in its own words: "¿Usar Thieving Incisors?" (B4A-059).
+- 82 Trainers and 14 Pokémon that can ask a question are named in English, or have an attack or Ability named in English, so the line that says who is asking can be English too.
+- The Battle Log and the cards show it as well, such as "Player 2 jugó Quick-Grow Extract".
+
+The coverage check misses this, because it only fails a question whose Spanish is the same as its English, and an answer in the same way. A preview of the usual import (`tools/localization`) finds 753 of the missing texts ready to bring in, and 53 cards whose English differs from the source and need a look first.
 
 ## Owner decisions
 
