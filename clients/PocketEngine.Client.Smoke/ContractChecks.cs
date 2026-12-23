@@ -318,17 +318,22 @@ public static class ContractChecks
     {
         Require(ClientErrors.Installed, "The process error handlers are not installed by App.");
         // A task an earlier check left faulted and unobserved is reported when the GC finalizes it, which can fall between the UI failure below and its
-        // check, replacing that notice with its own reference. Finalize those now, so the notices this check reads are only its own.
+        // check, replacing that notice with its own reference. Finalize those now, and read each notice when it is raised (the table shows it first), since a
+        // task can still be finalized later.
         GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
         var view = new BattlefieldView(scenes);
         var host = new Window { Width = 360, Height = 640, Content = view }; host.Show(); Pump();
+        var notices = new Dictionary<string, string?>(StringComparer.Ordinal);
+        void Read(string raised) => notices[raised] = view.ErrorNoticeText;
+        bool Noticed(string raised) => notices.GetValueOrDefault(raised)?.Contains(raised, StringComparison.Ordinal) == true;
+        ClientErrors.Shown += Read;
         string secret = "Private hand: Mewtwo ex " + Marker;
         Dispatcher.UIThread.Post(() => throw new InvalidOperationException(secret));
         Pump(); Pump();
         var ui = ClientErrors.Recent.LastOrDefault(r => r.Source == "ui" && r.Error.Message == secret);
         Require(ui != null && ui.Reference.Length == 8, "A UI-thread failure was not recorded with a reference.");
-        Until(() => view.ErrorNoticeText?.Contains(ui!.Reference, StringComparison.Ordinal) == true, "The UI failure's notice did not show its reference.");
-        SafeNotice(view);
+        Until(() => Noticed(ui!.Reference), "The UI failure's notice did not show its reference.");
+        SafeNotice(notices[ui!.Reference]);
 
         UnobservedFault(secret);
         string? task = null;
@@ -338,17 +343,18 @@ public static class ContractChecks
             task = ClientErrors.Recent.LastOrDefault(r => r.Source == "task" && r.Error.ToString().Contains(Marker, StringComparison.Ordinal))?.Reference;
             return task != null;
         }, "An unobserved task failure was not recorded.");
-        Until(() => view.ErrorNoticeText?.Contains(task!, StringComparison.Ordinal) == true, "The task failure's notice did not replace the previous one.");
-        SafeNotice(view);
+        Until(() => Noticed(task!), "The task failure's notice did not replace the previous one.");
+        SafeNotice(notices[task!]);
 
         bool shownOnUi = false;
         void Probe(string _) => shownOnUi = Dispatcher.UIThread.CheckAccess();
         ClientErrors.Shown += Probe;
         string reference = Complete(Task.Run(() => ClientErrors.Report("operation", new IOException(secret))));
-        Until(() => view.ErrorNoticeText?.Contains(reference, StringComparison.Ordinal) == true, "A background report did not reach the table.");
+        Until(() => Noticed(reference), "A background report did not reach the table.");
         ClientErrors.Shown -= Probe;
+        ClientErrors.Shown -= Read;
         Require(shownOnUi, "The failure notice was raised off the UI thread.");
-        SafeNotice(view);
+        SafeNotice(notices[reference]);
         Capture(host, "error-notice-360x640");
 
         var notice = view.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "error_notice");
@@ -363,9 +369,9 @@ public static class ContractChecks
         host.Close(); Pump();
         Passed(ContractCatalog.Errors);
 
-        void SafeNotice(BattlefieldView shown)
+        void SafeNotice(string? shown)
         {
-            string text = shown.ErrorNoticeText ?? "";
+            string text = shown ?? "";
             Require(text.StartsWith("Something went wrong.", StringComparison.Ordinal) && !text.Contains("Mewtwo", StringComparison.Ordinal)
                 && !text.Contains(" at ", StringComparison.Ordinal) && !text.Contains("Exception", StringComparison.Ordinal), "The failure notice is not safe: " + text);
         }
