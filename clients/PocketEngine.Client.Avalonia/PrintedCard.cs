@@ -72,10 +72,10 @@ public sealed class PrintedCard : Panel
                 Place(new PartLayer(_parts.Background(second)) { Name = "part_second_type", Clip = SecondHalf(_parts.Boxes["dualTypeLine"], at, part.Clip) }, at);
         }
         IsBoard = _parts.IsBoard;
-        // The type symbol sits where the construction file's black dot was, on the white disc. The board card has none, unless the
-        // Pokémon has two types. A dual-type Pokémon prints both symbols, each on its own disc, where the construction files put them: the
-        // second at the right, the first overlapping it at its left, on top.
-        if (dual is { } other)
+        // The type symbol sits where the construction file's black dot was, on the white disc. The board card has none: its HP badge sits
+        // there. A dual-type Pokémon prints both symbols, each on its own disc, where the construction file puts them: the second at the
+        // right, the first overlapping it at its left, on top.
+        if (dual is { } other && !IsBoard)
         {
             var disc = _parts.Part("CardParts/type-disc.png");
             Rect Disc(Rect box) => new(box.X - 2, box.Y - 2, disc.PixelSize.Width, disc.PixelSize.Height);

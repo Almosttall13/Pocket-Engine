@@ -361,9 +361,7 @@ public static class CardFaceChecks
         var cardFace = card.Face!;
         var discs = printed.GetVisualDescendants().OfType<Control>().Where(c => c.Name?.StartsWith("energy_", StringComparison.Ordinal) == true)
             .Select(c => (c.Name, At: c.TranslatePoint(default, printed)!.Value)).ToArray();
-        // Only a dual-type Pokémon shows its type symbols on the board card, the two where the construction file puts them.
-        bool dualType = PrintedCard.SecondType(cardFace) != null;
-        Require(discs.Count(d => d.At.Y <= art.Bottom) == (dualType ? 2 : 0), id + "/board: " + (dualType ? "a dual-type Pokémon's two type symbols are not drawn." : "a symbol is drawn above the bars (the board card has no type symbol)."));
+        Require(discs.All(d => d.At.Y > art.Bottom), id + "/board: a symbol is drawn above the bars (the board card has no type symbol, even with two types).");
         Require(Named("printed_hp") == null && Named("printed_hp_row") == null, id + "/board: HP is printed (it is live).");
         var weakIcons = parts.Icons["weaknessIcons"];
         int weakDrawn = discs.Count(d => Math.Abs(d.At.Y - weakIcons.First.Y) < 1 && d.At.X < parts.Icons["retreatIcons"].First.X - 1);
