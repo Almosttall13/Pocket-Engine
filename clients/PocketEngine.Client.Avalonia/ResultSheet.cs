@@ -86,18 +86,14 @@ internal sealed class ResultSheet
     {
         double scale = _table.TextScale;
         var session = _table.Session;
-        string? DeckName(string? id) => id == null ? null : session?.Decks.FirstOrDefault(d => d.Id == id)?.DisplayName ?? id;
-        var summary = MatchSummary.Of(model, DeckName(session?.LastDecks?.PlayerDeck), DeckName(session?.LastDecks?.OpponentDeck))!;
+        var summary = (session == null ? MatchSummary.Of(model) : session.Summarize(model))!;
         _table.Interaction.HidePreviewAndParked();
 
-        var title = Centred(SceneText.Name(_table.T(summary.Outcome switch
-        {
-            MatchOutcome.Win => "result-you-win", MatchOutcome.Loss => "result-you-lose", _ => "result-draw",
-        }), 26 * scale));
+        var title = Centred(SceneText.Name(_table.T(OutcomeKey(summary.Outcome)), 26 * scale));
         title.Name = "result_title";
         AutomationProperties.SetLiveSetting(title, AutomationLiveSetting.Assertive);
         var heading = new StackPanel { Spacing = 2, Children = { title } };
-        if (summary.Reason is { } reason) heading.Children.Add(Centred(SceneText.Prose(_table.T("result-reason." + ReasonKey(reason)), 15 * scale)));
+        if (summary.Reason is { } reason) heading.Children.Add(Centred(SceneText.Prose(_table.T(ReasonKey(reason)), 15 * scale)));
 
         var facts = new Grid { Name = "result_facts", ColumnDefinitions = new ColumnDefinitions("*,*,*"), ColumnSpacing = 6, RowSpacing = 8 };
         void Row(Control yours, Control? label, Control theirs)
@@ -172,7 +168,11 @@ internal sealed class ResultSheet
         return text;
     }
 
-    private static string ReasonKey(WinReason reason) => reason switch
+    /// <summary>The string that says who won.</summary>
+    internal static string OutcomeKey(MatchOutcome outcome) => outcome switch { MatchOutcome.Win => "result-you-win", MatchOutcome.Loss => "result-you-lose", _ => "result-draw" };
+
+    /// <summary>The string that says why the match ended.</summary>
+    internal static string ReasonKey(WinReason reason) => "result-reason." + reason switch
     {
         WinReason.Points => "points", WinReason.NoPokemonToPromote => "no_pokemon_to_promote", WinReason.DeckEmpty => "deck_empty",
         WinReason.TurnLimit => "turn_limit", WinReason.Concede => "concede", _ => throw new ArgumentOutOfRangeException(nameof(reason)),

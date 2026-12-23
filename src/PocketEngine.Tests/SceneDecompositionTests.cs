@@ -16,7 +16,7 @@ public static class SceneDecompositionTests
     /// <summary>The files of the table scene: the view, its shared context and its components.</summary>
     public static readonly string[] SceneFiles =
     [
-        "BattlefieldView.cs", "TableContext.cs", "OverlayHost.cs", "TableSheets.cs", "NewMatchSheet.cs", "OfferActions.cs", "SidePanels.cs",
+        "BattlefieldView.cs", "TableContext.cs", "OverlayHost.cs", "TableSheets.cs", "NewMatchSheet.cs", "ResultHistorySheet.cs", "OfferActions.cs", "SidePanels.cs",
         "ChoicePresenter.cs", "ChoiceAnswers.cs", "ChoiceTrays.cs", "BoardPick.cs", "StageFit.cs", "FeedbackPresenter.cs", "ResultSheet.cs", "TableRenderer.cs", "TableInteraction.cs",
     ];
 

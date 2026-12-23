@@ -217,8 +217,14 @@ public static class LayoutGridChecks
         void Menu(string? item) { view.CloseOverlay(); Press(view.Stage!.MenuButton!); if (item != null) Press(Named<Button>("menu_" + item)); }
 
         Start("02-attack");
-        foreach (var (name, item) in new[] { ("menu", null), ("new match", "new-match"), ("concede", "concede"), ("settings", "settings"), ("battle log", "battle-log") })
+        foreach (var (name, item) in new[] { ("menu", null), ("new match", "new-match"), ("concede", "concede"), ("settings", "settings"), ("battle log", "battle-log"), ("empty match history", "match-history") })
             Each(name, () => Menu(item), () => [(name, Sheet())], Close);
+        // A result of every kind, between the decks with the longest names. Then Clear's confirmation, which is a sheet like Concede's.
+        var longest = session.Decks.OrderByDescending(d => d.DisplayName.Length).Take(2).Select(d => d.DisplayName).ToArray();
+        foreach (var (reason, who) in LayoutEndings.All)
+            session.History.Add(new(new DateTimeOffset(2026, 9, 28, 20, 48, 0, TimeSpan.Zero), new(who, reason, 28, new(longest[0], 3, 2, 1240), new(longest[1], 2, 1, 980))));
+        Each("match history", () => Menu("match-history"), () => [("match history", Sheet())], Close);
+        Each("clear match history", () => { Menu("match-history"); Press(Named<Button>("match_history_clear")); }, () => [("clear match history", Sheet())], Close);
         // Match status opens from its edge tab; where the panels are docked there is none.
         bool statusOpen = false;
         Each("match status", () =>
