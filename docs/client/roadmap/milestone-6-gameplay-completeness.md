@@ -175,7 +175,7 @@ The owner approved the Spanish wording on 2026-12-23.
 - **The checks:** `ClientCoreTests` writes and reads every outcome and reason, damages the file in nine ways, and has the session keep a match exactly once. The smoke harness opens the list in new sessions after a full match, in both languages. The size grid draws the list, the empty list and the question.
 - **To try it:** start a match, concede it, close the app, open it again and choose "Match history" from the menu.
 
-The owner has still to check the Spanish wording: "Historial de partidas", "Borrar historial", "contra" between the decks, "Puntos", the empty list's text and the question before clearing.
+The owner approved the Spanish wording on 2026-12-23.
 
 ## G5: Engine follow-through
 
