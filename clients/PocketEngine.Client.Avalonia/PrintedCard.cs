@@ -56,8 +56,8 @@ public sealed class PrintedCard : Panel
                 part.Clip = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(at.Size)),
                     new RectangleGeometry(hole.Translate(new Vector(-at.X, -at.Y))));
             Place(part, at);
-            // A dual-type Pokémon (Mega Delphox ex: Fire and Psychic) is split on the diagonal: the second type's background covers the
-            // lower right half, from the top right corner to the bottom left one, as on the printed card.
+            // A dual-type Pokémon (Mega Delphox ex: Fire and Psychic) is split from corner to corner: the second type's background covers the
+            // lower right part, below a curve from the top right corner to the bottom left one.
             if (layer.Tint && SecondType(face) is { } second)
                 Place(new PartLayer(_parts.Background(second)) { Name = "part_second_type", Clip = SecondHalf(at, part.Clip) }, at);
         }
@@ -280,10 +280,22 @@ public sealed class PrintedCard : Panel
         return box.Translate(new Vector(-(box.Width + box.Width * .12), 0));
     }
 
-    /// <summary>The lower right half of a layer placed at <paramref name="at"/>, in the layer's own units, minus anything the layer already had cut out.</summary>
+    /// <summary>
+    /// The lower right part of a layer placed at <paramref name="at"/>, in the layer's own units, minus anything the layer already had cut
+    /// out. The edge runs from the top right corner to the bottom left one as a cubic Bézier curve, an S that bows toward the top left near
+    /// the top and toward the bottom right near the bottom, so each type keeps about half of the card.
+    /// </summary>
     private static Geometry SecondHalf(Rect at, Geometry? cut)
     {
-        var half = new PolylineGeometry([new Point(at.Width, 0), new Point(at.Width, at.Height), new Point(0, at.Height)], true);
+        double w = at.Width, h = at.Height;
+        var half = new StreamGeometry();
+        using (var g = half.Open())
+        {
+            g.BeginFigure(new Point(w, 0), true);
+            g.CubicBezierTo(new Point(w * .15, h * .2), new Point(w * .85, h * .8), new Point(0, h));
+            g.LineTo(new Point(w, h));
+            g.EndFigure(true);
+        }
         return cut == null ? half : new CombinedGeometry(GeometryCombineMode.Intersect, half, cut);
     }
 

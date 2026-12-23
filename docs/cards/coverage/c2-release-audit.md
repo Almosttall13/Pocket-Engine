@@ -222,4 +222,4 @@ The owner reviewed the 86 S1 cards and promoted them (`ReviewCards promote ... -
 ## Extras (2026-12-23)
 
 - Two sample decks: `mega-victreebel-ex` (Grass: Mega Victreebel ex with Venomoth's Stinging Scales) and `dragapult` (Fire and Psychic: Dragapult with Volcarona).
-- A dual-type Pokémon now prints both type symbols beside its HP, in reading order, and its background is split on the diagonal (first type upper left, second lower right). Before, the client drew only the first type. The golden image `card-dual-type.png` covers it.
+- A dual-type Pokémon now prints both type symbols beside its HP, in reading order, and its background is split from corner to corner along an S-shaped cubic Bézier curve (first type upper left, second lower right). Before, the client drew only the first type. The golden image `card-dual-type.png` covers it.
