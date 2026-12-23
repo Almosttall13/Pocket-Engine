@@ -37,7 +37,7 @@
           "_comment": "A 3:4 window with its hand expanded: the squarest stage there is. No stage this square is less than 480 dp wide, so 0.1005 of it is still 48 dp.",
           "aspect": 1.0,
           "zones": {
-            "active": { "y": 0.0345, "w": 0.2555, "h": 0.216 }, "deck": { "y": 0.0757, "h": 0.0789 }, "discard": { "y": 0.1631, "h": 0.0789 },
+            "active": { "y": 0.0345, "w": 0.2555, "h": 0.216 }, "deck": { "y": 0.0757, "h": 0.0685 }, "discard": { "y": 0.1527, "h": 0.0685 },
             "energy": { "y": 0.396, "h": 0.1005 }, "effects": { "y": 0.0765 }, "stadium": { "y": 0.0765, "h": 0.1345 },
             "menu": { "y": 0.396, "h": 0.1005 }, "menuBeside": { "y": 0.2505 }, "opponentHand": { "y": 0.01, "h": 0.06 }
           },
@@ -51,7 +51,7 @@
           "_comment": "Just squarer than a 3:4 window with its hand collapsed (0.842). Up to here End Turn lies between the Active Spots; past it they are narrow enough to lie beside it, and close up again.",
           "aspect": 0.8696,
           "zones": {
-            "active": { "y": 0.0772, "w": 0.2537, "h": 0.2145 }, "deck": { "y": 0.0768, "h": 0.0951 }, "discard": { "y": 0.1815, "h": 0.0951 },
+            "active": { "y": 0.0772, "w": 0.2537, "h": 0.2145 }, "deck": { "y": 0.0768, "h": 0.0953 }, "discard": { "y": 0.1815, "h": 0.0953 },
             "energy": { "y": 0.4542, "h": 0.1141 }, "effects": { "y": 0.0785 }, "stadium": { "y": 0.0785, "h": 0.1355 },
             "menu": { "y": 0.4542, "h": 0.1141 }, "menuBeside": { "y": 0.2575 }, "opponentHand": { "y": 0.016, "h": 0.066 }
           },
@@ -65,7 +65,7 @@
           "_comment": "A 360 x 640 phone with its hand expanded.",
           "aspect": 0.7273,
           "zones": {
-            "active": { "w": 0.3093, "h": 0.2615 }, "deck": { "y": 0.0785, "h": 0.1193 }, "discard": { "y": 0.209, "h": 0.1193 },
+            "active": { "w": 0.3093, "h": 0.2615 }, "deck": { "y": 0.0785, "h": 0.1163 }, "discard": { "y": 0.206, "h": 0.1163 },
             "energy": { "y": 0.5415 }, "effects": { "y": 0.0815 }, "stadium": { "y": 0.0815, "h": 0.137 },
             "menu": { "y": 0.5415 }, "menuBeside": { "y": 0.268 }
           },

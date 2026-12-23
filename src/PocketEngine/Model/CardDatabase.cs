@@ -122,7 +122,7 @@ public sealed class CardDatabase
     }
 
     /// <summary>Every effect of a card, nested ones (a coin flip's branches) included.</summary>
-    private static IEnumerable<EffectData> EffectsOf(CardDefinition card)
+    public static IEnumerable<EffectData> EffectsOf(CardDefinition card)
     {
         IEnumerable<EffectData> Walk(IEnumerable<EffectData>? list) => (list ?? Enumerable.Empty<EffectData>()).SelectMany(e => new[] { e }.Concat(Walk(e.OnHeads)).Concat(Walk(e.OnTails)).Concat(Walk(e.PerHeads)).Concat(Walk(e.Options?.SelectMany(o => o.Effects))));
         var roots = new List<EffectData>();

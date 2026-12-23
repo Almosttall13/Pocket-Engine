@@ -88,6 +88,7 @@ await PrepareQuestion("06-attack-choice", fire, choice => choice.Kind == ChoiceK
 await PrepareQuestion("07-mode", fire, choice => choice.Kind == ChoiceKind.Mode);                                                                // Rotom Dex: shuffle or not
 await PrepareQuestion("08-energy-division", fire, choice => choice is { Kind: ChoiceKind.Distribute, MaxCount: >= 2, Candidates.Count: >= 2 });  // Moltres ex: Inferno Dance
 await PrepareQuestion("09-ordering", fighting, choice => choice.Kind == ChoiceKind.Order && choice.Options?.Count >= 3);                         // Hiker: the top of the deck
+await PrepareReveal();
 await PrepareTableContract();
 await File.WriteAllTextAsync(Path.Combine(directory, "manifest.json"), JsonSerializer.Serialize(prepared, new JsonSerializerOptions { WriteIndented = true }));
 Console.WriteLine($"Prepared {prepared.Count} pocket-v4 fixtures: replay, production restore, intended human decisions and both public Energy previews verified.");
@@ -291,6 +292,56 @@ async Task PrepareQuestion(string name, (List<string> Energy, List<DeckListEntry
         }
     }
     throw new InvalidOperationException("Could not record a question for Player 1: " + name);
+}
+
+
+// Cards to show (Milestone 6 G2): Player 1's turn with Hand Scope in hand, which shows them the opponent's hand. Both discard piles
+// hold a card, so the piles can be opened too.
+async Task PrepareReveal()
+{
+    const string name = "10-revealed-cards", handScope = "P-A:P-A-003";
+    var deck = DeckWith("charizard-ex-moltres-ex", ("Potion", handScope), ("Sabrina", handScope));
+    for (long seed = 1; seed <= 64; seed++)
+    {
+        var engine = new RulesEngine(rules, cards, new EventBus(), new Rng(seed)) { RecordActions = true };
+        engine.StartGame("avalonia-" + name + "-" + seed,
+            [new("Player 1", deck.Energy, deck.Cards), new("Player 2", decks[1].EnergyTypes, decks[1].Resolve(cards))], seed);
+        var driver = new GameDriver(engine, cards, GameDriver.AgentRng(seed));
+        driver.Setup();
+        for (int step = 0; step < 300; step++)
+        {
+            var view = engine.ViewFor("Player 1");
+            if (view.Status != GameStatus.InProgress) break;
+            if (Fits(view, engine.GenerateLegalActions("Player 1")))
+            {
+                var file = new LocalMatchFile(LocalMatchFile.CurrentVersion, [SeatController.Human, SeatController.Heuristic], null, engine.ExportRecording().ToJson());
+                string path = Path.Combine(directory, name + ".pocketmatch");
+                await file.WriteAsync(path);
+                await using var restored = LocalGameSession.Restore(rules, cards, await LocalMatchFile.ReadAsync(path));
+                var progress = await restored.AdvanceResultAsync();
+                var update = await restored.ReadResultAsync("Player 1");
+                if (!progress.Outcome.Succeeded || progress.Value?.WaitingPlayerId != "Player 1" || !update.Outcome.Succeeded
+                    || update.Value is not { Decision: { } decision } now || !Fits(now.View, decision.Request.Legal))
+                    throw new InvalidOperationException("Fixture did not restore with Hand Scope to play: " + name);
+                if (now.View.Players.Values.Any(player => player.EnergyPreview == null))
+                    throw new InvalidOperationException("Restored fixture lost a public preview: " + name);
+                prepared[name] = new
+                {
+                    File = name + ".pocketmatch", SHA256 = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path))).ToLowerInvariant(),
+                    Seed = seed, Step = step, Turn = view.TurnNumber, Human = "Player 1",
+                    Choice = (string?)null, Ruleset = rules.RulesetId,
+                    BothPublicPreviewsPresent = true, ReplayAndProductionRestoreVerified = true,
+                };
+                return;
+            }
+            if (!driver.Step(step)) break;
+        }
+    }
+    throw new InvalidOperationException("Could not record a turn with Hand Scope to play.");
+
+    static bool Fits(GameView view, IReadOnlyList<PlayerAction> legal) => view is { PendingChoice: null, ActivePlayerId: "Player 1" }
+        && view.Players["Player 1"].Hand is { } hand && legal.OfType<PlayTrainerAction>().Any(play => hand.Any(c => c.InstanceId == play.HandCardInstanceId && c.DefinitionKey == handScope))
+        && view.Players["Player 2"].HandCount >= 3 && view.Players.Values.All(p => p.Discard.Count > 0);
 }
 
 

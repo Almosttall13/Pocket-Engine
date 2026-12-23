@@ -7,7 +7,7 @@ using Avalonia.VisualTree;
 
 namespace PocketEngine.Client.Avalonia;
 
-/// <summary>A button drawn smaller than a fingertip in an area that takes the touch, so a tap just beside it presses it too: the board's menu button and the edge tabs.</summary>
+/// <summary>A button drawn smaller than a fingertip in an area that takes the touch, so a tap just beside it presses it too: the board's menu button, the discard piles and the edge tabs.</summary>
 internal sealed class TouchZone : Panel
 {
     private readonly Button _button;

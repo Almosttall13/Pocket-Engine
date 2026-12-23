@@ -159,7 +159,7 @@ public sealed record IntentRule(GestureKind Gesture, ImmutableArray<TargetKind> 
 public static class IntentRouter
 {
     private static readonly ImmutableArray<TargetKind> Any = [];
-    private static readonly ImmutableArray<TargetKind> Cards = [TargetKind.HandCard, TargetKind.BoardCard, TargetKind.ParkedCard, TargetKind.CandidateCard];
+    private static readonly ImmutableArray<TargetKind> Cards = [TargetKind.HandCard, TargetKind.BoardCard, TargetKind.ParkedCard, TargetKind.CandidateCard, TargetKind.ShownCard];
     private static readonly ImmutableArray<TargetKind> Play = [TargetKind.HandCard, TargetKind.BoardCard];
     private static readonly ImmutableArray<TargetKind> Hand = [TargetKind.HandCard];
 
@@ -195,7 +195,7 @@ public static class IntentRouter
         Rule(GestureKind.Tap, [TargetKind.EmptyBench], "live, targeting, eligible", IntentKind.Target, "Parked draft: tap an eligible target",
             (f, g) => f.Live && f.Targeting && f.IsTarget(null, g.Target.Number)),
         Rule(GestureKind.Tap, [TargetKind.EmptyBench], "live, targeting", IntentKind.CancelTargeting, "Parked draft: tap outside", (f, _) => f.Live && f.Targeting),
-        Rule(GestureKind.Tap, [TargetKind.ParkedCard], "live", IntentKind.Inspect, "Read-only or opponent card: tap/click", (f, _) => f.Live),
+        Rule(GestureKind.Tap, [TargetKind.ParkedCard, TargetKind.ShownCard], "live", IntentKind.Inspect, "Read-only or opponent card: tap/click", (f, _) => f.Live),
         Rule(GestureKind.Tap, [TargetKind.CandidateCard], "live", IntentKind.PickEntry, "Required engine pending choice", (f, _) => f.Live),
         Rule(GestureKind.Tap, [TargetKind.ChoiceSlotCard], "live", IntentKind.ReturnPick, "Choice cardinality", (f, _) => f.Live),
         Rule(GestureKind.Tap, [TargetKind.OpeningSlotCard], "live", IntentKind.ReturnOpening, "Required engine pending choice", (f, _) => f.Live),

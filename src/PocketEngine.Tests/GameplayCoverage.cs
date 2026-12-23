@@ -619,23 +619,39 @@ internal static class QuestionReader
 /// <summary>Asks the Battle Log about events.</summary>
 internal static class EventReader
 {
-    /// <summary>The type of each event the viewer was sent, with a gap when the log has no line for it.</summary>
+    /// <summary>
+    /// The type of each event the viewer was sent, with a gap when the log has no line for it and it is not on <see cref="MatchHistory.Silent"/>, and one when it
+    /// told the viewer of cards that the client is not given to show.
+    /// </summary>
     public static IEnumerable<(string Type, GameplayGap? Gap)> Read(GameView view, IReadOnlyList<GameEvent> events)
     {
         var history = new MatchHistory(GameplayCoverage.Db, CultureInfo.GetCultureInfo("en"));
         history.Add(new SeatUpdate(view, events, events.Count, null) { SessionId = new(1), Revision = 1 });
-        var lines = history.Snapshot().PresentedEvents.Select(p => p.EventSequence).ToHashSet();
-        var told = new HashSet<(string, bool)>();
+        var shown = history.Snapshot();
+        var lines = shown.PresentedEvents.Select(p => p.EventSequence).ToHashSet();
+        var reveals = shown.Reveals.Select(r => r.EventSequence).ToHashSet();
+        var told = new HashSet<(string, bool, bool)>();
+        // The cards the viewer has just picked from: shown there, so an effect that then says which they were need not show them again.
+        HashSet<string> offered = [];
         foreach (var evt in events)
         {
-            bool line = lines.Contains(evt.Seq), hidden = evt.Data == null;
+            if (evt.Data is ChoicePending { Options: IEnumerable<string> options } choice && choice.PlayerId == view.ViewerId) offered = [.. options];
+            bool line = lines.Contains(evt.Seq) || MatchHistory.Silent.ContainsKey(evt.Type), hidden = evt.Data == null;
+            var cards = CardsTold(evt);
+            bool seen = cards.Length == 0 || reveals.Contains(evt.Seq) || offered.SetEquals(cards);
+            if (cards.Length > 0) offered = [];
             string what = evt.Type + (hidden ? ", as the other player sees it" : "");
-            if (told.Add((what, line))) yield return (evt.Type, line ? null : new(!hidden && ShowsCards(evt.Type) ? GameplayCoverage.CardsNotShown : GameplayCoverage.NoLine, what, "a sample event"));
+            if (!told.Add((what, line, seen))) continue;
+            if (line && seen) yield return (evt.Type, null);
+            if (!line) yield return (evt.Type, new(GameplayCoverage.NoLine, what, "a sample event"));
+            if (!seen) yield return (evt.Type, new(GameplayCoverage.CardsNotShown, what, string.Join(", ", cards)));
         }
     }
 
-    /// <summary>The events that tell a viewer which cards were looked at or revealed.</summary>
-    private static bool ShowsCards(string type) => type is nameof(HandRevealed) or nameof(CardsRevealed) or nameof(DeckRevealed) or nameof(DeckLooked);
+    /// <summary>The cards an event tells this viewer were looked at or revealed. Read from what was sent, so a hidden event tells of none.</summary>
+    private static ImmutableArray<string> CardsTold(GameEvent evt) =>
+        evt.Type is nameof(HandRevealed) or nameof(CardsRevealed) or nameof(DeckRevealed) or nameof(DeckLooked)
+            && evt.Payload.GetValueOrDefault("cards") is IEnumerable<IReadOnlyDictionary<string, string>> cards ? [.. cards.Select(c => c["instanceId"])] : [];
 
     public static IReadOnlyList<Type> Types => [.. typeof(GameEventData).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(GameEventData)) && !t.IsAbstract).OrderBy(t => t.Name, StringComparer.Ordinal)];
 
@@ -680,7 +696,8 @@ internal static class EventReader
         if (plain == typeof(bool)) return true;
         if (plain.IsEnum) return Enum.GetValues(plain).GetValue(0);
         if (plain.IsAssignableFrom(typeof(List<string>)) && plain != typeof(object)) return new List<string> { "c-1" };
-        return null; // the open-ended payloads (cards, results): no line reads them
+        if (name == "Cards") return new List<Dictionary<string, string>> { new() { ["instanceId"] = "c-1", ["definitionKey"] = "A1:A1-001" } };
+        return null; // the other open-ended payloads (results, selections)
     }
 }
 

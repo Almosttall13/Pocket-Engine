@@ -169,9 +169,10 @@ public static class LayoutRules
         return faults.ToImmutable();
     }
 
-    /// <summary>Whether a tap on it does something: the slots, the player's Energy, both effect markers, End Turn, the menu and the edge tabs. Hand cards are exempt.</summary>
+    /// <summary>Whether a tap on it does something: the slots, the player's Energy, both effect markers, both discard piles, End Turn, the menu and the edge tabs. Hand cards are exempt.</summary>
     private static bool IsControl(Placement p) => p.Id is "end-turn" or "menu" or GeometryIds.BattleLogTab or GeometryIds.MatchStatusTab
-        || NameOf(p) is "energy" or "effects" or "opponent effects" or "active" or "opponent active" or "bench" or "opponent bench" or "stadium" or "opponent stadium";
+        || NameOf(p) is "energy" or "effects" or "opponent effects" or "active" or "opponent active" or "bench" or "opponent bench" or "stadium" or "opponent stadium"
+            or "discard" or "opponent discard";
 
     /// <summary>A placement's name without the player and the slot number.</summary>
     public static string NameOf(Placement p) => p.Kind switch

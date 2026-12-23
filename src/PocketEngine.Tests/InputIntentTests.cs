@@ -379,6 +379,8 @@ public static class InputIntentTests
         yield return new("Token change: an old render's tap", G(GestureKind.Tap, HandCard), f => { f.Live = false; f.Playable.Add("h1"); }, IntentKind.None);
         yield return new("Inspection backdrop", G(GestureKind.Tap, new InputTarget(TargetKind.Backdrop)), f => { f.OverlayVisible = true; f.OverlayClosable = true; }, IntentKind.CloseOverlay);
         yield return new("Overlay content", G(GestureKind.Tap, new InputTarget(TargetKind.OverlayContent)), f => { f.OverlayVisible = true; f.OverlayClosable = true; }, IntentKind.None);
+        yield return new("Revealed or discarded card: tap inspects", G(GestureKind.Tap, Card(TargetKind.ShownCard, "s1")), f => { f.OverlayVisible = true; f.OverlayClosable = true; }, IntentKind.Inspect);
+        yield return new("Revealed or discarded card: hold previews", G(GestureKind.Hold, Card(TargetKind.ShownCard, "s1")), f => { f.OverlayVisible = true; f.OverlayClosable = true; }, IntentKind.Preview);
         yield return new("Explicit control", G(GestureKind.Tap, InputTarget.Control), f => f.Targeting = true, IntentKind.None);
         yield return new("Energy orb tap is its button's", G(GestureKind.Tap, new InputTarget(TargetKind.EnergyOrb)), f => f.CanAttachEnergy = true, IntentKind.None);
         yield return new("Error notice", G(GestureKind.Tap, new InputTarget(TargetKind.Notice)), Nothing, IntentKind.DismissNotice);

@@ -45,6 +45,7 @@ if (args.Contains("--moments-only", StringComparer.Ordinal)) { PocketEngine.Clie
 if (args.Contains("--playable-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.PlayableChecks.Run(scenes); return; }
 if (args.Contains("--resources-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ResourceChecks.Run(scenes); return; }
 if (args.Contains("--choices-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ChoiceChecks.Run(scenes); return; }
+if (args.Contains("--reveals-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.RevealChecks.Run(scenes); return; }
 if (args.Contains("--new-match-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.NewMatchChecks.Run(scenes); return; }
 if (args.Contains("--setup-table-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.SetupTableChecks.Run(); return; }
 if (args.Contains("--match-flow-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MatchFlowChecks.Run(scenes); return; }
@@ -106,6 +107,7 @@ PocketEngine.Client.Smoke.TableContractChecks.Run();
 PocketEngine.Client.Smoke.GestureChecks.Run(scenes);
 PocketEngine.Client.Smoke.ReconciliationChecks.Run(scenes);
 PocketEngine.Client.Smoke.ChoiceChecks.Run(scenes);
+PocketEngine.Client.Smoke.RevealChecks.Run(scenes);
 PocketEngine.Client.Smoke.NewMatchChecks.Run(scenes);
 PocketEngine.Client.Smoke.SetupTableChecks.Run();
 PocketEngine.Client.Smoke.MatchFlowChecks.Run(scenes);
@@ -146,7 +148,7 @@ void Capture(string id, PreparedScenes data, bool spanish, double scale, int wid
             if (slots[i].Bounds.Intersects(slots[j].Bounds)) throw new InvalidOperationException("Stage card collision: " + slots[i].Id + " / " + slots[j].Id);
     foreach (var slot in slots)
         foreach (var hud in stage.Where(p => p.Id.EndsWith(":energy", StringComparison.Ordinal) || p.Id.EndsWith(":deck", StringComparison.Ordinal) || p.Id.EndsWith(":discard", StringComparison.Ordinal)))
-            if (slot.Bounds.Intersects(hud.Bounds)) throw new InvalidOperationException("Stage card/HUD collision: " + slot.Id + " / " + hud.Id);
+            if (slot.Bounds.Intersects(hud.Bounds)) throw new InvalidOperationException("Stage card/HUD collision in " + id + ": " + slot.Id + " " + slot.Bounds + " / " + hud.Id + " " + hud.Bounds);
     if (scrollHand && view.HandScroll is { } hand) { hand.Offset = new Vector(Math.Max(0, hand.Extent.Width - hand.Viewport.Width), 0); Pump(); }
     if (view.Stage.OpponentHand.Children.Count != Math.Min(view.Presentation.Opponent.HandCount, 40) || view.Stage.OpponentHand.Count != view.Presentation.Opponent.HandCount)
         throw new InvalidOperationException("The opponent's hand is not drawn from its public count.");

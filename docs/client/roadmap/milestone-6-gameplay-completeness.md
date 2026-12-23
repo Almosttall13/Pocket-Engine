@@ -63,7 +63,7 @@ How the original gameplay outline is covered:
 | --- | --- | --- | --- | --- |
 | G0 Coverage check | Every released card's decisions and effects checked in CI, with a list of known gaps | 2–3 days | – | Done |
 | G1 Clear decisions | Cards shown as cards, correct questions, Spanish throughout | 4–7 days | G0 | Done |
-| G2 Nothing hidden by accident | Revealed cards, discard piles, complete Battle Log | 4–6 days | G0 | Not started |
+| G2 Nothing hidden by accident | Revealed cards, discard piles, complete Battle Log | 4–6 days | G0 | Done |
 | G3 Results view | Outcome, points, turns and key moments | 2–4 days | G2 | Not started |
 | G4 Match history | Past results kept on the device | 2–4 days | G3 | Not started |
 | G5 Engine follow-through | Whole-action guarantee tested, authoring start guide | 2–3 days | G0 | Not started |
@@ -128,6 +128,16 @@ Found beyond the starting point above, for G1: four answers with no Spanish text
 - Give every event a Battle Log line, or list it as deliberately silent (such as phase changes).
 
 **Success:** a test fails when an event type has neither a line nor a listed reason, and hidden cards stay hidden from the other player.
+
+**Result:** all 53 G2 rows are gone from the [gap list](../architecture/gameplay-gaps.md), and the check finds no new ones.
+
+- **Revealed cards:** cards an effect shows the player come up on a sheet, as cards, and stay until the player closes it, whatever happens behind it. When the effect goes on to ask for a pick from the same cards, the question shows them and the sheet does not come up as well.
+- **Discard piles:** a tap on either pile opens the same sheet, with the last card first and the Energy in the pile counted by type.
+- **Battle Log:** every event has a line in English and Spanish. Three are silent on purpose, and the gap list gives the reason for each. The other player reads that cards were looked at or taken, but not which.
+- **The check:** it now fails on an event type with neither a line nor a listed reason, and on a card a player is told about but not shown.
+- **To try it:** the prepared match "Revealed cards scenario" (Settings, Developer) opens on a turn with Hand Scope in hand and cards in both discard piles.
+
+The owner has still to check the Spanish wording.
 
 ## G3: Results view
 

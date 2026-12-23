@@ -52,6 +52,7 @@ public sealed class BattlefieldStage : Panel
     private readonly IReadOnlyDictionary<string, ArtworkSource> _art;
     private readonly Func<bool> _authorized;
     private readonly Action? _energyTarget, _effects;
+    private readonly Action<string>? _discard;
     private int _benchCapacity;
     private TableGeometry? _geometry;
     public ImmutableArray<StagePlacement> LayoutSnapshot { get; private set; } = [];
@@ -82,12 +83,13 @@ public sealed class BattlefieldStage : Panel
     /// <param name="authorized">Whether the stage is still the one on screen; its buttons and artwork requests check it.</param>
     /// <param name="endTurn">End Turn (Start before a match); it reads what is on screen when pressed.</param>
     /// <param name="energyTarget">A tap on the player's Energy orb; null for a read-only stage.</param>
+    /// <param name="discard">A tap on the discard pile of the player with this id.</param>
     public BattlefieldStage(bool spanish, double textScale, ArtworkCache cache, IReadOnlyDictionary<string, ArtworkSource> art, Func<bool> authorized,
-        Action? endTurn = null, Action? energyTarget = null, TableLayout? layout = null, Action? menu = null, Action? effects = null)
+        Action? endTurn = null, Action? energyTarget = null, TableLayout? layout = null, Action? menu = null, Action? effects = null, Action<string>? discard = null)
     {
         Background = ClientTheme.Brush("table");
         _layout = layout ?? PackagedLayout.Default;
-        _spanish = spanish; _textScale = textScale; _cache = cache; _art = art; _authorized = authorized; _energyTarget = energyTarget; _effects = effects;
+        _spanish = spanish; _textScale = textScale; _cache = cache; _art = art; _authorized = authorized; _energyTarget = energyTarget; _effects = effects; _discard = discard;
         // End Turn is one picture, a pill with its label in the middle, scaled as a whole: it looks the same on every screen. The label has room
         // to the sides at both text sizes and in both languages, and shrinks before it takes any of it.
         var shape = _layout.Forms[0].Zone("endTurn", 0, _layout.Forms[0].MaxStage);
@@ -191,7 +193,7 @@ public sealed class BattlefieldStage : Panel
             }
             WantZone("deck", opponent, board.PlayerId + ":deck", "pile:" + board.DeckCount, () => Pile(SceneText.T(_spanish, "deck"), board.DeckCount, "deck", _textScale));
             WantZone("discard", opponent, board.PlayerId + ":discard", "pile:" + board.Discard.Length,
-                () => Pile(SceneText.T(_spanish, "discard-short"), board.Discard.Length, "discard", _textScale));
+                () => DiscardPile(board.PlayerId, board.Discard.Length, opponent));
             // The Energy Zone orb: this turn's Energy as a large disc and, when the ruleset shows it, next turn's as a small one on its
             // lower right, each in its type's colour and symbol from energy-types.json. Once this turn's Energy is attached the large disc
             // is a grey circle until the next turn starts; the small one stays.
@@ -387,6 +389,21 @@ public sealed class BattlefieldStage : Panel
             CardTile.ApplyRing(_ring, null, false, target);
             _outline.IsVisible = !target;
         }
+    }
+
+    /// <summary>A discard pile: its plate is a button that opens it, in an area that takes the tap (the plate is narrower than a fingertip on a phone).</summary>
+    private TouchZone DiscardPile(string player, int count, bool opponent)
+    {
+        var button = ClientTheme.Tool(new Button { Name = opponent ? "opponent_discard" : "player_discard", Content = Pile(SceneText.T(_spanish, "discard-short"), count, "discard", _textScale),
+            CornerRadius = new CornerRadius(6), Padding = new Thickness(0), MinHeight = 0, MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch });
+        AutomationProperties.SetName(button, SceneText.T(_spanish, opponent ? "discard-opponent" : "discard-yours") + ": " + count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        button.Click += (_, _) => { if (_authorized()) _discard?.Invoke(player); };
+        return new TouchZone(button, area =>
+        {
+            var plate = _geometry?.DiscardPlate(opponent) ?? new(0, 0, area.Width, area.Height);
+            return new Rect(opponent ? 0 : area.Width - plate.Width, opponent ? area.Height - plate.Height : 0, plate.Width, plate.Height);
+        });
     }
 
     /// <summary>A face-down pile: its name and count, scaled down to fit narrow zones and large text.</summary>
