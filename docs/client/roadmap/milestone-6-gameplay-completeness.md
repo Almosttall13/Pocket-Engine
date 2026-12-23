@@ -1,6 +1,6 @@
 # Milestone 6: gameplay completeness
 
-**Status:** Accepted by the owner on 2026-12-22, with one change: the Silver Ocean (C2) release is part of the milestone. The [phase status](#phase-status) table says which phases are done.
+**Status:** Accepted by the owner on 2026-12-22, with one change: the Silver Ocean (C2) release is part of the milestone. All phases are done, and merging PR 135 closes the milestone (2026-12-23, [exit review](#g6-result-2026-12-23)).
 **Follows:** [Milestone 5: responsive layout](milestone-5-responsive-layout.md), accepted 2026-12-22.
 **Next:** card animation, as Milestone 7. It gets its own roadmap page when it starts.
 
@@ -68,7 +68,7 @@ How the original gameplay outline is covered:
 | G4 Match history | Past results kept on the device | 2–4 days | G3 | Done |
 | G5 Engine follow-through | Whole-action guarantee tested, authoring start guide | 2–3 days | G0 | Done |
 | S1 Silver Ocean (C2) release | The rest of the set promoted, with Spanish text, and covered by the check | 1–2 days, plus the owner's review | G0 | Done |
-| G6 Exit review | Targets measured, owner playthroughs | 1–2 days | All | Started |
+| G6 Exit review | Targets measured, owner playthroughs | 1–2 days | All | Done |
 
 Effort is focused engineering time including verification. It is provisional, not a schedule. The total is about 18–31 days. Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
 
@@ -217,9 +217,9 @@ The owner has still to check the Spanish wording: "Historial de partidas", "Borr
 | Startup on the Moto G Power | About 4.3 s to the start screen | No worse beyond normal variation |
 | Owner playthroughs | – | 3 full matches on the phone, 2 on Windows |
 
-### G6 result so far (2026-12-23)
+### G6 result (2026-12-23)
 
-Measured on `main` at af6b728 (G4 merged), from its CI runs and a second run of the coverage check on Linux. The milestone is not accepted yet.
+Measured on `main` at af6b728 (G4 merged), from its CI runs and a second run of the coverage check on Linux. The Spanish import, the phone and the Windows matches are from 8bd003f (PR 135). Seven of the eight targets are met, and the owner accepted the eighth, startup, as it is.
 
 | Measure | Exit target | Measured | Met |
 | --- | --- | --- | --- |
@@ -230,11 +230,12 @@ Measured on `main` at af6b728 (G4 merged), from its CI runs and a second run of 
 | Event types with no line and no reason | 0 | 0; three are silent on purpose | Yes |
 | Layout grid violations | 0, new screens included | 0 over 17 sizes, both languages and both text sizes: 272 tables and 7,448 surfaces, 96,570 texts measured | Yes |
 | Startup on the Moto G Power | No worse beyond normal variation | Start screen 4.39–4.45 s against 4.29 s for Milestone 5's build; Start to deal 1.11 s against 1.04 s | No; the slowdown is accepted by the owner (2026-12-23) |
-| Owner playthroughs | 3 full matches on the phone, 2 on Windows | 6 on the phone, with nothing confusing. Windows not played yet | – |
+| Owner playthroughs | 3 full matches on the phone, 2 on Windows | 6 on the phone and 2 on Windows, with nothing confusing | Yes |
 
 - **Other checks.** The portable suite passes on Linux and Windows (3,200 tests), with the 1,000-game sweep. The desktop build, the full smoke harness, the native window check and the three Android builds pass.
 - **Performance scenario.** Within `clients/perf-budget.json`: 2 full builds, 0 tree walks. The most image memory held at once is 67.3 MiB of the 128 MiB budget. Milestone 5 ended at 47.7 MiB.
 - **Phone matches (Moto G Power, 8bd003f, 2026-12-23).** The owner played six matches to their result, four won and two lost, and reported that nothing was confusing and everything worked well. Match history lists all six correctly, and still did after the app was closed, reopened and installed over.
+- **Windows matches (8bd003f, 2026-12-23).** The owner played two matches on the desktop client and reported that they went well.
 - **Startup (same phone, FullAot arm64 Release).** Medians of 15 launches each, in three alternating pairs of five. 8bd003f against Milestone 5's e7811c2: 4,451 and 4,292 ms to the start screen, 1,111 and 1,038 ms from Start to a deal. The new build was slower to the start screen in every pair, by 463, 339 and 57 ms. A second set the same day gave 4,387 ms for 8bd003f. About 119 ms of the difference is in loading the content (`resources.total`): 1,012 cards instead of 918, their Spanish text and more decks. APK 48,747,402 → 48,931,722 bytes. The owner accepted the slowdown.
 - **AOT profile.** `startup.aprof` was recorded again (2,802,599 → 2,898,020 bytes, 22,191 → 22,842 methods) and compared in three more pairs: 4,420 ms with it and 4,387 ms without to the start screen, 1,177 and 1,282 ms from Start to a deal, where single deals vary by 300–400 ms. It does not bring the launch time back, so the committed profile is kept.
 
