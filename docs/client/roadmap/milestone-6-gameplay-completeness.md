@@ -149,14 +149,14 @@ The owner reviewed the Spanish wording on 2026-12-22, and the changes are in.
 **Result:** a finished match ends on a results view, drawn and checked for every ending at all 17 sizes, in both languages and both text sizes.
 
 - **What it shows:** who won and why, then each player's deck, points, Knock Outs and damage dealt side by side, and the turns played.
-- **What counts:** a Knock Out counts for the other player, whatever caused it. Damage counts the same way, Poison and Burn included, except that damage a player's own cards do to their own Pokémon, such as recoil, counts for nobody.
+- **What counts:** a Knock Out counts for the other player, whatever caused it. Damage counts the same way, Poison and Burn included, except that damage a player's own cards do to their own Pokémon, such as recoil or a Stadium they played, counts for nobody.
 - **When it comes up:** after the hit that ended the match has been seen on the board. After a concede it comes up at once.
 - **Looking back:** "Look at the board", Back, Escape or a tap beside the view leaves the final board on screen, where cards and discard piles still open. End Turn then reads "Result" and brings the view back. The Battle Log opens over it.
 - **The checks:** `ResultTests` ends matches through the engine by points, no Pokémon left, a concede, Poison, both draws, the turn limit and an empty deck. The size grid draws each ending.
 - **For G4:** the view reads its facts from one plain record, `MatchSummary`, which the history can store.
 - **To try it:** start a match and concede it from the menu.
 
-The owner has still to check the Spanish wording: "Resultado", "Fuera de Combate", "Daño infligido", "Turnos jugados" and "Ver el tablero".
+The owner approved the Spanish wording on 2026-12-23.
 
 ## G4: Match history
 

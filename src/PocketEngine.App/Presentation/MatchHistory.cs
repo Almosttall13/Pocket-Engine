@@ -24,6 +24,8 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     private string? _attacker;
     /// <summary>Who owns each card seen in public or in the viewer's hand, to tell damage from a player's own cards from the opponent's.</summary>
     private readonly Dictionary<string, string> _owners = new(StringComparer.Ordinal);
+    /// <summary>The last Stadium that did something: the engine names no source card for the damage a Stadium does.</summary>
+    private string? _actingStadium;
     private readonly SortedDictionary<string, PlayerTally> _tallies = new(StringComparer.Ordinal);
     public IReadOnlyList<string> Entries => _entries;
     public IReadOnlyList<HistoryRowPresentation> Rows => _rows;
@@ -33,7 +35,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     {
         var copy = new MatchHistory(cards, _resolver.Culture)
         {
-            _revision = _revision, _seat = _seat, _cue = _cue, Recent = Recent, RecentMessage = RecentMessage, _attacker = _attacker, _offered = _offered,
+            _revision = _revision, _seat = _seat, _cue = _cue, Recent = Recent, RecentMessage = RecentMessage, _attacker = _attacker, _actingStadium = _actingStadium, _offered = _offered,
         };
         copy._reveals.AddRange(_reveals);
         copy._moments.AddRange(_moments);
@@ -77,7 +79,11 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
                 _names.TryAdd(card.InstanceId, card.DefinitionKey);
                 _owners.TryAdd(card.InstanceId, player.PlayerId);
             }
-        if (update.View.Stadium is { } stadium) _names.TryAdd(stadium.InstanceId, stadium.DefinitionKey);
+        if (update.View.Stadium is { } stadium)
+        {
+            _names.TryAdd(stadium.InstanceId, stadium.DefinitionKey);
+            _owners.TryAdd(stadium.InstanceId, stadium.OwnerId);
+        }
 
         _revision = revision ?? _revision + 1;
         var recent = new List<MessageRef>();
@@ -167,10 +173,11 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     /// <summary>Counts a Knock Out, or damage to the opponent's Pokemon, for the other player than the Pokemon's owner.</summary>
     private void AddTally(GameEvent evt, IReadOnlyList<string> players)
     {
+        _actingStadium = evt.Data switch { StadiumAbilityUsed e => e.InstanceId, StadiumTriggered e => e.InstanceId, _ => _actingStadium };
         var (owner, knockOuts, damage) = evt.Data switch
         {
             PokemonKnockedOut e => (e.PlayerId, 1, 0),
-            DamageApplied e when e.Reason != PocketEngine.Model.DamageReason.Recoil && !(e.SourceInstanceId is { } source && _owners.GetValueOrDefault(source) == e.PlayerId)
+            DamageApplied e when e.Reason != PocketEngine.Model.DamageReason.Recoil && !(SourceOf(e) is { } source && _owners.GetValueOrDefault(source) == e.PlayerId)
                 => (e.PlayerId, 0, e.Amount),
             _ => (null, 0, 0),
         };
@@ -178,6 +185,10 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         var tally = _tallies.GetValueOrDefault(scorer) ?? new PlayerTally(scorer, 0, 0);
         _tallies[scorer] = tally with { KnockOuts = tally.KnockOuts + knockOuts, DamageDealt = tally.DamageDealt + damage };
     }
+
+    /// <summary>The card a hit came from; null for Poison and Burn. Every other hit without a source card is a Stadium's.</summary>
+    private string? SourceOf(DamageApplied hit) => hit.SourceInstanceId
+        ?? (hit.Reason is PocketEngine.Model.DamageReason.Poison or PocketEngine.Model.DamageReason.Burn ? null : _actingStadium);
 
     /// <summary>
     /// Cards an effect showed the viewer. An event that hides its cards from this seat comes without its data, so there is nothing to show, and the audience

@@ -3,6 +3,7 @@ using PocketEngine.Actions;
 using PocketEngine.App;
 using PocketEngine.App.Presentation;
 using PocketEngine.Client.Core;
+using PocketEngine.Events;
 using PocketEngine.Model;
 using PocketEngine.Presentation;
 using static PocketEngine.Tests.ReviewedCardTests;
@@ -104,6 +105,47 @@ public static class ResultTests
             w.P2.Active!.StatusConditions.Add(StatusCondition.Poisoned);
             w.Engine.Act(new EndTurnAction("p1"));
             Ends(w, MatchOutcome.Win, EndReason.NoPokemonToPromote, 3, (1, 1, 10), (0, 0, 0));
+        });
+        yield return ("Results (M6 G3): damage from a player's own Ability or own Stadium counts for nobody, and from the other player's Stadium for its owner", () =>
+        {
+            AbilityDefinition Scorch() => new() { Id = "scorch", Name = LocalizedText.FromPlainString("Scorch"), Effects = [E("Damage", "activeSelf", amount: 20)] };
+            foreach (var (stadiumOwner, uses, dealt) in new[] { (null, "p1", (0, 0)), ("p1", "p1", (0, 0)), ("p2", "p1", (0, 20)), ("p1", "p2", (20, 0)) })
+            {
+                var w = new World(db =>
+                {
+                    db.Add(new CardDefinition { Id = "Scorcher", Name = "Scorcher", CardType = CardType.Pokemon, Pokemon = new PokemonDefinition { Stage = PokemonStage.Basic, Types = ["fire"], Hp = 100, Abilities = [Scorch()] } });
+                    db.Add(new CardDefinition { Id = "Furnace", Name = "Furnace", CardType = CardType.Trainer, Trainer = new TrainerDefinition { Kind = TrainerKind.Stadium, Ability = Scorch() } });
+                });
+                string source = w.Put("p1", "Scorcher", "active").InstanceId; w.Put("p2", "Water", "active");
+                if (stadiumOwner != null) w.S.StadiumInPlay = new StadiumInPlay { InstanceId = source = "ci-furnace", OwnerId = stadiumOwner, DefinitionKey = K("Furnace") };
+                w.Engine.RebaselineInvariants();
+                if (uses == "p2") w.Engine.Act(new EndTurnAction("p1"));
+                w.Engine.Act(new UseAbilityAction(uses, source, "scorch"));
+                Check.Eq((20, PocketEngine.Model.DamageReason.Ability), w.Events.GetLogFor("p1").Select(e => e.Data).OfType<DamageApplied>().Select(e => (e.Amount, e.Reason)).Single(), "not recoil");
+                foreach (string viewer in new[] { "p1", "p2" })
+                {
+                    var tallies = Seen(w, viewer).Events.Tallies;
+                    int Dealt(string player) => tallies.FirstOrDefault(t => t.PlayerId == player)?.DamageDealt ?? 0;
+                    Check.Eq(dealt, (Dealt("p1"), Dealt("p2")), $"{uses} uses {stadiumOwner ?? "no"} Stadium, seen by {viewer}");
+                }
+            }
+        });
+        yield return ("Results (M6 G3): a Stadium's end-of-turn damage counts for its owner against the other player only, also when each event is its own update", () =>
+        {
+            var w = new World(db => db.Add(new CardDefinition { Id = "Volcano", Name = "Volcano", CardType = CardType.Trainer, Trainer = new TrainerDefinition { Kind = TrainerKind.Stadium, EndOfTurn = [E("Damage", "activeSelf", amount: 20)] } }));
+            w.Put("p1", "Water", "active"); w.Put("p2", "Water", "active");
+            w.S.StadiumInPlay = new StadiumInPlay { InstanceId = "ci-volcano", OwnerId = "p1", DefinitionKey = K("Volcano") };
+            w.Engine.RebaselineInvariants();
+            w.Engine.Act(new EndTurnAction("p1")); w.Engine.Act(new EndTurnAction("p2"));
+            var log = w.Events.GetLogFor("p2");
+            Check.Seq(["p1", "p2"], log.Select(e => e.Data).OfType<DamageApplied>().Select(e => e.PlayerId), "each player's Active was hit once");
+            var history = new MatchHistory(w.Db);
+            for (int i = 0; i < log.Count; i++)
+            {
+                history = history.Fork();
+                history.Add(new SeatUpdate(w.Engine.ViewFor("p2"), [log[i]], w.Events.Count, null) { SessionId = new(1), Revision = i + 1 });
+            }
+            foreach (var tallies in new[] { Seen(w, "p1").Events.Tallies, Seen(w, "p2").Events.Tallies, history.Snapshot().Tallies }) Check.Seq([new PlayerTally("p1", 0, 20)], tallies);
         });
         yield return ("Results (M6 G3): the numbers add up the same over many updates as in one, and in either language", () =>
         {
