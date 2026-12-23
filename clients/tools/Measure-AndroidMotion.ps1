@@ -1,0 +1,109 @@
+# Milestone 7 A0: how smoothly the phone moves one, two and ten cards with each drawing method. Installs the motion trial beside the game
+# (Build-AndroidClient.ps1 -MotionTrial), asks it to measure, and sets the times it logs against the frames SurfaceFlinger presented.
+# Runs in PowerShell 7 and Windows PowerShell 5.1.
+param(
+    [Parameter(Mandatory)][string]$ApkPath,
+    [string]$Device='',
+    [ValidatePattern('^[a-z0-9-]+$')][string]$Tag='motion',
+    [string]$AdbPath='',
+    [switch]$SkipInstall,
+    [ValidateRange(30,600)][int]$InstallSeconds=180
+)
+$ErrorActionPreference='Stop'
+$clientRoot=Split-Path $PSScriptRoot
+$adb=$AdbPath; if(-not $adb){$adb=Join-Path $clientRoot '.toolchain/android-sdk/platform-tools/adb.exe'}
+$apk=(Resolve-Path -LiteralPath $ApkPath).Path
+$package='org.pocketengine.client.motiontrial'
+$devices=@(& $adb devices | Select-String '^(\S+)\s+device$' | ForEach-Object {$_.Matches[0].Groups[1].Value})
+if($Device){$devices=@($devices | Where-Object {$_ -eq $Device})}
+if($devices.Count -ne 1){throw 'Connect, unlock and authorize exactly one phone.'}
+$device=$devices[0]
+$artifacts=Join-Path $clientRoot 'artifacts'; [IO.Directory]::CreateDirectory($artifacts)|Out-Null
+function Property([string]$Name){return ((& $adb -s $device shell getprop $Name) -join '').Trim()}
+function Percentile([double[]]$Values,[double]$Fraction){
+    $sorted=@($Values|Sort-Object)
+    return [Math]::Round($sorted[[Math]::Max(0,[int][Math]::Ceiling($sorted.Count*$Fraction)-1)],2)
+}
+if(-not $SkipInstall){
+    # Play Protect can hold an install until someone answers it on the phone, and adb then waits without a word.
+    $log=Join-Path $artifacts "$Tag-install.txt"
+    $install=Start-Process -FilePath $adb -ArgumentList @('-s',$device,'install','-r','--no-streaming',"`"$apk`"") -PassThru -NoNewWindow -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+    $null=$install.Handle # keeps the exit code readable in Windows PowerShell
+    $clock=[Diagnostics.Stopwatch]::StartNew(); $told=$false
+    while(-not $install.WaitForExit(1000)){
+        if(-not $told -and $clock.Elapsed.TotalSeconds -gt 45){$told=$true;Write-Output 'INSTALL WAITING: look at the phone; Play Protect may be asking about the app.'}
+        if($clock.Elapsed.TotalSeconds -gt $InstallSeconds){$install.Kill();throw "The install did not finish in $InstallSeconds seconds. Answer any question on the phone, then run this again."}
+    }
+    if($install.ExitCode){throw ('Install failed: '+((Get-Content $log,"$log.err") -join ' '))}
+}
+$remote=((& $adb -s $device shell pm path $package) -join '').Trim() -replace '^package:',''
+$installed=((& $adb -s $device shell sha256sum $remote) -join '').Split(' ')[0]
+if($installed -ne (Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant()){throw 'The installed app is not the selected APK.'}
+$activity=((& $adb -s $device shell cmd package resolve-activity --brief $package) | Select-Object -Last 1).Trim()
+if($activity -notmatch '^org\.pocketengine\.client\.motiontrial/[A-Za-z0-9_.]+$'){throw 'Unexpected activity.'}
+& $adb -s $device shell am force-stop $package | Out-Null
+& $adb -s $device shell am start -n $activity | Out-Null
+$appProcess=''
+function MotionLines(){
+    return @(& $adb -s $device logcat -d "--pid=$appProcess" -v brief | ForEach-Object {if($_ -match 'PocketEngine\.Motion (\{.+\})'){$Matches[1]|ConvertFrom-Json}})
+}
+function WaitFor([string]$Name,[int]$Seconds,[scriptblock]$Meanwhile){
+    $clock=[Diagnostics.Stopwatch]::StartNew()
+    while($clock.Elapsed.TotalSeconds -lt $Seconds){
+        if($Meanwhile){& $Meanwhile}
+        $lines=@(MotionLines)
+        if(@($lines|Where-Object Event -eq 'failed').Count){throw ('The trial failed: '+(@($lines|Where-Object Event -eq 'failed')[0].Failure))}
+        if(@($lines|Where-Object Event -eq $Name).Count){return}
+        Start-Sleep -Milliseconds 300
+    }
+    throw "The trial did not report '$Name' within $Seconds seconds."
+}
+for($i=0;$i -lt 40 -and -not $appProcess;$i++){Start-Sleep -Milliseconds 250;$appProcess=((& $adb -s $device shell pidof $package) -join '').Trim()}
+if(-not $appProcess){throw 'The trial did not start.'}
+WaitFor 'ready' 60
+Start-Sleep -Seconds 3 # cards still being prepared in the background are not part of the measurement
+if(((& $adb -s $device shell dumpsys window | Select-String mCurrentFocus) -join '') -notmatch 'org\.pocketengine\.client\.motiontrial/'){throw 'The trial is not on screen. Unlock the phone and run this again.'}
+$layers=@(& $adb -s $device shell dumpsys SurfaceFlinger --list | Where-Object {$_ -match '^SurfaceView\[org\.pocketengine\.client\.motiontrial/' -and $_ -match '\(BLAST\)#\d+$'})
+if($layers.Count -ne 1){throw 'Expected one app SurfaceView BLAST layer.'}
+$surface=$layers[0].Trim()
+if($surface -match '[\x00-\x1f"''`$;\\]'){throw 'Unexpected surface name.'}
+$latency="dumpsys SurfaceFlinger --latency '$surface'"
+& $adb -s $device shell "dumpsys SurfaceFlinger --latency-clear '$surface'" | Out-Null
+$frames=New-Object 'Collections.Generic.SortedSet[long]'
+& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion measure | Out-Null
+# SurfaceFlinger keeps the last 128 frames, about two seconds at 60 Hz: read them faster than that.
+WaitFor 'done' 240 {
+    foreach($line in @(& $adb -s $device shell $latency)){
+        if($line -match '^\s*(\d+)\s+(\d+)\s+(\d+)\s*$'){
+            $present=[long]$Matches[2]
+            if($present -gt 0 -and $present -lt [long]::MaxValue){[void]$frames.Add($present)}
+        }
+    }
+}
+$runs=@(MotionLines | Where-Object Event -eq 'run' | ForEach-Object {
+    $run=$_.Run; $times=@($frames | Where-Object {$_ -ge $run.StartNs -and $_ -le $run.EndNs})
+    $intervals=@(for($i=1;$i -lt $times.Count;$i++){($times[$i]-$times[$i-1])/1000000.0})
+    [pscustomobject]@{Round=$run.Round;Method=$run.Method;Cards=$run.Cards;PrepareMs=$run.PrepareMs;Frames=$times.Count
+        FirstFrameMs=$(if($times.Count){[Math]::Round(($times[0]-$run.StartNs)/1000000.0,2)}else{$null})
+        Covered=$(if($times.Count){[Math]::Round(($times[-1]-$times[0])/($run.EndNs-$run.StartNs),3)}else{0});IntervalsMs=$intervals}
+})
+# The first round warms up shaders and caches; every other round counts.
+$kept=@($runs | Where-Object {$_.Round -gt 1})
+$summary=@($kept | Group-Object Method,Cards | ForEach-Object {
+    $all=@($_.Group | ForEach-Object {$_.IntervalsMs}); $first=$_.Group[0]
+    $covered=($_.Group | Measure-Object Covered -Minimum).Minimum
+    if($all.Count -lt 10){throw "Too few frames for $($_.Name)."}
+    $median=Percentile $all .5; $p95=Percentile $all .95
+    [pscustomobject]@{Method=$first.Method;Cards=$first.Cards;Frames=$all.Count;MedianMs=$median;P95Ms=$p95;WorstMs=(Percentile $all 1);Over33=@($all|Where-Object {$_ -gt 33.5}).Count
+        FirstFrameMs=(Percentile @($_.Group|ForEach-Object {$_.FirstFrameMs}) .5);WorstFirstFrameMs=(Percentile @($_.Group|ForEach-Object {$_.FirstFrameMs}) 1)
+        PrepareMs=(Percentile @($_.Group|ForEach-Object {$_.PrepareMs}) .5);LeastCovered=$covered
+        MeetsTarget=($median -le 20 -and $p95 -le 33.5 -and $covered -ge .9)}
+})
+$result=[ordered]@{UTC=[DateTimeOffset]::UtcNow.ToString('o');Tag=$Tag;APK=(Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant();Model=(Property 'ro.product.model');OS=(Property 'ro.build.version.release')
+    Display=((& $adb -s $device shell dumpsys display | Select-String -Pattern 'mActiveModeId|refreshRate|fps=' | Select-Object -First 3 | ForEach-Object {$_.ToString().Trim()}) -join ' | ')
+    Battery=@(& $adb -s $device shell dumpsys battery | Select-String 'level:|temperature:|powered: true' | ForEach-Object {$_.ToString().Trim()})
+    Method='SurfaceFlinger actual-present intervals of the app surface between the start and end each run logged; round 1 left out as warm-up. Target: median 20 ms or less, 95% within 33 ms (two 60 Hz frames, 33.5 allowed for clock rounding), presents covering at least 90% of each run.'
+    Summary=$summary;Runs=$runs}
+[IO.File]::WriteAllText((Join-Path $artifacts "$Tag.json"),($result|ConvertTo-Json -Depth 6)+"`n",(New-Object Text.UTF8Encoding $false))
+$summary | Format-Table Method,Cards,Frames,MedianMs,P95Ms,WorstMs,Over33,FirstFrameMs,PrepareMs,LeastCovered,MeetsTarget -AutoSize | Out-String -Width 200 | Write-Output
+Write-Output "Results: artifacts/$Tag.json. The trial stays open for trying the moves by hand."

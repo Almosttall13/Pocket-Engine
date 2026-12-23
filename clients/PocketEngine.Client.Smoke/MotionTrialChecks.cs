@@ -1,0 +1,60 @@
+using System.Diagnostics;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Threading;
+using PocketEngine.Client.ResourceProbe;
+
+namespace PocketEngine.Client.Smoke;
+
+/// <summary>The Milestone 7 A0 trial surface works before it goes to a phone: every move plays and every measured run is recorded.</summary>
+public static class MotionTrialChecks
+{
+    public static void Run()
+    {
+        SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Normal));
+        PocketEngine.Client.Avalonia.App.SetSurfaceActive(true);
+        var trial = new MotionTrialHost(TimeSpan.FromMilliseconds(500), rounds: 1);
+        var window = new Window { Width = 360, Height = 760, Content = trial }; window.SetRenderScaling(2); window.Show();
+        Until(() => trial.Ready || trial.Failure != null); Require(trial.Ready, trial.Failure ?? "The trial did not get ready.");
+        Capture(window, "motion-trial-ready");
+        foreach (string move in MotionTrialHost.Moves)
+        {
+            var play = trial.PlayAsync(move);
+            int shot = 0; var clock = Stopwatch.StartNew();
+            while (!play.IsCompleted)
+            {
+                Pump();
+                if (clock.ElapsedMilliseconds > shot * 100 && shot < 24) Capture(window, "motion-trial-" + move.ToLowerInvariant().Replace(' ', '-') + "-" + shot++);
+                Require(clock.Elapsed < TimeSpan.FromSeconds(30), move + " did not finish.");
+            }
+            play.GetAwaiter().GetResult();
+            Require(trial.Failure == null, move + ": " + trial.Failure);
+            Require(trial.Layer.Children.Count == 0, move + " left something on the motion layer.");
+        }
+        var measured = trial.MeasureAsync();
+        var time = Stopwatch.StartNew(); int shots = 0;
+        while (!measured.IsCompleted)
+        {
+            Pump(); if (trial.Layer.Children.Count == 10) Capture(window, "motion-trial-ten-" + trial.Runs.Count + "-" + shots++);
+            Require(time.Elapsed < TimeSpan.FromSeconds(60), "Measuring did not finish.");
+        }
+        measured.GetAwaiter().GetResult();
+        Require(trial.Failure == null, "Measuring: " + trial.Failure);
+        int methods = Enum.GetValues<MotionMethod>().Length;
+        Require(trial.Runs.Count == methods * MotionTrialHost.CardCounts.Length && trial.Runs.All(r => r.EndNs > r.StartNs), "A method or card count was not measured.");
+        window.Close(); Pump();
+        Console.WriteLine($"Motion trial: {MotionTrialHost.Moves.Count} moves played and {trial.Runs.Count} runs recorded.");
+    }
+    private static void Capture(Window window, string id)
+    {
+        using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame.");
+        frame.Save("artifacts/" + id + ".png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+    }
+    private static void Pump() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(5); }
+    private static void Until(Func<bool> ready)
+    {
+        var clock = Stopwatch.StartNew();
+        while (!ready()) { Pump(); Require(clock.Elapsed < TimeSpan.FromSeconds(40), "The trial did not settle."); }
+    }
+    private static void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
+}
