@@ -22,6 +22,9 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     /// <summary>The cards of the viewer's last choice this turn: an effect that then shows exactly those cards shows nothing new. Replaced, never changed, because forks share it.</summary>
     private HashSet<string> _offered = [];
     private string? _attacker;
+    /// <summary>Who owns each card seen in public or in the viewer's hand, to tell damage from a player's own cards from the opponent's.</summary>
+    private readonly Dictionary<string, string> _owners = new(StringComparer.Ordinal);
+    private readonly SortedDictionary<string, PlayerTally> _tallies = new(StringComparer.Ordinal);
     public IReadOnlyList<string> Entries => _entries;
     public IReadOnlyList<HistoryRowPresentation> Rows => _rows;
     public string Recent { get; private set; } = "";
@@ -35,12 +38,14 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         copy._reveals.AddRange(_reveals);
         copy._moments.AddRange(_moments);
         foreach (var pair in _names) copy._names.Add(pair.Key, pair.Value);
+        foreach (var pair in _owners) copy._owners.Add(pair.Key, pair.Value);
+        foreach (var pair in _tallies) copy._tallies.Add(pair.Key, pair.Value);
         copy._presented.AddRange(_presented); copy._entries.AddRange(_entries); copy._rows.AddRange(_rows);
         copy._sequences.UnionWith(_sequences);
         return copy;
     }
 
-    public EventCuePresentation Snapshot() => new(_entries.ToImmutableArray(), Recent) { Cue = _cue, Rows = _rows.ToImmutableArray(), PresentedEvents = _presented.ToImmutableArray(), RecentMessage = RecentMessage, Moments = [.. _moments], Reveals = [.. _reveals] };
+    public EventCuePresentation Snapshot() => new(_entries.ToImmutableArray(), Recent) { Cue = _cue, Rows = _rows.ToImmutableArray(), PresentedEvents = _presented.ToImmutableArray(), RecentMessage = RecentMessage, Moments = [.. _moments], Reveals = [.. _reveals], Tallies = [.. _tallies.Values] };
 
     /// <summary>
     /// The same events worded in <paramref name="resolver"/>'s language: every line, the cue and the recent summary are worded again from their messages
@@ -68,7 +73,10 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         _seat = seat;
         foreach (var player in update.View.Players.Values)
             foreach (var card in player.AllBoardPokemon().Concat(player.Hand).Concat(player.Discard))
+            {
                 _names.TryAdd(card.InstanceId, card.DefinitionKey);
+                _owners.TryAdd(card.InstanceId, player.PlayerId);
+            }
         if (update.View.Stadium is { } stadium) _names.TryAdd(stadium.InstanceId, stadium.DefinitionKey);
 
         _revision = revision ?? _revision + 1;
@@ -80,6 +88,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
             if (!_sequences.Add(evt.Seq)) continue;
             int sequence = evt.Seq;
             AddMoment(evt);
+            AddTally(evt, update.View.TurnOrder);
             AddReveal(evt, seat.Item3);
             if (Describe(evt) is not { } message) continue;
             string line = _resolver.Resolve(message);
@@ -153,6 +162,21 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
                 _moments.Add(new CardMomentPresentation(evt.Seq, CardMomentKind.Coins, e.PlayerId, _attacker) { Coins = [e.Succeeded] });
                 break;
         }
+    }
+
+    /// <summary>Counts a Knock Out, or damage to the opponent's Pokemon, for the other player than the Pokemon's owner.</summary>
+    private void AddTally(GameEvent evt, IReadOnlyList<string> players)
+    {
+        var (owner, knockOuts, damage) = evt.Data switch
+        {
+            PokemonKnockedOut e => (e.PlayerId, 1, 0),
+            DamageApplied e when e.Reason != PocketEngine.Model.DamageReason.Recoil && !(e.SourceInstanceId is { } source && _owners.GetValueOrDefault(source) == e.PlayerId)
+                => (e.PlayerId, 0, e.Amount),
+            _ => (null, 0, 0),
+        };
+        if (owner == null || players.FirstOrDefault(id => id != owner) is not { } scorer) return;
+        var tally = _tallies.GetValueOrDefault(scorer) ?? new PlayerTally(scorer, 0, 0);
+        _tallies[scorer] = tally with { KnockOuts = tally.KnockOuts + knockOuts, DamageDealt = tally.DamageDealt + damage };
     }
 
     /// <summary>

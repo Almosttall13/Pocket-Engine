@@ -64,7 +64,7 @@ How the original gameplay outline is covered:
 | G0 Coverage check | Every released card's decisions and effects checked in CI, with a list of known gaps | 2–3 days | – | Done |
 | G1 Clear decisions | Cards shown as cards, correct questions, Spanish throughout | 4–7 days | G0 | Done |
 | G2 Nothing hidden by accident | Revealed cards, discard piles, complete Battle Log | 4–6 days | G0 | Done |
-| G3 Results view | Outcome, points, turns and key moments | 2–4 days | G2 | Not started |
+| G3 Results view | Outcome, points, turns and key moments | 2–4 days | G2 | Done |
 | G4 Match history | Past results kept on the device | 2–4 days | G3 | Not started |
 | G5 Engine follow-through | Whole-action guarantee tested, authoring start guide | 2–3 days | G0 | Not started |
 | S1 Silver Ocean (C2) release | The rest of the set promoted, with Spanish text, and covered by the check | 1–2 days, plus the owner's review | G0 | Not started |
@@ -145,6 +145,18 @@ The owner reviewed the Spanish wording on 2026-12-22, and the changes are in.
 - Keep Play again and Change decks, and add a way to look at the final board and Battle Log.
 
 **Success:** every way a match can end, including a draw and a concede, has a checked results view at all supported sizes.
+
+**Result:** a finished match ends on a results view, drawn and checked for every ending at all 17 sizes, in both languages and both text sizes.
+
+- **What it shows:** who won and why, then each player's deck, points, Knock Outs and damage dealt side by side, and the turns played.
+- **What counts:** a Knock Out counts for the other player, whatever caused it. Damage counts the same way, Poison and Burn included, except that damage a player's own cards do to their own Pokémon, such as recoil, counts for nobody.
+- **When it comes up:** after the hit that ended the match has been seen on the board. After a concede it comes up at once.
+- **Looking back:** "Look at the board", Back, Escape or a tap beside the view leaves the final board on screen, where cards and discard piles still open. End Turn then reads "Result" and brings the view back. The Battle Log opens over it.
+- **The checks:** `ResultTests` ends matches through the engine by points, no Pokémon left, a concede, Poison, both draws, the turn limit and an empty deck. The size grid draws each ending.
+- **For G4:** the view reads its facts from one plain record, `MatchSummary`, which the history can store.
+- **To try it:** start a match and concede it from the menu.
+
+The owner has still to check the Spanish wording: "Resultado", "Fuera de Combate", "Daño infligido", "Turnos jugados" and "Ver el tablero".
 
 ## G4: Match history
 

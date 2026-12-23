@@ -37,6 +37,7 @@ internal sealed class TableContext
 
     public OverlayHost Overlay { get; set; } = null!;
     public CardSheet Cards { get; set; } = null!;
+    public ResultSheet Results { get; set; } = null!;
     public SidePanels Panels { get; set; } = null!;
     public ChoicePresenter Choice { get; set; } = null!;
     public FeedbackPresenter Feedback { get; set; } = null!;

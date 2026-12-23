@@ -1,5 +1,5 @@
 {
-  "about": "Milestone 4 budgets for the scripted headless scenario (PerfScenarioChecks). B0 set them on 2026-12-12 from three baseline runs, plus 25% and 2 for timing jitter. B4 lowered them on 2026-12-13 from three runs after the table updates in place: FullBuilds is exact (only a step that opens another match draws the table from scratch), TreeWalks is zero, and TilesCreated and ControlsCreated are the most seen plus 25% and 2; Publications are unchanged (they count the engine's publications, not scene work). A count above its budget fails client CI. Lower a budget when a phase removes work; never raise one without an owner decision.",
+  "about": "Milestone 4 budgets for the scripted headless scenario (PerfScenarioChecks). B0 set them on 2026-12-12 from three baseline runs, plus 25% and 2 for timing jitter. B4 lowered them on 2026-12-13 from three runs after the table updates in place: FullBuilds is exact (only a step that opens another match draws the table from scratch), TreeWalks is zero, and TilesCreated and ControlsCreated are the most seen plus 25% and 2; Publications are unchanged (they count the engine's publications, not scene work). Milestone 6 G3 raised concede-to-result ControlsCreated from 22 to 49 on 2026-12-23, by the same rule from three runs of 38: the results view replaced a one-line banner. A count above its budget fails client CI. Lower a budget when a phase removes work; never raise one without an owner decision.",
   "steps": {
     "start-screen": {
       "Publications": 2,
@@ -82,7 +82,7 @@
       "Publications": 4,
       "FullBuilds": 0,
       "TilesCreated": 2,
-      "ControlsCreated": 22,
+      "ControlsCreated": 49,
       "TreeWalks": 0
     }
   }

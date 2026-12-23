@@ -21,10 +21,12 @@ public sealed record OverlaySurface(string Id, double Margin, double MinWidth, d
     public static readonly OverlaySurface Offers = new("overlay:offers", 8, 0, 440, SurfaceAlign.Stretch, SurfaceAlign.Centre);
     /// <summary>Revealed cards or a discard pile.</summary>
     public static readonly OverlaySurface Cards = new("overlay:cards", 10, 0, 440, SurfaceAlign.Stretch, SurfaceAlign.Centre);
+    /// <summary>The finished match's result.</summary>
+    public static readonly OverlaySurface Result = new("overlay:result", 10, 0, 440, SurfaceAlign.Stretch, SurfaceAlign.Centre);
     /// <summary>An inspected card with its notes. It may sit anywhere in this room: the Active enlarges where it is.</summary>
     public static readonly OverlaySurface Inspection = new("overlay:inspection", 8, 0, double.PositiveInfinity, SurfaceAlign.Centre, SurfaceAlign.Centre);
 
-    public static ImmutableArray<OverlaySurface> All { get; } = [Drawer, Menu, NewMatch, Offers, Cards, Inspection];
+    public static ImmutableArray<OverlaySurface> All { get; } = [Drawer, Menu, NewMatch, Offers, Cards, Result, Inspection];
 
     /// <summary>The widest a Full card is drawn, in inspection and in previews.</summary>
     public const double FullCardMaxWidth = 420;

@@ -58,7 +58,15 @@ public sealed record EventCuePresentation(ImmutableArray<string> History, string
     public ImmutableArray<CardMomentPresentation> Moments { get; init; } = [];
     /// <summary>Every time this match that cards were shown to the viewer, oldest first. They stay here, so a table that skipped a publication still shows them; it remembers which it closed.</summary>
     public ImmutableArray<RevealPresentation> Reveals { get; init; } = [];
+    /// <summary>What each player has done in the match so far, for the results view. A player who has done nothing yet has none.</summary>
+    public ImmutableArray<PlayerTally> Tallies { get; init; } = [];
 }
+
+/// <summary>
+/// One player's match in numbers: the opponent's Pokemon that were Knocked Out, however it happened, and the damage the opponent's Pokemon took. Damage a player's own
+/// cards did to their own Pokemon (recoil) counts for nobody.
+/// </summary>
+public sealed record PlayerTally(string PlayerId, int KnockOuts, int DamageDealt);
 
 /// <summary>
 /// Cards an effect showed the viewer: a hand, cards from a hand, or cards of a deck. Only a player the engine showed the cards to gets one.

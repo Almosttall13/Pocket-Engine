@@ -14,11 +14,11 @@ namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
 /// What the table tells the player without asking anything (Milestone 4 B4, TD-12): card moments on the cards themselves, the match-start banners
-/// (who goes first, the boards revealed, your first turn's limits), "Waiting for opponent…", the safe error notice and the finished match's result.
+/// (who goes first, the boards revealed, your first turn's limits), "Waiting for opponent…" and the safe error notice.
 /// What shows and for how long is the Core <see cref="FeedbackQueue"/>'s, keyed by session and event sequence and timed by the host's clock with
-/// the host's <see cref="FeedbackTimings"/>; this presenter only draws it, in three layers: the status layer (result, waiting) where a choice
-/// would be, the banner layer under the overlay and the notice layer over everything. None of it takes input except the result's buttons and a
-/// tap on the notice, which hides it.
+/// the host's <see cref="FeedbackTimings"/>; this presenter only draws it, in three layers: the status layer (waiting) where a choice
+/// would be, the banner layer under the overlay and the notice layer over everything. None of it takes input except a
+/// tap on the notice, which hides it. The finished match's result is the <see cref="ResultSheet"/>'s.
 /// </summary>
 internal sealed class FeedbackPresenter
 {
@@ -31,8 +31,7 @@ internal sealed class FeedbackPresenter
     private FeedbackBanner? _bannerKind;
     private string? _bannerText;
     private (string Title, string Detail)? _firstTurnText;
-    private Control? _status;
-    private bool _statusWaiting;
+    private Grid? _status;
     private DispatcherTimer? _bannerTimer;
     private long _noticeNumber;
 
@@ -45,7 +44,7 @@ internal sealed class FeedbackPresenter
         NoticeLayer = new Grid { Name = "notice_layer" }; Grid.SetRowSpan(NoticeLayer, 2);
     }
 
-    /// <summary>The result and the waiting pill, drawn where a choice would be (under previews, the carry and the overlay).</summary>
+    /// <summary>The waiting pill, drawn where a choice would be (under previews, the carry and the overlay).</summary>
     public Grid StatusLayer { get; }
     /// <summary>The match-start banners, under the overlay.</summary>
     public Grid BannerLayer { get; }
@@ -55,14 +54,14 @@ internal sealed class FeedbackPresenter
 
     /// <summary>The moments on screen now, each with the slot it is drawn on ("p1:active", "p2:bench:0").</summary>
     public IReadOnlyList<(CardMomentPresentation Moment, string Slot)> MomentsShown { get; private set; } = [];
-    public bool WaitingShown => _queue.WaitingShown && _statusWaiting;
+    public bool WaitingShown => _queue.WaitingShown && _status != null;
     public string? BannerText(FeedbackBanner kind) => _banner is { Parent: not null, IsVisible: true } && _bannerKind == kind ? _bannerText : null;
     public string? NoticeText => _notice is { Parent: not null, IsVisible: true } ? (_notice.Child as TextBlock)?.Text : null;
 
     /// <summary>The table was drawn from scratch: every moment overlay goes with the old stage and is drawn again on the new one.</summary>
     public void Rebuilt() { _overlays.Clear(); MomentsShown = []; }
 
-    /// <summary>A render: the result or waiting pill, the match-start banner and the card moments follow the publication on screen.</summary>
+    /// <summary>A render: the waiting pill, the match-start banner and the card moments follow the publication on screen.</summary>
     public void Show(BattlefieldPresentation model)
     {
         ShowStatus(model);
@@ -72,20 +71,20 @@ internal sealed class FeedbackPresenter
 
     private bool Live(BattlefieldPresentation model) => _table.Started && !model.IsReadOnly;
 
-    // ----- Result and waiting -----
+    // ----- Waiting -----
 
     private void ShowStatus(BattlefieldPresentation model)
     {
         var session = _table.Session;
-        if (model.Result is { } result && (session == null || session.Started)) { _queue.WaitingInterrupted(); SetStatus(Result(model, result)); return; }
+        if (model.Result != null && (session == null || session.Started)) { _queue.WaitingInterrupted(); SetStatus(null); return; } // the results view shows it
         if (_table.Choice.PendingChoice != null || _table.Choice.PendingOpening != null || session?.IsTargeting == true) _queue.WaitingInterrupted();
-        SetStatus(_queue.WaitingShown ? Waiting() : null, waiting: true);
+        SetStatus(_queue.WaitingShown ? Waiting() : null);
     }
 
-    private void SetStatus(Control? status, bool waiting = false)
+    private void SetStatus(Grid? status)
     {
         StatusLayer.Children.Clear();
-        _status = status; _statusWaiting = waiting && status != null;
+        _status = status;
         if (status != null) { StatusLayer.Children.Add(status); Position(); }
     }
 
@@ -102,58 +101,23 @@ internal sealed class FeedbackPresenter
         bool was = WaitingShown;
         bool now = _queue.Waiting(busy);
         if (now == was) return;
-        SetStatus(now ? Waiting() : null, waiting: true);
+        SetStatus(now ? Waiting() : null);
         if (now) _table.Choice.ApplyTileCues(false);
     }
 
-    private Control Waiting()
+    private Grid Waiting()
     {
         var pill = ChoiceSurfaces.Banner(_table.T("status-waiting"), _table.TextScale, waiting: true); pill.MaxWidth = 560;
         pill.VerticalAlignment = VerticalAlignment.Top;
         return new Grid { Name = "waiting_wash", Children = { new Border { Background = ClientTheme.Brush("scrimLight"), IsHitTestVisible = false }, pill } };
     }
 
-    /// <summary>The finished match's result, as a banner over the board: who won, and why (a concede included).</summary>
-    private Control Result(BattlefieldPresentation model, ResultPresentation result)
-    {
-        string who = _table.T(result.WinnerId == null ? "result-draw" : result.WinnerId == model.ViewerId ? "result-you-win" : "result-you-lose");
-        string text = result.Reason is { } reason ? who + " · " + _table.T("result-reason." + ReasonKey(reason)) : who;
-        var banner = ChoiceSurfaces.Banner(text, _table.TextScale); banner.Name = "result_banner"; banner.MaxWidth = 560;
-        if (_table.Session is not { Started: true } session) { banner.VerticalAlignment = VerticalAlignment.Top; return banner; }
-        // A live match ends with what comes next: Play again deals the same decks (a match started from decks), Change decks opens New match.
-        var next = new StackPanel { Name = "result_actions", Orientation = Orientation.Horizontal, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center };
-        var token = _table.Token;
-        if (session.LastDecks is { })
-        {
-            var again = ClientTheme.Primary(ChoiceSurfaces.Pill("result_play_again", _table.T("play-again"), _table.TextScale, 160));
-            again.Classes.Remove("pill"); // the pill style's own colours would hide the primary ones
-            again.Click += (_, _) =>
-            {
-                if (token.IsLive && _table.Session is { Busy: false } live && live.LastDecks is { } same)
-                    _table.Run(IntentKind.StartMatch, () => live.StartNewMatchAsync(same.PlayerDeck, same.OpponentDeck, same.RulesetId));
-            };
-            next.Children.Add(again);
-        }
-        var change = ChoiceSurfaces.Pill("result_change_decks", _table.T("change-decks"), _table.TextScale, 160);
-        if (session.LastDecks == null) { ClientTheme.Primary(change); change.Classes.Remove("pill"); }
-        change.Click += (_, _) => { if (token.IsLive) _table.Overlay.Open(DrawerKind.NewMatch); };
-        next.Children.Add(change);
-        return new StackPanel { Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, MaxWidth = 560,
-            Children = { banner, next } };
-    }
-
-    private static string ReasonKey(WinReason reason) => reason switch
-    {
-        WinReason.Points => "points", WinReason.NoPokemonToPromote => "no_pokemon_to_promote", WinReason.DeckEmpty => "deck_empty",
-        WinReason.TurnLimit => "turn_limit", WinReason.Concede => "concede", _ => throw new ArgumentOutOfRangeException(nameof(reason)),
-    };
-
-    /// <summary>Places the result or the waiting pill in the upper part of the board once the stage is laid out.</summary>
+    /// <summary>Places the waiting pill in the upper part of the board once the stage is laid out.</summary>
     public void Position()
     {
         if (_status == null || _table.Table.Stage is not { } stage || stage.TranslatePoint(default, StatusLayer) is not { } origin) return;
-        // The waiting wash covers the table; its pill and the result sit a sixth of the way down the board.
-        var target = _statusWaiting && _status is Grid wash ? wash.Children[1] : _status;
+        // The waiting wash covers the table; its pill sits a sixth of the way down the board.
+        var target = _status.Children[1];
         var margin = new Thickness(12, Math.Round(origin.Y + stage.Bounds.Height * .17), 12, 0);
         if (target.Margin != margin) target.Margin = margin;
     }
@@ -179,6 +143,7 @@ internal sealed class FeedbackPresenter
             _firstTurnText = (_table.T("first-turn"), string.Join(" · ", limits));
         _bannerTimer?.Stop();
         BannerLayer.Children.Clear(); _banner = null; _bannerKind = null; _bannerText = null;
+        if (model.Result != null) return; // a match conceded at its start: nothing covers the result
         if (_queue.Banner(model.SessionId) is { } shown)
         {
             switch (shown.Banner)
@@ -320,7 +285,8 @@ internal sealed class FeedbackPresenter
             DispatcherTimer.RunOnce(() =>
             {
                 stage.RemoveOverlay(overlay);
-                if (_overlays.TryGetValue(slot, out var current) && current.Overlay == overlay) _overlays.Remove(slot);
+                if (!_overlays.TryGetValue(slot, out var current) || current.Overlay != overlay) return; // newer moments took the slot
+                _overlays.Remove(slot);
                 MomentsShown = MomentsShown.Where(m => m.Slot != slot || stage != _table.Table.Stage).ToList();
             }, TimeSpan.FromMilliseconds(Math.Max(1, remaining)));
         }

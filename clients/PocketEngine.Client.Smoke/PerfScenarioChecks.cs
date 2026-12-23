@@ -125,7 +125,7 @@ public static class PerfScenarioChecks
             Measure("concede-to-result", () =>
             {
                 Complete(session.ConcedeAsync());
-                Until(() => view.Presentation?.Result != null && Named<Border>("result_banner") != null);
+                Until(() => view.Presentation?.Result != null && Named<Border>("result_sheet") != null);
             });
         }
         finally
