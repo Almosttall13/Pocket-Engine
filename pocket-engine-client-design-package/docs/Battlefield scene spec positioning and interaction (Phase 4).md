@@ -104,7 +104,7 @@ Every drag has a tap/click-source then tap/click-target route. Full keyboard-onl
 ## 9. Opponent-turn feedback
 
 - **Decided.** The first playable has no animations and no AI thinking pauses. The board shows final state at once.
-- **Accepted groundwork:** (a) the scene reads a displayed state through one entry point; (b) each result's events arrive as an ordered, viewer-filtered list; (c) every board change maps to an event (audit this); (d) a reduced-motion flag exists from day one, and animations-off is its default.
+- **Accepted groundwork:** (a) the scene reads a displayed state through one entry point; (b) each result's events arrive as an ordered, viewer-filtered list; (c) every board change maps to an event (audit this); (d) a reduced-motion flag exists from day one, and animations-off is its default (replaced on 2026-12-23: motion is on unless the device asks for reduced motion, see [Milestone 7](../../docs/client/roadmap/milestone-7-card-animation.md)).
 - **Open:** the displayed-state model for later animation (the engine stays the truth; the screen replays events and a skip lands on the true state). Owner is reviewing the explanation.
 - Animated events to cover later: attack, damage, heal, knockout, status applied or cleared, coin flip, evolution, Energy attached, card played, draw, shuffle, point gained, discard, removed from discard. A separate `battlefield-feedback.md` will hold the event table.
 

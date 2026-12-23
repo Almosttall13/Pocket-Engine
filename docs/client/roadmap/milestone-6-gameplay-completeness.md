@@ -1,8 +1,8 @@
 # Milestone 6: gameplay completeness
 
-**Status:** Accepted by the owner on 2026-12-22, with one change: the Silver Ocean (C2) release is part of the milestone. All phases are done, and merging PR 135 closes the milestone (2026-12-23, [exit review](#g6-result-2026-12-23)).
+**Status:** Accepted by the owner on 2026-12-22, with one change: the Silver Ocean (C2) release is part of the milestone. All phases are done, and merging PR 135 closed the milestone (2026-12-23, [exit review](#g6-result-2026-12-23)).
 **Follows:** [Milestone 5: responsive layout](milestone-5-responsive-layout.md), accepted 2026-12-22.
-**Next:** card animation, as Milestone 7. It gets its own roadmap page when it starts.
+**Next:** [Milestone 7: card animation](milestone-7-card-animation.md).
 
 ## Goal
 
