@@ -22,6 +22,8 @@ public sealed class ClientSession : ISceneSession
     // Only the language on screen is projected when the controller publishes; the other is projected when it is first asked for (TD-05).
     private bool _englishCurrent, _spanishCurrent, _shownSpanish;
     public MatchController Controller { get; }
+    /// <summary>Which revealed cards the player has closed, kept while the app makes its table again.</summary>
+    public RevealLedger Reveals { get; } = new();
     public bool Started { get; private set; }
     /// <summary>The prepared match Start loads, then the one last started.</summary>
     public string Scenario { get; private set; }
@@ -83,6 +85,7 @@ public sealed class ClientSession : ISceneSession
         Controller.ViewChanged += () =>
         {
             _englishCurrent = _spanishCurrent = false; _english = _spanish = null;
+            if (Controller.Presentation is { } published) Reveals.Follow(published);
             ProjectNow(_shownSpanish); Notify();
         };
         Controller.CommandStateChanged += Notify; Controller.Interaction.Changed += Notify;

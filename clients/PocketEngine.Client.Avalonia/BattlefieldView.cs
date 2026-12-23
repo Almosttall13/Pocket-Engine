@@ -11,7 +11,7 @@ namespace PocketEngine.Client.Avalonia;
 /// The table (Milestone 4 B4: a thin shell). It wires the components and passes the coordinator's calls on: <see cref="TableRenderer"/> draws the
 /// stage and the hand, <see cref="ChoicePresenter"/> the pending choice and the opening placement, <see cref="FeedbackPresenter"/> moments,
 /// banners, waiting, the result and the error notice, <see cref="OverlayHost"/> drawers, inspection and the offer chooser,
-/// <see cref="SidePanels"/> the Battle Log and match status, and <see cref="TableInteraction"/> input and the carry. Lifecycle is the
+/// <see cref="CardSheet"/> revealed cards and discard piles, <see cref="SidePanels"/> the Battle Log and match status, and <see cref="TableInteraction"/> input and the carry. Lifecycle is the
 /// <see cref="SceneCoordinator"/>'s. A render rebuilds the table only for a change of scope; a publication in the same match updates it.
 /// </summary>
 public sealed class BattlefieldView : UserControl
@@ -35,6 +35,7 @@ public sealed class BattlefieldView : UserControl
         _scene = new SceneCoordinator(this, host, liveFactory, diagnostics);
         _table = new TableContext(this, _scene, Artwork) { Scenes = scenes, Spanish = spanish, TextScale = textScale };
         _table.Overlay = new OverlayHost(_table);
+        _table.Cards = new CardSheet(_table);
         _table.Panels = new SidePanels(_table);
         _table.Choice = new ChoicePresenter(_table);
         _table.Feedback = new FeedbackPresenter(_table, host.Feedback);
@@ -76,6 +77,12 @@ public sealed class BattlefieldView : UserControl
     public bool OpeningShown => _table.Choice.OpeningShown;
     /// <summary>True while the "Waiting for opponent…" pill shows (board R).</summary>
     public bool WaitingShown => _table.Feedback.WaitingShown;
+    /// <summary>The revealed cards on screen until the player closes them, or null.</summary>
+    public RevealPresentation? RevealShown => _table.Cards.Reveal;
+    /// <summary>The cards on the sheet of revealed cards or a discard pile, as drawn; empty while it is closed.</summary>
+    public ImmutableArray<CardPresentation> SheetCards => _table.Cards.Cards;
+    /// <summary>Whether that sheet is open.</summary>
+    public bool CardSheetShown => _table.Cards.Visible;
     /// <summary>Whether the New match sheet is open.</summary>
     public bool NewMatchShown => _table.Overlay.NewMatchShown;
     public bool CoinBannerShown => CoinBannerText != null;
@@ -223,6 +230,7 @@ public sealed class BattlefieldView : UserControl
         _table.Table.Update(model, newPublication: publication != PublicationChange.Same);
         _table.Panels.Refresh();
         _table.Interaction.Rendered(change == SceneChange.Rebuild);
+        _table.Cards.Rendered(newPublication: publication != PublicationChange.Same, rebuilt: change == SceneChange.Rebuild);
         _table.Feedback.Show(model);
         _table.Choice.Show();
         _table.Table.Prebake(model);
@@ -250,8 +258,8 @@ public sealed class BattlefieldView : UserControl
         Grid.SetRowSpan(hud, 2); root.Children.Add(hud);
         _table.Choice.Invalidate();
         _table.Feedback.Rebuilt();
-        // From the bottom: the choice and the result under previews, the carry and the parked card; the banners under the overlay; the notice on top.
-        foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer, _table.Interaction.PreviewLayer, _table.Interaction.DragLayer,
+        // From the bottom: the choice and the result, then revealed cards or a discard pile, under previews, the carry and the parked card; the banners under the overlay; the notice on top.
+        foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer, _table.Cards.Layer, _table.Interaction.PreviewLayer, _table.Interaction.DragLayer,
             _table.Interaction.ParkedLayer, _table.Feedback.BannerLayer, _table.Overlay.Layer, _table.Feedback.NoticeLayer })
         {
             (layer.Parent as Panel)?.Children.Remove(layer);
@@ -271,7 +279,7 @@ public sealed class BattlefieldView : UserControl
         if (_root == null || _table.Table.Measure(size) is not { } geometry) return;
         _root.RowDefinitions[1].Height = new GridLength(geometry.HandRow);
         PlateBox.SetGrowth(_root, geometry.PlateGrowth);
-        _table.Panels.Follow(geometry); _table.Overlay.Follow(size); _table.Choice.Fit.Follow(geometry.StageArea.Width);
+        _table.Panels.Follow(geometry); _table.Overlay.Follow(size); _table.Cards.Follow(size); _table.Choice.Fit.Follow(geometry.StageArea.Width);
         var margin = new Thickness(geometry.Dock, 0, geometry.Dock, 0);
         _table.Choice.Layer.Margin = margin; _table.Feedback.StatusLayer.Margin = margin;
     }

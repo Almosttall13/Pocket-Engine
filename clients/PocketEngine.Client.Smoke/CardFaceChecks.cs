@@ -500,6 +500,8 @@ public static class CardFaceChecks
             // Card data writes "[L]" and "[ L ]" (Electrical Cord); both are the icon.
             Require(EnergyText.Parts("the [ L ] Pokémon, 2 [L] Energy", spanish).Select(p => p.Type).SequenceEqual([null, EnergyType.Lightning, null, EnergyType.Lightning, null]),
                 "A spaced Energy bracket is not an icon.");
+            Require(EnergyText.Parts("Energía Fuego, Energía de tipo Agua: 2", true).Select(p => p.Type).SequenceEqual([null, EnergyType.Fire, null, EnergyType.Water, null]),
+                "A Spanish Energy type is not an icon.");
             // [L][L][C] printed, and the ability's "a Lightning Energy" drawn as the Lightning icon.
             Require(printedRows.GetVisualDescendants().Count(v => v.Name == "energy_lightning") == 3 && printedRows.GetVisualDescendants().Count(v => v.Name == "energy_colorless") == 1,
                 "The printed cost is not [L][L][C], or the ability text's Lightning Energy is not an icon.");

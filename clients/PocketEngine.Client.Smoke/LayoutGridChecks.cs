@@ -236,6 +236,15 @@ public static class LayoutGridChecks
         // The Energy division has the board's largest question: the card that asks, the count, and its buttons.
         Start("08-energy-division");
         Each("energy division", Redraw, () => [("energy question", Named<Border>("choice_banner")), ("energy buttons", Named<StackPanel>("board_pick_controls"))]);
+        // The cards an effect showed: Hand Scope's, played once and left open. Setting the text size draws the sheet again, as the choices are.
+        Start("10-revealed-cards");
+        foreach (var (name, pile) in new[] { ("your discard pile", "player_discard"), ("opponent's discard pile", "opponent_discard") })
+            Each(name, () => Press(Named<Button>(pile)), () => [(name, Named<Border>("card_sheet"))], () => Press(Named<Button>("card_sheet_close")));
+        var scope = view.Presentation!.Hand.Cards.First(c => c.DefinitionKey == "P-A:P-A-003");
+        Complete(session.SubmitAsync(DisplayStamp.Of(view.Presentation), view.Presentation.Decision!.Actions.First(a => a.Role == ActionRole.PlayTrainer && a.HandCardId == scope.InstanceId).Id));
+        Until(() => view.RevealShown != null); Ready();
+        Each("shown cards", Redraw, () => [("shown cards", Named<Border>("card_sheet"))]);
+        while (view.CardSheetShown) Press(Named<Button>("card_sheet_close"));
         Start("00-new-match");
         Each("opening", Redraw, () => [("opening", Named<Border>("opening_tray"))]);
         Start("01-card-energy");

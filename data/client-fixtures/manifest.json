@@ -118,5 +118,17 @@
     "Ruleset": "pocket-v4",
     "BothPublicPreviewsPresent": true,
     "ReplayAndProductionRestoreVerified": true
+  },
+  "10-revealed-cards": {
+    "File": "10-revealed-cards.pocketmatch",
+    "SHA256": "46c3dc448ae59889b5f9999918bb2138885a93b2a5e67f86347f4a33b53ee0b9",
+    "Seed": 1,
+    "Step": 46,
+    "Turn": 9,
+    "Human": "Player 1",
+    "Choice": null,
+    "Ruleset": "pocket-v4",
+    "BothPublicPreviewsPresent": true,
+    "ReplayAndProductionRestoreVerified": true
   }
 }

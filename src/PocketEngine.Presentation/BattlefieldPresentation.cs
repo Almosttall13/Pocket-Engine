@@ -56,7 +56,20 @@ public sealed record EventCuePresentation(ImmutableArray<string> History, string
     public MessageRef RecentMessage { get; init; } = MessageRef.Empty;
     /// <summary>What happened to cards in the events this publication added (hits, heals, Knockouts, coin flips), in event order, for the table to show on the cards themselves.</summary>
     public ImmutableArray<CardMomentPresentation> Moments { get; init; } = [];
+    /// <summary>Every time this match that cards were shown to the viewer, oldest first. They stay here, so a table that skipped a publication still shows them; it remembers which it closed.</summary>
+    public ImmutableArray<RevealPresentation> Reveals { get; init; } = [];
 }
+
+/// <summary>
+/// Cards an effect showed the viewer: a hand, cards from a hand, or cards of a deck. Only a player the engine showed the cards to gets one.
+/// `EventSequence` identifies it. The cards are as printed, in the order they were shown (the top of a deck first), in the projection's language.
+/// </summary>
+public sealed record RevealPresentation(int EventSequence, string Text, ImmutableArray<RevealedCard> Shown)
+{
+    public MessageRef Message { get; init; } = MessageRef.Empty;
+    public ImmutableArray<CardPresentation> Cards { get; init; } = [];
+}
+public sealed record RevealedCard(string InstanceId, string DefinitionKey);
 
 public enum CardMomentKind { Hit, Heal, Knockout, Coins }
 public enum KnockoutDestination { Discard, Hand }

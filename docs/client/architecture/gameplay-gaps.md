@@ -1,6 +1,6 @@
 # Gameplay gaps (Milestone 6 G0)
 
-What the client still gets wrong when it plays the released cards under `pocket-v4`, and the check that keeps this list true. [Milestone 6](../roadmap/milestone-6-gameplay-completeness.md) takes its work from here: G1 removed the 46 rows about questions, and G2 removes the rows about the Battle Log and revealed cards.
+What the client still gets wrong when it plays the released cards under `pocket-v4`, and the check that keeps this list true. [Milestone 6](../roadmap/milestone-6-gameplay-completeness.md) takes its work from here: G1 removed the 46 rows about questions, and G2 the 53 about the Battle Log and revealed cards. No released card has a gap left.
 
 ## What the check does
 
@@ -26,8 +26,8 @@ Hidden information stays out of it. Events are read only after the engine has fi
 | wrong count | The number in the question, or in the count the client shows with it, does not fit the number of answers it takes | G1 |
 | English question, English answer | The Spanish text is the English text, or is empty. A card file can give the Spanish itself, or `texts` in `data/locales/messages.es.json` can | G1 |
 | raw answer | An answer shows an internal id | G1 |
-| no Battle Log line | An event type leaves no line for a player who is sent it | G2 |
-| cards not shown | Cards were looked at or revealed and the client does not show them | G2 |
+| no Battle Log line | An event type leaves no line for a player who is sent it, and is not [silent on purpose](#silent-on-purpose) | G2 |
+| cards not shown | An event told a player which cards were looked at or revealed, and the client gets nothing to show. Cards the player has just picked from do not count | G2 |
 | not reached | The check never saw this move, question or kind of choice, so it proves nothing about it | – |
 
 ## The exact list
@@ -36,59 +36,6 @@ The check reads the rows of this table. It fails on a gap that is not here and o
 
 | Phase | Rule | What |
 | --- | --- | --- |
-| G2 | no Battle Log line | ActionDenied |
-| G2 | no Battle Log line | AttackCopied |
-| G2 | no Battle Log line | AttackFailedConfusion |
-| G2 | no Battle Log line | AttackFailedDenial |
-| G2 | no Battle Log line | AttackGateCheck |
-| G2 | no Battle Log line | CardCreated |
-| G2 | no Battle Log line | CardCreated, as the other player sees it |
-| G2 | no Battle Log line | CardTaken |
-| G2 | no Battle Log line | CardsDiscarded |
-| G2 | no Battle Log line | CardsShuffledIntoDeck |
-| G2 | no Battle Log line | CardsShuffledIntoDeck, as the other player sees it |
-| G2 | no Battle Log line | CoinsRerolled |
-| G2 | no Battle Log line | ConfusionCheck |
-| G2 | no Battle Log line | DamageIntercepted |
-| G2 | no Battle Log line | DamageMoved |
-| G2 | no Battle Log line | DeckLooked, as the other player sees it |
-| G2 | no Battle Log line | DeckShuffled |
-| G2 | no Battle Log line | DenialApplied |
-| G2 | no Battle Log line | DrawBlockedHandFull |
-| G2 | no Battle Log line | DrawDiscardedHandFull |
-| G2 | no Battle Log line | DrawFailedEmptyDeck |
-| G2 | no Battle Log line | EffectPrevented |
-| G2 | no Battle Log line | EffectsEnded |
-| G2 | no Battle Log line | EnergyPreviewUpdated |
-| G2 | no Battle Log line | EnergyTypeChanged |
-| G2 | no Battle Log line | EnergyZoneRerolled |
-| G2 | no Battle Log line | HandRevealed, as the other player sees it |
-| G2 | no Battle Log line | HandShuffledIntoDeck |
-| G2 | no Battle Log line | KnockedOutToHand |
-| G2 | no Battle Log line | KnockoutAvoided |
-| G2 | no Battle Log line | KnockoutPointsChanged |
-| G2 | no Battle Log line | ModeChosen |
-| G2 | no Battle Log line | NextCoinForced |
-| G2 | no Battle Log line | NextEnergyChanged |
-| G2 | no Battle Log line | PhaseChanged |
-| G2 | no Battle Log line | PokemonDiscarded |
-| G2 | no Battle Log line | PokemonReturned |
-| G2 | no Battle Log line | ReactionTriggered |
-| G2 | no Battle Log line | SearchResolved |
-| G2 | no Battle Log line | SearchResolved, as the other player sees it |
-| G2 | no Battle Log line | SpotMarked |
-| G2 | no Battle Log line | SpotReactionTriggered |
-| G2 | no Battle Log line | StadiumDiscarded |
-| G2 | no Battle Log line | StadiumTriggered |
-| G2 | no Battle Log line | SupporterCopied |
-| G2 | no Battle Log line | TargetsSelected |
-| G2 | no Battle Log line | TargetsSelected, as the other player sees it |
-| G2 | no Battle Log line | ToolsReturnedToHand |
-| G2 | no Battle Log line | TrainerReturnedToHand |
-| G2 | cards not shown | CardsRevealed |
-| G2 | cards not shown | DeckLooked |
-| G2 | cards not shown | DeckRevealed |
-| G2 | cards not shown | HandRevealed |
 | – | not reached | Energy type choice |
 | – | not reached | prompt.ability |
 | – | not reached | prompt.bench |
@@ -102,10 +49,19 @@ The check reads the rows of this table. It fails on a gap that is not here and o
 | – | not reached | prompt.search |
 | – | not reached | prompt.tool |
 
+## Silent on purpose
+
+These event types leave no Battle Log line. The list is `MatchHistory.Silent`, and a test keeps this table and the code the same. Every other type has a line for every player who is sent it.
+
+| Event | Why it has no line |
+| --- | --- |
+| EnergyPreviewUpdated | Comes with every turn. The Energy Zone always shows the next Energy. |
+| PhaseChanged | The steps of a turn. What happens in them has lines of its own. |
+| TargetsSelected | What the effect then does to the target has its own line. A line here would come before every one of those. |
+
 ## Notes on the list
 
-- **No G1 rows are left.** The G1 rules still run, so a new card that asks an unclear question fails the check.
-- **No Battle Log line** includes bookkeeping such as `PhaseChanged`. G2 decides which types get a line and which are deliberately silent.
+- **No G1 or G2 rows are left.** Their rules still run, so a new card that asks an unclear question, or a new event type that nobody hears about, fails the check.
 - **Not reached** holds no released card. Every move of all of them was used. The rows are eleven general questions and one kind of choice, naming an Energy type, that the engine supports and no released card uses. A new card that asks one takes its row away.
 - **Never a question in practice.** Koga, Budding Expeditioner and Lyra have written questions that only ever offer the one Active Pokémon, so the engine does not ask. Their texts are read from the card files.
 - **No Pokémon to use them on.** Lana, Whitney, Marlon and Piers name Pokémon that are not released. The check plays them with stand-in Pokémon.

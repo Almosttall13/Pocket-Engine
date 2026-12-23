@@ -58,8 +58,16 @@ public sealed partial class BattlefieldProjector
         };
     }
 
-    /// <summary>A Knocked Out Pokemon is gone from the board: its moment carries the card, in this projection's language, for the table to show where it was.</summary>
+    /// <summary>
+    /// The cards that are not on the table to be looked up: those an effect showed the viewer, and a Knocked Out Pokemon, whose moment carries the card for the
+    /// table to show where it was. Both in this projection's language.
+    /// </summary>
     private EventCuePresentation Moments(EventCuePresentation events) =>
+        KnockedOut(events.Reveals.IsEmpty ? events : events with
+        {
+            Reveals = [.. events.Reveals.Select(r => r with { Cards = [.. r.Shown.Select(shown => Card(shown.InstanceId, shown.DefinitionKey))] })],
+        });
+    private EventCuePresentation KnockedOut(EventCuePresentation events) =>
         events.Moments.Any(m => m.Kind == CardMomentKind.Knockout && m.DefinitionKey != null && cards.Has(m.DefinitionKey))
             ? events with { Moments = [.. events.Moments.Select(m => m.Kind == CardMomentKind.Knockout && m.DefinitionKey is { } key && cards.Has(key)
                 ? m with { Card = Card(m.InstanceId!, key) with { MaxHp = cards.Get(key).InPlayPokemon?.Hp, Damage = cards.Get(key).InPlayPokemon?.Hp ?? 0 } } : m)] }

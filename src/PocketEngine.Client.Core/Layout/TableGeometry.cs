@@ -59,6 +59,8 @@ public sealed record StageItem(string Id, string Zone, bool Opponent = false, in
     public const string Bench = "bench";
     /// <summary>The menu button, beside the Bench or in the corner below it (<see cref="TableForm.MenuZone"/>).</summary>
     public const string Menu = "menu";
+    /// <summary>A discard pile, which opens with a tap: its place is the area that takes the tap, a fingertip across or more where the Bench leaves room.</summary>
+    public const string Discard = "discard";
     /// <summary>The opponent's hand, which is filled with card backs.</summary>
     public const string OpponentHand = "opponentHand";
 }
@@ -251,7 +253,24 @@ public sealed class TableGeometry
             StageItem.Menu => Form.MenuZone(_benchCapacity, _aspect),
             _ => Form.Zone(item.Zone, _benchCapacity, _aspect),
         };
-        return new(item.Id, PlacementKind.Zone, OnStage(zone, item.Opponent)) { Opponent = item.Opponent, CardId = item.CardId };
+        var bounds = OnStage(zone, item.Opponent);
+        return new(item.Id, PlacementKind.Zone, item.Zone == StageItem.Discard ? TapArea(bounds, item.Opponent) : bounds) { Opponent = item.Opponent, CardId = item.CardId };
+    }
+
+    /// <summary>The discard pile's plate, which is drawn at its outer edge inside the area that takes its tap (<see cref="Place"/>).</summary>
+    public InputRect DiscardPlate(bool opponent) => OnStage(Form.Zone(StageItem.Discard, _benchCapacity, _aspect), opponent);
+
+    /// <summary>
+    /// At least a fingertip across: the plate's room grown towards the middle of the table, where it is free. A Bench larger than any released ruleset's may
+    /// reach into it; the slot then keeps its place. The opponent's is the player's turned.
+    /// </summary>
+    private InputRect TapArea(InputRect plate, bool opponent)
+    {
+        double width = Math.Max(plate.Width, TabTap), height = Math.Max(plate.Height, TabTap);
+        double left = opponent ? plate.X : plate.Right - width, top = opponent ? plate.Bottom - height : plate.Y, right = left + width;
+        foreach (var slot in _bench.Select(s => OnStage(s, opponent)).Where(s => s.X < right && s.Right > left && s.Y < top + height && s.Bottom > top))
+            if (opponent) right = Math.Max(plate.Right, slot.X); else left = Math.Min(plate.X, slot.Right);
+        return new(left, top, right - left, height);
     }
 
     /// <summary>A zone in window coordinates; a plate no larger than <see cref="MaxPlateGrowth"/> times its size on a phone.</summary>

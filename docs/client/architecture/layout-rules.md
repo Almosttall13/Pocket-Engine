@@ -57,6 +57,7 @@ The grid reads the rows of this table, and there are none now. It fails on a fau
 - **`portrait`** has stops at stage aspects 1.0 (a 3:4 window with its hand expanded), 0.8696, 0.7273 and 0.633 (9:16 with its hand collapsed). No portrait window in the range leaves an empty band.
 - **`tall`** extends `portrait` with one more stop, 0.465, for the tallest window. Its extra height opens the middle of the table and the rows of each half, and gives larger hand cards. At 9:16 the two forms are the same.
 - **Plates** stop at 1.5 times the size the form gives them on a 360 dp stage. Text on the board grows by the same factor.
+- **A discard pile** takes a tap over at least 48 dp, although its plate is 36 dp wide on a phone: the area grows from the plate towards the middle of the table, and stops at a Bench slot.
 - **Overlay surfaces** keep their phone widths below 600 dp. From there the sheets and drawers widen with the window, up to 1.4 times (440 to 616 dp).
 - **A Bench of up to 3** has the menu button to its left, just above the first slot's Tool marker. A larger Bench sends it to the corner below.
 
@@ -65,7 +66,7 @@ The grid reads the rows of this table, and there are none now. It fails on a fau
 The grid has two halves with one set of rules (`src/PocketEngine.Tests/LayoutGrid.cs`). Both run in client CI on every client pull request.
 
 - **Geometry**, without a window: tap targets, gaps, on screen, symmetry, empty bands, plates, docks and where drags start, also with the hand expanded and at render scales 1, 1.75 and 2. From the repository root: `dotnet run --project src/PocketEngine.Tests -c Release -- --filter "Layout grid"`.
-- **Drawn**, in the smoke harness: text fit, size and growth on the table, and the surfaces over it (menu, New match, Concede, Settings, Battle Log, match status, an inspected card, the Active's actions, the list, board and Yes/No choices, the opening tray, the play zone and the parked card). From `clients/`: `dotnet run --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release -- --layout-grid-only`. `--part=table` or `--part=surfaces` runs half of it.
+- **Drawn**, in the smoke harness: text fit, size and growth on the table, and the surfaces over it (menu, New match, Concede, Settings, Battle Log, match status, an inspected card, the Active's actions, the list, board and Yes/No choices, the opening tray, the cards an effect showed, both discard piles, the play zone and the parked card). From `clients/`: `dotnet run --project PocketEngine.Client.Smoke/PocketEngine.Client.Smoke.csproj -c Release -- --layout-grid-only`. `--part=table` or `--part=surfaces` runs half of it.
 
 The surfaces are measured in two separate passes. *Opened* judges each one as it is laid out for a size: it is opened at that size, or, for a choice that is already being asked, drawn again there. *Resized* judges what a player sees when the window changes: the surface is opened once at 360 x 640 and once at 899 x 1440, and carried through the other sizes with nothing drawn again. The second pass reports under rules that begin with "resized"; `resized surface place` compares each surface, control, card and slot with where it is when opened at that size.
 

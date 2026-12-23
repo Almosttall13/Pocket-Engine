@@ -174,7 +174,7 @@ Each is a portable test in `SceneStateMachineTests`, with a fake session and a f
 | 1 | No submission leaves the client unless admission is `Admitted` for the stamp on screen. | `Scene invariant 1` |
 | 2 | Leaving Ready, or another match, cancels any gesture and targeting and ends the render on screen; overlays of an older publication close. | `Scene invariant 2` |
 | 3 | Back cancels a gesture, then closes an overlay, then cancels targeting, then leaves peeking. It never abandons a required choice. | `Scene invariant 3` |
-| 4 | The same publication keeps inspection, the open drawer and the offer chooser; a new one closes them. | `Scene invariant 4` |
+| 4 | The same publication keeps inspection, the open drawer, the offer chooser and an open discard pile; a new one closes them. Cards an effect showed stay until the player closes them. | `Scene invariant 4` |
 | 5 | Each feedback cue shows at most once per (session, event sequence), and its time keeps running across redraws and language changes. | `Scene invariant 5` |
 | 6 | `Closed` and `LoadFailed` admit nothing. | `Scene invariant 6` |
 

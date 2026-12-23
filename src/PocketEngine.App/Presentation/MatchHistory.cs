@@ -18,6 +18,9 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     private (SessionId Session, string Game, string Viewer)? _seat;
     private MatchCuePresentation? _cue;
     private readonly List<CardMomentPresentation> _moments = [];
+    private readonly List<RevealPresentation> _reveals = [];
+    /// <summary>The cards of the viewer's last choice this turn: an effect that then shows exactly those cards shows nothing new. Replaced, never changed, because forks share it.</summary>
+    private HashSet<string> _offered = [];
     private string? _attacker;
     public IReadOnlyList<string> Entries => _entries;
     public IReadOnlyList<HistoryRowPresentation> Rows => _rows;
@@ -27,8 +30,9 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     {
         var copy = new MatchHistory(cards, _resolver.Culture)
         {
-            _revision = _revision, _seat = _seat, _cue = _cue, Recent = Recent, RecentMessage = RecentMessage, _attacker = _attacker,
+            _revision = _revision, _seat = _seat, _cue = _cue, Recent = Recent, RecentMessage = RecentMessage, _attacker = _attacker, _offered = _offered,
         };
+        copy._reveals.AddRange(_reveals);
         copy._moments.AddRange(_moments);
         foreach (var pair in _names) copy._names.Add(pair.Key, pair.Value);
         copy._presented.AddRange(_presented); copy._entries.AddRange(_entries); copy._rows.AddRange(_rows);
@@ -36,11 +40,11 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         return copy;
     }
 
-    public EventCuePresentation Snapshot() => new(_entries.ToImmutableArray(), Recent) { Cue = _cue, Rows = _rows.ToImmutableArray(), PresentedEvents = _presented.ToImmutableArray(), RecentMessage = RecentMessage, Moments = [.. _moments] };
+    public EventCuePresentation Snapshot() => new(_entries.ToImmutableArray(), Recent) { Cue = _cue, Rows = _rows.ToImmutableArray(), PresentedEvents = _presented.ToImmutableArray(), RecentMessage = RecentMessage, Moments = [.. _moments], Reveals = [.. _reveals] };
 
     /// <summary>
     /// The same events worded in <paramref name="resolver"/>'s language: every line, the cue and the recent summary are worded again from their messages
-    /// (a line without one keeps its text). Sequences, kinds and moments are unchanged.
+    /// (a line without one keeps its text), and so is what a reveal says. Sequences, kinds and moments are unchanged.
     /// </summary>
     public static EventCuePresentation Localize(EventCuePresentation events, EnglishTextResolver resolver)
     {
@@ -51,6 +55,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
             History = rows.Length == events.History.Length ? [.. rows.Select(row => row.Text)] : events.History,
             Rows = rows,
             Recent = Word(events.RecentMessage, events.Recent),
+            Reveals = [.. events.Reveals.Select(reveal => reveal with { Text = Word(reveal.Message, reveal.Text) })],
             Cue = events.Cue is { } cue ? cue with { Text = Word(cue.Message, cue.Text) } : null,
         };
     }
@@ -64,6 +69,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         foreach (var player in update.View.Players.Values)
             foreach (var card in player.AllBoardPokemon().Concat(player.Hand).Concat(player.Discard))
                 _names.TryAdd(card.InstanceId, card.DefinitionKey);
+        if (update.View.Stadium is { } stadium) _names.TryAdd(stadium.InstanceId, stadium.DefinitionKey);
 
         _revision = revision ?? _revision + 1;
         var recent = new List<MessageRef>();
@@ -74,6 +80,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
             if (!_sequences.Add(evt.Seq)) continue;
             int sequence = evt.Seq;
             AddMoment(evt);
+            AddReveal(evt, seat.Item3);
             if (Describe(evt) is not { } message) continue;
             string line = _resolver.Resolve(message);
             _entries.Add(line);
@@ -148,6 +155,38 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         }
     }
 
+    /// <summary>
+    /// Cards an effect showed the viewer. An event that hides its cards from this seat comes without its data, so there is nothing to show, and the audience
+    /// is checked again here. Cards the viewer has just picked from or put in order are not shown a second time.
+    /// </summary>
+    private void AddReveal(GameEvent evt, string viewer)
+    {
+        if (evt.Data is ChoicePending choice)
+        {
+            if (choice.PlayerId == viewer)
+                _offered = [.. (choice.Options as IEnumerable<string> ?? []).Select(id => PocketEngine.Targeting.CandidateIds.TryCard(id, out var card) ? card : id)];
+            return;
+        }
+        if (evt.Data is TurnStarted) _offered = [];
+        var (payload, audience, message) = evt.Data switch
+        {
+            HandRevealed e => (e.Cards, e.Audience, e.PlayerId == viewer ? R("reveal.hand.own") : R("reveal.hand", T("player", e.PlayerId))),
+            CardsRevealed e => (e.Cards, null, R("reveal.hand.cards", T("player", e.PlayerId))),
+            DeckRevealed e => (e.Cards, null, R("reveal.deck", T("player", e.PlayerId))),
+            DeckLooked e => (e.Cards, e.Audience, e.PlayerId == viewer ? R("reveal.deck.top.own") : R("reveal.deck.top", T("player", e.PlayerId))),
+            _ => (null, null, MessageRef.Empty),
+        };
+        if ((audience ?? viewer) != viewer || Shown(payload) is not { Length: > 0 } shown) return;
+        foreach (var card in shown) _names[card.InstanceId] = card.DefinitionKey;
+        var offered = _offered; _offered = [];
+        if (evt.Data is DeckLooked && offered.SetEquals(shown.Select(card => card.InstanceId))) return;
+        _reveals.Add(new RevealPresentation(evt.Seq, _resolver.Resolve(message), shown) { Message = message });
+    }
+
+    /// <summary>The cards an event's open-ended payload lists.</summary>
+    private ImmutableArray<RevealedCard> Shown(object? payload) => payload is not IEnumerable<IReadOnlyDictionary<string, string>> list ? []
+        : [.. list.Where(c => c.ContainsKey("instanceId") && c.TryGetValue("definitionKey", out var key) && cards.Has(key)).Select(c => new RevealedCard(c["instanceId"], c["definitionKey"]))];
+
     private static int Priority(MatchCueKind kind) => kind switch
     {
         MatchCueKind.Knockout => 4,
@@ -194,7 +233,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     private static MessageRef R(string key, params MessageArgument[] args) => MessageRef.Create(key, args);
     private static TextArgument T(string name, string value) => new(name, value);
     private static NumberArgument N(string name, long value) => new(name, value);
-    private static EnergyArgument E(string? value) => new("energy", EnergyTypes.TryParse(value, out var type) ? PresentationAdapter.ToView(type) : null); // a word that is not a type is left out, never thrown on: a throw here stops the table's next frame
+    private static EnergyArgument E(string? value, string name = "energy") => new(name, EnergyTypes.TryParse(value, out var type) ? PresentationAdapter.ToView(type) : null); // a word that is not a type is left out, never thrown on: a throw here stops the table's next frame
     private static StatusArgument S(string? value) => new("status", value == null ? null : PresentationAdapter.ToView(Enum.Parse<StatusCondition>(value, true)));
     /// <summary>A hit says where it came from; a hit that Weakness added to says so. A plain attack hit keeps the original wording.</summary>
     private MessageRef DescribeDamage(DamageApplied e)
@@ -212,6 +251,53 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
             _ => R("history.damage", card, amount),
         };
     }
+
+    /// <summary>The names of cards, as one argument ("Potion, Poké Ball").</summary>
+    private MessageListArgument Names(IEnumerable<string> keys) => new("cards", [.. keys.Select(key => R("content.text", Name("text", key)))], MessageListStyle.Comma);
+
+    /// <summary>A line that lists the cards when the viewer may see them, and says how many when not (or when there were none).</summary>
+    private MessageRef Listed(string key, object? payload, int count, params MessageArgument[] args) => Shown(payload) is { Length: > 0 } shown
+        ? R(key + ".cards", [.. args, Names(shown.Select(c => c.DefinitionKey))]) : R(key, [.. args, N("count", count)]);
+
+    private MessageRef DescribeSearch(SearchResolved e)
+    {
+        var found = e.Found as IEnumerable<string> ?? [];
+        var keys = found.Select(id => _names.GetValueOrDefault(id)).OfType<string>().ToList();
+        return keys.Count > 0 && keys.Count == e.Count ? R("history.found.cards", T("player", e.PlayerId), Names(keys)) : Found(e.PlayerId, e.Count);
+    }
+    private static MessageRef Found(string player, int count) => count == 0 ? R("history.found.none", T("player", player)) : R("history.found", T("player", player), N("count", count));
+
+    private MessageRef DescribeLook(DeckLooked e) => e.PlayerId == e.ViewerId ? Listed("history.looked.deck.own", e.Cards, e.Count, T("player", e.ViewerId))
+        : Listed("history.looked.deck", e.Cards, e.Count, T("player", e.ViewerId), T("owner", e.PlayerId));
+
+    private static MessageRef DescribeDenial(DenialApplied e, MessageArgument who)
+    {
+        string key = "denial." + e.Kind;
+        return R("history.denial", who, new NestedMessageArgument("denial", R(EnglishTextResolver.Templates.ContainsKey(key) ? key : "denial.other")));
+    }
+
+    /// <summary>"active" or "bench 2", as the engine names a spot.</summary>
+    private static NestedMessageArgument Spot(string spot) => new("spot", spot.StartsWith("bench ", StringComparison.Ordinal)
+        && int.TryParse(spot.AsSpan(6), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int bench) ? R("spot.bench", N("number", bench)) : R("spot.active"));
+
+    /// <summary>What a "Choose 1" was answered with: the option's label on the card that asked.</summary>
+    private MessageRef DescribeMode(ModeChosen e)
+    {
+        var label = e.SourceInstanceId != null && _names.TryGetValue(e.SourceInstanceId, out var key)
+            ? CardDatabase.EffectsOf(cards.Get(key)).SelectMany(effect => effect.Options ?? []).FirstOrDefault(option => option.Id == e.OptionId)?.Label : null;
+        return label is { English.Length: > 0 } ? R("history.mode", T("player", e.PlayerId), PromptMessages.Name("option", label, e.OptionId)) : R("history.mode.other", T("player", e.PlayerId));
+    }
+
+    /// <summary>
+    /// The events that leave no line on purpose, each with its reason. gameplay-gaps.md lists the same ones, and the coverage check fails on a type that has
+    /// neither a line nor a reason here.
+    /// </summary>
+    public static ImmutableSortedDictionary<string, string> Silent { get; } = new Dictionary<string, string>
+    {
+        [nameof(PhaseChanged)] = "The steps of a turn. What happens in them has lines of its own.",
+        [nameof(EnergyPreviewUpdated)] = "Comes with every turn. The Energy Zone always shows the next Energy.",
+        [nameof(TargetsSelected)] = "What the effect then does to the target has its own line. A line here would come before every one of those.",
+    }.ToImmutableSortedDictionary(StringComparer.Ordinal);
 
     private MessageRef? Describe(GameEvent evt) => evt.Data switch
     {
@@ -249,18 +335,81 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         StatusCleared e => R("history.recovered", Mon("card", e.InstanceId), S(e.Status)),
         StatusRemoved e => R("history.status.removed", Mon("card", e.InstanceId)),
         ChoicePending e => R("history.choice", T("player", e.PlayerId)),
+        // Cards moving.
+        CardCreated e => R("history.created.card", T("player", e.PlayerId), Remember("card", e.InstanceId, e.DefinitionKey)),
+        DrawFailedEmptyDeck e => R("history.draw.empty", T("player", e.PlayerId)),
+        DrawBlockedHandFull e => R("history.draw.full", T("player", e.PlayerId)),
+        DrawDiscardedHandFull e => R("history.draw.full.discarded", T("player", e.PlayerId), Remember("card", e.InstanceId, e.DefinitionKey)),
+        DeckShuffled e => R("history.shuffled", T("player", e.PlayerId)),
+        CardTaken e => R("history.taken", T("player", e.PlayerId), T("owner", e.FromPlayerId), Remember("card", e.InstanceId, e.DefinitionKey)),
+        SearchResolved e => DescribeSearch(e),
+        HandRevealed e => Listed("history.looked.hand", e.Cards, e.Count, T("player", e.ViewerId), T("owner", e.PlayerId)),
+        CardsRevealed e => Listed("history.showed.hand", e.Cards, e.Count, T("player", e.PlayerId)),
+        DeckRevealed e => Listed("history.showed.deck", e.Cards, e.Count, T("player", e.PlayerId)),
+        DeckLooked e => DescribeLook(e),
+        HandShuffledIntoDeck e => R("history.shuffled.hand", T("player", e.PlayerId), N("count", e.Count)),
+        CardsShuffledIntoDeck e => Listed("history.shuffled.in", e.Cards, e.Count, T("player", e.PlayerId)),
+        CardsDiscarded { PlayerId: { } player } e => R("history.discarded", T("player", player), N("count", e.Count)),
+        CardsDiscarded e => R("history.discarded.both", N("count", e.Count)),
+        PokemonReturned { Destination: "deck" } e => R("history.returned.deck", T("player", e.PlayerId), Mon("card", e.InstanceId)),
+        PokemonReturned e => R("history.returned.hand", T("player", e.PlayerId), Mon("card", e.InstanceId)),
+        KnockedOutToHand e => R("history.returned.hand", T("player", e.PlayerId), Mon("card", e.InstanceId)),
+        TrainerReturnedToHand e => R("history.returned.hand", T("player", e.PlayerId), Remember("card", e.InstanceId, e.DefinitionKey)),
+        ToolsReturnedToHand e => R("history.returned.tools", T("player", e.PlayerId), N("count", e.CardIds.Count)),
+        PokemonDiscarded e => R("history.discarded.pokemon", T("player", e.PlayerId), Name("card", e.DefinitionKey)),
+        StadiumDiscarded e => R("history.stadium.replaced", Name("card", e.DefinitionKey)),
+        StadiumTriggered e when _names.TryGetValue(e.InstanceId, out var key) => R("history.stadium.effect.card", Name("card", key)),
+        StadiumTriggered => R("history.stadium.effect"),
+        SupporterCopied e => R("history.copied.supporter", T("player", e.PlayerId), T("owner", e.FromPlayerId), Name("card", e.DefinitionKey)),
+        ModeChosen e => DescribeMode(e),
+        // Attacks and damage.
+        AttackCopied e => R("history.copied.attack", T("player", e.PlayerId), Attack(e.AttackId, e.AttackerInstanceId, e.FromCardKey), Name("card", e.FromCardKey)),
+        ConfusionCheck e => R(e.Succeeded ? "history.confusion.heads" : "history.confusion.tails", T("player", e.PlayerId)),
+        AttackFailedConfusion e => R("history.failed.confusion", T("player", e.PlayerId)),
+        AttackGateCheck e => R(e.Succeeded ? "history.gate.heads" : "history.gate.tails", T("player", e.PlayerId)),
+        AttackFailedDenial e => R("history.failed", T("player", e.PlayerId)),
+        NextCoinForced e => R("history.coin.next", T("player", e.PlayerId)),
+        CoinsRerolled e => R("history.coin.again", T("player", e.PlayerId), Mon("card", e.HolderInstanceId)),
+        DamageIntercepted e => R("history.damage.changed", Mon("card", e.InstanceId), N("before", e.Before), N("after", e.After)),
+        DamageMoved e => R("history.damage.moved", Mon("from", e.FromInstanceId), Mon("card", e.ToInstanceId), N("amount", e.Amount)),
+        KnockoutAvoided e => R("history.knockout.avoided", Mon("card", e.InstanceId), N("hp", e.RemainingHp)),
+        KnockoutPointsChanged e => R("history.knockout.points", Mon("card", e.InstanceId), N("before", e.Before), N("after", e.After)),
+        // Energy.
+        EnergyTypeChanged e => R("history.energy.changed", Mon("card", e.InstanceId), E(e.From, "from"), E(e.To, "to")),
+        EnergyZoneRerolled { EnergyType: { } made } e => R("history.energy.rerolled", T("player", e.PlayerId), E(e.Discarded, "from"), E(made, "to")),
+        EnergyZoneRerolled e => R("history.energy.rerolled.none", T("player", e.PlayerId), E(e.Discarded)),
+        NextEnergyChanged e => R("history.energy.next", T("player", e.PlayerId), E(e.EnergyType)),
+        // Effects that last, stop something or answer something.
+        EffectsEnded e => R("history.effects.ended", Mon("card", e.InstanceId)),
+        EffectPrevented e => R("history.effects.prevented", Mon("card", e.InstanceId)),
+        DenialApplied { InstanceId: { Length: > 0 } id } e => DescribeDenial(e, Mon("who", id)),
+        DenialApplied e => DescribeDenial(e, T("who", e.PlayerId)),
+        ActionDenied e => R("history.denied", Mon("card", e.InstanceId)),
+        ReactionTriggered e => R("history.reaction", Mon("card", e.InstanceId)),
+        SpotMarked e => R("history.spot", T("player", e.SourcePlayerId), T("owner", e.PlayerId), Spot(e.Spot)),
+        SpotReactionTriggered { InstanceId: { } id } e => R("history.spot.effect", T("owner", e.PlayerId), Spot(e.Spot), Mon("card", id)),
+        SpotReactionTriggered e => R("history.spot.effect.empty", T("owner", e.PlayerId), Spot(e.Spot)),
         _ when evt.Data == null => DescribeRedacted(evt),
         _ => null,
     };
+    /// <summary>An event with something hidden from this seat: what happened, and only what is left in its payload.</summary>
     private static MessageRef? DescribeRedacted(GameEvent evt)
     {
         if (!evt.Payload.TryGetValue("playerId", out var id) || id is not string player) return null;
+        int count = evt.Payload.GetValueOrDefault("count") is int n ? n : 0;
+        string looker = evt.Payload.GetValueOrDefault("viewerId") as string ?? player;
         return evt.Type switch
         {
             nameof(CardDrawn) => R("history.draw", T("player", player)),
             nameof(SetupPlacement) => R("history.setup", T("player", player)),
             nameof(Mulligan) => R("history.mulligan", T("player", player)),
             nameof(ChoicePending) => R("history.choice", T("player", player)),
+            nameof(CardCreated) => R("history.created", T("player", player)),
+            nameof(SearchResolved) => Found(player, count),
+            nameof(CardsShuffledIntoDeck) => R("history.shuffled.in", T("player", player), N("count", count)),
+            nameof(HandRevealed) => R("history.looked.hand", T("player", looker), T("owner", player), N("count", count)),
+            nameof(DeckLooked) when looker == player => R("history.looked.deck.own", T("player", looker), N("count", count)),
+            nameof(DeckLooked) => R("history.looked.deck", T("player", looker), T("owner", player), N("count", count)),
             _ => null,
         };
     }

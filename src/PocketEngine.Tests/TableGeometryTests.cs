@@ -19,6 +19,7 @@ public static class TableGeometryTests
         yield return ("Table geometry (M5 L1): two snapshots compare id by id, and a card is followed from the hand to the Bench", CheckCompare);
         yield return ("Table geometry (M5 L1): docks, an expanded hand, the render scale and a moment's slot follow the input", CheckInputs);
         yield return ("Table geometry (M5 L3): the forms meet at 9:16, nothing jumps while a window is resized, and plates stop growing at 1.5 times", CheckForms);
+        yield return ("Table geometry (M6 G2): a discard pile takes a fingertip's tap, and never one that is meant for a Bench slot", CheckDiscardTap);
         yield return ("Table geometry (M5 L4): a desktop window opens portrait on its screen, and a dragged edge never makes it wider or narrower than the table's forms", CheckWindow);
         yield return ("Table geometry (M5 L3): table.json with a missing zone, a bad stop or an unknown form is refused", CheckInvalid);
         yield return ("Table geometry (M5 L1): overlay surfaces stay inside the window and take their widths from it", CheckOverlays);
@@ -89,6 +90,29 @@ public static class TableGeometryTests
                 _ => new(id, zone, opponent),
             };
         }
+    }
+
+    private static void CheckDiscardTap()
+    {
+        var layout = Layout();
+        foreach (var size in LayoutRules.Sizes)
+            foreach (int bench in Enumerable.Range(1, 8))
+                foreach (bool opponent in new[] { false, true })
+                {
+                    string at = $"{size}, a Bench of {bench}, {(opponent ? "opponent" : "player")}";
+                    var geometry = TableGeometry.Create(layout, new(size.Width, size.Height) { BenchCapacity = bench, HandLimit = 10, HandCardAspect = CardAspect, CardBackAspect = CardAspect });
+                    var tap = geometry.Place(new("discard", StageItem.Discard, opponent)).Bounds;
+                    var plate = geometry.DiscardPlate(opponent);
+                    Check.True(tap.X <= plate.X + 1e-6 && tap.Y <= plate.Y + 1e-6 && tap.Right >= plate.Right - 1e-6 && tap.Bottom >= plate.Bottom - 1e-6, "the plate lies in its tap area at " + at);
+                    // Released rulesets have a Bench of three, and the client is checked with five.
+                    if (bench <= 5) Check.True(tap.Width >= LayoutRules.MinTap - 1e-6 && tap.Height >= LayoutRules.MinTap - 1e-6, "a fingertip across at " + at + ": " + tap);
+                    for (int i = 0; i < bench; i++)
+                    {
+                        var slot = geometry.Place(new("slot", StageItem.Bench, opponent, i)).Bounds;
+                        bool plateFree = plate.X >= slot.Right || plate.Right <= slot.X || plate.Y >= slot.Bottom || plate.Bottom <= slot.Y;
+                        Check.True(!plateFree || tap.X >= slot.Right - 1e-6 || tap.Right <= slot.X + 1e-6 || tap.Y >= slot.Bottom - 1e-6 || tap.Bottom <= slot.Y + 1e-6, "over Bench slot " + i + " at " + at);
+                    }
+                }
     }
 
     private static void CheckCompare()

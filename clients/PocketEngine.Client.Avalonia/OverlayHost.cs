@@ -127,13 +127,19 @@ internal sealed class OverlayHost
     /// <summary>Gives a surface the room <paramref name="surface"/> allows it, which is its rectangle in the table's geometry.</summary>
     private Border Placed(OverlaySurface surface, Border border)
     {
-        border.Margin = new Thickness(surface.Margin); border.MinWidth = surface.MinWidth; border.MaxWidth = surface.MaxWidthIn(_width);
+        Place(surface, border, _width);
         _placed = (surface, border);
+        return border;
+    }
+
+    /// <summary>The margins, width and alignment <paramref name="surface"/> has in a window this wide.</summary>
+    internal static void Place(OverlaySurface surface, Border border, double width)
+    {
+        border.Margin = new Thickness(surface.Margin); border.MinWidth = surface.MinWidth; border.MaxWidth = surface.MaxWidthIn(width);
         border.HorizontalAlignment = surface.Horizontal switch { SurfaceAlign.Start => HorizontalAlignment.Left, SurfaceAlign.End => HorizontalAlignment.Right,
             SurfaceAlign.Centre => HorizontalAlignment.Center, _ => HorizontalAlignment.Stretch };
         border.VerticalAlignment = surface.Vertical switch { SurfaceAlign.Start => VerticalAlignment.Top, SurfaceAlign.End => VerticalAlignment.Bottom,
             SurfaceAlign.Centre => VerticalAlignment.Center, _ => VerticalAlignment.Stretch };
-        return border;
     }
 
     /// <summary>

@@ -49,6 +49,8 @@ public enum TargetKind
     ParkedCard,
     /// <summary>A candidate card in the list pick tray (G3).</summary>
     CandidateCard,
+    /// <summary>A card on the sheet of revealed cards or a discard pile: it can only be looked at.</summary>
+    ShownCard,
     /// <summary>A card already in one of a choice's numbered slots; Entry names the answer.</summary>
     ChoiceSlotCard,
     /// <summary>A card already placed in the opening tray's Active or Bench slot.</summary>
@@ -73,7 +75,7 @@ public sealed record InputTarget(TargetKind Kind, string? CardId = null, int? Nu
     public static readonly InputTarget Background = new(TargetKind.Background);
     public static readonly InputTarget Control = new(TargetKind.Control);
     /// <summary>A card the table draws as a tile: these take hover, hold, tap and drag.</summary>
-    public bool IsCard => Kind is TargetKind.HandCard or TargetKind.BoardCard or TargetKind.ParkedCard or TargetKind.CandidateCard;
+    public bool IsCard => Kind is TargetKind.HandCard or TargetKind.BoardCard or TargetKind.ParkedCard or TargetKind.CandidateCard or TargetKind.ShownCard;
     public static InputTarget Card(TargetKind kind, string id) => new(kind, id);
 }
 

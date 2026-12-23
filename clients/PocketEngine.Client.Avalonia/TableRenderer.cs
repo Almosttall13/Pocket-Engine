@@ -42,7 +42,7 @@ internal sealed class TableRenderer(TableContext table)
         var session = table.Session;
         var stage = Stage = new BattlefieldStage(table.Spanish, table.TextScale, table.Artwork, table.Scenes!.Artwork, Authorized,
             session == null ? null : EndTurn, session == null ? null : SelectEnergy,
-            menu: () => table.Overlay.Open(DrawerKind.Menu), effects: () => table.Overlay.Open(DrawerKind.Status));
+            menu: () => table.Overlay.Open(DrawerKind.Menu), effects: () => table.Overlay.Open(DrawerKind.Status), discard: table.Cards.OpenPile);
         Grid.SetColumn(stage, 1); columns.Children.Add(stage);
         // The hand fans along the bottom edge under the stage. Its overlap comes from the ruleset's hand limit; the first touch hold
         // expands it and shows the "Hand N" pill. A hand larger than the limit planned for pans sideways.
@@ -159,7 +159,7 @@ internal sealed class TableRenderer(TableContext table)
         }
     }
 
-    /// <summary>The card with this instance on the table: in the hand, in play, in a discard pile, the Stadium, or a choice's candidates.</summary>
+    /// <summary>The card with this instance on the table: in the hand, in play, in a discard pile, the Stadium, a choice's candidates, or cards being shown.</summary>
     public CardPresentation? FindCard(string? id, string? definition = null)
     {
         if (id == null || table.Presentation is not { } model) return null;
@@ -170,6 +170,7 @@ internal sealed class TableRenderer(TableContext table)
             // A malformed choice (INT-15) offers no cards of its own; the rest of the table stays inspectable.
             .Concat(model.Decision?.Choice is { } choice && ChoiceDraft.IsSupported(choice)
                 ? choice.Candidates.Select(c => c.Card).Concat(choice.Options.Select(o => o.Card)).OfType<CardPresentation>() : [])
+            .Concat(table.Cards.Cards)
             .FirstOrDefault(c => c.InstanceId == id && (definition == null || c.DefinitionKey == definition));
     }
 

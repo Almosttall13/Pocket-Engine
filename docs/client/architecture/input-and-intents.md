@@ -35,7 +35,7 @@ It produces `Down`, `Tap`, `Hold`, `HoldEnd`, `HoverEnter`, `Hover`, `HoverEnd`,
 
 ## Targets and hit testing
 
-Nothing is decided by a control's name (TD-10). Whoever creates a control that takes input gives it a typed target: a `CardTile` has a `Kind` (hand card, card in play, parked card, list-pick candidate), and other controls carry an `InputTargets.Target` attached value (an empty Bench slot with its number, a placed choice pick with its answer, a placed opening card, the Energy orb, the hand area, the overlay's scrim, the error notice). `InputTargets.Resolve` walks up from the control under the pointer to the first registered target; a button or scroll bar on the way is an explicit control that handles itself; inside the overlay anything else is its content, and only the scrim itself is the backdrop.
+Nothing is decided by a control's name (TD-10). Whoever creates a control that takes input gives it a typed target: a `CardTile` has a `Kind` (hand card, card in play, parked card, list-pick candidate, a card on the sheet of revealed cards or a discard pile), and other controls carry an `InputTargets.Target` attached value (an empty Bench slot with its number, a placed choice pick with its answer, a placed opening card, the Energy orb, the hand area, the overlay's scrim, the error notice). `InputTargets.Resolve` walks up from the control under the pointer to the first registered target; a button or scroll bar on the way is an explicit control that handles itself; inside the overlay anything else is its content, and only the scrim itself is the backdrop.
 
 Drops use `TableHitTest` over snapshots of rectangles: the stage's target snapshot (exact eligible hits first, then 24 dp around eligible targets, clipped to the stage; an ineligible target under the point never masks an eligible one, and ties go to the chooser) and the trays' pick-slot registry (a slot within 8 dp, else its row within 24 dp). The trays register their slots as they draw them, typed (`ChoiceSlot`, `OpeningActive`, `OpeningBench` and the rows), so a drop no longer walks the choice layer looking for names.
 
@@ -50,19 +50,19 @@ Drops use `TableHitTest` over snapshots of rectangles: the stage's target snapsh
 | 2 | `Cancel` | any | always | `CancelGesture` | Pointer cancellation, second pointer or focus loss |
 | 3 | `Down` | any | away from the hand, hand expanded, not a hand pick | `CollapseHand` | Hand holds |
 | 4 | `HoverEnter` | `HandCard` | always | `Highlight` | Visible card: desktop hover |
-| 5 | `HoverExit` | `HandCard`, `BoardCard`, `ParkedCard`, `CandidateCard` | always | `Unhover` | Visible card: desktop hover |
-| 6 | `Hover` | `HandCard`, `BoardCard`, `ParkedCard`, `CandidateCard` | live | `Preview` | Visible card: desktop hover |
-| 7 | `HoverEnd` | `HandCard`, `BoardCard`, `ParkedCard`, `CandidateCard` | always | `ClosePreview` | Visible card: desktop hover |
+| 5 | `HoverExit` | `HandCard`, `BoardCard`, `ParkedCard`, `CandidateCard`, `ShownCard` | always | `Unhover` | Visible card: desktop hover |
+| 6 | `Hover` | `HandCard`, `BoardCard`, `ParkedCard`, `CandidateCard`, `ShownCard` | live | `Preview` | Visible card: desktop hover |
+| 7 | `HoverEnd` | `HandCard`, `BoardCard`, `ParkedCard`, `CandidateCard`, `ShownCard` | always | `ClosePreview` | Visible card: desktop hover |
 | 8 | `Hold` | `HandCard` | live, hand collapsed | `ExpandHand` | Hand holds |
-| 9 | `Hold` | `HandCard`, `BoardCard`, `ParkedCard`, `CandidateCard` | live | `Preview` | Visible card: touch hold |
-| 10 | `HoldEnd` | `HandCard`, `BoardCard`, `ParkedCard`, `CandidateCard` | always | `ClosePreview` | Visible card: touch hold |
+| 9 | `Hold` | `HandCard`, `BoardCard`, `ParkedCard`, `CandidateCard`, `ShownCard` | live | `Preview` | Visible card: touch hold |
+| 10 | `HoldEnd` | `HandCard`, `BoardCard`, `ParkedCard`, `CandidateCard`, `ShownCard` | always | `ClosePreview` | Visible card: touch hold |
 | 11 | `Tap` | `Backdrop` | drawer or inspection open | `CloseOverlay` | Read-only or opponent card: tap/click |
 | 12 | `Tap` | `Backdrop` | targeting | `Back` | Parked draft: tap outside |
 | 13 | `Tap` | `Background`, `HandArea` | targeting, no overlay | `CancelTargeting` | Parked draft: tap outside |
 | 14 | `Tap` | `Notice` | always | `DismissNotice` | Submission or displayed-state catch-up |
 | 15 | `Tap` | `EmptyBench` | live, targeting, eligible | `Target` | Parked draft: tap an eligible target |
 | 16 | `Tap` | `EmptyBench` | live, targeting | `CancelTargeting` | Parked draft: tap outside |
-| 17 | `Tap` | `ParkedCard` | live | `Inspect` | Read-only or opponent card: tap/click |
+| 17 | `Tap` | `ParkedCard`, `ShownCard` | live | `Inspect` | Read-only or opponent card: tap/click |
 | 18 | `Tap` | `CandidateCard` | live | `PickEntry` | Required engine pending choice |
 | 19 | `Tap` | `ChoiceSlotCard` | live | `ReturnPick` | Choice cardinality |
 | 20 | `Tap` | `OpeningSlotCard` | live | `ReturnOpening` | Required engine pending choice |
