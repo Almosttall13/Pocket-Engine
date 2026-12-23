@@ -46,7 +46,14 @@
             "destination": "hand"
           }
         ],
-        "text": "Put 1 of your [W] Pokémon in play, except any Pokémon ex, into your hand."
+        "text": {
+          "en": "Put 1 of your [W] Pokémon in play, except any Pokémon ex, into your hand.",
+          "es": "Pon en tu mano 1 de tus Pokémon [W] en juego, excepto cualquier Pokémon ex."
+        }
+      },
+      "displayName": {
+        "en": "Parasol Lady",
+        "es": "Dama Parasol"
       }
     }
   ]

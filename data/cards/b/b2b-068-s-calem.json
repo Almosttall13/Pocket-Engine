@@ -12,13 +12,23 @@
           {
             "type": "Draw",
             "target": "self",
-            "per": { "subject": "bothPlayers", "count": "boardSize", "filter": { "isMega": "true" } }
+            "per": {
+              "subject": "bothPlayers",
+              "count": "boardSize",
+              "filter": {
+                "isMega": "true"
+              }
+            }
           }
         ],
         "text": {
           "en": "Draw a card for each Mega Evolution Pokémon ex in play (both yours and your opponent's).",
-          "es": ""
+          "es": "Roba 1 carta por cada Pokémon ex Megaevolución en juego  (tanto tuyos como de tu rival)."
         }
+      },
+      "displayName": {
+        "en": "Calem",
+        "es": "Kalm"
       }
     }
   ]

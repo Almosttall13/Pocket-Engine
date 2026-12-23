@@ -20,7 +20,7 @@
             "id": "mimic",
             "name": {
               "en": "Mimic",
-              "es": ""
+              "es": "Mimético"
             },
             "cost": [
               "colorless"
@@ -41,11 +41,15 @@
             ],
             "text": {
               "en": "Shuffle your hand into your deck. Draw a card for each card in your opponent's hand.",
-              "es": ""
+              "es": "Pon las cartas de tu mano en tu baraja y barájalas todas. Roba 1 carta por cada carta en la mano de tu rival."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Chatot",
+        "es": "Chatot"
       }
     }
   ]

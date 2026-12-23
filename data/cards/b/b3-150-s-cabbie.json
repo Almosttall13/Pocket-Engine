@@ -18,7 +18,14 @@
             "destination": "hand"
           }
         ],
-        "text": "Put a random Stadium card from your deck into your hand."
+        "text": {
+          "en": "Put a random Stadium card from your deck into your hand.",
+          "es": "Pon 1 carta de Estadio aleatoria de tu baraja en tu mano."
+        }
+      },
+      "displayName": {
+        "en": "Cabbie",
+        "es": "Aerotaxista"
       }
     }
   ]

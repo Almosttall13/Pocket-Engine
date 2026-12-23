@@ -20,7 +20,7 @@
             "id": "tackle",
             "name": {
               "en": "Tackle",
-              "es": ""
+              "es": "Placaje"
             },
             "cost": [
               "colorless"
@@ -31,6 +31,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Larvitar",
+        "es": "Larvitar"
       }
     }
   ]

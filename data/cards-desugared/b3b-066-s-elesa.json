@@ -30,8 +30,12 @@
         ],
         "text": {
           "en": "Return all Pokémon Tools attached to each Pokémon (both yours and your opponent's) to their owner's hand.",
-          "es": ""
+          "es": "Devuelve a la mano de su dueño todas las Herramientas Pokémon unidas a cada Pokémon (tanto tuyos como de tu rival)."
         }
+      },
+      "displayName": {
+        "en": "Elesa",
+        "es": "Camila"
       }
     }
   ]

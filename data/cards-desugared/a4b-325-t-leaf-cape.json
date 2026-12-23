@@ -21,7 +21,14 @@
             ]
           }
         ],
-        "text": "The [G] Pokémon this card is attached to gets +30 HP."
+        "text": {
+          "en": "The [G] Pokémon this card is attached to gets +30 HP.",
+          "es": "El Pokémon\u00A0[G] al que esté unida esta carta obtiene 30\u00A0PS más."
+        }
+      },
+      "displayName": {
+        "en": "Leaf Cape",
+        "es": "Capa Hoja"
       }
     }
   ]

@@ -51,8 +51,12 @@
         ],
         "text": {
           "en": "If the [ D ] Pokémon this card is attached to is in the Active Spot and is damaged by an attack from your opponent's Pokémon, your opponent reveals a random card from their hand and shuffles it into their deck.",
-          "es": ""
+          "es": "Si el Pokémon [D] al que está unida esta carta está en el Puesto Activo y resulta dañado por un ataque de los Pokémon de tu rival, tu rival enseña 1 carta aleatoria de su mano, la pone de nuevo en su baraja y las baraja todas."
         }
+      },
+      "displayName": {
+        "en": "Dark Pendant",
+        "es": "Colgante Sombrío"
       }
     }
   ]

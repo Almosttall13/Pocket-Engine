@@ -20,7 +20,7 @@
             "id": "electroweb",
             "name": {
               "en": "Electroweb",
-              "es": ""
+              "es": "Electrotela"
             },
             "cost": [
               "lightning",
@@ -37,11 +37,15 @@
             ],
             "text": {
               "en": "During your opponent’s next turn, the Defending Pokémon can’t retreat.",
-              "es": ""
+              "es": "Durante el próximo turno de tu rival, el Pokémon Defensor no puede retirarse."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Galvantula",
+        "es": "Galvantula"
       }
     }
   ]

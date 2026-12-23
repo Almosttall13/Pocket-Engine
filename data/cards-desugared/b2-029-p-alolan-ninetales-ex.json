@@ -20,7 +20,7 @@
             "id": "binding-snow",
             "name": {
               "en": "Binding Snow",
-              "es": ""
+              "es": "Nieve Confinadora"
             },
             "cost": [
               "water",
@@ -56,12 +56,16 @@
             ],
             "text": {
               "en": "During your opponent’s next turn, they can’t take any Energy from their Energy Zone to attach to their Active Pokémon.",
-              "es": ""
+              "es": "Durante el próximo turno de tu rival, este no puede unir ninguna Energía de su área de Energía a su Pokémon Activo."
             }
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Alolan Ninetales ex",
+        "es": "Ninetales de Alola ex"
       }
     }
   ]

@@ -33,8 +33,12 @@
         ],
         "text": {
           "en": "If the Pokémon this card is attached to is your Active Pokémon and is damaged by an attack from your opponent’s Pokémon, the Attacking Pokémon is now Poisoned.",
-          "es": ""
+          "es": "Si el Pokémon al que está unida esta carta es tu Pokémon Activo y resulta dañado por un ataque de los Pokémon de tu rival, el Pokémon Atacante pasa a estar Envenenado."
         }
+      },
+      "displayName": {
+        "en": "Poison Barb",
+        "es": "Flecha Venenosa"
       }
     }
   ]

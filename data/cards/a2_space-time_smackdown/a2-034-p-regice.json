@@ -20,7 +20,7 @@
             "id": "frost-smash",
             "name": {
               "en": "Frost Smash",
-              "es": ""
+              "es": "Golpe Gélido"
             },
             "cost": [
               "water",
@@ -36,7 +36,7 @@
             "id": "crystal-body",
             "name": {
               "en": "Crystal Body",
-              "es": ""
+              "es": "Cuerpo Cristalino"
             },
             "effects": [
               {
@@ -47,11 +47,15 @@
             ],
             "text": {
               "en": "Prevent all effects of attacks used by your opponent’s Pokémon done to this Pokémon.",
-              "es": ""
+              "es": "Se evitan todos los efectos de los ataques usados por los Pokémon de tu rival e infligidos a este Pokémon."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Regice",
+        "es": "Regice"
       }
     }
   ]

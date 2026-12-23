@@ -46,7 +46,14 @@
             "amount": 70
           }
         ],
-        "text": "Heal 70 damage from 1 of your Carracosta or Jellicent."
+        "text": {
+          "en": "Heal 70 damage from 1 of your Carracosta or Jellicent.",
+          "es": "Cura 70\u00A0puntos de daño a 1 de tus Carracosta o Jellicent."
+        }
+      },
+      "displayName": {
+        "en": "Marlon",
+        "es": "Ciprián"
       }
     }
   ]

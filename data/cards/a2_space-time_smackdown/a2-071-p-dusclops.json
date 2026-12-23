@@ -20,7 +20,7 @@
             "id": "psypunch",
             "name": {
               "en": "Psypunch",
-              "es": ""
+              "es": "Psicopuño"
             },
             "cost": [
               "psychic",
@@ -33,6 +33,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Dusclops",
+        "es": "Dusclops"
       }
     }
   ]

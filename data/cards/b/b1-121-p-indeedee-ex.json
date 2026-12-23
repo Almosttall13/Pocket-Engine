@@ -20,7 +20,7 @@
             "id": "psychic",
             "name": {
               "en": "Psychic",
-              "es": ""
+              "es": "Psíquico"
             },
             "cost": [
               "psychic",
@@ -43,7 +43,7 @@
             ],
             "text": {
               "en": "This attack does 30 more damage for each Energy attached to your opponent’s Active Pokémon.",
-              "es": ""
+              "es": "Este ataque hace 30 puntos de daño más por cada Energía unida al Pokémon Activo de tu rival."
             }
           }
         ],
@@ -52,7 +52,7 @@
             "id": "watch-over",
             "name": {
               "en": "Watch Over",
-              "es": ""
+              "es": "Cuidados"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -64,10 +64,14 @@
             ],
             "text": {
               "en": "Once during your turn, you may heal 20 damage from your Active Pokémon.",
-              "es": ""
+              "es": "Una vez durante tu turno, puedes curar 20 puntos de daño a tu Pokémon Activo."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Indeedee ex",
+        "es": "Indeedee ex"
       }
     }
   ]

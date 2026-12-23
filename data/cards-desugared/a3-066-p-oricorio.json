@@ -20,7 +20,7 @@
             "id": "zzzap",
             "name": {
               "en": "Zzzap",
-              "es": ""
+              "es": "Zumbar"
             },
             "cost": [
               "lightning",
@@ -36,7 +36,7 @@
             "id": "safeguard",
             "name": {
               "en": "Safeguard",
-              "es": ""
+              "es": "Velo Sagrado"
             },
             "usage": "passive",
             "effects": [
@@ -53,10 +53,14 @@
             ],
             "text": {
               "en": "Prevent all damage done to this Pokémon by attacks from your opponent's Pokémon ex.",
-              "es": ""
+              "es": "Se evita todo el daño infligido a este Pokémon por ataques de los Pokémon\u00A0ex de tu rival."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Oricorio",
+        "es": "Oricorio"
       }
     }
   ]

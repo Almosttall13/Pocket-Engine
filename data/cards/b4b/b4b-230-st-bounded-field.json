@@ -24,8 +24,12 @@
         ],
         "text": {
           "en": "When applying the opponent's Active Pokémon's Weakness to damage from attacks used by Pokémon in play (both yours and your opponent's) that aren't Mega Evolution Pokémon ex, apply Weakness as ×2.",
-          "es": ""
+          "es": "Cuando se aplique Debilidad al daño infligido al Pokémon Activo del rival por los ataques de los Pokémon en juego (tanto tuyos como de tu rival) que no sean Pokémon ex Megaevolución, se aplica la Debilidad ×2."
         }
+      },
+      "displayName": {
+        "en": "Bounded Field",
+        "es": "Campo Delimitado"
       }
     }
   ]

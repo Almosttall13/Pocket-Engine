@@ -20,7 +20,7 @@
             "id": "quick-straight",
             "name": {
               "en": "Quick Straight",
-              "es": ""
+              "es": "Directo Raudo"
             },
             "cost": [
               "fighting"
@@ -29,13 +29,17 @@
             "effects": [],
             "text": {
               "en": "This attack's damage isn't affected by Weakness.",
-              "es": ""
+              "es": "El daño de este ataque no se ve afectado por Debilidad."
             },
             "ignoresWeakness": true
           }
         ],
         "abilities": [],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Hitmonchan ex",
+        "es": "Hitmonchan ex"
       }
     }
   ]

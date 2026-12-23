@@ -39,8 +39,12 @@
         ],
         "text": {
           "en": "Discard a random Energy from among the Energy attached to all of your opponent's Pokémon that have an Ability.",
-          "es": ""
+          "es": "Descarta 1 Energía aleatoria de entre las Energías unidas a todos los Pokémon de tu rival que tengan una habilidad."
         }
+      },
+      "displayName": {
+        "en": "Team Star Grunt",
+        "es": "Recluta del Team Star"
       }
     }
   ]

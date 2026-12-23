@@ -20,7 +20,7 @@
             "id": "feathery-cyclone",
             "name": {
               "en": "Feathery Cyclone",
-              "es": ""
+              "es": "Ciclón de Plumas"
             },
             "cost": [
               "colorless",
@@ -55,11 +55,15 @@
             ],
             "text": {
               "en": "Move all Energy from this Pokémon to 1 of your Benched Pokémon.",
-              "es": ""
+              "es": "Mueve todas las Energías de este Pokémon a 1 de tus Pokémon en Banca."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Swanna",
+        "es": "Swanna"
       }
     }
   ]

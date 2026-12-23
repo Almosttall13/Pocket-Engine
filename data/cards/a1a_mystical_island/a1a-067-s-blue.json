@@ -22,8 +22,12 @@
         ],
         "text": {
           "en": "During your opponent's next turn, all of your Pokémon take -10 damage from attacks from your opponent's Pokémon.",
-          "es": ""
+          "es": "Durante el próximo turno de tu rival, los ataques de los Pokémon de tu rival hacen -10 puntos de daño a todos tus Pokémon."
         }
+      },
+      "displayName": {
+        "en": "Blue",
+        "es": "Azul"
       }
     }
   ]

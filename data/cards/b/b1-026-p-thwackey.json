@@ -20,7 +20,7 @@
             "id": "hammer-in",
             "name": {
               "en": "Hammer In",
-              "es": ""
+              "es": "Martillear"
             },
             "cost": [
               "grass",
@@ -32,6 +32,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Thwackey",
+        "es": "Thwackey"
       }
     }
   ]

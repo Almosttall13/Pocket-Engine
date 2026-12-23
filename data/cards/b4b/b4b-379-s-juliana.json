@@ -21,8 +21,12 @@
         ],
         "text": {
           "en": "Put a random Stage 2 Pokémon from your deck into your hand.",
-          "es": ""
+          "es": "Pon 1 Pokémon de Fase 2 aleatorio de tu baraja en tu mano."
         }
+      },
+      "displayName": {
+        "en": "Juliana",
+        "es": "Juliana"
       }
     }
   ]

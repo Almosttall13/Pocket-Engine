@@ -20,7 +20,7 @@
             "id": "metal-arms",
             "name": {
               "en": "Metal Arms",
-              "es": ""
+              "es": "Extremidades Metálicas"
             },
             "cost": [
               "metal"
@@ -46,11 +46,15 @@
             ],
             "text": {
               "en": "If this Pokémon has a Pokémon Tool attached, this attack does 30 more damage.",
-              "es": ""
+              "es": "Si este Pokémon tiene 1 Herramienta Pokémon unida a él, este ataque hace 30\u00A0puntos de daño más."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Skarmory",
+        "es": "Skarmory"
       }
     }
   ]

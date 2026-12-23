@@ -33,7 +33,14 @@
             ]
           }
         ],
-        "text": "During this turn, attacks used by your Pawmot do +80 damage to your opponent's Active Pokémon ex."
+        "text": {
+          "en": "During this turn, attacks used by your Pawmot do +80 damage to your opponent's Active Pokémon ex.",
+          "es": "Durante este turno, los ataques de tus Pawmot hacen +80 puntos de daño al Pokémon ex Activo de tu rival."
+        }
+      },
+      "displayName": {
+        "en": "Nemona",
+        "es": "Mencía"
       }
     }
   ]

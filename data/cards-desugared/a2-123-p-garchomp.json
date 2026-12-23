@@ -20,7 +20,7 @@
             "id": "dragon-claw",
             "name": {
               "en": "Dragon Claw",
-              "es": "Arañazo"
+              "es": "Garra Dragón"
             },
             "cost": [
               "water",
@@ -36,7 +36,7 @@
             "id": "reckless-shearing",
             "name": {
               "en": "Reckless Shearing",
-              "es": ""
+              "es": "Descarte Feroz"
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -71,10 +71,14 @@
             ],
             "text": {
               "en": "You must discard a card from your hand in order to use this Ability. Once during your turn, you may draw a card.",
-              "es": "Debes descartar 1 carta de tu mano para poder usar esta habilidad. Una vez durante tu turno, puedes robar una carta."
+              "es": "Debes descartar 1 carta de tu mano para poder usar esta habilidad. Una vez durante tu turno, puedes robar 1 carta."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Garchomp",
+        "es": "Garchomp"
       }
     }
   ]

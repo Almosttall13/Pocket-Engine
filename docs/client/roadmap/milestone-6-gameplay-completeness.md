@@ -226,7 +226,7 @@ Measured on `main` at af6b728 (G4 merged), from its CI runs and a second run of 
 | Decisions the client can't draw | 0 | 0 of 11,774 | Yes |
 | Released cards covered by the check | All, in CI, Silver Ocean included | 1,012 of 1,012, in CI on Linux and Windows: one match each and 4,504 prepared tables | Yes |
 | Card choices drawn as text rows | 0 | 0. Rows of text are left for attacks, modes and Energy in the Energy discard pile, which are not cards | Yes |
-| Questions without Spanish | 0 | Every question is worded in Spanish, but some name a card, attack or Ability in English ([G6-1](#g6-1)) | Not fully |
+| Questions without Spanish | 0 | 0, after the import below ([G6-1](#g6-1)) | Yes |
 | Event types with no line and no reason | 0 | 0; three are silent on purpose | Yes |
 | Layout grid violations | 0, new screens included | 0 over 17 sizes, both languages and both text sizes: 272 tables and 7,448 surfaces, 96,570 texts measured | Yes |
 | Startup on the Moto G Power | No worse beyond normal variation | Not measured yet | – |
@@ -236,13 +236,12 @@ Measured on `main` at af6b728 (G4 merged), from its CI runs and a second run of 
 - **Performance scenario.** Within `clients/perf-budget.json`: 2 full builds, 0 tree walks. The most image memory held at once is 67.3 MiB of the 128 MiB budget. Milestone 5 ended at 47.7 MiB.
 - **Still to try by hand.** Match history has not been opened on a phone. The phone matches cover it.
 
-<a id="g6-1"></a>**G6-1: English card names in Spanish.** 386 of the 1,012 released cards have a name, attack, Ability or rules text with no Spanish. All of them are from sets before Silver Ocean. The client falls back to English, as decision D3 allows, but the English then stands inside Spanish sentences:
+<a id="g6-1"></a>**G6-1: English card names in Spanish, fixed.** Every question was worded in Spanish, but 386 of the 1,012 released cards, all from sets before Silver Ocean, had a name, attack, Ability or rules text with none. The client fell back to English inside Spanish sentences: "¿Usar Thieving Incisors?" (B4A-059), the line that says which card is asking, and Battle Log lines such as "Player 2 jugó Quick-Grow Extract". The check missed it, because it compares whole questions. The owner chose on 2026-12-23 to fix it before the exit.
 
-- One question carries it in its own words: "¿Usar Thieving Incisors?" (B4A-059).
-- 82 Trainers and 14 Pokémon that can ask a question are named in English, or have an attack or Ability named in English, so the line that says who is asking can be English too.
-- The Battle Log and the cards show it as well, such as "Player 2 jugó Quick-Grow Extract".
-
-The coverage check misses this, because it only fails a question whose Spanish is the same as its English, and an answer in the same way. A preview of the usual import (`tools/localization`) finds 753 of the missing texts ready to bring in, and 53 cards whose English differs from the source and need a look first.
+- **Import.** The Spanish text of those cards comes from `tools/localization`, as for Silver Ocean ([record](../../../data/reference/localization/older-sets-es-import.json)). Only displayed text changed. Where the English differed from the source, each difference was looked at: Energy types as words or icons, Stadium action labels, line breaks and italics ([list](../../../tools/localization/older-sets-english-equivalences.json)). Three cards were copied by hand.
+- **Corrected.** Vaporeon, Gabite and Garchomp had Spanish that is not on the printed card, such as "Arañazo" for Garra Dragón. They now read as printed.
+- **The check** has a new rule, "no Spanish on the card". A released card without Spanish text now fails the build.
+- **Not included:** French and German text for these cards. The client offers English and Spanish.
 
 ## Owner decisions
 

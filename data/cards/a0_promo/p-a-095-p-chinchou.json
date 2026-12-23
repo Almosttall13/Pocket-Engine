@@ -20,7 +20,7 @@
             "id": "luring-glow",
             "name": {
               "en": "Luring Glow",
-              "es": ""
+              "es": "Resplandor Atrayente"
             },
             "cost": [
               "lightning"
@@ -62,11 +62,15 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, switch in 1 of your opponent's Benched Pokémon to the Active Spot.",
-              "es": ""
+              "es": "Lanza 1 moneda. Si sale cara, cambia 1 de los Pokémon en Banca de tu rival por el Pokémon que esté en el Puesto Activo."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Chinchou",
+        "es": "Chinchou"
       }
     }
   ]

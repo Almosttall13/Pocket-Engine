@@ -22,8 +22,12 @@
         ],
         "text": {
           "en": "For each of your [F] Pokémon in play, look at that many cards from the top of your deck and put them back in any order.",
-          "es": ""
+          "es": "Mira las primeras cartas de tu baraja, tantas como Pokémon\u00A0[F] tengas en juego, y vuelve a ponerlas en la parte superior de tu baraja en el orden que quieras."
         }
+      },
+      "displayName": {
+        "en": "Hiker",
+        "es": "Montañero"
       }
     }
   ]

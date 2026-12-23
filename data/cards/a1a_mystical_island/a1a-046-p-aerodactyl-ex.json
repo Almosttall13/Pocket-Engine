@@ -20,7 +20,7 @@
             "id": "land-crush",
             "name": {
               "en": "Land Crush",
-              "es": ""
+              "es": "Aterrizaje"
             },
             "cost": [
               "fighting",
@@ -36,7 +36,7 @@
             "id": "primeval-law",
             "name": {
               "en": "Primeval Law",
-              "es": ""
+              "es": "Ley Primitiva"
             },
             "effects": [
               {
@@ -50,12 +50,16 @@
             ],
             "text": {
               "en": "Your opponent can't play any Pokémon from their hand to evolve their Active Pokémon.",
-              "es": ""
+              "es": "Tu rival no puede jugar ningún Pokémon de su mano para hacer evolucionar al Pokémon Activo."
             },
             "usage": "passive"
           }
         ],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Aerodactyl ex",
+        "es": "Aerodactyl ex"
       }
     }
   ]

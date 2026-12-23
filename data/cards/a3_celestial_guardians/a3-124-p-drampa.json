@@ -20,7 +20,7 @@
             "id": "berserk",
             "name": {
               "en": "Berserk",
-              "es": ""
+              "es": "Cólera"
             },
             "cost": [
               "colorless",
@@ -48,11 +48,15 @@
             ],
             "text": {
               "en": "If any of your Benched Pokémon have damage on them, this attack does 50 more damage.",
-              "es": ""
+              "es": "Si alguno de tus Pokémon en Banca ya tiene daño, este ataque hace 50 puntos de daño más."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Drampa",
+        "es": "Drampa"
       }
     }
   ]

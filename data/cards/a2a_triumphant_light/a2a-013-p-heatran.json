@@ -20,7 +20,7 @@
             "id": "ragin-mad-strike",
             "name": {
               "en": "Ragin' Mad Strike",
-              "es": ""
+              "es": "Golpe Furibundo"
             },
             "cost": [
               "fire",
@@ -47,7 +47,7 @@
             ],
             "text": {
               "en": "If this Pokémon has damage on it, this attack does 40 more damage.",
-              "es": ""
+              "es": "Si este Pokémon ya tiene daño, este ataque hace 40 puntos de daño más."
             }
           }
         ],
@@ -56,7 +56,7 @@
             "id": "speed-link",
             "name": {
               "en": "Speed Link",
-              "es": ""
+              "es": "Vínculo Veloz"
             },
             "effects": [
               {
@@ -76,11 +76,15 @@
             ],
             "text": {
               "en": "If you have Arceus or Arceus ex in play, this Pokémon has no Retreat Cost.",
-              "es": ""
+              "es": "Si tienes a Arceus o Arceus ex en juego, este Pokémon no tiene ningún Coste de Retirada."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Heatran",
+        "es": "Heatran"
       }
     }
   ]

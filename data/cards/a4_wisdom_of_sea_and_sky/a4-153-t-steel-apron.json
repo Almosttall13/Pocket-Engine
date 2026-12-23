@@ -16,27 +16,54 @@
             "target": "self",
             "amount": -10,
             "duration": "permanent",
-            "condition": [ { "subject": "self", "check": "type", "value": "metal" } ]
+            "condition": [
+              {
+                "subject": "self",
+                "check": "type",
+                "value": "metal"
+              }
+            ]
           },
           {
             "type": "Denial",
             "deny": "specialCondition",
             "binding": "instance",
             "target": "self",
-            "condition": [ { "subject": "self", "check": "type", "value": "metal" } ]
+            "condition": [
+              {
+                "subject": "self",
+                "check": "type",
+                "value": "metal"
+              }
+            ]
           },
           {
             "type": "Reaction",
             "on": "toolAttached",
             "binding": "instance",
-            "condition": [ { "subject": "self", "check": "type", "value": "metal" } ],
-            "then": [ { "type": "RemoveStatus", "target": "self" } ]
+            "condition": [
+              {
+                "subject": "self",
+                "check": "type",
+                "value": "metal"
+              }
+            ],
+            "then": [
+              {
+                "type": "RemoveStatus",
+                "target": "self"
+              }
+            ]
           }
         ],
         "text": {
           "en": "The [M] Pokémon this card is attached to takes −10 damage from attacks from your opponent's Pokémon, recovers from all Special Conditions, and can't be affected by any Special Conditions.",
-          "es": ""
+          "es": "Los ataques de los Pokémon de tu rival hacen -10 puntos de daño al Pokémon [M] al que esté unida esta carta, este se recupera de todas las Condiciones Especiales y no puede verse afectado por ninguna Condición Especial."
         }
+      },
+      "displayName": {
+        "en": "Steel Apron",
+        "es": "Peto de Acero"
       }
     }
   ]

@@ -53,8 +53,12 @@
         ],
         "text": {
           "en": "Choose 1 of your Palossand or Mimikyu that has damage on it, and move 40 of its damage to your opponent's Active Pokémon.",
-          "es": ""
+          "es": "Elige 1 de tus Palossand o tus Mimikyu que ya tenga daño y mueve 40 de sus puntos de daño al Pokémon Activo de tu rival."
         }
+      },
+      "displayName": {
+        "en": "Acerola",
+        "es": "Zarala"
       }
     }
   ]

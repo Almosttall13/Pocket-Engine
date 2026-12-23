@@ -20,7 +20,7 @@
             "id": "metal-defender",
             "name": {
               "en": "Metal Defender",
-              "es": ""
+              "es": "Defensor Metálico"
             },
             "cost": [
               "metal",
@@ -41,11 +41,15 @@
             ],
             "text": {
               "en": "During your opponent's next turn, this Pokémon has no Weakness.",
-              "es": ""
+              "es": "Durante el próximo turno de tu rival, este Pokémon no tiene ninguna Debilidad."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Steelix",
+        "es": "Steelix"
       }
     }
   ]

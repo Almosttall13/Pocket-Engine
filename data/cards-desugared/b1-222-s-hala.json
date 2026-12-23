@@ -47,7 +47,14 @@
             ]
           }
         ],
-        "text": "During your opponent's next turn, if your Hariyama or Crabominable would be Knocked Out by damage from an attack, it is not Knocked Out and its remaining HP becomes 10."
+        "text": {
+          "en": "During your opponent's next turn, if your Hariyama or Crabominable would be Knocked Out by damage from an attack, it is not Knocked Out and its remaining HP becomes 10.",
+          "es": "Durante el próximo turno de tu rival, si tu Hariyama o Crabominable fuese a quedar Fuera de Combate por el daño de un ataque, no queda Fuera de Combate, y sus PS restantes pasan a ser 10."
+        }
+      },
+      "displayName": {
+        "en": "Hala",
+        "es": "Kaudan"
       }
     }
   ]

@@ -43,8 +43,12 @@
         ],
         "text": {
           "en": "Heal 60 damage from 1 of your Stage 2 Pokémon.",
-          "es": ""
+          "es": "Cura 60\u00A0puntos de daño a 1 de tus Pokémon de Fase 2."
         }
+      },
+      "displayName": {
+        "en": "Lillie",
+        "es": "Lylia"
       }
     }
   ]

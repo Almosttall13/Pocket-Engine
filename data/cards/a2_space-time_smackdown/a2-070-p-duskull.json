@@ -20,7 +20,7 @@
             "id": "will-o-wisp",
             "name": {
               "en": "Will-O-Wisp",
-              "es": ""
+              "es": "Fuego Fatuo"
             },
             "cost": [
               "psychic"
@@ -31,6 +31,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Duskull",
+        "es": "Duskull"
       }
     }
   ]

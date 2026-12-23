@@ -20,7 +20,7 @@
             "id": "double-scratch",
             "name": {
               "en": "Double Scratch",
-              "es": ""
+              "es": "Arañazo Doble"
             },
             "cost": [
               "darkness"
@@ -44,11 +44,15 @@
             ],
             "text": {
               "en": "Flip 2 coins. This attack does 20 damage for each heads.",
-              "es": ""
+              "es": "Lanza 2 monedas. Este ataque hace 20 puntos de daño por cada cara."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Sneasel",
+        "es": "Sneasel"
       }
     }
   ]

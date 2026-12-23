@@ -19,8 +19,12 @@
         ],
         "text": {
           "en": "Look at the top 3 cards of your deck.",
-          "es": ""
+          "es": "Mira las 3 primeras cartas de tu baraja."
         }
+      },
+      "displayName": {
+        "en": "Pokédex",
+        "es": "Pokédex"
       }
     }
   ]

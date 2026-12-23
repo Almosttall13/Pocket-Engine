@@ -20,7 +20,7 @@
             "id": "temporal-leaves",
             "name": {
               "en": "Temporal Leaves",
-              "es": ""
+              "es": "Follaje Temporal"
             },
             "cost": [
               "grass",
@@ -59,11 +59,15 @@
             ],
             "text": {
               "en": "If your opponent’s Active Pokémon is an evolved Pokémon, devolve it by putting the highest Stage Evolution card on it into your opponent’s hand.",
-              "es": ""
+              "es": "Si el Pokémon Activo de tu rival es un Pokémon evolucionado, involuciónalo poniendo la carta de Evolución de fase más alta que tenga sobre él en la mano de tu rival."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Celebi",
+        "es": "Celebi"
       }
     }
   ]

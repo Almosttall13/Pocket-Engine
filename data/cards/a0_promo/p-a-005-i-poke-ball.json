@@ -39,6 +39,10 @@
           "en": "Put a random Basic Pokémon from your deck into your hand.",
           "es": "Pon 1 Pokémon Básico aleatorio de tu baraja en tu mano."
         }
+      },
+      "displayName": {
+        "en": "Poké Ball",
+        "es": "Poké Ball"
       }
     }
   ]

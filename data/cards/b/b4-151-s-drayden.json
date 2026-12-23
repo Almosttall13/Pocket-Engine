@@ -9,12 +9,21 @@
       "trainer": {
         "kind": "supporter",
         "effects": [
-          { "type": "ExtraRandomPick", "attackId": "draco-meteor", "amount": 1, "duration": "thisTurn" }
+          {
+            "type": "ExtraRandomPick",
+            "attackId": "draco-meteor",
+            "amount": 1,
+            "duration": "thisTurn"
+          }
         ],
         "text": {
           "en": "During this turn, 1 of your opponent's Pokémon is chosen 1 more time for the Draco Meteor attack used by your Pokémon.",
-          "es": ""
+          "es": "Durante este turno, se elige 1 vez más a un Pokémon de tu rival para el ataque Cometa Draco de tus Pokémon."
         }
+      },
+      "displayName": {
+        "en": "Drayden",
+        "es": "Lirio"
       }
     }
   ]

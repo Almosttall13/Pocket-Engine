@@ -22,7 +22,14 @@
             "destination": "hand"
           }
         ],
-        "text": "Put 2 random cards from among Magneton, Heliolisk, and Clemont's Backpack from your deck into your hand."
+        "text": {
+          "en": "Put 2 random cards from among Magneton, Heliolisk, and Clemont's Backpack from your deck into your hand.",
+          "es": "Pon 2 cartas aleatorias de entre Magneton, Heliolisk y Mochila de Lem de tu baraja en tu mano."
+        }
+      },
+      "displayName": {
+        "en": "Clemont",
+        "es": "Lem"
       }
     }
   ]

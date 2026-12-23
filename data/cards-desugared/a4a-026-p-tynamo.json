@@ -20,7 +20,7 @@
             "id": "tiny-bolt",
             "name": {
               "en": "Tiny Bolt",
-              "es": ""
+              "es": "Relampaguito"
             },
             "cost": [
               "colorless"
@@ -33,6 +33,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Tynamo",
+        "es": "Tynamo"
       }
     }
   ]

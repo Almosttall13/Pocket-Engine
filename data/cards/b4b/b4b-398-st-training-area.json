@@ -25,8 +25,12 @@
         ],
         "text": {
           "en": "Attacks used by Stage 1 Pokémon in play (both yours and your opponent's) do +10 damage to the opponent's Active Pokémon.",
-          "es": ""
+          "es": "Los ataques de los Pokémon de Fase 1 en juego (tanto tuyos como de tu rival) hacen +10 puntos de daño al Pokémon Activo del rival."
         }
+      },
+      "displayName": {
+        "en": "Training Area",
+        "es": "Área de Entrenamiento"
       }
     }
   ]

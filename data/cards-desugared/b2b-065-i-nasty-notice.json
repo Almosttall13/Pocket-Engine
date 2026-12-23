@@ -38,8 +38,12 @@
         ],
         "text": {
           "en": "Your opponent discards cards from their hand until they have 4 cards in their hand.",
-          "es": ""
+          "es": "Tu rival descarta cartas de su mano hasta que tenga 4 cartas en su mano."
         }
+      },
+      "displayName": {
+        "en": "Nasty Notice",
+        "es": "Nota Malévola"
       }
     }
   ]

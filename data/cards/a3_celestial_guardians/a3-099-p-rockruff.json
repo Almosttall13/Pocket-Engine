@@ -20,7 +20,7 @@
             "id": "tackle",
             "name": {
               "en": "Tackle",
-              "es": ""
+              "es": "Placaje"
             },
             "cost": [
               "fighting"
@@ -34,6 +34,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Rockruff",
+        "es": "Rockruff"
       }
     }
   ]

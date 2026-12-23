@@ -20,7 +20,7 @@
             "id": "vine-whip",
             "name": {
               "en": "Vine Whip",
-              "es": ""
+              "es": "Látigo Cepa"
             },
             "cost": [
               "grass",
@@ -32,6 +32,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Servine",
+        "es": "Servine"
       }
     }
   ]

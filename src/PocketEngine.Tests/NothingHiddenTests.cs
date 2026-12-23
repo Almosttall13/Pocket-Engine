@@ -140,7 +140,7 @@ public static class NothingHiddenTests
             var reveal = spanish.Events.Reveals.Single();
             Check.Eq("Mano de p2", reveal.Text);
             Check.Seq(["P-A:P-A-001", "P-A:P-A-005"], reveal.Cards.Select(c => c.DefinitionKey));
-            Check.Seq(reveal.Shown.Select(c => new EnglishTextResolver(Spanish).LocalizedName(TestData.Released.Get(c.DefinitionKey).LocalizedName.Values, "")), reveal.Cards.Select(c => c.Name), "names in Spanish");
+            Check.Seq(reveal.Shown.Select(c => new EnglishTextResolver(Spanish).LocalizedName(TestData.Released.Get(c.DefinitionKey).LocalizedName.Values, "")), reveal.Cards.Select(c => c.Face!.Name), "names in Spanish");
         });
 
         yield return ("Nothing hidden (M6 G2): reveals show one at a time, oldest first, until each is closed, and a match that is opened again shows none of its old ones", () =>

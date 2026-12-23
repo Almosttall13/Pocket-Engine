@@ -20,7 +20,7 @@
             "id": "first-impression",
             "name": {
               "en": "First Impression",
-              "es": ""
+              "es": "Escaramuza"
             },
             "cost": [
               "grass",
@@ -48,11 +48,15 @@
             ],
             "text": {
               "en": "If this Pokémon moved from your Bench to the Active Spot this turn, this attack does 60 more damage.",
-              "es": ""
+              "es": "Si este Pokémon se ha movido de tu Banca al Puesto Activo en este turno, este ataque hace 60\u00A0puntos de daño más."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Golisopod",
+        "es": "Golisopod"
       }
     }
   ]

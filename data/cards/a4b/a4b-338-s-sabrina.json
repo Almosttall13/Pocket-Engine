@@ -34,6 +34,10 @@
           "en": "Switch out your opponent's Active Pokémon to the Bench. <i>(Your opponent chooses the new Active Pokémon.)</i>",
           "es": "Mueve el Pokémon Activo de tu rival a la Banca. <i>(Tu rival elige el nuevo Pokémon Activo.)</i>"
         }
+      },
+      "displayName": {
+        "en": "Sabrina",
+        "es": "Sabrina"
       }
     }
   ]

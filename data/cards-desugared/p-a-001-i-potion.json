@@ -39,6 +39,10 @@
           "en": "Heal 20 damage from 1 of your Pokémon.",
           "es": "Cura 20 puntos de daño a 1 de tus Pokémon."
         }
+      },
+      "displayName": {
+        "en": "Potion",
+        "es": "Poción"
       }
     }
   ]

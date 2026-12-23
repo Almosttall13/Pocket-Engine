@@ -20,7 +20,7 @@
             "id": "ram",
             "name": {
               "en": "Ram",
-              "es": ""
+              "es": "Apisonar"
             },
             "cost": [
               "colorless"
@@ -31,6 +31,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Magnemite",
+        "es": "Magnemite"
       }
     }
   ]

@@ -20,7 +20,7 @@
             "id": "stored-power",
             "name": {
               "en": "Stored Power",
-              "es": ""
+              "es": "Poder Reserva"
             },
             "cost": [
               "psychic",
@@ -55,11 +55,15 @@
             ],
             "text": {
               "en": "Move all Psychic Energy from this Pokémon to 1 of your Benched Pokémon.",
-              "es": ""
+              "es": "Mueve todas las Energías [P] de este Pokémon a 1 de tus Pokémon en Banca."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Mismagius",
+        "es": "Mismagius"
       }
     }
   ]

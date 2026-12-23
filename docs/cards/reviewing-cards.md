@@ -51,3 +51,4 @@ Editing a released card therefore always ends in a human: change the file, run `
    - Write the row from the PRINTED text, not from the card file, and give it a case the text distinguishes (coins both ways, with and without a Stadium, a full Bench). A row written from the encoding proves only that the encoding is what it is.
    - A promoted card whose element has no entry fails `CardBehaviorTests`; `promote` refuses it before that.
 3. `promote ID --by NAME`. A check you disagree with (the dataset is wrong, the text differs by punctuation) is waived with a reason: `--waive "Scratch damage=dataset has a typo"` (the check name is the one `check` prints: `type`, `attacks`, `<attack> damage`, ...).
+4. Import the Spanish text with `tools/localization` ([how](../../tools/localization/README.md)). A released card with no Spanish name, attack, Ability or rules text fails the [gameplay coverage check](../client/architecture/gameplay-gaps.md).

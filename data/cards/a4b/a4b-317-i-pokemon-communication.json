@@ -42,8 +42,12 @@
         ],
         "text": {
           "en": "Choose a Pokémon in your hand and switch it with a random Pokémon in your deck.",
-          "es": ""
+          "es": "Elige 1 Pokémon de tu mano y cámbialo por 1 Pokémon aleatorio de tu baraja."
         }
+      },
+      "displayName": {
+        "en": "Pokémon Communication",
+        "es": "Comunicación Pokémon"
       }
     }
   ]

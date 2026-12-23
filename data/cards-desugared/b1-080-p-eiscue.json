@@ -20,7 +20,7 @@
             "id": "ram",
             "name": {
               "en": "Ram",
-              "es": ""
+              "es": "Apisonar"
             },
             "cost": [
               "water",
@@ -38,7 +38,7 @@
             "id": "ice-face",
             "name": {
               "en": "Ice Face",
-              "es": ""
+              "es": "Cara de Hielo"
             },
             "usage": "passive",
             "effects": [
@@ -62,10 +62,14 @@
             ],
             "text": {
               "en": "If this Pokémon has full HP, it takes −40 damage from attacks from your opponent's Pokémon.",
-              "es": ""
+              "es": "Si este Pokémon tiene todos sus PS, los ataques de los Pokémon de tu rival le hacen -40\u00A0puntos de daño."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Eiscue",
+        "es": "Eiscue"
       }
     }
   ]

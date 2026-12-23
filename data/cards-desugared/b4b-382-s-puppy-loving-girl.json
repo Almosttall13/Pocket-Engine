@@ -23,7 +23,14 @@
             "remainder": "shuffle"
           }
         ],
-        "text": "Look at the top 4 cards of your deck. Put all Pokémon you find there that have the Puppy Pile attack into your hand. Shuffle the other cards back into your deck."
+        "text": {
+          "en": "Look at the top 4 cards of your deck. Put all Pokémon you find there that have the Puppy Pile attack into your hand. Shuffle the other cards back into your deck.",
+          "es": "Mira las 4 primeras cartas de tu baraja. Pon en tu mano todos los Pokémon que encuentres entre ellas que tengan el ataque Camada. Pon el resto de cartas de nuevo en tu baraja y barájalas todas."
+        }
+      },
+      "displayName": {
+        "en": "Puppy-Loving Girl",
+        "es": "Fan de los Perritos"
       }
     }
   ]

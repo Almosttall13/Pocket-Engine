@@ -35,7 +35,14 @@
             ]
           }
         ],
-        "text": "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, draw cards until you have 5 cards in your hand."
+        "text": {
+          "en": "If the Pokémon this card is attached to is Knocked Out by damage from an attack from your opponent's Pokémon, draw cards until you have 5 cards in your hand.",
+          "es": "Si el Pokémon al que está unida esta carta queda Fuera de Combate por el daño de un ataque de los Pokémon de tu rival, roba cartas hasta que tengas 5 cartas en tu mano."
+        }
+      },
+      "displayName": {
+        "en": "Lucky Egg",
+        "es": "Huevo Suerte"
       }
     }
   ]

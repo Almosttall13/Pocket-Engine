@@ -48,7 +48,14 @@
             }
           }
         ],
-        "text": "Choose 1 of your [W] Pokémon in play with a maximum HP of 50 or less. Put a random [W] Pokémon from your deck that evolves from that Pokémon onto that Pokémon to evolve it."
+        "text": {
+          "en": "Choose 1 of your [W] Pokémon in play with a maximum HP of 50 or less. Put a random [W] Pokémon from your deck that evolves from that Pokémon onto that Pokémon to evolve it.",
+          "es": "Elige 1 de tus Pokémon [W] en juego con unos PS máximos de 50 o menos. Pon un Pokémon [W] aleatorio de tu baraja que evolucione de ese Pokémon sobre ese Pokémon para hacerlo evolucionar."
+        }
+      },
+      "displayName": {
+        "en": "Wallace",
+        "es": "Plubio"
       }
     }
   ]

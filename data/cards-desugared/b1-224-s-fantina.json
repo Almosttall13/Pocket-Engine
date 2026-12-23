@@ -72,7 +72,14 @@
             "source": "energyZone"
           }
         ],
-        "text": "Take a [P] Energy from your Energy Zone and attach it to each of your Drifblim and Mismagius."
+        "text": {
+          "en": "Take a [P] Energy from your Energy Zone and attach it to each of your Drifblim and Mismagius.",
+          "es": "Une 1 Energía\u00A0[P] de tu área de Energía a cada uno de tus Drifblim y Mismagius."
+        }
+      },
+      "displayName": {
+        "en": "Fantina",
+        "es": "Fantina"
       }
     }
   ]

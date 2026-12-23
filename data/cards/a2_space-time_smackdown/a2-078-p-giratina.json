@@ -20,7 +20,7 @@
             "id": "spooky-shot",
             "name": {
               "en": "Spooky Shot",
-              "es": ""
+              "es": "Disparo Embrujado"
             },
             "cost": [
               "psychic",
@@ -40,7 +40,7 @@
             "id": "levitate",
             "name": {
               "en": "Levitate",
-              "es": ""
+              "es": "Levitación"
             },
             "effects": [
               {
@@ -58,11 +58,15 @@
             ],
             "text": {
               "en": "If this Pokémon has any Energy attached, it has no Retreat Cost.",
-              "es": ""
+              "es": "Si este Pokémon tiene alguna Energía unida a él, no tiene ningún Coste de Retirada."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Giratina",
+        "es": "Giratina"
       }
     }
   ]

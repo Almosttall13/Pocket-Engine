@@ -20,7 +20,7 @@
             "id": "overdrive-smash",
             "name": {
               "en": "Overdrive Smash",
-              "es": ""
+              "es": "Sacudida Superdirecta"
             },
             "cost": [
               "psychic",
@@ -40,11 +40,15 @@
             ],
             "text": {
               "en": "During your next turn, this Pokémon’s Overdrive Smash attack does +60 damage.",
-              "es": ""
+              "es": "Durante tu próximo turno, el ataque Sacudida Superdirecta de este Pokémon hace +60 puntos de daño."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Togekiss",
+        "es": "Togekiss"
       }
     }
   ]

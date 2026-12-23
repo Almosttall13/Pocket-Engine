@@ -25,8 +25,12 @@
         ],
         "text": {
           "en": "Look at the top card of your deck. If that card is a Psychic Pokémon, put it into your hand. If it is not a Psychic Pokémon, put it on the bottom of your deck.",
-          "es": ""
+          "es": "Mira la primera carta de tu baraja. Si es un Pokémon\u00A0[P], ponla en tu mano. Si no es un Pokémon\u00A0[P], ponla en la parte inferior de tu baraja."
         }
+      },
+      "displayName": {
+        "en": "Mythical Slab",
+        "es": "Losa Singular"
       }
     }
   ]

@@ -20,7 +20,7 @@
             "id": "spike-draw",
             "name": {
               "en": "Spike Draw",
-              "es": ""
+              "es": "Robo Pico"
             },
             "cost": [
               "psychic"
@@ -37,11 +37,15 @@
             ],
             "text": {
               "en": "Draw a card.",
-              "es": ""
+              "es": "Roba 1\u00A0carta."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Sigilyph",
+        "es": "Sigilyph"
       }
     }
   ]

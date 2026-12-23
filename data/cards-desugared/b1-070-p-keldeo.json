@@ -20,7 +20,7 @@
             "id": "sacred-sword",
             "name": {
               "en": "Sacred Sword",
-              "es": ""
+              "es": "Espada Santa"
             },
             "cost": [
               "water",
@@ -41,11 +41,15 @@
             ],
             "text": {
               "en": "During your next turn, this Pokémon can't use Sacred Sword.",
-              "es": ""
+              "es": "Durante tu próximo turno, este Pokémon no puede usar Espada Santa."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Keldeo",
+        "es": "Keldeo"
       }
     }
   ]

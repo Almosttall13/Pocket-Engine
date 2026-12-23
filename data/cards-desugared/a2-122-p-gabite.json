@@ -20,7 +20,7 @@
             "id": "slash",
             "name": {
               "en": "Slash",
-              "es": "Arañazo"
+              "es": "Cuchillada"
             },
             "cost": [
               "water",
@@ -32,6 +32,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Gabite",
+        "es": "Gabite"
       }
     }
   ]

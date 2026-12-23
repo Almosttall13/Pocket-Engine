@@ -63,7 +63,14 @@
             ]
           }
         ],
-        "text": "Heal all damage from 1 of your Shiinotic or Tsareena. If you do, discard all Energy from that Pokémon."
+        "text": {
+          "en": "Heal all damage from 1 of your Shiinotic or Tsareena. If you do, discard all Energy from that Pokémon.",
+          "es": "Cura todos los puntos de daño a 1 de tus Shiinotic o tus Tsareena. Si lo haces, descarta todas las Energías de ese Pokémon."
+        }
+      },
+      "displayName": {
+        "en": "Mallow",
+        "es": "Lulú"
       }
     }
   ]

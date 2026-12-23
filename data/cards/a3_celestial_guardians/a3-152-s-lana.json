@@ -57,8 +57,12 @@
         ],
         "text": {
           "en": "You can use this card only if you have Araquanid in play. Switch in 1 of your opponent's Benched Pokémon to the Active Spot.",
-          "es": ""
+          "es": "Puedes usar esta carta solo si tienes Araquanid en juego. Cambia 1 de los Pokémon en Banca de tu rival por el Pokémon que esté en el Puesto Activo."
         }
+      },
+      "displayName": {
+        "en": "Lana",
+        "es": "Capitana Nereida"
       }
     }
   ]

@@ -29,7 +29,14 @@
             ]
           }
         ],
-        "text": "Flip 3 coins. For each heads, a [W] Pokémon is chosen at random from your discard pile and put into your hand."
+        "text": {
+          "en": "Flip 3 coins. For each heads, a [W] Pokémon is chosen at random from your discard pile and put into your hand.",
+          "es": "Lanza 3\u00A0monedas. Por cada cara, se elige un Pokémon\u00A0[W] aleatorio de tu pila de descartes y se pone en tu mano."
+        }
+      },
+      "displayName": {
+        "en": "Fisher",
+        "es": "Pescador"
       }
     }
   ]

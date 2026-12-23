@@ -20,7 +20,7 @@
             "id": "sprinkle-water",
             "name": {
               "en": "Sprinkle Water",
-              "es": ""
+              "es": "Esparcir Agua"
             },
             "cost": [
               "water"
@@ -38,7 +38,7 @@
             "id": "innards-out",
             "name": {
               "en": "Innards Out",
-              "es": ""
+              "es": "Revés"
             },
             "effects": [
               {
@@ -69,11 +69,15 @@
             ],
             "text": {
               "en": "If this Pokémon is in the Active Spot and is Knocked Out by damage from an attack from your opponent’s Pokémon, do 50 damage to the Attacking Pokémon.",
-              "es": ""
+              "es": "Si este Pokémon está en el Puesto Activo y queda Fuera de Combate por el daño de un ataque de los Pokémon de tu rival, el Pokémon Atacante sufre 50\u00A0puntos de daño."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Pyukumuku",
+        "es": "Pyukumuku"
       }
     }
   ]

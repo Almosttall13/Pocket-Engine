@@ -22,7 +22,14 @@
             "destination": "hand"
           }
         ],
-        "text": "Put 1 random Glameow, Stunky, or Croagunk from your deck into your hand."
+        "text": {
+          "en": "Put 1 random Glameow, Stunky, or Croagunk from your deck into your hand.",
+          "es": "Pon 1 carta aleatoria de entre Glameow, Stunky o Croagunk de tu baraja en tu mano."
+        }
+      },
+      "displayName": {
+        "en": "Team Galactic Grunt",
+        "es": "Recluta del Equipo Galaxia"
       }
     }
   ]

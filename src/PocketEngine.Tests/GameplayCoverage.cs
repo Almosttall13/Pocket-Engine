@@ -52,8 +52,8 @@ public sealed class CardCoverage(string key)
 internal static class GameplayCoverage
 {
     public const string NotDrawn = "can't be drawn", CardsAsText = "cards as text", SameAnswers = "same answers", NoQuestion = "no question", NoSource = "no source", WrongCount = "wrong count",
-        EnglishQuestion = "English question", EnglishAnswer = "English answer", RawAnswer = "raw answer", NoLine = "no Battle Log line", CardsNotShown = "cards not shown", NotReached = "not reached";
-    public static readonly string[] Rules = [NotDrawn, CardsAsText, SameAnswers, NoQuestion, NoSource, WrongCount, EnglishQuestion, EnglishAnswer, RawAnswer, NoLine, CardsNotShown, NotReached];
+        EnglishQuestion = "English question", EnglishAnswer = "English answer", RawAnswer = "raw answer", NoLine = "no Battle Log line", CardsNotShown = "cards not shown", NoSpanish = "no Spanish on the card", NotReached = "not reached";
+    public static readonly string[] Rules = [NotDrawn, CardsAsText, SameAnswers, NoQuestion, NoSource, WrongCount, EnglishQuestion, EnglishAnswer, RawAnswer, NoLine, CardsNotShown, NoSpanish, NotReached];
 
     public const int MatchesPerCard = 1, TablesPerMove = 4;
     private const int MaxSteps = 400, PassiveSteps = 24;
@@ -105,6 +105,7 @@ internal static class GameplayCoverage
         gaps.AddRange(Texts.Value.Prompts.Where(p => p.Spanish == null && !Translated(p.English)).Select(p => new GameplayGap(EnglishQuestion, p.English, p.Card)));
         gaps.AddRange(Texts.Value.Labels.Where(l => l.Spanish == null && !Translated(l.English)).Select(l => new GameplayGap(EnglishAnswer, l.English, l.Card)));
         gaps.AddRange(EventReader.ReadEveryType());
+        gaps.AddRange(ReleasedCards.SelectMany(c => EnglishOnly(c).Select(what => new GameplayGap(NoSpanish, c.Key + " " + what, c.Name))));
         foreach (var card in swept)
         {
             var definition = Db.Get(card.Key);
@@ -119,6 +120,28 @@ internal static class GameplayCoverage
 
     /// <summary>Whether the message catalog has the Spanish for a text a card's data writes in English only.</summary>
     private static bool Translated(string english) => !string.IsNullOrWhiteSpace(MessageCatalog.For("es")?.Texts.GetValueOrDefault(english));
+
+    /// <summary>
+    /// The printed words of a card that have no Spanish. The client falls back to English for them, so an English name would stand inside a Spanish question or
+    /// Battle Log line, which reading the questions cannot find: many names are the same in both languages.
+    /// </summary>
+    public static IEnumerable<string> EnglishOnly(CardDefinition card)
+    {
+        static bool Missing(LocalizedText? text) => text is { English.Length: > 0 } && string.IsNullOrWhiteSpace(text.Values.GetValueOrDefault("es"));
+        if (Missing(card.LocalizedName)) yield return "name";
+        var pokemon = card.Pokemon;
+        foreach (var attack in pokemon?.Attacks ?? [])
+        {
+            if (Missing(attack.Name)) yield return "attack " + attack.Id + " name";
+            if (Missing(attack.Text)) yield return "attack " + attack.Id + " text";
+        }
+        foreach (var ability in (pokemon?.Abilities ?? []).Concat(card.Trainer?.Ability is { } activated ? [activated] : []))
+        {
+            if (Missing(ability.Name)) yield return "Ability " + ability.Id + " name";
+            if (Missing(ability.Text)) yield return "Ability " + ability.Id + " text";
+        }
+        if (Missing(card.Trainer?.Text)) yield return "text";
+    }
 
     public static CardCoverage Cover(CardDefinition card)
     {

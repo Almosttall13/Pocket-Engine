@@ -31,7 +31,14 @@
             "duration": "opponentNextTurn"
           }
         ],
-        "text": "Until the end of your opponent's next turn, your opponent's Active Pokémon's Retreat Cost is 1 more."
+        "text": {
+          "en": "Until the end of your opponent's next turn, your opponent's Active Pokémon's Retreat Cost is 1 more.",
+          "es": "Hasta el final del próximo turno de tu rival, el Coste de Retirada del Pokémon Activo de tu rival es de 1 más."
+        }
+      },
+      "displayName": {
+        "en": "Team Rocket's Goo-zooka",
+        "es": "Babazuca del Team Rocket"
       }
     }
   ]

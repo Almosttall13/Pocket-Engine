@@ -43,7 +43,14 @@
             "chooser": "controller"
           }
         ],
-        "text": "Switch your Active Pokémon that has damage on it with 1 of your Benched Pokémon."
+        "text": {
+          "en": "Switch your Active Pokémon that has damage on it with 1 of your Benched Pokémon.",
+          "es": "Cambia tu Pokémon Activo si ya tiene daño por 1 de tus Pokémon en Banca."
+        }
+      },
+      "displayName": {
+        "en": "Lyra",
+        "es": "Lira"
       }
     }
   ]

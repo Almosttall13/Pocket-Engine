@@ -57,7 +57,14 @@
             ]
           }
         ],
-        "text": "Your opponent's Active Pokémon is now Confused. Flip a coin. If tails, your Active Pokémon is now also Confused."
+        "text": {
+          "en": "Your opponent's Active Pokémon is now Confused. Flip a coin. If tails, your Active Pokémon is now also Confused.",
+          "es": "El Pokémon Activo de tu rival pasa a estar Confundido. Lanza 1\u00A0moneda. Si sale cruz, tu Pokémon Activo también pasa a estar Confundido."
+        }
+      },
+      "displayName": {
+        "en": "Team Rocket's Master Plan",
+        "es": "Plan Maestro del Team Rocket"
       }
     }
   ]

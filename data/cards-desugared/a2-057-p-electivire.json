@@ -20,7 +20,7 @@
             "id": "exciting-voltage",
             "name": {
               "en": "Exciting Voltage",
-              "es": ""
+              "es": "Voltaje Exaltado"
             },
             "cost": [
               "lightning",
@@ -50,11 +50,15 @@
             ],
             "text": {
               "en": "If this Pokémon has at least 2 extra Lightning Energy attached, this attack does 80 more damage.",
-              "es": ""
+              "es": "Si este Pokémon tiene por lo menos 2 Energías\u00A0[L] adicionales unidas a él, este ataque hace 80\u00A0puntos de daño más."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Electivire",
+        "es": "Electivire"
       }
     }
   ]

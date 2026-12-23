@@ -20,7 +20,7 @@
             "id": "vine-whip",
             "name": {
               "en": "Vine Whip",
-              "es": ""
+              "es": "Látigo Cepa"
             },
             "cost": [
               "grass"
@@ -38,7 +38,7 @@
             "id": "power-link",
             "name": {
               "en": "Power Link",
-              "es": ""
+              "es": "Vínculo Poderoso"
             },
             "effects": [
               {
@@ -60,11 +60,15 @@
             ],
             "text": {
               "en": "If you have Arceus or Arceus ex in play, attacks used by this Pokémon do +30 damage to your opponent’s Active Pokémon.",
-              "es": ""
+              "es": "Si tienes a Arceus o Arceus ex en juego, los ataques de este Pokémon hacen +30 puntos de daño al Pokémon Activo de tu rival."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Carnivine",
+        "es": "Carnivine"
       }
     }
   ]

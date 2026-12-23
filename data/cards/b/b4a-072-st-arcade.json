@@ -11,12 +11,13 @@
         "effects": [],
         "text": {
           "en": "Once during each player's turn, that player may flip 3 coins. If all of them are heads, that player draws cards until they have 7 cards in their hand.",
-          "es": ""
+          "es": "Una vez durante el turno de cada jugador, ese jugador puede lanzar 3 monedas. Si en todas sale cara, ese jugador roba cartas hasta tener 7 cartas en su mano."
         },
         "ability": {
           "id": "arcade",
           "name": {
-            "en": "arcade"
+            "en": "arcade",
+            "es": "Salón Recreativo"
           },
           "effects": [
             {
@@ -43,9 +44,13 @@
           ],
           "text": {
             "en": "Once during each player's turn, that player may flip 3 coins. If all of them are heads, that player draws cards until they have 7 cards in their hand.",
-            "es": ""
+            "es": "Una vez durante el turno de cada jugador, ese jugador puede lanzar 3 monedas. Si en todas sale cara, ese jugador roba cartas hasta tener 7 cartas en su mano."
           }
         }
+      },
+      "displayName": {
+        "en": "Arcade",
+        "es": "Salón Recreativo"
       }
     }
   ]

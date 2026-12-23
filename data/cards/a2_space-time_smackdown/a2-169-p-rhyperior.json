@@ -36,11 +36,16 @@
                 "target": {
                   "query": {
                     "entity": "card",
-                    "zone": { "location": "deck" },
+                    "zone": {
+                      "location": "deck"
+                    },
                     "owner": "self"
                   },
                   "selection": {
-                    "cardinality": { "mode": "exactly", "value": 3 },
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 3
+                    },
                     "selectionMode": "top"
                   }
                 }
@@ -53,6 +58,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Rhyperior",
+        "es": "Rhyperior"
       }
     }
   ]

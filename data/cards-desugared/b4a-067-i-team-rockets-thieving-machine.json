@@ -19,8 +19,12 @@
         ],
         "text": {
           "en": "Put a random Item card, except any Team Rocket's Thieving Machine, from your opponent's discard pile into your hand.",
-          "es": ""
+          "es": "Pon 1 carta de Objeto aleatoria, excepto Robomatón del Team Rocket, de la pila de descartes de tu rival en tu mano."
         }
+      },
+      "displayName": {
+        "en": "Team Rocket's Thieving Machine",
+        "es": "Robomatón del Team Rocket"
       }
     }
   ]

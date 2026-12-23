@@ -38,8 +38,12 @@
         ],
         "text": {
           "en": "Discard a Pokémon Tool card from a Pokémon (yours or your opponent's), or discard a Stadium card in play.",
-          "es": ""
+          "es": "Descarta una Herramienta Pokémon de un Pokémon (tuyo o de tu rival), o bien descarta una carta de Estadio en juego."
         }
+      },
+      "displayName": {
+        "en": "Field Blower",
+        "es": "Soplador de Campo"
       }
     }
   ]

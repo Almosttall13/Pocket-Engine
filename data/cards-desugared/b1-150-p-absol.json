@@ -20,7 +20,7 @@
             "id": "ominous-claw",
             "name": {
               "en": "Ominous Claw",
-              "es": ""
+              "es": "Garra Aciaga"
             },
             "cost": [
               "darkness",
@@ -99,11 +99,15 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, your opponent reveals their hand. Choose a Supporter card you find there and discard it.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cara, tu rival enseña las cartas de su mano. Elige 1 carta de Partidario que encuentres entre ellas y descártala."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Absol",
+        "es": "Absol"
       }
     }
   ]

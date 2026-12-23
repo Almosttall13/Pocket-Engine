@@ -57,8 +57,12 @@
         ],
         "text": {
           "en": "Switch in 1 of your opponent's Benched Pokémon that has damage on it to the Active Spot.",
-          "es": ""
+          "es": "Cambia 1 de los Pokémon en Banca de tu rival que ya tenga daño por el Pokémon que esté en el Puesto Activo."
         }
+      },
+      "displayName": {
+        "en": "Cyrus",
+        "es": "Helio"
       }
     }
   ]

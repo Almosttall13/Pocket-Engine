@@ -19,8 +19,12 @@
         ],
         "text": {
           "en": "Move an Energy from 1 of your Benched Pokémon to your Active Pokémon.",
-          "es": ""
+          "es": "Mueve 1\u00A0Energía de 1 de tus Pokémon en Banca a tu Pokémon Activo."
         }
+      },
+      "displayName": {
+        "en": "Dawn",
+        "es": "Maya"
       }
     }
   ]

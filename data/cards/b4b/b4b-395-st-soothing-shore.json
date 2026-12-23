@@ -11,7 +11,7 @@
         "effects": [],
         "text": {
           "en": "At the end of each player's turn, that player heals 20 damage from each of their Pokémon that has any [W] Energy attached.",
-          "es": ""
+          "es": "Al final del turno de cada jugador, ese jugador cura 20 puntos de daño a cada uno de sus Pokémon que tenga alguna Energía [W] unida a él."
         },
         "endOfTurn": [
           {
@@ -44,6 +44,10 @@
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Soothing Shore",
+        "es": "Orilla Reparadora"
       }
     }
   ]

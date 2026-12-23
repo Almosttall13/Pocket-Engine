@@ -20,7 +20,7 @@
             "id": "call-forth-cold",
             "name": {
               "en": "Call Forth Cold",
-              "es": ""
+              "es": "Convocar Frío"
             },
             "cost": [
               "water"
@@ -39,11 +39,15 @@
             ],
             "text": {
               "en": "Take a Water Energy from your Energy Zone and attach it to this Pokémon.",
-              "es": ""
+              "es": "Une 1 Energía\u00A0[W] de tu área de Energía a este Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Vulpix",
+        "es": "Vulpix de Alola"
       }
     }
   ]

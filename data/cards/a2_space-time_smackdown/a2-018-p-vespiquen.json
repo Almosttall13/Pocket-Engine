@@ -20,7 +20,7 @@
             "id": "pierce",
             "name": {
               "en": "Pierce",
-              "es": ""
+              "es": "Perforar"
             },
             "cost": [
               "grass",
@@ -32,6 +32,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Vespiquen",
+        "es": "Vespiquen"
       }
     }
   ]

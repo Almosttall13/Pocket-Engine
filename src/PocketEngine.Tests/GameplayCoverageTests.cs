@@ -20,6 +20,7 @@ public static class GameplayCoverageTests
         yield return ("Gameplay coverage (M6 G0): a new, a fixed and a repeated gap disagree with the known list", CheckKnown);
         yield return ("Gameplay coverage (M6 G0): each fault in a question is found, and a sound question has none", CheckQuestions);
         yield return ("Gameplay coverage (M6 G0): a number in a question has to fit the answer it takes", CheckCounts);
+        yield return ("Gameplay coverage (M6 G6): a printed name or text without Spanish is found, and a name that is the same in both languages is not", CheckSpanish);
         yield return ("Gameplay coverage (M6 G0): one card played twice gives the same result", CheckRepeatable);
     }
 
@@ -108,6 +109,18 @@ public static class GameplayCoverageTests
         Check.True(QuestionReader.ShownCountProblem(Dividing(2, 2, exact: true)) == null && QuestionReader.ShownCountProblem(Dividing(0, 2, exact: false)) == null);
         static ChoicePresentation Ordering(int min, int max) => new("c", ChoiceKindView.Order, "Arrange", min, max, [new("a", "A", null), new("b", "B", null)], [], null);
         Check.True(QuestionReader.ShownCountProblem(Ordering(0, 0)) != null && QuestionReader.ShownCountProblem(Ordering(2, 2)) == null);
+    }
+
+    private static void CheckSpanish()
+    {
+        static LocalizedText Text(string en, string? es) => new(es == null ? new Dictionary<string, string> { ["en"] = en } : new Dictionary<string, string> { ["en"] = en, ["es"] = es });
+        static CardDefinition Card(LocalizedText? name, string? attack, string? text) => new()
+        {
+            Id = "T-1", Name = "Pikachu", CardType = CardType.Pokemon, DisplayName = name,
+            Pokemon = new PokemonDefinition { Hp = 60, Types = ["lightning"], Attacks = [new AttackDefinition { Id = "gnaw", Name = Text("Gnaw", attack), Text = Text("Draw a card.", text), Cost = ["lightning"] }] },
+        };
+        Check.Seq([], GameplayCoverage.EnglishOnly(Card(Text("Pikachu", "Pikachu"), "Roer", "Roba 1 carta.")));
+        Check.Seq(["name", "attack gnaw name", "attack gnaw text"], GameplayCoverage.EnglishOnly(Card(null, "", null)));
     }
 
     private static void CheckRepeatable()

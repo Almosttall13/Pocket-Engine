@@ -20,7 +20,7 @@
             "id": "knock-away",
             "name": {
               "en": "Knock Away",
-              "es": ""
+              "es": "Derribar"
             },
             "cost": [
               "fire",
@@ -45,11 +45,15 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, this attack does 30 more damage.",
-              "es": ""
+              "es": "Lanza 1 moneda. Si sale cara, este ataque hace 30 puntos de daño más."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Numel",
+        "es": "Numel"
       }
     }
   ]

@@ -20,7 +20,7 @@
             "id": "division",
             "name": {
               "en": "Division",
-              "es": ""
+              "es": "División"
             },
             "cost": [
               "darkness"
@@ -38,11 +38,15 @@
             ],
             "text": {
               "en": "Put 1 random Koffing from your deck onto your Bench.",
-              "es": ""
+              "es": "Pon 1 Koffing aleatorio de tu baraja en tu Banca."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Koffing",
+        "es": "Koffing"
       }
     }
   ]

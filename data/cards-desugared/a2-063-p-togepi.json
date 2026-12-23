@@ -20,7 +20,7 @@
             "id": "pound",
             "name": {
               "en": "Pound",
-              "es": ""
+              "es": "Destructor"
             },
             "cost": [
               "psychic"
@@ -34,6 +34,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Togepi",
+        "es": "Togepi"
       }
     }
   ]

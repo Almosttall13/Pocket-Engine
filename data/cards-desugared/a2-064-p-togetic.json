@@ -20,7 +20,7 @@
             "id": "fairy-wind",
             "name": {
               "en": "Fairy Wind",
-              "es": ""
+              "es": "Viento Feérico"
             },
             "cost": [
               "psychic"
@@ -34,6 +34,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Togetic",
+        "es": "Togetic"
       }
     }
   ]

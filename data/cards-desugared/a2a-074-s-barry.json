@@ -44,7 +44,14 @@
             ]
           }
         ],
-        "text": "During this turn, attacks used by your Snorlax, Heracross, and Staraptor cost 2 less [C] Energy."
+        "text": {
+          "en": "During this turn, attacks used by your Snorlax, Heracross, and Staraptor cost 2 less [C] Energy.",
+          "es": "Durante este turno, los ataques de tu Snorlax, tu Heracross o tu Staraptor cuestan 2 Energías\u00A0[C] menos."
+        }
+      },
+      "displayName": {
+        "en": "Barry",
+        "es": "Israel"
       }
     }
   ]

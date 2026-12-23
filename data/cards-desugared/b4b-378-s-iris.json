@@ -53,7 +53,14 @@
             ]
           }
         ],
-        "text": "During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Haxorus, you get 1 more point."
+        "text": {
+          "en": "During this turn, if your opponent's Active Pokémon is Knocked Out by damage from an attack used by your Haxorus, you get 1 more point.",
+          "es": "Durante este turno, si el Pokémon Activo de tu rival queda Fuera de Combate por el daño de un ataque de tu Haxorus, obtienes 1 punto más."
+        }
+      },
+      "displayName": {
+        "en": "Iris",
+        "es": "Iris"
       }
     }
   ]

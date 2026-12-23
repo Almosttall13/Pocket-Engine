@@ -15,8 +15,12 @@
         ],
         "text": {
           "en": "The Pokémon this card is attached to can use any attack from its previous Evolutions. (You still need the necessary Energy to use each attack.)",
-          "es": ""
+          "es": "El Pokémon al que está unida esta carta puede usar cualquier ataque de sus Evoluciones anteriores. (Sigues necesitando la Energía necesaria para usar cada ataque)."
         }
+      },
+      "displayName": {
+        "en": "Memory Light",
+        "es": "Luz Evocadora"
       }
     }
   ]

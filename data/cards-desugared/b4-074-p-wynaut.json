@@ -20,7 +20,7 @@
             "id": "stompy-jammer",
             "name": {
               "en": "Stompy Jammer",
-              "es": ""
+              "es": "Pisotón Obstructor"
             },
             "cost": [],
             "damage": 10,
@@ -50,11 +50,15 @@
             ],
             "text": {
               "en": "During your opponent's next turn, attacks used by the Defending Pokémon cost 1 [C] more.",
-              "es": ""
+              "es": "Durante el próximo turno de tu rival, los ataques usados por el Pokémon Defensor cuestan 1\u00A0[C] más."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Wynaut",
+        "es": "Wynaut"
       }
     }
   ]

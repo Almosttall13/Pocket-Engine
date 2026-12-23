@@ -11,12 +11,13 @@
         "effects": [],
         "text": {
           "en": "Once during each player's turn, that player may choose a card in their hand and switch it with a random Pokémon Tool card in their deck.",
-          "es": ""
+          "es": "Una vez durante el turno de cada jugador, ese jugador puede elegir 1 carta de su mano y cambiarla por 1 carta de Herramienta Pokémon aleatoria de su baraja."
         },
         "ability": {
           "id": "kids",
           "name": {
-            "en": "kids"
+            "en": "kids",
+            "es": "Habitación Infantil"
           },
           "effects": [
             {
@@ -52,9 +53,13 @@
           ],
           "text": {
             "en": "Once during each player's turn, that player may choose a card in their hand and switch it with a random Pokémon Tool card in their deck.",
-            "es": ""
+            "es": "Una vez durante el turno de cada jugador, ese jugador puede elegir 1 carta de su mano y cambiarla por 1 carta de Herramienta Pokémon aleatoria de su baraja."
           }
         }
+      },
+      "displayName": {
+        "en": "Kid's Room",
+        "es": "Habitación Infantil"
       }
     }
   ]

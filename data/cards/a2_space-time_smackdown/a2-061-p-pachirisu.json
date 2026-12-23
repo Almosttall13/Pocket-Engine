@@ -21,7 +21,7 @@
             "id": "sparking-gadget",
             "name": {
               "en": "Sparking Gadget",
-              "es": ""
+              "es": "Aparato Chispeante"
             },
             "cost": [
               "lightning",
@@ -46,11 +46,15 @@
             ],
             "text": {
               "en": "If this Pokémon has a Pokémon Tool attached, this attack does 40 more damage.",
-              "es": ""
+              "es": "Si este Pokémon tiene 1 Herramienta Pokémon unida a él, este ataque hace 40 puntos de daño más."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pachirisu ex",
+        "es": "Pachirisu ex"
       }
     }
   ]

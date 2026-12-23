@@ -20,7 +20,7 @@
             "id": "buster-tail",
             "name": {
               "en": "Buster Tail",
-              "es": ""
+              "es": "Cola Destructora"
             },
             "cost": [
               "darkness",
@@ -38,7 +38,7 @@
             "id": "energy-plunder",
             "name": {
               "en": "Energy Plunder",
-              "es": ""
+              "es": "Saqueo de Energía"
             },
             "effects": [
               {
@@ -51,11 +51,15 @@
             ],
             "text": {
               "en": "Once during your turn, you may move all Darkness Energy from each of your Pokémon to this Pokémon.",
-              "es": ""
+              "es": "Una vez durante tu turno, puedes mover todas las Energías\u00A0[D] de cada uno de tus Pokémon a este Pokémon."
             },
             "usage": "onceEachTurn"
           }
         ]
+      },
+      "displayName": {
+        "en": "Tyranitar",
+        "es": "Tyranitar"
       }
     }
   ]

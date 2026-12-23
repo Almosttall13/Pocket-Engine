@@ -13,7 +13,9 @@
         "types": [
           "psychic"
         ],
-        "tags": [ "ancient" ],
+        "tags": [
+          "ancient"
+        ],
         "weakness": "metal",
         "retreatCost": 1,
         "attacks": [
@@ -21,7 +23,7 @@
             "id": "hexing-flight",
             "name": {
               "en": "Hexing Flight",
-              "es": ""
+              "es": "Vuelo Maléfico"
             },
             "cost": [
               "psychic",
@@ -45,11 +47,15 @@
             ],
             "text": {
               "en": "If this Pokémon didn't move from the Bench to the Active Spot this turn, this attack does nothing.",
-              "es": ""
+              "es": "Si este Pokémon no se ha movido de la Banca al Puesto Activo en este turno, este ataque no hace nada."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Flutter Mane",
+        "es": "Melenaleteo"
       }
     }
   ]

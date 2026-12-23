@@ -20,7 +20,7 @@
             "id": "head-smash",
             "name": {
               "en": "Head Smash",
-              "es": ""
+              "es": "Testarazo"
             },
             "cost": [
               "fighting"
@@ -41,11 +41,15 @@
             ],
             "text": {
               "en": "If your opponent’s Pokémon is Knocked Out by damage from this attack, this Pokémon also does 50 damage to itself.",
-              "es": ""
+              "es": "Si el Pokémon de tu rival queda Fuera de Combate por el daño de este ataque, este Pokémon también se hace 50 puntos de daño a sí mismo."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Rampardos",
+        "es": "Rampardos"
       }
     }
   ]

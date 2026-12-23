@@ -20,7 +20,7 @@
             "id": "gnaw",
             "name": {
               "en": "Gnaw",
-              "es": ""
+              "es": "Roer"
             },
             "cost": [
               "grass",
@@ -40,7 +40,7 @@
             "id": "wimp-out",
             "name": {
               "en": "Wimp Out",
-              "es": ""
+              "es": "Huida"
             },
             "effects": [
               {
@@ -58,11 +58,15 @@
             ],
             "text": {
               "en": "During your first turn, this Pokémon has no Retreat Cost.",
-              "es": ""
+              "es": "Durante tu primer turno, este Pokémon no tiene ningún Coste de Retirada."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Wimpod",
+        "es": "Wimpod"
       }
     }
   ]

@@ -20,7 +20,7 @@
             "id": "training",
             "name": {
               "en": "Training",
-              "es": ""
+              "es": "Entrenamiento"
             },
             "cost": [
               "colorless"
@@ -37,11 +37,15 @@
             ],
             "text": {
               "en": "Take a Colorless Energy from your Energy Zone and attach it to this Pokémon.",
-              "es": ""
+              "es": "Une 1 Energía [C] de tu área de Energía a este Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Kubfu",
+        "es": "Kubfu"
       }
     }
   ]

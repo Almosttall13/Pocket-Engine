@@ -28,8 +28,12 @@
         ],
         "text": {
           "en": "If the Pokémon this card is attached to has a Retreat Cost of 3 or more, it takes −20 damage from attacks from your opponent's Pokémon.",
-          "es": ""
+          "es": "Si el Pokémon al que está unida esta carta tiene un Coste de Retirada de 3 o más, los ataques de los Pokémon de tu rival le hacen -20 puntos de daño."
         }
+      },
+      "displayName": {
+        "en": "Heavy Helmet",
+        "es": "Casco Pesado"
       }
     }
   ]

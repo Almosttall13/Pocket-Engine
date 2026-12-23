@@ -20,7 +20,7 @@
             "id": "gnaw",
             "name": {
               "en": "Gnaw",
-              "es": ""
+              "es": "Roer"
             },
             "cost": [
               "colorless"
@@ -31,6 +31,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Grubbin",
+        "es": "Grubbin"
       }
     }
   ]

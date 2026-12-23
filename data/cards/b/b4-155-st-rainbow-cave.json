@@ -11,12 +11,13 @@
         "effects": [],
         "text": {
           "en": "Once during each player's turn, that player may discard the Energy that has been generated in their Energy Zone. If they do, the next Energy is produced.",
-          "es": ""
+          "es": "Una vez durante el turno de cada jugador, ese jugador puede descartar la Energía que se ha generado en su área de Energía. Si lo hace, se produce la siguiente Energía."
         },
         "ability": {
           "id": "cave",
           "name": {
-            "en": "cave"
+            "en": "cave",
+            "es": "Cueva Arcoíris"
           },
           "effects": [
             {
@@ -25,9 +26,13 @@
           ],
           "text": {
             "en": "Once during each player's turn, that player may discard the Energy that has been generated in their Energy Zone. If they do, the next Energy is produced.",
-            "es": ""
+            "es": "Una vez durante el turno de cada jugador, ese jugador puede descartar la Energía que se ha generado en su área de Energía. Si lo hace, se produce la siguiente Energía."
           }
         }
+      },
+      "displayName": {
+        "en": "Rainbow Cave",
+        "es": "Cueva Arcoíris"
       }
     }
   ]

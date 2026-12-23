@@ -20,7 +20,7 @@
             "id": "rain-splash",
             "name": {
               "en": "Rain Splash",
-              "es": ""
+              "es": "Golpe de Lluvia"
             },
             "cost": [
               "colorless"
@@ -31,6 +31,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Ducklett",
+        "es": "Ducklett"
       }
     }
   ]

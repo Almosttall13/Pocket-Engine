@@ -37,7 +37,7 @@
             "id": "wash-out",
             "name": {
               "en": "Wash Out",
-              "es": "Chapuzón"
+              "es": "Hacer Limpieza"
             },
             "effects": [
               {
@@ -73,10 +73,14 @@
             ],
             "text": {
               "en": "As often as you like during your turn, you may move a [W] Energy from 1 of your Benched [W] Pokémon to your Active [W] Pokémon.",
-              "es": "Todas las veces que quieras durante tu turno, puedes mover 1 Energía tipo Agua de 1 de tus Pokémon tipo Agua en Banca a tu Pokémon Activo."
+              "es": "Todas las veces que quieras durante tu turno, puedes mover 1\u00A0Energía\u00A0[W] de 1 de tus Pokémon\u00A0[W] en Banca a tu Pokémon\u00A0[W] Activo."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Vaporeon",
+        "es": "Vaporeon"
       }
     }
   ]

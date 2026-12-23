@@ -25,8 +25,12 @@
         ],
         "text": {
           "en": "The Retreat Cost of each Psychic Pokémon in play (both yours and your opponent's) is 2 less.",
-          "es": ""
+          "es": "El Coste de Retirada de cada Pokémon [P] en juego (tanto tuyos como de tu rival) es de 2 menos."
         }
+      },
+      "displayName": {
+        "en": "Peculiar Plaza",
+        "es": "Plaza Peculiar"
       }
     }
   ]

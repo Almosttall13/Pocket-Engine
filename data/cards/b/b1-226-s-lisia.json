@@ -22,8 +22,12 @@
         ],
         "text": {
           "en": "Put 2 random Basic Pokémon with 50 HP or less from your deck into your hand.",
-          "es": ""
+          "es": "Pon 2 Pokémon Básicos aleatorios con 50 PS o menos de tu baraja en tu mano."
         }
+      },
+      "displayName": {
+        "en": "Lisia",
+        "es": "Ariana"
       }
     }
   ]
