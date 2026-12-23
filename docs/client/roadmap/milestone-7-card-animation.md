@@ -1,0 +1,150 @@
+# Milestone 7: card animation
+
+**Status:** Accepted by the owner on 2026-12-23. No phase has started.
+**Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
+
+## Goal
+
+Make every card visibly travel from where it was to where it goes, and play an attack in the order it happened. The rules engine stays in charge: motion only shows what has already been decided, and a tap finishes it at once.
+
+## Starting point
+
+Cards jump today. When the engine finishes a step, the table is redrawn in its final state, and only the damage, healing, Knock Out and coin markers fade or pop (`FeedbackPresenter.cs`).
+
+120 simulated `pocket-v4` matches with the sample decks, on main at `a9ff3b5`, recorded what the client would be told at each of 6,848 steps:
+
+| Finding | Measured | What it means |
+| --- | --- | --- |
+| Many steps contain several things | 34% of steps | The player sees the end, not the order |
+| Attacks contain the most | 3.9 things on average over 1,046 attacks | Hit, Knock Out, point and promotion need to be played one after another |
+| An attack often includes the next turn | 57% of attacks | The turn change and next draw appear together with the hit |
+| Some moves are not named in the events | All 122 switches caused by a card | The client must compare the board before and after, or the engine must say more |
+| Played Trainers are named by type, not by copy | Every `TrainerPlayed` | Two copies in hand can't be told apart from the event alone |
+
+The AI never retreated in these matches, so retreat needs a prepared match of its own. The count covers what the client is told, not drawn screens.
+
+Three things needed for motion already exist:
+
+- **Positions.** `TableGeometry` (Milestone 5) gives every card's place, and `TableGeometry.Compare` follows each card from one board to the next.
+- **Kept cards.** Since Milestone 4, a card that hasn't changed is not redrawn.
+- **A pause between AI moves.** Each opponent move stays up for at least 0.9 seconds (`App.OpponentPacing`).
+
+## What moves
+
+The times are starting values, to be tuned on the reference phone in A0.
+
+| What happens | Motion | Time |
+| --- | --- | --- |
+| Draw | Card slides from the deck to the hand and turns face up; the opponent's stays face down | 0.25 s |
+| Play a Basic | Card goes from the hand, or from the finger, to its Bench slot | 0.25 s |
+| Evolve | The new card lands on the old one | 0.3 s |
+| Attach Energy or a Tool | It travels to the Pokémon | 0.25 s |
+| Play a Trainer | Card shows in the middle of the table, then goes to the discard pile | 0.6 s |
+| Retreat, switch or promote | The two Pokémon trade places | 0.3 s |
+| Attack | The attacker lunges, and the target shakes as its HP drops | 0.5 s |
+| Knock Out | The card gets its KO stamp, then goes to the discard pile or hand | 0.6 s |
+| Point | It travels to the player's score | 0.3 s |
+| Shuffle, deal and reveal | Short deck shuffle; opening cards are dealt and turned over | Up to 1.5 s |
+
+An attack that Knocks Out the Active Pokémon plays in this order: lunge, hit, Knock Out, point, promotion, turn change, draw. Steps overlap slightly, so the whole chain stays within about 2.5 seconds.
+
+## How it works
+
+1. The engine finishes a step and publishes the final board, as it does now.
+2. A new part of `PocketEngine.Client.Core` compares the old and new boards, reads the ordered events, and writes a motion plan: which cards move, where, and in what order.
+3. The table plays the plan on a layer above the board. Each slot keeps its old picture until its turn in the plan.
+4. When the plan ends, or is cut short, the table shows the published board and accepts input.
+
+The plan has no UI code, so it can be tested for every card without a window.
+
+### Rules
+
+- **The final board always wins.** An event the plan doesn't know, a resize, a new match or the app going to the background jumps straight to it.
+- **Hidden stays hidden.** The plan sees only what that player may see. The opponent's draw is a card back, and inspecting a card never shows a result that hasn't played yet.
+- **No early or stored input.** Moves are blocked while motion plays, as decided on 2026-11-29. The menu and card inspection stay open.
+- **Motion comes from data.** Times and styles live in a data file beside `table.json`. No card has its own animation code.
+- **No new packages.** Avalonia 12.2.1 has the animation features this needs. A0 checks how they perform on the phone.
+- **Every PR stays green.** The portable suite, the smoke harness and both Release builds pass at every PR.
+
+**Out of scope:** sound, foil and particle effects, special effects per attack or type, AI thinking pauses, replay viewing and session recovery.
+
+## Phase status
+
+These phases are Milestone 7's own. They are not the A0–A5 phases of the [cross-platform roadmap](cross-platform-client-roadmap.md).
+
+| Phase | Result | Effort | Needs | Status |
+| --- | --- | --- | --- | --- |
+| A0 Phone trial | Best drawing method chosen, times tuned with the owner | 1–2 days | – | Not started |
+| A1 Motion plan | Every board change becomes an ordered plan, checked for all released cards | 3–4 days | – | Not started |
+| A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Not started |
+| A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Not started |
+| A4 Match start and settings | Deal, reveal, shuffle, and a motion setting | 2–3 days | A2 | Not started |
+| A5 Exit review | Targets measured, matches played by the owner | 1–2 days | All | Not started |
+
+Effort is focused engineering time including checks, about 13–20 days in total. It is provisional, not a schedule. Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
+
+A0 and A1 can run side by side, and so can A3 and A4. If the milestone has to shrink, the shuffle and deal in A4 go first.
+
+## A0: Phone trial
+
+Move one, two and ten real cards on the Moto G Power with two drawing methods, and measure both. This comes first because dragging a card measured about 33 ms per frame there in [Milestone 4](milestone-4-client-foundations.md), half the speed of the rest of the table.
+
+**Success:** one method meets the frame target below, or the owner chooses a lower target from the measured numbers.
+
+## A1: Motion plan
+
+Build the comparison and the ordering, and add the missing detail to the engine's events: which Pokémon switched, and which copy of a Trainer was played. Check first whether that affects saved matches and recordings.
+
+**Success:** in Milestone 6's coverage check, every visible card change for all 1,012 released cards is in a plan, every plan ends on the published board, and no plan contains a card that player may not see. A new card that breaks this fails the build.
+
+## A2: Single moves
+
+Add the motion layer and the moves above. A dropped card continues from the finger instead of restarting from the hand.
+
+**Success:** tapping, resizing, backgrounding and conceding in the middle of a move all leave the correct board, at all 17 layout sizes.
+
+## A3: Attacks and chains
+
+Play the parts of an attack in order, for both players, together with the existing damage, Knock Out and coin markers. The opponent's next move and the results view wait for the chain to finish.
+
+**Success:** prepared matches cover Weakness, Bench damage, a double Knock Out, coins, Poison at Checkup and the last point, and each plays in the engine's order.
+
+## A4: Match start and settings
+
+Animate the deal and the reveal, and add Motion to Settings: Full or Reduced. Reduced swaps travel for short fades and keeps the order. Its first value follows the device's own setting where the app can read it.
+
+**Success:** the setting survives a restart, is in English and Spanish, and a full match plays in both modes.
+
+## A5: Exit review
+
+| Measure | At the start | Exit target |
+| --- | --- | --- |
+| Visible card changes with no motion and no listed reason | All of them | 0 across all released cards |
+| Plans that end on a different board or show a hidden card | – | 0 |
+| Frame time on the Moto G Power while cards move | Not measured; dragging was about 33 ms | Median 20 ms or less, 95% within 33 ms |
+| Longest ordinary attack chain | – | 2.5 s |
+| Wait after a tap to finish | – | Under 0.1 s |
+| Startup on the Moto G Power | 4.39–4.45 s to the start screen | No worse beyond normal variation |
+| Owner playthroughs | – | 3 matches on the phone and 2 on Windows, one with Reduced |
+
+## Owner decisions
+
+Made on 2026-12-23.
+
+| # | Question | Decision |
+| --- | --- | --- |
+| 1 | What does a tap do while cards are moving? | It finishes the motion at once and does nothing else, so no move is made on a board the player hasn't seen |
+| 2 | May the opponent's turn take longer? | Yes, about 1–2 seconds more on a turn with an attack. This is an estimate; a typical turn takes about 4 seconds now |
+| 3 | Is motion on by default? | Yes, unless the device asks for reduced motion. This replaces the scene spec's default of off |
+| 4 | How showy should it be? | Clean card movement only. Effects per type or attack can be a later milestone |
+| 5 | May A1 add detail to engine events? | Yes, only the two additions named there, with no change to the rules |
+
+## Risks
+
+| Risk | Handling |
+| --- | --- |
+| The phone can't move cards smoothly | A0 finds out before anything is built on it. Moving a ready-made picture of the card is the fallback |
+| Drawing the new board causes a stutter as motion starts | Draw first, then start the motion, and measure the first frame separately |
+| Motion makes the game feel slow | Short times, overlap, tap to finish, and the owner's check in A0 and A3 |
+| The 3-second display watchdog fires during a long chain | Keep chains under it and test the longest one |
+| Existing checks slow down or become unreliable | Checks run on a controlled clock and can finish motion instantly |
