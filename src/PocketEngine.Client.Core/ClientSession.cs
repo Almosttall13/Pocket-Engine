@@ -108,6 +108,20 @@ public sealed class ClientSession : ISceneSession
             || Controller.Presentation is not { IsReadOnly: false, IsStale: false } current) return AdmissionState.Blocked;
         return DisplayStamp.Of(current) == stamp && _displayed == stamp ? AdmissionState.Admitted : AdmissionState.Unacknowledged;
     }
+    /// <summary>
+    /// Whether the match on screen can go on (Milestone 6 G5). While it cannot, <see cref="Admission"/> is blocked and the table says so with a way out:
+    /// <see cref="TryAgainAsync"/> when nothing was lost, a new match otherwise.
+    /// </summary>
+    public MatchTrouble Trouble => !Started || Busy || Controller.Closing || !Controller.InputBlocked ? MatchTrouble.None
+        : Controller.CanRetry ? MatchTrouble.Paused : MatchTrouble.Stopped;
+    /// <summary>Takes up a paused match again: draws the board that could not be drawn, or asks the opponent again.</summary>
+    public Task TryAgainAsync() => Controller.ExecutionContext.InvokeAsync(async () =>
+    {
+        if (Trouble != MatchTrouble.Paused) return;
+        _sending = true; Notify();
+        try { await Controller.RecoverAsync(); }
+        finally { _sending = false; Notify(); }
+    });
     /// <summary>A start (Start, New match, a prepared match) is in progress.</summary>
     public bool Starting => _starting;
     /// <summary>An answer or action is being sent to the engine.</summary>
@@ -146,10 +160,12 @@ public sealed class ClientSession : ISceneSession
         Diagnostics.Mark("start-requested");
         _starting = true; Peeking = false; Notify();
         var previous = Controller.Presentation?.SessionId;
+        var outcome = Controller.LastOutcome;
         try
         {
             await _catalog.RestoreAsync(Controller, scenario);
             if (Controller.Presentation is { } model && model.SessionId != previous) { Scenario = scenario; Started = true; LastDecks = null; }
+            else RequireStarted(outcome);
         }
         finally { _starting = false; Notify(); Diagnostics.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
     }
@@ -173,13 +189,21 @@ public sealed class ClientSession : ISceneSession
         Diagnostics.Mark("start-requested");
         _starting = true; Peeking = false; Notify();
         var previous = Controller.Presentation?.SessionId;
+        var outcome = Controller.LastOutcome;
         try
         {
             await _catalog.StartAsync(Controller, playerDeckId, opponentDeckId, rulesetId);
             if (Controller.Presentation is { } model && model.SessionId != previous)
             { Started = true; LastDecks = new(playerDeckId, opponentDeckId, rulesetId ?? DefaultRulesetId); }
+            else RequireStarted(outcome);
         }
         finally { _starting = false; Notify(); Diagnostics.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
+    }
+    /// <summary>A match that could not be prepared leaves the table as it was, so the start fails out loud: the table shows its error notice and why.</summary>
+    private void RequireStarted(OperationOutcome? before)
+    {
+        if (!Controller.Closing && Controller.LastOutcome is { Succeeded: false } failed && !ReferenceEquals(failed, before))
+            throw new InvalidOperationException("The match could not be started (" + failed.Code + ", " + failed.CorrelationId + ").");
     }
     /// <summary>The decks and ruleset of the match on screen when it was started from decks; null for a prepared match.</summary>
     public MatchDecks? LastDecks { get; private set; }
@@ -265,3 +289,6 @@ public sealed class ClientSession : ISceneSession
 
 /// <summary>The decks and ruleset a match was started from, so "Play again" can deal the same match-up.</summary>
 public sealed record MatchDecks(string PlayerDeck, string OpponentDeck, string RulesetId);
+
+/// <summary>Why the match on screen takes no input: nothing is wrong, it can be taken up again, or it is over without a result.</summary>
+public enum MatchTrouble { None, Paused, Stopped }

@@ -1,6 +1,6 @@
 # Milestone 6: gameplay completeness
 
-**Status:** Accepted by the owner on 2026-12-22, with one change: the Silver Ocean (C2) release is part of the milestone. No phase has started.
+**Status:** Accepted by the owner on 2026-12-22, with one change: the Silver Ocean (C2) release is part of the milestone. The [phase status](#phase-status) table says which phases are done.
 **Follows:** [Milestone 5: responsive layout](milestone-5-responsive-layout.md), accepted 2026-12-22.
 **Next:** card animation, as Milestone 7. It gets its own roadmap page when it starts.
 
@@ -66,7 +66,7 @@ How the original gameplay outline is covered:
 | G2 Nothing hidden by accident | Revealed cards, discard piles, complete Battle Log | 4–6 days | G0 | Done |
 | G3 Results view | Outcome, points, turns and key moments | 2–4 days | G2 | Not started |
 | G4 Match history | Past results kept on the device | 2–4 days | G3 | Not started |
-| G5 Engine follow-through | Whole-action guarantee tested, authoring start guide | 2–3 days | G0 | Not started |
+| G5 Engine follow-through | Whole-action guarantee tested, authoring start guide | 2–3 days | G0 | Done |
 | S1 Silver Ocean (C2) release | The rest of the set promoted, with Spanish text, and covered by the check | 1–2 days, plus the owner's review | G0 | Not started |
 | G6 Exit review | Targets measured, owner playthroughs | 1–2 days | All | Not started |
 
@@ -160,6 +160,13 @@ The owner reviewed the Spanish wording on 2026-12-22, and the changes are in.
 - Write the short authoring guide and its worked examples.
 
 **Success:** injected failures in actions, choices and Checkup all pass that test; the examples load and play in the test suite.
+
+**Result:** a match that cannot go on says so, and the board shows nothing of the step that failed.
+
+- **The guarantee test** (`FailedActionTests`) records matches until 13 kinds of step have come up: the opening, each kind of action, a choice, a Knock Out, and Checkup with its damage and Knock Outs. It then plays each step again with a failure at every point the engine reports. All 117 failures leave the board, the hand and the Battle Log as they were before the step, take no more input, and let a new match start.
+- **What it found:** after a failure the table used to be read again, so half an action was drawn, with only a small status line. The table now keeps the last whole board. A match that fails while starting is reported, and the match before it stays playable.
+- **The notice:** a stopped match says so over the board, with a New match button. When nothing was lost, such as when only the opponent's decision failed, the notice says the match is paused and offers Try again. Both are checked in the real client in English and Spanish, and joined the size grid. The owner reviewed the Spanish wording on 2026-12-23, and the changes are in.
+- **The guide:** [Write your first card](../../cards/authoring-start.md) has one worked example for each common card shape. The tests read the 13 example cards from the page itself, load them and play them. The full guide's own worked example turned out to be refused by the loader; it is corrected and tested too.
 
 ## S1: Silver Ocean (C2) release
 

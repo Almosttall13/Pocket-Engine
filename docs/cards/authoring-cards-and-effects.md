@@ -5,6 +5,9 @@ explains the shape of a card JSON file, how effects are built out of a
 small set of reusable pieces, and the conventions that keep every card
 readable by the same engine code — no card-specific logic required.
 
+New here? [Write your first card](authoring-start.md) is the short version, with an
+example of each common kind of card.
+
 If you only read one section, read **"Six things that trip people up"**
 near the end. Everything else is reference material you'll come back to.
 
@@ -250,16 +253,11 @@ with a `name` filter (§4.2):
   "selection": { "cardinality": { "mode": "exactly", "value": 1 } } }
 ```
 
-> **Unrecognized object shapes fail *silently*.** If you write a target
-> object the engine doesn't recognize (for example
-> `{ "selector": "chooseOwn", "filter": {...} }` — a shape that appears in
-> some old design notes but was never implemented), it does **not** raise
-> an error. It quietly becomes an empty target, and the effect falls back
-> to that effect type's *default* target — usually the attacking Pokémon
-> itself. The card loads cleanly and simply does the wrong thing. Stick to
-> the forms in this guide, and if a target is anything fancier than a
-> keyword, `ref`, or `{"type": "self"}`, it should be a full
-> `{query, selection}` object.
+> **Any other object is refused at load.** An object target must have `ref`,
+> `query` or `type`; anything else (for example `{ "selector": "chooseOwn", "filter": {...} }`,
+> a shape from old design notes) stops the card from loading and says so. If a
+> target is anything fancier than a keyword, `ref`, or `{"type": "self"}`, write
+> a full `{query, selection}` object.
 
 ### 4.2 Canonical object form (when you need more control)
 
@@ -307,8 +305,8 @@ For an ordinary single-target effect (`Damage`, `Heal`, `ApplyStatus`,
 `AttachEnergy` to one Pokémon, and so on), the only thing that narrows a
 pool of candidates is the `filters` array in the `query`, exactly as in
 the example above (and as in Lilligant's real card). A `"filter": {...}` written next to a
-keyword like `"target": "chooseOwn"` looks plausible but is **silently
-ignored** — the player is simply offered every candidate, unfiltered.
+keyword like `"target": "chooseOwn"` looks plausible but is **refused at
+load** on an effect that does not read it.
 (A handful of effect types *do* have their own top-level `filter` field
 with its own meaning — `Search`, `MoveEnergy`, `Discard`, and the
 "distributed" form of `AttachEnergy`. Those are the exceptions, not a
@@ -1129,7 +1127,9 @@ Breaking down the text:
   `target: "chooseOpponent"`.
 - A coin-flip-gated bonus: on heads, attach Fire Energy to a chosen
   Benched Fire Pokémon — `AttachEnergy` with `source: "energyZone"`,
-  wrapped in `FlipCoins`, filtered to Fire-type Benched Pokémon.
+  filtered to Fire-type Benched Pokémon. The player picks the Pokémon, so
+  it can't sit inside `onHeads` (§8, item 5): flip first, then make it
+  depend on the flip.
 
 ```json
 {
@@ -1145,19 +1145,19 @@ Breaking down the text:
     },
     {
       "type": "FlipCoins",
-      "coins": 1,
-      "onHeads": [
-        {
-          "type": "AttachEnergy",
-          "target": {
-            "query": { "entity": "pokemon", "zone": { "location": "bench" }, "owner": "self", "filters": [ { "check": "type", "value": "fire" } ] },
-            "selection": { "cardinality": { "mode": "exactly", "value": 1 }, "selectionMode": "choose", "chooser": "controller" }
-          },
-          "energyType": "fire",
-          "amount": 1,
-          "source": "energyZone"
-        }
-      ]
+      "id": "flip",
+      "coins": 1
+    },
+    {
+      "type": "AttachEnergy",
+      "condition": [ { "check": "triggered", "ref": "flip" } ],
+      "target": {
+        "query": { "entity": "pokemon", "zone": { "location": "bench" }, "owner": "self", "filters": [ { "check": "type", "value": "fire" } ] },
+        "selection": { "cardinality": { "mode": "exactly", "value": 1 }, "selectionMode": "choose", "chooser": "controller" }
+      },
+      "energyType": "fire",
+      "amount": 1,
+      "source": "energyZone"
     }
   ]
 }
@@ -1169,15 +1169,15 @@ Notes on the choices made here:
   — not in the printed `damage` field. Mixing the two (nonzero printed
   `damage` *and* a `Damage`/`DamageModifier` effect doing roughly the
   same amount) is a classic sign the wrong shape was picked.
-- The Energy attachment is gated behind `FlipCoins`/`onHeads` because
-  it's conditional; the damage effect is *not* wrapped in anything,
-  because it's guaranteed.
+- The Energy attachment has a `triggered` condition that reads the flip,
+  because it's conditional; the damage effect has none, because it's
+  guaranteed.
 - `AttachEnergy`'s target uses a canonical query with a `filter` in the
   `query` (narrowing *which* Benched Pokémon qualify) rather than a
   `condition` (which would gate a single fixed slot) — because there
   could be several Fire-type Benched Pokémon to choose from. The filter
   has to live inside `query`, not as a sibling field next to `target`'s
-  shorthand keyword — see §4.2's warning about silently-ignored shapes.
+  shorthand keyword — see §4.2.
 
 Load the card set, confirm it validates cleanly, and you're done — no
 engine code required.
