@@ -9,7 +9,7 @@ namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
 /// Card text with its Energy types drawn as Energy icons, as on a printed card: a bracketed letter ("[G]", "[ L ]"; the letters of
-/// energy-types.json) becomes the icon, and so does a type's name next to the word Energy ("a Grass Energy", "Energía Planta"). The word
+/// energy-types.json) becomes the icon, and so does a type's name next to the word Energy ("a Grass Energy", "Energía Planta", "Energía de tipo Planta"). The word
 /// Energy stays.
 /// </summary>
 public static partial class EnergyText
@@ -22,8 +22,8 @@ public static partial class EnergyText
         string Names(string locale) => string.Join("|", ClientContent.EnergyTypes.Values
             .Select(s => s.Names.GetValueOrDefault(locale)).OfType<string>().Where(n => n.Length > 0).Select(Regex.Escape));
         string letters = string.Join("", Letters.Value.Keys.Select(Regex.Escape));
-        // English names come before "Energy"; Spanish names follow "Energía". Both are looked for, since a card's text may not be translated.
-        string english = @"\b(?<name>" + Names("en") + @")(?=[  ]Energy)", spanish = @"(?<=Energ[íi]as?[  ])(?<es>" + Names("es") + @")\b";
+        // English names come before "Energy"; Spanish names follow "Energía" or "Energía de tipo". Both are looked for, since a card's text may not be translated.
+        string english = @"\b(?<name>" + Names("en") + @")(?=[  ]Energy)", spanish = @"(?<=Energ[íi]as?[  ](?:de[  ]tipo[  ])?)(?<es>" + Names("es") + @")\b";
         return new Regex(@"\[\s*(?<letter>[" + letters + @"])\s*\]|" + english + "|" + spanish, RegexOptions.CultureInvariant);
     }
     private static readonly Lazy<Regex> Matcher = new(Pattern);
