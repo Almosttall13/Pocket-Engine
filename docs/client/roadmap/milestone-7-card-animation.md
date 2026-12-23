@@ -91,6 +91,31 @@ Move one, two and ten real cards on the Moto G Power with two drawing methods, a
 
 **Success:** one method meets the frame target below, or the owner chooses a lower target from the measured numbers.
 
+### Measured on 2026-12-23
+
+Moto G Power (2022), Android 12, screen at 60 Hz, FullAot build of `f3a03052`. Hand cards crossed the prepared turn's table for 2 seconds at a time. Two runs, each with three counted rounds after a warm-up. The numbers are the times between frames the phone showed, in ms, as run 1 / run 2.
+
+| How the card moves | Cards | Median | 95% | Worst | Getting the cards ready |
+| --- | --- | --- | --- | --- | --- |
+| Laid out again every frame, as dragging does (reference) | 1 | 16.54 / 16.53 | 16.88 / 16.94 | 33.30 / 18.17 | 26 / 27 |
+| | 2 | 16.53 / 16.53 | 16.90 / 16.95 | 32.83 / 33.32 | 53 / 53 |
+| | 10 | 16.53 / 16.54 | 17.55 / 17.09 | 49.52 / 33.18 | 237 / 248 |
+| The card itself, moved by the compositor | 1 | 16.54 / 16.54 | 16.99 / 17.06 | 33.35 / 33.34 | 26 / 27 |
+| | 2 | 16.54 / 16.54 | 17.09 / 16.93 | 18.50 / 33.25 | 52 / 55 |
+| | 10 | 16.54 / 16.53 | 17.39 / 17.36 | 33.34 / 33.89 | 223 / 224 |
+| A picture of the card, moved by the compositor | 1 | 16.54 / 16.54 | 17.16 / 16.98 | 33.56 / 33.11 | 55 / 59 |
+| | 2 | 16.54 / 16.53 | 17.14 / 17.06 | 33.20 / 18.51 | 100 / 93 |
+| | 10 | 16.54 / 16.53 | 17.13 / 16.98 | 32.99 / 33.83 | 453 / 472 |
+
+- **Every method meets the frame target**, so smoothness does not decide between them.
+- **Method for A2: the card itself, moved by the compositor.** It needs about half the preparation of a picture, and unlike the reference it is not laid out again each frame. The picture stays the fallback.
+- **Preparation is what A2 has to hide.** Making a new card took about 25 ms, more than one frame. The trial waits in 15 ms steps for each card in turn, so this is an upper figure. A2 should move the card already on the table where there is one, and make any other card before its motion starts.
+- **The first moving frame** came 38–51 ms after the start (median of each case), with the cards already drawn.
+- **The 33 ms of a real drag is not explained by moving the card**: the reference moves it the same way at 16.5 ms. The trial has no touch input or play zone, and its cause was not looked for here.
+- The phone's 90 Hz mode, heat over a long match and the new board being drawn at the same moment were not measured.
+
+The times in [What moves](#what-moves) are still to be settled with the owner on the phone.
+
 ## A1: Motion plan
 
 Build the comparison and the ordering, and add the missing detail to the engine's events: which Pokémon switched, and which copy of a Trainer was played. Check first whether that affects saved matches and recordings.
