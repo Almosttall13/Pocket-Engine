@@ -18,11 +18,16 @@ public sealed partial class MatchController
     public BattlefieldPresentation? ProjectLocale(CultureInfo culture)
     {
         ExecutionContext.VerifyAccess();
-        if (Presentation is not { } current || Update is not { } update || current.IsStale || current.IsReadOnly) return Presentation;
+        if (Presentation is not { } current || Update is not { } update || current.Revision != update.Revision) return Presentation;
         var projector = new BattlefieldProjector(cards, ActiveRuleset, culture);
         var localized = projector.Project(update, MatchHistory.Localize(current.Events, new EnglishTextResolver(culture)), current.Revision, current.ViewGeneration);
         // The decision on screen, worded in this language: the same token and offers, so what the player picks is what the controller holds.
-        return localized with { Decision = Localize(current.Decision, localized.Decision) };
+        // A stopped or stale board is worded in this language too, and stays as closed to input as it was.
+        return localized with
+        {
+            Decision = Localize(current.Decision, localized.Decision), Result = current.Result == null ? null : localized.Result,
+            IsReadOnly = current.IsReadOnly, IsStale = current.IsStale, DisplayFailure = current.DisplayFailure,
+        };
     }
 
     private static DecisionPresentation? Localize(DecisionPresentation? current, DecisionPresentation? localized)
@@ -35,7 +40,8 @@ public sealed partial class MatchController
 
     public Task SynchronizeAsync() => RunAsync(async () =>
     {
-        if (_session is not { } session || _viewer is not { } viewer || Closing) return;
+        // A stopped match keeps the board it stopped on: reading it again could show half of the step that failed.
+        if (_session is not { } session || _viewer is not { } viewer || Closing || Faulted) return;
         var scope = ViewScope;
         var read = await session.ReadResultAsync(viewer, _eventCursors.GetValueOrDefault(viewer));
         if (!IsCurrent(session, scope)) return;

@@ -77,6 +77,7 @@ internal sealed class FeedbackPresenter
     private void ShowStatus(BattlefieldPresentation model)
     {
         var session = _table.Session;
+        if (session is { Trouble: not MatchTrouble.None }) { _queue.WaitingInterrupted(); SetStatus(StoppedNotice.Create(_table, session)); return; }
         if (model.Result is { } result && (session == null || session.Started)) { _queue.WaitingInterrupted(); SetStatus(Result(model, result)); return; }
         if (_table.Choice.PendingChoice != null || _table.Choice.PendingOpening != null || session?.IsTargeting == true) _queue.WaitingInterrupted();
         SetStatus(_queue.WaitingShown ? Waiting() : null, waiting: true);

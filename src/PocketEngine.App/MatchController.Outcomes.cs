@@ -75,10 +75,13 @@ public sealed partial class MatchController
             var old = Presentation;
             _views.Advance(scope.SessionId, scope.ViewerId);
             _publishedRevision = -1;
+            Interaction.Publish(null);
             Presentation = old == null ? null : old with { Decision = null, Result = null, IsReadOnly = true, IsStale = true, DisplayFailure = outcome, ViewGeneration = ViewScope.Generation };
             ViewChanged?.Invoke();
             var faultScope = ViewScope;
-            if (_session is { } session && _viewer is { } viewer)
+            // An engine failure can leave the game half-changed, so the board and Battle Log stay as last published, before the failed step (Milestone 6 G5).
+            // Any other failure happened around the engine, whose game is whole: show where it stands.
+            if (outcome.Domain != FailureDomain.Engine && _session is { } session && _viewer is { } viewer)
             {
                 var read = await session.ReadResultAsync(viewer, _eventCursors.GetValueOrDefault(viewer));
                 if (!IsCurrent(session, faultScope)) return;
