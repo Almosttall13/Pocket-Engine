@@ -20,7 +20,7 @@
             "id": "boost-dash",
             "name": {
               "en": "Boost Dash",
-              "es": ""
+              "es": "Carrera Impulso"
             },
             "cost": [
               "colorless",
@@ -38,7 +38,7 @@
             "id": "thieving-incisors",
             "name": {
               "en": "Thieving Incisors",
-              "es": ""
+              "es": "Incisivos Despojadores"
             },
             "usage": "onceEachTurn",
             "trigger": "onEvolve",
@@ -53,11 +53,15 @@
             ],
             "text": {
               "en": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may move a random Energy from your opponent's Active Pokémon to this Pokémon.",
-              "es": ""
+              "es": "Una vez durante tu turno, cuando juegas este Pokémon de tu mano para hacer evolucionar a uno de tus Pokémon, puedes mover 1 Energía aleatoria del Pokémon Activo de tu rival a este Pokémon."
             }
           }
         ],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Team Rocket's Raticate ex",
+        "es": "Raticate ex del Team Rocket"
       }
     }
   ]

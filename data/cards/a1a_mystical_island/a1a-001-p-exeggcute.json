@@ -19,7 +19,7 @@
             "id": "growth-spurt",
             "name": {
               "en": "Growth Spurt",
-              "es": ""
+              "es": "Crecimiento Repentino"
             },
             "cost": [
               "colorless"
@@ -36,11 +36,15 @@
             ],
             "text": {
               "en": "Take a [G] Energy from your Energy Zone and attach it to this Pokémon.",
-              "es": ""
+              "es": "Une 1 Energía [G] de tu área de Energía a este Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Exeggcute",
+        "es": "Exeggcute"
       }
     }
   ]

@@ -20,7 +20,7 @@
             "id": "leafy-cyclone",
             "name": {
               "en": "Leafy Cyclone",
-              "es": ""
+              "es": "Ciclón Hojarasca"
             },
             "cost": [
               "grass",
@@ -39,11 +39,15 @@
             ],
             "text": {
               "en": "During your next turn, this Pokémon can’t attack.",
-              "es": ""
+              "es": "Durante tu próximo turno, este Pokémon no puede atacar."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Leafeon",
+        "es": "Leafeon"
       }
     }
   ]

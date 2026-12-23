@@ -35,6 +35,10 @@
           "en": "During this turn, the Retreat Cost of your Active Pokémon is 1 less.",
           "es": "Durante este turno, el Coste de Retirada de tu Pokémon Activo es de 1 menos."
         }
+      },
+      "displayName": {
+        "en": "X-Speed",
+        "es": "Velocidad X"
       }
     }
   ]

@@ -20,7 +20,7 @@
             "id": "energy-whip",
             "name": {
               "en": "Energy Whip",
-              "es": ""
+              "es": "Látigo Energético"
             },
             "cost": [
               "grass"
@@ -49,11 +49,15 @@
             ],
             "text": {
               "en": "If this Pokémon has at least 3 extra Grass Energy attached, this attack does 70 more damage.",
-              "es": ""
+              "es": "Si este Pokémon tiene por lo menos 3 Energías\u00A0[G] adicionales unidas a él, este ataque hace 70\u00A0puntos de daño más."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Dhelmise",
+        "es": "Dhelmise"
       }
     }
   ]

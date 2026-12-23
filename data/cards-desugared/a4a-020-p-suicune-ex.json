@@ -20,7 +20,7 @@
             "id": "crystal-waltz",
             "name": {
               "en": "Crystal Waltz",
-              "es": ""
+              "es": "Vals Cristalino"
             },
             "cost": [
               "water",
@@ -76,7 +76,7 @@
             ],
             "text": {
               "en": "This attack does 20 damage for each Benched Pokémon (both yours and your opponent's).",
-              "es": ""
+              "es": "Este ataque hace 20\u00A0puntos de daño por cada Pokémon en Banca (tanto tuyos como de tu rival)."
             }
           }
         ],
@@ -84,7 +84,8 @@
           {
             "id": "legendary-pulse",
             "name": {
-              "en": "Legendary Pulse"
+              "en": "Legendary Pulse",
+              "es": "Pulso Legendario"
             },
             "usage": "passive",
             "effects": [
@@ -111,11 +112,15 @@
             ],
             "text": {
               "en": "At the end of your turn, if this Pokémon is in the Active Spot, draw a card.",
-              "es": ""
+              "es": "Al final de tu turno, si este Pokémon está en el Puesto Activo, roba 1 carta."
             }
           }
         ],
         "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Suicune ex",
+        "es": "Suicune ex"
       }
     }
   ]

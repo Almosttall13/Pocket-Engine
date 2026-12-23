@@ -20,7 +20,7 @@
             "id": "hammer-in",
             "name": {
               "en": "Hammer-In",
-              "es": ""
+              "es": "Martillear"
             },
             "cost": [
               "water",
@@ -37,7 +37,7 @@
             "id": "thick-fat",
             "name": {
               "en": "Thick Fat",
-              "es": ""
+              "es": "Sebo"
             },
             "effects": [
               {
@@ -62,11 +62,15 @@
             ],
             "text": {
               "en": "This Pokémon takes −20 damage from attacks from Fire or Water Pokémon.",
-              "es": ""
+              "es": "Los ataques de los Pokémon [R] o [W] hacen -20 puntos de daño a este Pokémon."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Piloswine",
+        "es": "Piloswine"
       }
     }
   ]

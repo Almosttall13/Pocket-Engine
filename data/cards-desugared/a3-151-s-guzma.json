@@ -27,7 +27,14 @@
             }
           }
         ],
-        "text": "Discard all Pokémon Tool cards attached to each of your opponent's Pokémon."
+        "text": {
+          "en": "Discard all Pokémon Tool cards attached to each of your opponent's Pokémon.",
+          "es": "Descarta todas las cartas de Herramienta Pokémon unidas a cada uno de los Pokémon de tu rival."
+        }
+      },
+      "displayName": {
+        "en": "Guzma",
+        "es": "Guzmán"
       }
     }
   ]

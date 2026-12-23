@@ -77,8 +77,12 @@
         ],
         "text": {
           "en": "Choose 1: ① During this turn, attacks used by your Pokémon that evolve from Eevee do +10 damage to your opponent's Active Pokémon. ② Heal 20 damage from each of your Pokémon that evolves from Eevee.",
-          "es": ""
+          "es": "Elige 1 opción:\n\n\n①Durante este turno, los ataques de tus Pokémon que evolucionen de Eevee hacen +10 puntos de daño al Pokémon Activo de tu rival.\n\n②Cura 20\u00A0puntos de daño a cada uno de tus Pokémon que evolucione de Eevee."
         }
+      },
+      "displayName": {
+        "en": "Eevee Bag",
+        "es": "Mochila de Eevee"
       }
     }
   ]

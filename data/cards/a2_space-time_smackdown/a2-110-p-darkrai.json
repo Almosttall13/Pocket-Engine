@@ -21,7 +21,7 @@
             "id": "dark-prism",
             "name": {
               "en": "Dark Prism",
-              "es": ""
+              "es": "Prisma Oscuro"
             },
             "cost": [
               "darkness",
@@ -41,7 +41,7 @@
             "id": "nightmare-aura",
             "name": {
               "en": "Nightmare Aura",
-              "es": ""
+              "es": "Aura Pesadilla"
             },
             "effects": [
               {
@@ -65,11 +65,15 @@
             ],
             "text": {
               "en": "Whenever you attach a Darkness Energy from your Energy Zone to this Pokémon, do 20 damage to your opponent’s Active Pokémon.",
-              "es": ""
+              "es": "Cada vez que unas una Energía [D] de tu área de Energía a este Pokémon, haz 20 puntos de daño al Pokémon Activo de tu rival."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Darkrai ex",
+        "es": "Darkrai ex"
       }
     }
   ]

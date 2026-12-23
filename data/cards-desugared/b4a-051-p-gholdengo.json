@@ -20,7 +20,7 @@
             "id": "power-gem",
             "name": {
               "en": "Power Gem",
-              "es": ""
+              "es": "Joya de Luz"
             },
             "cost": [
               "colorless",
@@ -39,7 +39,7 @@
             "id": "luxury-coin",
             "name": {
               "en": "Luxury Coin",
-              "es": ""
+              "es": "Moneda Resplandeciente"
             },
             "usage": "passive",
             "effects": [
@@ -50,10 +50,14 @@
             ],
             "text": {
               "en": "Once during your turn, when you flip any coins for an effect of your Trainer cards, you may ignore all results of those coin flips and begin flipping those coins again. You can't use more than 1 Luxury Coin Ability each turn.",
-              "es": ""
+              "es": "Una vez durante tu turno, al lanzar las monedas para un efecto de tus cartas de Entrenador, puedes ignorar todos los resultados de esos lanzamientos de monedas y lanzar esas monedas de nuevo. No puedes usar más de 1 habilidad Moneda Resplandeciente en cada turno."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Gholdengo",
+        "es": "Gholdengo"
       }
     }
   ]

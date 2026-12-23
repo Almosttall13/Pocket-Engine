@@ -20,7 +20,7 @@
             "id": "bug-bite",
             "name": {
               "en": "Bug Bite",
-              "es": ""
+              "es": "Picadura"
             },
             "cost": [
               "lightning"
@@ -31,6 +31,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Joltik",
+        "es": "Joltik"
       }
     }
   ]

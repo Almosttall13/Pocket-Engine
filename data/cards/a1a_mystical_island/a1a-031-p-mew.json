@@ -20,7 +20,7 @@
             "id": "psy-report",
             "name": {
               "en": "Psy Report",
-              "es": ""
+              "es": "Psicoinforme"
             },
             "cost": [
               "psychic"
@@ -34,11 +34,15 @@
             ],
             "text": {
               "en": "Your opponent reveals their hand.",
-              "es": ""
+              "es": "Tu rival enseña las cartas de su mano."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Mew",
+        "es": "Mew"
       }
     }
   ]

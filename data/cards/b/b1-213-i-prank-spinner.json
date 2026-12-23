@@ -30,7 +30,14 @@
             }
           }
         ],
-        "text": "A card from among both player's hands is chosen at random, revealed to the other player, and shuffled into its owner's deck."
+        "text": {
+          "en": "A card from among both player's hands is chosen at random, revealed to the other player, and shuffled into its owner's deck.",
+          "es": "Se elige 1 carta aleatoria de las manos de ambos jugadores, se muestra al rival, se pone en la baraja de su dueño y se barajan todas."
+        }
+      },
+      "displayName": {
+        "en": "Prank Spinner",
+        "es": "Ruleta Jugarreta"
       }
     }
   ]

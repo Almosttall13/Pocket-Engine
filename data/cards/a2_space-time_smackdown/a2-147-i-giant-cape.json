@@ -16,8 +16,12 @@
         ],
         "text": {
           "en": "The Pokémon this card is attached to gets +20 HP.",
-          "es": ""
+          "es": "El Pokémon al que esté unida esta carta obtiene 20 PS más."
         }
+      },
+      "displayName": {
+        "en": "Giant Cape",
+        "es": "Capa Gigante"
       }
     }
   ]

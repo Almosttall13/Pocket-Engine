@@ -316,7 +316,7 @@ internal sealed class FeedbackPresenter
                 overlay.Children.Add(ghost);
             }
             overlay.Children.Add(new Border { Background = ClientTheme.Brush("knockoutVeil"), CornerRadius = new CornerRadius(6) });
-            speech.Add(string.Format(CultureInfo.InvariantCulture, _table.T("moment-knockout-said"), knockout.Card?.Name ?? ""));
+            speech.Add(string.Format(CultureInfo.InvariantCulture, _table.T("moment-knockout-said"), knockout.Card?.Face?.Name ?? knockout.Card?.Name ?? ""));
         }
         var pills = new StackPanel { Spacing = 3, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         // One line per kind, so a slot stays readable however much happened to it: the KO stamp, then every hit as one (their total, from the HP before the first to

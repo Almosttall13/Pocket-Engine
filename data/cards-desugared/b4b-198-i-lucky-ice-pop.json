@@ -52,8 +52,12 @@
         ],
         "text": {
           "en": "Heal 20 damage from your Active Pokémon. If you healed any damage in this way, flip a coin. If heads, put this Lucky Ice Pop into your hand instead of the discard pile.",
-          "es": ""
+          "es": "Cura 20\u00A0puntos de daño a tu Pokémon Activo. Si has curado algún punto de daño de esta manera, lanza 1\u00A0moneda. Si sale cara, pon este Helado Suerte en tu mano en vez de en la pila de descartes."
         }
+      },
+      "displayName": {
+        "en": "Lucky Ice Pop",
+        "es": "Helado Suerte"
       }
     }
   ]

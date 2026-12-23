@@ -56,8 +56,12 @@
         ],
         "text": {
           "en": "Flip a coin. If heads, take a [L] Energy from your Energy Zone and attach it to 1 of your Benched [L] Pokémon.",
-          "es": ""
+          "es": "Lanza 1 moneda. Si sale cara, une 1 Energía [L] de tu área de Energía a 1 de tus Pokémon [L] en Banca."
         }
+      },
+      "displayName": {
+        "en": "Electric Generator",
+        "es": "Generador Eléctrico"
       }
     }
   ]

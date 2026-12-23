@@ -57,8 +57,12 @@
         ],
         "text": {
           "en": "Choose 1 of your [G] Pokémon in play. Put a random [G] Pokémon from your deck that evolves from that Pokémon onto that Pokémon to evolve it. You can't use this card during your first turn or on a Pokémon that was put into play this turn.",
-          "es": ""
+          "es": "Elige 1 de tus Pokémon\u00A0[G] en juego. Pon un Pokémon\u00A0[G] aleatorio de tu baraja que evolucione de ese Pokémon sobre ese Pokémon para hacerlo evolucionar. No puedes usar esta carta durante tu primer turno o sobre un Pokémon que se haya puesto en juego en este turno."
         }
+      },
+      "displayName": {
+        "en": "Quick-Grow Extract",
+        "es": "Extracto de Maduración"
       }
     }
   ]

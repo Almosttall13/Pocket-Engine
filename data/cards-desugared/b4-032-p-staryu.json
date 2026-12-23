@@ -20,7 +20,7 @@
             "id": "swift",
             "name": {
               "en": "Swift",
-              "es": ""
+              "es": "Meteoros"
             },
             "cost": [
               "water"
@@ -29,12 +29,16 @@
             "effects": [],
             "text": {
               "en": "This attack's damage isn't affected by Weakness or by any effects on your opponent's Active Pokémon.",
-              "es": ""
+              "es": "El daño de este ataque no se ve afectado por Debilidad ni ningún efecto en el Pokémon Activo de tu rival."
             },
             "ignoresOpposingEffects": true
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Staryu",
+        "es": "Staryu"
       }
     }
   ]

@@ -31,7 +31,14 @@
             ]
           }
         ],
-        "text": "During this turn, attacks used by your Alolan Golem, Vikavolt, or Togedemaru do +30 damage to your opponent's Active Pokémon."
+        "text": {
+          "en": "During this turn, attacks used by your Alolan Golem, Vikavolt, or Togedemaru do +30 damage to your opponent's Active Pokémon.",
+          "es": "Durante este turno, los ataques de tu Golem de Alola, tu Vikavolt o tu Togedemaru hacen +30 puntos de daño al Pokémon Activo de tu rival."
+        }
+      },
+      "displayName": {
+        "en": "Sophocles",
+        "es": "Chris"
       }
     }
   ]

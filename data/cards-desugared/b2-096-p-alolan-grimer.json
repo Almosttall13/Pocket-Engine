@@ -20,7 +20,7 @@
             "id": "pound",
             "name": {
               "en": "Pound",
-              "es": ""
+              "es": "Destructor"
             },
             "cost": [
               "colorless",
@@ -32,6 +32,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Grimer",
+        "es": "Grimer de Alola"
       }
     }
   ]

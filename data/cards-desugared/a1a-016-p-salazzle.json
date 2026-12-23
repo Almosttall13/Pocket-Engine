@@ -20,7 +20,7 @@
             "id": "poison-claws",
             "name": {
               "en": "Poison Claws",
-              "es": ""
+              "es": "Garras Venenosas"
             },
             "cost": [
               "fire"
@@ -49,11 +49,15 @@
             ],
             "text": {
               "en": "Your opponent’s Active Pokémon is now Poisoned.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Envenenado."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Salazzle",
+        "es": "Salazzle"
       }
     }
   ]

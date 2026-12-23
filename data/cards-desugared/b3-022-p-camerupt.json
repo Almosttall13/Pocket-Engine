@@ -20,7 +20,7 @@
             "id": "eruption",
             "name": {
               "en": "Eruption",
-              "es": ""
+              "es": "Estallido"
             },
             "cost": [
               "fire",
@@ -63,11 +63,15 @@
             ],
             "text": {
               "en": "Flip 3 coins. For each heads, discard a Fire Energy from this Pokémon. This attack does 30 more damage for each Fire Energy you discarded in this way.",
-              "es": ""
+              "es": "Lanza 3\u00A0monedas. Por cada cara, descarta una Energía\u00A0[R] de este Pokémon. Este ataque hace 30\u00A0puntos de daño más por cada Energía\u00A0[R] que hayas descartado de esta manera."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Camerupt",
+        "es": "Camerupt"
       }
     }
   ]

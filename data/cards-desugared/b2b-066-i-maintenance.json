@@ -40,8 +40,12 @@
         ],
         "text": {
           "en": "Shuffle 2 cards from your hand into your deck. Draw a card. If you can't shuffle in 2 cards, you can't use this card.",
-          "es": ""
+          "es": "Pon 2 cartas de tu mano en tu baraja y barájalas todas. Roba 1 carta. Si no puedes poner 2 cartas, no puedes usar esta carta."
         }
+      },
+      "displayName": {
+        "en": "Maintenance",
+        "es": "Mantenimiento"
       }
     }
   ]

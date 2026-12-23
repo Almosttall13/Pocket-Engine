@@ -26,8 +26,12 @@
         ],
         "text": {
           "en": "You can use this card only if your Pokémon in the Active Spot has the Psychic attack. Choose 1 of your opponent's Benched Pokémon and move a random Energy from it to your opponent's Active Pokémon.",
-          "es": ""
+          "es": "Puedes usar esta carta solo si tu Pokémon Activo tiene el ataque Psíquico.\n\nElige 1 de los Pokémon en Banca de tu rival y mueve 1 Energía aleatoria de él al Pokémon Activo de tu rival."
         }
+      },
+      "displayName": {
+        "en": "Psychic",
+        "es": "Médium"
       }
     }
   ]

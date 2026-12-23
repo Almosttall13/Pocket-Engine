@@ -20,7 +20,7 @@
             "id": "beat",
             "name": {
               "en": "Beat",
-              "es": ""
+              "es": "Toque"
             },
             "cost": [
               "grass"
@@ -31,6 +31,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Grookey",
+        "es": "Grookey"
       }
     }
   ]

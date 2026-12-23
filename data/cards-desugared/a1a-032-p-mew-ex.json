@@ -21,7 +21,7 @@
             "id": "psyshot",
             "name": {
               "en": "Psyshot",
-              "es": ""
+              "es": "Disparo Psi"
             },
             "cost": [
               "psychic"
@@ -34,7 +34,7 @@
             "id": "genome-hacking",
             "name": {
               "en": "Genome Hacking",
-              "es": ""
+              "es": "Hackeo Genoma"
             },
             "cost": [
               "colorless",
@@ -49,11 +49,15 @@
             ],
             "text": {
               "en": "Choose 1 of your opponent's Active Pokémon's attacks and use it as this attack.",
-              "es": ""
+              "es": "Elige 1 de los ataques del Pokémon Activo de tu rival y úsalo para este ataque."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Mew ex",
+        "es": "Mew ex"
       }
     }
   ]

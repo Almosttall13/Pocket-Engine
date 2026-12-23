@@ -20,7 +20,7 @@
             "id": "venoshock",
             "name": {
               "en": "Venoshock",
-              "es": ""
+              "es": "Carga Tóxica"
             },
             "cost": [
               "colorless"
@@ -45,11 +45,15 @@
             ],
             "text": {
               "en": "If your opponent’s Active Pokémon is Poisoned, this attack does 40 more damage.",
-              "es": ""
+              "es": "Si el Pokémon Activo de tu rival está Envenenado, este ataque hace 40 puntos de daño más."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Salandit",
+        "es": "Salandit"
       }
     }
   ]

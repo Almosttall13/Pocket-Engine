@@ -20,7 +20,7 @@
             "id": "prickly-powder",
             "name": {
               "en": "Prickly Powder",
-              "es": ""
+              "es": "Polvo Irritante"
             },
             "cost": [],
             "damage": 10,
@@ -34,11 +34,15 @@
             ],
             "text": {
               "en": "The Defending Pokémon loses all Abilities. This effect lasts until the Defending Pokémon leaves the Active Spot.",
-              "es": ""
+              "es": "El Pokémon Defensor pierde todas las habilidades. El efecto perdura hasta que el Pokémon Defensor deje el Puesto Activo."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Budew",
+        "es": "Budew"
       }
     }
   ]

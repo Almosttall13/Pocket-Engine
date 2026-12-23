@@ -20,7 +20,7 @@
             "id": "crunch",
             "name": {
               "en": "Crunch",
-              "es": ""
+              "es": "Triturar"
             },
             "cost": [
               "fighting",
@@ -61,11 +61,15 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, discard a random Energy from your opponent's Active Pokémon.",
-              "es": ""
+              "es": "Lanza 1\u00A0moneda. Si sale cara, descarta 1\u00A0Energía aleatoria del Pokémon Activo de tu rival."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Lycanroc",
+        "es": "Lycanroc"
       }
     }
   ]

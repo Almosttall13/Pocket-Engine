@@ -20,7 +20,7 @@
             "id": "disconnect",
             "name": {
               "en": "Disconnect",
-              "es": ""
+              "es": "Desconectar"
             },
             "cost": [
               "lightning",
@@ -53,11 +53,15 @@
             ],
             "text": {
               "en": "During your opponent’s next turn, they can’t play any Item cards from their hand.",
-              "es": ""
+              "es": "Durante el próximo turno de tu rival, este no puede jugar ninguna carta de Objeto de su mano."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Vikavolt",
+        "es": "Vikavolt"
       }
     }
   ]

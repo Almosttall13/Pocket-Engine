@@ -30,8 +30,12 @@
         ],
         "text": {
           "en": "Switch your Active Stage 1 Pokémon with 1 of your Benched Pokémon.",
-          "es": ""
+          "es": "Cambia tu Pokémon de Fase 1 Activo por 1 de tus Pokémon en Banca."
         }
+      },
+      "displayName": {
+        "en": "Skyla",
+        "es": "Gerania"
       }
     }
   ]

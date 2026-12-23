@@ -27,7 +27,14 @@
             ]
           }
         ],
-        "text": "Flip a coin. If heads, put a random Item card from your deck into your hand."
+        "text": {
+          "en": "Flip a coin. If heads, put a random Item card from your deck into your hand.",
+          "es": "Lanza 1\u00A0moneda. Si sale cara, pon 1 carta de Objeto aleatoria de tu baraja en tu mano."
+        }
+      },
+      "displayName": {
+        "en": "Order Pad",
+        "es": "Dispositivo de Pedidos"
       }
     }
   ]

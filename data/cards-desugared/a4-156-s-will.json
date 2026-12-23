@@ -13,7 +13,14 @@
             "type": "ForceNextCoin"
           }
         ],
-        "text": "The next time you flip any number of coins for the effect of an attack, Ability, or Trainer card after using this card on this turn, the first coin flip will definitely be heads."
+        "text": {
+          "en": "The next time you flip any number of coins for the effect of an attack, Ability, or Trainer card after using this card on this turn, the first coin flip will definitely be heads.",
+          "es": "La próxima vez que lances cualquier cantidad de monedas para el efecto de un ataque, habilidad o carta de Entrenador tras haber usado esta carta en este turno, el primer lanzamiento de moneda será cara."
+        }
+      },
+      "displayName": {
+        "en": "Will",
+        "es": "Mento"
       }
     }
   ]

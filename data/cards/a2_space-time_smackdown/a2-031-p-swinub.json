@@ -20,7 +20,7 @@
             "id": "headbutt",
             "name": {
               "en": "Headbutt",
-              "es": ""
+              "es": "Golpe Cabeza"
             },
             "cost": [
               "water",
@@ -32,6 +32,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Swinub",
+        "es": "Swinub"
       }
     }
   ]

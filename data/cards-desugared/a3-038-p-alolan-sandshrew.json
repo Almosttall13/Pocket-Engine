@@ -20,7 +20,7 @@
             "id": "scratch",
             "name": {
               "en": "Scratch",
-              "es": ""
+              "es": "Arañazo"
             },
             "cost": [
               "water"
@@ -34,6 +34,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Sandshrew",
+        "es": "Sandshrew de Alola"
       }
     }
   ]

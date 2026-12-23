@@ -1,0 +1,479 @@
+[
+  {
+    "card": "A1a-009",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "If this Pokémon has at least 3 extra Grass Energy attached, this attack does 70 more damage.",
+    "source": "If this Pokémon has at least 3 extra {Grass} Energy attached, this attack does 70 more damage.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A1a-065",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Look at the top card of your deck. If that card is a Psychic Pokémon, put it into your hand. If it is not a Psychic Pokémon, put it on the bottom of your deck.",
+    "source": "Look at the top card of your deck. If that card is a {Psychic} Pokémon, put it into your hand. If it is not a {Psychic} Pokémon, put it on the bottom of your deck.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A2-033",
+    "path": [
+      "pokemon",
+      "abilities",
+      0,
+      "text"
+    ],
+    "local": "This Pokémon takes −30 damage from attacks from Fire or Water Pokémon.",
+    "source": "This Pokémon takes −30 damage from attacks from {Fire} or {Water} Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A2-053",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Discard a Lightning Energy from this Pokémon.",
+    "source": "Discard a {Lightning} Energy from this Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A2-056",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Take a Lightning Energy from your Energy Zone and attach it to this Pokémon.",
+    "source": "Take a {Lightning} Energy from your Energy Zone and attach it to this Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A2-057",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "If this Pokémon has at least 2 extra Lightning Energy attached, this attack does 80 more damage.",
+    "source": "If this Pokémon has at least 2 extra {Lightning} Energy attached, this attack does 80 more damage.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A2-110",
+    "path": [
+      "pokemon",
+      "abilities",
+      0,
+      "text"
+    ],
+    "local": "Whenever you attach a Darkness Energy from your Energy Zone to this Pokémon, do 20 damage to your opponent’s Active Pokémon.",
+    "source": "Whenever you attach a {Darkness} Energy from your Energy Zone to this Pokémon, do 20 damage to your opponent’s Active Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A2-153",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Choose 1 of your Electivire or Luxray. Attach 2 Lightning Energy from your discard pile to that Pokémon.",
+    "source": "Choose 1 of your Electivire or Luxray. Attach 2 {Lightning} Energy from your discard pile to that Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A2a-056",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "If your opponent’s Active Pokémon is a Metal Pokémon, this attack does 30 more damage.",
+    "source": "If your opponent’s Active Pokémon is a {Metal} Pokémon, this attack does 30 more damage.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A3-040",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Take a Water Energy from your Energy Zone and attach it to this Pokémon.",
+    "source": "Take a {Water} Energy from your Energy Zone and attach it to this Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A3B-066",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Choose 1: ① During this turn, attacks used by your Pokémon that evolve from Eevee do +10 damage to your opponent's Active Pokémon. ② Heal 20 damage from each of your Pokémon that evolves from Eevee.",
+    "source": "Choose 1:\n\n\n①During this turn, attacks used by your Pokémon that evolve from Eevee do +10 damage to your opponent’s Active Pokémon.\n\n②Heal 20 damage from each of your Pokémon that evolves from Eevee.",
+    "reason": "The same words; only the line breaks differ."
+  },
+  {
+    "card": "A4-119",
+    "path": [
+      "pokemon",
+      "abilities",
+      0,
+      "text"
+    ],
+    "local": "Once during your turn, you may move all Darkness Energy from each of your Pokémon to this Pokémon.",
+    "source": "Once during your turn, you may move all {Darkness} Energy from each of your Pokémon to this Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A4-151",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Move a Fire, Water, or Lightning Energy from 1 of your Benched Pokémon to your Active Pokémon.",
+    "source": "Move a {Fire}, {Water}, or {Lightning} Energy from 1 of your Benched Pokémon to your Active Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A4-152",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Discard a Fire Energy from your opponent’s Active Pokémon.",
+    "source": "Discard a {Fire} Energy from your opponent’s Active Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A4B-308",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Choose 1: ① During this turn, attacks used by your Pokémon that evolve from Eevee do +10 damage to your opponent's Active Pokémon. ② Heal 20 damage from each of your Pokémon that evolves from Eevee.",
+    "source": "Choose 1:\n\n\n①During this turn, attacks used by your Pokémon that evolve from Eevee do +10 damage to your opponent’s Active Pokémon.\n\n②Heal 20 damage from each of your Pokémon that evolves from Eevee.",
+    "reason": "The same words; only the line breaks differ."
+  },
+  {
+    "card": "A4B-309",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Choose 1: ① During this turn, attacks used by your Pokémon that evolve from Eevee do +10 damage to your opponent's Active Pokémon. ② Heal 20 damage from each of your Pokémon that evolves from Eevee.",
+    "source": "Choose 1:\n\n\n①During this turn, attacks used by your Pokémon that evolve from Eevee do +10 damage to your opponent’s Active Pokémon.\n\n②Heal 20 damage from each of your Pokémon that evolves from Eevee.",
+    "reason": "The same words; only the line breaks differ."
+  },
+  {
+    "card": "A4B-310",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Move a Fire, Water, or Lightning Energy from 1 of your Benched Pokémon to your Active Pokémon.",
+    "source": "Move a {Fire}, {Water}, or {Lightning} Energy from 1 of your Benched Pokémon to your Active Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A4B-311",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Move a Fire, Water, or Lightning Energy from 1 of your Benched Pokémon to your Active Pokémon.",
+    "source": "Move a {Fire}, {Water}, or {Lightning} Energy from 1 of your Benched Pokémon to your Active Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A4B-328",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Heal 50 damage from 1 of your Grass Pokémon.",
+    "source": "Heal 50 damage from 1 of your {Grass} Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A4B-329",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Heal 50 damage from 1 of your Grass Pokémon.",
+    "source": "Heal 50 damage from 1 of your {Grass} Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "A4B-338",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Switch out your opponent's Active Pokémon to the Bench. <i>(Your opponent chooses the new Active Pokémon.)</i>",
+    "source": "Switch out your opponent’s Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+    "reason": "The same words; the card file marks the parenthesis as italic."
+  },
+  {
+    "card": "A4B-339",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Switch out your opponent's Active Pokémon to the Bench. <i>(Your opponent chooses the new Active Pokémon.)</i>",
+    "source": "Switch out your opponent’s Active Pokémon to the Bench. (Your opponent chooses the new Active Pokémon.)",
+    "reason": "The same words; the card file marks the parenthesis as italic."
+  },
+  {
+    "card": "B1-215",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Flip 2 coins. If both of them are heads, discard a random Energy from your opponent's Active Pokémon.",
+    "source": "Flip 2 coins. If all of them are heads, discard a random Energy from your opponent’s Active Pokémon.",
+    "reason": "\"Both\" and \"all\" of two coins mean the same."
+  },
+  {
+    "card": "B1-217",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Attach a Fire Energy from your discard pile to your Active Fire Pokémon.",
+    "source": "Attach a {Fire} Energy from your discard pile to your Active {Fire} Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "B1a-031",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Move all Psychic Energy from this Pokémon to 1 of your Benched Pokémon.",
+    "source": "Move all {Psychic} Energy from this Pokémon to 1 of your Benched Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "B2-097",
+    "path": [
+      "pokemon",
+      "abilities",
+      0,
+      "text"
+    ],
+    "local": "Basic Pokémon in play <i>(both yours and your opponent’s)</i> have no Abilities.",
+    "source": "Basic Pokémon in play (both yours and your opponent’s) have no Abilities.",
+    "reason": "The same words; the card file marks the parenthesis as italic."
+  },
+  {
+    "card": "B2-155",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "The Retreat Cost of each Psychic Pokémon in play (both yours and your opponent's) is 2 less.",
+    "source": "The Retreat Cost of each {Psychic} Pokémon in play (both yours and your opponent’s) is 2 less.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "B2A-093",
+    "path": [
+      "trainer",
+      "ability",
+      "name"
+    ],
+    "local": "mesagoza",
+    "source": "Mesagoza",
+    "reason": "The engine's own label for the Stadium's action; the card's printed name stands for it."
+  },
+  {
+    "card": "B3-022",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Flip 3 coins. For each heads, discard a Fire Energy from this Pokémon. This attack does 30 more damage for each Fire Energy you discarded in this way.",
+    "source": "Flip 3 coins. For each heads, discard a {Fire} Energy from this Pokémon. This attack does 30 more damage for each {Fire} Energy you discarded in this way.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "B3-097",
+    "path": [
+      "pokemon",
+      "attacks",
+      0,
+      "text"
+    ],
+    "local": "Take a Colorless Energy from your Energy Zone and attach it to this Pokémon.",
+    "source": "Take a {Colorless} Energy from your Energy Zone and attach it to this Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "B3-153",
+    "path": [
+      "trainer",
+      "ability",
+      "name"
+    ],
+    "local": "forest",
+    "source": "Fragrant Forest",
+    "reason": "The engine's own label for the Stadium's action; the card's printed name stands for it."
+  },
+  {
+    "card": "B3B-069",
+    "path": [
+      "trainer",
+      "ability",
+      "name"
+    ],
+    "local": "kids",
+    "source": "Kid’s Room",
+    "reason": "The engine's own label for the Stadium's action; the card's printed name stands for it."
+  },
+  {
+    "card": "B4-155",
+    "path": [
+      "trainer",
+      "ability",
+      "name"
+    ],
+    "local": "cave",
+    "source": "Rainbow Cave",
+    "reason": "The engine's own label for the Stadium's action; the card's printed name stands for it."
+  },
+  {
+    "card": "B4A-072",
+    "path": [
+      "trainer",
+      "ability",
+      "name"
+    ],
+    "local": "arcade",
+    "source": "Arcade",
+    "reason": "The engine's own label for the Stadium's action; the card's printed name stands for it."
+  },
+  {
+    "card": "B4B-203",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Attach a Fire Energy from your discard pile to your Active Fire Pokémon.",
+    "source": "Attach a {Fire} Energy from your discard pile to your Active {Fire} Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "B4B-227",
+    "path": [
+      "trainer",
+      "ability",
+      "name"
+    ],
+    "local": "forest",
+    "source": "Fragrant Forest",
+    "reason": "The engine's own label for the Stadium's action; the card's printed name stands for it."
+  },
+  {
+    "card": "B4B-231",
+    "path": [
+      "trainer",
+      "ability",
+      "name"
+    ],
+    "local": "mesagoza",
+    "source": "Mesagoza",
+    "reason": "The engine's own label for the Stadium's action; the card's printed name stands for it."
+  },
+  {
+    "card": "B4B-233",
+    "path": [
+      "trainer",
+      "ability",
+      "name"
+    ],
+    "local": "cave",
+    "source": "Rainbow Cave",
+    "reason": "The engine's own label for the Stadium's action; the card's printed name stands for it."
+  },
+  {
+    "card": "B4B-236",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "The Retreat Cost of each Psychic Pokémon in play (both yours and your opponent's) is 2 less.",
+    "source": "The Retreat Cost of each {Psychic} Pokémon in play (both yours and your opponent’s) is 2 less.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "B4B-369",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "Attach a Fire Energy from your discard pile to your Active Fire Pokémon.",
+    "source": "Attach a {Fire} Energy from your discard pile to your Active {Fire} Pokémon.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  },
+  {
+    "card": "B4B-393",
+    "path": [
+      "trainer",
+      "ability",
+      "name"
+    ],
+    "local": "forest",
+    "source": "Fragrant Forest",
+    "reason": "The engine's own label for the Stadium's action; the card's printed name stands for it."
+  },
+  {
+    "card": "B4B-397",
+    "path": [
+      "trainer",
+      "ability",
+      "name"
+    ],
+    "local": "mesagoza",
+    "source": "Mesagoza",
+    "reason": "The engine's own label for the Stadium's action; the card's printed name stands for it."
+  },
+  {
+    "card": "B4B-399",
+    "path": [
+      "trainer",
+      "ability",
+      "name"
+    ],
+    "local": "cave",
+    "source": "Rainbow Cave",
+    "reason": "The engine's own label for the Stadium's action; the card's printed name stands for it."
+  },
+  {
+    "card": "B4B-402",
+    "path": [
+      "trainer",
+      "text"
+    ],
+    "local": "The Retreat Cost of each Psychic Pokémon in play (both yours and your opponent's) is 2 less.",
+    "source": "The Retreat Cost of each {Psychic} Pokémon in play (both yours and your opponent’s) is 2 less.",
+    "reason": "An Energy type written as a word and its icon mean the same."
+  }
+]

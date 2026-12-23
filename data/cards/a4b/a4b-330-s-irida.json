@@ -41,8 +41,12 @@
         ],
         "text": {
           "en": "Heal 40 damage from each of your Pokémon that has any [ W ] Energy attached.",
-          "es": ""
+          "es": "Cura 40 puntos de daño a cada uno de tus Pokémon que tenga alguna Energía [W] unida a él."
         }
+      },
+      "displayName": {
+        "en": "Irida",
+        "es": "Nákara"
       }
     }
   ]

@@ -27,8 +27,12 @@
         ],
         "text": {
           "en": "You can use this card only if your Pokémon in play have 3 or more different types of Energy attached. Move all Energy from each of your Benched Pokémon to your Active Pokémon.",
-          "es": ""
+          "es": "Puedes usar esta carta solo si tus Pokémon en juego tienen 3 o más tipos diferentes de Energía unida.\n\nMueve todas las Energías de cada uno de tus Pokémon en Banca a tu Pokémon Activo."
         }
+      },
+      "displayName": {
+        "en": "Juggler",
+        "es": "Malabarista"
       }
     }
   ]

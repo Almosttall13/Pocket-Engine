@@ -41,8 +41,12 @@
         ],
         "text": {
           "en": "Put your Mew ex in the Active Spot into your hand.",
-          "es": ""
+          "es": "Pon a tu Mew ex que esté en el Puesto Activo en tu mano."
         }
+      },
+      "displayName": {
+        "en": "Budding Expeditioner",
+        "es": "Explorador Novel"
       }
     }
   ]

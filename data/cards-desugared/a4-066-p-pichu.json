@@ -20,7 +20,7 @@
             "id": "crackly-toss",
             "name": {
               "en": "Crackly Toss",
-              "es": ""
+              "es": "Lanzamiento Electrizante"
             },
             "cost": [],
             "damage": null,
@@ -59,11 +59,15 @@
             ],
             "text": {
               "en": "Take a [L] Energy from your Energy Zone and attach it to 1 of your Benched Basic Pokémon.",
-              "es": ""
+              "es": "Une 1 Energía\u00A0[L] de tu área de Energía a 1 Pokémon Básico de tu Banca."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Pichu",
+        "es": "Pichu"
       }
     }
   ]

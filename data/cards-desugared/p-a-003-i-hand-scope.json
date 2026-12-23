@@ -32,8 +32,12 @@
         ],
         "text": {
           "en": "Your opponent reveals their hand.",
-          "es": ""
+          "es": "Tu rival enseña las cartas de su mano."
         }
+      },
+      "displayName": {
+        "en": "Hand Scope",
+        "es": "Periscopio"
       }
     }
   ]

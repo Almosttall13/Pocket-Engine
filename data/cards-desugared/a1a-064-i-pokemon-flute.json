@@ -44,8 +44,12 @@
         ],
         "text": {
           "en": "Put a Basic Pokémon from your opponent's discard pile onto their Bench.",
-          "es": ""
+          "es": "Pon 1\u00A0Pokémon Básico de la pila de descartes de tu rival en su Banca."
         }
+      },
+      "displayName": {
+        "en": "Pokémon Flute",
+        "es": "Pokéflauta"
       }
     }
   ]

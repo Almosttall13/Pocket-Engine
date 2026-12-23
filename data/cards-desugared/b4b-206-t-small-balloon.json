@@ -23,7 +23,14 @@
             ]
           }
         ],
-        "text": "The Retreat Cost of the Basic Pokémon this card is attached to is 1 less."
+        "text": {
+          "en": "The Retreat Cost of the Basic Pokémon this card is attached to is 1 less.",
+          "es": "El Coste de Retirada del Pokémon Básico al que está unida esta carta es de 1 menos."
+        }
+      },
+      "displayName": {
+        "en": "Small Balloon",
+        "es": "Globito"
       }
     }
   ]

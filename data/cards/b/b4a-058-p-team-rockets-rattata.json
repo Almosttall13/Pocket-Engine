@@ -20,7 +20,7 @@
             "id": "ambush",
             "name": {
               "en": "Ambush",
-              "es": ""
+              "es": "Emboscada"
             },
             "cost": [
               "colorless"
@@ -44,11 +44,15 @@
             ],
             "text": {
               "en": "Flip a coin. If heads, this attack does 20 more damage.",
-              "es": ""
+              "es": "Lanza 1 moneda. Si sale cara, este ataque hace 20 puntos de daño más."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Team Rocket's Rattata",
+        "es": "Rattata del Team Rocket"
       }
     }
   ]

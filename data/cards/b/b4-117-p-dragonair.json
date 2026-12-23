@@ -20,7 +20,7 @@
             "id": "draconic-whip",
             "name": {
               "en": "Draconic Whip",
-              "es": ""
+              "es": "Látigo Dracónico"
             },
             "cost": [
               "colorless",
@@ -39,7 +39,7 @@
             "id": "dragons-blessing",
             "name": {
               "en": "Dragon’s Blessing",
-              "es": ""
+              "es": "Bendición Dragontina"
             },
             "usage": "onceEachTurn",
             "condition": [
@@ -70,10 +70,14 @@
             ],
             "text": {
               "en": "Once during your turn, if this Pokémon is on your Bench, you may attach an Energy from your discard pile to your Active [N] Pokémon.",
-              "es": ""
+              "es": "Una vez durante tu turno, si este Pokémon está en tu Banca, puedes unir 1 Energía de tu pila de descartes a tu Pokémon [N] Activo."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Dragonair",
+        "es": "Dragonair"
       }
     }
   ]

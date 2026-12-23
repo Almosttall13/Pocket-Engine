@@ -21,7 +21,7 @@
             "id": "air-slash",
             "name": {
               "en": "Air Slash",
-              "es": ""
+              "es": "Tajo Aéreo"
             },
             "cost": [
               "colorless",
@@ -41,11 +41,15 @@
             ],
             "text": {
               "en": "Discard a random Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 1\u00A0Energía aleatoria de este Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Yanmega ex",
+        "es": "Yanmega ex"
       }
     }
   ]

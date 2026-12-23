@@ -60,8 +60,12 @@
         ],
         "text": {
           "en": "Your opponent reveals their hand. Choose a Supporter card you find there and shuffle it into your opponent's deck.",
-          "es": ""
+          "es": "Tu rival enseña las cartas de su mano. Elige 1 carta de Partidario que encuentres entre ellas, ponla en su baraja y barájalas todas."
         }
+      },
+      "displayName": {
+        "en": "Silver",
+        "es": "Plata"
       }
     }
   ]

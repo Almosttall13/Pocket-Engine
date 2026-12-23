@@ -20,7 +20,7 @@
             "id": "lead",
             "name": {
               "en": "Lead",
-              "es": ""
+              "es": "Liderazgo"
             },
             "cost": [
               "psychic"
@@ -38,11 +38,15 @@
             ],
             "text": {
               "en": "Put a random Supporter card from your deck into your hand.",
-              "es": ""
+              "es": "Pon 1 carta de Partidario aleatoria de tu baraja en tu mano."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Misdreavus",
+        "es": "Misdreavus"
       }
     }
   ]

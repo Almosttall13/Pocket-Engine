@@ -11,12 +11,13 @@
         "effects": [],
         "text": {
           "en": "Once during each player's turn, that player may put a random Basic [ G ] Pokémon from their deck into their hand.",
-          "es": ""
+          "es": "Una vez durante el turno de cada jugador, ese jugador puede poner 1 Pokémon\u00A0[G] Básico aleatorio de su baraja en su mano."
         },
         "ability": {
           "id": "forest",
           "name": {
-            "en": "forest"
+            "en": "forest",
+            "es": "Bosque Aromático"
           },
           "effects": [
             {
@@ -32,9 +33,13 @@
           ],
           "text": {
             "en": "Once during each player's turn, that player may put a random Basic [ G ] Pokémon from their deck into their hand.",
-            "es": ""
+            "es": "Una vez durante el turno de cada jugador, ese jugador puede poner 1 Pokémon\u00A0[G] Básico aleatorio de su baraja en su mano."
           }
         }
+      },
+      "displayName": {
+        "en": "Fragrant Forest",
+        "es": "Bosque Aromático"
       }
     }
   ]

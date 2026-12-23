@@ -21,7 +21,14 @@
             "destination": "hand"
           }
         ],
-        "text": "Put a random Basic [W] Pokémon from your discard pile into your hand."
+        "text": {
+          "en": "Put a random Basic [W] Pokémon from your discard pile into your hand.",
+          "es": "Pon un Pokémon [W] Básico aleatorio de tu pila de descartes en tu mano."
+        }
+      },
+      "displayName": {
+        "en": "Fishing Net",
+        "es": "Red de Pesca"
       }
     }
   ]

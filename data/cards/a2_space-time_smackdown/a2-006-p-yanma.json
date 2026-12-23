@@ -20,7 +20,7 @@
             "id": "flap",
             "name": {
               "en": "Flap",
-              "es": ""
+              "es": "Aleteo"
             },
             "cost": [
               "colorless"
@@ -31,6 +31,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Yanma",
+        "es": "Yanma"
       }
     }
   ]

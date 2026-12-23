@@ -50,8 +50,12 @@
         ],
         "text": {
           "en": "Put 2 random Pokémon from your deck into your hand. For each Pokémon you put into your hand in this way, choose a Pokémon to shuffle from your hand into your deck.",
-          "es": ""
+          "es": "Pon 2 Pokémon aleatorios de tu baraja en tu mano. Por cada Pokémon que hayas puesto en tu mano de esta manera, elige un Pokémon que poner de nuevo en tu baraja y baraja todas las cartas."
         }
+      },
+      "displayName": {
+        "en": "May",
+        "es": "Aura"
       }
     }
   ]

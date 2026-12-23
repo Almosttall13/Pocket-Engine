@@ -36,8 +36,12 @@
         ],
         "text": {
           "en": "During your opponent's next turn, all of your Watchog and Stoutland take −100 damage from attacks from your opponent's Pokémon ex.",
-          "es": ""
+          "es": "Durante el próximo turno de tu rival, los ataques de los Pokémon ex de tu rival hacen -100 puntos de daño a todos tus Watchog y Stoutland."
         }
+      },
+      "displayName": {
+        "en": "Cheren",
+        "es": "Cheren"
       }
     }
   ]

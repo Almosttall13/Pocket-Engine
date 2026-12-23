@@ -40,8 +40,12 @@
         ],
         "text": {
           "en": "Heal 10 damage and remove a random Special Condition from your Active Pokémon.",
-          "es": ""
+          "es": "Cura 10 puntos de daño y elimina 1 Condición Especial aleatoria de tu Pokémon Activo."
         }
+      },
+      "displayName": {
+        "en": "Big Malasada",
+        "es": "Malasada Maxi"
       }
     }
   ]

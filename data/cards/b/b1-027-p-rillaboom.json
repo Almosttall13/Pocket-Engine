@@ -20,7 +20,7 @@
             "id": "drum-rush",
             "name": {
               "en": "Drum Rush",
-              "es": ""
+              "es": "Embestida Percusión"
             },
             "cost": [
               "grass",
@@ -38,11 +38,11 @@
             "id": "captivating-rhythm",
             "name": {
               "en": "Captivating Rhythm",
-              "es": ""
+              "es": "Ritmo Cautivador"
             },
             "text": {
               "en": "Once during your turn, you may flip a coin. If heads, switch in 1 of your opponent's Benched Pokémon to the Active Spot.",
-              "es": ""
+              "es": "Una vez durante tu turno, puedes lanzar 1 moneda. Si sale cara, cambia 1 de los Pokémon en Banca de tu rival por el Pokémon que esté en el Puesto Activo."
             },
             "usage": "onceEachTurn",
             "effects": [
@@ -81,6 +81,10 @@
             ]
           }
         ]
+      },
+      "displayName": {
+        "en": "Rillaboom",
+        "es": "Rillaboom"
       }
     }
   ]

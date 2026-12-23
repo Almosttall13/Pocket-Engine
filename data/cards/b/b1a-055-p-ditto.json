@@ -20,7 +20,7 @@
             "id": "copy-a-friend",
             "name": {
               "en": "Copy a Friend",
-              "es": ""
+              "es": "Copia Aliada"
             },
             "cost": [
               "colorless"
@@ -34,11 +34,15 @@
             ],
             "text": {
               "en": "Choose 1 of your Benched Pokémon's attacks, except any Pokémon ex, and use it as this attack. If this Pokémon doesn't have the necessary Energy to use that attack, this attack does nothing.",
-              "es": ""
+              "es": "Elige 1 de los ataques de tus Pokémon en Banca, excepto cualquier Pokémon ex, y úsalo para este ataque. Si este Pokémon no tiene la Energía necesaria para usar ese ataque, este ataque no hace nada."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Ditto",
+        "es": "Ditto"
       }
     }
   ]

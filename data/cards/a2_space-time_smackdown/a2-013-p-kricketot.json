@@ -20,7 +20,7 @@
             "id": "bug-bite",
             "name": {
               "en": "Bug Bite",
-              "es": ""
+              "es": "Picadura"
             },
             "cost": [
               "grass"
@@ -31,6 +31,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Kricketot",
+        "es": "Kricketot"
       }
     }
   ]

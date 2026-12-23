@@ -20,7 +20,7 @@
             "id": "power-blast",
             "name": {
               "en": "Power Blast",
-              "es": ""
+              "es": "Estallido Vigoroso"
             },
             "cost": [
               "colorless",
@@ -39,11 +39,15 @@
             ],
             "text": {
               "en": "Discard a random Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 1 Energía aleatoria de este Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Arceus",
+        "es": "Arceus"
       }
     }
   ]

@@ -49,8 +49,12 @@
         ],
         "text": {
           "en": "Choose 1 of your Electivire or Luxray. Attach 2 Lightning Energy from your discard pile to that Pokémon.",
-          "es": ""
+          "es": "Elige 1 de tus Electivire o tus Luxray. Une 2 Energías [L] de tu pila de descartes a ese Pokémon."
         }
+      },
+      "displayName": {
+        "en": "Volkner",
+        "es": "Lectro"
       }
     }
   ]

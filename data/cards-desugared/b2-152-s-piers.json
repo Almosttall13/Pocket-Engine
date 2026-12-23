@@ -39,8 +39,12 @@
         ],
         "text": {
           "en": "You can use this card only if you have Galarian Obstagoon in play. Discard 2 random Energy from your opponent's Active Pokémon.",
-          "es": ""
+          "es": "Puedes usar esta carta solo si tienes Obstagoon de Galar en juego.\nDescarta 2 Energías aleatorias del Pokémon Activo de tu rival."
         }
+      },
+      "displayName": {
+        "en": "Piers",
+        "es": "Nerio"
       }
     }
   ]

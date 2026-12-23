@@ -20,7 +20,7 @@
             "id": "punch",
             "name": {
               "en": "Punch",
-              "es": ""
+              "es": "Puño"
             },
             "cost": [
               "colorless"
@@ -31,6 +31,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Ledyba",
+        "es": "Ledyba"
       }
     }
   ]

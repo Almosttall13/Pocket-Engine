@@ -20,7 +20,7 @@
             "id": "spike-armor",
             "name": {
               "en": "Spike Armor",
-              "es": ""
+              "es": "Armadura de Espinas"
             },
             "cost": [
               "water"
@@ -48,11 +48,15 @@
             ],
             "text": {
               "en": "During your opponent’s next turn, if this Pokémon is damaged by an attack, do 40 damage to the Attacking Pokémon.",
-              "es": ""
+              "es": "Durante el próximo turno de tu rival, si este Pokémon resulta dañado por un ataque, el Pokémon Atacante sufre 40\u00A0puntos de daño."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Alolan Sandslash",
+        "es": "Sandslash de Alola"
       }
     }
   ]

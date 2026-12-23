@@ -12,7 +12,9 @@
           "stage": "basic",
           "evolvesFrom": null,
           "hp": 40,
-          "types": ["colorless"],
+          "types": [
+            "colorless"
+          ],
           "weakness": null,
           "retreatCost": 0,
           "canRetreat": false,
@@ -40,7 +42,14 @@
           ]
         },
         "effects": [],
-        "text": "Play this card as if it were a 40-HP Basic [C] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+        "text": {
+          "en": "Play this card as if it were a 40-HP Basic [C] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat.",
+          "es": "Juega esta carta como si fuera un Pokémon [C] Básico de 40 PS. En cualquier momento durante tu turno, puedes descartar esta carta del juego.\nEsta carta no puede retirarse."
+        }
+      },
+      "displayName": {
+        "en": "Root Fossil",
+        "es": "Fósil Raíz"
       }
     }
   ]

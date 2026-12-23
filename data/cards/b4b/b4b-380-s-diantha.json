@@ -66,7 +66,14 @@
             ]
           }
         ],
-        "text": "Heal 90 damage from 1 of your [P] Pokémon that has 2 or more [P] Energy attached. If you healed any damage in this way, discard 2 [P] Energy from that Pokémon."
+        "text": {
+          "en": "Heal 90 damage from 1 of your [P] Pokémon that has 2 or more [P] Energy attached. If you healed any damage in this way, discard 2 [P] Energy from that Pokémon.",
+          "es": "Cura 90 puntos de daño a 1 de tus Pokémon [P] que tenga al menos 2 Energías [P] unidas a él. Si has curado algún punto de daño de esta manera, descarta 2 Energías [P] de ese Pokémon."
+        }
+      },
+      "displayName": {
+        "en": "Diantha",
+        "es": "Dianta"
       }
     }
   ]

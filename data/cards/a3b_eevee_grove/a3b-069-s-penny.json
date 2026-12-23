@@ -14,7 +14,14 @@
             "source": "opponentDeck"
           }
         ],
-        "text": "Look at a random Supporter card that's not Penny from your opponent's deck and shuffle it back into their deck. Use the effect of that card as the effect of this card."
+        "text": {
+          "en": "Look at a random Supporter card that's not Penny from your opponent's deck and shuffle it back into their deck. Use the effect of that card as the effect of this card.",
+          "es": "Mira una carta de Partidario aleatoria (que no sea Noa) de la baraja de tu rival, ponla de nuevo en su baraja y baraja todas las cartas. Usa el efecto de esa carta como efecto de esta carta."
+        }
+      },
+      "displayName": {
+        "en": "Penny",
+        "es": "Noa"
       }
     }
   ]

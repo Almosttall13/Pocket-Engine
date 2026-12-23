@@ -20,7 +20,7 @@
             "id": "fighting-tackle",
             "name": {
               "en": "Fighting Tackle",
-              "es": ""
+              "es": "Placaje Lucha"
             },
             "cost": [
               "colorless",
@@ -48,11 +48,15 @@
             ],
             "text": {
               "en": "If your opponent's Active Pokémon is a Pokémon ex, this attack does 80 more damage.",
-              "es": ""
+              "es": "Si el Pokémon Activo de tu rival es un Pokémon\u00A0ex, este ataque hace 80\u00A0puntos de daño más."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Tauros",
+        "es": "Tauros"
       }
     }
   ]

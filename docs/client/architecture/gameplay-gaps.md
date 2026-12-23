@@ -28,6 +28,7 @@ Hidden information stays out of it. Events are read only after the engine has fi
 | raw answer | An answer shows an internal id | G1 |
 | no Battle Log line | An event type leaves no line for a player who is sent it, and is not [silent on purpose](#silent-on-purpose) | G2 |
 | cards not shown | An event told a player which cards were looked at or revealed, and the client gets nothing to show. Cards the player has just picked from do not count | G2 |
+| no Spanish on the card | A released card's name, attack, Ability or printed text has no Spanish, so its English would stand inside Spanish questions, the Battle Log and the card. A name that is the same in both languages still has to be given | G6 |
 | not reached | The check never saw this move, question or kind of choice, so it proves nothing about it | – |
 
 ## The exact list

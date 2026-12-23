@@ -20,7 +20,7 @@
             "id": "charge",
             "name": {
               "en": "Charge",
-              "es": ""
+              "es": "Carga"
             },
             "cost": [
               "lightning"
@@ -39,11 +39,15 @@
             ],
             "text": {
               "en": "Take a Lightning Energy from your Energy Zone and attach it to this Pokémon.",
-              "es": ""
+              "es": "Une 1 Energía\u00A0[L] de tu área de Energía a este Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Electabuzz",
+        "es": "Electabuzz"
       }
     }
   ]

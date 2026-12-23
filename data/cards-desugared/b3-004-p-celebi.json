@@ -20,7 +20,7 @@
             "id": "smack",
             "name": {
               "en": "Smack",
-              "es": ""
+              "es": "Palmetazo"
             },
             "cost": [
               "colorless",
@@ -36,7 +36,7 @@
             "id": "time-recall",
             "name": {
               "en": "Time Recall",
-              "es": ""
+              "es": "Retroceso en el Tiempo"
             },
             "usage": "passive",
             "effects": [
@@ -47,10 +47,14 @@
             ],
             "text": {
               "en": "Each of your evolved Pokémon can use any attack from its previous Evolutions. (You still need the necessary Energy to use each attack.)",
-              "es": ""
+              "es": "Cada uno de tus Pokémon evolucionados puede usar cualquier ataque de sus Evoluciones anteriores. (Sigues necesitando la Energía necesaria para usar cada ataque)."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Celebi",
+        "es": "Celebi"
       }
     }
   ]

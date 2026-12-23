@@ -27,8 +27,12 @@
         ],
         "text": {
           "en": "Attacks used by the Future Pokémon this card is attached to do +20 damage to your opponent's Active Pokémon.",
-          "es": ""
+          "es": "Los ataques del Pokémon del futuro al que esté unida esta carta hacen +20 puntos de daño al Pokémon Activo de tu rival."
         }
+      },
+      "displayName": {
+        "en": "Future Booster Energy Capsule",
+        "es": "Tanque de Energía Potenciadora del Futuro"
       }
     }
   ]

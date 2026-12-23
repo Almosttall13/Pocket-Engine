@@ -11,7 +11,7 @@
         "effects": [],
         "text": {
           "en": "At the end of each player's turn, that player draws cards until they have 3 cards in their hand.",
-          "es": ""
+          "es": "Al final del turno de cada jugador, ese jugador roba cartas hasta tener 3 cartas en su mano."
         },
         "endOfTurn": [
           {
@@ -29,6 +29,10 @@
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Hiking Trail",
+        "es": "Ruta de Senderismo"
       }
     }
   ]

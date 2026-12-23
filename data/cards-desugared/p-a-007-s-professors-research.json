@@ -21,6 +21,10 @@
           "en": "Draw 2 cards.",
           "es": "Roba 2 cartas."
         }
+      },
+      "displayName": {
+        "en": "Professor's Research",
+        "es": "Investigación de Profesores"
       }
     }
   ]

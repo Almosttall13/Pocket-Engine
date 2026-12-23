@@ -20,7 +20,7 @@
             "id": "devour-soul",
             "name": {
               "en": "Devour Soul",
-              "es": ""
+              "es": "Devorar Almas"
             },
             "cost": [
               "psychic",
@@ -37,7 +37,7 @@
             "id": "shadow-void",
             "name": {
               "en": "Shadow Void",
-              "es": ""
+              "es": "Brecha Sombra"
             },
             "effects": [
               {
@@ -80,10 +80,14 @@
             ],
             "text": {
               "en": "As often as you like during your turn, you may choose 1 of your Pokémon that has damage on it, and move all of its damage to this Pokémon.",
-              "es": ""
+              "es": "Todas las veces que quieras durante tu turno, puedes elegir 1 de tus Pokémon que ya tenga daño y mover todo su daño a este Pokémon."
             }
           }
         ]
+      },
+      "displayName": {
+        "en": "Dusknoir",
+        "es": "Dusknoir"
       }
     }
   ]

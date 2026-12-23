@@ -64,8 +64,12 @@
         ],
         "text": {
           "en": "The [M] Pokémon this card is attached to takes −10 damage from attacks from your opponent's Pokémon, recovers from all Special Conditions, and can't be affected by any Special Conditions.",
-          "es": ""
+          "es": "Los ataques de los Pokémon de tu rival hacen -10\u00A0puntos de daño al Pokémon\u00A0[M] al que esté unida esta carta, este se recupera de todas las Condiciones Especiales y no puede verse afectado por ninguna Condición Especial."
         }
+      },
+      "displayName": {
+        "en": "Steel Apron",
+        "es": "Peto de Acero"
       }
     }
   ]

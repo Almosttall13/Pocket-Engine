@@ -42,8 +42,12 @@
         ],
         "text": {
           "en": "Attach a Fire Energy from your discard pile to your Active Fire Pokémon.",
-          "es": ""
+          "es": "Une 1 Energía [R] de tu pila de descartes a tu Pokémon [R] Activo."
         }
+      },
+      "displayName": {
+        "en": "Flame Patch",
+        "es": "Refuerzo Fuego"
       }
     }
   ]

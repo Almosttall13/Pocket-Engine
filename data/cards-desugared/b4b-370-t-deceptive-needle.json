@@ -53,7 +53,14 @@
             ]
           }
         ],
-        "text": "At the end of your turn, if the [D] Pokémon this card is attached to is in the Active Spot, do 10 damage to your opponent's Active Pokémon."
+        "text": {
+          "en": "At the end of your turn, if the [D] Pokémon this card is attached to is in the Active Spot, do 10 damage to your opponent's Active Pokémon.",
+          "es": "Al final de tu turno, si el Pokémon\u00A0[D] al que está unida esta carta está en el Puesto Activo, inflige 10\u00A0puntos de daño al Pokémon Activo de tu rival."
+        }
+      },
+      "displayName": {
+        "en": "Deceptive Needle",
+        "es": "Aguja Granuja"
       }
     }
   ]

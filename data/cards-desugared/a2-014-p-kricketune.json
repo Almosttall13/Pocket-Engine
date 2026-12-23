@@ -20,7 +20,7 @@
             "id": "entrancing-melody",
             "name": {
               "en": "Entrancing Melody",
-              "es": ""
+              "es": "Melodía Envolvente"
             },
             "cost": [
               "grass",
@@ -50,11 +50,15 @@
             ],
             "text": {
               "en": "Your opponent’s Active Pokémon is now Confused.",
-              "es": ""
+              "es": "El Pokémon Activo de tu rival pasa a estar Confundido."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Kricketune",
+        "es": "Kricketune"
       }
     }
   ]

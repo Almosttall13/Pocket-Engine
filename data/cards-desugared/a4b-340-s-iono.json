@@ -74,8 +74,12 @@
         ],
         "text": {
           "en": "Each player shuffles the cards in their hand into their deck, then draws that many cards.",
-          "es": ""
+          "es": "Cada jugador pone las cartas de su mano en su baraja y las baraja todas. Después, roba ese mismo número de cartas."
         }
+      },
+      "displayName": {
+        "en": "Iono",
+        "es": "e-Nigma"
       }
     }
   ]

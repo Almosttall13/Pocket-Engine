@@ -21,7 +21,7 @@
             "id": "scratching-nails",
             "name": {
               "en": "Scratching Nails",
-              "es": ""
+              "es": "Uñas Rasgadoras"
             },
             "cost": [
               "darkness"
@@ -49,11 +49,15 @@
             ],
             "text": {
               "en": "If your opponent’s Active Pokémon has damage on it, this attack does 40 more damage.",
-              "es": ""
+              "es": "Si el Pokémon Activo de tu rival ya tiene daño, este ataque hace 40\u00A0puntos de daño más."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Weavile ex",
+        "es": "Weavile ex"
       }
     }
   ]

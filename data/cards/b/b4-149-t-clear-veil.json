@@ -15,7 +15,14 @@
             "target": "self"
           }
         ],
-        "text": "Prevent all effects of attacks used by your opponent's Pokémon done to the Pokémon this card is attached to. (Existing effects are not removed.)"
+        "text": {
+          "en": "Prevent all effects of attacks used by your opponent's Pokémon done to the Pokémon this card is attached to. (Existing effects are not removed.)",
+          "es": "Se evitan todos los efectos de los ataques usados por los Pokémon de tu rival e infligidos al Pokémon al que esté unida esta carta. (No se eliminan los efectos ya existentes)."
+        }
+      },
+      "displayName": {
+        "en": "Clear Veil",
+        "es": "Velo Traslúcido"
       }
     }
   ]

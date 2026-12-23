@@ -20,7 +20,7 @@
             "id": "dragon-claw",
             "name": {
               "en": "Dragon Claw",
-              "es": ""
+              "es": "Garra Dragón"
             },
             "cost": [
               "fire",
@@ -40,7 +40,7 @@
             "id": "rough-skin",
             "name": {
               "en": "Rough Skin",
-              "es": ""
+              "es": "Piel Tosca"
             },
             "effects": [
               {
@@ -67,11 +67,15 @@
             ],
             "text": {
               "en": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent’s Pokémon, do 20 damage to the Attacking Pokémon.",
-              "es": ""
+              "es": "Si este Pokémon está en el Puesto Activo y resulta dañado por un ataque de los Pokémon de tu rival, el Pokémon Atacante sufre 20 puntos de daño."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Druddigon",
+        "es": "Druddigon"
       }
     }
   ]

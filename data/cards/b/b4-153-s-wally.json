@@ -45,8 +45,12 @@
         ],
         "text": {
           "en": "Take a [C] Energy from your Energy Zone and attach it to 1 of your Stage 2 Pokémon.",
-          "es": ""
+          "es": "Une 1 Energía [C] de tu área de Energía a 1 de tus Pokémon de Fase 2."
         }
+      },
+      "displayName": {
+        "en": "Wally",
+        "es": "Blasco"
       }
     }
   ]

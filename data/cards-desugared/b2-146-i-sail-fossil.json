@@ -42,7 +42,14 @@
           ]
         },
         "effects": [],
-        "text": "Play this card as if it were a 40-HP Basic [C] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat."
+        "text": {
+          "en": "Play this card as if it were a 40-HP Basic [C] Pokémon. At any time during your turn, you may discard this card from play. This card can't retreat.",
+          "es": "Juega esta carta como si fuera un Pokémon\u00A0[C] Básico de 40\u00A0PS. En cualquier momento durante tu turno, puedes descartar esta carta del juego.\nEsta carta no puede retirarse."
+        }
+      },
+      "displayName": {
+        "en": "Sail Fossil",
+        "es": "Fósil Aleta"
       }
     }
   ]

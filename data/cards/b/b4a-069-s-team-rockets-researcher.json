@@ -27,8 +27,12 @@
         ],
         "text": {
           "en": "Flip a coin until you get tails. For each heads, put a random Pokémon that has “Team Rocket” in its name from your deck into your hand.",
-          "es": ""
+          "es": "Lanza 1 moneda hasta que salga cruz. Por cada cara, pon un Pokémon aleatorio que tenga \"Team Rocket\" en su nombre de tu baraja en tu mano."
         }
+      },
+      "displayName": {
+        "en": "Team Rocket's Researcher",
+        "es": "Investigación del Team Rocket"
       }
     }
   ]

@@ -20,7 +20,7 @@
             "id": "call-for-family",
             "name": {
               "en": "Call for Family",
-              "es": ""
+              "es": "Llamar a la Familia"
             },
             "cost": [
               "colorless"
@@ -39,11 +39,15 @@
             ],
             "text": {
               "en": "Put 1 random Basic Pokémon from your deck onto your Bench.",
-              "es": ""
+              "es": "Pon 1 Pokémon Básico aleatorio de tu baraja en tu Banca."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Combee",
+        "es": "Combee"
       }
     }
   ]

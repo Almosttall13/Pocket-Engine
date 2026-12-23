@@ -24,8 +24,12 @@
         ],
         "text": {
           "en": "Each Basic Pokémon in play (both yours and your opponent's) gets +20 HP.",
-          "es": ""
+          "es": "Cada Pokémon Básico en juego (tanto tuyos como de tu rival) obtiene 20 PS más."
         }
+      },
+      "displayName": {
+        "en": "Starting Plains",
+        "es": "Planicie Inicial"
       }
     }
   ]

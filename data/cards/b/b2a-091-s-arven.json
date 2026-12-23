@@ -34,7 +34,14 @@
             ]
           }
         ],
-        "text": "Flip a coin. If heads, put a random Item card from your deck into your hand. If tails, put a random Pokémon Tool card from your deck into your hand."
+        "text": {
+          "en": "Flip a coin. If heads, put a random Item card from your deck into your hand. If tails, put a random Pokémon Tool card from your deck into your hand.",
+          "es": "Lanza 1 moneda. Si sale cara, pon 1 carta de Objeto aleatoria de tu baraja en tu mano. Si sale cruz, pon 1 carta de Herramienta Pokémon aleatoria de tu baraja en tu mano."
+        }
+      },
+      "displayName": {
+        "en": "Arven",
+        "es": "Damián"
       }
     }
   ]

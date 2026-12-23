@@ -47,7 +47,14 @@
             "destination": "hand"
           }
         ],
-        "text": "Put 1 of your [C] Pokémon that has damage on it into your hand."
+        "text": {
+          "en": "Put 1 of your [C] Pokémon that has damage on it into your hand.",
+          "es": "Pon 1 de tus Pokémon [C] que ya tenga daño en tu mano."
+        }
+      },
+      "displayName": {
+        "en": "Ilima",
+        "es": "Liam"
       }
     }
   ]

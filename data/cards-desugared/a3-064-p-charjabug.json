@@ -20,7 +20,7 @@
             "id": "vise-grip",
             "name": {
               "en": "Vise Grip",
-              "es": ""
+              "es": "Agarre"
             },
             "cost": [
               "lightning"
@@ -31,6 +31,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Charjabug",
+        "es": "Charjabug"
       }
     }
   ]

@@ -20,8 +20,12 @@
         ],
         "text": {
           "en": "Put a random Mega Evolution Pokémon ex from your deck into your hand.",
-          "es": ""
+          "es": "Pon 1 Pokémon ex Megaevolución aleatorio de tu baraja en tu mano."
         }
+      },
+      "displayName": {
+        "en": "Serena",
+        "es": "Serena"
       }
     }
   ]

@@ -20,7 +20,7 @@
             "id": "sludge-bomb",
             "name": {
               "en": "Sludge Bomb",
-              "es": ""
+              "es": "Bomba Lodo"
             },
             "cost": [
               "darkness",
@@ -37,7 +37,7 @@
             "id": "power-of-alchemy",
             "name": {
               "en": "Power of Alchemy",
-              "es": ""
+              "es": "Reacción Química"
             },
             "effects": [
               {
@@ -53,11 +53,15 @@
             ],
             "text": {
               "en": "Basic Pokémon in play <i>(both yours and your opponent’s)</i> have no Abilities.",
-              "es": ""
+              "es": "Los Pokémon Básicos en juego (tanto tuyos como de tu rival) no tienen ninguna habilidad."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Alolan Muk",
+        "es": "Muk de Alola"
       }
     }
   ]

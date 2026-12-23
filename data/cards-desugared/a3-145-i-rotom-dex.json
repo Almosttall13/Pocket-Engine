@@ -41,7 +41,14 @@
             ]
           }
         ],
-        "text": "Look at the top card of your deck. Then, you may shuffle your deck."
+        "text": {
+          "en": "Look at the top card of your deck. Then, you may shuffle your deck.",
+          "es": "Mira la primera carta de tu baraja. Después, puedes barajar las cartas de tu baraja."
+        }
+      },
+      "displayName": {
+        "en": "Rotom Dex",
+        "es": "RotomDex"
       }
     }
   ]

@@ -20,7 +20,14 @@
             "destination": "hand"
           }
         ],
-        "text": "Put 1 random Basic Pokémon from your discard pile into your hand."
+        "text": {
+          "en": "Put 1 random Basic Pokémon from your discard pile into your hand.",
+          "es": "Pon 1 Pokémon Básico aleatorio de tu pila de descartes en tu mano."
+        }
+      },
+      "displayName": {
+        "en": "Celestic Town Elder",
+        "es": "Anciana de Pueblo Caelestis"
       }
     }
   ]

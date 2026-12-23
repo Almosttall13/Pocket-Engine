@@ -11,12 +11,13 @@
         "effects": [],
         "text": {
           "en": "Once during each player's turn, that player may flip a coin. If heads, that player puts a random Pokémon from their deck into their hand.",
-          "es": ""
+          "es": "Una vez durante el turno de cada jugador, ese jugador puede lanzar 1 moneda. Si sale cara, el jugador pone 1 Pokémon aleatorio de su baraja en su mano."
         },
         "ability": {
           "id": "mesagoza",
           "name": {
-            "en": "mesagoza"
+            "en": "mesagoza",
+            "es": "Ciudad Meseta"
           },
           "effects": [
             {
@@ -36,9 +37,13 @@
           ],
           "text": {
             "en": "Once during each player's turn, that player may flip a coin. If heads, that player puts a random Pokémon from their deck into their hand.",
-            "es": ""
+            "es": "Una vez durante el turno de cada jugador, ese jugador puede lanzar 1 moneda. Si sale cara, el jugador pone 1 Pokémon aleatorio de su baraja en su mano."
           }
         }
+      },
+      "displayName": {
+        "en": "Mesagoza",
+        "es": "Ciudad Meseta"
       }
     }
   ]

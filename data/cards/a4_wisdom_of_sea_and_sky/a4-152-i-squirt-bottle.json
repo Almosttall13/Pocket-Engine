@@ -18,8 +18,12 @@
         ],
         "text": {
           "en": "Discard a Fire Energy from your opponent’s Active Pokémon.",
-          "es": ""
+          "es": "Descarta 1 Energía [R] del Pokémon Activo de tu rival."
         }
+      },
+      "displayName": {
+        "en": "Squirt Bottle",
+        "es": "Squirgadera"
       }
     }
   ]

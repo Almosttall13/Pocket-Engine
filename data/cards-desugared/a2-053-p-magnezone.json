@@ -20,7 +20,7 @@
             "id": "thunder-blast",
             "name": {
               "en": "Thunder Blast",
-              "es": ""
+              "es": "Estallido Trueno"
             },
             "cost": [
               "lightning",
@@ -40,11 +40,15 @@
             ],
             "text": {
               "en": "Discard a Lightning Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 1 Energía\u00A0[L] de este Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Magnezone",
+        "es": "Magnezone"
       }
     }
   ]

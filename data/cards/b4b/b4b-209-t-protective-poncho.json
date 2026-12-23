@@ -26,8 +26,12 @@
         ],
         "text": {
           "en": "As long as the Pokémon this card is attached to is on your Bench, prevent all damage done to that Pokémon by your opponent's attacks and Abilities.",
-          "es": ""
+          "es": "Mientras el Pokémon al que esté unida esta carta esté en tu Banca, evita todo el daño infligido a ese Pokémon por los ataques y habilidades de tu rival."
         }
+      },
+      "displayName": {
+        "en": "Protective Poncho",
+        "es": "Poncho Protector"
       }
     }
   ]

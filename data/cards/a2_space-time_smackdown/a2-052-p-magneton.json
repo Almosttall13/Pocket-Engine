@@ -20,7 +20,7 @@
             "id": "lightning-ball",
             "name": {
               "en": "Lightning Ball",
-              "es": ""
+              "es": "Bola Relámpago"
             },
             "cost": [
               "lightning",
@@ -32,6 +32,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Magneton",
+        "es": "Magneton"
       }
     }
   ]

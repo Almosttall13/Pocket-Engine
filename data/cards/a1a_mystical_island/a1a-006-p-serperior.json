@@ -20,7 +20,7 @@
             "id": "solar-beam",
             "name": {
               "en": "Solar Beam",
-              "es": ""
+              "es": "Rayo Solar"
             },
             "cost": [
               "grass",
@@ -38,7 +38,7 @@
             "id": "jungle-totem",
             "name": {
               "en": "Jungle Totem",
-              "es": ""
+              "es": "Dominio de la Selva"
             },
             "effects": [
               {
@@ -53,11 +53,15 @@
             ],
             "text": {
               "en": "Each [G] Energy attached to your [G] Pokémon provides 2 [G] Energy. This effect doesn't stack.",
-              "es": ""
+              "es": "Cada Energía [G] unida a tus Pokémon [G] proporciona 2 Energías [G]. Este efecto no se acumula."
             },
             "usage": "passive"
           }
         ]
+      },
+      "displayName": {
+        "en": "Serperior",
+        "es": "Serperior"
       }
     }
   ]

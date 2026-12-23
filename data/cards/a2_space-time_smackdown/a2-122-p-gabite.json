@@ -20,11 +20,11 @@
             "id": "slash",
             "name": {
               "en": "Slash",
-              "es": "Arañazo"
+              "es": "Cuchillada"
             },
             "cost": [
               "water",
-			  "fighting"
+              "fighting"
             ],
             "damage": 60,
             "effects": [],
@@ -32,6 +32,10 @@
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Gabite",
+        "es": "Gabite"
       }
     }
   ]

@@ -20,7 +20,7 @@
             "id": "smokescreen",
             "name": {
               "en": "Smokescreen",
-              "es": ""
+              "es": "Pantalla de Humo"
             },
             "cost": [
               "darkness",
@@ -52,11 +52,15 @@
             ],
             "text": {
               "en": "During your opponent’s next turn, if the Defending Pokémon tries to use an attack, your opponent flips a coin. If tails, that attack doesn’t happen.",
-              "es": ""
+              "es": "Durante el próximo turno de tu rival, si el Pokémon Defensor intenta usar un ataque, tu rival lanza 1\u00A0moneda. Si sale cruz, ese ataque no se lleva a cabo."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Weezing",
+        "es": "Weezing"
       }
     }
   ]

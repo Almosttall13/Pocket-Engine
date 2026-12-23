@@ -59,8 +59,12 @@
         ],
         "text": {
           "en": "Look at your opponent's hand and put any number of Basic Pokémon you find there onto your opponent's Bench.",
-          "es": ""
+          "es": "Mira las cartas de la mano de tu rival y pon tantos Pokémon Básicos que encuentres entre ellas como quieras en la Banca de tu rival."
         }
+      },
+      "displayName": {
+        "en": "Team Rocket's Boss",
+        "es": "Jefe del Team Rocket"
       }
     }
   ]

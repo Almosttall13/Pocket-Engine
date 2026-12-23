@@ -20,7 +20,7 @@
             "id": "flamethrower",
             "name": {
               "en": "Flamethrower",
-              "es": ""
+              "es": "Lanzallamas"
             },
             "cost": [
               "fire",
@@ -39,11 +39,15 @@
             ],
             "text": {
               "en": "Discard a [R] Energy from this Pokémon.",
-              "es": ""
+              "es": "Descarta 1 Energía [R] de este Pokémon."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Torkoal",
+        "es": "Torkoal"
       }
     }
   ]

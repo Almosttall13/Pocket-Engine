@@ -49,8 +49,12 @@
         ],
         "text": {
           "en": "Choose 1 of your Alolan Marowak or Turtonator. Take 2 [ R ] Energy from your Energy Zone and attach it to that Pokémon. Your turn ends.",
-          "es": ""
+          "es": "Elige 1 de tus Marowak de Alola o tus Turtonator. Une 2 Energías\u00A0[R] de tu área de Energía a ese Pokémon. Tu turno termina."
         }
+      },
+      "displayName": {
+        "en": "Kiawe",
+        "es": "Kiawe"
       }
     }
   ]

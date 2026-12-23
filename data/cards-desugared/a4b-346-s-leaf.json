@@ -33,8 +33,12 @@
         ],
         "text": {
           "en": "During this turn, the Retreat Cost of your Active Pokémon is 2 less.",
-          "es": ""
+          "es": "Durante este turno, el Coste de Retirada de tu Pokémon Activo es de 2 menos."
         }
+      },
+      "displayName": {
+        "en": "Leaf",
+        "es": "Hoja"
       }
     }
   ]

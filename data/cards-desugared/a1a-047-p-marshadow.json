@@ -20,7 +20,7 @@
             "id": "revenge",
             "name": {
               "en": "Revenge",
-              "es": ""
+              "es": "Desquite"
             },
             "cost": [
               "fighting",
@@ -47,11 +47,15 @@
             ],
             "text": {
               "en": "If any of your Pokémon were Knocked Out by damage from an attack during your opponent’s last turn, this attack does 60 more damage.",
-              "es": ""
+              "es": "Si alguno de tus Pokémon quedó Fuera de Combate por el daño de un ataque durante el último turno de tu rival, este ataque hace 60\u00A0puntos de daño más."
             }
           }
         ],
         "abilities": []
+      },
+      "displayName": {
+        "en": "Marshadow",
+        "es": "Marshadow"
       }
     }
   ]

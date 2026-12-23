@@ -31,7 +31,14 @@
             ]
           }
         ],
-        "text": "During this turn, attacks used by your Magneton or Heliolisk do +20 damage to your opponent's Pokémon."
+        "text": {
+          "en": "During this turn, attacks used by your Magneton or Heliolisk do +20 damage to your opponent's Pokémon.",
+          "es": "Durante este turno, los ataques de tu Magneton o tu Heliolisk hacen +20 puntos de daño a los Pokémon de tu rival."
+        }
+      },
+      "displayName": {
+        "en": "Clemont's Backpack",
+        "es": "Mochila de Lem"
       }
     }
   ]

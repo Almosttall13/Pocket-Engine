@@ -28,8 +28,12 @@
         ],
         "text": {
           "en": "During this turn, attacks used by your Pokémon do +20 damage to your opponent's Active Pokémon ex.",
-          "es": ""
+          "es": "Durante este turno, los ataques de tus Pokémon hacen +20 puntos de daño al Pokémon ex Activo de tu rival."
         }
+      },
+      "displayName": {
+        "en": "Red",
+        "es": "Rojo"
       }
     }
   ]
