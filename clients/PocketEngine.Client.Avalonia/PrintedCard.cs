@@ -6,6 +6,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using PocketEngine.Presentation;
 
@@ -24,6 +25,11 @@ public sealed class PrintedCard : Panel
     private readonly CardParts _parts;
     private readonly List<(Control Child, Rect Rect)> _placed = [];
     private readonly IBrush _ink, _plateInk;
+    /// <summary>
+    /// A Mega ex prints its text black with a white outline, everywhere but its name, weakness and retreat: HP, "evolves from", the
+    /// Ability, the attacks and the credit.
+    /// </summary>
+    private readonly bool _outlined;
 
     /// <summary>How much the ability and attack rows had to shrink to fit (1 when they fit at their full size).</summary>
     public double RowsScale { get; private set; } = 1;
@@ -39,15 +45,19 @@ public sealed class PrintedCard : Panel
         var face = card.Face ?? throw new ArgumentException("A printed card needs a card face.", nameof(card));
         Type = face.Types.Length > 0 ? face.Types[0] : EnergyType.Colorless;
         var look = _parts.Types[Type];
-        _ink = new SolidColorBrush(look.Ink);
+        _outlined = face.Traits.Contains("mega-ex");
+        _ink = _outlined ? Brushes.Black : new SolidColorBrush(look.Ink);
         _plateInk = new SolidColorBrush(_parts.PlateInk);
         Width = _parts.Size.Width; Height = _parts.Size.Height;
         Name = "printed_card";
         if (TrainerKind(face) is { } kind) { Trainer(face, kind, spanish, artist); return; }
 
         var hole = _parts.Boxes["art"];
+        var dual = SecondType(face);
         foreach (var layer in _parts.Layers)
         {
+            // A dual-type Pokémon has two type discs, drawn with its symbols below, in place of the one.
+            if (dual != null && layer.Name == "typeDisc") continue;
             var bitmap = layer.Tint ? _parts.Background(Type) : _parts.Layer(layer);
             var at = new Rect(layer.At.X, layer.At.Y, bitmap.PixelSize.Width, bitmap.PixelSize.Height);
             var part = new PartLayer(bitmap) { Name = "part_" + layer.Name };
@@ -56,27 +66,41 @@ public sealed class PrintedCard : Panel
                 part.Clip = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(at.Size)),
                     new RectangleGeometry(hole.Translate(new Vector(-at.X, -at.Y))));
             Place(part, at);
+            // A dual-type Pokémon (Mega Delphox ex: Fire and Psychic) is split by the construction file's dividing line: the first type's
+            // background on its left, the second type's on its right.
+            if (layer.Tint && dual is { } second)
+                Place(new PartLayer(_parts.Background(second)) { Name = "part_second_type", Clip = SecondHalf(_parts.Boxes["dualTypeLine"], at, part.Clip) }, at);
         }
         IsBoard = _parts.IsBoard;
-        // The type symbol sits where the construction file's black dot was, on the white disc. The board card has none.
-        if (!IsBoard) Place(SemanticIcons.EnergyDisc(Type), _parts.Boxes["type"]);
+        // The type symbol sits where the construction file's black dot was, on the white disc. The board card has none: its HP badge sits
+        // there. A dual-type Pokémon prints both symbols, each on its own disc, where the construction file puts them: the second at the
+        // right, the first overlapping it at its left, on top.
+        if (dual is { } other && !IsBoard)
+        {
+            var disc = _parts.Part("CardParts/type-disc.png");
+            Rect Disc(Rect box) => new(box.X - 2, box.Y - 2, disc.PixelSize.Width, disc.PixelSize.Height);
+            Place(new PartLayer(disc) { Name = "part_type_disc_2" }, Disc(_parts.Boxes["dualType2"]));
+            Place(new Border { Name = "printed_second_type", Child = SemanticIcons.EnergyDisc(other) }, _parts.Boxes["dualType2"]);
+            Place(new PartLayer(disc) { Name = "part_type_disc_1" }, Disc(_parts.Boxes["dualType1"]));
+            Place(new Border { Name = "printed_first_type", Child = SemanticIcons.EnergyDisc(Type) }, _parts.Boxes["dualType1"]);
+        }
+        else if (!IsBoard) Place(SemanticIcons.EnergyDisc(Type), _parts.Boxes["type"]);
 
         string stageKey = "stage-" + face.Stage.ToLowerInvariant();
         Fit("stage", ClientContent.HasText(SceneText.Locale(spanish), stageKey) ? SceneText.T(spanish, stageKey) : face.Stage);
-        // The board card prints no HP: the board draws the HP left live over the card, so the name may run to its slot's end.
-        double nameEnd = IsBoard ? _parts.Texts["name"].Rect.Right : Hp(card, face, spanish).X - 14;
-        // An ex or Mega ex Pokémon drops "ex" from its name for the ex icon, which follows the name at its fixed height.
         bool mega = face.Traits.Contains("mega-ex"), ex = mega || face.Traits.Contains("ex");
+        // The board card prints no HP: the board draws the HP left live over the card.
+        if (!IsBoard) Hp(card, face, spanish, mega);
+        // The name fills the construction files' Name Label box: tall letters touch its top, low letters its bottom, and a long name is
+        // narrowed so nothing passes its right edge. An ex or Mega ex Pokémon drops "ex" from its name for the ex icon, which sits as far
+        // right as it can, at its fixed spot after the box.
+        NameLabel(mega ? "megaName" : "name", ex ? WithoutEx(face.Name) : face.Name);
         if (ex)
         {
             var piece = _parts.Pieces[mega ? "megaExIcon" : "exIcon"];
             var icon = _parts.Part(piece.File);
-            double right = nameEnd - icon.PixelSize.Width - 8;
-            double end = mega ? Outlined("megaName", WithoutEx(face.Name), right, "printed_name")
-                : Fit("name", WithoutEx(face.Name), right: right, name: "printed_name") is var block ? _parts.Texts["name"].Rect.X + block.DesiredSize.Width : 0;
-            Place(new PartLayer(icon) { Name = mega ? "part_mega_ex_icon" : "part_ex_icon" }, new Rect(end + 8, piece.At.Y, icon.PixelSize.Width, icon.PixelSize.Height));
+            Place(new PartLayer(icon) { Name = mega ? "part_mega_ex_icon" : "part_ex_icon" }, new Rect(piece.At.X, piece.At.Y, icon.PixelSize.Width, icon.PixelSize.Height));
         }
-        else Fit("name", face.Name, right: nameEnd, name: "printed_name");
         if (IsBoard)
         {
             Fit("weaknessLabel", SceneText.T(spanish, "weakness-short"));
@@ -90,7 +114,7 @@ public sealed class PrintedCard : Panel
         {
             var piece = _parts.Part(_parts.Evolves.File);
             Place(new PartLayer(piece) { Name = "part_evolves" }, new Rect(_parts.Evolves.At.X, _parts.Evolves.At.Y, piece.PixelSize.Width, piece.PixelSize.Height));
-            Fit("evolves", SceneText.T(spanish, "evolves-from") + from, name: "printed_evolves");
+            Fit("evolves", SceneText.T(spanish, "evolves-from") + from, name: "printed_evolves", halo: _outlined);
         }
 
         Fit("weaknessLabel", SceneText.T(spanish, "weakness-short"));
@@ -222,43 +246,139 @@ public sealed class PrintedCard : Panel
     }
 
     /// <summary>A text slot from card-parts.json, shrunk to fit its rectangle (or up to <paramref name="right"/>, when given) and aligned in it.</summary>
-    private TextBlock Fit(string slotName, string text, double? right = null, IBrush? ink = null, string? name = null)
+    private TextBlock Fit(string slotName, string text, double? right = null, IBrush? ink = null, string? name = null, bool halo = false)
     {
         var slot = _parts.Texts[slotName];
-        var block = NewText(slot.Role, text, ink ?? Ink(slot), slot.Size);
-        if (name != null) block.Name = name;
-        if (slot.Bold) block.FontWeight = FontWeight.Bold;
-        if (slot.Italic) block.FontStyle = FontStyle.Italic;
         var rect = slot.Rect;
         if (right is { } limit && slot.Align == "left") rect = rect.WithWidth(Math.Max(1, Math.Min(rect.Width, limit - rect.X)));
-        Shrink(block, rect.Width, slot.Size, slot.Min);
-        block.TextAlignment = slot.Align switch { "center" => TextAlignment.Center, "right" => TextAlignment.Right, _ => TextAlignment.Left };
-        Place(block, rect);
-        return block;
+        TextBlock Build(bool copy)
+        {
+            // An outlined text is black, whatever the slot's own ink.
+            var block = NewText(slot.Role, text, halo ? Brushes.Black : ink ?? Ink(slot), slot.Size);
+            if (name != null && !copy) block.Name = name;
+            if (slot.Bold) block.FontWeight = FontWeight.Bold;
+            if (slot.Italic) block.FontStyle = FontStyle.Italic;
+            Shrink(block, rect.Width, slot.Size, slot.Min);
+            block.TextAlignment = slot.Align switch { "center" => TextAlignment.Center, "right" => TextAlignment.Right, _ => TextAlignment.Left };
+            return block;
+        }
+        var built = Build(false);
+        Place(halo ? Halo(copy => copy ? Build(true) : built) : built, rect);
+        return built;
     }
 
     /// <summary>"HP" in small letters, then the printed HP, right-aligned in the HP slot. The HP left shows in the card's overlays, not here.</summary>
-    private Rect Hp(CardPresentation card, CardFacePresentation face, bool spanish)
+    private Rect Hp(CardPresentation card, CardFacePresentation face, bool spanish, bool mega)
     {
         var (row, rect) = HpRow(_parts, face, spanish, _ink);
-        Place(row, rect);
+        // A Mega ex prints its HP black with a white outline.
+        Place(_outlined ? Halo(copy => HpRow(_parts, face, spanish, _ink, named: !copy).Row) : row, rect);
         return rect;
     }
 
-    /// <summary>The part of the Full card, in its own units, that the printed HP and the type symbol take: what a live HP overlay has to cover.</summary>
+    /// <summary>The part of the Full card, in its own units, that the printed HP and the type symbols take: what a live HP overlay has to cover.</summary>
     public static Rect HpAndType(CardFacePresentation face, bool spanish)
     {
         var parts = CardParts.Default;
-        return HpRow(parts, face, spanish, Brushes.Black).Rect.Union(parts.Boxes["type"]);
+        var rect = HpRow(parts, face, spanish, Brushes.Black).Rect;
+        return SecondType(face) != null ? rect.Union(parts.Boxes["dualType1"]).Union(parts.Boxes["dualType2"]) : rect.Union(parts.Boxes["type"]);
     }
 
-    private static (Control Row, Rect Rect) HpRow(CardParts parts, CardFacePresentation face, bool spanish, IBrush ink)
+    /// <summary>A dual-type Pokémon's second type, or null: only a Pokémon printed with two different types has one.</summary>
+    public static EnergyType? SecondType(CardFacePresentation face) =>
+        face.Types.Length > 1 && face.Types[1] != face.Types[0] ? face.Types[1] : null;
+
+/// <summary>How far left a dual-type Pokémon's HP moves: its first symbol's disc starts that much before the single symbol's.</summary>
+    private static double SecondTypeShift(CardParts parts) => parts.Boxes["type"].X - parts.Boxes["dualType1"].X;
+
+    /// <summary>
+    /// The part of a layer placed at <paramref name="at"/> right of the dividing line, in the layer's own units, minus anything the layer
+    /// already had cut out. <paramref name="line"/> is the construction files' line as a box: it runs from the box's top right corner to
+    /// its bottom left one (700, 0 to 203, 1040 on the Full card).
+    /// </summary>
+    private static Geometry SecondHalf(Rect line, Rect at, Geometry? cut)
+    {
+        var top = new Point(line.Right - at.X, line.Y - at.Y);
+        var bottom = new Point(line.X - at.X, line.Bottom - at.Y);
+        // Past the layer's edges the line goes on straight, so the right part always reaches the layer's right side.
+        double Along(double y) => top.X + (bottom.X - top.X) * (y - top.Y) / (bottom.Y - top.Y);
+        var half = new PolylineGeometry([new Point(Along(0), 0), new Point(at.Width, 0), new Point(at.Width, at.Height), new Point(Along(at.Height), at.Height)], true);
+        return cut == null ? half : new CombinedGeometry(GeometryCombineMode.Intersect, half, cut);
+    }
+
+    /// <summary>
+    /// A text with a white outline: copies of it in white, moved a little in eight directions, under the text itself. Energy icons in the
+    /// copies are hidden, so only the letters are outlined.
+    /// </summary>
+    private static Control Halo(Func<bool, Control> make, double width = 2)
+    {
+        // make(true) builds a copy, without the names the text itself carries, so a search for a named part finds only the text.
+        var panel = new Panel { Name = "printed_halo" };
+        for (int i = 0; i < 8; i++)
+        {
+            var copy = make(true);
+            foreach (var block in copy.GetLogicalDescendants().OfType<TextBlock>().Prepend(copy as TextBlock).OfType<TextBlock>())
+            {
+                block.Foreground = Brushes.White;
+                foreach (var inline in block.Inlines ?? []) if (inline is InlineUIContainer { Child: { } icon }) icon.Opacity = 0;
+            }
+            double angle = i * Math.PI / 4;
+            copy.RenderTransform = new TranslateTransform(Math.Cos(angle) * width, Math.Sin(angle) * width);
+            panel.Children.Add(copy);
+        }
+        panel.Children.Add(make(false));
+        return panel;
+    }
+
+    /// <summary>The name in the Name Label box (the name slot's rect), with the slot's ink and outline.</summary>
+    private void NameLabel(string slotName, string text)
+    {
+        var slot = _parts.Texts[slotName];
+        var typeface = new Typeface(ClientFonts.Names, slot.Italic ? FontStyle.Italic : FontStyle.Normal, slot.Bold ? FontWeight.Bold : ClientFonts.NamesWeight);
+        Place(new NameText(text, typeface, Ink(slot), slot.Outline.IsEmpty ? null : OutlineBrush(slot), slot.Outline.IsEmpty ? 0 : slot.OutlineWidth) { Name = "printed_name" }, slot.Rect);
+    }
+
+    /// <summary>
+    /// A name drawn to fill its box: the tops of the tall letters (b, d, h, l) touch the box's top and the bottoms of the low letters (g, j,
+    /// p, y) its bottom, outline included, at any name; a name too wide for the box is narrowed, never cut or moved past its right edge.
+    /// </summary>
+    public sealed class NameText(string text, Typeface typeface, IBrush fill, IBrush? stroke, double strokeWidth) : Control
+    {
+        private const double Probe = 100;
+        public string Text => text;
+        /// <summary>The font size at which the tall and low letters span the box's height, outline included.</summary>
+        public double FontSizeFor(double height) => Probe * (height - 2 * strokeWidth) / Reference().Height;
+        /// <summary>How much the name is narrowed to fit (1 when it fits).</summary>
+        public double Narrowing { get; private set; } = 1;
+        private Rect Reference() =>
+            new FormattedText("bdfhklgjpqy", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, Probe, fill).BuildGeometry(default)!.Bounds;
+        public override void Render(DrawingContext context)
+        {
+            var reference = Reference();
+            double size = FontSizeFor(Bounds.Height), scale = size / Probe;
+            var geometry = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, size, fill).BuildGeometry(default);
+            if (geometry == null) return;
+            var ink = geometry.Bounds;
+            double room = Bounds.Width - 2 * strokeWidth, wide = ink.Right - Math.Min(0, ink.Left);
+            Narrowing = wide > room ? room / wide : 1;
+            var place = Matrix.CreateTranslation(-Math.Min(0, ink.Left), -reference.Top * scale) * Matrix.CreateScale(Narrowing, 1)
+                * Matrix.CreateTranslation(strokeWidth, strokeWidth);
+            using (context.PushTransform(place))
+            {
+                if (stroke != null && strokeWidth > 0) context.DrawGeometry(null, new Pen(stroke, strokeWidth * 2, lineJoin: PenLineJoin.Round), geometry);
+                context.DrawGeometry(fill, null, geometry);
+            }
+        }
+    }
+
+    private static (Control Row, Rect Rect) HpRow(CardParts parts, CardFacePresentation face, bool spanish, IBrush ink, bool named = true)
     {
         var slot = parts.Texts["hp"];
         var label = NewText("numbers", SceneText.T(spanish, "hp"), ink, slot.Label);
         var value = NewText(slot.Role, (face.PrintedHp ?? 0).ToString(CultureInfo.InvariantCulture), ink, slot.Size);
-        value.Name = "printed_hp";
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { label, value }, Name = "printed_hp_row" };
+        if (named) value.Name = "printed_hp";
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { label, value } };
+        if (named) row.Name = "printed_hp_row";
         label.VerticalAlignment = VerticalAlignment.Bottom; label.Margin = new Thickness(0, 0, 0, slot.Size * .12);
         double scale = 1;
         row.Measure(Size.Infinity);
@@ -268,7 +388,9 @@ public sealed class PrintedCard : Panel
             row.Measure(Size.Infinity);
         }
         double width = Math.Min(slot.Rect.Width, row.DesiredSize.Width);
-        var rect = new Rect(slot.Rect.Right - width, slot.Rect.Y, width, slot.Rect.Height);
+        // A second type symbol takes the space at the HP slot's right end, so the HP moves left by as much.
+        double right = SecondType(face) != null ? slot.Rect.Right - SecondTypeShift(parts) : slot.Rect.Right;
+        var rect = new Rect(right - width, slot.Rect.Y, width, slot.Rect.Height);
         row.VerticalAlignment = VerticalAlignment.Center;
         return (row, rect);
     }
@@ -277,14 +399,18 @@ public sealed class PrintedCard : Panel
     private void Credit(string artist, bool spanish)
     {
         var slot = _parts.Texts["credit"];
-        var block = NewText(slot.Role, "", Ink(slot), slot.Size);
-        block.Name = "printed_credit";
-        block.Inlines = [new Run(SceneText.T(spanish, "illustration-short")) { FontStyle = FontStyle.Italic, FontWeight = FontWeight.Bold, FontFamily = ClientFonts.Names },
-            new Run(" " + artist)];
-        block.Measure(Size.Infinity);
-        while (block.DesiredSize.Width > slot.Rect.Width && block.FontSize > slot.Min) { block.FontSize = Math.Max(slot.Min, block.FontSize * .95); block.Measure(Size.Infinity); }
-        if (block.DesiredSize.Width > slot.Rect.Width) block.TextTrimming = TextTrimming.CharacterEllipsis;
-        Place(block, slot.Rect.WithWidth(Math.Max(slot.Rect.Width, 0)));
+        TextBlock Build(bool copy)
+        {
+            var block = NewText(slot.Role, "", _outlined ? Brushes.Black : Ink(slot), slot.Size);
+            if (!copy) block.Name = "printed_credit";
+            block.Inlines = [new Run(SceneText.T(spanish, "illustration-short")) { FontStyle = FontStyle.Italic, FontWeight = FontWeight.Bold, FontFamily = ClientFonts.Names },
+                new Run(" " + artist)];
+            block.Measure(Size.Infinity);
+            while (block.DesiredSize.Width > slot.Rect.Width && block.FontSize > slot.Min) { block.FontSize = Math.Max(slot.Min, block.FontSize * .95); block.Measure(Size.Infinity); }
+            if (block.DesiredSize.Width > slot.Rect.Width) block.TextTrimming = TextTrimming.CharacterEllipsis;
+            return block;
+        }
+        Place(_outlined ? Halo(Build) : Build(false), slot.Rect.WithWidth(Math.Max(slot.Rect.Width, 0)));
     }
 
     /// <summary>A name without its trailing "ex" (the ex icon takes its place).</summary>
@@ -413,7 +539,7 @@ public sealed class PrintedCard : Panel
         TextBlock Slot(string slotName, string text, double width, string? name = null)
         {
             var slot = _parts.Texts[slotName];
-            var block = NewText(slot.Role, text, Ink(slot), slot.Size);
+            var block = NewText(slot.Role, text, _outlined ? Brushes.Black : Ink(slot), slot.Size);
             if (name != null) block.Name = name;
             if (slot.Italic) block.FontStyle = FontStyle.Italic;
             if (slot.Bold) block.FontWeight = FontWeight.Bold;
@@ -431,13 +557,13 @@ public sealed class PrintedCard : Panel
             var tag = _parts.Texts["abilityTag"].Rect.Translate(new Vector(0, shift));
             list.Add((Slot("abilityTag", SceneText.T(spanish, "ability"), tag.Width), tag));
             var nameRect = _parts.Texts["abilityName"].Rect.Translate(new Vector(0, shift));
-            list.Add((Slot("abilityName", ability.Name, nameRect.Width, "printed_ability_name"), nameRect));
+            list.Add((_outlined ? Halo(copy => Slot("abilityName", ability.Name, nameRect.Width, copy ? null : "printed_ability_name")) : Slot("abilityName", ability.Name, nameRect.Width, "printed_ability_name"), nameRect));
             end = Math.Max(tag.Bottom, nameRect.Bottom);
             if (!string.IsNullOrWhiteSpace(ability.Text))
             {
                 var text = Prose(ability.Text);
                 double top = rows.AbilityTextTop + shift;
-                list.Add((text, new Rect(rows.TextLeft, top, textWidth, text.DesiredSize.Height)));
+                list.Add((_outlined ? Halo(copy => copy ? Prose(ability.Text) : text) : text, new Rect(rows.TextLeft, top, textWidth, text.DesiredSize.Height)));
                 end = top + text.DesiredSize.Height;
             }
             plateTop = end + rows.Gap;
@@ -458,6 +584,7 @@ public sealed class PrintedCard : Panel
         double top0 = face.Abilities.Length > 0 ? end + rows.Gap : rows.ArtBottom;
         double total = blocks.Sum(b => b.Height) + rows.Gap * Math.Max(0, blocks.Count - 1);
         double y = top0 + Math.Max(0, (rows.Bottom - top0 - total) / 2);
+        bool halo = _outlined;
         foreach (var (attack, text, height) in blocks)
         {
             // Printed values only: what an effect changes shows in the card's overlays when it is tapped.
@@ -482,15 +609,21 @@ public sealed class PrintedCard : Panel
             double right = damageSlot.Rect.Right;
             if (attack.PrintedDamage is { } damage and not 0)
             {
-                var value = NewText("numbers", damage.ToString(CultureInfo.InvariantCulture), _ink, damageSlot.Size);
-                Shrink(value, damageSlot.Rect.Width - 16, damageSlot.Size, damageSlot.Min);
+                TextBlock Value()
+                {
+                    var block = NewText("numbers", damage.ToString(CultureInfo.InvariantCulture), _ink, damageSlot.Size);
+                    Shrink(block, damageSlot.Rect.Width - 16, damageSlot.Size, damageSlot.Min);
+                    return block;
+                }
+                var value = Value();
                 double w = value.DesiredSize.Width;
-                list.Add((value, new Rect(right - w, y, w, head)));
+                list.Add((halo ? Halo(copy => copy ? Value() : value) : value, new Rect(right - w, y, w, head)));
                 right -= w + 12;
             }
-            var name = Slot("attackName", attack.Name, Math.Max(40, right - nameX));
-            list.Add((name, new Rect(nameX, y, Math.Max(40, right - nameX), head)));
-            if (text != null) list.Add((text, new Rect(rows.TextLeft, y + head + rows.Below, textWidth, text.DesiredSize.Height)));
+            double nameWidth = Math.Max(40, right - nameX);
+            var name = Slot("attackName", attack.Name, nameWidth);
+            list.Add((halo ? Halo(copy => copy ? Slot("attackName", attack.Name, nameWidth) : name) : name, new Rect(nameX, y, nameWidth, head)));
+            if (text != null) list.Add((halo ? Halo(copy => copy ? Prose(attack.Text!) : text) : text, new Rect(rows.TextLeft, y + head + rows.Below, textWidth, text.DesiredSize.Height)));
             y += height + rows.Gap;
         }
         return Math.Max(end, top0 + total);

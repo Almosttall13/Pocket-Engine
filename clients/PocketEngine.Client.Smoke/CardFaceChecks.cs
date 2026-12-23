@@ -142,6 +142,10 @@ public static class CardFaceChecks
         // A Mega ex: yellow outlined name without "ex", the Mega ex icon, the Mega banner naming its base Pokémon and the Mega ex rule.
         var mega = Card("mega", Face("Mega Cutiefly ex", "Basic", 170, [EnergyType.Psychic], EnergyType.Metal, 1,
             [new("attack:m", "Pollen Storm", "Your opponent's Active Pokémon is now Asleep.", [EnergyType.Psychic, EnergyType.Colorless], 90)], []) with { Traits = ["mega-ex"] });
+        // A dual-type Mega ex (Mega Delphox ex, Fire and Psychic): both type symbols beside the HP, and the background split on the diagonal.
+        var dual = Card("dual-type", Face("Mega Delphox ex", "Stage2", 210, [EnergyType.Fire, EnergyType.Psychic], EnergyType.Water, 2,
+            [new("attack:d", "Mystic Flare", "Your opponent's Active Pokémon is now Burned and Confused.", [EnergyType.Fire, EnergyType.Psychic, EnergyType.Colorless], 110)], [],
+            evolvesFrom: "Braixen") with { Traits = ["mega-ex"] });
         // A Pokémon in play whose values the engine changed: Retreat Cost 2 → 0 (a Tool), the attack 1 [C] cheaper and +30 damage, +20 maximum HP.
         var modified = stage2 with
         {
@@ -157,7 +161,7 @@ public static class CardFaceChecks
             ("basic", basic, false, 1), ("stage2", stage2, false, 1), ("modified", modified, false, 1), ("supporter", trainer, false, 1), ("tool", tool, false, 1),
             ("missing-art", missing, false, 1), ("long-name-en", longEn, false, 1), ("long-name-es", longEs, true, 1),
             ("long-text-es-150", longText, true, 1.5), ("stress-es-150", stress, true, 1.5),
-            ("mega", mega, false, 1), ("stadium", stadium, false, 1),
+            ("mega", mega, false, 1), ("dual-type", dual, false, 1), ("stadium", stadium, false, 1),
         ];
     }
 
@@ -199,6 +203,19 @@ public static class CardFaceChecks
         int Symbols(string type) => printed.GetVisualDescendants().Count(v => v.Name == "energy_" + type);
         Require(Symbols(cardFace.Types[0].ToString().ToLowerInvariant()) >= 1, id + "/printed: no type symbol.");
         if (cardFace.Weakness is { } weak) Require(Symbols(weak.ToString().ToLowerInvariant()) >= 1, id + "/printed: no weakness symbol.");
+        if (PrintedCard.SecondType(cardFace) is { } second)
+        {
+            // A dual-type Pokémon: both symbols on their own discs where the construction file puts them, the HP ending before them, and
+            // the second background drawn.
+            var secondDisc = printed.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "printed_second_type");
+            Require(secondDisc?.GetVisualDescendants().Any(v => v.Name == "energy_" + second.ToString().ToLowerInvariant()) == true, id + "/printed: no second type symbol.");
+            Require(printed.GetVisualDescendants().Any(v => v.Name == "part_second_type"), id + "/printed: no second type background.");
+            var hp = printed.GetVisualDescendants().OfType<Control>().First(c => c.Name == "printed_hp_row");
+            var hpRight = hp.TranslatePoint(new Point(hp.Bounds.Width, 0), printed)!.Value.X;
+            var firstDisc = printed.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == "printed_first_type");
+            Require(firstDisc?.GetVisualDescendants().Any(v => v.Name == "energy_" + cardFace.Types[0].ToString().ToLowerInvariant()) == true, id + "/printed: no first type symbol.");
+            Require(hpRight <= firstDisc!.TranslatePoint(default, printed)!.Value.X + 1, id + "/printed: the HP runs into the type symbols.");
+        }
         int retreat = Math.Min(cardFace.RetreatCost ?? 0, parts.Icons["retreatIcons"].Count);
         var retreatTop = parts.Icons["retreatIcons"].First.Y;
         int drawn = printed.GetVisualDescendants().OfType<Control>().Count(c => c.Name == "energy_colorless" && c.TranslatePoint(default, printed) is { } p && Math.Abs(p.Y - retreatTop) < 1);
@@ -219,9 +236,10 @@ public static class CardFaceChecks
             Require(Named(isMega ? "part_mega-ex-rule" : "part_ex-rule") != null && Named("printed_rule_text") != null, id + "/printed: no ex rule banner.");
         }
         Require((Named("part_mega_banner") != null) == isMega, id + "/printed: the Mega banner is " + (isMega ? "missing." : "drawn on a card that is not a Mega ex."));
-        if (isMega) Require(Named("printed_mega_base") is PrintedCard.OutlinedText { Text: "Cutiefly" }, id + "/printed: the Mega banner does not name Cutiefly.");
+        string megaBase = cardFace.Name.Replace("Mega ", "", StringComparison.Ordinal).Replace(" ex", "", StringComparison.Ordinal);
+        if (isMega) Require(Named("printed_mega_base") is PrintedCard.OutlinedText { Text: var shown } && shown == megaBase, id + "/printed: the Mega banner does not name " + megaBase + ".");
         var credited = Printed(card, spanish, "Golden Artist");
-        Require(credited.GetVisualDescendants().OfType<TextBlock>().SingleOrDefault(t => t.Name == "printed_credit") is { } credit
+        Require(credited.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Name == "printed_credit") is { } credit
             && credit.Inlines!.OfType<global::Avalonia.Controls.Documents.Run>().Select(r => r.Text).SequenceEqual([SceneText.T(spanish, "illustration-short"), " Golden Artist"])
             && credit.TranslatePoint(default, credited)!.Value.Y >= parts.Icons["weaknessIcons"].First.Y + parts.Icons["weaknessIcons"].Size, id + "/printed: no \"Illus.\" credit under the weakness bar.");
         printed = credited;
@@ -343,7 +361,7 @@ public static class CardFaceChecks
         var cardFace = card.Face!;
         var discs = printed.GetVisualDescendants().OfType<Control>().Where(c => c.Name?.StartsWith("energy_", StringComparison.Ordinal) == true)
             .Select(c => (c.Name, At: c.TranslatePoint(default, printed)!.Value)).ToArray();
-        Require(discs.All(d => d.At.Y > art.Bottom), id + "/board: a symbol is drawn above the bars (the board card has no type symbol).");
+        Require(discs.All(d => d.At.Y > art.Bottom), id + "/board: a symbol is drawn above the bars (the board card has no type symbol, even with two types).");
         Require(Named("printed_hp") == null && Named("printed_hp_row") == null, id + "/board: HP is printed (it is live).");
         var weakIcons = parts.Icons["weaknessIcons"];
         int weakDrawn = discs.Count(d => Math.Abs(d.At.Y - weakIcons.First.Y) < 1 && d.At.X < parts.Icons["retreatIcons"].First.X - 1);
@@ -353,10 +371,9 @@ public static class CardFaceChecks
         int cost = Math.Min(cardFace.RetreatCost ?? 0, retreat.Count);
         Require(discs.Count(d => d.Name == "energy_colorless" && Math.Abs(d.At.Y - retreat.First.Y) < 1 && d.At.X >= retreat.First.X - 1) == cost, id + "/board: retreat icons do not match a cost of " + cost + ".");
         bool isMega = cardFace.Traits.Contains("mega-ex"), isEx = isMega || cardFace.Traits.Contains("ex");
-        if (isMega) Require(Named("printed_name") is PrintedCard.OutlinedText { Text: var mname } && mname == PrintedCard.WithoutEx(cardFace.Name), id + "/board: the Mega ex name is missing.");
-        else Require(Named("printed_name") is TextBlock { Text: var name } && name == PrintedCard.WithoutEx(cardFace.Name), id + "/board: the name is missing.");
+        Require(Named("printed_name") is PrintedCard.NameText { Text: var name } && name == PrintedCard.WithoutEx(cardFace.Name), id + "/board: the name is missing.");
         if (isEx) Require(Named(isMega ? "part_mega_ex_icon" : "part_ex_icon") is { } icon && icon.TranslatePoint(default, printed)!.Value.X > parts.Texts["name"].Rect.X
-            && icon.TranslatePoint(default, printed)!.Value.X + icon.Bounds.Width <= parts.Texts["name"].Rect.Right + 1, id + "/board: the ex icon is missing or past the name's slot.");
+            && Math.Abs(icon.TranslatePoint(default, printed)!.Value.X - parts.Pieces[isMega ? "megaExIcon" : "exIcon"].At.X) < 1, id + "/board: the ex icon is missing or off its spot.");
         var texts = printed.GetVisualDescendants().OfType<TextBlock>().Where(t => !string.IsNullOrEmpty(t.Text)).Select(t => t.Text!).ToArray();
         foreach (var label in new[] { SceneText.T(spanish, "weakness-short"), SceneText.T(spanish, "retreat-short") })
             Require(texts.Contains(label), id + "/board: no \"" + label + "\" label.");
