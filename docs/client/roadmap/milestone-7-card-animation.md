@@ -1,6 +1,6 @@
 # Milestone 7: card animation
 
-**Status:** Accepted by the owner on 2026-12-23. No phase has started.
+**Status:** Accepted by the owner on 2026-12-23. A0 is Done.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
 
 ## Goal
@@ -31,7 +31,7 @@ Three things needed for motion already exist:
 
 ## What moves
 
-The times are starting values, to be tuned on the reference phone in A0.
+The owner kept these times as the default after trying them on the reference phone (A0, 2026-12-23). The player can choose another speed in Settings (A4).
 
 | What happens | Motion | Time |
 | --- | --- | --- |
@@ -74,14 +74,14 @@ These phases are Milestone 7's own. They are not the A0–A5 phases of the [cros
 
 | Phase | Result | Effort | Needs | Status |
 | --- | --- | --- | --- | --- |
-| A0 Phone trial | Best drawing method chosen, times tuned with the owner | 1–2 days | – | Started |
+| A0 Phone trial | Best drawing method chosen, times tuned with the owner | 1–2 days | – | Done |
 | A1 Motion plan | Every board change becomes an ordered plan, checked for all released cards | 3–4 days | – | Not started |
 | A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Not started |
 | A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Not started |
-| A4 Match start and settings | Deal, reveal, shuffle, and a motion setting | 2–3 days | A2 | Not started |
-| A5 Exit review | Targets measured, matches played by the owner | 1–2 days | All | Not started |
+| A4 Match start and settings | Deal, reveal, shuffle, and the motion settings | 2–3 days | A2 | Not started |
+| A5 Polish and exit review | The owner's polish list done, targets measured, matches played by the owner | 2–4 days | All | Not started |
 
-Effort is focused engineering time including checks, about 13–20 days in total. It is provisional, not a schedule. Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
+Effort is focused engineering time including checks, about 14–22 days in total. It is provisional, not a schedule. Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
 
 A0 and A1 can run side by side, and so can A3 and A4. If the milestone has to shrink, the shuffle and deal in A4 go first.
 
@@ -114,7 +114,7 @@ Moto G Power (2022), Android 12, screen at 60 Hz, FullAot build of `f3a03052`. H
 - **The 33 ms of a real drag is not explained by moving the card**: the reference moves it the same way at 16.5 ms. The trial has no touch input or play zone, and its cause was not looked for here.
 - The phone's 90 Hz mode, heat over a long match and the new board being drawn at the same moment were not measured.
 
-The times in [What moves](#what-moves) are still to be settled with the owner on the phone.
+**Times (owner, 2026-12-23):** the planned times stay as the default, and the player gets a speed setting. The owner found the moves functionally strong; how they look is refined in A5, once the whole system works.
 
 ## A1: Motion plan
 
@@ -138,16 +138,20 @@ Play the parts of an attack in order, for both players, together with the existi
 
 Animate the deal and the reveal, and add Motion to Settings: Full or Reduced. Reduced swaps travel for short fades and keeps the order. Its first value follows the device's own setting where the app can read it.
 
-**Success:** the setting survives a restart, is in English and Spanish, and a full match plays in both modes.
+Add Animation speed too: Fast (0.7 times the planned times), Normal (the planned times, the default) and Slow (1.5 times). It is one factor over the times in the data file, applied when a plan is played, so the order and every plan stay the same. Slow makes a 2.5-second chain about 3.75 seconds, so the 2.5-second limit is for Normal, and the 3-second display watchdog must allow for the chosen speed.
 
-## A5: Exit review
+**Success:** both settings survive a restart and are in English and Spanish, a full match plays in both modes, and the longest chain plays at Slow without the watchdog firing.
+
+## A5: Polish and exit review
+
+Polish comes first: easing, overlaps, the look of a hit and a Knock Out, and single times, from the owner's list after playing with the finished system. The measurements come after it, so they cover what ships.
 
 | Measure | At the start | Exit target |
 | --- | --- | --- |
 | Visible card changes with no motion and no listed reason | All of them | 0 across all released cards |
 | Plans that end on a different board or show a hidden card | – | 0 |
 | Frame time on the Moto G Power while cards move | Not measured; dragging was about 33 ms | Median 20 ms or less, 95% within 33 ms |
-| Longest ordinary attack chain | – | 2.5 s |
+| Longest ordinary attack chain, at Normal speed | – | 2.5 s |
 | Wait after a tap to finish | – | Under 0.1 s |
 | Startup on the Moto G Power | 4.39–4.45 s to the start screen | No worse beyond normal variation |
 | Owner playthroughs | – | 3 matches on the phone and 2 on Windows, one with Reduced |
@@ -163,6 +167,7 @@ Made on 2026-12-23.
 | 3 | Is motion on by default? | Yes, unless the device asks for reduced motion. This replaces the scene spec's default of off |
 | 4 | How showy should it be? | Clean card movement only. Effects per type or attack can be a later milestone |
 | 5 | May A1 add detail to engine events? | Yes, only the two additions named there, with no change to the rules |
+| 6 | May the player choose the speed? | Yes: Fast, Normal and Slow in Settings, with the planned times as Normal, the default |
 
 ## Risks
 
