@@ -229,12 +229,14 @@ Measured on `main` at af6b728 (G4 merged), from its CI runs and a second run of 
 | Questions without Spanish | 0 | 0, after the import below ([G6-1](#g6-1)) | Yes |
 | Event types with no line and no reason | 0 | 0; three are silent on purpose | Yes |
 | Layout grid violations | 0, new screens included | 0 over 17 sizes, both languages and both text sizes: 272 tables and 7,448 surfaces, 96,570 texts measured | Yes |
-| Startup on the Moto G Power | No worse beyond normal variation | Not measured yet | – |
-| Owner playthroughs | 3 full matches on the phone, 2 on Windows | Not played yet | – |
+| Startup on the Moto G Power | No worse beyond normal variation | Start screen 4.39–4.45 s against 4.29 s for Milestone 5's build; Start to deal 1.11 s against 1.04 s | No; the slowdown is accepted by the owner (2026-12-23) |
+| Owner playthroughs | 3 full matches on the phone, 2 on Windows | 6 on the phone, with nothing confusing. Windows not played yet | – |
 
 - **Other checks.** The portable suite passes on Linux and Windows (3,200 tests), with the 1,000-game sweep. The desktop build, the full smoke harness, the native window check and the three Android builds pass.
 - **Performance scenario.** Within `clients/perf-budget.json`: 2 full builds, 0 tree walks. The most image memory held at once is 67.3 MiB of the 128 MiB budget. Milestone 5 ended at 47.7 MiB.
-- **Still to try by hand.** Match history has not been opened on a phone. The phone matches cover it.
+- **Phone matches (Moto G Power, 8bd003f, 2026-12-23).** The owner played six matches to their result, four won and two lost, and reported that nothing was confusing and everything worked well. Match history lists all six correctly, and still did after the app was closed, reopened and installed over.
+- **Startup (same phone, FullAot arm64 Release).** Medians of 15 launches each, in three alternating pairs of five. 8bd003f against Milestone 5's e7811c2: 4,451 and 4,292 ms to the start screen, 1,111 and 1,038 ms from Start to a deal. The new build was slower to the start screen in every pair, by 463, 339 and 57 ms. A second set the same day gave 4,387 ms for 8bd003f. About 119 ms of the difference is in loading the content (`resources.total`): 1,012 cards instead of 918, their Spanish text and more decks. APK 48,747,402 → 48,931,722 bytes. The owner accepted the slowdown.
+- **AOT profile.** `startup.aprof` was recorded again (2,802,599 → 2,898,020 bytes, 22,191 → 22,842 methods) and compared in three more pairs: 4,420 ms with it and 4,387 ms without to the start screen, 1,177 and 1,282 ms from Start to a deal, where single deals vary by 300–400 ms. It does not bring the launch time back, so the committed profile is kept.
 
 <a id="g6-1"></a>**G6-1: English card names in Spanish, fixed.** Every question was worded in Spanish, but 386 of the 1,012 released cards, all from sets before Silver Ocean, had a name, attack, Ability or rules text with none. The client fell back to English inside Spanish sentences: "¿Usar Thieving Incisors?" (B4A-059), the line that says which card is asking, and Battle Log lines such as "Player 2 jugó Quick-Grow Extract". The check missed it, because it compares whole questions. The owner chose on 2026-12-23 to fix it before the exit.
 
