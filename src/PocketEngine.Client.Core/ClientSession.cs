@@ -24,6 +24,9 @@ public sealed class ClientSession : ISceneSession
     public MatchController Controller { get; }
     /// <summary>Which revealed cards the player has closed, kept while the app makes its table again.</summary>
     public RevealLedger Reveals { get; } = new();
+    /// <summary>The results of finished matches (Milestone 6 G4). The app keeps them on the device; by default they are not written.</summary>
+    public ResultHistory History { get; init; } = ResultHistory.InMemory();
+    private SessionId? _recorded;
     public bool Started { get; private set; }
     /// <summary>The prepared match Start loads, then the one last started.</summary>
     public string Scenario { get; private set; }
@@ -85,10 +88,23 @@ public sealed class ClientSession : ISceneSession
         Controller.ViewChanged += () =>
         {
             _englishCurrent = _spanishCurrent = false; _english = _spanish = null;
-            if (Controller.Presentation is { } published) Reveals.Follow(published);
+            if (Controller.Presentation is { } published) { Reveals.Follow(published); Record(published); }
             ProjectNow(_shownSpanish); Notify();
         };
         Controller.CommandStateChanged += Notify; Controller.Interaction.Changed += Notify;
+    }
+    /// <summary>Puts a match that has just ended into the history, once. Prepared matches are left out: they start halfway and name no decks.</summary>
+    private void Record(BattlefieldPresentation published)
+    {
+        if (_starting || !Started || LastDecks == null || _recorded == published.SessionId || Summarize(published) is not { } summary) return;
+        _recorded = published.SessionId;
+        History.Add(new(_clock.GetUtcNow(), summary));
+    }
+    /// <summary>The result of <paramref name="model"/>, a match of this session, with the names of its decks; null while it has none.</summary>
+    public MatchSummary? Summarize(BattlefieldPresentation model)
+    {
+        string? Name(string? id) => id == null ? null : Decks.FirstOrDefault(d => d.Id == id)?.DisplayName ?? id;
+        return MatchSummary.Of(model, Name(LastDecks?.PlayerDeck), Name(LastDecks?.OpponentDeck));
     }
     private void Notify() { _displayed = null; _pendingSince = _clock.GetTimestamp(); Changed?.Invoke(); }
     public long AttachSurface() { _active = true; _displayed = null; _pendingSince = _clock.GetTimestamp(); return ++_surface; }

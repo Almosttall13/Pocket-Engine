@@ -65,7 +65,7 @@ How the original gameplay outline is covered:
 | G1 Clear decisions | Cards shown as cards, correct questions, Spanish throughout | 4–7 days | G0 | Done |
 | G2 Nothing hidden by accident | Revealed cards, discard piles, complete Battle Log | 4–6 days | G0 | Done |
 | G3 Results view | Outcome, points, turns and key moments | 2–4 days | G2 | Done |
-| G4 Match history | Past results kept on the device | 2–4 days | G3 | Not started |
+| G4 Match history | Past results kept on the device | 2–4 days | G3 | Done |
 | G5 Engine follow-through | Whole-action guarantee tested, authoring start guide | 2–3 days | G0 | Done |
 | S1 Silver Ocean (C2) release | The rest of the set promoted, with Spanish text, and covered by the check | 1–2 days, plus the owner's review | G0 | Not started |
 | G6 Exit review | Targets measured, owner playthroughs | 1–2 days | All | Not started |
@@ -165,6 +165,17 @@ The owner approved the Spanish wording on 2026-12-23.
 - Open the list from the menu, with an option to clear it.
 
 **Success:** results survive a restart, and a damaged file gives an empty list instead of a crash.
+
+**Result:** the menu opens a list of the last 100 results, which is still there after a restart.
+
+- **What it shows:** who won and why, both decks, the points, the turns played, and the date and time, with the newest match first. The file also keeps Knock Outs and damage dealt, which the list leaves out.
+- **What is kept:** every match started from decks that ends with a result, conceded ones included. Prepared matches (Settings, Developer) are left out, and so is a match that was stopped, which has no result.
+- **The file:** `match-history.json`, beside the settings. It holds names and numbers, no cards or recordings. A damaged file opens as an empty list and takes new results, and an app that is killed while saving leaves the old file whole.
+- **Clearing:** "Clear history" asks first, because the results cannot be brought back.
+- **The checks:** `ClientCoreTests` writes and reads every outcome and reason, damages the file in nine ways, and has the session keep a match exactly once. The smoke harness opens the list in new sessions after a full match, in both languages. The size grid draws the list, the empty list and the question.
+- **To try it:** start a match, concede it, close the app, open it again and choose "Match history" from the menu.
+
+The owner has still to check the Spanish wording: "Historial de partidas", "Borrar historial", "contra" between the decks, "Puntos", the empty list's text and the question before clearing.
 
 ## G5: Engine follow-through
 

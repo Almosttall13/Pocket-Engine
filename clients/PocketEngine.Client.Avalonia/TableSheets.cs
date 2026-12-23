@@ -8,7 +8,7 @@ namespace PocketEngine.Client.Avalonia;
 internal sealed class TableSheets(TableContext table, OverlayHost overlay)
 {
     /// <summary>
-    /// The menu sheet (board U4): New match, Concede, Settings and the Battle Log. Concede, outlined in red, is live while a match runs (on either
+    /// The menu sheet (board U4): New match, Concede, Settings, the Battle Log and the match history. Concede, outlined in red, is live while a match runs (on either
     /// turn) and asks for confirmation first; without a match it is disabled and its tooltip says why.
     /// </summary>
     public StackPanel Menu()
@@ -29,6 +29,7 @@ internal sealed class TableSheets(TableContext table, OverlayHost overlay)
         concede.Click += (_, _) => { if (table.Session?.CanConcede == true) overlay.Open(DrawerKind.Concede); };
         Item("settings").Click += (_, _) => overlay.Open(DrawerKind.Settings);
         Item("battle-log").Click += (_, _) => overlay.Open(DrawerKind.History);
+        Item("match-history").Click += (_, _) => overlay.Open(DrawerKind.Results);
         return panel;
     }
 

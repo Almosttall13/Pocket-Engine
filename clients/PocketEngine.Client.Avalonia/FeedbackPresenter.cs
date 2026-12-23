@@ -290,6 +290,8 @@ internal sealed class FeedbackPresenter
                 if (!_overlays.TryGetValue(slot, out var current) || current.Overlay != overlay) return; // newer moments took the slot
                 _overlays.Remove(slot);
                 MomentsShown = MomentsShown.Where(m => m.Slot != slot || stage != _table.Table.Stage).ToList();
+                // The overlay goes with the oldest moment on it; those that came later still have time left and are drawn again.
+                if (_table.Model is { } onScreen && _table.Machine.SurfaceToken.IsLive) ShowMoments(onScreen);
             }, TimeSpan.FromMilliseconds(Math.Max(1, remaining)));
         }
         MomentsShown = shown;

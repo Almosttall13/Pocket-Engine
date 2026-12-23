@@ -6,6 +6,7 @@ using PocketEngine.Client.Core;
 using PocketEngine.Model;
 using PocketEngine.Presentation;
 using EnergyKind = PocketEngine.Presentation.EnergyType;
+using EndReason = PocketEngine.Presentation.WinReason;
 
 namespace PocketEngine.Tests;
 
@@ -27,6 +28,8 @@ public static class ClientCoreTests
         yield return ("Client core (choice draft): malformed choices are not supported", CheckSupported);
         yield return ("Client core (opening draft): a tap fills the Active, then the Bench; a full Bench moves nothing; the session sends the validated placement", () => Complete(CheckOpening()));
         yield return ("Client core (settings): language and text size round-trip beside the New match picks; a missing, corrupt or odd file reads as the defaults", CheckSettings);
+        yield return ("Match history (M6 G4): the last 100 results survive a restart, newest first; a damaged file gives an empty list and takes new results", CheckHistoryFile);
+        yield return ("Match history (M6 G4): a match started from decks is kept once when it ends, with its decks' names; a prepared match is not", () => Complete(CheckHistoryOfSession()));
     }
 
     private static void CheckBoundary()
@@ -350,6 +353,90 @@ public static class ClientCoreTests
             File.WriteAllText(Path.Combine(folder, "settings.json"), """{ "spanish": true, "future": 1 }""");
             Check.Eq(new ClientSettings(true), SettingsStore.Load(), "a newer file's extra fields are ignored");
         }
+        finally
+        {
+            ClientStorage.Folder = previous;
+            try { Directory.Delete(folder, true); } catch (IOException) { }
+        }
+    }
+
+    private static void CheckHistoryFile() => InScratchFolder(folder =>
+    {
+        string file = Path.Combine(folder, "match-history.json");
+        static PastResult Match(int n, MatchOutcome outcome = MatchOutcome.Win, EndReason? reason = EndReason.Points) =>
+            new(new DateTimeOffset(2026, 12, 23, 14, 22, 0, TimeSpan.Zero).AddHours(n), new(outcome, reason, n, new("Fire é", 3, 2, 240), new(null, 1, 1, 90)));
+        Check.True(ResultHistory.OnDevice().Load().IsEmpty, "no file: no results");
+        ResultHistory.OnDevice().Clear();
+        // Every outcome and reason, as one run writes it and the next reads it.
+        var all = Enum.GetValues<MatchOutcome>().SelectMany(o => Enum.GetValues<EndReason>().Cast<EndReason?>().Append(null).Select(r => (o, r))).Select((x, i) => Match(i, x.o, x.r)).ToList();
+        var first = ResultHistory.OnDevice();
+        foreach (var result in all) first.Add(result);
+        Check.Seq(Enumerable.Reverse(all), ResultHistory.OnDevice().Load(), "after a restart");
+        Check.Seq(["match-history.json"], Directory.GetFiles(folder).Select(f => Path.GetFileName(f)!), "nothing else is left behind");
+        for (int n = 1; n <= ResultHistory.Limit + 5; n++) first.Add(Match(1000 + n));
+        var kept = ResultHistory.OnDevice().Load();
+        Check.Eq((ResultHistory.Limit, 1105, 1006), (kept.Length, kept[0].Summary.Turns, kept[^1].Summary.Turns), "the oldest go");
+
+        string whole = File.ReadAllText(file);
+        foreach (string damaged in new[] { "", "{ not json", whole[..(whole.Length / 2)], "null", "[]", "7", """{ "results": 3 }""", """{ "results": [ { "turns": "many" } ] }""", "\0\0\0\0" })
+        {
+            File.WriteAllText(file, damaged);
+            Check.True(ResultHistory.OnDevice().Load().IsEmpty, "a damaged file gives an empty list: " + damaged[..Math.Min(30, damaged.Length)]);
+        }
+        ResultHistory.OnDevice().Add(Match(7));
+        Check.Seq([Match(7)], ResultHistory.OnDevice().Load(), "a damaged file takes new results");
+        File.WriteAllText(file, """
+            { "version": 9, "results": [ null, {}, { "outcome": "tie", "you": {}, "opponent": {} },
+              { "ended": "2026-12-23T14:22:00+00:00", "outcome": "loss", "reason": "a later rule", "turns": 4, "you": { "deck": "Gone", "points": 1 }, "opponent": { "points": 3 }, "more": 1 } ] }
+            """);
+        Check.Seq([new PastResult(new(2026, 12, 23, 14, 22, 0, TimeSpan.Zero), new(MatchOutcome.Loss, null, 4, new("Gone", 1, 0, 0), new(null, 3, 0, 0)))], ResultHistory.OnDevice().Load(),
+            "entries that make no sense are left out, and a reason this version does not know");
+        ResultHistory.OnDevice().Clear();
+        Check.True(ResultHistory.OnDevice().Load().IsEmpty && !File.Exists(file), "cleared");
+
+        // A file that cannot be opened (here a folder has its name) is no crash and is not replaced.
+        Directory.CreateDirectory(file);
+        ResultHistory.OnDevice().Add(Match(1)); ResultHistory.OnDevice().Clear();
+        Check.True(ResultHistory.OnDevice().Load().IsEmpty && Directory.Exists(file));
+
+        var memory = ResultHistory.InMemory();
+        memory.Add(Match(1)); memory.Add(Match(2));
+        Check.Seq([Match(2), Match(1)], memory.Load()); Check.True(ResultHistory.InMemory().Load().IsEmpty, "a history in memory is its own");
+        memory.Clear(); Check.True(memory.Load().IsEmpty);
+    });
+
+    private static async Task CheckHistoryOfSession()
+    {
+        using var host = new SingleThreadHost();
+        long seed = 1;
+        var session = await host.On(() => new ClientSession(Catalog(), nextSeed: () => seed++) { AiPacing = TimeSpan.Zero });
+        await host.On(session.AttachSurface);
+        var decks = session.Decks.Where(d => d.IsPlayableUnder(session.DefaultRulesetId)).Take(2).ToArray();
+        await session.StartNewMatchAsync(decks[0].Id, decks[1].Id);
+        Check.True(session.History.Load().IsEmpty, "a match in progress is not history");
+        var before = DateTimeOffset.UtcNow;
+        await session.ConcedeAsync();
+        var kept = session.History.Load().Single();
+        Check.Eq((MatchOutcome.Loss, EndReason.Concede), (kept.Summary.Outcome, kept.Summary.Reason!.Value));
+        Check.Eq((decks[0].DisplayName, decks[1].DisplayName), (kept.Summary.You.Deck!, kept.Summary.Opponent.Deck!), "the decks by name");
+        Check.True(kept.Ended >= before && kept.Ended <= DateTimeOffset.UtcNow, "when it ended");
+        Check.True(await host.On(() => session.Summarize(session.Project(true)!)) == kept.Summary, "what the results view shows");
+        await host.On(() => { session.Suspend(1); return 0; }); await session.ResumeAsync(1);
+        Check.Eq(1, session.History.Load().Length, "published again, it is not kept again");
+        await session.StartAsync(ClientScenarios.Default); await session.ConcedeAsync();
+        Check.True(await host.On(() => session.Project(false)!.Result != null), "the prepared match ended");
+        Check.Eq(1, session.History.Load().Length, "a prepared match is left out");
+        await session.StartNewMatchAsync(decks[1].Id, decks[0].Id); await session.ConcedeAsync();
+        Check.Seq([decks[1].DisplayName, decks[0].DisplayName], session.History.Load().Select(r => r.Summary.You.Deck!), "the next match goes on top");
+        await session.CloseAsync();
+    }
+
+    private static void InScratchFolder(Action<string> check)
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "pocket-client-core-" + Guid.NewGuid().ToString("N"));
+        string? previous = ClientStorage.Folder;
+        ClientStorage.Folder = folder;
+        try { check(folder); }
         finally
         {
             ClientStorage.Folder = previous;

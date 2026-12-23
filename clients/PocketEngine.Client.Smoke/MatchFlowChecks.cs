@@ -31,13 +31,15 @@ public static class MatchFlowChecks
             StartScreen();
             FirstTurn(scenes, "pocket-v4", spanish: false, "match-flow-first-turn-v4");
             FirstTurn(scenes, "pocket-v1", spanish: true, "match-flow-first-turn-v1-es");
+            LaterHit(scenes);
             turns = FullMatch(scenes);
+            History(scenes, turns);
             SpanishPromptsAndLog(scenes);
         }
         finally { NewMatchPreferences.Folder = previousPrefs; try { Directory.Delete(prefs, true); } catch (IOException) { } }
         File.WriteAllText("artifacts/match-flow-evidence.json", JsonSerializer.Serialize(new { StartScreenEmptyTable = true, StartOpensNewMatch = true, FirstTurnLimitsV4 = true, FirstTurnLimitsV1 = true, NoAttackOfferedV1 = true,
-            NoEnergyTurnOne = true, FullMatchFinished = true, Turns = turns, PlayAgainSameDecks = true, ChangeDecksOpensNewMatch = true, SpanishPrompt = true, SpanishBattleLog = true }, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine($"Match flow: the start screen is an empty pocket-v4 table and Start opens New match, your first turn lists the ruleset's limits (v4, and v1 with no attack offered), a seeded match plays through the table to its result in {turns} turns, the result offers Play again with the same decks and Change decks, and in Spanish the engine's prompt and the Battle Log read in Spanish.");
+            NoEnergyTurnOne = true, FullMatchFinished = true, Turns = turns, PlayAgainSameDecks = true, ChangeDecksOpensNewMatch = true, HistorySurvivesRestart = true, HistoryCleared = true, DamagedHistoryIsEmpty = true, SpanishPrompt = true, SpanishBattleLog = true }, new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine($"Match flow: the start screen is an empty pocket-v4 table and Start opens New match, your first turn lists the ruleset's limits (v4, and v1 with no attack offered), a seeded match plays through the table to its result in {turns} turns, the result offers Play again with the same decks and Change decks, the match history lists both matches after a restart, clears after a confirmation and opens empty from a damaged file, and in Spanish the engine's prompt and the Battle Log read in Spanish.");
     }
 
     /// <summary>
@@ -93,6 +95,30 @@ public static class MatchFlowChecks
         Require(!view.FirstTurnBannerShown, "The first-turn banner did not go after its time.");
     }
 
+    /// <summary>A second hit on a Pokémon whose first hit is still shown has its own full time: it does not go when the first one's is up.</summary>
+    private static void LaterHit(PreparedScenes scenes)
+    {
+        using var table = new Table(scenes, spanish: false, 300);
+        table.Deal("pikachu-ex", "honey-gather", "pocket-v4", youFirst: true);
+        table.PlaceActiveOnly();
+        table.Until(() => table.Admitted() && table.View.MomentsShown.Count == 0);
+        var model = table.View.Presentation!;
+        CardMomentPresentation Hit(int sequence) => new(sequence, CardMomentKind.Hit, model.ViewerId, model.Player.Active.Pokemon!.InstanceId) { Amount = 30 };
+        void Show(int revision, params int[] sequences) => table.View.ShowPreview(model with { Revision = model.Revision + revision, Events = model.Events with { Moments = [.. sequences.Select(Hit)] } });
+        bool Shown(int sequence) => table.View.MomentsShown.Any(m => m.Moment.EventSequence == sequence);
+        Show(1, 100001);
+        var clock = Stopwatch.StartNew();
+        while (clock.ElapsedMilliseconds < 900) Table.Wait(10);
+        Show(2, 100002);
+        clock.Restart();
+        Require(Shown(100001) && Shown(100002), "Two hits on one Pokémon are not shown together.");
+        table.Until(() => !Shown(100001));
+        Require(Shown(100002) && clock.ElapsedMilliseconds < 1700, "The second hit went with the first, after " + clock.ElapsedMilliseconds + " ms.");
+        table.Until(() => !Shown(100002));
+        Require(clock.ElapsedMilliseconds >= 1700, "The second hit was shown for only " + clock.ElapsedMilliseconds + " ms.");
+        table.View.ShowPreview(null);
+    }
+
     /// <summary>Plays a seeded match through the table: your Active alone, End Turn every turn, until the engine ends it.</summary>
     private static int FullMatch(PreparedScenes scenes)
     {
@@ -143,6 +169,61 @@ public static class MatchFlowChecks
     }
 
     /// <summary>
+    /// The match history (Milestone 6 G4), in new sessions as after a restart: the two matches <see cref="FullMatch"/> ended, the newest first; Clear asks, and
+    /// Cancel keeps them; a damaged file opens as an empty list.
+    /// </summary>
+    private static void History(PreparedScenes scenes, int turns)
+    {
+        string file = Path.Combine(NewMatchPreferences.Folder!, "match-history.json");
+        string kept = File.ReadAllText(file);
+        foreach (bool spanish in new[] { false, true })
+        {
+            using var table = new Table(scenes, spanish, 40);
+            var rows = Open(table);
+            Require(rows.Length == 2, "The match history does not list the two finished matches after a restart: " + rows.Length);
+            string T(string key) => SceneText.T(spanish, key);
+            string[] newest = Texts(rows[0]), oldest = Texts(rows[1]);
+            Require(newest[0] == T("result-you-lose") + " · " + T("result-reason.concede"), "The newest result is not the concede: " + newest[0]);
+            var decks = table.Session.Decks;
+            string Deck(string id) => decks.Single(d => d.Id == id).DisplayName;
+            Require(newest.Concat(oldest).Count(t => t == string.Format(System.Globalization.CultureInfo.InvariantCulture, T("match-history-decks"), Deck("pikachu-ex"), Deck("honey-gather"))) == 2, "The decks are not named.");
+            Require(oldest[2].EndsWith(string.Format(System.Globalization.CultureInfo.InvariantCulture, T("result-turns"), turns), StringComparison.Ordinal), "The turns are not those played: " + oldest[2]);
+            Require(oldest[3].Contains(DateTime.Now.Year.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal), "The date is missing: " + oldest[3]);
+            table.Save("match-history-" + (spanish ? "es" : "en"));
+            table.Tap(table.Named<Button>("match_history_clear")!);
+            table.Until(() => table.Named<Button>("match_history_clear_cancel") != null);
+            table.Save("match-history-clear-" + (spanish ? "es" : "en"));
+            table.Tap(table.Named<Button>("match_history_clear_cancel")!);
+            table.Until(() => Rows(table).Length == 2);
+        }
+        Require(File.ReadAllText(file) == kept, "Looking at the match history changed it.");
+        using (var table = new Table(scenes, spanish: false, 40))
+        {
+            Open(table);
+            table.Tap(table.Named<Button>("match_history_clear")!);
+            table.Until(() => table.Named<Button>("match_history_clear_confirm") != null);
+            table.Tap(table.Named<Button>("match_history_clear_confirm")!);
+            table.Until(() => table.Named<StackPanel>("match_history") != null);
+            Require(Rows(table).Length == 0 && table.Named<Button>("match_history_clear") == null && !File.Exists(file), "Clear history left results.");
+            table.Save("match-history-empty");
+        }
+        File.WriteAllText(file, kept[..(kept.Length / 2)]);
+        using (var table = new Table(scenes, spanish: false, 40)) Require(Open(table).Length == 0, "A damaged match history is not an empty list.");
+
+        static Border[] Rows(Table table) => [.. table.View.GetVisualDescendants().OfType<Border>().Where(b => b.Name == "match_history_row" && b.IsEffectivelyVisible)];
+        static string[] Texts(Border row) => [.. row.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "")];
+        static Border[] Open(Table table)
+        {
+            table.Until(() => table.View.Stage?.MenuButton is { Bounds.Width: > 0 });
+            table.Tap(table.View.Stage!.MenuButton!);
+            table.Until(() => table.Named<Button>("menu_match-history") != null);
+            table.Tap(table.Named<Button>("menu_match-history")!);
+            table.Until(() => table.Named<StackPanel>("match_history") != null);
+            return Rows(table);
+        }
+    }
+
+    /// <summary>
     /// In Spanish the engine's own words are Spanish too: the opening prompt the engine sends, and every Battle Log line (turns, draws, plays, attacks), with the
     /// card names the card data prints in Spanish.
     /// </summary>
@@ -184,7 +265,7 @@ public static class MatchFlowChecks
         private readonly Window _host;
         public Table(PreparedScenes scenes, bool spanish, long seed)
         {
-            Session = new ClientSession(scenes.Catalog!, nextSeed: () => ++seed);
+            Session = new ClientSession(scenes.Catalog!, nextSeed: () => ++seed) { History = ResultHistory.OnDevice() };
             View = new BattlefieldView(scenes, spanish, 1, liveFactory: _ => Session);
             _host = new Window { Width = 360, Height = 640, Content = View }; _host.Show(); Pump();
         }

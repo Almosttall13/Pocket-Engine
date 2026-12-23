@@ -28,11 +28,11 @@ public static class InteractionChecks
         Require(view.Stage!.MenuButton != null && !view.GetVisualDescendants().OfType<Button>().Any(b => b.Content is TextBlock t && t.Text == "Choice scenario"),
             "Scenario buttons must not appear outside Settings.");
         Tap(view.Stage.MenuButton!);
-        // The menu sheet (U4): Concede, outlined and live while the match runs; then Settings and the Battle Log.
+        // The menu sheet (U4): Concede, outlined and live while the match runs; then Settings, the Battle Log and the match history.
         Until(() => view.GetVisualDescendants().OfType<Button>().Any(b => b.Name == "menu_concede" && b.Bounds.Width > 0));
         var menuItems = view.GetVisualDescendants().OfType<Button>().Where(b => b.Name?.StartsWith("menu_", StringComparison.Ordinal) == true).ToArray();
-        Require(menuItems.Select(b => b.Name).SequenceEqual(["menu_new-match", "menu_concede", "menu_settings", "menu_battle-log"]) && menuItems[1].IsEnabled
-            && menuItems[1].Classes.Contains("danger") && menuItems.All(b => b.Bounds.Height >= 48), "The menu sheet is not New match, Concede (enabled in a running match), Settings, Battle Log.");
+        Require(menuItems.Select(b => b.Name).SequenceEqual(["menu_new-match", "menu_concede", "menu_settings", "menu_battle-log", "menu_match-history"]) && menuItems[1].IsEnabled
+            && menuItems[1].Classes.Contains("danger") && menuItems.All(b => b.Bounds.Height >= 48), "The menu sheet is not New match, Concede (enabled in a running match), Settings, Battle Log, Match history.");
         Button? settingsButton = null;
         Until(() => (settingsButton = view.GetVisualDescendants().OfType<Button>()
             .SingleOrDefault(b => b.Content is TextBlock text && text.Text == "Settings"))?.Bounds.Width > 0);

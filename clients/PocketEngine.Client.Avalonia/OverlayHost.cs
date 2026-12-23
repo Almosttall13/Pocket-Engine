@@ -6,8 +6,8 @@ using PocketEngine.Presentation;
 
 namespace PocketEngine.Client.Avalonia;
 
-/// <summary>What the overlay holds: the Battle Log (left panel), match status (right panel), the menu sheet, Settings, Concede's confirmation or New match.</summary>
-internal enum DrawerKind { None = 0, History = 1, Status = 2, Menu = 3, Settings = 4, Concede = 5, NewMatch = 6 }
+/// <summary>What the overlay holds: the Battle Log (left panel), match status (right panel), the menu sheet, Settings, Concede's confirmation, New match, the match history or its Clear's confirmation.</summary>
+internal enum DrawerKind { None = 0, History = 1, Status = 2, Menu = 3, Settings = 4, Concede = 5, NewMatch = 6, Results = 7, ClearResults = 8 }
 
 /// <summary>One thing open over the table: a drawer, an inspected card or the offer chooser, with the publication it was opened on.</summary>
 /// <param name="FromInspection">The offer chooser was opened from an inspected card's row, so Back closes it like the card.</param>
@@ -19,10 +19,10 @@ internal sealed record OverlayEntry(DrawerKind Drawer, CardPresentation? Card, I
 }
 
 /// <summary>
-/// The overlay over the table (Milestone 4 B4, TD-01): drawers (the menu, Settings, Concede, New match, the Battle Log and match status), the
+/// The overlay over the table (Milestone 4 B4, TD-01): drawers (the menu, Settings, Concede, New match, the match history, the Battle Log and match status), the
 /// inspected card and the offer chooser. One entry is open at a time and Back and Escape close it (invariant 3's overlay step); the same
 /// publication drawn again opens it again, a new one closes it (invariant 4). The sheets' contents are small builders
-/// (<see cref="TableSheets"/>, <see cref="NewMatchSheet"/>, <see cref="SidePanels"/>, <see cref="OfferActions"/>).
+/// (<see cref="TableSheets"/>, <see cref="NewMatchSheet"/>, <see cref="ResultHistorySheet"/>, <see cref="SidePanels"/>, <see cref="OfferActions"/>).
 /// </summary>
 internal sealed class OverlayHost
 {
@@ -37,6 +37,7 @@ internal sealed class OverlayHost
         _table = table;
         Sheets = new TableSheets(table, this);
         NewMatch = new NewMatchSheet(table, this);
+        History = new ResultHistorySheet(table, this);
         Offers = new OfferActions(table, this);
         // A tap on the scrim itself closes a drawer or inspection, or steps back out of targeting (the table's input and router).
         Layer = new Grid { Background = ClientTheme.Brush("scrim"), IsVisible = false };
@@ -46,6 +47,7 @@ internal sealed class OverlayHost
 
     public TableSheets Sheets { get; }
     public NewMatchSheet NewMatch { get; }
+    public ResultHistorySheet History { get; }
     public OfferActions Offers { get; }
     /// <summary>The overlay's layer, over everything else on the table.</summary>
     public Grid Layer { get; }
@@ -96,22 +98,23 @@ internal sealed class OverlayHost
         Control content = drawer switch
         {
             DrawerKind.Menu => Sheets.Menu(), DrawerKind.Concede => Sheets.Concede(), DrawerKind.Settings => Sheets.Settings(),
-            DrawerKind.NewMatch => NewMatch.Content(out footer), _ => _table.Panels.Content(drawer == DrawerKind.History, this),
+            DrawerKind.NewMatch => NewMatch.Content(out footer),
+            DrawerKind.Results => History.Content(out footer), DrawerKind.ClearResults => History.Confirm(), _ => _table.Panels.Content(drawer == DrawerKind.History, this),
         };
         var scroll = DrawerScroll = new ScrollViewer { Content = content, Name = "drawer_scroll" }; Grid.SetRow(scroll, 1); root.Children.Add(scroll);
-        // New match keeps Start below the list, always in reach however far the list is scrolled.
+        // New match keeps Start below the list, and the match history Clear, always in reach however far the list is scrolled.
         if (footer != null)
         {
             Grid.SetRow(footer, 2); root.Children.Add(footer);
             // The startup measurement's second step: the sheet Start opened is laid out, its Start in reach.
-            if (_table.Session?.Started == false) _table.Coordinator.Diagnostics.NewMatchSheetShown(started: false);
+            if (drawer == DrawerKind.NewMatch && _table.Session?.Started == false) _table.Coordinator.Diagnostics.NewMatchSheetShown(started: false);
         }
         // The Battle Log opens at its newest line.
         if (drawer == DrawerKind.History) SidePanels.ScrollToEndOnce(scroll);
         Layer.Children.Clear(); Layer.Background = ClientTheme.Brush("scrim");
         // The menu is a sheet over the board's lower left, by the menu button; the other panels sit in the middle.
         // New match is a sheet from the bottom edge, only as tall as its list needs.
-        var surface = drawer switch { DrawerKind.Menu or DrawerKind.Concede => OverlaySurface.Menu, DrawerKind.NewMatch => OverlaySurface.NewMatch, _ => OverlaySurface.Drawer };
+        var surface = drawer switch { DrawerKind.Menu or DrawerKind.Concede or DrawerKind.ClearResults => OverlaySurface.Menu, DrawerKind.NewMatch => OverlaySurface.NewMatch, _ => OverlaySurface.Drawer };
         Layer.Children.Add(Placed(surface, new Border { Name = drawer == DrawerKind.NewMatch ? "new_match_sheet" : null, Background = ClientTheme.Brush("surface"),
             CornerRadius = new CornerRadius(14), Padding = new Thickness(6), Child = root }));
         Layer.IsVisible = true; close.Focus();
