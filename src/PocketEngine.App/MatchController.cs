@@ -98,6 +98,11 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     /// blocked while it does.
     /// </summary>
     public TimeSpan AiPacing { get; set; }
+    /// <summary>
+    /// Waits until the viewer has seen the board published last, for a table that plays the way to it. With pacing, the next step is not published
+    /// before. It says whether there was anything to wait for, and must always end.
+    /// </summary>
+    public Func<Task<bool>>? ViewSeen { get; set; }
     public bool Closing { get => _closing; private set => SetOwned(ref _closing, value); }
     public bool Faulted { get => _faulted; private set => SetOwned(ref _faulted, value); }
     public bool CanSave => _session != null && !Faulted;
@@ -551,6 +556,13 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
                 if (!IsCurrent(session, scope)) return;
             }
             if (_viewer != null && (progress.WaitingPlayerId == null || progress.WaitingPlayerId == _viewer) && update == null) return;
+            // The step is worked out while the cards of the last one still move, and published after them.
+            if (paced && shown != 0 && ViewSeen is { } seen && await seen())
+            {
+                // They have just come to rest: a moment to see the board before the opponent's next ones move.
+                if (progress.WaitingPlayerId == null) await Task.Delay(AiPacing / 3);
+                if (!IsCurrent(session, scope)) return;
+            }
             PublishProgress(progress, update);
             shown = Stopwatch.GetTimestamp();
             if (ProjectionStale) return;

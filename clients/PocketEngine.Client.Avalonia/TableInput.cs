@@ -57,6 +57,9 @@ internal sealed class TableInput
     private readonly Dictionary<InputTarget, Control> _controls = [];
     private IPointer? _carryPointer;
     private IPointer? _movePointer;
+    private int? _finishing;
+    /// <summary>A press on what is under the pointer: true when it only ended the cards' motion, and does nothing else until it is lifted.</summary>
+    public Func<Visual?, bool>? MotionTap { get; init; }
 
     public TableInput(Control view, Func<Gesture, bool> gestures)
     {
@@ -136,6 +139,7 @@ internal sealed class TableInput
         var button = properties.IsRightButtonPressed ? PressButton.Secondary
             : e.Pointer.Type != PointerType.Mouse || properties.IsLeftButtonPressed ? PressButton.Primary : PressButton.Other;
         _movePointer = e.Pointer;
+        if (MotionTap?.Invoke(e.Source as Visual) == true) { _finishing = e.Pointer.Id; e.Handled = true; return; }
         if (Recognizer.Down(e.Pointer.Id, Kind(e.Pointer), Point(e), Resolve(e.Source as Visual), button)) e.Handled = true;
     }
 
@@ -161,6 +165,7 @@ internal sealed class TableInput
 
     private void Released(object? sender, PointerReleasedEventArgs e)
     {
+        if (_finishing == e.Pointer.Id) { _finishing = null; e.Handled = true; return; }
         bool carrying = Recognizer.CarryPointer == e.Pointer.Id;
         var button = e.Pointer.Type != PointerType.Mouse || e.InitialPressMouseButton == MouseButton.Left ? PressButton.Primary : PressButton.Other;
         var over = carrying ? InputTarget.Background : Under(e);

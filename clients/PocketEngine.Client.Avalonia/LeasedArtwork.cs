@@ -16,11 +16,17 @@ public sealed class LeasedArtwork(ArtworkCache cache, ArtworkSource? source, Fun
     private ArtworkLease? _image;
     private CancellationTokenSource? _request;
     private TopLevel? _topLevel;
-    private bool _attached, _inViewport = true;
+    private bool _attached, _inViewport = true, _asking;
     private int _renewPosted, _renewable;
     private ArtworkAvailability _availability;
     public ArtworkResultKind? LastResult { get; private set; }
     public bool HasArtwork => _image != null;
+    /// <summary>
+    /// Nothing more is about to be drawn here: it has its picture, or was told there is none. Before it is laid out it has no size to ask for one at,
+    /// and while it asks, or waits for room, <see cref="LastResult"/> is of an earlier time.
+    /// </summary>
+    public bool IsSettled => source == null || !IsInViewport || Bounds.Width <= 0
+        || !_asking && (_image != null || LastResult is not (null or ArtworkResultKind.BudgetUnavailable or ArtworkResultKind.QueueFull));
     public bool HasSource => source != null;
     public bool IsInViewport => _attached && _inViewport;
     public event Action? ResultChanged;
@@ -75,12 +81,15 @@ public sealed class LeasedArtwork(ArtworkCache cache, ArtworkSource? source, Fun
         _request?.Cancel(); _request?.Dispose();
         var request = _request = new CancellationTokenSource();
         if (!_attached || !_inViewport || source == null || Bounds.Width <= 0 || !authorized())
-        { _image?.Dispose(); _image = null; LastResult = ArtworkResultKind.Missing; Volatile.Write(ref _renewable, 0); ResultChanged?.Invoke(); InvalidateVisual(); return; }
+        { _asking = false; _image?.Dispose(); _image = null; LastResult = ArtworkResultKind.Missing; Volatile.Write(ref _renewable, 0); ResultChanged?.Invoke(); InvalidateVisual(); return; }
         double scale = _topLevel?.RenderScaling ?? 1;
         double width = cover && Bounds.Height > 0 ? Math.Max(Bounds.Width, Bounds.Height * coverAspect) : Bounds.Width;
+        _asking = true;
         var result = await cache.RequestAsync(source, width * scale / (normalizedCrop?.Width ?? 1), request.Token, priority);
         // The await returns to Avalonia's UI context. Recheck both request generation and authority.
-        if (request.IsCancellationRequested || !ReferenceEquals(_request, request) || !authorized()) { result.Lease?.Dispose(); return; }
+        if (request.IsCancellationRequested || !ReferenceEquals(_request, request) || !authorized())
+        { result.Lease?.Dispose(); if (ReferenceEquals(_request, request)) _asking = false; return; }
+        _asking = false;
         var old = _image; _image = result.Lease; old?.Dispose();
         LastResult = result.Kind;
         Volatile.Write(ref _renewable, result.Kind is ArtworkResultKind.BudgetUnavailable or ArtworkResultKind.QueueFull ? 1 : 0);
@@ -92,7 +101,7 @@ public sealed class LeasedArtwork(ArtworkCache cache, ArtworkSource? source, Fun
     public void Retire()
     {
         _request?.Cancel(); _request?.Dispose(); _request = null;
-        _image?.Dispose(); _image = null;
+        _image?.Dispose(); _image = null; _asking = false;
         LastResult = null; Volatile.Write(ref _renewable, 0); ResultChanged?.Invoke();
         InvalidateVisual();
     }

@@ -136,13 +136,14 @@ internal sealed class TableRenderer(TableContext table)
     {
         if (Stage == null || _hand == null || _handPill == null || HandScroll == null || HandArea == null) return null;
         _handPill.Measure(Size.Infinity);
-        var geometry = TableGeometry.Create(PackagedLayout.Default, new(double.IsFinite(size.Width) ? size.Width : 360, double.IsFinite(size.Height) ? size.Height : 640)
+        var input = _input = new(double.IsFinite(size.Width) ? size.Width : 360, double.IsFinite(size.Height) ? size.Height : 640)
         {
             RenderScale = table.TopLevel?.RenderScaling ?? 1, BenchCapacity = Stage.BenchCapacity, Stage = Stage.Placed,
             Hand = [.. _hand.Children.OfType<CardTile>().Select(t => t.Card.InstanceId)], HandLimit = _handLimit, HandExpanded = _handExpanded,
             HandPillHeight = _handPill.DesiredSize.Height, OpponentHand = Stage.OpponentHand.Children.Count,
             HandCardAspect = HandFan.CardAspect, CardBackAspect = OpponentHandFan.BackAspect,
-        });
+        };
+        var geometry = TableGeometry.Create(PackagedLayout.Default, input);
         geometry = Geometry = Geometry?.SameAs(geometry) == true ? Geometry : geometry;
         var docks = new Thickness(geometry.Dock, 0, geometry.Dock, 0);
         HandScroll.Margin = docks; Stage.PlayerHud.Margin = docks;
@@ -151,6 +152,16 @@ internal sealed class TableRenderer(TableContext table)
         Stage.Follow(geometry); _hand.Follow(geometry);
         return geometry;
     }
+
+    private TableGeometryInput? _input;
+    /// <summary>
+    /// Where the cards in both hands will be once <paramref name="model"/> is drawn at the size the table has. The zones of the stage do not depend on the match, so
+    /// they are as they are now.
+    /// </summary>
+    public TableGeometry? GeometryFor(BattlefieldPresentation model) => _input is not { } input ? null : TableGeometry.Create(PackagedLayout.Default, input with
+    {
+        Hand = [.. model.Hand.Cards.Select(c => c.InstanceId)], HandExpanded = false, HandPillHeight = 0, OpponentHand = OpponentHandFan.Drawn(model.Opponent.HandCount),
+    });
 
     /// <summary>The stage's width before it is laid out: the middle column, capped at the 3:4 portrait stage.</summary>
     public double StageWidth

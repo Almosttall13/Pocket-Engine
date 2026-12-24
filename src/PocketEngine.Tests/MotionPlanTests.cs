@@ -260,7 +260,9 @@ public static class MotionPlanTests
         var before = table.A.Board!;
         table.Attack();
         var data = JsonNode.Parse(File.ReadAllText(MotionWatch.StylesPath))!;
-        data["longest"] = 700; data["steps"]!["deal"]!["time"] = 700;
+        data["longest"] = 700;
+        foreach (var (_, step) in data["steps"]!.AsObject()) // no step may take longer than a whole plan
+            foreach (string time in new[] { "time", "each" }) if (step![time] is { } ms && ms.GetValue<int>() > 700) step[time] = 700;
         var plan = MotionPlanner.Plan(before, table.A.Board!, MotionStyles.Parse(data.ToJsonString()));
         Check.True(plan.Length is > 650 and <= 700, "it takes " + plan.Length + " ms");
         Check.Seq(table.A.Plan!.Steps.Select(s => s.Kind), plan.Steps.Select(s => s.Kind));
@@ -289,6 +291,16 @@ public static class MotionPlanTests
         Refused(d => d["steps"]!["draw"]!["look"] = "explode");
         Refused(d => d["steps"]!["draw"]!["time"] = -1);
         Refused(d => d["steps"]!["draw"]!["time"] = 99999);
+        Refused(d => d["steps"]!["draw"]!["each"] = -1);
+        Refused(d => d["steps"]!["draw"]!["opponent"]!["time"] = -1);
+        // Each further card takes its own time, and the opponent's, which stay face down, take less.
+        var draw = styles[MotionKind.Draw];
+        Check.Eq(draw.Time.First + 2 * draw.Time.Each, draw.Of(opponent: false).For(3));
+        Check.True(draw.Of(opponent: true).For(3) < draw.Of(opponent: false).First, "the opponent's cards are not shown up close");
+        Check.Eq(styles[MotionKind.Play].Time, styles[MotionKind.Play].Of(opponent: true));
+        // A table that draws only some of the steps does not wait for the others.
+        var only = styles.Only(new HashSet<MotionKind> { MotionKind.Draw });
+        Check.Eq(draw, only[MotionKind.Draw]); Check.Eq(0, only[MotionKind.Heal].Time.For(4));
     }
 
     /// <summary>As the client will use it: the boards a real session publishes, each compared with the one before, while the AI plays the other side.</summary>

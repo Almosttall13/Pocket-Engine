@@ -42,6 +42,7 @@ public sealed class BattlefieldView : UserControl
         _table.Feedback = new FeedbackPresenter(_table, host.Feedback);
         _table.Table = new TableRenderer(_table);
         _table.Interaction = new TableInteraction(_table);
+        _table.Motion = new CardMotion(_table, host);
         Background = ClientTheme.Brush("table");
         Content = new TextBlock { Text = "Pocket Engine", Foreground = ClientTheme.Brush("ink"), FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = 24,
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -138,6 +139,13 @@ public sealed class BattlefieldView : UserControl
     internal PreparedScenes? Scenes { get => _table.Scenes; set => _table.Scenes = value; }
     internal bool Spanish => _table.Spanish;
     internal BattlefieldPresentation? ShownModel => _table.Model;
+    /// <summary>Cards are on their way to the published board, which the table does not show yet.</summary>
+    public bool Moving => _table.Motion.Playing;
+    /// <summary>What moves the cards, for checks.</summary>
+    internal CardMotion Motion => _table.Motion;
+    /// <summary>The table is drawn, laid out and on screen, so cards can move on it.</summary>
+    internal bool CanMove => _root != null && ReferenceEquals(Content, _root) && IsArranged && _scene.Machine.Surface == SurfaceState.Ready && (_preview != null || _table.Started);
+    internal void StopMotion() => _table.Motion.Stop();
     internal bool IsArranged => Stage?.IsArrangeValid == true;
     /// <summary>The surface left Ready or another match came: a carry is cancelled and presses and hovers end (invariant 2).</summary>
     internal void CancelGestures() { _table.Interaction.Input.Interrupt(); _table.Interaction.CancelDrag(); }
@@ -154,7 +162,7 @@ public sealed class BattlefieldView : UserControl
         top.RemoveHandler(KeyDownEvent, HostKeyDown);
     }
     private void BackRequested(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e) { if (_table.Interaction.BackRequested()) e.Handled = true; }
-    private void HostKeyDown(object? sender, KeyEventArgs e) { if (_table.Interaction.Input.KeyDown(e)) e.Handled = true; }
+    private void HostKeyDown(object? sender, KeyEventArgs e) { if (e.Key is Key.Escape or Key.Enter or Key.Space && _table.Interaction.EndMotion() || _table.Interaction.Input.KeyDown(e)) e.Handled = true; }
 
     internal void ShowLoadFailed(Exception error) => Replace(new ScrollViewer { Content = SceneText.Prose("Prepared match could not be loaded.\n" + error.Message, 16), Margin = new Thickness(20) });
     /// <summary>The controller is closing: the table shows that the match ended and nothing else.</summary>
@@ -174,7 +182,7 @@ public sealed class BattlefieldView : UserControl
         Artwork.CancelSpeculative();
     }
     /// <summary>Puts a placeholder where the table was; the next render draws the table from scratch. A pause keeps the stage it will replace.</summary>
-    private void Replace(Control content, bool keepStage = false) { if (!keepStage) _root = null; _replaced = true; Content = content; }
+    private void Replace(Control content, bool keepStage = false) { StopMotion(); if (!keepStage) _root = null; _replaced = true; Content = content; }
     internal void ShowOperationFailure() => _table.Overlay.Open(DrawerKind.Status);
     internal void ShowErrorNotice(string reference) => _table.Feedback.ShowNotice(reference);
     internal void CheckWaiting() => _table.Feedback.CheckWaiting();
@@ -221,6 +229,8 @@ public sealed class BattlefieldView : UserControl
         var session = _table.Session;
         var model = _preview ?? (session?.Started == true ? session.Project(_table.Spanish) : _table.Spanish ? scenes.Spanish : scenes.English);
         if (model == null) return false;
+        // The table shows the board before until the cards have moved to this one; then it is drawn.
+        if (_table.Motion.Takes(model, fresh: _replaced || _root == null)) return false;
         var stamp = DisplayStamp.Of(model);
         // Invariant 4: the same publication drawn again keeps inspection, the open drawer and the offer chooser; a new one closes them.
         var publication = _scene.BeginRender(stamp);
@@ -264,7 +274,7 @@ public sealed class BattlefieldView : UserControl
         _table.Feedback.Rebuilt();
         // From the bottom: the choice and the waiting pill, the result, then revealed cards or a discard pile, under previews, the carry and the parked card; the banners under the overlay; the notice on top.
         foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer, _table.Results.Layer, _table.Cards.Layer, _table.Interaction.PreviewLayer, _table.Interaction.DragLayer,
-            _table.Interaction.ParkedLayer, _table.Feedback.BannerLayer, _table.Overlay.Layer, _table.Feedback.NoticeLayer })
+            _table.Interaction.ParkedLayer, _table.Motion.Layer, _table.Feedback.BannerLayer, _table.Overlay.Layer, _table.Feedback.NoticeLayer })
         {
             (layer.Parent as Panel)?.Children.Remove(layer);
             Grid.SetRowSpan(layer, 2); root.Children.Add(layer);
@@ -280,6 +290,7 @@ public sealed class BattlefieldView : UserControl
     /// </summary>
     private void Follow(Size size)
     {
+        _table.Motion.Follow(size);
         if (_root == null || _table.Table.Measure(size) is not { } geometry) return;
         _root.RowDefinitions[1].Height = new GridLength(geometry.HandRow);
         PlateBox.SetGrowth(_root, geometry.PlateGrowth);

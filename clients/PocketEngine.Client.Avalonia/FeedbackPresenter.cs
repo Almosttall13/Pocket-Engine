@@ -80,6 +80,8 @@ internal sealed class FeedbackPresenter
         if (session is { Trouble: not MatchTrouble.None }) { _queue.WaitingInterrupted(); SetStatus(StoppedNotice.Create(_table, session)); return; }
         if (model.Result != null && (session == null || session.Started)) { _queue.WaitingInterrupted(); SetStatus(null); return; } // the results view shows it
         if (_table.Choice.PendingChoice != null || _table.Choice.PendingOpening != null || session?.IsTargeting == true) _queue.WaitingInterrupted();
+        // The wait is over with the board that ends it, not with the next look at the clock.
+        if (session?.Busy == false) _queue.Waiting(false);
         SetStatus(_queue.WaitingShown ? Waiting() : null, waiting: true);
     }
 
@@ -98,7 +100,8 @@ internal sealed class FeedbackPresenter
     public void CheckWaiting()
     {
         var session = _table.Session;
-        bool busy = _table.Machine.Surface == SurfaceState.Ready && _table.Model != null && session is { Started: true, Busy: true, Peeking: false, IsTargeting: false }
+        // While cards move there is something to look at, and the engine waits for them.
+        bool busy = !_table.Motion.Playing && _table.Machine.Surface == SurfaceState.Ready && _table.Model != null && session is { Started: true, Busy: true, Peeking: false, IsTargeting: false }
             && _table.Choice.PendingChoice == null && _table.Choice.PendingOpening == null && _table.Presentation?.Result == null;
         bool was = WaitingShown;
         bool now = _queue.Waiting(busy);

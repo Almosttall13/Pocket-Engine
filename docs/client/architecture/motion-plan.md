@@ -1,6 +1,6 @@
 # Motion plan (Milestone 7 A1)
 
-How the table gets from the board it shows to the one just published: which cards move, from where to where, and in what order. [Milestone 7](../roadmap/milestone-7-card-animation.md) draws it from A2 on. Nothing in the client plays it yet.
+How the table gets from the board it shows to the one just published: which cards move, from where to where, and in what order. [Milestone 7](../roadmap/milestone-7-card-animation.md) draws it from A2 on: see [On the table](#on-the-table).
 
 ## Where it comes from
 
@@ -18,6 +18,20 @@ A `MotionPlan` has ordered steps. Each has a kind, a start, a time, a look, what
 - **It fits the time.** Steps overlap by a tenth. A chain longer than `longest` in `motion.json` plays faster, in the same order. That is 2.5 seconds for now, under the 3-second display watchdog. The owner has since chosen that a whole attack plays in full, about 6 seconds, so A3 raises it together with the watchdog.
 
 Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motion.json`. Each kind of step has one entry, and wrong or missing entries are refused. `MotionStyles.AtPace` makes all of it faster or slower with one value, for the speed setting planned in A4.
+
+## On the table
+
+`CardMotion` (Avalonia) plays a plan. The table keeps showing the old board while cards move over it, and the published board is drawn when they come to rest. That gives most of the rules for free:
+
+- **Finishing early is drawing the published board.** A tap, a key, a resize, the background, a concede or a fault stops the motion and draws it. Nothing has to be put right first.
+- **No input is taken early.** The published board counts as seen only once it is drawn, and the session takes no move before that. A tap that ends the motion does nothing else. The menu button ends it and opens the menu.
+- **The opponent waits.** `MatchController` plays its next step after the player has seen the last one. Printed cards that are not needed yet are drawn once the cards rest (`PrintedCards.Hold`): drawing them during a move made it pause on the phone.
+
+`MotionScript` turns each step's look into movers on a layer over the table, and hides the originals they stand for. A mover (`MotionMover`) is one control moved by the compositor. Only the turn of a card is set from the UI thread. A card and its shadow are each drawn once as a picture and then moved.
+
+**What still jumps:** a plan with an attack, a Knock Out, a point, the deal or the reveal in it, until A3 and A4. So does a board with a result, or one published while a sheet is open or the table is being peeked at. So does a move whose pictures are not there after 0.8 seconds, or whose first frame is not drawn within 0.4 seconds: a card never travels unfinished, and a motion is only timed from a frame that showed it.
+
+`ClientHost.MotionPace` makes it all faster or slower. The checks set it to 0, which draws every board at once.
 
 ## The check
 

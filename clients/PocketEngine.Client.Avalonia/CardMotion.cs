@@ -1,0 +1,231 @@
+using System.Collections.Immutable;
+using System.Diagnostics;
+using Avalonia;
+using Avalonia.Animation.Easings;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Rendering.Composition;
+using Avalonia.Threading;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Avalonia;
+
+/// <summary>
+/// Cards that travel from the board on screen to the one just published (Milestone 7 A2). While they do, the table keeps showing the old board, with what has
+/// left its place hidden, and the cards move on a layer above it; the published board is drawn when they have come to rest. So nothing on the table is ever half
+/// way between two boards: ending the motion early, for a tap, another window size, the background or a newer publication, is only drawing that board now.
+/// <para>
+/// Until it is drawn, it is not acknowledged to the session, which therefore admits no input. What moves, where and when comes from the
+/// <see cref="MotionPlan"/>; how each look is drawn is in <see cref="MotionScript"/>.
+/// </para>
+/// </summary>
+internal sealed class CardMotion
+{
+    /// <summary>The steps the table can draw. A plan with any other shows the published board at once, until the phase that draws it.</summary>
+    private static readonly HashSet<MotionKind> Drawn =
+    [
+        MotionKind.Draw, MotionKind.Return, MotionKind.Discard, MotionKind.Play, MotionKind.Evolve, MotionKind.Devolve, MotionKind.Tool, MotionKind.Stadium,
+        MotionKind.Trainer, MotionKind.Energy, MotionKind.Switch, MotionKind.Promote,
+    ];
+    /// <summary>Steps with nothing to see yet beside the moves: their board changes when the motion ends.</summary>
+    private static readonly HashSet<MotionKind> Still = [MotionKind.Turn, MotionKind.Heal, MotionKind.Status, MotionKind.Coins, MotionKind.Shuffle, MotionKind.Settle];
+    /// <summary>How long to wait for the pictures of the cards that move, and then for those of the table they landed on, in milliseconds.</summary>
+    private const int Preparing = 800, Settling = 250;
+    /// <summary>How long the first frame that has the cards may take, in milliseconds.</summary>
+    private const int Starting = 400;
+
+    private static readonly Lazy<MotionStyles> Packaged = new(() =>
+    {
+        using var input = global::Avalonia.Platform.AssetLoader.Open(new Uri(SceneResources.ResourceRoot + "Layout/motion.json"));
+        using var reader = new StreamReader(input);
+        return MotionStyles.Parse(reader.ReadToEnd()).Only(Drawn);
+    });
+
+    private readonly TableContext _table;
+    private readonly ClientHost _host;
+    /// <summary>How many times as long as the data says every motion takes; 0 for none at all.</summary>
+    private double Pace => _host.MotionPace;
+    private MotionScript? _script;
+    private BattlefieldPresentation? _next;
+    private DisplayStamp? _landed;
+    private Size _size, _measured;
+    private int _number;
+    private DispatcherTimer? _timer;
+    private readonly Stopwatch _watch = new();
+    private bool _started, _synchronized;
+    private long _from;
+    private double _preparing;
+    /// <summary>A motion played to its end: its steps, when the cards left (a <see cref="Stopwatch"/> timestamp), and how long getting them ready took, in milliseconds. For measuring.</summary>
+    public event Action<IEnumerable<MotionKind>, long, double>? Played;
+    /// <summary>A motion that was not played, because its pictures or its first frame came too late. For measuring.</summary>
+    public event Action<IEnumerable<MotionKind>, string>? Skipped;
+    /// <summary>The cards leave. For measuring.</summary>
+    public event Action? Left;
+
+    /// <summary>When the first frame that has the cards has been drawn; checks hold it back.</summary>
+    internal Func<Compositor, Task> FirstFrame { get; set; } = compositor => compositor.RequestCompositionBatchCommitAsync().Rendered;
+    /// <summary>What is on its way; for checks.</summary>
+    internal MotionScript? Script => _script;
+    /// <summary>A frame has shown them, and <see cref="Elapsed"/> goes with what is on screen.</summary>
+    internal bool Synchronized => Moving && _synchronized;
+    /// <summary>How far the motion is, in milliseconds.</summary>
+    internal double Elapsed => _watch.Elapsed.TotalMilliseconds;
+
+    public CardMotion(TableContext table, ClientHost host) { _table = table; _host = host; }
+
+    /// <summary>What moves, over the table and under the overlay.</summary>
+    public Canvas Layer { get; } = new() { Name = "motion_layer", IsHitTestVisible = false };
+    /// <summary>The table is on its way to the published board and still shows the one before.</summary>
+    public bool Playing => _next != null;
+    /// <summary>The cards have left their places.</summary>
+    public bool Moving => Playing && _started;
+    /// <summary>How long the motion on screen takes, in milliseconds.</summary>
+    public double Length => _script?.Length ?? 0;
+    /// <summary>What it shows, and whether a step of a kind is the player's own; for checks.</summary>
+    public IEnumerable<MotionKind> Kinds => _script?.Plan.Steps.Select(s => s.Kind) ?? [];
+    public bool Own(MotionKind kind) => _script?.Plan.Steps.FirstOrDefault(s => s.Kind == kind)?.Player == _next?.Player.PlayerId;
+    /// <summary>Where the first thing that moves set out from, in the table's coordinates; for checks.</summary>
+    public Point? Origin => _script?.Movers.FirstOrDefault()?.First;
+    /// <summary>How many motions have played, and how many of them to their end.</summary>
+    public (int Started, int Ended) Count { get; private set; }
+
+    /// <summary>
+    /// A render of <paramref name="model"/>: whether the motion to it plays, now or already, so that the table keeps the board it shows.
+    /// </summary>
+    /// <param name="fresh">The table has to be drawn from scratch: nothing can move on it.</param>
+    public bool Takes(BattlefieldPresentation model, bool fresh)
+    {
+        var stamp = DisplayStamp.Of(model);
+        if (_next is { } next)
+        {
+            if (!fresh && DisplayStamp.Of(next) == stamp) { _next = model; return true; }
+            Stop();
+            return false;
+        }
+        if (fresh || Pace <= 0 || _landed == stamp || _table.Model is not { } shown || DisplayStamp.Of(shown) == stamp) return false;
+        if (!_table.View.CanMove || model.Result != null || _table.Session?.Peeking == true || _table.Results.Visible) return false;
+        var plan = MotionPlanner.Plan(shown, model, Packaged.Value.AtPace(Pace));
+        if (plan.Outcome != MotionOutcome.Play || plan.Length <= 0 || !plan.Steps.All(s => Drawn.Contains(s.Kind) || Still.Contains(s.Kind))) return false;
+        // The new publication ends what was open on the old one, as drawing it would.
+        _table.Interaction.PublicationShown(stamp);
+        _table.Overlay.Rendered(PublicationChange.NewStamp);
+        _table.Cards.Rendered(newPublication: true, rebuilt: false);
+        if (_table.Cards.Visible) return false;
+        Start(shown, model, plan);
+        return Playing;
+    }
+
+    private void Start(BattlefieldPresentation shown, BattlefieldPresentation model, MotionPlan plan)
+    {
+        Stop();
+        _next = model; _size = _measured; _started = false; PrintedCards.Hold(true);
+        int number = ++_number;
+        if (_table.Table.HandExpanded) _table.Table.ExpandHand(false);
+        _table.View.UpdateLayout();
+        if (number != _number || _table.Table.Geometry is not { } from || _table.Table.GeometryFor(model) is not { } to) { Stop(); return; }
+        _table.Table.Prebake(model);
+        var script = _script = new MotionScript(_table, plan, shown, model, from, to, Packaged.Value.AtPace(Pace));
+        foreach (var mover in script.Movers) Layer.Children.Add(mover.Root);
+        // The choice or the notice that was answered is over. It is drawn again, or not, with the published board.
+        foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer }) layer.Opacity = 0;
+        _table.View.ApplyAdmission(false);
+        _watch.Restart();
+        Tick();
+        void Tick()
+        {
+            if (number != _number) return;
+            if (script.Movers.All(m => m.Content.Bounds.Width > 0 && m.Ready())) { Move(script, number); return; }
+            // The table needs the same pictures, and draws them as they come. A card does not travel without its own.
+            if (_watch.ElapsedMilliseconds > Preparing) { Skip("pictures"); return; }
+            DispatcherTimer.RunOnce(Tick, TimeSpan.FromMilliseconds(8));
+        }
+    }
+
+    private void Move(MotionScript script, int number)
+    {
+        _started = true; _synchronized = false; _preparing = _watch.Elapsed.TotalMilliseconds; Count = (Count.Started + 1, Count.Ended);
+        _table.Interaction.ClearReleased(); _table.Interaction.HidePreviewAndParked();
+        _watch.Restart(); _from = Stopwatch.GetTimestamp();
+        Left?.Invoke();
+        script.Begin();
+        Frame(default);
+        _ = FollowAsync();
+        // Frames stop coming when nothing is shown; the table has to get to its board all the same.
+        void Until(double left) { _timer?.Stop(); _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(left), DispatcherPriority.Normal, (_, _) => End()); _timer.Start(); }
+        // The compositor's clock starts with the first frame that has the cards, which can be late. Ending by a clock ahead of it would leave a card in the air over
+        // the board it is already on.
+        async Task FollowAsync()
+        {
+            Task? drawn = _table.TopLevel is { } top && ElementComposition.GetElementVisual(top)?.Compositor is { } compositor ? FirstFrame(compositor) : null;
+            if (drawn != null) await Task.WhenAny(drawn, Task.Delay(Starting));
+            if (number != _number) return;
+            // Without that frame nobody knows how far the cards are.
+            if (drawn?.IsCompletedSuccessfully != true) { Skip("first frame"); return; }
+            _synchronized = true; _watch.Restart(); Until(script.Length + 1);
+        }
+        void Frame(TimeSpan _)
+        {
+            if (number != _number) return;
+            double at = _synchronized ? _watch.Elapsed.TotalMilliseconds : 0;
+            script.At(at);
+            if (at >= script.Length) End(); else _table.TopLevel?.RequestAnimationFrame(Frame);
+        }
+        void End()
+        {
+            if (number != _number) return;
+            Count = (Count.Started, Count.Ended + 1);
+            Played?.Invoke(Kinds, _from, _preparing);
+            Finish(rested: true);
+        }
+    }
+
+    /// <summary>The motion cannot be shown as it should be: the published board is drawn at once.</summary>
+    private void Skip(string why) { Skipped?.Invoke(Kinds, why); Finish(); }
+
+    /// <summary>
+    /// The motion is over: the published board is drawn now. The cards that came to rest lie on the layer until the table has their pictures, so that none blinks.
+    /// </summary>
+    public void Finish(bool rested = false)
+    {
+        if (_next is not { } model) return;
+        var script = _script;
+        Stop(keep: rested);
+        _landed = DisplayStamp.Of(model);
+        _table.View.Render();
+        // The session waits for this board to be laid out, also when drawing it moved nothing on the table.
+        _table.View.InvalidateArrange();
+        if (!rested || script == null) return;
+        int number = _number;
+        _watch.Restart();
+        Rest();
+        void Rest()
+        {
+            if (number != _number) return;
+            foreach (var mover in script.Movers) if (mover.Lands == null) Layer.Children.Remove(mover.Root);
+            if (script.Landed() || _watch.ElapsedMilliseconds > Settling) { Layer.Children.Clear(); return; }
+            DispatcherTimer.RunOnce(Rest, TimeSpan.FromMilliseconds(8));
+        }
+    }
+
+    /// <summary>Ends the motion without drawing: the table is about to be drawn, or is gone.</summary>
+    public void Stop() => Stop(keep: false);
+    private void Stop(bool keep)
+    {
+        _number++; _timer?.Stop(); _timer = null;
+        if (!keep) Layer.Children.Clear();
+        if (_next == null) return;
+        _next = null; _started = false; PrintedCards.Hold(false);
+        _script?.Restore(); _script = null;
+        foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer }) layer.Opacity = 1;
+        _table.Interaction.ClearReleased();
+    }
+
+    /// <summary>The table is measured at <paramref name="size"/>: at another size than the motion started on, every place in it is wrong.</summary>
+    public void Follow(Size size)
+    {
+        _measured = size;
+        if (!Playing || _size == size) return;
+        int number = _number;
+        Dispatcher.UIThread.Post(() => { if (number == _number) Finish(); }, DispatcherPriority.Send);
+    }
+}

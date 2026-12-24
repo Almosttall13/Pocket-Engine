@@ -79,6 +79,7 @@ internal sealed class SceneCoordinator
     public void Detached()
     {
         Machine.Detach();
+        _view.StopMotion();
         ClientErrors.Shown -= _view.ShowErrorNotice;
         ClientPerf.TargetsRequested -= _view.ReportTargets;
         _watchdog?.Stop();
@@ -153,6 +154,8 @@ internal sealed class SceneCoordinator
     public void LayoutUpdated()
     {
         ClientPerf.LayoutPass();
+        // Cards still on their way: the board they go to is acknowledged once it is drawn.
+        if (_view.Moving) return;
         if (Machine.Surface != SurfaceState.Ready || Machine.RenderPending || _view.ShownModel is not { } model || !_view.IsArranged) return;
         var perf = ClientPerf.Begin();
         try
@@ -169,7 +172,7 @@ internal sealed class SceneCoordinator
             bool admitted = Machine.Admits(stamp);
             _view.ApplyAdmission(admitted);
             Diagnostics.Acknowledged(model, admitted);
-            _watchdog ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => { Session?.CheckWatchdog(); _view.CheckWaiting(); });
+            _watchdog ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => { if (!_view.Moving) Session?.CheckWatchdog(); _view.CheckWaiting(); });
             if (!_watchdog.IsEnabled) _watchdog.Start();
         }
         finally { ClientPerf.EndAcknowledge(perf); }

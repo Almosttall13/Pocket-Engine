@@ -13,10 +13,36 @@ public enum MotionKind
 }
 
 /// <summary>How a step looks. The scene has one way of drawing each; no card has its own.</summary>
-public enum MotionLook { None, Slide, Land, Trade, Lunge, Shake, Stamp, Show, Flip, Shuffle, Fade }
+public enum MotionLook
+{
+    None,
+    /// <summary>Straight from one place to the other.</summary>
+    Slide,
+    /// <summary>Up close to the player, turning over on the way, and then into the hand.</summary>
+    CloseUp,
+    /// <summary>Lifted over its place on the board and dropped onto it.</summary>
+    Land,
+    /// <summary>One Pokémon is carried over to the Active Spot and dropped there, while the one that was there slides away.</summary>
+    Trade,
+    /// <summary>Energy that pops and rushes to its Pokémon.</summary>
+    Pop,
+    /// <summary>Shown large in the middle of the table, turning a little, and then off to where it belongs.</summary>
+    Show,
+    Lunge, Shake, Stamp, Flip, Shuffle, Fade,
+}
 
-/// <param name="Time">How long the step takes, in milliseconds.</param>
-public readonly record struct MotionStyle(int Time, MotionLook Look);
+/// <summary>How long one card takes and how long after it the next one of the same step starts, in milliseconds.</summary>
+public readonly record struct MotionTime(int First, int Each = 0)
+{
+    public int For(int count) => First + Each * Math.Max(0, count - 1);
+}
+
+/// <param name="Time">How long the step takes.</param>
+/// <param name="Opponent">The same for the opponent's cards, when that is shorter: the player does not see them up close.</param>
+public readonly record struct MotionStyle(MotionTime Time, MotionLook Look, MotionTime? Opponent = null)
+{
+    public MotionTime Of(bool opponent) => opponent && Opponent is { } theirs ? theirs : Time;
+}
 
 /// <summary>
 /// The times and looks of card motion, parsed from Assets/Layout/motion.json, which lies beside table.json. They are data so that they can be tuned without code.
@@ -39,8 +65,13 @@ public sealed class MotionStyles
     public MotionStyles AtPace(double pace)
     {
         if (!(pace > 0 && double.IsFinite(pace))) throw new ArgumentOutOfRangeException(nameof(pace));
-        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = (int)Math.Round(s.Value.Time * pace) }), Overlap, (int)Math.Round(Longest * pace));
+        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = At(s.Value.Time), Opponent = s.Value.Opponent is { } theirs ? At(theirs) : null }), Overlap, (int)Math.Round(Longest * pace));
+        MotionTime At(MotionTime time) => new((int)Math.Round(time.First * pace), (int)Math.Round(time.Each * pace));
     }
+
+    /// <summary>The same, with no time for the steps that are not among <paramref name="drawn"/>: a table that cannot show them does not wait for them.</summary>
+    public MotionStyles Only(IReadOnlySet<MotionKind> drawn) =>
+        new(_styles.ToImmutableDictionary(s => s.Key, s => drawn.Contains(s.Key) ? s.Value : new MotionStyle(default, s.Value.Look)), Overlap, Longest);
 
     public static MotionStyles Parse(string json)
     {
@@ -55,9 +86,13 @@ public sealed class MotionStyles
         foreach (var step in root.GetProperty("steps").EnumerateObject())
         {
             var kind = Named<MotionKind>(step.Name);
-            int time = step.Value.GetProperty("time").GetInt32();
-            if (time < 0 || time > longest) throw new InvalidDataException("The time of motion step '" + step.Name + "' is out of range.");
-            if (!styles.TryAdd(kind, new(time, Named<MotionLook>(step.Value.GetProperty("look").GetString())))) throw new InvalidDataException("Motion step '" + step.Name + "' is given twice.");
+            MotionTime Time(JsonElement of)
+            {
+                var time = new MotionTime(of.GetProperty("time").GetInt32(), of.TryGetProperty("each", out var each) ? each.GetInt32() : 0);
+                return time.First >= 0 && time.First <= longest && time.Each >= 0 && time.Each <= longest ? time : throw new InvalidDataException("The time of motion step '" + step.Name + "' is out of range.");
+            }
+            MotionTime? opponent = step.Value.TryGetProperty("opponent", out var theirs) ? Time(theirs) : null;
+            if (!styles.TryAdd(kind, new(Time(step.Value), Named<MotionLook>(step.Value.GetProperty("look").GetString()), opponent))) throw new InvalidDataException("Motion step '" + step.Name + "' is given twice.");
         }
         foreach (var kind in Enum.GetValues<MotionKind>())
             if (!styles.ContainsKey(kind)) throw new InvalidDataException("Motion data has no step '" + Name(kind) + "'.");

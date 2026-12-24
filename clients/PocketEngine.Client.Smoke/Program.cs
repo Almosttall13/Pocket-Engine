@@ -20,6 +20,8 @@ Dispatcher.UIThread.UnhandledExceptionFilter += (_, e) =>
 {
     if (!e.Exception.ToString().Contains(PocketEngine.Client.Smoke.ContractChecks.Marker, StringComparison.Ordinal)) e.RequestCatch = false;
 };
+// Only the motion checks look at cards on their way; everywhere else a published board is on screen at once.
+ClientHost.Process.MotionPace = 0;
 // With no local font folder every role uses its bundled stand-in; a local folder may supply Gill Sans Nova and Futura instead.
 bool localFonts = ClientFonts.LocalFolder != null;
 Check("names", ClientFonts.Names, ClientFonts.NamesWeight, localFonts ? "" : "Inter", "Pokémon Energía Habilidad ñ é");
@@ -41,6 +43,7 @@ Console.WriteLine("Three exact bundled font roles resolve in headless Avalonia/S
 var scenes = SceneResources.LoadFreshAsync(SceneResources.DefaultScenario).GetAwaiter().GetResult();
 if (args.Contains("--resource-workloads-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run(); return; }
 if (args.Contains("--motion-trial-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MotionTrialChecks.Run(); return; }
+if (args.Contains("--motion-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MotionChecks.Run(scenes, args); return; }
 if (args.Contains("--gestures-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.GestureChecks.Run(scenes); return; }
 if (args.Contains("--moments-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MomentChecks.Run(scenes); return; }
 if (args.Contains("--playable-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.PlayableChecks.Run(scenes); return; }
@@ -117,6 +120,7 @@ PocketEngine.Client.Smoke.StoppedChecks.Run(scenes);
 PocketEngine.Client.Smoke.MomentChecks.Run(scenes);
 PocketEngine.Client.Smoke.InteractionChecks.Run(scenes);
 PocketEngine.Client.Smoke.ResizeChecks.Run(scenes);
+PocketEngine.Client.Smoke.MotionChecks.Run(scenes, args);
 PocketEngine.Client.Smoke.LargeTextChecks.Run(scenes);
 PocketEngine.Client.Smoke.ResourceChecks.Run(scenes);
 PocketEngine.Client.Smoke.TextCacheChecks.Run();

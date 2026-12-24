@@ -120,7 +120,7 @@ public sealed class OpponentHandFan : Panel
         ClipToBounds = true;
         Count = count;
         // Backs carry no identity. Past a few dozen the fan is a solid strip, so more backs would add nothing.
-        for (int i = 0; i < Math.Min(count, 40); i++)
+        for (int i = 0; i < Drawn(count); i++)
         {
             var face = CardFace.Back(textScale);
             face.RenderTransformOrigin = new RelativePoint(0.5, 0, RelativeUnit.Relative);
@@ -130,6 +130,9 @@ public sealed class OpponentHandFan : Panel
         AutomationProperties.SetName(this, label);
         ToolTip.SetTip(this, label);
     }
+
+    /// <summary>How many backs are drawn for a hand of <paramref name="count"/>.</summary>
+    public static int Drawn(int count) => Math.Min(count, 40);
 
     /// <summary>The public hand count this fan was built from.</summary>
     public int Count { get; }

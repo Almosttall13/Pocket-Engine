@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using PocketEngine.Presentation;
 
 namespace PocketEngine.Client.Avalonia;
@@ -44,7 +45,16 @@ internal sealed class TableInteraction : IIntentFacts
     public TableInteraction(TableContext table)
     {
         _table = table;
-        _input = new TableInput(table.View, OnGesture);
+        _input = new TableInput(table.View, OnGesture)
+        {
+            // A tap while cards move ends the motion and does nothing else, so nothing is done on a board the player has not seen. The menu opens all the same.
+            MotionTap = under =>
+            {
+                if (!_table.Motion.Playing || OverTable) return false;
+                _table.Motion.Finish();
+                return !(under != null && _table.Table.Stage?.MenuButton is { } menu && (ReferenceEquals(menu, under) || menu.IsVisualAncestorOf(under)));
+            },
+        };
     }
 
     /// <summary>The table's input adapter (pointer, keys, Back).</summary>
@@ -75,7 +85,10 @@ internal sealed class TableInteraction : IIntentFacts
             _recentIntents.Add(intent);
             if (_recentIntents.Count > 64) _recentIntents.RemoveAt(0);
         }
-        return Execute(intent, gesture);
+        bool done = Execute(intent, gesture);
+        // What was let go stays under the finger while the engine plays it. Anything else puts it back.
+        if (gesture.Kind == GestureKind.Drop && intent.Kind is not (IntentKind.Submit or IntentKind.Play)) ClearReleased();
+        return done;
     }
 
     /// <summary>
@@ -95,7 +108,9 @@ internal sealed class TableInteraction : IIntentFacts
                 .SelectMany(target => session.Targets(target.CardId, target.EmptyBenchNumber)).DistinctBy(a => a.Id)];
         var slot = carry == CarryKind.Pick ? PickSlotAt(new Point(gesture.Point.X, gesture.Point.Y)) : null;
         _drop = (targets, plays, card, slot, stamp);
-        EndCarry();
+        var released = _ghost;
+        if (released != null && carry != CarryKind.Pick) _released = (released, card?.InstanceId, _dragPoint);
+        EndCarry(keep: _released?.Ghost);
         return new DropHit(carry, admitted, inside, targets.Length, inZone, plays.Length, slot != null);
     }
 
@@ -248,6 +263,7 @@ internal sealed class TableInteraction : IIntentFacts
     {
         _input.Interrupt();
         ClearPreview();
+        if (_table.Session is not { Busy: true }) ClearReleased();
         if (_carry != CarryKind.None) { if (rebuilt) DrawGhost(); }
         RefreshParked(rebuilt);
     }
@@ -317,7 +333,15 @@ internal sealed class TableInteraction : IIntentFacts
     /// Android Back reaches the table's input as a gesture, like the pointer (Milestone 4 B3). The table takes it whenever the state machine's
     /// Back order has a step for it, a carried card first; otherwise the platform does.
     /// </summary>
-    public bool BackRequested() => _table.Machine.HandlesBack(Gesturing, OverTable) && _input.Recognizer.Back();
+    public bool BackRequested() => EndMotion() || _table.Machine.HandlesBack(Gesturing, OverTable) && _input.Recognizer.Back();
+
+    /// <summary>A key or Back while cards move ends the motion and does nothing else, like a tap. With something open over the table it is for that.</summary>
+    public bool EndMotion()
+    {
+        if (!_table.Motion.Playing || OverTable) return false;
+        _table.Motion.Finish();
+        return true;
+    }
 
     /// <summary>True while a card or the Energy orb is carried, or the recognizer tracks a carry that has not reached the table yet.</summary>
     private bool Gesturing => _carry != CarryKind.None || _input.Recognizer.Carrying;
@@ -474,10 +498,23 @@ internal sealed class TableInteraction : IIntentFacts
     }
     private bool InPlayZone(Point? stagePoint) => !_playOffers.IsEmpty && stagePoint is { } point && PlayZoneBounds() is { } zone && zone.Contains(point);
     /// <summary>The carry is over (dropped or cancelled): its drawing goes and the pointer is let go.</summary>
-    private void EndCarry()
+    private void EndCarry(Control? keep = null)
     {
-        _carry = CarryKind.None; _dragCard = null; _dragStamp = null; _ghost = null; ClearPlayZone(); DragLayer.Children.Clear();
+        _carry = CarryKind.None; _dragCard = null; _dragStamp = null; _ghost = null; ClearPlayZone();
+        if (keep == null) { DragLayer.Children.Clear(); _released = null; }
+        else foreach (var other in DragLayer.Children.Where(c => !ReferenceEquals(c, keep)).ToArray()) DragLayer.Children.Remove(other);
         _input.ReleaseCarry();
+    }
+    private (Control Ghost, string? Card, Point At)? _released;
+    /// <summary>
+    /// What was let go over a target and is being played, until the table shows it played: the card, or null for Energy, where its middle is and how wide it is.
+    /// </summary>
+    public (string? Card, Point Centre, double Width)? Released => _released is { } released ? (released.Card, released.At, released.Ghost.Width) : null;
+    /// <summary>What was let go is no longer drawn where it was: it moves on, or it was not played.</summary>
+    public void ClearReleased()
+    {
+        if (_released is not { } released) return;
+        _released = null; DragLayer.Children.Remove(released.Ghost);
     }
     /// <summary>Cancels a carry without a drop; a card or Energy waiting for its target is deselected (a carried candidate selected nothing).</summary>
     public void CancelDrag()

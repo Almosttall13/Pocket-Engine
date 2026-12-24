@@ -1,0 +1,364 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Animation.Easings;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Rendering.Composition;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Avalonia;
+
+/// <summary>
+/// How a <see cref="MotionPlan"/> is drawn (Milestone 7 A2): for each of its steps, the cards that move and their way, by the step's look. The looks are those the
+/// owner approved (docs/client/roadmap/milestone-7-animation-spec.md). No card has one of its own. Times come from the plan; within a step, the parts of
+/// a look keep their proportions, and a step that is given longer than they need holds the card up for what is left.
+/// </summary>
+internal sealed class MotionScript
+{
+    /// <summary>How high above its place a card is lifted, in dp, and how large, as a multiple of its width there.</summary>
+    private const double Above = 24, Lifted = 1.4, Carried = 1.45;
+    /// <summary>A card shown up close for less than this, in milliseconds, would only flicker: it goes straight to the hand.</summary>
+    private const double ShortestCloseUp = 400;
+    private const double Glide = 220;
+
+    private readonly TableContext _table;
+    private readonly BattlefieldPresentation _shown, _next;
+    private readonly TableGeometry _from, _to;
+    private readonly MotionPlan _plan;
+    private readonly MotionStyles _styles;
+    private readonly List<MotionMover> _movers = [];
+    /// <summary>The cards that have moved already, by instance id: a later step moves the same picture on.</summary>
+    private readonly Dictionary<string, MotionMover> _cards = new(StringComparer.Ordinal);
+    private readonly List<(double Time, Action Do)> _cues = [];
+    private readonly HashSet<Control> _hidden = [];
+    private readonly List<Control> _gliding = [];
+    private double _glide = double.PositiveInfinity;
+    private int _cue;
+    private readonly bool _live = true;
+
+    public MotionScript(TableContext table, MotionPlan plan, BattlefieldPresentation shown, BattlefieldPresentation next, TableGeometry from, TableGeometry to, MotionStyles styles)
+    {
+        _table = table; _plan = plan; _shown = shown; _next = next; _from = from; _to = to; _styles = styles;
+        foreach (var step in plan.Steps) Write(step);
+        Length = plan.Length;
+        foreach (var mover in _movers) mover.Written();
+        _cues.Sort((a, b) => a.Time.CompareTo(b.Time));
+    }
+
+    public IReadOnlyList<MotionMover> Movers => _movers;
+    public double Length { get; }
+    public MotionPlan Plan => _plan;
+    /// <summary>What moves for the card with this id, last; for checks.</summary>
+    public MotionMover? MoverOf(string id) => _cards.GetValueOrDefault(id);
+
+    // ----- Playing it -----
+
+    public void Begin()
+    {
+        foreach (var mover in _movers) mover.Start(Length);
+        GlideHand();
+    }
+    /// <summary>What the compositor does not do: turning a card in perspective, and hiding what has left its place.</summary>
+    public void At(double time)
+    {
+        while (_cue < _cues.Count && _cues[_cue].Time <= time) _cues[_cue++].Do();
+        foreach (var mover in _movers) mover.Turn(time);
+    }
+    /// <summary>The table as it was, for the published board to be drawn on.</summary>
+    public void Restore()
+    {
+        foreach (var control in _hidden) control.Opacity = 1;
+        foreach (var tile in _gliding)
+            if (ElementComposition.GetElementVisual(tile) is { } visual)
+            {
+                visual.StopAnimation("Translation"); visual.StopAnimation("RotationAngle");
+                // The compositor sends only a value that is not the one it was given last, and it does not know where an animation has left the card.
+                visual.Translation = new Vector3D(1, 0, 0); visual.Translation = default;
+                visual.RotationAngle = 1; visual.RotationAngle = 0;
+            }
+        _hidden.Clear(); _gliding.Clear();
+    }
+    /// <summary>Whether the table has the pictures of the cards that came to rest on it.</summary>
+    public bool Landed() => _movers.All(m => m.Lands is not { } id || (OnTable(id) is not { } tile || MotionMover.Drawn(tile)));
+
+    // ----- Places -----
+
+    private static Rect Of(InputRect r) => new(r.X, r.Y, r.Width, r.Height);
+    private bool Theirs(string? player) => player != _next.Player.PlayerId;
+    private Point Middle => new(_table.View.Bounds.Width / 2 - _table.View.Padding.Left / 2 - _table.View.Padding.Right / 2, (_table.View.Bounds.Height - _table.View.Padding.Top - _table.View.Padding.Bottom) / 2);
+    private double HandWidth => _to.HandCardWidth > 0 ? _to.HandCardWidth : 72;
+    private static double Aspect => CardParts.Default.Size.Height / CardParts.Default.Size.Width;
+
+    private Rect Spot(MotionPlace place) => Placed(place.PlayerId + (place.Spot == 0 ? ":active" : ":bench:" + (place.Spot - 1).ToString(CultureInfo.InvariantCulture)));
+    private Rect Placed(string id) => (_from.Find(id) ?? _to.Find(id)) is { } place ? Of(place.Bounds) : new Rect(Middle, default(Size));
+
+    /// <summary>The centre of a place that is not a card of its own, and how wide a card is there.</summary>
+    private (Point Centre, double Width) Place(MotionPlace place)
+    {
+        bool theirs = Theirs(place.PlayerId);
+        Rect at;
+        switch (place.Kind)
+        {
+            case MotionPlaceKind.Spot: at = Spot(place); break;
+            case MotionPlaceKind.Deck: at = Placed(place.PlayerId + ":deck"); break;
+            case MotionPlaceKind.Discard or MotionPlaceKind.EnergyDiscard: at = Of(_to.DiscardPlate(theirs)); break;
+            case MotionPlaceKind.EnergyZone: at = Placed(place.PlayerId + ":energy"); break;
+            case MotionPlaceKind.Hand when theirs:
+                at = Of(_from.OpponentHand);
+                return (at.Center, _from.Find(GeometryIds.OpponentBack(0))?.Bounds.Width ?? _to.Find(GeometryIds.OpponentBack(0))?.Bounds.Width ?? 36);
+            case MotionPlaceKind.Hand: at = Of(_from.HandFan); return (at.Center, HandWidth);
+            case MotionPlaceKind.Stadium:
+                at = _from.Placements.Concat(_to.Placements).FirstOrDefault(p => p.Id is "stadium" or "stadium-empty" or "opponent-stadium-empty" && p.Opponent == theirs) is { } stadium
+                    ? Of(stadium.Bounds) : new Rect(Middle, default(Size));
+                break;
+            default: return (Middle, HandWidth);
+        }
+        return (at.Center, at.Width);
+    }
+
+    /// <summary>Where a card is in the player's hand: the centre it has as it is turned there.</summary>
+    private static (Point Centre, double Width, double Angle)? InHand(TableGeometry geometry, string id)
+    {
+        if (geometry.Find(GeometryIds.HandCard(id)) is not { } place) return null;
+        double angle = place.Angle * Math.PI / 180, half = place.Bounds.Height / 2;
+        var foot = new Point(place.Bounds.X + place.Bounds.Width / 2, place.Bounds.Y + place.Bounds.Height);
+        return (foot + new Vector(half * Math.Sin(angle), -half * Math.Cos(angle)), place.Bounds.Width, place.Angle);
+    }
+
+    /// <summary>Where a card sets out from: the finger that let it go, its place in the hand, or the place the plan names.</summary>
+    private (Point Centre, double Width) Origin(MotionMove move)
+    {
+        if (!Theirs(move.From.PlayerId) && _table.Interaction.Released is { } released && (move.Card is { } card && released.Card == card.Id || move.Energy != null && released.Card == null && move.From.Kind == MotionPlaceKind.EnergyZone))
+            return (released.Centre, released.Width);
+        if (move.From.Kind == MotionPlaceKind.Hand && move.Card is { } held && InHand(_from, held.Id) is { } hand) return (hand.Centre, hand.Width);
+        return Place(move.From);
+    }
+
+    // ----- Pictures -----
+
+    private CardPresentation? Find(string? id) => id == null ? null : Known(_next).Concat(Known(_shown)).FirstOrDefault(c => c.InstanceId == id);
+    /// <summary>The card with this id, or, when a table never named it, any that is the same card.</summary>
+    private CardPresentation? Find(MotionCard? card) => card == null ? null : Find(card.Id) ?? (card.DefinitionKey is { } key ? Known(_next).Concat(Known(_shown)).FirstOrDefault(c => c.DefinitionKey == key) : null);
+    private static IEnumerable<CardPresentation> Known(BattlefieldPresentation model) =>
+        InPlay(model).Concat(model.Hand.Cards).Concat(model.Player.Discard).Concat(model.Opponent.Discard).Concat(model.Stadium is { } stadium ? [stadium.Card] : []);
+    private static IEnumerable<CardPresentation> InPlay(BattlefieldPresentation model) =>
+        new[] { model.Player, model.Opponent }.SelectMany(b => b.Bench.Select(s => s.Pokemon).Prepend(b.Active.Pokemon)).OfType<CardPresentation>();
+    /// <summary>A Pokémon as it is when it lands; one that has left the board by the end, or that only changes its form in a later step than this one, as it was.</summary>
+    private CardPresentation? Pokemon(string? id, MotionStep? step = null) => (step != null && id != null && _plan.Steps.Any(s => s.Kind is MotionKind.Evolve or MotionKind.Devolve && s.Cards.Contains(id) && s.Start > step.Start) ? InPlay(_shown) : InPlay(_next)).Concat(InPlay(_shown)).FirstOrDefault(c => c.InstanceId == id);
+
+    private MotionMover Add(MotionMover mover) { _movers.Add(mover); return mover; }
+    private bool Authorized() => _live && _table.Machine.SurfaceToken.IsLive;
+
+    private MotionMover Back(double width) => Add(new(new Viewbox { Stretch = Stretch.Fill, Child = CardFace.Back(_table.TextScale) }, new Size(width, width * OpponentHandFan.BackAspect), shadow: true));
+    /// <summary>A card as the hand shows it; its back when the player may not know which it is.</summary>
+    private MotionMover Held(CardPresentation? card)
+    {
+        if (card == null) return Back(HandWidth);
+        var tile = new CardTile(card, true, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, _table.Spanish);
+        return Add(new(tile, new Size(HandWidth, HandWidth * HandFan.CardAspect), shadow: true) { Ready = () => MotionMover.Drawn(tile) });
+    }
+    /// <summary>A card as the board shows it in <paramref name="slot"/>.</summary>
+    private MotionMover Board(CardPresentation card, Size slot, string? lands)
+    {
+        var tile = CardTile.BoardCard(card, _table.TextScale, _table.Artwork, _table.Art(card), _table.Art, Authorized, _table.Spanish);
+        return Add(new(tile, slot, shadow: true) { Ready = () => MotionMover.Drawn(tile), Lands = lands });
+    }
+
+    /// <summary>What shows a card on the table now: in the hand, in play or as the Stadium.</summary>
+    private Control? OnTable(string id) => _table.Table.Hand?.Children.OfType<CardTile>().FirstOrDefault(t => t.Card.InstanceId == id) ?? _table.Table.Stage?.ControlOf(id);
+    /// <summary>From <paramref name="time"/> on, a card is no longer seen where the old board has it.</summary>
+    private void Leaves(double time, string? id)
+    {
+        if (id != null) Leaves(time, OnTable(id));
+    }
+    private void Leaves(double time, Control? control)
+    {
+        if (control != null) _cues.Add((time, () => { if (_hidden.Add(control)) control.Opacity = 0; }));
+    }
+    private void HandMoves(double time) => _glide = Math.Min(_glide, Math.Max(0, time));
+
+    // ----- Steps -----
+
+    private void Write(MotionStep step)
+    {
+        var time = _styles[step.Kind].Of(step.Player != null && Theirs(step.Player));
+        // A Trainer in the middle left it at the end of its own step: the plan gives it no time in this one, and the others do not wait for it.
+        var moves = step.Moves.Where(m => m.From.Kind != MotionPlaceKind.Middle).ToArray();
+        if (moves.Length == 0 || step.Time <= 0) return;
+        // A plan that would take too long plays faster, all of it.
+        double pace = step.Time / (double)Math.Max(1, time.For(moves.Length)), first = time.First * pace, each = time.Each * pace;
+        var look = step.Look;
+        if (look == MotionLook.CloseUp && (Theirs(step.Player) || each < ShortestCloseUp && moves.Length > 1)) look = MotionLook.Slide;
+        for (int i = 0; i < moves.Length; i++)
+        {
+            var move = moves[i];
+            double at = step.Start + i * each;
+            if (move.Energy is { } type) { Energy(step, move, type, look == MotionLook.Pop ? at : step.Start, look == MotionLook.Pop ? first : Math.Min(300, first)); continue; }
+            switch (look)
+            {
+                case MotionLook.CloseUp when Find(move.Card) is { } card: CloseUp(move, card, at, first); break;
+                case MotionLook.Land when move.To.Kind == MotionPlaceKind.Spot: Land(move, Pokemon(step.Cards.FirstOrDefault()), at, first); break;
+                case MotionLook.Trade: if (move.To.Spot == 0) Carry(step, move, at, first); break;
+                case MotionLook.Show when move.From.Kind == MotionPlaceKind.Hand: Show(step, move, at, first); break;
+                default: Slide(move, at, step.Look == MotionLook.Slide || look == step.Look ? Math.Min(first, 350) : Math.Min(first, step.End - at)); break;
+            }
+        }
+    }
+
+    /// <summary>Out of the deck and off the bottom of the screen, up close to the player while it turns over, a moment there, and down into the hand.</summary>
+    private void CloseUp(MotionMove move, CardPresentation card, double at, double time)
+    {
+        double u = time / 1450, full = Math.Min(Middle.X * 2, Middle.Y * 2 / Aspect) * .94;
+        var size = new Size(full, full * Aspect);
+        var face = new CardFace(card, "full", _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, ArtworkPriority.Full) { Opacity = 0 };
+        var back = new Viewbox { Stretch = Stretch.Fill, Child = CardFace.Back(_table.TextScale) };
+        // Its back is seen first, but drawing its face meanwhile would hold up the frames it moves in.
+        var mover = Add(new(new Panel { Children = { face, back } }, size) { Lands = card.InstanceId, Ready = () => MotionMover.Drawn(face) });
+        var (deck, width) = Origin(move);
+        var home = InHand(_to, card.InstanceId) ?? (Place(new(MotionPlaceKind.Hand, _next.Player.PlayerId)).Centre, HandWidth, 0);
+        mover.Appear(at, deck, width)
+            .To(at + 250 * u, new Point(Middle.X, Middle.Y * 2 + full * Aspect * .3), HandWidth, new CubicEaseIn())
+            .To(at + 750 * u, Middle, full, new CubicEaseOut())
+            .Stay(at + 1100 * u)
+            .To(at + time, home.Centre, home.Width, new CubicEaseIn(), home.Angle);
+        // The back until it is edge on, then the face.
+        mover.Turned(at + 250 * u, at + 450 * u, 0, 90).Turned(at + 450 * u, at + 750 * u, -90, 0);
+        _cues.Add((at + 450 * u, () => { back.Opacity = 0; face.Opacity = 1; }));
+        HandMoves(at + 1100 * u);
+        _cards[card.InstanceId] = mover;
+    }
+
+    /// <summary>Lifted over its place, where it becomes the board's picture of it, and dropped.</summary>
+    private void Land(MotionMove move, CardPresentation? pokemon, double at, double time)
+    {
+        if (pokemon == null) { Slide(move, at, time); return; }
+        var slot = Spot(move.To); double u = Math.Min(1, time / 640), drop = at + time - 300 * u, change = drop - 140 * u, high = Math.Max(slot.Width, HandWidth) * Lifted;
+        var above = slot.Center - new Point(0, Above); var (from, width) = Origin(move);
+        var held = Held(Find(move.Card));
+        held.Appear(at, from, width).To(at + 200 * u, above, high * .8, new CubicEaseOut()).Lift(at, at + 200 * u, 1)
+            .Lift(change, change + 60 * u, 0).Fade(change, change + 100 * u, 0);
+        var board = Board(pokemon, slot.Size, pokemon.InstanceId);
+        board.Appear(change, above, high * .85, 0).Fade(change, change + 80 * u, 1).Lift(change, change + 1, 1).To(change + 100 * u, above, high, new CubicEaseOut());
+        board.Drop(drop, at + time, slot.Center, slot.Width);
+        Leaves(at, move.Card?.Id); HandMoves(at);
+        // A Pokémon that evolves is still there, on the table or moved by an earlier step, until the picture of what it becomes takes its place.
+        Leaves(change, _table.Table.Stage?.ControlOf(pokemon.InstanceId));
+        if (_cards.TryGetValue(pokemon.InstanceId, out var was)) { was.Fade(change, change + 1, 0); was.Lands = null; }
+        _cards[pokemon.InstanceId] = board;
+    }
+
+    /// <summary>A Pokémon goes to the Active Spot through the air: up, across while it is high, and straight down. The one that was there slides to its place.</summary>
+    private void Carry(MotionStep step, MotionMove move, double at, double time)
+    {
+        if (move.Card is not { } card || Pokemon(card.Id, step) is not { } incoming) return;
+        double u = time / 920; Rect from = Spot(move.From), to = Spot(move.To); var above = new Point(0, Above);
+        // The one that makes way is under the one that is carried.
+        if (step.Moves.FirstOrDefault(m => m.Energy == null && m.From == move.To && m.To.Kind == MotionPlaceKind.Spot)?.Card is { } other && Pokemon(other.Id, step) is { } outgoing)
+        {
+            var sliding = OnBoard(outgoing, at, to); sliding.Stay(at + 240 * u); sliding.To(at + 560 * u, from.Center, from.Width);
+        }
+        // It is drawn as large as it is in the Active Spot, so that it is sharp in the air and lands as the picture it becomes.
+        var carried = OnBoard(incoming, at, from, to.Size);
+        carried.Lift(at, at + 220 * u, 1).To(at + 220 * u, from.Center - above, from.Width * Carried, new CubicEaseOut()).Stay(at + 240 * u);
+        carried.To(at + 560 * u, to.Center - above, to.Width * 1.3, new SineEaseInOut());
+        carried.Drop(at + 620 * u, at + time, to.Center, to.Width);
+    }
+    /// <summary>A Pokémon in play, as something that can move: the picture an earlier step left, or a new one over it.</summary>
+    private MotionMover OnBoard(CardPresentation pokemon, double at, Rect slot, Size? drawn = null)
+    {
+        if (_cards.TryGetValue(pokemon.InstanceId, out var known)) return known.Stay(at);
+        var mover = _cards[pokemon.InstanceId] = Board(pokemon, drawn ?? slot.Size, pokemon.InstanceId);
+        Leaves(at, pokemon.InstanceId);
+        return mover.Appear(at, slot.Center, slot.Width);
+    }
+
+    /// <summary>A card is played for everybody to see: large, in the middle, turning a little, and then to the discard pile or to its place on the table.</summary>
+    private void Show(MotionStep step, MotionMove move, double at, double time)
+    {
+        if (Find(move.Card) is not { } card) return;
+        double u = Math.Min(1, time / 1300), leave = at + time - 300 * u, full = Math.Min(Middle.X * 2, Middle.Y * 2 / Aspect) * .94;
+        var face = new CardFace(card, "full", _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, ArtworkPriority.Full);
+        var mover = Add(new(face, new Size(full, full * Aspect)) { Ready = () => MotionMover.Drawn(face) });
+        var (from, width) = Origin(move);
+        mover.Appear(at, from, width).To(at + 400 * u, Middle, full, new CubicEaseOut()).Stay(leave);
+        mover.Turned(at, leave, -16, 16).Turned(leave, leave + 250 * u, 16, 0);
+        // A Trainer goes where the plan takes it from the middle next. One whose effect waits for an answer is put away before that.
+        var to = move.To.Kind != MotionPlaceKind.Middle ? move.To
+            : _plan.Steps.SelectMany(s => s.Moves).FirstOrDefault(m => m.From.Kind == MotionPlaceKind.Middle && m.Card?.Id == card.InstanceId)?.To ?? new(MotionPlaceKind.Discard, step.Player);
+        if (move.To.Kind == MotionPlaceKind.Stadium && Placed(to) is { Width: > 0 } slot)
+        {
+            // It is not drawn as the full card there: the board's picture of it takes over just above its place, where both are about as large as it is there.
+            var board = Board(card, slot.Size, card.InstanceId); double near = leave + 200 * u, wide = slot.Width * Lifted; var above = slot.Center - new Point(0, Above / 2);
+            mover.To(near, above, wide, new CubicEaseInOut()).To(at + time, slot.Center, slot.Width, new CubicEaseIn()).Fade(near + 30 * u, at + time - 10 * u, 0);
+            board.Appear(near, above, wide, 0).Fade(near, near + 40 * u, 1).To(at + time, slot.Center, slot.Width, new CubicEaseIn());
+            Leaves(leave, step.Moves.FirstOrDefault(m => m.From.Kind == MotionPlaceKind.Stadium)?.Card?.Id);
+        }
+        else
+        {
+            var home = to.Kind == MotionPlaceKind.Hand && InHand(_to, card.InstanceId) is { } hand ? (hand.Centre, hand.Width) : Place(to);
+            mover.To(at + time, home.Item1, home.Item2 * (to.Kind == MotionPlaceKind.Spot ? .5 : .8), new CubicEaseIn()).Fade(at + time - 40 * u, at + time, 0);
+        }
+        Leaves(at, card.InstanceId); HandMoves(at);
+    }
+    private Rect Placed(MotionPlace place) => _from.Placements.Concat(_to.Placements)
+        .FirstOrDefault(p => p.Id is "stadium" or "stadium-empty" or "opponent-stadium-empty" && p.Opponent == Theirs(place.PlayerId)) is { } found ? Of(found.Bounds) : default;
+
+    /// <summary>Energy let go over a Pokémon pops, and rushes to its place on the card. Other Energy goes straight to where it belongs.</summary>
+    private void Energy(MotionStep step, MotionMove move, EnergyType type, double at, double time)
+    {
+        var disc = Add(new(SemanticIcons.EnergyDisc(type), new Size(40, 40)));
+        var (from, width) = Origin(move);
+        if (move.From.Kind == MotionPlaceKind.EnergyZone && _table.Interaction.Released is null) width = _table.Table.Stage?.EnergyOrbPanel is { Diameter: > 0 } orb && !Theirs(move.From.PlayerId) ? orb.Diameter : width * .6;
+        var slot = move.To.Kind == MotionPlaceKind.Spot ? Spot(move.To) : default;
+        var end = slot.Width > 0 ? new Point(slot.X + 9, slot.Bottom + 2) : Place(move.To).Centre;
+        if (move.From.Kind is not MotionPlaceKind.EnergyZone || slot.Width <= 0)
+        {
+            if (move.From.Kind == MotionPlaceKind.Spot) { var at0 = Spot(move.From); from = new Point(at0.X + 9, at0.Bottom + 2); }
+            disc.Appear(at, from, 14).To(at + time * .4, from + (end - from) * .3, 24).To(at + time * .9, end, 14, new CubicEaseIn());
+            if (slot.Width <= 0) disc.Fade(at + time * .85, at + time, 0);
+            return;
+        }
+        Leaves(at, _table.Table.Stage?.EnergyDiscOf(move.From.PlayerId));
+        double u = time / 550, pop = Math.Min(width, 40);
+        disc.Appear(at, from, pop).Stay(at + 50 * u).To(at + 130 * u, from, pop * 1.4).To(at + 210 * u, from, pop * .75)
+            .To(at + 370 * u, end, 14, new CubicEaseIn()).To(at + 450 * u, end, 24).To(at + 550 * u, end, 14);
+    }
+
+    /// <summary>Straight from where it is to where it goes.</summary>
+    private void Slide(MotionMove move, double at, double time)
+    {
+        var (from, width) = Origin(move); string? id = move.Card?.Id;
+        bool board = move.From.Kind == MotionPlaceKind.Spot && Pokemon(id) != null;
+        var mover = id != null && _cards.TryGetValue(id, out var known) ? known : board ? Board(Pokemon(id)!, Spot(move.From).Size, null) : Held(Find(move.Card));
+        mover.Appear(at, from, width); mover.Lands = null;
+        if (id != null) _cards[id] = mover;
+        Leaves(at, id);
+        var own = move.To.Kind == MotionPlaceKind.Hand && !Theirs(move.To.PlayerId) && id != null ? InHand(_to, id) : null;
+        var (to, wide) = own is { } home ? (home.Centre, home.Width) : Place(move.To);
+        mover.Lift(at, at + time / 2, .5).Lift(at + time / 2, at + time, 0).To(at + time, to, own != null || move.To.Kind == MotionPlaceKind.Hand ? wide : wide * .8, new SineEaseInOut(), own?.Angle ?? 0);
+        if (own != null) mover.Lands = id; else mover.Fade(at + time * .85, at + time, 0);
+        if (move.From.Kind == MotionPlaceKind.Hand && !Theirs(move.From.PlayerId)) HandMoves(at);
+        if (own != null) HandMoves(at + time - Glide);
+    }
+
+    // ----- The rest of the hand -----
+
+    /// <summary>The cards that stay in the hand close the gap one left, or make room for one that comes.</summary>
+    private void GlideHand()
+    {
+        if (double.IsInfinity(_glide) || _table.Table.Hand is not { } hand) return;
+        double from = Math.Min(_glide, Math.Max(0, Length - Glide)), until = Math.Min(Length, from + Glide);
+        foreach (var tile in hand.Children.OfType<CardTile>())
+        {
+            if (_from.Find(GeometryIds.HandCard(tile.Card.InstanceId)) is not { } was || _to.Find(GeometryIds.HandCard(tile.Card.InstanceId)) is not { } goes) continue;
+            var by = new Vector3D(goes.Bounds.X + goes.Bounds.Width / 2 - was.Bounds.X - was.Bounds.Width / 2, goes.Bounds.Y + goes.Bounds.Height - was.Bounds.Y - was.Bounds.Height, 0);
+            double turn = (goes.Angle - was.Angle) * Math.PI / 180;
+            if (Math.Abs(by.X) < .1 && Math.Abs(by.Y) < .1 && Math.Abs(turn) < 1e-4 || ElementComposition.GetElementVisual(tile) is not { } visual) continue;
+            _gliding.Add(tile);
+            var easing = new CubicEaseOut();
+            visual.CenterPoint = new Vector3D(tile.Bounds.Width / 2, tile.Bounds.Height, 0); // the hand turns its cards about their foot
+            MotionMover.Vectors(visual, "Translation", Length, [(0, default, easing), (from, default, easing), (until, by, easing)]);
+            MotionMover.Scalars(visual, "RotationAngle", Length, [(0, 0, easing), (from, 0, easing), (until, turn, easing)]);
+        }
+    }
+}

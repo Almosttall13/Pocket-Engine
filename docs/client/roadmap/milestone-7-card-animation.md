@@ -1,6 +1,6 @@
 # Milestone 7: card animation
 
-**Status:** Accepted by the owner on 2026-12-23. A0 and A1 are Done.
+**Status:** Accepted by the owner on 2026-12-23. A0, A1 and A2 are Done.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
 
 ## Goal
@@ -78,7 +78,7 @@ These phases are Milestone 7's own. They are not the A0–A5 phases of the [cros
 | --- | --- | --- | --- | --- |
 | A0 Phone trial | Best drawing method chosen, times tuned with the owner | 1–2 days | – | Done |
 | A1 Motion plan | Every board change becomes an ordered plan, checked for all released cards | 3–4 days | – | Done |
-| A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Not started |
+| A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Done |
 | A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Not started |
 | A4 Match start and settings | Deal, reveal, shuffle, and the motion settings | 2–3 days | A2 | Not started |
 | A5 Polish and exit review | The owner's polish list done, targets measured, matches played by the owner | 2–4 days | All | Not started |
@@ -174,6 +174,25 @@ Nothing on screen moves yet. That is A2.
 Add the motion layer and the moves above. A dropped card continues from the finger instead of restarting from the hand.
 
 **Success:** tapping, resizing, backgrounding and conceding in the middle of a move all leave the correct board, at all 17 layout sizes.
+
+**Result (2026-12-24):** met. How it works is in the [motion plan](../architecture/motion-plan.md#on-the-table).
+
+- **Cut short:** 68 moves were ended by a tap, another size, the background or a concede, across all 17 layout sizes. Each left the board the engine published, compared with a table drawn from scratch.
+- **On the Moto G:** a prepared match with the real opponent, played several times over in two runs (build of `247b1400`). Every move met the target: medians of 16.5 to 16.9 ms, and 95% within 33.5 ms. None of the 228 moves had a pause over 60 ms, and the longest gap between frames was 50 ms.
+- **After the review fixes** (build of `5531453c`): every move met the target again and none of 152 was skipped for a late picture or first frame. One of 114 moves had a pause over 60 ms (99 ms, cause unknown). Evolutions took the longest to get ready, up to 468 ms, under the limit of 800 ms.
+
+What the phone showed on the way:
+
+- **Drawing other cards during a move made it pause.** In the first measurement, 86 of 228 moves had a pause over 60 ms, mostly 100 to 165 ms. Each went with a full garbage collection. With cards that are not needed yet drawn only once the others rest, it was 1 of 114, and then none.
+- **The opponent can think while cards move.** Making it wait changed nothing, so the engine works ahead and only publishes after the cards rest.
+- **Moving a picture of a card instead of drawing it each frame** made no clear difference overall (2.1% of frames over 33.5 ms, against 2.2%). It is kept, because Evolve ran more evenly with it.
+
+Left for later:
+
+- A new card in the hand can be without its picture for up to 0.1 s, and for up to 0.25 s when a match starts (A4 or A5).
+- "Waiting for opponent…" still greys the table for about a second around an attack, which jumps until A3.
+- The HP on a Pokémon switched to the Active Spot changes size as it lifts (A5).
+- The time from a tap to the finished board was not measured on the phone (A5).
 
 ## A3: Attacks and chains
 

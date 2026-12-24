@@ -91,6 +91,7 @@ public sealed class ClientSession : ISceneSession
             if (Controller.Presentation is { } published) { Reveals.Follow(published); Record(published); }
             ProjectNow(_shownSpanish); Notify();
         };
+        Controller.ViewSeen = SeenAsync;
         Controller.CommandStateChanged += Notify; Controller.Interaction.Changed += Notify;
     }
     /// <summary>Puts a match that has just ended into the history, once. Prepared matches are left out: they start halfway and name no decks.</summary>
@@ -108,11 +109,28 @@ public sealed class ClientSession : ISceneSession
     }
     private void Notify() { _displayed = null; _pendingSince = _clock.GetTimestamp(); Changed?.Invoke(); }
     public long AttachSurface() { _active = true; _displayed = null; _pendingSince = _clock.GetTimestamp(); return ++_surface; }
-    public void DetachSurface(long surface) { if (surface == _surface) { _active = false; _displayed = null; } }
+    public void DetachSurface(long surface) { if (surface == _surface) { _active = false; _displayed = null; Seen(); } }
     public void Acknowledge(long surface, DisplayStamp stamp)
     {
-        if (surface == _surface && _active && Controller.Presentation is { } current && DisplayStamp.Of(current) == stamp) _displayed = stamp;
+        if (surface == _surface && _active && Controller.Presentation is { } current && DisplayStamp.Of(current) == stamp) { _displayed = _seen = stamp; Seen(); }
     }
+    // The publication the surface showed last, however often the session changed since, and who waits for the next one.
+    private DisplayStamp? _seen;
+    private TaskCompletionSource? _seeing;
+    private void Seen() { _seeing?.TrySetResult(); _seeing = null; }
+    /// <summary>
+    /// Waits until the surface has laid out the current publication, which it does once its cards have come to rest. Without a surface there is nothing to wait
+    /// for, and one that never answers is waited for as long as the display watchdog does.
+    /// </summary>
+    private async Task<bool> SeenAsync()
+    {
+        if (!_active || CurrentStamp is not { } stamp || _seen == stamp) return false;
+        var seeing = _seeing ??= new(TaskCreationOptions.RunContinuationsAsynchronously);
+        await Task.WhenAny(seeing.Task, Task.Delay(Watchdog));
+        return true;
+    }
+    /// <summary>How long a surface may take to show a publication.</summary>
+    private static readonly TimeSpan Watchdog = TimeSpan.FromSeconds(3);
     public bool CanAdmit(DisplayStamp stamp) => Admission(stamp) == AdmissionState.Admitted;
     /// <summary>
     /// The admission rule (A4): blocked without a started match, an attached surface, or while busy, peeking, closing, input-blocked or on a
@@ -283,7 +301,7 @@ public sealed class ClientSession : ISceneSession
     public void Suspend(long surface)
     {
         if (surface != _surface) return;
-        _active = false; _displayed = null; Peeking = false;
+        _active = false; _displayed = null; Peeking = false; Seen();
     }
     public Task ResumeAsync(long surface) => Controller.ExecutionContext.InvokeAsync(() => ResumeCoreAsync(surface));
     private async Task ResumeCoreAsync(long surface)
@@ -295,7 +313,7 @@ public sealed class ClientSession : ISceneSession
     }
     public bool CheckWatchdog()
     {
-        if (!_active || !Started || Busy || _displayed != null || _clock.GetElapsedTime(_pendingSince) < TimeSpan.FromSeconds(3)) return false;
+        if (!_active || !Started || Busy || _displayed != null || _clock.GetElapsedTime(_pendingSince) < Watchdog) return false;
         WatchdogActivations++; _pendingSince = _clock.GetTimestamp();
         Console.WriteLine("PocketEngine display watchdog activated; gameplay remains gated until publication acknowledgement.");
         Changed?.Invoke(); return true;

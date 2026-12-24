@@ -302,6 +302,8 @@ public static class FailedActionTests
             Session.Controller.ViewChanged += () =>
             {
                 if (!Session.Controller.Faulted && Session.Controller.Presentation is { } model) { LastWhole = Board(model); _next = model.EventCursor; }
+                // As the app's table does with every board it draws: the opponent's next step waits for it.
+                Acknowledge();
             };
             Surface = Session.AttachSurface();
         }
