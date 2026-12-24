@@ -16,7 +16,8 @@ public sealed partial class MotionTrialHost
     private static readonly ActionRole[] Playing = [ActionRole.AttachEnergy, ActionRole.Evolve, ActionRole.Bench, ActionRole.PlayTrainer],
         Fighting = [.. Playing, ActionRole.Attack, ActionRole.EndTurn], Retreating = [.. Playing, ActionRole.Retreat, ActionRole.EndTurn];
 
-    public async Task MeasureMatchAsync(int turns = 3, double pace = 1)
+    /// <param name="opening">Only the start of a match, once a round: the deal, the opening cards on their way to their places, both boards turned over and the first draw (A4).</param>
+    public async Task MeasureMatchAsync(int turns = 3, double pace = 1, bool opening = false)
     {
         if (_busy || !Ready) { Log(new { Event = "not-ready" }); return; }
         _busy = true; _runs.Clear(); _controls.IsVisible = false;
@@ -24,7 +25,7 @@ public sealed partial class MotionTrialHost
         ClientSession? session = null; BattlefieldView? view = null;
         try
         {
-            view = new BattlefieldView(_scenes, artwork: _view.Artwork, liveFactory: scenes => session = new ClientSession(scenes.Catalog!) { AiPacing = global::PocketEngine.Client.Avalonia.App.OpponentPacing }, host: host) { IsHitTestVisible = false };
+            view = new BattlefieldView(_scenes, artwork: _view.Artwork, liveFactory: scenes => session = new ClientSession(scenes.Catalog!, nextSeed: () => 700) { AiPacing = global::PocketEngine.Client.Avalonia.App.OpponentPacing }, host: host) { IsHitTestVisible = false };
             _table.Children.Insert(1, view); _view.IsVisible = false;
             int round = 0;
             int[] before = []; view.Motion.Left += () => before = Work();
@@ -40,6 +41,15 @@ public sealed partial class MotionTrialHost
             dot.Place(default); dot.Shuttle(new Vector(0, 40), TimeSpan.FromSeconds(.5));
             for (round = 1; round <= _rounds; round++)
             {
+                if (opening)
+                {
+                    await Task.Delay(_rest);
+                    await session!.StartNewMatchAsync("pikachu-ex", "honey-gather", "pocket-v4"); await AtRest();
+                    var stamp = DisplayStamp.Of(view.Presentation!);
+                    await session.EditOpeningAsync(stamp, new PlaceOpeningIntent(view.Presentation!.Decision!.Opening!.Candidates[0].InstanceId, [])); await AtRest();
+                    await session.SubmitOpeningAsync(DisplayStamp.Of(view.Presentation!)); await AtRest();
+                    continue;
+                }
                 await session!.StartAsync("01-card-energy"); await AtRest();
                 for (int turn = 0; turn < turns; turn++)
                     foreach (var role in round % 3 == 0 ? Retreating : Fighting)

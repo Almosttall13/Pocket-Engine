@@ -7,8 +7,8 @@ param(
     [ValidatePattern('^[a-z0-9-]+$')][string]$Tag='motion',
     [string]$AdbPath='',
     # cards: one, two and ten cards with each drawing method (A0). moves: each of the owner's described moves, played four times.
-    # match: the moves of a real match on the real table (A2).
-    [ValidateSet('cards','moves','match')][string]$Workload='cards',
+    # match: the moves of a real match on the real table (A2). opening: the start of a real match, from the deal to the first draw (A4).
+    [ValidateSet('cards','moves','match','opening')][string]$Workload='cards',
     [switch]$SkipInstall,
     [ValidateRange(30,600)][int]$InstallSeconds=180
 )
@@ -73,7 +73,7 @@ if($surface -match '[\x00-\x1f"''`$;\\]'){throw 'Unexpected surface name.'}
 $latency="dumpsys SurfaceFlinger --latency '$surface'"
 & $adb -s $device shell "dumpsys SurfaceFlinger --latency-clear '$surface'" | Out-Null
 $frames=New-Object 'Collections.Generic.SortedSet[long]'
-& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}default{'measure'}}) | Out-Null
+& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}'opening'{'measure-opening'}default{'measure'}}) | Out-Null
 # SurfaceFlinger keeps the last 128 frames, about two seconds at 60 Hz: read them faster than that.
 WaitFor 'done' $(if($Workload -eq 'match'){600}else{240}) {
     foreach($line in @(& $adb -s $device shell $latency)){
@@ -113,7 +113,7 @@ $result=[ordered]@{UTC=[DateTimeOffset]::UtcNow.ToString('o');Tag=$Tag;Workload=
     Summary=$summary;Runs=$runs}
 [IO.File]::WriteAllText((Join-Path $artifacts "$Tag.json"),($result|ConvertTo-Json -Depth 6)+"`n",(New-Object Text.UTF8Encoding $false))
 $summary | Format-Table Method,Cards,Frames,MedianMs,P95Ms,WorstMs,Over33,FirstFrameMs,PrepareMs,LeastCovered,MeetsTarget -AutoSize | Out-String -Width 200 | Write-Output
-if($Workload -eq 'match'){
+if($Workload -in 'match','opening'){
     # Work is garbage collections of generation 0, 1 and 2, and cards drawn, during the run.
     $kept | ForEach-Object {[pscustomobject]@{Round=$_.Round;Method=$_.Method;Work=$_.Work;Pauses=($_.Pauses -join ' ')}} | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
     $paused=@($kept|Where-Object {$_.Pauses.Count}).Count; Write-Output "Moves with a pause over 60 ms: $paused of $($kept.Count)."
