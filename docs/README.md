@@ -80,6 +80,7 @@ The [cross-platform client roadmap and A0–A5 success criteria](client/roadmap/
 - [Milestone 5: responsive layout](client/roadmap/milestone-5-responsive-layout.md)
 - [Milestone 6: gameplay completeness](client/roadmap/milestone-6-gameplay-completeness.md)
 - [Milestone 7: card animation](client/roadmap/milestone-7-card-animation.md)
+- [Milestone 7: how the animations should look](client/roadmap/milestone-7-animation-spec.md)
 - [Pocket Engine — Windows Client Roadmap (Third Draft)](client/roadmap/windows-client-roadmap.md)
 
 ## Simulation

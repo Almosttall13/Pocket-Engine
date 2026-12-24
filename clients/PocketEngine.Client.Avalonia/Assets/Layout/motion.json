@@ -3,7 +3,7 @@
   "_comment": "How long each step of card motion takes, in milliseconds, and how it looks. A look is drawn the same for every card. The times are starting values from the Milestone 7 plan, to be tuned on the reference phone.",
   "_overlap": "The next step starts this share of a step's time before it ends.",
   "overlap": 0.1,
-  "_longest": "A longer chain plays faster so that it fits. It has to stay under the 3 second display watchdog.",
+  "_longest": "A longer chain plays faster so that it fits. For now it has to stay under the 3 second display watchdog. Milestone 7 A3 raises both, so that a whole attack (about 6 seconds) plays in full.",
   "longest": 2500,
   "steps": {
     "deal":     { "time": 700, "look": "slide" },

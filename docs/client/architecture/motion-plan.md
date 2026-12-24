@@ -15,7 +15,7 @@ A `MotionPlan` has ordered steps. Each has a kind, a start, a time, a look, what
 - **The published board is the end.** `End` is always that board.
 - **It jumps when it can't follow.** The plan has no steps and says why: no earlier board, another match or view, a publication the table did not show, a board that is not live, or an event it doesn't know. Resizing and going to the background are the table's part, in A2.
 - **It knows only what the player knows.** It is made from the player's own two boards and events. A card they may not see is a card back without an id.
-- **It fits the time.** Steps overlap by a tenth. A chain longer than 2.5 seconds plays faster, in the same order.
+- **It fits the time.** Steps overlap by a tenth. A chain longer than `longest` in `motion.json` plays faster, in the same order. That is 2.5 seconds for now, under the 3-second display watchdog. The owner has since chosen that a whole attack plays in full, about 6 seconds, so A3 raises it together with the watchdog.
 
 Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motion.json`. Each kind of step has one entry, and wrong or missing entries are refused. `MotionStyles.AtPace` makes all of it faster or slower with one value, for the speed setting planned in A4.
 

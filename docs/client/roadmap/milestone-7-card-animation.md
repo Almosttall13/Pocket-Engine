@@ -1,6 +1,6 @@
 # Milestone 7: card animation
 
-**Status:** Accepted by the owner on 2026-12-23. A1 is done; no other phase has started.
+**Status:** Accepted by the owner on 2026-12-23. A0 and A1 are Done.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
 
 ## Goal
@@ -31,7 +31,9 @@ Three things needed for motion already exist:
 
 ## What moves
 
-The times are starting values, to be tuned on the reference phone in A0.
+The owner kept these times as the default after trying them on the reference phone (A0, 2026-12-23). The player can choose another speed in Settings (A4).
+
+**Changed on 2026-12-24:** the owner described how each move should look in [How the animations should look](milestone-7-animation-spec.md). Where that differs from this table, that document wins. The table is what the phone trial showed first.
 
 | What happens | Motion | Time |
 | --- | --- | --- |
@@ -46,7 +48,7 @@ The times are starting values, to be tuned on the reference phone in A0.
 | Point | It travels to the player's score | 0.3 s |
 | Shuffle, deal and reveal | Short deck shuffle; opening cards are dealt and turned over | Up to 1.5 s |
 
-An attack that Knocks Out the Active Pokémon plays in this order: lunge, hit, Knock Out, point, promotion, turn change, draw. Steps overlap slightly, so the whole chain stays within about 2.5 seconds.
+An attack that Knocks Out the Active Pokémon plays in this order: lunge, hit, Knock Out, point, promotion, turn change, draw. It plays in full, about 6 seconds at Normal speed (owner, 2026-12-24; the plan first allowed 2.5).
 
 ## How it works
 
@@ -66,7 +68,7 @@ The plan has no UI code, so it can be tested for every card without a window.
 - **No new packages.** Avalonia 12.2.1 has the animation features this needs. A0 checks how they perform on the phone.
 - **Every PR stays green.** The portable suite, the smoke harness and both Release builds pass at every PR.
 
-**Out of scope:** sound, foil and particle effects, special effects per attack or type, AI thinking pauses, replay viewing and session recovery.
+**Out of scope:** sound, foil and particle effects, the [energy effects](milestone-7-animation-spec.md#energy-effects-for-a-later-milestone) and special effects per attack or type, which are for a later milestone, AI thinking pauses, replay viewing and session recovery.
 
 ## Phase status
 
@@ -74,14 +76,14 @@ These phases are Milestone 7's own. They are not the A0–A5 phases of the [cros
 
 | Phase | Result | Effort | Needs | Status |
 | --- | --- | --- | --- | --- |
-| A0 Phone trial | Best drawing method chosen, times tuned with the owner | 1–2 days | – | Not started |
+| A0 Phone trial | Best drawing method chosen, times tuned with the owner | 1–2 days | – | Done |
 | A1 Motion plan | Every board change becomes an ordered plan, checked for all released cards | 3–4 days | – | Done |
 | A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Not started |
 | A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Not started |
-| A4 Match start and settings | Deal, reveal, shuffle, and a motion setting | 2–3 days | A2 | Not started |
-| A5 Exit review | Targets measured, matches played by the owner | 1–2 days | All | Not started |
+| A4 Match start and settings | Deal, reveal, shuffle, and the motion settings | 2–3 days | A2 | Not started |
+| A5 Polish and exit review | The owner's polish list done, targets measured, matches played by the owner | 2–4 days | All | Not started |
 
-Effort is focused engineering time including checks, about 13–20 days in total. It is provisional, not a schedule. Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
+Effort is focused engineering time including checks, about 14–22 days in total. It is provisional, not a schedule. Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
 
 A0 and A1 can run side by side, and so can A3 and A4. If the milestone has to shrink, the shuffle and deal in A4 go first.
 
@@ -90,6 +92,68 @@ A0 and A1 can run side by side, and so can A3 and A4. If the milestone has to sh
 Move one, two and ten real cards on the Moto G Power with two drawing methods, and measure both. This comes first because dragging a card measured about 33 ms per frame there in [Milestone 4](milestone-4-client-foundations.md), half the speed of the rest of the table.
 
 **Success:** one method meets the frame target below, or the owner chooses a lower target from the measured numbers.
+
+### Measured on 2026-12-23
+
+Moto G Power (2022), Android 12, screen at 60 Hz, FullAot build of `f3a03052`. Hand cards crossed the prepared turn's table for 2 seconds at a time. Two runs, each with three counted rounds after a warm-up. The numbers are the times between frames the phone showed, in ms, as run 1 / run 2.
+
+| How the card moves | Cards | Median | 95% | Worst | Getting the cards ready |
+| --- | --- | --- | --- | --- | --- |
+| Laid out again every frame, as dragging does (reference) | 1 | 16.54 / 16.53 | 16.88 / 16.94 | 33.30 / 18.17 | 26 / 27 |
+| | 2 | 16.53 / 16.53 | 16.90 / 16.95 | 32.83 / 33.32 | 53 / 53 |
+| | 10 | 16.53 / 16.54 | 17.55 / 17.09 | 49.52 / 33.18 | 237 / 248 |
+| The card itself, moved by the compositor | 1 | 16.54 / 16.54 | 16.99 / 17.06 | 33.35 / 33.34 | 26 / 27 |
+| | 2 | 16.54 / 16.54 | 17.09 / 16.93 | 18.50 / 33.25 | 52 / 55 |
+| | 10 | 16.54 / 16.53 | 17.39 / 17.36 | 33.34 / 33.89 | 223 / 224 |
+| A picture of the card, moved by the compositor | 1 | 16.54 / 16.54 | 17.16 / 16.98 | 33.56 / 33.11 | 55 / 59 |
+| | 2 | 16.54 / 16.53 | 17.14 / 17.06 | 33.20 / 18.51 | 100 / 93 |
+| | 10 | 16.54 / 16.53 | 17.13 / 16.98 | 32.99 / 33.83 | 453 / 472 |
+
+- **Every method meets the frame target**, so smoothness does not decide between them.
+- **Method for A2: the card itself, moved by the compositor.** It needs about half the preparation of a picture, and unlike the reference it is not laid out again each frame. The picture stays the fallback.
+- **Preparation is what A2 has to hide.** Making a new card took about 25 ms, more than one frame. The trial waits in 15 ms steps for each card in turn, so this is an upper figure. A2 should move the card already on the table where there is one, and make any other card before its motion starts.
+- **The first moving frame** came 38–51 ms after the start (median of each case), with the cards already drawn.
+- **The 33 ms of a real drag is not explained by moving the card**: the reference moves it the same way at 16.5 ms. The trial has no touch input or play zone, and its cause was not looked for here.
+- The phone's 90 Hz mode, heat over a long match and the new board being drawn at the same moment were not measured.
+
+**Times (owner, 2026-12-23):** the planned times stay as the default, and the player gets a speed setting. The owner found the moves functionally strong; how they look is refined in A5, once the whole system works.
+
+### The owner's movements, measured on 2026-12-24
+
+The same phone, FullAot build of `d4bc234d`, playing [the owner's movements](milestone-7-animation-spec.md) without their energy effects. Two runs, each with three counted plays after a warm-up, in ms, as run 1 / run 2. Every move met the target in both runs.
+
+| Move | Median | 95% within | Worst | Frames over 33.5 ms |
+| --- | --- | --- | --- | --- |
+| Draw | 16.58 / 16.56 | 33.22 / 33.14 | 34.58 / 35.19 | 3 / 4 |
+| Draw 2 | 16.59 / 16.56 | 33.12 / 33.36 | 50.76 / 49.92 | 5 / 9 |
+| Play | 16.52 / 16.55 | 17.56 / 17.81 | 33.21 / 33.67 | 0 / 1 |
+| Evolve | 16.55 / 16.54 | 17.60 / 16.97 | 33.26 / 33.41 | 0 / 0 |
+| Energy | 16.54 / 16.53 | 17.70 / 16.97 | 34.31 / 32.83 | 2 / 0 |
+| Trainer | 16.57 / 16.58 | 33.34 / 33.28 | 99.68 / 49.96 | 5 / 7 |
+| Switch | 16.55 / 16.54 | 32.55 / 33.01 | 33.18 / 33.45 | 0 / 0 |
+| Attack | 16.54 / 16.54 | 17.76 / 18.23 | 34.44 / 33.45 | 1 / 0 |
+| Knock Out | 16.54 / 16.54 | 17.07 / 17.30 | 33.03 / 34.90 | 0 / 1 |
+| Point | 16.54 / 16.55 | 17.19 / 31.00 | 34.21 / 35.73 | 1 / 3 |
+| 2 points | 16.54 / 16.54 | 17.11 / 17.21 | 34.26 / 33.57 | 1 / 1 |
+| Whole attack | 16.54 / 16.54 | 17.18 / 17.22 | 48.41 / 34.16 | 1 / 1 |
+
+- **Trainer and Draw are the tightest.** Their 95% is close to the 33 ms limit. Both fill the screen with a card that turns, and the turn is set from the UI thread on each frame, which is the likely cause and has not been confirmed. A2 should look at that first.
+- **The first play after opening the app is rougher.** It is left out of the table as warm-up. Draw then paused for up to 132 ms, and getting a move's cards ready took up to about 0.4 s. A2 should prepare the large card before it is needed.
+- **A whole attack took about 5 seconds** at Normal speed, against the estimate of 6. The trial does not lower the HP or fill the score bar.
+
+**After the owner's notes, the same day** (build of `723a9eda`: a real lift and drop with a shadow, and a lower, slanted attack banner). Every move met the target in both runs again. These changed:
+
+| Move | Median | 95% within | Worst | Frames over 33.5 ms |
+| --- | --- | --- | --- | --- |
+| Play | 16.55 / 16.55 | 33.30 / 33.07 | 33.84 / 33.31 | 1 / 0 |
+| Evolve | 16.55 / 16.56 | 33.16 / 33.12 | 49.85 / 33.76 | 3 / 3 |
+| Switch | 16.54 / 16.58 | 33.27 / 33.18 | 36.51 / 33.44 | 2 / 0 |
+| Attack | 16.54 / 16.55 | 32.19 / 31.84 | 33.27 / 34.79 | 0 / 2 |
+| Whole attack | 16.54 / 16.54 | 17.34 / 17.57 | 33.45 / 33.45 | 0 / 0 |
+
+- **Play and Evolve skip more frames than before**, about 1 in 10. The soft shadow, drawn again each frame, is a possible cause that has not been tested. A2 should try a shadow drawn once as a picture.
+- **In Play, the tall hand card and the wide board card are both seen** for about 0.05 s as one fades into the other.
+- **A whole attack now takes about 5.5 seconds** at Normal speed.
 
 ## A1: Motion plan
 
@@ -100,7 +164,7 @@ Build the comparison and the ordering, and add the missing detail to the engine'
 **Result (2026-12-23):** met. The [motion plan](../architecture/motion-plan.md) is made and checked for both players in every match and prepared table of the coverage check:
 
 - 257,450 plans over all 1,012 released cards. Every visible change is in a plan, every plan ends on the published board, and none names a card its player may not see.
-- An attack that Knocks Out plays in the order given above, and no plan is longer than 2.5 seconds.
+- An attack that Knocks Out plays in the order given above, and no plan is longer than the 2.5 seconds first planned. A3 raises that limit, so that a whole attack plays in full.
 - The two event additions leave saved matches and recordings alone, because those hold no events. In the reference logs of 48 seeded matches, nothing else changed.
 
 Nothing on screen moves yet. That is A2.
@@ -113,7 +177,7 @@ Add the motion layer and the moves above. A dropped card continues from the fing
 
 ## A3: Attacks and chains
 
-Play the parts of an attack in order, for both players, together with the existing damage, Knock Out and coin markers. The opponent's next move and the results view wait for the chain to finish.
+Play the parts of an attack in order, for both players, together with the existing damage, Knock Out and coin markers. The opponent's next move and the results view wait for the chain to finish. A chain is longer than the 3-second display watchdog, so the watchdog has to allow for one that is playing, and the 2.5-second `longest` in `motion.json` (A1) goes up.
 
 **Success:** prepared matches cover Weakness, Bench damage, a double Knock Out, coins, Poison at Checkup and the last point, and each plays in the engine's order.
 
@@ -121,16 +185,20 @@ Play the parts of an attack in order, for both players, together with the existi
 
 Animate the deal and the reveal, and add Motion to Settings: Full or Reduced. Reduced swaps travel for short fades and keeps the order. Its first value follows the device's own setting where the app can read it.
 
-**Success:** the setting survives a restart, is in English and Spanish, and a full match plays in both modes.
+Add Animation speed too: Fast (0.7 times the planned times), Normal (the planned times, the default) and Slow (1.5 times). It is one factor over the times in the data file, applied when a plan is played, so the order and every plan stay the same. Slow makes a 6-second chain about 9 seconds.
 
-## A5: Exit review
+**Success:** both settings survive a restart and are in English and Spanish, a full match plays in both modes, and the longest chain plays at Slow without the display watchdog firing.
+
+## A5: Polish and exit review
+
+Polish comes first: easing, overlaps, the look of a hit and a Knock Out, and single times, from the owner's list after playing with the finished system. The measurements come after it, so they cover what ships.
 
 | Measure | At the start | Exit target |
 | --- | --- | --- |
 | Visible card changes with no motion and no listed reason | All of them | 0 across all released cards |
 | Plans that end on a different board or show a hidden card | – | 0 |
 | Frame time on the Moto G Power while cards move | Not measured; dragging was about 33 ms | Median 20 ms or less, 95% within 33 ms |
-| Longest ordinary attack chain | – | 2.5 s |
+| Longest ordinary attack chain, at Normal speed | – | About 6 s |
 | Wait after a tap to finish | – | Under 0.1 s |
 | Startup on the Moto G Power | 4.39–4.45 s to the start screen | No worse beyond normal variation |
 | Owner playthroughs | – | 3 matches on the phone and 2 on Windows, one with Reduced |
@@ -142,10 +210,11 @@ Made on 2026-12-23.
 | # | Question | Decision |
 | --- | --- | --- |
 | 1 | What does a tap do while cards are moving? | It finishes the motion at once and does nothing else, so no move is made on a board the player hasn't seen |
-| 2 | May the opponent's turn take longer? | Yes, about 1–2 seconds more on a turn with an attack. This is an estimate; a typical turn takes about 4 seconds now |
+| 2 | May the opponent's turn take longer? | Yes. First about 1–2 seconds more on a turn with an attack; since 2026-12-24 the whole attack plays in full, about 6 seconds. These are estimates; a typical turn takes about 4 seconds now |
 | 3 | Is motion on by default? | Yes, unless the device asks for reduced motion. This replaces the scene spec's default of off |
-| 4 | How showy should it be? | Clean card movement only. Effects per type or attack can be a later milestone |
+| 4 | How showy should it be? | Card movement, turns and banners as in the [animation description](milestone-7-animation-spec.md) (2026-12-24). Energy effects are for a later milestone |
 | 5 | May A1 add detail to engine events? | Yes, only the two additions named there, with no change to the rules |
+| 6 | May the player choose the speed? | Yes: Fast, Normal and Slow in Settings, with the planned times as Normal, the default |
 
 ## Risks
 
@@ -154,5 +223,5 @@ Made on 2026-12-23.
 | The phone can't move cards smoothly | A0 finds out before anything is built on it. Moving a ready-made picture of the card is the fallback |
 | Drawing the new board causes a stutter as motion starts | Draw first, then start the motion, and measure the first frame separately |
 | Motion makes the game feel slow | Short times, overlap, tap to finish, and the owner's check in A0 and A3 |
-| The 3-second display watchdog fires during a long chain | Keep chains under it and test the longest one |
+| The 3-second display watchdog fires during a long chain | A3 makes it allow for a chain that is playing, and tests the longest one |
 | Existing checks slow down or become unreliable | Checks run on a controlled clock and can finish motion instantly |

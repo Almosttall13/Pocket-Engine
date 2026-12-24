@@ -3,10 +3,13 @@ param(
     [ValidateSet('android-arm64','android-x64')][string]$Abi='android-arm64',
     [string]$AndroidSdkDirectory='', [string]$JavaSdkDirectory='',
     [ValidatePattern('^[a-z0-9-]*$')][string]$Tag='',
-    [switch]$ResourceWorkload
+    [switch]$ResourceWorkload,
+    # Milestone 7 A0: the motion trial, installed beside the game as an app of its own (Measure-AndroidMotion.ps1).
+    [switch]$MotionTrial
 )
 $ErrorActionPreference='Stop'
 if($ResourceWorkload -and -not $Tag){throw 'Resource verification requires a tag; never replace an ordinary measurement baseline.'}
+if($MotionTrial -and (-not $Tag -or $ResourceWorkload)){throw 'The motion trial requires a tag and excludes -ResourceWorkload.'}
 $clientRoot=Split-Path $PSScriptRoot
 if(-not $AndroidSdkDirectory){$AndroidSdkDirectory=Join-Path $clientRoot '.toolchain/android-sdk'}
 if(-not $JavaSdkDirectory){$JavaSdkDirectory=Join-Path $clientRoot '.toolchain/jdk'}
@@ -27,18 +30,19 @@ try {
     & dotnet build $project -c Release --configfile (Join-Path $clientRoot 'NuGet.Config') `
         "-p:ClientAndroidMode=$Mode" "-p:ClientAndroidAbi=$Abi" `
         "-p:AndroidSdkDirectory=$AndroidSdkDirectory" "-p:JavaSdkDirectory=$JavaSdkDirectory" `
-        -p:VerifyActivityRecreation=false "-p:VerifyResourceWorkload=$($ResourceWorkload.IsPresent.ToString().ToLowerInvariant())"
+        -p:VerifyActivityRecreation=false "-p:VerifyResourceWorkload=$($ResourceWorkload.IsPresent.ToString().ToLowerInvariant())" `
+        "-p:VerifyMotionTrial=$($MotionTrial.IsPresent.ToString().ToLowerInvariant())"
     if($LASTEXITCODE){throw "Android $Mode/$Abi build failed."}
 } finally { Pop-Location }
 if((SourceHash) -ne $sourceBefore){throw 'Runtime sources changed during the build; candidate identity is ambiguous.'}
-$apk=Join-Path $clientRoot "PocketEngine.Client.Android/bin/Release/net10.0-android/$Abi/org.pocketengine.client-Signed.apk"
+$apk=Join-Path $clientRoot "PocketEngine.Client.Android/bin/Release/net10.0-android/$Abi/org.pocketengine.client$(if($MotionTrial){'.motiontrial'})-Signed.apk"
 if(-not(Test-Path -LiteralPath $apk)){throw 'Expected signed APK was not produced.'}
 $probeAssembly=$null
 if($Mode -eq 'FullAot'){
     $archive=[IO.Compression.ZipFile]::OpenRead($apk)
     try{$probeAssembly=@($archive.Entries|Where-Object FullName -like '*libaot-PocketEngine.Client.ResourceProbe.dll.so').Count -gt 0}
     finally{$archive.Dispose()}
-    if($probeAssembly -ne $ResourceWorkload.IsPresent){throw 'Resource-verification payload and requested build role disagree.'}
+    if($probeAssembly -ne ($ResourceWorkload.IsPresent -or $MotionTrial.IsPresent)){throw 'Resource-verification payload and requested build role disagree.'}
 }
 $artifactRoot=Join-Path $clientRoot 'artifacts'; [IO.Directory]::CreateDirectory($artifactRoot)|Out-Null
 $name="android-$($Mode.ToLowerInvariant())-$Abi"
@@ -52,6 +56,7 @@ Copy-Item -LiteralPath $apk -Destination $copy
 $result=[ordered]@{UTC=[DateTimeOffset]::UtcNow.ToString('o');Mode=$Mode;ABI=$Abi;
     RuntimeSourceSHA256=$sourceBefore;RuntimeSourceScope='Engine, App, Presentation, all three UI hosts and ResourceProbe; cs/csproj/props excluding bin/obj';
     ResourceWorkloadVerification=$ResourceWorkload.IsPresent;
+    MotionTrial=$MotionTrial.IsPresent;
     ResourceProbeAssemblyInAPK=$probeAssembly;
     FixtureManifestSHA256=(Get-FileHash (Join-Path $repoRoot 'data/client-fixtures/manifest.json')).Hash.ToLowerInvariant();
     ArtworkManifestSHA256=(Get-FileHash (Join-Path $repoRoot 'data/images/artwork.json')).Hash.ToLowerInvariant();

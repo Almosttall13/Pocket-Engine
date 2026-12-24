@@ -22,7 +22,9 @@ public sealed class AndroidApp(IntPtr javaReference, JniHandleOwnership transfer
         global::PocketEngine.Client.Avalonia.HostFolders.External = GetExternalFilesDir(null)?.AbsolutePath;
         global::PocketEngine.Client.Avalonia.StartupTrace.Mark("catalog-reader-early-request");
         _ = PocketEngine.App.PreparedMatchCatalog.PrepareReaderAsync();
-#if VERIFY_RESOURCE_WORKLOAD
+#if VERIFY_MOTION_TRIAL
+        ClientApplication.ViewFactoryOverride = ResourceProbe.MotionTrialHost.CreateRoot;
+#elif VERIFY_RESOURCE_WORKLOAD
         ClientApplication.ViewFactoryOverride = ResourceProbe.ResourceWorkloadBridge.CreateRoot;
 #endif
         base.OnCreate();

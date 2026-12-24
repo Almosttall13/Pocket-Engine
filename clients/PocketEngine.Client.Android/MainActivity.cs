@@ -4,7 +4,13 @@ using Avalonia.Android;
 
 namespace PocketEngine.Client.Android;
 
-[Activity(Label = "Pocket Engine", Theme = "@style/Theme.AppCompat.DayNight.NoActionBar", MainLauncher = true, Exported = true, ScreenOrientation = ScreenOrientation.Portrait,
+[Activity(
+#if VERIFY_MOTION_TRIAL
+    Label = "Motion trial",
+#else
+    Label = "Pocket Engine",
+#endif
+    Theme = "@style/Theme.AppCompat.DayNight.NoActionBar", MainLauncher = true, Exported = true, ScreenOrientation = ScreenOrientation.Portrait,
     // A change of the window's size (split screen, a free-form window, a fold) also changes these two; without them Android would make the activity again,
     // and with it the table, which loses a card being carried.
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode)]
@@ -40,6 +46,11 @@ public sealed class MainActivity : AvaloniaMainActivity
 #if VERIFY_RESOURCE_WORKLOAD
         if (intent?.GetStringExtra("pocketengine.verify.resources") is { } command)
             global::Avalonia.Threading.Dispatcher.UIThread.Post(() => ResourceProbe.ResourceWorkloadBridge.Request(command),
+                global::Avalonia.Threading.DispatcherPriority.Background);
+#endif
+#if VERIFY_MOTION_TRIAL
+        if (intent?.GetStringExtra("pocketengine.verify.motion") is { } motion)
+            global::Avalonia.Threading.Dispatcher.UIThread.Post(() => ResourceProbe.MotionTrialHost.Request(motion),
                 global::Avalonia.Threading.DispatcherPriority.Background);
 #endif
         if (intent?.HasExtra("pocketengine.diagnostics.resources") == true)
