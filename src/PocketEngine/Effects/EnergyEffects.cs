@@ -316,7 +316,7 @@ internal static class EnergyEffects
     }
 
     /// <summary>
-    /// "Discard the Energy that has been generated in your Energy Zone. If you do, the next Energy is produced" (Rainbow Cave): the Energy waiting in the acting player's Zone is thrown away and the
+    /// "Discard the Energy that has been generated in your Energy Zone. If you do, the next Energy is produced" (Rainbow Cave): the Energy waiting in the acting player's Zone goes to their Energy Discard Pile and the
     /// Zone makes the next one - one already queued behind it (more than one Energy a turn), otherwise a new random one. Does nothing, and cannot be used, when the Zone holds no Energy.
     /// </summary>
     public static EffectResult RerollNextEnergy(ResolutionContext ctx, EffectData effect)
@@ -324,6 +324,7 @@ internal static class EnergyEffects
         var player = ctx.State.Player(ctx.ActingPlayerId);
         if (player.NextEnergy == null) return EffectResult.None;
         var discarded = player.NextEnergy;
+        player.EnergyDiscard.Add(discarded); // a discarded Energy goes to the Energy Discard Pile, where Dragonair's Dragon's Blessing can take it from (issue 106)
         bool previewRolled = false;
         if (player.QueuedEnergy.Count > 0) { player.NextEnergy = player.QueuedEnergy[0]; player.QueuedEnergy.RemoveAt(0); }
         else if (ctx.Engine.EnergyPreviewEnabled) { player.NextEnergy = EnergyZone.Take(player, ctx.Rng); previewRolled = true; } // the next Energy is the previewed one, then a new preview is shown
