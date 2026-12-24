@@ -16,8 +16,6 @@ namespace PocketEngine.Client.Avalonia;
 /// </summary>
 internal sealed class MotionMover
 {
-    /// <summary>What moves is drawn once and moved as a picture. The phone trial turns it off to compare.</summary>
-    internal static bool Pictures { get; set; } = true;
     /// <summary>Room around a card for what hangs over its edge, such as the Energy below it.</summary>
     private const double Edge = 14;
     /// <summary>The largest its picture is made, as a multiple of the size it is laid out at.</summary>
@@ -45,7 +43,7 @@ internal sealed class MotionMover
         if (shadow)
         {
             // Smaller than the card by as much as its soft edge spreads. The blur is drawn once: only the picture of it moves.
-            _shadow = new Panel { Children = { new Panel { CacheMode = Pictures ? new BitmapCache() : null, Children = { new Border { Margin = new Thickness(Edge + 7), CornerRadius = new CornerRadius(6),
+            _shadow = new Panel { Children = { new Panel { CacheMode = new BitmapCache(), Children = { new Border { Margin = new Thickness(Edge + 7), CornerRadius = new CornerRadius(6),
                 Background = Brushes.Black, BoxShadow = new BoxShadows(new BoxShadow { Blur = 18, Spread = 2, Color = Colors.Black }) } } } } };
             _seen.Children.Add(_shadow);
         }
@@ -103,7 +101,7 @@ internal sealed class MotionMover
     /// <summary>Its way is written down: the picture of it is made as large as it gets on it, so that it is sharp there.</summary>
     public void Written()
     {
-        if (Pictures && _keys.Count > 0) _picture.CacheMode = new BitmapCache { RenderAtScale = Math.Clamp(_keys.Max(k => k.Width) / _size.Width, 1, Sharpest) };
+        if (_keys.Count > 0) _picture.CacheMode = new BitmapCache { RenderAtScale = Math.Clamp(_keys.Max(k => k.Width) / _size.Width, 1, Sharpest) };
     }
 
     /// <summary>Hands its way to the compositor.</summary>

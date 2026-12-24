@@ -7,7 +7,7 @@ param(
     [ValidatePattern('^[a-z0-9-]+$')][string]$Tag='motion',
     [string]$AdbPath='',
     # cards: one, two and ten cards with each drawing method (A0). moves: each of the owner's described moves, played four times.
-    # match: the moves of a real match on the real table, with the engine working out the next step meanwhile, and with it waiting (A2).
+    # match: the moves of a real match on the real table (A2).
     [ValidateSet('cards','moves','match')][string]$Workload='cards',
     [switch]$SkipInstall,
     [ValidateRange(30,600)][int]$InstallSeconds=180

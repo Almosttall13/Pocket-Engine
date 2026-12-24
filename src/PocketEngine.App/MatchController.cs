@@ -103,8 +103,6 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     /// before. It says whether there was anything to wait for, and must always end.
     /// </summary>
     public Func<Task<bool>>? ViewSeen { get; set; }
-    /// <summary>The next step is worked out while the viewer still watches the way to the last one, and only published after it.</summary>
-    public bool WorksAhead { get; set; } = true;
     public bool Closing { get => _closing; private set => SetOwned(ref _closing, value); }
     public bool Faulted { get => _faulted; private set => SetOwned(ref _faulted, value); }
     public bool CanSave => _session != null && !Faulted;
@@ -540,10 +538,6 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         }
         while (!Closing)
         {
-            async Task<bool> SeenAsync() => paced && shown != 0 && ViewSeen is { } seen && await seen();
-            bool moved = !WorksAhead && await SeenAsync();
-            if (!IsCurrent(session, scope)) return;
-            long rested = Stopwatch.GetTimestamp();
             var advanced = await AdvanceAsync(session);
             if (!IsCurrent(session, scope)) return;
             if (!advanced.Outcome.Succeeded) { await HandleOutcomeAsync(WithOperation(advanced.Outcome, R("operation.advance")), scope); return; }
@@ -562,15 +556,11 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
                 if (!IsCurrent(session, scope)) return;
             }
             if (_viewer != null && (progress.WaitingPlayerId == null || progress.WaitingPlayerId == _viewer) && update == null) return;
-            if (WorksAhead && await SeenAsync())
+            // The step is worked out while the cards of the last one still move, and published after them.
+            if (paced && shown != 0 && ViewSeen is { } seen && await seen())
             {
-                moved = true; rested = Stopwatch.GetTimestamp();
-                if (!IsCurrent(session, scope)) return;
-            }
-            // The cards have just come to rest: a moment to see the board before the opponent's next ones move.
-            if (moved && progress.WaitingPlayerId == null && AiPacing / 3 - Stopwatch.GetElapsedTime(rested) is { Ticks: > 0 } rest)
-            {
-                await Task.Delay(rest);
+                // They have just come to rest: a moment to see the board before the opponent's next ones move.
+                if (progress.WaitingPlayerId == null) await Task.Delay(AiPacing / 3);
                 if (!IsCurrent(session, scope)) return;
             }
             PublishProgress(progress, update);
