@@ -82,9 +82,9 @@ public sealed class App : Application
     {
         var host = ClientHost.Process;
         if (host.ViewFactoryOverride?.Invoke() is { } substitute) return substitute;
-        // The language and text size the player chose last time (TD-08); a fresh install starts in English at Standard text.
+        // What the player chose last time (TD-08); a fresh install starts in English at Standard text, with motion as the device asks.
         var settings = SettingsStore.Load();
-        var view = new BattlefieldView(spanish: settings.Spanish, textScale: settings.TextScale, artwork: host.Artwork, liveFactory: host.SessionFor, host: host);
+        var view = new BattlefieldView(spanish: settings.Spanish, textScale: settings.TextScale, artwork: host.Artwork, liveFactory: host.SessionFor, host: host, motion: settings.Motion, animationPace: settings.AnimationPace);
         view.SettingsChanged += SettingsStore.Save;
         return view;
     }

@@ -26,6 +26,12 @@ internal sealed class TableContext
     public PreparedScenes? Scenes { get; set; }
     public bool Spanish { get; set; }
     public double TextScale { get; set; } = 1;
+    /// <summary>How the player wants cards to move (<see cref="ClientSettings.Motion"/>), and how fast.</summary>
+    public string? MotionChoice { get; set; }
+    public double AnimationPace { get; set; } = 1;
+    public ClientSettings Settings => new(Spanish, TextScale) { Motion = MotionChoice, AnimationPace = AnimationPace };
+    /// <summary>Cards fade instead of travelling: the player's choice, or the device's until there is one.</summary>
+    public bool ReducedMotion => Settings.Reduces(ClientHost.DeviceReducesMotion?.Invoke() == true);
     /// <summary>The publication drawn now; null before the first render, while another match loads and after closing.</summary>
     public BattlefieldPresentation? Model { get; set; }
     /// <summary>What the table shows: the publication drawn, else the prepared preview in the language on screen.</summary>

@@ -141,6 +141,11 @@ internal sealed class FeedbackPresenter
             ? _table.T("turn-limit." + limit.Code) : limit.Text).Where(text => text.Length > 0).ToList();
     }
 
+    /// <summary>
+    /// The boards turn face up on their way to <paramref name="next"/>: its banner shows now, with the cards, and not once all of them are at rest.
+    /// </summary>
+    public void Announce(BattlefieldPresentation next) => ShowBanner(next);
+
     private void ShowBanner(BattlefieldPresentation model)
     {
         var limits = FirstTurnLimits(model);
@@ -181,7 +186,10 @@ internal sealed class FeedbackPresenter
         void Tick(object? sender, EventArgs e)
         {
             _bannerTimer!.Stop(); _bannerTimer.Tick -= Tick;
-            if (surface.IsLive && _table.Presentation is { } current) ShowBanner(current);
+            if (!surface.IsLive || _table.Presentation is not { } current) return;
+            // While cards move the table still shows the board before, which has nothing to say about the next banner: that one follows once they rest.
+            if (_table.Motion.Playing) { BannerLayer.Children.Clear(); _banner = null; _bannerKind = null; _bannerText = null; }
+            else ShowBanner(current);
         }
     }
 

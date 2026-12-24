@@ -350,6 +350,17 @@ public static class ClientCoreTests
             Check.Eq(new ClientSettings(), SettingsStore.Load(), "a corrupt file reads as the defaults");
             File.WriteAllText(Path.Combine(folder, "settings.json"), """{ "spanish": true, "textScale": 7 }""");
             Check.Eq(new ClientSettings(true, ClientSettings.StandardText), SettingsStore.Load(), "a text size Settings does not offer reads as Standard");
+            File.WriteAllText(Path.Combine(folder, "settings.json"), """{ "motion": "wild", "animationPace": 40 }""");
+            Check.Eq(new ClientSettings(), SettingsStore.Load(), "motion and a speed Settings does not offer read as the defaults");
+            foreach (string? motion in new[] { null, ClientSettings.FullMotion, ClientSettings.ReducedMotion })
+                foreach (double pace in new[] { ClientSettings.FastPace, ClientSettings.NormalPace, ClientSettings.SlowPace })
+                {
+                    var chosen = new ClientSettings(true, ClientSettings.LargeText) { Motion = motion, AnimationPace = pace };
+                    SettingsStore.Save(chosen);
+                    Check.Eq(chosen, SettingsStore.Load(), "motion and speed round-trip");
+                }
+            Check.True(new ClientSettings().Reduces(device: true) && !new ClientSettings().Reduces(device: false), "until the player chooses, the device decides");
+            Check.True(!new ClientSettings { Motion = ClientSettings.FullMotion }.Reduces(device: true) && new ClientSettings { Motion = ClientSettings.ReducedMotion }.Reduces(device: false), "then the player does");
             File.WriteAllText(Path.Combine(folder, "settings.json"), """{ "spanish": true, "future": 1 }""");
             Check.Eq(new ClientSettings(true), SettingsStore.Load(), "a newer file's extra fields are ignored");
         }

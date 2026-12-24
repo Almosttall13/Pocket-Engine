@@ -1,0 +1,116 @@
+using Avalonia.VisualTree;
+using PocketEngine.Client.Avalonia;
+using PocketEngine.Client.Core;
+using PocketEngine.Presentation;
+
+namespace PocketEngine.Client.Smoke;
+
+/// <summary>The start of a match and the motion settings (Milestone 7 A4).</summary>
+public static partial class MotionChecks
+{
+    /// <summary>
+    /// A new match is dealt from full decks, the opening cards are laid and turned up, and each step leaves the published board; with reduced motion as well.
+    /// </summary>
+    private static void Opening(PreparedScenes scenes, bool frames)
+    {
+        foreach (bool reduced in new[] { false, true })
+        {
+            using var table = new Table(scenes, 700, pace: 1, banners: frames);
+            var view = table.View; string name = reduced ? "reduced" : "full";
+            view.SetMotion(reduced ? ClientSettings.ReducedMotion : ClientSettings.FullMotion);
+            var starting = table.Session.StartNewMatchAsync("pikachu-ex", "honey-gather", "pocket-v4");
+            table.Until(() => table.Moving, what: "the deal");
+            var before = view.Presentation!;
+            Require(view.Motion.Kinds.Contains(MotionKind.Deal), "The deal does not move: " + string.Join(", ", view.Motion.Kinds));
+            Require(before.Hand.Cards.IsEmpty && before.Player is { HandCount: 0, DeckCount: 20 } && before.Opponent is { HandCount: 0, DeckCount: 20 }, "The deal does not start from full decks.");
+            table.NoInput();
+            if (frames) table.Film("motion-opening-" + name + "-deal");
+            table.Until(() => starting.IsCompleted); table.Settle("the deal");
+            Require(view.Motion.Count == (1, 1), "The deal did not play to its end: " + view.Motion.Count);
+            Require(view.OpeningShown && view.Presentation!.Hand.Cards.Length == 5, "The opening placement does not follow the deal.");
+            if (!frames) table.RequireBoard("the deal, " + name);
+            table.PlaceOpening(wait: false);
+            var seen = new HashSet<MotionKind>();
+            for (int i = 0; !seen.Contains(MotionKind.Reveal); i++)
+            {
+                table.Until(() => table.Moving, what: "the reveal");
+                var kinds = view.Motion.Kinds.ToHashSet(); seen.UnionWith(kinds);
+                if (frames) table.Film("motion-opening-" + name + "-" + i);
+                table.Until(() => !table.Moving || !view.Motion.Kinds.ToHashSet().SetEquals(kinds));
+            }
+            Require(seen.Contains(MotionKind.Place), "The opening cards are not seen to be placed.");
+            table.Settle("the reveal"); if (!frames) table.RequireBoard("the reveal, " + name);
+        }
+
+        // Cut short in the middle, the deal leaves the table that was dealt, and it is not dealt again.
+        foreach (string cut in new[] { "tap", "resize", "background", "language", "another table" })
+        {
+            using var table = new Table(scenes, 700, pace: 1.5);
+            var view = table.View; string what = "the deal, cut short by " + cut;
+            var starting = table.Session.StartNewMatchAsync("pikachu-ex", "honey-gather", "pocket-v4");
+            table.Until(() => view.Motion.Synchronized, what: what); Table.Wait(300);
+            Require(view.Moving, "The deal was over before it was cut short.");
+            switch (cut)
+            {
+                case "tap": table.Tap(view.Stage!.EndTurnButton); break;
+                case "resize": table.Window.Width = 420; Table.Wait(1); break;
+                case "background": table.Host.SetSurfaceActive(false); Table.Wait(1); table.Host.SetSurfaceActive(true); break;
+                case "language": view.SetLanguage(true); break;
+                case "another table":
+                    table.Tap(view.Stage!.EndTurnButton); table.Settle(what);
+                    var second = new BattlefieldView(scenes, liveFactory: _ => table.Session, host: table.Host);
+                    table.Window.Content = second;
+                    table.Until(() => second.Presentation is { } model && table.Session.CanAdmit(DisplayStamp.Of(model)), what: what);
+                    Require(second.Motion.Count.Started == 0 && second.OpeningShown, "A table made again deals the match again.");
+                    continue;
+            }
+            Require(!view.Moving, "It goes on: " + what);
+            table.Until(() => starting.IsCompleted); table.Settle(what);
+            Require(view.Motion.Count.Started == 1 && view.OpeningShown, "The match is dealt again: " + what);
+            table.RequireBoard(what);
+        }
+    }
+
+    /// <summary>Motion and Animation speed in Settings: what the device asks for holds until the player chooses, both change the next move, and both are kept.</summary>
+    private static void MotionSettings(PreparedScenes scenes, bool frames)
+    {
+        var device = ClientHost.DeviceReducesMotion;
+        try
+        {
+            using var table = new Table(scenes, 1, pace: 1);
+            var view = table.View; ClientSettings? kept = null; view.SettingsChanged += s => kept = s;
+            bool asks = true; ClientHost.DeviceReducesMotion = () => asks;
+            table.Start(() => table.Session.StartAsync("01-card-energy"));
+            double Next(string what)
+            {
+                table.Submit(view.Presentation!.Decision!.Actions.First(a => a.Role is ActionRole.AttachEnergy or ActionRole.Bench or ActionRole.EndTurn).Id);
+                table.Until(() => table.Moving, what: what); double length = view.Motion.Length;
+                table.Host.MotionPace = 0; view.Motion.Finish(); table.Settle(what); table.Host.MotionPace = 1;
+                table.Start(() => table.Session.StartAsync("01-card-energy"));
+                return length;
+            }
+            double faded = Next("a move on a device that asks for less motion");
+            Require(faded <= 240, "The device's setting is not followed: " + faded);
+            asks = false; double full = Next("a move");
+            Require(full > 2 * faded, "Motion stays reduced: " + full);
+            foreach (bool spanish in new[] { false, true })
+            {
+                view.SetLanguage(spanish); Table.Wait(30); table.Settle("the language");
+                table.Tap(view.Stage!.MenuButton!); table.Until(() => view.GetVisualDescendants().Any(v => v.Name == "menu_settings"));
+                Table.Wait(1); table.Tap(table.Find(spanish ? "Ajustes" : "Settings")); Table.Wait(30);
+                table.Tap(table.Find(spanish ? "Reducido" : "Reduced")); Table.Wait(30);
+                Require(kept is { Motion: ClientSettings.ReducedMotion } && kept.Spanish == spanish, "Reduced is not kept: " + kept);
+                table.Tap(table.Find(spanish ? "Lenta" : "Slow")); Table.Wait(30);
+                Require(kept is { AnimationPace: ClientSettings.SlowPace, Motion: ClientSettings.ReducedMotion }, "Slow is not kept: " + kept);
+                table.Save("motion-settings-" + (spanish ? "es" : "en"));
+                view.CloseOverlay(); Table.Wait(10);
+                Require(Math.Abs(Next("a slow fade") - 1.5 * faded) <= 2, "Slow does not make a fade longer.");
+                table.Tap(view.Stage!.MenuButton!); Table.Wait(30); table.Tap(table.Find(spanish ? "Ajustes" : "Settings")); Table.Wait(30);
+                table.Tap(table.Find(spanish ? "Completo" : "Full")); Table.Wait(30); table.Tap(table.Find(spanish ? "Rápida" : "Fast")); Table.Wait(30);
+                view.CloseOverlay(); Table.Wait(10);
+                Require(Math.Abs(Next("a fast move") - .7 * full) <= 3, "Fast does not make a move shorter.");
+            }
+        }
+        finally { ClientHost.DeviceReducesMotion = device; }
+    }
+}
