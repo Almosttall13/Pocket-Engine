@@ -179,6 +179,7 @@ Add the motion layer and the moves above. A dropped card continues from the fing
 
 - **Cut short:** 68 moves were ended by a tap, another size, the background or a concede, across all 17 layout sizes. Each left the board the engine published, compared with a table drawn from scratch.
 - **On the Moto G:** a prepared match with the real opponent, played several times over in two runs (build of `247b1400`). Every move met the target: medians of 16.5 to 16.9 ms, and 95% within 33.5 ms. None of the 228 moves had a pause over 60 ms, and the longest gap between frames was 50 ms.
+- **After the review fixes** (build of `5531453c`): every move met the target again and none of 152 was skipped for a late picture or first frame. One of 114 moves had a pause over 60 ms (99 ms, cause unknown). Evolutions took the longest to get ready, up to 468 ms, under the limit of 800 ms.
 
 What the phone showed on the way:
 
