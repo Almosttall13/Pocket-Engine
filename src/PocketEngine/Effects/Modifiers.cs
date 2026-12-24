@@ -49,7 +49,7 @@ public static class Durations
     public static bool IsKnown(Duration? duration) => duration is null || (Enum.IsDefined(duration.Value) && duration != Duration.UntilLeavesActive);
 
     /// <summary>
-    /// Denial also accepts `untilLeavesActive`: lasts until the Pokemon leaves the Active spot (Budew). It needs a lifecycle hook (Denials.EndOnLeavingActive,
+    /// Denial also accepts `untilLeavesActive`: lasts until the Pokemon leaves the Active spot (Budew). It needs a lifecycle hook (CardInstance.EndEffects,
     /// called wherever a Pokemon leaves the Active spot), so only primitives that implement the hook accept it; a primitive that merely stores a tag would never end it.
     /// </summary>
     public static bool IsKnownForDenial(Duration? duration) => duration is null || Enum.IsDefined(duration.Value);

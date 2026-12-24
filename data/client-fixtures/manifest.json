@@ -73,7 +73,7 @@
   },
   "06-attack-choice": {
     "File": "06-attack-choice.pocketmatch",
-    "SHA256": "5c9160ce9616938f12da5fe6e22c39bd1fd47be60023c21f2685769cdd73ae48",
+    "SHA256": "0cb53da88629066f7975a8f2008a0355412a823a433817c2ce3be2a1855cdfe3",
     "Seed": 1,
     "Step": 22,
     "Turn": 5,
@@ -97,7 +97,7 @@
   },
   "08-energy-division": {
     "File": "08-energy-division.pocketmatch",
-    "SHA256": "4f251f4094021a43f9a59ef75221b8397db494850ee60332e09f6c32a5af5ed6",
+    "SHA256": "370f5614cab69a5b1eb335604b862276a0298416ceebd175ef25eaf25fc95e61",
     "Seed": 2,
     "Step": 52,
     "Turn": 12,
@@ -127,6 +127,18 @@
     "Turn": 9,
     "Human": "Player 1",
     "Choice": null,
+    "Ruleset": "pocket-v4",
+    "BothPublicPreviewsPresent": true,
+    "ReplayAndProductionRestoreVerified": true
+  },
+  "11-ability-coins": {
+    "File": "11-ability-coins.pocketmatch",
+    "SHA256": "0fae3c5be2cfbd4294da95697e7791408f06f9cbe61d83dc05be0bfe88ae4082",
+    "Seed": 3,
+    "Step": 62,
+    "Turn": 12,
+    "Human": "Player 1",
+    "Choice": "Confirm",
     "Ruleset": "pocket-v4",
     "BothPublicPreviewsPresent": true,
     "ReplayAndProductionRestoreVerified": true

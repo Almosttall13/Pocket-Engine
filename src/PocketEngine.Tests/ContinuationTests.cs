@@ -94,7 +94,7 @@ public static class ContinuationTests
             AssertConsistent(w);
         });
 
-        yield return ("Frames: a lethal attack leaves the promotion awaiting and the rest of the attack waiting as data", () =>
+        yield return ("Frames: a lethal attack finishes, then leaves the promotion awaiting and the end of the attack waiting as data", () =>
         {
             var w = new World(db => db.Add(Mon("Sniper", "fire", 100, new() { Atk("kill", 500, E("ApplyStatus", status: "poisoned")) })));
             w.Put("p1", "Sniper", "active");
@@ -104,10 +104,8 @@ public static class ContinuationTests
             var c = w.S.Continuations;
             Check.True(c.Awaiting is PromotionFrame { PlayerId: "p2" });
             Check.Eq(1, c.Frames.Count);
-            var after = (EffectsFrame)c.Frames[0];
-            Check.Eq(EffectListKind.AttackAfterDamage, after.List.Kind);
-            Check.Eq(FollowUpKind.AttackEndTurn, after.FollowUp.Kind);
-            Check.True(after.Context.Outcome.DefenderKnockedOut, "the damage step's outcome travels with the frame");
+            Check.True(c.Frames[0] is AttackOverFrame { PlayerId: "p1" }, "the turn ends after the answer");
+            Check.True(w.P2.Bench.All(m => m.StatusConditions.Count == 0), "the attack's Poison had nobody left in the Active Spot to land on");
         });
 
         yield return ("Frames: pausing and resuming through JSON gives exactly the same game as never pausing in between (knockout promotion)", () =>
@@ -132,7 +130,7 @@ public static class ContinuationTests
             w.Engine.Act(new AttackAction("p1", "kill"));
             var json = ContinuationJson.Serialize(w.S.Continuations);
             Check.Eq(json, ContinuationJson.Serialize(ContinuationJson.Deserialize(json)));
-            Check.True(json.Contains("\"frame\":\"promotion\"") && json.Contains("\"frame\":\"effects\""));
+            Check.True(json.Contains("\"frame\":\"promotion\"") && json.Contains("\"frame\":\"attackOver\""));
         });
 
         yield return ("Game over: a game won while work is waiting drops that work, and leaves no choice pending", () =>

@@ -38,6 +38,16 @@ internal interface IDamageSink
     bool ApplyDamage(string playerId, string instanceId, int amount, string? sourceInstanceId = null, bool fromAttack = false, DamageReason reason = DamageReason.Other, int weaknessBonus = 0);
 }
 
+/// <summary>Replacing Active Pokemon that left play during an attack (provided by <see cref="KnockoutResolver"/>).</summary>
+internal interface IPromotions
+{
+    /// <summary>
+    /// The attack has done everything it does: each player left without an Active Pokemon promotes, the attacking player first. Returns true when it had to ask someone, so
+    /// whatever comes next must wait in a frame.
+    /// </summary>
+    bool PromoteAfterAttack(string attackingPlayerId);
+}
+
 /// <summary>The turn's boundaries (provided by <see cref="TurnManager"/>).</summary>
 internal interface ITurnFlow
 {
@@ -89,7 +99,8 @@ public interface IEffectHost
     bool InNestedEffects { get; }
     /// <summary>The nested list is over. `completed` is false when it ended by an exception (the held promotions are dropped: the engine is faulting). When the outermost list completes, each held promotion is requested now - exactly the choice an inline knockout would have raised, so whatever follows the effect that contained the list waits behind it.</summary>
     void EndNestedEffects(bool completed);
-    void SwitchActive(string playerId, string benchInstanceId);
+    /// <summary>The Benched Pokemon trades places with the Active one, whose Special Conditions and effects end. Returns how many effects did, for the caller to announce (EffectsEnded) after the switch itself.</summary>
+    int SwitchActive(string playerId, string benchInstanceId);
     void EnergyAttachedFromZone(PlayerState owner, CardInstance host, string energyType);
     /// <summary>Announces that a Pokemon Tool was attached to `host`, so Reactions to it (Steel Apron) can answer.</summary>
     void ToolAttached(PlayerState owner, CardInstance host);

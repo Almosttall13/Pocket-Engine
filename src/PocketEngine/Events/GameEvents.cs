@@ -139,7 +139,7 @@ public sealed record ToolAttached(string PlayerId, string InstanceId, string Def
 // ---- the board
 public sealed record PokemonPlayed(string PlayerId, string InstanceId, string DefinitionKey, [property: OmitWhenNull] bool? FromEffect = null, [property: OmitWhenNull] bool? FromTrainer = null) : GameEventData;
 public sealed record PokemonEvolved(string PlayerId, string InstanceId, string PreviousDefinitionKey, string NewDefinitionKey, [property: OmitWhenNull] bool? FromEffect = null) : GameEventData;
-/// <summary>A Pokemon evolved, so every effect that was on it ended (CardInstance.EndEffects): `count` of them. Effects on other Pokemon are untouched. Only emitted when there was at least one.</summary>
+/// <summary>A Pokemon evolved, or moved from the Active Spot to the Bench, so every effect that was on it ended (CardInstance.EndEffects): `count` of them. Effects on other Pokemon are untouched. Only emitted when there was at least one.</summary>
 public sealed record EffectsEnded(string PlayerId, string InstanceId, int Count) : GameEventData;
 public sealed record RetreatDeclared(string PlayerId, string NewActiveInstanceId) : GameEventData;
 /// <summary>An effect switched `PlayerId`'s Active Pokemon (Sabrina, U-turn): `InstanceId` came in from the Bench, and `BenchedInstanceId` took its Bench slot. A retreat is a <see cref="RetreatDeclared"/>.</summary>

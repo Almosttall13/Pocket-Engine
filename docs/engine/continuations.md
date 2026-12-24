@@ -19,6 +19,7 @@ references, so a paused game's remaining work is part of its state: it can be in
 | `EffectsFrame` for a Choose option | the effects of the option a player picked ("Choose 1: ① ... ②"): a frame of its own (`EffectListKind.ChooseOption`, `Id` "&lt;index of the Choose&gt;:&lt;option index&gt;"), deferred when the list that asked is over, ahead of the follow-up. Because it is a frame and not a nested list, an option may itself ask a question |
 | `PromotionFrame` | receives the answer to "choose a new Active Pokemon" |
 | `PromotionRequestFrame` | a promotion that was needed while another choice was outstanding |
+| `AttackOverFrame` | waits below everything an attack does. While it waits, a Knocked Out Active is not replaced, so all of the attack's damage and effects land first; then it asks for the promotions (the attacker's first), then ends the turn |
 | `KnockoutFrame` | a knockout that has to wait for an earlier choice (`killedByInstanceId`: the attacker whose damage did it, when there was one, so "Knocked Out by this Pokémon's attacks" still works after the wait) |
 | `TurnEndFrame` | Pokemon Checkup, end-of-turn reactions, then the next turn |
 | `StartTurnFrame` | starts a turn |
@@ -58,7 +59,7 @@ restoring them, and comparing the whole event log with an uninterrupted run.
 * A new frame is a record in `Continuation.cs` (add a `[JsonDerivedType]`), a case in `Execute`, and nothing else.
 * Nested effect lists (`FlipCoins` branches) still cannot pause; that is a separate milestone. They CAN contain damage, and so a knockout: the promotion it needs
   is *held* until the outermost nested list has run to its end (`IEffectHost.BeginNestedEffects` / `EndNestedEffects`, owned by `KnockoutResolver`), then requested like
-  any other. It becomes the pending choice, so whatever follows the effect that held the list (later effects, the attack's follow-up) waits behind it. Inside the list,
+  any other (during an attack, once the whole attack is over: `AttackOverFrame`). It becomes the pending choice, so whatever follows the effect that held the list (later effects, the attack's follow-up) waits behind it. Inside the list,
   later effects (the second heads of a "for each heads" loop) see the board as it is - no Active for the Pokemon that was just Knocked Out - and simply have nothing to hit.
   A Reaction's `then` and a Stadium's end-of-turn effects run the same way (they too run in the middle of something, with nothing to resume into).
 * An effect list stops early only for a choice raised WHILE it runs. A choice that was already open when it started (turn-boundary Reactions run after a Checkup

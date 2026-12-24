@@ -44,11 +44,23 @@ internal sealed class ChoiceAnswers(TableContext table)
             if (entry.Id == "yes") { button.Classes.Remove("pill"); ClientTheme.Affirm(button); }
             _table.AddAdmission(owner, () => button.IsEnabled = _table.Admits(stamp));
             button.IsEnabled = _table.Admits(stamp);
-            button.Click += (_, _) => { if (token.IsLive) _table.Choice.EditChoice(d => { d.Clear(); d.Toggle(entry.Id); }, resolve: true); };
+            button.Click += (_, _) => { if (token.IsLive) _table.Choice.Resolve(entry.Id); };
             answers.Children.Add(button);
         }
         column.Children.Add(answers);
         return new Border { Name = "confirm_surface", Background = ClientTheme.Brush("scrimLight"), Child = column };
+    }
+
+    /// <summary>Under the question about an Ability on the table: the button that leaves the coins as they are. The Ability itself is used from its card.</summary>
+    public Control Decline(ChoiceDraft draft, DisplayStamp stamp, object owner)
+    {
+        string label = _table.T(draft.Choice.AbilityOffer!.Coins.Length == 1 ? "keep-result" : "keep-results");
+        var button = ChoiceSurfaces.Pill("confirm_" + ChoiceDraft.No, label, _table.TextScale, 220 * Math.Min(_table.TextScale, 1.3));
+        var token = _table.Token;
+        button.IsEnabled = _table.Admits(stamp);
+        _table.AddAdmission(owner, () => button.IsEnabled = _table.Admits(stamp));
+        button.Click += (_, _) => { if (token.IsLive) _table.Choice.Resolve(ChoiceDraft.No); };
+        return button;
     }
 
     /// <summary>
@@ -67,6 +79,7 @@ internal sealed class ChoiceAnswers(TableContext table)
         var draft = ChoiceDraft.Of(choice, _table.Session);
         var stamp = DisplayStamp.Of(model);
         var layout = ChoiceDraft.Classify(model, choice);
+        bool yesOrNo = layout is ChoiceLayout.Confirm or ChoiceLayout.Ability;
         var token = _table.Token;
         var box = new StackPanel { Spacing = 8 };
         box.Children.Add(SceneText.Name(_table.T("choice-prompt").ToUpperInvariant(), 12 * _table.TextScale));
@@ -78,32 +91,32 @@ internal sealed class ChoiceAnswers(TableContext table)
         string question = choice.Prompt ?? model.Decision!.Prompt;
         var prompt = ChoiceSurfaces.WithEnergy(SceneText.Name(question, 14 * _table.TextScale), question, _table.Spanish); prompt.TextWrapping = TextWrapping.Wrap; prompt.TextTrimming = TextTrimming.None;
         box.Children.Add(prompt);
-        if (layout != ChoiceLayout.Confirm) box.Children.Add(SceneText.Prose(draft.CountText(_table.Spanish), 13 * _table.TextScale));
-        Panel answers = layout == ChoiceLayout.Confirm ? new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 } : new StackPanel { Spacing = 6 };
+        if (!yesOrNo) box.Children.Add(SceneText.Prose(draft.CountText(_table.Spanish), 13 * _table.TextScale));
+        Panel answers = yesOrNo ? new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 } : new StackPanel { Spacing = 6 };
         int index = 0;
-        foreach (var entry in layout == ChoiceLayout.Confirm ? draft.Entries.OrderBy(e => e.Id == "yes" ? 1 : 0) : draft.Entries.AsEnumerable())
+        foreach (var entry in yesOrNo ? draft.Entries.OrderBy(e => e.Id == "yes" ? 1 : 0) : draft.Entries.AsEnumerable())
         {
             int count = draft.CountOf(entry.Id);
             string label = entry.Label + (entry.Place is { Length: > 0 } place ? " (" + place + ")" : "") + (draft.Quantity && count > 0 ? " ×" + count.ToString(CultureInfo.InvariantCulture) : "");
             var text = ChoiceSurfaces.WithEnergy(SceneText.Name(label, 13 * _table.TextScale), label, _table.Spanish);
             var button = new Button { Name = "choice_text_" + index++.ToString(CultureInfo.InvariantCulture), Content = text, MinHeight = 48, CornerRadius = new CornerRadius(8),
                 BorderBrush = ClientTheme.Brush(count > 0 ? "offer" : "ink"), BorderThickness = new Thickness(2),
-                HorizontalAlignment = layout == ChoiceLayout.Confirm ? HorizontalAlignment.Left : HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = layout == ChoiceLayout.Confirm ? HorizontalAlignment.Center : HorizontalAlignment.Left, MinWidth = layout == ChoiceLayout.Confirm ? 88 : 0 };
-            if (layout == ChoiceLayout.Confirm && entry.Id == "yes") ClientTheme.Affirm(button);
+                HorizontalAlignment = yesOrNo ? HorizontalAlignment.Left : HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = yesOrNo ? HorizontalAlignment.Center : HorizontalAlignment.Left, MinWidth = yesOrNo ? 88 : 0 };
+            if (yesOrNo && entry.Id == "yes") ClientTheme.Affirm(button);
             button.IsEnabled = _table.Admits(stamp);
             _table.AddAdmission(owner, () => button.IsEnabled = _table.Admits(stamp));
-            bool resolve = layout == ChoiceLayout.Confirm || layout == ChoiceLayout.Board && draft.ResolvesOnPick && count == 0;
+            bool resolve = yesOrNo || layout == ChoiceLayout.Board && draft.ResolvesOnPick && count == 0;
             button.Click += (_, _) =>
             {
                 if (!token.IsLive) return;
-                if (layout == ChoiceLayout.Confirm) _table.Choice.EditChoice(d => { d.Clear(); d.Toggle(entry.Id); }, true);
+                if (yesOrNo) _table.Choice.Resolve(entry.Id);
                 else _table.Choice.EditChoice(d => { if (d.Quantity && d.Choice.MaxCount > 1) d.Step(entry.Id, 1); else d.Toggle(entry.Id); }, resolve);
             };
             answers.Children.Add(button);
         }
         box.Children.Add(answers);
-        if (layout != ChoiceLayout.Confirm && !(layout == ChoiceLayout.Board && draft.ResolvesOnPick))
+        if (!yesOrNo && !(layout == ChoiceLayout.Board && draft.ResolvesOnPick))
         {
             var ok = _table.Choice.OkButton(stamp, owner); ok.Name = "choice_text_ok"; ok.Width = double.NaN; ok.HorizontalAlignment = HorizontalAlignment.Stretch;
             box.Children.Add(ok);

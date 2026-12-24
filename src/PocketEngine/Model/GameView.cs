@@ -105,6 +105,8 @@ public sealed record PendingChoiceView(string PlayerId, string ContextId, Choice
     public IReadOnlyList<LocalizedText>? LocalizedOptionLabels { get; init; }
     /// <summary>The card whose effect asks; null when the rules ask (a new Active Pokemon after a Knock Out).</summary>
     public ChoiceSourceView? Source { get; init; }
+    /// <summary>The Ability in play that "yes" uses, for a client that lets the player use it on its card; null for every other choice.</summary>
+    public PocketEngine.Actions.AbilityOffer? AbilityOffer { get; init; }
 }
 
 /// <summary>What asks a <see cref="PendingChoiceView"/>: a card, and the attack or Ability on it when it is one of those. Public: the card was played or is in play.</summary>
@@ -187,6 +189,7 @@ public sealed record GameView(
             PromptMessage = pc.PromptMessage ?? (string.IsNullOrEmpty(pc.Prompt) ? null : ChoicePrompt.Authored(LocalizedText.FromPlainString(pc.Prompt))),
             LocalizedOptionLabels = hiddenFromViewer ? null : pc.LocalizedOptionLabels,
             Source = ChoiceSourceView.Of(state),
+            AbilityOffer = hiddenFromViewer ? null : pc.AbilityOffer,
         };
         return new GameView(state.GameId, viewerId, state.Status, state.Phase, state.TurnNumber, state.ActivePlayerId, state.WinnerId, state.WinReason,
             state.TurnOrder.ToList(), StadiumOf(state.StadiumInPlay), players, pending);

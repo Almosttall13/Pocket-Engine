@@ -242,18 +242,22 @@ public sealed partial class CardInstance
 
     /// <summary>
     /// Ends every effect that is ON this Pokemon - damage modifiers, damage and effect immunities, denials, retreat- and attack-cost changes, timed Reactions - whatever left
-    /// it (an attack, an ability, a Trainer card), because it evolved: the evolved Pokemon starts free of them. Only this Pokemon's own effects end: what is on any other
+    /// it (an attack, an ability, a Trainer card), because it evolved or moved from the Active Spot to the Bench: it starts free of them. Only this Pokemon's own effects end: what is on any other
     /// Pokemon (the opponent's included) and what binds a whole side (Giovanni's "+10 this turn") stays. Damage, Energy and Tools stay too, and a Tool's or a Stadium's
     /// standing effects keep applying (they are read live, not left on the Pokemon). Special Conditions are cleared on evolving separately, by the ruleset's
-    /// `clearOnEvolve`. Returns how many effects ended - those still in force or still to come; tags whose turn had already passed are cleared too but not counted.
+    /// `clearOnEvolve` / `clearOnBench`. Moving `toBench` keeps one kind: a Reaction a card gave to every Pokemon it names ("if your Hariyama or Crabominable would be Knocked Out",
+    /// Hala; "an attack used by your Haxorus", Iris) follows those Pokemon wherever they stand. Returns how many effects ended - those still in force or still to come; tags whose turn had already passed are cleared too but not counted.
     /// </summary>
-    public int EndEffects(int currentTurnNumber)
+    public int EndEffects(int currentTurnNumber, bool toBench = false)
     {
+        var kept = toBench ? Reactions.Where(r => r.Effect.Target?.Spec is PocketEngine.Targeting.QueryTarget { Selection.Cardinality: PocketEngine.Targeting.AllCardinality }).ToList() : new List<ReactionTag>();
+        Reactions.RemoveAll(kept.Contains);
         int Live(IEnumerable<ModifierTag> tags) => tags.Count(t => !t.IsExpired(currentTurnNumber));
         int ended = Live(OutgoingDamageModifiers) + Live(IncomingDamageModifiers) + Live(IncomingDamageImmunities) + Live(IncomingEffectImmunities)
             + Live(RetreatCostModifiers) + Live(AttackCostModifiers) + Live(Denials.Select(d => d.Lifetime)) + Live(Reactions.Select(r => r.Lifetime));
         OutgoingDamageModifiers.Clear(); IncomingDamageModifiers.Clear(); IncomingDamageImmunities.Clear(); IncomingEffectImmunities.Clear();
         RetreatCostModifiers.Clear(); AttackCostModifiers.Clear(); Denials.Clear(); Reactions.Clear();
+        Reactions.AddRange(kept);
         return ended;
     }
 

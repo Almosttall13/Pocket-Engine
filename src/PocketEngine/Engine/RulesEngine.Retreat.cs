@@ -47,14 +47,16 @@ public sealed partial class RulesEngine
             player.EnergyDiscard.Add(energyType); // a retreat cost is paid into the Energy Discard Pile
         }
 
-        SwitchActive(action.PlayerId, action.BenchInstanceId);
+        var retreating = player.Active!;
+        int ended = SwitchActive(action.PlayerId, action.BenchInstanceId);
         player.RetreatsThisTurn += 1;
         _events.Emit(new RetreatDeclared(PlayerId: action.PlayerId, NewActiveInstanceId: action.BenchInstanceId));
+        Announce(retreating, ended);
     }
 
     /// <summary>Shared by Retreat and the Switch effect primitive. Not public: only effect code (through <see cref="IEffectHost"/>) and the retreat action change the Active Pokemon.</summary>
-    void IEffectHost.SwitchActive(string playerId, string benchInstanceId) => SwitchActive(playerId, benchInstanceId);
-    private void SwitchActive(string playerId, string benchInstanceId)
+    int IEffectHost.SwitchActive(string playerId, string benchInstanceId) => SwitchActive(playerId, benchInstanceId);
+    private int SwitchActive(string playerId, string benchInstanceId)
     {
         var player = State.Player(playerId);
         int benchIdx = player.Bench.FindIndex(c => c.InstanceId == benchInstanceId);
@@ -63,13 +65,16 @@ public sealed partial class RulesEngine
         int slot = player.Bench.SlotAt(benchIdx);
         player.Bench.RemoveAt(benchIdx);
         var outgoing = player.Active;
+        int ended = 0;
         player.Active = incoming;
         incoming.MovedToActiveOnTurn = State.TurnNumber;
         if (outgoing != null)
         {
             if (_ruleset.StatusConditions.ClearOnBench) outgoing.ClearStatuses();
-            Denials.EndOnLeavingActive(outgoing); // "until the Defending Pokemon leaves the Active Spot" (Budew)
+            // Every effect on it ends too: Deoxys' "Psycho Boost does -50 damage", "can't attack", "until the Defending Pokemon leaves the Active Spot" (Budew).
+            ended = outgoing.EndEffects(State.TurnNumber, toBench: true);
             player.Bench.Place(outgoing, slot); // the two trade places: the Pokemon leaving the Active Spot takes the Bench slot of the one coming in
         }
+        return ended;
     }
 }

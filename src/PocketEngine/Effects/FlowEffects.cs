@@ -95,7 +95,7 @@ internal static class FlowEffects
             ctx.Events.Emit(new CoinsFlipped(PlayerId: ctx.ActingPlayerId, Coins: coinCount, Heads: results.Count(r => r), Results: results, SourceInstanceId: ctx.SourceInstanceId));
             // "...you may ignore the results and flip again": asked once the coins are down, only where the question can wait for an answer (not inside a nested list, not when this
             // flip pinned a target - that answer would be for a different question), and only when a holder who has not used theirs this turn is there to flip again.
-            if (coinCount > 0 && effect.Target == null && !ctx.Engine.InNestedEffects && FindReroll(ctx) != null)
+            if (coinCount > 0 && effect.Target == null && !ctx.Engine.InNestedEffects && FindReroll(ctx) is { } offered)
             {
                 ctx.Outcome.PendingCoins = results;
                 return EffectResult.Pause(new PendingChoice
@@ -106,6 +106,8 @@ internal static class FlowEffects
                     Options = new[] { RulesEngine.ConfirmYes, RulesEngine.ConfirmNo },
                     Prompt = "Ignore these results and flip again?",
                     PromptMessage = ChoicePrompt.Of("prompt.reroll"),
+                    // A Tool that flips again has no Ability to use on the table: that stays a plain question.
+                    AbilityOffer = OwnAbility(ctx, offered.Holder, offered.Ability) ? new(offered.Holder.InstanceId, offered.Ability, results) : null,
                 });
             }
         }
@@ -166,6 +168,9 @@ internal static class FlowEffects
     }
 
     private const string RerollKey = "coinReroll";
+
+    private static bool OwnAbility(ResolutionContext ctx, CardInstance holder, string ability) =>
+        ctx.CardDB.Get(holder.DefinitionKey).InPlayPokemon?.Abilities?.Any(a => a.Id == ability) == true;
 
     /// <summary>The coins an attack flips on top of its own: the `CoinModifier`s of the acting player's Pokemon that name the attack being used (Raboot's Jumping Coach).</summary>
     private static int ExtraCoins(ResolutionContext ctx)
@@ -274,8 +279,9 @@ internal static class FlowEffects
         var chosen = PokemonOf(ctx, resolution.Targets).FirstOrDefault();
         if (chosen == null) return EffectResult.DidNothing;
         string benched = targetPlayer.Active.InstanceId;
-        ctx.Engine.SwitchActive(targetPlayer.PlayerId, chosen.InstanceId);
+        int ended = ctx.Engine.SwitchActive(targetPlayer.PlayerId, chosen.InstanceId);
         ctx.Events.Emit(new ActiveSwitched(PlayerId: targetPlayer.PlayerId, InstanceId: chosen.InstanceId, BenchedInstanceId: benched));
+        if (ended > 0) ctx.Events.Emit(new EffectsEnded(PlayerId: targetPlayer.PlayerId, InstanceId: benched, Count: ended));
         return EffectResult.ForTarget(chosen.InstanceId);
     }
 }
