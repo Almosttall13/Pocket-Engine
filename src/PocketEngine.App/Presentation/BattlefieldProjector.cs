@@ -145,7 +145,11 @@ public sealed partial class BattlefieldProjector
                     pending.OptionLabels?.ElementAtOrDefault(index) ?? id), null)
                 : new ChoiceOptionPresentation(id, ChoiceLabel(pending.Kind, view, id), VisibleCardId(view, id))) with { Card = ChoiceCard(view, id) }).ToImmutableArray(),
             (pending.Candidates ?? []).Select(candidate => Candidate(view, candidate, allocation, divided)).ToImmutableArray(),
-            PresentationAdapter.ToView(allocation)) { Source = ChoiceSource(pending.Source) };
+            PresentationAdapter.ToView(allocation))
+        {
+            Source = ChoiceSource(pending.Source),
+            AbilityOffer = pending.AbilityOffer is { } offer ? new(offer.InstanceId, "ability:" + offer.AbilityId, [.. offer.Coins]) : null,
+        };
     }
 
     private ChoiceCandidatePresentation Candidate(GameView view, Candidate candidate, DistributeCardinality? allocation, string? divided)

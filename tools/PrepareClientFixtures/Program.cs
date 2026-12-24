@@ -89,6 +89,8 @@ await PrepareQuestion("07-mode", fire, choice => choice.Kind == ChoiceKind.Mode)
 await PrepareQuestion("08-energy-division", fire, choice => choice is { Kind: ChoiceKind.Distribute, MaxCount: >= 2, Candidates.Count: >= 2 });  // Moltres ex: Inferno Dance
 await PrepareQuestion("09-ordering", fighting, choice => choice.Kind == ChoiceKind.Order && choice.Options?.Count >= 3);                         // Hiker: the top of the deck
 await PrepareReveal();
+var darkness = DeckWith("grimsley");
+await PrepareQuestion("11-ability-coins", darkness, choice => choice is { Kind: ChoiceKind.Confirm, AbilityOffer: not null });                     // Gholdengo: Luxury Coin
 await PrepareTableContract();
 await File.WriteAllTextAsync(Path.Combine(directory, "manifest.json"), JsonSerializer.Serialize(prepared, new JsonSerializerOptions { WriteIndented = true }));
 Console.WriteLine($"Prepared {prepared.Count} pocket-v4 fixtures: replay, production restore, intended human decisions and both public Energy previews verified.");

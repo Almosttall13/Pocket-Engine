@@ -7,7 +7,12 @@ namespace PocketEngine.Client.Core;
 /// Confirm asks yes or no over the board, candidates that are all on the board (or are Energy on Pokémon there) are picked there, candidates that are
 /// all in the hand are picked into a tray over the board, and anything else (a deck search, modes, attacks) opens a full-height list tray.
 /// </summary>
-public enum ChoiceLayout { Board, Hand, List, Confirm }
+public enum ChoiceLayout
+{
+    Board, Hand, List, Confirm,
+    /// <summary>A yes or no about using an Ability of a Pokémon in play: the Pokémon glows and its Ability is used from its card; a button declines it.</summary>
+    Ability,
+}
 
 /// <summary>One answer the choice offers: an option, or a candidate that takes a quantity.</summary>
 /// <param name="Host">The Pokémon in play the answer is given on: the one that has the Energy or gets it. Null when the answer is not Energy on a Pokémon.</param>
@@ -25,6 +30,8 @@ public sealed record ChoiceEntry(string Id, string Label, CardPresentation? Card
 /// </summary>
 public sealed class ChoiceDraft
 {
+    /// <summary>The two answers of a Confirm.</summary>
+    public const string Yes = "yes", No = "no";
     private readonly List<string> _selected;
     private readonly Dictionary<string, int> _quantities;
     public ChoicePresentation Choice { get; }
@@ -154,7 +161,10 @@ public sealed class ChoiceDraft
 
     public static ChoiceLayout Classify(BattlefieldPresentation model, ChoicePresentation choice)
     {
-        if (choice.Kind == ChoiceKindView.Confirm) return ChoiceLayout.Confirm;
+        if (choice.Kind == ChoiceKindView.Confirm)
+            return choice.AbilityOffer is { } offer && choice.Options.Any(o => o.Id == Yes) && choice.Options.Any(o => o.Id == No)
+                && model.Player.Bench.Select(s => s.Pokemon).Prepend(model.Player.Active.Pokemon).Any(p => p?.InstanceId == offer.CardId
+                    && p.Face?.Abilities.Any(row => row.Id == offer.RowId) == true) ? ChoiceLayout.Ability : ChoiceLayout.Confirm;
         if (choice.Kind == ChoiceKindView.EnergyType) return ChoiceLayout.List;
         var draft = new ChoiceDraft(choice, null);
         // Energy is picked and divided on the Pokémon it is on or goes to. Any other count (Energy in the discard pile) stays a list.

@@ -58,6 +58,16 @@ public sealed class PendingChoice
     [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyList<LocalizedText>? LocalizedOptionLabels { get; init; }
 
+    /// <summary>
+    /// For a "confirm" about using an Ability on some coins: that Ability and the coins. Presentation only, never saved (like <see cref="PromptMessage"/>): a choice
+    /// read back from a save is the plain yes or no it always was.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public AbilityOffer? AbilityOffer { get; init; }
+
     /// <summary>"public" | "chooserOnly" (§14.3): chooserOnly candidates (deck/hand contents) must not be shown to other viewers.</summary>
     public string Visibility { get; init; } = "public";
 }
+
+/// <summary>An Ability a "confirm" choice asks about ("yes" uses it): the Pokemon it is on, and the coins it would ignore, in the order they were flipped (true = heads).</summary>
+public sealed record AbilityOffer(string InstanceId, string AbilityId, IReadOnlyList<bool> Coins);

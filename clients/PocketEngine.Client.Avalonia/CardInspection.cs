@@ -14,9 +14,11 @@ namespace PocketEngine.Client.Avalonia;
 /// </summary>
 /// <param name="Reason">For an unavailable row: why the engine refuses it right now, ready to show; null when usable or no reason was given.</param>
 /// <param name="CostUnmet">The engine refuses it because the attached Energy does not pay its cost.</param>
-public sealed record CardActionRow(string Kind, CardRowPresentation? Printed, ImmutableArray<ActionPresentation> Offers, string? Reason = null, bool CostUnmet = false)
+/// <param name="Answer">The answer to the pending choice that using this row gives, when a choice asks about it; null for a row an offer performs.</param>
+public sealed record CardActionRow(string Kind, CardRowPresentation? Printed, ImmutableArray<ActionPresentation> Offers, string? Reason = null, bool CostUnmet = false,
+    string? Answer = null)
 {
-    public bool Usable => !Offers.IsEmpty;
+    public bool Usable => !Offers.IsEmpty || Answer != null;
 
     /// <summary>
     /// For a cost the engine says is not met: which of its Energy the attached Energy does not pay, to draw grey. An attached Energy pays a

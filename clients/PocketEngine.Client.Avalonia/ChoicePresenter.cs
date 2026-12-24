@@ -13,7 +13,7 @@ namespace PocketEngine.Client.Avalonia;
 /// The choice treatments on the table (Milestone 4 B4; scene spec §12; boards C2, G1, G2, G3) and the opening placement. A pending choice is
 /// drawn on the board, not in a modal panel: a white banner pill states it, the board is dimmed except for the eligible cards, which glow,
 /// and a round eye button hides it all to look at the board. Hand picks add a tray of numbered slots over the board, list picks a
-/// full-height tray, and a confirmation asks No or Yes under the banner. The right panel keeps a text list of the same answers for keyboards
+/// full-height tray, a confirmation asks No or Yes under the banner, and an Ability that may be used on some coins is used from its glowing card. The right panel keeps a text list of the same answers for keyboards
 /// and screen readers (<see cref="ChoiceAnswers"/>). The opening placement is drawn like a hand pick: the hand opens, the candidates glow, and a tray holds an Active slot
 /// and one slot per Bench place. The presenter draws into its own layer and redraws it only when what it shows has changed.
 /// </summary>
@@ -117,6 +117,7 @@ internal sealed class ChoicePresenter
         var draft = _choiceDraft = ChoiceDraft.Of(choice!, session);
         var layout = _choiceLayout = ChoiceDraft.Classify(model, choice!);
         foreach (var entry in draft.Entries) if ((draft.OnPokemon ? entry.Host?.InstanceId : entry.CardId) is { } id) _choiceTargets.Add(id);
+        if (layout == ChoiceLayout.Ability) _choiceTargets.Add(choice!.AbilityOffer!.CardId);
         string prompt = choice!.Prompt ?? model.Decision!.Prompt;
         var stamp = DisplayStamp.Of(model);
         switch (layout)
@@ -134,6 +135,9 @@ internal sealed class ChoicePresenter
                 break;
             case ChoiceLayout.List:
                 Layer.Children.Add(Trays.List(draft, prompt, stamp));
+                break;
+            case ChoiceLayout.Ability:
+                AddSpotlight(); AddQuestion(draft, prompt, Answers.Decline(draft, stamp, this));
                 break;
             case ChoiceLayout.Confirm:
                 Layer.Children.Add(Answers.Confirm(draft, prompt, this));
@@ -178,6 +182,8 @@ internal sealed class ChoicePresenter
         _autoSubmit = resolve ? (choice.ContextId, Picks(draft)) : null;
         _table.Run(IntentKind.EditChoice, () => _table.Session.EditChoiceAsync(stamp, draft.Answer()));
     }
+    /// <summary>Answers a yes or no at once.</summary>
+    public void Resolve(string answer) => EditChoice(d => { d.Clear(); d.Toggle(answer); }, resolve: true);
     private static string Picks(ChoiceDraft draft) => string.Join("\u001f", draft.Picked.Select(e => e.Id + "×" + draft.CountOf(e.Id)));
     /// <summary>Sends a waiting single pick once its draft is the session's validated draft.</summary>
     private void ResolvePendingPick(bool admitted)
@@ -205,7 +211,11 @@ internal sealed class ChoicePresenter
 
     /// <summary>The question on the board or over the hand, with the card that asks it. A pick of several on the board has no slots, so the question counts them.</summary>
     private void AddQuestion(ChoiceDraft draft, string prompt, Control? below = null) =>
-        AddBanner(ChoiceSurfaces.Question(prompt, draft.Choice.Source, below == null ? null : draft.CountText(_table.Spanish), _table.TextScale, _table.Spanish), below);
+        AddBanner(ChoiceSurfaces.Question(prompt, draft.Choice.Source, draft.Choice.AbilityOffer is { } offer ? CoinText(offer) : below == null ? null : draft.CountText(_table.Spanish), _table.TextScale, _table.Spanish), below);
+
+    /// <summary>What the coins an Ability can ignore came up as, in the words the flip itself was shown with.</summary>
+    private string CoinText(AbilityOfferPresentation offer) =>
+        string.Format(CultureInfo.InvariantCulture, _table.T("moment-coins"), offer.Coins.Count(heads => heads), offer.Coins.Count(heads => !heads));
 
     /// <summary>The banner, and what goes under it. They are placed apart (<see cref="Position"/>): where they do not fit together, the buttons go over the hand.</summary>
     private void AddBanner(Border banner, Control? below)
