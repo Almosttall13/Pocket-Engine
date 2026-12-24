@@ -360,12 +360,15 @@ public static class RandomAndCopyTests
         Test("CoinReroll (Gholdengo): a Trainer's coins can be flipped again once each turn", () =>
         {
             var (w, _, _) = Duel("Twin Claw", "Twin Claw");
-            Place(w, "p1", "Gholdengo Coin", "bench");
+            var holder = Place(w, "p1", "Gholdengo Coin", "bench");
             var a = Place(w, "p1", "Lucky Toss", "hand"); var b = Place(w, "p1", "Lucky Toss", "hand");
             foreach (var c in new[] { false, false, true, true, false, false }) Rng(w).Coins.Enqueue(c);
             int hand = w.P1.Hand.Count;
             Play(w, a);
             Assert.True(w.S.PendingChoice is { Kind: RulesEngine.ConfirmKind }, "asked");
+            var offer = w.Engine.ViewFor("p1").PendingChoice!.AbilityOffer;
+            Assert.True(offer != null && offer.InstanceId == holder.InstanceId && offer.Coins.SequenceEqual(new[] { false, false })
+                && w.Db.Get(holder.DefinitionKey).InPlayPokemon!.Abilities.Any(ability => ability.Id == offer.AbilityId), "the question names the Ability, its Pokemon and the coins (issue 115)");
             w.Engine.Act(Answer(w, "p1", RulesEngine.ConfirmYes));
             Assert.Equal(hand - 1 + 2, w.P1.Hand.Count, "two heads on the second flip");
             Play(w, b);

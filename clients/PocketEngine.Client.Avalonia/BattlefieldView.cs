@@ -26,14 +26,14 @@ public sealed class BattlefieldView : UserControl
 
     /// <param name="host">What the process owns (surface activity, the feedback clock and timings); the process's host by default.</param>
     public BattlefieldView(PreparedScenes? scenes = null, bool spanish = false, double textScale = 1, ArtworkCache? artwork = null,
-        Func<PreparedScenes, ClientSession>? liveFactory = null, ClientHost? host = null)
+        Func<PreparedScenes, ClientSession>? liveFactory = null, ClientHost? host = null, string? motion = null, double animationPace = 1)
     {
         host ??= ClientHost.Process;
         var diagnostics = new SceneDiagnostics(() => _table?.Model != null, () => _table?.Started == true);
         diagnostics.Constructing();
         Artwork = artwork ?? new(ledger: ResourceManager.Ledger); _ownsArtwork = artwork == null; // B5: art a view decodes is in the process ledger
         _scene = new SceneCoordinator(this, host, liveFactory, diagnostics);
-        _table = new TableContext(this, _scene, Artwork) { Scenes = scenes, Spanish = spanish, TextScale = textScale };
+        _table = new TableContext(this, _scene, Artwork) { Scenes = scenes, Spanish = spanish, TextScale = textScale, MotionChoice = motion, AnimationPace = animationPace };
         _table.Overlay = new OverlayHost(_table);
         _table.Cards = new CardSheet(_table);
         _table.Results = new ResultSheet(_table);
@@ -100,9 +100,9 @@ public sealed class BattlefieldView : UserControl
     public IReadOnlyList<(CardMomentPresentation Moment, string Slot)> MomentsShown => _table.Feedback.MomentsShown;
     /// <summary>The error notice's text while it is on screen.</summary>
     public string? ErrorNoticeText => _table.Feedback.NoticeText;
-    /// <summary>The language and text size on screen.</summary>
-    public ClientSettings Settings => new(_table.Spanish, _table.TextScale);
-    /// <summary>Raised after Settings changes the language or the text size; the app keeps them in <see cref="SettingsStore"/>.</summary>
+    /// <summary>The language and text size on screen, and how cards move.</summary>
+    public ClientSettings Settings => _table.Settings;
+    /// <summary>Raised after Settings changes one of them; the app keeps them in <see cref="SettingsStore"/>.</summary>
     public event Action<ClientSettings>? SettingsChanged;
 
     public void OpenNewMatch() => _table.Overlay.Open(DrawerKind.NewMatch);
@@ -114,6 +114,10 @@ public sealed class BattlefieldView : UserControl
     /// <summary>Draws the table again in English or Spanish, as Settings does.</summary>
     public void SetLanguage(bool spanish) { _table.Spanish = spanish; Redraw(); }
     internal void SetTextScale(double scale) { _table.TextScale = scale; Redraw(); }
+    /// <summary>How cards move from now on: nothing on the table changes, only the sheet that offers it.</summary>
+    internal void SetMotion(string motion) { _table.MotionChoice = motion; MotionSet(); }
+    internal void SetAnimationPace(double pace) { _table.AnimationPace = pace; MotionSet(); }
+    private void MotionSet() { SettingsChanged?.Invoke(Settings); _table.Overlay.SettingsChanged(); }
     private void Redraw() { _replaced = true; Render(); SettingsChanged?.Invoke(Settings); }
 
     // ----- Attach and detach -----
@@ -143,6 +147,7 @@ public sealed class BattlefieldView : UserControl
     public bool Moving => _table.Motion.Playing;
     /// <summary>What moves the cards, for checks.</summary>
     internal CardMotion Motion => _table.Motion;
+    internal TableGeometry? GeometryFor(BattlefieldPresentation model) => _table.Table.GeometryFor(model);
     /// <summary>The table is drawn, laid out and on screen, so cards can move on it.</summary>
     internal bool CanMove => _root != null && ReferenceEquals(Content, _root) && IsArranged && _scene.Machine.Surface == SurfaceState.Ready && (_preview != null || _table.Started);
     internal void StopMotion() => _table.Motion.Stop();
@@ -230,7 +235,22 @@ public sealed class BattlefieldView : UserControl
         var model = _preview ?? (session?.Started == true ? session.Project(_table.Spanish) : _table.Spanish ? scenes.Spanish : scenes.English);
         if (model == null) return false;
         // The table shows the board before until the cards have moved to this one; then it is drawn.
-        if (_table.Motion.Takes(model, fresh: _replaced || _root == null)) return false;
+        bool fresh = _replaced || _root == null;
+        if (_table.Motion.Takes(model, fresh)) return false;
+        // A match that has just been dealt has no board before: the table is drawn with every card in its deck, and the deal starts from there.
+        if (fresh && _table.Motion.Opens(model) is { } undealt)
+        {
+            Draw(undealt, buildStart); UpdateLayout();
+            if (_table.Motion.Takes(model, fresh: false)) return true;
+            Draw(model, buildStart);
+            return true;
+        }
+        return Draw(model, buildStart);
+    }
+
+    /// <returns>Whether the table was drawn from scratch.</returns>
+    private bool Draw(BattlefieldPresentation model, long buildStart)
+    {
         var stamp = DisplayStamp.Of(model);
         // Invariant 4: the same publication drawn again keeps inspection, the open drawer and the offer chooser; a new one closes them.
         var publication = _scene.BeginRender(stamp);
@@ -249,7 +269,7 @@ public sealed class BattlefieldView : UserControl
         _table.Choice.Show();
         _table.Table.Prebake(model);
         _table.Overlay.Rendered(publication);
-        _scene.Diagnostics.Built(buildStart, model, scenes.ResourceAndProjectionMilliseconds);
+        _scene.Diagnostics.Built(buildStart, model, _table.Scenes!.ResourceAndProjectionMilliseconds);
         return change == SceneChange.Rebuild;
     }
 

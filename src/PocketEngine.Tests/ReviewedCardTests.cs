@@ -227,24 +227,24 @@ public static class ReviewedCardTests
             Check.Eq(30, b.Damage); Check.Eq(0, a.Damage); Check.Eq("p2", w.S.ActivePlayerId);
         });
 
-        yield return ("no choice-state leakage: the opponent's promotion answer is NOT taken as the attacker's bench-target answer (Pheromosa KOs the Active, then snipes)", () =>
+        yield return ("no choice-state leakage: the attacker's bench-target answer is NOT taken as the opponent's promotion answer (Pheromosa KOs the Active, snipes, then the opponent promotes)", () =>
         {
             var w = NewWorld();
             Real(w, "p1", "Pheromosa", "active", "grass");
             w.Put("p2", "Frail", "active");
             var a = w.Put("p2", "Water", "bench"); var b = w.Put("p2", "Grass", "bench"); var c = w.Put("p2", "Fire", "bench");
             P1Attacks(w, "jump-blues");
-            var promotion = w.S.PendingChoice!;
-            Check.Eq("p2", promotion.PlayerId); Check.Eq(1, w.P1.Points);
-            w.Engine.Act(new SubmitChoiceAction("p2", ForInstance(w, a)));
-            Check.Eq(a.InstanceId, w.P2.Active!.InstanceId);
-
-            var snipe = w.S.PendingChoice;
-            Check.True(snipe != null, "the snipe is a decision of its own and must ask again");
-            Check.Eq("p1", snipe!.PlayerId); Check.True(snipe.ContextId != promotion.ContextId);
-            Check.Eq(0, a.Damage + b.Damage + c.Damage, "the promotion answer (a) did not silently pick a snipe target");
+            var snipe = w.S.PendingChoice!;
+            Check.Eq("p1", snipe.PlayerId, "the attack is not over: its Bench damage is chosen before anyone promotes"); Check.Eq(1, w.P1.Points);
+            Check.True(w.P2.Active == null); Check.Eq(3, snipe.Options.Count, "every Benched Pokemon is still on the Bench");
             w.Engine.Act(new SubmitChoiceAction("p1", ForInstance(w, c)));
             Check.Eq(20, c.Damage); Check.Eq(0, a.Damage + b.Damage);
+
+            var promotion = w.S.PendingChoice;
+            Check.True(promotion != null, "the promotion is a decision of its own and must ask");
+            Check.Eq("p2", promotion!.PlayerId); Check.True(snipe.ContextId != promotion.ContextId);
+            w.Engine.Act(new SubmitChoiceAction("p2", ForInstance(w, a)));
+            Check.Eq(a.InstanceId, w.P2.Active!.InstanceId); Check.Eq(20, c.Damage); Check.Eq(0, a.Damage + b.Damage, "the promotion answer did not pick a snipe target");
         });
 
         // ================================================================== prevention (Dugtrio)

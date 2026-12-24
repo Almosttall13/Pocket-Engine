@@ -131,9 +131,6 @@ public static class Denials
     /// <summary>Is `holder` without Abilities right now (Budew's tag, or an Alolan Muk on the board)? Both activation and passive effects stop.</summary>
     public static bool AbilitiesOff(ResolutionContext ctx, CardInstance holder) => Check(ctx, DenialKinds.Abilities, holder).Blocked;
 
-    /// <summary>Called wherever a Pokemon leaves the Active spot: ends every denial that lasts "until it leaves the Active Spot".</summary>
-    public static void EndOnLeavingActive(CardInstance pokemon) => pokemon.Denials.RemoveAll(t => t.EndsWhenLeavingActive);
-
     // ------------------------------------------------------------------ building tags
 
     /// <summary>The tag a Denial effect leaves behind. `lifetime` is built by the Denial primitive from the effect's `duration`.</summary>

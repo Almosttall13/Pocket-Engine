@@ -170,6 +170,13 @@ public static class ClientCoreTests
         var english = System.Globalization.CultureInfo.GetCultureInfo("en");
         var confirm = (await catalog.PreviewAsync("04-yes-no", [english]))[0];
         Check.Eq(ChoiceLayout.Confirm, ChoiceDraft.Classify(confirm, confirm.Decision!.Choice!));
+        // An offer to use an Ability is made on its card, when that card and Ability are the viewer's in play.
+        var able = confirm.Player.Active.Pokemon! with { InstanceId = "able", Face = confirm.Player.Active.Pokemon!.Face! with { Abilities = [new CardRowPresentation("ability:x", "X", "", [], null)] } };
+        var withAble = confirm with { Player = confirm.Player with { Active = confirm.Player.Active with { Pokemon = able } } };
+        ChoiceLayout Offer(string card, string row) => ChoiceDraft.Classify(withAble, confirm.Decision!.Choice! with { AbilityOffer = new(card, row, [true]) });
+        Check.Eq(ChoiceLayout.Ability, Offer("able", "ability:x"));
+        Check.Eq(ChoiceLayout.Confirm, Offer("able", "ability:y"), "an Ability the card does not show stays a yes or no");
+        Check.Eq(ChoiceLayout.Confirm, Offer("elsewhere", "ability:x"), "so does one on no card in play");
         var board = (await catalog.PreviewAsync("05-board-pick", [english]))[0];
         Check.Eq(ChoiceKindView.Select, board.Decision!.Choice!.Kind);
         Check.Eq(ChoiceLayout.Board, ChoiceDraft.Classify(board, board.Decision.Choice));
@@ -351,6 +358,17 @@ public static class ClientCoreTests
             Check.Eq(new ClientSettings(), SettingsStore.Load(), "a corrupt file reads as the defaults");
             File.WriteAllText(Path.Combine(folder, "settings.json"), """{ "spanish": true, "textScale": 7 }""");
             Check.Eq(new ClientSettings(true, ClientSettings.StandardText), SettingsStore.Load(), "a text size Settings does not offer reads as Standard");
+            File.WriteAllText(Path.Combine(folder, "settings.json"), """{ "motion": "wild", "animationPace": 40 }""");
+            Check.Eq(new ClientSettings(), SettingsStore.Load(), "motion and a speed Settings does not offer read as the defaults");
+            foreach (string? motion in new[] { null, ClientSettings.FullMotion, ClientSettings.ReducedMotion })
+                foreach (double pace in new[] { ClientSettings.FastPace, ClientSettings.NormalPace, ClientSettings.SlowPace })
+                {
+                    var chosen = new ClientSettings(true, ClientSettings.LargeText) { Motion = motion, AnimationPace = pace };
+                    SettingsStore.Save(chosen);
+                    Check.Eq(chosen, SettingsStore.Load(), "motion and speed round-trip");
+                }
+            Check.True(new ClientSettings().Reduces(device: true) && !new ClientSettings().Reduces(device: false), "until the player chooses, the device decides");
+            Check.True(!new ClientSettings { Motion = ClientSettings.FullMotion }.Reduces(device: true) && new ClientSettings { Motion = ClientSettings.ReducedMotion }.Reduces(device: false), "then the player does");
             File.WriteAllText(Path.Combine(folder, "settings.json"), """{ "spanish": true, "future": 1 }""");
             Check.Eq(new ClientSettings(true), SettingsStore.Load(), "a newer file's extra fields are ignored");
         }

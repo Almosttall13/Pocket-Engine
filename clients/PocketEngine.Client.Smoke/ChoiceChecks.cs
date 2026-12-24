@@ -231,6 +231,38 @@ public static class ChoiceChecks
             Tap(Candidates()[ordering.Options.Length - 1 - put]);
         }
         Answer("09-ordering", ordering, r => r.GetProperty("instanceIds").EnumerateArray().Select(id => id.GetString()!), [.. ordering.Options.Reverse().Select(o => o.Id)]);
+        // An Ability that may flip a Trainer's coins again (Gholdengo's Luxury Coin, issue 115): nothing uses it for the player. The coins are
+        // stated, its Pokémon glows, and the Ability is used from that card; the button under the question keeps the coins.
+        ChoicePresentation Offered()
+        {
+            Complete(session.StartAsync("11-ability-coins")); Ready();
+            var asked = view.Presentation!.Decision!.Choice ?? throw new InvalidOperationException("The Ability scenario has no choice.");
+            Require(asked is { Kind: ChoiceKindView.Confirm, AbilityOffer.Coins.Length: > 0 } && view.ChoiceShown == ChoiceLayout.Ability, "The Ability is not offered on its card: " + view.ChoiceShown + ".");
+            Require(Named<Button>("confirm_yes") == null && Named<Button>("confirm_no") != null, "The Ability is asked as Yes and No, or its coins cannot be kept.");
+            return asked;
+        }
+        string[] Sent(ChoicePresentation asked) => [.. Submitted(asked.ContextId).SelectMany(a => a.GetProperty("response").GetProperty("instanceIds").EnumerateArray()).Select(id => id.GetString()!)];
+        var reflip = Offered(); Pump();
+        var holder = BoardTile(reflip.AbilityOffer!.CardId);
+        var asking = Box(Named<Border>("choice_banner")!).Union(Box(Named<Button>("confirm_no")!));
+        Require(holder.RingVisible && !Box(holder).Intersects(asking), "The Pokémon with the Ability does not glow, or the question covers it.");
+        Require(view.GetVisualDescendants().OfType<CardTile>().Count(t => t.RingVisible) == 1, "Another card glows with it.");
+        int headsUp = reflip.AbilityOffer.Coins.Count(c => c), tailsUp = reflip.AbilityOffer.Coins.Length - headsUp;
+        Require(Named<TextBlock>("choice_count")?.Text == string.Format(System.Globalization.CultureInfo.InvariantCulture, SceneText.T(false, "moment-coins"), headsUp, tailsUp), "The question does not say how the coins came up.");
+        Save("ability-coins-360x640");
+        // Looking at the card and closing it answers nothing.
+        Tap(holder); Until(() => view.Inspection != null); Pump();
+        Require(view.Inspection!.ActionRows is [{ IsEnabled: true, Tag: CardActionRow { Kind: "ability" } luxury }] && luxury.Printed!.Id == reflip.AbilityOffer.RowId, "The card does not show the one Ability to use.");
+        Save("ability-coins-card-360x640");
+        host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Until(() => view.Inspection == null); Pump();
+        Require(view.Presentation!.Decision?.Choice?.ContextId == reflip.ContextId && Submitted(reflip.ContextId).Length == 0, "Closing the card answered the question.");
+        revision = view.Presentation!.Revision;
+        Tap(BoardTile(reflip.AbilityOffer.CardId)); Until(() => view.Inspection != null); Pump();
+        Tap(view.Inspection!.ActionRows[0]); Until(() => view.Presentation!.Revision > revision && Admitted());
+        Require(Sent(reflip) is ["yes"] && view.Inspection == null, "Using the Ability on its card did not flip again.");
+        reflip = Offered(); revision = view.Presentation!.Revision;
+        Tap(Named<Button>("confirm_no")!); Until(() => view.Presentation!.Revision > revision && Admitted());
+        Require(Sent(reflip) is ["no"], "Keeping the coins did not answer no.");
         Complete(session.CloseAsync()); host.Close(); Pump(); Complete(session.Controller.DrainShutdownAsync());
 
         // G1, G2 and a board pick (C2 without a parked card), drawn read-only from a choice added to the prepared scene.

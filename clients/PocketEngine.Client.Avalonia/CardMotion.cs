@@ -24,14 +24,16 @@ internal sealed class CardMotion
     /// <summary>The steps the table can draw. A plan with any other shows the published board at once, until the phase that draws it.</summary>
     private static readonly HashSet<MotionKind> Drawn =
     [
-        MotionKind.Draw, MotionKind.Return, MotionKind.Discard, MotionKind.Play, MotionKind.Evolve, MotionKind.Devolve, MotionKind.Tool, MotionKind.Stadium,
+        MotionKind.Shuffle, MotionKind.Deal, MotionKind.Place, MotionKind.Reveal, MotionKind.Draw, MotionKind.Return, MotionKind.Discard, MotionKind.Play, MotionKind.Evolve, MotionKind.Devolve, MotionKind.Tool, MotionKind.Stadium,
         MotionKind.Trainer, MotionKind.Energy, MotionKind.Switch, MotionKind.Promote,
         MotionKind.Attack, MotionKind.Hit, MotionKind.Heal, MotionKind.Status, MotionKind.Coins, MotionKind.Knockout, MotionKind.Point,
     ];
     /// <summary>Steps with nothing to see yet beside the moves: their board changes when the motion ends.</summary>
-    private static readonly HashSet<MotionKind> Still = [MotionKind.Turn, MotionKind.Shuffle, MotionKind.Settle];
+    private static readonly HashSet<MotionKind> Still = [MotionKind.Turn, MotionKind.Heal, MotionKind.Status, MotionKind.Coins, MotionKind.Settle];
     /// <summary>How long to wait for the pictures of the cards that move, and then for those of the table they landed on, in milliseconds.</summary>
     private const int Preparing = 800, Settling = 250;
+    /// <summary>The same for the deal: nothing has been decoded or drawn yet for a new match, and its table with the full decks is there to look at.</summary>
+    private const int Dealing = 1500;
     /// <summary>How long the first frame that has the cards may take, in milliseconds.</summary>
     private const int Starting = 400;
 
@@ -44,8 +46,9 @@ internal sealed class CardMotion
 
     private readonly TableContext _table;
     private readonly ClientHost _host;
-    /// <summary>How many times as long as the data says every motion takes; 0 for none at all.</summary>
-    private double Pace => _host.MotionPace;
+    /// <summary>How many times as long as the data says every motion takes, by the player's setting; 0 for none at all.</summary>
+    private double Pace => _host.MotionPace * _table.AnimationPace;
+    private MotionStyles Styles => (_table.ReducedMotion ? Packaged.Value.Reduced() : Packaged.Value).AtPace(Pace);
     private MotionScript? _script;
     private BattlefieldPresentation? _next;
     private DisplayStamp? _landed;
@@ -93,6 +96,14 @@ internal sealed class CardMotion
     public (int Started, int Ended) Count { get; private set; }
 
     /// <summary>
+    /// The table is about to be drawn from scratch for <paramref name="model"/>: the board to draw first when that is a match just dealt, whose cards then move
+    /// to it (<see cref="MotionPlanner.BeforeDeal"/>). Null when there is no deal to show, or one was started before, on this table or on another.
+    /// </summary>
+    public BattlefieldPresentation? Opens(BattlefieldPresentation model) =>
+        Pace <= 0 || model.Result != null || _table.Machine.Surface != SurfaceState.Ready || _table.Session is not { } session
+            || session.HasDealt(model.SessionId) || session.HasShown(DisplayStamp.Of(model)) ? null : MotionPlanner.BeforeDeal(model);
+
+    /// <summary>
     /// A render of <paramref name="model"/>: whether the motion to it plays, now or already, so that the table keeps the board it shows.
     /// </summary>
     /// <param name="fresh">The table has to be drawn from scratch: nothing can move on it.</param>
@@ -106,9 +117,8 @@ internal sealed class CardMotion
             return false;
         }
         if (fresh || Pace <= 0 || _landed == stamp || _table.Model is not { } shown || DisplayStamp.Of(shown) == stamp) return false;
-        // Nothing on a card ends a match that was conceded. Any other result waits for what led to it.
-        if (!_table.View.CanMove || model.Result?.Reason == WinReason.Concede || _table.Session?.Peeking == true || _table.Results.Visible) return false;
-        var plan = MotionPlanner.Plan(shown, model, Packaged.Value.AtPace(Pace));
+        if (!_table.View.CanMove || model.Result != null || _table.Session?.Peeking == true || _table.Results.Visible) return false;
+        var plan = MotionPlanner.Plan(shown, model, Styles);
         if (plan.Outcome != MotionOutcome.Play || plan.Length <= 0 || !plan.Steps.All(s => Drawn.Contains(s.Kind) || Still.Contains(s.Kind))) return false;
         // The new publication ends what was open on the old one, as drawing it would.
         _table.Interaction.PublicationShown(stamp);
@@ -125,16 +135,21 @@ internal sealed class CardMotion
         _next = model; _size = _measured; _started = false; PrintedCards.Hold(true);
         _table.Feedback.Queue.Waiting(false);
         int number = ++_number;
+        // The tray may have been drawn again since it was last put in its place, with the card that made it ready.
+        if (_table.Choice.OpeningShown) { _table.View.UpdateLayout(); _table.Choice.Position(); _table.View.UpdateLayout(); }
+        var tray = _table.Interaction.OpeningSlots();
         if (_table.Table.HandExpanded) _table.Table.ExpandHand(false);
         _table.View.UpdateLayout();
         if (number != _number || _table.Table.Geometry is not { } from || _table.Table.GeometryFor(model) is not { } to) { Stop(); return; }
         _table.Table.Prebake(model);
-        var script = _script = new MotionScript(_table, plan, shown, model, from, to, Packaged.Value.AtPace(Pace));
+        var script = _script = new MotionScript(_table, plan, shown, model, from, to, Styles, tray, _table.ReducedMotion);
         foreach (var mover in script.Movers) Layer.Children.Add(mover.Root);
         // The choice or the notice that was answered is over. It is drawn again, or not, with the published board.
         foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer }) layer.Opacity = 0;
         _table.View.ApplyAdmission(false);
-        _table.Session?.Underway(TimeSpan.FromMilliseconds(Preparing + Starting + script.Length));
+        bool deals = plan.Steps.Any(s => s.Kind == MotionKind.Deal);
+        if (deals) _table.Session?.DealStarted(model.SessionId);
+        int patience = deals ? Dealing : Preparing;
         _watch.Restart();
         Tick();
         void Tick()
@@ -142,7 +157,7 @@ internal sealed class CardMotion
             if (number != _number) return;
             if (script.Movers.All(m => m.AllReady)) { Move(script, number); return; }
             // The table needs the same pictures, and draws them as they come. A card does not travel without its own.
-            if (_watch.ElapsedMilliseconds > Preparing) { Skip("pictures"); return; }
+            if (_watch.ElapsedMilliseconds > patience) { Skip("pictures"); return; }
             DispatcherTimer.RunOnce(Tick, TimeSpan.FromMilliseconds(8));
         }
     }

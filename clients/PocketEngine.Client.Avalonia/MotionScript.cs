@@ -37,9 +37,16 @@ internal sealed partial class MotionScript
     private double _glide = double.PositiveInfinity;
     private int _cue;
     private readonly bool _live = true;
+    /// <summary>Where the opening tray had the cards the player placed, by spot; empty when there was none.</summary>
+    private readonly IReadOnlyDictionary<int, Rect> _tray;
+    private readonly bool _reduced;
 
-    public MotionScript(TableContext table, MotionPlan plan, BattlefieldPresentation shown, BattlefieldPresentation next, TableGeometry from, TableGeometry to, MotionStyles styles)
+    /// <param name="tray">The opening tray's slots, for the cards that leave them for the board.</param>
+    /// <param name="reduced">Cards fade where they would travel.</param>
+    public MotionScript(TableContext table, MotionPlan plan, BattlefieldPresentation shown, BattlefieldPresentation next, TableGeometry from, TableGeometry to, MotionStyles styles,
+        IReadOnlyDictionary<int, Rect> tray, bool reduced)
     {
+        _tray = tray; _reduced = reduced;
         _table = table; _plan = plan; _shown = shown; _next = next; _from = from; _to = to; _styles = styles;
         Length = plan.Length;
         var was = MotionBoard.Of(shown);
@@ -75,6 +82,8 @@ internal sealed partial class MotionScript
     {
         while (_cue < _cues.Count && _cues[_cue].Time <= time) _cues[_cue++].Do();
         foreach (var mover in _movers) mover.Turn(time);
+        foreach (var (control, from, until) in _fading)
+            if (time >= from) { _hidden.Add(control); control.Opacity = Math.Clamp((until - time) / (until - from), 0, 1); }
     }
     /// <summary>The table as it was, for the published board to be drawn on.</summary>
     public void Restore()
@@ -142,6 +151,7 @@ internal sealed partial class MotionScript
     {
         if (!Theirs(move.From.PlayerId) && _table.Interaction.Released is { } released && (move.Card is { } card && released.Card == card.Id || move.Energy != null && released.Card == null && move.From.Kind == MotionPlaceKind.EnergyZone))
             return (released.Centre, released.Width);
+        if (move is { From.Kind: MotionPlaceKind.Hand, To.Kind: MotionPlaceKind.Spot } && !Theirs(move.From.PlayerId) && _tray.TryGetValue(move.To.Spot, out var placed)) return (placed.Center, placed.Width);
         if (move.From.Kind == MotionPlaceKind.Hand && move.Card is { } held && InHand(_from, held.Id) is { } hand) return (hand.Centre, hand.Width);
         return Place(move.From);
     }
@@ -160,17 +170,19 @@ internal sealed partial class MotionScript
     private bool Authorized() => _live && _table.Machine.SurfaceToken.IsLive;
 
     private MotionMover Back(double width) => Add(new(new Viewbox { Stretch = Stretch.Fill, Child = CardFace.Back(_table.TextScale) }, new Size(width, width * OpponentHandFan.BackAspect), shadow: true));
+    private CardTile HandTile(CardPresentation card) => new(card, true, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, _table.Spanish);
+    private Control BoardTile(CardPresentation card) => CardTile.BoardCard(card, _table.TextScale, _table.Artwork, _table.Art(card), _table.Art, Authorized, _table.Spanish);
     /// <summary>A card as the hand shows it; its back when the player may not know which it is.</summary>
     private MotionMover Held(CardPresentation? card)
     {
         if (card == null) return Back(HandWidth);
-        var tile = new CardTile(card, true, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, _table.Spanish);
+        var tile = HandTile(card);
         return Add(new(tile, new Size(HandWidth, HandWidth * HandFan.CardAspect), shadow: true) { Ready = () => MotionMover.Drawn(tile) });
     }
     /// <summary>A card as the board shows it in <paramref name="slot"/>.</summary>
     private MotionMover Board(CardPresentation card, Size slot, string? lands)
     {
-        var tile = CardTile.BoardCard(card, _table.TextScale, _table.Artwork, _table.Art(card), _table.Art, Authorized, _table.Spanish);
+        var tile = BoardTile(card);
         return Add(new(tile, slot, shadow: true) { Ready = () => MotionMover.Drawn(tile), Lands = lands });
     }
 
@@ -191,16 +203,13 @@ internal sealed partial class MotionScript
 
     private void Write(MotionStep step, MotionBoard was, int index)
     {
-        if (step.Time <= 0) return;
-        // What is said about a card is over once something else happens to it, or it leaves its place.
-        foreach (var move in step.Moves.Where(m => m.Energy == null)) { EndMark(move.From, step.Start); EndMark(move.To, step.Start); }
-        switch (step.Look)
+        if (_reduced) { Fade(step); return; }
+        switch (step)
         {
-            case MotionLook.Lunge: Attack(step, was, index); return;
-            case MotionLook.Shake: Hit(step, index); return;
-            case MotionLook.Stamp: KnockOut(step, was, index); return;
-            case MotionLook.Score: Point(step, was, index); return;
-            case MotionLook.Mark: foreach (string id in step.Cards) Mark(step, id); if (step.Kind == MotionKind.Coins) Coins(step); return;
+            case { Look: MotionLook.Shuffle }: Shuffle(step); return;
+            case { Look: MotionLook.Flip }: Reveal(step); return;
+            case { Kind: MotionKind.Deal }: Deal(step); return;
+            case { Kind: MotionKind.Place } when Theirs(step.Player): LayFaceDown(step); return;
         }
         var time = _styles[step.Kind].Of(step.Player != null && Theirs(step.Player));
         // A Trainer in the middle left it at the end of its own step: the plan gives it no time in this one, and the others do not wait for it.
@@ -218,7 +227,7 @@ internal sealed partial class MotionScript
             switch (look)
             {
                 case MotionLook.CloseUp when Find(move.Card) is { } card: CloseUp(move, card, at, first); break;
-                case MotionLook.Land when move.To.Kind == MotionPlaceKind.Spot: Land(move, CardAt(step.Cards.FirstOrDefault(), step.After), at, first); break;
+                case MotionLook.Land when move.To.Kind == MotionPlaceKind.Spot: Land(move, Pokemon(step.Cards.FirstOrDefault() ?? move.Card?.Id), at, first); break;
                 case MotionLook.Trade: if (move.To.Spot == 0) Carry(step, move, at, first); break;
                 case MotionLook.Show when move.From.Kind == MotionPlaceKind.Hand: Show(step, move, at, first); break;
                 default: Slide(move, was, at, step.Look == MotionLook.Slide || look == step.Look ? Math.Min(first, 350) : Math.Min(first, step.End - at)); break;
@@ -306,9 +315,7 @@ internal sealed partial class MotionScript
         var (from, width) = Origin(move);
         mover.Appear(at, from, width).To(at + 400 * u, Middle, full, new CubicEaseOut()).Stay(leave);
         mover.Turned(at, leave, -16, 16).Turned(leave, leave + 250 * u, 16, 0);
-        // A Trainer goes where the plan takes it from the middle next. One whose effect waits for an answer is put away before that.
-        var to = move.To.Kind != MotionPlaceKind.Middle ? move.To
-            : _plan.Steps.SelectMany(s => s.Moves).FirstOrDefault(m => m.From.Kind == MotionPlaceKind.Middle && m.Card?.Id == card.InstanceId)?.To ?? new(MotionPlaceKind.Discard, step.Player);
+        var to = PutAway(step, move, card.InstanceId);
         if (move.To.Kind == MotionPlaceKind.Stadium && Placed(to) is { Width: > 0 } slot)
         {
             // It is not drawn as the full card there: the board's picture of it takes over just above its place, where both are about as large as it is there.
@@ -324,6 +331,9 @@ internal sealed partial class MotionScript
         }
         Leaves(at, card.InstanceId); HandMoves(at);
     }
+    /// <summary>Where a card goes that was played for everybody to see: where the plan takes it from the middle next. One whose effect waits for an answer is put away before that.</summary>
+    private MotionPlace PutAway(MotionStep step, MotionMove move, string id) => move.To.Kind != MotionPlaceKind.Middle ? move.To
+        : _plan.Steps.SelectMany(s => s.Moves).FirstOrDefault(m => m.From.Kind == MotionPlaceKind.Middle && m.Card?.Id == id)?.To ?? new(MotionPlaceKind.Discard, step.Player);
     private Rect Placed(MotionPlace place) => _from.Placements.Concat(_to.Placements)
         .FirstOrDefault(p => p.Id is "stadium" or "stadium-empty" or "opponent-stadium-empty" && p.Opponent == Theirs(place.PlayerId)) is { } found ? Of(found.Bounds) : default;
 
@@ -371,7 +381,8 @@ internal sealed partial class MotionScript
     private void GlideHand()
     {
         if (double.IsInfinity(_glide) || _table.Table.Hand is not { } hand) return;
-        double from = Math.Min(_glide, Math.Max(0, Length - Glide)), until = Math.Min(Length, from + Glide);
+        // With reduced motion they are in their new places at once.
+        double glide = _reduced ? 1 : Glide, from = Math.Min(_glide, Math.Max(0, Length - glide)), until = Math.Min(Length, from + glide);
         foreach (var tile in hand.Children.OfType<CardTile>())
         {
             if (_from.Find(GeometryIds.HandCard(tile.Card.InstanceId)) is not { } was || _to.Find(GeometryIds.HandCard(tile.Card.InstanceId)) is not { } goes) continue;
