@@ -68,12 +68,12 @@ internal sealed class MotionMover
     // ----- Writing its way down. Times are milliseconds from the start of the plan; widths are the card's own, in dp. -----
 
     /// <summary>It is seen from <paramref name="time"/>, at rest at <paramref name="centre"/>.</summary>
-    public MotionMover Appear(double time, Point centre, double width, double opacity = 1)
+    public MotionMover Appear(double time, Point centre, double width, double opacity = 1, double angle = 0)
     {
         if (_fades.Count > 0 || _keys.Count > 0) { Stay(time); return this; }
         if (time > 0) { _fades.Add(new(0, 0, Linear)); _fades.Add(new(time - .5, 0, Linear)); }
         _fades.Add(new(time, opacity, Linear));
-        _keys.Add(new(time, centre, width, 0, Linear));
+        _keys.Add(new(time, centre, width, angle, Linear));
         return this;
     }
     /// <summary>It is at <paramref name="centre"/> at <paramref name="time"/>, having gone there from where it was before.</summary>

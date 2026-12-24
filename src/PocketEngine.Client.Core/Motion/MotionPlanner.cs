@@ -42,6 +42,27 @@ public static class MotionPlanner
         return new Script(start, end, after.Events.Table, styles).Write();
     }
 
+    /// <summary>
+    /// The table before the cards of a match that has just been dealt are: what a table that has shown nothing of it yet draws first, so that the deal can be seen.
+    /// Null for any other publication.
+    /// </summary>
+    public static BattlefieldPresentation? BeforeDeal(BattlefieldPresentation dealt)
+    {
+        if (dealt.IsReadOnly || dealt.IsStale || dealt.DisplayFailure != null || dealt.Turn.Status != MatchStatusView.Setup || !dealt.Events.Table.Any(e => e.Kind == TableEventKind.Dealt)) return null;
+        var undealt = Undealt(MotionBoard.Of(dealt));
+        PlayerBoardPresentation Board(PlayerBoardPresentation player) => player with
+        {
+            HandCount = 0, DeckCount = undealt.Side(player.PlayerId)!.DeckCount, SetupReady = false, HiddenOpeningCount = 0, Points = 0, Discard = [],
+            Active = player.Active with { Pokemon = null }, Bench = [.. player.Bench.Select(s => s with { Pokemon = null })],
+        };
+        return dealt with
+        {
+            // A publication of its own, which the session never made and so never takes input for.
+            Revision = dealt.Revision - 1, EventCursor = dealt.Events.TableFrom, Decision = null, Stadium = null, Hand = new([]),
+            Player = Board(dealt.Player), Opponent = Board(dealt.Opponent), Events = dealt.Events with { Moments = [], Table = [], Reveals = [], Resolving = null },
+        };
+    }
+
     private static MotionBoard Undealt(MotionBoard board) => board with
     {
         Stadium = null, Resolving = null,

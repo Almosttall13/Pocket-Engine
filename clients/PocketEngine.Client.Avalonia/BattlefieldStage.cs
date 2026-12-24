@@ -322,6 +322,8 @@ public sealed class BattlefieldStage : Panel
     };
     /// <summary>All that is drawn for a Pokemon in play or the Stadium, its Tool marker included, by instance id.</summary>
     public Control? ControlOf(string instanceId) => _items.FirstOrDefault(i => !i.Overlay && i.Card?.InstanceId == instanceId)?.Control;
+    /// <summary>What is drawn in a slot by its stage item: a Pokemon, a card that lies face down, or the empty zone.</summary>
+    public Control? ControlIn(string slot) => _items.FirstOrDefault(i => !i.Overlay && i.Id == slot)?.Control;
     /// <summary>The stage item of a player's Active spot, or of Bench slot `benchNumber` (from 1).</summary>
     public static string SlotId(string playerId, int? benchNumber) => benchNumber is int n
         ? playerId + ":bench:" + (n - 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : playerId + ":active";

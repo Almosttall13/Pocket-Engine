@@ -196,6 +196,12 @@ public static class MotionPlanTests
             string you = watch.Board!.Player.PlayerId;
             Check.True(deal.Moves.Where(m => m.To.PlayerId == you).All(m => m.Card?.DefinitionKey != null) && deal.Moves.Where(m => m.To.PlayerId != you).All(m => m.Card == null), "only your own cards turn up");
             Check.Eq(10, deal.Moves.Sum(m => m.Count));
+            // The table draws the full decks first, and the same plan leads from there to the cards that were dealt.
+            var undealt = MotionPlanner.BeforeDeal(watch.Board)!;
+            Check.True(undealt.Hand.Cards.IsEmpty && undealt is { Decision: null, Player: { DeckCount: 20, HandCount: 0 }, Opponent: { DeckCount: 20, HandCount: 0 } } && undealt.Revision != watch.Board.Revision);
+            var plan = MotionPlanner.Plan(undealt, watch.Board, MotionWatch.Styles.Value);
+            Check.Eq(MotionOutcome.Play, plan.Outcome); Check.Seq(watch.Plan.Steps.Select(s => (s.Kind, s.Start, s.Time)), plan.Steps.Select(s => (s.Kind, s.Start, s.Time)));
+            Check.Seq([], MotionBoard.Differences(watch.Plan.End, plan.End)); Check.Seq([], plan.Unexplained);
         }
         var driver = new GameDriver(engine, GameplayCoverage.Db, GameDriver.AgentRng(5), ["A", "B"]);
         Check.True(driver.SetupStepAsync().AsTask().GetAwaiter().GetResult()); Publish();
@@ -208,6 +214,7 @@ public static class MotionPlanTests
             var reveal = watch.Plan!.Steps.Single(s => s.Kind == MotionKind.Reveal);
             Check.True(reveal.Moves.Length > 0 && reveal.Moves.All(m => m.Card?.DefinitionKey != null && m.From == m.To), "the opponent's cards turn over where they lie");
             Check.True(reveal.Moves.All(m => m.To.PlayerId != watch.Board!.Player.PlayerId));
+            Check.True(MotionPlanner.BeforeDeal(watch.Board!) == null, "a match is dealt once");
         }
     }
 
@@ -273,6 +280,10 @@ public static class MotionPlanTests
             Check.True(Math.Abs(paced.Length - table.A.Plan.Length * pace) <= 5, $"at {pace} it takes {paced.Length} ms instead of {table.A.Plan.Length}");
             Check.Seq(table.A.Plan.Steps.Select(s => s.Kind), paced.Steps.Select(s => s.Kind));
         }
+        // Reduced motion: the same steps in the same order, none longer than a fade or, for a card that is shown, a look at it.
+        var reduced = MotionPlanner.Plan(before, table.A.Board!, MotionWatch.Styles.Value.Reduced());
+        Check.Seq(table.A.Plan.Steps.Select(s => s.Kind), reduced.Steps.Select(s => s.Kind));
+        Check.True(reduced.Steps.All(s => s.Time <= 240 || s.Look == MotionLook.Show && s.Time <= 900) && reduced.Length < table.A.Plan.Length);
         Check.Throws<ArgumentOutOfRangeException>(() => MotionWatch.Styles.Value.AtPace(0));
         Check.True(plan.Steps.All(s => s.Time > 0) && plan.Steps.Zip(plan.Steps.Skip(1)).All(p => p.First.Start < p.Second.Start));
     }
@@ -286,6 +297,9 @@ public static class MotionPlanTests
         Refused(d => d["version"] = 2);
         Refused(d => d["overlap"] = 1);
         Refused(d => d["longest"] = 0);
+        Refused(d => d.AsObject().Remove("reduced"));
+        Refused(d => d["reduced"]!["fade"] = 0);
+        Refused(d => d["reduced"]!["show"] = 100);
         Refused(d => d["steps"]!.AsObject().Remove("draw"));
         Refused(d => d["steps"]!["teleport"] = new JsonObject { ["time"] = 1, ["look"] = "slide" });
         Refused(d => d["steps"]!["draw"]!["look"] = "explode");

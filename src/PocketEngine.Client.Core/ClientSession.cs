@@ -118,6 +118,16 @@ public sealed class ClientSession : ISceneSession
     private DisplayStamp? _seen;
     private TaskCompletionSource? _seeing;
     private void Seen() { _seeing?.TrySetResult(); _seeing = null; }
+    /// <summary>Whether a surface has shown this publication, also one that is gone since: a table made again does not play it from the start.</summary>
+    public bool HasShown(DisplayStamp stamp) => _seen == stamp;
+    /// <summary>
+    /// A surface has started to deal this match. The session remembers it, and not the table: Android can make the table again before the cards have landed, when
+    /// nothing has been acknowledged yet, and a match is dealt once.
+    /// </summary>
+    public void DealStarted(SessionId match) => _dealt = match;
+    /// <summary>Whether a surface has started to deal this match, also one that is gone since.</summary>
+    public bool HasDealt(SessionId match) => _dealt == match;
+    private SessionId? _dealt;
     /// <summary>
     /// Waits until the surface has laid out the current publication, which it does once its cards have come to rest. Without a surface there is nothing to wait
     /// for, and one that never answers is waited for as long as the display watchdog does.

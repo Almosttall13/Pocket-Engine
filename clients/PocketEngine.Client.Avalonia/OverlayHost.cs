@@ -120,6 +120,15 @@ internal sealed class OverlayHost
         Layer.IsVisible = true; close.Focus();
     }
 
+    /// <summary>A setting changed that the table is not drawn again for: the open Settings sheet shows it, where it was scrolled to.</summary>
+    public void SettingsChanged()
+    {
+        if (Drawer != DrawerKind.Settings || !Visible) return;
+        var at = DrawerScroll?.Offset ?? default;
+        Open(DrawerKind.Settings);
+        if (DrawerScroll is { } scroll) { scroll.UpdateLayout(); scroll.Offset = at; }
+    }
+
     /// <summary>The table is laid out at <paramref name="size"/>: an open sheet gets the width it has in a window like that.</summary>
     public void Follow(Size size)
     {

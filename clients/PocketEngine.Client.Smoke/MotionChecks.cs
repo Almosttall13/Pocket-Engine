@@ -8,6 +8,7 @@ using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PocketEngine.Client.Avalonia;
+using PocketEngine.Client.Core;
 using PocketEngine.Presentation;
 using PocketEngine.Tests;
 
@@ -27,11 +28,19 @@ public static partial class MotionChecks
         SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Normal));
         bool frames = args.Contains("--frames", StringComparer.Ordinal);
         // One part of it alone, to look into or to run beside the others.
+        if (args.Contains("--opening", StringComparer.Ordinal)) { Opening(scenes, frames); return; }
         if (args.Contains("--dropped", StringComparer.Ordinal)) { Dropped(scenes, frames); return; }
         if (args.FirstOrDefault(a => a.StartsWith("--late", StringComparison.Ordinal)) is { } late) { Late(scenes, late.Contains('=') ? late[(late.IndexOf('=') + 1)..] : null); Console.WriteLine("Late frames and pictures, and moves that share a publication, passed."); return; }
         if (args.Contains("--cut", StringComparer.Ordinal)) { int only = Array.FindIndex(args, a => a.StartsWith("--half=", StringComparison.Ordinal)); Console.WriteLine(Interrupted(scenes, only < 0 ? null : args[only][^1] - '0') + " moves cut short"); return; }
+        if (args.Contains("--reduced", StringComparer.Ordinal)) { Console.WriteLine("Reduced: " + string.Join(", ", Match(scenes, frames, reduced: true).Order())); return; }
+        if (args.Contains("--returned", StringComparer.Ordinal)) { Returned(scenes, frames); return; }
+        if (args.Contains("--settings", StringComparer.Ordinal)) { MotionSettings(scenes, frames); return; }
         var played = Match(scenes, frames);
         if (args.Contains("--match", StringComparer.Ordinal)) { Console.WriteLine(string.Join(", ", played.Order())); return; }
+        Require(Match(scenes, frames, reduced: true).IsSupersetOf([MotionKind.Draw, MotionKind.Play, MotionKind.Energy, MotionKind.Trainer, MotionKind.Discard]), "Reduced motion does not show every kind of move.");
+        Opening(scenes, frames);
+        MotionSettings(scenes, frames);
+        Returned(scenes, frames);
         Dropped(scenes, frames);
         Late(scenes);
         int cuts = Interrupted(scenes);
@@ -40,16 +49,17 @@ public static partial class MotionChecks
     }
 
     /// <summary>A match played through, taking whatever the engine offers first of the moves not seen yet.</summary>
-    private static HashSet<MotionKind> Match(PreparedScenes scenes, bool frames)
+    private static HashSet<MotionKind> Match(PreparedScenes scenes, bool frames, bool reduced = false)
     {
         var seen = new HashSet<MotionKind>(); var photographed = new HashSet<string>();
         // Decks whose cards bring every kind of single move, and the opponent's side of them.
         foreach (var (you, them, seed) in new[] { ("pikachu-ex", "honey-gather", 500L), ("honey-gather", "pikachu-ex", 900L) })
         {
             using var table = new Table(scenes, seed, pace: frames ? 1 : .4);
+            if (reduced) table.View.SetMotion(ClientSettings.ReducedMotion);
             table.Start(() => table.Session.StartNewMatchAsync(you, them, "pocket-v4"));
             table.PlaceOpening();
-            for (int moves = 0; moves < 60 && table.View.Presentation?.Result == null; moves++)
+            for (int moves = 0; moves < 200 && table.View.Presentation?.Result == null; moves++)
             {
                 table.Settle();
                 var model = table.View.Presentation!;
@@ -69,10 +79,11 @@ public static partial class MotionChecks
                 var kinds = table.View.Motion.Kinds.ToHashSet(); seen.UnionWith(kinds);
                 table.NoInput();
                 string name = string.Join("-", table.View.Motion.Kinds.Select(k => (table.View.Motion.Own(k) ? "" : "their-") + k)).ToLowerInvariant();
-                if (frames && photographed.Add(name)) table.Film("motion-" + name);
+                if (frames && photographed.Add(name)) table.Film((reduced ? "reduced-" : "motion-") + name);
                 table.Until(() => !table.Moving || table.View.Motion.Kinds.ToHashSet().SetEquals(kinds) == false, 6000);
             }
             table.Settle(); table.RequireBoard("a match played through");
+            Require(table.View.Presentation!.Result != null, "The match was not played to its end; it asks for " + table.View.Presentation.Decision?.Choice?.Kind + ".");
             Require(table.View.Motion.Count.Ended > 5, "Few motions played to their end: " + table.View.Motion.Count);
             Require(table.Session.WatchdogActivations == 0, "The display watchdog fired while cards moved.");
         }
@@ -170,11 +181,12 @@ public static partial class MotionChecks
         public BattlefieldView View { get; }
         public Window Window { get; }
 
-        public Table(PreparedScenes scenes, long seed, double pace, ArtworkCache? artwork = null)
+        public Control Find(string text) => View.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Content is TextBlock label && label.Text == text);
+        public Table(PreparedScenes scenes, long seed, double pace, ArtworkCache? artwork = null, bool banners = false)
         {
             // Moments fade by themselves, at a time of their own: here they are gone at once, so that two pictures of one board are the same.
             var blink = TimeSpan.FromMilliseconds(1);
-            Host = new ClientHost(ClientHost.Process.Artwork, ClientHost.Process.Clock) { MotionPace = pace, Feedback = FeedbackTimings.Default with { Moment = blink, Coin = blink, Reveal = blink, FirstTurn = blink } };
+            Host = new ClientHost(ClientHost.Process.Artwork, ClientHost.Process.Clock) { MotionPace = pace, Feedback = banners ? FeedbackTimings.Default : FeedbackTimings.Default with { Moment = blink, Coin = blink, Reveal = blink, FirstTurn = blink } };
             Session = new ClientSession(scenes.Catalog!, nextSeed: () => ++seed) { AiPacing = TimeSpan.FromMilliseconds(30) };
             View = new BattlefieldView(scenes, artwork: artwork, liveFactory: _ => Session, host: Host);
             Window = new Window { Width = 360, Height = 640, Content = View }; Window.Show(); Pump();
@@ -192,22 +204,23 @@ public static partial class MotionChecks
         }
         public void Settle(string what = "a move") => Until(() => AtRest, 20000, what);
         public void Submit(ActionId id) => _ = Session.SubmitAsync(DisplayStamp.Of(View.Presentation!), id);
-        public void PlaceOpening()
+        public void PlaceOpening(bool wait = true)
         {
             var opening = View.Presentation!.Decision!.Opening!;
             var stamp = DisplayStamp.Of(View.Presentation!);
             Complete(Session.EditOpeningAsync(stamp, new PlaceOpeningIntent(opening.Candidates[0].InstanceId, [])));
             Until(() => Session.CanAdmit(DisplayStamp.Of(View.Presentation!)) && Session.Controller.Interaction.CanSubmit);
             _ = Session.SubmitOpeningAsync(DisplayStamp.Of(View.Presentation!));
-            Until(() => View.Presentation!.Turn.Status != MatchStatusView.Setup);
+            if (wait) Until(() => View.Presentation!.Turn.Status != MatchStatusView.Setup);
         }
         /// <summary>Answers a choice with the first candidates it takes; false when that is not enough of an answer.</summary>
         public bool Answer()
         {
             var choice = View.Presentation!.Decision!.Choice!;
-            for (int i = 0; i < choice.Options.Length && !Session.CanSubmit; i++)
+            foreach (string id in ChoiceDraft.Of(choice, Session).Entries.Select(e => e.Id).ToArray())
             {
-                var draft = ChoiceDraft.Of(choice, Session); draft.Toggle(choice.Options[i].Id);
+                if (Session.CanSubmit) break;
+                var draft = ChoiceDraft.Of(choice, Session); draft.Toggle(id);
                 Complete(Session.EditChoiceAsync(DisplayStamp.Of(View.Presentation!), draft.Answer()));
                 Until(() => Session.CanAdmit(DisplayStamp.Of(View.Presentation!)));
             }
@@ -238,7 +251,7 @@ public static partial class MotionChecks
                 Require(View.Stage!.TileOf(card.InstanceId) != null, card.Name + " is not on the table: " + what);
             var hidden = View.GetVisualDescendants().OfType<CardTile>().FirstOrDefault(t => t.IsEffectivelyVisible && t.GetSelfAndVisualAncestors().Any(v => v.Opacity == 0));
             Require(hidden == null, hidden?.Card.Name + " is still hidden: " + what);
-            var after = Picture(); Save("motion-wrong"); View.SetLanguage(false); var fresh = Picture();
+            var after = Picture(); Save("motion-wrong"); View.SetLanguage(View.Settings.Spanish); var fresh = Picture();
             if (!after.Zip(fresh).Any(p => Math.Abs(p.First - p.Second) > 40)) { // a letter's edge may differ by less than can be seen
                 File.Delete("artifacts/motion-wrong.png"); return; }
             Save("motion-wrong-fresh"); throw new InvalidOperationException($"The table is not what a new one shows ({after.Zip(fresh).Count(p => p.First != p.Second)} bytes differ): {what}");
