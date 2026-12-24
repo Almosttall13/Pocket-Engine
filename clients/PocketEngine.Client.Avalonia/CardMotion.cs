@@ -26,9 +26,10 @@ internal sealed class CardMotion
     [
         MotionKind.Shuffle, MotionKind.Deal, MotionKind.Place, MotionKind.Reveal, MotionKind.Draw, MotionKind.Return, MotionKind.Discard, MotionKind.Play, MotionKind.Evolve, MotionKind.Devolve, MotionKind.Tool, MotionKind.Stadium,
         MotionKind.Trainer, MotionKind.Energy, MotionKind.Switch, MotionKind.Promote,
+        MotionKind.Attack, MotionKind.Hit, MotionKind.Heal, MotionKind.Status, MotionKind.Coins, MotionKind.Knockout, MotionKind.Point,
     ];
     /// <summary>Steps with nothing to see yet beside the moves: their board changes when the motion ends.</summary>
-    private static readonly HashSet<MotionKind> Still = [MotionKind.Turn, MotionKind.Heal, MotionKind.Status, MotionKind.Coins, MotionKind.Settle];
+    private static readonly HashSet<MotionKind> Still = [MotionKind.Turn, MotionKind.Settle];
     /// <summary>How long to wait for the pictures of the cards that move, and then for those of the table they landed on, in milliseconds.</summary>
     private const int Preparing = 800, Settling = 250;
     /// <summary>The same for the deal: nothing has been decoded or drawn yet for a new match, and its table with the full decks is there to look at.</summary>
@@ -67,6 +68,8 @@ internal sealed class CardMotion
 
     /// <summary>When the first frame that has the cards has been drawn; checks hold it back.</summary>
     internal Func<Compositor, Task> FirstFrame { get; set; } = compositor => compositor.RequestCompositionBatchCommitAsync().Rendered;
+    /// <summary>Whether the cards that came to rest may give way to the table's own; checks hold it back.</summary>
+    internal Func<bool> MayRest { get; set; } = () => true;
     /// <summary>What is on its way; for checks.</summary>
     internal MotionScript? Script => _script;
     /// <summary>A frame has shown them, and <see cref="Elapsed"/> goes with what is on screen.</summary>
@@ -114,7 +117,8 @@ internal sealed class CardMotion
             return false;
         }
         if (fresh || Pace <= 0 || _landed == stamp || _table.Model is not { } shown || DisplayStamp.Of(shown) == stamp) return false;
-        if (!_table.View.CanMove || model.Result != null || _table.Session?.Peeking == true || _table.Results.Visible) return false;
+        // Nothing on a card ends a match that was conceded. Any other result waits for what led to it.
+        if (!_table.View.CanMove || model.Result?.Reason == WinReason.Concede || _table.Session?.Peeking == true || _table.Results.Visible) return false;
         var plan = MotionPlanner.Plan(shown, model, Styles);
         if (plan.Outcome != MotionOutcome.Play || plan.Length <= 0 || !plan.Steps.All(s => Drawn.Contains(s.Kind) || Still.Contains(s.Kind))) return false;
         // The new publication ends what was open on the old one, as drawing it would.
@@ -130,6 +134,7 @@ internal sealed class CardMotion
     {
         Stop();
         _next = model; _size = _measured; _started = false; PrintedCards.Hold(true);
+        _table.Feedback.Queue.Waiting(false);
         int number = ++_number;
         // The tray may have been drawn again since it was last put in its place, with the card that made it ready.
         if (_table.Choice.OpeningShown) { _table.View.UpdateLayout(); _table.Choice.Position(); _table.View.UpdateLayout(); }
@@ -146,12 +151,13 @@ internal sealed class CardMotion
         bool deals = plan.Steps.Any(s => s.Kind == MotionKind.Deal);
         if (deals) _table.Session?.DealStarted(model.SessionId);
         int patience = deals ? Dealing : Preparing;
+        _table.Session?.Underway(TimeSpan.FromMilliseconds(patience + Starting + script.Length));
         _watch.Restart();
         Tick();
         void Tick()
         {
             if (number != _number) return;
-            if (script.Movers.All(m => m.Content.Bounds.Width > 0 && m.Ready())) { Move(script, number); return; }
+            if (script.Movers.All(m => m.AllReady)) { Move(script, number); return; }
             // The table needs the same pictures, and draws them as they come. A card does not travel without its own.
             if (_watch.ElapsedMilliseconds > patience) { Skip("pictures"); return; }
             DispatcherTimer.RunOnce(Tick, TimeSpan.FromMilliseconds(8));
@@ -218,8 +224,8 @@ internal sealed class CardMotion
         void Rest()
         {
             if (number != _number) return;
-            foreach (var mover in script.Movers) if (mover.Lands == null) Layer.Children.Remove(mover.Root);
-            if (script.Landed() || _watch.ElapsedMilliseconds > Settling) { Layer.Children.Clear(); return; }
+            foreach (var mover in script.Movers) if (mover.Lands == null && !mover.LiesOnCard) Layer.Children.Remove(mover.Root);
+            if (script.Landed() && MayRest() || _watch.ElapsedMilliseconds > Settling) { Layer.Children.Clear(); return; }
             DispatcherTimer.RunOnce(Rest, TimeSpan.FromMilliseconds(8));
         }
     }
@@ -233,6 +239,9 @@ internal sealed class CardMotion
         if (_next == null) return;
         _next = null; _started = false; PrintedCards.Hold(false);
         _script?.Restore(); _script = null;
+        // A wait for the opponent counts from here. A short motion can be over before the next look at the clock.
+        _table.Feedback.Queue.Waiting(false);
+        _table.Session?.Underway(TimeSpan.Zero);
         foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer }) layer.Opacity = 1;
         _table.Interaction.ClearReleased();
     }

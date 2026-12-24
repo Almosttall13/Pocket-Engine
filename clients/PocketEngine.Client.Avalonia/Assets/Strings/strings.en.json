@@ -78,6 +78,8 @@
   "moment-knockout-said": "{0} was Knocked Out",
   "moment-ko": "KO",
   "moment-poison": "Poison",
+  "moment-point": "+{0} point!",
+  "moment-points": "+{0} points!",
   "moment-reaction": "Counter",
   "moment-recoil": "Recoil",
   "moment-tails-letter": "T",

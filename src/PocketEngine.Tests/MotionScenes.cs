@@ -1,0 +1,77 @@
+using System.Globalization;
+using PocketEngine.Actions;
+using PocketEngine.App;
+using PocketEngine.App.Presentation;
+using PocketEngine.Engine;
+using PocketEngine.Events;
+using PocketEngine.Model;
+using PocketEngine.Presentation;
+using PocketEngine.Util;
+
+namespace PocketEngine.Tests;
+
+/// <summary>
+/// The prepared matches of Milestone 7 A3: each is an attack by player A on a table made by hand, played by the real engine, as the boards one player is sent before
+/// and after it. The portable tests check the order of their plans, and the client's checks (which link this file) play them on the drawn table.
+/// </summary>
+internal static class MotionScenes
+{
+    public const string Bulbasaur = "A1:A1-001", Pinsir = "A1:A1-026", Charmander = "A1:A1-033", Squirtle = "A1:A1-053", ArticunoEx = "A1:A1-084", Pikachu = "A1:A1-094", Grimer = "A1:A1-174";
+
+    public static IReadOnlyList<string> Names { get; } = ["weakness", "bench-damage", "double-knockout", "coins", "poison", "last-point"];
+
+    public sealed record Scene(string Name, BattlefieldPresentation Before, BattlefieldPresentation After);
+
+    public static Scene Play(string name, string viewer, CardDatabase cards, Ruleset rules, string culture = "en")
+    {
+        var events = new EventBus();
+        // With seed 4, the attack that flips two coins gets one heads.
+        var engine = new RulesEngine(rules, cards, events, new Rng(4)) { AllowScenarios = true };
+        List<DeckListEntry> deck = [new(Bulbasaur, 20)];
+        engine.StartGameState("motion-" + name, [new("A", ["grass"], deck), new("B", ["fire"], deck)], 3, DeckRules.Scenario);
+        foreach (var p in engine.State.Players.Values) { p.Hand.Clear(); p.Deck.Clear(); p.Discard.Clear(); p.Bench.Clear(); p.Active = null; p.SetupReady = true; p.TurnsTaken = 3; }
+        int made = 0;
+        CardInstance Put(string player, string key, string zone)
+        {
+            var card = CardInstance.Restore("m-" + (++made).ToString(CultureInfo.InvariantCulture), key, player); var p = engine.State.Player(player);
+            card.TurnPlayed = 1;
+            switch (zone) { case "hand": p.Hand.Add(card); break; case "deck": p.Deck.Add(card); break; case "bench": p.Bench.Add(card); break; default: p.Active = card; break; }
+            return card;
+        }
+        var attacker = Put("A", name switch { "weakness" => Pikachu, "coins" => Pinsir, "poison" => Grimer, "last-point" => Bulbasaur, _ => ArticunoEx }, "active");
+        attacker.AttachedEnergy.AddRange(name switch { "weakness" => ["lightning"], "coins" => ["grass", "grass"], "poison" => ["darkness"], "last-point" => ["grass", "grass"], _ => (string[])["water", "water", "water"] });
+        Put("A", Squirtle, "bench");
+        var target = Put("B", name is "weakness" ? Squirtle : name is "bench-damage" or "double-knockout" or "last-point" ? ArticunoEx : Charmander, "active");
+        target.AttachedEnergy.Add("fire");
+        var first = Put("B", Squirtle, "bench"); var second = Put("B", Pikachu, "bench");
+        switch (name)
+        {
+            case "double-knockout": first.Damage = second.Damage = 50; break;
+            // Two points at once, which end the match.
+            case "last-point": target.Damage = 110; engine.State.Player("A").Points = rules.Win.PointsToWin - 2; break;
+        }
+        foreach (string player in new[] { "A", "B" })
+        {
+            for (int i = 0; i < 5; i++) Put(player, Pikachu, "deck");
+            Put(player, Bulbasaur, "hand"); Put(player, Charmander, "hand");
+        }
+        var s = engine.State;
+        s.Status = GameStatus.InProgress; s.Phase = TurnPhase.Action; s.TurnNumber = 7; s.ActivePlayerId = "A";
+        engine.RebaselineInvariants();
+
+        var words = CultureInfo.GetCultureInfo(culture);
+        var projector = new BattlefieldProjector(cards, rules, words); var history = new MatchHistory(cards, words);
+        int cursor = 0, revision = 0;
+        BattlefieldPresentation Publish()
+        {
+            var sent = events.GetLogSince(cursor).Select(e => e.ProjectFor(viewer)).ToList();
+            cursor = events.Count;
+            var update = new SeatUpdate(engine.ViewFor(viewer), sent, cursor, null) { SessionId = new(1), Revision = ++revision };
+            history.Add(update);
+            return projector.Project(update, history.Snapshot());
+        }
+        var before = Publish();
+        engine.PerformAction(engine.GenerateLegalActions("A").OfType<AttackAction>().Last());
+        return new(name, before, Publish());
+    }
+}

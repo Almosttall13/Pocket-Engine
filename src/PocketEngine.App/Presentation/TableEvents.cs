@@ -90,7 +90,7 @@ internal static class TableEvents
             EnergyDiscarded e => On(TableEventKind.EnergyDiscarded, e.PlayerId, e.InstanceId) with { Energy = Type(e.EnergyType), Count = e.Count },
             EnergyMoved e => On(TableEventKind.EnergyMoved, e.PlayerId, e.DestinationInstanceId) with { Energy = Type(e.EnergyType), Count = e.Count },
             EnergyTypeChanged e => On(TableEventKind.EnergyChanged, e.PlayerId, e.InstanceId) with { Energy = Type(e.To), EnergyBefore = Type(e.From), Count = 1 },
-            AttackDeclared e => On(TableEventKind.Attack, e.PlayerId, e.AttackerInstanceId),
+            AttackDeclared e => On(TableEventKind.Attack, e.PlayerId, e.AttackerInstanceId) with { RowId = CardRowPresentation.AttackRowId(e.AttackId, e.FromCardKey) },
             DamageApplied e => On(TableEventKind.Hit, e.PlayerId, e.InstanceId) with { OtherCardId = e.SourceInstanceId, Amount = e.Amount },
             KnockoutAvoided e => On(TableEventKind.KnockoutAvoided, e.PlayerId, e.InstanceId) with { RemainingHp = e.RemainingHp },
             DamageHealed e => On(TableEventKind.Healed, e.PlayerId, e.InstanceId) with { Amount = e.Amount },

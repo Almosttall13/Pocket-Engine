@@ -312,6 +312,18 @@ internal sealed class FeedbackPresenter
     private string Key(IEnumerable<CardMomentPresentation> moments) =>
         _table.Spanish + ":" + string.Join(",", moments.Select(m => m.EventSequence.ToString(CultureInfo.InvariantCulture)));
 
+    /// <summary>
+    /// A moment as card motion shows it in its place in a chain: the same pills as on a board at rest, in the middle of the control. The caller gives it
+    /// the room they may need beside the card.
+    /// </summary>
+    public Control Mark(CardMomentPresentation moment)
+    {
+        var overlay = MomentOverlay([moment], fresh: false);
+        ((Grid)overlay).Children[^1].Margin = default;
+        overlay.Transitions = null; overlay.IsHitTestVisible = false;
+        return overlay;
+    }
+
     /// <summary>One slot's moments: a Knocked Out card under its KO stamp, then the hits, heals and coins as pills down the middle of the card.</summary>
     private Control MomentOverlay(List<CardMomentPresentation> moments, bool fresh)
     {

@@ -101,7 +101,7 @@ internal sealed partial class MotionScript
         foreach (var move in step.Moves)
         {
             var slot = Spot(move.To);
-            if (slot.Width <= 0 || Pokemon(move.Card?.Id, step) is not { } pokemon) continue;
+            if (slot.Width <= 0 || CardAt(move.Card?.Id, step.After) is not { } pokemon) continue;
             TurnsUp(move.To, step.Start);
             var mover = _cards[pokemon.InstanceId] = TwoSided(BoardTile(pokemon), slot.Size, Stretch.Uniform, step.Start, step.Time);
             mover.Lands = pokemon.InstanceId;

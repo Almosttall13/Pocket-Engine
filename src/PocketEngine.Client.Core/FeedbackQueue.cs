@@ -10,12 +10,12 @@ namespace PocketEngine.Client.Core;
 /// <param name="FirstTurn">The banner that lists what the ruleset does not let you do on your first turn.</param>
 /// <param name="ErrorNotice">The notice of an unexpected failure (LIF-4).</param>
 /// <param name="WaitingDelay">How long the engine must work for the opponent before "Waiting for opponent…" shows, so a quick answer, or the rest between
-/// two moves of its cards, does not flash it.</param>
+/// two moves of its cards, does not flash it: that rest is 0.9 seconds, and a phone needs a little longer.</param>
 public sealed record FeedbackTimings(TimeSpan Moment, TimeSpan Coin, TimeSpan Reveal, TimeSpan FirstTurn, TimeSpan ErrorNotice, TimeSpan WaitingDelay)
 {
     /// <summary>The times the table uses in play.</summary>
     public static FeedbackTimings Default { get; } = new(TimeSpan.FromMilliseconds(1800), TimeSpan.FromMilliseconds(1800), TimeSpan.FromMilliseconds(1200),
-        TimeSpan.FromMilliseconds(2600), TimeSpan.FromSeconds(8), TimeSpan.FromSeconds(1));
+        TimeSpan.FromMilliseconds(2600), TimeSpan.FromSeconds(8), TimeSpan.FromSeconds(2));
 }
 
 /// <summary>The match-start banners, at most one on screen at a time.</summary>
@@ -64,6 +64,17 @@ public sealed class FeedbackQueue
         long now = Now, time = Ms(Timings.Moment);
         _moments.RemoveAll(m => now - m.Start >= time);
         return [.. _moments];
+    }
+
+    /// <summary>
+    /// A moment that card motion shows now, in its place in the chain (Milestone 7 A3). The board the cards come to rest on shows it for the time it has left, and not
+    /// from the start again. A Knock Out has been played out by then: its card is gone.
+    /// </summary>
+    public void Played(SessionId session, CardMomentPresentation moment)
+    {
+        if (_ledger.Enter(session)) _moments.Clear();
+        var (start, first) = _ledger.Show(session, moment.EventSequence);
+        if (first && moment.Kind != CardMomentKind.Knockout) _moments.Add((moment, start));
     }
 
     /// <summary>Milliseconds a moment first shown at <paramref name="start"/> has left on screen (0 once it is over).</summary>

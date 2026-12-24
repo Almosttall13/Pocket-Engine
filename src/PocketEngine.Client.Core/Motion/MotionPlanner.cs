@@ -122,7 +122,8 @@ public static class MotionPlanner
         private int TimeOf(MotionKind kind, string? player, ImmutableArray<MotionMove> moves)
         {
             // A Trainer leaves the middle at the end of its own step, not in one more.
-            int count = kind is MotionKind.Discard or MotionKind.Return ? moves.Count(m => m.From.Kind != MotionPlaceKind.Middle) : moves.Length;
+            int count = kind is MotionKind.Discard or MotionKind.Return ? moves.Count(m => m.From.Kind != MotionPlaceKind.Middle)
+                : kind == MotionKind.Point ? moves.Sum(m => m.Count) : moves.Length; // points that come together are counted one after another
             if (count == 0 && moves.Length > 0) return 0;
             return styles[kind].Of(opponent: player != null && !Now(player).Own).For(count);
         }
@@ -132,7 +133,8 @@ public static class MotionPlanner
             var timed = new List<MotionStep>();
             double at = 0, end = 0;
             foreach (var step in _steps) { end = Math.Max(end, at + step.Time); at += step.Time * (1 - styles.Overlap); }
-            double pace = end > styles.Longest ? styles.Longest / end : 1;
+            int longest = styles.LongestOf(_steps.Select(s => s.Kind));
+            double pace = end > longest ? (double)longest / end : 1;
             at = 0;
             foreach (var step in _steps)
             {

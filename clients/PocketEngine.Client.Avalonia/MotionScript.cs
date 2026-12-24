@@ -20,6 +20,8 @@ internal sealed partial class MotionScript
     /// <summary>A card shown up close for less than this, in milliseconds, would only flicker: it goes straight to the hand.</summary>
     private const double ShortestCloseUp = 400;
     private const double Glide = 220;
+    /// <summary>A card held up close is in front of all else that moves, also of what is still said on the cards below it.</summary>
+    private const int Near = 4;
 
     private readonly TableContext _table;
     private readonly BattlefieldPresentation _shown, _next;
@@ -46,10 +48,20 @@ internal sealed partial class MotionScript
     {
         _tray = tray; _reduced = reduced;
         _table = table; _plan = plan; _shown = shown; _next = next; _from = from; _to = to; _styles = styles;
-        foreach (var step in plan.Steps) Write(step);
         Length = plan.Length;
+        var was = MotionBoard.Of(shown);
+        for (int i = 0; i < plan.Steps.Length; i++)
+        {
+            var step = plan.Steps[i];
+            Write(step, was, i);
+            Refresh(step, was);
+            was = step.After;
+        }
+        foreach (var place in _marks.Keys.ToArray()) EndMark(place, double.PositiveInfinity);
         foreach (var mover in _movers) mover.Written();
-        _cues.Sort((a, b) => a.Time.CompareTo(b.Time));
+        // Those of one time stay in the order they were written in.
+        (double Time, Action Do)[] inOrder = [.. _cues.OrderBy(c => c.Time)];
+        _cues.Clear(); _cues.AddRange(inOrder);
     }
 
     public IReadOnlyList<MotionMover> Movers => _movers;
@@ -57,6 +69,8 @@ internal sealed partial class MotionScript
     public MotionPlan Plan => _plan;
     /// <summary>What moves for the card with this id, last; for checks.</summary>
     public MotionMover? MoverOf(string id) => _cards.GetValueOrDefault(id);
+    /// <summary>What shows the card with this id over the table at a time; for checks.</summary>
+    public MotionMover? MoverOf(string id, double time) => _faded.Where(f => f.Id == id).Select(f => f.Mover).Append(MoverOf(id)).LastOrDefault(m => m?.SeenAt(time) == true);
 
     // ----- Playing it -----
 
@@ -153,8 +167,6 @@ internal sealed partial class MotionScript
         InPlay(model).Concat(model.Hand.Cards).Concat(model.Player.Discard).Concat(model.Opponent.Discard).Concat(model.Stadium is { } stadium ? [stadium.Card] : []);
     private static IEnumerable<CardPresentation> InPlay(BattlefieldPresentation model) =>
         new[] { model.Player, model.Opponent }.SelectMany(b => b.Bench.Select(s => s.Pokemon).Prepend(b.Active.Pokemon)).OfType<CardPresentation>();
-    /// <summary>A Pokémon as it is when it lands; one that has left the board by the end, or that only changes its form in a later step than this one, as it was.</summary>
-    private CardPresentation? Pokemon(string? id, MotionStep? step = null) => (step != null && id != null && _plan.Steps.Any(s => s.Kind is MotionKind.Evolve or MotionKind.Devolve && s.Cards.Contains(id) && s.Start > step.Start) ? InPlay(_shown) : InPlay(_next)).Concat(InPlay(_shown)).FirstOrDefault(c => c.InstanceId == id);
 
     private MotionMover Add(MotionMover mover) { _movers.Add(mover); return mover; }
     private bool Authorized() => _live && _table.Machine.SurfaceToken.IsLive;
@@ -191,11 +203,19 @@ internal sealed partial class MotionScript
 
     // ----- Steps -----
 
-    private void Write(MotionStep step)
+    private void Write(MotionStep step, MotionBoard was, int index)
     {
-        if (_reduced) { Fade(step); return; }
+        if (step.Time <= 0) return;
+        // What is said about a card is over once something else happens to it, or it leaves its place.
+        foreach (var move in step.Moves.Where(m => m.Energy == null)) { EndMark(move.From, step.Start); EndMark(move.To, step.Start); }
         switch (step)
         {
+            case { Look: MotionLook.Lunge }: Attack(step, was, index); return;
+            case { Look: MotionLook.Shake }: Hit(step, index); return;
+            case { Look: MotionLook.Stamp }: KnockOut(step, was, index); return;
+            case { Look: MotionLook.Score }: Point(step, was, index); return;
+            case { Look: MotionLook.Mark }: foreach (string id in step.Cards) Mark(step, id); if (step.Kind == MotionKind.Coins) Coins(step); return;
+            case var _ when _reduced: Fade(step); return;
             case { Look: MotionLook.Shuffle }: Shuffle(step); return;
             case { Look: MotionLook.Flip }: Reveal(step); return;
             case { Kind: MotionKind.Deal }: Deal(step); return;
@@ -204,7 +224,7 @@ internal sealed partial class MotionScript
         var time = _styles[step.Kind].Of(step.Player != null && Theirs(step.Player));
         // A Trainer in the middle left it at the end of its own step: the plan gives it no time in this one, and the others do not wait for it.
         var moves = step.Moves.Where(m => m.From.Kind != MotionPlaceKind.Middle).ToArray();
-        if (moves.Length == 0 || step.Time <= 0) return;
+        if (moves.Length == 0) return;
         // A plan that would take too long plays faster, all of it.
         double pace = step.Time / (double)Math.Max(1, time.For(moves.Length)), first = time.First * pace, each = time.Each * pace;
         var look = step.Look;
@@ -217,10 +237,10 @@ internal sealed partial class MotionScript
             switch (look)
             {
                 case MotionLook.CloseUp when Find(move.Card) is { } card: CloseUp(move, card, at, first); break;
-                case MotionLook.Land when move.To.Kind == MotionPlaceKind.Spot: Land(move, Pokemon(step.Cards.FirstOrDefault() ?? move.Card?.Id), at, first); break;
+                case MotionLook.Land when move.To.Kind == MotionPlaceKind.Spot: Land(move, CardAt(step.Cards.FirstOrDefault() ?? move.Card?.Id, step.After), at, first); break;
                 case MotionLook.Trade: if (move.To.Spot == 0) Carry(step, move, at, first); break;
                 case MotionLook.Show when move.From.Kind == MotionPlaceKind.Hand: Show(step, move, at, first); break;
-                default: Slide(move, at, step.Look == MotionLook.Slide || look == step.Look ? Math.Min(first, 350) : Math.Min(first, step.End - at)); break;
+                default: Slide(move, was, at, step.Look == MotionLook.Slide || look == step.Look ? Math.Min(first, 350) : Math.Min(first, step.End - at)); break;
             }
         }
     }
@@ -234,6 +254,7 @@ internal sealed partial class MotionScript
         var back = new Viewbox { Stretch = Stretch.Fill, Child = CardFace.Back(_table.TextScale) };
         // Its back is seen first, but drawing its face meanwhile would hold up the frames it moves in.
         var mover = Add(new(new Panel { Children = { face, back } }, size) { Lands = card.InstanceId, Ready = () => MotionMover.Drawn(face) });
+        mover.Root.ZIndex = Near;
         var (deck, width) = Origin(move);
         var home = InHand(_to, card.InstanceId) ?? (Place(new(MotionPlaceKind.Hand, _next.Player.PlayerId)).Centre, HandWidth, 0);
         mover.Appear(at, deck, width)
@@ -251,7 +272,7 @@ internal sealed partial class MotionScript
     /// <summary>Lifted over its place, where it becomes the board's picture of it, and dropped.</summary>
     private void Land(MotionMove move, CardPresentation? pokemon, double at, double time)
     {
-        if (pokemon == null) { Slide(move, at, time); return; }
+        if (pokemon == null) { Slide(move, _plan.End, at, time); return; }
         var slot = Spot(move.To); double u = Math.Min(1, time / 640), drop = at + time - 300 * u, change = drop - 140 * u, high = Math.Max(slot.Width, HandWidth) * Lifted;
         var above = slot.Center - new Point(0, Above); var (from, width) = Origin(move);
         var held = Held(Find(move.Card));
@@ -264,16 +285,16 @@ internal sealed partial class MotionScript
         // A Pokémon that evolves is still there, on the table or moved by an earlier step, until the picture of what it becomes takes its place.
         Leaves(change, _table.Table.Stage?.ControlOf(pokemon.InstanceId));
         if (_cards.TryGetValue(pokemon.InstanceId, out var was)) { was.Fade(change, change + 1, 0); was.Lands = null; }
-        _cards[pokemon.InstanceId] = board;
+        _cards[pokemon.InstanceId] = board; _looks[pokemon.InstanceId] = MotionPokemon.Of(pokemon);
     }
 
     /// <summary>A Pokémon goes to the Active Spot through the air: up, across while it is high, and straight down. The one that was there slides to its place.</summary>
     private void Carry(MotionStep step, MotionMove move, double at, double time)
     {
-        if (move.Card is not { } card || Pokemon(card.Id, step) is not { } incoming) return;
+        if (move.Card is not { } card || CardAt(card.Id, step.After) is not { } incoming) return;
         double u = time / 920; Rect from = Spot(move.From), to = Spot(move.To); var above = new Point(0, Above);
         // The one that makes way is under the one that is carried.
-        if (step.Moves.FirstOrDefault(m => m.Energy == null && m.From == move.To && m.To.Kind == MotionPlaceKind.Spot)?.Card is { } other && Pokemon(other.Id, step) is { } outgoing)
+        if (step.Moves.FirstOrDefault(m => m.Energy == null && m.From == move.To && m.To.Kind == MotionPlaceKind.Spot)?.Card is { } other && CardAt(other.Id, step.After) is { } outgoing)
         {
             var sliding = OnBoard(outgoing, at, to); sliding.Stay(at + 240 * u); sliding.To(at + 560 * u, from.Center, from.Width);
         }
@@ -288,6 +309,7 @@ internal sealed partial class MotionScript
     {
         if (_cards.TryGetValue(pokemon.InstanceId, out var known)) return known.Stay(at);
         var mover = _cards[pokemon.InstanceId] = Board(pokemon, drawn ?? slot.Size, pokemon.InstanceId);
+        _looks[pokemon.InstanceId] = MotionPokemon.Of(pokemon);
         Leaves(at, pokemon.InstanceId);
         return mover.Appear(at, slot.Center, slot.Width);
     }
@@ -299,6 +321,7 @@ internal sealed partial class MotionScript
         double u = Math.Min(1, time / 1300), leave = at + time - 300 * u, full = Math.Min(Middle.X * 2, Middle.Y * 2 / Aspect) * .94;
         var face = new CardFace(card, "full", _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, ArtworkPriority.Full);
         var mover = Add(new(face, new Size(full, full * Aspect)) { Ready = () => MotionMover.Drawn(face) });
+        mover.Root.ZIndex = Near;
         var (from, width) = Origin(move);
         mover.Appear(at, from, width).To(at + 400 * u, Middle, full, new CubicEaseOut()).Stay(leave);
         mover.Turned(at, leave, -16, 16).Turned(leave, leave + 250 * u, 16, 0);
@@ -346,11 +369,11 @@ internal sealed partial class MotionScript
     }
 
     /// <summary>Straight from where it is to where it goes.</summary>
-    private void Slide(MotionMove move, double at, double time)
+    private void Slide(MotionMove move, MotionBoard was, double at, double time)
     {
         var (from, width) = Origin(move); string? id = move.Card?.Id;
-        bool board = move.From.Kind == MotionPlaceKind.Spot && Pokemon(id) != null;
-        var mover = id != null && _cards.TryGetValue(id, out var known) ? known : board ? Board(Pokemon(id)!, Spot(move.From).Size, null) : Held(Find(move.Card));
+        var pokemon = move.From.Kind == MotionPlaceKind.Spot && was.Sides.Any(s => s.SpotOf(id) >= 0) ? CardAt(id, was) : null;
+        var mover = id != null && _cards.TryGetValue(id, out var known) ? known : pokemon != null ? Board(pokemon, Spot(move.From).Size, null) : Held(Find(move.Card));
         mover.Appear(at, from, width); mover.Lands = null;
         if (id != null) _cards[id] = mover;
         Leaves(at, id);

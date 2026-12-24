@@ -6,12 +6,16 @@ namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
 /// The same plan with reduced motion (Milestone 7 A4): nothing travels, turns or grows. In the order of the plan, a card fades out where it was and in where it
-/// goes, and a card that is played for everybody to see fades in and out in the middle, and then in where it is put away.
+/// goes, and a card that is played for everybody to see fades in and out in the middle, and then in where it is put away. The parts of an attack are in
+/// MotionScript.Attack.cs for both: here the attacker stays on its place, no card shakes, and banners and marks fade in and out where they are read.
 /// </summary>
 internal sealed partial class MotionScript
 {
     /// <summary>What fades on the table itself, and when.</summary>
     private readonly List<(Control Control, double From, double Until)> _fading = [];
+
+    /// <summary>What showed a card until it faded out, by instance id.</summary>
+    private readonly List<(string Id, MotionMover Mover)> _faded = [];
 
     private void Fade(MotionStep step)
     {
@@ -38,9 +42,10 @@ internal sealed partial class MotionScript
     {
         switch (move.To.Kind)
         {
-            case MotionPlaceKind.Spot when Pokemon(move.From.Kind == MotionPlaceKind.Hand ? step.Cards.FirstOrDefault() ?? move.Card?.Id : move.Card?.Id, step) is { } pokemon:
+            case MotionPlaceKind.Spot when CardAt(move.From.Kind == MotionPlaceKind.Hand ? step.Cards.FirstOrDefault() ?? move.Card?.Id : move.Card?.Id, step.After) is { } pokemon:
                 var slot = Spot(move.To);
                 (_cards[pokemon.InstanceId] = Board(pokemon, slot.Size, pokemon.InstanceId)).Appear(at, slot.Center, slot.Width, 0).Fade(at, half, 1);
+                _looks[pokemon.InstanceId] = MotionPokemon.Of(pokemon);
                 break;
             case MotionPlaceKind.Spot when move.Card == null:
                 for (int i = 0; i < move.Count; i++)
@@ -81,7 +86,8 @@ internal sealed partial class MotionScript
         if (Find(move.Card) is not { } card) return;
         double fade = time * .25, end = at + time, full = Math.Min(Middle.X * 2, Middle.Y * 2 / Aspect) * .8;
         var face = new CardFace(card, "full", _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, ArtworkPriority.Full);
-        Add(new(face, new Size(full, full * Aspect)) { Ready = () => MotionMover.Drawn(face) }).Appear(at, Middle, full, 0).Fade(at, at + fade, 1).Fade(end - fade, end, 0);
+        var shown = Add(new(face, new Size(full, full * Aspect)) { Ready = () => MotionMover.Drawn(face) }); shown.Root.ZIndex = Near;
+        shown.Appear(at, Middle, full, 0).Fade(at, at + fade, 1).Fade(end - fade, end, 0);
         Gone(card.InstanceId, at, at + fade); HandMoves(at + fade);
         var to = PutAway(step, move, card.InstanceId);
         if (to.Kind != MotionPlaceKind.Stadium)
@@ -94,6 +100,16 @@ internal sealed partial class MotionScript
         if (Placed(to) is not { Width: > 0 } slot) return;
         Gone(_shown.Stadium?.Card.InstanceId, end - fade, end);
         Board(card, slot.Size, card.InstanceId).Appear(end - fade, slot.Center, slot.Width, 0).Fade(end - fade, end, 1);
+    }
+
+    /// <summary>The KO stamp shows on the card, and both fade as the card shows on the pile it goes to.</summary>
+    private void FadeKnockedOut(MotionMove move, MotionMover stamp, Point centre, double size, double at, double time)
+    {
+        double fade = time * .2, leaves = at + time * .6;
+        stamp.Appear(at, centre, size, 0).Fade(at, at + fade, 1).Fade(leaves, leaves + fade, 0);
+        Gone(move.Card?.Id, leaves, leaves + fade);
+        if (move.To.Kind == MotionPlaceKind.Hand && !Theirs(move.To.PlayerId) && InHand(_to, move.Card!.Id) is { } home) IntoHand(move.Card, home, leaves, leaves + fade);
+        else OnTop(move.To, move.Card, leaves, leaves + fade, at + time);
     }
 
     private void FadeEnergy(MotionMove move, EnergyType type, double at, double time)
@@ -109,7 +125,7 @@ internal sealed partial class MotionScript
     private void Gone(string? id, double from, double until)
     {
         if (id == null) return;
-        if (_cards.Remove(id, out var mover)) { mover.Fade(from, until, 0); mover.Lands = null; }
+        if (_cards.Remove(id, out var mover)) { mover.Fade(from, until, 0); mover.Lands = null; _faded.Add((id, mover)); }
         else if (OnTable(id) is { } control) _fading.Add((control, from, until));
     }
 }

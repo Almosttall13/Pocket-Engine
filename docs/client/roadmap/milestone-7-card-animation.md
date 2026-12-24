@@ -1,6 +1,6 @@
 # Milestone 7: card animation
 
-**Status:** Accepted by the owner on 2026-12-23. A0, A1 and A2 are Done, and A4 is Started.
+**Status:** Accepted by the owner on 2026-12-23. A0 to A3 are Done, and A4 is Started.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
 
 ## Goal
@@ -79,7 +79,7 @@ These phases are Milestone 7's own. They are not the A0–A5 phases of the [cros
 | A0 Phone trial | Best drawing method chosen, times tuned with the owner | 1–2 days | – | Done |
 | A1 Motion plan | Every board change becomes an ordered plan, checked for all released cards | 3–4 days | – | Done |
 | A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Done |
-| A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Not started |
+| A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Done |
 | A4 Match start and settings | Deal, reveal, shuffle, and the motion settings | 2–3 days | A2 | Started |
 | A5 Polish and exit review | The owner's polish list done, targets measured, matches played by the owner | 2–4 days | All | Not started |
 
@@ -190,7 +190,7 @@ What the phone showed on the way:
 Left for later:
 
 - A new card in the hand can be without its picture for up to 0.1 s, and for up to 0.25 s when a match starts (A4 or A5).
-- "Waiting for opponent…" still greys the table for about a second around an attack, which jumps until A3.
+- "Waiting for opponent…" still greys the table for about a second around an attack, which jumps until A3 (fixed there).
 - The HP on a Pokémon switched to the Active Spot changes size as it lifts (A5).
 - The time from a tap to the finished board was not measured on the phone (A5).
 
@@ -199,6 +199,30 @@ Left for later:
 Play the parts of an attack in order, for both players, together with the existing damage, Knock Out and coin markers. The opponent's next move and the results view wait for the chain to finish. A chain is longer than the 3-second display watchdog, so the watchdog has to allow for one that is playing, and the 2.5-second `longest` in `motion.json` (A1) goes up.
 
 **Success:** prepared matches cover Weakness, Bench damage, a double Knock Out, coins, Poison at Checkup and the last point, and each plays in the engine's order.
+
+**Result (2026-12-24):** met.
+
+- **The prepared matches:** all six play in the engine's order for both players. At each moment every card shows the damage it had then, the score changes with its point, and the result opens after the chain. A tap in the middle of each leaves the published board.
+- **In full:** a Knock Out with its point, promotion and the opponent's draw takes 5.6 seconds, and an attack with two Knock Outs takes 8.7. Chains with an attack, a Knock Out or points may take 9 seconds, and all others keep the 2.5 seconds of A2.
+- **The display watchdog** and the opponent's next step allow for a chain that is playing. This is tested with the longest one at Slow.
+- **On the Moto G** (build of `81bc406`): a prepared match with attacks, played in two runs. Every attack met the target both times: medians of 16.5 to 16.6 ms, 95% within 33.4 ms, and no gap over 51 ms. No move was skipped, and the longest preparation was 479 ms. One Stadium move of the 120 moves had a pause over 60 ms (99 ms, cause unknown) and missed the target in that run.
+
+What the phone showed, both fixed since:
+
+- **The damage on a card went out for a quarter of a second** when the cards came to rest. The card of the motion lies over the table's own until that has its pictures, and covered the new marker. The marker of the motion now stays as long as the card does.
+- **"Waiting for opponent…" still flashed** between other moves of the opponent, 7 times in 178 seconds and for 0.4 seconds at most, though never around an attack. The notice came after 1 second, and the opponent rests for 0.9. It now comes after 2 seconds, counted from when the cards rest.
+
+**After the fixes** (build of `1627103`): in a 178-second recording the damage stayed until it faded after every attack without a Knock Out, and "Waiting for opponent…" did not show at all. In one measured run every attack met the target again and none of its moves was skipped.
+
+Left for A5:
+
+- Two of the 60 moves in that run, both attacks with a Knock Out, had one pause over 60 ms (66 and 100 ms, cause unknown). The two runs before had none in an attack.
+- The Stadium move missed the target by a little in two of the three runs: 95% within 34.4 and 33.9 ms, against 33.5. It is played only once in a run that counts.
+- The opponent's deck count changes at the end of a chain, not as each card is drawn.
+
+Found on the way: when an attack Knocked Out the Active Pokémon and also damaged the Bench (Articuno ex's Blizzard), the engine asked for the new Active Pokémon before the Bench damage. Fixed in the engine since: the new Active Pokémon is chosen after all of the attack.
+
+**With the settings of A4:** Reduced plays an attack in the same order. The attacker stays on its place, nothing shakes, and the banners, the KO stamp and the marks fade in and out. All six prepared matches are checked in both modes.
 
 ## A4: Match start and settings
 

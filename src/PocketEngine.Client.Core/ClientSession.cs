@@ -108,12 +108,19 @@ public sealed class ClientSession : ISceneSession
         return MatchSummary.Of(model, Name(LastDecks?.PlayerDeck), Name(LastDecks?.OpponentDeck));
     }
     private void Notify() { _displayed = null; _pendingSince = _clock.GetTimestamp(); Changed?.Invoke(); }
-    public long AttachSurface() { _active = true; _displayed = null; _pendingSince = _clock.GetTimestamp(); return ++_surface; }
+    public long AttachSurface() { _active = true; _displayed = null; _underway = default; _pendingSince = _clock.GetTimestamp(); return ++_surface; }
     public void DetachSurface(long surface) { if (surface == _surface) { _active = false; _displayed = null; Seen(); } }
     public void Acknowledge(long surface, DisplayStamp stamp)
     {
-        if (surface == _surface && _active && Controller.Presentation is { } current && DisplayStamp.Of(current) == stamp) { _displayed = _seen = stamp; Seen(); }
+        if (surface == _surface && _active && Controller.Presentation is { } current && DisplayStamp.Of(current) == stamp) { _displayed = _seen = stamp; _underway = default; Seen(); }
     }
+    /// <summary>
+    /// The surface plays its way to the current publication, which takes <paramref name="time"/> at most: for that long nothing is wrong when it has not shown it yet.
+    /// The display watchdog, and the opponent's next step, wait for it. <see cref="Acknowledge"/> ends it; so does <see cref="TimeSpan.Zero"/>, when the board is
+    /// about to be drawn after all.
+    /// </summary>
+    public void Underway(TimeSpan time) { _underway = time; _pendingSince = _clock.GetTimestamp(); }
+    private TimeSpan _underway;
     // The publication the surface showed last, however often the session changed since, and who waits for the next one.
     private DisplayStamp? _seen;
     private TaskCompletionSource? _seeing;
@@ -137,9 +144,11 @@ public sealed class ClientSession : ISceneSession
         if (!_active || CurrentStamp is not { } stamp || _seen == stamp) return false;
         var seeing = _seeing ??= new(TaskCreationOptions.RunContinuationsAsynchronously);
         await Task.WhenAny(seeing.Task, Task.Delay(Watchdog));
+        // Cards on their way are waited for as long as they said they take.
+        if (!seeing.Task.IsCompleted && _underway > TimeSpan.Zero) await Task.WhenAny(seeing.Task, Task.Delay(_underway));
         return true;
     }
-    /// <summary>How long a surface may take to show a publication.</summary>
+    /// <summary>How long a surface may take to show a publication, beside the time its cards are on their way (<see cref="Underway"/>).</summary>
     private static readonly TimeSpan Watchdog = TimeSpan.FromSeconds(3);
     public bool CanAdmit(DisplayStamp stamp) => Admission(stamp) == AdmissionState.Admitted;
     /// <summary>
@@ -323,7 +332,7 @@ public sealed class ClientSession : ISceneSession
     }
     public bool CheckWatchdog()
     {
-        if (!_active || !Started || Busy || _displayed != null || _clock.GetElapsedTime(_pendingSince) < Watchdog) return false;
+        if (!_active || !Started || Busy || _displayed != null || _clock.GetElapsedTime(_pendingSince) < Watchdog + _underway) return false;
         WatchdogActivations++; _pendingSince = _clock.GetTimestamp();
         Console.WriteLine("PocketEngine display watchdog activated; gameplay remains gated until publication acknowledgement.");
         Changed?.Invoke(); return true;

@@ -13,6 +13,8 @@
   <ItemGroup>
     <!-- The layout rules and the size grid, which the portable tests own and the drawn table is judged by too. -->
     <Compile Include="../../src/PocketEngine.Tests/LayoutGrid.cs" Link="LayoutGrid.cs" />
+    <!-- The prepared attacks, which the portable tests check the order of and the drawn table plays. -->
+    <Compile Include="../../src/PocketEngine.Tests/MotionScenes.cs" Link="MotionScenes.cs" />
     <!-- A Trainer that goes back to the hand, played by the real engine. -->
     <Compile Include="../../src/PocketEngine.Tests/IcePopScene.cs" Link="IcePopScene.cs" />
   </ItemGroup>

@@ -1,12 +1,13 @@
 {
   "version": 1,
-  "_comment": "How long each step of card motion takes, in milliseconds, and how it looks. A look is drawn the same for every card. The single moves (draw to promote) have the times the owner approved on the reference phone; the others are starting values from the Milestone 7 plan, for the phases that draw them.",
+  "_comment": "How long each step of card motion takes, in milliseconds, and how it looks. A look is drawn the same for every card. The single moves (draw to promote) have the times the owner approved on the reference phone; so do attack, hit, knockout and point, which are a ninth longer here because the next step starts before their end and must not cut into them. Heal, status and coins were not in that trial. The rest are starting values from the Milestone 7 plan.",
   "_each": "How long after a card the next one of the same step starts. A step has none when it is one movement however many cards take part.",
   "_opponent": "The times for the opponent's cards, when those are not shown up close.",
   "_overlap": "The next step starts this share of a step's time before it ends.",
   "overlap": 0.1,
-  "_longest": "A longer chain plays faster so that it fits. For now it has to stay under the 3 second display watchdog. Milestone 7 A3 raises both, so that a whole attack (about 6 seconds) plays in full.",
+  "_longest": "A longer chain plays faster so that it fits. One with an attack, a Knock Out or points in it has a limit of its own: a whole attack takes about 6 seconds and plays in full, also with two Knock Outs, which take 8.7.",
   "longest": 2500,
+  "longestAttack": 9000,
   "_reduced": "Reduced motion, from Settings or the device: a step takes no longer than a fade, and a card that is shown in the middle no longer than show.",
   "reduced": { "fade": 240, "show": 900 },
   "steps": {
@@ -27,13 +28,13 @@
     "energy":   { "time": 560, "each": 120, "look": "pop" },
     "switch":   { "time": 950, "look": "trade" },
     "promote":  { "time": 950, "look": "trade" },
-    "attack":   { "time": 200, "look": "lunge" },
-    "hit":      { "time": 300, "look": "shake" },
-    "heal":     { "time": 250, "look": "fade" },
-    "status":   { "time": 200, "look": "fade" },
-    "coins":    { "time": 300, "look": "show" },
-    "knockout": { "time": 600, "look": "stamp" },
-    "point":    { "time": 300, "look": "slide" },
+    "attack":   { "time": 1745, "look": "lunge" },
+    "hit":      { "time": 390, "look": "shake" },
+    "heal":     { "time": 450, "look": "mark" },
+    "status":   { "time": 300, "look": "mark" },
+    "coins":    { "time": 1000, "look": "mark" },
+    "knockout": { "time": 1145, "look": "stamp" },
+    "point":    { "time": 1520, "each": 410, "look": "score" },
     "settle":   { "time": 0, "look": "none" }
   }
 }

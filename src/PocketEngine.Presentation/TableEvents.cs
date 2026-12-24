@@ -52,6 +52,8 @@ public sealed record TableEventPresentation(int EventSequence, TableEventKind Ki
     public TablePile? To { get; init; }
     /// <summary>An effect did it, not a play from the hand.</summary>
     public bool ByEffect { get; init; }
+    /// <summary>For an attack: the row it is on the attacker's face (<see cref="CardRowPresentation.AttackRowId"/>).</summary>
+    public string? RowId { get; init; }
 }
 
 /// <summary>An Item or Supporter that was played and whose effect is not over (it waits for an answer): it is in no pile until then. Public.</summary>

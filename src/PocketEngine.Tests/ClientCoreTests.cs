@@ -30,6 +30,7 @@ public static class ClientCoreTests
         yield return ("Client core (settings): language and text size round-trip beside the New match picks; a missing, corrupt or odd file reads as the defaults", CheckSettings);
         yield return ("Match history (M6 G4): the last 100 results survive a restart, newest first; a damaged file gives an empty list and takes new results", CheckHistoryFile);
         yield return ("Match history (M6 G4): a match started from decks is kept once when it ends, with its decks' names; a prepared match is not", () => Complete(CheckHistoryOfSession()));
+        yield return ("Client core (M7 A3): the display watchdog and the opponent's next step allow for a chain of card motion that is playing, also the longest one at the slowest speed", () => Complete(CheckUnderway()));
     }
 
     private static void CheckBoundary()
@@ -447,6 +448,40 @@ public static class ClientCoreTests
         await session.StartNewMatchAsync(decks[1].Id, decks[0].Id); await session.ConcedeAsync();
         Check.Seq([decks[1].DisplayName, decks[0].DisplayName], session.History.Load().Select(r => r.Summary.You.Deck!), "the next match goes on top");
         await session.CloseAsync();
+    }
+
+    /// <summary>A chain of card motion is longer than the display watchdog (Milestone 7 A3): both the watchdog and the opponent's next step allow for the time it said it takes.</summary>
+    private static async Task CheckUnderway()
+    {
+        using var host = new SingleThreadHost();
+        var clock = new ManualClock();
+        var session = await host.On(() => new ClientSession(Catalog(), clock, nextSeed: () => 1));
+        long surface = await host.On(session.AttachSurface);
+        await session.StartAsync(ClientScenarios.Default);
+        // The longest chain there may be, at the slowest speed.
+        var chain = TimeSpan.FromMilliseconds(MotionWatch.Styles.Value.AtPace(1.5).LongestAttack);
+        async Task<bool> Fires(TimeSpan after) { clock.Advance(after); return await host.On(session.CheckWatchdog); }
+        await host.On(() => { session.Underway(chain); return 0; });
+        Check.False(await Fires(chain + TimeSpan.FromSeconds(2.9)), "nothing is wrong while the cards are on their way");
+        Check.True(await Fires(TimeSpan.FromSeconds(.2)), "a surface that never gets there is noticed all the same");
+        await host.On(() => { session.Underway(chain); session.Underway(TimeSpan.Zero); return 0; });
+        Check.True(await Fires(TimeSpan.FromSeconds(3.1)), "a motion that ended early is not waited for");
+
+        // The opponent waits for the board, longer than the watchdog when it has to, and goes on the moment it is there.
+        await host.On(() => { session.Underway(TimeSpan.FromSeconds(30)); return 0; });
+        var seen = await host.On(() => session.Controller.ViewSeen!());
+        await Task.Delay(3300);
+        Check.False(seen.IsCompleted, "the opponent's next step waits for the chain");
+        await host.On(() => { session.Acknowledge(surface, session.CurrentStamp!.Value); return 0; });
+        Check.True(await seen.WaitAsync(TimeSpan.FromSeconds(5)), "and follows it");
+        await session.CloseAsync();
+    }
+    private sealed class ManualClock : TimeProvider
+    {
+        private long _ticks;
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+        public override long GetTimestamp() => Interlocked.Read(ref _ticks);
+        public void Advance(TimeSpan by) => Interlocked.Add(ref _ticks, by.Ticks);
     }
 
     private static void InScratchFolder(Action<string> check)
