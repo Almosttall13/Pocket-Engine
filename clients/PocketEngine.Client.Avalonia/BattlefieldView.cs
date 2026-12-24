@@ -291,9 +291,9 @@ public sealed class BattlefieldView : UserControl
         Grid.SetRowSpan(hud, 2); root.Children.Add(hud);
         _table.Choice.Invalidate();
         _table.Feedback.Rebuilt();
-        // From the bottom: the choice and the waiting pill, the result, then revealed cards or a discard pile, under previews, the carry and the parked card; the banners under the cards that move, and both under the overlay; the notice on top.
+        // From the bottom: the choice and the waiting pill, the result, then revealed cards or a discard pile, under previews, the carry and the parked card; the banners under the overlay; the notice on top.
         foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer, _table.Results.Layer, _table.Cards.Layer, _table.Interaction.PreviewLayer, _table.Interaction.DragLayer,
-            _table.Interaction.ParkedLayer, _table.Feedback.BannerLayer, _table.Motion.Layer, _table.Overlay.Layer, _table.Feedback.NoticeLayer })
+            _table.Interaction.ParkedLayer, _table.Motion.Layer, _table.Feedback.BannerLayer, _table.Overlay.Layer, _table.Feedback.NoticeLayer })
         {
             (layer.Parent as Panel)?.Children.Remove(layer);
             Grid.SetRowSpan(layer, 2); root.Children.Add(layer);
