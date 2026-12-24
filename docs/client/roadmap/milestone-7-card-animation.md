@@ -78,7 +78,7 @@ These phases are Milestone 7's own. They are not the A0–A5 phases of the [cros
 | --- | --- | --- | --- | --- |
 | A0 Phone trial | Best drawing method chosen, times tuned with the owner | 1–2 days | – | Done |
 | A1 Motion plan | Every board change becomes an ordered plan, checked for all released cards | 3–4 days | – | Done |
-| A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Not started |
+| A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Started |
 | A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Not started |
 | A4 Match start and settings | Deal, reveal, shuffle, and the motion settings | 2–3 days | A2 | Not started |
 | A5 Polish and exit review | The owner's polish list done, targets measured, matches played by the owner | 2–4 days | All | Not started |
