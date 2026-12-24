@@ -6,7 +6,7 @@ namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
 /// The same plan with reduced motion (Milestone 7 A4): nothing travels, turns or grows. In the order of the plan, a card fades out where it was and in where it
-/// goes, and a card that is played for everybody to see fades in and out in the middle.
+/// goes, and a card that is played for everybody to see fades in and out in the middle, and then in where it is put away.
 /// </summary>
 internal sealed partial class MotionScript
 {
@@ -21,7 +21,7 @@ internal sealed partial class MotionScript
         foreach (var move in step.Moves.Where(m => m.From.Kind != MotionPlaceKind.Middle))
         {
             if (move.Energy is { } type) { FadeEnergy(move, type, at, time); continue; }
-            if (step.Look == MotionLook.Show && move.From.Kind == MotionPlaceKind.Hand) { FadeShown(move, at, time); continue; }
+            if (step.Look == MotionLook.Show && move.From.Kind == MotionPlaceKind.Hand) { FadeShown(step, move, at, time); continue; }
             Gone(move.Card?.Id, at, half);
             // What a Pokémon was before it changed form, and a card that lay face down.
             if (move.From.Kind == MotionPlaceKind.Hand && move.To.Kind == MotionPlaceKind.Spot) Gone(step.Cards.FirstOrDefault(), at, half);
@@ -52,29 +52,46 @@ internal sealed partial class MotionScript
                 break;
             case MotionPlaceKind.Hand when !Theirs(move.To.PlayerId) && move.Card is { } card && InHand(_to, card.Id) is { } home:
                 HandMoves(at);
-                var held = _cards[card.Id] = Held(Find(card)); held.Lands = card.Id;
-                held.Appear(at, home.Centre, home.Width, 0, home.Angle).Fade(at, half, 1);
+                IntoHand(card, home, at, half);
                 break;
             case MotionPlaceKind.Hand when Theirs(move.To.PlayerId) && step.Kind == MotionKind.Deal:
                 for (int i = 0; i < move.Count; i++) { var place = InTheirHand(i, move); var back = Back(place.Width); Dealt(back, i); back.Appear(at, place.Centre, place.Width, 0, place.Angle).Fade(at, half, 1); }
                 break;
             default:
                 // Into a pile, or a hand that is not seen: there for a moment, on top of it.
-                var (on, wide) = Place(move.To);
-                Held(Find(move.Card)).Appear(at, on, wide * .8, 0).Fade(at, half, 1).Fade(half, end, 0);
+                OnTop(move.To, move.Card, at, half, end);
                 break;
         }
         if (move.From.Kind == MotionPlaceKind.Hand && !Theirs(move.From.PlayerId)) HandMoves(half);
     }
 
-    private void FadeShown(MotionMove move, double at, double time)
+    private void IntoHand(MotionCard card, (Point Centre, double Width, double Angle) home, double at, double until)
+    {
+        var held = _cards[card.Id] = Held(Find(card)); held.Lands = card.Id;
+        held.Appear(at, home.Centre, home.Width, 0, home.Angle).Fade(at, until, 1);
+    }
+    private void OnTop(MotionPlace place, MotionCard? card, double at, double full, double end)
+    {
+        var (on, wide) = Place(place);
+        Held(Find(card)).Appear(at, on, wide * .8, 0).Fade(at, full, 1).Fade(full, end, 0);
+    }
+
+    private void FadeShown(MotionStep step, MotionMove move, double at, double time)
     {
         if (Find(move.Card) is not { } card) return;
         double fade = time * .25, end = at + time, full = Math.Min(Middle.X * 2, Middle.Y * 2 / Aspect) * .8;
         var face = new CardFace(card, "full", _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, ArtworkPriority.Full);
         Add(new(face, new Size(full, full * Aspect)) { Ready = () => MotionMover.Drawn(face) }).Appear(at, Middle, full, 0).Fade(at, at + fade, 1).Fade(end - fade, end, 0);
         Gone(card.InstanceId, at, at + fade); HandMoves(at + fade);
-        if (move.To.Kind != MotionPlaceKind.Stadium || Placed(move.To) is not { Width: > 0 } slot) return;
+        var to = PutAway(step, move, card.InstanceId);
+        if (to.Kind != MotionPlaceKind.Stadium)
+        {
+            // It is put away as it leaves the middle: the plan gives that no time of its own.
+            if (to.Kind == MotionPlaceKind.Hand && !Theirs(to.PlayerId) && InHand(_to, card.InstanceId) is { } home) IntoHand(move.Card!, home, end - fade, end);
+            else OnTop(to, move.Card, end - fade, end - fade / 2, end);
+            return;
+        }
+        if (Placed(to) is not { Width: > 0 } slot) return;
         Gone(_shown.Stadium?.Card.InstanceId, end - fade, end);
         Board(card, slot.Size, card.InstanceId).Appear(end - fade, slot.Center, slot.Width, 0).Fade(end - fade, end, 1);
     }

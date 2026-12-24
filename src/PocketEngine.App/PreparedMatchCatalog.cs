@@ -42,6 +42,8 @@ public sealed class PreparedMatchCatalog
     public ImmutableArray<DeckOption> Decks { get; }
     /// <summary>The definition behind a deck option that could be read and resolved; null for an unknown or unreadable one.</summary>
     internal DeckList? DeckDefinition(string id) => _decks.GetValueOrDefault(id);
+    /// <summary>What a match is made from by hand; for checks.</summary>
+    internal (CardDatabase Cards, Ruleset Rules) Content => (_cards, _standard.Value);
     /// <summary>The table a prepared match is drawn on: the shape of the ruleset its recording names.</summary>
     public TableShape TableFor(string scenario) => PresentationAdapter.ToTable(RulesFor(_matches[scenario]));
 

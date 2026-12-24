@@ -80,8 +80,8 @@ Confirmed by the owner on 2026-12-24, except the rows marked *assumed*, which st
 | After the burst | *Assumed:* a Stadium or Tool is then in its place on the table, and any other Trainer is in the discard pile |
 | A card is tapped instead of dragged, or the opponent plays it | *Assumed:* the same, starting from where the card is |
 | Evolving the Active Pokémon | *Assumed:* the same, landing on the Active Spot |
-| The start of a match | *Assumed:* both decks shuffle, a card goes to each player in turn, and the player's own turn face up on the way. The opponent's opening Pokémon lie face down until both boards are revealed, and then turn over where they are |
-| Reduced motion | *Assumed:* the same order, with each card fading out where it was and in where it goes. A played Trainer fades in and out in the middle |
+| The start of a match | Confirmed by the owner on the phone on 2026-12-24: both decks shuffle, a card goes to each player in turn, and the player's own turn face up on the way. The opponent's opening Pokémon lie face down until both boards are revealed, and then turn over where they are |
+| Reduced motion | *Assumed:* the same order, with each card fading out where it was and in where it goes. A played Trainer fades in and out in the middle, and then in where it is put away: the discard pile, or the hand for one that goes back to it |
 | A Knock Out on the Bench | *Assumed:* it plays on that Bench slot |
 | A Knocked Out Pokémon whose cards go to the hand | *Assumed:* they go to the hand instead of the discard pile |
 

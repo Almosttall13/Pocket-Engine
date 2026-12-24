@@ -43,7 +43,7 @@ public static partial class MotionChecks
         }
 
         // Cut short in the middle, the deal leaves the table that was dealt, and it is not dealt again.
-        foreach (string cut in new[] { "tap", "resize", "background", "language", "another table" })
+        foreach (string cut in new[] { "tap", "resize", "background", "language", "another table", "another table meanwhile", "another table after the background" })
         {
             using var table = new Table(scenes, 700, pace: 1.5);
             var view = table.View; string what = "the deal, cut short by " + cut;
@@ -56,12 +56,17 @@ public static partial class MotionChecks
                 case "resize": table.Window.Width = 420; Table.Wait(1); break;
                 case "background": table.Host.SetSurfaceActive(false); Table.Wait(1); table.Host.SetSurfaceActive(true); break;
                 case "language": view.SetLanguage(true); break;
-                case "another table":
-                    table.Tap(view.Stage!.EndTurnButton); table.Settle(what);
+                case "another table" or "another table meanwhile" or "another table after the background":
+                    // Android can make the activity again while the cards are still on their way: nobody has acknowledged the match then.
+                    if (cut == "another table") { table.Tap(view.Stage!.EndTurnButton); table.Settle(what); }
+                    else Require(!table.Session.HasShown(table.Session.CurrentStamp!.Value), "The deal was acknowledged before it was over.");
+                    if (cut == "another table after the background") { table.Host.SetSurfaceActive(false); Table.Wait(1); }
                     var second = new BattlefieldView(scenes, liveFactory: _ => table.Session, host: table.Host);
                     table.Window.Content = second;
-                    table.Until(() => second.Presentation is { } model && table.Session.CanAdmit(DisplayStamp.Of(model)), what: what);
-                    Require(second.Motion.Count.Started == 0 && second.OpeningShown, "A table made again deals the match again.");
+                    if (cut == "another table after the background") table.Host.SetSurfaceActive(true);
+                    table.Until(() => !second.Moving ? second.Presentation is { } model && table.Session.CanAdmit(DisplayStamp.Of(model)) : throw new InvalidOperationException("A table made again deals the match again: " + what), what: what);
+                    Require(second.Motion.Count.Started == 0 && second.OpeningShown, "A table made again deals the match again: " + what);
+                    Require(!view.Moving && second.Presentation!.Hand.Cards.Length == 5, "The match is not on the new table: " + what);
                     continue;
             }
             Require(!view.Moving, "It goes on: " + what);

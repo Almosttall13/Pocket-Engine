@@ -35,7 +35,7 @@ Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motio
 
 ### The deal
 
-A match that was just dealt has no board before it. `MotionPlanner.BeforeDeal` makes one: the same table with every card in its deck. The table draws that first, and the deal is then a plan like any other, with the same rules for ending it early. A match is dealt once: not again after a language change, the background, or when Android makes the activity again (`ClientSession.HasShown`).
+A match that was just dealt has no board before it. `MotionPlanner.BeforeDeal` makes one: the same table with every card in its deck. The table draws that first, and the deal is then a plan like any other, with the same rules for ending it early. A match is dealt once: not again after a language change, the background, or when Android makes the activity again, even while the cards are still on their way (`ClientSession.HasDealt`).
 
 The deal waits up to 1.5 seconds for its cards' pictures, instead of 0.8, because nothing has been decoded yet when a match starts. The full decks are on screen meanwhile.
 

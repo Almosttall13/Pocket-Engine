@@ -33,12 +33,14 @@ public static partial class MotionChecks
         if (args.FirstOrDefault(a => a.StartsWith("--late", StringComparison.Ordinal)) is { } late) { Late(scenes, late.Contains('=') ? late[(late.IndexOf('=') + 1)..] : null); Console.WriteLine("Late frames and pictures, and moves that share a publication, passed."); return; }
         if (args.Contains("--cut", StringComparer.Ordinal)) { int only = Array.FindIndex(args, a => a.StartsWith("--half=", StringComparison.Ordinal)); Console.WriteLine(Interrupted(scenes, only < 0 ? null : args[only][^1] - '0') + " moves cut short"); return; }
         if (args.Contains("--reduced", StringComparer.Ordinal)) { Console.WriteLine("Reduced: " + string.Join(", ", Match(scenes, frames, reduced: true).Order())); return; }
+        if (args.Contains("--returned", StringComparer.Ordinal)) { Returned(scenes, frames); return; }
         if (args.Contains("--settings", StringComparer.Ordinal)) { MotionSettings(scenes, frames); return; }
         var played = Match(scenes, frames);
         if (args.Contains("--match", StringComparer.Ordinal)) { Console.WriteLine(string.Join(", ", played.Order())); return; }
         Require(Match(scenes, frames, reduced: true).IsSupersetOf([MotionKind.Draw, MotionKind.Play, MotionKind.Energy, MotionKind.Trainer, MotionKind.Discard]), "Reduced motion does not show every kind of move.");
         Opening(scenes, frames);
         MotionSettings(scenes, frames);
+        Returned(scenes, frames);
         Dropped(scenes, frames);
         Late(scenes);
         int cuts = Interrupted(scenes);

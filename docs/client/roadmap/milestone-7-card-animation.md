@@ -214,9 +214,13 @@ Add Animation speed too: Fast (0.7 times the planned times), Normal (the planned
 - **Banners:** "Boards revealed" shows as the cards turn over. The first-turn limits wait until the first draw is in the hand.
 - **The blank hand at the start** that A2 noted: the deal now waits for the cards' pictures. Not yet measured on the phone.
 - **Settings:** both survive a restart, are in both languages, and change the next move.
-- **Assumed, for the owner to judge:** the times of the shuffle (0.4 s), deal (1 s), placement (0.5 s, and 0.12 s for each further card) and reveal (0.5 s), and how each looks.
+- **Confirmed by the owner** after a short playtest of a preview build on the Moto G (2026-12-24): the times of the shuffle (0.4 s), deal (1 s), placement (0.5 s, and 0.12 s for each further card) and reveal (0.5 s), and how each looks.
 
-Open before A4 is Done: the longest chain at Slow, which needs A3's higher limits, and a run on the Moto G.
+**After the owner's review, the same day:** the match session now remembers that a deal was started, so a table that Android makes again in the middle of one does not start it over. With Reduced, a played Trainer is now seen to go where it is put away, such as Lucky Ice Pop back to the hand.
+
+Known gap: when the opponent's Lucky Ice Pop goes back to their hand, neither mode shows the card. It is on no board the player is sent, so the table has no picture of it.
+
+Open before A4 is Done: the longest chain at Slow, which needs A3's higher limits, and a measured run on the Moto G.
 
 ## A5: Polish and exit review
 

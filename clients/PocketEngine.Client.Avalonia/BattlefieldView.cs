@@ -147,6 +147,7 @@ public sealed class BattlefieldView : UserControl
     public bool Moving => _table.Motion.Playing;
     /// <summary>What moves the cards, for checks.</summary>
     internal CardMotion Motion => _table.Motion;
+    internal TableGeometry? GeometryFor(BattlefieldPresentation model) => _table.Table.GeometryFor(model);
     /// <summary>The table is drawn, laid out and on screen, so cards can move on it.</summary>
     internal bool CanMove => _root != null && ReferenceEquals(Content, _root) && IsArranged && _scene.Machine.Surface == SurfaceState.Ready && (_preview != null || _table.Started);
     internal void StopMotion() => _table.Motion.Stop();

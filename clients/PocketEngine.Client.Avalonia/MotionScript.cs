@@ -302,9 +302,7 @@ internal sealed partial class MotionScript
         var (from, width) = Origin(move);
         mover.Appear(at, from, width).To(at + 400 * u, Middle, full, new CubicEaseOut()).Stay(leave);
         mover.Turned(at, leave, -16, 16).Turned(leave, leave + 250 * u, 16, 0);
-        // A Trainer goes where the plan takes it from the middle next. One whose effect waits for an answer is put away before that.
-        var to = move.To.Kind != MotionPlaceKind.Middle ? move.To
-            : _plan.Steps.SelectMany(s => s.Moves).FirstOrDefault(m => m.From.Kind == MotionPlaceKind.Middle && m.Card?.Id == card.InstanceId)?.To ?? new(MotionPlaceKind.Discard, step.Player);
+        var to = PutAway(step, move, card.InstanceId);
         if (move.To.Kind == MotionPlaceKind.Stadium && Placed(to) is { Width: > 0 } slot)
         {
             // It is not drawn as the full card there: the board's picture of it takes over just above its place, where both are about as large as it is there.
@@ -320,6 +318,9 @@ internal sealed partial class MotionScript
         }
         Leaves(at, card.InstanceId); HandMoves(at);
     }
+    /// <summary>Where a card goes that was played for everybody to see: where the plan takes it from the middle next. One whose effect waits for an answer is put away before that.</summary>
+    private MotionPlace PutAway(MotionStep step, MotionMove move, string id) => move.To.Kind != MotionPlaceKind.Middle ? move.To
+        : _plan.Steps.SelectMany(s => s.Moves).FirstOrDefault(m => m.From.Kind == MotionPlaceKind.Middle && m.Card?.Id == id)?.To ?? new(MotionPlaceKind.Discard, step.Player);
     private Rect Placed(MotionPlace place) => _from.Placements.Concat(_to.Placements)
         .FirstOrDefault(p => p.Id is "stadium" or "stadium-empty" or "opponent-stadium-empty" && p.Opponent == Theirs(place.PlayerId)) is { } found ? Of(found.Bounds) : default;
 

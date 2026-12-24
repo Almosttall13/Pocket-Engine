@@ -48,8 +48,6 @@ internal sealed class CardMotion
     /// <summary>How many times as long as the data says every motion takes, by the player's setting; 0 for none at all.</summary>
     private double Pace => _host.MotionPace * _table.AnimationPace;
     private MotionStyles Styles => (_table.ReducedMotion ? Packaged.Value.Reduced() : Packaged.Value).AtPace(Pace);
-    /// <summary>The match whose table was drawn last from scratch: it is dealt once.</summary>
-    private SessionId? _opened;
     private MotionScript? _script;
     private BattlefieldPresentation? _next;
     private DisplayStamp? _landed;
@@ -96,14 +94,11 @@ internal sealed class CardMotion
 
     /// <summary>
     /// The table is about to be drawn from scratch for <paramref name="model"/>: the board to draw first when that is a match just dealt, whose cards then move
-    /// to it (<see cref="MotionPlanner.BeforeDeal"/>). Null when there is no deal to show, or it has been shown.
+    /// to it (<see cref="MotionPlanner.BeforeDeal"/>). Null when there is no deal to show, or one was started before, on this table or on another.
     /// </summary>
-    public BattlefieldPresentation? Opens(BattlefieldPresentation model)
-    {
-        if (_opened == model.SessionId) return null;
-        _opened = model.SessionId;
-        return Pace <= 0 || model.Result != null || _table.Machine.Surface != SurfaceState.Ready || _table.Session?.HasShown(DisplayStamp.Of(model)) == true ? null : MotionPlanner.BeforeDeal(model);
-    }
+    public BattlefieldPresentation? Opens(BattlefieldPresentation model) =>
+        Pace <= 0 || model.Result != null || _table.Machine.Surface != SurfaceState.Ready || _table.Session is not { } session
+            || session.HasDealt(model.SessionId) || session.HasShown(DisplayStamp.Of(model)) ? null : MotionPlanner.BeforeDeal(model);
 
     /// <summary>
     /// A render of <paramref name="model"/>: whether the motion to it plays, now or already, so that the table keeps the board it shows.
@@ -148,7 +143,9 @@ internal sealed class CardMotion
         // The choice or the notice that was answered is over. It is drawn again, or not, with the published board.
         foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer }) layer.Opacity = 0;
         _table.View.ApplyAdmission(false);
-        int patience = plan.Steps.Any(s => s.Kind == MotionKind.Deal) ? Dealing : Preparing;
+        bool deals = plan.Steps.Any(s => s.Kind == MotionKind.Deal);
+        if (deals) _table.Session?.DealStarted(model.SessionId);
+        int patience = deals ? Dealing : Preparing;
         _watch.Restart();
         Tick();
         void Tick()
