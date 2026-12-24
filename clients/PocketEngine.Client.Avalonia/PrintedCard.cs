@@ -819,6 +819,8 @@ public static class PrintedCards
     private static long _pendingBytes;
     private static readonly List<int> BoardWidthList = [];
     private static bool _draining, _held;
+    /// <summary>Nothing is baked while this is set, as on a device that is too slow for it; for checks.</summary>
+    internal static bool Stalled { get; set; }
     /// <summary>
     /// While cards move, only what they need is baked: a bake takes the UI thread for up to a tenth of a second on a phone. The rest goes on when they have come to rest.
     /// </summary>
@@ -1043,6 +1045,7 @@ public static class PrintedCards
     /// <summary>Bakes one queued card per idle moment, the ones a face on screen waits for first, then tells those faces.</summary>
     private static void Drain()
     {
+        if (Stalled) { DispatcherTimer.RunOnce(Drain, TimeSpan.FromMilliseconds(20)); return; }
         bool urgent = Urgent.TryDequeue(out var next);
         if (urgent || !_held && Pending.TryDequeue(out next))
         {

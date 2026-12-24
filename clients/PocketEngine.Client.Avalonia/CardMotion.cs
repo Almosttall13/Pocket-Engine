@@ -30,7 +30,9 @@ internal sealed class CardMotion
     /// <summary>Steps with nothing to see yet beside the moves: their board changes when the motion ends.</summary>
     private static readonly HashSet<MotionKind> Still = [MotionKind.Turn, MotionKind.Heal, MotionKind.Status, MotionKind.Coins, MotionKind.Shuffle, MotionKind.Settle];
     /// <summary>How long to wait for the pictures of the cards that move, and then for those of the table they landed on, in milliseconds.</summary>
-    private const int Preparing = 400, Settling = 250;
+    private const int Preparing = 800, Settling = 250;
+    /// <summary>How long the first frame that has the cards may take, in milliseconds.</summary>
+    private const int Starting = 400;
 
     private static readonly Lazy<MotionStyles> Packaged = new(() =>
     {
@@ -50,13 +52,24 @@ internal sealed class CardMotion
     private int _number;
     private DispatcherTimer? _timer;
     private readonly Stopwatch _watch = new();
-    private bool _started;
+    private bool _started, _synchronized;
     private long _from;
     private double _preparing;
     /// <summary>A motion played to its end: its steps, when the cards left (a <see cref="Stopwatch"/> timestamp), and how long getting them ready took, in milliseconds. For measuring.</summary>
     public event Action<IEnumerable<MotionKind>, long, double>? Played;
+    /// <summary>A motion that was not played, because its pictures or its first frame came too late. For measuring.</summary>
+    public event Action<IEnumerable<MotionKind>, string>? Skipped;
     /// <summary>The cards leave. For measuring.</summary>
     public event Action? Left;
+
+    /// <summary>When the first frame that has the cards has been drawn; checks hold it back.</summary>
+    internal Func<Compositor, Task> FirstFrame { get; set; } = compositor => compositor.RequestCompositionBatchCommitAsync().Rendered;
+    /// <summary>What is on its way; for checks.</summary>
+    internal MotionScript? Script => _script;
+    /// <summary>A frame has shown them, and <see cref="Elapsed"/> goes with what is on screen.</summary>
+    internal bool Synchronized => Moving && _synchronized;
+    /// <summary>How far the motion is, in milliseconds.</summary>
+    internal double Elapsed => _watch.Elapsed.TotalMilliseconds;
 
     public CardMotion(TableContext table, ClientHost host) { _table = table; _host = host; }
 
@@ -121,20 +134,21 @@ internal sealed class CardMotion
         void Tick()
         {
             if (number != _number) return;
-            if (script.Movers.All(m => m.Content.Bounds.Width > 0 && m.Ready()) || _watch.ElapsedMilliseconds > Preparing) { Move(script, number); return; }
+            if (script.Movers.All(m => m.Content.Bounds.Width > 0 && m.Ready())) { Move(script, number); return; }
+            // The table needs the same pictures, and draws them as they come. A card does not travel without its own.
+            if (_watch.ElapsedMilliseconds > Preparing) { Skip("pictures"); return; }
             DispatcherTimer.RunOnce(Tick, TimeSpan.FromMilliseconds(8));
         }
     }
 
     private void Move(MotionScript script, int number)
     {
-        _started = true; _preparing = _watch.Elapsed.TotalMilliseconds; Count = (Count.Started + 1, Count.Ended);
+        _started = true; _synchronized = false; _preparing = _watch.Elapsed.TotalMilliseconds; Count = (Count.Started + 1, Count.Ended);
         _table.Interaction.ClearReleased(); _table.Interaction.HidePreviewAndParked();
         _watch.Restart(); _from = Stopwatch.GetTimestamp();
         Left?.Invoke();
         script.Begin();
         Frame(default);
-        Until(script.Length + 1);
         _ = FollowAsync();
         // Frames stop coming when nothing is shown; the table has to get to its board all the same.
         void Until(double left) { _timer?.Stop(); _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(left), DispatcherPriority.Normal, (_, _) => End()); _timer.Start(); }
@@ -142,15 +156,17 @@ internal sealed class CardMotion
         // the board it is already on.
         async Task FollowAsync()
         {
-            if (_table.TopLevel is not { } top || ElementComposition.GetElementVisual(top)?.Compositor is not { } compositor) return;
-            await Task.WhenAny(compositor.RequestCompositionBatchCommitAsync().Rendered, Task.Delay(Preparing));
+            Task? drawn = _table.TopLevel is { } top && ElementComposition.GetElementVisual(top)?.Compositor is { } compositor ? FirstFrame(compositor) : null;
+            if (drawn != null) await Task.WhenAny(drawn, Task.Delay(Starting));
             if (number != _number) return;
-            _watch.Restart(); Until(script.Length + 1);
+            // Without that frame nobody knows how far the cards are.
+            if (drawn?.IsCompletedSuccessfully != true) { Skip("first frame"); return; }
+            _synchronized = true; _watch.Restart(); Until(script.Length + 1);
         }
         void Frame(TimeSpan _)
         {
             if (number != _number) return;
-            double at = _watch.Elapsed.TotalMilliseconds;
+            double at = _synchronized ? _watch.Elapsed.TotalMilliseconds : 0;
             script.At(at);
             if (at >= script.Length) End(); else _table.TopLevel?.RequestAnimationFrame(Frame);
         }
@@ -162,6 +178,9 @@ internal sealed class CardMotion
             Finish(rested: true);
         }
     }
+
+    /// <summary>The motion cannot be shown as it should be: the published board is drawn at once.</summary>
+    private void Skip(string why) { Skipped?.Invoke(Kinds, why); Finish(); }
 
     /// <summary>
     /// The motion is over: the published board is drawn now. The cards that came to rest lie on the layer until the table has their pictures, so that none blinks.

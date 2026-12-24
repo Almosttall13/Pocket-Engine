@@ -58,6 +58,10 @@ internal sealed class MotionMover
     /// <summary>Where it is and how wide at the end of what has been written down.</summary>
     public (Point Centre, double Width) Last => _keys.Count == 0 ? default : (_keys[^1].Centre, _keys[^1].Width);
     public Point? First => _keys.Count == 0 ? null : _keys[0].Centre;
+    /// <summary>Whether it can be seen at a time; for checks.</summary>
+    public bool SeenAt(double time) => _fades.LastOrDefault(f => f.Time <= time).Value > 0;
+    /// <summary>When it sets out and when it has arrived, in milliseconds from the start of the plan.</summary>
+    public (double From, double Until) Span => _keys.Count == 0 ? default : (_keys[0].Time, _keys[^1].Time);
     /// <summary>The control it stands in for on the table once it has come to rest, if any.</summary>
     public string? Lands { get; set; }
 

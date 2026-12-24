@@ -18,7 +18,7 @@ namespace PocketEngine.Client.Smoke;
 /// the middle of one leave exactly the board the engine published, at every size of the layout grid; no input is taken while cards move; and the opponent waits
 /// for the cards to come to rest. Everywhere else in these checks motion is off. Run alone with <c>--motion-only</c>; <c>--frames</c> also saves what the moves look like.
 /// </summary>
-public static class MotionChecks
+public static partial class MotionChecks
 {
     private enum Cut { Tap, Resize, Background, Concede }
 
@@ -28,13 +28,15 @@ public static class MotionChecks
         bool frames = args.Contains("--frames", StringComparer.Ordinal);
         // One part of it alone, to look into or to run beside the others.
         if (args.Contains("--dropped", StringComparer.Ordinal)) { Dropped(scenes, frames); return; }
+        if (args.FirstOrDefault(a => a.StartsWith("--late", StringComparison.Ordinal)) is { } late) { Late(scenes, late.Contains('=') ? late[(late.IndexOf('=') + 1)..] : null); Console.WriteLine("Late frames and pictures, and moves that share a publication, passed."); return; }
         if (args.Contains("--cut", StringComparer.Ordinal)) { int only = Array.FindIndex(args, a => a.StartsWith("--half=", StringComparison.Ordinal)); Console.WriteLine(Interrupted(scenes, only < 0 ? null : args[only][^1] - '0') + " moves cut short"); return; }
         var played = Match(scenes, frames);
         if (args.Contains("--match", StringComparer.Ordinal)) { Console.WriteLine(string.Join(", ", played.Order())); return; }
         Dropped(scenes, frames);
+        Late(scenes);
         int cuts = Interrupted(scenes);
         Console.WriteLine($"Motion: {string.Join(", ", played.Order())} play to the published board; a tap, a resize, the background and a concede in the middle of a move leave it too, "
-            + $"at {LayoutRules.Sizes.Length} sizes ({cuts} moves cut short); a dropped card and Energy go on from the finger, and no input is taken on the way.");
+            + $"at {LayoutRules.Sizes.Length} sizes ({cuts} moves cut short); a dropped card and Energy go on from the finger, a frame or picture that is too late shows the board at once, and no input is taken on the way.");
     }
 
     /// <summary>A match played through, taking whatever the engine offers first of the moves not seen yet.</summary>
@@ -168,13 +170,13 @@ public static class MotionChecks
         public BattlefieldView View { get; }
         public Window Window { get; }
 
-        public Table(PreparedScenes scenes, long seed, double pace)
+        public Table(PreparedScenes scenes, long seed, double pace, ArtworkCache? artwork = null)
         {
             // Moments fade by themselves, at a time of their own: here they are gone at once, so that two pictures of one board are the same.
             var blink = TimeSpan.FromMilliseconds(1);
             Host = new ClientHost(ClientHost.Process.Artwork, ClientHost.Process.Clock) { MotionPace = pace, Feedback = FeedbackTimings.Default with { Moment = blink, Coin = blink, Reveal = blink, FirstTurn = blink } };
             Session = new ClientSession(scenes.Catalog!, nextSeed: () => ++seed) { AiPacing = TimeSpan.FromMilliseconds(30) };
-            View = new BattlefieldView(scenes, liveFactory: _ => Session, host: Host);
+            View = new BattlefieldView(scenes, artwork: artwork, liveFactory: _ => Session, host: Host);
             Window = new Window { Width = 360, Height = 640, Content = View }; Window.Show(); Pump();
         }
 

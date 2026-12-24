@@ -48,6 +48,8 @@ internal sealed class MotionScript
     public IReadOnlyList<MotionMover> Movers => _movers;
     public double Length { get; }
     public MotionPlan Plan => _plan;
+    /// <summary>What moves for the card with this id, last; for checks.</summary>
+    public MotionMover? MoverOf(string id) => _cards.GetValueOrDefault(id);
 
     // ----- Playing it -----
 
@@ -141,8 +143,8 @@ internal sealed class MotionScript
         InPlay(model).Concat(model.Hand.Cards).Concat(model.Player.Discard).Concat(model.Opponent.Discard).Concat(model.Stadium is { } stadium ? [stadium.Card] : []);
     private static IEnumerable<CardPresentation> InPlay(BattlefieldPresentation model) =>
         new[] { model.Player, model.Opponent }.SelectMany(b => b.Bench.Select(s => s.Pokemon).Prepend(b.Active.Pokemon)).OfType<CardPresentation>();
-    /// <summary>A Pokémon as it is when it lands; one that has left the board by the end, as it was.</summary>
-    private CardPresentation? Pokemon(string? id) => InPlay(_next).Concat(InPlay(_shown)).FirstOrDefault(c => c.InstanceId == id);
+    /// <summary>A Pokémon as it is when it lands; one that has left the board by the end, or that only changes its form in a later step than this one, as it was.</summary>
+    private CardPresentation? Pokemon(string? id, MotionStep? step = null) => (step != null && id != null && _plan.Steps.Any(s => s.Kind is MotionKind.Evolve or MotionKind.Devolve && s.Cards.Contains(id) && s.Start > step.Start) ? InPlay(_shown) : InPlay(_next)).Concat(InPlay(_shown)).FirstOrDefault(c => c.InstanceId == id);
 
     private MotionMover Add(MotionMover mover) { _movers.Add(mover); return mover; }
     private bool Authorized() => _live && _table.Machine.SurfaceToken.IsLive;
@@ -180,18 +182,18 @@ internal sealed class MotionScript
     private void Write(MotionStep step)
     {
         var time = _styles[step.Kind].Of(step.Player != null && Theirs(step.Player));
-        int count = step.Moves.Count(m => m.From.Kind != MotionPlaceKind.Middle || step.Kind is not (MotionKind.Discard or MotionKind.Return));
-        if (count == 0 || step.Time <= 0) return;
+        // A Trainer in the middle left it at the end of its own step: the plan gives it no time in this one, and the others do not wait for it.
+        var moves = step.Moves.Where(m => m.From.Kind != MotionPlaceKind.Middle).ToArray();
+        if (moves.Length == 0 || step.Time <= 0) return;
         // A plan that would take too long plays faster, all of it.
-        double pace = step.Time / (double)Math.Max(1, time.For(step.Moves.Length)), first = time.First * pace, each = time.Each * pace;
+        double pace = step.Time / (double)Math.Max(1, time.For(moves.Length)), first = time.First * pace, each = time.Each * pace;
         var look = step.Look;
-        if (look == MotionLook.CloseUp && (Theirs(step.Player) || each < ShortestCloseUp && step.Moves.Length > 1)) look = MotionLook.Slide;
-        for (int i = 0; i < step.Moves.Length; i++)
+        if (look == MotionLook.CloseUp && (Theirs(step.Player) || each < ShortestCloseUp && moves.Length > 1)) look = MotionLook.Slide;
+        for (int i = 0; i < moves.Length; i++)
         {
-            var move = step.Moves[i];
+            var move = moves[i];
             double at = step.Start + i * each;
             if (move.Energy is { } type) { Energy(step, move, type, look == MotionLook.Pop ? at : step.Start, look == MotionLook.Pop ? first : Math.Min(300, first)); continue; }
-            if (move.From.Kind == MotionPlaceKind.Middle) continue; // it left at the end of its own step
             switch (look)
             {
                 case MotionLook.CloseUp when Find(move.Card) is { } card: CloseUp(move, card, at, first); break;
@@ -239,16 +241,19 @@ internal sealed class MotionScript
         board.Appear(change, above, high * .85, 0).Fade(change, change + 80 * u, 1).Lift(change, change + 1, 1).To(change + 100 * u, above, high, new CubicEaseOut());
         board.Drop(drop, at + time, slot.Center, slot.Width);
         Leaves(at, move.Card?.Id); HandMoves(at);
+        // A Pokémon that evolves is still there, on the table or moved by an earlier step, until the picture of what it becomes takes its place.
+        Leaves(change, _table.Table.Stage?.ControlOf(pokemon.InstanceId));
+        if (_cards.TryGetValue(pokemon.InstanceId, out var was)) { was.Fade(change, change + 1, 0); was.Lands = null; }
         _cards[pokemon.InstanceId] = board;
     }
 
     /// <summary>A Pokémon goes to the Active Spot through the air: up, across while it is high, and straight down. The one that was there slides to its place.</summary>
     private void Carry(MotionStep step, MotionMove move, double at, double time)
     {
-        if (move.Card is not { } card || Pokemon(card.Id) is not { } incoming) return;
+        if (move.Card is not { } card || Pokemon(card.Id, step) is not { } incoming) return;
         double u = time / 920; Rect from = Spot(move.From), to = Spot(move.To); var above = new Point(0, Above);
         // The one that makes way is under the one that is carried.
-        if (step.Moves.FirstOrDefault(m => m.Energy == null && m.From == move.To && m.To.Kind == MotionPlaceKind.Spot)?.Card is { } other && Pokemon(other.Id) is { } outgoing)
+        if (step.Moves.FirstOrDefault(m => m.Energy == null && m.From == move.To && m.To.Kind == MotionPlaceKind.Spot)?.Card is { } other && Pokemon(other.Id, step) is { } outgoing)
         {
             var sliding = OnBoard(outgoing, at, to); sliding.Stay(at + 240 * u); sliding.To(at + 560 * u, from.Center, from.Width);
         }

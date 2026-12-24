@@ -29,7 +29,7 @@ Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motio
 
 `MotionScript` turns each step's look into movers on a layer over the table, and hides the originals they stand for. A mover (`MotionMover`) is one control moved by the compositor. Only the turn of a card is set from the UI thread. A card and its shadow are each drawn once as a picture and then moved.
 
-**What still jumps:** a plan with an attack, a Knock Out, a point, the deal or the reveal in it, until A3 and A4. So does a board with a result, or one published while a sheet is open or the table is being peeked at. Cards wait up to 0.4 seconds for their pictures before they leave.
+**What still jumps:** a plan with an attack, a Knock Out, a point, the deal or the reveal in it, until A3 and A4. So does a board with a result, or one published while a sheet is open or the table is being peeked at. So does a move whose pictures are not there after 0.8 seconds, or whose first frame is not drawn within 0.4 seconds: a card never travels unfinished, and a motion is only timed from a frame that showed it.
 
 `ClientHost.MotionPace` makes it all faster or slower. The checks set it to 0, which draws every board at once.
 

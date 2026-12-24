@@ -117,5 +117,8 @@ if($Workload -eq 'match'){
     # Work is garbage collections of generation 0, 1 and 2, and cards drawn, during the run.
     $kept | ForEach-Object {[pscustomobject]@{Round=$_.Round;Method=$_.Method;Work=$_.Work;Pauses=($_.Pauses -join ' ')}} | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
     $paused=@($kept|Where-Object {$_.Pauses.Count}).Count; Write-Output "Moves with a pause over 60 ms: $paused of $($kept.Count)."
+    # A move whose pictures or first frame came too late goes straight to the board. Round 1 counts here too.
+    $skipped=@(MotionLines | Where-Object Event -eq 'skipped'); Write-Output "Moves that were skipped: $($skipped.Count)."; $skipped | ForEach-Object {Write-Output "  round $($_.Round) $($_.Method): $($_.Why)"}
+    Write-Output "Longest preparation: $(($runs|Measure-Object PrepareMs -Maximum).Maximum) ms."
 }
 Write-Output "Results: artifacts/$Tag.json. The trial stays open for trying the moves by hand."

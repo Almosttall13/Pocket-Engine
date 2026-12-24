@@ -32,6 +32,7 @@ public sealed partial class MotionTrialHost
                 var run = new MotionRun(round, string.Join("+", kinds), 1, Nanoseconds(from), Now(), Math.Round(prepared, 1), TopLevel.GetTopLevel(this)?.RenderScaling ?? 1) { Work = [.. Work().Zip(before, (now, then) => now - then)] };
                 _runs.Add(run); Log(new { Event = "run", Run = run });
             };
+            view.Motion.Skipped += (kinds, why) => Log(new { Event = "skipped", Round = round, Method = string.Join("+", kinds), Why = why });
             await UntilAsync(() => session != null);
             // Something has to change every frame, or a frame that shows a card at rest looks like one that came late.
             var dot = Add(new Border { Background = ClientTheme.Brush("table") }, new Size(2, 2));
