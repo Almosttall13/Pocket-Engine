@@ -1,6 +1,6 @@
 # Milestone 7: card animation
 
-**Status:** Accepted by the owner on 2026-12-23. A0, A1 and A2 are Done.
+**Status:** Accepted by the owner on 2026-12-23. A0, A1 and A2 are Done. A3 is built and waits for its measurement on the phone.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
 
 ## Goal
@@ -190,7 +190,7 @@ What the phone showed on the way:
 Left for later:
 
 - A new card in the hand can be without its picture for up to 0.1 s, and for up to 0.25 s when a match starts (A4 or A5).
-- "Waiting for opponent…" still greys the table for about a second around an attack, which jumps until A3.
+- "Waiting for opponent…" still greys the table for about a second around an attack, which jumps until A3 (fixed there).
 - The HP on a Pokémon switched to the Active Spot changes size as it lifts (A5).
 - The time from a tap to the finished board was not measured on the phone (A5).
 
@@ -199,6 +199,15 @@ Left for later:
 Play the parts of an attack in order, for both players, together with the existing damage, Knock Out and coin markers. The opponent's next move and the results view wait for the chain to finish. A chain is longer than the 3-second display watchdog, so the watchdog has to allow for one that is playing, and the 2.5-second `longest` in `motion.json` (A1) goes up.
 
 **Success:** prepared matches cover Weakness, Bench damage, a double Knock Out, coins, Poison at Checkup and the last point, and each plays in the engine's order.
+
+**Result (2026-12-24):** met on the test table. The measurement on the Moto G is still to come.
+
+- **The prepared matches:** all six play in the engine's order for both players. At each moment every card shows the damage it had then, the score changes with its point, and the result opens after the chain. A tap in the middle of each leaves the published board.
+- **In full:** a Knock Out with its point, promotion and the opponent's draw takes 5.6 seconds, and an attack with two Knock Outs takes 8.7. Chains with an attack, a Knock Out or points may take 9 seconds, and all others keep the 2.5 seconds of A2.
+- **The display watchdog** and the opponent's next step allow for a chain that is playing. This is tested with the longest one at Slow.
+- **"Waiting for opponent…"** did not show once in two matches at the game's real speed, 100 seconds in all.
+
+Found on the way, and not changed: when an attack Knocks Out the Active Pokémon and also damages the Bench (Articuno ex's Blizzard), the engine asks for the new Active Pokémon before the Bench damage. The Pokémon that is promoted then takes none.
 
 ## A4: Match start and settings
 

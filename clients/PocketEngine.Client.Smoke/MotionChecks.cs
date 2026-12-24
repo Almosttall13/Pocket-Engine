@@ -30,9 +30,11 @@ public static partial class MotionChecks
         if (args.Contains("--dropped", StringComparer.Ordinal)) { Dropped(scenes, frames); return; }
         if (args.FirstOrDefault(a => a.StartsWith("--late", StringComparison.Ordinal)) is { } late) { Late(scenes, late.Contains('=') ? late[(late.IndexOf('=') + 1)..] : null); Console.WriteLine("Late frames and pictures, and moves that share a publication, passed."); return; }
         if (args.Contains("--cut", StringComparer.Ordinal)) { int only = Array.FindIndex(args, a => a.StartsWith("--half=", StringComparison.Ordinal)); Console.WriteLine(Interrupted(scenes, only < 0 ? null : args[only][^1] - '0') + " moves cut short"); return; }
+        if (args.Contains("--scenes", StringComparer.Ordinal)) { Prepared(scenes, frames, args.FirstOrDefault(a => a.StartsWith("--scene=", StringComparison.Ordinal))?[8..]); Console.WriteLine("The prepared attacks play in the engine's order, for both players."); return; }
         var played = Match(scenes, frames);
         if (args.Contains("--match", StringComparer.Ordinal)) { Console.WriteLine(string.Join(", ", played.Order())); return; }
         Dropped(scenes, frames);
+        Prepared(scenes, frames);
         Late(scenes);
         int cuts = Interrupted(scenes);
         Console.WriteLine($"Motion: {string.Join(", ", played.Order())} play to the published board; a tap, a resize, the background and a concede in the middle of a move leave it too, "
@@ -76,7 +78,7 @@ public static partial class MotionChecks
             Require(table.View.Motion.Count.Ended > 5, "Few motions played to their end: " + table.View.Motion.Count);
             Require(table.Session.WatchdogActivations == 0, "The display watchdog fired while cards moved.");
         }
-        foreach (var kind in new[] { MotionKind.Draw, MotionKind.Play, MotionKind.Evolve, MotionKind.Energy, MotionKind.Trainer, MotionKind.Discard, MotionKind.Switch })
+        foreach (var kind in new[] { MotionKind.Draw, MotionKind.Play, MotionKind.Evolve, MotionKind.Energy, MotionKind.Trainer, MotionKind.Discard, MotionKind.Switch, MotionKind.Attack, MotionKind.Hit })
             Require(seen.Contains(kind), "No " + kind + " was seen to move: " + string.Join(", ", seen));
         return seen;
     }
@@ -170,11 +172,11 @@ public static partial class MotionChecks
         public BattlefieldView View { get; }
         public Window Window { get; }
 
-        public Table(PreparedScenes scenes, long seed, double pace, ArtworkCache? artwork = null)
+        public Table(PreparedScenes scenes, long seed, double pace, ArtworkCache? artwork = null, bool moments = false)
         {
             // Moments fade by themselves, at a time of their own: here they are gone at once, so that two pictures of one board are the same.
             var blink = TimeSpan.FromMilliseconds(1);
-            Host = new ClientHost(ClientHost.Process.Artwork, ClientHost.Process.Clock) { MotionPace = pace, Feedback = FeedbackTimings.Default with { Moment = blink, Coin = blink, Reveal = blink, FirstTurn = blink } };
+            Host = new ClientHost(ClientHost.Process.Artwork, ClientHost.Process.Clock) { MotionPace = pace, Feedback = FeedbackTimings.Default with { Moment = moments ? FeedbackTimings.Default.Moment : blink, Coin = blink, Reveal = blink, FirstTurn = blink } };
             Session = new ClientSession(scenes.Catalog!, nextSeed: () => ++seed) { AiPacing = TimeSpan.FromMilliseconds(30) };
             View = new BattlefieldView(scenes, artwork: artwork, liveFactory: _ => Session, host: Host);
             Window = new Window { Width = 360, Height = 640, Content = View }; Window.Show(); Pump();
@@ -222,16 +224,17 @@ public static partial class MotionChecks
             if (!View.Moving) return;
             Require(Session.CurrentStamp is { } stamp && !Session.CanAdmit(stamp), "Input is taken for a board the player has not seen.");
             Require(View.Presentation is { } shown && !Session.CanAdmit(DisplayStamp.Of(shown)), "Input is taken for a board that is over.");
+            Require(!View.WaitingShown, "The table says it waits for the opponent while cards move.");
             Require(!View.Stage!.EndTurnButton.IsEnabled && View.Stage.EnergyButton?.IsEnabled != true, "End Turn or the Energy can be pressed while cards move.");
         }
 
         /// <summary>
         /// The table shows the board the engine published, and what a table drawn from scratch shows for it: nothing is left hidden, moved or lying over it.
         /// </summary>
-        public void RequireBoard(string what)
+        public void RequireBoard(string what, bool live = true)
         {
             var model = View.Presentation!;
-            Require(!View.Moving && DisplayStamp.Of(model) == Session.CurrentStamp, "The table does not show the published board: " + what);
+            Require(!View.Moving && (!live || DisplayStamp.Of(model) == Session.CurrentStamp), "The table does not show the published board: " + what);
             Until(() => !View.Motion.Layer.Children.Any(), what: what);
             Require(View.Hand!.Children.OfType<CardTile>().Select(t => t.Card.InstanceId).SequenceEqual(model.Hand.Cards.Select(c => c.InstanceId)), "The hand is not the published one: " + what);
             foreach (var card in new[] { model.Player, model.Opponent }.SelectMany(b => b.Bench.Select(s => s.Pokemon).Prepend(b.Active.Pokemon)).OfType<CardPresentation>())
@@ -278,7 +281,7 @@ public static partial class MotionChecks
         public void Film(string name)
         {
             name = name.Length > 60 ? name[..60] : name;
-            for (int i = 0; View.Moving && i < 60; i++)
+            for (int i = 0; View.Moving && i < 160; i++)
             {
                 Pump();
                 using (var frame = Window.CaptureRenderedFrame()!) frame.Save($"artifacts/{name}-{i:00}.png", PngBitmapEncoderOptions.Default);

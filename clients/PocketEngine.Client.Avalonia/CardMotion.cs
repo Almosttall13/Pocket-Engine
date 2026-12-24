@@ -26,9 +26,10 @@ internal sealed class CardMotion
     [
         MotionKind.Draw, MotionKind.Return, MotionKind.Discard, MotionKind.Play, MotionKind.Evolve, MotionKind.Devolve, MotionKind.Tool, MotionKind.Stadium,
         MotionKind.Trainer, MotionKind.Energy, MotionKind.Switch, MotionKind.Promote,
+        MotionKind.Attack, MotionKind.Hit, MotionKind.Heal, MotionKind.Status, MotionKind.Coins, MotionKind.Knockout, MotionKind.Point,
     ];
     /// <summary>Steps with nothing to see yet beside the moves: their board changes when the motion ends.</summary>
-    private static readonly HashSet<MotionKind> Still = [MotionKind.Turn, MotionKind.Heal, MotionKind.Status, MotionKind.Coins, MotionKind.Shuffle, MotionKind.Settle];
+    private static readonly HashSet<MotionKind> Still = [MotionKind.Turn, MotionKind.Shuffle, MotionKind.Settle];
     /// <summary>How long to wait for the pictures of the cards that move, and then for those of the table they landed on, in milliseconds.</summary>
     private const int Preparing = 800, Settling = 250;
     /// <summary>How long the first frame that has the cards may take, in milliseconds.</summary>
@@ -103,7 +104,8 @@ internal sealed class CardMotion
             return false;
         }
         if (fresh || Pace <= 0 || _landed == stamp || _table.Model is not { } shown || DisplayStamp.Of(shown) == stamp) return false;
-        if (!_table.View.CanMove || model.Result != null || _table.Session?.Peeking == true || _table.Results.Visible) return false;
+        // Nothing on a card ends a match that was conceded. Any other result waits for what led to it.
+        if (!_table.View.CanMove || model.Result?.Reason == WinReason.Concede || _table.Session?.Peeking == true || _table.Results.Visible) return false;
         var plan = MotionPlanner.Plan(shown, model, Packaged.Value.AtPace(Pace));
         if (plan.Outcome != MotionOutcome.Play || plan.Length <= 0 || !plan.Steps.All(s => Drawn.Contains(s.Kind) || Still.Contains(s.Kind))) return false;
         // The new publication ends what was open on the old one, as drawing it would.
@@ -129,12 +131,13 @@ internal sealed class CardMotion
         // The choice or the notice that was answered is over. It is drawn again, or not, with the published board.
         foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer }) layer.Opacity = 0;
         _table.View.ApplyAdmission(false);
+        _table.Session?.Underway(TimeSpan.FromMilliseconds(Preparing + Starting + script.Length));
         _watch.Restart();
         Tick();
         void Tick()
         {
             if (number != _number) return;
-            if (script.Movers.All(m => m.Content.Bounds.Width > 0 && m.Ready())) { Move(script, number); return; }
+            if (script.Movers.All(m => m.AllReady)) { Move(script, number); return; }
             // The table needs the same pictures, and draws them as they come. A card does not travel without its own.
             if (_watch.ElapsedMilliseconds > Preparing) { Skip("pictures"); return; }
             DispatcherTimer.RunOnce(Tick, TimeSpan.FromMilliseconds(8));
@@ -216,6 +219,7 @@ internal sealed class CardMotion
         if (_next == null) return;
         _next = null; _started = false; PrintedCards.Hold(false);
         _script?.Restore(); _script = null;
+        _table.Session?.Underway(TimeSpan.Zero);
         foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer }) layer.Opacity = 1;
         _table.Interaction.ClearReleased();
     }

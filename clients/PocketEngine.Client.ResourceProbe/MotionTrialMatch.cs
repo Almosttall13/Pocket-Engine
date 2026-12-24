@@ -8,14 +8,15 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.ResourceProbe;
 
 /// <summary>
-/// The moves as the game plays them (Milestone 7 A2): a prepared match on a table of its own, with the real engine and opponent, played the same way every round.
+/// The moves and the attacks as the game plays them (Milestone 7 A2 and A3): a prepared match on a table of its own, with the real engine and opponent, played the same way every round.
 /// </summary>
 public sealed partial class MotionTrialHost
 {
-    /// <summary>What the player does in a round, as far as the match offers it.</summary>
-    private static readonly ActionRole[] Turn = [ActionRole.AttachEnergy, ActionRole.Evolve, ActionRole.Bench, ActionRole.PlayTrainer, ActionRole.Retreat, ActionRole.EndTurn];
+    /// <summary>What the player does in a turn, as far as the match offers it. An attack ends the turn, and a retreat may leave no Energy for one, so every third round has a retreat instead.</summary>
+    private static readonly ActionRole[] Playing = [ActionRole.AttachEnergy, ActionRole.Evolve, ActionRole.Bench, ActionRole.PlayTrainer],
+        Fighting = [.. Playing, ActionRole.Attack, ActionRole.EndTurn], Retreating = [.. Playing, ActionRole.Retreat, ActionRole.EndTurn];
 
-    public async Task MeasureMatchAsync(int turns = 2, double pace = 1)
+    public async Task MeasureMatchAsync(int turns = 3, double pace = 1)
     {
         if (_busy || !Ready) { Log(new { Event = "not-ready" }); return; }
         _busy = true; _runs.Clear(); _controls.IsVisible = false;
@@ -41,8 +42,10 @@ public sealed partial class MotionTrialHost
             {
                 await session!.StartAsync("01-card-energy"); await AtRest();
                 for (int turn = 0; turn < turns; turn++)
-                    foreach (var role in Turn)
+                    foreach (var role in round % 3 == 0 ? Retreating : Fighting)
                     {
+                        // Whose turn it became, a choice comes first: which Pokémon goes to the Active Spot, or what an effect asks.
+                        while (view.Presentation is { Result: null, Decision.Choice: not null }) { if (!await AnswerAsync()) break; await AtRest(); }
                         var model = view.Presentation!;
                         if (model.Result != null || model.Decision is not { Choice: null } decision || decision.Actions.FirstOrDefault(a => a.Role == role) is not { } action) continue;
                         await Task.Delay(_rest);
@@ -51,6 +54,18 @@ public sealed partial class MotionTrialHost
             }
             Log(new { Event = "done", Runs = _runs.Count });
 
+            // The first candidates it takes.
+            async Task<bool> AnswerAsync()
+            {
+                var choice = view.Presentation!.Decision!.Choice!;
+                foreach (var option in choice.Options)
+                {
+                    if (session!.CanSubmit) break;
+                    var draft = ChoiceDraft.Of(choice, session); draft.Toggle(option.Id);
+                    await session.EditChoiceAsync(DisplayStamp.Of(view.Presentation!), draft.Answer()); await AtRest();
+                }
+                return session!.CanSubmit && await session.SubmitChoiceAsync(DisplayStamp.Of(view.Presentation!));
+            }
             Task AtRest() => UntilAsync(() => !view.Moving && view.Presentation is { } model && session!.CurrentStamp == DisplayStamp.Of(model)
                 && (model.Result != null || model.Decision != null && session.CanAdmit(DisplayStamp.Of(model))));
         }

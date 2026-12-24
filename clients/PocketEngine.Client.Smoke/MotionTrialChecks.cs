@@ -44,11 +44,13 @@ public static class MotionTrialChecks
         played.GetAwaiter().GetResult();
         Require(trial.Failure == null, "Measuring the moves: " + trial.Failure);
         Require(trial.Runs.Select(r => r.Method).SequenceEqual(MotionTrialHost.Moves), "A move was not measured.");
-        var match = trial.MeasureMatchAsync(turns: 1, pace: .3); time.Restart();
+        var match = trial.MeasureMatchAsync(turns: 3, pace: .3); time.Restart();
         while (!match.IsCompleted) { Pump(); Require(time.Elapsed < TimeSpan.FromSeconds(60), "Measuring the match did not finish."); }
         match.GetAwaiter().GetResult();
         Require(trial.Failure == null, "Measuring the match: " + trial.Failure);
         Require(trial.Runs.Any(r => r.Method == "Energy"), "The match's moves were not measured: " + string.Join(", ", trial.Runs.Select(r => r.Method)));
+        Require(trial.Runs.Any(r => r.Method.StartsWith("Attack+Hit", StringComparison.Ordinal)), "No attack was measured: " + string.Join(", ", trial.Runs.Select(r => r.Method)));
+        Console.WriteLine("Match: " + string.Join(", ", trial.Runs.Select(r => r.Method)));
         window.Close(); Pump();
         Console.WriteLine($"Motion trial: {MotionTrialHost.Moves.Count} moves played and measured.");
     }

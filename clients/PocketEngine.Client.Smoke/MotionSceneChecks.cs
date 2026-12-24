@@ -1,0 +1,112 @@
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using PocketEngine.Client.Avalonia;
+using PocketEngine.Client.Core;
+using PocketEngine.Presentation;
+using PocketEngine.Tests;
+
+namespace PocketEngine.Client.Smoke;
+
+/// <summary>
+/// Whole attacks on the drawn table (Milestone 7 A3): Weakness, Bench damage, a double Knock Out, coins, Poison at Checkup and the last point, as each player sees
+/// them. At every moment each card shows the damage it had then, the score and the result wait for their turn, and nothing is told twice. A tap at any point of
+/// one leaves the published board.
+/// </summary>
+public static partial class MotionChecks
+{
+    private static void Prepared(PreparedScenes scenes, bool frames, string? only = null)
+    {
+        var (cards, rules) = scenes.Catalog!.Content;
+        using var table = new Table(scenes, 1, pace: 0, moments: true);
+        table.Start(() => table.Session.StartAsync("01-card-energy"));
+        int number = 0;
+        foreach (string name in MotionScenes.Names.Where(n => only == null || n == only))
+            foreach (string viewer in new[] { "A", "B" })
+            {
+                // A session of its own each time, as every match has.
+                int match = 1000 + ++number;
+                var scene = MotionScenes.Play(name, viewer, cards, rules);
+                BattlefieldPresentation before = scene.Before with { SessionId = new(match) }, after = scene.After with { SessionId = new(match) };
+                string what = $"{name} as {viewer} sees it";
+                Begin(before, after, frames ? 1 : .6, what);
+                if (frames) table.Film("scene-" + name + "-" + viewer); else Follow(before, after, what);
+                table.Until(() => !table.Moving, what: what);
+                Require(table.View.Motion.Count.Ended == number, "It did not play to its end: " + what);
+                Require(table.View.MomentsShown.All(m => m.Moment.Kind != CardMomentKind.Knockout), "A Knock Out is shown again over the board: " + what);
+                Rested(after, what);
+
+                // The same again, cut short somewhere else each time.
+                before = before with { SessionId = new(match + 500) }; after = after with { SessionId = new(match + 500) };
+                Begin(before, after, .6, what);
+                double cut = table.View.Motion.Length * (.08 + .07 * number);
+                table.Until(() => !table.Moving || table.View.Motion.Elapsed >= cut, what: what);
+                Require(table.Moving, "It was over before it was cut short: " + what);
+                table.Tap(table.View.Stage!.EndTurnButton);
+                Require(!table.Moving, "A tap did not end it: " + what);
+                Rested(after, what + ", cut short at " + (int)cut);
+                Require(table.View.Motion.Count.Started == number * 2, "Something else moved: " + what);
+            }
+
+        // The longest words, large, on the narrowest and the widest tables.
+        if (frames)
+            foreach (var (width, height) in new[] { (360, 640), (599, 1064), (1080, 1440) })
+                foreach (string name in MotionScenes.Names.Where(n => only == null || n == only))
+                {
+                    table.Window.Width = width; table.Window.Height = height; Table.Wait(30);
+                    table.View.SetLanguage(true); table.View.SetTextScale(1.5);
+                    int match = 3000 + ++number; string viewer = number % 2 == 0 ? "A" : "B";
+                    var scene = MotionScenes.Play(name, viewer, cards, rules, "es");
+                    Begin(scene.Before with { SessionId = new(match) }, scene.After with { SessionId = new(match) }, 1, name);
+                    table.Film($"large-{width}-{name}-{viewer}");
+                }
+
+        void Begin(BattlefieldPresentation before, BattlefieldPresentation after, double pace, string what)
+        {
+            table.Host.MotionPace = 0;
+            table.View.ShowPreview(before); Table.Wait(50);
+            table.Host.MotionPace = pace;
+            table.View.ShowPreview(after);
+            table.Until(() => table.View.Motion.Synchronized || !table.View.Moving, what: what);
+            Require(table.View.Motion.Synchronized, "It does not play: " + what);
+        }
+
+        void Follow(BattlefieldPresentation before, BattlefieldPresentation after, string what)
+        {
+            var view = table.View; var script = view.Motion.Script!; var plan = script.Plan;
+            var start = MotionBoard.Of(before); var seen = new HashSet<int>();
+            for (; table.Moving; Table.Wait(12))
+            {
+                double now = view.Motion.Elapsed;
+                int at = -1; while (at + 1 < plan.Steps.Length && plan.Steps[at + 1].Start <= now - 25) at++;
+                // Near the change from one step to the next, either may be on screen.
+                if (!table.Moving || at < 0 || at + 1 < plan.Steps.Length && plan.Steps[at + 1].Start < now + 25 || now > script.Length - 40) continue;
+                seen.Add(at);
+                var step = plan.Steps[at]; var was = at == 0 ? start : plan.Steps[at - 1].After;
+                foreach (var side in step.After.Sides)
+                    foreach (var pokemon in side.Spots.OfType<MotionPokemon>())
+                    {
+                        var shown = script.MoverOf(pokemon.Id) is { } mover && mover.SeenAt(now) ? mover.Shows(now).GetSelfAndVisualDescendants().OfType<CardTile>().FirstOrDefault()?.Card : view.Stage!.TileOf(pokemon.Id)?.Card;
+                        // What an attack did shows with the hit itself; what a step brings to a card shows when it has arrived.
+                        bool atOnce = step.Kind is MotionKind.Hit or MotionKind.Heal or MotionKind.Status;
+                        var expected = atOnce ? pokemon : was.Sides.SelectMany(s => s.Spots).FirstOrDefault(p => p?.Id == pokemon.Id) ?? pokemon;
+                        Require(shown?.Damage == expected.Damage, $"{pokemon.DefinitionKey} shows {shown?.Damage} damage instead of {expected.Damage} during step {at}, {step.Kind}: {what}");
+                    }
+                foreach (var side in was.Sides) Require(Points(side.PlayerId) == side.Points, $"The score is {Points(side.PlayerId)} instead of {side.Points} during step {at}, {step.Kind}: {what}");
+                Require(!view.ResultShown, "The result covers the attack: " + what);
+            }
+            Require(Enumerable.Range(0, plan.Steps.Length).Where(i => plan.Steps[i].Time > 250).All(seen.Contains), $"Only steps {string.Join(", ", seen)} were seen: {what}");
+        }
+
+        // "You, Player 1, Points 1 / 3"
+        int Points(string player) => table.View.GetVisualDescendants().OfType<Border>().Where(b => b.Name == "hud_bar").Select(b => AutomationProperties.GetName(b)!.Split(", "))
+            .Where(said => said[1] == player).Select(said => int.Parse(said[2].Split(' ')[1], System.Globalization.CultureInfo.InvariantCulture)).Single();
+
+        void Rested(BattlefieldPresentation after, string what)
+        {
+            Require(ReferenceEquals(table.View.Presentation, after), "The published board is not on the table: " + what);
+            table.Until(() => table.View.MomentsShown.Count == 0 && (after.Result == null || table.View.ResultShown), what: what);
+            table.RequireBoard(what, live: false);
+        }
+    }
+}

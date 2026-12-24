@@ -172,7 +172,7 @@ internal sealed class SceneCoordinator
             bool admitted = Machine.Admits(stamp);
             _view.ApplyAdmission(admitted);
             Diagnostics.Acknowledged(model, admitted);
-            _watchdog ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => { if (!_view.Moving) Session?.CheckWatchdog(); _view.CheckWaiting(); });
+            _watchdog ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => { Session?.CheckWatchdog(); _view.CheckWaiting(); });
             if (!_watchdog.IsEnabled) _watchdog.Start();
         }
         finally { ClientPerf.EndAcknowledge(perf); }

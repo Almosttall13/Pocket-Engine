@@ -66,6 +66,17 @@ public sealed class FeedbackQueue
         return [.. _moments];
     }
 
+    /// <summary>
+    /// A moment that card motion shows now, in its place in the chain (Milestone 7 A3). The board the cards come to rest on shows it for the time it has left, and not
+    /// from the start again. A Knock Out has been played out by then: its card is gone.
+    /// </summary>
+    public void Played(SessionId session, CardMomentPresentation moment)
+    {
+        if (_ledger.Enter(session)) _moments.Clear();
+        var (start, first) = _ledger.Show(session, moment.EventSequence);
+        if (first && moment.Kind != CardMomentKind.Knockout) _moments.Add((moment, start));
+    }
+
     /// <summary>Milliseconds a moment first shown at <paramref name="start"/> has left on screen (0 once it is over).</summary>
     public long MomentRemaining(long start) => Math.Max(0, Ms(Timings.Moment) - (Now - start));
 

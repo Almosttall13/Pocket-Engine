@@ -75,6 +75,8 @@
   "moment-knockout-said": "{0} quedó Fuera de Combate",
   "moment-ko": "KO",
   "moment-poison": "Veneno",
+  "moment-point": "¡+{0} punto!",
+  "moment-points": "¡+{0} puntos!",
   "moment-reaction": "Respuesta",
   "moment-recoil": "Retroceso",
   "moment-tails-letter": "X",

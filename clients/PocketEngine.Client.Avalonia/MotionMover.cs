@@ -55,6 +55,10 @@ internal sealed class MotionMover
     public Panel Root { get; }
     /// <summary>What has to be there before it moves; it is shown in time all the same.</summary>
     public Func<bool> Ready { get; init; } = () => true;
+    /// <summary>What it shows from a later time on, each instead of the one before.</summary>
+    private readonly List<(double Time, Control Picture, Func<bool> Ready)> _becomes = [];
+    /// <summary>It, and all it will show on its way, is laid out and has its pictures.</summary>
+    public bool AllReady => Content.Bounds.Width > 0 && Ready() && _becomes.All(b => b.Picture.Bounds.Width > 0 && b.Ready());
     /// <summary>Where it is and how wide at the end of what has been written down.</summary>
     public (Point Centre, double Width) Last => _keys.Count == 0 ? default : (_keys[^1].Centre, _keys[^1].Width);
     public Point? First => _keys.Count == 0 ? null : _keys[0].Centre;
@@ -68,12 +72,12 @@ internal sealed class MotionMover
     // ----- Writing its way down. Times are milliseconds from the start of the plan; widths are the card's own, in dp. -----
 
     /// <summary>It is seen from <paramref name="time"/>, at rest at <paramref name="centre"/>.</summary>
-    public MotionMover Appear(double time, Point centre, double width, double opacity = 1)
+    public MotionMover Appear(double time, Point centre, double width, double opacity = 1, double angle = 0)
     {
         if (_fades.Count > 0 || _keys.Count > 0) { Stay(time); return this; }
         if (time > 0) { _fades.Add(new(0, 0, Linear)); _fades.Add(new(time - .5, 0, Linear)); }
         _fades.Add(new(time, opacity, Linear));
-        _keys.Add(new(time, centre, width, 0, Linear));
+        _keys.Add(new(time, centre, width, angle, Linear));
         return this;
     }
     /// <summary>It is at <paramref name="centre"/> at <paramref name="time"/>, having gone there from where it was before.</summary>
@@ -97,6 +101,25 @@ internal sealed class MotionMover
         Lift(from, lands, 0, new CubicEaseIn());
         return To(lands, centre, width, new CubicEaseIn()).To(from + time * .78, centre, width * .93, new SineEaseInOut()).To(until, centre, width, new SineEaseInOut());
     }
+    /// <summary>Shakes from side to side where it is, less each time.</summary>
+    public MotionMover Shake(double from, double time)
+    {
+        Stay(from);
+        var (centre, width) = Last;
+        foreach (var (share, by) in new[] { (.2, -7d), (.4, 7), (.6, -5), (.8, 4), (1, 0) }) To(from + time * share, centre + new Point(by, 0), width, Linear);
+        return this;
+    }
+    /// <summary>It shows <paramref name="picture"/> from <paramref name="time"/> on, wherever it is then.</summary>
+    /// <returns>What does it at that time.</returns>
+    public Action Becomes(double time, Control picture, Func<bool> ready)
+    {
+        picture.Width = _size.Width; picture.Height = _size.Height; picture.Margin = new Thickness(Edge); picture.Opacity = 0;
+        var before = _becomes.Count > 0 ? _becomes[^1].Picture : Content;
+        _becomes.Add((time, picture, ready)); _picture.Children.Add(picture);
+        return () => { before.Opacity = 0; picture.Opacity = 1; };
+    }
+    /// <summary>What it shows at a time; for checks.</summary>
+    public Control Shows(double time) => _becomes.LastOrDefault(b => b.Time <= time).Picture ?? Content;
     /// <summary>Turns about the upright axis from one angle to another, in degrees.</summary>
     public MotionMover Turned(double from, double until, double start, double end) { _turns.Add((from, until, start, end)); return this; }
 

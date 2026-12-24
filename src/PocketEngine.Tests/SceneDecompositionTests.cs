@@ -84,6 +84,18 @@ public static class SceneDecompositionTests
         clock.Advance(TimeSpan.FromSeconds(5));
         Check.Eq(0, queue.Moments(match, [Moment(1), Moment(2)], live: true).Count, "an expired moment is never shown again");
         Check.Eq(1, queue.Moments(new SessionId(2), [Moment(1)], live: true).Count, "another match starts over");
+
+        // Moments that card motion showed on the way (M7 A3): the board at rest goes on with what is left of them, and tells none twice.
+        var third = new SessionId(3); var knockout = Moment(2) with { Kind = CardMomentKind.Knockout };
+        long start = queue.Now;
+        queue.Played(third, Moment(1));
+        clock.Advance(TimeSpan.FromMilliseconds(600)); queue.Played(third, knockout);
+        clock.Advance(TimeSpan.FromMilliseconds(400)); queue.Played(third, Moment(3));
+        clock.Advance(TimeSpan.FromMilliseconds(500));
+        var rest = queue.Moments(third, [Moment(1), knockout, Moment(3), Moment(4)], live: true);
+        Check.Seq([(1, start), (3, start + 1000), (4, start + 1500)], rest.Select(m => (m.Moment.EventSequence, m.Start)), "a hit runs on, a Knock Out has been played out, and what was not shown starts now");
+        clock.Advance(TimeSpan.FromMilliseconds(300));
+        Check.Seq([3, 4], queue.Moments(third, [Moment(1), knockout, Moment(3), Moment(4)], live: true).Select(m => m.Moment.EventSequence));
     }
 
     private static void CheckBanners()

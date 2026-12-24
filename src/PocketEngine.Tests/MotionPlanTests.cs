@@ -26,6 +26,7 @@ public static class MotionPlanTests
         yield return ("Motion plan: every event type is either read for the table or listed with the reason it moves nothing, for both players", CheckEveryEvent);
         yield return ("Motion plan: the coverage check notices a lost step, a wrong end, a hidden card, a wrong order and a plan that is too long", CheckJudge);
         yield return ("Motion plan: a Knock Out plays as attack, hit, Knock Out, point, promotion, turn and draw", CheckChain);
+        yield return ("Motion plan: Weakness, Bench damage, two Knock Outs, coins, Poison at Checkup and the last point each play in the engine's order, for both players", CheckScenes);
         yield return ("Motion plan: a drawn card is a card back to the opponent", CheckHidden);
         yield return ("Motion plan: a retreat, a switch by a card and an evolution move the cards the boards show", CheckMoves);
         yield return ("Motion plan: of two copies in the hand, the one that was played leaves it, and waits in the middle while its effect asks", CheckCopies);
@@ -79,7 +80,7 @@ public static class MotionPlanTests
             Check.True(Rules(plan with { Steps = plan.Steps.Remove(step) }).Length > 0, "a plan without its " + step.Kind + " step is noticed");
         Check.True(Rules(plan with { End = MotionBoard.Of(before) }).Contains(MotionJudge.OtherEnd), "an end that is not the published board");
         Check.True(Rules(plan with { Steps = [.. plan.Steps.Reverse()] }).Contains(MotionJudge.OutOfOrder), "steps in another order");
-        Check.True(Rules(plan with { Steps = plan.Steps.SetItem(plan.Steps.Length - 1, plan.Steps[^1] with { Time = 5000 }) }).Contains(MotionJudge.TooLong), "a plan that is too long");
+        Check.True(Rules(plan with { Steps = plan.Steps.SetItem(plan.Steps.Length - 1, plan.Steps[^1] with { Time = 50000 }) }).Contains(MotionJudge.TooLong), "a plan that is too long");
         Check.Seq([MotionJudge.Jumped], Rules(plan with { Outcome = MotionOutcome.Jump, Why = "test" }), "a jump in the middle of a match");
         Check.True(Rules(plan with { Unexplained = ["something"] }).Contains(MotionJudge.NotTold), "a change no event told");
         // A card the player may not see: the opponent's draw with the card's name on it.
@@ -101,7 +102,9 @@ public static class MotionPlanTests
             var plan = watch.Plan!;
             Check.Eq(MotionOutcome.Play, plan.Outcome);
             Check.Seq([MotionKind.Attack, MotionKind.Hit, MotionKind.Knockout, MotionKind.Point, MotionKind.Promote, MotionKind.Turn, MotionKind.Draw], plan.Steps.Select(s => s.Kind));
-            Check.True(plan.Length <= 2500, "the chain takes " + plan.Length + " ms");
+            // About 6 seconds (owner, 2026-12-24): nothing in it is played faster to fit.
+            Check.True(plan.Length is > 5000 and < 7500, "the chain takes " + plan.Length + " ms");
+            Check.True(plan.Steps.All(s => s.Time == MotionWatch.Styles.Value[s.Kind].Of(opponent: s.Player != watch.Board!.Player.PlayerId).For(s.Moves.Length)), "each step takes its own time");
             Check.True(plan.Steps.Zip(plan.Steps.Skip(1)).All(p => p.Second.Start > p.First.Start && p.Second.Start <= p.First.End), "each step starts before the one before it ends");
             var knockout = plan.Steps[2];
             // It leaves with its Tool and its Energy, and the point comes from where it was.
@@ -111,6 +114,28 @@ public static class MotionPlanTests
             Check.True(plan.Steps[1].After.Side("B")!.Spots[0]!.Damage > 0, "the hit shows before the Knock Out");
             Check.True(MotionBoard.Differences(plan.Steps[^1].After, MotionBoard.Of(watch.Board!)).IsEmpty, "it ends on the published board");
         }
+    }
+
+    private static void CheckScenes()
+    {
+        MotionKind[] knockOut = [MotionKind.Knockout, MotionKind.Point], next = [MotionKind.Turn, MotionKind.Draw];
+        foreach (string viewer in new[] { "A", "B" })
+            foreach (string name in MotionScenes.Names)
+            {
+                var scene = MotionScenes.Play(name, viewer, GameplayCoverage.Db, GameplayCoverage.RulesV4.Value);
+                var plan = MotionPlanner.Plan(scene.Before, scene.After, MotionWatch.Styles.Value);
+                Check.Seq([], MotionJudge.Judge(scene.Before, scene.After, plan, MotionWatch.Styles.Value).Select(x => x.Rule + ": " + x.Detail), name);
+                Check.Seq(name switch
+                {
+                    "weakness" or "bench-damage" => [MotionKind.Attack, MotionKind.Hit, .. next],
+                    "double-knockout" => [MotionKind.Attack, MotionKind.Hit, .. knockOut, MotionKind.Hit, .. knockOut, .. next],
+                    "coins" => [MotionKind.Attack, MotionKind.Coins, MotionKind.Hit, .. next],
+                    "poison" => [MotionKind.Attack, MotionKind.Hit, MotionKind.Status, MotionKind.Hit, .. next],
+                    _ => (MotionKind[])[MotionKind.Attack, MotionKind.Hit, .. knockOut],
+                }, plan.Steps.Select(s => s.Kind).Where(k => k != MotionKind.Settle), name);
+                // The table finds the attack's name on the card by this.
+                Check.True(scene.After.Events.Table.Single(e => e.Kind == TableEventKind.Attack).RowId is { } row && scene.Before.Player.Active.Pokemon!.Face!.Attacks.Concat(scene.Before.Opponent.Active.Pokemon!.Face!.Attacks).Any(a => a.Id == row), name);
+            }
     }
 
     private static void CheckHidden()
@@ -260,7 +285,7 @@ public static class MotionPlanTests
         var before = table.A.Board!;
         table.Attack();
         var data = JsonNode.Parse(File.ReadAllText(MotionWatch.StylesPath))!;
-        data["longest"] = 700;
+        data["longest"] = data["longestAttack"] = 700;
         foreach (var (_, step) in data["steps"]!.AsObject()) // no step may take longer than a whole plan
             foreach (string time in new[] { "time", "each" }) if (step![time] is { } ms && ms.GetValue<int>() > 700) step[time] = 700;
         var plan = MotionPlanner.Plan(before, table.A.Board!, MotionStyles.Parse(data.ToJsonString()));
@@ -281,11 +306,14 @@ public static class MotionPlanTests
     {
         string file = File.ReadAllText(MotionWatch.StylesPath);
         var styles = MotionStyles.Parse(file);
-        Check.True(styles.Longest is > 0 and < 3000, "it stays under the display watchdog");
         void Refused(Action<JsonNode> change) { var data = JsonNode.Parse(file)!; change(data); Check.Throws<InvalidDataException>(() => MotionStyles.Parse(data.ToJsonString())); }
         Refused(d => d["version"] = 2);
         Refused(d => d["overlap"] = 1);
         Refused(d => d["longest"] = 0);
+        Refused(d => d["longestAttack"] = 1);
+        // Only what has an attack in it, or what follows from one, may take longer than any other chain.
+        Check.Eq(styles.Longest, styles.LongestOf([MotionKind.Trainer, MotionKind.Draw, MotionKind.Discard]));
+        foreach (var kind in new[] { MotionKind.Attack, MotionKind.Knockout, MotionKind.Point }) Check.Eq(styles.LongestAttack, styles.LongestOf([MotionKind.Hit, kind]));
         Refused(d => d["steps"]!.AsObject().Remove("draw"));
         Refused(d => d["steps"]!["teleport"] = new JsonObject { ["time"] = 1, ["look"] = "slide" });
         Refused(d => d["steps"]!["draw"]!["look"] = "explode");

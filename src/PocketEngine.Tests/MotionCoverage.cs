@@ -103,7 +103,7 @@ internal static class MotionJudge
         var shown = plan.Steps.SelectMany(s => s.Events).ToHashSet();
         foreach (var e in after.Events.Table) if (!shown.Contains(e.EventSequence) && !NothingToShow(e, after.Events.Table)) yield return (NoStep + ": " + e.Kind, $"{e.CardId}, {e.Count} cards, {e.Amount} damage");
         foreach (string difference in MotionBoard.Differences(board, published).Concat(MotionBoard.Differences(plan.End, published))) yield return (OtherEnd, difference);
-        if (plan.Length > styles.Longest) yield return (TooLong, plan.Length + " ms");
+        if (plan.Length > styles.LongestOf(plan.Steps.Select(s => s.Kind))) yield return (TooLong, plan.Length + " ms");
     }
 
     private static bool NothingToShow(TableEventPresentation e, ImmutableArray<TableEventPresentation> all) => e.Kind switch
