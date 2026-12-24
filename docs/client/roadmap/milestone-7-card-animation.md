@@ -118,6 +118,29 @@ Moto G Power (2022), Android 12, screen at 60 Hz, FullAot build of `f3a03052`. H
 
 **Times (owner, 2026-12-23):** the planned times stay as the default, and the player gets a speed setting. The owner found the moves functionally strong; how they look is refined in A5, once the whole system works.
 
+### The owner's movements, measured on 2026-12-24
+
+The same phone, FullAot build of `d4bc234d`, playing [the owner's movements](milestone-7-animation-spec.md) without their energy effects. Two runs, each with three counted plays after a warm-up, in ms, as run 1 / run 2. Every move met the target in both runs.
+
+| Move | Median | 95% within | Worst | Frames over 33.5 ms |
+| --- | --- | --- | --- | --- |
+| Draw | 16.58 / 16.56 | 33.22 / 33.14 | 34.58 / 35.19 | 3 / 4 |
+| Draw 2 | 16.59 / 16.56 | 33.12 / 33.36 | 50.76 / 49.92 | 5 / 9 |
+| Play | 16.52 / 16.55 | 17.56 / 17.81 | 33.21 / 33.67 | 0 / 1 |
+| Evolve | 16.55 / 16.54 | 17.60 / 16.97 | 33.26 / 33.41 | 0 / 0 |
+| Energy | 16.54 / 16.53 | 17.70 / 16.97 | 34.31 / 32.83 | 2 / 0 |
+| Trainer | 16.57 / 16.58 | 33.34 / 33.28 | 99.68 / 49.96 | 5 / 7 |
+| Switch | 16.55 / 16.54 | 32.55 / 33.01 | 33.18 / 33.45 | 0 / 0 |
+| Attack | 16.54 / 16.54 | 17.76 / 18.23 | 34.44 / 33.45 | 1 / 0 |
+| Knock Out | 16.54 / 16.54 | 17.07 / 17.30 | 33.03 / 34.90 | 0 / 1 |
+| Point | 16.54 / 16.55 | 17.19 / 31.00 | 34.21 / 35.73 | 1 / 3 |
+| 2 points | 16.54 / 16.54 | 17.11 / 17.21 | 34.26 / 33.57 | 1 / 1 |
+| Whole attack | 16.54 / 16.54 | 17.18 / 17.22 | 48.41 / 34.16 | 1 / 1 |
+
+- **Trainer and Draw are the tightest.** Their 95% is close to the 33 ms limit. Both fill the screen with a card that turns, and the turn is set from the UI thread on each frame, which is the likely cause and has not been confirmed. A2 should look at that first.
+- **The first play after opening the app is rougher.** It is left out of the table as warm-up. Draw then paused for up to 132 ms, and getting a move's cards ready took up to about 0.4 s. A2 should prepare the large card before it is needed.
+- **A whole attack took about 5 seconds** at Normal speed, against the estimate of 6. The trial does not lower the HP or fill the score bar.
+
 ## A1: Motion plan
 
 Build the comparison and the ordering, and add the missing detail to the engine's events: which Pokémon switched, and which copy of a Trainer was played. Check first whether that affects saved matches and recordings.
