@@ -1,6 +1,6 @@
 # Milestone 7: card animation
 
-**Status:** Accepted by the owner on 2026-12-23. A0 to A3 are Done, and A4 is Started.
+**Status:** Accepted by the owner on 2026-12-23. A0 to A4 are Done.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
 
 ## Goal
@@ -80,7 +80,7 @@ These phases are Milestone 7's own. They are not the A0–A5 phases of the [cros
 | A1 Motion plan | Every board change becomes an ordered plan, checked for all released cards | 3–4 days | – | Done |
 | A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Done |
 | A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Done |
-| A4 Match start and settings | Deal, reveal, shuffle, and the motion settings | 2–3 days | A2 | Started |
+| A4 Match start and settings | Deal, reveal, shuffle, and the motion settings | 2–3 days | A2 | Done |
 | A5 Polish and exit review | The owner's polish list done, targets measured, matches played by the owner | 2–4 days | All | Not started |
 
 Effort is focused engineering time including checks, about 14–22 days in total. It is provisional, not a schedule. Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
@@ -236,7 +236,7 @@ Add Animation speed too: Fast (0.7 times the planned times), Normal (the planned
 
 - **Match start:** both decks are shuffled, the hands are dealt a card to each player in turn, and the player's own turn face up on the way (1.3 s). The opponent's Pokémon go to their places face down. After Ready, the player's cards go from the tray to their places, and the opponent's turn over.
 - **Banners:** "Boards revealed" shows as the cards turn over. The first-turn limits wait until the first draw is in the hand.
-- **The blank hand at the start** that A2 noted: the deal now waits for the cards' pictures. Not yet measured on the phone.
+- **The blank hand at the start** that A2 noted: the deal now waits for the cards' pictures. On the phone, no dealt card was blank.
 - **Settings:** both survive a restart, are in both languages, and change the next move.
 - **Confirmed by the owner** after a short playtest of a preview build on the Moto G (2026-12-24): the times of the shuffle (0.4 s), deal (1 s), placement (0.5 s, and 0.12 s for each further card) and reveal (0.5 s), and how each looks.
 
@@ -244,7 +244,20 @@ Add Animation speed too: Fast (0.7 times the planned times), Normal (the planned
 
 Known gap: when the opponent's Lucky Ice Pop goes back to their hand, neither mode shows the card. It is on no board the player is sent, so the table has no picture of it.
 
-Open before A4 is Done: the longest chain at Slow, which needs A3's higher limits, and a measured run on the Moto G.
+**The longest chain at Slow** (with A3 in): the prepared double Knock Out takes 11.1 seconds as the attacker sees it and 12.8 as the opponent does. The display watchdog did not fire, and it does fire after 3 seconds when the allowance for cards on their way is taken out. Two whole matches at Slow reached their result with no watchdog and no skipped move.
+
+**On the Moto G** (2026-12-24, build of `8f691791`, `Measure-AndroidMotion.ps1 -Workload opening`): every move of the match start met the target in both runs, none was skipped, and no counted round had a pause over 60 ms.
+
+| Move | Median | 95% within |
+| --- | --- | --- |
+| Shuffle and deal, with the opponent's cards laid down | 16.5 ms | 17.2 and 17.5 ms |
+| Placing, reveal and first draw | 16.5 ms | 33.1 and 33.2 ms |
+
+Getting the pictures of a deal ready took up to 0.6 s, within its 1.5 s. In the first run, the deal of the warm-up round had two pauses, of 83 and 348 ms; the second run had none. A `match` run on the same build met the target for every move, with one pause over 60 ms (a Stadium, 99 ms).
+
+**Found in the recording, and fixed after it:** after Ready, the placed card was nowhere for up to 0.33 s, because the tray was hidden while the card's picture was made. The tray now keeps its cards until they leave it. Checked on the drawn table, not yet on the phone.
+
+Left for A5: both deck counters change at the end of the deal, not with each card, and a card put in the tray can be without its picture for about 0.06 s.
 
 ## A5: Polish and exit review
 
