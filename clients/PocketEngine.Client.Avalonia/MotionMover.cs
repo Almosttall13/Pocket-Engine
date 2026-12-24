@@ -167,6 +167,6 @@ internal sealed class MotionMover
 
     /// <summary>Whether the artwork and the printed faces under <paramref name="root"/> are there to be drawn.</summary>
     internal static bool Drawn(Visual root) => root.Bounds.Width > 0
-        && root.GetVisualDescendants().OfType<LeasedArtwork>().All(art => !art.HasSource || art.HasArtwork || art.LastResult != null || !art.IsInViewport || art.Bounds.Width <= 0)
+        && root.GetVisualDescendants().OfType<LeasedArtwork>().All(art => art.IsSettled)
         && root.GetSelfAndVisualDescendants().OfType<CardFace>().All(face => !face.IsPrinted || face.Bake != null);
 }

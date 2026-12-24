@@ -211,7 +211,7 @@ internal sealed class MotionScript
         var face = new CardFace(card, "full", _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, ArtworkPriority.Full) { Opacity = 0 };
         var back = new Viewbox { Stretch = Stretch.Fill, Child = CardFace.Back(_table.TextScale) };
         // Its back is seen first, but drawing its face meanwhile would hold up the frames it moves in.
-        var mover = Add(new(new Panel { Children = { face, back } }, size) { Lands = card.InstanceId, Ready = () => !CardMotion.Quiet || MotionMover.Drawn(face) });
+        var mover = Add(new(new Panel { Children = { face, back } }, size) { Lands = card.InstanceId, Ready = () => MotionMover.Drawn(face) });
         var (deck, width) = Origin(move);
         var home = InHand(_to, card.InstanceId) ?? (Place(new(MotionPlaceKind.Hand, _next.Player.PlayerId)).Centre, HandWidth, 0);
         mover.Appear(at, deck, width)
@@ -252,16 +252,17 @@ internal sealed class MotionScript
         {
             var sliding = OnBoard(outgoing, at, to); sliding.Stay(at + 240 * u); sliding.To(at + 560 * u, from.Center, from.Width);
         }
-        var carried = OnBoard(incoming, at, from);
+        // It is drawn as large as it is in the Active Spot, so that it is sharp in the air and lands as the picture it becomes.
+        var carried = OnBoard(incoming, at, from, to.Size);
         carried.Lift(at, at + 220 * u, 1).To(at + 220 * u, from.Center - above, from.Width * Carried, new CubicEaseOut()).Stay(at + 240 * u);
         carried.To(at + 560 * u, to.Center - above, to.Width * 1.3, new SineEaseInOut());
         carried.Drop(at + 620 * u, at + time, to.Center, to.Width);
     }
     /// <summary>A Pokémon in play, as something that can move: the picture an earlier step left, or a new one over it.</summary>
-    private MotionMover OnBoard(CardPresentation pokemon, double at, Rect slot)
+    private MotionMover OnBoard(CardPresentation pokemon, double at, Rect slot, Size? drawn = null)
     {
         if (_cards.TryGetValue(pokemon.InstanceId, out var known)) return known.Stay(at);
-        var mover = _cards[pokemon.InstanceId] = Board(pokemon, slot.Size, pokemon.InstanceId);
+        var mover = _cards[pokemon.InstanceId] = Board(pokemon, drawn ?? slot.Size, pokemon.InstanceId);
         Leaves(at, pokemon.InstanceId);
         return mover.Appear(at, slot.Center, slot.Width);
     }

@@ -57,8 +57,6 @@ internal sealed class CardMotion
     public event Action<IEnumerable<MotionKind>, long, double>? Played;
     /// <summary>The cards leave. For measuring.</summary>
     public event Action? Left;
-    /// <summary>Cards that are not needed yet are left undrawn while others move. The phone trial turns it off to compare.</summary>
-    internal static bool Quiet { get; set; } = true;
 
     public CardMotion(TableContext table, ClientHost host) { _table = table; _host = host; }
 
@@ -107,7 +105,7 @@ internal sealed class CardMotion
     private void Start(BattlefieldPresentation shown, BattlefieldPresentation model, MotionPlan plan)
     {
         Stop();
-        _next = model; _size = _measured; _started = false; PrintedCards.Hold(Quiet);
+        _next = model; _size = _measured; _started = false; PrintedCards.Hold(true);
         int number = ++_number;
         if (_table.Table.HandExpanded) _table.Table.ExpandHand(false);
         _table.View.UpdateLayout();

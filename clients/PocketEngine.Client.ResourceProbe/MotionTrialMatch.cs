@@ -9,7 +9,7 @@ namespace PocketEngine.Client.ResourceProbe;
 
 /// <summary>
 /// The moves as the game plays them (Milestone 7 A2): a prepared match on a table of its own, with the real engine and opponent, played the same way every round.
-/// Each round is played twice, the second time with cards that are not needed yet drawn while others move, to see what holding them back is worth.
+/// Each round is played twice, the second time with the engine waiting for the cards to rest before it works out the next step, to see what working ahead costs.
 /// </summary>
 public sealed partial class MotionTrialHost
 {
@@ -38,10 +38,10 @@ public sealed partial class MotionTrialHost
             var dot = Add(new Border { Background = ClientTheme.Brush("table") }, new Size(2, 2));
             dot.Place(default); dot.Shuttle(new Vector(0, 40), TimeSpan.FromSeconds(.5));
             for (round = 1; round <= _rounds; round++)
-                foreach (bool quiet in new[] { true, false })
+                foreach (bool ahead in new[] { true, false })
                 {
-                    CardMotion.Quiet = quiet; method = quiet ? "" : "Busy:";
-                    await session!.StartAsync("01-card-energy"); await AtRest();
+                    method = ahead ? "" : "Waiting:"; session!.Controller.WorksAhead = ahead;
+                    await session.StartAsync("01-card-energy"); await AtRest();
                     for (int turn = 0; turn < turns; turn++)
                         foreach (var role in Turn)
                         {
@@ -59,7 +59,7 @@ public sealed partial class MotionTrialHost
         catch (Exception error) { Fail(error); }
         finally
         {
-            CardMotion.Quiet = true; _layer.Children.Clear();
+            _layer.Children.Clear();
             if (view != null) _table.Children.Remove(view);
             _view.IsVisible = true; _controls.IsVisible = true; _busy = false;
             if (session != null) await session.CloseAsync();
