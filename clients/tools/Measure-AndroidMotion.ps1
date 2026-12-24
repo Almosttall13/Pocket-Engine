@@ -1,4 +1,4 @@
-# Milestone 7 A0: how smoothly the phone moves one, two and ten cards with each drawing method. Installs the motion trial beside the game
+# Milestone 7 A0: how smoothly the phone moves one, two and ten cards with each drawing method, or plays each described move. Installs the motion trial beside the game
 # (Build-AndroidClient.ps1 -MotionTrial), asks it to measure, and sets the times it logs against the frames SurfaceFlinger presented.
 # Runs in PowerShell 7 and Windows PowerShell 5.1.
 param(
@@ -6,6 +6,8 @@ param(
     [string]$Device='',
     [ValidatePattern('^[a-z0-9-]+$')][string]$Tag='motion',
     [string]$AdbPath='',
+    # cards: one, two and ten cards with each drawing method (A0). moves: each of the owner's described moves, played four times.
+    [ValidateSet('cards','moves')][string]$Workload='cards',
     [switch]$SkipInstall,
     [ValidateRange(30,600)][int]$InstallSeconds=180
 )
@@ -70,7 +72,7 @@ if($surface -match '[\x00-\x1f"''`$;\\]'){throw 'Unexpected surface name.'}
 $latency="dumpsys SurfaceFlinger --latency '$surface'"
 & $adb -s $device shell "dumpsys SurfaceFlinger --latency-clear '$surface'" | Out-Null
 $frames=New-Object 'Collections.Generic.SortedSet[long]'
-& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion measure | Out-Null
+& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(if($Workload -eq 'moves'){'measure-moves'}else{'measure'}) | Out-Null
 # SurfaceFlinger keeps the last 128 frames, about two seconds at 60 Hz: read them faster than that.
 WaitFor 'done' 240 {
     foreach($line in @(& $adb -s $device shell $latency)){
@@ -99,7 +101,7 @@ $summary=@($kept | Group-Object Method,Cards | ForEach-Object {
         PrepareMs=(Percentile @($_.Group|ForEach-Object {$_.PrepareMs}) .5);LeastCovered=$covered
         MeetsTarget=($median -le 20 -and $p95 -le 33.5 -and $covered -ge .9)}
 })
-$result=[ordered]@{UTC=[DateTimeOffset]::UtcNow.ToString('o');Tag=$Tag;APK=(Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant();Model=(Property 'ro.product.model');OS=(Property 'ro.build.version.release')
+$result=[ordered]@{UTC=[DateTimeOffset]::UtcNow.ToString('o');Tag=$Tag;Workload=$Workload;APK=(Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant();Model=(Property 'ro.product.model');OS=(Property 'ro.build.version.release')
     Display=((& $adb -s $device shell dumpsys display | Select-String -Pattern 'mActiveModeId|refreshRate|fps=' | Select-Object -First 3 | ForEach-Object {$_.ToString().Trim()}) -join ' | ')
     Battery=@(& $adb -s $device shell dumpsys battery | Select-String 'level:|temperature:|powered: true' | ForEach-Object {$_.ToString().Trim()})
     Method='SurfaceFlinger actual-present intervals of the app surface between the start and end each run logged; round 1 left out as warm-up. Target: median 20 ms or less, 95% within 33 ms (two 60 Hz frames, 33.5 allowed for clock rounding), presents covering at least 90% of each run.'

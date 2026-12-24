@@ -21,12 +21,9 @@ public static class MotionTrialChecks
         {
             var play = trial.PlayAsync(move);
             int shot = 0; var clock = Stopwatch.StartNew();
-            while (!play.IsCompleted)
-            {
-                Pump();
-                if (clock.ElapsedMilliseconds > shot * 100 && shot < 24) Capture(window, "motion-trial-" + move.ToLowerInvariant().Replace(' ', '-') + "-" + shot++);
-                Require(clock.Elapsed < TimeSpan.FromSeconds(30), move + " did not finish.");
-            }
+            // On a timer, since a card that is turning keeps the UI thread's queue busy until it is done.
+            using (DispatcherTimer.Run(() => { if (shot < 80) Capture(window, "motion-trial-" + move.ToLowerInvariant().Replace(' ', '-') + "-" + shot++); return true; }, TimeSpan.FromMilliseconds(100), DispatcherPriority.Send))
+                while (!play.IsCompleted) { Pump(); Require(clock.Elapsed < TimeSpan.FromSeconds(30), move + " did not finish."); }
             play.GetAwaiter().GetResult();
             Require(trial.Failure == null, move + ": " + trial.Failure);
             Require(trial.Layer.Children.Count == 0, move + " left something on the motion layer.");
@@ -42,8 +39,13 @@ public static class MotionTrialChecks
         Require(trial.Failure == null, "Measuring: " + trial.Failure);
         int methods = Enum.GetValues<MotionMethod>().Length;
         Require(trial.Runs.Count == methods * MotionTrialHost.CardCounts.Length && trial.Runs.All(r => r.EndNs > r.StartNs), "A method or card count was not measured.");
+        var played = trial.MeasureMovesAsync(speed: .2); time.Restart();
+        while (!played.IsCompleted) { Pump(); Require(time.Elapsed < TimeSpan.FromSeconds(60), "Measuring the moves did not finish."); }
+        played.GetAwaiter().GetResult();
+        Require(trial.Failure == null, "Measuring the moves: " + trial.Failure);
+        Require(trial.Runs.Select(r => r.Method).SequenceEqual(MotionTrialHost.Moves), "A move was not measured.");
         window.Close(); Pump();
-        Console.WriteLine($"Motion trial: {MotionTrialHost.Moves.Count} moves played and {trial.Runs.Count} runs recorded.");
+        Console.WriteLine($"Motion trial: {MotionTrialHost.Moves.Count} moves played and measured.");
     }
     private static void Capture(Window window, string id)
     {

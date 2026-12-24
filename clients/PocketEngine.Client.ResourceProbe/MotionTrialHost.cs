@@ -34,14 +34,16 @@ public sealed record MotionRun(int Round, string Method, int Cards, long StartNs
 /// speeds, to settle the times; asked with "measure" it moves one, two and ten cards with every <see cref="MotionMethod"/> and logs when, as
 /// <c>PocketEngine.Motion</c> lines that Measure-AndroidMotion.ps1 sets against the frames the phone presented.
 /// </summary>
-public sealed class MotionTrialHost : UserControl
+public sealed partial class MotionTrialHost : UserControl
 {
     private static WeakReference<MotionTrialHost>? _current;
     /// <summary>The Android host's root when it is built with -p:VerifyMotionTrial=true.</summary>
     public static Control CreateRoot() { var host = new MotionTrialHost(); _current = new(host); return host; }
     public static void Request(string command)
     {
-        if (command == "measure" && _current?.TryGetTarget(out var host) == true) _ = host.MeasureAsync();
+        if (_current?.TryGetTarget(out var host) != true) return;
+        if (command == "measure") _ = host!.MeasureAsync();
+        if (command == "measure-moves") _ = host!.MeasureMovesAsync();
     }
 
     public static readonly int[] CardCounts = [1, 2, 10];
@@ -53,7 +55,6 @@ public sealed class MotionTrialHost : UserControl
     private readonly int _rounds;
     private PreparedScenes? _scenes;
     private BattlefieldView? _view;
-    private MotionMethod _method = MotionMethod.Picture;
     private double _speed = 1;
     private bool _busy;
 
@@ -71,8 +72,6 @@ public sealed class MotionTrialHost : UserControl
     public string? Failure { get; private set; }
     public IReadOnlyList<MotionRun> Runs => _runs;
     private readonly List<MotionRun> _runs = [];
-    /// <summary>The moves that can be played by hand, in the roadmap's order.</summary>
-    public static IReadOnlyList<string> Moves { get; } = ["Draw", "Play", "Evolve", "Energy", "Trainer", "Switch", "Attack", "Knock Out", "Point", "Whole attack"];
     public Panel Layer => _layer;
 
     private async Task PrepareAsync()
@@ -196,7 +195,6 @@ public sealed class MotionTrialHost : UserControl
         /// <summary>Room around the card for what hangs over its edge, such as the Energy below it.</summary>
         private const double Edge = 14;
         private readonly Size _size;
-        private Vector3D _at;
         public Panel Root { get; }
         public Mover(Control content, Size size)
         {
@@ -224,26 +222,64 @@ public sealed class MotionTrialHost : UserControl
             move.Duration = crossing * 2; move.IterationBehavior = AnimationIterationBehavior.Forever;
             Visual.StartAnimation("Translation", move);
         }
-        /// <summary>Moves by <paramref name="by"/> from where the last move left it.</summary>
-        public void Move(Vector by, TimeSpan time, IEasing? easing = null) => Path(time, easing ?? new CubicEaseInOut(), (1, by));
-        public void Path(TimeSpan time, IEasing easing, params (float At, Vector By)[] stops)
+        // Where the card is and how large, as the last motion left it. Its own size is scale 1.
+        private Point _home, _centre;
+        private double _scale = 1;
+        private readonly Rotate3DTransform _turn = new() { Depth = 900 };
+        private double CardWidth => _size.Width - 2 * Edge;
+        /// <summary>Shows the card at once with its centre at <paramref name="centre"/>, <paramref name="width"/> dp wide.</summary>
+        public void Show(Point centre, double width)
         {
-            var move = Visual.Compositor.CreateVector3DKeyFrameAnimation(); var from = _at;
-            move.InsertKeyFrame(0, from, easing);
-            foreach (var (at, by) in stops) move.InsertKeyFrame(at, _at = new Vector3D(from.X + by.X, from.Y + by.Y, 0), easing);
-            move.Duration = time; Visual.StartAnimation("Translation", move);
+            _home = _centre = centre; _scale = width / CardWidth;
+            Place(centre - new Point(CardWidth / 2, (_size.Height - 2 * Edge) / 2));
+            var visual = Visual;
+            visual.CenterPoint = new Vector3D(_size.Width / 2, _size.Height / 2, 0);
+            visual.StopAnimation("Translation"); visual.StopAnimation("Scale");
+            visual.Translation = default; visual.Scale = new Vector3D(_scale, _scale, 1);
         }
-        public void Scale(double fromX, double fromY, double toX, double toY, TimeSpan time)
+        /// <summary>Goes to <paramref name="centre"/> and becomes <paramref name="width"/> dp wide.</summary>
+        public void To(Point centre, double width, TimeSpan time, IEasing? easing = null)
         {
-            var visual = Visual; visual.CenterPoint = new Vector3D(_size.Width / 2, _size.Height / 2, 0);
-            var scale = visual.Compositor.CreateVector3DKeyFrameAnimation();
-            scale.InsertKeyFrame(0, new Vector3D(fromX, fromY, 1), new CubicEaseInOut()); scale.InsertKeyFrame(1, new Vector3D(toX, toY, 1), new CubicEaseInOut());
-            scale.Duration = time; visual.StartAnimation("Scale", scale);
+            easing ??= new CubicEaseInOut();
+            var visual = Visual; double scale = width / CardWidth;
+            var move = visual.Compositor.CreateVector3DKeyFrameAnimation(); var grow = visual.Compositor.CreateVector3DKeyFrameAnimation();
+            move.InsertKeyFrame(0, At(_centre), easing); move.InsertKeyFrame(1, At(centre), easing);
+            grow.InsertKeyFrame(0, new Vector3D(_scale, _scale, 1), easing); grow.InsertKeyFrame(1, new Vector3D(scale, scale, 1), easing);
+            move.Duration = grow.Duration = time;
+            visual.StartAnimation("Translation", move); visual.StartAnimation("Scale", grow);
+            _centre = centre; _scale = scale;
+        }
+        private Vector3D At(Point centre) => new(centre.X - _home.X, centre.Y - _home.Y, 0);
+        /// <summary>Shakes from side to side, less each time.</summary>
+        public void Shake(TimeSpan time)
+        {
+            var visual = Visual; var shake = visual.Compositor.CreateVector3DKeyFrameAnimation(); var linear = new LinearEasing(); var at = At(_centre);
+            foreach (var (when, by) in new[] { (0f, 0d), (.2f, -7), (.4f, 7), (.6f, -5), (.8f, 4), (1f, 0) }) shake.InsertKeyFrame(when, at + new Vector3D(by, 0, 0), linear);
+            shake.Duration = time; visual.StartAnimation("Translation", shake);
         }
         public void Fade(float from, float to, TimeSpan time)
         {
             var fade = Visual.Compositor.CreateScalarKeyFrameAnimation();
             fade.InsertKeyFrame(0, from); fade.InsertKeyFrame(1, to); fade.Duration = time; Visual.StartAnimation("Opacity", fade);
+        }
+        /// <summary>
+        /// Turns the card about its upright axis, in perspective. The compositor cannot animate a perspective, so this sets the angle every frame on the
+        /// UI thread; it draws and lays out nothing again.
+        /// </summary>
+        public Task TurnAsync(double from, double to, TimeSpan time)
+        {
+            var done = new TaskCompletionSource(); var card = Root.Children[0]; var top = TopLevel.GetTopLevel(Root);
+            _turn.AngleY = from; card.RenderTransform = _turn;
+            if (top == null) return Task.CompletedTask;
+            var watch = Stopwatch.StartNew(); var easing = new SineEaseInOut();
+            void Tick(TimeSpan _)
+            {
+                double at = Math.Min(1, watch.Elapsed / time);
+                _turn.AngleY = from + (to - from) * easing.Ease(at);
+                if (at < 1 && Root.IsAttachedToVisualTree()) top.RequestAnimationFrame(Tick); else done.TrySetResult();
+            }
+            top.RequestAnimationFrame(Tick);
+            return done.Task;
         }
     }
 
@@ -259,8 +295,6 @@ public sealed class MotionTrialHost : UserControl
             _controls.Children.Add(button);
         }
         foreach (var (label, factor) in Speeds) Choice(label, () => _speed == factor, () => _speed = factor);
-        Choice("Picture", () => _method == MotionMethod.Picture, () => _method = MotionMethod.Picture);
-        Choice("Card", () => _method == MotionMethod.Control, () => _method = MotionMethod.Control);
         foreach (string move in Moves)
         {
             var button = ClientTheme.Primary(new Button { Name = "move_" + move.Replace(' ', '_'), Content = new TextBlock { Text = move, FontSize = 12, Foreground = ClientTheme.Brush("primaryInk") }, MinHeight = 40, Margin = new Thickness(2) });
@@ -269,129 +303,10 @@ public sealed class MotionTrialHost : UserControl
         }
     }
 
-    /// <summary>Plays one move at the chosen speed; the table is as it was afterwards.</summary>
-    public async Task PlayAsync(string move)
-    {
-        if (_busy || !Ready) return;
-        _busy = true;
-        var hidden = new List<Control>();
-        try { await PlayMoveAsync(move, hidden); await Task.Delay(400); }
-        catch (Exception error) { Fail(error); }
-        finally { foreach (var control in hidden) control.Opacity = 1; _layer.Children.Clear(); _busy = false; }
-    }
-
     private TimeSpan Time(double seconds) => TimeSpan.FromSeconds(seconds * _speed);
 
     private Rect Spot(string id) => _view!.Geometry!.Find(id) is { } place ? new(place.Bounds.X, place.Bounds.Y, place.Bounds.Width, place.Bounds.Height)
         : throw new InvalidOperationException("The table has no " + id + ".");
-
-    private async Task PlayMoveAsync(string move, List<Control> hidden)
-    {
-        var model = _view!.Presentation!; var stage = _view.Stage!;
-        string you = model.Player.PlayerId, they = model.Opponent.PlayerId;
-        var active = model.Player.Active.Pokemon!; var foe = model.Opponent.Active.Pokemon!;
-        Rect mine = Spot(you + ":active"), theirs = Spot(they + ":active"), bench = Spot(you + ":bench:0"), deck = Spot(you + ":deck"), discard = Spot(you + ":discard");
-        var last = _view.Hand!.Children.OfType<CardTile>().Last();
-        var inHand = new Rect(last.TranslatePoint(default, _layer) ?? default, last.Bounds.Size);
-        void Hide(CardPresentation card) { if (stage.TileOf(card.InstanceId) is { } tile) { tile.Opacity = 0; hidden.Add(tile); } }
-        Task<Mover> Board(CardPresentation card, Rect at) => Put(card, false, at);
-        async Task<Mover> Put(CardPresentation card, bool mini, Rect at)
-        {
-            var mover = await MoverAsync(card, mini, at.Size, _method); mover.PlaceAt(at); return mover;
-        }
-        async Task Draw()
-        {
-            // The back turns over halfway: it narrows to an edge, and the face widens from it.
-            var half = Time(.125); var way = inHand.Center - deck.Center; double small = deck.Width / inHand.Width;
-            var face = await Put(last.Card, true, inHand);
-            face.PlaceAt(deck); face.Root.Opacity = 0;
-            var back = Add(CardFace.Back(1), inHand.Size); back.PlaceAt(deck);
-            back.Move(way / 2, half, new CubicEaseIn()); back.Scale(small, small, 0, (1 + small) / 2, half);
-            await Task.Delay(half);
-            back.Root.IsVisible = false; face.Root.Opacity = 1;
-            face.Path(half, new CubicEaseOut(), (0, way / 2), (1, way)); face.Scale(0, (1 + small) / 2, 1, 1, half);
-            await Task.Delay(half);
-        }
-        async Task Point()
-        {
-            var pip = Add(new Border { Background = Brushes.Gold, BorderBrush = Brushes.White, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(12) }, new Size(24, 24));
-            pip.PlaceAt(theirs); pip.Move(Spot(GeometryIds.PlayerHud).Center - theirs.Center, Time(.3)); await Task.Delay(Time(.3));
-            pip.Root.IsVisible = false;
-        }
-        async Task Attack(Mover attacker, Mover target)
-        {
-            var up = (theirs.Center - mine.Center) * .35;
-            attacker.Path(Time(.35), new CubicEaseInOut(), (.4f, up), (1, default));
-            await Task.Delay(Time(.15));
-            target.Path(Time(.35), new LinearEasing(), (.2f, new(-7, 0)), (.4f, new(7, 0)), (.6f, new(-5, 0)), (.8f, new(4, 0)), (1, default));
-            await Task.Delay(Time(.35));
-        }
-        async Task KnockOut(Mover target)
-        {
-            var stamp = Add(new Border { Background = ClientTheme.Brush("knockout"), CornerRadius = new CornerRadius(6), Child = new TextBlock { Text = "KO", FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight,
-                FontSize = 20, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } }, new Size(56, 30));
-            stamp.PlaceAt(theirs); stamp.Scale(1.8, 1.8, 1, 1, Time(.15)); await Task.Delay(Time(.3));
-            stamp.Fade(1, 0, Time(.1));
-            var pile = Spot(they + ":discard"); double small = pile.Width / theirs.Width;
-            target.Move(pile.Center - theirs.Center, Time(.3)); target.Scale(1, 1, small, small, Time(.3)); await Task.Delay(Time(.3));
-            target.Root.IsVisible = false;
-        }
-        switch (move)
-        {
-            case "Draw": await Draw(); break;
-            case "Play":
-            case "Evolve":
-            {
-                var to = move == "Play" ? bench : mine; double time = move == "Play" ? .25 : .3;
-                var card = await Board(active, to); card.PlaceAt(inHand);
-                double grow = inHand.Width / to.Width;
-                card.Move(to.Center - inHand.Center, Time(time), move == "Play" ? null : new BackEaseOut()); card.Scale(grow, grow, 1, 1, Time(time)); await Task.Delay(Time(time)); break;
-            }
-            case "Energy":
-            {
-                var from = Spot(you + ":energy"); var disc = Add(SemanticIcons.EnergyDisc(model.Player.EnergyZone.Next ?? EnergyType.Grass), new Size(40, 40)); disc.PlaceAt(from);
-                disc.Move(mine.Center - from.Center, Time(.25)); disc.Scale(1, 1, .5, .5, Time(.25)); await Task.Delay(Time(.25)); break;
-            }
-            case "Trainer":
-            {
-                var card = await Put(model.Hand.Cards.FirstOrDefault(c => c.Face?.PrintedHp == null) ?? last.Card, true, inHand);
-                var middle = new Point(_layer.Bounds.Width / 2, _layer.Bounds.Height / 2); double small = discard.Width / inHand.Width;
-                card.Move(middle - inHand.Center, Time(.2)); card.Scale(1, 1, 1.3, 1.3, Time(.2)); await Task.Delay(Time(.35));
-                card.Move(discard.Center - middle, Time(.25)); card.Scale(1.3, 1.3, small, small, Time(.25)); await Task.Delay(Time(.25)); break;
-            }
-            case "Switch":
-            {
-                var other = model.Player.Bench.Select(s => s.Pokemon).OfType<CardPresentation>().FirstOrDefault();
-                var spot = other != null && stage.SlotOf(other.InstanceId) is { } slot ? Spot(slot) : bench;
-                var front = await Board(active, mine); var reserve = await Board(other ?? foe, spot);
-                Hide(active); if (other != null) Hide(other);
-                double grow = mine.Width / spot.Width; var way = spot.Center - mine.Center;
-                front.Move(way, Time(.3)); front.Scale(1, 1, 1 / grow, 1 / grow, Time(.3)); reserve.Move(-way, Time(.3)); reserve.Scale(1, 1, grow, grow, Time(.3));
-                await Task.Delay(Time(.3)); break;
-            }
-            case "Point": await Point(); break;
-            default:
-            {
-                var target = await Board(foe, theirs); var attacker = await Board(active, mine); Hide(foe); Hide(active);
-                // Every card of the chain is ready before it starts, so that getting one ready never holds the chain up.
-                var reserve = model.Opponent.Bench.Select(s => s.Pokemon).OfType<CardPresentation>().FirstOrDefault();
-                var next = move == "Whole attack" ? await Board(reserve ?? foe, theirs) : null;
-                if (next != null) next.Root.Opacity = 0;
-                if (move is "Attack" or "Whole attack") await Attack(attacker, target);
-                if (move is "Knock Out" or "Whole attack") await KnockOut(target);
-                if (next == null) break;
-                await Point();
-                // The opponent promotes from the Bench, then draws for the turn: a card back, which stays face down.
-                var from = Spot(they + ":bench:0");
-                if (reserve != null && stage.SlotOf(reserve.InstanceId) is { } its) from = Spot(its);
-                next.PlaceAt(from); if (reserve != null) Hide(reserve);
-                double small = from.Width / theirs.Width;
-                next.Move(theirs.Center - from.Center, Time(.3)); next.Scale(small, small, 1, 1, Time(.3)); await Task.Delay(Time(.4));
-                var pack = Spot(they + ":deck"); var back = Add(CardFace.Back(1), pack.Size); back.PlaceAt(pack);
-                back.Move(new Point(_layer.Bounds.Width / 2, 0) - pack.Center, Time(.25)); await Task.Delay(Time(.25)); break;
-            }
-        }
-    }
 
     private static bool ArtReady(Visual root) => root.GetVisualDescendants().OfType<LeasedArtwork>()
         .All(art => !art.HasSource || !art.IsInViewport || art.HasArtwork || art.Bounds.Width <= 0);
