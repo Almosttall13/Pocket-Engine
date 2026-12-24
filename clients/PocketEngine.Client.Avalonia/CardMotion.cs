@@ -137,12 +137,12 @@ internal sealed class CardMotion
         script.Begin();
         Frame(default);
         Until(script.Length + 1);
-        Follow();
+        _ = FollowAsync();
         // Frames stop coming when nothing is shown; the table has to get to its board all the same.
         void Until(double left) { _timer?.Stop(); _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(left), DispatcherPriority.Normal, (_, _) => End()); _timer.Start(); }
         // The compositor's clock starts with the first frame that has the cards, which can be late. Ending by a clock ahead of it would leave a card in the air over
         // the board it is already on.
-        async void Follow()
+        async Task FollowAsync()
         {
             if (_table.TopLevel is not { } top || ElementComposition.GetElementVisual(top)?.Compositor is not { } compositor) return;
             await Task.WhenAny(compositor.RequestCompositionBatchCommitAsync().Rendered, Task.Delay(Preparing));
