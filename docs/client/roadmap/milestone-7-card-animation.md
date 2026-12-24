@@ -33,6 +33,8 @@ Three things needed for motion already exist:
 
 The owner kept these times as the default after trying them on the reference phone (A0, 2026-12-23). The player can choose another speed in Settings (A4).
 
+**Changed on 2026-12-24:** the owner described how each move should look in [How the animations should look](milestone-7-animation-spec.md). Where that differs from this table, that document wins. The table is what the phone trial showed first.
+
 | What happens | Motion | Time |
 | --- | --- | --- |
 | Draw | Card slides from the deck to the hand and turns face up; the opponent's stays face down | 0.25 s |
@@ -46,7 +48,7 @@ The owner kept these times as the default after trying them on the reference pho
 | Point | It travels to the player's score | 0.3 s |
 | Shuffle, deal and reveal | Short deck shuffle; opening cards are dealt and turned over | Up to 1.5 s |
 
-An attack that Knocks Out the Active Pokémon plays in this order: lunge, hit, Knock Out, point, promotion, turn change, draw. Steps overlap slightly, so the whole chain stays within about 2.5 seconds.
+An attack that Knocks Out the Active Pokémon plays in this order: lunge, hit, Knock Out, point, promotion, turn change, draw. It plays in full, about 6 seconds at Normal speed (owner, 2026-12-24; the plan first allowed 2.5).
 
 ## How it works
 
@@ -66,7 +68,7 @@ The plan has no UI code, so it can be tested for every card without a window.
 - **No new packages.** Avalonia 12.2.1 has the animation features this needs. A0 checks how they perform on the phone.
 - **Every PR stays green.** The portable suite, the smoke harness and both Release builds pass at every PR.
 
-**Out of scope:** sound, foil and particle effects, special effects per attack or type, AI thinking pauses, replay viewing and session recovery.
+**Out of scope:** sound, foil and particle effects, the [energy effects](milestone-7-animation-spec.md#energy-effects-for-a-later-milestone) and special effects per attack or type, which are for a later milestone, AI thinking pauses, replay viewing and session recovery.
 
 ## Phase status
 
@@ -130,7 +132,7 @@ Add the motion layer and the moves above. A dropped card continues from the fing
 
 ## A3: Attacks and chains
 
-Play the parts of an attack in order, for both players, together with the existing damage, Knock Out and coin markers. The opponent's next move and the results view wait for the chain to finish.
+Play the parts of an attack in order, for both players, together with the existing damage, Knock Out and coin markers. The opponent's next move and the results view wait for the chain to finish. A chain is longer than the 3-second display watchdog, so the watchdog has to allow for one that is playing, and the 2.5-second `longest` in `motion.json` (A1) goes up.
 
 **Success:** prepared matches cover Weakness, Bench damage, a double Knock Out, coins, Poison at Checkup and the last point, and each plays in the engine's order.
 
@@ -138,9 +140,9 @@ Play the parts of an attack in order, for both players, together with the existi
 
 Animate the deal and the reveal, and add Motion to Settings: Full or Reduced. Reduced swaps travel for short fades and keeps the order. Its first value follows the device's own setting where the app can read it.
 
-Add Animation speed too: Fast (0.7 times the planned times), Normal (the planned times, the default) and Slow (1.5 times). It is one factor over the times in the data file, applied when a plan is played, so the order and every plan stay the same. Slow makes a 2.5-second chain about 3.75 seconds, so the 2.5-second limit is for Normal, and the 3-second display watchdog must allow for the chosen speed.
+Add Animation speed too: Fast (0.7 times the planned times), Normal (the planned times, the default) and Slow (1.5 times). It is one factor over the times in the data file, applied when a plan is played, so the order and every plan stay the same. Slow makes a 6-second chain about 9 seconds.
 
-**Success:** both settings survive a restart and are in English and Spanish, a full match plays in both modes, and the longest chain plays at Slow without the watchdog firing.
+**Success:** both settings survive a restart and are in English and Spanish, a full match plays in both modes, and the longest chain plays at Slow without the display watchdog firing.
 
 ## A5: Polish and exit review
 
@@ -151,7 +153,7 @@ Polish comes first: easing, overlaps, the look of a hit and a Knock Out, and sin
 | Visible card changes with no motion and no listed reason | All of them | 0 across all released cards |
 | Plans that end on a different board or show a hidden card | – | 0 |
 | Frame time on the Moto G Power while cards move | Not measured; dragging was about 33 ms | Median 20 ms or less, 95% within 33 ms |
-| Longest ordinary attack chain, at Normal speed | – | 2.5 s |
+| Longest ordinary attack chain, at Normal speed | – | About 6 s |
 | Wait after a tap to finish | – | Under 0.1 s |
 | Startup on the Moto G Power | 4.39–4.45 s to the start screen | No worse beyond normal variation |
 | Owner playthroughs | – | 3 matches on the phone and 2 on Windows, one with Reduced |
@@ -163,9 +165,9 @@ Made on 2026-12-23.
 | # | Question | Decision |
 | --- | --- | --- |
 | 1 | What does a tap do while cards are moving? | It finishes the motion at once and does nothing else, so no move is made on a board the player hasn't seen |
-| 2 | May the opponent's turn take longer? | Yes, about 1–2 seconds more on a turn with an attack. This is an estimate; a typical turn takes about 4 seconds now |
+| 2 | May the opponent's turn take longer? | Yes. First about 1–2 seconds more on a turn with an attack; since 2026-12-24 the whole attack plays in full, about 6 seconds. These are estimates; a typical turn takes about 4 seconds now |
 | 3 | Is motion on by default? | Yes, unless the device asks for reduced motion. This replaces the scene spec's default of off |
-| 4 | How showy should it be? | Clean card movement only. Effects per type or attack can be a later milestone |
+| 4 | How showy should it be? | Card movement, turns and banners as in the [animation description](milestone-7-animation-spec.md) (2026-12-24). Energy effects are for a later milestone |
 | 5 | May A1 add detail to engine events? | Yes, only the two additions named there, with no change to the rules |
 | 6 | May the player choose the speed? | Yes: Fast, Normal and Slow in Settings, with the planned times as Normal, the default |
 
@@ -176,5 +178,5 @@ Made on 2026-12-23.
 | The phone can't move cards smoothly | A0 finds out before anything is built on it. Moving a ready-made picture of the card is the fallback |
 | Drawing the new board causes a stutter as motion starts | Draw first, then start the motion, and measure the first frame separately |
 | Motion makes the game feel slow | Short times, overlap, tap to finish, and the owner's check in A0 and A3 |
-| The 3-second display watchdog fires during a long chain | Keep chains under it and test the longest one |
+| The 3-second display watchdog fires during a long chain | A3 makes it allow for a chain that is playing, and tests the longest one |
 | Existing checks slow down or become unreliable | Checks run on a controlled clock and can finish motion instantly |

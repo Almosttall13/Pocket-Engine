@@ -1,6 +1,6 @@
 # Milestone 7: how the animations should look
 
-**Status:** the owner's description of 2026-12-24, with open points. It replaces the simple moves of the phone trial as the goal. The [roadmap](milestone-7-card-animation.md) still has the older limits (2.5 seconds, no particle effects) until the owner settles the open points below.
+**Status:** described and confirmed by the owner on 2026-12-24. Milestone 7 builds the movements, turns and banners. The energy effects wait for a later milestone and are listed [below](#energy-effects-for-a-later-milestone).
 
 *Then* means that a step waits for the one before; *with* means at the same time. "Toward the camera" means the card grows and lies above the table.
 
@@ -61,26 +61,39 @@
 4. Then everything shoots off to the right.
 5. The score bar is updated.
 
-## Assumed where the description is silent
+## Details
 
-Each stands until the owner says otherwise.
+Confirmed by the owner on 2026-12-24, except the rows marked *assumed*, which stand until the owner says otherwise.
 
-| Case | Assumed |
+| Case | What happens |
 | --- | --- |
-| The opponent draws | The card goes from the deck to their hand face down, without the close-up, because it must stay hidden |
-| Several cards drawn at once | They come up side by side in one close-up |
-| A card is tapped instead of dragged, or the opponent plays it | The same, starting from where the card is |
-| Evolving the Active Pokémon | The same, landing on the Active Spot |
+| "Turns a quarter of the way" | A subtle turn of the card from left to right, with its face always in view |
+| The opponent draws | No close-up: the card goes from the deck to their hand face down |
+| Several cards drawn at once | Each comes up as the one before begins to drop to the hand |
 | The attack's hit | When the attacker lands, the target shakes and its HP drops |
-| A Knock Out on the Bench | It plays on that Bench slot |
-| A Knocked Out Pokémon whose cards go to the hand | The beam and the card go to the hand |
-| Stadium and Tool cards | No explosion, since they stay in play: they land in their place |
-| Two or more points at once | One banner, and the spaces fill one after another |
-| "A quarter of the way" | The card tilts to about 30 degrees, so its face can still be read. A full quarter turn would show only its edge |
+| Stadium and Tool cards | The same as a Trainer, with a green burst for a Stadium and a purple one for a Tool |
+| Two or more points at once | The banner stays, and the spaces fill one after another |
 | Flashes | Never more than three in a second, for players who are sensitive to flashing light |
+| Length | Everything plays in full for both players, about 6 seconds for a whole attack (an estimate). A tap finishes it at once |
+| After the burst | *Assumed:* a Stadium or Tool is then in its place on the table, and any other Trainer is in the discard pile |
+| A card is tapped instead of dragged, or the opponent plays it | *Assumed:* the same, starting from where the card is |
+| Evolving the Active Pokémon | *Assumed:* the same, landing on the Active Spot |
+| A Knock Out on the Bench | *Assumed:* it plays on that Bench slot |
+| A Knocked Out Pokémon whose cards go to the hand | *Assumed:* they go to the hand instead of the discard pile |
 
-## Open
+## Energy effects, for a later milestone
 
-**How long a whole attack may take.** Attack, Knock Out, point, promotion and the opponent's draw come to about 6 seconds as described (an estimate, not measured). The plan's limit is 2.5 seconds.
+Milestone 7 leaves room for each and shows the plain version until then.
 
-**Whether the phone can draw it smoothly.** The A0 measurements cover hand-sized cards only, not a card that fills the screen, banners or energy effects.
+| Where | Effect | Until then |
+| --- | --- | --- |
+| Evolve, while it hovers | Streaks of white-blue energy rush toward the card, and it whites out | The card hovers |
+| Evolve, as it drops | It regains its true colors | It drops in its own colors |
+| Evolve, as it lands | Streaks of white-blue energy shoot out and up toward the camera | It lands |
+| Trainer | An explosion with a burst of yellow energy | The card shrinks into the discard pile |
+| Stadium | The same in green | The card drops to its place |
+| Tool | The same in purple | The card drops onto the Pokémon |
+| Attack, as the attacker lands | Energy shoots out from the sides of the card | It lands and the target shakes |
+| Knock Out | An energy beam shoots to the discard pile | The stamp fades and the card appears over the pile |
+
+That milestone needs a phone trial of its own first: the A0 measurements cover moving cards, not particles or glows. The limit on flashes applies to all of them.
