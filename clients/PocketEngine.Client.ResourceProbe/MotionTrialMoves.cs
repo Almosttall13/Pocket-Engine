@@ -88,8 +88,17 @@ public sealed partial class MotionTrialHost
         double aspect = CardParts.Default.Size.Height / CardParts.Default.Size.Width, handWidth = tiles[^1].Bounds.Width;
         double full = Math.Min(_layer.Bounds.Width, _layer.Bounds.Height / aspect) * .94; // a card toward the camera fills the screen
         void Hide(CardPresentation card) { if (stage.TileOf(card.InstanceId) is { } tile) { tile.Opacity = 0; hidden.Add(tile); } }
-        Task<Mover> Board(CardPresentation card, Rect at) => MoverAsync(card, false, at.Size, MotionMethod.Control);
-        Task<Mover> Held(CardPresentation card) => MoverAsync(card, true, tiles[^1].Bounds.Size, MotionMethod.Control);
+        async Task<Mover> Board(CardPresentation card, Rect at) => (await MoverAsync(card, false, at.Size, MotionMethod.Control)).WithShadow();
+        async Task<Mover> Held(CardPresentation card) => (await MoverAsync(card, true, tiles[^1].Bounds.Size, MotionMethod.Control)).WithShadow();
+        // A Pokémon goes from one spot to another through the air: up, across while it is high, and then straight down.
+        async Task Carry(Mover card, Rect from, Rect to, Action? across = null)
+        {
+            var above = new Point(0, 24);
+            card.Lift(1, Time(.22)); card.To(from.Center - above, from.Width * 1.45, Time(.22), new CubicEaseOut()); await Wait(.24);
+            across?.Invoke();
+            card.To(to.Center - above, to.Width * 1.3, Time(.32), new SineEaseInOut()); await Wait(.38);
+            card.Drop(to.Center, to.Width, Time(.3)); await Wait(.3);
+        }
 
         async Task<(Mover Card, Control Back, Control Face)> CloseUp(CardPresentation card)
         {
@@ -142,10 +151,13 @@ public sealed partial class MotionTrialHost
             var hand = slot.Center + new Point(26, 34);
             return async () =>
             {
+                var above = slot.Center - new Point(0, 24); double high = Math.Max(slot.Width, handWidth) * 1.4;
                 held.Show(hand, handWidth); await Wait(.1);
-                held.To(hand - new Point(0, 12), handWidth * 1.25, Time(.18), new CubicEaseOut()); await Wait(.18 + hover);
-                landed.Show(hand - new Point(0, 12), handWidth * 1.25); landed.Fade(0, 1, Time(.1)); held.Fade(1, 0, Time(.16));
-                held.To(slot.Center, slot.Width * .7, Time(.22), new CubicEaseIn()); landed.To(slot.Center, slot.Width, Time(.22), new CubicEaseIn()); await Wait(.22);
+                held.Lift(1, Time(.2)); held.To(above, high * .8, Time(.2), new CubicEaseOut()); await Wait(.2 + hover);
+                // It becomes the board's picture while it is still high, so that nothing but the fall is seen as it falls.
+                landed.Show(above, high * .85); landed.Lift(1, TimeSpan.FromMilliseconds(1)); landed.To(above, high, Time(.1), new CubicEaseOut());
+                landed.Fade(0, 1, Time(.08)); held.Fade(1, 0, Time(.1)); held.Lift(0, Time(.06)); await Wait(.14);
+                landed.Drop(slot.Center, slot.Width, Time(.3)); await Wait(.3);
             };
         }
         async Task<Play> EnergyAsync()
@@ -180,8 +192,7 @@ public sealed partial class MotionTrialHost
             return async () =>
             {
                 Hide(active); front.Show(mine.Center, mine.Width); reserve.Show(bench.Center, bench.Width); await Wait(.05);
-                reserve.To(bench.Center - new Point(0, 14), bench.Width * 1.25, Time(.18), new CubicEaseOut()); await Wait(.18);
-                front.To(bench.Center, bench.Width, Time(.35)); reserve.To(mine.Center, mine.Width, Time(.35)); await Wait(.35);
+                await Carry(reserve, bench, mine, () => front.To(bench.Center, bench.Width, Time(.32)));
             };
         }
 
@@ -192,13 +203,16 @@ public sealed partial class MotionTrialHost
         async Task<Play> AttackAsync()
         {
             var name = active.Face?.Attacks.FirstOrDefault()?.Name ?? "Attack";
-            var banner = Banner(Line(name, 26, "hudInk"), Line(active.Face?.Name ?? active.Name, 14, "hudMuted"));
+            // Just below the raised attacker, and rising to the right, so that the card stays in view.
+            const double Tilt = -5; var raised = mine.Center - new Point(0, 16); double wide = mine.Width * 1.35;
+            var under = new Point(middle.X, raised.Y + mine.Height * 1.35 / 2 + Math.Tan(-Tilt * Math.PI / 180) * wide / 2 + BannerHeight / 2);
+            var banner = Banner(Tilt, Line(name, 26, "hudInk"), Line(active.Face?.Name ?? active.Name, 14, "hudMuted"));
             await UntilAsync(() => banner.Root.Bounds.Width > 0);
             return async () =>
             {
-                attacker!.To(mine.Center - new Point(0, 16), mine.Width * 1.35, Time(.22), new CubicEaseOut());
+                attacker!.To(raised, wide, Time(.22), new CubicEaseOut());
                 var turning = attacker.TurnAsync(-14, 14, Time(1.35)); await Wait(.22);
-                await Through(banner, .8);
+                await Through(banner, under, Tilt, .8);
                 await turning; _ = attacker.TurnAsync(14, 0, Time(.12));
                 attacker.To(mine.Center, mine.Width, Time(.15), new CubicEaseIn()); await Wait(.15);
                 target!.Shake(Time(.35)); await Wait(.35);
@@ -230,20 +244,20 @@ public sealed partial class MotionTrialHost
                 glows.Add(glow); gold.Add(fill);
                 row.Children.Add(new Grid { Width = 34, Height = 34, Children = { glow, new Ellipse { Width = 24, Height = 24, Stroke = ClientTheme.Brush("pointLine"), StrokeThickness = 2 }, fill } });
             }
-            var banner = Banner(Line(model.Player.PlayerId, 20, "hudInk"), row);
+            var banner = Banner(0, Line(model.Player.PlayerId, 20, "hudInk"), row);
             var plus = Add(new Border { Background = ClientTheme.Brush("hud"), CornerRadius = new CornerRadius(22),
                 Child = Line($"+{points} point{(points == 1 ? "" : "s")}!", 28, "hudInk") }, new Size(220, 48));
             await UntilAsync(() => banner.Root.Bounds.Width > 0 && plus.Root.Bounds.Width > 0);
             return async () =>
             {
-                Enter(banner); await Wait(.2);
+                Enter(banner, middle); await Wait(.2);
                 for (int i = held; i < Math.Min(spaces, held + points); i++)
                 {
                     glows[i].Opacity = 1; await Wait(.25); gold[i].Opacity = 1; await Wait(.12); glows[i].Opacity = 0;
                 }
                 var over = middle - new Point(0, 78);
                 plus.Show(over, 90); plus.Fade(0, 1, Time(.08)); plus.To(over, 220, Time(.15), new BackEaseOut()); await Wait(.6);
-                Leave(banner); plus.To(over + new Point(_layer.Bounds.Width, 0), 220, Time(.2), new CubicEaseIn()); await Wait(.2);
+                Leave(banner, middle); plus.To(over + new Point(_layer.Bounds.Width, 0), 220, Time(.2), new CubicEaseIn()); await Wait(.2);
             };
         }
         async Task<Play> WholeAsync()
@@ -255,7 +269,7 @@ public sealed partial class MotionTrialHost
             return async () =>
             {
                 Fighters(); await attack(); await knockOut(); await point();
-                Hide(reserve); next.Show(from.Center, from.Width); next.To(theirs.Center, theirs.Width, Time(.35)); await Wait(.45);
+                Hide(reserve); next.Show(from.Center, from.Width); await Carry(next, from, theirs); await Wait(.1);
                 back.Show(pack.Center, pack.Width); back.To(new Point(middle.X, 0), pack.Width, Time(.3)); await Wait(.3);
             };
         }
@@ -276,14 +290,24 @@ public sealed partial class MotionTrialHost
         Text = text, FontFamily = ClientFonts.Names, FontWeight = ClientFonts.NamesWeight, FontSize = size, Foreground = ClientTheme.Brush(ink), TextTrimming = TextTrimming.CharacterEllipsis,
         HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
     };
-    private Mover Banner(params Control[] lines)
+    private const double BannerHeight = 84;
+    /// <summary>A bar across the table, tilted by <paramref name="tilt"/> degrees and then long enough to still reach past both edges.</summary>
+    private Mover Banner(double tilt, params Control[] lines)
     {
         var column = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center }; column.Children.AddRange(lines);
-        return Add(new Border { Background = ClientTheme.Brush("hud"), Padding = new Thickness(12, 6), Child = column }, new Size(_layer.Bounds.Width, 84));
+        var bar = new Border { Background = ClientTheme.Brush("hud"), Padding = new Thickness(12, 6), Child = column };
+        if (tilt != 0) bar.RenderTransform = new RotateTransform(tilt);
+        return Add(bar, new Size(Length(tilt), BannerHeight));
     }
-    private Point Beside(int side) => new(_layer.Bounds.Width * (.5 + side), _layer.Bounds.Height / 2);
-    private void Enter(Mover banner) { banner.Show(Beside(-1), _layer.Bounds.Width); banner.To(Beside(0), _layer.Bounds.Width, Time(.2), new CubicEaseOut()); }
-    private void Leave(Mover banner) => banner.To(Beside(1), _layer.Bounds.Width, Time(.2), new CubicEaseIn());
+    private double Length(double tilt) => _layer.Bounds.Width * (tilt == 0 ? 1 : 1.1);
+    /// <summary>A banner's length to the left (-1) or right (1) of <paramref name="centre"/>, along its own slope.</summary>
+    private Point Beside(Point centre, double tilt, int side)
+    {
+        double away = Length(tilt) * 1.05 * side, angle = tilt * Math.PI / 180;
+        return centre + new Point(away * Math.Cos(angle), away * Math.Sin(angle));
+    }
+    private void Enter(Mover banner, Point centre, double tilt = 0) { banner.Show(Beside(centre, tilt, -1), Length(tilt)); banner.To(centre, Length(tilt), Time(.2), new CubicEaseOut()); }
+    private void Leave(Mover banner, Point centre, double tilt = 0) => banner.To(Beside(centre, tilt, 1), Length(tilt), Time(.2), new CubicEaseIn());
     /// <summary>In from the left, a moment in the middle, and out to the right.</summary>
-    private async Task Through(Mover banner, double stay) { Enter(banner); await Wait(.2 + stay); Leave(banner); await Wait(.2); }
+    private async Task Through(Mover banner, Point centre, double tilt, double stay) { Enter(banner, centre, tilt); await Wait(.2 + stay); Leave(banner, centre, tilt); await Wait(.2); }
 }

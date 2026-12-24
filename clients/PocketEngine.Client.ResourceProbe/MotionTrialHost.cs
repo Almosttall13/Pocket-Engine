@@ -195,13 +195,15 @@ public sealed partial class MotionTrialHost : UserControl
         /// <summary>Room around the card for what hangs over its edge, such as the Energy below it.</summary>
         private const double Edge = 14;
         private readonly Size _size;
+        private readonly Panel _card;
         public Panel Root { get; }
         public Mover(Control content, Size size)
         {
             _size = size.Inflate(new Thickness(Edge));
             content.Margin = new Thickness(Edge);
             // Not seen until it is placed; the content is a visual of its own, so that a picture of it is not of a hidden card.
-            Root = new Panel { Width = _size.Width, Height = _size.Height, IsHitTestVisible = false, Opacity = 0, Children = { new Panel { Children = { content } } } };
+            _card = new Panel { Children = { content } };
+            Root = new Panel { Width = _size.Width, Height = _size.Height, IsHitTestVisible = false, Opacity = 0, Children = { _card } };
         }
         private CompositionVisual Visual => ElementComposition.GetElementVisual(Root) ?? throw new InvalidOperationException("The card is not on the table.");
         public void Place(Point point) { Canvas.SetLeft(Root, point.X - Edge); Canvas.SetTop(Root, point.Y - Edge); Root.Opacity = 1; }
@@ -249,6 +251,45 @@ public sealed partial class MotionTrialHost : UserControl
             visual.StartAnimation("Translation", move); visual.StartAnimation("Scale", grow);
             _centre = centre; _scale = scale;
         }
+        /// <summary>
+        /// Falls onto <paramref name="centre"/>, faster and faster, and gives a little as it lands: the last third of <paramref name="time"/> is the landing.
+        /// </summary>
+        public void Drop(Point centre, double width, TimeSpan time)
+        {
+            var visual = Visual; double scale = width / CardWidth; const float Lands = .62f;
+            var fall = new CubicEaseIn(); var settle = new SineEaseInOut();
+            var move = visual.Compositor.CreateVector3DKeyFrameAnimation(); var grow = visual.Compositor.CreateVector3DKeyFrameAnimation();
+            move.InsertKeyFrame(0, At(_centre), fall); move.InsertKeyFrame(Lands, At(centre), fall); move.InsertKeyFrame(1, At(centre), settle);
+            grow.InsertKeyFrame(0, new Vector3D(_scale, _scale, 1), fall); grow.InsertKeyFrame(Lands, new Vector3D(scale, scale, 1), fall);
+            grow.InsertKeyFrame(.78f, new Vector3D(scale * .93, scale * .93, 1), settle); grow.InsertKeyFrame(1, new Vector3D(scale, scale, 1), settle);
+            move.Duration = grow.Duration = time;
+            visual.StartAnimation("Translation", move); visual.StartAnimation("Scale", grow);
+            _centre = centre; _scale = scale;
+            Lift(0, time * Lands, fall);
+        }
+        // The shadow tells how high the card is: under it on the table, and further away the higher the card.
+        private Border? _shadow;
+        private double _lift;
+        private static Vector3D ShadowAt(double lift) => new(9 * lift, 20 * lift, 0);
+        /// <summary>Gives the card a shadow for when it is lifted.</summary>
+        public Mover WithShadow()
+        {
+            // Smaller than the card by as much as its soft edge spreads.
+            _shadow = new Border { Margin = new Thickness(Edge + 7), CornerRadius = new CornerRadius(6), Background = Brushes.Black, BoxShadow = new BoxShadows(new BoxShadow { Blur = 18, Spread = 2, Color = Colors.Black }), Opacity = 0 };
+            Root.Children.Insert(0, _shadow); return this;
+        }
+        /// <summary>Raises the card's shadow to <paramref name="lift"/>: 0 lies on the table, 1 is as high as a card goes above it.</summary>
+        public void Lift(double lift, TimeSpan time, IEasing? easing = null)
+        {
+            if (_shadow == null || ElementComposition.GetElementVisual(_shadow) is not { } visual) return;
+            easing ??= new CubicEaseOut();
+            var move = visual.Compositor.CreateVector3DKeyFrameAnimation(); var fade = visual.Compositor.CreateScalarKeyFrameAnimation();
+            move.InsertKeyFrame(0, ShadowAt(_lift), easing); move.InsertKeyFrame(1, ShadowAt(lift), easing);
+            fade.InsertKeyFrame(0, (float)(.34 * _lift), easing); fade.InsertKeyFrame(1, (float)(.34 * lift), easing);
+            move.Duration = fade.Duration = time;
+            visual.StartAnimation("Translation", move); visual.StartAnimation("Opacity", fade);
+            _lift = lift;
+        }
         private Vector3D At(Point centre) => new(centre.X - _home.X, centre.Y - _home.Y, 0);
         /// <summary>Shakes from side to side, less each time.</summary>
         public void Shake(TimeSpan time)
@@ -268,7 +309,7 @@ public sealed partial class MotionTrialHost : UserControl
         /// </summary>
         public Task TurnAsync(double from, double to, TimeSpan time)
         {
-            var done = new TaskCompletionSource(); var card = Root.Children[0]; var top = TopLevel.GetTopLevel(Root);
+            var done = new TaskCompletionSource(); var card = _card; var top = TopLevel.GetTopLevel(Root);
             _turn.AngleY = from; card.RenderTransform = _turn;
             if (top == null) return Task.CompletedTask;
             var watch = Stopwatch.StartNew(); var easing = new SineEaseInOut();

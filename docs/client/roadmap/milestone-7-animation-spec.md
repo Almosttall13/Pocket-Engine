@@ -39,12 +39,13 @@
 3. After a short pause, it explodes in a burst of yellow energy.
 
 **Switch**
-1. The Benched Pokémon rises and moves to the Active Spot.
-2. With that, the Active Pokémon slides underneath, and both resize.
+1. The Benched Pokémon rises toward the camera and moves to the Active Spot while it is high.
+2. With that, the Active Pokémon slides underneath to the Bench, and both resize.
+3. Then the Benched Pokémon drops onto the Active Spot.
 
 **Attack**
 1. The attacker jumps up and slowly turns a quarter of the way.
-2. Then a banner with the attack's name shoots in from the left, with a smaller line under it that names the attacking Pokémon.
+2. Then a banner with the attack's name shoots in from the left, with a smaller line under it that names the attacking Pokémon. It lies just below the raised card and on a slight diagonal, its left side lower, so that the card stays in view.
 3. After a moment, the banner shoots off to the right.
 4. Then the card falls back down, and energy shoots out from its sides as it lands.
 
@@ -73,6 +74,7 @@ Confirmed by the owner on 2026-12-24, except the rows marked *assumed*, which st
 | The attack's hit | When the attacker lands, the target shakes and its HP drops |
 | Stadium and Tool cards | The same as a Trainer, with a green burst for a Stadium and a purple one for a Tool |
 | Two or more points at once | The banner stays, and the spaces fill one after another |
+| Lift and drop | After trying the moves on the phone, the owner asked for a real lift and drop in Switch, in a Benched Pokémon taking the Active Spot, and in Play: up, across while high, then straight down. A shadow under the card shows its height, and it gives a little as it lands. *Assumed:* Evolve drops the same way |
 | Flashes | Never more than three in a second, for players who are sensitive to flashing light |
 | Length | Everything plays in full for both players, about 6 seconds for a whole attack (an estimate). A tap finishes it at once |
 | After the burst | *Assumed:* a Stadium or Tool is then in its place on the table, and any other Trainer is in the discard pile |
