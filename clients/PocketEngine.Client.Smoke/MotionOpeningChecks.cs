@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Controls;
 using Avalonia.VisualTree;
 using PocketEngine.Client.Avalonia;
 using PocketEngine.Client.Core;
@@ -42,6 +44,8 @@ public static partial class MotionChecks
             table.Settle("the reveal"); if (!frames) table.RequireBoard("the reveal, " + name);
         }
 
+        TrayWaits(scenes);
+
         // Cut short in the middle, the deal leaves the table that was dealt, and it is not dealt again.
         foreach (string cut in new[] { "tap", "resize", "background", "language", "another table", "another table meanwhile", "another table after the background" })
         {
@@ -74,6 +78,31 @@ public static partial class MotionChecks
             Require(view.Motion.Count.Started == 1 && view.OpeningShown, "The match is dealt again: " + what);
             table.RequireBoard(what);
         }
+    }
+
+    /// <summary>After Ready the opening tray keeps its cards, where they were, until they leave it: they may have to wait for their pictures.</summary>
+    private static void TrayWaits(PreparedScenes scenes)
+    {
+        using var table = new Table(scenes, 700, pace: 1);
+        var view = table.View;
+        table.Start(() => table.Session.StartNewMatchAsync("pikachu-ex", "honey-gather", "pocket-v4"));
+        table.Until(() => PrintedCards.PendingCount == 0);
+        var layer = view.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "choice_layer");
+        Rect[] Tray() => [.. layer.Children.Select(c => new Rect(c.TranslatePoint(default, view)!.Value, c.Bounds.Size))];
+        Rect[] before = [];
+        try
+        {
+            table.PlaceOpening(wait: false, ready: () => { Table.Wait(30); before = Tray(); PrintedCards.Stalled = true; PrintedCards.Clear(); });
+            table.Until(() => view.Moving, what: "the cards from the tray");
+            Table.Wait(60);
+            Require(view.Moving && !view.Motion.Moving, "The cards did not have to wait for their pictures.");
+            Require(layer.Opacity == 1 && before.Length > 0 && Tray().SequenceEqual(before), "The tray does not keep its cards until they leave: " + layer.Opacity + ", " + string.Join("; ", Tray()) + " instead of " + string.Join("; ", before));
+            PrintedCards.Stalled = false;
+            table.Until(() => view.Motion.Moving || !view.Moving, what: "the cards from the tray");
+            Require(view.Motion.Moving && layer.Opacity == 0, "The tray is still there when its cards have left.");
+        }
+        finally { PrintedCards.Stalled = false; }
+        table.Settle("the reveal"); table.RequireBoard("the reveal, after waiting for pictures");
     }
 
     /// <summary>Motion and Animation speed in Settings: what the device asks for holds until the player chooses, both change the next move, and both are kept.</summary>

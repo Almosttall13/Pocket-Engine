@@ -207,12 +207,13 @@ public static partial class MotionChecks
         }
         public void Settle(string what = "a move") => Until(() => AtRest, 20000, what);
         public void Submit(ActionId id) => _ = Session.SubmitAsync(DisplayStamp.Of(View.Presentation!), id);
-        public void PlaceOpening(bool wait = true)
+        public void PlaceOpening(bool wait = true, Action? ready = null)
         {
             var opening = View.Presentation!.Decision!.Opening!;
             var stamp = DisplayStamp.Of(View.Presentation!);
             Complete(Session.EditOpeningAsync(stamp, new PlaceOpeningIntent(opening.Candidates[0].InstanceId, [])));
             Until(() => Session.CanAdmit(DisplayStamp.Of(View.Presentation!)) && Session.Controller.Interaction.CanSubmit);
+            ready?.Invoke();
             _ = Session.SubmitOpeningAsync(DisplayStamp.Of(View.Presentation!));
             if (wait) Until(() => View.Presentation!.Turn.Status != MatchStatusView.Setup);
         }

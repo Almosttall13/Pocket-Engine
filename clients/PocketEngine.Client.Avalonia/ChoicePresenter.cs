@@ -48,6 +48,8 @@ internal sealed class ChoicePresenter
     public ChoiceLayout? Shown => _choiceLayout;
     /// <summary>True while the opening placement is drawn.</summary>
     public bool OpeningShown => _opening != null;
+    /// <summary>What is shown stays where it is, though the hand under it folds: its cards are about to leave it (<see cref="CardMotion"/>).</summary>
+    public bool Held { get; set; }
     /// <summary>The opening tray's Ready while it is drawn.</summary>
     public Button? ReadyButton => _opening != null ? _readyButton : null;
     /// <summary>The sizes in the layer that follow the stage's width, also while the window is resized.</summary>
@@ -247,7 +249,7 @@ internal sealed class ChoicePresenter
     /// </summary>
     public void Position()
     {
-        if (_table.Table.Stage is not { } stageControl || Layer.Children.Count == 0) return;
+        if (Held || _table.Table.Stage is not { } stageControl || Layer.Children.Count == 0) return;
         var origin = stageControl.TranslatePoint(default, Layer);
         if (origin == null) return;
         var stage = new Rect(origin.Value, stageControl.Bounds.Size);
