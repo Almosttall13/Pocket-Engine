@@ -285,7 +285,7 @@ public static class MotionPlanTests
         var before = table.A.Board!;
         table.Attack();
         var data = JsonNode.Parse(File.ReadAllText(MotionWatch.StylesPath))!;
-        data["longest"] = data["longestAttack"] = 700;
+        data["longest"] = 700; data["longestAttack"] = 700;
         foreach (var (_, step) in data["steps"]!.AsObject()) // no step may take longer than a whole plan
             foreach (string time in new[] { "time", "each" }) if (step![time] is { } ms && ms.GetValue<int>() > 700) step[time] = 700;
         var plan = MotionPlanner.Plan(before, table.A.Board!, MotionStyles.Parse(data.ToJsonString()));

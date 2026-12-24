@@ -254,7 +254,7 @@ public sealed class BattlefieldStage : Panel
     }
 
     private (string Key, Func<Control> Draw) HudOf(string player, int points, int? target, bool opponent) => ("hud:" + player + ":" + points + "/" + target,
-        () => Hud(player, SceneText.T(_spanish, opponent ? "opponent" : "you"), points, target, opponent, _textScale, _spanish));
+        () => PlayerHudBar.Draw(player, SceneText.T(_spanish, opponent ? "opponent" : "you"), points, target, opponent, _textScale, _spanish));
 
     /// <summary>A player's score bar shows <paramref name="points"/> from now on, as it will on the board that cards are on their way to.</summary>
     internal void ShowPoints(string player, int points, int? target, bool opponent)
@@ -495,48 +495,6 @@ public sealed class BattlefieldStage : Panel
             }
             return finalSize;
         }
-    }
-
-    /// <summary>A clock outline for the reserved timer slot, in a 24x24 box.</summary>
-    private static readonly Geometry Clock = Geometry.Parse("M12,2.5 A9.5,9.5 0 1 1 11.99,2.5 Z M12,6.5 L12,12 L15.5,14");
-
-    /// <summary>
-    /// A HUD bar: the player's name (truncated, full name in the tooltip), the reserved timer slot (a clock and room for mm:ss; empty
-    /// until a time-limit feature exists), and one pip per point (pips and the clock keep their size at large text) the ruleset asks for, filled as they are won. A ruleset without a target,
-    /// or with more than ten, shows the count instead. The bar's accessible name says whose bar it is and carries the count
-    /// ("You, Player 1, Points 1 / 3").
-    /// </summary>
-    private static Control Hud(string who, string side, int points, int? target, bool opponent, double scale, bool spanish)
-    {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 * scale, VerticalAlignment = VerticalAlignment.Center };
-        var name = SceneText.Prose(who, 11 * scale); name.Foreground = ClientTheme.Brush("hudInk"); name.VerticalAlignment = VerticalAlignment.Center;
-        name.TextWrapping = TextWrapping.NoWrap; name.TextTrimming = TextTrimming.CharacterEllipsis; name.MaxWidth = 84 * scale;
-        ToolTip.SetTip(name, who); row.Children.Add(name);
-        var timer = new StackPanel { Name = "hud_timer", Orientation = Orientation.Horizontal, Spacing = 2 * scale, VerticalAlignment = VerticalAlignment.Center };
-        timer.Children.Add(new global::Avalonia.Controls.Shapes.Path { Data = Clock, Stroke = ClientTheme.Brush("hudMuted"), StrokeThickness = 2, Stretch = Stretch.Uniform,
-            Width = 10, Height = 10, VerticalAlignment = VerticalAlignment.Center });
-        // The mm:ss slot keeps its width so the pips do not move when a time limit arrives; it draws nothing yet.
-        var clock = SceneText.Number("00:00", 11 * scale); clock.Opacity = 0; clock.VerticalAlignment = VerticalAlignment.Center; timer.Children.Add(clock);
-        AutomationProperties.SetName(timer, SceneText.T(spanish, "time")); row.Children.Add(timer);
-        if (target is > 0 and <= 10)
-        {
-            var pips = new StackPanel { Name = "hud_pips", Orientation = Orientation.Horizontal, Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
-            for (int i = 0; i < target; i++)
-                pips.Children.Add(new Ellipse { Width = 10, Height = 10, StrokeThickness = 1.5,
-                    Fill = ClientTheme.Brush(i < points ? "pointWon" : "pointOpen"), Stroke = ClientTheme.Brush("pointLine") });
-            row.Children.Add(pips);
-        }
-        else
-        {
-            var count = SceneText.Number(points.ToString(System.Globalization.CultureInfo.InvariantCulture), 11 * scale);
-            count.Foreground = ClientTheme.Brush("hudInk"); count.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(count);
-        }
-        var bar = new Border { Name = "hud_bar", Background = ClientTheme.Brush("hud"), Padding = new Thickness(8 * scale, 2),
-            CornerRadius = opponent ? new CornerRadius(0, 0, 0, 8) : new CornerRadius(0, 8, 0, 0),
-            Child = new PlateBox { HorizontalAlignment = HorizontalAlignment.Left, Child = row } };
-        AutomationProperties.SetName(bar, side + ", " + who + ", " + SceneText.T(spanish, "points") + " " + points.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            + (target is { } goal ? " / " + goal.ToString(System.Globalization.CultureInfo.InvariantCulture) : ""));
-        return bar;
     }
 
     /// <summary>
