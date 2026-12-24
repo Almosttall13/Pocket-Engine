@@ -119,14 +119,14 @@ public static class EngineFaultRegressionTests
             Check.Eq(GameStatus.Finished, w.S.Status); Check.Eq("p1", w.S.WinnerId); Check.True(w.S.PendingChoice == null);
         });
 
-        yield return ("P0-1 a knockout in a coin branch followed by more top-level effects: they wait behind the promotion like after any knockout", () =>
+        yield return ("P0-1 a knockout in a coin branch followed by more top-level effects: they run, and only then is the promotion asked, like after any knockout in an attack", () =>
         {
             var w = new World(db => db.Add(Mon("Biter", "fire", 100, new() { Atk("bite", Flip(1, onHeads: new() { Hit(999) }), E("Heal", "self", amount: 10)) })));
             var me = w.Put("p1", "Biter", "active"); me.Damage = 30; w.Put("p2", "Frail", "active"); var b = w.Put("p2", "Water", "bench"); w.Put("p2", "Grass", "bench");
             w.Engine.Act(new AttackAction("p1", "bite"));
-            Check.Eq(30, me.Damage, "the Heal after the flip has not run while the question is open");
+            Check.Eq(20, me.Damage, "the Heal after the flip is part of the attack: it has run before anyone promotes");
             w.Engine.Act(new SubmitChoiceAction("p2", ChoiceResponse.ForInstance(w.S.PendingChoice!.ContextId, b.InstanceId)));
-            Check.Eq(20, me.Damage, "...it runs once the promotion is answered");
+            Check.Eq(20, me.Damage, "...and it does not run again after the answer"); Check.Eq(b.InstanceId, w.P2.Active!.InstanceId);
         });
 
         yield return ("P0-1 save and load while that promotion is pending: the loaded game asks the same question and plays on", () =>

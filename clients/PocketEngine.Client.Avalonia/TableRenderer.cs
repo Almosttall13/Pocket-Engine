@@ -158,10 +158,18 @@ internal sealed class TableRenderer(TableContext table)
     /// Where the cards in both hands will be once <paramref name="model"/> is drawn at the size the table has. The zones of the stage do not depend on the match, so
     /// they are as they are now.
     /// </summary>
-    public TableGeometry? GeometryFor(BattlefieldPresentation model) => _input is not { } input ? null : TableGeometry.Create(PackagedLayout.Default, input with
+    public TableGeometry? GeometryFor(BattlefieldPresentation model)
     {
-        Hand = [.. model.Hand.Cards.Select(c => c.InstanceId)], HandExpanded = false, HandPillHeight = 0, OpponentHand = OpponentHandFan.Drawn(model.Opponent.HandCount),
-    });
+        if (_input is not { } input) return null;
+        // The opening placement shows the hand whole, with its pill.
+        bool expanded = model.Decision?.Opening != null;
+        double pill = 0;
+        if (expanded && _handPill is { } shown) { shown.IsVisible = true; shown.Measure(Size.Infinity); pill = shown.DesiredSize.Height; shown.IsVisible = _handExpanded; shown.InvalidateMeasure(); }
+        return TableGeometry.Create(PackagedLayout.Default, input with
+        {
+            Hand = [.. model.Hand.Cards.Select(c => c.InstanceId)], HandExpanded = expanded, HandPillHeight = pill, OpponentHand = OpponentHandFan.Drawn(model.Opponent.HandCount),
+        });
+    }
 
     /// <summary>The stage's width before it is laid out: the middle column, capped at the 3:4 portrait stage.</summary>
     public double StageWidth

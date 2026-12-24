@@ -60,10 +60,14 @@ internal sealed class OfferActions(TableContext table, OverlayHost overlay)
     /// The C1 rows for a tapped card, or null when it opens read-only. Your Active shows every ability, every attack (its own, then any it may use from the cards
     /// it evolved from) and retreat
     /// whenever the table admits input outside a pending choice, each row usable only by a current offer bound to it; a Benched
-    /// Pokémon, or the Stadium in play (whoever played it), shows its abilities, and only when one of them is offered.
+    /// Pokémon, or the Stadium in play (whoever played it), shows its abilities, and only when one of them is offered. While a choice asks
+    /// about using an Ability (Gholdengo's Luxury Coin), its Pokémon shows that Ability, which answers yes.
     /// </summary>
     public IReadOnlyList<CardActionRow>? RowsFor(CardPresentation card)
     {
+        if (table.Started && table.Model is { IsReadOnly: false, Decision.Choice: { AbilityOffer: { } asked } choice } waiting && asked.CardId == card.InstanceId
+            && ChoiceDraft.Classify(waiting, choice) == ChoiceLayout.Ability && table.Admits(DisplayStamp.Of(waiting)))
+            return [.. card.Face!.Abilities.Where(a => a.Id == asked.RowId).Select(a => new CardActionRow("ability", a, [], Answer: ChoiceDraft.Yes))];
         if (!table.Started || table.Model is not { IsReadOnly: false, Decision: { Choice: null, Opening: null } decision } model || card.Face is not { } face
             || !table.Admits(DisplayStamp.Of(model))) return null;
         bool active = model.Player.Active.Pokemon?.InstanceId == card.InstanceId;
@@ -95,6 +99,7 @@ internal sealed class OfferActions(TableContext table, OverlayHost overlay)
             button.Click += (_, _) =>
             {
                 if (!token.IsLive || table.Session is not { } session || !row.Usable || !table.Admits(stamp)) return;
+                if (row.Answer is { } answer) { overlay.Submitted(); table.Choice.Resolve(answer); return; }
                 if (row.Offers.Length > 1) { overlay.ShowOffers(row.Offers, stamp); return; }
                 overlay.Submitted();
                 table.Run(IntentKind.SubmitOffer, () => session.SubmitAsync(stamp, row.Offers[0].Id));

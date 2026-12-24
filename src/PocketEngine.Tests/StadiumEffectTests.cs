@@ -182,6 +182,7 @@ public static class StadiumEffectTests
             Use(w, st, "cave");
             Assert.Equal("water", p.NextEnergy, "the queued one moves up");
             Assert.Equal(0, p.QueuedEnergy.Count);
+            Assert.Equal("fire", string.Join(",", p.EnergyDiscard), "the discarded Energy goes to the Energy Discard Pile (issue 106)");
             Assert.Equal(1, w.Log("EnergyZoneRerolled").Count());
 
             var (w2, st2) = WithStadium("Rainbow Cave");

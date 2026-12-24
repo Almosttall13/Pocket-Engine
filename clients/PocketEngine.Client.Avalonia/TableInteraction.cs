@@ -430,6 +430,11 @@ internal sealed class TableInteraction : IIntentFacts
     private PickSlot? PickSlotAt(Point point) => TableHitTest.PickSlotAt(new InputPoint(point.X, point.Y), _pickSlots
         .Where(s => s.Control.IsEffectivelyVisible && s.Control.TranslatePoint(default, _table.View) is not null)
         .Select(s => new PickSlot(s.Kind, s.Number, BattlefieldStage.ToInput(new Rect(s.Control.TranslatePoint(default, _table.View)!.Value, s.Control.Bounds.Size)))));
+    /// <summary>Where the opening tray has its slots, in the view's coordinates, by the spot each stands for: the Active Spot is 0, Bench slots count from 1.</summary>
+    public IReadOnlyDictionary<int, Rect> OpeningSlots() => _table.Choice.OpeningShown
+        ? _pickSlots.Where(s => s.Kind is PickSlotKind.OpeningActive or PickSlotKind.OpeningBench && s.Control.TranslatePoint(default, _table.View) is not null)
+            .ToDictionary(s => s.Kind == PickSlotKind.OpeningActive ? 0 : s.Number, s => new Rect(s.Control.TranslatePoint(default, _table.View)!.Value, s.Control.Bounds.Size))
+        : new Dictionary<int, Rect>();
     private void DrawGhost()
     {
         if (_table.Scenes == null) return;

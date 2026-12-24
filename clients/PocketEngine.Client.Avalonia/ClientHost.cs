@@ -42,6 +42,8 @@ public sealed class ClientHost
     /// How many times as long as motion.json says cards take to move; 0 shows every board at once. Checks that do not look at motion use that.
     /// </summary>
     public double MotionPace { get; set; } = 1;
+    /// <summary>Whether the device asks for less motion, where the host can read it. It holds until the player chooses in Settings, and is asked again for each motion.</summary>
+    public static Func<bool>? DeviceReducesMotion { get; set; }
     /// <summary>The live session, once the first table has loaded its content; one per process.</summary>
     public ClientSession? Session { get; private set; }
 

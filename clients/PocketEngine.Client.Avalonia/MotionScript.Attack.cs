@@ -116,7 +116,8 @@ internal sealed partial class MotionScript
         var mover = Add(new(_table.Feedback.Mark(moment), new Size(slot.Width + 2 * MarkSide * scale, slot.Height + 2 * MarkEnd * scale)) { LiesOnCard = true });
         mover.Root.ZIndex = 3;
         double width = slot.Width + 2 * MarkSide * scale;
-        mover.Appear(at, centre, width * .6, 0).Fade(at, at + 90, 1).To(at + 220, centre, width, new BackEaseOut());
+        if (_reduced) mover.Appear(at, centre, width, 0).Fade(at, at + 120, 1);
+        else mover.Appear(at, centre, width * .6, 0).Fade(at, at + 90, 1).To(at + 220, centre, width, new BackEaseOut());
         _marks[place] = (mover, at + _table.Feedback.Queue.Timings.Moment.TotalMilliseconds);
         Played(at, moment);
     }
@@ -140,13 +141,16 @@ internal sealed partial class MotionScript
         double at = step.Start, u = Alone(index) / 1570, landing = at + Alone(index);
         for (int i = index + 1; i < _plan.Steps.Length && _plan.Steps[i].Kind == MotionKind.Coins; i++) landing = _plan.Steps[i].Start + Alone(i);
         var slot = Spot(place); var raised = slot.Center - new Point(0, 16); double wide = slot.Width * 1.35, falls = landing - 150 * u;
-        var card = OnBoard(attacker, at, slot);
-        card.Root.ZIndex = 1;
-        card.Lift(at, at + 220 * u, 1).To(at + 220 * u, raised, wide, new CubicEaseOut()).Stay(falls)
-            .Lift(falls, landing, 0, new CubicEaseIn()).To(landing, slot.Center, slot.Width, new CubicEaseIn());
-        card.Turned(at, at + 180 * u, 0, -14).Turned(at + 180 * u, falls, -14, 14).Turned(falls, landing, 14, 0);
-        _cues.Add((landing, () => card.Root.ZIndex = 0));
-        _raised = (id, raised, wide, landing);
+        if (!_reduced)
+        {
+            var card = OnBoard(attacker, at, slot);
+            card.Root.ZIndex = 1;
+            card.Lift(at, at + 220 * u, 1).To(at + 220 * u, raised, wide, new CubicEaseOut()).Stay(falls)
+                .Lift(falls, landing, 0, new CubicEaseIn()).To(landing, slot.Center, slot.Width, new CubicEaseIn());
+            card.Turned(at, at + 180 * u, 0, -14).Turned(at + 180 * u, falls, -14, 14).Turned(falls, landing, 14, 0);
+            _cues.Add((landing, () => card.Root.ZIndex = 0));
+            _raised = (id, raised, wide, landing);
+        }
 
         string? row = _next.Events.Table.FirstOrDefault(e => step.Events.Contains(e.EventSequence))?.RowId;
         var attack = attacker.Face is { } face ? face.Attacks.Concat(face.GrantedAttacks).FirstOrDefault(a => a.Id == row) : null;
@@ -154,7 +158,9 @@ internal sealed partial class MotionScript
         var banner = Banner(attack == null ? [Line(name, 26, "hudInk")] : [Line(attack.Name, 26, "hudInk"), Line(name, 14, "hudMuted")], 1.1);
         // Just below the raised card, rising to the right, so that the card stays in view. Never off the bottom of the table.
         double height = banner.Height, y = raised.Y + slot.Height * 1.35 / 2 + Math.Tan(-Tilt * Math.PI / 180) * wide / 2 + height / 2;
-        Through(banner.Mover, new Point(Middle.X, Math.Min(y, Middle.Y * 2 - height * .6)), at + 220 * u, 200 * u, at + 1220 * u, Tilt);
+        // With reduced motion there is nothing to wait for before it, or to see after it.
+        double sets = _reduced ? 0 : 220, leaves = _reduced ? 1370 : 1220;
+        Through(banner.Mover, new Point(Middle.X, Math.Min(y, Middle.Y * 2 - height * .6)), at + sets * u, 200 * u, at + leaves * u, Tilt);
     }
 
     /// <summary>Each Pokémon that is hit shakes, with its new HP and the damage on it.</summary>
@@ -164,7 +170,7 @@ internal sealed partial class MotionScript
         foreach (string id in step.Cards)
         {
             if (CardAt(id, step.After) is not { } target || PlaceOf(step.After, id) is not { } place) continue;
-            OnBoard(target, step.Start, Spot(place)).Shake(step.Start, time);
+            if (!_reduced) OnBoard(target, step.Start, Spot(place)).Shake(step.Start, time);
             Mark(step, id);
         }
     }
@@ -175,10 +181,12 @@ internal sealed partial class MotionScript
         if (step.Cards.FirstOrDefault() is not { } id || CardAt(id, was) is not { } pokemon || PlaceOf(was, id) is not { } place || step.Moves.FirstOrDefault(m => m.Card?.Id == id) is not { } move) return;
         double at = step.Start, u = Alone(index) / 1030; var slot = Spot(place); double size = Math.Min(56 * _table.TextScale, slot.Width);
         EndMark(place, at);
-        var card = OnBoard(pokemon, at, slot); card.Lands = null;
         var text = SceneText.Number(_table.T("moment-ko"), 22); text.Foreground = ClientTheme.Brush("knockoutInk"); text.HorizontalAlignment = HorizontalAlignment.Center; text.VerticalAlignment = VerticalAlignment.Center;
         var stamp = Add(new(new Border { Name = "motion_ko", Background = ClientTheme.Brush("knockout"), CornerRadius = new CornerRadius(8), Child = text }, new Size(56, 30)));
         stamp.Root.ZIndex = 2;
+        foreach (var moment in Moments(step).Where(m => m.Kind == CardMomentKind.Knockout)) Played(at, moment);
+        if (_reduced) { FadeKnockedOut(move, stamp, slot.Center, size, at, Alone(index)); return; }
+        var card = OnBoard(pokemon, at, slot); card.Lands = null;
         stamp.Appear(at, slot.Center, size * 2.6, .2).Fade(at, at + 90 * u, 1).To(at + 180 * u, slot.Center, size, new CubicEaseIn()).Stay(at + 630 * u).Fade(at + 630 * u, at + 780 * u, 0);
         card.Stay(at + 430 * u).To(at + 630 * u, slot.Center, 1, new CubicEaseIn()).Fade(at + 629 * u, at + 630 * u, 0);
         // Where its cards went: the event says so, and a hand is not a pile.
@@ -186,7 +194,6 @@ internal sealed partial class MotionScript
         var (pile, width) = own && InHand(_to, id) is { } hand ? (hand.Centre, hand.Width) : Place(move.To);
         double above = move.To.Kind == MotionPlaceKind.Hand && !own ? -26 : 26;
         card.To(at + 780 * u, pile - new Point(0, above), slot.Width * .8).Fade(at + 780 * u, at + 820 * u, 1).To(at + 1030 * u, pile, width, new CubicEaseIn()).Fade(at + 1000 * u, at + 1030 * u, 0);
-        foreach (var moment in Moments(step).Where(m => m.Kind == CardMomentKind.Knockout)) Played(at, moment);
     }
 
     /// <summary>A banner with the player's name and a space for each point: the new ones glow and are filled one after another, and the score bar follows.</summary>
@@ -207,7 +214,8 @@ internal sealed partial class MotionScript
                 pips.Children.Add(new Grid { Width = 34, Height = 34, Children = { glow, new Ellipse { Width = 24, Height = 24, Stroke = ClientTheme.Brush("pointLine"), StrokeThickness = 2 }, gold } });
                 if (i < before.Points || i >= after.Points) continue;
                 double lit = at + (200 + 370 * (i - before.Points)) * u;
-                _cues.Add((lit, () => glow.Opacity = 1)); _cues.Add((lit + 250 * u, () => gold.Opacity = 1)); _cues.Add((lit + 370 * u, () => glow.Opacity = 0));
+                _cues.Add((lit + 250 * u, () => gold.Opacity = 1));
+                if (!_reduced) { _cues.Add((lit, () => glow.Opacity = 1)); _cues.Add((lit + 370 * u, () => glow.Opacity = 0)); }
             }
         else
         {
@@ -221,7 +229,8 @@ internal sealed partial class MotionScript
         var plus = Add(new(new Border { Background = ClientTheme.Brush("hud"), CornerRadius = new CornerRadius(22), Padding = new Thickness(14, 4), Child = Fitted(Line(said, 28, "hudInk")) }, new Size(wide, 48 * Large)));
         plus.Root.ZIndex = 2;
         var over = Middle - new Point(0, banner.Height / 2 + 36 * Large);
-        plus.Appear(filled, over, wide * .4, 0).Fade(filled, filled + 80 * u, 1).To(filled + 150 * u, over, wide, new BackEaseOut()).Stay(leaves)
+        if (_reduced) plus.Appear(filled, over, wide, 0).Fade(filled, filled + 150 * u, 1).Fade(leaves, leaves + 200 * u, 0);
+        else plus.Appear(filled, over, wide * .4, 0).Fade(filled, filled + 80 * u, 1).To(filled + 150 * u, over, wide, new BackEaseOut()).Stay(leaves)
             .To(leaves + 200 * u, over + new Point(Middle.X * 2, 0), wide, new CubicEaseIn());
         Score(leaves + 200 * u);
     }
@@ -248,10 +257,12 @@ internal sealed partial class MotionScript
         mover.Root.ZIndex = 2;
         return (mover, height);
     }
-    /// <summary>In from the left along its own slope, a while at <paramref name="centre"/>, and out to the right.</summary>
+    /// <summary>In from the left along its own slope, a while at <paramref name="centre"/>, and out to the right. With reduced motion it fades in and out there.</summary>
     private void Through(MotionMover banner, Point centre, double at, double time, double leaves, double tilt)
     {
-        double angle = tilt * Math.PI / 180, length = banner.Content.Width; var away = new Point(length * 1.05 * Math.Cos(angle), length * 1.05 * Math.Sin(angle));
+        double angle = tilt * Math.PI / 180, length = banner.Content.Width;
+        if (_reduced) { banner.Appear(at, centre, length, 0, tilt).Fade(at, at + time, 1).Fade(leaves, leaves + time, 0); return; }
+        var away = new Point(length * 1.05 * Math.Cos(angle), length * 1.05 * Math.Sin(angle));
         banner.Appear(at, centre - away, length, angle: tilt).To(at + time, centre, length, new CubicEaseOut(), tilt);
         banner.To(leaves, centre, length, new LinearEasing(), tilt).To(leaves + time, centre + away, length, new CubicEaseIn(), tilt);
     }

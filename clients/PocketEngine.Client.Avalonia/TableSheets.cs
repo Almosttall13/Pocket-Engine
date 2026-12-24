@@ -53,7 +53,7 @@ internal sealed class TableSheets(TableContext table, OverlayHost overlay)
         return panel;
     }
 
-    /// <summary>Settings: language and text size, then a Developer section with the ruleset for new matches and the prepared matches.</summary>
+    /// <summary>Settings: language, text size, motion and animation speed, then a Developer section with the ruleset for new matches and the prepared matches.</summary>
     public StackPanel Settings()
     {
         var panel = new StackPanel { Spacing = 10, Margin = new Thickness(14) };
@@ -78,6 +78,12 @@ internal sealed class TableSheets(TableContext table, OverlayHost overlay)
         Choice("language", [("English", !spanish, () => table.View.SetLanguage(false)), ("Español", spanish, () => table.View.SetLanguage(true))]);
         Choice("text-size", [(table.T("text-standard"), scale <= 1, () => table.View.SetTextScale(ClientSettings.StandardText)),
             (table.T("text-large"), scale > 1, () => table.View.SetTextScale(ClientSettings.LargeText))]);
+        bool reduced = table.ReducedMotion; double pace = table.AnimationPace;
+        Choice("motion", [(table.T("motion-full"), !reduced, () => table.View.SetMotion(ClientSettings.FullMotion)),
+            (table.T("motion-reduced"), reduced, () => table.View.SetMotion(ClientSettings.ReducedMotion))]);
+        Choice("animation-speed", [(table.T("speed-fast"), pace < 1, () => table.View.SetAnimationPace(ClientSettings.FastPace)),
+            (table.T("speed-normal"), pace == 1, () => table.View.SetAnimationPace(ClientSettings.NormalPace)),
+            (table.T("speed-slow"), pace > 1, () => table.View.SetAnimationPace(ClientSettings.SlowPace))]);
         if (table.Session != null)
         {
             var developer = SceneText.Name(table.T("developer"), 14 * scale); developer.Margin = new Thickness(0, 8, 0, 0);

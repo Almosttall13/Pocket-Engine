@@ -128,6 +128,7 @@ public static class ContinuationMatrixTests
         [typeof(PromotionFrame)] = new PromotionFrame(c.Player, "choice-7", 3),
         [typeof(PromotionRequestFrame)] = new PromotionRequestFrame(c.OtherPlayer),
         [typeof(KnockoutFrame)] = new KnockoutFrame(c.OtherPlayer, c.OtherMonId, c.MonId, ReactionsAsked: true),
+        [typeof(AttackOverFrame)] = new AttackOverFrame(c.Player),
         [typeof(TurnEndFrame)] = new TurnEndFrame(c.Player),
         [typeof(StartTurnFrame)] = new StartTurnFrame(c.OtherPlayer),
         [typeof(TriggerOfferFrame)] = new TriggerOfferFrame(c.Player, c.MonId, c.AbilityId),

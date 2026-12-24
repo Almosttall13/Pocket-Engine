@@ -1,6 +1,6 @@
 # Milestone 7: card animation
 
-**Status:** Accepted by the owner on 2026-12-23. A0 to A3 are Done.
+**Status:** Accepted by the owner on 2026-12-23. A0 to A3 are Done, and A4 is Started.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
 
 ## Goal
@@ -79,8 +79,8 @@ These phases are Milestone 7's own. They are not the A0–A5 phases of the [cros
 | A0 Phone trial | Best drawing method chosen, times tuned with the owner | 1–2 days | – | Done |
 | A1 Motion plan | Every board change becomes an ordered plan, checked for all released cards | 3–4 days | – | Done |
 | A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Done |
-| A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Not started |
-| A4 Match start and settings | Deal, reveal, shuffle, and the motion settings | 2–3 days | A2 | Not started |
+| A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Done |
+| A4 Match start and settings | Deal, reveal, shuffle, and the motion settings | 2–3 days | A2 | Started |
 | A5 Polish and exit review | The owner's polish list done, targets measured, matches played by the owner | 2–4 days | All | Not started |
 
 Effort is focused engineering time including checks, about 14–22 days in total. It is provisional, not a schedule. Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
@@ -220,7 +220,9 @@ Left for A5:
 - The Stadium move missed the target by a little in two of the three runs: 95% within 34.4 and 33.9 ms, against 33.5. It is played only once in a run that counts.
 - The opponent's deck count changes at the end of a chain, not as each card is drawn.
 
-Found on the way, and not changed: when an attack Knocks Out the Active Pokémon and also damages the Bench (Articuno ex's Blizzard), the engine asks for the new Active Pokémon before the Bench damage. The Pokémon that is promoted then takes none.
+Found on the way: when an attack Knocked Out the Active Pokémon and also damaged the Bench (Articuno ex's Blizzard), the engine asked for the new Active Pokémon before the Bench damage. Fixed in the engine since: the new Active Pokémon is chosen after all of the attack.
+
+**With the settings of A4:** Reduced plays an attack in the same order. The attacker stays on its place, nothing shakes, and the banners, the KO stamp and the marks fade in and out. All six prepared matches are checked in both modes.
 
 ## A4: Match start and settings
 
@@ -229,6 +231,20 @@ Animate the deal and the reveal, and add Motion to Settings: Full or Reduced. Re
 Add Animation speed too: Fast (0.7 times the planned times), Normal (the planned times, the default) and Slow (1.5 times). It is one factor over the times in the data file, applied when a plan is played, so the order and every plan stay the same. Slow makes a 6-second chain about 9 seconds.
 
 **Success:** both settings survive a restart and are in English and Spanish, a full match plays in both modes, and the longest chain plays at Slow without the display watchdog firing.
+
+**Built on 2026-12-24.** How it works is in the [motion plan](../architecture/motion-plan.md#the-deal).
+
+- **Match start:** both decks are shuffled, the hands are dealt a card to each player in turn, and the player's own turn face up on the way (1.3 s). The opponent's Pokémon go to their places face down. After Ready, the player's cards go from the tray to their places, and the opponent's turn over.
+- **Banners:** "Boards revealed" shows as the cards turn over. The first-turn limits wait until the first draw is in the hand.
+- **The blank hand at the start** that A2 noted: the deal now waits for the cards' pictures. Not yet measured on the phone.
+- **Settings:** both survive a restart, are in both languages, and change the next move.
+- **Confirmed by the owner** after a short playtest of a preview build on the Moto G (2026-12-24): the times of the shuffle (0.4 s), deal (1 s), placement (0.5 s, and 0.12 s for each further card) and reveal (0.5 s), and how each looks.
+
+**After the owner's review, the same day:** the match session now remembers that a deal was started, so a table that Android makes again in the middle of one does not start it over. With Reduced, a played Trainer is now seen to go where it is put away, such as Lucky Ice Pop back to the hand.
+
+Known gap: when the opponent's Lucky Ice Pop goes back to their hand, neither mode shows the card. It is on no board the player is sent, so the table has no picture of it.
+
+Open before A4 is Done: the longest chain at Slow, which needs A3's higher limits, and a measured run on the Moto G.
 
 ## A5: Polish and exit review
 

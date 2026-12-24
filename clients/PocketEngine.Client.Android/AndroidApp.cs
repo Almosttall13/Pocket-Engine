@@ -20,6 +20,9 @@ public sealed class AndroidApp(IntPtr javaReference, JniHandleOwnership transfer
         // files folder (Android/data/<app>/files, writable with adb push) can hold other art or content such as the table-contract ruleset.
         global::PocketEngine.Client.Avalonia.HostFolders.PackagedArtwork = "avares://PocketEngine.Client.Android/Assets/Art/";
         global::PocketEngine.Client.Avalonia.HostFolders.External = GetExternalFilesDir(null)?.AbsolutePath;
+        // "Remove animations" in the accessibility settings sets every animation scale of the system to 0.
+        global::PocketEngine.Client.Avalonia.ClientHost.DeviceReducesMotion = () =>
+            global::Android.Provider.Settings.Global.GetFloat(ContentResolver, global::Android.Provider.Settings.Global.AnimatorDurationScale, 1) == 0;
         global::PocketEngine.Client.Avalonia.StartupTrace.Mark("catalog-reader-early-request");
         _ = PocketEngine.App.PreparedMatchCatalog.PrepareReaderAsync();
 #if VERIFY_MOTION_TRIAL

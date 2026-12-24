@@ -45,7 +45,7 @@ On a Player's turn, after having drawn a card at the beginning of their turn, th
 
 # Knock-Out
 
-A Pokémon is Knocked-Out when it has Damage counters that are equal or more than its HP. When a Pokémon is Knocked-Out, it goes to the Discard Pile, the attacking Player is awarded a Point, and the defending Player promotes a Benched Pokémon to the Active Spot. After the attack is finished, the Player's turn is over. Victory is achieved by knocking-out the opponent's last Pokémon in play or being the first to obtain 3 points.  
+A Pokémon is Knocked-Out when it has Damage counters that are equal or more than its HP. When a Pokémon is Knocked-Out, it goes to the Discard Pile, the attacking Player is awarded a Point, and the defending Player promotes a Benched Pokémon to the Active Spot. All of an attack's damage and effects, to the Active Spot and to the Bench, happen before that promotion. After the attack is finished, the Player's turn is over. Victory is achieved by knocking-out the opponent's last Pokémon in play or being the first to obtain 3 points.  
 
 # Turn Structure
 
@@ -69,7 +69,7 @@ Energy is not produced by the Energy Zone on Turn 1. In Pocket Ruleset v3, the s
 - **Generating.** At the start of a turn that generates Energy, the Zone makes the type its preview showed, and only then rolls the next preview. A type is never decided early. Each player has their own preview, and only the player whose turn it is advances theirs.
 - **Turn 1.** If `turn.firstTurnGeneratesEnergy` is false, the first player's Turn 1 generates nothing and their preview stays as it was; they generate from it on Turn 3. The second player's Turn 2 generates from the preview rolled at setup. (With `energyPerTurn` above 1, each Energy a turn makes uses the preview and rolls a new one, in order.)
 - **Porygon-Z** changes the type of the opponent's preview, so both players see the new value; the opponent's Zone makes it at the start of their next turn. A second change replaces the first.
-- **Rainbow Cave** discards the Energy in the user's Zone and generates a new Energy of the previewed type, then a new preview is rolled. It cannot be used when the Zone holds no Energy.
+- **Rainbow Cave** discards the Energy in the user's Zone to their Energy Discard Pile (so Dragonair's Dragon's Blessing can attach it) and generates a new Energy of the previewed type, then a new preview is rolled. It cannot be used when the Zone holds no Energy.
 
 With the rule off (every ruleset before `pocket-v4`) the Zone rolls a type at the moment it generates, and Porygon-Z holds its change as a one-shot override.
 

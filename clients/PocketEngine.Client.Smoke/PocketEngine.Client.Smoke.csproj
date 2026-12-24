@@ -15,6 +15,8 @@
     <Compile Include="../../src/PocketEngine.Tests/LayoutGrid.cs" Link="LayoutGrid.cs" />
     <!-- The prepared attacks, which the portable tests check the order of and the drawn table plays. -->
     <Compile Include="../../src/PocketEngine.Tests/MotionScenes.cs" Link="MotionScenes.cs" />
+    <!-- A Trainer that goes back to the hand, played by the real engine. -->
+    <Compile Include="../../src/PocketEngine.Tests/IcePopScene.cs" Link="IcePopScene.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- Two cards packaged the way the Android host packages the whole set, for the packaged-art check. -->

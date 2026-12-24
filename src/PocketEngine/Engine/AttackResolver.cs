@@ -22,11 +22,12 @@ internal sealed class AttackResolver
     private readonly IWorkScheduler _work;
     private readonly ITurnFlow _turns;
     private readonly IDamageSink _damage;
+    private readonly IPromotions _promotions;
     private readonly IGameEnd _end;
 
     public AttackResolver(IGameStateSource game, Ruleset ruleset, CardDatabase cardDB, EventBus events, IRandomProvider rng, Legality legality, AdmissionChecks admission,
-        IEffectHost host, IWorkScheduler work, ITurnFlow turns, IDamageSink damage, IGameEnd end)
-    { _game = game; _ruleset = ruleset; _cardDB = cardDB; _events = events; _rng = rng; _legality = legality; _admission = admission; _host = host; _work = work; _turns = turns; _damage = damage; _end = end; }
+        IEffectHost host, IWorkScheduler work, ITurnFlow turns, IDamageSink damage, IPromotions promotions, IGameEnd end)
+    { _game = game; _ruleset = ruleset; _cardDB = cardDB; _events = events; _rng = rng; _legality = legality; _admission = admission; _host = host; _work = work; _turns = turns; _damage = damage; _promotions = promotions; _end = end; }
 
     private GameState State => _game.State;
 
@@ -140,11 +141,26 @@ internal sealed class AttackResolver
         _work.Defer(new EffectsFrame(
             new EffectListRef(EffectListKind.AttackBeforeDamage, printedOn, attack.Id), 0,
             new FollowUp(FollowUpKind.AttackDealDamage), ResolutionSnapshot.Of(ctx)));
+        // Below all of them: runs once everything the attack set in motion is over. While it waits, a Pokemon that is Knocked Out is not replaced yet.
+        _work.Defer(new AttackOverFrame(action.PlayerId));
     }
 
-    /// <summary>The attack's own effects are over: if it decided the game there is no end of turn, otherwise the turn ends.</summary>
+    /// <summary>
+    /// Everything the attack does is over, knockouts included. If it decided the game, that is the end of it; otherwise Knocked Out Active Pokemon are replaced and then the turn ends.
+    /// </summary>
+    internal void OnAttackOver(string playerId)
+    {
+        if (_end.SettleGameEnd()) return;
+        if (_promotions.PromoteAfterAttack(playerId)) { _work.Defer(new AttackOverFrame(playerId)); return; } // someone is choosing: the turn ends after the answer
+        _turns.ScheduleEndTurn(playerId);
+    }
+
+    /// <summary>
+    /// The follow-up of the attack's own effects. The turn ends in <see cref="OnAttackOver"/>; only an attack resumed from a save made before that frame existed has none waiting, and ends its turn here.
+    /// </summary>
     internal void AttackEnded(ResolutionContext ctx)
     {
+        if (State.Continuations.Frames.Any(f => f is AttackOverFrame)) return;
         if (!_end.SettleGameEnd()) _turns.ScheduleEndTurn(ctx.ActingPlayerId);
     }
 
@@ -152,7 +168,7 @@ internal sealed class AttackResolver
     /// Runs once everything that must precede the damage has finished - which may be after a pause for a choice. One pipeline for weakness,
     /// outgoing/incoming modifiers (stored, team, or passive) and immunity - the same AttackDamage.Apply an attack's `Damage` effects use. A voided
     /// attack (PreDamage effect) deals nothing: Apply returns 0 without consuming weakness. Then the attack's after-damage effects and the end of the
-    /// turn are scheduled; they wait behind any promotion this damage caused.
+    /// turn are scheduled. A Pokemon this damage Knocked Out is replaced only when all of that is over (OnAttackOver).
     /// </summary>
     internal void AttackDealDamage(ResolutionContext c, EffectListRef attackRef)
     {

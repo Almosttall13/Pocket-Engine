@@ -68,9 +68,22 @@ public sealed class MotionStyles
     public int LongestAttack { get; }
     /// <summary>The longest a plan with these steps may take, in milliseconds.</summary>
     public int LongestOf(IEnumerable<MotionKind> steps) => steps.Any(s => s is MotionKind.Attack or MotionKind.Knockout or MotionKind.Point) ? LongestAttack : Longest;
+    /// <summary>With reduced motion: how long a fade takes at most, and how long a card that is shown to the player stays, in milliseconds.</summary>
+    private readonly int _fade, _show;
     public MotionStyle this[MotionKind kind] => _styles[kind];
 
-    private MotionStyles(ImmutableDictionary<MotionKind, MotionStyle> styles, double overlap, int longest, int longestAttack) { _styles = styles; Overlap = overlap; Longest = longest; LongestAttack = longestAttack; }
+    private MotionStyles(ImmutableDictionary<MotionKind, MotionStyle> styles, double overlap, int longest, int longestAttack, int fade, int show) { _styles = styles; Overlap = overlap; Longest = longest; LongestAttack = longestAttack; _fade = fade; _show = show; }
+
+    /// <summary>
+    /// The times for reduced motion: the same steps in the same order, each a short fade however many cards take part. A card that is shown to the player,
+    /// an attack's name, coins, a Knock Out and points stay long enough to be recognised. A shuffle is nothing but movement, so it takes no time.
+    /// </summary>
+    public MotionStyles Reduced()
+    {
+        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = Short(s.Value.Time, s.Key), Opponent = s.Value.Opponent is { } theirs ? Short(theirs, s.Key) : null }), Overlap, Longest, LongestAttack, _fade, _show);
+        MotionTime Short(MotionTime time, MotionKind kind) => new(_styles[kind].Look == MotionLook.Shuffle ? 0
+            : Math.Min(time.First, _styles[kind].Look == MotionLook.Show || kind is MotionKind.Attack or MotionKind.Coins or MotionKind.Knockout or MotionKind.Point ? _show : _fade));
+    }
 
     /// <summary>
     /// The same motion at another speed: every time, and the longest a plan may take, is <paramref name="pace"/> times what the data says (0.7 is faster, 1.5 slower).
@@ -79,13 +92,13 @@ public sealed class MotionStyles
     public MotionStyles AtPace(double pace)
     {
         if (!(pace > 0 && double.IsFinite(pace))) throw new ArgumentOutOfRangeException(nameof(pace));
-        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = At(s.Value.Time), Opponent = s.Value.Opponent is { } theirs ? At(theirs) : null }), Overlap, (int)Math.Round(Longest * pace), (int)Math.Round(LongestAttack * pace));
+        return new(_styles.ToImmutableDictionary(s => s.Key, s => s.Value with { Time = At(s.Value.Time), Opponent = s.Value.Opponent is { } theirs ? At(theirs) : null }), Overlap, (int)Math.Round(Longest * pace), (int)Math.Round(LongestAttack * pace), (int)Math.Round(_fade * pace), (int)Math.Round(_show * pace));
         MotionTime At(MotionTime time) => new((int)Math.Round(time.First * pace), (int)Math.Round(time.Each * pace));
     }
 
     /// <summary>The same, with no time for the steps that are not among <paramref name="drawn"/>: a table that cannot show them does not wait for them.</summary>
     public MotionStyles Only(IReadOnlySet<MotionKind> drawn) =>
-        new(_styles.ToImmutableDictionary(s => s.Key, s => drawn.Contains(s.Key) ? s.Value : new MotionStyle(default, s.Value.Look)), Overlap, Longest, LongestAttack);
+        new(_styles.ToImmutableDictionary(s => s.Key, s => drawn.Contains(s.Key) ? s.Value : new MotionStyle(default, s.Value.Look)), Overlap, Longest, LongestAttack, _fade, _show);
 
     public static MotionStyles Parse(string json)
     {
@@ -96,6 +109,9 @@ public sealed class MotionStyles
         int longest = root.GetProperty("longest").GetInt32(), longestAttack = root.GetProperty("longestAttack").GetInt32();
         if (!(overlap >= 0 && overlap < 1)) throw new InvalidDataException("Motion overlap must be from 0 to less than 1.");
         if (longest <= 0 || longestAttack < longest) throw new InvalidDataException("The longest motion must be positive, and an attack may not take less.");
+        if (!root.TryGetProperty("reduced", out var reduced)) throw new InvalidDataException("Motion data has no times for reduced motion.");
+        int fade = reduced.GetProperty("fade").GetInt32(), show = reduced.GetProperty("show").GetInt32();
+        if (fade <= 0 || show < fade) throw new InvalidDataException("The times for reduced motion are out of range.");
         var styles = ImmutableDictionary.CreateBuilder<MotionKind, MotionStyle>();
         foreach (var step in root.GetProperty("steps").EnumerateObject())
         {
@@ -110,7 +126,7 @@ public sealed class MotionStyles
         }
         foreach (var kind in Enum.GetValues<MotionKind>())
             if (!styles.ContainsKey(kind)) throw new InvalidDataException("Motion data has no step '" + Name(kind) + "'.");
-        return new(styles.ToImmutable(), overlap, longest, longestAttack);
+        return new(styles.ToImmutable(), overlap, longest, longestAttack, fade, show);
     }
 
     private static string Name<T>(T value) where T : struct, Enum => value.ToString().ToLowerInvariant();

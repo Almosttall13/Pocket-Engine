@@ -192,7 +192,11 @@ public sealed record ChoicePresentation(string ContextId, ChoiceKindView Kind, s
 {
     /// <summary>What asks, in the viewer's language ("Moltres ex · Inferno Dance", "Potion"); null when the rules ask.</summary>
     public string? Source { get; init; }
+    /// <summary>For a yes or no about using an Ability on some coins: that Ability's row on its card, and the coins. Null otherwise.</summary>
+    public AbilityOfferPresentation? AbilityOffer { get; init; }
 }
+/// <summary>The Ability a <see cref="ChoicePresentation"/> asks about: "yes" uses it. <see cref="Coins"/> are the results it would ignore, as flipped (true = heads).</summary>
+public sealed record AbilityOfferPresentation(string CardId, string RowId, ImmutableArray<bool> Coins);
 public sealed record DecisionPresentation(DecisionToken Token, string Prompt, ImmutableArray<ActionPresentation> Actions,
     OpeningPresentation? Opening, ChoicePresentation? Choice)
 {

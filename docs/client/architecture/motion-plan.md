@@ -17,7 +17,7 @@ A `MotionPlan` has ordered steps. Each has a kind, a start, a time, a look, what
 - **It knows only what the player knows.** It is made from the player's own two boards and events. A card they may not see is a card back without an id.
 - **It fits the time.** Steps overlap by a tenth. A chain longer than `longest` in `motion.json` (2.5 seconds) plays faster, in the same order. A plan with an attack, a Knock Out or points has its own limit, `longestAttack` (9 seconds), because a whole attack plays in full. One with a Knock Out takes about 6 seconds, and one with two takes 8.7.
 
-Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motion.json`. Each kind of step has one entry, and wrong or missing entries are refused. `MotionStyles.AtPace` makes all of it faster or slower with one value, for the speed setting planned in A4.
+Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motion.json`. Each kind of step has one entry, and wrong or missing entries are refused. `MotionStyles.AtPace` makes all of it faster or slower with one value, for Animation speed in Settings; `MotionStyles.Reduced` gives the times for reduced motion.
 
 ## On the table
 
@@ -32,9 +32,23 @@ Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motio
 
 In a chain, each card has to look as it did at that moment. Its picture is drawn from the plan's `After` boards and changes on the way (`MotionScript.Attack.cs`). The damage, healing and coins on a card are the same markers as on a board at rest. `FeedbackQueue.Played` tells the queue that they were shown, so the published board goes on with the time they have left. The score bar changes when the point banner leaves, and the results view opens after the chain.
 
-**What still jumps:** a plan with the deal or the reveal in it, until A4. So does a match that was conceded, or a board published while a sheet is open or the table is being peeked at. So does a move whose pictures are not there after 0.8 seconds, or whose first frame is not drawn within 0.4 seconds: a card never travels unfinished, and a motion is only timed from a frame that showed it.
+**What still jumps:** a match that was conceded, or a board published while a sheet is open or the table is being peeked at. So does a move whose pictures are not there after 0.8 seconds, or whose first frame is not drawn within 0.4 seconds: a card never travels unfinished, and a motion is only timed from a frame that showed it.
 
-`ClientHost.MotionPace` makes it all faster or slower. The checks set it to 0, which draws every board at once.
+`ClientHost.MotionPace` makes it all faster or slower, on top of the player's own Animation speed. The checks set it to 0, which draws every board at once.
+
+### The deal
+
+A match that was just dealt has no board before it. `MotionPlanner.BeforeDeal` makes one: the same table with every card in its deck. The table draws that first, and the deal is then a plan like any other, with the same rules for ending it early. A match is dealt once: not again after a language change, the background, or when Android makes the activity again, even while the cards are still on their way (`ClientSession.HasDealt`).
+
+The deal waits up to 1.5 seconds for its cards' pictures, instead of 0.8, because nothing has been decoded yet when a match starts. The full decks are on screen meanwhile.
+
+### Reduced motion
+
+Settings has **Motion** (Full or Reduced) and **Animation speed** (Fast 0.7, Normal 1, Slow 1.5). Both are kept in `settings.json` and change the next motion.
+
+- **The first value follows the device.** Until the player chooses, `ClientHost.DeviceReducesMotion` decides: "Remove animations" on Android and "Animation effects" on Windows. Linux desktops each keep their own setting, which the app does not read, so motion starts as Full there.
+- **The plan is the same, in the same order.** `MotionScript.Fade` draws it: a card fades out where it was and in where it goes. Nothing travels, turns or grows.
+- **It is short.** The times are `reduced` in `motion.json`: 0.24 seconds for a step, and 0.9 for a card that is shown in the middle, an attack's name, coins, a Knock Out and points. A shuffle takes none.
 
 ## The check
 

@@ -28,6 +28,10 @@ An outgoing damage modifier tag can store `AppliesToBench` for effects such as L
 
 Three additive members, none of which changes `Version` or the ruleset hash: `PendingChoice.OptionLabels` (the texts of a `mode` choice's options; omitted from the save when null, so every older save loads unchanged), `AttackOutcome.ChosenOption` inside a frame's resolution snapshot (omitted when null; set between the answer to a `mode` question and the end of the effect list that asked), and the effect-list kind `ChooseOption` (`Id` "&lt;index of the Choose&gt;:&lt;option index&gt;", rebuilt from the card, like `ReactionThen`). `TrainerChooseTests` saves mid-question and mid-option, loads, answers and compares the whole save with an uninterrupted run.
 
+## Additions for the promotion after an attack
+
+One additive member, which changes neither `Version` nor the ruleset hash: the frame kind `attackOver` (a player id), waiting in a game saved in the middle of an attack. A save made in the middle of an attack before it existed has none and finishes that attack in the old order. A recording is replayed under the current rules, so one in which an attack Knocked Out the Active and went on may no longer replay.
+
 ## Additions for `ReturnTrainerToHand`
 
 One additive member, which changes neither `Version` nor the ruleset hash: `AttackOutcome.TrainerToHand` inside a frame's resolution snapshot (omitted when null, so every older save loads unchanged; set when the effect runs, read by the Trainer's follow-up when the card's effects are over). No new frame kind, follow-up kind or event field is saved. The event `TrainerReturnedToHand` is new in the event log only. `TrainerLuckyIcePopTests` saves at the re-flip question (Gholdengo) before the flag is set, and `ContinuationMatrixTests` round-trips a snapshot with the flag set.

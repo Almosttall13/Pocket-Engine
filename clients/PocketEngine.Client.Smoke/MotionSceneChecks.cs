@@ -12,7 +12,7 @@ namespace PocketEngine.Client.Smoke;
 /// <summary>
 /// Whole attacks on the drawn table (Milestone 7 A3): Weakness, Bench damage, a double Knock Out, coins, Poison at Checkup and the last point, as each player sees
 /// them. At every moment each card shows the damage it had then, the score and the result wait for their turn, and nothing is told twice. A tap at any point of
-/// one leaves the published board.
+/// one leaves the published board. With reduced motion the same is told in the same order, and nothing travels.
 /// </summary>
 public static partial class MotionChecks
 {
@@ -45,9 +45,19 @@ public static partial class MotionChecks
                     Require(Marked() > 300, "The board does not go on with the damage: " + what);
                     table.View.Motion.MayRest = () => true;
                 }
-                Require(table.View.Motion.Count.Ended == number, "It did not play to its end: " + what);
+                Require(table.View.Motion.Count.Ended == number * 2 - 1, "It did not play to its end: " + what);
                 Require(table.View.MomentsShown.All(m => m.Moment.Kind != CardMomentKind.Knockout), "A Knock Out is shown again over the board: " + what);
                 Rested(after, what);
+
+                table.View.SetMotion(ClientSettings.ReducedMotion); Table.Wait(1);
+                before = before with { SessionId = new(match + 250) }; after = after with { SessionId = new(match + 250) };
+                Begin(before, after, 1, what + ", reduced");
+                Require(table.View.Motion.Script!.Movers.All(m => m.First == m.Last.Centre), "Something travels with reduced motion: " + what);
+                if (frames) table.Film("scene-reduced-" + name + "-" + viewer); else Follow(before, after, what + ", reduced");
+                table.Until(() => !table.Moving, what: what);
+                Require(table.View.Motion.Count.Ended == number * 2, "It did not play to its end, reduced: " + what);
+                Rested(after, what + ", reduced");
+                table.View.SetMotion(ClientSettings.FullMotion); Table.Wait(1);
 
                 // The same again, cut short somewhere else each time.
                 before = before with { SessionId = new(match + 500) }; after = after with { SessionId = new(match + 500) };
@@ -58,7 +68,7 @@ public static partial class MotionChecks
                 table.Tap(table.View.Stage!.EndTurnButton);
                 Require(!table.Moving, "A tap did not end it: " + what);
                 Rested(after, what + ", cut short at " + (int)cut);
-                Require(table.View.Motion.Count.Started == number * 2, "Something else moved: " + what);
+                Require(table.View.Motion.Count.Started == number * 3, "Something else moved: " + what);
             }
 
         // The longest words, large, on the narrowest and the widest tables.
@@ -99,7 +109,7 @@ public static partial class MotionChecks
                 foreach (var side in step.After.Sides)
                     foreach (var pokemon in side.Spots.OfType<MotionPokemon>())
                     {
-                        var shown = script.MoverOf(pokemon.Id) is { } mover && mover.SeenAt(now) ? mover.Shows(now).GetSelfAndVisualDescendants().OfType<CardTile>().FirstOrDefault()?.Card : view.Stage!.TileOf(pokemon.Id)?.Card;
+                        var shown = script.MoverOf(pokemon.Id, now) is { } mover ? mover.Shows(now).GetSelfAndVisualDescendants().OfType<CardTile>().FirstOrDefault()?.Card : view.Stage!.TileOf(pokemon.Id)?.Card;
                         // What an attack did shows with the hit itself; what a step brings to a card shows when it has arrived.
                         bool atOnce = step.Kind is MotionKind.Hit or MotionKind.Heal or MotionKind.Status;
                         var expected = atOnce ? pokemon : was.Sides.SelectMany(s => s.Spots).FirstOrDefault(p => p?.Id == pokemon.Id) ?? pokemon;
