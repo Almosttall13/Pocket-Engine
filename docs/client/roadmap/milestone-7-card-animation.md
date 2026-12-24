@@ -141,6 +141,20 @@ The same phone, FullAot build of `d4bc234d`, playing [the owner's movements](mil
 - **The first play after opening the app is rougher.** It is left out of the table as warm-up. Draw then paused for up to 132 ms, and getting a move's cards ready took up to about 0.4 s. A2 should prepare the large card before it is needed.
 - **A whole attack took about 5 seconds** at Normal speed, against the estimate of 6. The trial does not lower the HP or fill the score bar.
 
+**After the owner's notes, the same day** (build of `723a9eda`: a real lift and drop with a shadow, and a lower, slanted attack banner). Every move met the target in both runs again. These changed:
+
+| Move | Median | 95% within | Worst | Frames over 33.5 ms |
+| --- | --- | --- | --- | --- |
+| Play | 16.55 / 16.55 | 33.30 / 33.07 | 33.84 / 33.31 | 1 / 0 |
+| Evolve | 16.55 / 16.56 | 33.16 / 33.12 | 49.85 / 33.76 | 3 / 3 |
+| Switch | 16.54 / 16.58 | 33.27 / 33.18 | 36.51 / 33.44 | 2 / 0 |
+| Attack | 16.54 / 16.55 | 32.19 / 31.84 | 33.27 / 34.79 | 0 / 2 |
+| Whole attack | 16.54 / 16.54 | 17.34 / 17.57 | 33.45 / 33.45 | 0 / 0 |
+
+- **Play and Evolve skip more frames than before**, about 1 in 10. The soft shadow, drawn again each frame, is a possible cause that has not been tested. A2 should try a shadow drawn once as a picture.
+- **In Play, the tall hand card and the wide board card are both seen** for about 0.05 s as one fades into the other.
+- **A whole attack now takes about 5.5 seconds** at Normal speed.
+
 ## A1: Motion plan
 
 Build the comparison and the ordering, and add the missing detail to the engine's events: which Pokémon switched, and which copy of a Trainer was played. Check first whether that affects saved matches and recordings.
