@@ -23,7 +23,7 @@ internal static class TableEvents
         [nameof(StadiumAbilityUsed)] = "What the Ability does has events of its own.",
         [nameof(StadiumTriggered)] = "What the Stadium does has events of its own.",
         [nameof(AbilityUsed)] = "What the Ability does has events of its own.",
-        [nameof(EffectsEnded)] = "Effects are not cards; the evolution before it moves.",
+        [nameof(EffectsEnded)] = "Effects are not cards; the evolution or switch beside it moves.",
         [nameof(AttackCopied)] = "The attack was already declared.",
         [nameof(AttackFailedConfusion)] = "The coin before it says so.",
         [nameof(AttackFailedDenial)] = "The coin before it says so.",

@@ -43,7 +43,7 @@ internal sealed class EngineContext
         Knockouts = new KnockoutResolver(_holder, ruleset, cardDB, events, rng, Contexts, Runtime, Choices, GameEnd);
         Turns = new TurnManager(_holder, ruleset, events, rng, Contexts, Runtime, Knockouts, GameEnd);
         Admission = new AdmissionChecks(_holder, Legality);
-        Attacks = new AttackResolver(_holder, ruleset, cardDB, events, rng, Legality, Admission, host, Runtime, Turns, Knockouts, GameEnd);
+        Attacks = new AttackResolver(_holder, ruleset, cardDB, events, rng, Legality, Admission, host, Runtime, Turns, Knockouts, Knockouts, GameEnd);
 
         Trainers = new TrainerResolver(_holder, ruleset, cardDB, events, rng, Legality, Admission, host, Runtime, Turns);
         Abilities = new AbilityResolver(_holder, cardDB, events, rng, Legality, Admission, Contexts, host, Runtime, Choices);
@@ -52,6 +52,7 @@ internal sealed class EngineContext
         Runtime.RegisterFrame<PromotionFrame>(Knockouts.OnPromotionAnswered);
         Runtime.RegisterFrame<PromotionRequestFrame>((f, _) => Knockouts.RequestPromotionChoice(f.PlayerId));
         Runtime.RegisterFrame<KnockoutFrame>((f, _) => Knockouts.HandleKnockout(f.PlayerId, f.InstanceId, f.KilledByInstanceId, f.ReactionsAsked));
+        Runtime.RegisterFrame<AttackOverFrame>((f, _) => Attacks.OnAttackOver(f.PlayerId));
         Runtime.RegisterFrame<TurnEndFrame>((f, _) => Turns.RunTurnEnd(f.PlayerId));
         Runtime.RegisterFrame<StartTurnFrame>((f, _) => Turns.OnStartTurnFrame(f.PlayerId));
         Runtime.RegisterFrame<TriggerOfferFrame>(Abilities.OnTriggerOffer);

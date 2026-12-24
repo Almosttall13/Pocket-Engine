@@ -15,6 +15,7 @@ namespace PocketEngine.Continuations;
 [JsonDerivedType(typeof(PromotionFrame), "promotion")]
 [JsonDerivedType(typeof(PromotionRequestFrame), "promotionRequest")]
 [JsonDerivedType(typeof(KnockoutFrame), "knockout")]
+[JsonDerivedType(typeof(AttackOverFrame), "attackOver")]
 [JsonDerivedType(typeof(TurnEndFrame), "turnEnd")]
 [JsonDerivedType(typeof(StartTurnFrame), "startTurn")]
 [JsonDerivedType(typeof(TriggerOfferFrame), "triggerOffer")]
@@ -200,6 +201,12 @@ public sealed record PromotionRequestFrame(string PlayerId) : Continuation;
 
 /// <summary>The knockout of a Pokemon that has to wait for an earlier pending choice to be answered.</summary>
 public sealed record KnockoutFrame(string PlayerId, string InstanceId, string? KilledByInstanceId = null, bool ReactionsAsked = false) : Continuation;
+
+/// <summary>
+/// `PlayerId`'s attack is over once everything above this frame has run: Knocked Out Active Pokemon are then replaced, and the turn ends. While it waits, the attack is under way
+/// and nobody promotes, so all of its damage lands on the board as it was.
+/// </summary>
+public sealed record AttackOverFrame(string PlayerId) : Continuation;
 
 /// <summary>Everything that happens at the end of `PlayerId`'s turn: the Pokemon Checkup, then end-of-turn reactions, then the next turn starts.</summary>
 public sealed record TurnEndFrame(string PlayerId) : Continuation;

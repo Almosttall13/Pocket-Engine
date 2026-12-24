@@ -29,7 +29,7 @@ The engine is one facade and a handful of parts. Three principles say how they f
 | `TurnManager` | turn start / end, the Checkup, drawing | state, ruleset, `IWorkScheduler`, `IDamageSink`, `IGameEnd` |
 | `TrainerResolver` | playing Trainer cards: Items, Supporters, Tools, Stadiums, Fossils | state, ruleset, cards, `IWorkScheduler`, `IEffectHost`, `AdmissionChecks` |
 | `AbilityResolver` | activated, Stadium and triggered abilities (the trigger offer and its yes / no question) | state, cards, `IWorkScheduler`, `IChoiceIds`, `IEffectHost`, `AdmissionChecks` |
-| `AttackResolver` | attacking | state, ruleset, cards, `IWorkScheduler`, `ITurnFlow`, `IDamageSink`, `IGameEnd`, `AdmissionChecks` |
+| `AttackResolver` | attacking | state, ruleset, cards, `IWorkScheduler`, `ITurnFlow`, `IDamageSink`, `IPromotions`, `IGameEnd`, `AdmissionChecks` |
 
 ## Transition owners
 

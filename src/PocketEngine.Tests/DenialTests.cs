@@ -80,7 +80,7 @@ public static class DenialTests
             Check.True(Offers<AttackAction>(w, "p2"));
         });
 
-        yield return ("the denial is bound to the POKEMON, not the slot: a replacement Active can attack, and retreating does not clear it early", () =>
+        yield return ("the denial is bound to the POKEMON, not the slot: a replacement Active can attack, and going to the Bench ends it", () =>
         {
             var w = NewWorld();
             Real(w, "p1", "Omastar", "active", "water", "water", "water");
@@ -89,7 +89,7 @@ public static class DenialTests
             w.Engine.Act(new RetreatAction("p2", fresh.InstanceId, new List<string>()));
             Check.Eq(fresh.InstanceId, w.P2.Active!.InstanceId);
             Check.True(Offers<AttackAction>(w, "p2"), "the replacement is not 'the Defending Pokemon'");
-            Check.Eq(1, denied.Denials.Count, "the benched Pokemon still carries it (turn-limited, so harmless)");
+            Check.Eq(0, denied.Denials.Count, "an effect of an attack ends when the Pokemon goes to the Bench (issue 120)");
         });
 
         yield return ("Weezing Smokescreen: the attack may be tried; tails stops it (turn still ends, no damage); heads lets it through", () =>

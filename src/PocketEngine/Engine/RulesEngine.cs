@@ -98,8 +98,12 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
         _events.Emit(new PokemonEvolved(PlayerId: target.OwnerId, InstanceId: target.InstanceId, PreviousDefinitionKey: previous.Key, NewDefinitionKey: evolution.DefinitionKey, FromEffect: fromEffect ? true : null));
         // The evolved Pokemon starts free of every effect that was on it ("can't attack during your next turn", "takes +30 damage", "retreats for 1 less", ...).
         // Only its own: effects on any other Pokemon, the opponent's included, stay.
-        if (target.EndEffects(State.TurnNumber) is var ended and > 0)
-            _events.Emit(new EffectsEnded(PlayerId: target.OwnerId, InstanceId: target.InstanceId, Count: ended));
+        Announce(target, target.EndEffects(State.TurnNumber));
+    }
+
+    private void Announce(CardInstance pokemon, int effectsEnded)
+    {
+        if (effectsEnded > 0) _events.Emit(new EffectsEnded(PlayerId: pokemon.OwnerId, InstanceId: pokemon.InstanceId, Count: effectsEnded));
     }
     bool IEffectHost.CanEvolveNow(CardInstance target, PlayerState owner) => _legality.CanEvolveNow(target, owner, State.TurnNumber);
     int IEffectHost.BenchCapacity => _ruleset.Board.BenchSize;

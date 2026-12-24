@@ -71,7 +71,7 @@ internal static class StandingEffects
             Duration.OpponentNextTurn => (false, now + 1),
             // The turn after the opponent's reply. (Turns alternate and are numbered globally: now = N, opponent = N+1, me again = N+2.)
             Duration.YourNextTurn => (false, now + 2),
-            // Lasts until a lifecycle hook ends it (Denials.EndOnLeavingActive); the tag itself never expires on a turn boundary.
+            // Lasts until a lifecycle hook ends it (CardInstance.EndEffects); the tag itself never expires on a turn boundary.
             Duration.UntilLeavesActive => (true, null),
             _ => (false, now), // "thisTurn" / unset ("instant" is handled separately - see below)
         };

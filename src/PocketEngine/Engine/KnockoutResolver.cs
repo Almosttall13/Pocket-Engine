@@ -9,7 +9,7 @@ using PocketEngine.Util;
 namespace PocketEngine.Engine;
 
 /// <summary>Damage, knockouts and what follows them: removing a Pokemon from the board, points, the promotion choice (it never decides the game: see <see cref="GameEndResolver"/>).</summary>
-internal sealed class KnockoutResolver : IDamageSink
+internal sealed class KnockoutResolver : IDamageSink, IPromotions
 {
     private readonly IGameStateSource _game;
     private readonly Ruleset _ruleset;
@@ -190,11 +190,7 @@ internal sealed class KnockoutResolver : IDamageSink
 
         // Nothing here ends the game: a knockout only changes the board and the points. Whether that decides the game - and for whom, or as a draw - is
         // settled once whatever is running (an attack with its recoil, a Checkup, an effect) has finished, by SettleGameEnd.
-        if (wasActive && player.Bench.Count > 0)
-        {
-            if (_nestedDepth > 0) { if (!_heldPromotions.Contains(playerId)) _heldPromotions.Add(playerId); } // inside a nested effect list: asked once the list is over
-            else if (!_end.GameEndDecided()) RequestPromotionChoice(playerId); // a game that is already decided needs no replacement
-        }
+        if (wasActive) ReplaceActive(playerId);
     }
 
     /// <summary>
@@ -228,11 +224,7 @@ internal sealed class KnockoutResolver : IDamageSink
         if (toDeck) _events.Emit(new DeckShuffled(PlayerId: playerId));
 
         if (player.Active == null && player.Bench.Count == 0) player.LostLastPokemon = true;
-        if (wasActive && player.Bench.Count > 0)
-        {
-            if (_nestedDepth > 0) { if (!_heldPromotions.Contains(playerId)) _heldPromotions.Add(playerId); }
-            else if (!_end.GameEndDecided()) RequestPromotionChoice(playerId);
-        }
+        if (wasActive) ReplaceActive(playerId);
         return true;
     }
 
@@ -268,11 +260,33 @@ internal sealed class KnockoutResolver : IDamageSink
         var held = _heldPromotions.ToList();
         _heldPromotions.Clear();
         if (!completed) return;
-        foreach (var playerId in held)
-        {
-            var player = State.Player(playerId);
-            if (player.Active == null && player.Bench.Count > 0 && !_end.GameEndDecided()) RequestPromotionChoice(playerId);
-        }
+        foreach (var playerId in held) ReplaceActive(playerId);
+    }
+
+    // --- When a replacement is promoted ---
+
+    /// <summary>
+    /// An attack is under way: its <see cref="AttackOverFrame"/> is still waiting. Everything the attack does - all of its damage, to the Active Spot and to the Bench - lands
+    /// before anyone promotes, so a Benched Pokemon is still on the Bench when "10 damage to each of your opponent's Benched Pokemon" is dealt. Read from the frames, so it
+    /// survives a save in the middle of the attack.
+    /// </summary>
+    private bool AttackUnderWay => State.Continuations.Frames.Concat(State.Continuations.Deferred).Any(f => f is AttackOverFrame);
+
+    private bool NeedsPromotion(PlayerState player) => player.Active == null && player.Bench.Count > 0 && !_end.GameEndDecided(); // a game that is already decided needs no replacement
+
+    /// <summary>The Active Pokemon has left play: its owner promotes now, or once the nested effect list (<see cref="EndNestedEffects"/>) or the attack (<see cref="IPromotions"/>) it happened in is over.</summary>
+    private void ReplaceActive(string playerId)
+    {
+        if (AttackUnderWay) return;
+        if (_nestedDepth > 0) { if (!_heldPromotions.Contains(playerId)) _heldPromotions.Add(playerId); return; }
+        if (NeedsPromotion(State.Player(playerId))) RequestPromotionChoice(playerId);
+    }
+
+    public bool PromoteAfterAttack(string attackingPlayerId)
+    {
+        foreach (var player in new[] { State.Player(attackingPlayerId), State.OpponentOf(attackingPlayerId) })
+            if (NeedsPromotion(player)) RequestPromotionChoice(player.PlayerId);
+        return State.PendingChoice != null;
     }
 
     /// <summary>
