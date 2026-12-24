@@ -1,6 +1,6 @@
 # Milestone 7: card animation
 
-**Status:** Accepted by the owner on 2026-12-23. A0, A1 and A2 are Done. A3 is built and measured; two fixes after the measurement are still to be seen on the phone.
+**Status:** Accepted by the owner on 2026-12-23. A0 to A3 are Done.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
 
 ## Goal
@@ -207,10 +207,18 @@ Play the parts of an attack in order, for both players, together with the existi
 - **The display watchdog** and the opponent's next step allow for a chain that is playing. This is tested with the longest one at Slow.
 - **On the Moto G** (build of `81bc406`): a prepared match with attacks, played in two runs. Every attack met the target both times: medians of 16.5 to 16.6 ms, 95% within 33.4 ms, and no gap over 51 ms. No move was skipped, and the longest preparation was 479 ms. One Stadium move of the 120 moves had a pause over 60 ms (99 ms, cause unknown) and missed the target in that run.
 
-What the phone showed, both changed since:
+What the phone showed, both fixed since:
 
 - **The damage on a card went out for a quarter of a second** when the cards came to rest. The card of the motion lies over the table's own until that has its pictures, and covered the new marker. The marker of the motion now stays as long as the card does.
 - **"Waiting for opponent…" still flashed** between other moves of the opponent, 7 times in 178 seconds and for 0.4 seconds at most, though never around an attack. The notice came after 1 second, and the opponent rests for 0.9. It now comes after 2 seconds, counted from when the cards rest.
+
+**After the fixes** (build of `1627103`): in a 178-second recording the damage stayed until it faded after every attack without a Knock Out, and "Waiting for opponent…" did not show at all. In one measured run every attack met the target again and none of its moves was skipped.
+
+Left for A5:
+
+- Two of the 60 moves in that run, both attacks with a Knock Out, had one pause over 60 ms (66 and 100 ms, cause unknown). The two runs before had none in an attack.
+- The Stadium move missed the target by a little in two of the three runs: 95% within 34.4 and 33.9 ms, against 33.5. It is played only once in a run that counts.
+- The opponent's deck count changes at the end of a chain, not as each card is drawn.
 
 Found on the way, and not changed: when an attack Knocks Out the Active Pokémon and also damages the Bench (Articuno ex's Blizzard), the engine asks for the new Active Pokémon before the Bench damage. The Pokémon that is promoted then takes none.
 
