@@ -19,6 +19,10 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     private MatchCuePresentation? _cue;
     private readonly List<CardMomentPresentation> _moments = [];
     private readonly List<RevealPresentation> _reveals = [];
+    private readonly List<TableEventPresentation> _table = [];
+    private int _tableFrom;
+    /// <summary>The Item or Supporter that was played and is in no pile yet.</summary>
+    private ResolvingTrainerPresentation? _resolving;
     /// <summary>The cards of the viewer's last choice this turn: an effect that then shows exactly those cards shows nothing new. Replaced, never changed, because forks share it.</summary>
     private HashSet<string> _offered = [];
     private string? _attacker;
@@ -35,10 +39,11 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
     {
         var copy = new MatchHistory(cards, _resolver.Culture)
         {
-            _revision = _revision, _seat = _seat, _cue = _cue, Recent = Recent, RecentMessage = RecentMessage, _attacker = _attacker, _actingStadium = _actingStadium, _offered = _offered,
+            _revision = _revision, _seat = _seat, _cue = _cue, Recent = Recent, RecentMessage = RecentMessage, _attacker = _attacker, _actingStadium = _actingStadium, _offered = _offered, _tableFrom = _tableFrom, _resolving = _resolving,
         };
         copy._reveals.AddRange(_reveals);
         copy._moments.AddRange(_moments);
+        copy._table.AddRange(_table);
         foreach (var pair in _names) copy._names.Add(pair.Key, pair.Value);
         foreach (var pair in _owners) copy._owners.Add(pair.Key, pair.Value);
         foreach (var pair in _tallies) copy._tallies.Add(pair.Key, pair.Value);
@@ -47,7 +52,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         return copy;
     }
 
-    public EventCuePresentation Snapshot() => new(_entries.ToImmutableArray(), Recent) { Cue = _cue, Rows = _rows.ToImmutableArray(), PresentedEvents = _presented.ToImmutableArray(), RecentMessage = RecentMessage, Moments = [.. _moments], Reveals = [.. _reveals], Tallies = [.. _tallies.Values] };
+    public EventCuePresentation Snapshot() => new(_entries.ToImmutableArray(), Recent) { Cue = _cue, Rows = _rows.ToImmutableArray(), PresentedEvents = _presented.ToImmutableArray(), RecentMessage = RecentMessage, Moments = [.. _moments], Table = [.. _table], TableFrom = _tableFrom, Resolving = _resolving, Reveals = [.. _reveals], Tallies = [.. _tallies.Values] };
 
     /// <summary>
     /// The same events worded in <paramref name="resolver"/>'s language: every line, the cue and the recent summary are worded again from their messages
@@ -89,11 +94,15 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         var recent = new List<MessageRef>();
         MatchCuePresentation? cue = null;
         _moments.Clear(); // the moments are this update's: a table shows each once
+        _table.Clear(); _tableFrom = update.Events.Count > 0 ? update.Events[0].Seq : update.NextEventSequence;
         foreach (var evt in update.Events)
         {
             if (!_sequences.Add(evt.Seq)) continue;
             int sequence = evt.Seq;
             AddMoment(evt);
+            if (TableEvents.Of(evt) is { } onTable) _table.Add(onTable);
+            if (evt.Data is TrainerPlayed { InstanceId: { } copy, Kind: not (TrainerKind.Tool or TrainerKind.Stadium) } trainer) _resolving = new(trainer.PlayerId, copy, trainer.DefinitionKey);
+            else if (evt.Data is TrainerReturnedToHand) _resolving = null;
             AddTally(evt, update.View.TurnOrder);
             AddReveal(evt, seat.Item3);
             if (Describe(evt) is not { } message) continue;
@@ -115,6 +124,8 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
                     WeaknessBonus = (evt.Data as DamageApplied)?.WeaknessBonus,
                 };
         }
+        // Its effect is over once the card is in the discard pile. No event says so.
+        if (_resolving is { } waiting && update.View.Players.Values.Any(p => p.Discard.Any(c => c.InstanceId == waiting.InstanceId))) _resolving = null;
         if (recent.Count > 0)
         {
             RecentMessage = MessageRef.Create("history.recent", new MessageListArgument("events", [.. recent.TakeLast(2)], MessageListStyle.Bullets));
@@ -352,6 +363,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         PokemonEvolved e => R("history.evolved", T("player", e.PlayerId), Name("from", e.PreviousDefinitionKey), Remember("card", e.InstanceId, e.NewDefinitionKey)),
         PokemonDevolved e => R("history.devolved", Mon("from", e.InstanceId), Remember("card", e.InstanceId, e.NewDefinitionKey)),
         RetreatDeclared e => R("history.retreated", T("player", e.PlayerId), Mon("card", e.NewActiveInstanceId)),
+        ActiveSwitched e => R("history.switched", Mon("from", e.BenchedInstanceId), Mon("card", e.InstanceId)),
         ActivePromoted e => R("history.promoted", T("player", e.PlayerId), Mon("card", e.InstanceId)),
         PokemonKnockedOut e => R("history.knockout", Remember("card", e.InstanceId, e.DefinitionKey)),
         ToolAttached e => R("history.tool", T("player", e.PlayerId), Name("tool", e.DefinitionKey), Mon("card", e.InstanceId)),

@@ -39,7 +39,10 @@ public sealed class CardCoverage(string key)
     public HashSet<AskedQuestion> Seen { get; } = [];
     public Dictionary<string, GameplayGap> Gaps { get; } = new(StringComparer.Ordinal);
     public HashSet<string> Events { get; } = new(StringComparer.Ordinal);
-    public int Matches, Finished, Tables, Decisions;
+    /// <summary>What is wrong with a motion plan made while this card was played (Milestone 7 A1), one case for each rule.</summary>
+    public Dictionary<string, string> Motion { get; } = new(StringComparer.Ordinal);
+    public HashSet<MotionKind> Moved { get; } = [];
+    public int Matches, Finished, Tables, Decisions, Plans;
     public void Add(GameplayGap gap) => Gaps.TryAdd(gap.Name, gap);
 }
 
@@ -59,7 +62,7 @@ internal static class GameplayCoverage
     private const int MaxSteps = 400, PassiveSteps = 24;
 
     private static readonly CultureInfo En = CultureInfo.GetCultureInfo("en"), Es = CultureInfo.GetCultureInfo("es");
-    private static readonly Lazy<Ruleset> RulesV4 = new(() => Ruleset.LoadFromFile(Path.Combine(World.RepoRoot(), "data", "rulesets", "pocket-v4.json")));
+    internal static readonly Lazy<Ruleset> RulesV4 = new(() => Ruleset.LoadFromFile(Path.Combine(World.RepoRoot(), "data", "rulesets", "pocket-v4.json")));
 
     // Named, not "every deck in data/decks": a new deck must not change the matches of every card.
     private static readonly Lazy<IReadOnlyList<DeckList>> Opponents = new(TestData.LoadBaselineDecks);
@@ -295,8 +298,11 @@ internal static class GameplayCoverage
         var watch = new Watch(engine, events, card, coverage);
         var random = new Rng(seed * 31 + 7);
         var family = Family(card).Select(c => c.Key).ToHashSet(StringComparer.Ordinal);
-        driver.Submission = action => { watch.Acting(action); engine.PerformAction(action); };
+        bool opening = true;
+        driver.Submission = action => { watch.Acting(action); engine.PerformAction(action); if (opening) watch.Animate(); };
+        watch.Animate(); // the deal
         driver.Setup();
+        opening = false;
         driver.Interject = (step, player) =>
         {
             if (player != "A" && step % 3 != 2) return null;
@@ -437,6 +443,7 @@ internal static class GameplayCoverage
     private sealed class Watch(RulesEngine engine, EventBus events, CardDefinition card, CardCoverage coverage)
     {
         private readonly BattlefieldProjector _english = new(Db, RulesV4.Value, En), _spanish = new(Db, RulesV4.Value, Es);
+        private readonly MotionWatch[] _tables = [new("A", Db, RulesV4.Value), new("B", Db, RulesV4.Value)];
         private string _lastContext = "", _source = "";
         private int _seen;
         private readonly HashSet<string> _passive = [.. (card.InPlayPokemon?.Abilities ?? []).Where(a => IsPassive(a) || a.Trigger != null || a.Usage == null).Select(a => "ability:" + a.Id)];
@@ -492,6 +499,7 @@ internal static class GameplayCoverage
         /// <summary>Reads the table before a decision: a card in play has its passive Abilities working, and a new question is read once.</summary>
         public void Look()
         {
+            Animate();
             foreach (var pokemon in engine.State.Players.Values.SelectMany(p => p.AllBoardPokemon()))
                 if (pokemon.DefinitionKey == card.Key) { coverage.Used.UnionWith(_passive); coverage.Used.Add("in play"); }
             if (engine.State.PendingChoice is not { } pending || pending.ContextId == _lastContext) return;
@@ -548,9 +556,21 @@ internal static class GameplayCoverage
             return engine.State.StadiumInPlay?.InstanceId == id ? "Stadium" : null;
         }
 
+        /// <summary>Publishes the board to both players and judges the motion that brings each table to it.</summary>
+        public void Animate()
+        {
+            foreach (var table in _tables)
+            {
+                foreach (var (rule, detail) in table.Publish(engine, events)) coverage.Motion.TryAdd(rule, detail);
+                if (table.Plan is not { } plan) continue;
+                coverage.Plans++; coverage.Moved.UnionWith(plan.Steps.Select(s => s.Kind));
+            }
+        }
+
         /// <summary>Offers both players' events to the Battle Log and notes what it leaves out.</summary>
         public void Finish()
         {
+            Animate(); // the board the match ended on
             foreach (string viewer in new[] { "A", "B" })
                 foreach (var (type, gap) in EventReader.Read(engine.ViewFor(viewer), events.GetLogFor(viewer)).ToList())
                 {

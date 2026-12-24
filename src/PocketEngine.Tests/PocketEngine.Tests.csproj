@@ -7,6 +7,8 @@
     <AssemblyName>PocketEngine.Tests</AssemblyName>
     <!-- AD0001 = a Roslyn style analyzer crashed (UseCollectionInitializer does, on some SDK builds). It is the compiler's bug, not the code's, and warnings are errors here. -->
     <NoWarn>$(NoWarn);AD0001</NoWarn>
+    <!-- The gameplay coverage check projects a quarter of a million tables on every core. The server collector halves the time that takes. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
   </PropertyGroup>
 
   <ItemGroup>

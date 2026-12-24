@@ -73,4 +73,4 @@ These event types leave no Battle Log line. The list is `MatchHistory.Silent`, a
 dotnet run -c Release --project src/PocketEngine.Tests -- --filter "Gameplay coverage"
 ```
 
-It takes about 20 seconds on four cores. Set `POCKET_COVERAGE_REPORT` to a file path to also write every question the check saw, with the cards that ask it. CI keeps that report with the test output, as `test-output-gameplay-coverage.txt`.
+It takes about a minute on four cores, most of it for the [motion plan check](motion-plan.md), which watches the same matches. Set `POCKET_COVERAGE_REPORT` to a file path to also write every question the check saw, with the cards that ask it. CI keeps that report with the test output, as `test-output-gameplay-coverage.txt`.

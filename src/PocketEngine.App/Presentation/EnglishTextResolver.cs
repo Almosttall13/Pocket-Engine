@@ -229,6 +229,7 @@ public sealed partial class EnglishTextResolver
         Add("history.evolved", "{player} evolved {from} into {card}.", ("player", T), ("from", T), ("card", T));
         Add("history.devolved", "{from} devolved into {card}.", ("from", T), ("card", T));
         Add("history.retreated", "{player} retreated to {card}.", ("player", T), ("card", T));
+        Add("history.switched", "{from} switched with {card}.", ("from", T), ("card", T));
         Add("history.promoted", "{player} promoted {card}.", ("player", T), ("card", T)); Add("history.knockout", "{card} was Knocked Out.", ("card", T));
         Add("history.tool", "{player} attached {tool} to {card}.", ("player", T), ("tool", T), ("card", T));
         Add("history.energy", "{player} attached {energy} Energy to {card}.", ("player", T), ("energy", E), ("card", T));

@@ -117,7 +117,7 @@ internal sealed class TrainerResolver
             player.Bench.Place(instance, action.BenchSlot ?? player.Bench.FirstFreeSlot());
             _events.Emit(new PokemonPlayed(PlayerId: action.PlayerId, InstanceId: instance.InstanceId, DefinitionKey: instance.DefinitionKey, FromTrainer: true));
         }
-        else _events.Emit(new TrainerPlayed(PlayerId: action.PlayerId, DefinitionKey: instance.DefinitionKey, Kind: kind));
+        else _events.Emit(new TrainerPlayed(PlayerId: action.PlayerId, DefinitionKey: instance.DefinitionKey, Kind: kind, InstanceId: instance.InstanceId));
 
         var ctx = new ResolutionContext
         {
@@ -163,7 +163,7 @@ internal sealed class TrainerResolver
     {
         var replaced = State.StadiumInPlay;
         State.StadiumInPlay = new StadiumInPlay { InstanceId = card.InstanceId, OwnerId = playerId, DefinitionKey = card.DefinitionKey };
-        _events.Emit(new TrainerPlayed(PlayerId: playerId, DefinitionKey: card.DefinitionKey, Kind: TrainerKind.Stadium));
+        _events.Emit(new TrainerPlayed(PlayerId: playerId, DefinitionKey: card.DefinitionKey, Kind: TrainerKind.Stadium, InstanceId: card.InstanceId));
         if (replaced == null) return;
 
         State.Player(replaced.OwnerId).Discard.Add(CardInstance.Restore(replaced.InstanceId, replaced.DefinitionKey, replaced.OwnerId));
