@@ -65,6 +65,8 @@ internal sealed class CardMotion
 
     /// <summary>When the first frame that has the cards has been drawn; checks hold it back.</summary>
     internal Func<Compositor, Task> FirstFrame { get; set; } = compositor => compositor.RequestCompositionBatchCommitAsync().Rendered;
+    /// <summary>Whether the cards that came to rest may give way to the table's own; checks hold it back.</summary>
+    internal Func<bool> MayRest { get; set; } = () => true;
     /// <summary>What is on its way; for checks.</summary>
     internal MotionScript? Script => _script;
     /// <summary>A frame has shown them, and <see cref="Elapsed"/> goes with what is on screen.</summary>
@@ -121,6 +123,7 @@ internal sealed class CardMotion
     {
         Stop();
         _next = model; _size = _measured; _started = false; PrintedCards.Hold(true);
+        _table.Feedback.Queue.Waiting(false);
         int number = ++_number;
         if (_table.Table.HandExpanded) _table.Table.ExpandHand(false);
         _table.View.UpdateLayout();
@@ -204,8 +207,8 @@ internal sealed class CardMotion
         void Rest()
         {
             if (number != _number) return;
-            foreach (var mover in script.Movers) if (mover.Lands == null) Layer.Children.Remove(mover.Root);
-            if (script.Landed() || _watch.ElapsedMilliseconds > Settling) { Layer.Children.Clear(); return; }
+            foreach (var mover in script.Movers) if (mover.Lands == null && !mover.LiesOnCard) Layer.Children.Remove(mover.Root);
+            if (script.Landed() && MayRest() || _watch.ElapsedMilliseconds > Settling) { Layer.Children.Clear(); return; }
             DispatcherTimer.RunOnce(Rest, TimeSpan.FromMilliseconds(8));
         }
     }
@@ -219,6 +222,8 @@ internal sealed class CardMotion
         if (_next == null) return;
         _next = null; _started = false; PrintedCards.Hold(false);
         _script?.Restore(); _script = null;
+        // A wait for the opponent counts from here. A short motion can be over before the next look at the clock.
+        _table.Feedback.Queue.Waiting(false);
         _table.Session?.Underway(TimeSpan.Zero);
         foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer }) layer.Opacity = 1;
         _table.Interaction.ClearReleased();

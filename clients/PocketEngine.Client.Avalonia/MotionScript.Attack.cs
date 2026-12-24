@@ -113,7 +113,7 @@ internal sealed partial class MotionScript
     {
         EndMark(place, at);
         double scale = _table.TextScale; var slot = Spot(place);
-        var mover = Add(new(_table.Feedback.Mark(moment), new Size(slot.Width + 2 * MarkSide * scale, slot.Height + 2 * MarkEnd * scale)));
+        var mover = Add(new(_table.Feedback.Mark(moment), new Size(slot.Width + 2 * MarkSide * scale, slot.Height + 2 * MarkEnd * scale)) { LiesOnCard = true });
         mover.Root.ZIndex = 3;
         double width = slot.Width + 2 * MarkSide * scale;
         mover.Appear(at, centre, width * .6, 0).Fade(at, at + 90, 1).To(at + 220, centre, width, new BackEaseOut());

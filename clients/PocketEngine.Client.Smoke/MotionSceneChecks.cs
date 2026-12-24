@@ -1,5 +1,6 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.VisualTree;
 using PocketEngine.Client.Avalonia;
 using PocketEngine.Client.Core;
@@ -30,8 +31,20 @@ public static partial class MotionChecks
                 BattlefieldPresentation before = scene.Before with { SessionId = new(match) }, after = scene.After with { SessionId = new(match) };
                 string what = $"{name} as {viewer} sees it";
                 Begin(before, after, frames ? 1 : .6, what);
+                // On a phone the table's own pictures take a moment, and the cards of the motion lie over it until then.
+                bool held = name == "weakness"; if (held) table.View.Motion.MayRest = () => false;
                 if (frames) table.Film("scene-" + name + "-" + viewer); else Follow(before, after, what);
                 table.Until(() => !table.Moving, what: what);
+                if (held)
+                {
+                    for (int looks = 0; table.View.Motion.Layer.Children.Count > 0; looks++)
+                    {
+                        Require(Marked() > 300, $"The damage goes out when the cards come to rest, at look {looks} ({Marked()} pixels): {what}");
+                        Table.Wait(15);
+                    }
+                    Require(Marked() > 300, "The board does not go on with the damage: " + what);
+                    table.View.Motion.MayRest = () => true;
+                }
                 Require(table.View.Motion.Count.Ended == number, "It did not play to its end: " + what);
                 Require(table.View.MomentsShown.All(m => m.Moment.Kind != CardMomentKind.Knockout), "A Knock Out is shown again over the board: " + what);
                 Rested(after, what);
@@ -96,6 +109,19 @@ public static partial class MotionChecks
                 Require(!view.ResultShown, "The result covers the attack: " + what);
             }
             Require(Enumerable.Range(0, plan.Steps.Length).Where(i => plan.Steps[i].Time > 250).All(seen.Contains), $"Only steps {string.Join(", ", seen)} were seen: {what}");
+        }
+
+        // How much of the damage marker's red is on the table.
+        int Marked()
+        {
+            using var frame = table.Window.CaptureRenderedFrame()!; using var pixels = frame.Lock();
+            var now = new byte[pixels.RowBytes * pixels.Size.Height];
+            System.Runtime.InteropServices.Marshal.Copy(pixels.Address, now, 0, now.Length);
+            var red = ((global::Avalonia.Media.ISolidColorBrush)ClientTheme.Brush("hit")).Color; int count = 0;
+            bool rgba = pixels.Format == global::Avalonia.Platform.PixelFormat.Rgba8888;
+            for (int i = 0; i + 3 < now.Length; i += 4)
+                if (Math.Abs(now[i + (rgba ? 0 : 2)] - red.R) < 8 && Math.Abs(now[i + 1] - red.G) < 8 && Math.Abs(now[i + (rgba ? 2 : 0)] - red.B) < 8) count++;
+            return count;
         }
 
         // "You, Player 1, Points 1 / 3"

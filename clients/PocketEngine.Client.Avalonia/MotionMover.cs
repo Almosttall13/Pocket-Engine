@@ -68,6 +68,8 @@ internal sealed class MotionMover
     public (double From, double Until) Span => _keys.Count == 0 ? default : (_keys[0].Time, _keys[^1].Time);
     /// <summary>The control it stands in for on the table once it has come to rest, if any.</summary>
     public string? Lands { get; set; }
+    /// <summary>It lies on a card that comes to rest, and stays as long as that one does: the table's own is under the card until then.</summary>
+    public bool LiesOnCard { get; init; }
 
     // ----- Writing its way down. Times are milliseconds from the start of the plan; widths are the card's own, in dp. -----
 

@@ -26,6 +26,7 @@ public static partial class MotionChecks
     {
         SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Normal));
         bool frames = args.Contains("--frames", StringComparer.Ordinal);
+        Require(FeedbackTimings.Default.WaitingDelay >= 2 * PocketEngine.Client.Avalonia.App.OpponentPacing, "The rest between two moves of the opponent can show that the table waits for them.");
         // One part of it alone, to look into or to run beside the others.
         if (args.Contains("--dropped", StringComparer.Ordinal)) { Dropped(scenes, frames); return; }
         if (args.FirstOrDefault(a => a.StartsWith("--late", StringComparison.Ordinal)) is { } late) { Late(scenes, late.Contains('=') ? late[(late.IndexOf('=') + 1)..] : null); Console.WriteLine("Late frames and pictures, and moves that share a publication, passed."); return; }

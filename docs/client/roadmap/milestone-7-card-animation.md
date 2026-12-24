@@ -1,6 +1,6 @@
 # Milestone 7: card animation
 
-**Status:** Accepted by the owner on 2026-12-23. A0, A1 and A2 are Done. A3 is built and waits for its measurement on the phone.
+**Status:** Accepted by the owner on 2026-12-23. A0, A1 and A2 are Done. A3 is built and measured; two fixes after the measurement are still to be seen on the phone.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
 
 ## Goal
@@ -200,12 +200,17 @@ Play the parts of an attack in order, for both players, together with the existi
 
 **Success:** prepared matches cover Weakness, Bench damage, a double Knock Out, coins, Poison at Checkup and the last point, and each plays in the engine's order.
 
-**Result (2026-12-24):** met on the test table. The measurement on the Moto G is still to come.
+**Result (2026-12-24):** met.
 
 - **The prepared matches:** all six play in the engine's order for both players. At each moment every card shows the damage it had then, the score changes with its point, and the result opens after the chain. A tap in the middle of each leaves the published board.
 - **In full:** a Knock Out with its point, promotion and the opponent's draw takes 5.6 seconds, and an attack with two Knock Outs takes 8.7. Chains with an attack, a Knock Out or points may take 9 seconds, and all others keep the 2.5 seconds of A2.
 - **The display watchdog** and the opponent's next step allow for a chain that is playing. This is tested with the longest one at Slow.
-- **"Waiting for opponent…"** did not show once in two matches at the game's real speed, 100 seconds in all.
+- **On the Moto G** (build of `81bc406`): a prepared match with attacks, played in two runs. Every attack met the target both times: medians of 16.5 to 16.6 ms, 95% within 33.4 ms, and no gap over 51 ms. No move was skipped, and the longest preparation was 479 ms. One Stadium move of the 120 moves had a pause over 60 ms (99 ms, cause unknown) and missed the target in that run.
+
+What the phone showed, both changed since:
+
+- **The damage on a card went out for a quarter of a second** when the cards came to rest. The card of the motion lies over the table's own until that has its pictures, and covered the new marker. The marker of the motion now stays as long as the card does.
+- **"Waiting for opponent…" still flashed** between other moves of the opponent, 7 times in 178 seconds and for 0.4 seconds at most, though never around an attack. The notice came after 1 second, and the opponent rests for 0.9. It now comes after 2 seconds, counted from when the cards rest.
 
 Found on the way, and not changed: when an attack Knocks Out the Active Pokémon and also damages the Bench (Articuno ex's Blizzard), the engine asks for the new Active Pokémon before the Bench damage. The Pokémon that is promoted then takes none.
 

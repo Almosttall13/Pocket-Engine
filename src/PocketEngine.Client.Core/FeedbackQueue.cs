@@ -10,12 +10,12 @@ namespace PocketEngine.Client.Core;
 /// <param name="FirstTurn">The banner that lists what the ruleset does not let you do on your first turn.</param>
 /// <param name="ErrorNotice">The notice of an unexpected failure (LIF-4).</param>
 /// <param name="WaitingDelay">How long the engine must work for the opponent before "Waiting for opponent…" shows, so a quick answer, or the rest between
-/// two moves of its cards, does not flash it.</param>
+/// two moves of its cards, does not flash it: that rest is 0.9 seconds, and a phone needs a little longer.</param>
 public sealed record FeedbackTimings(TimeSpan Moment, TimeSpan Coin, TimeSpan Reveal, TimeSpan FirstTurn, TimeSpan ErrorNotice, TimeSpan WaitingDelay)
 {
     /// <summary>The times the table uses in play.</summary>
     public static FeedbackTimings Default { get; } = new(TimeSpan.FromMilliseconds(1800), TimeSpan.FromMilliseconds(1800), TimeSpan.FromMilliseconds(1200),
-        TimeSpan.FromMilliseconds(2600), TimeSpan.FromSeconds(8), TimeSpan.FromSeconds(1));
+        TimeSpan.FromMilliseconds(2600), TimeSpan.FromSeconds(8), TimeSpan.FromSeconds(2));
 }
 
 /// <summary>The match-start banners, at most one on screen at a time.</summary>
