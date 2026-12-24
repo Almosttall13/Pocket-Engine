@@ -315,6 +315,13 @@ public sealed class BattlefieldStage : Panel
     public string? SlotOf(string instanceId) => _cardItems.GetValueOrDefault(instanceId);
     /// <summary>The tile of a Pokemon in play or the Stadium, by instance id.</summary>
     public CardTile? TileOf(string instanceId) => _tiles.Values.FirstOrDefault(t => t.Card.InstanceId == instanceId);
+    /// <summary>The large disc of a player's Energy orb.</summary>
+    public Control? EnergyDiscOf(string? player) => _items.FirstOrDefault(i => i.Id == player + ":energy")?.Control switch
+    {
+        OrbPanel orb => orb.Children[0], Button { Content: OrbPanel orb } => orb.Children[0], _ => null,
+    };
+    /// <summary>All that is drawn for a Pokemon in play or the Stadium, its Tool marker included, by instance id.</summary>
+    public Control? ControlOf(string instanceId) => _items.FirstOrDefault(i => !i.Overlay && i.Card?.InstanceId == instanceId)?.Control;
     /// <summary>The stage item of a player's Active spot, or of Bench slot `benchNumber` (from 1).</summary>
     public static string SlotId(string playerId, int? benchNumber) => benchNumber is int n
         ? playerId + ":bench:" + (n - 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : playerId + ":active";

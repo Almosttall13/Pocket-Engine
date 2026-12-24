@@ -7,7 +7,8 @@ param(
     [ValidatePattern('^[a-z0-9-]+$')][string]$Tag='motion',
     [string]$AdbPath='',
     # cards: one, two and ten cards with each drawing method (A0). moves: each of the owner's described moves, played four times.
-    [ValidateSet('cards','moves')][string]$Workload='cards',
+    # match: the moves of a real match on the real table, with what moves drawn once as a picture and drawn again each frame (A2).
+    [ValidateSet('cards','moves','match')][string]$Workload='cards',
     [switch]$SkipInstall,
     [ValidateRange(30,600)][int]$InstallSeconds=180
 )
@@ -72,7 +73,7 @@ if($surface -match '[\x00-\x1f"''`$;\\]'){throw 'Unexpected surface name.'}
 $latency="dumpsys SurfaceFlinger --latency '$surface'"
 & $adb -s $device shell "dumpsys SurfaceFlinger --latency-clear '$surface'" | Out-Null
 $frames=New-Object 'Collections.Generic.SortedSet[long]'
-& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(if($Workload -eq 'moves'){'measure-moves'}else{'measure'}) | Out-Null
+& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}default{'measure'}}) | Out-Null
 # SurfaceFlinger keeps the last 128 frames, about two seconds at 60 Hz: read them faster than that.
 WaitFor 'done' 240 {
     foreach($line in @(& $adb -s $device shell $latency)){

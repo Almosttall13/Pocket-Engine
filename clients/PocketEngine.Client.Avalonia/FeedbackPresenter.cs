@@ -98,7 +98,8 @@ internal sealed class FeedbackPresenter
     public void CheckWaiting()
     {
         var session = _table.Session;
-        bool busy = _table.Machine.Surface == SurfaceState.Ready && _table.Model != null && session is { Started: true, Busy: true, Peeking: false, IsTargeting: false }
+        // While cards move there is something to look at, and the engine waits for them.
+        bool busy = !_table.Motion.Playing && _table.Machine.Surface == SurfaceState.Ready && _table.Model != null && session is { Started: true, Busy: true, Peeking: false, IsTargeting: false }
             && _table.Choice.PendingChoice == null && _table.Choice.PendingOpening == null && _table.Presentation?.Result == null;
         bool was = WaitingShown;
         bool now = _queue.Waiting(busy);

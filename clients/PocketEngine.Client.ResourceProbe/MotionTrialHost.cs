@@ -44,6 +44,7 @@ public sealed partial class MotionTrialHost : UserControl
         if (_current?.TryGetTarget(out var host) != true) return;
         if (command == "measure") _ = host!.MeasureAsync();
         if (command == "measure-moves") _ = host!.MeasureMovesAsync();
+        if (command == "measure-match") _ = host!.MeasureMatchAsync();
     }
 
     public static readonly int[] CardCounts = [1, 2, 10];

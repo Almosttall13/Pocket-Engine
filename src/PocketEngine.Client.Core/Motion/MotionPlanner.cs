@@ -91,10 +91,19 @@ public static class MotionPlanner
             bool joins = kind is MotionKind.Draw or MotionKind.Energy or MotionKind.Discard or MotionKind.Return or MotionKind.Hit or MotionKind.Heal or MotionKind.Status or MotionKind.Shuffle;
             if (joins && _steps.Count > 0 && _steps[^1] is { } last && last.Kind == kind && last.Player == player && (kind != MotionKind.Hit || !touched.Any(last.Cards.Contains)))
             {
-                _steps[^1] = last with { After = after, Moves = [.. last.Moves, .. moved], Cards = [.. last.Cards.Union(touched)], Events = [.. last.Events.Union(numbers)] };
+                ImmutableArray<MotionMove> all = [.. last.Moves, .. moved];
+                _steps[^1] = last with { After = after, Time = TimeOf(kind, player, all), Moves = all, Cards = [.. last.Cards.Union(touched)], Events = [.. last.Events.Union(numbers)] };
                 return;
             }
-            _steps.Add(new(kind, player, 0, styles[kind].Time, after) { Look = styles[kind].Look, Moves = moved, Cards = touched, Events = [.. numbers] });
+            _steps.Add(new(kind, player, 0, TimeOf(kind, player, moved), after) { Look = styles[kind].Look, Moves = moved, Cards = touched, Events = [.. numbers] });
+        }
+
+        private int TimeOf(MotionKind kind, string? player, ImmutableArray<MotionMove> moves)
+        {
+            // A Trainer leaves the middle at the end of its own step, not in one more.
+            int count = kind is MotionKind.Discard or MotionKind.Return ? moves.Count(m => m.From.Kind != MotionPlaceKind.Middle) : moves.Length;
+            if (count == 0 && moves.Length > 0) return 0;
+            return styles[kind].Of(opponent: player != null && !Now(player).Own).For(count);
         }
 
         private ImmutableArray<MotionStep> Timed()

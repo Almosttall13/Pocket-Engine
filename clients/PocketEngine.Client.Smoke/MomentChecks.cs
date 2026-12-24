@@ -30,7 +30,7 @@ public static class MomentChecks
 
     /// <summary>The process's host with moments held for 6 s while the check looks; real play uses the default.</summary>
     private static readonly ClientHost Held = new(ClientHost.Process.Artwork, ClientHost.Process.Clock)
-        { Feedback = FeedbackTimings.Default with { Moment = TimeSpan.FromSeconds(6) } };
+        { MotionPace = 0, Feedback = FeedbackTimings.Default with { Moment = TimeSpan.FromSeconds(6) } };
 
     private static List<string> Play(PreparedScenes scenes, bool spanish, double scale, string capture)
     {

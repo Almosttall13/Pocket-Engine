@@ -38,6 +38,10 @@ public sealed class ClientHost
     public TimeProvider Clock { get; }
     /// <summary>How long the table's feedback (moments, banners, the error notice) stays up; checks hold it longer to look at it.</summary>
     public FeedbackTimings Feedback { get; init; } = FeedbackTimings.Default;
+    /// <summary>
+    /// How many times as long as motion.json says cards take to move; 0 shows every board at once. Checks that do not look at motion use that.
+    /// </summary>
+    public double MotionPace { get; set; } = 1;
     /// <summary>The live session, once the first table has loaded its content; one per process.</summary>
     public ClientSession? Session { get; private set; }
 
