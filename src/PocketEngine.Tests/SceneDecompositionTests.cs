@@ -115,7 +115,7 @@ public static class SceneDecompositionTests
         var clock = new FakeClock();
         var queue = new FeedbackQueue(new FeedbackLedger(clock));
         Check.False(queue.Waiting(true), "a wait that just began does not show");
-        clock.Advance(TimeSpan.FromMilliseconds(399));
+        clock.Advance(FeedbackTimings.Default.WaitingDelay - TimeSpan.FromMilliseconds(1));
         Check.False(queue.Waiting(true));
         clock.Advance(TimeSpan.FromMilliseconds(1));
         Check.True(queue.Waiting(true) && queue.WaitingShown, "after its delay the wait shows");

@@ -48,7 +48,7 @@ public static class MotionTrialChecks
         while (!match.IsCompleted) { Pump(); Require(time.Elapsed < TimeSpan.FromSeconds(60), "Measuring the match did not finish."); }
         match.GetAwaiter().GetResult();
         Require(trial.Failure == null, "Measuring the match: " + trial.Failure);
-        Require(trial.Runs.Any(r => r.Method == "Energy") && trial.Runs.Any(r => r.Method == "Redrawn:Energy"), "The match's moves were not measured: " + string.Join(", ", trial.Runs.Select(r => r.Method)));
+        Require(trial.Runs.Any(r => r.Method == "Energy") && trial.Runs.Any(r => r.Method == "Busy:Energy"), "The match's moves were not measured: " + string.Join(", ", trial.Runs.Select(r => r.Method)));
         window.Close(); Pump();
         Console.WriteLine($"Motion trial: {MotionTrialHost.Moves.Count} moves played and measured.");
     }

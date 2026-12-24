@@ -7,7 +7,7 @@ param(
     [ValidatePattern('^[a-z0-9-]+$')][string]$Tag='motion',
     [string]$AdbPath='',
     # cards: one, two and ten cards with each drawing method (A0). moves: each of the owner's described moves, played four times.
-    # match: the moves of a real match on the real table, with what moves drawn once as a picture and drawn again each frame (A2).
+    # match: the moves of a real match on the real table, with and without cards that are not needed yet drawn while others move (A2).
     [ValidateSet('cards','moves','match')][string]$Workload='cards',
     [switch]$SkipInstall,
     [ValidateRange(30,600)][int]$InstallSeconds=180
@@ -75,7 +75,7 @@ $latency="dumpsys SurfaceFlinger --latency '$surface'"
 $frames=New-Object 'Collections.Generic.SortedSet[long]'
 & $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}default{'measure'}}) | Out-Null
 # SurfaceFlinger keeps the last 128 frames, about two seconds at 60 Hz: read them faster than that.
-WaitFor 'done' 240 {
+WaitFor 'done' $(if($Workload -eq 'match'){600}else{240}) {
     foreach($line in @(& $adb -s $device shell $latency)){
         if($line -match '^\s*(\d+)\s+(\d+)\s+(\d+)\s*$'){
             $present=[long]$Matches[2]
@@ -88,7 +88,11 @@ $runs=@(MotionLines | Where-Object Event -eq 'run' | ForEach-Object {
     $intervals=@(for($i=1;$i -lt $times.Count;$i++){($times[$i]-$times[$i-1])/1000000.0})
     [pscustomobject]@{Round=$run.Round;Method=$run.Method;Cards=$run.Cards;PrepareMs=$run.PrepareMs;Frames=$times.Count
         FirstFrameMs=$(if($times.Count){[Math]::Round(($times[0]-$run.StartNs)/1000000.0,2)}else{$null})
-        Covered=$(if($times.Count){[Math]::Round(($times[-1]-$times[0])/($run.EndNs-$run.StartNs),3)}else{0});IntervalsMs=$intervals}
+        Covered=$(if($times.Count){[Math]::Round(($times[-1]-$times[0])/($run.EndNs-$run.StartNs),3)}else{0})
+        Work=($run.Work -join '/')
+        # How far into the run each pause ended, and how long it was: a card is seen to stop.
+        Pauses=@(for($i=1;$i -lt $times.Count;$i++){if($times[$i]-$times[$i-1] -gt 60000000){'{0:0}:{1:0}' -f (($times[$i]-$run.StartNs)/1000000.0),(($times[$i]-$times[$i-1])/1000000.0)}})
+        IntervalsMs=$intervals}
 })
 # The first round warms up shaders and caches; every other round counts.
 $kept=@($runs | Where-Object {$_.Round -gt 1})
@@ -109,4 +113,9 @@ $result=[ordered]@{UTC=[DateTimeOffset]::UtcNow.ToString('o');Tag=$Tag;Workload=
     Summary=$summary;Runs=$runs}
 [IO.File]::WriteAllText((Join-Path $artifacts "$Tag.json"),($result|ConvertTo-Json -Depth 6)+"`n",(New-Object Text.UTF8Encoding $false))
 $summary | Format-Table Method,Cards,Frames,MedianMs,P95Ms,WorstMs,Over33,FirstFrameMs,PrepareMs,LeastCovered,MeetsTarget -AutoSize | Out-String -Width 200 | Write-Output
+if($Workload -eq 'match'){
+    # Work is garbage collections of generation 0, 1 and 2, and cards drawn, during the run.
+    $kept | ForEach-Object {[pscustomobject]@{Round=$_.Round;Method=$_.Method;Work=$_.Work;Pauses=($_.Pauses -join ' ')}} | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
+    $paused=@($kept|Where-Object {$_.Pauses.Count}).Count; Write-Output "Moves with a pause over 60 ms: $paused of $($kept.Count)."
+}
 Write-Output "Results: artifacts/$Tag.json. The trial stays open for trying the moves by hand."

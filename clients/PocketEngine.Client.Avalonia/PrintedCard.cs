@@ -818,7 +818,15 @@ public static class PrintedCards
     private static readonly Dictionary<string, List<Action>> Waiters = new(StringComparer.Ordinal);
     private static long _pendingBytes;
     private static readonly List<int> BoardWidthList = [];
-    private static bool _draining;
+    private static bool _draining, _held;
+    /// <summary>
+    /// While cards move, only what they need is baked: a bake takes the UI thread for up to a tenth of a second on a phone. The rest goes on when they have come to rest.
+    /// </summary>
+    internal static void Hold(bool held)
+    {
+        _held = held;
+        if (!held && !_draining && Pending.Count > 0) { _draining = true; Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); }
+    }
     private static long _clock;
 
     /// <summary>The widest pixel width a Full card was shown at; prebaking Full cards uses it. Board cards keep their own widths.</summary>
@@ -1019,7 +1027,7 @@ public static class PrintedCards
             Pending.Enqueue((card, spanish, width, by, board));
             _pendingBytes += each;
         }
-        if (!_draining && Pending.Count > 0) { _draining = true; Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); }
+        if (!_held && !_draining && Pending.Count > 0) { _draining = true; Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); }
     }
 
     /// <summary>The bytes of the full-size drawing a bake is scaled from.</summary>
@@ -1036,7 +1044,7 @@ public static class PrintedCards
     private static void Drain()
     {
         bool urgent = Urgent.TryDequeue(out var next);
-        if (urgent || Pending.TryDequeue(out next))
+        if (urgent || !_held && Pending.TryDequeue(out next))
         {
             if (!urgent) _pendingBytes = Math.Max(0, _pendingBytes - Bytes(next.Width, next.Board));
             string id = Id(PrintedCard.Key(next.Card, next.Spanish, next.Artist), next.Width, next.Board);
@@ -1049,7 +1057,7 @@ public static class PrintedCards
                 { Console.WriteLine("PocketEngine.PrintedCard prebake failed: " + error.Message); }
             if (Waiters.Remove(id, out var waiting)) foreach (var ready in waiting) ready();
         }
-        if (Pending.Count > 0 || Urgent.Count > 0) { Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); return; }
+        if (!_held && Pending.Count > 0 || Urgent.Count > 0) { Dispatcher.UIThread.Post(Drain, DispatcherPriority.Background); return; }
         _draining = false;
         CardParts.Default.ReleasePixels();
     }

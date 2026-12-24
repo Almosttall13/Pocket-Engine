@@ -25,11 +25,11 @@ Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motio
 
 - **Finishing early is drawing the published board.** A tap, a key, a resize, the background, a concede or a fault stops the motion and draws it. Nothing has to be put right first.
 - **No input is taken early.** The published board counts as seen only once it is drawn, and the session takes no move before that. A tap that ends the motion does nothing else. The menu button ends it and opens the menu.
-- **The opponent waits.** `MatchController` plays its next step after the player has seen the last one.
+- **The opponent waits.** `MatchController` plays its next step after the player has seen the last one, and only then starts to work it out. Printed cards that are not needed yet wait too (`PrintedCards.Hold`), so that little else runs while cards move.
 
 `MotionScript` turns each step's look into movers on a layer over the table, and hides the originals they stand for. A mover (`MotionMover`) is one control moved by the compositor. Only the turn of a card is set from the UI thread. A card and its shadow are each drawn once as a picture and then moved.
 
-**What still jumps:** a plan with an attack, a Knock Out, a point, the deal or the reveal in it, until A3 and A4. So does a board with a result, or one published while a sheet is open or the table is being peeked at. A plan whose cards are not ready after a quarter of a second jumps too.
+**What still jumps:** a plan with an attack, a Knock Out, a point, the deal or the reveal in it, until A3 and A4. So does a board with a result, or one published while a sheet is open or the table is being peeked at. Cards wait up to 0.4 seconds for their pictures before they leave.
 
 `ClientHost.MotionPace` makes it all faster or slower. The checks set it to 0, which draws every board at once.
 

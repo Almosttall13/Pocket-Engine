@@ -30,7 +30,7 @@ internal sealed class CardMotion
     /// <summary>Steps with nothing to see yet beside the moves: their board changes when the motion ends.</summary>
     private static readonly HashSet<MotionKind> Still = [MotionKind.Turn, MotionKind.Heal, MotionKind.Status, MotionKind.Coins, MotionKind.Shuffle, MotionKind.Settle];
     /// <summary>How long to wait for the pictures of the cards that move, and then for those of the table they landed on, in milliseconds.</summary>
-    private const int Preparing = 250, Settling = 250;
+    private const int Preparing = 400, Settling = 250;
 
     private static readonly Lazy<MotionStyles> Packaged = new(() =>
     {
@@ -55,6 +55,10 @@ internal sealed class CardMotion
     private double _preparing;
     /// <summary>A motion played to its end: its steps, when the cards left (a <see cref="Stopwatch"/> timestamp), and how long getting them ready took, in milliseconds. For measuring.</summary>
     public event Action<IEnumerable<MotionKind>, long, double>? Played;
+    /// <summary>The cards leave. For measuring.</summary>
+    public event Action? Left;
+    /// <summary>Cards that are not needed yet are left undrawn while others move. The phone trial turns it off to compare.</summary>
+    internal static bool Quiet { get; set; } = true;
 
     public CardMotion(TableContext table, ClientHost host) { _table = table; _host = host; }
 
@@ -103,7 +107,7 @@ internal sealed class CardMotion
     private void Start(BattlefieldPresentation shown, BattlefieldPresentation model, MotionPlan plan)
     {
         Stop();
-        _next = model; _size = _measured; _started = false;
+        _next = model; _size = _measured; _started = false; PrintedCards.Hold(Quiet);
         int number = ++_number;
         if (_table.Table.HandExpanded) _table.Table.ExpandHand(false);
         _table.View.UpdateLayout();
@@ -129,11 +133,22 @@ internal sealed class CardMotion
         _started = true; _preparing = _watch.Elapsed.TotalMilliseconds; Count = (Count.Started + 1, Count.Ended);
         _table.Interaction.ClearReleased(); _table.Interaction.HidePreviewAndParked();
         _watch.Restart(); _from = Stopwatch.GetTimestamp();
+        Left?.Invoke();
         script.Begin();
         Frame(default);
+        Until(script.Length + 1);
+        Follow();
         // Frames stop coming when nothing is shown; the table has to get to its board all the same.
-        _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(script.Length + 1), DispatcherPriority.Normal, (_, _) => End());
-        _timer.Start();
+        void Until(double left) { _timer?.Stop(); _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(left), DispatcherPriority.Normal, (_, _) => End()); _timer.Start(); }
+        // The compositor's clock starts with the first frame that has the cards, which can be late. Ending by a clock ahead of it would leave a card in the air over
+        // the board it is already on.
+        async void Follow()
+        {
+            if (_table.TopLevel is not { } top || ElementComposition.GetElementVisual(top)?.Compositor is not { } compositor) return;
+            await Task.WhenAny(compositor.RequestCompositionBatchCommitAsync().Rendered, Task.Delay(Preparing));
+            if (number != _number) return;
+            _watch.Restart(); Until(script.Length + 1);
+        }
         void Frame(TimeSpan _)
         {
             if (number != _number) return;
@@ -182,7 +197,7 @@ internal sealed class CardMotion
         _number++; _timer?.Stop(); _timer = null;
         if (!keep) Layer.Children.Clear();
         if (_next == null) return;
-        _next = null; _started = false;
+        _next = null; _started = false; PrintedCards.Hold(false);
         _script?.Restore(); _script = null;
         foreach (var layer in new Control[] { _table.Choice.Layer, _table.Feedback.StatusLayer }) layer.Opacity = 1;
         _table.Interaction.ClearReleased();

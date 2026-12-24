@@ -27,7 +27,11 @@ public enum MotionMethod
 }
 
 /// <summary>One measured stretch of motion. The times are the monotonic clock's, in nanoseconds: the clock SurfaceFlinger stamps frames with.</summary>
-public sealed record MotionRun(int Round, string Method, int Cards, long StartNs, long EndNs, double PrepareMs, double RenderScale);
+public sealed record MotionRun(int Round, string Method, int Cards, long StartNs, long EndNs, double PrepareMs, double RenderScale)
+{
+    /// <summary>What else the app did meanwhile: garbage collections by generation, and cards drawn.</summary>
+    public int[]? Work { get; init; }
+}
 
 /// <summary>
 /// The Milestone 7 A0 phone trial: real cards moving over the prepared turn's real table. By hand it plays each move of the roadmap at three

@@ -18,9 +18,10 @@ internal sealed class MotionMover
 {
     /// <summary>What moves is drawn once and moved as a picture. The phone trial turns it off to compare.</summary>
     internal static bool Pictures { get; set; } = true;
-    private static BitmapCache? Picture(double sharpness) => Pictures ? new BitmapCache { RenderAtScale = sharpness } : null;
     /// <summary>Room around a card for what hangs over its edge, such as the Energy below it.</summary>
     private const double Edge = 14;
+    /// <summary>The largest its picture is made, as a multiple of the size it is laid out at.</summary>
+    private const double Sharpest = 2.5;
     /// <summary>How strong the shadow of a card is that is lifted all the way.</summary>
     private const double ShadowStrength = .34;
     private readonly record struct Key(double Time, Point Centre, double Width, double Angle, IEasing Easing);
@@ -29,23 +30,22 @@ internal sealed class MotionMover
     private readonly List<Key> _keys = [];
     private readonly List<Level> _lifts = [], _fades = [];
     private readonly List<(double From, double Until, double Start, double End)> _turns = [];
-    private readonly Panel _seen, _turning;
+    private readonly Panel _seen, _turning, _picture;
     private readonly Panel? _shadow;
     private readonly Rotate3DTransform _turn = new() { Depth = 900 };
     private static readonly IEasing Linear = new LinearEasing();
 
     /// <param name="size">The size the content is laid out at. It is drawn once at that size and moved as a picture from then on.</param>
-    /// <param name="sharpness">How much larger than that it gets on its way, so that the picture is still sharp there.</param>
-    public MotionMover(Control content, Size size, double sharpness = 1, bool shadow = false)
+    public MotionMover(Control content, Size size, bool shadow = false)
     {
         Content = content; _size = size; _room = size.Inflate(new Thickness(Edge));
         content.Width = size.Width; content.Height = size.Height; content.Margin = new Thickness(Edge);
-        _turning = new Panel { Children = { new Panel { CacheMode = Picture(sharpness), Children = { content } } } };
+        _turning = new Panel { Children = { (_picture = new Panel { Children = { content } }) } };
         _seen = new Panel { Opacity = 0 };
         if (shadow)
         {
             // Smaller than the card by as much as its soft edge spreads. The blur is drawn once: only the picture of it moves.
-            _shadow = new Panel { Children = { new Panel { CacheMode = Picture(1), Children = { new Border { Margin = new Thickness(Edge + 7), CornerRadius = new CornerRadius(6),
+            _shadow = new Panel { Children = { new Panel { CacheMode = Pictures ? new BitmapCache() : null, Children = { new Border { Margin = new Thickness(Edge + 7), CornerRadius = new CornerRadius(6),
                 Background = Brushes.Black, BoxShadow = new BoxShadows(new BoxShadow { Blur = 18, Spread = 2, Color = Colors.Black }) } } } } };
             _seen.Children.Add(_shadow);
         }
@@ -99,6 +99,12 @@ internal sealed class MotionMover
     public MotionMover Turned(double from, double until, double start, double end) { _turns.Add((from, until, start, end)); return this; }
 
     // ----- Moving -----
+
+    /// <summary>Its way is written down: the picture of it is made as large as it gets on it, so that it is sharp there.</summary>
+    public void Written()
+    {
+        if (Pictures && _keys.Count > 0) _picture.CacheMode = new BitmapCache { RenderAtScale = Math.Clamp(_keys.Max(k => k.Width) / _size.Width, 1, Sharpest) };
+    }
 
     /// <summary>Hands its way to the compositor.</summary>
     /// <param name="total">How long the whole plan is, in milliseconds.</param>

@@ -99,7 +99,7 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
     /// </summary>
     public TimeSpan AiPacing { get; set; }
     /// <summary>
-    /// Waits until the viewer has seen the board published last, for a table that plays the way to it. With pacing, the next step of the AI is not published
+    /// Waits until the viewer has seen the board published last, for a table that plays the way to it. With pacing, the next step is not worked out
     /// before. It says whether there was anything to wait for, and must always end.
     /// </summary>
     public Func<Task<bool>>? ViewSeen { get; set; }
@@ -538,6 +538,10 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
         }
         while (!Closing)
         {
+            // The engine and the AI work between two moves of the cards, not during one: on a phone that work is seen as a pause in it.
+            bool moved = paced && shown != 0 && ViewSeen is { } seen && await seen();
+            if (!IsCurrent(session, scope)) return;
+            long rested = Stopwatch.GetTimestamp();
             var advanced = await AdvanceAsync(session);
             if (!IsCurrent(session, scope)) return;
             if (!advanced.Outcome.Succeeded) { await HandleOutcomeAsync(WithOperation(advanced.Outcome, R("operation.advance")), scope); return; }
@@ -556,10 +560,10 @@ public sealed partial class MatchController(CardDatabase cards, Ruleset ruleset,
                 if (!IsCurrent(session, scope)) return;
             }
             if (_viewer != null && (progress.WaitingPlayerId == null || progress.WaitingPlayerId == _viewer) && update == null) return;
-            if (paced && shown != 0 && ViewSeen is { } seen && await seen())
+            // The cards have just come to rest: a moment to see the board before the opponent's next ones move.
+            if (moved && progress.WaitingPlayerId == null && AiPacing / 3 - Stopwatch.GetElapsedTime(rested) is { Ticks: > 0 } rest)
             {
-                // The cards have just come to rest: a moment to see the board before the opponent's next ones move.
-                if (progress.WaitingPlayerId == null) await Task.Delay(AiPacing / 3);
+                await Task.Delay(rest);
                 if (!IsCurrent(session, scope)) return;
             }
             PublishProgress(progress, update);

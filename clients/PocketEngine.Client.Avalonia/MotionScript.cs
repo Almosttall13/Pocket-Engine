@@ -41,6 +41,7 @@ internal sealed class MotionScript
         _table = table; _plan = plan; _shown = shown; _next = next; _from = from; _to = to; _styles = styles;
         foreach (var step in plan.Steps) Write(step);
         Length = plan.Length;
+        foreach (var mover in _movers) mover.Written();
         _cues.Sort((a, b) => a.Time.CompareTo(b.Time));
     }
 
@@ -148,17 +149,17 @@ internal sealed class MotionScript
 
     private MotionMover Back(double width) => Add(new(new Viewbox { Stretch = Stretch.Fill, Child = CardFace.Back(_table.TextScale) }, new Size(width, width * OpponentHandFan.BackAspect), shadow: true));
     /// <summary>A card as the hand shows it; its back when the player may not know which it is.</summary>
-    private MotionMover Held(CardPresentation? card, double sharpness = 1)
+    private MotionMover Held(CardPresentation? card)
     {
         if (card == null) return Back(HandWidth);
         var tile = new CardTile(card, true, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, _table.Spanish);
-        return Add(new(tile, new Size(HandWidth, HandWidth * HandFan.CardAspect), sharpness, shadow: true) { Ready = () => MotionMover.Drawn(tile) });
+        return Add(new(tile, new Size(HandWidth, HandWidth * HandFan.CardAspect), shadow: true) { Ready = () => MotionMover.Drawn(tile) });
     }
     /// <summary>A card as the board shows it in <paramref name="slot"/>.</summary>
     private MotionMover Board(CardPresentation card, Size slot, string? lands)
     {
         var tile = CardTile.BoardCard(card, _table.TextScale, _table.Artwork, _table.Art(card), _table.Art, Authorized, _table.Spanish);
-        return Add(new(tile, slot, Carried, shadow: true) { Ready = () => MotionMover.Drawn(tile), Lands = lands });
+        return Add(new(tile, slot, shadow: true) { Ready = () => MotionMover.Drawn(tile), Lands = lands });
     }
 
     /// <summary>What shows a card on the table now: in the hand, in play or as the Stadium.</summary>
@@ -209,8 +210,8 @@ internal sealed class MotionScript
         var size = new Size(full, full * Aspect);
         var face = new CardFace(card, "full", _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, ArtworkPriority.Full) { Opacity = 0 };
         var back = new Viewbox { Stretch = Stretch.Fill, Child = CardFace.Back(_table.TextScale) };
-        // It is not waited for: its back is seen first, which leaves the time to draw its face.
-        var mover = Add(new(new Panel { Children = { face, back } }, size) { Lands = card.InstanceId });
+        // Its back is seen first, but drawing its face meanwhile would hold up the frames it moves in.
+        var mover = Add(new(new Panel { Children = { face, back } }, size) { Lands = card.InstanceId, Ready = () => !CardMotion.Quiet || MotionMover.Drawn(face) });
         var (deck, width) = Origin(move);
         var home = InHand(_to, card.InstanceId) ?? (Place(new(MotionPlaceKind.Hand, _next.Player.PlayerId)).Centre, HandWidth, 0);
         mover.Appear(at, deck, width)
@@ -231,7 +232,7 @@ internal sealed class MotionScript
         if (pokemon == null) { Slide(move, at, time); return; }
         var slot = Spot(move.To); double u = Math.Min(1, time / 640), drop = at + time - 300 * u, change = drop - 140 * u, high = Math.Max(slot.Width, HandWidth) * Lifted;
         var above = slot.Center - new Point(0, Above); var (from, width) = Origin(move);
-        var held = Held(Find(move.Card), Lifted);
+        var held = Held(Find(move.Card));
         held.Appear(at, from, width).To(at + 200 * u, above, high * .8, new CubicEaseOut()).Lift(at, at + 200 * u, 1)
             .Lift(change, change + 60 * u, 0).Fade(change, change + 100 * u, 0);
         var board = Board(pokemon, slot.Size, pokemon.InstanceId);
@@ -280,10 +281,10 @@ internal sealed class MotionScript
             : _plan.Steps.SelectMany(s => s.Moves).FirstOrDefault(m => m.From.Kind == MotionPlaceKind.Middle && m.Card?.Id == card.InstanceId)?.To ?? new(MotionPlaceKind.Discard, step.Player);
         if (move.To.Kind == MotionPlaceKind.Stadium && Placed(to) is { Width: > 0 } slot)
         {
-            // It is not drawn as the full card there: the board's picture of it takes over on the way.
-            var board = Board(card, slot.Size, card.InstanceId);
-            board.Appear(leave, Middle, full * .9, 0).Fade(leave + 60 * u, leave + 200 * u, 1).To(at + time, slot.Center, slot.Width, new CubicEaseIn());
-            mover.Fade(leave + 120 * u, leave + 260 * u, 0).To(at + time, slot.Center, slot.Width, new CubicEaseIn());
+            // It is not drawn as the full card there: the board's picture of it takes over just above its place, where both are about as large as it is there.
+            var board = Board(card, slot.Size, card.InstanceId); double near = leave + 200 * u, wide = slot.Width * Lifted; var above = slot.Center - new Point(0, Above / 2);
+            mover.To(near, above, wide, new CubicEaseInOut()).To(at + time, slot.Center, slot.Width, new CubicEaseIn()).Fade(near + 30 * u, at + time - 10 * u, 0);
+            board.Appear(near, above, wide, 0).Fade(near, near + 40 * u, 1).To(at + time, slot.Center, slot.Width, new CubicEaseIn());
             Leaves(leave, step.Moves.FirstOrDefault(m => m.From.Kind == MotionPlaceKind.Stadium)?.Card?.Id);
         }
         else
@@ -299,7 +300,7 @@ internal sealed class MotionScript
     /// <summary>Energy let go over a Pokémon pops, and rushes to its place on the card. Other Energy goes straight to where it belongs.</summary>
     private void Energy(MotionStep step, MotionMove move, EnergyType type, double at, double time)
     {
-        var disc = Add(new(SemanticIcons.EnergyDisc(type), new Size(40, 40), 1.4));
+        var disc = Add(new(SemanticIcons.EnergyDisc(type), new Size(40, 40)));
         var (from, width) = Origin(move);
         if (move.From.Kind == MotionPlaceKind.EnergyZone && _table.Interaction.Released is null) width = _table.Table.Stage?.EnergyOrbPanel is { Diameter: > 0 } orb && !Theirs(move.From.PlayerId) ? orb.Diameter : width * .6;
         var slot = move.To.Kind == MotionPlaceKind.Spot ? Spot(move.To) : default;
