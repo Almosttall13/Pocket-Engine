@@ -1,0 +1,68 @@
+{
+  "setId": "P-B",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "P-B-084",
+      "name": "Skitty",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "whimsy-tackle",
+            "name": {
+              "en": "Whimsy Tackle",
+              "es": "Placaje Caprichoso",
+              "fr": "Charge Bizarre",
+              "de": "Launischer Tackle"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "target": {
+                  "type": "self"
+                },
+                "coins": 1,
+                "onTails": [
+                  {
+                    "type": "DamagePrevention",
+                    "direction": "outgoing",
+                    "target": {
+                      "type": "self"
+                    },
+                    "duration": "instant"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If tails, this attack does nothing.",
+              "es": "Lanza 1\u00A0moneda. Si sale cruz, este ataque no hace nada.",
+              "fr": "Lancez une pièce. Si c'est pile, cette attaque ne fait rien.",
+              "de": "Wirf 1 Münze. Bei Zahl hat diese Attacke keine Auswirkungen."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Skitty",
+        "es": "Skitty",
+        "fr": "Skitty",
+        "de": "Eneco"
+      }
+    }
+  ]
+}

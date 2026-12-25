@@ -97,8 +97,8 @@ so the Energy above was chosen from the deck's Pokémon and passed with `--energ
 (each command is `node tools/deck-codes/import-deck.mjs data/images/deck-codes/<image> --energy <types> --output data/decks/<deck>.json --name "<name>"`).
 
 Nine more images were added on 2026-12-25. Their codes all select their own
-Energy. They wait in [`pending-decks.md`](pending-decks.md) until the 38 cards
-written for them are released:
+Energy, and all nine ship in `data/decks/`. The 38 cards written for them were
+promoted the same day (`Round9PromotedCardTests`):
 
 | Image | Deck | Energy |
 | --- | --- | --- |

@@ -1,0 +1,60 @@
+{
+  "setId": "A2b",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2b-022",
+      "name": "Pikachu ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 120,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "thunderbolt",
+            "name": {
+              "en": "Thunderbolt",
+              "es": "Rayo",
+              "fr": "Tonnerre",
+              "de": "Donnerblitz"
+            },
+            "cost": [
+              "lightning",
+              "lightning",
+              "lightning"
+            ],
+            "damage": 150,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "self",
+                "energyType": "all",
+                "amount": "all"
+              }
+            ],
+            "text": {
+              "en": "Discard all Energy from this Pokémon.",
+              "es": "Descarta todas las Energías de este Pokémon.",
+              "fr": "Défaussez toutes les Énergies de ce Pokémon.",
+              "de": "Lege alle Energien von diesem Pokémon ab."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Pikachu ex",
+        "es": "Pikachu ex",
+        "fr": "Pikachu-ex",
+        "de": "Pikachu-ex"
+      }
+    }
+  ]
+}

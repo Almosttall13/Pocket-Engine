@@ -1,0 +1,84 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-151",
+      "name": "Mega Absol ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 170,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "darkness-claw",
+            "name": {
+              "en": "Darkness Claw",
+              "es": "Garra Tenebrosa",
+              "fr": "Griffe des Ténèbres",
+              "de": "Finstere Klaue"
+            },
+            "cost": [
+              "darkness",
+              "darkness"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "RevealHand",
+                "target": "allOpponent",
+                "public": true
+              },
+              {
+                "type": "Discard",
+                "target": {
+                  "query": {
+                    "entity": "card",
+                    "zone": {
+                      "location": "hand"
+                    },
+                    "owner": "opponent",
+                    "filters": [
+                      {
+                        "check": "cardType",
+                        "value": "supporter"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                }
+              }
+            ],
+            "text": {
+              "en": "Your opponent reveals their hand. Choose a Supporter card you find there and discard it.",
+              "es": "Tu rival enseña las cartas de su mano. Elige 1 carta de Partidario que encuentres entre ellas y descártala.",
+              "fr": "Votre adversaire dévoile sa main. Choisissez une carte Supporter que vous y trouvez et défaussez-la.",
+              "de": "Dein Gegner zeigt dir seine Handkarten. Wähle 1 Unterstützerkarte, die du dort findest, und lege sie auf den Ablagestapel deines Gegners."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Absol ex",
+        "es": "Mega-Absol ex",
+        "fr": "Méga-Absol-ex",
+        "de": "Mega-Absol-ex"
+      }
+    }
+  ]
+}

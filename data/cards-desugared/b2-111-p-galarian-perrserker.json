@@ -1,0 +1,73 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-111",
+      "name": "Galarian Perrserker",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Galarian Meowth",
+        "hp": 100,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "metal-claw",
+            "name": {
+              "en": "Metal Claw",
+              "es": "Garra Metal",
+              "fr": "Griffe Acier",
+              "de": "Metallklaue"
+            },
+            "cost": [
+              "metal",
+              "metal"
+            ],
+            "damage": 70
+          }
+        ],
+        "abilities": [
+          {
+            "id": "dig-up",
+            "name": {
+              "en": "Dig Up",
+              "es": "Hozar",
+              "fr": "Désenfouir",
+              "de": "Ausbuddeln"
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onEvolve",
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "source": "discard",
+                "filter": {
+                  "cardType": "tool"
+                },
+                "count": 2,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may put 2 random Pokémon Tool cards from your discard pile into your hand.",
+              "es": "Una vez durante tu turno, cuando juegas este Pokémon de tu mano para hacer evolucionar a uno de tus Pokémon, puedes poner 2 cartas de Herramienta Pokémon aleatorias de tu pila de descartes en tu mano.",
+              "fr": "Une fois pendant votre tour, lorsque vous jouez ce Pokémon de votre main pour faire évoluer un de vos Pokémon, vous pouvez placer au hasard 2\u00A0cartes Outil Pokémon de votre pile de défausse dans votre main.",
+              "de": "Einmal während deines Zuges, wenn du dieses Pokémon von deiner Hand spielst, um 1 deiner Pokémon zu entwickeln, kannst du 2\u00A0zufällige Pokémon-Ausrüstungen aus deinem Ablagestapel auf deine Hand nehmen."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Galarian Perrserker",
+        "es": "Perrserker de Galar",
+        "fr": "Berserkatt de Galar",
+        "de": "Galar-Mauzinger"
+      }
+    }
+  ]
+}

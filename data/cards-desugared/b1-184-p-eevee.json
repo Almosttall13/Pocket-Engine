@@ -1,0 +1,72 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-184",
+      "name": "Eevee",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "stampede",
+            "name": {
+              "en": "Stampede",
+              "es": "Estampida",
+              "fr": "Ruée",
+              "de": "Zertrampeln"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10
+          }
+        ],
+        "abilities": [
+          {
+            "id": "boosted-evolution",
+            "name": {
+              "en": "Boosted Evolution",
+              "es": "Evolución Potenciada",
+              "fr": "Évolution Boostée",
+              "de": "Evolutionsschub"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "EarlyEvolution",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "As long as this Pokémon is in the Active Spot, it can evolve during your first turn or the turn you play it.",
+              "es": "Mientras este Pokémon esté en el Puesto Activo, puede evolucionar durante tu primer turno o durante el turno en que lo pongas en juego.",
+              "fr": "Tant que ce Pokémon est sur le Poste Actif, il peut évoluer pendant votre premier tour ou pendant le tour où vous le jouez.",
+              "de": "Solange dieses Pokémon in der Aktiven Position ist, kann es sich während deines ersten Zuges oder während des Zuges, in dem du es spielst, entwickeln."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Eevee",
+        "es": "Eevee",
+        "fr": "Évoli",
+        "de": "Evoli"
+      }
+    }
+  ]
+}

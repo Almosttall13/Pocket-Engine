@@ -1,0 +1,81 @@
+{
+  "deckId": "hitmonchan-ex",
+  "displayName": "Hitmonchan ex",
+  "energyTypes": [
+    "fighting"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-064",
+      "name": "Repel",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "A1",
+      "id": "A1-223",
+      "name": "Giovanni",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A4",
+      "id": "A4-099",
+      "name": "Phanpy",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-091",
+      "name": "Riolu",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-092",
+      "name": "Lucario",
+      "count": 2
+    },
+    {
+      "set": "A4",
+      "id": "A4-100",
+      "name": "Donphan ex",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-124",
+      "name": "Hitmonchan ex",
+      "count": 2
+    }
+  ]
+}

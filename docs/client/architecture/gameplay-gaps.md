@@ -47,7 +47,6 @@ The check reads the rows of this table. It fails on a gap that is not here and o
 | – | not reached | prompt.pokemon.opponent.typed |
 | – | not reached | prompt.pokemon.own |
 | – | not reached | prompt.pokemon.own.typed |
-| – | not reached | prompt.search |
 | – | not reached | prompt.tool |
 
 ## Silent on purpose

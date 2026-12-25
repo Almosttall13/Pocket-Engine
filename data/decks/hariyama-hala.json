@@ -1,0 +1,88 @@
+{
+  "deckId": "hariyama-hala",
+  "displayName": "Hariyama & Hala",
+  "energyTypes": [
+    "fighting",
+    "metal"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "C2",
+      "id": "C2-084",
+      "name": "Giant Bomb",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-222",
+      "name": "Hala",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 1
+    },
+    {
+      "set": "C1",
+      "id": "C1-127",
+      "name": "Serena's Choice",
+      "count": 1
+    },
+    {
+      "set": "P-B",
+      "id": "P-B-084",
+      "name": "Skitty",
+      "count": 1
+    },
+    {
+      "set": "B1",
+      "id": "B1-194",
+      "name": "Delcatty",
+      "count": 1
+    },
+    {
+      "set": "B2",
+      "id": "B2-110",
+      "name": "Galarian Meowth",
+      "count": 1
+    },
+    {
+      "set": "B2",
+      "id": "B2-111",
+      "name": "Galarian Perrserker",
+      "count": 1
+    },
+    {
+      "set": "A3",
+      "id": "A3-090",
+      "name": "Makuhita",
+      "count": 2
+    },
+    {
+      "set": "B4",
+      "id": "B4-080",
+      "name": "Hariyama",
+      "count": 2
+    },
+    {
+      "set": "A4a",
+      "id": "A4a-023",
+      "name": "Mantyke",
+      "count": 2
+    }
+  ]
+}

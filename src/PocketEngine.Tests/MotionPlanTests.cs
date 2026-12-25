@@ -44,9 +44,9 @@ public static class MotionPlanTests
         var wrong = swept.SelectMany(c => c.Motion.Select(m => (Rule: m.Key, Card: c.Key, Detail: m.Value))).ToLookup(x => x.Rule);
         Check.True(wrong.Count == 0, "motion plans are wrong (docs/client/architecture/motion-plan.md):\n" + string.Join("\n", wrong.Select(rule =>
             $"  {rule.Key}, with {rule.Count()} cards: " + string.Join("; ", rule.Take(5).Select(x => x.Card + ": " + x.Detail)))));
-        // The check has something to say: each card had plans, and every kind of step came up but the one for what no event told.
+        // The check has something to say: each card had plans, and every kind of step came up. Settle is a maximum HP that changes with what is in play (Lilligant's Toughness Aroma).
         Check.Seq([], swept.Where(c => c.Plans == 0).Select(c => c.Key), "cards without a plan");
-        Check.Seq([MotionKind.Settle], Enum.GetValues<MotionKind>().Except(swept.SelectMany(c => c.Moved)), "steps that never came up");
+        Check.Seq([], Enum.GetValues<MotionKind>().Except(swept.SelectMany(c => c.Moved)), "steps that never came up");
     }
 
     private static void CheckEveryEvent()

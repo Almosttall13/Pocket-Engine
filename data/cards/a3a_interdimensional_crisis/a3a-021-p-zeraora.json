@@ -54,6 +54,11 @@
                     "check": "turnsTaken",
                     "operator": "==",
                     "value": 1
+                  },
+                  {
+                    "subject": "event",
+                    "check": "eventTurn",
+                    "value": "own"
                   }
                 ],
                 "then": [

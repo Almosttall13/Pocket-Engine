@@ -1,0 +1,43 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-091",
+      "name": "Riolu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "jab",
+            "name": {
+              "en": "Jab",
+              "es": "Puya",
+              "fr": "Taquet",
+              "de": "Boxschlag"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 20
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Riolu",
+        "es": "Riolu",
+        "fr": "Riolu",
+        "de": "Riolu"
+      }
+    }
+  ]
+}

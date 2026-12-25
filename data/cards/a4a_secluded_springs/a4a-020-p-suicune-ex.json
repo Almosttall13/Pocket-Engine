@@ -76,6 +76,11 @@
                     "subject": "self",
                     "check": "zone",
                     "value": "active"
+                  },
+                  {
+                    "subject": "event",
+                    "check": "eventTurn",
+                    "value": "own"
                   }
                 ]
               }

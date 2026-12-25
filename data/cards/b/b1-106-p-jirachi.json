@@ -1,0 +1,79 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-106",
+      "name": "Jirachi",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "darkness",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "star-drop",
+            "name": {
+              "en": "Star Drop",
+              "es": "Caída Sideral",
+              "fr": "Chute d'Étoiles",
+              "de": "Sternensturz"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": {
+                      "en": "Choose one of your opponent's Pokémon.",
+                      "es": "Elige uno de los Pokémon de tu rival."
+                    }
+                  }
+                },
+                "amount": 30
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 damage to 1 of your opponent's Pokémon.",
+              "es": "Este ataque hace 30 puntos de daño a 1 de los Pokémon de tu rival.",
+              "fr": "Cette attaque inflige 30 dégâts à l'un des Pokémon de votre adversaire.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners 30 Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Jirachi",
+        "es": "Jirachi",
+        "fr": "Jirachi",
+        "de": "Jirachi"
+      }
+    }
+  ]
+}

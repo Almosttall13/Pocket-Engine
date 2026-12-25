@@ -1,0 +1,64 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-036",
+      "name": "Mega Blaziken ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Combusken",
+        "hp": 210,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "mega-burning",
+            "name": {
+              "en": "Mega Burning",
+              "es": "Megaabrasión",
+              "fr": "Méga Calcination",
+              "de": "Mega-Brand"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "self",
+                "energyType": "fire",
+                "amount": 1
+              },
+              {
+                "type": "ApplyStatus",
+                "target": "activeOpponent",
+                "status": "burned"
+              }
+            ],
+            "text": {
+              "en": "Discard a [R] Energy from this Pokémon. Your opponent's Active Pokémon is now Burned.",
+              "es": "Descarta 1 Energía [R] de este Pokémon. El Pokémon Activo de tu rival pasa a estar Quemado.",
+              "fr": "Défaussez une Énergie [R] de ce Pokémon. Le Pokémon Actif de votre adversaire est maintenant Brûlé.",
+              "de": "Lege 1 [R]-Energie von diesem Pokémon ab. Das Aktive Pokémon deines Gegners ist jetzt verbrannt."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Blaziken ex",
+        "es": "Mega-Blaziken ex",
+        "fr": "Méga-Braségali-ex",
+        "de": "Mega-Lohgock-ex"
+      }
+    }
+  ]
+}

@@ -3,8 +3,8 @@ using static PocketEngine.Tests.TestRunner;
 namespace PocketEngine.Tests;
 
 /// <summary>
-/// Round 9: the 38 cards written for the nine QR decks added on 2026-12-25. They are listed here BEFORE the owner's review moves them out of review-needed/, so
-/// <see cref="CardBehaviorTests"/> already holds one entry for each attack and Ability; <see cref="QrDeckRound2CardPlayTests"/> plays them all.
+/// Round 9: the 38 cards written for the nine QR decks added on 2026-12-25. The owner passed them the same day.
+/// <see cref="CardBehaviorTests"/> holds one entry for each attack and Ability; <see cref="QrDeckRound2CardPlayTests"/> plays them all.
 /// </summary>
 public static class Round9PromotedCardTests
 {

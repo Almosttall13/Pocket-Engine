@@ -1,0 +1,80 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-092",
+      "name": "Lucario",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Riolu",
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "submarine-blow",
+            "name": {
+              "en": "Submarine Blow",
+              "es": "Impacto Submarino",
+              "fr": "Coup Sous-Marin",
+              "de": "Unterseehieb"
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 40
+          }
+        ],
+        "abilities": [
+          {
+            "id": "fighting-coach",
+            "name": {
+              "en": "Fighting Coach",
+              "es": "Entrenador de Combate",
+              "fr": "Entraînement au Combat",
+              "de": "Kampfcoach"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "team",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 20,
+                "duration": "permanent",
+                "appliesWhen": [
+                  {
+                    "subject": "self",
+                    "check": "type",
+                    "value": "fighting"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Attacks used by your [F] Pokémon do +20 damage to your opponent's Active Pokémon.",
+              "es": "Los ataques de tus Pokémon\u00A0[F] hacen +20 puntos de daño al Pokémon Activo de tu rival.",
+              "fr": "Les attaques de vos Pokémon\u00A0[F] infligent +\u00A020\u00A0dégâts au Pokémon Actif de votre adversaire.",
+              "de": "Die Attacken deiner [F]-Pokémon fügen dem Aktiven Pokémon deines Gegners +\u00A020\u00A0Schadenspunkte zu."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Lucario",
+        "es": "Lucario",
+        "fr": "Lucario",
+        "de": "Lucario"
+      }
+    }
+  ]
+}

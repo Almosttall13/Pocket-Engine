@@ -4611,5 +4611,131 @@
       "webp": "webp/b4-080-hariyama.webp"
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/80"
+  },
+  "P-B:P-B-084": {
+    "images": {
+      "png": "png/p-b-084-skitty.png",
+      "webp": "webp/p-b-084-skitty.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/P-B/84"
+  },
+  "A1:A1-181": {
+    "images": {
+      "png": "png/a1-181-meltan.png",
+      "webp": "webp/a1-181-meltan.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A1/181"
+  },
+  "A2:A2-091": {
+    "images": {
+      "png": "png/a2-091-riolu.png",
+      "webp": "webp/a2-091-riolu.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2/91"
+  },
+  "A2:A2-092": {
+    "images": {
+      "png": "png/a2-092-lucario.png",
+      "webp": "webp/a2-092-lucario.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2/92"
+  },
+  "A2:A2-119": {
+    "images": {
+      "png": "png/a2-119-dialga-ex.png",
+      "webp": "webp/a2-119-dialga-ex.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2/119"
+  },
+  "A2:A2-148": {
+    "images": {
+      "png": "png/a2-148-rocky-helmet.png",
+      "webp": "webp/a2-148-rocky-helmet.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2/148"
+  },
+  "A2a:A2a-010": {
+    "images": {
+      "png": "png/a2a-010-leafeon-ex.png",
+      "webp": "webp/a2a-010-leafeon-ex.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2a/10"
+  },
+  "A2b:A2b-022": {
+    "images": {
+      "png": "png/a2b-022-pikachu-ex.png",
+      "webp": "webp/a2b-022-pikachu-ex.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A2b/22"
+  },
+  "A3:A3-084": {
+    "images": {
+      "png": "png/a3-084-tapu-lele.png",
+      "webp": "webp/a3-084-tapu-lele.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/84"
+  },
+  "A3:A3-147": {
+    "images": {
+      "png": "png/a3-147-leaf-cape.png",
+      "webp": "webp/a3-147-leaf-cape.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/147"
+  },
+  "A3a:A3a-021": {
+    "images": {
+      "png": "png/a3a-021-zeraora.png",
+      "webp": "webp/a3a-021-zeraora.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3a/21"
+  },
+  "A4:A4-099": {
+    "images": {
+      "png": "png/a4-099-phanpy.png",
+      "webp": "webp/a4-099-phanpy.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4/99"
+  },
+  "A4:A4-100": {
+    "images": {
+      "png": "png/a4-100-donphan-ex.png",
+      "webp": "webp/a4-100-donphan-ex.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4/100"
+  },
+  "A4:A4-120": {
+    "images": {
+      "png": "png/a4-120-absol.png",
+      "webp": "webp/a4-120-absol.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4/120"
+  },
+  "A4:A4-151": {
+    "images": {
+      "png": "png/a4-151-elemental-switch.png",
+      "webp": "webp/a4-151-elemental-switch.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4/151"
+  },
+  "A4:A4-156": {
+    "images": {
+      "png": "png/a4-156-will.png",
+      "webp": "webp/a4-156-will.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4/156"
+  },
+  "A4a:A4a-010": {
+    "images": {
+      "png": "png/a4a-010-entei-ex.png",
+      "webp": "webp/a4a-010-entei-ex.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4a/10"
+  },
+  "B2:B2-110": {
+    "images": {
+      "png": "png/b2-110-galarian-meowth.png",
+      "webp": "webp/b2-110-galarian-meowth.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B2/110"
   }
 }

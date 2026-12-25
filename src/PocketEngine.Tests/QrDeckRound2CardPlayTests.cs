@@ -95,11 +95,11 @@ public static class QrDeckRound2CardPlayTests
             });
 
         // ------------------------------------------------------------------ Hariyama & Hala
-        Test("QR decks 2: Skitty (P-B-084) Whimsy Tackle does 40 on heads and nothing on tails", () =>
+        Test("QR decks 2: Skitty (P-B-084) Whimsy Tackle, for one Energy, does 40 on heads and nothing on tails", () =>
         {
             foreach (var (heads, damage) in new[] { (true, 40), (false, 0) })
             {
-                var (w, _, foe) = Setup("P-B:P-B-084", "colorless", "colorless");
+                var (w, _, foe) = Setup("P-B:P-B-084", "colorless");
                 w.Rng.Coins.Enqueue(heads);
                 Attack(w, "whimsy-tackle");
                 Assert.Equal(damage, foe.Damage, heads ? "heads" : "tails");
@@ -605,6 +605,31 @@ public static class QrDeckRound2CardPlayTests
                 if (tool) { var t = Real(w, "p1", Tool, "hand"); Ready(w); w.Engine.Act(new PlayTrainerAction("p1", t.InstanceId)); if (w.S.PendingChoice != null) Choose(w, me); }
                 Attack(w, "metal-arms");
                 Assert.Equal(tool ? 150 : 100, foe.Damage);
+            }
+        });
+
+        // ------------------------------------------------------------------ two released cards corrected with this round
+        Test("QR decks 2: Suicune ex (A4a-020) Legendary Pulse draws at the end of your turn only, not the opponent's", () =>
+        {
+            var (w, _, _) = Setup("A4a:A4a-020");
+            w.Engine.Act(new EndTurnAction("p1"));
+            Assert.Equal(1, w.P1.Hand.Count, "the end of your turn");
+            w.Engine.Act(new EndTurnAction("p2"));
+            Assert.Equal(2, w.P1.Hand.Count, "then only the ordinary draw of your next turn");
+        });
+
+        Test("QR decks 2: Zeraora (A3a-021) gets its [L] Energy once, at the end of your first turn, whether you go first or second", () =>
+        {
+            foreach (var goesFirst in new[] { true, false })
+            {
+                var (w, me, _) = Setup("A3a:A3a-021");
+                w.S.TurnNumber = 1; w.P1.TurnsTaken = goesFirst ? 1 : 0; w.P2.TurnsTaken = goesFirst ? 0 : 1;
+                Ready(w, goesFirst ? "p1" : "p2");
+                if (!goesFirst) { w.Engine.Act(new EndTurnAction("p2")); Assert.Equal(0, me.AttachedEnergy.Count, "not at the end of the opponent's turn"); }
+                w.Engine.Act(new EndTurnAction("p1"));
+                Assert.Equal("lightning", Energy(me), "the end of your first turn");
+                w.Engine.Act(new EndTurnAction("p2")); w.Engine.Act(new EndTurnAction("p1"));
+                Assert.Equal("lightning", Energy(me), "never a second one");
             }
         });
 

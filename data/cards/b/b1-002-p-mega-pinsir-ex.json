@@ -1,0 +1,68 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-002",
+      "name": "Mega Pinsir ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 170,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "critical-scissors",
+            "name": {
+              "en": "Critical Scissors",
+              "es": "Tijeretazo Crítico",
+              "fr": "Ciseaux Acérés",
+              "de": "Kritische Scheren"
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flip",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 70,
+                "per": {
+                  "ref": "flip",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 70 more damage.",
+              "es": "Lanza 1 moneda. Si sale cara, este ataque hace 70 puntos de daño más.",
+              "fr": "Lancez une pièce. Si c'est face, cette attaque inflige 70 dégâts de plus.",
+              "de": "Wirf 1 Münze. Bei Kopf fügt diese Attacke 70 Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Pinsir ex",
+        "es": "Mega-Pinsir ex",
+        "fr": "Méga-Scarabrute-ex",
+        "de": "Mega-Pinsir-ex"
+      }
+    }
+  ]
+}

@@ -375,7 +375,12 @@ internal static class GameplayCoverage
         if (ability != null && attempt >= 2) { a.Active = InPlay(bench[0], "A", 30, Own(bench[0])); bench.RemoveAt(0); a.Bench.Add(subject); }
         else a.Active = subject;
         foreach (var c in bench.Take(room - a.Bench.Count).ToList()) a.Bench.Add(InPlay(c, "A", 40, [.. Own(c), "water"]));
-        b.Active = InPlay(Db.Get(attempt % 2 == 0 ? "A1:A1-047" : "A1:A1-084"), "B", 20, "fire", "fire", "water");
+        // An attack that devolves the opponent's Active Pokémon (Celebi) needs an evolved one there and room in the hand, and a Trainer about a Stage 2 one there (Max Repel) needs that:
+        // otherwise they would be seen only when a random match happens to bring one.
+        bool devolves = card.Pokemon?.Attacks.Any(x => x.Effects.Any(e => e.Type == "Devolve")) == true;
+        bool stage2 = card.Trainer?.PlayCondition?.Any(c => c.Subject == "activeOpponent" && c.Check == "stage" && c.Value.ToString() == "stage2") == true;
+        if (devolves) b.Hand.RemoveRange(0, 2);
+        b.Active = InPlay(Db.Get(stage2 ? "A1:A1-003" : devolves ? "A1:A1-002" : attempt % 2 == 0 ? "A1:A1-047" : "A1:A1-084"), "B", 20, "fire", "fire", "water");
         foreach (var c in wanted.Take(1).Concat(Bench.Skip((attempt + 1) % 2 * 3).Select(Db.Get)).DistinctBy(c => c.Name).Take(attempt % 2 == 0 ? 2 : 3)) b.Bench.Add(InPlay(c, "B", 20, "water"));
         if (attempt % 2 == 0) b.Active.StatusConditions.Add(StatusCondition.Poisoned);
         if (card.Trainer?.Kind != TrainerKind.Tool) a.Bench.FirstOrDefault()?.AttachTool("A2:A2-147");
