@@ -4060,6 +4060,13 @@
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/35"
   },
+  "C2:C2-036": {
+    "images": {
+      "png": "png/c2/c2-036-mega-eelektross-ex.png",
+      "webp": "webp/c2/c2-036-mega-eelektross-ex.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/36"
+  },
   "C2:C2-037": {
     "images": {
       "png": "png/c2/c2-037-stunfisk.png",
@@ -4353,6 +4360,13 @@
       "webp": "webp/c2/c2-078-pidgeot.webp"
     },
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/78"
+  },
+  "C2:C2-079": {
+    "images": {
+      "png": "png/c2/c2-079-lugia-ex.png",
+      "webp": "webp/c2/c2-079-lugia-ex.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/C2/79"
   },
   "C2:C2-080": {
     "images": {
