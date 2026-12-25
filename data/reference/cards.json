@@ -6161,6 +6161,55 @@
         }
       ]
     },
+    "a2-091": {
+      "id": "a2-091",
+      "name": "Riolu",
+      "set_code": "a2",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Psychic",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Jab",
+          "cost": "F",
+          "damage": 20,
+          "effect": null
+        }
+      ]
+    },
+    "a2-092": {
+      "id": "a2-092",
+      "name": "Lucario",
+      "set_code": "a2",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Stage 1",
+      "evolves_from": "Riolu",
+      "health": 100,
+      "retreat": 2,
+      "weakness": "Psychic",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Fighting Coach",
+        "effect": "Attacks used by your [F] Pokémon do +20 damage to your opponent's Active Pokémon."
+      },
+      "attacks": [
+        {
+          "name": "Submarine Blow",
+          "cost": "FF",
+          "damage": 40,
+          "effect": null
+        }
+      ]
+    },
     "a2-098": {
       "id": "a2-098",
       "name": "Sneasel",
@@ -6251,6 +6300,34 @@
           "cost": "M",
           "damage": 20,
           "effect": "If this Pokémon has a Pokémon Tool attached, this attack does 30 more damage."
+        }
+      ]
+    },
+    "a2-119": {
+      "id": "a2-119",
+      "name": "Dialga ex",
+      "set_code": "a2",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Basic",
+      "health": 150,
+      "retreat": 2,
+      "weakness": "Fire",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Metallic Turbo",
+          "cost": "MM",
+          "damage": 30,
+          "effect": "Take 2 [M] Energy from your Energy Zone and attach it to 1 of your Benched Pokémon."
+        },
+        {
+          "name": "Heavy Impact",
+          "cost": "MMCC",
+          "damage": 100,
+          "effect": null
         }
       ]
     },
@@ -6456,6 +6533,33 @@
         }
       ]
     },
+    "a2a-010": {
+      "id": "a2a-010",
+      "name": "Leafeon ex",
+      "set_code": "a2a",
+      "type": "Pokémon",
+      "subtype": "Grass",
+      "stage": "Stage 1",
+      "evolves_from": "Eevee",
+      "health": 140,
+      "retreat": 1,
+      "weakness": "Fire",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "ability": {
+        "name": "Forest Breath",
+        "effect": "Once during your turn, if this Pokémon is in the Active Spot, you may take a [G] Energy from your Energy Zone and attach it to 1 of your [G] Pokémon."
+      },
+      "attacks": [
+        {
+          "name": "Solar Beam",
+          "cost": "GCC",
+          "damage": 70,
+          "effect": null
+        }
+      ]
+    },
     "a2a-013": {
       "id": "a2a-013",
       "name": "Heatran",
@@ -6557,6 +6661,28 @@
       "type": "Trainer",
       "subtype": "Supporter",
       "card_text": "During your opponent's next turn, all of your [ M ] Pokémon take −20 damage from attacks from your opponent's Pokémon."
+    },
+    "a2b-022": {
+      "id": "a2b-022",
+      "name": "Pikachu ex",
+      "set_code": "a2b",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Basic",
+      "health": 120,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Thunderbolt",
+          "cost": "LLL",
+          "damage": 150,
+          "effect": "Discard all Energy from this Pokémon."
+        }
+      ]
     },
     "a2b-036": {
       "id": "a2b-036",
@@ -6844,6 +6970,50 @@
           "name": "Zzzap",
           "cost": "LC",
           "damage": 50,
+          "effect": null
+        }
+      ]
+    },
+    "a3-084": {
+      "id": "a3-084",
+      "name": "Tapu Lele",
+      "set_code": "a3",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 90,
+      "retreat": 1,
+      "weakness": "Metal",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Energy Arrow",
+          "cost": "P",
+          "damage": null,
+          "effect": "This attack does 20 damage to 1 of your opponent's Pokémon for each Energy attached to that Pokémon."
+        }
+      ]
+    },
+    "a3-090": {
+      "id": "a3-090",
+      "name": "Makuhita",
+      "set_code": "a3",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 70,
+      "retreat": 2,
+      "weakness": "Psychic",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Slap Push",
+          "cost": "F",
+          "damage": 20,
           "effect": null
         }
       ]
@@ -8743,6 +8913,51 @@
         }
       ]
     },
+    "a4-099": {
+      "id": "a4-099",
+      "name": "Phanpy",
+      "set_code": "a4",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Basic",
+      "health": 70,
+      "retreat": 2,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Reckless Charge",
+          "cost": "F",
+          "damage": 30,
+          "effect": "This Pokémon also does 10 damage to itself."
+        }
+      ]
+    },
+    "a4-100": {
+      "id": "a4-100",
+      "name": "Donphan ex",
+      "set_code": "a4",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Stage 1",
+      "evolves_from": "Phanpy",
+      "health": 160,
+      "retreat": 3,
+      "weakness": "Grass",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Gigantic Press",
+          "cost": "F",
+          "damage": 50,
+          "effect": "If this Pokémon has at least 2 extra [F] Energy attached, this attack does 60 more damage."
+        }
+      ]
+    },
     "a4-103": {
       "id": "a4-103",
       "name": "Larvitar",
@@ -8812,6 +9027,28 @@
           "cost": "DDDC",
           "damage": 130,
           "effect": null
+        }
+      ]
+    },
+    "a4-120": {
+      "id": "a4-120",
+      "name": "Absol",
+      "set_code": "a4",
+      "type": "Pokémon",
+      "subtype": "Darkness",
+      "stage": "Basic",
+      "health": 80,
+      "retreat": 1,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Leap Over",
+          "cost": "D",
+          "damage": null,
+          "effect": "This attack does 30 damage to 1 of your opponent's Benched Pokémon."
         }
       ]
     },
@@ -8925,6 +9162,32 @@
         }
       ]
     },
+    "a4a-010": {
+      "id": "a4a-010",
+      "name": "Entei ex",
+      "set_code": "a4a",
+      "type": "Pokémon",
+      "subtype": "Fire",
+      "stage": "Basic",
+      "health": 140,
+      "retreat": 2,
+      "weakness": "Water",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "ability": {
+        "name": "Legendary Pulse",
+        "effect": "At the end of your turn, if this Pokémon is in the Active Spot, draw a card."
+      },
+      "attacks": [
+        {
+          "name": "Blazing Beatdown",
+          "cost": "RR",
+          "damage": 60,
+          "effect": "If this Pokémon has at least 2 extra [R] Energy attached, this attack does 60 more damage."
+        }
+      ]
+    },
     "a4a-020": {
       "id": "a4a-020",
       "name": "Suicune ex",
@@ -8948,6 +9211,28 @@
           "cost": "WW",
           "damage": 20,
           "effect": "This attack does 20 damage for each Benched Pokémon (both yours and your opponent's)."
+        }
+      ]
+    },
+    "a4a-023": {
+      "id": "a4a-023",
+      "name": "Mantyke",
+      "set_code": "a4a",
+      "type": "Pokémon",
+      "subtype": "Water",
+      "stage": "Basic",
+      "health": 30,
+      "retreat": 0,
+      "weakness": "none",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Splashy Toss",
+          "cost": "0",
+          "damage": null,
+          "effect": "Take a [W] Energy from your Energy Zone and attach it to 1 of your Benched Basic Pokémon."
         }
       ]
     },
@@ -9389,6 +9674,28 @@
       "subtype": "Supporter",
       "card_text": "During this turn, attacks used by your Pokémon do +20 damage to your opponent's Active Pokémon ex."
     },
+    "b1-002": {
+      "id": "b1-002",
+      "name": "Mega Pinsir ex",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Grass",
+      "stage": "Basic",
+      "health": 170,
+      "retreat": 2,
+      "weakness": "Fire",
+      "points": 3,
+      "ex": true,
+      "mega": true,
+      "attacks": [
+        {
+          "name": "Critical Scissors",
+          "cost": "GGC",
+          "damage": 80,
+          "effect": "Flip a coin. If heads, this attack does 70 more damage."
+        }
+      ]
+    },
     "b1-003": {
       "id": "b1-003",
       "name": "Wurmple",
@@ -9454,6 +9761,55 @@
           "cost": "G",
           "damage": 60,
           "effect": "Choose either Poisoned or Confused. Your opponent's Active Pokémon is now affected by that Special Condition."
+        }
+      ]
+    },
+    "b1-017": {
+      "id": "b1-017",
+      "name": "Petilil",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Grass",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Flop",
+          "cost": "C",
+          "damage": 10,
+          "effect": null
+        }
+      ]
+    },
+    "b1-018": {
+      "id": "b1-018",
+      "name": "Lilligant",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Grass",
+      "stage": "Stage 1",
+      "evolves_from": "Petilil",
+      "health": 80,
+      "retreat": 1,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Toughness Aroma",
+        "effect": "Each of your [G] Pokémon gets +20 HP."
+      },
+      "attacks": [
+        {
+          "name": "Smack",
+          "cost": "GC",
+          "damage": 50,
+          "effect": null
         }
       ]
     },
@@ -9529,6 +9885,168 @@
         }
       ]
     },
+    "b1-033": {
+      "id": "b1-033",
+      "name": "Torchic",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Fire",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Water",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Peck",
+          "cost": "R",
+          "damage": 20,
+          "effect": null
+        }
+      ]
+    },
+    "b1-034": {
+      "id": "b1-034",
+      "name": "Combusken",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Fire",
+      "stage": "Stage 1",
+      "evolves_from": "Torchic",
+      "health": 80,
+      "retreat": 1,
+      "weakness": "Water",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "High Jump Kick",
+          "cost": "RR",
+          "damage": 50,
+          "effect": null
+        }
+      ]
+    },
+    "b1-036": {
+      "id": "b1-036",
+      "name": "Mega Blaziken ex",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Fire",
+      "stage": "Stage 2",
+      "evolves_from": "Combusken",
+      "health": 210,
+      "retreat": 1,
+      "weakness": "Water",
+      "points": 3,
+      "ex": true,
+      "mega": true,
+      "attacks": [
+        {
+          "name": "Mega Burning",
+          "cost": "RR",
+          "damage": 120,
+          "effect": "Discard a [R] Energy from this Pokémon. Your opponent's Active Pokémon is now Burned."
+        }
+      ]
+    },
+    "b1-050": {
+      "id": "b1-050",
+      "name": "Magikarp",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Water",
+      "stage": "Basic",
+      "health": 30,
+      "retreat": 1,
+      "weakness": "Lightning",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Waterfall Evolution",
+          "cost": "WWC",
+          "damage": null,
+          "effect": "Put a random card from your deck that evolves from this Pokémon onto this Pokémon to evolve it."
+        }
+      ]
+    },
+    "b1-052": {
+      "id": "b1-052",
+      "name": "Mega Gyarados ex",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Water",
+      "stage": "Stage 1",
+      "evolves_from": "Magikarp",
+      "health": 210,
+      "retreat": 3,
+      "weakness": "Lightning",
+      "points": 3,
+      "ex": true,
+      "mega": true,
+      "attacks": [
+        {
+          "name": "Mega Blaster",
+          "cost": "WWWC",
+          "damage": 140,
+          "effect": "Discard the top 3 cards of your opponent's deck."
+        }
+      ]
+    },
+    "b1-068": {
+      "id": "b1-068",
+      "name": "Frillish",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Water",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Lightning",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Water Gun",
+          "cost": "W",
+          "damage": 20,
+          "effect": null
+        }
+      ]
+    },
+    "b1-069": {
+      "id": "b1-069",
+      "name": "Jellicent",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Water",
+      "stage": "Stage 1",
+      "evolves_from": "Frillish",
+      "health": 120,
+      "retreat": 2,
+      "weakness": "Lightning",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Bouncy Body",
+        "effect": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, take a [W] Energy from your Energy Zone and attach it to 1 of your Benched Pokémon."
+      },
+      "attacks": [
+        {
+          "name": "Surf",
+          "cost": "WW",
+          "damage": 60,
+          "effect": null
+        }
+      ]
+    },
     "b1-070": {
       "id": "b1-070",
       "name": "Keldeo",
@@ -9577,6 +10095,78 @@
         }
       ]
     },
+    "b1-081": {
+      "id": "b1-081",
+      "name": "Jolteon ex",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Lightning",
+      "stage": "Stage 1",
+      "evolves_from": "Eevee",
+      "health": 140,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "ability": {
+        "name": "Electromagnetic Wall",
+        "effect": "As long as this Pokémon is in the Active Spot, whenever your opponent attaches an Energy from their Energy Zone to 1 of their Pokémon, do 20 damage to that Pokémon."
+      },
+      "attacks": [
+        {
+          "name": "Mach Bolt",
+          "cost": "LL",
+          "damage": 80,
+          "effect": null
+        }
+      ]
+    },
+    "b1-102": {
+      "id": "b1-102",
+      "name": "Mega Altaria ex",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Stage 1",
+      "evolves_from": "Swablu",
+      "health": 190,
+      "retreat": 1,
+      "weakness": "Metal",
+      "points": 3,
+      "ex": true,
+      "mega": true,
+      "attacks": [
+        {
+          "name": "Mega Harmony",
+          "cost": "PP",
+          "damage": 40,
+          "effect": "This attack does 30 more damage for each of your Benched Pokémon."
+        }
+      ]
+    },
+    "b1-106": {
+      "id": "b1-106",
+      "name": "Jirachi",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 50,
+      "retreat": 1,
+      "weakness": "Darkness",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Star Drop",
+          "cost": "P",
+          "damage": null,
+          "effect": "This attack does 30 damage to 1 of your opponent's Pokémon."
+        }
+      ]
+    },
     "b1-109": {
       "id": "b1-109",
       "name": "Chingling",
@@ -9596,6 +10186,28 @@
           "cost": "0",
           "damage": 10,
           "effect": "During your opponent's next turn, they can't play any Item cards from their hand."
+        }
+      ]
+    },
+    "b1-119": {
+      "id": "b1-119",
+      "name": "Carbink",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Psychic",
+      "stage": "Basic",
+      "health": 50,
+      "retreat": 1,
+      "weakness": "Metal",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Guard Press",
+          "cost": "P",
+          "damage": 30,
+          "effect": "During your opponent's next turn, this Pokémon takes −30 damage from attacks."
         }
       ]
     },
@@ -9666,6 +10278,204 @@
           "cost": "DD",
           "damage": 50,
           "effect": "Flip a coin. If heads, your opponent reveals their hand. Choose a Supporter card you find there and discard it."
+        }
+      ]
+    },
+    "b1-151": {
+      "id": "b1-151",
+      "name": "Mega Absol ex",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Darkness",
+      "stage": "Basic",
+      "health": 170,
+      "retreat": 1,
+      "weakness": "Grass",
+      "points": 3,
+      "ex": true,
+      "mega": true,
+      "attacks": [
+        {
+          "name": "Darkness Claw",
+          "cost": "DD",
+          "damage": 80,
+          "effect": "Your opponent reveals their hand. Choose a Supporter card you find there and discard it."
+        }
+      ]
+    },
+    "b1-155": {
+      "id": "b1-155",
+      "name": "Deino",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Darkness",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Headbutt",
+          "cost": "D",
+          "damage": 20,
+          "effect": null
+        }
+      ]
+    },
+    "b1-156": {
+      "id": "b1-156",
+      "name": "Zweilous",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Darkness",
+      "stage": "Stage 1",
+      "evolves_from": "Deino",
+      "health": 90,
+      "retreat": 2,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Darkness Fang",
+          "cost": "DD",
+          "damage": 40,
+          "effect": null
+        }
+      ]
+    },
+    "b1-157": {
+      "id": "b1-157",
+      "name": "Hydreigon",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Darkness",
+      "stage": "Stage 2",
+      "evolves_from": "Zweilous",
+      "health": 150,
+      "retreat": 2,
+      "weakness": "Grass",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Roar in Unison",
+        "effect": "Once during your turn, you may take 2 [D] Energy from your Energy Zone and attach it to this Pokémon. If you do, do 30 damage to this Pokémon."
+      },
+      "attacks": [
+        {
+          "name": "Hyper Ray",
+          "cost": "DDD",
+          "damage": 130,
+          "effect": "Discard all Energy from this Pokémon."
+        }
+      ]
+    },
+    "b1-174": {
+      "id": "b1-174",
+      "name": "Melmetal ex",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Stage 1",
+      "evolves_from": "Meltan",
+      "health": 170,
+      "retreat": 3,
+      "weakness": "Fire",
+      "points": 2,
+      "ex": true,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Headbutt",
+          "cost": "MMC",
+          "damage": 80,
+          "effect": null
+        },
+        {
+          "name": "Metal Arms",
+          "cost": "MMMC",
+          "damage": 100,
+          "effect": "If this Pokémon has a Pokémon Tool attached, this attack does 50 more damage."
+        }
+      ]
+    },
+    "b1-184": {
+      "id": "b1-184",
+      "name": "Eevee",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Basic",
+      "health": 50,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Boosted Evolution",
+        "effect": "As long as this Pokémon is in the Active Spot, it can evolve during your first turn or the turn you play it."
+      },
+      "attacks": [
+        {
+          "name": "Stampede",
+          "cost": "C",
+          "damage": 10,
+          "effect": null
+        }
+      ]
+    },
+    "b1-194": {
+      "id": "b1-194",
+      "name": "Delcatty",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Stage 1",
+      "evolves_from": "Skitty",
+      "health": 80,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Search for Friends",
+        "effect": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may put a Supporter card from your discard pile into your hand."
+      },
+      "attacks": [
+        {
+          "name": "Cat Kick",
+          "cost": "CC",
+          "damage": 40,
+          "effect": null
+        }
+      ]
+    },
+    "b1-196": {
+      "id": "b1-196",
+      "name": "Swablu",
+      "set_code": "b1",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Basic",
+      "health": 50,
+      "retreat": 1,
+      "weakness": "Lightning",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Sing",
+          "cost": "C",
+          "damage": null,
+          "effect": "Your opponent's Active Pokémon is now Asleep."
         }
       ]
     },
@@ -10046,6 +10856,55 @@
         {
           "name": "Sludge Bomb",
           "cost": "DCC",
+          "damage": 70,
+          "effect": null
+        }
+      ]
+    },
+    "b2-110": {
+      "id": "b2-110",
+      "name": "Galarian Meowth",
+      "set_code": "b2",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Slash",
+          "cost": "M",
+          "damage": 20,
+          "effect": null
+        }
+      ]
+    },
+    "b2-111": {
+      "id": "b2-111",
+      "name": "Galarian Perrserker",
+      "set_code": "b2",
+      "type": "Pokémon",
+      "subtype": "Metal",
+      "stage": "Stage 1",
+      "evolves_from": "Galarian Meowth",
+      "health": 100,
+      "retreat": 2,
+      "weakness": "Fire",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "ability": {
+        "name": "Dig Up",
+        "effect": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may put 2 random Pokémon Tool cards from your discard pile into your hand."
+      },
+      "attacks": [
+        {
+          "name": "Metal Claw",
+          "cost": "MM",
           "damage": 70,
           "effect": null
         }
@@ -12386,6 +13245,29 @@
           "cost": "0",
           "damage": 10,
           "effect": "During your opponent's next turn, attacks used by the Defending Pokémon cost 1 [C] more."
+        }
+      ]
+    },
+    "b4-080": {
+      "id": "b4-080",
+      "name": "Hariyama",
+      "set_code": "b4",
+      "type": "Pokémon",
+      "subtype": "Fighting",
+      "stage": "Stage 1",
+      "evolves_from": "Makuhita",
+      "health": 120,
+      "retreat": 3,
+      "weakness": "Psychic",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Pivot Throw",
+          "cost": "FFC",
+          "damage": 120,
+          "effect": "During your opponent's next turn, this Pokémon takes +50 damage from attacks."
         }
       ]
     },
@@ -18181,6 +19063,28 @@
           "cost": "L",
           "damage": null,
           "effect": "Flip a coin. If heads, switch in 1 of your opponent's Benched Pokémon to the Active Spot."
+        }
+      ]
+    },
+    "pb-084": {
+      "id": "pb-084",
+      "name": "Skitty",
+      "set_code": "pb",
+      "type": "Pokémon",
+      "subtype": "Colorless",
+      "stage": "Basic",
+      "health": 60,
+      "retreat": 1,
+      "weakness": "Fighting",
+      "points": 1,
+      "ex": false,
+      "mega": false,
+      "attacks": [
+        {
+          "name": "Whimsy Tackle",
+          "cost": "C",
+          "damage": 40,
+          "effect": "Flip a coin. If tails, this attack does nothing."
         }
       ]
     },

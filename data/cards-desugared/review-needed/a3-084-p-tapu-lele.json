@@ -1,0 +1,73 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-084",
+      "name": "Tapu Lele",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "energy-arrow",
+            "name": {
+              "en": "Energy Arrow"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": {
+                      "en": "Choose one of your opponent's Pokémon."
+                    }
+                  }
+                },
+                "amount": 20,
+                "per": {
+                  "subject": "target",
+                  "count": "energyAttached"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 damage to 1 of your opponent's Pokémon for each Energy attached to that Pokémon."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Tapu Lele"
+      }
+    }
+  ]
+}

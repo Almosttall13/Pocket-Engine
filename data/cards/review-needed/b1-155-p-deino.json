@@ -1,0 +1,37 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-155",
+      "name": "Deino",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "headbutt",
+            "name": {
+              "en": "Headbutt"
+            },
+            "cost": [
+              "darkness"
+            ],
+            "damage": 20
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Deino"
+      }
+    }
+  ]
+}

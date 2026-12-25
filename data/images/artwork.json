@@ -4583,5 +4583,33 @@
     "artist": "PLANETA CG Works",
     "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4a/59",
     "credit": "Illustration by PLANETA CG Works"
+  },
+  "A3:A3-090": {
+    "images": {
+      "png": "png/a3-090-makuhita.png",
+      "webp": "webp/a3-090-makuhita.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A3/90"
+  },
+  "A4a:A4a-023": {
+    "images": {
+      "png": "png/a4a-023-mantyke.png",
+      "webp": "webp/a4a-023-mantyke.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/A4a/23"
+  },
+  "B2:B2-111": {
+    "images": {
+      "png": "png/b2-111-galarian-perrserker.png",
+      "webp": "webp/b2-111-galarian-perrserker.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B2/111"
+  },
+  "B4:B4-080": {
+    "images": {
+      "png": "png/b4-080-hariyama.png",
+      "webp": "webp/b4-080-hariyama.webp"
+    },
+    "sourceUrl": "https://pocket.limitlesstcg.com/cards/B4/80"
   }
 }

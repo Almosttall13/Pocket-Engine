@@ -1,0 +1,71 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-036",
+      "name": "Mega Blaziken ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Combusken",
+        "hp": 210,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "mega-burning",
+            "name": {
+              "en": "Mega Burning"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 120,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": {
+                  "type": "self"
+                },
+                "energyType": "fire",
+                "amount": 1
+              },
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "burned"
+              }
+            ],
+            "text": {
+              "en": "Discard a [R] Energy from this Pokémon. Your opponent's Active Pokémon is now Burned."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Blaziken ex"
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-100",
+      "name": "Donphan ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Phanpy",
+        "hp": 160,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 3,
+        "attacks": [
+          {
+            "id": "gigantic-press",
+            "name": {
+              "en": "Gigantic Press"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 50,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttachedBeyondCost",
+                    "energyType": "fighting",
+                    "operator": ">=",
+                    "value": 2
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has at least 2 extra [F] Energy attached, this attack does 60 more damage."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Donphan ex"
+      }
+    }
+  ]
+}

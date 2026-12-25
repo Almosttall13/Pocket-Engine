@@ -1,0 +1,59 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-002",
+      "name": "Mega Pinsir ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 170,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "critical-scissors",
+            "name": {
+              "en": "Critical Scissors"
+            },
+            "cost": [
+              "grass",
+              "grass",
+              "colorless"
+            ],
+            "damage": 80,
+            "effects": [
+              {
+                "type": "FlipCoins",
+                "id": "flip",
+                "coins": 1
+              },
+              {
+                "type": "VariableDamage",
+                "target": "self",
+                "amount": 70,
+                "per": {
+                  "ref": "flip",
+                  "of": "count"
+                }
+              }
+            ],
+            "text": {
+              "en": "Flip a coin. If heads, this attack does 70 more damage."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Pinsir ex"
+      }
+    }
+  ]
+}

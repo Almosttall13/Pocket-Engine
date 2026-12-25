@@ -12,8 +12,8 @@ internal static class BuiltInPrimitives
 {
     private static EffectPrimitive Plain(string type, Func<ResolutionContext, EffectData, EffectResult> execute,
         Action<EffectData, string, List<string>>? validate = null, bool mayPause = false, Func<EffectData, bool>? asks = null, ResultKinds? produces = null,
-        string[]? answersEvents = null, CopyKind copies = CopyKind.None, Func<EffectData, string?>? dependentChoices = null, Func<ResolutionContext, EffectData, bool>? canResolve = null, string[]? reads = null, PauseDocEntry? pauseDoc = null, Func<EffectData, AttackPhase>? phaseOf = null) =>
-        new() { PhaseOf = phaseOf, PauseDoc = pauseDoc, Reads = reads, CanResolve = canResolve, Type = type, Execute = execute, Validate = validate, MayPause = mayPause, AsksPlayer = asks, Produces = produces, AnswersEvents = answersEvents, Copies = copies, DependentChoices = dependentChoices };
+        string[]? answersEvents = null, CopyKind copies = CopyKind.None, Func<EffectData, string?>? dependentChoices = null, Func<ResolutionContext, EffectData, bool>? canResolve = null, string[]? reads = null, PauseDocEntry? pauseDoc = null, Func<EffectData, AttackPhase>? phaseOf = null, bool countsOnTarget = false) =>
+        new() { CountsOnTarget = countsOnTarget, PhaseOf = phaseOf, PauseDoc = pauseDoc, Reads = reads, CanResolve = canResolve, Type = type, Execute = execute, Validate = validate, MayPause = mayPause, AsksPlayer = asks, Produces = produces, AnswersEvents = answersEvents, Copies = copies, DependentChoices = dependentChoices };
 
     /// <summary>
     /// A deck search moves the cards it finds to `destination` ("hand" or "bench"); a destination it does not know would take the card out of the deck and put it
@@ -55,9 +55,12 @@ internal static class BuiltInPrimitives
         yield return Plain("Damage", DamageEffects.Damage, (e, path, errors) =>
         {
             if (e.Amount?.Number == null) errors.Add($"{path}: Damage needs a numeric `amount`");
+            // Only what is counted on the Pokemon that is hit; "more damage for each ..." of anything else is a VariableDamage.
+            if (e.Per is { } per && (per.Subject != EffectPer.TargetSubject || per.Ref != null || per.Filter is { Count: > 0 }))
+                errors.Add($"{path}.per: a Damage counts something on the Pokemon it hits, written {{\"subject\": \"{EffectPer.TargetSubject}\", \"count\": ...}} with no `ref` or `filter`");
         }, mayPause: true, produces: ResultKinds.Targets | ResultKinds.Count,
-            reads: new[] { "amount", "target", "chance" },
-            pauseDoc: new(1, "which Pokémon (a `choose...` target)"));
+            reads: new[] { "amount", "per", "target", "chance" },
+            pauseDoc: new(1, "which Pokémon (a `choose...` target)"), countsOnTarget: true);
         yield return Plain("Heal", DamageEffects.Heal, (e, path, errors) =>
         {
             // Without an amount a Heal loads and heals nothing (the runtime reads it as 0), which is never what a card means. (`amount: 0` is how a selection-only step is written.)
@@ -277,6 +280,18 @@ internal static class BuiltInPrimitives
                 if (e.Amount?.Number == null) errors.Add($"{path}: StatusDamageModifier needs a numeric `amount` (+10 for More Poison)");
                 if (e.Status is not (StatusCondition.Poisoned or StatusCondition.Burned)) errors.Add($"{path}: StatusDamageModifier needs `status` \"poisoned\" or \"burned\": the two Special Conditions that deal damage");
                 if (e.Binding is { } _b && !Enum.IsDefined(_b)) errors.Add($"{path}: unknown binding '{e.Binding?.Camel()}'");
+            },
+        };
+        yield return new EffectPrimitive
+        {
+            Type = "EarlyEvolution", PauseDoc = new(61), Reads = new[] { "binding" }, Produces = ResultKinds.None,
+            // Read live by Legality.EvolveBlockReason when a Pokemon is about to evolve from the hand; there is nothing to "run" (Eevee's Boosted Evolution).
+            Execute = (_, e) => throw new InvalidOperationException("EarlyEvolution is passive-only and is never executed"),
+            PassiveOnly = true,
+            PassiveChannel = _ => ModifierChannel.EarlyEvolution,
+            Validate = (e, path, errors) =>
+            {
+                if (e.Binding is { } _b && _b != Binding.Instance) errors.Add($"{path}: EarlyEvolution is about the Pokemon that has the Ability; `binding` must be 'instance' or omitted");
             },
         };
         yield return new EffectPrimitive

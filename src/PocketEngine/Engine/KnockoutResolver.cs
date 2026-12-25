@@ -80,6 +80,7 @@ internal sealed class KnockoutResolver : IDamageSink, IPromotions
             }
         }
 
+        bool asked = false;
         if (opponentAttack)
         {
             if (knockedOut)
@@ -89,14 +90,20 @@ internal sealed class KnockoutResolver : IDamageSink, IPromotions
                 player.KnockedOutByAttackTypes.AddRange(_cardDB.Get(instance.DefinitionKey).InPlayPokemon?.Types ?? new());
             }
             else if (player.Active?.InstanceId == instanceId) instance.DamagedByAttackOnTurn = State.TurnNumber;
-            Reactions.Fire(read, new ReactionEvent(ReactionEvents.Damaged, instanceId, sourceInstanceId, amount, knockedOut));
+            var damaged = new ReactionEvent(ReactionEvents.Damaged, instanceId, sourceInstanceId, amount, knockedOut);
+            // A standing Reaction that asks its player to choose (Jellicent) waits in a frame of its own; a Knockout from this damage waits behind it, so the Pokemon still answers. It is
+            // collected first, like the others: what they do must not change who answers.
+            var asking = Reactions.AskingDue(read, damaged);
+            Reactions.Fire(read, damaged);
+            foreach (var (list, run) in asking) _work.Defer(new EffectsFrame(list, 0, FollowUp.None, ResolutionSnapshot.Of(run)));
+            asked = asking.Count > 0;
         }
 
         if (knockedOut && State.Status != GameStatus.Finished)
         {
             // A reaction may itself have Knocked Out the attacker, whose owner now has a promotion to make: the knockout of THIS Pokemon waits its turn.
             string? killedBy = opponentAttack ? sourceInstanceId : null; // "Knocked Out by damage from this Pokemon's attacks"
-            if (State.PendingChoice != null) _work.Defer(new KnockoutFrame(playerId, instanceId, killedBy));
+            if (asked || State.PendingChoice != null) _work.Defer(new KnockoutFrame(playerId, instanceId, killedBy));
             else HandleKnockout(playerId, instanceId, killedBy);
         }
         return knockedOut;
@@ -298,7 +305,7 @@ internal sealed class KnockoutResolver : IDamageSink, IPromotions
         if (!reactionsAsked && State.Player(playerId).AllBoardPokemon().Any(p => p.InstanceId == instanceId))
         {
             var ev = new ReactionEvent(ReactionEvents.KnockedOut, instanceId, killedByInstanceId, 0, KnockedOut: true);
-            var asking = Reactions.AskingKnockoutDue(_contexts.Read(State, playerId, instanceId), ev);
+            var asking = Reactions.AskingDue(_contexts.Read(State, playerId, instanceId), ev);
             if (asking.Count > 0)
             {
                 foreach (var (list, run) in asking) _work.Defer(new EffectsFrame(list, 0, FollowUp.None, ResolutionSnapshot.Of(run)));

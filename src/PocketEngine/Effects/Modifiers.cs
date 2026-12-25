@@ -40,6 +40,8 @@ public enum ModifierChannel
     StatusDamage,
     /// <summary>Numeric: what Weakness is multiplied by instead of adding its flat bonus (Bounded Field: x2). Stadium-only. Read through <see cref="Modifiers.WeaknessMultiplier"/>, from the point of view of the ATTACKER.</summary>
     WeaknessMultiplier,
+    /// <summary>Boolean: this Pokemon may evolve during its owner's first turn and the turn it was put into play (Eevee's Boosted Evolution). Read through <see cref="Modifiers.CanEvolveEarly"/>.</summary>
+    EarlyEvolution,
 }
 
 /// <summary>Which durations an effect accepts (docs/damage-modifier-schema.md). The values themselves are the <see cref="Duration"/> enum, parsed at load.</summary>
@@ -162,6 +164,10 @@ public static class Modifiers
             best = Math.Max(best, EffectToolkit.ModifierAmount(ctx, effect));
         return best;
     }
+
+    /// <summary>Does an Ability of `subject` let it evolve on its owner's first turn and the turn it was put into play (Eevee: "as long as this Pokemon is in the Active Spot")? Not twice in a turn.</summary>
+    public static bool CanEvolveEarly(ResolutionContext ctx, CardInstance subject) =>
+        PassiveSources(ctx, ModifierChannel.EarlyEvolution, (holder, effect) => Reaches(effect.Binding, holder, subject)).Any();
 
     /// <summary>A Pokemon's maximum HP right now: its card's HP plus every MaxHp contribution (Giant Cape). The ONE place a Pokemon's HP is read.</summary>
     public static int MaxHp(ResolutionContext ctx, CardInstance subject) =>

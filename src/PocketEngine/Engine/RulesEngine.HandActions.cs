@@ -68,7 +68,7 @@ public sealed partial class RulesEngine
         var target = player.AllBoardPokemon().FirstOrDefault(p => p.InstanceId == action.TargetInstanceId);
         if (target == null) return new Refusal("Target Pokemon not in play");
         if (_ctx.Admission.CheckNotDenied(DenialKinds.Evolve, action.PlayerId, "evolve this Pokemon", target) is { } denied) return denied;
-        var evolveBlock = _legality.EvolveBlockReason(target, player, State.TurnNumber);
+        var evolveBlock = _legality.EvolveBlockReason(target, player, State.TurnNumber, State);
         if (evolveBlock != null) return new Refusal($"Cannot evolve a Pokemon {evolveBlock}");
 
         int handIdx = player.Hand.FindIndex(c => c.InstanceId == action.HandCardInstanceId);

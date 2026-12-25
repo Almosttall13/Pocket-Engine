@@ -1,0 +1,37 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-068",
+      "name": "Frillish",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "water-gun",
+            "name": {
+              "en": "Water Gun"
+            },
+            "cost": [
+              "water"
+            ],
+            "damage": 20
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Frillish"
+      }
+    }
+  ]
+}

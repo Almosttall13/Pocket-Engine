@@ -1,0 +1,61 @@
+{
+  "setId": "B2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B2-111",
+      "name": "Galarian Perrserker",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Galarian Meowth",
+        "hp": 100,
+        "types": [
+          "metal"
+        ],
+        "weakness": "fire",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "metal-claw",
+            "name": {
+              "en": "Metal Claw"
+            },
+            "cost": [
+              "metal",
+              "metal"
+            ],
+            "damage": 70
+          }
+        ],
+        "abilities": [
+          {
+            "id": "dig-up",
+            "name": {
+              "en": "Dig Up"
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onEvolve",
+            "effects": [
+              {
+                "type": "SearchRandom",
+                "source": "discard",
+                "filter": {
+                  "cardType": "tool"
+                },
+                "count": 2,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may put 2 random Pokémon Tool cards from your discard pile into your hand."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Galarian Perrserker"
+      }
+    }
+  ]
+}

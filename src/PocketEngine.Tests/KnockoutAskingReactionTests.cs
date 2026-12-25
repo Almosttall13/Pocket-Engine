@@ -123,10 +123,12 @@ public static class KnockoutAskingReactionTests
             Assert.True(t.W.S.PendingChoice != null, "and the question stands");
         });
 
-        Test("Knockout reaction that asks: loads only as a standing Reaction on a Knockout", () =>
+        Test("Knockout reaction that asks: loads only as a standing Reaction on a Knockout or on damage", () =>
         {
             Assert.Equal("", LoadError(Reaction()));
-            Assert.True(LoadError(Reaction(on: "damaged")).Contains("choose"), "any other event still may not ask");
+            Assert.Equal("", LoadError(Reaction(on: "damaged")), "on damage it may ask as well (Jellicent)");
+            Assert.True(LoadError(Reaction(on: "energyAttachedFromZone")).Contains("choose"), "any other event still may not ask");
+            Assert.True(LoadError(Reaction().Replace("\"on\":", "\"duration\": \"opponentNextTurn\", \"on\":")).Contains("choose"), "nor may a timed one, which the engine does not run in a frame of its own");
             Assert.True(LoadError("""{ "type": "MoveEnergy", "source": "activeSelf", "destination": "benchSelf", "energyType": "lightning", "pool": 2 }""").Contains("distribution"), "pool needs a distribution");
             Assert.True(LoadError(Reaction().Replace("\"perRecipient\": 1", "\"perRecipient\": 0")).Contains("perRecipient"), "perRecipient is 1 or more");
         });

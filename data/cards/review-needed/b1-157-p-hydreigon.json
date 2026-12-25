@@ -1,0 +1,82 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-157",
+      "name": "Hydreigon",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage2",
+        "evolvesFrom": "Zweilous",
+        "hp": 150,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "hyper-ray",
+            "name": {
+              "en": "Hyper Ray"
+            },
+            "cost": [
+              "darkness",
+              "darkness",
+              "darkness"
+            ],
+            "damage": 130,
+            "effects": [
+              {
+                "type": "EnergyDiscard",
+                "target": "self",
+                "energyType": "all",
+                "amount": "all"
+              }
+            ],
+            "text": {
+              "en": "Discard all Energy from this Pokémon."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "roar-in-unison",
+            "name": {
+              "en": "Roar in Unison"
+            },
+            "usage": "onceEachTurn",
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": "self",
+                "energyType": "darkness",
+                "amount": 2,
+                "source": "energyZone",
+                "id": "attach"
+              },
+              {
+                "type": "Damage",
+                "target": "self",
+                "amount": 30,
+                "condition": [
+                  {
+                    "check": "ran",
+                    "ref": "attach"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, you may take 2 [D] Energy from your Energy Zone and attach it to this Pokémon. If you do, do 30 damage to this Pokémon."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Hydreigon"
+      }
+    }
+  ]
+}

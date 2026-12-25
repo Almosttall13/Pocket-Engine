@@ -1,0 +1,53 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-102",
+      "name": "Mega Altaria ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Swablu",
+        "hp": 190,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "mega-harmony",
+            "name": {
+              "en": "Mega Harmony"
+            },
+            "cost": [
+              "psychic",
+              "psychic"
+            ],
+            "damage": 40,
+            "effects": [
+              {
+                "type": "VariableDamage",
+                "target": "activeOpponent",
+                "amount": 30,
+                "per": {
+                  "subject": "player",
+                  "count": "benchSize"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 30 more damage for each of your Benched Pokémon."
+            }
+          }
+        ],
+        "abilities": [],
+        "knockoutPoints": 3
+      },
+      "displayName": {
+        "en": "Mega Altaria ex"
+      }
+    }
+  ]
+}

@@ -105,7 +105,7 @@ public sealed partial class RulesEngine : IActionGenerator, IEffectHost
     {
         if (effectsEnded > 0) _events.Emit(new EffectsEnded(PlayerId: pokemon.OwnerId, InstanceId: pokemon.InstanceId, Count: effectsEnded));
     }
-    bool IEffectHost.CanEvolveNow(CardInstance target, PlayerState owner) => _legality.CanEvolveNow(target, owner, State.TurnNumber);
+    bool IEffectHost.CanEvolveNow(CardInstance target, PlayerState owner) => _legality.CanEvolveNow(target, owner, State.TurnNumber, State);
     int IEffectHost.BenchCapacity => _ruleset.Board.BenchSize;
     int? IEffectHost.HandLimit => _ruleset.HandLimit;
     bool IEffectHost.RentalsLeaveHandToDiscard => _ruleset.RentalsLeaveHandToDiscard;

@@ -1,0 +1,61 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-194",
+      "name": "Delcatty",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Skitty",
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "cat-kick",
+            "name": {
+              "en": "Cat Kick"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40
+          }
+        ],
+        "abilities": [
+          {
+            "id": "search-for-friends",
+            "name": {
+              "en": "Search for Friends"
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onEvolve",
+            "effects": [
+              {
+                "type": "Search",
+                "source": "discard",
+                "filter": {
+                  "cardType": "supporter"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may put a Supporter card from your discard pile into your hand."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Delcatty"
+      }
+    }
+  ]
+}

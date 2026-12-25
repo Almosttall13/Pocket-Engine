@@ -23,6 +23,13 @@ internal static class DamageEffects
         EffectTargets.TryFor(target, "defendingActive") is QueryTarget { Selection: var s } && (s.Cardinality is AllCardinality || s.WithReplacement || s.Cardinality is ExactlyCardinality { Value: > 1 });
 
     /// <summary>
+    /// How many times a Damage's `amount` is done to `target`: once, or with a `per` once for each thing counted on that same Pokemon ("20 damage to 1 of your opponent's Pokemon for each
+    /// Energy attached to that Pokemon", Tapu Lele). Read after the Pokemon is chosen. 0 is no damage at all, so nothing is added to it either (Giovanni, weakness).
+    /// </summary>
+    private static int TimesFor(ResolutionContext ctx, EffectData effect, CardInstance target) =>
+        effect.Per == null ? 1 : ctx.Registries.Measures.Of(ctx, target, effect.Per.Count);
+
+    /// <summary>
     /// The multi-target form. The selection is resolved once (a random one never pauses; a chosen one may, before anything changes), then every selected Pokemon takes ONE hit:
     /// `amount` for each time it was selected, added up ("1 of your opponent's Pokemon is chosen at random 4 times. For each time a Pokemon was chosen, do 50 damage to it" -
     /// chosen 3 times is one hit of 150). It is one attack, so the attack's rules apply to that hit once, through the same pipeline as a single hit (AttackDamage.Apply):
@@ -39,7 +46,8 @@ internal static class DamageEffects
         {
             if (!CandidateIds.TryPokemon(t.Id, out var raw)) continue;
             if (FindOnBoard(ctx, raw) is not { } instance) continue; // left play while an earlier target's hit was resolved (a reaction)
-            var (amount, weakness) = AttackDamage.ApplyDetailed(ctx, instance, IntOf(ctx, effect.Amount) * t.Count);
+            if (TimesFor(ctx, effect, instance) is not (> 0 and var times)) continue;
+            var (amount, weakness) = AttackDamage.ApplyDetailed(ctx, instance, IntOf(ctx, effect.Amount) * t.Count * times);
             ctx.Engine.ApplyDamage(instance.OwnerId, instance.InstanceId, amount, ctx.SourceInstanceId, fromAttack: ctx.IsAttack, reason: AttackDamage.ReasonOf(ctx, instance.OwnerId), weaknessBonus: weakness);
             total += amount;
         }
@@ -68,7 +76,8 @@ internal static class DamageEffects
         if (!PassesChance(ctx, effect)) return EffectResult.None; // after the decision: a pause must not have drawn randomness (pause contract)
         var instance = resolution.Instance;
         if (instance == null) return EffectResult.None;
-        var (amount, weakness) = AttackDamage.ApplyDetailed(ctx, instance, IntOf(ctx, effect.Amount));
+        if (TimesFor(ctx, effect, instance) is not (> 0 and var times)) return EffectResult.ForTarget(instance.InstanceId, 0);
+        var (amount, weakness) = AttackDamage.ApplyDetailed(ctx, instance, IntOf(ctx, effect.Amount) * times);
         ctx.Engine.ApplyDamage(resolution.Owner.PlayerId, instance.InstanceId, amount, ctx.SourceInstanceId, fromAttack: ctx.IsAttack, reason: AttackDamage.ReasonOf(ctx, resolution.Owner.PlayerId), weaknessBonus: weakness);
         return EffectResult.ForTarget(instance.InstanceId, amount);
     }

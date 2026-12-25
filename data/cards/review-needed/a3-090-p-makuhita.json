@@ -1,0 +1,37 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-090",
+      "name": "Makuhita",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "slap-push",
+            "name": {
+              "en": "Slap Push"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 20
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Makuhita"
+      }
+    }
+  ]
+}

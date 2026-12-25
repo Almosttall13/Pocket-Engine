@@ -1,0 +1,97 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-010",
+      "name": "Entei ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "blazing-beatdown",
+            "name": {
+              "en": "Blazing Beatdown"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": "self",
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttachedBeyondCost",
+                    "energyType": "fire",
+                    "operator": ">=",
+                    "value": 2
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has at least 2 extra [R] Energy attached, this attack does 60 more damage."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "legendary-pulse",
+            "name": {
+              "en": "Legendary Pulse"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "endOfTurn",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  },
+                  {
+                    "subject": "event",
+                    "check": "eventTurn",
+                    "value": "own"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "Draw",
+                    "target": "self",
+                    "amount": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "At the end of your turn, if this Pokémon is in the Active Spot, draw a card."
+            }
+          }
+        ],
+        "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Entei ex"
+      }
+    }
+  ]
+}

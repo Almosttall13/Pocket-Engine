@@ -1,0 +1,60 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-184",
+      "name": "Eevee",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "stampede",
+            "name": {
+              "en": "Stampede"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10
+          }
+        ],
+        "abilities": [
+          {
+            "id": "boosted-evolution",
+            "name": {
+              "en": "Boosted Evolution"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "EarlyEvolution",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "As long as this Pokémon is in the Active Spot, it can evolve during your first turn or the turn you play it."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Eevee"
+      }
+    }
+  ]
+}

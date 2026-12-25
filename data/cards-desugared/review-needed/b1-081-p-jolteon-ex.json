@@ -1,0 +1,74 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-081",
+      "name": "Jolteon ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 140,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "mach-bolt",
+            "name": {
+              "en": "Mach Bolt"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 80
+          }
+        ],
+        "abilities": [
+          {
+            "id": "electromagnetic-wall",
+            "name": {
+              "en": "Electromagnetic Wall"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "energyAttachedFromZone",
+                "binding": "opponent",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "attached"
+                    },
+                    "amount": 20
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "As long as this Pokémon is in the Active Spot, whenever your opponent attaches an Energy from their Energy Zone to 1 of their Pokémon, do 20 damage to that Pokémon."
+            }
+          }
+        ],
+        "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Jolteon ex"
+      }
+    }
+  ]
+}

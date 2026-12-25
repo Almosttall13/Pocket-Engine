@@ -28,7 +28,8 @@ one `PredicateCheck` registration. A check declares what it is ABOUT, and that d
 
 ## Results the engine defines
 
-`attackDamage` (count; after the damage step - Kabutops heals by it), `holder` and `attacker` (targets; inside a Reaction's `then`). They are ordinary
+`attackDamage` (count; after the damage step - Kabutops heals by it), `holder` and `attacker` (targets; inside a Reaction's `then`), and `attached` (target; inside the `then` of a
+Reaction on `energyAttachedFromZone`: the Pokemon the Energy was attached to, which is not the holder when the `binding` reaches further - Jolteon ex). They are ordinary
 `{"ref": ...}` references and cannot be used as an effect `id`.
 
 ## Reactions
@@ -56,7 +57,7 @@ your first turn" adds `{"subject": "player", "check": "turnsTaken", "operator": 
 * a Pokemon Tool's `effects` (Rocky Helmet, Poison Barb, Lum Berry),
 * an attack, with a `duration` (Alolan Sandslash: `opponentNextTurn`).
 
-`binding` (instance by default) says whose events it hears. A reaction cannot ask anyone to choose, except a standing Reaction on a Knockout (`on: "knockedOut"`), which runs as its own effect frame ahead of the Knockout. Firing a new event = one `Reactions.Fire` call at the
+`binding` (instance by default) says whose events it hears. A reaction cannot ask anyone to choose, except a standing Reaction on a Knockout (`on: "knockedOut"`, Electrical Cord) or on damage from an attack (`on: "damaged"`, Jellicent): each runs as its own effect frame, ahead of the Knockout. Firing a new event = one `Reactions.Fire` call at the
 place it happens plus a name in `ReactionEvents`.
 
 ### Spot Reactions (`anchor: "spot"`)
@@ -104,7 +105,7 @@ needs qualifying Energy there (Volkner, Flame Patch).
 
 ## Triggered abilities (`trigger`)
 
-A Reaction answers an event in the middle of another action and cannot ask anyone anything (the one exception: a standing `knockedOut` Reaction, see above). "Once during your turn, when you play this Pokemon from your hand to evolve 1 of
+A Reaction answers an event in the middle of another action and cannot ask anyone anything (except a standing `knockedOut` or `damaged` Reaction, see above). "Once during your turn, when you play this Pokemon from your hand to evolve 1 of
 your Pokemon, you may ..." is different: it is optional, it is the ability's whole point, and its effects often make choices (Delcatty's Supporter, Milotic's Pokemon to
 heal). So it is an **ability with a `trigger`**, not a Reaction:
 

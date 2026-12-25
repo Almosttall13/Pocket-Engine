@@ -96,6 +96,22 @@ The codes marked "from the code" select their own Energy. The others select none
 so the Energy above was chosen from the deck's Pokémon and passed with `--energy`
 (each command is `node tools/deck-codes/import-deck.mjs data/images/deck-codes/<image> --energy <types> --output data/decks/<deck>.json --name "<name>"`).
 
+Nine more images were added on 2026-12-25. Their codes all select their own
+Energy. They wait in [`pending-decks.md`](pending-decks.md) until the 38 cards
+written for them are released:
+
+| Image | Deck | Energy |
+| --- | --- | --- |
+| hariyama-hala.jpg | `hariyama-hala` | Fighting, Metal |
+| hitmonchan-ex.jpg | `hitmonchan-ex` | Fighting |
+| jolteon-ex.jpg | `jolteon-ex` | Lightning |
+| mega-absol-ex.jpg | `mega-absol-ex` | Darkness |
+| mega-altaria-ex.jpg | `mega-altaria-ex` | Psychic |
+| mega-blaziken-ex.jpg | `mega-blaziken-ex` | Fire |
+| mega-gyarados-ex.jpg | `mega-gyarados-ex` | Water |
+| mega-pinsir-ex.jpg | `mega-pinsir-ex` | Grass |
+| melmetal-ex.jpg | `melmetal-ex` | Metal |
+
 ## Decoding and identity resolution
 
 The [documented payload format](https://github.com/KevinGutowski/tcgp-deck-qr/blob/main/docs/format.md)

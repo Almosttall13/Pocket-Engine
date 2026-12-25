@@ -57,7 +57,7 @@ public static class CardBehaviorTests
         return byName[0].Key;
     }
     /// <summary>Every promoted set, newest last, including the remaining Round 5 mechanic prints.</summary>
-    private static IEnumerable<(string Key, string Name, bool Trainer)> Promoted => C1PromotedCardTests.Cards.Concat(Round3PromotedCardTests.Cards).Concat(Round4PromotedCardTests.Cards).Concat(Round5PromotedCardTests.Cards).Concat(Round6PromotedCardTests.Cards).Concat(Round7PromotedCardTests.Cards).Concat(Round8PromotedCardTests.Cards);
+    private static IEnumerable<(string Key, string Name, bool Trainer)> Promoted => C1PromotedCardTests.Cards.Concat(Round3PromotedCardTests.Cards).Concat(Round4PromotedCardTests.Cards).Concat(Round5PromotedCardTests.Cards).Concat(Round6PromotedCardTests.Cards).Concat(Round7PromotedCardTests.Cards).Concat(Round8PromotedCardTests.Cards).Concat(Round9PromotedCardTests.Cards);
     /// <summary>Energy that pays for `attack` of `mon` exactly: its own types, and Grass for each Colorless.</summary>
     private static string[] Pay(string mon, string attack) => TestData.All.Get(KeyOf(mon)).Pokemon!.Attacks.First(a => a.Id == attack).Cost.Select(t => t == "colorless" ? "grass" : t).ToArray();
     /// <summary>`tool` (a real card) attached to the Active Pokemon of the duel, as if it had been played.</summary>
@@ -829,7 +829,7 @@ public static class CardBehaviorTests
         Row("Raboot", "headbutt", "30 damage", Hits("Raboot", "headbutt", 30));
         Row("Froakie", "pound", "20 damage", Hits("Froakie", "pound", 20));
         Row("Frogadier", "wave-splash", "30 damage", Hits("Frogadier", "wave-splash", 30));
-        Row("Pikachu ex", "pika-punch", "30 damage", Hits("Pikachu ex", "pika-punch", 30));
+        Row("C1-043", "pika-punch", "30 damage", Hits("C1-043", "pika-punch", 30));
         Row("C1-048", "zap-kick", "20 damage", Hits("C1-048", "zap-kick", 20));
         Row("C1-049", "electric-punch", "40 damage", Hits("C1-049", "electric-punch", 40));
         Row("C1-050", "mach-bolt", "50 damage", Hits("C1-050", "mach-bolt", 50));
@@ -1442,8 +1442,8 @@ public static class CardBehaviorTests
 
 
         // ---- Set Coverage - Round 3, batch 5 (the rest of A3a)
-        Row("Petilil", "seed-bomb", "20 damage", Hits("Petilil", "seed-bomb", 20));
-        Row("Lilligant", "cut", "60 damage", Hits("Lilligant", "cut", 60));
+        Row("A3a-001", "seed-bomb", "20 damage", Hits("A3a-001", "seed-bomb", 20));
+        Row("A3a-002", "cut", "60 damage", Hits("A3a-002", "cut", 60));
         Row("Kartana", "thrash-metal", "40 damage", Hits("Kartana", "thrash-metal", 40));
         Row("Mantine", "surf", "50 damage", Hits("Mantine", "surf", 50));
         Row("Emolga", "static-shock", "30 damage", Hits("Emolga", "static-shock", 30));
@@ -1698,9 +1698,9 @@ public static class CardBehaviorTests
         {
             Assert.Equal(120, CoinDamage("Farigiraf", "double-hit", true, true), "two heads"); Assert.Equal(60, CoinDamage("Farigiraf", "double-hit", false, true), "one head"); Assert.Equal(0, CoinDamage("Farigiraf", "double-hit", false, false), "none");
         });
-        Row("Swablu", "fury-attack", "flip 3 coins; 10 damage for each heads", () =>
+        Row("B3a-061", "fury-attack", "flip 3 coins; 10 damage for each heads", () =>
         {
-            Assert.Equal(30, CoinDamage("Swablu", "fury-attack", true, true, true), "three heads"); Assert.Equal(10, CoinDamage("Swablu", "fury-attack", false, true, false), "one head"); Assert.Equal(0, CoinDamage("Swablu", "fury-attack", false, false, false), "none");
+            Assert.Equal(30, CoinDamage("B3a-061", "fury-attack", true, true, true), "three heads"); Assert.Equal(10, CoinDamage("B3a-061", "fury-attack", false, true, false), "one head"); Assert.Equal(0, CoinDamage("B3a-061", "fury-attack", false, false, false), "none");
         });
         Row("Hawlucha", "acrobatics", "10 damage; flip 2 coins, 20 more for each heads", () =>
         {
@@ -1988,7 +1988,7 @@ public static class CardBehaviorTests
         Elsewhere("C1-008", "honey-rush", "handCount: 50 damage for each Sweet Honey");
         Elsewhere("Ribombee", "honey-gather", "rental: Honey Gather puts a Sweet Honey");
         Elsewhere("Raboot", "jumping-coach", "two Jumping Coaches add up");
-        Elsewhere("Pikachu ex", "thundertail", "C1 Pikachu ex Thundertail");
+        Elsewhere("C1-043", "thundertail", "C1 Pikachu ex Thundertail");
         Elsewhere("C1-076", "amass", "C1 Pupitar Amass");
         Elsewhere("Mega Tyranitar ex", "crushing-rampage", "C1 Mega Tyranitar ex Crushing Rampage");
         Elsewhere("Eviolite", "play", "Lorelei / Eviolite / Light Ball");
@@ -2148,6 +2148,58 @@ public static class CardBehaviorTests
                 Assert.Equal(1, d.W.Rng.ShuffleCalls - shuffles, "the deck is shuffled once");
             }
         });
+
+        // ---- Round 9: the cards of the nine QR decks of 2026-12-25 (Round9PromotedCardTests), all played in QrDeckRound2CardPlayTests.
+        Elsewhere("A2-091", "jab", "QR decks 2: A2:A2-091 jab does");
+        Elsewhere("A2-092", "fighting-coach", "QR decks 2: Lucario (A2-092) Submarine Blow does 40, and Fighting Coach");
+        Elsewhere("A2-092", "submarine-blow", "QR decks 2: Lucario (A2-092) Submarine Blow");
+        Elsewhere("A2-119", "metallic-turbo", "QR decks 2: Dialga ex (A2-119) Metallic Turbo");
+        Elsewhere("A2-119", "heavy-impact", "QR decks 2: A2:A2-119 heavy-impact does");
+        Elsewhere("A2a-010", "forest-breath", "QR decks 2: Leafeon ex (A2a-010) Forest Breath");
+        Elsewhere("A2a-010", "solar-beam", "QR decks 2: A2a:A2a-010 solar-beam does");
+        Elsewhere("A2b-022", "thunderbolt", "QR decks 2: Pikachu ex (A2b-022) Thunderbolt");
+        Elsewhere("A3-084", "energy-arrow", "QR decks 2: Tapu Lele (A3-084) Energy Arrow");
+        Elsewhere("A3-090", "slap-push", "QR decks 2: A3:A3-090 slap-push does");
+        Elsewhere("A4-099", "reckless-charge", "QR decks 2: Phanpy (A4-099) Reckless Charge");
+        Elsewhere("A4-100", "gigantic-press", "QR decks 2: Donphan ex (A4-100) Gigantic Press");
+        Elsewhere("A4-120", "leap-over", "QR decks 2: Absol (A4-120) Leap Over");
+        Elsewhere("A4a-010", "legendary-pulse", "QR decks 2: Entei ex (A4a-010) Legendary Pulse");
+        Elsewhere("A4a-010", "blazing-beatdown", "QR decks 2: Donphan ex (A4-100) Gigantic Press does 50, or 110 with at least 2 extra [F] Energy; Entei ex (A4a-010) Blazing Beatdown");
+        Elsewhere("A4a-023", "splashy-toss", "QR decks 2: Mantyke (A4a-023) Splashy Toss");
+        Elsewhere("B1-002", "critical-scissors", "QR decks 2: Mega Pinsir ex (B1-002) Critical Scissors");
+        Elsewhere("B1-017", "flop", "QR decks 2: B1:B1-017 flop does");
+        Elsewhere("B1-018", "toughness-aroma", "QR decks 2: Lilligant (B1-018) Toughness Aroma");
+        Elsewhere("B1-018", "smack", "QR decks 2: B1:B1-018 smack does");
+        Elsewhere("B1-033", "peck", "QR decks 2: B1:B1-033 peck does");
+        Elsewhere("B1-034", "high-jump-kick", "QR decks 2: B1:B1-034 high-jump-kick does");
+        Elsewhere("B1-036", "mega-burning", "QR decks 2: Mega Blaziken ex (B1-036) Mega Burning");
+        Elsewhere("B1-050", "waterfall-evolution", "QR decks 2: Magikarp (B1-050) Waterfall Evolution");
+        Elsewhere("B1-052", "mega-blaster", "QR decks 2: Mega Gyarados ex (B1-052) Mega Blaster");
+        Elsewhere("B1-068", "water-gun", "QR decks 2: B1:B1-068 water-gun does");
+        Elsewhere("B1-069", "bouncy-body", "QR decks 2: Jellicent (B1-069) Bouncy Body");
+        Elsewhere("B1-069", "surf", "QR decks 2: B1:B1-069 surf does");
+        Elsewhere("B1-081", "electromagnetic-wall", "QR decks 2: Jolteon ex (B1-081) Electromagnetic Wall");
+        Elsewhere("B1-081", "mach-bolt", "QR decks 2: B1:B1-081 mach-bolt does");
+        Elsewhere("B1-102", "mega-harmony", "QR decks 2: Mega Altaria ex (B1-102) Mega Harmony");
+        Elsewhere("B1-106", "star-drop", "QR decks 2: Jirachi (B1-106) Star Drop");
+        Elsewhere("B1-119", "guard-press", "QR decks 2: Carbink (B1-119) Guard Press");
+        Elsewhere("B1-151", "darkness-claw", "QR decks 2: Mega Absol ex (B1-151) Darkness Claw");
+        Elsewhere("B1-155", "headbutt", "QR decks 2: B1:B1-155 headbutt does");
+        Elsewhere("B1-156", "darkness-fang", "QR decks 2: B1:B1-156 darkness-fang does");
+        Elsewhere("B1-157", "roar-in-unison", "QR decks 2: Hydreigon (B1-157) Roar in Unison");
+        Elsewhere("B1-157", "hyper-ray", "QR decks 2: Pikachu ex (A2b-022) Thunderbolt does 150 and Hydreigon (B1-157) Hyper Ray");
+        Elsewhere("B1-174", "headbutt", "QR decks 2: B1:B1-174 headbutt does");
+        Elsewhere("B1-174", "metal-arms", "QR decks 2: Melmetal ex (B1-174) Metal Arms");
+        Elsewhere("B1-184", "boosted-evolution", "QR decks 2: Eevee (B1-184) Boosted Evolution");
+        Elsewhere("B1-184", "stampede", "QR decks 2: B1:B1-184 stampede does");
+        Elsewhere("B1-194", "search-for-friends", "QR decks 2: Delcatty (B1-194) Search for Friends");
+        Elsewhere("B1-194", "cat-kick", "QR decks 2: B1:B1-194 cat-kick does");
+        Elsewhere("B1-196", "sing", "QR decks 2: Swablu (B1-196) Sing");
+        Elsewhere("B2-110", "slash", "QR decks 2: B2:B2-110 slash does");
+        Elsewhere("B2-111", "dig-up", "QR decks 2: Galarian Perrserker (B2-111) Dig Up");
+        Elsewhere("B2-111", "metal-claw", "QR decks 2: B2:B2-111 metal-claw does");
+        Elsewhere("B4-080", "pivot-throw", "QR decks 2: Hariyama (B4-080) Pivot Throw");
+        Elsewhere("P-B-084", "whimsy-tackle", "QR decks 2: Skitty (P-B-084) Whimsy Tackle");
 
         // ---- Round 7: the cards of the nine QR decks (Round7PromotedCardTests). QrDeckCardPlayTests and C2CardPlayTests play most of them.
         Elsewhere("A1a-001", "growth-spurt", "QR decks: Exeggcute (A1a-001) Growth Spurt");

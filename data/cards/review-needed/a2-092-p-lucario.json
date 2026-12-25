@@ -1,0 +1,66 @@
+{
+  "setId": "A2",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2-092",
+      "name": "Lucario",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Riolu",
+        "hp": 100,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "psychic",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "submarine-blow",
+            "name": {
+              "en": "Submarine Blow"
+            },
+            "cost": [
+              "fighting",
+              "fighting"
+            ],
+            "damage": 40
+          }
+        ],
+        "abilities": [
+          {
+            "id": "fighting-coach",
+            "name": {
+              "en": "Fighting Coach"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "team",
+                "target": "self",
+                "amount": 20,
+                "duration": "permanent",
+                "appliesWhen": [
+                  {
+                    "subject": "self",
+                    "check": "type",
+                    "value": "fighting"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "Attacks used by your [F] Pokémon do +20 damage to your opponent's Active Pokémon."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Lucario"
+      }
+    }
+  ]
+}
