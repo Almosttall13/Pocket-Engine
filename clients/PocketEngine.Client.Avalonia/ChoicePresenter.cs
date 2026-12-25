@@ -48,8 +48,11 @@ internal sealed class ChoicePresenter
     public ChoiceLayout? Shown => _choiceLayout;
     /// <summary>True while the opening placement is drawn.</summary>
     public bool OpeningShown => _opening != null;
-    /// <summary>What is shown stays where it is, though the hand under it folds: its cards are about to leave it (<see cref="CardMotion"/>).</summary>
-    public bool Held { get; set; }
+    /// <summary>
+    /// What is shown stays where it is, though the hand under it folds: its cards are about to leave it (<see cref="CardMotion"/>). The table around it is no longer
+    /// dimmed, because the dim leaves out the cards of the hand where they were.
+    /// </summary>
+    public bool Held { get; set { field = value; if (_spotlight != null) _spotlight.IsVisible = !value; } }
     /// <summary>The opening tray's Ready while it is drawn.</summary>
     public Button? ReadyButton => _opening != null ? _readyButton : null;
     /// <summary>The sizes in the layer that follow the stage's width, also while the window is resized.</summary>

@@ -97,6 +97,7 @@ public static partial class MotionChecks
             Table.Wait(60);
             Require(view.Moving && !view.Motion.Moving, "The cards did not have to wait for their pictures.");
             Require(layer.Opacity == 1 && before.Length > 0 && Tray().SequenceEqual(before), "The tray does not keep its cards until they leave: " + layer.Opacity + ", " + string.Join("; ", Tray()) + " instead of " + string.Join("; ", before));
+            Require(layer.Children.Count == before.Length && !layer.Children.Single(c => c.Name == "choice_dim").IsVisible, "The dim still leaves out the hand's cards where they were.");
             PrintedCards.Stalled = false;
             table.Until(() => view.Motion.Moving || !view.Moving, what: "the cards from the tray");
             Require(view.Motion.Moving && layer.Opacity == 0, "The tray is still there when its cards have left.");

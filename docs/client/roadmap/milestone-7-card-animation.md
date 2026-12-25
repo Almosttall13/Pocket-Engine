@@ -255,9 +255,9 @@ Known gap: when the opponent's Lucky Ice Pop goes back to their hand, neither mo
 
 Getting the pictures of a deal ready took up to 0.6 s, within its 1.5 s. In the first run, the deal of the warm-up round had two pauses, of 83 and 348 ms; the second run had none. A `match` run on the same build met the target for every move, with one pause over 60 ms (a Stadium, 99 ms).
 
-**Found in the recording, and fixed after it:** after Ready, the placed card was nowhere for up to 0.33 s, because the tray was hidden while the card's picture was made. The tray now keeps its cards until they leave it. Checked on the drawn table, not yet on the phone.
+**Found in the recording, and fixed after it:** after Ready, the placed card was nowhere for up to 0.33 s, because the tray was hidden while the card's picture was made. The tray now keeps its cards until they leave it. A second recording (`cd486512`) showed no gap in any of four rounds. It did show a light patch where the hand's cards had been, for up to 0.1 s while the tray waits. The table is now no longer dimmed in that time. That last change is checked on the drawn table only.
 
-Left for A5: both deck counters change at the end of the deal, not with each card, and a card put in the tray can be without its picture for about 0.06 s.
+Left for A5: the first deal after a start stopped once for about 0.35 s in two of three measured runs (cause unknown), both deck counters change at the end of the deal, not with each card, and a card put in the tray can be without its picture for about 0.06 s.
 
 ## A5: Polish and exit review
 
