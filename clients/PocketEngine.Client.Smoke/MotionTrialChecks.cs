@@ -51,6 +51,13 @@ public static class MotionTrialChecks
         Require(trial.Runs.Any(r => r.Method == "Energy"), "The match's moves were not measured: " + string.Join(", ", trial.Runs.Select(r => r.Method)));
         Require(trial.Runs.Any(r => r.Method.StartsWith("Attack+Hit", StringComparison.Ordinal)), "No attack was measured: " + string.Join(", ", trial.Runs.Select(r => r.Method)));
         Console.WriteLine("Match: " + string.Join(", ", trial.Runs.Select(r => r.Method)));
+        var opening = trial.MeasureMatchAsync(pace: .3, opening: true); time.Restart();
+        while (!opening.IsCompleted) { Pump(); Require(time.Elapsed < TimeSpan.FromSeconds(60), "Measuring the start of a match did not finish."); }
+        opening.GetAwaiter().GetResult();
+        Require(trial.Failure == null, "Measuring the start of a match: " + trial.Failure);
+        foreach (string step in new[] { "Deal", "Place", "Reveal" })
+            Require(trial.Runs.Any(r => r.Method.Contains(step, StringComparison.Ordinal)), "No " + step + " was measured: " + string.Join(", ", trial.Runs.Select(r => r.Method)));
+        Console.WriteLine("Opening: " + string.Join(", ", trial.Runs.Select(r => r.Method)));
         window.Close(); Pump();
         Console.WriteLine($"Motion trial: {MotionTrialHost.Moves.Count} moves played and measured.");
     }

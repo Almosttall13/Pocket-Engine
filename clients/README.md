@@ -35,7 +35,7 @@ The harness exposed three races. A fresh consumer could join abandoned running w
 
 ## Motion trial
 
-The Milestone 7 A0 trial (`MotionTrialHost` in `PocketEngine.Client.ResourceProbe`) moves real cards over the prepared turn's table. It installs as "Motion trial", an app of its own (`org.pocketengine.client.motiontrial`), so the game and its saves stay as they are. By hand it plays each move of [the plan](../docs/client/roadmap/milestone-7-card-animation.md) at three speeds; the script measures one, two and ten cards with each drawing method, with `-Workload moves` plays each of the [owner's movements](../docs/client/roadmap/milestone-7-animation-spec.md) four times, or with `-Workload match` plays a prepared match with the game's own motion, and lists every pause over 60 ms.
+The Milestone 7 A0 trial (`MotionTrialHost` in `PocketEngine.Client.ResourceProbe`) moves real cards over the prepared turn's table. It installs as "Motion trial", an app of its own (`org.pocketengine.client.motiontrial`), so the game and its saves stay as they are. By hand it plays each move of [the plan](../docs/client/roadmap/milestone-7-card-animation.md) at three speeds; the script measures one, two and ten cards with each drawing method, with `-Workload moves` plays each of the [owner's movements](../docs/client/roadmap/milestone-7-animation-spec.md) four times, with `-Workload match` plays a prepared match with the game's own motion, or with `-Workload opening` plays the start of a match. The last two list every pause over 60 ms.
 
 ```powershell
 ./tools/Build-AndroidClient.ps1 -Mode FullAot -Tag motion-trial -MotionTrial
