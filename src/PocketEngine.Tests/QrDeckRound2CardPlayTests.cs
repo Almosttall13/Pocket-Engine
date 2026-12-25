@@ -574,6 +574,36 @@ public static class QrDeckRound2CardPlayTests
             Assert.Equal(1, other.P2.Points, "a [F] Pokemon gets none");
         });
 
+        Test("QR decks 2: Lilligant (B1-018) leaves play and takes its +20 HP with it: a [G] Pokemon the bonus was keeping in play is Knocked Out, and is never offered as the new Active", () =>
+        {
+            // Knocked Out in the Active Spot, by an attack.
+            var (w, lilligant, _) = Setup("B1:B1-018");
+            w.P2.Active = null; Real(w, "p2", "t:Hitter", "active");
+            var kept = Real(w, "p1", "t:Grassy", "bench"); var healthy = Real(w, "p1", "t:Grassy", "bench");
+            kept.Damage = 110; healthy.Damage = 90;
+            Ready(w, "p2");
+            Attack(w, "h100", "p2");
+            Assert.True(!w.P1.Bench.Contains(kept), "110 damage on 100 HP"); Assert.True(w.P1.Discard.Any(c => c.InstanceId == kept.InstanceId), "it is in the discard pile");
+            Assert.Equal(2, w.P2.Points, "one point for each");
+            Assert.True(Offered(w, healthy) && !Offered(w, kept), "only what is still on the Bench can be promoted");
+            Choose(w, healthy);
+            Assert.Equal(0, w.Engine.CheckInvariants().Count, string.Join(" | ", w.Engine.CheckInvariants()));
+
+            // Knocked Out on the Bench, while the bonus keeps the Active Pokemon in play: that one goes too, and its owner promotes.
+            var (b, active, _) = Setup("t:Grassy");
+            active.Damage = 110;
+            var benched = Real(b, "p1", "B1:B1-018", "bench"); benched.Damage = 100; // 80 HP + 20
+            var second = Real(b, "p1", "B1:B1-018", "bench");
+            Ready(b);
+            ((IEffectHost)b.Engine).RecheckAllKnockouts();
+            Assert.True(b.P1.Active == active && b.P1.Bench.Contains(benched), "a second Lilligant: +40 HP, everything stands");
+            ((IEffectHost)b.Engine).ReturnPokemonFromBoard("p1", second.InstanceId, toDeck: false); // back to the hand: the first Lilligant now has 80 HP + 20 and 100 damage
+            Assert.True(!b.P1.Bench.Contains(benched), "the other Lilligant is Knocked Out"); Assert.True(b.P1.Active != active, "and then the Active Pokemon");
+            Assert.Equal(2, b.P2.Points);
+            Settle(b);
+            Assert.Equal(0, b.Engine.CheckInvariants().Count, string.Join(" | ", b.Engine.CheckInvariants()));
+        });
+
         Test("QR decks 2: Mega Pinsir ex (B1-002) Critical Scissors does 80, or 150 on heads", () =>
         {
             foreach (var (heads, damage) in new[] { (true, 150), (false, 80) })
