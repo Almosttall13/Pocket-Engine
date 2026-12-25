@@ -1,0 +1,44 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-156",
+      "name": "Zweilous",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Deino",
+        "hp": 90,
+        "types": [
+          "darkness"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "darkness-fang",
+            "name": {
+              "en": "Darkness Fang",
+              "es": "Colmillo de Oscuridad",
+              "fr": "Croc Obscur",
+              "de": "Fänge der Dunkelheit"
+            },
+            "cost": [
+              "darkness",
+              "darkness"
+            ],
+            "damage": 40
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Zweilous",
+        "es": "Zweilous",
+        "fr": "Diamat",
+        "de": "Duodino"
+      }
+    }
+  ]
+}

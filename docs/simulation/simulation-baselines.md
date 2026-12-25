@@ -269,3 +269,15 @@ The legacy arena's six-pair heuristic-versus-uniform fixture (400 steps, pocket-
 | Refusal golden file (packed, legend included) | 138,047 | `413a003856f8f4f8c87a5bc4ce2f0507b9711f5dcedb090665763464fc98c1bf` |
 
 The client match fixtures (`data/client-fixtures`, including the Bench-5 table contract) and `src/PocketEngine.Tests/Fixtures/version-one.pocketmatch` were regenerated for save version 5 with `tools/PrepareClientFixtures` and the test's own fixture builder.
+
+## Suicune ex fixture revision (2026-12-25)
+
+Suicune ex (A4a-020) drew a card at the end of the opponent's turn as well as its owner's; its Reaction now has `eventTurn: own`. The Mega Greninja ex baseline deck plays it, so the seeded games that use that deck change. No search policy, scorer or strength parameter changed. With only that card file put back, the arena fixture and both event goldens match their old values, so nothing else in the change moves them (Zeraora A3a-021, corrected the same way, is in no baseline deck).
+
+The legacy arena's six-pair heuristic-versus-uniform fixture (400 steps, pocket-v2) changes from 9 / 1 / 2 to **9 / 0 / 3** at master seed 3 and stays **10 / 0 / 2** at seed 7. The goldens were regenerated with `POCKET_UPDATE_GOLDEN=1`; the first difference of each event log is the `ReactionTriggered` at the end of the opponent's turn that no longer happens. Hashes are of the files as committed:
+
+| Fixture | Lines | SHA-256 |
+|---|---:|---|
+| Full event log | 4,885 | `ec1f8e69d154e6501735bb8f423f44514a73bdfb307ade0a4fbe5d94234a3262` |
+| Full event log, pocket-v4 | 5,821 | `72fa07d7c0f7bf28ff60dc212f1822aa353d4014a4d1c7adf4e7081445e33583` |
+| Refusal golden file (packed, legend included) | 133,307 | `ca5a2a3c592453e96df1c5e423566eaf5b89ef152b99cf0a95b28f2a73daae84` |

@@ -98,18 +98,20 @@ internal sealed class Legality
     ///   - turn.canEvolveSameTurnPlaced: a Pokemon may not evolve the turn it was PLACED (TurnPlayed).
     ///   - turn.canEvolveTwiceInATurn: evolving makes the Pokemon new in play, so it may not evolve AGAIN the turn it last evolved
     ///     (TurnEvolved) - which stops a same-turn Basic -> Stage 1 -> Stage 2 chain.
+    /// `state` lets the Pokemon's own Ability lift the first two (Eevee's Boosted Evolution, `EarlyEvolution`); without it only the ruleset speaks.
     /// Returns null when allowed, otherwise the reason (as "why" completing "Cannot evolve a Pokemon ...").
     /// </summary>
-    internal string? EvolveBlockReason(CardInstance target, PlayerState owner, int currentTurnNumber)
+    internal string? EvolveBlockReason(CardInstance target, PlayerState owner, int currentTurnNumber, GameState? state = null)
     {
         var turn = _ruleset.Turn;
-        if (FirstTurnLimits.BlocksEvolve(turn, owner)) return "on that player's first turn";
-        if (!turn.CanEvolveSameTurnPlaced && target.TurnPlayed == currentTurnNumber) return "the same turn it was played";
+        string? early = FirstTurnLimits.BlocksEvolve(turn, owner) ? "on that player's first turn"
+            : !turn.CanEvolveSameTurnPlaced && target.TurnPlayed == currentTurnNumber ? "the same turn it was played" : null;
+        if (early != null && !(state != null && Modifiers.CanEvolveEarly(Read(state, owner.PlayerId, target.InstanceId), target))) return early;
         if (!turn.CanEvolveTwiceInATurn && target.TurnEvolved == currentTurnNumber) return "again the same turn it already evolved";
         return null;
     }
 
-    internal bool CanEvolveNow(CardInstance target, PlayerState owner, int currentTurnNumber) => EvolveBlockReason(target, owner, currentTurnNumber) == null;
+    internal bool CanEvolveNow(CardInstance target, PlayerState owner, int currentTurnNumber, GameState? state = null) => EvolveBlockReason(target, owner, currentTurnNumber, state) == null;
 
     /// <summary>What the Denial effects in play say about `kind` right now. A pure read: admission uses it to refuse, resolution to learn an attack's gates.</summary>
     internal DenialVerdict DenialFor(GameState state, string kind, string playerId, CardInstance? pokemon, string? attackId = null)

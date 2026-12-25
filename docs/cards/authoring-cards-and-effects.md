@@ -159,13 +159,14 @@ An effect is one flexible record, so the loader cannot tell from its shape that 
 | `CopySupporter` | `source` |
 | `CostModifier` | `amount`, `appliesWhen`, `attackId`, `binding`, `costType`, `duration`, `energyType`, `target` |
 | `CreateCard` | `card`, `tag`, `destination`, `target` |
-| `Damage` | `amount`, `target`, `chance` |
+| `Damage` | `amount`, `per`, `target`, `chance` |
 | `DamageModifier` | `amount`, `appliesToBench`, `appliesWhen`, `attackId`, `binding`, `direction`, `duration`, `nonStackingGroup`, `target` |
 | `DamagePrevention` | `binding`, `direction`, `duration`, `includesAbilityDamage`, `target` |
 | `Denial` | `attackId`, `binding`, `deny`, `duration`, `gate`, `pick`, `scope`, `statuses`, `target` |
 | `Devolve` | `target` |
 | `Discard` | `target`, `filter`, `destination`, `beforeDamage` |
 | `Draw` | `amount`, `per`, `target` |
+| `EarlyEvolution` | `binding` |
 | `EffectPrevention` | `direction`, `duration`, `target` |
 | `EndTurn` | none |
 | `EnergyDiscard` | `target`, `energyType`, `amount` |
@@ -749,7 +750,7 @@ offered when it could do something (its `condition` holds, a required selection 
 ```
 
 **"At the end of your turn / During Pokemon Checkup / At the beginning of your turn, ..."** is a `passive` ability holding a `Reaction` on `endOfTurn`, `pokemonCheckup` or
-`startOfTurn` (each fires for every Pokemon in play, so say whose turn with the `eventTurn` check). A Reaction cannot ask for a choice, except a standing one `on: "knockedOut"` (Electrical Cord: "move 2 [L] Energy ... to 2 of your Benched Pokemon"): the engine runs that one as an effect frame of its own ahead of the Knockout, while the Pokemon still has its Energy and Tool, so its `then` may ask the player (a timed Reaction left by an attack still may not):
+`startOfTurn` (each fires for every Pokemon in play, so say whose turn with the `eventTurn` check). A Reaction cannot ask for a choice, except a standing one `on: "damaged"` (Jellicent: "take a [W] Energy ... and attach it to 1 of your Benched Pokemon", asked right after the damage) or `on: "knockedOut"` (Electrical Cord: "move 2 [L] Energy ... to 2 of your Benched Pokemon"): the engine runs that one as an effect frame of its own ahead of the Knockout, while the Pokemon still has its Energy and Tool, so its `then` may ask the player (a timed Reaction left by an attack still may not):
 
 | Text | `on` | conditions |
 |---|---|---|
@@ -812,6 +813,14 @@ Rules that differ from playing the card from your hand: the first-turn, just-pla
 **`MoveEnergy` with `"energyType": "random"`** moves `amount` Energy picked by the engine (seeded, never pauses): "move a random Energy from your opponent's Active Pokemon to this Pokemon".
 
 No new primitive is needed for "reveal their hand" (`RevealHand`), "choose a Supporter you find there and discard it" (`RevealHand`, then `Discard` of a card in the opponent's hand with a `cardType` filter) or "shuffle their hand into their deck, then they draw a card for each point they still need" (`ShuffleHandIntoDeck`, then `Draw` with `per: {"subject": "opponent", "count": "pointsNeeded"}`). All of these are worked in `examples/trigger-primitives.json`.
+
+**`Damage` with a `per`** does its `amount` once for each thing counted on the Pokemon it hits, read after that Pokemon is chosen: "20 damage to 1 of your opponent's Pokemon for each Energy attached to that Pokemon"
+(Tapu Lele) is `{ "type": "Damage", "target": <1 of the opponent's Pokemon>, "amount": 20, "per": { "subject": "target", "count": "energyAttached" } }`. The only subject is `target`, and only `Damage` has it: "more damage for each ..."
+of anything else is a `VariableDamage`. Counting 0 is no damage at all, so nothing is added to it.
+
+**`EarlyEvolution`** (passive only, no fields but `binding: "instance"`) lets the Pokemon that has it evolve during its owner's first turn and the turn it was put into play. The clause
+"as long as this Pokemon is in the Active Spot" is its `condition` (Eevee, Boosted Evolution: `{ "type": "EarlyEvolution", "condition": [ { "subject": "self", "check": "zone", "value": "active" } ] }`).
+It does not lift the "not twice in a turn" rule, and a `Denial` of evolving still holds.
 
 ### Intercepting damage and Knockouts
 

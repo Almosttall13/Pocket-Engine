@@ -70,17 +70,18 @@ public sealed class ReactionEdit
 /// (instance, the default: only its holder's; team; global) and its `condition` gates it from the holder's point of view, plus the event checks
 /// (`eventKnockedOut`, `eventEnergyType`). Inside `then`, `{"ref": "holder"}` is the Pokemon the reaction belongs to and `{"ref": "attacker"}` the
 /// Pokemon that caused the event - ordinary result references, so no effect needs a special target keyword.
-/// A reaction may not ask anyone to choose: it runs in the middle of another action, with nothing to resume into. The one exception is a standing Reaction on a Knockout (`on: "knockedOut"`): the engine runs it as its own effect frame ahead of the Knockout (<see cref="AskingKnockoutDue"/>).
+/// A reaction may not ask anyone to choose: it runs in the middle of another action, with nothing to resume into. The exceptions are standing Reactions on a Knockout (`on: "knockedOut"`) and on damage from an attack (`on: "damaged"`): the engine runs them as effect frames of their own, ahead of the Knockout (<see cref="AskingDue"/>).
 /// </summary>
 public static class Reactions
 {
     /// <summary>
     /// Results the ENGINE defines, so that effects can refer to them like any other result: `holder` (inside a Reaction or a Tool: the Pokemon it belongs to),
-    /// `attacker` (inside a Reaction: the Pokemon that caused the event) and `attackDamage` (after an attack's damage step: the damage it did, as a count).
+    /// `attacker` (inside a Reaction: the Pokemon that caused the event), `attached` (inside a Reaction on `energyAttachedFromZone`: the Pokemon the Energy was attached to,
+    /// which is not the holder when the `binding` reaches further - Jolteon ex) and `attackDamage` (after an attack's damage step: the damage it did, as a count).
     /// Authors cannot use these as their own effect ids.
     /// </summary>
-    public const string HolderId = "holder", AttackerId = "attacker", AttackDamageId = "attackDamage";
-    public static readonly string[] Reserved = { HolderId, AttackerId, AttackDamageId };
+    public const string HolderId = "holder", AttackerId = "attacker", AttachedId = "attached", AttackDamageId = "attackDamage";
+    public static readonly string[] Reserved = { HolderId, AttackerId, AttachedId, AttackDamageId };
 
     public static void Fire(ResolutionContext baseCtx, ReactionEvent ev)
     {
@@ -100,8 +101,8 @@ public static class Reactions
                 if (ConditionEvaluator.EvaluateConditions(holderView, tag.Effect.Condition)) due.Add((holder, tag.Effect));
             }
 
-        // A Knockout reaction that asks the player to choose runs ahead of the Knockout, in its own frame (AskingKnockoutDue), so it is not run again here.
-        if (ev.Name == ReactionEvents.KnockedOut) due.RemoveAll(d => AsksPlayer(ctx, d.Reaction));
+        // A reaction that asks the player to choose runs in a frame of its own (AskingDue), so it is not run again here.
+        if (MayAsk.Contains(ev.Name)) due.RemoveAll(d => AsksPlayer(ctx, d.Reaction));
 
         foreach (var (holder, reaction) in due)
         {
@@ -166,12 +167,18 @@ public static class Reactions
     public static bool AsksPlayer(ResolutionContext ctx, EffectData reaction) => (reaction.Then ?? new List<EffectData>()).Any(t => PauseAnalysis.Asks(ctx.Registries, t));
 
     /// <summary>
-    /// The standing Reactions (a Tool's, a passive ability's) to a Knockout whose `then` asks the player to choose - "move 2 [L] Energy ... to 2 of your Benched Pokemon" (Electrical Cord) -
+    /// The events whose STANDING Reactions may ask the player to choose: the engine runs those in effect frames of their own (<see cref="AskingDue"/>) - ahead of the Knockout for `knockedOut`,
+    /// right after the damage and ahead of any Knockout it causes for `damaged`.
+    /// </summary>
+    public static readonly string[] MayAsk = { ReactionEvents.KnockedOut, ReactionEvents.Damaged };
+
+    /// <summary>
+    /// The standing Reactions (a Tool's, a passive ability's) to a Knockout, or to damage from an attack ("take a [W] Energy ... and attach it to 1 of your Benched Pokemon", Jellicent), whose `then` asks the player to choose - "move 2 [L] Energy ... to 2 of your Benched Pokemon" (Electrical Cord) -
     /// each with the effect list to run and the context to run it in. A reaction in the middle of the Knockout has nothing to resume into, so the engine runs these first, as ordinary
     /// effect frames, BEFORE the Pokemon leaves play (its Energy and Tool are still on it), and only then carries on with the Knockout. The Knockout is already certain at this point:
     /// "would be Knocked Out" reactions (a survival effect) have had their say, so a Pokemon that was saved never gets here.
     /// </summary>
-    public static List<(EffectListRef List, ResolutionContext Run)> AskingKnockoutDue(ResolutionContext baseCtx, ReactionEvent ev)
+    public static List<(EffectListRef List, ResolutionContext Run)> AskingDue(ResolutionContext baseCtx, ReactionEvent ev)
     {
         var result = new List<(EffectListRef, ResolutionContext)>();
         var subject = baseCtx.State.Players.Values.SelectMany(p => p.AllBoardPokemon()).FirstOrDefault(i => i.InstanceId == ev.SubjectInstanceId);
@@ -250,6 +257,8 @@ public static class Reactions
             var source = ctx.State.Players.Values.SelectMany(p => p.AllBoardPokemon()).FirstOrDefault(i => i.InstanceId == ev.SourceInstanceId);
             if (source != null) results[AttackerId] = Seed(source);
         }
+        if (ev.Name == ReactionEvents.EnergyAttachedFromZone)
+            results[AttachedId] = Seed(ctx.State.Players.Values.SelectMany(p => p.AllBoardPokemon()).First(i => i.InstanceId == ev.SubjectInstanceId));
         return ctx with
         {
             ActingPlayerId = holder.OwnerId, SourceInstanceId = holder.InstanceId, DeclaredOrigin = EffectOrigin.Ability, ReasonOverride = DamageReason.Reaction,

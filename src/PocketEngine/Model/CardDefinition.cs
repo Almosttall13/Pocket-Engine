@@ -629,7 +629,10 @@ public sealed record EffectData
 
 public sealed class EffectPer
 {
-    /// <summary>Selector: "self" | "activeSelf" | "activeOpponent" | "opponentActive" | ...</summary>
+    /// <summary>The subject that means "the Pokemon this effect hits", read once it is chosen. Only a Damage has it (Tapu Lele: "for each Energy attached to that Pokemon").</summary>
+    public const string TargetSubject = "target";
+
+    /// <summary>Selector: "self" | "activeSelf" | "activeOpponent" | "opponentActive" | ... or <see cref="TargetSubject"/>.</summary>
     public string Subject { get => _subject; init => _subject = value ?? ""; }
     private string _subject = "";
     /// <summary>What to count on the resolved subject, e.g. "energyAttached".</summary>

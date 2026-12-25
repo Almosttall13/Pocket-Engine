@@ -1,0 +1,79 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-023",
+      "name": "Mantyke",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 30,
+        "types": [
+          "water"
+        ],
+        "retreatCost": 0,
+        "attacks": [
+          {
+            "id": "splashy-toss",
+            "name": {
+              "en": "Splashy Toss",
+              "es": "Pase Salpicante",
+              "fr": "Lancer qui Éclabousse",
+              "de": "Plätscherwurf"
+            },
+            "cost": [],
+            "damage": null,
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "bench"
+                      ]
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "stage",
+                        "value": "basic"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "energyType": "water",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Take a [W] Energy from your Energy Zone and attach it to 1 of your Benched Basic Pokémon.",
+              "es": "Une 1 Energía\u00A0[W] de tu área de Energía a 1 Pokémon Básico de tu Banca.",
+              "fr": "Prenez une\u00A0Énergie\u00A0[W] de votre zone Énergie et attachez-la à un de vos Pokémon de base de Banc.",
+              "de": "Lege 1\u00A0[W]-Energie aus deinem Energiebereich an 1\u00A0Basis-Pokémon auf deiner Bank an."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Mantyke",
+        "es": "Mantyke",
+        "fr": "Babimanta",
+        "de": "Mantirps"
+      }
+    }
+  ]
+}

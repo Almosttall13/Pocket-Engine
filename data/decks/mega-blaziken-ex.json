@@ -1,0 +1,87 @@
+{
+  "deckId": "mega-blaziken-ex",
+  "displayName": "Mega Blaziken ex",
+  "energyTypes": [
+    "fire"
+  ],
+  "cards": [
+    {
+      "set": "B1",
+      "id": "B1-217",
+      "name": "Flame Patch",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-144",
+      "name": "Rare Candy",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "A3",
+      "id": "A3-155",
+      "name": "Lillie",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-225",
+      "name": "Sabrina",
+      "count": 1
+    },
+    {
+      "set": "B1",
+      "id": "B1-033",
+      "name": "Torchic",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-034",
+      "name": "Combusken",
+      "count": 1
+    },
+    {
+      "set": "A3B",
+      "id": "A3B-010",
+      "name": "Torkoal",
+      "count": 1
+    },
+    {
+      "set": "A4a",
+      "id": "A4a-010",
+      "name": "Entei ex",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-036",
+      "name": "Mega Blaziken ex",
+      "count": 2
+    }
+  ]
+}

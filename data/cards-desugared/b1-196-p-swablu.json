@@ -1,0 +1,70 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-196",
+      "name": "Swablu",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 50,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "sing",
+            "name": {
+              "en": "Sing",
+              "es": "Canto",
+              "fr": "Berceuse",
+              "de": "Gesang"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "ApplyStatus",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": "active"
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    }
+                  }
+                },
+                "status": "asleep"
+              }
+            ],
+            "text": {
+              "en": "Your opponent's Active Pokémon is now Asleep.",
+              "es": "El Pokémon Activo de tu rival pasa a estar Dormido.",
+              "fr": "Le Pokémon Actif de votre adversaire est maintenant Endormi.",
+              "de": "Das Aktive Pokémon deines Gegners schläft jetzt."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Swablu",
+        "es": "Swablu",
+        "fr": "Tylton",
+        "de": "Wablu"
+      }
+    }
+  ]
+}

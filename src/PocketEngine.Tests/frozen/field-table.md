@@ -13,13 +13,14 @@
 | `CopySupporter` | `source` |
 | `CostModifier` | `amount`, `appliesWhen`, `attackId`, `binding`, `costType`, `duration`, `energyType`, `target` |
 | `CreateCard` | `card`, `tag`, `destination`, `target` |
-| `Damage` | `amount`, `target`, `chance` |
+| `Damage` | `amount`, `per`, `target`, `chance` |
 | `DamageModifier` | `amount`, `appliesToBench`, `appliesWhen`, `attackId`, `binding`, `direction`, `duration`, `nonStackingGroup`, `target` |
 | `DamagePrevention` | `binding`, `direction`, `duration`, `includesAbilityDamage`, `target` |
 | `Denial` | `attackId`, `binding`, `deny`, `duration`, `gate`, `pick`, `scope`, `statuses`, `target` |
 | `Devolve` | `target` |
 | `Discard` | `target`, `filter`, `destination`, `beforeDamage` |
 | `Draw` | `amount`, `per`, `target` |
+| `EarlyEvolution` | `binding` |
 | `EffectPrevention` | `direction`, `duration`, `target` |
 | `EndTurn` | none |
 | `EnergyDiscard` | `target`, `energyType`, `amount` |

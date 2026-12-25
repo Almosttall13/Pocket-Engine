@@ -467,6 +467,7 @@
             "Devolve",
             "Discard",
             "Draw",
+            "EarlyEvolution",
             "EffectPrevention",
             "EndTurn",
             "EnergyDiscard",

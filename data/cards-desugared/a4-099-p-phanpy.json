@@ -1,0 +1,58 @@
+{
+  "setId": "A4",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4-099",
+      "name": "Phanpy",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 70,
+        "types": [
+          "fighting"
+        ],
+        "weakness": "grass",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "reckless-charge",
+            "name": {
+              "en": "Reckless Charge",
+              "es": "Carga Descuidada",
+              "fr": "Attaque Imprudente",
+              "de": "Waghalsiger Sturmangriff"
+            },
+            "cost": [
+              "fighting"
+            ],
+            "damage": 30,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 10
+              }
+            ],
+            "text": {
+              "en": "This Pokémon also does 10 damage to itself.",
+              "es": "Este Pokémon también se hace 10\u00A0puntos de daño a sí mismo.",
+              "fr": "Ce Pokémon s'inflige aussi 10\u00A0dégâts.",
+              "de": "Dieses Pokémon fügt auch sich selbst 10\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Phanpy",
+        "es": "Phanpy",
+        "fr": "Phanpy",
+        "de": "Phanpy"
+      }
+    }
+  ]
+}

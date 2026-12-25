@@ -1,0 +1,75 @@
+{
+  "deckId": "jolteon-ex",
+  "displayName": "Jolteon ex",
+  "energyTypes": [
+    "lightning"
+  ],
+  "cards": [
+    {
+      "set": "A4",
+      "id": "A4-151",
+      "name": "Elemental Switch",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 2
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-065",
+      "name": "Electrical Cord",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-184",
+      "name": "Eevee",
+      "count": 2
+    },
+    {
+      "set": "A3a",
+      "id": "A3a-021",
+      "name": "Zeraora",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-081",
+      "name": "Jolteon ex",
+      "count": 2
+    },
+    {
+      "set": "A2b",
+      "id": "A2b-022",
+      "name": "Pikachu ex",
+      "count": 1
+    }
+  ]
+}

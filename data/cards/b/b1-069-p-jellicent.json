@@ -1,0 +1,99 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-069",
+      "name": "Jellicent",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Frillish",
+        "hp": 120,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "surf",
+            "name": {
+              "en": "Surf",
+              "es": "Surf",
+              "fr": "Surf",
+              "de": "Surfer"
+            },
+            "cost": [
+              "water",
+              "water"
+            ],
+            "damage": 60
+          }
+        ],
+        "abilities": [
+          {
+            "id": "bouncy-body",
+            "name": {
+              "en": "Bouncy Body",
+              "es": "Cuerpo Elástico",
+              "fr": "Corps Rebondissant",
+              "de": "Wabbelkörper"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "damaged",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "AttachEnergy",
+                    "target": {
+                      "query": {
+                        "entity": "pokemon",
+                        "zone": {
+                          "location": "bench"
+                        },
+                        "owner": "self"
+                      },
+                      "selection": {
+                        "cardinality": {
+                          "mode": "exactly",
+                          "value": 1
+                        },
+                        "selectionMode": "choose",
+                        "chooser": "controller"
+                      }
+                    },
+                    "energyType": "water",
+                    "amount": 1,
+                    "source": "energyZone"
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon is in the Active Spot and is damaged by an attack from your opponent's Pokémon, take a [W] Energy from your Energy Zone and attach it to 1 of your Benched Pokémon.",
+              "es": "Si este Pokémon está en el Puesto Activo y resulta dañado por un ataque de los Pokémon de tu rival, une 1 Energía [W] de tu área de Energía a 1 de tus Pokémon en Banca.",
+              "fr": "Si ce Pokémon est sur le Poste Actif et subit les dégâts d'une attaque d'un Pokémon de votre adversaire, prenez une Énergie [W] de votre zone Énergie et attachez-la à un de vos Pokémon de Banc.",
+              "de": "Wenn dieses Pokémon in der Aktiven Position ist und durch eine Attacke von Pokémon deines Gegners Schaden erhält, nimm 1 [W]-Energie aus deinem Energiebereich und lege sie an 1 Pokémon auf deiner Bank an."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Jellicent",
+        "es": "Jellicent",
+        "fr": "Moyade",
+        "de": "Apoquallyp"
+      }
+    }
+  ]
+}

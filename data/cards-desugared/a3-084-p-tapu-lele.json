@@ -1,0 +1,83 @@
+{
+  "setId": "A3",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A3-084",
+      "name": "Tapu Lele",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 90,
+        "types": [
+          "psychic"
+        ],
+        "weakness": "metal",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "energy-arrow",
+            "name": {
+              "en": "Energy Arrow",
+              "es": "Flecha Energía",
+              "fr": "Flèche d'Énergie",
+              "de": "Energiepfeil"
+            },
+            "cost": [
+              "psychic"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "Damage",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "opponent"
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller",
+                    "prompt": {
+                      "en": "Choose one of your opponent's Pokémon.",
+                      "es": "Elige uno de los Pokémon de tu rival."
+                    }
+                  }
+                },
+                "amount": 20,
+                "per": {
+                  "subject": "target",
+                  "count": "energyAttached"
+                }
+              }
+            ],
+            "text": {
+              "en": "This attack does 20 damage to 1 of your opponent's Pokémon for each Energy attached to that Pokémon.",
+              "es": "Este ataque hace 20\u00A0puntos de daño a 1 de los Pokémon de tu rival por cada Energía unida a ese Pokémon.",
+              "fr": "Cette attaque inflige 20\u00A0dégâts à un des Pokémon de votre adversaire pour chaque Énergie attachée à ce Pokémon.",
+              "de": "Diese Attacke fügt 1 Pokémon deines Gegners für jede an jenes Pokémon angelegte Energie 20\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Tapu Lele",
+        "es": "Tapu Lele",
+        "fr": "Tokopiyon",
+        "de": "Kapu-Fala"
+      }
+    }
+  ]
+}

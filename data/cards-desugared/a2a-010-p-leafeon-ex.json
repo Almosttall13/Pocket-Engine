@@ -1,0 +1,104 @@
+{
+  "setId": "A2a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A2a-010",
+      "name": "Leafeon ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 140,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "solar-beam",
+            "name": {
+              "en": "Solar Beam",
+              "es": "Rayo Solar",
+              "fr": "Lance-Soleil",
+              "de": "Solarstrahl"
+            },
+            "cost": [
+              "grass",
+              "colorless",
+              "colorless"
+            ],
+            "damage": 70
+          }
+        ],
+        "abilities": [
+          {
+            "id": "forest-breath",
+            "name": {
+              "en": "Forest Breath",
+              "es": "Aliento del Bosque",
+              "fr": "Souffle Forestier",
+              "de": "Waldatem"
+            },
+            "usage": "onceEachTurn",
+            "condition": [
+              {
+                "subject": "self",
+                "check": "zone",
+                "value": "active"
+              }
+            ],
+            "effects": [
+              {
+                "type": "AttachEnergy",
+                "target": {
+                  "query": {
+                    "entity": "pokemon",
+                    "zone": {
+                      "location": [
+                        "active",
+                        "bench"
+                      ]
+                    },
+                    "owner": "self",
+                    "filters": [
+                      {
+                        "check": "type",
+                        "value": "grass"
+                      }
+                    ]
+                  },
+                  "selection": {
+                    "cardinality": {
+                      "mode": "exactly",
+                      "value": 1
+                    },
+                    "selectionMode": "choose",
+                    "chooser": "controller"
+                  }
+                },
+                "energyType": "grass",
+                "amount": 1,
+                "source": "energyZone"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, if this Pokémon is in the Active Spot, you may take a [G] Energy from your Energy Zone and attach it to 1 of your [G] Pokémon.",
+              "es": "Una vez durante tu turno, si este Pokémon está en el Puesto Activo, puedes unir 1 Energía\u00A0[G] de tu área de Energía a uno de tus Pokémon\u00A0[G].",
+              "fr": "Une fois pendant votre tour, si ce Pokémon est sur le Poste Actif, vous pouvez prendre une\u00A0Énergie\u00A0[G] de votre zone Énergie et l'attacher à l'un de vos Pokémon\u00A0[G].",
+              "de": "Einmal während deines Zuges, wenn dieses Pokémon in der Aktiven Position ist, kannst du 1\u00A0[G]-Energie aus deinem Energiebereich an 1 deiner [G]-Pokémon anlegen."
+            }
+          }
+        ],
+        "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Leafeon ex",
+        "es": "Leafeon ex",
+        "fr": "Phyllali-ex",
+        "de": "Folipurba-ex"
+      }
+    }
+  ]
+}

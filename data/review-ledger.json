@@ -1391,6 +1391,16 @@
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
     },
+    "A2-091": {
+      "hash": "02fdefa17d0b3458",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "A2-092": {
+      "hash": "672709feb45477dd",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
     "A2-098": {
       "hash": "2eb9d49528d3fdfd",
       "reviewed": "2026-12-23",
@@ -1410,6 +1420,11 @@
       "hash": "8b40819616305b93",
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
+    },
+    "A2-119": {
+      "hash": "c7824afab56646ea",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "A2-121": {
       "hash": "c2284fbc6d81a8a8",
@@ -1511,6 +1526,11 @@
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
     },
+    "A2a-010": {
+      "hash": "f1cb9a6287a979db",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
     "A2a-013": {
       "hash": "f9809097d4e12e5b",
       "reviewed": "2026-12-23",
@@ -1540,6 +1560,11 @@
       "hash": "c5e2471ad4911f51",
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
+    },
+    "A2b-022": {
+      "hash": "3b46db8576b9cc0d",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "A2b-036": {
       "hash": "8f7b79232f2ab3bb",
@@ -1605,6 +1630,16 @@
       "hash": "c818b281a3ef2c8f",
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
+    },
+    "A3-084": {
+      "hash": "18aff40b6376a74e",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "A3-090": {
+      "hash": "7d60dea24714f792",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "A3-099": {
       "hash": "d94a7462764c5f69",
@@ -1832,9 +1867,9 @@
       "by": "Codex (automated localization import)"
     },
     "A3a-021": {
-      "hash": "9b4c2e1c4bccf3b8",
-      "reviewed": "2026-11-24",
-      "by": "Codex (automated localization import)"
+      "hash": "3d5f2c9bc14b9815",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT"
     },
     "A3a-022": {
       "hash": "1a7a9e40b85c673d",
@@ -2091,6 +2126,16 @@
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
     },
+    "A4-099": {
+      "hash": "e8be7d9163da5559",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "A4-100": {
+      "hash": "4bf97892e3ebab12",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
     "A4-103": {
       "hash": "971b3a5d6a2c271e",
       "reviewed": "2026-12-23",
@@ -2105,6 +2150,11 @@
       "hash": "128bfe5e6d18308c",
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
+    },
+    "A4-120": {
+      "hash": "7d37ca91481e7f3f",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "A4-151": {
       "hash": "1ad55d58505337ff",
@@ -2396,10 +2446,20 @@
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
     },
+    "A4a-010": {
+      "hash": "fadb3dd07eca9a49",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
     "A4a-020": {
-      "hash": "5e082d159d7c7d2b",
-      "reviewed": "2026-12-23",
-      "by": "Claude (automated localization import)"
+      "hash": "b779731d950bc403",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT"
+    },
+    "A4a-023": {
+      "hash": "02648cfdd29efc32",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "A4a-026": {
       "hash": "5dea5d2c06b0d397",
@@ -2431,6 +2491,11 @@
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
     },
+    "B1-002": {
+      "hash": "699489cbd8f57683",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
     "B1-003": {
       "hash": "c33ce45cfb653225",
       "reviewed": "2026-12-22",
@@ -2445,6 +2510,16 @@
       "hash": "ae86895ed76d5d1a",
       "reviewed": "2026-12-22",
       "by": "Claude"
+    },
+    "B1-017": {
+      "hash": "14a3a28688e805a2",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-018": {
+      "hash": "09ecb535a6f451c3",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "B1-025": {
       "hash": "286b0b6875b60ab3",
@@ -2461,6 +2536,41 @@
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
     },
+    "B1-033": {
+      "hash": "61e8b94d49da270c",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-034": {
+      "hash": "6335657bf3be601a",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-036": {
+      "hash": "5d664e549ccc3e67",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-050": {
+      "hash": "51571d74a1767004",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-052": {
+      "hash": "0f75025e372ef743",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-068": {
+      "hash": "e728abc3ccc06bbf",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-069": {
+      "hash": "cbfa21a3205ae3bc",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
     "B1-070": {
       "hash": "97e51911730d7c27",
       "reviewed": "2026-12-23",
@@ -2471,10 +2581,30 @@
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
     },
+    "B1-081": {
+      "hash": "9e7bb031e5ec45cf",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-102": {
+      "hash": "493631dde3dd6b72",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-106": {
+      "hash": "816edd2b27b3453c",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
     "B1-109": {
       "hash": "f91f76416716fbdc",
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
+    },
+    "B1-119": {
+      "hash": "23eb8ac651aeae0c",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "B1-121": {
       "hash": "1abd60b57c7315a2",
@@ -2490,6 +2620,46 @@
       "hash": "240a5d7084f3210d",
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
+    },
+    "B1-151": {
+      "hash": "b46da3d87da55c2d",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-155": {
+      "hash": "b8206d35f7766963",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-156": {
+      "hash": "9bbd4d46a708659e",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-157": {
+      "hash": "6c663e041acbb9d4",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-174": {
+      "hash": "238b11e2b5899e1f",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-184": {
+      "hash": "019f30975c584bd1",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-194": {
+      "hash": "a21b1b03569feb61",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B1-196": {
+      "hash": "25e47375a3389927",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "B1-213": {
       "hash": "37de14887057c712",
@@ -2630,6 +2800,16 @@
       "hash": "b294fa72bda4170c",
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
+    },
+    "B2-110": {
+      "hash": "68bcecc2d9498f0a",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
+    },
+    "B2-111": {
+      "hash": "744de6d13c411540",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "B2-144": {
       "hash": "4a35ac89cea769b6",
@@ -3270,6 +3450,11 @@
       "hash": "791fd9819371dd1f",
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
+    },
+    "B4-080": {
+      "hash": "d7cef2878494aa27",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "B4-081": {
       "hash": "a45c6862fea4a728",
@@ -4925,6 +5110,11 @@
       "hash": "3772c9b7f91d626a",
       "reviewed": "2026-12-23",
       "by": "Claude (automated localization import)"
+    },
+    "P-B-084": {
+      "hash": "99a010e50a2eeffe",
+      "reviewed": "2026-12-25",
+      "by": "JOHN EGBERT; es/fr/de text by Claude (automated localization import)"
     },
     "P-C-001": {
       "hash": "c21537b90bec7057",

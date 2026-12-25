@@ -1,0 +1,59 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-050",
+      "name": "Magikarp",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 30,
+        "types": [
+          "water"
+        ],
+        "weakness": "lightning",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "waterfall-evolution",
+            "name": {
+              "en": "Waterfall Evolution",
+              "es": "Evolución Cascada",
+              "fr": "Évolution en Cascade",
+              "de": "Kaskadenentwicklung"
+            },
+            "cost": [
+              "water",
+              "water",
+              "colorless"
+            ],
+            "damage": null,
+            "effects": [
+              {
+                "type": "EvolveFromDeck",
+                "target": {
+                  "type": "self"
+                }
+              }
+            ],
+            "text": {
+              "en": "Put a random card from your deck that evolves from this Pokémon onto this Pokémon to evolve it.",
+              "es": "Pon una carta aleatoria de tu baraja que evolucione de este Pokémon sobre este Pokémon para hacerlo evolucionar.",
+              "fr": "Prenez au hasard une carte pouvant faire évoluer ce Pokémon dans votre deck, puis placez-la sur ce Pokémon pour le faire évoluer.",
+              "de": "Lege eine zufällige Karte aus deinem Deck, die sich aus diesem Pokémon entwickelt, auf dieses Pokémon, um es zu entwickeln."
+            }
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Magikarp",
+        "es": "Magikarp",
+        "fr": "Magicarpe",
+        "de": "Karpador"
+      }
+    }
+  ]
+}

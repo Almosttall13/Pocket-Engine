@@ -1,0 +1,81 @@
+{
+  "deckId": "mega-pinsir-ex",
+  "displayName": "Mega Pinsir ex",
+  "energyTypes": [
+    "grass"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 2
+    },
+    {
+      "set": "A1",
+      "id": "A1-219",
+      "name": "Erika",
+      "count": 1
+    },
+    {
+      "set": "A3",
+      "id": "A3-147",
+      "name": "Leaf Cape",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A4",
+      "id": "A4-156",
+      "name": "Will",
+      "count": 1
+    },
+    {
+      "set": "B1",
+      "id": "B1-184",
+      "name": "Eevee",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-017",
+      "name": "Petilil",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-018",
+      "name": "Lilligant",
+      "count": 2
+    },
+    {
+      "set": "A2a",
+      "id": "A2a-010",
+      "name": "Leafeon ex",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-002",
+      "name": "Mega Pinsir ex",
+      "count": 1
+    }
+  ]
+}

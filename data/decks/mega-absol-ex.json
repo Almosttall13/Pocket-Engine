@@ -1,0 +1,87 @@
+{
+  "deckId": "mega-absol-ex",
+  "displayName": "Mega Absol ex",
+  "energyTypes": [
+    "darkness"
+  ],
+  "cards": [
+    {
+      "set": "P-A",
+      "id": "P-A-005",
+      "name": "Poké Ball",
+      "count": 2
+    },
+    {
+      "set": "A3",
+      "id": "A3-144",
+      "name": "Rare Candy",
+      "count": 2
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-002",
+      "name": "X-Speed",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-225",
+      "name": "Copycat",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-150",
+      "name": "Cyrus",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-154",
+      "name": "Dawn",
+      "count": 1
+    },
+    {
+      "set": "A2",
+      "id": "A2-147",
+      "name": "Giant Cape",
+      "count": 1
+    },
+    {
+      "set": "P-A",
+      "id": "P-A-007",
+      "name": "Professor's Research",
+      "count": 2
+    },
+    {
+      "set": "A4",
+      "id": "A4-120",
+      "name": "Absol",
+      "count": 1
+    },
+    {
+      "set": "B1",
+      "id": "B1-155",
+      "name": "Deino",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-156",
+      "name": "Zweilous",
+      "count": 1
+    },
+    {
+      "set": "B1",
+      "id": "B1-157",
+      "name": "Hydreigon",
+      "count": 2
+    },
+    {
+      "set": "B1",
+      "id": "B1-151",
+      "name": "Mega Absol ex",
+      "count": 2
+    }
+  ]
+}

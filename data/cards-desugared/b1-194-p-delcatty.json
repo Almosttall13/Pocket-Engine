@@ -1,0 +1,73 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-194",
+      "name": "Delcatty",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Skitty",
+        "hp": 80,
+        "types": [
+          "colorless"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "cat-kick",
+            "name": {
+              "en": "Cat Kick",
+              "es": "Patada Gato",
+              "fr": "Coup d'Patte",
+              "de": "Katzenkick"
+            },
+            "cost": [
+              "colorless",
+              "colorless"
+            ],
+            "damage": 40
+          }
+        ],
+        "abilities": [
+          {
+            "id": "search-for-friends",
+            "name": {
+              "en": "Search for Friends",
+              "es": "Rastreo de Amigos",
+              "fr": "En Quête d'Amis",
+              "de": "Suche nach Freunden"
+            },
+            "usage": "onceEachTurn",
+            "trigger": "onEvolve",
+            "effects": [
+              {
+                "type": "Search",
+                "source": "discard",
+                "filter": {
+                  "cardType": "supporter"
+                },
+                "count": 1,
+                "destination": "hand"
+              }
+            ],
+            "text": {
+              "en": "Once during your turn, when you play this Pokémon from your hand to evolve 1 of your Pokémon, you may put a Supporter card from your discard pile into your hand.",
+              "es": "Una vez durante tu turno, cuando juegas este Pokémon de tu mano para hacer evolucionar a uno de tus Pokémon, puedes poner 1 carta de Partidario de tu pila de descartes en tu mano.",
+              "fr": "Une fois pendant votre tour, lorsque vous jouez ce Pokémon de votre main pour faire évoluer un de vos Pokémon, vous pouvez placer une carte Supporter de votre pile de défausse dans votre main.",
+              "de": "Einmal während deines Zuges, wenn du dieses Pokémon von deiner Hand spielst, um 1 deiner Pokémon zu entwickeln, kannst du 1\u00A0Unterstützerkarte aus deinem Ablagestapel auf deine Hand nehmen."
+            }
+          }
+        ]
+      },
+      "displayName": {
+        "en": "Delcatty",
+        "es": "Delcatty",
+        "fr": "Delcatty",
+        "de": "Enekoro"
+      }
+    }
+  ]
+}

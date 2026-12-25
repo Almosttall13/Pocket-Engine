@@ -1,0 +1,43 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-017",
+      "name": "Petilil",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 60,
+        "types": [
+          "grass"
+        ],
+        "weakness": "fire",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "flop",
+            "name": {
+              "en": "Flop",
+              "es": "Vuelta",
+              "fr": "Flop",
+              "de": "Plumps"
+            },
+            "cost": [
+              "colorless"
+            ],
+            "damage": 10
+          }
+        ],
+        "abilities": []
+      },
+      "displayName": {
+        "en": "Petilil",
+        "es": "Petilil",
+        "fr": "Chlorobule",
+        "de": "Lilminip"
+      }
+    }
+  ]
+}

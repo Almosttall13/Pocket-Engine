@@ -1,0 +1,86 @@
+{
+  "setId": "B1",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "B1-081",
+      "name": "Jolteon ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "stage1",
+        "evolvesFrom": "Eevee",
+        "hp": 140,
+        "types": [
+          "lightning"
+        ],
+        "weakness": "fighting",
+        "retreatCost": 1,
+        "attacks": [
+          {
+            "id": "mach-bolt",
+            "name": {
+              "en": "Mach Bolt",
+              "es": "Rayo Mach",
+              "fr": "Éclair Fulgurant",
+              "de": "Flotter Sprung"
+            },
+            "cost": [
+              "lightning",
+              "lightning"
+            ],
+            "damage": 80
+          }
+        ],
+        "abilities": [
+          {
+            "id": "electromagnetic-wall",
+            "name": {
+              "en": "Electromagnetic Wall",
+              "es": "Muro Electromagnético",
+              "fr": "Mur Électromagnétique",
+              "de": "Elektromagnetischer Wall"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "energyAttachedFromZone",
+                "binding": "opponent",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "Damage",
+                    "target": {
+                      "type": "resultReference",
+                      "ref": "attached"
+                    },
+                    "amount": 20
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "As long as this Pokémon is in the Active Spot, whenever your opponent attaches an Energy from their Energy Zone to 1 of their Pokémon, do 20 damage to that Pokémon.",
+              "es": "Mientras este Pokémon esté en el Puesto Activo, cada vez que tu rival una 1 Energía de su área de Energía a 1 de sus Pokémon, haz 20\u00A0puntos de daño a ese Pokémon.",
+              "fr": "Tant que ce Pokémon est sur le Poste Actif, chaque fois que votre adversaire attache une carte Énergie de sa zone Énergie à un de ses Pokémon, infligez 20\u00A0dégâts au Pokémon de l'adversaire.",
+              "de": "Solange dieses Pokémon in der Aktiven Position ist, füge jedes Mal, wenn dein Gegner Energie aus seinem Energiebereich an 1 seiner Pokémon anlegt, jenem Pokémon 20\u00A0Schadenspunkte zu."
+            }
+          }
+        ],
+        "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Jolteon ex",
+        "es": "Jolteon ex",
+        "fr": "Voltali-ex",
+        "de": "Blitza-ex"
+      }
+    }
+  ]
+}

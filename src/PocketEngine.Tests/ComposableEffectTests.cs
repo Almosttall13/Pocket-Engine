@@ -588,6 +588,8 @@ public static class ComposableEffectTests
         {
             Refuses($$"""{ "type": "Draw", "amount": { "op": "sum", "args": [ 1, 1 ] }, "per": {{ActiveEnergy}} }""", "per");
             Refuses($$"""{ "type": "Damage", "amount": { "op": "sum", "args": [ 10, 10 ] }, "target": "activeOpponent" }""", "numeric");
+            Refuses("""{ "type": "Damage", "amount": 10, "target": "activeOpponent", "per": { "subject": "activeOpponent", "count": "energyAttached" } }""", "counts something on the Pokemon it hits");
+            Refuses("""{ "type": "Draw", "amount": 1, "target": "self", "per": { "subject": "target", "count": "energyAttached" } }""", "only a Damage can count on it");
         });
 
         Test("composable E: an expression is written back out as the same JSON", () =>

@@ -83,8 +83,8 @@ public static class NonInterferenceTests
         return privateReveal || publicReveal ? offered : none;
     }
 
-    /// <summary>Absol's exact attack (the card B1-150 Ominous Claw): the one that, on heads, reveals the opposing hand. Decided from the action and the card alone, before it is played.</summary>
-    private static bool IsAbsolAttack(PlayerAction action, string? attackerKey) => attackerKey == "B1:B1-150" && action is AttackAction { AttackId: "ominous-claw" };
+    /// <summary>The two attacks that reveal the opposing hand ("Your opponent reveals their hand"): Absol B1-150 Ominous Claw, on heads, and Mega Absol ex B1-151 Darkness Claw. Decided from the action and the card alone, before it is played.</summary>
+    private static bool IsAbsolAttack(PlayerAction action, string? attackerKey) => action is AttackAction attack && (attackerKey, attack.AttackId) is ("B1:B1-150", "ominous-claw") or ("B1:B1-151", "darkness-claw");
 
     private static bool IsAbsolReveal(PlayerAction action, string? attackerKey, IEnumerable<GameEvent> events, string handOwner) =>
         IsAbsolAttack(action, attackerKey) && events.Any(e => e.Data is CardsRevealed r && r.PlayerId == handOwner);
@@ -338,6 +338,8 @@ public static class NonInterferenceTests
             var action = new AttackAction("A", "ominous-claw");
             Check.True(IsAbsolReveal(action, "B1:B1-150", bus.GetLog(), "B"));
             Check.False(IsAbsolReveal(action, "A3:A3-112", bus.GetLog(), "B"));
+            Check.True(IsAbsolReveal(new AttackAction("A", "darkness-claw"), "B1:B1-151", bus.GetLog(), "B"), "Mega Absol ex's own attack");
+            Check.False(IsAbsolReveal(action, "B1:B1-151", bus.GetLog(), "B"), "another card's attack");
             Check.False(IsAbsolReveal(new AttackAction("A", "unseen-claw"), "B1:B1-150", bus.GetLog(), "B"));
             Check.False(IsAbsolReveal(action, "B1:B1-150", bus.GetLog(), "A"));
             Check.False(IsAbsolReveal(action, "B1:B1-150", Array.Empty<GameEvent>(), "B"));

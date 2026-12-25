@@ -325,6 +325,8 @@ public static class EffectListValidator
             }
             if (e.Per is { Filter: { Count: > 0 } } fper && MeasureRegistry.FilterProblem(fper) is { } fproblem)
                 errors.Add($"{path}.per: {fproblem}");
+            if (e.Per is { Subject: EffectPer.TargetSubject } && primitive?.CountsOnTarget != true)
+                errors.Add($"{path}.per: subject '{EffectPer.TargetSubject}' is the Pokemon a Damage hits, so only a Damage can count on it");
             if (e.Per is { Ref: null } per && !reg.Measures.IsKnownFor(per.Subject, per.Count))
                 errors.Add($"{path}.per: unknown count '{per.Count}' (known: {string.Join(", ", MeasureRegistry.IsPlayerSubject(per.Subject) ? reg.Measures.PlayerNames : reg.Measures.Names)})");
 
@@ -392,7 +394,7 @@ public static class EffectListValidator
 
             if (e.Id != null)
             {
-                if (Reactions.Reserved.Contains(e.Id)) errors.Add($"{path}: '{e.Id}' is a result the engine defines (holder / attacker / attackDamage) and cannot be used as an effect id");
+                if (Reactions.Reserved.Contains(e.Id)) errors.Add($"{path}: '{e.Id}' is a result the engine defines (holder / attacker / attached / attackDamage) and cannot be used as an effect id");
                 if (!allIds.Add(e.Id)) errors.Add($"{path}: duplicate id '{e.Id}'");
                 visible[e.Id] = new ResultProduct(primitive?.Produces ?? ResultKinds.Any, e.Type);
             }
@@ -420,9 +422,10 @@ public static class EffectListValidator
             if (e.Then != null)
             {
                 var inner = new Dictionary<string, ResultProduct> { [Reactions.HolderId] = new(ResultKinds.Targets, "the Pokemon the Reaction belongs to"), [Reactions.AttackerId] = new(ResultKinds.Targets, "the Pokemon that caused the event") };
+                if (e.On?.Camel() == ReactionEvents.EnergyAttachedFromZone) inner[Reactions.AttachedId] = new(ResultKinds.Targets, "the Pokemon the Energy was attached to");
                 Walk(reg, e.Then, inner, allIds, path + ".then", errors, passive: false, inAttack: false, inReaction: true,
-                    // A standing Reaction on a Knockout is run by the engine as its own effect frame, ahead of the Knockout, so it may ask the player to choose (Electrical Cord). Every other Reaction, and a timed one an attack leaves behind, runs in the middle of something else.
-                    noPause: e.On?.Camel() == ReactionEvents.KnockedOut && !inAttack ? null : "a Reaction's `then` list (it runs in the middle of another action)", reactionOn: e.On?.Camel());
+                    // A standing Reaction on a Knockout is run by the engine as its own effect frame, ahead of the Knockout, so it may ask the player to choose (Electrical Cord); so is one on damage from an attack (Jellicent). Every other Reaction, and a timed one an attack or a Trainer leaves behind, runs in the middle of something else.
+                    noPause: e.On != null && Reactions.MayAsk.Contains(e.On.Value.Camel()) && !inAttack && e.Duration == null ? null : "a Reaction's `then` list (it runs in the middle of another action)", reactionOn: e.On?.Camel());
             }
         }
     }

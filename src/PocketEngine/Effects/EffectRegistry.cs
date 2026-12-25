@@ -165,6 +165,8 @@ public sealed class EffectPrimitive
     /// Without it an `appliesWhen` is only legal on a passive effect. A function of the effect, because it depends on the effect's own fields.
     /// </summary>
     public Func<EffectData, bool>? CarriesAppliesWhen { get; init; }
+    /// <summary>True for a primitive whose `per` may count on the Pokemon it hits (<see cref="EffectPer.TargetSubject"/>: Damage); the loader refuses that subject on any other.</summary>
+    public bool CountsOnTarget { get; init; }
     /// <summary>True for a primitive that checks its own `distribution` / `pool` (MoveEnergy: the pool is "all" or a number), so the generic "playerChoice needs a numeric pool" check leaves it alone.</summary>
     public bool ValidatesOwnPool { get; init; }
 

@@ -1,0 +1,116 @@
+{
+  "setId": "A4a",
+  "setVersion": 1,
+  "cards": [
+    {
+      "id": "A4a-010",
+      "name": "Entei ex",
+      "cardType": "pokemon",
+      "pokemon": {
+        "stage": "basic",
+        "evolvesFrom": null,
+        "hp": 140,
+        "types": [
+          "fire"
+        ],
+        "weakness": "water",
+        "retreatCost": 2,
+        "attacks": [
+          {
+            "id": "blazing-beatdown",
+            "name": {
+              "en": "Blazing Beatdown",
+              "es": "Paliza Abrasadora",
+              "fr": "Dérouillée Flamboyante",
+              "de": "Lodernder Niederprügler"
+            },
+            "cost": [
+              "fire",
+              "fire"
+            ],
+            "damage": 60,
+            "effects": [
+              {
+                "type": "DamageModifier",
+                "direction": "outgoing",
+                "binding": "instance",
+                "target": {
+                  "type": "self"
+                },
+                "amount": 60,
+                "duration": "instant",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "energyAttachedBeyondCost",
+                    "energyType": "fire",
+                    "operator": ">=",
+                    "value": 2
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "If this Pokémon has at least 2 extra [R] Energy attached, this attack does 60 more damage.",
+              "es": "Si este Pokémon tiene por lo menos 2 Energías\u00A0[R] adicionales unidas a él, este ataque hace 60\u00A0puntos de daño más.",
+              "fr": "Si ce Pokémon a au moins 2\u00A0Énergies\u00A0[R] de plus, cette attaque inflige 60\u00A0dégâts supplémentaires.",
+              "de": "Wenn an dieses Pokémon mindestens 2 extra [R]-Energien angelegt sind, fügt diese Attacke 60\u00A0Schadenspunkte mehr zu."
+            }
+          }
+        ],
+        "abilities": [
+          {
+            "id": "legendary-pulse",
+            "name": {
+              "en": "Legendary Pulse",
+              "es": "Pulso Legendario",
+              "fr": "Battement Légendaire",
+              "de": "Legendärer Puls"
+            },
+            "usage": "passive",
+            "effects": [
+              {
+                "type": "Reaction",
+                "on": "endOfTurn",
+                "condition": [
+                  {
+                    "subject": "self",
+                    "check": "zone",
+                    "value": "active"
+                  },
+                  {
+                    "subject": "event",
+                    "check": "eventTurn",
+                    "value": "own"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "Draw",
+                    "target": {
+                      "type": "self"
+                    },
+                    "amount": 1
+                  }
+                ]
+              }
+            ],
+            "text": {
+              "en": "At the end of your turn, if this Pokémon is in the Active Spot, draw a card.",
+              "es": "Al final de tu turno, si este Pokémon está en el Puesto Activo, roba 1 carta.",
+              "fr": "À la fin de votre tour, si ce Pokémon est sur le Poste Actif, piochez une\u00A0carte.",
+              "de": "Am Ende deines Zuges, wenn dieses Pokémon in der Aktiven Position ist, ziehe 1\u00A0Karte."
+            }
+          }
+        ],
+        "knockoutPoints": 2
+      },
+      "displayName": {
+        "en": "Entei ex",
+        "es": "Entei ex",
+        "fr": "Entei-ex",
+        "de": "Entei-ex"
+      }
+    }
+  ]
+}
