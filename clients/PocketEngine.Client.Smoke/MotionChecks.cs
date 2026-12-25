@@ -199,6 +199,9 @@ public static partial class MotionChecks
         /// <summary>The published board is on screen and takes input, or the match is over.</summary>
         public bool AtRest => !View.Moving && View.Presentation is { } model && Session.CurrentStamp == DisplayStamp.Of(model) && (model.Result != null || Session.CanAdmit(DisplayStamp.Of(model)) && model.Decision != null);
 
+        /// <summary>The number of cards a player's deck says it has.</summary>
+        public int Deck(string player) => int.Parse(View.Stage!.ControlIn(player + ":deck")!.GetVisualDescendants().OfType<TextBlock>().Last().Text!, System.Globalization.CultureInfo.InvariantCulture);
+
         public void Start(Func<Task> start)
         {
             var before = View.Presentation?.SessionId;

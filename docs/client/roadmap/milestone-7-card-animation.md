@@ -1,6 +1,6 @@
 # Milestone 7: card animation
 
-**Status:** Accepted by the owner on 2026-12-23. A0 to A4 are Done.
+**Status:** Accepted by the owner on 2026-12-23. A0 to A4 are Done, A5 is Started.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
 
 ## Goal
@@ -81,7 +81,7 @@ These phases are Milestone 7's own. They are not the A0–A5 phases of the [cros
 | A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Done |
 | A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Done |
 | A4 Match start and settings | Deal, reveal, shuffle, and the motion settings | 2–3 days | A2 | Done |
-| A5 Polish and exit review | The owner's polish list done, targets measured, matches played by the owner | 2–4 days | All | Not started |
+| A5 Polish and exit review | The owner's polish list done, targets measured, matches played by the owner | 2–4 days | All | Started |
 
 Effort is focused engineering time including checks, about 14–22 days in total. It is provisional, not a schedule. Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
 
@@ -272,6 +272,13 @@ Polish comes first: easing, overlaps, the look of a hit and a Knock Out, and sin
 | Wait after a tap to finish | – | Under 0.1 s |
 | Startup on the Moto G Power | 4.39–4.45 s to the start screen | No worse beyond normal variation |
 | Owner playthroughs | – | 3 matches on the phone and 2 on Windows, one with Reduced |
+
+**Started on 2026-12-24** with what the earlier phases left. The owner's polish list and the measurements are still to come.
+
+- **Pauses on the phone.** The saved A3 and A4 measurements show where they were. The first deal stopped for 347 and 348 ms at the same moment, about 1.4 s in, in the two runs that followed an install, and not in the one that did not. Two of four Stadium moves stopped for 99 ms as the board's picture of the card first shows. The compositor makes no picture of a control that is not to be seen, so a card's was made in the frame that first showed it. Every card is now drawn once, too small and faint to be seen, before the first one leaves. Whether this ends the pauses is not yet measured. Those of 66 to 100 ms in four other moves have no known cause.
+- **Counters.** The number on a deck changes as each card leaves it, in the deal too, and the discard pile's once the cards are there.
+- **HP on a switch.** Both Pokémon keep the look of the place they leave until they cross, and then change to that of the place they go to.
+- **Late pictures.** A card drawn at a new size, such as one put in the tray, shows the art it has at another size until its own is decoded.
 
 ## Owner decisions
 

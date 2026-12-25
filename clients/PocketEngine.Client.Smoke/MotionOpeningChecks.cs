@@ -27,6 +27,17 @@ public static partial class MotionChecks
             Require(before.Hand.Cards.IsEmpty && before.Player is { HandCount: 0, DeckCount: 20 } && before.Opponent is { HandCount: 0, DeckCount: 20 }, "The deal does not start from full decks.");
             table.NoInput();
             if (frames) table.Film("motion-opening-" + name + "-deal");
+            else
+            {
+                // Each deck counts down as its cards leave it, and not at the end.
+                string[] players = [before.Player.PlayerId, before.Opponent.PlayerId]; var counts = players.Select(_ => new List<int>()).ToArray();
+                table.Until(() =>
+                {
+                    if (table.Moving) for (int i = 0; i < 2; i++) if (table.Deck(players[i]) is int left && (counts[i].Count == 0 || counts[i][^1] != left)) counts[i].Add(left);
+                    return !table.Moving;
+                });
+                foreach (var told in counts) Require(told[0] == 20 && told[^1] == 15 && told.SequenceEqual(told.OrderDescending()) && (reduced || told.Count >= 4), "The decks do not count down with the deal, " + name + ": " + string.Join(", ", told));
+            }
             table.Until(() => starting.IsCompleted); table.Settle("the deal");
             Require(view.Motion.Count == (1, 1), "The deal did not play to its end: " + view.Motion.Count);
             Require(view.OpeningShown && view.Presentation!.Hand.Cards.Length == 5, "The opening placement does not follow the deal.");

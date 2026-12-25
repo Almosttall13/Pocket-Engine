@@ -21,7 +21,7 @@ public static class ResourceChecks
         SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Normal));
         var source = scenes.Artwork[scenes.English.Player.Active.Pokemon!.ArtworkKey];
         var results = new List<object>();
-        QueueAndCancellation(); AbandonedRunningWork(); PublicationRetention(); InFlightTeardown(); Faults(); CapacityRenewal(); InFlightRenewal(); LateAuthority(); Gallery(); PressurePlaylet();
+        QueueAndCancellation(); AbandonedRunningWork(); PublicationRetention(); InFlightTeardown(); Faults(); CapacityRenewal(); StandIn(); InFlightRenewal(); LateAuthority(); Gallery(); PressurePlaylet();
         File.WriteAllText("artifacts/resource-evidence.json", JsonSerializer.Serialize(new
         {
             Scope = "Controlled real-codec scheduling, failure, capacity, stale authority and render-lease checks; reference-device performance remains separate",
@@ -202,6 +202,34 @@ public static class ResourceChecks
             Capture(host, "artwork-pressure-renewed");
             host.Close(); PumpFor(100); cache.Dispose(); Complete(cache.WhenIdleAsync()); PumpFor(100); Zero(cache);
             results.Add(new { Id = "pinned-pressure-and-capacity-renewal", Budget = budget, cache.Metrics.PeakBytes, cache.Metrics.Denials, NoPaintRetry = true, TeardownZero = true });
+        }
+
+        void StandIn()
+        {
+            using var entered = new ManualResetEventSlim(); using var release = new ManualResetEventSlim();
+            int gate = 0;
+            using var cache = new ArtworkCache(sourceOpener: s =>
+            {
+                if (Volatile.Read(ref gate) != 0) { entered.Set(); if (!release.Wait(15000)) throw new TimeoutException(); }
+                return ArtworkFolder.Open(s);
+            });
+            var small = Complete(cache.RequestAsync(source, 160)).Lease!;
+            var image = new LeasedArtwork(cache, source, () => true) { Width = 200, Height = 125 };
+            var host = new Window { Width = 240, Height = 160, Content = image };
+            try
+            {
+                Volatile.Write(ref gate, 1); host.Show(); Until(() => entered.IsSet);
+                Require(cache.Metrics.LiveLeases > 1 && !image.HasArtwork && !image.IsSettled, "The picture held at another size does not stand in, or counts as the one asked for.");
+                Capture(host, "artwork-stands-in");
+                release.Set(); Until(() => image.HasArtwork);
+                Require(image.IsSettled, "The picture came and the art still waits.");
+                PumpFor(100);
+                results.Add(new { Id = "held-at-another-size-stands-in", DecodedOnceMore = true, TeardownZero = true });
+            }
+            finally
+            {
+                release.Set(); small.Dispose(); host.Close(); PumpFor(100); cache.Dispose(); Complete(cache.WhenIdleAsync()); Zero(cache);
+            }
         }
 
         void InFlightRenewal()

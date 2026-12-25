@@ -116,6 +116,11 @@ public static partial class MotionChecks
                         Require(shown?.Damage == expected.Damage, $"{pokemon.DefinitionKey} shows {shown?.Damage} damage instead of {expected.Damage} during step {at}, {step.Kind}: {what}");
                     }
                 foreach (var side in was.Sides) Require(Points(side.PlayerId) == side.Points, $"The score is {Points(side.PlayerId)} instead of {side.Points} during step {at}, {step.Kind}: {what}");
+                foreach (var side in was.Sides)
+                {
+                    int deck = table.Deck(side.PlayerId), left = step.After.Side(side.PlayerId)!.DeckCount;
+                    Require(deck <= Math.Max(side.DeckCount, left) && deck >= Math.Min(side.DeckCount, left), $"The deck of {side.PlayerId} shows {deck} instead of {side.DeckCount} to {left} during step {at}, {step.Kind}: {what}");
+                }
                 Require(!view.ResultShown, "The result covers the attack: " + what);
             }
             Require(Enumerable.Range(0, plan.Steps.Length).Where(i => plan.Steps[i].Time > 250).All(seen.Contains), $"Only steps {string.Join(", ", seen)} were seen: {what}");

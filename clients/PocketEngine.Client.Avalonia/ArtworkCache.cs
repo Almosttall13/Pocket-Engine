@@ -133,6 +133,17 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
         return AwaitResultAsync(work, waiter, cancellation);
     }
 
+    /// <summary>
+    /// The largest picture held of <paramref name="source"/> now, whatever size it was made for; null when there is none. It decodes nothing. For a card that is
+    /// drawn at another size than before, which would be without its art until that is decoded.
+    /// </summary>
+    public ArtworkLease? TryHeld(ArtworkSource source)
+    {
+        string of = source.Revision + ":" + source.Path + ":";
+        lock (_gate)
+            return !_disposed && _entries.Values.Where(e => e.Key.StartsWith(of, StringComparison.Ordinal)).MaxBy(e => e.Bytes) is { } entry ? Lease(entry) : null;
+    }
+
     private async Task<ArtworkResult> AwaitResultAsync(Work work, Waiter waiter, CancellationToken cancellation)
     {
         using var registration = cancellation.Register(() => Cancel(work, waiter));
