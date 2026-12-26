@@ -48,7 +48,7 @@ jobs:
   desktop:
     if: github.event.pull_request.draft != true
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30   # a normal run takes 17 to 20 minutes
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4

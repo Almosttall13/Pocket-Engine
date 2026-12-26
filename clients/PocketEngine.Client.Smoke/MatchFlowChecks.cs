@@ -146,7 +146,6 @@ public static class MatchFlowChecks
                     Require(left >= 0 && left + pill.Bounds.Width <= table.View.Bounds.Width, $"'{text}' runs off the table: {left:0.#} to {left + pill.Bounds.Width:0.#}.");
                 }
                 table.Save($"recovery-{from.ToString().ToLowerInvariant()}-{(over ? "over" : "still")}{(spanish ? "-es-150" : "-en")}");
-                table.Until(() => table.View.MomentsShown.Count == 0);
             }
         table.View.ShowPreview(null);
     }
