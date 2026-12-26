@@ -226,6 +226,23 @@ public static class LayoutGridChecks
         Control Browser() => Named<Border>("card_browser_sheet");
         Each("card browser", Cards, () => [("card browser", Browser())], Close);
         Each("card filters", () => { Cards(); Press(Named<Button>("cards_filters")); Press(Named<Button>("filter_ex")); }, () => [("card filters", Browser())], Close);
+        // The decks: the list from the menu and from New match, a built-in deck, and an editor with its Details, its filters and the question before a deck is deleted.
+        // The deck is one built-in deck and a half, so that it has something of everything to say.
+        var most = session.Decks.Where(d => !d.IsSaved).Take(2).Select(d => session.DeckContents(d.Id)!).ToArray();
+        string full = session.SaveDeck(new("Mega Charizard & Alolan Exeggutor ex", ["fire", "water", "lightning"], [.. most[0].Cards, .. most[1].Cards.Take(6).Select(c => c with { Count = 3 })]))!.Id;
+        Control Decks() => Named<Border>("deck_sheet");
+        void Choose() { Menu("new-match"); Press(Named<Button>("newmatch_player")); }
+        void Edit() { Menu("decks"); Press(Named<Button>("deck_row_" + full)); Until(() => view.Decks!.Editing!.Finder.Shown.Count > 0); }
+        void Details() { Edit(); Press(Named<Button>("deck_details")); }
+        Each("decks", () => Menu("decks"), () => [("decks", Decks())], Close);
+        Each("choosing a deck", Choose, () => [("choosing a deck", Decks())], Close);
+        Each("built-in deck", () => { Menu("decks"); Press(view.GetVisualDescendants().OfType<Button>().First(b => b.Name == "deck_row_" + session.Decks.First(d => !d.IsSaved).Id)); Until(() => view.Decks!.Viewing!.Grid!.Cards.Count > 0); }, () => [("built-in deck", Decks())], Close);
+        Each("deck editor", Edit, () => [("deck editor", Decks())], Close);
+        Each("new deck", () => { Menu("decks"); Press(Named<Button>("deck_new")); Press(Named<Button>("deck_cards")); Until(() => view.Decks!.Editing!.Finder.Shown.Count > 0); }, () => [("new deck", Decks())], Close);
+        Each("deck filters", () => { Edit(); Press(Named<Button>("cards_filters")); }, () => [("deck filters", Decks())], Close);
+        Each("deck details", Details, () => [("deck details", Decks())], Close);
+        Each("deleting a deck", () => { Details(); Press(Named<Button>("deck_delete")); }, () => [("deleting a deck", Decks())], Close);
+        session.DeleteDeck(full);
         // A result of every kind, between the decks with the longest names. Then Clear's confirmation, which is a sheet like Concede's.
         var longest = session.Decks.OrderByDescending(d => d.DisplayName.Length).Take(2).Select(d => d.DisplayName).ToArray();
         foreach (var (reason, who) in LayoutEndings.All)
@@ -406,12 +423,12 @@ public static class LayoutGridChecks
 
     private static int Length(TextBlock text) => text.Inlines is { Count: > 0 } inlines ? inlines.Sum(i => i is global::Avalonia.Controls.Documents.Run run ? run.Text?.Length ?? 0 : 1) : text.Text?.Length ?? 0;
 
-    /// <summary>The names that may end in an ellipsis: a player's on a HUD bar and a deck's.</summary>
+    /// <summary>The names that may end in an ellipsis: a player's on a HUD bar and a deck's. What a deck's row says under the name wraps, and is judged like any other text.</summary>
     private static bool IsName(TextBlock text) => text.TextTrimming != TextTrimming.None
-        && text.GetVisualAncestors().OfType<Control>().Any(a => a.Name is "hud_bar" || a.Name?.StartsWith("newmatch_", StringComparison.Ordinal) == true && a.Name != "newmatch_start");
+        && text.GetVisualAncestors().Prepend(text).OfType<Control>().Any(a => a.Name is "hud_bar" or "deck_name" || a.Name?.StartsWith("deck_row_", StringComparison.Ordinal) == true || a.Name?.StartsWith("newmatch_", StringComparison.Ordinal) == true && a.Name != "newmatch_start");
 
     /// <summary>A control's name without what it was made for (a deck, a number).</summary>
-    private static string NameOf(Button button) => button.Name == null ? "button" : Regex.Replace(button.Name, "^(newmatch_(?!start)[a-z]+|choice_option|choice_text|filter)_.*$", "$1");
+    private static string NameOf(Button button) => button.Name == null ? "button" : Regex.Replace(button.Name, "^(newmatch_(?!start)[a-z]+|choice_option|choice_text|filter|deck_row|deck_open|deck_energy)_.*$", "$1");
 
     private static void Found(IEnumerable<LayoutFault> faults) { foreach (var fault in faults) _found.Add((_size, _where, fault)); }
     private static void Report(string rule, string what, double by, FormattableString detail, bool when = true)

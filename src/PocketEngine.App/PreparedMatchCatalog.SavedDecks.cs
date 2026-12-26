@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Text.Json;
+using PocketEngine.App.Presentation;
 using PocketEngine.Engine;
 using PocketEngine.Model;
 
@@ -30,6 +32,24 @@ public sealed partial class PreparedMatchCatalog
 
     /// <summary>What a packaged or local deck holds, to look at or copy; null for one that is unknown or cannot be read.</summary>
     public DeckContents? ContentsOf(string deckId) => _decks.TryGetValue(deckId, out var deck) ? ContentsOf(deck) : null;
+
+    /// <summary>What a deck would be if it were saved as it is: its problems under every ruleset and its warnings. Nothing is written.</summary>
+    public DeckOption CheckDeck(DeckContents contents) => ReadSavedDeck("deck", WriteSavedDeck("deck", contents)).Option;
+
+    /// <summary>What <paramref name="rulesetId"/> asks of a deck.</summary>
+    public DeckLimits LimitsOf(string rulesetId) => _rulesets.TryGetValue(rulesetId, out var rules)
+        ? new(rules.Deck.Size, rules.Deck.MaxCopiesPerCard, rules.Deck.DeckEnergyTypesMax, [.. EnergyTypes.Producible])
+        : throw new ArgumentException("Unknown ruleset '" + rulesetId + "'.", nameof(rulesetId));
+
+    /// <summary>A line of a deck with one copy of this card.</summary>
+    public DeckCard DeckCard(string key) => new(key, _cards.Get(key).Name, 1);
+
+    /// <summary>A card's name in <paramref name="culture"/>'s language.</summary>
+    public string CardName(string key, CultureInfo culture)
+    {
+        var card = _cards.Get(key);
+        return new EnglishTextResolver(culture).LocalizedName(card.LocalizedName.Values, card.Name);
+    }
 
     private DeckContents ContentsOf(DeckList deck) => new(deck.DisplayName ?? "", [.. deck.EnergyTypes], [.. deck.Cards.Select(entry =>
     {

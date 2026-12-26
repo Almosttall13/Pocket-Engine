@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using PocketEngine.Presentation;
@@ -39,11 +40,16 @@ internal sealed class CardThumb : Control
     private double _askedWidth;
     private TextLayout? _name;
     private double _nameWidth;
+    private TextLayout? _copies;
+    /// <summary>Where the minus takes taps, and how large it and the number of copies are drawn.</summary>
+    private const double MinusTap = 48, Mark = 28;
 
     public CardThumb(ArtworkCache cache, Func<string, ArtworkSource?> art, double textScale)
     {
         _cache = cache; _art = art; _textScale = textScale;
         Name = "library_card";
+        // The toolkit asks the control under the pointer whether a mouse can hold it as a finger does.
+        SetIsHoldWithMouseEnabled(this, true);
         _outline = new Pen(new SolidColorBrush(_templates.Color("outline")).ToImmutable(), 1).ToImmutable();
         _pill = new SolidColorBrush(_templates.Box("pill").Fill).ToImmutable(); _ink = new SolidColorBrush(_templates.Box("pill").Ink).ToImmutable();
     }
@@ -51,6 +57,12 @@ internal sealed class CardThumb : Control
     public CardPresentation? Card => _card;
     /// <summary>It shows its art, or was told that there is none.</summary>
     public bool Finished => _source == null || _image != null && !_standsIn || _result is ArtworkResultKind.Missing or ArtworkResultKind.WorkerFailed;
+    /// <summary>How many copies a deck has of it. With one or more the card says so and has a minus.</summary>
+    public int Copies { get; set { if (field == value) return; field = value; _copies?.Dispose(); _copies = null; InvalidateVisual(); } }
+    /// <summary>Whether a tap at this point of the card is for its minus: a finger's width in its lower left corner.</summary>
+    public bool OnMinus(Point point) => Copies > 0 && Minus.Contains(point);
+    /// <summary>The corner that takes the minus's taps.</summary>
+    public Rect Minus => new(0, Bounds.Height - MinusTap, MinusTap, MinusTap);
     /// <summary>The name did not fit, even at its smallest on three lines.</summary>
     public bool NameCut => _name?.TextLines.Any(l => l.HasCollapsed) == true;
 
@@ -81,6 +93,7 @@ internal sealed class CardThumb : Control
         _request?.Cancel(); _request?.Dispose(); _request = null;
         _image?.Dispose(); _image = null; _standsIn = false; _result = null; _askedWidth = 0;
         _name?.Dispose(); _name = null;
+        _copies?.Dispose(); _copies = null;
         _card = null; _source = null;
     }
 
@@ -137,7 +150,23 @@ internal sealed class CardThumb : Control
         context.DrawRectangle(_pill, null, new RoundedRect(pill, corners));
         name.Draw(context, new Point(pill.X + side, pill.Y + (pill.Height - name.Height) / 2));
         if (card.Face is { Types: [var type, ..] } && Slot("type", size) is { } symbol) Disc(context, type, symbol);
+        if (Copies > 0) Marks(context, size);
     }
+
+    /// <summary>The minus in the lower left corner and the number of copies in the lower right one.</summary>
+    private void Marks(DrawingContext context, Size size)
+    {
+        const double inset = 6;
+        double y = size.Height - inset - Mark / 2;
+        var minus = new Point(inset + Mark / 2, y); var count = new Point(size.Width - inset - Mark / 2, y);
+        context.DrawEllipse(ClientTheme.Brush("button"), MarkEdge, minus, Mark / 2, Mark / 2);
+        context.DrawRectangle(ClientTheme.Brush("buttonInk"), null, new Rect(minus.X - 6, minus.Y - 1.25, 12, 2.5));
+        context.DrawEllipse(ClientTheme.Brush("primary"), MarkEdge, count, Mark / 2, Mark / 2);
+        _copies ??= new TextLayout(Copies.ToString(System.Globalization.CultureInfo.InvariantCulture), Numbers, 16, ClientTheme.Brush("primaryInk"));
+        _copies.Draw(context, new Point(count.X - _copies.Width / 2, count.Y - _copies.Height / 2));
+    }
+    private static readonly Typeface Numbers = new(ClientFonts.Numbers, FontStyle.Normal, ClientFonts.NumbersWeight);
+    private static readonly IPen MarkEdge = new Pen(Brush.Parse("#5E655F").ToImmutable(), 1).ToImmutable();
 
     private TextLayout NameIn(double pill, double height, double unit, string text)
     {

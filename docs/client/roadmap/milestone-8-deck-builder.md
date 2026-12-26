@@ -58,10 +58,10 @@ The tray goes away. The opponent's cards stay face down until Start, the menu st
 | Phase | Result | Size | Needs | Status |
 | --- | --- | --- | --- | --- |
 | B0 Open issues | [Issue 121](https://github.com/Almosttall13/Pocket-Engine/issues/121) and [issue 113](https://github.com/Almosttall13/Pocket-Engine/issues/113) closed | Small | – | Done ([PR 150](https://github.com/Almosttall13/Pocket-Engine/pull/150)) |
-| B1 Setup and Retreat on the board | Both work on the board at every supported size | Medium | – | Not started |
-| B2 Decks on the device | Decks are saved, changed and deleted, and appear without a restart | Medium | – | Not started |
+| B1 Setup and Retreat on the board | Both work on the board at every supported size | Medium | – | Done ([PR 153](https://github.com/Almosttall13/Pocket-Engine/pull/153)) |
+| B2 Decks on the device | Decks are saved, changed and deleted, and appear without a restart | Medium | – | Done ([PR 151](https://github.com/Almosttall13/Pocket-Engine/pull/151)) |
 | B3 Card browser | Phone trial, then search, filters and card reading | Large | – | Done ([PR 149](https://github.com/Almosttall13/Pocket-Engine/pull/149)) |
-| B4 Deck editor | Your decks, the editor, and choosing a deck in New match | Large | B2, B3 | Not started |
+| B4 Deck editor | Your decks, the editor, and choosing a deck in New match | Large | B2, B3 | Done ([PR 156](https://github.com/Almosttall13/Pocket-Engine/pull/156)) |
 | B5 QR codes | Camera trial, then scanning, opening pictures and sharing | Large | B2; its screens need B4 | Not started |
 | B6 Exit review | Targets measured, owner playtest | Small | All | Not started |
 

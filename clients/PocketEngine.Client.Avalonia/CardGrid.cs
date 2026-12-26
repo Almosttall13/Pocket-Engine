@@ -33,6 +33,8 @@ public sealed class CardGrid : Panel
 
     public CardGridLayout Layout { get; private set; } = new(0, 0, 1);
     public IReadOnlyList<LibraryCard> Cards => _cards;
+    /// <summary>For a deck editor: how many copies of a card the deck has. A card it has says so, and has a minus to take one out.</summary>
+    public Func<LibraryCard, int>? Copies { get; init; }
     /// <summary>How many cards exist as controls now.</summary>
     public int DrawnCount => _tiles.Count;
     /// <summary>The cards on screen that still lack their art.</summary>
@@ -65,6 +67,13 @@ public sealed class CardGrid : Panel
             if (tile.Bounds.Contains(point)) return _cards[index];
         return null;
     }
+
+    /// <summary>The card under a point of the grid, and whether the point is on its minus.</summary>
+    public (LibraryCard Card, bool Minus)? Hit(Point point) =>
+        At(point) is { } card && _tiles.Values.First(t => t.Bounds.Contains(point)) is { } tile ? (card, tile.OnMinus(point - tile.Bounds.Position)) : null;
+
+    /// <summary>The deck changed: the cards on screen show their copies again.</summary>
+    public void CopiesChanged() { foreach (var (index, tile) in _tiles) tile.Copies = Copies?.Invoke(_cards[index]) ?? 0; }
 
     private void Clear()
     {
@@ -122,7 +131,7 @@ public sealed class CardGrid : Panel
             if (_tiles.TryGetValue(i, out var there)) { there.Ask(cell); continue; }
             if (!free.TryPop(out var tile)) Children.Add(tile = new CardThumb(_artwork, _art, _textScale));
             _tiles[i] = tile;
-            tile.Show(_cards[i].Card, cell);
+            tile.Show(_cards[i].Card, cell); tile.Copies = Copies?.Invoke(_cards[i]) ?? 0;
         }
         foreach (var spare in free) { spare.Release(); Children.Remove(spare); }
         foreach (var tile in _tiles.Values) tile.Measure(cell);

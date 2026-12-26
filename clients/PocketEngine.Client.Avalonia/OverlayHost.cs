@@ -6,8 +6,8 @@ using PocketEngine.Presentation;
 
 namespace PocketEngine.Client.Avalonia;
 
-/// <summary>What the overlay holds: the Battle Log (left panel), match status (right panel), the menu sheet, Settings, Concede's confirmation, New match, the match history, its Clear's confirmation or the card browser.</summary>
-internal enum DrawerKind { None = 0, History = 1, Status = 2, Menu = 3, Settings = 4, Concede = 5, NewMatch = 6, Results = 7, ClearResults = 8, Library = 9 }
+/// <summary>What the overlay holds: the Battle Log (left panel), match status (right panel), the menu sheet, Settings, Concede's confirmation, New match, the match history, its Clear's confirmation, the card browser or the decks.</summary>
+internal enum DrawerKind { None = 0, History = 1, Status = 2, Menu = 3, Settings = 4, Concede = 5, NewMatch = 6, Results = 7, ClearResults = 8, Library = 9, Decks = 10 }
 
 /// <summary>One thing open over the table: a drawer, an inspected card or the offer chooser, with the publication it was opened on.</summary>
 /// <param name="FromInspection">The offer chooser was opened from an inspected card's row, so Back closes it like the card.</param>
@@ -53,8 +53,12 @@ internal sealed class OverlayHost
     public Grid Layer { get; }
     /// <summary>The inspected card's view while one is open.</summary>
     public CardInspection? Inspection { get; private set; }
+    /// <summary>The screen over the table while one is open: the card browser or the decks.</summary>
+    private IOverlayScreen? _screen;
     /// <summary>The card browser while it is open.</summary>
-    public CardBrowser? Library { get; private set; }
+    public CardBrowser? Library => _screen as CardBrowser;
+    /// <summary>The decks while they are open.</summary>
+    public DeckScreen? Decks => _screen as DeckScreen;
     /// <summary>The open drawer's scroller, so a redraw of New match keeps where it was scrolled to.</summary>
     public ScrollViewer? DrawerScroll { get; private set; }
     public DrawerKind Drawer => _open?.Drawer ?? DrawerKind.None;
@@ -69,11 +73,11 @@ internal sealed class OverlayHost
     /// </summary>
     public void Rendered(PublicationChange change)
     {
-        // The card browser shows no match, so nothing a match does closes it.
-        if (Library is { } library && library.Fits(_table)) return;
+        // Such a screen shows no match, so nothing a match does closes it.
+        if (_screen?.Fits(_table) == true) return;
         var open = _open;
         Forget();
-        if (change != PublicationChange.Same && open?.Drawer != DrawerKind.Library || open == null) return;
+        if (change != PublicationChange.Same && open?.Drawer is not (DrawerKind.Library or DrawerKind.Decks) || open == null) return;
         if (open.Card != null) Inspect(open.Card);
         else if (open.Drawer != DrawerKind.None) Open(open.Drawer);
         else if (!open.Offers.IsEmpty && open.Stamp == _table.Stamp && open.Stamp is { } stamp) ShowOffers(open.Offers, stamp, open.FromInspection);
@@ -82,7 +86,7 @@ internal sealed class OverlayHost
     /// <summary>Drops what was open without drawing (another match, or the table is drawn from scratch).</summary>
     public void Forget()
     {
-        _open = null; Inspection = null; Library = null; _placed = null;
+        _open = null; Inspection = null; _screen = null; _placed = null;
         _table.ClearAdmissions(this);
         // Closed, the layer is hidden and empty, and back on the drawers' scrim (an inspection lightened it).
         Layer.Children.Clear(); Layer.IsVisible = false; Layer.Background = ClientTheme.Brush("scrim");
@@ -94,8 +98,9 @@ internal sealed class OverlayHost
         _open = OverlayEntry.Of(drawer);
         _table.ClearAdmissions(this);
         _returnFocus ??= _table.TopLevel?.FocusManager?.GetFocusedElement() as Control;
-        Inspection = null; Library = null;
-        if (drawer == DrawerKind.Library) { OpenLibrary(); return; }
+        Inspection = null; _screen = null;
+        if (drawer == DrawerKind.Library) { ShowScreen("card_browser_sheet", new CardBrowser(_table, Close)); return; }
+        if (drawer == DrawerKind.Decks) { if (_table.Session is { } session) ShowScreen("deck_sheet", new DeckScreen(_table, session, NewMatch.Ruleset(session), _request, LeaveDecks)); return; }
         var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto") };
         var close = new Button { Content = SceneText.Prose(_table.T("close"), 15), MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => Close(); root.Children.Add(close);
@@ -125,13 +130,22 @@ internal sealed class OverlayHost
         Layer.IsVisible = true; close.Focus();
     }
 
-    private void OpenLibrary()
+    private void ShowScreen<T>(string name, T screen) where T : Control, IOverlayScreen
     {
-        Library = new CardBrowser(_table, Close);
+        _screen = screen;
         Layer.Children.Clear(); Layer.Background = ClientTheme.Brush("scrim");
-        Layer.Children.Add(Placed(OverlaySurface.Library, new Border { Name = "card_browser_sheet", Background = ClientTheme.Brush("surface"), Child = Library }));
+        Layer.Children.Add(Placed(OverlaySurface.Library, new Border { Name = name, Background = ClientTheme.Brush("surface"), Child = screen }));
         Layer.IsVisible = true;
     }
+
+    /// <summary>What New match asked the open decks for; null when they were opened from the menu.</summary>
+    private DeckRequest? _request;
+
+    /// <summary>Opens the decks, from the menu or, with a request, to choose one for New match.</summary>
+    public void OpenDecks(DeckRequest? request = null) { _request = request; Open(DrawerKind.Decks); }
+
+    /// <summary>The decks close: back to New match when it asked.</summary>
+    private void LeaveDecks() { if (Decks?.Side is null or DeckSide.None) Close(); else Open(DrawerKind.NewMatch); }
 
     /// <summary>A setting changed that the table is not drawn again for: the open Settings sheet shows it, where it was scrolled to.</summary>
     public void SettingsChanged()
@@ -205,10 +219,10 @@ internal sealed class OverlayHost
     }
 
     /// <summary>An offer was carried out from the overlay: what was open is forgotten (the next publication closes it).</summary>
-    public void Submitted() { _open = null; Inspection = null; Library = null; }
+    public void Submitted() { _open = null; Inspection = null; _screen = null; }
 
-    /// <summary>Back: one step out of what is open. The card browser first closes the card being read, then its filters.</summary>
-    public void Back() { if (Library?.Back() != true) Close(); }
+    /// <summary>Back: one step out of what is open. The card browser first closes the card being read, then its filters; the decks go back to New match when it asked for one.</summary>
+    public void Back() { if (_screen?.Back() == true) return; if (Decks != null) LeaveDecks(); else Close(); }
 
     public void Close()
     {
