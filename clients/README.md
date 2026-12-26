@@ -37,6 +37,18 @@ The harness exposed three races. A fresh consumer could join abandoned running w
 
 The Milestone 7 A0 trial (`MotionTrialHost` in `PocketEngine.Client.ResourceProbe`) moves real cards over the prepared turn's table. It installs as "Motion trial", an app of its own (`org.pocketengine.client.motiontrial`), so the game and its saves stay as they are. By hand it plays each move of [the plan](../docs/client/roadmap/milestone-7-card-animation.md) at three speeds; the script measures one, two and ten cards with each drawing method, with `-Workload moves` plays each of the [owner's movements](../docs/client/roadmap/milestone-7-animation-spec.md) four times, with `-Workload match` plays a prepared match with the game's own motion, with `-Workload opening` plays the start of a match, or with `-Workload scroll` scrolls a list of every released card that has art, as the card browser draws it (the Milestone 8 B3 trial; the "Cards" button opens the list by hand). `match` and `opening` list every pause over 60 ms.
 
+**How the card list is drawn** (Moto G Power, 2026-12-26, FullAot; the target is a median of 20 ms and 95% of frames within 33.5 ms, over two runs of three counted rounds). A slow drag and a fast flick, 95% within:
+
+| Card | Drag | Flick |
+|---|---|---|
+| Simple, composed of controls | 48–49 ms | 132–133 ms |
+| Printed | 463 ms | over 2 s |
+| Simple, then printed at rest | 50 ms | 166–264 ms |
+| Simple, drawn as one control and used again (`CardThumb`) | 33.1 ms | 33.6–33.9 ms |
+| The same, with art decoded into used rasters and only its shown middle held | **32.9–33.0 ms** | **33.2–33.3 ms** |
+
+The last one is what the card browser uses. Its median is 16.6 ms, all images together peak at 28 MiB, and at most 1.3% of the cards on screen wait for their art during a flick. One pause was left in twelve counted runs: 132 ms, with a full garbage collection.
+
 ```powershell
 ./tools/Build-AndroidClient.ps1 -Mode FullAot -Tag motion-trial -MotionTrial
 ./tools/Measure-AndroidMotion.ps1 -ApkPath artifacts/android-fullaot-android-arm64-motion-trial.apk
