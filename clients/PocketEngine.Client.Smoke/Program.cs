@@ -53,6 +53,7 @@ if (args.Contains("--resources-only", StringComparer.Ordinal)) { PocketEngine.Cl
 if (args.Contains("--choices-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ChoiceChecks.Run(scenes); return; }
 if (args.Contains("--reveals-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.RevealChecks.Run(scenes); return; }
 if (args.Contains("--new-match-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.NewMatchChecks.Run(scenes); return; }
+if (args.Contains("--card-browser-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.CardBrowserChecks.Run(scenes); return; }
 if (args.Contains("--retreat-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.RetreatChecks.Run(scenes); return; }
 if (args.Contains("--setup-table-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.SetupTableChecks.Run(); return; }
 if (args.Contains("--match-flow-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MatchFlowChecks.Run(scenes); return; }
@@ -131,6 +132,7 @@ PocketEngine.Client.Smoke.ResourceChecks.Run(scenes);
 PocketEngine.Client.Smoke.TextCacheChecks.Run();
 PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run();
 PocketEngine.Client.Smoke.MotionTrialChecks.Run();
+PocketEngine.Client.Smoke.MotionTrialChecks.RunScroll();
 PocketEngine.Client.Smoke.DeckCodeChecks.Run();
 PocketEngine.Client.Smoke.PerfScenarioChecks.Run(scenes);
 PocketEngine.Client.Smoke.LedgerChecks.Run(scenes);
