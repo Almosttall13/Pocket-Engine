@@ -11,8 +11,9 @@ namespace PocketEngine.Tests;
 /// <summary>
 /// Priors and heuristic choice answers in the search (Phase 2a). Off by default. These tests hold the new modes to the same accounting as any search, and to the one thing a prior is for: the actions it
 /// likes are tried first. (That "off" is exactly what the search did before was checked when the modes were added, by playing the same 12 games with the build before and after, and again on the maintainer's
-/// machine with patched and unpatched sources. It is not a test: a search's games depend on every card, deck and rule, so a pin of them goes stale with any change to the data, and on the maintainer's
-/// Windows machine the pin did not match, while this archived tree matched on Linux: the cause was not established.)
+/// machine with patched and unpatched sources. It is not a test: a search's games depend on every card, deck and rule, so a pin of them goes stale with any change to the data. That is what happened on the maintainer's
+/// Windows machine: its working tree had different card data from the archive the pin was made on (the card-database hash in the run manifest differed), while a clean extract of that archive played the
+/// same games on Windows as on Linux, decision for decision.)
 /// </summary>
 public static class MctsPriorTests
 {
