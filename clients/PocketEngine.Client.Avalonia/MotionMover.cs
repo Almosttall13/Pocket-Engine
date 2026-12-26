@@ -53,8 +53,11 @@ internal sealed class MotionMover
             _seen.Children.Add(_shadow);
         }
         _seen.Children.Add(_turning);
-        Root = new Panel { Width = _room.Width, Height = _room.Height, IsHitTestVisible = false, Children = { _seen } };
+        Root = new Frame { Width = _room.Width, Height = _room.Height, IsHitTestVisible = false, Children = { _seen } };
     }
+
+    /// <summary>Holds what is on its way: artwork in one keeps its picture until it has arrived (<see cref="LeasedArtwork"/>).</summary>
+    internal sealed class Frame : Panel;
 
     public Control Content { get; }
     public Panel Root { get; }

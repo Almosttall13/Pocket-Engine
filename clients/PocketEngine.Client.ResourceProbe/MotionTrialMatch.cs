@@ -8,8 +8,11 @@ using PocketEngine.Presentation;
 
 namespace PocketEngine.Client.ResourceProbe;
 
-/// <summary>A move finished on its way: the tap, when the published board was drawn, and when it had all its pictures (null when the next move began first).</summary>
-public sealed record MotionFinish(int Round, string Method, long StartNs, long BoardNs, long? PicturesNs);
+/// <summary>
+/// A move finished on its way: the tap, when the published board was drawn, and when it had all its pictures (null when the next move began first). Between the tap and
+/// the board: when the table had been told what to show, and when the UI thread was free again after it. <paramref name="Bakes"/> is how many printed cards were made by then.
+/// </summary>
+public sealed record MotionFinish(int Round, string Method, long StartNs, long BoardNs, long? PicturesNs, long ToldNs = 0, long FreeNs = 0, int Bakes = 0);
 
 /// <summary>
 /// The moves and the attacks as the game plays them (Milestone 7 A2 and A3): a prepared match on a table of its own, with the real engine and opponent, played the same way every round.
@@ -40,7 +43,8 @@ public sealed partial class MotionTrialHost
                 _runs.Add(run); Log(new { Event = "run", Run = run });
             };
             view.Motion.Skipped += (kinds, why) => Log(new { Event = "skipped", Round = round, Method = string.Join("+", kinds), Why = why });
-            if (finish) view.Motion.Left += () => _ = FinishAsync(view, round);
+            var last = Task.CompletedTask;
+            if (finish) view.Motion.Left += () => last = FinishAsync(view, round);
             await UntilAsync(() => session != null);
             // Something has to change every frame, or a frame that shows a card at rest looks like one that came late.
             var dot = Add(new Border { Background = ClientTheme.Brush("table") }, new Size(2, 2));
@@ -68,6 +72,8 @@ public sealed partial class MotionTrialHost
                         await session.SubmitAsync(DisplayStamp.Of(model), action.Id); await AtRest();
                     }
             }
+            // The table goes away with the measurement: not before the last move is measured too.
+            await last;
             Log(new { Event = "done", Runs = _runs.Count });
 
             // The first candidates it takes.
@@ -101,14 +107,17 @@ public sealed partial class MotionTrialHost
         string method = string.Join("+", view.Motion.Kinds); int number = view.Motion.Count.Started;
         await Task.Delay(TimeSpan.FromMilliseconds(view.Motion.Length * .4));
         if (!view.Motion.Moving || view.Motion.Count.Started != number) return;
-        long start = Now();
+        long start = Now(); int bakes = PrintedCards.BakeCount;
         view.Motion.Finish();
-        await DrawnAsync(); long board = Now();
+        long told = Now();
+        // The time is taken where the frame is reported: the UI thread may be at something else by then.
+        long board = await DrawnAsync().ContinueWith(_ => Now(), CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        long free = Now(); bakes = PrintedCards.BakeCount - bakes;
         // The opponent may be on the way to the next board before the pictures of this one are there.
         while (!view.Moving && !ArtReady(view)) await Task.Delay(4);
         bool complete = !view.Moving;
         if (complete) await DrawnAsync();
-        var finished = new MotionFinish(round, method, start, board, complete ? Now() : null);
+        var finished = new MotionFinish(round, method, start, board, complete ? Now() : null, told, free, bakes);
         _finishes.Add(finished); Log(new { Event = "finished", Finish = finished });
         Task DrawnAsync() => ElementComposition.GetElementVisual(view)!.Compositor.RequestCompositionBatchCommitAsync().Rendered;
     }

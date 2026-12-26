@@ -86,6 +86,7 @@ WaitFor 'done' $(if($Workload -in 'match','finish'){600}else{240}) {
 }
 if($Workload -eq 'finish'){
     # From the tap to the first frame the phone presented once the app had drawn the board, and once the board had all its pictures.
+    # ToldMs, DrawnMs and FreeMs are parts of that: the table knows what to show, the app has drawn it, and the UI thread is free after it. Bakes: printed cards made by then.
     # How long the phone takes to tell the app of a touch is not part of it.
     function Presented([long]$From,$Drawn){
         if($null -eq $Drawn){return $null}
@@ -94,7 +95,8 @@ if($Workload -eq 'finish'){
         return [Math]::Round(($frame-$From)/1000000.0,1)
     }
     $finishes=@(MotionLines | Where-Object Event -eq 'finished' | ForEach-Object {
-        $f=$_.Finish; [pscustomobject]@{Round=$f.Round;Method=$f.Method;BoardMs=(Presented $f.StartNs $f.BoardNs);PicturesMs=(Presented $f.StartNs $f.PicturesNs)}
+        $f=$_.Finish; [pscustomobject]@{Round=$f.Round;Method=$f.Method;BoardMs=(Presented $f.StartNs $f.BoardNs);PicturesMs=(Presented $f.StartNs $f.PicturesNs);
+            ToldMs=[Math]::Round(($f.ToldNs-$f.StartNs)/1000000.0,1);DrawnMs=[Math]::Round(($f.BoardNs-$f.StartNs)/1000000.0,1);FreeMs=[Math]::Round(($f.FreeNs-$f.StartNs)/1000000.0,1);Bakes=$f.Bakes}
     })
     [IO.File]::WriteAllText((Join-Path $artifacts "$Tag.json"),([ordered]@{UTC=[DateTimeOffset]::UtcNow.ToString('o');Tag=$Tag;Workload=$Workload;APK=(Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant();Model=(Property 'ro.product.model');Finishes=$finishes}|ConvertTo-Json -Depth 6)+"`n",(New-Object Text.UTF8Encoding $false))
     $finishes | Format-Table -AutoSize | Out-String -Width 200 | Write-Output

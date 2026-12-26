@@ -230,6 +230,7 @@ internal sealed class CardMotion
         _table.View.Render();
         // The session waits for this board to be laid out, also when drawing it moved nothing on the table.
         _table.View.InvalidateArrange();
+        _ = BakeAgainAsync(_number);
         if (!rested || script == null) return;
         int number = _number;
         _watch.Restart();
@@ -243,14 +244,24 @@ internal sealed class CardMotion
         }
     }
 
+    /// <summary>
+    /// The cards that can wait are made again once the board is on screen. Each takes the UI thread for up to a tenth of a second on a phone: one that comes first
+    /// holds up the board the player tapped for.
+    /// </summary>
+    private async Task BakeAgainAsync(int number)
+    {
+        if (Compositor is { } compositor) await Task.WhenAny(compositor.RequestCompositionBatchCommitAsync().Rendered, Task.Delay(Starting));
+        if (number == _number) PrintedCards.Hold(false);
+    }
+
     /// <summary>Ends the motion without drawing: the table is about to be drawn, or is gone.</summary>
-    public void Stop() => Stop(keep: false);
+    public void Stop() { Stop(keep: false); PrintedCards.Hold(false); }
     private void Stop(bool keep)
     {
         _number++; _timer?.Stop(); _timer = null;
         if (!keep) Layer.Children.Clear();
         if (_next == null) return;
-        _next = null; _started = false; PrintedCards.Hold(false);
+        _next = null; _started = false;
         _script?.Restore(); _script = null; _table.Choice.Held = false;
         // A wait for the opponent counts from here. A short motion can be over before the next look at the clock.
         _table.Feedback.Queue.Waiting(false);

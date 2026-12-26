@@ -273,12 +273,23 @@ Polish comes first: easing, overlaps, the look of a hit and a Knock Out, and sin
 | Startup on the Moto G Power | 4.39–4.45 s to the start screen | No worse beyond normal variation |
 | Owner playthroughs | – | 3 matches on the phone and 2 on Windows, one with Reduced |
 
-**Started on 2026-12-24** with what the earlier phases left. The owner has nothing for the polish list (2026-12-25). The measurements are still to come; `Measure-AndroidMotion.ps1 -Workload finish` is new for the time from a tap to the finished board.
+**Started on 2026-12-24** with what the earlier phases left. The owner has nothing for the polish list (2026-12-25). `Measure-AndroidMotion.ps1 -Workload finish` is new for the time from a tap to the finished board.
 
-- **Pauses on the phone.** The saved A3 and A4 measurements show where they were. The first deal stopped for 347 and 348 ms at the same moment, about 1.4 s in, in the two runs that followed an install, and not in the one that did not. Two of four Stadium moves stopped for 99 ms as the board's picture of the card first shows. The compositor makes no picture of a control that is not to be seen, so a card's was made in the frame that first showed it. Every card is now drawn once, too small and faint to be seen, before the first one leaves. Whether this ends the pauses is not yet measured. Those of 66 to 100 ms in four other moves have no known cause.
+- **Pauses on the phone.** The saved A3 and A4 measurements show where they were. The first deal stopped for 347 and 348 ms at the same moment, about 1.4 s in, in the two runs that followed an install, and not in the one that did not. Two of four Stadium moves stopped for 99 ms as the board's picture of the card first shows. The compositor makes no picture of a control that is not to be seen, so a card's was made in the frame that first showed it. Every card is now drawn once, too small and faint to be seen, before the first one leaves. Those of 66 to 100 ms in four other moves have no known cause.
 - **Counters.** The number on a deck changes as each card leaves it, in the deal too, and the discard pile's once the cards are there.
 - **HP on a switch.** Both Pokémon keep the look of the place they leave until they cross, and then change to that of the place they go to.
 - **Late pictures.** A card drawn at a new size, such as one put in the tray, shows the art it has at another size until its own is decoded.
+
+**First measurements on the Moto G Power (2026-12-25, build of `b6e425e`).** Five runs of matches and openings and one of taps to finish:
+
+- **Pauses:** the first deal after an install no longer stops, in two runs that followed one. The only two pauses over 50 ms, of 66 and 50 ms, came in one Knock Out attack. No move was skipped.
+- **Frame time:** medians of 16.5 to 16.7 ms. The 95% was within 33.5 ms for every move but one: 33.9 ms for Turn and Draw in one opening of three. `Hit` missed the script's share of frames counted (0.898 against 0.9) in both match runs, with every frame within 18.3 ms.
+- **Startup:** 4.38 s to the start screen, the median of 15 launches, against 4.39–4.45 s.
+- **Attack chain:** 6.9 s for a Knock Out in an attack that also draws cards. An ordinary one takes 5.6 s (A3).
+- **A tap to finish took 288 ms** (median of 50), 559 at worst, against under 100. Printed cards for later were made as soon as the motion was over, before the board was drawn. They now wait for it.
+- **Blank art:** in a screen recording, dealt cards turned face up without their art, for up to 1.3 s. A card that is nearly edge on counted as out of sight, and let its picture go. A card on its way now keeps it.
+
+Both fixes are checked on the drawn table. They are not yet measured on the phone.
 
 ## Owner decisions
 

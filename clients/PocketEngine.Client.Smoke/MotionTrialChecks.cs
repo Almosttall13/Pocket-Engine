@@ -63,7 +63,7 @@ public static class MotionTrialChecks
         finish.GetAwaiter().GetResult();
         Require(trial.Failure == null, "Measuring a tap to finish: " + trial.Failure);
         Require(trial.Finishes.Count > 3 && trial.Finishes.All(f => f.BoardNs > f.StartNs && !(f.PicturesNs < f.BoardNs)), "Few moves were finished on their way: " + string.Join(", ", trial.Finishes));
-        Console.WriteLine("Finished: " + string.Join(", ", trial.Finishes.Select(f => $"{f.Method} {(f.BoardNs - f.StartNs) / 1e6:0}/{(f.PicturesNs - f.StartNs) / 1e6:0} ms")));
+        Console.WriteLine("Finished: " + string.Join(", ", trial.Finishes.Select(f => $"{f.Method} {(f.BoardNs - f.StartNs) / 1e6:0}/{(f.PicturesNs - f.StartNs) / 1e6:0} ms (told {(f.ToldNs - f.StartNs) / 1e6:0}, free {(f.FreeNs - f.StartNs) / 1e6:0}, {f.Bakes} bakes)")));
         window.Close(); Pump();
         Console.WriteLine($"Motion trial: {MotionTrialHost.Moves.Count} moves played and measured.");
     }
