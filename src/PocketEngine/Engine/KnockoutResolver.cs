@@ -112,20 +112,31 @@ internal sealed class KnockoutResolver : IDamageSink, IPromotions
     /// <summary>Knocks a Pokemon out if it now has at least as much damage as maximum HP - needed when something that raised its HP (a Tool) goes away.</summary>
     public void RecheckKnockout(string playerId, string instanceId)
     {
+        if (State.Continuations.Frames.Concat(State.Continuations.Deferred).Any(f => f is KnockoutFrame k && k.InstanceId == instanceId)) return; // it is Knocked Out already, and that waits its turn
         var instance = State.Player(playerId).AllBoardPokemon().FirstOrDefault(i => i.InstanceId == instanceId);
         if (instance != null && State.Status != GameStatus.Finished && Modifiers.IsKnockedOut(_contexts.Read(State, playerId, instanceId), instance)) HandleKnockout(playerId, instanceId);
     }
 
     /// <summary>
     /// Knocks out every Pokemon in play that now has at least as much damage as its maximum HP: for when something that raised maximum HP table-wide goes away (a Stadium
-    /// is replaced or discarded). Works from a copy of the board, because each knockout changes it; a knockout that needs a promotion waits behind it like any other.
+    /// is replaced or discarded).
     /// </summary>
-    public void RecheckAllKnockouts()
+    public void RecheckAllKnockouts() => Recheck(State.Players.Values.SelectMany(p => p.AllBoardPokemon()).ToList());
+
+    /// <summary>Works from a copy of the board, because each knockout changes it. The Benches come first, so that a promotion never offers a Pokemon that is about to be Knocked Out too.</summary>
+    private void Recheck(IReadOnlyList<CardInstance> pokemon)
     {
-        foreach (var player in State.Players.Values.ToList())
-            foreach (var mon in player.AllBoardPokemon().ToList())
-                RecheckKnockout(player.PlayerId, mon.InstanceId);
+        foreach (var mon in pokemon.OrderBy(m => State.Player(m.OwnerId).Active?.InstanceId == m.InstanceId).ToList()) RecheckKnockout(mon.OwnerId, mon.InstanceId);
     }
+
+    /// <summary>
+    /// The Pokemon in play, other than the one that is leaving, whose HP covers their damage. Taken before a Pokemon leaves play and rechecked after: when it was raising the
+    /// maximum HP of others (Lilligant's Toughness Aroma), those the bonus was keeping in play are Knocked Out. A Pokemon that already has no HP left is not in the list: its own
+    /// knockout is under way and knows what did it.
+    /// </summary>
+    private List<CardInstance> StandingBeside(string leavingInstanceId) =>
+        State.Players.Values.SelectMany(p => p.AllBoardPokemon())
+            .Where(m => m.InstanceId != leavingInstanceId && !Modifiers.IsKnockedOut(_contexts.Read(State, m.OwnerId, m.InstanceId), m)).ToList();
 
     /// <summary>
     /// Removes a Pokemon from Active or Bench and moves it to its owner's discard pile - shared by
@@ -145,6 +156,7 @@ internal sealed class KnockoutResolver : IDamageSink, IPromotions
         int benchIdx = player.Bench.FindIndex(c => c.InstanceId == instanceId);
         string spot = wasActive ? "active" : "bench " + (player.Bench.SlotOf(instanceId) + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
+        var standing = StandingBeside(instanceId);
         CardInstance instance;
         if (wasActive)
         {
@@ -193,6 +205,7 @@ internal sealed class KnockoutResolver : IDamageSink, IPromotions
             _events.Emit(new PointAwarded(PlayerId: opponent.PlayerId, Points: opponent.Points));
         }
 
+        Recheck(standing);
         if (player.Active == null && player.Bench.Count == 0) player.LostLastPokemon = true;
 
         // Nothing here ends the game: a knockout only changes the board and the points. Whether that decides the game - and for whom, or as a draw - is
@@ -215,6 +228,7 @@ internal sealed class KnockoutResolver : IDamageSink, IPromotions
         if (found == null) return false;
         // The hand limit: the whole stack must fit in the hand, or nothing happens. Decided BEFORE anything below changes (the Energy and Tools stay on a Pokemon that stays in play).
         if (!toDeck && player.HandRoom(_ruleset.HandLimit) < StackSize(found)) return false;
+        var standing = StandingBeside(instanceId);
         CardInstance instance = found;
         if (wasActive) player.Active = null; else player.Bench.RemoveAt(benchIdx);
 
@@ -230,6 +244,7 @@ internal sealed class KnockoutResolver : IDamageSink, IPromotions
         _events.Emit(new PokemonReturned(PlayerId: playerId, InstanceId: instanceId, Destination: toDeck ? "deck" : "hand", CardIds: ids));
         if (toDeck) _events.Emit(new DeckShuffled(PlayerId: playerId));
 
+        Recheck(standing);
         if (player.Active == null && player.Bench.Count == 0) player.LostLastPokemon = true;
         if (wasActive) ReplaceActive(playerId);
         return true;
