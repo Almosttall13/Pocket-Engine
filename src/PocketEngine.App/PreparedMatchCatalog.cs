@@ -313,6 +313,8 @@ public sealed class PreparedMatchCatalog
         return cultures.Select(culture => new BattlefieldProjector(_cards, rules, culture).Project(new SeatUpdate(view, [], 0, null)) with { IsReadOnly = true })
             .ToImmutableArray();
     }
+    /// <summary>Every released card as printed, in <paramref name="culture"/>'s language, for a card browser. It takes a moment (over a thousand cards): keep the result, and make it off the UI thread.</summary>
+    public ImmutableArray<PocketEngine.Presentation.LibraryCard> Library(CultureInfo culture) => new BattlefieldProjector(_cards, _standard.Value, culture).Library();
     private Ruleset DefaultRulesFor(LocalMatchFile file) =>
         file.PeekRulesetId() is { } id && _rulesets.TryGetValue(id, out var rules) ? rules : RulesFor(file);
     private Ruleset RulesFor(LocalMatchFile file)

@@ -33,7 +33,7 @@ public sealed record OverlaySurface(string Id, double Margin, double MinWidth, d
 
     /// <summary>The widest the surface gets in a window this wide: <see cref="MaxWidth"/> up to the large scale's 600 dp, then with the window up to 1.4 times that.</summary>
     public double MaxWidthIn(double width) => MaxWidth * Math.Clamp(width / LargeWidth, 1, 1.4);
-    private const double LargeWidth = 600;
+    internal const double LargeWidth = 600;
 
     /// <summary>The most room the surface may take in a window of this size.</summary>
     public InputRect Within(double width, double height)

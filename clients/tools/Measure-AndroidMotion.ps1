@@ -9,7 +9,8 @@ param(
     # cards: one, two and ten cards with each drawing method (A0). moves: each of the owner's described moves, played four times.
     # match: the moves of a real match on the real table (A2). opening: the start of a real match, from the deal to the first draw (A4).
     # finish: the moves of a real match, each finished on its way as a tap does; how long the published board takes from there (A5).
-    [ValidateSet('cards','moves','match','opening','finish')][string]$Workload='cards',
+    # scroll: every released card that has art in one list, drawn in three ways and scrolled slowly and fast (Milestone 8 B3).
+    [ValidateSet('cards','moves','match','opening','finish','scroll')][string]$Workload='cards',
     [switch]$SkipInstall,
     [ValidateRange(30,600)][int]$InstallSeconds=180
 )
@@ -74,9 +75,9 @@ if($surface -match '[\x00-\x1f"''`$;\\]'){throw 'Unexpected surface name.'}
 $latency="dumpsys SurfaceFlinger --latency '$surface'"
 & $adb -s $device shell "dumpsys SurfaceFlinger --latency-clear '$surface'" | Out-Null
 $frames=New-Object 'Collections.Generic.SortedSet[long]'
-& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}'opening'{'measure-opening'}'finish'{'measure-finish'}default{'measure'}}) | Out-Null
+& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}'opening'{'measure-opening'}'finish'{'measure-finish'}'scroll'{'measure-scroll'}default{'measure'}}) | Out-Null
 # SurfaceFlinger keeps the last 128 frames, about two seconds at 60 Hz: read them faster than that.
-WaitFor 'done' $(if($Workload -in 'match','finish'){600}else{240}) {
+WaitFor 'done' $(if($Workload -in 'match','finish','scroll'){600}else{240}) {
     foreach($line in @(& $adb -s $device shell $latency)){
         if($line -match '^\s*(\d+)\s+(\d+)\s+(\d+)\s*$'){
             $present=[long]$Matches[2]
@@ -109,12 +110,13 @@ if($Workload -eq 'finish'){
     return
 }
 $runs=@(MotionLines | Where-Object Event -eq 'run' | ForEach-Object {
-    $run=$_.Run; $times=@($frames | Where-Object {$_ -ge $run.StartNs -and $_ -le $run.EndNs})
+    $scroll=$_.Scroll; $run=$_.Run; $times=@($frames | Where-Object {$_ -ge $run.StartNs -and $_ -le $run.EndNs})
     $intervals=@(for($i=1;$i -lt $times.Count;$i++){($times[$i]-$times[$i-1])/1000000.0})
     [pscustomobject]@{Round=$run.Round;Method=$run.Method;Cards=$run.Cards;PrepareMs=$run.PrepareMs;Frames=$times.Count
         FirstFrameMs=$(if($times.Count){[Math]::Round(($times[0]-$run.StartNs)/1000000.0,2)}else{$null})
         Covered=$(if($times.Count){[Math]::Round(($times[-1]-$times[0])/($run.EndNs-$run.StartNs),3)}else{0})
         Work=($run.Work -join '/')
+        Scroll=$scroll
         # How far into the run each pause ended, and how long it was: a card is seen to stop.
         Pauses=@(for($i=1;$i -lt $times.Count;$i++){if($times[$i]-$times[$i-1] -gt 60000000){'{0:0}:{1:0}' -f (($times[$i]-$run.StartNs)/1000000.0),(($times[$i]-$times[$i-1])/1000000.0)}})
         IntervalsMs=$intervals}
@@ -145,5 +147,9 @@ if($Workload -in 'match','opening'){
     # A move whose pictures or first frame came too late goes straight to the board. Round 1 counts here too.
     $skipped=@(MotionLines | Where-Object Event -eq 'skipped'); Write-Output "Moves that were skipped: $($skipped.Count)."; $skipped | ForEach-Object {Write-Output "  round $($_.Round) $($_.Method): $($_.Why)"}
     Write-Output "Longest preparation: $(($runs|Measure-Object PrepareMs -Maximum).Maximum) ms."
+}
+if($Workload -eq 'scroll'){
+    # Unfinished: the share of the cards on screen without their art or printed card while the list moved. FinishedMs: how long after it stopped the last one had it. Work is garbage collections of generation 0, 1 and 2, and cards printed.
+    $kept | ForEach-Object {[pscustomobject]@{Round=$_.Round;Method=$_.Method;Passed=$_.Scroll.Passed;Unfinished=$_.Scroll.Unfinished;FinishedMs=$_.Scroll.FinishedMs;PeakMiB=[Math]::Round($_.Scroll.PeakBytes/1MB,1);Work=$_.Work;Pauses=($_.Pauses -join ' ')}} | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
 }
 Write-Output "Results: artifacts/$Tag.json. The trial stays open for trying the moves by hand."
