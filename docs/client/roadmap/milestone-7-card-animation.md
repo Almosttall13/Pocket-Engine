@@ -273,7 +273,7 @@ Polish comes first: easing, overlaps, the look of a hit and a Knock Out, and sin
 | Startup on the Moto G Power | 4.39–4.45 s to the start screen | No worse beyond normal variation |
 | Owner playthroughs | – | 3 matches on the phone and 2 on Windows, one with Reduced |
 
-**Started on 2026-12-24** with what the earlier phases left. The owner played the result on the phone and had nothing to add to the polish list (2026-12-25). The measurements are still to come; `Measure-AndroidMotion.ps1 -Workload finish` is new for the time from a tap to the finished board.
+**Started on 2026-12-24** with what the earlier phases left. The owner has nothing for the polish list (2026-12-25). The measurements are still to come; `Measure-AndroidMotion.ps1 -Workload finish` is new for the time from a tap to the finished board.
 
 - **Pauses on the phone.** The saved A3 and A4 measurements show where they were. The first deal stopped for 347 and 348 ms at the same moment, about 1.4 s in, in the two runs that followed an install, and not in the one that did not. Two of four Stadium moves stopped for 99 ms as the board's picture of the card first shows. The compositor makes no picture of a control that is not to be seen, so a card's was made in the frame that first showed it. Every card is now drawn once, too small and faint to be seen, before the first one leaves. Whether this ends the pauses is not yet measured. Those of 66 to 100 ms in four other moves have no known cause.
 - **Counters.** The number on a deck changes as each card leaves it, in the deal too, and the discard pile's once the cards are there.
