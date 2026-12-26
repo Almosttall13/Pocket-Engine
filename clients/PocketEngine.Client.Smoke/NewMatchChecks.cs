@@ -30,11 +30,13 @@ public static class NewMatchChecks
             Check(scenes, spanish: false, scale: 1, 360, 640, touch: false, "new-match-en-360x640");
             Check(scenes, spanish: true, scale: 1.5, 360, 640, touch: true, "new-match-es-150-360x640");
             Check(scenes, spanish: false, scale: 1, 1366, 768, touch: false, "new-match-1366x768");
+            CheckSaved(scenes, spanish: false, scale: 1, "saved-decks-en-360x640");
+            CheckSaved(scenes, spanish: true, scale: 1.5, "saved-decks-es-150-360x640");
         }
         finally { NewMatchPreferences.Folder = previous; try { Directory.Delete(folder, true); } catch (IOException) { } }
         File.WriteAllText("artifacts/new-match-evidence.json", JsonSerializer.Serialize(new { MenuOpensSheet = true, EveryDeckListed = true, RandomIsDefault = true,
-            MousePick = true, TouchPick = true, StartOpensPlacement = true, CoinBannerBothResults = true, PicksRemembered = true, SpanishLargeText = true, Desktop = true }, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine("New match: the menu opens the deck sheet, every deck is listed for both players with Random first for the AI, mouse and touch picks, Start deals a live match at the opening placement with a first-player banner (both results seen), and the picks are remembered (EN 1x, ES 1.5x, desktop).");
+            MousePick = true, TouchPick = true, StartOpensPlacement = true, CoinBannerBothResults = true, PicksRemembered = true, SavedDecks = true, SpanishLargeText = true, Desktop = true }, new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine("New match: the menu opens the deck sheet, every deck is listed for both players with Random first for the AI, mouse and touch picks, Start deals a live match at the opening placement with a first-player banner (both results seen), the picks are remembered, and saved decks head the lists, with the reason when one cannot be played (EN 1x, ES 1.5x, desktop).");
     }
 
     private static void Check(PreparedScenes scenes, bool spanish, double scale, double width, double height, bool touch, string capture)
@@ -129,6 +131,55 @@ public static class NewMatchChecks
         string ExpectedCoin() => SceneText.T(spanish, view.Presentation!.Turn.FirstPlayerId == view.Presentation.ViewerId ? "coin-you-first" : "coin-opponent-first");
         T? Named<T>(string name) where T : Control => view.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name && c.IsEffectivelyVisible);
         T? Find<T>(string name) where T : Control => view.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name);
+    }
+
+    /// <summary>
+    /// The player's own decks (Milestone 8 B2): they head both lists without a restart, a damaged one and one with a missing card say why and cannot be picked, a
+    /// deleted one is gone, a match is dealt from one, and Play again goes once its deck is deleted.
+    /// </summary>
+    private static void CheckSaved(PreparedScenes scenes, bool spanish, double scale, string capture)
+    {
+        ClientSession Launch() => new(scenes.Catalog!, nextSeed: () => 900) { DeckFiles = SavedDeckFiles.OnDevice() };
+        var session = Launch();
+        var view = new BattlefieldView(scenes, spanish, scale, liveFactory: _ => session);
+        var host = new Window { Width = 360, Height = 640, Content = view }; host.Show(); Pump();
+        Until(() => view.Stage?.MenuButton != null);
+        T? Find<T>(string name) where T : Control => view.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name);
+        void Open() { view.CloseOverlay(); Pump(); view.OpenNewMatch(); Until(() => view.NewMatchShown && Find<Button>("newmatch_opponent_random") != null); }
+        string? Reason(string id) => Find<Button>("newmatch_player_" + id)!.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Name == "deck_reason")?.Text;
+        Open();
+        int packaged = session.Decks.Length;
+        var pikachu = session.DeckContents("pikachu-ex")!;
+        string mine = session.SaveDeck(pikachu with { Name = "Storm" })!.Id;
+        string missing = session.SaveDeck(pikachu with { Name = "Tomorrow", Cards = pikachu.Cards.SetItem(0, new("ZZ:ZZ-001", "Card Of Tomorrow", 2)) })!.Id;
+        string doomed = session.SaveDeck(pikachu with { Name = "Doomed" })!.Id;
+        Open();
+        Require(session.Decks.Length == packaged + 3 && Find<Button>("newmatch_player_" + mine) is { IsEnabled: true } && Find<Button>("newmatch_opponent_" + mine) is { IsEnabled: true },
+            "A saved deck did not appear in New match without a restart.");
+        Require(Find<Button>("newmatch_player_" + missing) is { IsEnabled: false } && Reason(missing)!.Contains("Card Of Tomorrow", StringComparison.Ordinal), "A deck with a missing card does not name it.");
+        Require(session.DeleteDeck(doomed), "The deck was not deleted."); Open();
+        Require(Find<Button>("newmatch_player_" + doomed) == null, "A deleted deck is still listed.");
+        host.Close(); Pump(); Complete(session.CloseAsync());
+
+        // The next launch, after one file was damaged.
+        File.WriteAllText(ClientStorage.PathOf(Path.Combine("my-decks", "broken.json"))!, "{ not json");
+        session = Launch();
+        view = new BattlefieldView(scenes, spanish, scale, liveFactory: _ => session);
+        host = new Window { Width = 360, Height = 640, Content = view }; host.Show(); Pump();
+        Until(() => view.Stage?.MenuButton != null); Open();
+        Require(Find<Button>("newmatch_player_broken") is { IsEnabled: false } && Reason("broken") == SceneText.T(spanish, "deck-damaged"), "A damaged deck does not say so.");
+        Require(session.Decks.Take(3).All(d => d.IsSaved) && !session.Decks[3].IsSaved && Find<Button>("newmatch_player_" + mine)!.IsEnabled, "The saved decks are not first after a restart.");
+        Save(host, capture);
+        view.CloseOverlay(); Pump();
+        Complete(session.StartNewMatchAsync(mine, "honey-gather")); Until(() => view.Presentation?.Decision?.Opening != null);
+        Complete(session.ConcedeAsync()); Until(() => view.ResultShown && Find<Button>("result_play_again") != null);
+        Require(session.Summarize(view.Presentation!)?.You.Deck == "Storm", "The result does not name the saved deck.");
+        foreach (var deck in session.Decks.Where(d => d.IsSaved)) session.DeleteDeck(deck.Id);
+        Require(session.Summarize(view.Presentation!)?.You.Deck == "Storm", "Deleting the deck changed the result.");
+        // Drawn again, as Settings does, the result no longer offers the deck that is gone.
+        view.SetLanguage(spanish); Until(() => view.ResultShown && Find<Button>("result_change_decks") != null);
+        Require(!session.CanPlayAgain && Find<Button>("result_play_again") == null, "A deleted deck can be played again.");
+        host.Close(); Pump(); Complete(session.CloseAsync());
     }
 
     private static void Save(Window host, string name)

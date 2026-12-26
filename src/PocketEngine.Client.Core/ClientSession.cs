@@ -11,7 +11,7 @@ public readonly record struct DisplayStamp(ViewScope Scope, long Revision, int E
 }
 
 /// <summary>Thin UI adapter over the existing App controller. One survives Android activity recreation.</summary>
-public sealed class ClientSession : ISceneSession
+public sealed partial class ClientSession : ISceneSession
 {
     private readonly PreparedMatchCatalog _catalog;
     private readonly TimeProvider _clock;
@@ -104,8 +104,7 @@ public sealed class ClientSession : ISceneSession
     /// <summary>The result of <paramref name="model"/>, a match of this session, with the names of its decks; null while it has none.</summary>
     public MatchSummary? Summarize(BattlefieldPresentation model)
     {
-        string? Name(string? id) => id == null ? null : Decks.FirstOrDefault(d => d.Id == id)?.DisplayName ?? id;
-        return MatchSummary.Of(model, Name(LastDecks?.PlayerDeck), Name(LastDecks?.OpponentDeck));
+        return MatchSummary.Of(model, LastDecks?.PlayerName, LastDecks?.OpponentName);
     }
     private void Notify() { _displayed = null; _pendingSince = _clock.GetTimestamp(); Changed?.Invoke(); }
     public long AttachSurface() { _active = true; _displayed = null; _underway = default; _pendingSince = _clock.GetTimestamp(); return ++_surface; }
@@ -232,8 +231,6 @@ public sealed class ClientSession : ISceneSession
         }
         finally { _starting = false; Notify(); Diagnostics.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
     }
-    /// <summary>The decks a new match can be started with, each with its problems per ruleset (see <see cref="PreparedMatchCatalog.Decks"/>).</summary>
-    public System.Collections.Immutable.ImmutableArray<DeckOption> Decks => _catalog.Decks;
     /// <summary>The rulesets a new match can be played under, the default first.</summary>
     public System.Collections.Immutable.ImmutableArray<string> RulesetIds => _catalog.RulesetIds;
     /// <summary>The ruleset a new match uses when none is named.</summary>
@@ -255,9 +252,11 @@ public sealed class ClientSession : ISceneSession
         var outcome = Controller.LastOutcome;
         try
         {
-            await _catalog.StartAsync(Controller, playerDeckId, opponentDeckId, rulesetId);
+            string Name(string id) => Decks.FirstOrDefault(d => d.Id == id)?.DisplayName ?? id;
+            var decks = new MatchDecks(playerDeckId, opponentDeckId, rulesetId ?? DefaultRulesetId) { PlayerName = Name(playerDeckId), OpponentName = Name(opponentDeckId) };
+            await _catalog.StartAsync(Controller, playerDeckId, opponentDeckId, rulesetId, saved: Saved);
             if (Controller.Presentation is { } model && model.SessionId != previous)
-            { Started = true; LastDecks = new(playerDeckId, opponentDeckId, rulesetId ?? DefaultRulesetId); }
+            { Started = true; LastDecks = decks; }
             else RequireStarted(outcome);
         }
         finally { _starting = false; Notify(); Diagnostics.Stage("session.start", startup.Elapsed.TotalMilliseconds); }
@@ -358,7 +357,12 @@ public sealed class ClientSession : ISceneSession
 }
 
 /// <summary>The decks and ruleset a match was started from, so "Play again" can deal the same match-up.</summary>
-public sealed record MatchDecks(string PlayerDeck, string OpponentDeck, string RulesetId);
+public sealed record MatchDecks(string PlayerDeck, string OpponentDeck, string RulesetId)
+{
+    /// <summary>The decks' names as the match started: a saved deck can be renamed or deleted since.</summary>
+    public string PlayerName { get; init; } = PlayerDeck;
+    public string OpponentName { get; init; } = OpponentDeck;
+}
 
 /// <summary>Why the match on screen takes no input: nothing is wrong, it can be taken up again, or it is over without a result.</summary>
 public enum MatchTrouble { None, Paused, Stopped }

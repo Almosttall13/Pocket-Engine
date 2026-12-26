@@ -216,6 +216,8 @@ public static class LayoutGridChecks
         Control Sheet() => (Control)Named<ScrollViewer>("drawer_scroll").GetVisualAncestors().OfType<Border>().First();
         void Menu(string? item) { view.CloseOverlay(); Press(view.Stage!.MenuButton!); if (item != null) Press(Named<Button>("menu_" + item)); }
 
+        // A saved deck with cards this version does not have: its reason is the longest text a deck row has.
+        session.SaveDeck(new("Mi mazo", ["fire"], [new("ZZ:1", "Alolan Exeggutor ex", 2), new("ZZ:2", "Professor's Research", 2), new("ZZ:3", "Origin Forme Dialga", 2)]));
         Start("02-attack");
         foreach (var (name, item) in new[] { ("menu", null), ("new match", "new-match"), ("concede", "concede"), ("settings", "settings"), ("battle log", "battle-log"), ("empty match history", "match-history") })
             Each(name, () => Menu(item), () => [(name, Sheet())], Close);

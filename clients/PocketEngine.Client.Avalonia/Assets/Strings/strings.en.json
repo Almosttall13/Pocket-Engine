@@ -24,6 +24,8 @@
   "concede-unavailable": "There is no match in progress to concede.",
   "concede-yes": "Concede match",
   "deck": "Deck",
+  "deck-damaged": "This deck's file is damaged",
+  "deck-missing-cards": "Not in this version: {0}",
   "deck-unplayable": "Can't be played under these rules",
   "developer": "Developer",
   "discard-empty": "There are no cards in it.",

@@ -24,6 +24,8 @@
   "concede-unavailable": "No hay ninguna partida en curso de la que rendirse.",
   "concede-yes": "Rendirse",
   "deck": "Mazo",
+  "deck-damaged": "El archivo de este mazo está dañado",
+  "deck-missing-cards": "No está en esta versión: {0}",
   "deck-unplayable": "No se puede jugar con estas reglas",
   "developer": "Desarrollo",
   "discard-empty": "Esta pila está vacía.",

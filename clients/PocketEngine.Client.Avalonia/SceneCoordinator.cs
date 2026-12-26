@@ -165,7 +165,7 @@ internal sealed class SceneCoordinator
             var stamp = DisplayStamp.Of(model);
             // The start screen is up: get the content-only part of a new match's start (the card database's hash, the save writer) out of the way
             // while the player picks decks. Started only now so it does not compete with the screen's first build.
-            if (!session.Started && Diagnostics.PreviewLaidOut()) _ = _view.Scenes?.Catalog?.PrepareStartAsync();
+            if (!session.Started && Diagnostics.PreviewLaidOut()) { _ = _view.Scenes?.Catalog?.PrepareStartAsync(); _ = session.PrepareDecksAsync(); }
             Machine.Acknowledge(stamp);
             _view.LaidOut();
             RefreshAdmissions();
