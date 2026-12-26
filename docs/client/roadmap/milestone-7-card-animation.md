@@ -1,6 +1,6 @@
 # Milestone 7: card animation
 
-**Status:** Accepted by the owner on 2026-12-23. A0 to A4 are Done, A5 is Started.
+**Status:** Done on 2026-12-26. Accepted by the owner on 2026-12-23.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
 
 ## Goal
@@ -81,7 +81,7 @@ These phases are Milestone 7's own. They are not the A0–A5 phases of the [cros
 | A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Done |
 | A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Done |
 | A4 Match start and settings | Deal, reveal, shuffle, and the motion settings | 2–3 days | A2 | Done |
-| A5 Polish and exit review | The owner's polish list done, targets measured, matches played by the owner | 2–4 days | All | Started |
+| A5 Polish and exit review | The owner's polish list done, targets measured, matches played by the owner | 2–4 days | All | Done |
 
 Effort is focused engineering time including checks, about 14–22 days in total. It is provisional, not a schedule. Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
 
@@ -308,9 +308,9 @@ The board takes the phone that long to draw, so a tap now first puts every card 
 | Longest ordinary attack chain, at Normal speed | 5.6 s; 6.9 s when the attack also draws cards | Yes |
 | Wait after a tap to finish | 42 ms until every card is where it ends (one of 51 took 134 ms); 154 ms until the next move can be made | Yes for what is seen, no for the next move |
 | Startup on the Moto G Power | 4.38 s to the start screen | Yes |
-| Owner playthroughs | 3 matches on the phone and 2 on Windows, one with Reduced | Still to come |
+| Owner playthroughs | All 5 matches played, on the phone and on Windows, Reduced included (2026-12-26, build of `e02c24b`): "they look good" | Yes |
 
-A5 and the milestone close when the owner has played those matches.
+A5 and the milestone are Done. The owner played the matches after being told of both times for a tap to finish. Left as they are: the wait for the next move after a tap, and the opponent's Lucky Ice Pop.
 
 ## Owner decisions
 
