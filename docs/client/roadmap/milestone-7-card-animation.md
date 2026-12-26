@@ -294,7 +294,23 @@ Polish comes first: easing, overlaps, the look of a hit and a Knock Out, and sin
 - **Blank art:** none in four deals in a recording. The opening and match runs met the target for every move, with no pause over 51 ms and no skipped move.
 - **A tap to finish:** 100 ms (median of 51), 95% within 207 and 356 at worst. The slowest were the Knock Out chains.
 
-The board takes the phone that long to draw, so a tap now first puts every card where it ends, which takes one frame, and the board is drawn under them after it. That is checked on the drawn table and not yet measured on the phone.
+The board takes the phone that long to draw, so a tap now first puts every card where it ends, which takes one frame, and the board is drawn under them after it.
+
+**With that (build of `96281cb`, 2026-12-26):** after a tap, every card is where it ends in 42 ms (median of 51), 95% within 93. One took 134 ms, in the longest Knock Out chain. The board under them, which takes the next move, comes at 154 ms (median), 366 for 95% and 436 at worst. In a recording of 16 taps no card blinked, doubled, jumped back or was without its art. The damage on a card went out for about 0.4 s after a tap and came back, because the board faded it in anew. It is now there at once, which is checked on the drawn table only.
+
+### Exit review (2026-12-26)
+
+| Measure | Result | Met |
+| --- | --- | --- |
+| Visible card changes with no motion and no listed reason | 0 in 257,450 plans over all 1,012 released cards (A1). One known gap in what is drawn: the opponent's Lucky Ice Pop goes back to their hand unseen (A4) | Yes, with that gap |
+| Plans that end on a different board or show a hidden card | 0 in the same plans; the check runs on every build | Yes |
+| Frame time on the Moto G Power while cards move | Median 16.5–16.7 ms, 95% within 33.5 ms, with one move at 33.9 ms in one run of the first build | Yes |
+| Longest ordinary attack chain, at Normal speed | 5.6 s; 6.9 s when the attack also draws cards | Yes |
+| Wait after a tap to finish | 42 ms until every card is where it ends (one of 51 took 134 ms); 154 ms until the next move can be made | Yes for what is seen, no for the next move |
+| Startup on the Moto G Power | 4.38 s to the start screen | Yes |
+| Owner playthroughs | 3 matches on the phone and 2 on Windows, one with Reduced | Still to come |
+
+A5 and the milestone close when the owner has played those matches.
 
 ## Owner decisions
 

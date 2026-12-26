@@ -67,6 +67,9 @@ public static partial class MotionChecks
                 Require(table.Moving, "It was over before it was cut short: " + what);
                 table.Tap(table.View.Stage!.EndTurnButton);
                 table.Until(() => !table.Moving, 2000, "the end after a tap: " + what);
+                // What the tap put on the cards goes on over the board. Popping in there, it would be gone for a moment. (One that is nearly over fades out.)
+                bool fades = table.View.Stage!.GetVisualDescendants().OfType<Grid>().Any(g => g.Name == "card_moment" && g.Children[^1].RenderTransform != null);
+                Require(!fades, "What is said on a card fades in again after a tap: " + what);
                 Rested(after, what + ", cut short at " + (int)cut);
                 Require(table.View.Motion.Count.Started == number * 3, "Something else moved: " + what);
             }

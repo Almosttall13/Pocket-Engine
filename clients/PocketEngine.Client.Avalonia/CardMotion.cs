@@ -89,6 +89,8 @@ internal sealed class CardMotion
     public bool Playing => _next != null;
     /// <summary>The cards have left their places.</summary>
     public bool Moving => Playing && _started;
+    /// <summary>The board is being drawn under cards that came to rest on it: what is said on them is on screen already, and does not fade in again.</summary>
+    public bool Landing { get; private set; }
     /// <summary>How long the motion on screen takes, in milliseconds.</summary>
     public double Length => _script?.Length ?? 0;
     /// <summary>What it shows, and whether a step of a kind is the player's own; for checks.</summary>
@@ -251,7 +253,8 @@ internal sealed class CardMotion
         var script = _script;
         Stop(keep: rested);
         _landed = DisplayStamp.Of(model);
-        _table.View.Render();
+        Landing = rested;
+        try { _table.View.Render(); } finally { Landing = false; }
         // The session waits for this board to be laid out, also when drawing it moved nothing on the table.
         _table.View.InvalidateArrange();
         _ = BakeAgainAsync(_number);

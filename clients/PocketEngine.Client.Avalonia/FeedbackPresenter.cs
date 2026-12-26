@@ -290,7 +290,7 @@ internal sealed class FeedbackPresenter
             shown.AddRange(entries.Select(m => (m.Moment, slot)));
             if (_overlays.ContainsKey(slot)) continue;
             long start = entries.Max(m => m.Start), remaining = time - (now - entries.Min(m => m.Start));
-            var overlay = MomentOverlay(entries.Select(m => m.Moment).ToList(), fresh: now - start < 100);
+            var overlay = MomentOverlay(entries.Select(m => m.Moment).ToList(), fresh: !_table.Motion.Landing && now - start < 100);
             if (!stage.AddOverlay(slot, overlay)) { shown.RemoveAll(m => m.Item2 == slot); continue; }
             string key = Key(entries.Select(e => e.Moment));
             _overlays[slot] = (overlay, key, stage);
