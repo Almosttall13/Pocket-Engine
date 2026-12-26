@@ -111,10 +111,11 @@ public static partial class MotionChecks
         table.Until(() => view.Motion.Synchronized, what: "the deal");
         Require(PrintedCards.PendingCount > 0, "No card waits to be made, so this shows nothing.");
         int made = PrintedCards.BakeCount, waiting = PrintedCards.PendingCount;
+        var drawn = new TaskCompletionSource(); view.Motion.BoardDrawn = _ => drawn.Task;
         view.Motion.Finish();
-        // Everything the UI thread has to do, without a frame.
-        Dispatcher.UIThread.RunJobs();
+        Table.Wait(60);
         Require(!view.Moving && PrintedCards.BakeCount == made, PrintedCards.BakeCount - made + " cards were made before the board was drawn.");
+        drawn.SetResult();
         table.Until(() => PrintedCards.PendingCount == 0, what: "the cards for later");
         Require(PrintedCards.BakeCount > made, "The cards for later are not made after the motion: " + waiting + " waited.");
         table.Until(() => starting.IsCompleted); table.Settle("the finished deal"); table.RequireBoard("the finished deal");

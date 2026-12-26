@@ -70,6 +70,8 @@ internal sealed class CardMotion
     internal Func<Compositor, Task> FirstFrame { get; set; } = compositor => compositor.RequestCompositionBatchCommitAsync().Rendered;
     /// <summary>Whether the cards that came to rest may give way to the table's own; checks hold it back.</summary>
     internal Func<bool> MayRest { get; set; } = () => true;
+    /// <summary>When the published board has been drawn, or no frame came for it because nothing is shown; checks hold it back.</summary>
+    internal Func<Compositor, Task> BoardDrawn { get; set; } = compositor => Task.WhenAny(compositor.RequestCompositionBatchCommitAsync().Rendered, Task.Delay(Starting));
     /// <summary>What is on its way; for checks.</summary>
     internal MotionScript? Script => _script;
     /// <summary>A frame has shown them, and <see cref="Elapsed"/> goes with what is on screen.</summary>
@@ -250,7 +252,7 @@ internal sealed class CardMotion
     /// </summary>
     private async Task BakeAgainAsync(int number)
     {
-        if (Compositor is { } compositor) await Task.WhenAny(compositor.RequestCompositionBatchCommitAsync().Rendered, Task.Delay(Starting));
+        if (Compositor is { } compositor) await BoardDrawn(compositor);
         if (number == _number) PrintedCards.Hold(false);
     }
 
