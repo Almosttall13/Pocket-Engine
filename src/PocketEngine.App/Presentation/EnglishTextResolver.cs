@@ -290,6 +290,9 @@ public sealed partial class EnglishTextResolver
         Add("history.mode.other", "{player} chose one of the effects.", ("player", T));
         Add("history.confusion.heads", "{player} flipped heads for Confusion, so the attack goes ahead.", ("player", T));
         Add("history.confusion.tails", "{player} flipped tails for Confusion.", ("player", T));
+        Add("history.recovery.heads", "{player} flipped heads for {card}, which was {status}.", ("player", T), ("card", T), ("status", S));
+        Add("history.recovery.tails", "{player} flipped tails for {card}, which is still {status}.", ("player", T), ("card", T), ("status", S));
+        Add("history.recovery", "{player} flipped {heads} heads and {tails} tails for {card}, which was {status}.", ("player", T), ("card", T), ("status", S), ("heads", N), ("tails", N));
         Add("history.failed.confusion", "{player}'s attack failed because of Confusion.", ("player", T));
         Add("history.gate.heads", "{player} flipped heads, so the attack goes ahead.", ("player", T));
         Add("history.gate.tails", "{player} flipped tails for the attack.", ("player", T));

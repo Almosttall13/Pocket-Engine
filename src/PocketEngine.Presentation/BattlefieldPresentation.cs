@@ -112,6 +112,10 @@ public sealed record CardMomentPresentation(int EventSequence, CardMomentKind Ki
     public ImmutableArray<bool> Coins { get; init; } = [];
     /// <summary>For coins: flipped until tails came up.</summary>
     public bool UntilTails { get; init; }
+    /// <summary>For the coins an Asleep or Burned Pokemon's owner flips at the Checkup: that Special Condition; null for every other coin.</summary>
+    public StatusCondition? RecoveryFrom { get; init; }
+    /// <summary>For those coins: the Special Condition ended.</summary>
+    public bool Recovered { get; init; }
 }
 
 public enum MatchCueKind { Attack, Damage, Knockout, Energy, Status, Coin, Draw, Point, Played }

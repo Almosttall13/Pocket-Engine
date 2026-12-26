@@ -26,7 +26,7 @@ public static class MotionPlanTests
         yield return ("Motion plan: every event type is either read for the table or listed with the reason it moves nothing, for both players", CheckEveryEvent);
         yield return ("Motion plan: the coverage check notices a lost step, a wrong end, a hidden card, a wrong order and a plan that is too long", CheckJudge);
         yield return ("Motion plan: a Knock Out plays as attack, hit, Knock Out, point, promotion, turn and draw", CheckChain);
-        yield return ("Motion plan: Weakness, Bench damage, two Knock Outs, coins, Poison at Checkup and the last point each play in the engine's order, for both players", CheckScenes);
+        yield return ("Motion plan: Weakness, Bench damage, two Knock Outs, coins, Poison and recovery coins at Checkup and the last point each play in the engine's order, for both players", CheckScenes);
         yield return ("Motion plan: a drawn card is a card back to the opponent", CheckHidden);
         yield return ("Motion plan: a retreat, a switch by a card and an evolution move the cards the boards show", CheckMoves);
         yield return ("Motion plan: of two copies in the hand, the one that was played leaves it, and waits in the middle while its effect asks", CheckCopies);
@@ -131,6 +131,7 @@ public static class MotionPlanTests
                     "double-knockout" => [MotionKind.Attack, MotionKind.Hit, .. knockOut, MotionKind.Hit, .. knockOut, .. next],
                     "coins" => [MotionKind.Attack, MotionKind.Coins, MotionKind.Hit, .. next],
                     "poison" => [MotionKind.Attack, MotionKind.Hit, MotionKind.Status, MotionKind.Hit, .. next],
+                    "recovery" => [MotionKind.Attack, MotionKind.Hit, MotionKind.Hit, MotionKind.Coins, MotionKind.Status, MotionKind.Coins, MotionKind.Hit, MotionKind.Coins, .. next],
                     _ => (MotionKind[])[MotionKind.Attack, MotionKind.Hit, .. knockOut],
                 }, plan.Steps.Select(s => s.Kind).Where(k => k != MotionKind.Settle), name);
                 // The table finds the attack's name on the card by this.

@@ -205,11 +205,11 @@ internal sealed class TurnManager : ITurnFlow
             {
                 _damage.ApplyDamage(player.PlayerId, instance.InstanceId, StatusDamage(player, instance, StatusCondition.Burned, rules.BurnDamage), reason: DamageReason.Burn);
                 if (State.Status == GameStatus.Finished) return;
-                if (StillActive(player, instance) && _rng.Chance(rules.RecoveryCoinChance)) ClearStatus(player, instance, StatusCondition.Burned);
+                if (StillActive(player, instance)) FlipToRecover(player, instance, StatusCondition.Burned, 1);
             }
 
-            if (StillActive(player, instance) && instance.StatusConditions.Contains(StatusCondition.Asleep) && AllRecoveryCoinsHeads(instance))
-                ClearStatus(player, instance, StatusCondition.Asleep);
+            if (StillActive(player, instance) && instance.StatusConditions.Contains(StatusCondition.Asleep))
+                FlipToRecover(player, instance, StatusCondition.Asleep, Math.Max(1, instance.AsleepRecoveryCoins));
 
             // Paralysis has now lasted through its controller's turn (no coin flip - it always ends).
             if (player.PlayerId == endingPlayerId && StillActive(player, instance) && instance.StatusConditions.Contains(StatusCondition.Paralyzed))
@@ -224,14 +224,16 @@ internal sealed class TurnManager : ITurnFlow
     private static bool StillActive(PlayerState player, CardInstance instance) => player.Active?.InstanceId == instance.InstanceId;
 
     /// <summary>
-    /// The Asleep recovery coins: one, or more when a card says so (<see cref="CardInstance.AsleepRecoveryCoins"/>). Every coin is flipped (none skipped after a tails) so the random stream
-    /// does not depend on the results; the Pokemon wakes only when all are heads.
+    /// The recovery coins for Burned (one) or Asleep (one, or more when a card says so: <see cref="CardInstance.AsleepRecoveryCoins"/>). Every coin is flipped (none skipped after a tails)
+    /// so the random stream does not depend on the results; the condition ends only when all are heads.
     /// </summary>
-    private bool AllRecoveryCoinsHeads(CardInstance instance)
+    private void FlipToRecover(PlayerState player, CardInstance instance, StatusCondition status, int coins)
     {
-        bool allHeads = true;
-        for (int coin = 0; coin < Math.Max(1, instance.AsleepRecoveryCoins); coin++) allHeads &= _rng.Chance(_ruleset.StatusConditions.RecoveryCoinChance);
-        return allHeads;
+        var results = new bool[coins];
+        for (int coin = 0; coin < coins; coin++) results[coin] = _rng.Chance(_ruleset.StatusConditions.RecoveryCoinChance);
+        bool recovered = results.All(heads => heads);
+        _events.Emit(new RecoveryCoinsFlipped(PlayerId: player.PlayerId, InstanceId: instance.InstanceId, Status: status.Camel(), Results: results, Recovered: recovered));
+        if (recovered) ClearStatus(player, instance, status);
     }
 
     private void ClearStatus(PlayerState player, CardInstance instance, StatusCondition status)

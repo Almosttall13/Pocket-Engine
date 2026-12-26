@@ -171,6 +171,12 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
                     UntilTails = e.UntilTails == true,
                 });
                 break;
+            case RecoveryCoinsFlipped e:
+                _moments.Add(new CardMomentPresentation(evt.Seq, CardMomentKind.Coins, e.PlayerId, e.InstanceId)
+                {
+                    Coins = [.. e.Results], RecoveryFrom = PresentationAdapter.ToView(Enum.Parse<StatusCondition>(e.Status, true)), Recovered = e.Recovered,
+                });
+                break;
             // A Confused attacker, or an attack a gate (Smokescreen) may stop, flips one coin for the attacker before the attack.
             case ConfusionCheck e:
                 _moments.Add(new CardMomentPresentation(evt.Seq, CardMomentKind.Coins, e.PlayerId, _attacker) { Coins = [e.Succeeded] });
@@ -248,7 +254,7 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         nameof(PokemonKnockedOut) => MatchCueKind.Knockout,
         nameof(EnergyAttached) or nameof(EnergyMoved) => MatchCueKind.Energy,
         nameof(StatusApplied) or nameof(StatusCleared) or nameof(StatusRemoved) => MatchCueKind.Status,
-        nameof(CoinsFlipped) => MatchCueKind.Coin,
+        nameof(CoinsFlipped) or nameof(RecoveryCoinsFlipped) => MatchCueKind.Coin,
         nameof(CardDrawn) => MatchCueKind.Draw,
         nameof(PointAwarded) => MatchCueKind.Point,
         _ => null,
@@ -376,6 +382,8 @@ public sealed class MatchHistory(CardDatabase cards, System.Globalization.Cultur
         StadiumAbilityUsed e => R("history.stadium", T("player", e.PlayerId)),
         AttackDeclared e => R("history.attack", T("player", e.PlayerId), Attack(e.AttackId, e.AttackerInstanceId, e.FromCardKey)),
         CoinsFlipped e => R("history.coin", T("player", e.PlayerId), N("heads", e.Heads), N("tails", e.Coins - e.Heads)),
+        RecoveryCoinsFlipped { Results.Count: 1 } e => R(e.Recovered ? "history.recovery.heads" : "history.recovery.tails", T("player", e.PlayerId), Mon("card", e.InstanceId), S(e.Status)),
+        RecoveryCoinsFlipped e => R("history.recovery", T("player", e.PlayerId), Mon("card", e.InstanceId), S(e.Status), N("heads", e.Results.Count(c => c)), N("tails", e.Results.Count(c => !c))),
         DamageApplied e => DescribeDamage(e),
         DamageHealed e => R("history.healed", Mon("card", e.InstanceId), N("amount", e.Amount)),
         StatusApplied e => R("history.status", Mon("card", e.InstanceId), S(e.Status)),

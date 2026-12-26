@@ -150,6 +150,7 @@ public sealed class EventNarrator
             AttackDeclared e => $"{e.PlayerId}'s {Mon(e.PlayerId, e.AttackerInstanceId)} attacks with {AttackName(e.PlayerId, e.AttackId, e.FromCardKey)}!",
             AttackCopied e => $"  -> it copies {AttackName(e.PlayerId, e.AttackId, e.FromCardKey)}!",
             ConfusionCheck e => e.Succeeded ? "  -> confusion check: succeeds." : "  -> confusion check: fails!",
+            RecoveryCoinsFlipped e => $"  -> {Mon(e.PlayerId, e.InstanceId)} flips {e.Results.Count} coin(s) to recover from {e.Status}: {e.Results.Count(heads => heads)} heads.",
             AttackFailedConfusion e => $"  -> {e.PlayerId}'s attack fails due to confusion!",
             CoinsFlipped e => $"  -> flips {e.Coins} coin(s): {e.Heads} heads.",
             DamageApplied e => $"  -> {InstanceName(FindOwnerOf(e.InstanceId), e.InstanceId)} takes {e.Amount} damage{DamageNote(e)}.",

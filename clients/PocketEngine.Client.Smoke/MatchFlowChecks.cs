@@ -32,6 +32,7 @@ public static class MatchFlowChecks
             FirstTurn(scenes, "pocket-v4", spanish: false, "match-flow-first-turn-v4");
             FirstTurn(scenes, "pocket-v1", spanish: true, "match-flow-first-turn-v1-es");
             LaterHit(scenes);
+            RecoveryCoins(scenes, spanish: false, 1); RecoveryCoins(scenes, spanish: true, 1.5);
             turns = FullMatch(scenes);
             History(scenes, turns);
             SpanishPromptsAndLog(scenes);
@@ -116,6 +117,36 @@ public static class MatchFlowChecks
         Require(Shown(100002) && clock.ElapsedMilliseconds < 1700, "The second hit went with the first, after " + clock.ElapsedMilliseconds + " ms.");
         table.Until(() => !Shown(100002));
         Require(clock.ElapsedMilliseconds >= 1700, "The second hit was shown for only " + clock.ElapsedMilliseconds + " ms.");
+        table.View.ShowPreview(null);
+    }
+
+    /// <summary>The coins flipped for Asleep and Burned at the Checkup stand on both players' Pokémon with what they led to, all of it inside the narrowest table.</summary>
+    private static void RecoveryCoins(PreparedScenes scenes, bool spanish, double scale)
+    {
+        using var table = new Table(scenes, spanish, 300);
+        table.Deal("pikachu-ex", "honey-gather", "pocket-v4", youFirst: true);
+        table.PlaceActiveOnly();
+        table.Until(() => table.Admitted() && table.View.MomentsShown.Count == 0);
+        table.View.SetTextScale(scale);
+        var model = table.View.Presentation!;
+        int shown = 0;
+        foreach (var from in new[] { StatusCondition.Asleep, StatusCondition.Burned })
+            foreach (bool over in new[] { true, false })
+            {
+                CardMomentPresentation Flip(PlayerBoardPresentation seat, int number) => new(200000 + shown * 2 + number, CardMomentKind.Coins, seat.PlayerId, seat.Active.Pokemon!.InstanceId) { Coins = [over], RecoveryFrom = from, Recovered = over };
+                table.View.ShowPreview(model with { Revision = model.Revision + ++shown, Events = model.Events with { Moments = [Flip(model.Player, 0), Flip(model.Opponent, 1)] } });
+                Table.Wait(350);
+                string text = SceneText.T(spanish, (from == StatusCondition.Asleep ? "moment-asleep-" : "moment-burned-") + (over ? "over" : "still"));
+                var pills = table.View.GetVisualDescendants().OfType<Border>().Where(b => b.Name == "moment_recovery" && (b.Child as TextBlock)?.Text == text).ToArray();
+                Require(pills.Length == 2, $"'{text}' is on {pills.Length} cards instead of 2.");
+                Require(table.View.GetVisualDescendants().OfType<Grid>().Count(g => g.Name == (over ? "coin_heads" : "coin_tails")) == 2, "The recovery coins are not both drawn: " + text);
+                foreach (var pill in pills)
+                {
+                    double left = pill.TranslatePoint(default, table.View)!.Value.X;
+                    Require(left >= 0 && left + pill.Bounds.Width <= table.View.Bounds.Width, $"'{text}' runs off the table: {left:0.#} to {left + pill.Bounds.Width:0.#}.");
+                }
+                table.Save($"recovery-{from.ToString().ToLowerInvariant()}-{(over ? "over" : "still")}{(spanish ? "-es-150" : "-en")}");
+            }
         table.View.ShowPreview(null);
     }
 

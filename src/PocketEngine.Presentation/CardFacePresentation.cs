@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 
 namespace PocketEngine.Presentation;
 
@@ -36,10 +37,17 @@ public sealed record CardRowPresentation(string Id, string Name, string Text,
     public ImmutableArray<EnergyType>? EffectiveCost { get; init; }
     /// <summary>The printed damage plus what the attacker's own side adds right now (before Weakness and the defender's reductions); null off the board or when nothing is printed.</summary>
     public int? EffectiveDamage { get; init; }
+    /// <summary>For an attack that prints no damage but does this much for each thing it counts ("50 damage for each heads"): that figure; null for every other attack.</summary>
+    public int? DamagePer { get; init; }
     /// <summary>The cost to draw: the engine's when it gave one, the printed cost otherwise.</summary>
     public ImmutableArray<EnergyType> ShownCost => EffectiveCost ?? Cost;
     /// <summary>The damage to draw: the engine's when it gave one, the printed damage otherwise. Null for an attack that does none (owner, 2026-12-18); damage that something in play reduced to 0 is still drawn.</summary>
     public int? ShownDamage => (EffectiveDamage ?? PrintedDamage) is { } damage && (damage != 0 || DamageChanged) ? damage : null;
+    /// <summary>The damage as a face or an action row writes it: "70", or "50×" for damage that is counted (<see cref="DamagePer"/>). Null for an attack that does none, or that hits other targets than the Defending Pokémon.</summary>
+    public string? ShownDamageText => Written(ShownDamage);
+    /// <summary>The same for the printed card, which never shows what is in force now.</summary>
+    public string? PrintedDamageText => Written(PrintedDamage is 0 ? null : PrintedDamage);
+    private string? Written(int? damage) => damage?.ToString(CultureInfo.InvariantCulture) ?? (DamagePer is { } per ? per.ToString(CultureInfo.InvariantCulture) + "×" : null);
     /// <summary>True when the cost drawn differs from the printed one (in amount or types, not order).</summary>
     public bool CostChanged => EffectiveCost is { } live && !live.OrderBy(e => e).SequenceEqual(Cost.OrderBy(e => e));
     /// <summary>True when the damage drawn differs from the printed damage.</summary>

@@ -89,6 +89,8 @@ public static class StatusAndDriverCoverageTests
                 Check.Eq(20, me.Damage, "the Burn damage comes first, whatever the coin says");
                 Check.Eq(!heads, Has(me, StatusCondition.Burned));
                 Check.Eq(heads ? 1 : 0, w.Log("StatusCleared").Count(e => e.Data is StatusCleared { Status: "burned" }));
+                var flip = (RecoveryCoinsFlipped)w.Log("RecoveryCoinsFlipped").Single().Data!;
+                Check.Eq("p1", flip.PlayerId); Check.Eq(me.InstanceId, flip.InstanceId); Check.Eq("burned", flip.Status); Check.Seq(new[] { heads }, flip.Results); Check.Eq(heads, flip.Recovered);
             }
         });
 
