@@ -70,7 +70,7 @@ public static class MotionTrialChecks
         window.Close(); Pump();
         Console.WriteLine($"Motion trial: {MotionTrialHost.Moves.Count} moves played and measured.");
     }
-    /// <summary>The Milestone 8 B3 trial: the released cards in one list, in each style and speed.</summary>
+    /// <summary>The Milestone 8 B3 trial: the released cards in one list, at each speed.</summary>
     public static void RunScroll()
     {
         SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Normal));
@@ -78,22 +78,19 @@ public static class MotionTrialChecks
         var trial = new MotionTrialHost(TimeSpan.FromMilliseconds(500), rounds: 1);
         var window = new Window { Width = 360, Height = 760, Content = trial }; window.SetRenderScaling(2); window.Show();
         Until(() => trial.Ready || trial.Failure != null); Require(trial.Ready, trial.Failure ?? "The trial did not get ready.");
-        foreach (var style in Enum.GetValues<CardGridStyle>())
-        {
-            var open = trial.BrowseAsync(style); Until(() => open.IsCompleted); open.GetAwaiter().GetResult();
-            Require(trial.Failure == null, "Opening the list: " + trial.Failure);
-            CardGrid? grid = null;
-            Until(() => (grid ??= window.GetVisualDescendants().OfType<CardGrid>().SingleOrDefault()) is { DrawnCount: > 0, Unfinished: 0 });
-            Require(grid!.Cards.Count > 1000 && grid.DrawnCount <= 24, $"{grid.DrawnCount} of {grid.Cards.Count} cards are drawn.");
-            Capture(window, "scroll-trial-" + style.ToString().ToLowerInvariant());
-        }
+        var open = trial.BrowseAsync(); Until(() => open.IsCompleted); open.GetAwaiter().GetResult();
+        Require(trial.Failure == null, "Opening the list: " + trial.Failure);
+        CardGrid? grid = null;
+        Until(() => (grid ??= window.GetVisualDescendants().OfType<CardGrid>().SingleOrDefault()) is { DrawnCount: > 0, Unfinished: 0 });
+        Require(grid!.Cards.Count > 1000 && grid.DrawnCount <= 24, $"{grid.DrawnCount} of {grid.Cards.Count} cards are drawn.");
+        Capture(window, "scroll-trial");
         var measured = trial.MeasureScrollAsync(); var time = Stopwatch.StartNew();
         while (!measured.IsCompleted) { Pump(); Require(time.Elapsed < TimeSpan.FromSeconds(60), "Measuring the list did not finish."); }
         measured.GetAwaiter().GetResult();
         Require(trial.Failure == null, "Measuring the list: " + trial.Failure);
-        Require(trial.Runs.Count == Enum.GetValues<CardGridStyle>().Length * MotionTrialHost.Scrolls.Length && trial.ScrollRuns.Count == trial.Runs.Count, "A style or speed was not measured.");
+        Require(trial.Runs.Count == MotionTrialHost.Scrolls.Length && trial.ScrollRuns.Count == trial.Runs.Count, "A speed was not measured.");
         foreach (var (run, scroll) in trial.Runs.Zip(trial.ScrollRuns))
-            Console.WriteLine($"Scroll: {run.Method}, {scroll.Passed} cards passed, {scroll.Unfinished:P0} unfinished on the way, finished {scroll.FinishedMs:0} ms after, {scroll.PeakBytes / 1048576.0:0.0} MiB, {run.Work![3]} printed.");
+            Console.WriteLine($"Scroll: {run.Method}, {scroll.Passed} cards passed, {scroll.Unfinished:P0} unfinished on the way, finished {scroll.FinishedMs:0} ms after, {scroll.PeakBytes / 1048576.0:0.0} MiB.");
         window.Close(); Pump();
     }
     private static void Capture(Window window, string id)

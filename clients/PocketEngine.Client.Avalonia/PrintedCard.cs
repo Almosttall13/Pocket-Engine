@@ -929,9 +929,6 @@ public static class PrintedCards
         return null;
     }
 
-    /// <summary>Whether the Full card is held at this width now, so that a face showing it costs no bake. It asks for nothing.</summary>
-    public static bool Holds(CardPresentation card, bool spanish, int width, string? artist) => Bakes.ContainsKey(Id(PrintedCard.Key(card, spanish, artist), width, board: false));
-
     /// <summary>Stops waiting for a bake (a face that left the screen before it was done).</summary>
     public static void CancelWait(Action ready)
     {

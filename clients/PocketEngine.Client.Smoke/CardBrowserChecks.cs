@@ -54,6 +54,7 @@ public static class CardBrowserChecks
         {
             list.Offset = new Vector(0, y); Pump();
             foreach (var card in OnScreen()) seen.Add(card.Key);
+            Require(!grid.NamesCut.Any(), "A name does not fit its card: " + string.Join(", ", grid.NamesCut) + ".");
             int rows = (int)Math.Ceiling(list.Viewport.Height / grid.Layout.CellHeight) + 3;
             Require(grid.DrawnCount <= rows * grid.Layout.Columns, $"{grid.DrawnCount} cards are drawn for at most {rows} rows of {grid.Layout.Columns}.");
             if (y >= list.Extent.Height - list.Viewport.Height) break;
@@ -64,6 +65,8 @@ public static class CardBrowserChecks
         Type(spanish ? "pocion" : "potion");
         Require(browser.Shown.Count is > 0 and < 20 && browser.Shown.All(c => c.Card.Face!.Name.Contains(spanish ? "oción" : "otion", StringComparison.OrdinalIgnoreCase)), "Searching by name did not list the Potions alone.");
         Require(list.Offset.Y == 0, "A new list does not start at its top.");
+        Save(host, capture + "-found");
+        Type(spanish ? "del" : "rocket"); Save(host, capture + "-long-names");
         Type("zzz");
         Require(browser.Shown.Count == 0 && Named<TextBlock>("cards_note") != null, "Nothing says that no card matches.");
         Save(host, capture + "-none");

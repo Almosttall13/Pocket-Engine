@@ -13,14 +13,14 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.ResourceProbe;
 
 /// <summary>
-/// What a run of <see cref="MotionTrialHost.MeasureScrollAsync"/> says beside its frames: of the cards on screen, the share that was without its art or printed
-/// card, on average while the list moved; how long after it stopped the last one had it; the most memory all images took meanwhile; and the cards passed.
+/// What a run of <see cref="MotionTrialHost.MeasureScrollAsync"/> says beside its frames: of the cards on screen, the share that was without its art,
+/// on average while the list moved; how long after it stopped the last one had it; the most memory all images took meanwhile; and the cards passed.
 /// </summary>
 public sealed record ScrollRun(double Unfinished, double FinishedMs, long PeakBytes, int Passed);
 
 /// <summary>
-/// The Milestone 8 B3 trial: every released card in one scrolling list, drawn in each <see cref="CardGridStyle"/>. Asked with "measure-scroll" it scrolls each
-/// one slowly, as a finger does, and fast, as a flick does; by hand the list is there to be scrolled.
+/// The Milestone 8 B3 trial: every released card in one scrolling list, drawn as the card browser draws it. Asked with "measure-scroll" it scrolls
+/// slowly, as a finger does, and fast, as a flick does; by hand the list is there to be scrolled.
 /// </summary>
 public sealed partial class MotionTrialHost
 {
@@ -29,11 +29,11 @@ public sealed partial class MotionTrialHost
     private ImmutableArray<LibraryCard> _library;
     private Panel? _browser;
 
-    private async Task<(CardGrid Grid, ScrollViewer Scroll)> OpenGridAsync(CardGridStyle style, bool withArt = false)
+    private async Task<(CardGrid Grid, ScrollViewer Scroll)> OpenGridAsync(bool withArt = false)
     {
         if (_library.IsDefault) _library = await _scenes!.Catalog!.LibraryAsync(CultureInfo.GetCultureInfo("en"));
         CloseGrid();
-        var grid = new CardGrid(_view!.Artwork, key => _scenes!.Artwork.GetValueOrDefault(key), spanish: false, textScale: 1, style);
+        var grid = new CardGrid(_view!.Artwork, key => _scenes!.Artwork.GetValueOrDefault(key), textScale: 1);
         grid.Show(withArt ? [.. _library.Where(c => _scenes!.Artwork.ContainsKey(c.Card.ArtworkKey))] : _library);
         var scroll = new ScrollViewer { Content = grid, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Background = ClientTheme.Brush("table") };
         _browser = new Panel { Children = { scroll } };
@@ -47,7 +47,7 @@ public sealed partial class MotionTrialHost
         _browser = null; _view!.IsVisible = true; ShowControls();
     }
 
-    /// <summary>Every style at every speed, <c>rounds</c> times over, each time over cards the run before did not show, so that none is there already. Only cards that have art: one without costs less.</summary>
+    /// <summary>Every speed, <c>rounds</c> times over, each time over cards the run before did not show, so that none is there already. Only cards that have art: one without costs less.</summary>
     public async Task MeasureScrollAsync()
     {
         if (_busy || !Ready) { Log(new { Event = "not-ready" }); return; }
@@ -56,20 +56,19 @@ public sealed partial class MotionTrialHost
         {
             double next = 0;
             for (int round = 1; round <= _rounds; round++)
-                foreach (var style in Enum.GetValues<CardGridStyle>())
-                    foreach (var (name, speed) in Scrolls)
-                    {
-                        var (grid, scroll) = await OpenGridAsync(style, withArt: true);
-                        await UntilAsync(() => grid.DrawnCount > 0 && scroll.Extent.Height > scroll.Viewport.Height);
-                        double way = Way(speed, name == "flick") + 2 * scroll.Viewport.Height;
-                        if (next + way > scroll.Extent.Height - scroll.Viewport.Height) next = 0;
-                        scroll.Offset = new Vector(0, next);
-                        double prepared = await FinishedAsync(grid);
-                        await Task.Delay(_rest); await Task.Delay(_rest);
-                        next += way;
-                        var (run, seen) = await ScrollAsync(round, style + " " + name, grid, scroll, speed, name == "flick", prepared);
-                        _runs.Add(run); _scrollRuns.Add(seen); Log(new { Event = "run", Run = run, Scroll = seen });
-                    }
+                foreach (var (name, speed) in Scrolls)
+                {
+                    var (grid, scroll) = await OpenGridAsync(withArt: true);
+                    await UntilAsync(() => grid.DrawnCount > 0 && scroll.Extent.Height > scroll.Viewport.Height);
+                    double way = Way(speed, name == "flick") + 2 * scroll.Viewport.Height;
+                    if (next + way > scroll.Extent.Height - scroll.Viewport.Height) next = 0;
+                    scroll.Offset = new Vector(0, next);
+                    double prepared = await FinishedAsync(grid);
+                    await Task.Delay(_rest); await Task.Delay(_rest);
+                    next += way;
+                    var (run, seen) = await ScrollAsync(round, "Drawn " + name, grid, scroll, speed, name == "flick", prepared);
+                    _runs.Add(run); _scrollRuns.Add(seen); Log(new { Event = "run", Run = run, Scroll = seen });
+                }
             Log(new { Event = "done", Runs = _runs.Count });
         }
         catch (Exception error) { Fail(error); }
@@ -111,10 +110,10 @@ public sealed partial class MotionTrialHost
     }
 
     /// <summary>The list, to be scrolled by hand.</summary>
-    public async Task BrowseAsync(CardGridStyle style)
+    public async Task BrowseAsync()
     {
         if (_busy || !Ready) return;
-        try { await OpenGridAsync(style); }
+        try { await OpenGridAsync(); }
         catch (Exception error) { Fail(error); }
     }
 }

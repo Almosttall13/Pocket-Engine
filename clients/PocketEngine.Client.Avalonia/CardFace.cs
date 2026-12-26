@@ -81,7 +81,7 @@ public sealed class CardFace : Panel
         ClipToBounds = false;
         Children.Add(_frameLayer = new FrameLayer(this));
 
-        var (light, dark, well) = Colors(card, tier);
+        var (light, dark, well) = Colors(card, tier, _templates);
         _frameBrush = new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
@@ -176,7 +176,7 @@ public sealed class CardFace : Panel
         new(null, "back", false, textScale, null, null, () => false, templates: templates);
 
     /// <summary>The frame colours: the first Energy type for a Pokémon, the category for a Trainer, the neutral frame otherwise.</summary>
-    private (Color Light, Color Dark, Color Well) Colors(CardPresentation? card, string tier)
+    internal static (Color Light, Color Dark, Color Well) Colors(CardPresentation? card, string tier, CardTemplates templates)
     {
         if (tier == "back") { var back = ClientTheme.ColorOf("cardBack"); return (back, back, back); }
         if (card?.Face is { Types.Length: > 0 } face)
@@ -184,8 +184,8 @@ public sealed class CardFace : Panel
             var style = ClientContent.EnergyTypes[face.Types[0]];
             return (Color.Parse(style.FrameLight), Color.Parse(style.FrameDark), Color.Parse(style.Well));
         }
-        var frame = card?.Face is { } trainer && _templates.Frames.TryGetValue("trainer:" + trainer.Stage.ToLowerInvariant(), out var category)
-            ? category : _templates.Frames["neutral"];
+        var frame = card?.Face is { } trainer && templates.Frames.TryGetValue("trainer:" + trainer.Stage.ToLowerInvariant(), out var category)
+            ? category : templates.Frames["neutral"];
         return (frame.Light, frame.Dark, frame.Well);
     }
 

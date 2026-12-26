@@ -63,7 +63,7 @@ internal sealed class CardBrowser : Grid
         SetColumn(_filters, 1); find.Children.Add(_search); find.Children.Add(_filters);
         SetRow(find, 1); page.Children.Add(find);
 
-        _grid = new CardGrid(table.Artwork, table.Art, _spanish, _scale, CardGridStyle.Simple);
+        _grid = new CardGrid(table.Artwork, table.Art, _scale);
         _list = new ScrollViewer { Name = "cards_list", Content = _grid, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         _list.ScrollChanged += (_, e) => { if (e.OffsetDelta != default) _moved = Stopwatch.GetTimestamp(); };
         _list.AddHandler(PointerPressedEvent, (_, _) => _stops = _moved != 0 && Stopwatch.GetElapsedTime(_moved) < Stopping, RoutingStrategies.Tunnel);

@@ -344,12 +344,9 @@ public sealed partial class MotionTrialHost : UserControl
             _controls.Children.Add(button);
         }
         foreach (var (label, factor) in Speeds) Choice(label, () => _speed == factor, () => _speed = factor);
-        foreach (var style in Enum.GetValues<CardGridStyle>())
-        {
-            var cards = new Button { Name = "cards_" + style, Content = "Cards: " + style, FontSize = 12, MinHeight = 40, Margin = new Thickness(2) };
-            cards.Click += async (_, _) => await BrowseAsync(style);
-            _controls.Children.Add(cards);
-        }
+        var cards = new Button { Name = "cards", Content = "Cards", FontSize = 12, MinHeight = 40, Margin = new Thickness(2) };
+        cards.Click += async (_, _) => await BrowseAsync();
+        _controls.Children.Add(cards);
         // The list needs the height: the moves come back with the table.
         if (_browser != null)
         {
