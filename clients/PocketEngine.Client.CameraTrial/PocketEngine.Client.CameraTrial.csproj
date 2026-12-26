@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Milestone 8 B5: can the phone's camera read the game's deck codes? An app of its own, so the game and its saves stay as they are. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <!-- 28 for the camera session call that is not deprecated; the reference phone has 31. -->
+    <SupportedOSPlatformVersion>28.0</SupportedOSPlatformVersion>
+    <ApplicationId>org.pocketengine.client.cameratrial</ApplicationId>
+    <ApplicationTitle>Camera trial</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+    <!-- Compiled ahead of time, as the game's own release build is, so that the read times are the ones the game would have. -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PocketEngine.Client.DeckCodes/PocketEngine.Client.DeckCodes.csproj" />
+  </ItemGroup>
+</Project>

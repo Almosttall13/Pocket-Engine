@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Reads deck QR codes from pictures and camera frames. No UI and no engine: pixels in, the code's text out. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Apache 2.0, no dependencies: ordinary QR codes, and the error correction for the game's dotted ones. -->
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+  </ItemGroup>
+</Project>

@@ -42,6 +42,7 @@ Console.WriteLine("Three exact bundled font roles resolve in headless Avalonia/S
 // The galleries draw the prepared turn's preview; the start screen's own empty table is checked in StartScreenChecks.
 var scenes = SceneResources.LoadFreshAsync(SceneResources.DefaultScenario).GetAwaiter().GetResult();
 if (args.Contains("--resource-workloads-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run(); return; }
+if (args.Contains("--deck-codes-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.DeckCodeChecks.Run(); return; }
 if (args.Contains("--motion-trial-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MotionTrialChecks.Run(); return; }
 if (args.Contains("--motion-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MotionChecks.Run(scenes, args); return; }
 if (args.Contains("--gestures-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.GestureChecks.Run(scenes); return; }
@@ -128,6 +129,7 @@ PocketEngine.Client.Smoke.ResourceChecks.Run(scenes);
 PocketEngine.Client.Smoke.TextCacheChecks.Run();
 PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run();
 PocketEngine.Client.Smoke.MotionTrialChecks.Run();
+PocketEngine.Client.Smoke.DeckCodeChecks.Run();
 PocketEngine.Client.Smoke.PerfScenarioChecks.Run(scenes);
 PocketEngine.Client.Smoke.LedgerChecks.Run(scenes);
 PocketEngine.Client.Smoke.ContractChecks.Run(scenes);
