@@ -14,9 +14,10 @@ namespace PocketEngine.Client.ResourceProbe;
 
 /// <summary>
 /// What a run of <see cref="MotionTrialHost.MeasureScrollAsync"/> says beside its frames: of the cards on screen, the share that was without its art,
-/// on average while the list moved; how long after it stopped the last one had it; the most memory all images took meanwhile; and the cards passed.
+/// on average while the list moved; how long after it stopped the last one had it; the most memory all images took meanwhile; the cards passed;
+/// and the pictures decoded, with those that needed a raster of their own.
 /// </summary>
-public sealed record ScrollRun(double Unfinished, double FinishedMs, long PeakBytes, int Passed);
+public sealed record ScrollRun(double Unfinished, double FinishedMs, long PeakBytes, int Passed, int Decoded, int NewRasters);
 
 /// <summary>
 /// The Milestone 8 B3 trial: every released card in one scrolling list, drawn as the card browser draws it. Asked with "measure-scroll" it scrolls
@@ -85,7 +86,7 @@ public sealed partial class MotionTrialHost
     {
         var top = TopLevel.GetTopLevel(this)!; var done = new TaskCompletionSource();
         double from = scroll.Offset.Y, way = Way(speed, flick), unfinished = 0; int frames = 0; long peak = 0;
-        int[] before = Work(); long start = Now(); var watch = Stopwatch.StartNew();
+        int[] before = Work(); var art = _view!.Artwork.Metrics; long start = Now(); var watch = Stopwatch.StartNew();
         void Tick(TimeSpan _)
         {
             double at = Math.Min(1, watch.Elapsed / _length);
@@ -98,8 +99,9 @@ public sealed partial class MotionTrialHost
         await done.Task;
         long end = Now(); int[] work = [.. Work().Zip(before, (now, then) => now - then)];
         double finished = await FinishedAsync(grid);
+        var after = _view.Artwork.Metrics; int decoded = after.Decoded - art.Decoded;
         return (new(round, method, grid.Layout.Columns, start, end, Math.Round(prepared, 1), top.RenderScaling) { Work = work },
-            new(Math.Round(unfinished / Math.Max(1, frames), 3), Math.Round(finished, 1), Math.Max(peak, ResourceManager.Snapshot().HeldBytes), (int)(way / grid.Layout.RowHeight * grid.Layout.Columns)));
+            new(Math.Round(unfinished / Math.Max(1, frames), 3), Math.Round(finished, 1), Math.Max(peak, ResourceManager.Snapshot().HeldBytes), (int)(way / grid.Layout.RowHeight * grid.Layout.Columns), decoded, decoded - (after.Reused - art.Reused)));
     }
 
     private static async Task<double> FinishedAsync(CardGrid grid)

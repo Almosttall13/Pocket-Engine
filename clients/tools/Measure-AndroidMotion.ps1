@@ -150,6 +150,6 @@ if($Workload -in 'match','opening'){
 }
 if($Workload -eq 'scroll'){
     # Unfinished: the share of the cards on screen without their art or printed card while the list moved. FinishedMs: how long after it stopped the last one had it. Work is garbage collections of generation 0, 1 and 2, and cards printed.
-    $kept | ForEach-Object {[pscustomobject]@{Round=$_.Round;Method=$_.Method;Passed=$_.Scroll.Passed;Unfinished=$_.Scroll.Unfinished;FinishedMs=$_.Scroll.FinishedMs;PeakMiB=[Math]::Round($_.Scroll.PeakBytes/1MB,1);Work=$_.Work;Pauses=($_.Pauses -join ' ')}} | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
+    $kept | ForEach-Object {[pscustomobject]@{Round=$_.Round;Method=$_.Method;Passed=$_.Scroll.Passed;Unfinished=$_.Scroll.Unfinished;FinishedMs=$_.Scroll.FinishedMs;PeakMiB=[Math]::Round($_.Scroll.PeakBytes/1MB,1);Decoded=$_.Scroll.Decoded;NewRasters=$_.Scroll.NewRasters;Work=$_.Work;Pauses=($_.Pauses -join ' ')}} | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
 }
 Write-Output "Results: artifacts/$Tag.json. The trial stays open for trying the moves by hand."

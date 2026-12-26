@@ -23,6 +23,7 @@ public sealed record ArtworkMetrics(long OwnedBytes, long ReservedBytes, long Pe
     public int NegativeEntries { get; init; }
     /// <summary>Pictures decoded into the raster of an earlier one.</summary>
     public int Reused { get; init; }
+    public int Decoded { get; init; }
 }
 
 /// <summary>
@@ -34,6 +35,8 @@ public sealed record ArtworkMetrics(long OwnedBytes, long ReservedBytes, long Pe
 public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cacheTargetBytes = 4 * 1024 * 1024,
     Func<ArtworkSource, Stream>? sourceOpener = null, ResourceLedger? ledger = null) : IDisposable
 {
+    /// <summary>In an entry's key: it holds only the middle of its picture.</summary>
+    private const string Middle = ":middle:";
     private readonly object _gate = new();
     private readonly ResourceLedger _ledger = ledger ?? new ResourceLedger(long.MaxValue);
     private IDisposable? _reclaimer;
@@ -51,7 +54,7 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
     private readonly List<(WriteableBitmap Pixels, long Bytes)> _spares = [];
     private const int MaxSpares = 6;
     private long _spareBytes;
-    private int _reused;
+    private int _reused, _decoded;
     private readonly HashSet<string> _missing = new(StringComparer.Ordinal);
     private long _owned, _reserved, _peak, _clock, _sequence, _memoryVersion, _queueVersion;
     private int _denials, _evictions, _cancellations, _failures, _peakQueued;
@@ -110,16 +113,18 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
                 RetiringBytes = _entries.Values.Where(e => _disposed || e.Consumers > 0 && e.Consumers == e.DrawConsumers).Sum(e => e.Bytes),
                 Running = _running == null ? 0 : 1, PeakQueued = _peakQueued, Evictions = _evictions,
                 Cancellations = _cancellations, WorkerFailures = _failures,
-                NegativeEntries = _missing.Count, Reused = _reused,
+                NegativeEntries = _missing.Count, Reused = _reused, Decoded = _decoded,
             };
         }
     }
 
+    /// <param name="physicalWidth">How wide the whole picture is on screen, in pixels.</param>
+    /// <param name="middle">Only the middle of the picture is shown, in a window of this width/height, and only that much is held.</param>
     public Task<ArtworkResult> RequestAsync(ArtworkSource source, double physicalWidth, CancellationToken cancellation = default,
-        ArtworkPriority priority = ArtworkPriority.Board)
+        ArtworkPriority priority = ArtworkPriority.Board, double? middle = null)
     {
         int bucket = Math.Clamp((int)Math.Ceiling(Math.Clamp(physicalWidth, 1, 2048) / 16) * 16, 16, 2048);
-        string key = source.Revision + ":" + source.Path + ":" + bucket;
+        string key = source.Revision + ":" + source.Path + ":" + bucket + (middle is { } shape ? Middle + shape.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) : "");
         Work work;
         var waiter = new Waiter();
         lock (_gate)
@@ -133,7 +138,7 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
                     && _queue.LastOrDefault(w => w.Priority == ArtworkPriority.Speculative) is { } speculative)
                     RetireQueued(speculative);
                 if (_queue.Count >= 32) return Task.FromResult(new ArtworkResult(ArtworkResultKind.QueueFull, Availability: AvailabilityCore));
-                work = new Work(key, source, bucket, priority, ++_sequence);
+                work = new Work(key, source, bucket, middle, priority, ++_sequence);
                 _pending[key] = work;
                 _queue.Add(work); _peakQueued = Math.Max(_peakQueued, _queue.Count);
             }
@@ -146,14 +151,14 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
     }
 
     /// <summary>
-    /// The largest picture held of <paramref name="source"/> now, whatever size it was made for; null when there is none. It decodes nothing. For a card that is
+    /// The largest whole picture held of <paramref name="source"/> now, whatever size it was made for; null when there is none. It decodes nothing. For a card that is
     /// drawn at another size than before, which would be without its art until that is decoded.
     /// </summary>
     public ArtworkLease? TryHeld(ArtworkSource source)
     {
         string of = source.Revision + ":" + source.Path + ":";
         lock (_gate)
-            return !_disposed && _entries.Values.Where(e => e.Key.StartsWith(of, StringComparison.Ordinal)).MaxBy(e => e.Bytes) is { } entry ? Lease(entry) : null;
+            return !_disposed && _entries.Values.Where(e => e.Key.StartsWith(of, StringComparison.Ordinal) && !e.Key.Contains(Middle, StringComparison.Ordinal)).MaxBy(e => e.Bytes) is { } entry ? Lease(entry) : null;
     }
 
     private async Task<ArtworkResult> AwaitResultAsync(Work work, Waiter waiter, CancellationToken cancellation)
@@ -239,7 +244,8 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
             var (width, height) = SourceSize(stream);
             int contentWidth = Math.Max(1, Math.Min(Math.Min(work.Bucket, width), (int)Math.Floor(2048d * width / height)));
             int contentHeight = Math.Max(1, (int)Math.Ceiling((double)height * contentWidth / width));
-            int paddedWidth = (contentWidth + 15) / 16 * 16, paddedHeight = (contentHeight + 15) / 16 * 16;
+            int shownWidth = work.Middle is { } shape ? Math.Clamp((int)Math.Ceiling(contentHeight * shape), 1, contentWidth) : contentWidth;
+            int paddedWidth = (shownWidth + 15) / 16 * 16, paddedHeight = (contentHeight + 15) / 16 * 16;
             // Reserve full-source codec staging plus decoder output plus padded CPU raster.
             long planned = checked((long)width * height * 4 + (long)contentWidth * contentHeight * 4 + (long)(paddedWidth * 4 + 256) * paddedHeight);
             lock (_gate)
@@ -259,8 +265,11 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
             long bytes; Rect content;
             using (var decoded = Bitmap.DecodeToWidth(stream, contentWidth, BitmapInterpolationMode.HighQuality))
             {
+                // In the decoder's own format, so that a part of the picture can be copied as it is.
+                var format = decoded.Format ?? PixelFormat.Bgra8888; var alpha = decoded.AlphaFormat ?? AlphaFormat.Premul;
+                if (pixels != null && (pixels.Format != format || pixels.AlphaFormat != alpha)) { pixels.Dispose(); pixels = null; }
                 bool spareTaken = pixels != null;
-                pixels ??= new WriteableBitmap(new(paddedWidth, paddedHeight), new(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+                pixels ??= new WriteableBitmap(new(paddedWidth, paddedHeight), new(96, 96), format, alpha);
                 using var buffer = pixels.Lock();
                 // The room beyond the picture stays empty in a raster used again, as it is in a new one.
                 if (spareTaken)
@@ -269,10 +278,11 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
                     for (int row = 0; row < paddedHeight; row++) System.Runtime.InteropServices.Marshal.Copy(empty, 0, buffer.Address + row * buffer.RowBytes, empty.Length);
                     Interlocked.Increment(ref _reused);
                 }
-                decoded.CopyPixels(buffer);
+                var shown = new PixelRect((decoded.PixelSize.Width - Math.Min(shownWidth, decoded.PixelSize.Width)) / 2, 0, Math.Min(shownWidth, decoded.PixelSize.Width), Math.Min(paddedHeight, decoded.PixelSize.Height));
+                decoded.CopyPixels(shown, buffer.Address, buffer.RowBytes * paddedHeight, buffer.RowBytes);
                 bytes = checked((long)buffer.RowBytes * paddedHeight);
                 if (bytes > (long)(paddedWidth * 4 + 256) * paddedHeight) throw new InvalidDataException("Unexpected raster stride.");
-                content = new Rect(0, 0, decoded.PixelSize.Width, decoded.PixelSize.Height);
+                content = new Rect(0, 0, shown.Width, shown.Height);
             }
             // Publish only after the pixel lock and native decoder have ended.
             // A temporary worker pin protects the completed raster until handoff.
@@ -280,7 +290,7 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
             {
                 if (_disposed || work.Waiters.Count == 0) return ArtworkResultKind.Retired;
                 var entry = new Entry(work.Key, pixels, content, bytes) { Used = ++_clock, Consumers = 1 };
-                _entries.Add(work.Key, entry);
+                _entries.Add(work.Key, entry); _decoded++;
                 _reserved -= bytes; reservation -= bytes; _owned += bytes;
                 work.CompletedEntry = entry; pixels = null; Peak();
             }
@@ -426,11 +436,12 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
         }
         NotifyCapacity();
     }
-    private sealed class Work(string key, ArtworkSource source, int bucket, ArtworkPriority priority, long sequence)
+    private sealed class Work(string key, ArtworkSource source, int bucket, double? middle, ArtworkPriority priority, long sequence)
     {
         public string Key { get; } = key;
         public ArtworkSource Source { get; } = source;
         public int Bucket { get; } = bucket;
+        public double? Middle { get; } = middle;
         public ArtworkPriority Priority { get; set; } = priority;
         public bool Abandoned { get; set; }
         public Entry? CompletedEntry { get; set; }

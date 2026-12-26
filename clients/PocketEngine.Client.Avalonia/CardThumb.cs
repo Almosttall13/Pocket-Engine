@@ -93,15 +93,15 @@ internal sealed class CardThumb : Control
         bool refused = _request == null && _result is ArtworkResultKind.BudgetUnavailable or ArtworkResultKind.QueueFull;
         if (width == _askedWidth && !refused) return;
         _askedWidth = width;
-        _ = AskAsync(_source, width);
+        _ = AskAsync(_source, width, window.Width / window.Height);
     }
 
-    private async Task AskAsync(ArtworkSource source, double width)
+    private async Task AskAsync(ArtworkSource source, double width, double middle)
     {
         _request?.Cancel(); _request?.Dispose();
         var request = _request = new CancellationTokenSource();
         if (_image == null && _cache.TryHeld(source) is { } held) { _image = held; _standsIn = true; }
-        var result = await _cache.RequestAsync(source, width, request.Token, ArtworkPriority.Hand);
+        var result = await _cache.RequestAsync(source, width, request.Token, ArtworkPriority.Hand, middle);
         if (!ReferenceEquals(_request, request)) { result.Lease?.Dispose(); return; }
         _request = null; request.Dispose();
         _result = result.Kind;

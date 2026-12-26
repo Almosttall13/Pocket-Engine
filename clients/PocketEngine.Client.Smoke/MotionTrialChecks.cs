@@ -90,7 +90,7 @@ public static class MotionTrialChecks
         Require(trial.Failure == null, "Measuring the list: " + trial.Failure);
         Require(trial.Runs.Count == MotionTrialHost.Scrolls.Length && trial.ScrollRuns.Count == trial.Runs.Count, "A speed was not measured.");
         foreach (var (run, scroll) in trial.Runs.Zip(trial.ScrollRuns))
-            Console.WriteLine($"Scroll: {run.Method}, {scroll.Passed} cards passed, {scroll.Unfinished:P0} unfinished on the way, finished {scroll.FinishedMs:0} ms after, {scroll.PeakBytes / 1048576.0:0.0} MiB.");
+            Console.WriteLine($"Scroll: {run.Method}, {scroll.Passed} cards passed, {scroll.Unfinished:P0} unfinished on the way, finished {scroll.FinishedMs:0} ms after, {scroll.PeakBytes / 1048576.0:0.0} MiB, {scroll.Decoded} pictures decoded, {scroll.NewRasters} in new rasters.");
         window.Close(); Pump();
     }
     private static void Capture(Window window, string id)

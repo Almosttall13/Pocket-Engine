@@ -129,7 +129,7 @@ public static class LedgerChecks
 
         static ArtworkLease Get(ArtworkCache cache, ArtworkSource source)
         {
-            var asked = cache.RequestAsync(source, 400); Until(() => asked.IsCompleted);
+            var asked = cache.RequestAsync(source, 400, middle: .86); Until(() => asked.IsCompleted);
             return asked.Result.Lease ?? throw new InvalidOperationException("No picture: " + asked.Result.Kind);
         }
         static byte[] Pixels(ArtworkLease lease)
