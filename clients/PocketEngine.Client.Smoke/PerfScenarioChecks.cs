@@ -59,7 +59,7 @@ public static class PerfScenarioChecks
                 }
             });
 
-            // Frame sampling on, as the phone workload turns it on here: the table reports where its opening candidates and Ready are, and
+            // Frame sampling on, as the phone workload turns it on here: the table reports where its opening candidates and Start are, and
             // the placement taps exactly there, so the coordinates the phone script uses are checked too.
             ClientPerf.FramesEnabled = true;
             var targets = ClientPerf.LastTargets ?? throw new InvalidOperationException("Turning frame sampling on reported no tap targets.");
@@ -68,12 +68,11 @@ public static class PerfScenarioChecks
             {
                 var (x, y) = targets.OpeningCandidates[0];
                 host.MouseDown(new Point(x, y), MouseButton.Left); host.MouseUp(new Point(x, y), MouseButton.Left); Pump();
-                Until(() => Admitted() && session.OpeningDraft?.ActiveId != null && Named<Button>("submit_opening")?.IsEnabled == true);
+                Until(() => Admitted() && session.OpeningDraft?.ActiveId != null && view.Stage!.EndTurnButton.IsEnabled);
                 var (rx, ry) = targets.Ready!.Value;
                 host.MouseDown(new Point(rx, ry), MouseButton.Left); host.MouseUp(new Point(rx, ry), MouseButton.Left); Pump();
                 Until(() => view.Presentation!.Turn.Status != MatchStatusView.Setup && YourDecision());
-                // Once play is laid out the table reports its targets again: no Ready, and End Turn where it now is (lower than under the
-                // opening tray), so the phone script's End Turn tap lands.
+                // Once play is laid out the table reports its targets again: no Start, and End Turn where it now is, so the phone script's End Turn tap lands.
                 Until(() => ClientPerf.LastTargets is { Ready: null, EndTurn: not null });
                 var endTurn = view.Stage!.EndTurnButton;
                 var center = endTurn.TranslatePoint(new Point(endTurn.Bounds.Width / 2, endTurn.Bounds.Height / 2), host)!.Value;

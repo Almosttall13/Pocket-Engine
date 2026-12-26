@@ -107,7 +107,7 @@ The diagram leaves out the moves every live phase shares (to `Result`, to `Start
 | `Starting` | `MyTurn` | a prepared match starts on your turn |
 | `Starting` | `Choosing` | a prepared match starts on a pending choice |
 | `Starting` | `Result` | a prepared match is already over |
-| `Opening` | `Waiting` | Ready was pressed: the placement is sent |
+| `Opening` | `Waiting` | Start was pressed: the placement is sent |
 | `Waiting` | `Opening` | the placement was refused, or the opponent placed first |
 | `Waiting` | `MyTurn` | a publication offers you actions |
 | `Waiting` | `Choosing` | a choice is raised (on either turn) |

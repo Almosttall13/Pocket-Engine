@@ -53,8 +53,6 @@ public enum TargetKind
     ShownCard,
     /// <summary>A card already in one of a choice's numbered slots; Entry names the answer.</summary>
     ChoiceSlotCard,
-    /// <summary>A card already placed in the opening tray's Active or Bench slot.</summary>
-    OpeningSlotCard,
     /// <summary>One of the player's empty Bench slots; Number is the Bench number, from 1.</summary>
     EmptyBench,
     /// <summary>The Energy orb (this turn's Energy).</summary>

@@ -335,6 +335,18 @@ public static class InputIntentTests
         Check.Eq(row, TableHitTest.PickSlotAt(new(120, 120), slots), "between slots: the row");
         Check.Eq(row, TableHitTest.PickSlotAt(new(120, 210), slots), "within 24 dp of the row");
         Check.Eq<PickSlot?>(null, TableHitTest.PickSlotAt(new(120, 240), slots), "away from the row");
+
+        // The opening placement: the Active Spot, two Bench spots and the hand under them.
+        var top = new PickSlot(PickSlotKind.OpeningActive, 0, new InputRect(100, 100, 100, 100));
+        var left = new PickSlot(PickSlotKind.OpeningBench, 1, new InputRect(60, 220, 80, 80)); var right = new PickSlot(PickSlotKind.OpeningBench, 2, new InputRect(160, 220, 80, 80));
+        var held = new PickSlot(PickSlotKind.OpeningHand, 0, new InputRect(0, 310, 300, 90));
+        PickSlot[] board = [top, left, right, held];
+        Check.Eq(top, TableHitTest.OpeningSpotAt(new(150, 199), board), "on a spot");
+        Check.Eq(left, TableHitTest.OpeningSpotAt(new(145, 215), board), "between spots: the nearest");
+        Check.Eq(right, TableHitTest.OpeningSpotAt(new(155, 260), board), "between two Bench spots: the nearest");
+        Check.Eq(right, TableHitTest.OpeningSpotAt(new(200, 305), board), "above the hand, by a spot");
+        Check.Eq(held, TableHitTest.OpeningSpotAt(new(200, 315), board), "on the hand, though a spot is near");
+        Check.Eq<PickSlot?>(null, TableHitTest.OpeningSpotAt(new(30, 150), board), "away from every spot");
     }
 
     // ----- Router -----
@@ -436,11 +448,13 @@ public static class InputIntentTests
         yield return new("Candidate let go on a slot", G(GestureKind.Drop, HandCard, Drop(CarryKind.Pick, slot: true)), Nothing, IntentKind.DropPick);
         yield return new("Candidate let go elsewhere", G(GestureKind.Drop, HandCard, Drop(CarryKind.Pick)), Nothing, IntentKind.None);
         yield return new("Candidate let go after the publication changed", G(GestureKind.Drop, HandCard, Drop(CarryKind.Pick, admitted: false, slot: true)), Nothing, IntentKind.None);
-        yield return new("Opening: tap a candidate", G(GestureKind.Tap, HandCard), f => { f.Phase = MatchPhase.Opening; f.HandPick = true; f.Candidates.Add("h1"); }, IntentKind.PlaceOpening);
-        yield return new("Opening: tap a placed card", G(GestureKind.Tap, new InputTarget(TargetKind.OpeningSlotCard, "h1")), f => f.Phase = MatchPhase.Opening, IntentKind.ReturnOpening);
+        yield return new("Opening: tap a candidate", G(GestureKind.Tap, HandCard), f => { f.Phase = MatchPhase.Opening; f.Candidates.Add("h1"); }, IntentKind.PlaceOpening);
+        yield return new("Opening: tap a placed card", G(GestureKind.Tap, Card(TargetKind.BoardCard, "h1")), f => { f.Phase = MatchPhase.Opening; f.Candidates.Add("h1"); }, IntentKind.PlaceOpening);
+        yield return new("Opening: drag a placed card", G(GestureKind.DragStart, Card(TargetKind.BoardCard, "h1")), f => { f.Phase = MatchPhase.Opening; f.PicksBySlot = true; f.Candidates.Add("h1"); }, IntentKind.CarryPick);
+        yield return new("Opening: an empty Bench spot has nothing to do", G(GestureKind.Tap, new InputTarget(TargetKind.EmptyBench, Number: 1)), f => f.Phase = MatchPhase.Opening, IntentKind.None);
         yield return new("Opening: drag a candidate (even sideways from the hand? no: the hand pans)", G(GestureKind.DragStart, HandCard, sideways: true),
             f => { f.Phase = MatchPhase.Opening; f.PicksBySlot = true; f.Candidates.Add("h1"); }, IntentKind.Pan);
-        yield return new("Opening: drag a candidate up to the tray", G(GestureKind.DragStart, HandCard), f => { f.Phase = MatchPhase.Opening; f.PicksBySlot = true; f.Candidates.Add("h1"); }, IntentKind.CarryPick);
+        yield return new("Opening: drag a candidate up to the board", G(GestureKind.DragStart, HandCard), f => { f.Phase = MatchPhase.Opening; f.PicksBySlot = true; f.Candidates.Add("h1"); }, IntentKind.CarryPick);
     }
 
     private static void CheckInteractionTable()

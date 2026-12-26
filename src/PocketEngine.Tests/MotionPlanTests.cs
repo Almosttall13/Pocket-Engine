@@ -229,10 +229,17 @@ public static class MotionPlanTests
             Check.Seq([], MotionBoard.Differences(watch.Plan.End, plan.End)); Check.Seq([], plan.Unexplained);
         }
         var driver = new GameDriver(engine, GameplayCoverage.Db, GameDriver.AgentRng(5), ["A", "B"]);
+        var dealt = both[0].Board!;
         Check.True(driver.SetupStepAsync().AsTask().GetAwaiter().GetResult()); Publish();
         var hidden = both[1].Plan!.Steps.Single();
         Check.True(hidden.Kind == MotionKind.Place && hidden.Moves.All(m => m.Card == null), "the opponent lays cards face down");
         Check.True(both[0].Plan!.Steps.Single().Moves.All(m => m.Card != null), "your own you know");
+        // A table that let you place them on the board has them there already: nothing moves, and the plan ends on the same board.
+        var placed = both[0].Board!;
+        var mine = placed.Player.Bench.Select(b => b.Pokemon).Prepend(placed.Player.Active.Pokemon).OfType<CardPresentation>().ToArray();
+        var asked = dealt with { Decision = new(new(dealt.SessionId, 1, dealt.ViewerId), "", [], new([.. mine], placed.Player.Bench.Length), null) };
+        var there = MotionPlanner.Plan(OpeningDraft.Placed(asked, new PlaceOpeningIntent(mine[0].InstanceId, [.. mine.Skip(1).Select(c => c.InstanceId)])), placed, MotionWatch.Styles.Value);
+        Check.True(there.Steps.IsEmpty && there.Unexplained.IsEmpty && MotionBoard.Differences(there.End, MotionBoard.Of(placed)).IsEmpty, "cards that are on their spots stay there");
         Check.True(driver.SetupStepAsync().AsTask().GetAwaiter().GetResult()); Publish();
         foreach (var watch in both)
         {

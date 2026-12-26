@@ -302,6 +302,12 @@ public sealed class ClientSession : ISceneSession
     /// <summary>The opening placement being built (Active and Bench), when the pending decision is the player's setup.</summary>
     public PlaceOpeningIntent? OpeningDraft => Controller.Presentation?.Decision is { Opening: not null } decision && Controller.Interaction.Token == decision.Token
         ? Controller.Interaction.Draft as PlaceOpeningIntent : null;
+    /// <summary>
+    /// The opening placement to show: the one being built, or the one that was sent, until the next publication has it. The draft is over as soon as the engine
+    /// has taken it, and the board that shows it comes after.
+    /// </summary>
+    public PlaceOpeningIntent? OpeningPlacement => OpeningDraft ?? (_sentOpening is { } sent && Controller.Presentation?.Decision is { Opening: not null } decision && decision.Token == sent.Token ? sent.Placement : null);
+    private (DecisionToken Token, PlaceOpeningIntent Placement)? _sentOpening;
     /// <summary>Changes the opening placement through the engine, which validates it (an Active is required, the Bench has a limit).</summary>
     public Task EditOpeningAsync(DisplayStamp stamp, PlaceOpeningIntent draft) => Controller.ExecutionContext.InvokeAsync(async () =>
     {
@@ -314,6 +320,7 @@ public sealed class ClientSession : ISceneSession
     {
         if (!CanAdmit(stamp) || Controller.Presentation?.Decision is not { Opening: not null } decision
             || !Controller.Interaction.CanSubmit || Controller.Interaction.Draft is not PlaceOpeningIntent draft) return false;
+        _sentOpening = (decision.Token, draft);
         _sending = true; Notify();
         try { await Controller.SubmitIntentAsync(decision, draft); return true; }
         finally { _sending = false; Notify(); }

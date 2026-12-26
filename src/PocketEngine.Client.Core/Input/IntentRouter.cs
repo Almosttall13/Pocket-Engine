@@ -4,7 +4,7 @@ namespace PocketEngine.Client.Core;
 
 /// <summary>
 /// What the player meant (client audit §4.4): the same for mouse, touch, pen and keys. The router produces the first group from gestures;
-/// the table's explicit controls (End Turn, OK, Ready, an action row) dispatch the second group themselves, so every session operation
+/// the table's explicit controls (End Turn, Start, OK, an action row) dispatch the second group themselves, so every session operation
 /// goes through the coordinator as an intent with a correlation id.
 /// </summary>
 public enum IntentKind
@@ -37,15 +37,13 @@ public enum IntentKind
     CancelTargeting,
     /// <summary>Tap an opening candidate: it fills the Active, then the Bench, or goes back to the hand.</summary>
     PlaceOpening,
-    /// <summary>Take a placed opening card back to the hand.</summary>
-    ReturnOpening,
     /// <summary>Pick or unpick a choice candidate.</summary>
     PickEntry,
     /// <summary>Take a pick back out of its numbered slot.</summary>
     ReturnPick,
     /// <summary>Start carrying a hand card to a target (it is selected as the source).</summary>
     CarryCard,
-    /// <summary>Start carrying a choice or opening candidate to the pick slots.</summary>
+    /// <summary>Start carrying a choice's candidate to the pick slots, or an opening one to a spot on the board or back to the hand.</summary>
     CarryPick,
     /// <summary>Start carrying this turn's Energy from the orb.</summary>
     CarryEnergy,
@@ -86,7 +84,7 @@ public enum IntentKind
     SubmitChoice,
     /// <summary>Edit the opening placement.</summary>
     EditOpening,
-    /// <summary>Ready on the opening placement.</summary>
+    /// <summary>Start on the opening placement.</summary>
     SubmitOpening,
     /// <summary>Start a match: New match's Start, Play again, a prepared match.</summary>
     StartMatch,
@@ -125,11 +123,11 @@ public interface IIntentFacts
     bool OverlayClosable { get; }
     /// <summary>The hand is shown whole.</summary>
     bool HandExpanded { get; }
-    /// <summary>The pending choice or the opening placement is drawn as a hand pick (the hand stays open).</summary>
+    /// <summary>The pending choice is drawn as a hand pick (the hand stays open).</summary>
     bool HandPick { get; }
     /// <summary>A card choice is answered by tapping cards on the board or in the hand.</summary>
     bool PicksOnTable { get; }
-    /// <summary>Candidates can be carried to numbered slots (the opening, or a list or hand pick that is not a quantity).</summary>
+    /// <summary>Candidates can be carried to slots (the opening's spots on the board, or the numbered slots of a list or hand pick that is not a quantity).</summary>
     bool PicksBySlot { get; }
     /// <summary>The choice is hidden by the eye button.</summary>
     bool Peeking { get; }
@@ -200,7 +198,6 @@ public static class IntentRouter
         Rule(GestureKind.Tap, [TargetKind.ParkedCard, TargetKind.ShownCard], "live", IntentKind.Inspect, "Read-only or opponent card: tap/click", (f, _) => f.Live),
         Rule(GestureKind.Tap, [TargetKind.CandidateCard], "live", IntentKind.PickEntry, "Required engine pending choice", (f, _) => f.Live),
         Rule(GestureKind.Tap, [TargetKind.ChoiceSlotCard], "live", IntentKind.ReturnPick, "Choice cardinality", (f, _) => f.Live),
-        Rule(GestureKind.Tap, [TargetKind.OpeningSlotCard], "live", IntentKind.ReturnOpening, "Required engine pending choice", (f, _) => f.Live),
 
         // Taps on cards in the hand and in play.
         Rule(GestureKind.Tap, Play, "not live", IntentKind.None, "Token/scope change", (f, _) => !f.Live),

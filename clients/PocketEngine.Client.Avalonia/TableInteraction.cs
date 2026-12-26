@@ -29,7 +29,7 @@ internal sealed class TableInteraction : IIntentFacts
     /// <summary>The read-only preview on screen: the control it was opened from, its card, and the table's size it was placed for.</summary>
     private (Control Tile, CardPresentation Card, Size At)? _preview;
     private Control? _parked;
-    /// <summary>The pick slots the choice or opening tray drew, typed (the hit tester's slot registry).</summary>
+    /// <summary>The pick slots the choice's tray drew, typed (the hit tester's slot registry).</summary>
     private readonly List<(Control Control, PickSlotKind Kind, int Number)> _pickSlots = [];
     /// <summary>What the last drop found, for the intent that carries it out.</summary>
     private (ImmutableArray<ActionPresentation> Targets, ImmutableArray<ActionPresentation> Plays,
@@ -162,9 +162,6 @@ internal sealed class TableInteraction : IIntentFacts
                 return true;
             case IntentKind.PlaceOpening:
                 if (intent.CardId is { } opening) _table.Choice.TapOpening(opening);
-                return true;
-            case IntentKind.ReturnOpening:
-                if (intent.CardId is { } placed) _table.Choice.MoveOpening(placed, OpeningPlace.Hand);
                 return true;
             case IntentKind.PickEntry:
                 _table.Choice.Pick(intent.CardId);
@@ -427,16 +424,30 @@ internal sealed class TableInteraction : IIntentFacts
     public void RegisterPickSlot(Control control, PickSlotKind kind, int number = 0) => _pickSlots.Add((control, kind, number));
     /// <summary>
     /// The pick slot under a point in this view's coordinates: one slot when the point is on it (a little inflated), or the whole row
-    /// of slots when it is near the row but between slots. Null elsewhere.
+    /// of slots when it is near the row but between slots. In the opening placement the slots are the player's spots on the board, and the hand. Null elsewhere.
     /// </summary>
-    private PickSlot? PickSlotAt(Point point) => TableHitTest.PickSlotAt(new InputPoint(point.X, point.Y), _pickSlots
-        .Where(s => s.Control.IsEffectivelyVisible && s.Control.TranslatePoint(default, _table.View) is not null)
-        .Select(s => new PickSlot(s.Kind, s.Number, BattlefieldStage.ToInput(new Rect(s.Control.TranslatePoint(default, _table.View)!.Value, s.Control.Bounds.Size)))));
-    /// <summary>Where the opening tray has its slots, in the view's coordinates, by the spot each stands for: the Active Spot is 0, Bench slots count from 1.</summary>
-    public IReadOnlyDictionary<int, Rect> OpeningSlots() => _table.Choice.OpeningShown
-        ? _pickSlots.Where(s => s.Kind is PickSlotKind.OpeningActive or PickSlotKind.OpeningBench && s.Control.TranslatePoint(default, _table.View) is not null)
-            .ToDictionary(s => s.Kind == PickSlotKind.OpeningActive ? 0 : s.Number, s => new Rect(s.Control.TranslatePoint(default, _table.View)!.Value, s.Control.Bounds.Size))
-        : new Dictionary<int, Rect>();
+    private PickSlot? PickSlotAt(Point point)
+    {
+        var at = new InputPoint(point.X, point.Y);
+        return _table.Choice.OpeningShown ? TableHitTest.OpeningSpotAt(at, OpeningSpots()) : TableHitTest.PickSlotAt(at, _pickSlots
+            .Where(s => s.Control.IsEffectivelyVisible && s.Control.TranslatePoint(default, _table.View) is not null)
+            .Select(s => new PickSlot(s.Kind, s.Number, BattlefieldStage.ToInput(new Rect(s.Control.TranslatePoint(default, _table.View)!.Value, s.Control.Bounds.Size)))));
+    }
+    private List<PickSlot> OpeningSpots()
+    {
+        var spots = new List<PickSlot>();
+        if (_table.Table.Stage is not { } stage || stage.TranslatePoint(default, _table.View) is not { } origin || _table.Model is not { } model) return spots;
+        void Add(PickSlotKind kind, int number)
+        {
+            string id = BattlefieldStage.SlotId(model.Player.PlayerId, number == 0 ? null : number);
+            if (stage.LayoutSnapshot.FirstOrDefault(p => p.Id == id) is { } place) spots.Add(new(kind, number, BattlefieldStage.ToInput(place.Bounds.Translate(origin))));
+        }
+        Add(PickSlotKind.OpeningActive, 0);
+        for (int i = 1; i <= model.Player.Bench.Length; i++) Add(PickSlotKind.OpeningBench, i);
+        if (_table.Table.HandArea is { } hand && hand.TranslatePoint(default, _table.View) is { } corner)
+            spots.Add(new(PickSlotKind.OpeningHand, 0, BattlefieldStage.ToInput(new Rect(0, corner.Y, _table.View.Bounds.Width, Math.Max(0, _table.View.Bounds.Height - corner.Y)))));
+        return spots;
+    }
     private void DrawGhost()
     {
         if (_table.Scenes == null) return;
@@ -475,9 +486,9 @@ internal sealed class TableInteraction : IIntentFacts
         if (_ghost == null) return;
         ClientPerf.Drag(true);
         Canvas.SetLeft(_ghost, _dragPoint.X - _ghost.Width / 2); Canvas.SetTop(_ghost, _dragPoint.Y - _ghost.Height / 2);
-        // Over a pick slot the held card glows: letting go here picks it.
+        // Over a slot that takes it the held card glows: letting go here picks or places it.
         if (_carry == CarryKind.Pick && _ghost is CardTile carried)
-            carried.BoxShadow = PickSlotAt(_dragPoint) != null ? new BoxShadows(new BoxShadow { Blur = 18, Spread = 4, Color = ClientTheme.ColorOf("playZoneLine") }) : default;
+            carried.BoxShadow = PickSlotAt(_dragPoint) is { } slot && _table.Choice.Takes(carried.Card.InstanceId, slot) ? new BoxShadows(new BoxShadow { Blur = 18, Spread = 4, Color = ClientTheme.ColorOf("playZoneLine") }) : default;
         if (_playZone == null) return;
         if (PlayZoneBounds() is not { } zone || _table.Table.Stage?.TranslatePoint(zone.Position, DragLayer) is not { } corner) { _playZone.IsVisible = false; return; }
         _playZone.IsVisible = true; _playZone.Width = zone.Width; _playZone.Height = zone.Height;

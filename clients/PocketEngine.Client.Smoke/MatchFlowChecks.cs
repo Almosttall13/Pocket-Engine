@@ -156,7 +156,7 @@ public static class MatchFlowChecks
         Require(table.Session.LastDecks is { PlayerDeck: "pikachu-ex", OpponentDeck: "honey-gather" }, "Play again changed the decks.");
 
         // Change decks: concede this one, then the result's Change decks opens the New match sheet.
-        table.Tap(table.Named<Button>("opening_menu")!);
+        table.Tap(view.Stage!.MenuButton!);
         table.Until(() => table.Named<Button>("menu_concede") is { IsEnabled: true });
         table.Tap(table.Named<Button>("menu_concede")!);
         table.Until(() => table.Named<Button>("concede_confirm") != null);
@@ -224,7 +224,7 @@ public static class MatchFlowChecks
     }
 
     /// <summary>
-    /// In Spanish the engine's own words are Spanish too: the opening prompt the engine sends, and every Battle Log line (turns, draws, plays, attacks), with the
+    /// In Spanish the engine's own words are Spanish too: the opening prompt the engine sends, what it says is missing, and every Battle Log line (turns, draws, plays, attacks), with the
     /// card names the card data prints in Spanish.
     /// </summary>
     private static void SpanishPromptsAndLog(PreparedScenes scenes)
@@ -235,7 +235,7 @@ public static class MatchFlowChecks
         string prompt = view.Presentation!.Decision!.Prompt;
         Require(prompt.StartsWith("Elige tu Pokémon Activo", StringComparison.Ordinal), "The opening prompt is not Spanish: " + prompt);
         for (int i = 0; i < 60 && view.CoinBannerShown; i++) Table.Wait(100);
-        Require(view.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == prompt && t.IsEffectivelyVisible), "The opening tray does not show the engine's Spanish prompt.");
+        Require(view.Stage!.EndTurnButton.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Comenzar"), "Start is not Spanish.");
         table.Save("spanish-opening-prompt");
         table.PlaceActiveOnly();
         for (int ends = 0; ends < 2; ends++)
@@ -285,16 +285,15 @@ public static class MatchFlowChecks
         {
             string active = View.Presentation!.Decision!.Opening!.Candidates[0].InstanceId;
             var tile = View.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == active && t.Name != "parked_card");
-            tile.BringIntoView(); Pump();
-            Tap(tile);
-            Until(() => Admitted() && Session.OpeningDraft?.ActiveId == active && Named<Button>("submit_opening")?.IsEnabled == true);
-            Tap(Named<Button>("submit_opening")!);
+            Tap(tile.TranslatePoint(View.Hand!.VisiblePoint(tile), _host)!.Value);
+            Until(() => Admitted() && Session.OpeningDraft?.ActiveId == active && View.Stage!.EndTurnButton.IsEnabled);
+            Tap(View.Stage!.EndTurnButton);
             Until(() => View.Presentation!.Turn.Status != MatchStatusView.Setup);
         }
         public bool Admitted() => View.Presentation != null && Session.CanAdmit(DisplayStamp.Of(View.Presentation));
-        public void Tap(Control control)
+        public void Tap(Control control) => Tap(control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), _host)!.Value);
+        private void Tap(Point point)
         {
-            var point = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), _host)!.Value;
             _host.MouseDown(point, MouseButton.Left); _host.MouseUp(point, MouseButton.Left); Pump();
         }
         public T? Named<T>(string name) where T : Control => View.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name && c.IsEffectivelyVisible);

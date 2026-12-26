@@ -113,30 +113,27 @@ public static class ChoiceChecks
         block.SetResult(); Complete(busy); Ready(); Wait(300);
         Require(!view.WaitingShown && Named<Border>("waiting_pill") == null, "The waiting pill stayed after the wait.");
 
-        // The opening placement in a new match: the player chooses their own Active and Bench from the Basics the engine names. Tap
-        // fills the Active, then the Bench; a drag onto a Bench slot puts the card there; Ready sends it once the engine accepts it.
+        // The opening placement in a new match is made on the board (SetupTableChecks): any Basic the engine names can be the Active, by tap or by drag.
         Complete(session.StartAsync("00-new-match")); Ready();
         var opening = view.Presentation!.Decision!.Opening ?? throw new InvalidOperationException("The new match does not start at the opening placement.");
-        Require(view.OpeningShown && view.HandExpanded && Named<Border>("opening_tray") != null && Named<Border>("opening_slot_active") != null
-            && view.GetVisualDescendants().OfType<Border>().Count(b => b.Name?.StartsWith("opening_slot_bench_", StringComparison.Ordinal) == true) == opening.BenchLimit,
-            "The opening placement does not show an Active slot and one slot per Bench place.");
+        var startButton = view.Stage!.EndTurnButton;
+        Require(view.OpeningShown && !view.HandExpanded && view.ChoiceShown == null && !startButton.IsEnabled, "The opening placement is not made on the board, or Start is on before an Active is chosen.");
         Require(opening.Candidates.Length >= 3, "The new match deals fewer than three Basics to choose from.");
-        Require(!Named<Button>("submit_opening")!.IsEnabled, "Ready is enabled before an Active is chosen.");
-        CardTile HandTile(string id) => view.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == id && t.Name != "parked_card");
+        CardTile HandTile(string id) => view.Hand!.Children.OfType<CardTile>().Single(t => t.Card.InstanceId == id);
+        Point InHand(string id) => HandTile(id).TranslatePoint(view.Hand!.VisiblePoint(HandTile(id)), host)!.Value;
         Require(opening.Candidates.All(c => HandTile(c.InstanceId).RingVisible), "The opening candidates do not glow in the hand.");
         Save("opening-360x640");
-        // Not the first Basic in the hand: any candidate can be the Active.
+        // Not the first Basic in the hand.
         var chosenActive = opening.Candidates[1].InstanceId; var benched = opening.Candidates[0].InstanceId;
-        HandTile(chosenActive).BringIntoView(); Pump();
-        Tap(HandTile(chosenActive)); Until(() => Admitted() && session.OpeningDraft?.ActiveId == chosenActive && Named<Button>("submit_opening")?.IsEnabled == true);
-        HandTile(benched).BringIntoView(); Pump();
-        var benchSlot = Box(Named<Border>("opening_slot_bench_1")!, host);
-        Drag(HandTile(benched), benchSlot.Center, "opening-drag-360x640");
+        var basicAt = InHand(chosenActive); host.MouseDown(basicAt, MouseButton.Left); host.MouseUp(basicAt, MouseButton.Left); Pump();
+        Until(() => Admitted() && session.OpeningDraft?.ActiveId == chosenActive && startButton.IsEnabled);
+        var benchSlot = Box(view.Stage.ControlIn(BattlefieldStage.SlotId(view.Presentation.Player.PlayerId, 1))!, host);
+        Drag(HandTile(benched), benchSlot.Center, "opening-drag-360x640", InHand(benched));
         Until(() => Admitted() && session.OpeningDraft?.BenchIds.Contains(benched) == true);
         Require(session.OpeningDraft!.ActiveId == chosenActive, "Dragging to the Bench moved the Active.");
         Save("opening-placed-360x640");
         revision = view.Presentation!.Revision;
-        Tap(Named<Button>("submit_opening")!);
+        Tap(startButton);
         Until(() => view.Presentation!.Revision > revision && Admitted() && view.Presentation.Decision?.Opening == null);
         Require(!view.OpeningShown && view.Presentation!.Player.Active.Pokemon?.InstanceId == chosenActive
             && view.Presentation.Player.Bench.Any(s => s.Pokemon?.InstanceId == benched), "The chosen opening Active and Bench were not placed.");
@@ -403,9 +400,9 @@ public static class ChoiceChecks
             using var frame = host.CaptureRenderedFrame() ?? throw new InvalidOperationException("No rendered frame for " + name + ".");
             frame.Save("artifacts/" + name + ".png", global::Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         }
-        void Drag(Control control, Point to, string? capture = null)
+        void Drag(Control control, Point to, string? capture = null, Point? at = null)
         {
-            var from = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), host)!.Value;
+            var from = at ?? control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), host)!.Value;
             host.MouseDown(from, MouseButton.Left); host.MouseMove(new Point(from.X, from.Y - 16)); Pump();
             Require(view.Dragging, "Pressing and moving a candidate did not pick it up.");
             host.MouseMove(new Point((from.X + to.X) / 2, (from.Y + to.Y) / 2)); host.MouseMove(to); Pump();

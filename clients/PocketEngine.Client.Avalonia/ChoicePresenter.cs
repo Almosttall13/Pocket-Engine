@@ -14,8 +14,8 @@ namespace PocketEngine.Client.Avalonia;
 /// drawn on the board, not in a modal panel: a white banner pill states it, the board is dimmed except for the eligible cards, which glow,
 /// and a round eye button hides it all to look at the board. Hand picks add a tray of numbered slots over the board, list picks a
 /// full-height tray, a confirmation asks No or Yes under the banner, and an Ability that may be used on some coins is used from its glowing card. The right panel keeps a text list of the same answers for keyboards
-/// and screen readers (<see cref="ChoiceAnswers"/>). The opening placement is drawn like a hand pick: the hand opens, the candidates glow, and a tray holds an Active slot
-/// and one slot per Bench place. The presenter draws into its own layer and redraws it only when what it shows has changed.
+/// and screen readers (<see cref="ChoiceAnswers"/>). The opening placement needs nothing over the board: the candidates in the hand and the empty spots glow, and a card placed is
+/// drawn on its spot (<see cref="OpeningDraft.Placed"/>). The presenter draws into its own layer and redraws it only when what it shows has changed.
 /// </summary>
 internal sealed class ChoicePresenter
 {
@@ -29,7 +29,6 @@ internal sealed class ChoicePresenter
     /// <summary>A pick that answers the choice once the engine has validated it: the choice and the picks it waits for.</summary>
     private (string Context, string Picks)? _autoSubmit;
     private OpeningPresentation? _opening;
-    private Button? _readyButton;
     /// <summary>What the layer was last drawn from; the same key draws nothing again.</summary>
     private string? _drawn;
 
@@ -48,13 +47,6 @@ internal sealed class ChoicePresenter
     public ChoiceLayout? Shown => _choiceLayout;
     /// <summary>True while the opening placement is drawn.</summary>
     public bool OpeningShown => _opening != null;
-    /// <summary>
-    /// What is shown stays where it is, though the hand under it folds: its cards are about to leave it (<see cref="CardMotion"/>). The table around it is no longer
-    /// dimmed, because the dim leaves out the cards of the hand where they were.
-    /// </summary>
-    public bool Held { get; set { field = value; if (_spotlight != null) _spotlight.IsVisible = !value; } }
-    /// <summary>The opening tray's Ready while it is drawn.</summary>
-    public Button? ReadyButton => _opening != null ? _readyButton : null;
     /// <summary>The sizes in the layer that follow the stage's width, also while the window is resized.</summary>
     public StageFit Fit { get; }
     /// <summary>The choice's draft while one is drawn.</summary>
@@ -92,14 +84,14 @@ internal sealed class ChoicePresenter
         _drawn = key;
         _table.ClearAdmissions(this);
         Layer.Children.Clear(); Fit.Clear();
-        _spotlight = null; _spotlightKey = ""; _banner = null; _controls = null; _eye = null; _handTray = null; _choiceLayout = null; _choiceDraft = null; _opening = null; _readyButton = null;
+        _spotlight = null; _spotlightKey = ""; _banner = null; _controls = null; _eye = null; _handTray = null; _choiceLayout = null; _choiceDraft = null; _opening = null;
         _choiceTargets.Clear(); Board.Clear(); Trays.Forget(); Unsupported = false; _table.Interaction.ClearPickSlots();
         var choice = PendingChoice;
         bool targeting = session?.Started == true && session.IsTargeting && choice == null;
         if (model.Result != null && (session == null || session.Started)) return;
         if (choice == null && !targeting && PendingOpening == null) return;
         if (session?.Peeking == true) { AddEye(true); return; }
-        if (PendingOpening is { } opening && !targeting) { ShowOpening(model, opening); return; } // nothing on the board to look at yet: no eye
+        if (PendingOpening is { } opening && !targeting) { ShowOpening(opening); return; }
         if (targeting)
         {
             // C2 with a parked card: the card waits at the left edge and the issued targets glow.
@@ -276,7 +268,7 @@ internal sealed class ChoicePresenter
     /// </summary>
     public void Position()
     {
-        if (Held || _table.Table.Stage is not { } stageControl || Layer.Children.Count == 0) return;
+        if (_table.Table.Stage is not { } stageControl || Layer.Children.Count == 0) return;
         var origin = stageControl.TranslatePoint(default, Layer);
         if (origin == null) return;
         var stage = new Rect(origin.Value, stageControl.Bounds.Size);
@@ -318,8 +310,7 @@ internal sealed class ChoicePresenter
             double height = _handTray.Bounds.Height;
             double handTop = _table.Table.HandArea?.TranslatePoint(default, Layer)?.Y ?? stage.Bottom;
             double lowest = Math.Max(stage.Top, Math.Min(stage.Bottom, handTop) - height);
-            // The opening tray sits on the hand, leaving the opponent's half (its face-down board) in view.
-            double top = _opening != null ? lowest : Math.Clamp(stage.Top + stage.Height * .58 - height / 2, stage.Top, lowest);
+            double top = Math.Clamp(stage.Top + stage.Height * .58 - height / 2, stage.Top, lowest);
             ChoiceSurfaces.SetMargin(_handTray, new Thickness(0, Math.Round(top), 0, 0));
         }
         if (_eye != null)
@@ -364,7 +355,7 @@ internal sealed class ChoicePresenter
     public void ApplyTileCues(bool admitted)
     {
         bool choosing = (_choiceDraft != null || _opening != null) && _table.Session?.Peeking != true;
-        var placed = choosing && _opening != null ? OpeningPlaced() : null;
+        bool room = _opening != null && OpeningPlaced().HasRoom;
         foreach (var tile in _table.Table.Tiles.Concat(Trays.Candidates).Concat(_table.Interaction.CueTiles))
         {
             string id = tile.Card.InstanceId;
@@ -378,7 +369,14 @@ internal sealed class ChoicePresenter
                     tile.SetAvailability(open, counted, open);
                     continue;
                 }
-                bool picked = eligible && (placed != null ? placed.IsPlaced(id) : _choiceDraft!.Entries.Any(e => e.CardId == id && _choiceDraft.IsSelected(e.Id)));
+                if (_opening != null)
+                {
+                    // A Basic in the hand glows while a tap can place it. Those on the board are placed, and need no mark.
+                    bool can = eligible && room && tile.Kind == TargetKind.HandCard;
+                    tile.SetAvailability(can, false, can);
+                    continue;
+                }
+                bool picked = eligible && (_choiceDraft!.Entries.Any(e => e.CardId == id && _choiceDraft.IsSelected(e.Id)));
                 tile.SetAvailability(eligible && !picked, picked, eligible && !picked);
                 continue;
             }
@@ -393,101 +391,42 @@ internal sealed class ChoicePresenter
 
     private OpeningDraft OpeningPlaced() => OpeningDraft.Of(_opening!, _table.Session);
 
-    private void ShowOpening(BattlefieldPresentation model, OpeningPresentation opening)
+    private void ShowOpening(OpeningPresentation opening)
     {
-        _opening = opening; _choiceLayout = ChoiceLayout.Hand;
+        _opening = opening;
         foreach (var card in opening.Candidates) _choiceTargets.Add(card.InstanceId);
-        _table.Table.ExpandHand(true);
-        // The prompt goes in the tray, not over the table, and the tray sits just above the hand: the opponent's half stays in view,
-        // with its face-down board and Ready mark while you place.
-        AddSpotlight();
-        Layer.Children.Add(_handTray = OpeningTray(opening, model.Decision!.Prompt, DisplayStamp.Of(model)));
+        // Start stays off until there is an Active. With a Bench and none, what the engine says of that is on the board.
+        if (OpeningPlaced() is { Active: "", Bench.IsEmpty: false } && _table.Session?.ValidationTextIn(_table.Spanish) is { Length: > 0 } missing) AddBanner(missing);
     }
 
-    /// <summary>The tray: the prompt, "Active" over one slot, "Bench" over the Bench slots, the engine's validation message, then the menu and Ready.</summary>
-    private Control OpeningTray(OpeningPresentation opening, string prompt, DisplayStamp stamp)
+    /// <summary>Whether a Basic still in the hand can go to this empty spot of the player's: Bench spot <paramref name="bench"/> (from 1), or the Active Spot for null.</summary>
+    public bool OpeningSpot(int? bench)
     {
-        var placed = OpeningDraft.Of(opening, _table.Session);
-        string active = placed.Active;
-        var bench = placed.Bench;
-        var cards = opening.Candidates.ToDictionary(c => c.InstanceId, StringComparer.Ordinal);
-        int places = Math.Max(0, opening.BenchLimit);
-        Control Slot(string name, PickSlotKind kind, int number, string label, string? id)
-        {
-            var slot = ChoiceSurfaces.Slot(label, id != null && cards.TryGetValue(id, out var card) ? PlacedFace(card) : null);
-            slot.Name = name;
-            Fit.Add(stage => ChoiceSurfaces.SizeSlot(slot, Math.Min(80 * Math.Min(_table.TextScale, 1.2), (stage - 48) / (places + 1) - 6), _table.TextScale));
-            _table.Interaction.RegisterPickSlot(slot, kind, number);
-            return slot;
-        }
-        Control Group(string caption, params Control[] slots)
-        {
-            var text = SceneText.Name(caption.ToUpperInvariant(), 11 * _table.TextScale); text.HorizontalAlignment = HorizontalAlignment.Center;
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center };
-            foreach (var slot in slots) row.Children.Add(slot);
-            return new StackPanel { Spacing = 4, Children = { text, row } };
-        }
-        var groups = new StackPanel { Name = "opening_slots", Orientation = Orientation.Horizontal, Spacing = 12, HorizontalAlignment = HorizontalAlignment.Center };
-        _table.Interaction.RegisterPickSlot(groups, PickSlotKind.OpeningRow);
-        groups.Children.Add(Group(_table.T("active"), Slot("opening_slot_active", PickSlotKind.OpeningActive, 0, _table.T("active"), active.Length > 0 ? active : null)));
-        if (places > 0)
-            groups.Children.Add(Group(_table.T("bench"), [.. Enumerable.Range(0, places).Select(i =>
-                Slot("opening_slot_bench_" + (i + 1).ToString(CultureInfo.InvariantCulture), PickSlotKind.OpeningBench, i + 1, (i + 1).ToString(CultureInfo.InvariantCulture), i < bench.Length ? bench[i] : null))]));
-        var content = new StackPanel { Spacing = 12, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(8, 14) };
-        var heading = SceneText.Prose(prompt, 15 * _table.TextScale);
-        heading.Name = "opening_prompt"; heading.TextAlignment = TextAlignment.Center; heading.HorizontalAlignment = HorizontalAlignment.Center; heading.MaxWidth = 520;
-        content.Children.Add(heading);
-        content.Children.Add(groups);
-        Trays.AddValidation(content);
-        var ready = ClientTheme.Primary(ChoiceSurfaces.Pill("submit_opening", _table.T("ready"), _table.TextScale, 200));
-        ready.Classes.Remove("pill");
-        ready.IsEnabled = false;
-        _table.AddAdmission(this, () => ready.IsEnabled = _table.Admits(stamp) && _table.Session?.OpeningDraft != null && _table.Session.CanSubmit);
-        var token = _table.Token;
-        ready.Click += (_, _) => { if (_table.Session != null && token.IsLive) _table.Run(IntentKind.SubmitOpening, () => _table.Session.SubmitOpeningAsync(stamp)); };
-        _readyButton = ready;
-        // The tray covers the board's menu button while you place, so the tray carries its own: Menu, New match and Concede stay in reach.
-        var menu = ClientTheme.Menu(new Button { Name = "opening_menu", Content = SceneText.Name("≡", 20 * _table.TextScale), MinWidth = 48, MinHeight = 48,
-            Padding = new Thickness(6), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center });
-        global::Avalonia.Automation.AutomationProperties.SetName(menu, _table.T("menu"));
-        menu.Click += (_, _) => { if (token.IsLive) _table.Overlay.Open(DrawerKind.Menu); };
-        content.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, HorizontalAlignment = HorizontalAlignment.Center, Children = { menu, ready } });
-        return new Border { Name = "opening_tray", Background = ClientTheme.Brush("tray"), Child = content, VerticalAlignment = VerticalAlignment.Top };
-
-        Control PlacedFace(CardPresentation card)
-        {
-            var token = _table.Token;
-            var holder = new Border { Background = Brushes.Transparent, Name = "opening_slot_card" };
-            holder.Child = new CardFace(card, CardFace.HandTier(card), _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card),
-                () => token.IsLive, ArtworkPriority.Hand);
-            // Tapping a placed card takes it back to the hand.
-            InputTargets.Set(holder, new InputTarget(TargetKind.OpeningSlotCard, card.InstanceId));
-            return holder;
-        }
+        if (_opening is not { } opening) return false;
+        var placed = OpeningPlaced();
+        return opening.Candidates.Any(c => !placed.IsPlaced(c.InstanceId)) && (bench is int number ? number > placed.Bench.Length && number <= placed.BenchLimit : placed.Active.Length == 0);
     }
 
-    /// <summary>A tap on a candidate: a placed card goes back to the hand; otherwise it fills the Active slot, then the next Bench place.</summary>
+    /// <summary>A tap on a candidate: a placed card goes back to the hand; otherwise it fills the Active Spot, then the next Bench spot.</summary>
     public void TapOpening(string id)
     {
         if (_opening == null) return;
         MoveOpening(id, OpeningPlaced().TapTarget(id));
     }
 
-    /// <summary>A card dropped on the tray: on the Active slot it becomes the Active (any card there goes back to the hand), on a Bench slot it joins the Bench.</summary>
-    private void DropOpening(string id, PickSlotKind slot)
-    {
-        if (slot == PickSlotKind.OpeningActive) MoveOpening(id, OpeningPlace.Active);
-        else if (slot == PickSlotKind.OpeningBench) MoveOpening(id, OpeningPlace.Bench);
-        else if (_opening != null && !OpeningPlaced().IsPlaced(id)) TapOpening(id);
-    }
+    private static (OpeningPlace To, int Number) PlaceOf(PickSlot slot) =>
+        (slot.Kind switch { PickSlotKind.OpeningActive => OpeningPlace.Active, PickSlotKind.OpeningBench => OpeningPlace.Bench, _ => OpeningPlace.Hand }, slot.Number);
 
-    /// <summary>Moves a candidate to the Active, the Bench, or back to the hand, and has the engine validate the new placement.</summary>
-    public void MoveOpening(string id, OpeningPlace to)
+    /// <summary>Whether letting the card go on this slot picks or places it. Back over the hand it is only put down.</summary>
+    public bool Takes(string id, PickSlot slot) => _opening == null || slot.Kind != PickSlotKind.OpeningHand && OpeningPlaced().Move(id, PlaceOf(slot).To, slot.Number) != null;
+
+    /// <summary>Moves a candidate to the Active Spot, the Bench, or back to the hand, and has the engine validate the new placement.</summary>
+    private void MoveOpening(string id, OpeningPlace to, int number = 0)
     {
         if (_opening is not { } opening || _table.Session == null || _table.Model == null) return;
         var stamp = DisplayStamp.Of(_table.Model);
         if (!_table.Session.CanAdmit(stamp)) return;
-        if (OpeningDraft.Of(opening, _table.Session).Move(id, to) is { } next) _table.Run(IntentKind.EditOpening, () => _table.Session.EditOpeningAsync(stamp, next));
+        if (OpeningDraft.Of(opening, _table.Session).Move(id, to, number) is { } next) _table.Run(IntentKind.EditOpening, () => _table.Session.EditOpeningAsync(stamp, next));
     }
 
     /// <summary>A tapped candidate: it is picked or unpicked. A single target on the board answers the choice once the engine has validated it (C2).</summary>
@@ -508,10 +447,10 @@ internal sealed class ChoicePresenter
         EditChoice(d => d.Toggle(entry.Id), resolve);
     }
 
-    /// <summary>A candidate let go over the slots: a choice picks it (a single pick replaces the one before), the opening places it.</summary>
+    /// <summary>A candidate let go over a slot: a choice picks it (a single pick replaces the one before), the opening places it there or takes it back.</summary>
     public void Drop(CardPresentation card, PickSlot slot)
     {
-        if (_opening != null) { DropOpening(card.InstanceId, slot.Kind); return; }
+        if (_opening != null) { var (to, number) = PlaceOf(slot); MoveOpening(card.InstanceId, to, number); return; }
         if (_choiceDraft?.Entries.FirstOrDefault(e => e.CardId == card.InstanceId) is not { } entry) return;
         EditChoice(d => { if (!d.IsSelected(entry.Id) && (d.Choice.MaxCount == 1 || d.Count < d.Choice.MaxCount)) d.Toggle(entry.Id); });
     }

@@ -260,10 +260,14 @@ public static partial class MotionChecks
                 Require(View.Stage!.TileOf(card.InstanceId) != null, card.Name + " is not on the table: " + what);
             var hidden = View.GetVisualDescendants().OfType<CardTile>().FirstOrDefault(t => t.IsEffectivelyVisible && t.GetSelfAndVisualAncestors().Any(v => v.Opacity == 0));
             Require(hidden == null, hidden?.Card.Name + " is still hidden: " + what);
-            var after = Picture(); Save("motion-wrong"); View.SetLanguage(View.Settings.Spanish); var fresh = Picture();
-            if (!after.Zip(fresh).Any(p => Math.Abs(p.First - p.Second) > 40)) { // a letter's edge may differ by less than can be seen
-                File.Delete("artifacts/motion-wrong.png"); return; }
-            Save("motion-wrong-fresh"); throw new InvalidOperationException($"The table is not what a new one shows ({after.Zip(fresh).Count(p => p.First != p.Second)} bytes differ): {what}");
+            var after = Picture(); Save("motion-wrong");
+            // Where the renderer draws only a part of the window again, a turned card can differ in single pixels along that part's edge. The same table drawn again whole has none of them.
+            foreach (var tile in View.GetVisualDescendants().OfType<CardTile>()) tile.InvalidateVisual();
+            View.InvalidateVisual(); var whole = Picture();
+            View.SetLanguage(View.Settings.Spanish); var fresh = Picture();
+            int Wrong(byte[] picture) => picture.Zip(fresh).Select((p, i) => (Pixel: i / 4, Off: Math.Abs(p.First - p.Second) > 40)).Where(p => p.Off).Select(p => p.Pixel).Distinct().Count(); // a letter's edge may differ by less than can be seen
+            if (Wrong(after) == 0 || Wrong(after) <= 2 && Wrong(whole) == 0) { File.Delete("artifacts/motion-wrong.png"); return; }
+            Save("motion-wrong-fresh"); throw new InvalidOperationException($"The table is not what a new one shows ({Wrong(after)} pixels differ, {Wrong(whole)} when it is drawn again whole): {what}");
         }
         private byte[] Picture()
         {
