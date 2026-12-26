@@ -96,6 +96,7 @@ internal static class TableEvents
             DamageHealed e => On(TableEventKind.Healed, e.PlayerId, e.InstanceId) with { Amount = e.Amount },
             DamageMoved e => On(TableEventKind.DamageMoved, e.PlayerId, e.ToInstanceId) with { OtherCardId = e.FromInstanceId, Amount = e.Amount },
             CoinsFlipped e => On(TableEventKind.Coins, e.PlayerId, e.SourceInstanceId) with { Count = e.Coins },
+            RecoveryCoinsFlipped e => On(TableEventKind.Coins, e.PlayerId, e.InstanceId) with { Count = e.Results.Count, Statuses = Conditions(e.Status) },
             ConfusionCheck e => On(TableEventKind.Coins, e.PlayerId) with { Count = 1 },
             AttackGateCheck e => On(TableEventKind.Coins, e.PlayerId) with { Count = 1 },
             StatusApplied e => On(TableEventKind.StatusApplied, e.PlayerId, e.InstanceId) with { Statuses = Conditions(e.Status) },

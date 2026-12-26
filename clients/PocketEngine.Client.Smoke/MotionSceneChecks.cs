@@ -10,7 +10,7 @@ using PocketEngine.Tests;
 namespace PocketEngine.Client.Smoke;
 
 /// <summary>
-/// Whole attacks on the drawn table (Milestone 7 A3): Weakness, Bench damage, a double Knock Out, coins, Poison at Checkup and the last point, as each player sees
+/// Whole attacks on the drawn table (Milestone 7 A3): Weakness, Bench damage, a double Knock Out, coins, Poison and recovery coins at Checkup and the last point, as each player sees
 /// them. At every moment each card shows the damage it had then, the score and the result wait for their turn, and nothing is told twice. A tap at any point of
 /// one leaves the published board. With reduced motion the same is told in the same order, and nothing travels.
 /// </summary>
@@ -62,7 +62,7 @@ public static partial class MotionChecks
                 // The same again, cut short somewhere else each time.
                 before = before with { SessionId = new(match + 500) }; after = after with { SessionId = new(match + 500) };
                 Begin(before, after, .6, what);
-                double cut = table.View.Motion.Length * (.08 + .07 * number);
+                double cut = table.View.Motion.Length * (.08 + .42 * number / MotionScenes.Names.Count);
                 table.Until(() => !table.Moving || table.View.Motion.Elapsed >= cut, what: what);
                 Require(table.Moving, "It was over before it was cut short: " + what);
                 table.Tap(table.View.Stage!.EndTurnButton);

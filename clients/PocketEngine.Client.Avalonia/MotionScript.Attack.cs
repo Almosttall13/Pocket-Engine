@@ -133,13 +133,13 @@ internal sealed partial class MotionScript
 
     /// <summary>
     /// The attacker jumps up and slowly turns, while a banner with the name of its attack goes through below it, and falls back. It stays up while its coins are
-    /// flipped, so that it lands as the attack hits.
+    /// flipped, so that it lands as the attack hits. Recovery coins are the Checkup's, after the attack.
     /// </summary>
     private void Attack(MotionStep step, MotionBoard was, int index)
     {
         if (step.Cards.FirstOrDefault() is not { } id || CardAt(id, was) is not { } attacker || PlaceOf(was, id) is not { } place) return;
         double at = step.Start, u = Alone(index) / 1570, landing = at + Alone(index);
-        for (int i = index + 1; i < _plan.Steps.Length && _plan.Steps[i].Kind == MotionKind.Coins; i++) landing = _plan.Steps[i].Start + Alone(i);
+        for (int i = index + 1; i < _plan.Steps.Length && _plan.Steps[i].Kind == MotionKind.Coins && !Moments(_plan.Steps[i]).Any(m => m.RecoveryFrom != null); i++) landing = _plan.Steps[i].Start + Alone(i);
         var slot = Spot(place); var raised = slot.Center - new Point(0, 16); double wide = slot.Width * 1.35, falls = landing - 150 * u;
         if (!_reduced)
         {

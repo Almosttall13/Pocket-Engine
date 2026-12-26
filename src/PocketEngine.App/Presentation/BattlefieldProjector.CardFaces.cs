@@ -50,13 +50,24 @@ public sealed partial class BattlefieldProjector
     private CardRowPresentation AttackRow(AttackDefinition attack, CardView? instance, string? fromCardKey = null)
     {
         var row = new CardRowPresentation(CardRowPresentation.AttackRowId(attack.Id, fromCardKey), Resolve(attack.Name), Resolve(attack.Text),
-            attack.Cost.Select(type => PresentationAdapter.ToView(EnergyTypes.Parse(type))).ToImmutableArray(), attack.Damage) { FromCardKey = fromCardKey };
+            attack.Cost.Select(type => PresentationAdapter.ToView(EnergyTypes.Parse(type))).ToImmutableArray(), attack.Damage) { FromCardKey = fromCardKey, DamagePer = DamagePer(attack) };
         if (instance?.Attacks.FirstOrDefault(a => a.AttackId == attack.Id && a.FromCardKey == fromCardKey) is not { } live) return row;
         return row with
         {
             EffectiveCost = live.Cost.Select(PresentationAdapter.ToView).ToImmutableArray(),
             EffectiveDamage = live.Damage,
         };
+    }
+
+    /// <summary>
+    /// What an attack with no damage of its own does for each thing its effect counts (a heads, an Energy, a Benched Pokémon), when that is one figure: Suicune ex counts both
+    /// Benches at 20 each. Null when the attack prints damage, when no effect of it grows its damage, and when the figures differ or come from a table.
+    /// </summary>
+    private static int? DamagePer(AttackDefinition attack)
+    {
+        if (attack.Damage is not (null or 0)) return null;
+        var rates = attack.Effects.Where(e => e.Type == "VariableDamage").Select(e => e is { Amounts: null, Condition: null or { Count: 0 }, Per: not null } ? e.Amount?.Number : null).Distinct().ToArray();
+        return rates is [> 0 and var rate] ? (int)rate : null;
     }
 
     private static ImmutableArray<string> Traits(PokemonDefinition? pokemon)

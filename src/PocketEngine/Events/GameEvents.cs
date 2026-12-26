@@ -169,6 +169,11 @@ public sealed record AttackFailedConfusion(string PlayerId) : GameEventData;
 public sealed record AttackFailedDenial(string PlayerId) : GameEventData;
 public sealed record AttackGateCheck(string PlayerId, object? Gate, bool Succeeded) : GameEventData;
 public sealed record ConfusionCheck(string PlayerId, bool Succeeded) : GameEventData;
+/// <summary>
+/// The coins an Asleep or Burned Pokemon's owner flipped for it at the Checkup, in order (true for heads). `Recovered`: every one was heads, so the Special Condition ends, and a
+/// <see cref="StatusCleared"/> follows. Not an effect's coins: nothing that changes or answers a <see cref="CoinsFlipped"/> has a say in these.
+/// </summary>
+public sealed record RecoveryCoinsFlipped(string PlayerId, string InstanceId, string Status, IReadOnlyList<bool> Results, bool Recovered) : GameEventData;
 /// <summary>Coins were flipped for an effect. `SourceInstanceId` is the card whose effect flipped them (the attacking Pokemon, a Pokemon using an Ability, a Trainer card), when there is one.</summary>
 public sealed record CoinsFlipped(string PlayerId, int Coins, int Heads, object? Results, [property: OmitWhenNull] bool? UntilTails = null,
     [property: OmitWhenNull] string? SourceInstanceId = null) : GameEventData;

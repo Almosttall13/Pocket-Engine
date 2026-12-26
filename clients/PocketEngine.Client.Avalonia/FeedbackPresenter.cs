@@ -376,6 +376,13 @@ internal sealed class FeedbackPresenter
             string count = string.Format(CultureInfo.InvariantCulture, _table.T("moment-coins"), heads, coins.Coins.Length - heads);
             pills.Children.Add(Pill("moment_coin_count", "momentNote", "momentNoteInk", count, 10, number: false));
             speech.Add(count);
+            // What a Sleep or Burn recovery flip led to: the condition's marker on the card may already be gone, or stays as it was.
+            if (coins.RecoveryFrom is { } from)
+            {
+                string outcome = _table.T((from == StatusCondition.Asleep ? "moment-asleep-" : "moment-burned-") + (coins.Recovered ? "over" : "still"));
+                pills.Children.Add(Pill("moment_recovery", "momentNote", "momentNoteInk", outcome, 10, number: false));
+                speech.Add(outcome);
+            }
         }
         // Pills never shrink below the text size the player picked: on a narrow Bench slot they reach past the card's sides rather than cut their words.
         pills.Margin = new Thickness(-56 * _table.TextScale, 0);

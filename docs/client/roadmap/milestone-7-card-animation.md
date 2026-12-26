@@ -2,6 +2,7 @@
 
 **Status:** Done on 2026-12-26. Accepted by the owner on 2026-12-23.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
+**Next:** [Milestone 8: deck builder and match setup](milestone-8-deck-builder.md).
 
 ## Goal
 
