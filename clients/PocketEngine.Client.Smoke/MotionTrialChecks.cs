@@ -58,6 +58,12 @@ public static class MotionTrialChecks
         foreach (string step in new[] { "Deal", "Place", "Reveal" })
             Require(trial.Runs.Any(r => r.Method.Contains(step, StringComparison.Ordinal)), "No " + step + " was measured: " + string.Join(", ", trial.Runs.Select(r => r.Method)));
         Console.WriteLine("Opening: " + string.Join(", ", trial.Runs.Select(r => r.Method)));
+        var finish = trial.MeasureMatchAsync(turns: 2, finish: true); time.Restart();
+        while (!finish.IsCompleted) { Pump(); Require(time.Elapsed < TimeSpan.FromSeconds(60), "Measuring a tap to finish did not finish."); }
+        finish.GetAwaiter().GetResult();
+        Require(trial.Failure == null, "Measuring a tap to finish: " + trial.Failure);
+        Require(trial.Finishes.Count > 3 && trial.Finishes.All(f => f.BoardNs > f.StartNs && !(f.PicturesNs < f.BoardNs)), "Few moves were finished on their way: " + string.Join(", ", trial.Finishes));
+        Console.WriteLine("Finished: " + string.Join(", ", trial.Finishes.Select(f => $"{f.Method} {(f.BoardNs - f.StartNs) / 1e6:0}/{(f.PicturesNs - f.StartNs) / 1e6:0} ms")));
         window.Close(); Pump();
         Console.WriteLine($"Motion trial: {MotionTrialHost.Moves.Count} moves played and measured.");
     }

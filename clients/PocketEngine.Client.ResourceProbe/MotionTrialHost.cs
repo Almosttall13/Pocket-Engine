@@ -50,6 +50,7 @@ public sealed partial class MotionTrialHost : UserControl
         if (command == "measure-moves") _ = host!.MeasureMovesAsync();
         if (command == "measure-match") _ = host!.MeasureMatchAsync();
         if (command == "measure-opening") _ = host!.MeasureMatchAsync(opening: true);
+        if (command == "measure-finish") _ = host!.MeasureMatchAsync(finish: true);
     }
 
     public static readonly int[] CardCounts = [1, 2, 10];
