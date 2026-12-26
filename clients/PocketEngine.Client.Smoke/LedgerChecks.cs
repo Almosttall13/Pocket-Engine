@@ -17,6 +17,7 @@ namespace PocketEngine.Client.Smoke;
 /// <item>Immediate: idle art fills the budget; a bake on the UI thread is charged, the artwork cache lets its idle art go at once, and once
 /// the parts the bake was drawn from go (they are always charged, and may pass the budget meanwhile) what is left fits the budget.</item>
 /// </list>
+/// Before them, pictures that follow each other, as in a scrolled list, are decoded into the rasters of earlier ones, look the same, and stay charged.
 /// Both end with nothing outside the ledger and teardown to zero for every owner.
 /// </summary>
 public static class LedgerChecks
@@ -37,6 +38,7 @@ public static class LedgerChecks
         {
             ResourceManager.ReleaseIdle(); Settle();
             Require(ledger.HeldBytes == 0, "The ledger was not empty before the checks.");
+            Reuse(scenes, ledger);
 
             // 1. Deferred give-back: idle bakes fill the budget, the decoder is denied, the bakes let go on the UI thread, the art retries.
             int width = PrintedCards.Bucket(10_000); // the construction width: the largest bake
@@ -100,6 +102,43 @@ public static class LedgerChecks
         var end = ledger.Snapshot();
         Require(end.Owners.All(o => o.HeldBytes == 0) && end.Underflows == 0, "Teardown left bytes in the ledger.");
         Console.WriteLine("Ledger: deferred and immediate give-back across owners, retry without a rebuild, nothing outside the ledger and teardown to zero passed.");
+    }
+
+    /// <summary>A small cache under a long run of pictures: rasters are used again, the garbage collector hears of few, and each picture is what a new raster would hold.</summary>
+    private static void Reuse(PreparedScenes scenes, ResourceLedger ledger)
+    {
+        var pictures = scenes.Artwork.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Value).Distinct().Take(60).ToArray();
+        using var small = new ArtworkCache(16 * MiB, MiB, ledger: ledger);
+        GC.Collect(); int collected = GC.CollectionCount(2);
+        foreach (var picture in pictures) Get(small, picture).Dispose();
+        collected = GC.CollectionCount(2) - collected;
+        var metrics = small.Metrics;
+        Require(metrics.Reused > pictures.Length / 2, $"Only {metrics.Reused} of {pictures.Length} pictures were decoded into an earlier one's raster.");
+        Require(collected <= 2, $"{pictures.Length} pictures in a row made the garbage collector collect everything {collected} times.");
+        Require(ledger.Held(ResourceOwner.Artwork) == metrics.OwnedBytes && metrics.CacheBytes == metrics.OwnedBytes, "The rasters kept for reuse are not charged as idle.");
+        // The last pictures, once from used rasters and once from new ones.
+        foreach (var picture in pictures[^4..])
+        {
+            using var fresh = new ArtworkCache(16 * MiB, MiB);
+            using var expected = Get(fresh, picture); using var actual = Get(small, picture);
+            Require(expected.Content == actual.Content && Pixels(expected).SequenceEqual(Pixels(actual)), "A picture in a used raster differs from the same one in a new raster.");
+        }
+        ledger.ReclaimIdle(long.MaxValue);
+        Require(small.Metrics.OwnedBytes == 0 && ledger.Held(ResourceOwner.Artwork) == 0, "The rasters kept for reuse were not given back when memory was asked for.");
+        Console.WriteLine($"Ledger: {metrics.Reused} of {pictures.Length} pictures in a row were decoded into the raster of an earlier one, with {collected} full garbage collections; they are pixel for pixel the same, charged, and given back when asked.");
+
+        static ArtworkLease Get(ArtworkCache cache, ArtworkSource source)
+        {
+            var asked = cache.RequestAsync(source, 400); Until(() => asked.IsCompleted);
+            return asked.Result.Lease ?? throw new InvalidOperationException("No picture: " + asked.Result.Kind);
+        }
+        static byte[] Pixels(ArtworkLease lease)
+        {
+            using var buffer = ((global::Avalonia.Media.Imaging.WriteableBitmap)lease.Pixels).Lock();
+            byte[] pixels = new byte[buffer.RowBytes * buffer.Size.Height];
+            System.Runtime.InteropServices.Marshal.Copy(buffer.Address, pixels, 0, pixels.Length);
+            return pixels;
+        }
     }
 
     private static void Settle() { for (int i = 0; i < 20; i++) Pump(); }
