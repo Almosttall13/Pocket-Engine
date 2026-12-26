@@ -34,6 +34,7 @@ internal sealed partial class MotionScript
     private readonly List<(double Time, Action Do)> _cues = [];
     private readonly HashSet<Control> _hidden = [];
     private readonly List<Control> _gliding = [];
+    private readonly List<(CompositionVisual Visual, Vector3D By, double Turn)> _glides = [];
     private double _glide = double.PositiveInfinity;
     private int _cue;
     private readonly bool _live = true;
@@ -80,6 +81,13 @@ internal sealed partial class MotionScript
         foreach (var mover in _movers) mover.Start(Length);
         GlideHand();
     }
+    /// <summary>Everything is at once as it is when the motion is over.</summary>
+    public void End()
+    {
+        At(Length);
+        foreach (var mover in _movers) mover.End();
+        foreach (var (visual, by, turn) in _glides) { MotionMover.Vectors(visual, "Translation", 1, [(0, by, MotionMover.Linear), (1, by, MotionMover.Linear)]); MotionMover.Scalars(visual, "RotationAngle", 1, [(0, turn, MotionMover.Linear), (1, turn, MotionMover.Linear)]); }
+    }
     /// <summary>What the compositor does not do: turning a card in perspective, and hiding what has left its place.</summary>
     public void At(double time)
     {
@@ -100,7 +108,7 @@ internal sealed partial class MotionScript
                 visual.Translation = new Vector3D(1, 0, 0); visual.Translation = default;
                 visual.RotationAngle = 1; visual.RotationAngle = 0;
             }
-        _hidden.Clear(); _gliding.Clear();
+        _hidden.Clear(); _gliding.Clear(); _glides.Clear();
     }
     /// <summary>Whether the table has the pictures of the cards that came to rest on it.</summary>
     public bool Landed() => _movers.All(m => m.Lands is not { } id || (OnTable(id) is not { } tile || MotionMover.Drawn(tile)));
@@ -444,7 +452,7 @@ internal sealed partial class MotionScript
             var by = new Vector3D(goes.Bounds.X + goes.Bounds.Width / 2 - was.Bounds.X - was.Bounds.Width / 2, goes.Bounds.Y + goes.Bounds.Height - was.Bounds.Y - was.Bounds.Height, 0);
             double turn = (goes.Angle - was.Angle) * Math.PI / 180;
             if (Math.Abs(by.X) < .1 && Math.Abs(by.Y) < .1 && Math.Abs(turn) < 1e-4 || ElementComposition.GetElementVisual(tile) is not { } visual) continue;
-            _gliding.Add(tile);
+            _gliding.Add(tile); _glides.Add((visual, by, turn));
             var easing = new CubicEaseOut();
             visual.CenterPoint = new Vector3D(tile.Bounds.Width / 2, tile.Bounds.Height, 0); // the hand turns its cards about their foot
             MotionMover.Vectors(visual, "Translation", Length, [(0, default, easing), (from, default, easing), (until, by, easing)]);

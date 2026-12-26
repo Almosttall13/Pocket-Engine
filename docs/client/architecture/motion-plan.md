@@ -23,7 +23,7 @@ Times and looks are in `clients/PocketEngine.Client.Avalonia/Assets/Layout/motio
 
 `CardMotion` (Avalonia) plays a plan. The table keeps showing the old board while cards move over it, and the published board is drawn when they come to rest. That gives most of the rules for free:
 
-- **Finishing early is drawing the published board.** A tap, a key, a resize, the background, a concede or a fault stops the motion and draws it. Nothing has to be put right first.
+- **Finishing early is drawing the published board.** A tap, a key, a resize, the background, a concede or a fault stops the motion and draws it. Nothing has to be put right first. After a tap or a key, one frame puts every card where it ends, and the board is drawn under them right after it, because a phone needs several frames to draw a board.
 - **No input is taken early.** The published board counts as seen only once it is drawn, and the session takes no move before that. A tap that ends the motion does nothing else. The menu button ends it and opens the menu.
 - **A chain may be longer than the display watchdog.** The table tells the session how long its motion takes (`ClientSession.Underway`). The 3-second watchdog and the opponent's next step allow that much more.
 - **The opponent waits.** `MatchController` plays its next step after the player has seen the last one. Printed cards that are not needed yet are drawn once the cards rest (`PrintedCards.Hold`): drawing them during a move made it pause on the phone.

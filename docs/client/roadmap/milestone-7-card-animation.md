@@ -289,7 +289,12 @@ Polish comes first: easing, overlaps, the look of a hit and a Knock Out, and sin
 - **A tap to finish took 288 ms** (median of 50), 559 at worst, against under 100. Printed cards for later were made as soon as the motion was over, before the board was drawn. They now wait for it.
 - **Blank art:** in a screen recording, dealt cards turned face up without their art, for up to 1.3 s. A card that is nearly edge on counted as out of sight, and let its picture go. A card on its way now keeps it.
 
-Both fixes are checked on the drawn table. They are not yet measured on the phone.
+**With both fixes (build of `fccacdb`, same day):**
+
+- **Blank art:** none in four deals in a recording. The opening and match runs met the target for every move, with no pause over 51 ms and no skipped move.
+- **A tap to finish:** 100 ms (median of 51), 95% within 207 and 356 at worst. The slowest were the Knock Out chains.
+
+The board takes the phone that long to draw, so a tap now first puts every card where it ends, which takes one frame, and the board is drawn under them after it. That is checked on the drawn table and not yet measured on the phone.
 
 ## Owner decisions
 

@@ -9,10 +9,10 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.ResourceProbe;
 
 /// <summary>
-/// A move finished on its way: the tap, when the published board was drawn, and when it had all its pictures (null when the next move began first). Between the tap and
-/// the board: when the table had been told what to show, and when the UI thread was free again after it. <paramref name="Bakes"/> is how many printed cards were made by then.
+/// A move finished on its way: the tap, when a frame had every card where it ends, when the published board was drawn, and when it had all its pictures (null when the next move began first). Between the tap and
+/// the board: when the table had been told what to show; and when the UI thread was free again after the board. <paramref name="Bakes"/> is how many printed cards were made by then.
 /// </summary>
-public sealed record MotionFinish(int Round, string Method, long StartNs, long BoardNs, long? PicturesNs, long ToldNs = 0, long FreeNs = 0, int Bakes = 0);
+public sealed record MotionFinish(int Round, string Method, long StartNs, long EndNs, long BoardNs, long? PicturesNs, long ToldNs = 0, long FreeNs = 0, int Bakes = 0);
 
 /// <summary>
 /// The moves and the attacks as the game plays them (Milestone 7 A2 and A3): a prepared match on a table of its own, with the real engine and opponent, played the same way every round.
@@ -108,8 +108,13 @@ public sealed partial class MotionTrialHost
         await Task.Delay(TimeSpan.FromMilliseconds(view.Motion.Length * .4));
         if (!view.Motion.Moving || view.Motion.Count.Started != number) return;
         long start = Now(); int bakes = PrintedCards.BakeCount;
-        view.Motion.Finish();
-        long told = Now();
+        long end = 0, told = 0; var hurried = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void Hurried() { end = Now(); hurried.TrySetResult(); }
+        view.Motion.Hurried += Hurried;
+        view.Motion.Hurry();
+        // Continues when the board has been told: that is in the same turn of the UI thread.
+        await Task.WhenAny(hurried.Task, Task.Delay(2000)); view.Motion.Hurried -= Hurried; told = Now();
+        if (end == 0) return;
         // The time is taken where the frame is reported: the UI thread may be at something else by then.
         long board = await DrawnAsync().ContinueWith(_ => Now(), CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
         long free = Now(); bakes = PrintedCards.BakeCount - bakes;
@@ -117,7 +122,7 @@ public sealed partial class MotionTrialHost
         while (!view.Moving && !ArtReady(view)) await Task.Delay(4);
         bool complete = !view.Moving;
         if (complete) await DrawnAsync();
-        var finished = new MotionFinish(round, method, start, board, complete ? Now() : null, told, free, bakes);
+        var finished = new MotionFinish(round, method, start, end, board, complete ? Now() : null, told, free, bakes);
         _finishes.Add(finished); Log(new { Event = "finished", Finish = finished });
         Task DrawnAsync() => ElementComposition.GetElementVisual(view)!.Compositor.RequestCompositionBatchCommitAsync().Rendered;
     }

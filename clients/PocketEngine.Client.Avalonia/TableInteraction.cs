@@ -51,8 +51,10 @@ internal sealed class TableInteraction : IIntentFacts
             MotionTap = under =>
             {
                 if (!_table.Motion.Playing || OverTable) return false;
-                _table.Motion.Finish();
-                return !(under != null && _table.Table.Stage?.MenuButton is { } menu && (ReferenceEquals(menu, under) || menu.IsVisualAncestorOf(under)));
+                bool menu = under != null && _table.Table.Stage?.MenuButton is { } button && (ReferenceEquals(button, under) || button.IsVisualAncestorOf(under));
+                // The board has to be there before the menu opens: a board that is published closes it.
+                if (menu) _table.Motion.Finish(); else _table.Motion.Hurry();
+                return !menu;
             },
         };
     }
@@ -339,7 +341,7 @@ internal sealed class TableInteraction : IIntentFacts
     public bool EndMotion()
     {
         if (!_table.Motion.Playing || OverTable) return false;
-        _table.Motion.Finish();
+        _table.Motion.Hurry();
         return true;
     }
 

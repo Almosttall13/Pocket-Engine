@@ -66,7 +66,7 @@ public static partial class MotionChecks
                 table.Until(() => !table.Moving || table.View.Motion.Elapsed >= cut, what: what);
                 Require(table.Moving, "It was over before it was cut short: " + what);
                 table.Tap(table.View.Stage!.EndTurnButton);
-                Require(!table.Moving, "A tap did not end it: " + what);
+                table.Until(() => !table.Moving, 2000, "the end after a tap: " + what);
                 Rested(after, what + ", cut short at " + (int)cut);
                 Require(table.View.Motion.Count.Started == number * 3, "Something else moved: " + what);
             }

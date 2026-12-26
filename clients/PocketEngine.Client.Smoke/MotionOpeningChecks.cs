@@ -59,6 +59,7 @@ public static partial class MotionChecks
 
         TrayWaits(scenes);
         BoardComesFirst(scenes);
+        TapPutsCardsDown(scenes);
 
         // Cut short in the middle, the deal leaves the table that was dealt, and it is not dealt again.
         foreach (string cut in new[] { "tap", "resize", "background", "language", "another table", "another table meanwhile", "another table after the background" })
@@ -70,7 +71,7 @@ public static partial class MotionChecks
             Require(view.Moving, "The deal was over before it was cut short.");
             switch (cut)
             {
-                case "tap": table.Tap(view.Stage!.EndTurnButton); break;
+                case "tap": table.Tap(view.Stage!.EndTurnButton); table.Until(() => !view.Moving, 2000, what); break;
                 case "resize": table.Window.Width = 420; Table.Wait(1); break;
                 case "background": table.Host.SetSurfaceActive(false); Table.Wait(1); table.Host.SetSurfaceActive(true); break;
                 case "language": view.SetLanguage(true); break;
@@ -119,6 +120,23 @@ public static partial class MotionChecks
         table.Until(() => PrintedCards.PendingCount == 0, what: "the cards for later");
         Require(PrintedCards.BakeCount > made, "The cards for later are not made after the motion: " + waiting + " waited.");
         table.Until(() => starting.IsCompleted); table.Settle("the finished deal"); table.RequireBoard("the finished deal");
+    }
+
+    /// <summary>The first frame after a tap has every card where it ends, as the board that is drawn next does.</summary>
+    private static void TapPutsCardsDown(PreparedScenes scenes)
+    {
+        using var table = new Table(scenes, 700, pace: 1);
+        var view = table.View;
+        var starting = table.Session.StartNewMatchAsync("pikachu-ex", "honey-gather", "pocket-v4");
+        table.Until(() => view.Motion.Synchronized, what: "the deal"); Table.Wait(300);
+        var drawn = new TaskCompletionSource(); view.Motion.BoardDrawn = _ => drawn.Task;
+        table.Tap(view.Stage!.EndTurnButton); Table.Wait(60);
+        Require(view.Moving, "The board does not wait for the frame that puts the cards down.");
+        table.NoInput(); table.Tap(view.Stage!.EndTurnButton); Table.Wait(1);
+        Require(view.Moving && view.RecentIntents.All(i => i.Kind != IntentKind.EndTurn), "A second tap did something to a board the player has not seen.");
+        drawn.SetResult();
+        table.Until(() => starting.IsCompleted); table.Settle("the deal, put down by a tap"); table.RequireBoard("the deal, put down by a tap");
+        Require(view.Motion.Count.Started == 1, "The match is dealt again after a tap.");
     }
 
     /// <summary>After Ready the opening tray keeps its cards, where they were, until they leave it: they may have to wait for their pictures.</summary>
