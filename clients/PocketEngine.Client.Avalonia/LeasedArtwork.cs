@@ -123,11 +123,8 @@ public sealed class LeasedArtwork(ArtworkCache cache, ArtworkSource? source, Fun
         Rect destination;
         if (cover && Bounds.Width > 0 && Bounds.Height > 0)
         {
-            // Crop the illustration's centre to the window's shape and fill the window.
-            double target = Bounds.Width / Bounds.Height, aspect = src.Width / src.Height;
-            src = aspect > target ? new Rect(src.X + (src.Width - src.Height * target) / 2, src.Y, src.Height * target, src.Height)
-                : new Rect(src.X, src.Y + (src.Height - src.Width / target) / 2, src.Width, src.Width / target);
             destination = new Rect(Bounds.Size);
+            src = Centre(src, destination.Size);
         }
         else
         {
@@ -137,6 +134,18 @@ public sealed class LeasedArtwork(ArtworkCache cache, ArtworkSource? source, Fun
         }
         context.Custom(new ImageDraw(_image.Retain(), src, destination));
     }
+
+    /// <summary>The middle of <paramref name="picture"/> in the shape of a window, which it then fills.</summary>
+    private static Rect Centre(Rect picture, Size window)
+    {
+        double target = window.Width / window.Height, aspect = picture.Width / picture.Height;
+        return aspect > target ? new Rect(picture.X + (picture.Width - picture.Height * target) / 2, picture.Y, picture.Height * target, picture.Height)
+            : new Rect(picture.X, picture.Y + (picture.Height - picture.Width / target) / 2, picture.Width, picture.Width / target);
+    }
+
+    /// <summary>Draws a picture so that it fills <paramref name="window"/>, for a control that draws its art itself. The drawing holds the picture as long as it is on screen.</summary>
+    internal static void Cover(DrawingContext context, ArtworkLease image, Rect window) =>
+        context.Custom(new ImageDraw(image.Retain(), Centre(image.Content, window.Size), window));
 
     private sealed class ImageDraw(ArtworkLease image, Rect sourceRect, Rect destination) : ICustomDrawOperation
     {

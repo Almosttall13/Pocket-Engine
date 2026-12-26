@@ -44,7 +44,10 @@ public static class AppArchitectureTests
                 var project = XDocument.Load(projectFile);
                 foreach (var package in project.Descendants("PackageReference"))
                 {
-                    Check.True(allowed.Contains(package.Attribute("Include")?.Value ?? ""), "unreviewed UI dependency: " + projectFile);
+                    // ZXing.Net reads QR codes for the deck code library alone, which has no UI and no engine (Milestone 8, B5).
+                    string name = package.Attribute("Include")?.Value ?? "";
+                    Check.True(allowed.Contains(name) || (name == "ZXing.Net" && Path.GetFileName(projectFile) == "PocketEngine.Client.DeckCodes.csproj"),
+                        "unreviewed UI dependency: " + projectFile);
                     string version = package.Attribute("Version")?.Value ?? "";
                     Check.True(version.Length > 0 && !version.Contains('*'), "pin direct UI package versions: " + projectFile);
                 }

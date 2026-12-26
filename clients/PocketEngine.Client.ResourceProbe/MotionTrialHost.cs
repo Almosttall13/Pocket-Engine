@@ -50,6 +50,7 @@ public sealed partial class MotionTrialHost : UserControl
         if (command == "measure-moves") _ = host!.MeasureMovesAsync();
         if (command == "measure-match") _ = host!.MeasureMatchAsync();
         if (command == "measure-opening") _ = host!.MeasureMatchAsync(opening: true);
+        if (command == "measure-scroll") _ = host!.MeasureScrollAsync();
         if (command == "measure-finish") _ = host!.MeasureMatchAsync(finish: true);
     }
 
@@ -343,6 +344,16 @@ public sealed partial class MotionTrialHost : UserControl
             _controls.Children.Add(button);
         }
         foreach (var (label, factor) in Speeds) Choice(label, () => _speed == factor, () => _speed = factor);
+        var cards = new Button { Name = "cards", Content = "Cards", FontSize = 12, MinHeight = 40, Margin = new Thickness(2) };
+        cards.Click += async (_, _) => await BrowseAsync();
+        _controls.Children.Add(cards);
+        // The list needs the height: the moves come back with the table.
+        if (_browser != null)
+        {
+            var back = new Button { Name = "cards_close", Content = "Back to the moves", FontSize = 12, MinHeight = 40, Margin = new Thickness(2) };
+            back.Click += (_, _) => CloseGrid();
+            _controls.Children.Add(back); return;
+        }
         foreach (string move in Moves)
         {
             var button = ClientTheme.Primary(new Button { Name = "move_" + move.Replace(' ', '_'), Content = new TextBlock { Text = move, FontSize = 12, Foreground = ClientTheme.Brush("primaryInk") }, MinHeight = 40, Margin = new Thickness(2) });

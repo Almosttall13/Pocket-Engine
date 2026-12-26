@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Deck codes for the camera trial</title>
+<!-- Milestone 8 B5: shows deck codes one after another for the phone to read. The dotted codes, which ordinary scanners miss, come first.
+     Space or a click starts; + and - change the size; ?seconds=8 changes the pace. -->
+<style>
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+    background: #eef4f8; color: #234; font: 20px sans-serif; }
+  img { height: var(--size); }
+</style>
+<img id="code" alt="" hidden>
+<div id="note">Hold the phone so that the code fills most of the square. Press Space to start.</div>
+<script>
+  const codes = [
+    'magnezone-darkrai-ex.png',
+    'deck-code-1.svg',
+    'deck-code-2.svg',
+    'deck-code-3.svg',
+    'deck-code-4.svg',
+    'deck-code-5.svg',
+    'deck-code-6.svg',
+    'deck-code-7.svg',
+    'deck-code-8.svg',
+    'alolan-exeggutor-ex.jpg',
+    'galarian-perrserker-ex.jpg',
+    'hariyama-hala.jpg',
+    'lugia-ex.jpg',
+    'mega-blaziken-ex.jpg',
+    'mega-gyarados-ex.jpg',
+    'melmetal-ex.jpg',
+    'venusaur-ex-exeggutor-ex.jpg',
+  ];
+  const seconds = Number(new URLSearchParams(location.search).get('seconds')) || 8;
+  const image = document.getElementById('code'), note = document.getElementById('note');
+  let size = 460, timer = 0;
+  const resize = change => { size = Math.max(140, size + change); document.body.style.setProperty('--size', size + 'px'); };
+  resize(0);
+  function show(k) {
+    clearTimeout(timer);
+    image.hidden = true;
+    if (k === codes.length) { note.textContent = 'Done. Press Space to run again.'; return; }
+    note.textContent = `${k + 1} of ${codes.length}`;
+    // A blank second between codes, so that each read is of the code on screen.
+    timer = setTimeout(() => {
+      image.src = '../../data/images/deck-codes/' + codes[k];
+      image.hidden = false;
+      timer = setTimeout(show, seconds * 1000, k + 1);
+    }, 1000);
+  }
+  addEventListener('keydown', e => {
+    if (e.key === ' ') { e.preventDefault(); show(0); }
+    if (e.key === '+' || e.key === '=') resize(60);
+    if (e.key === '-') resize(-60);
+  });
+  addEventListener('click', () => show(0));
+</script>

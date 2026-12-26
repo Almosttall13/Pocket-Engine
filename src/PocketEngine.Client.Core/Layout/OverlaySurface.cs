@@ -17,6 +17,8 @@ public sealed record OverlaySurface(string Id, double Margin, double MinWidth, d
     public static readonly OverlaySurface Menu = new("overlay:menu", 10, 260, 320, SurfaceAlign.Start, SurfaceAlign.End);
     /// <summary>New match: a sheet from the bottom edge.</summary>
     public static readonly OverlaySurface NewMatch = new("overlay:new-match", 10, 0, 440, SurfaceAlign.Stretch, SurfaceAlign.End);
+    /// <summary>The card browser: a screen of its own, as large as the window up to a tablet's.</summary>
+    public static readonly OverlaySurface Library = new("overlay:library", 0, 0, 800, SurfaceAlign.Stretch, SurfaceAlign.Stretch);
     /// <summary>The offer chooser.</summary>
     public static readonly OverlaySurface Offers = new("overlay:offers", 8, 0, 440, SurfaceAlign.Stretch, SurfaceAlign.Centre);
     /// <summary>Revealed cards or a discard pile.</summary>
@@ -26,14 +28,14 @@ public sealed record OverlaySurface(string Id, double Margin, double MinWidth, d
     /// <summary>An inspected card with its notes. It may sit anywhere in this room: the Active enlarges where it is.</summary>
     public static readonly OverlaySurface Inspection = new("overlay:inspection", 8, 0, double.PositiveInfinity, SurfaceAlign.Centre, SurfaceAlign.Centre);
 
-    public static ImmutableArray<OverlaySurface> All { get; } = [Drawer, Menu, NewMatch, Offers, Cards, Result, Inspection];
+    public static ImmutableArray<OverlaySurface> All { get; } = [Drawer, Menu, NewMatch, Library, Offers, Cards, Result, Inspection];
 
     /// <summary>The widest a Full card is drawn, in inspection and in previews.</summary>
     public const double FullCardMaxWidth = 420;
 
     /// <summary>The widest the surface gets in a window this wide: <see cref="MaxWidth"/> up to the large scale's 600 dp, then with the window up to 1.4 times that.</summary>
     public double MaxWidthIn(double width) => MaxWidth * Math.Clamp(width / LargeWidth, 1, 1.4);
-    private const double LargeWidth = 600;
+    internal const double LargeWidth = 600;
 
     /// <summary>The most room the surface may take in a window of this size.</summary>
     public InputRect Within(double width, double height)

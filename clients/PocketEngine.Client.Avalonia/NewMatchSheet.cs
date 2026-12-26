@@ -55,7 +55,7 @@ internal sealed class NewMatchSheet(TableContext table, OverlayHost overlay)
             var text = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
             text.Children.Add(SceneText.Name(label, 14 * textScale));
             bool playable = deck == null || deck.IsPlayableUnder(ruleset);
-            if (!playable) text.Children.Add(SceneText.Prose(table.T("deck-unplayable"), 11 * textScale));
+            if (!playable) text.Children.Add(Reason(deck!, 11 * textScale));
             content.Children.Add(text);
             var icons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
             foreach (var type in energy) icons.Children.Add(SemanticIcons.Energy(type, 20 * textScale));
@@ -73,6 +73,20 @@ internal sealed class NewMatchSheet(TableContext table, OverlayHost overlay)
             button.Click += (_, _) => { if (token.IsLive && !selected) { pick(); ReopenNewMatch(); } };
             panel.Children.Add(button);
             return button;
+        }
+        // A saved deck can break without the player touching it, so it says what happened.
+        TextBlock Reason(DeckOption deck, double size)
+        {
+            var problem = deck.Problems.GetValueOrDefault(ruleset, []).FirstOrDefault();
+            string why = !deck.IsSaved ? table.T("deck-unplayable") : problem?.Code switch
+            {
+                "DECK_UNREADABLE" => table.T("deck-damaged"),
+                "DECK_UNRESOLVED" when problem.Cards.Length > 0 => string.Format(System.Globalization.CultureInfo.InvariantCulture, table.T("deck-missing-cards"), problem.Cards),
+                _ => table.T("deck-unplayable"),
+            };
+            var reason = SceneText.Prose(why, size);
+            reason.Name = "deck_reason";
+            return reason;
         }
         static IEnumerable<EnergyType> Types(DeckOption deck) =>
             deck.EnergyTypes.Select(t => Enum.TryParse<EnergyType>(t, ignoreCase: true, out var type) ? (EnergyType?)type : null).OfType<EnergyType>();

@@ -57,10 +57,10 @@ The tray goes away. The opponent's cards stay face down until Start, the menu st
 
 | Phase | Result | Size | Needs | Status |
 | --- | --- | --- | --- | --- |
-| B0 Open issues | [Issue 121](https://github.com/Almosttall13/Pocket-Engine/issues/121) and [issue 113](https://github.com/Almosttall13/Pocket-Engine/issues/113) closed | Small | – | Not started |
-| B1 Setup and Retreat on the board | Both work on the board at every supported size | Medium | – | Done ([PR 153](https://github.com/Almosttall13/Pocket-Engine/pull/153)) |
+| B0 Open issues | [Issue 121](https://github.com/Almosttall13/Pocket-Engine/issues/121) and [issue 113](https://github.com/Almosttall13/Pocket-Engine/issues/113) closed | Small | – | Done ([PR 150](https://github.com/Almosttall13/Pocket-Engine/pull/150)) |
+| B1 Setup and Retreat on the board | Both work on the board at every supported size | Medium | – | Not started |
 | B2 Decks on the device | Decks are saved, changed and deleted, and appear without a restart | Medium | – | Not started |
-| B3 Card browser | Phone trial, then search, filters and card reading | Large | – | Not started |
+| B3 Card browser | Phone trial, then search, filters and card reading | Large | – | Done ([PR 149](https://github.com/Almosttall13/Pocket-Engine/pull/149)) |
 | B4 Deck editor | Your decks, the editor, and choosing a deck in New match | Large | B2, B3 | Not started |
 | B5 QR codes | Camera trial, then scanning, opening pictures and sharing | Large | B2; its screens need B4 | Not started |
 | B6 Exit review | Targets measured, owner playtest | Small | All | Not started |
@@ -72,7 +72,7 @@ Statuses are Not started, Started and Done. A phase is Done when every success c
 - **B0:** each Sleep and Burn recovery flip has an event, a coin on the table and a Battle Log line, heads or tails, for both players. The random stream does not change, so seeded matches play out as before. The nine attacks whose damage varies show it, worked out from the attack's effect.
 - **B1:** setup by drag and by tap, and Retreat with one and with several payments, are checked at all 17 layout sizes in both languages. A resize, the background and a cancel leave the correct board. The match-start animation checks pass with the new setup.
 - **B2:** a deck survives a restart. A damaged file affects only its own deck, and an app killed while saving leaves the old file whole. A deck with a card that no longer exists is listed with the reason.
-- **B3:** the trial scrolls real cards on the Moto G Power and chooses the way they are drawn. Every released card can then be found, in CI.
+- **B3:** the trial scrolls real cards on the Moto G Power and chooses the way they are drawn. Every released card can then be found, in CI. *Result (2026-12-26): a small simple card, drawn as one control. Over two runs on the phone the list's median frame is 16.6 ms, with 95% within 33.0 ms in a slow drag and 33.3 ms in a fast flick; the printed card was far too slow ([all numbers](../../../clients/README.md)).*
 - **B4:** the editor and `ValidateDeck` agree on every deck the checks build, and a deck built by hand starts a match.
 - **B5:** the app reads every deck code picture in the repository, and every built-in deck survives being shown and read again. The camera reads the owner's real codes from another screen on the Moto G Power.
 
