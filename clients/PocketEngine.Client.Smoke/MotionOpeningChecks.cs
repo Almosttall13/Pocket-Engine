@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using PocketEngine.Client.Avalonia;
 using PocketEngine.Client.Core;
@@ -33,6 +34,7 @@ public static partial class MotionChecks
                 string[] players = [before.Player.PlayerId, before.Opponent.PlayerId]; var counts = players.Select(_ => new List<int>()).ToArray();
                 table.Until(() =>
                 {
+                    RequirePictures(view, "the deal, " + name);
                     if (table.Moving) for (int i = 0; i < 2; i++) if (table.Deck(players[i]) is int left && (counts[i].Count == 0 || counts[i][^1] != left)) counts[i].Add(left);
                     return !table.Moving;
                 });
@@ -49,13 +51,15 @@ public static partial class MotionChecks
                 table.Until(() => table.Moving, what: "the reveal");
                 var kinds = view.Motion.Kinds.ToHashSet(); seen.UnionWith(kinds);
                 if (frames) table.Film("motion-opening-" + name + "-" + i);
-                table.Until(() => !table.Moving || !view.Motion.Kinds.ToHashSet().SetEquals(kinds));
+                table.Until(() => { RequirePictures(view, "the reveal, " + name); return !table.Moving || !view.Motion.Kinds.ToHashSet().SetEquals(kinds); });
             }
             Require(seen.Contains(MotionKind.Place), "The opening cards are not seen to be placed.");
             table.Settle("the reveal"); if (!frames) table.RequireBoard("the reveal, " + name);
         }
 
         TrayWaits(scenes);
+        BoardComesFirst(scenes);
+        TapPutsCardsDown(scenes);
 
         // Cut short in the middle, the deal leaves the table that was dealt, and it is not dealt again.
         foreach (string cut in new[] { "tap", "resize", "background", "language", "another table", "another table meanwhile", "another table after the background" })
@@ -67,7 +71,7 @@ public static partial class MotionChecks
             Require(view.Moving, "The deal was over before it was cut short.");
             switch (cut)
             {
-                case "tap": table.Tap(view.Stage!.EndTurnButton); break;
+                case "tap": table.Tap(view.Stage!.EndTurnButton); table.Until(() => !view.Moving, 2000, what); break;
                 case "resize": table.Window.Width = 420; Table.Wait(1); break;
                 case "background": table.Host.SetSurfaceActive(false); Table.Wait(1); table.Host.SetSurfaceActive(true); break;
                 case "language": view.SetLanguage(true); break;
@@ -89,6 +93,50 @@ public static partial class MotionChecks
             Require(view.Motion.Count.Started == 1 && view.OpeningShown, "The match is dealt again: " + what);
             table.RequireBoard(what);
         }
+    }
+
+    /// <summary>No card loses its art on its way, also while it turns over and is edge on.</summary>
+    private static void RequirePictures(BattlefieldView view, string what)
+    {
+        if (!view.Motion.Moving) return;
+        var without = view.Motion.Layer.GetVisualDescendants().OfType<LeasedArtwork>().Where(a => a.HasSource && !a.HasArtwork).ToArray();
+        Require(without.Length == 0, without.Length + " pictures are missing from cards on their way: " + what + ", " + view.Motion.Elapsed.ToString("0") + " ms");
+    }
+
+    /// <summary>A tap that finishes a motion shows the board before any card is made for later: one takes the UI thread for up to a tenth of a second on a phone.</summary>
+    private static void BoardComesFirst(PreparedScenes scenes)
+    {
+        using var table = new Table(scenes, 700, pace: 1);
+        var view = table.View; PrintedCards.Clear();
+        var starting = table.Session.StartNewMatchAsync("pikachu-ex", "honey-gather", "pocket-v4");
+        table.Until(() => view.Motion.Synchronized, what: "the deal");
+        Require(PrintedCards.PendingCount > 0, "No card waits to be made, so this shows nothing.");
+        int made = PrintedCards.BakeCount, waiting = PrintedCards.PendingCount;
+        var drawn = new TaskCompletionSource(); view.Motion.BoardDrawn = _ => drawn.Task;
+        view.Motion.Finish();
+        Table.Wait(60);
+        Require(!view.Moving && PrintedCards.BakeCount == made, PrintedCards.BakeCount - made + " cards were made before the board was drawn.");
+        drawn.SetResult();
+        table.Until(() => PrintedCards.PendingCount == 0, what: "the cards for later");
+        Require(PrintedCards.BakeCount > made, "The cards for later are not made after the motion: " + waiting + " waited.");
+        table.Until(() => starting.IsCompleted); table.Settle("the finished deal"); table.RequireBoard("the finished deal");
+    }
+
+    /// <summary>The first frame after a tap has every card where it ends, as the board that is drawn next does.</summary>
+    private static void TapPutsCardsDown(PreparedScenes scenes)
+    {
+        using var table = new Table(scenes, 700, pace: 1);
+        var view = table.View;
+        var starting = table.Session.StartNewMatchAsync("pikachu-ex", "honey-gather", "pocket-v4");
+        table.Until(() => view.Motion.Synchronized, what: "the deal"); Table.Wait(300);
+        var drawn = new TaskCompletionSource(); view.Motion.BoardDrawn = _ => drawn.Task;
+        table.Tap(view.Stage!.EndTurnButton); Table.Wait(60);
+        Require(view.Moving, "The board does not wait for the frame that puts the cards down.");
+        table.NoInput(); table.Tap(view.Stage!.EndTurnButton); Table.Wait(1);
+        Require(view.Moving && view.RecentIntents.All(i => i.Kind != IntentKind.EndTurn), "A second tap did something to a board the player has not seen.");
+        drawn.SetResult();
+        table.Until(() => starting.IsCompleted); table.Settle("the deal, put down by a tap"); table.RequireBoard("the deal, put down by a tap");
+        Require(view.Motion.Count.Started == 1, "The match is dealt again after a tap.");
     }
 
     /// <summary>After Ready the opening tray keeps its cards, where they were, until they leave it: they may have to wait for their pictures.</summary>

@@ -36,7 +36,7 @@ internal sealed class MotionMover
     private readonly Panel _seen, _turning, _picture;
     private readonly Panel? _shadow;
     private readonly Rotate3DTransform _turn = new() { Depth = 900 };
-    private static readonly IEasing Linear = new LinearEasing();
+    internal static readonly IEasing Linear = new LinearEasing();
 
     /// <param name="size">The size the content is laid out at. It is drawn once at that size and moved as a picture from then on.</param>
     public MotionMover(Control content, Size size, bool shadow = false)
@@ -53,8 +53,11 @@ internal sealed class MotionMover
             _seen.Children.Add(_shadow);
         }
         _seen.Children.Add(_turning);
-        Root = new Panel { Width = _room.Width, Height = _room.Height, IsHitTestVisible = false, Children = { _seen } };
+        Root = new Frame { Width = _room.Width, Height = _room.Height, IsHitTestVisible = false, Children = { _seen } };
     }
+
+    /// <summary>Holds what is on its way: artwork in one keeps its picture until it has arrived (<see cref="LeasedArtwork"/>).</summary>
+    internal sealed class Frame : Panel;
 
     public Control Content { get; }
     public Panel Root { get; }
@@ -162,6 +165,23 @@ internal sealed class MotionMover
         }
         if (_turns.Count > 0) { _turning.RenderTransform = _turn; Turn(0); }
         _seen.RenderTransform = null; _seen.Opacity = 1;
+    }
+
+    /// <summary>Puts it at once where it is, and as it looks, when the plan is over.</summary>
+    public void End()
+    {
+        if (_keys.Count == 0 || ElementComposition.GetElementVisual(Root) is not { } visual) return;
+        var home = _keys[0].Centre; var (_, centre, width, angle, _) = _keys[^1];
+        // A new animation takes the place of the one that runs; a value set beside it would not be seen.
+        void Vector(CompositionVisual of, string property, Vector3D value) => Vectors(of, property, 1, [(0, value, Linear), (1, value, Linear)]);
+        void Scalar(CompositionVisual of, string property, double value) => Scalars(of, property, 1, [(0, value, Linear), (1, value, Linear)]);
+        Vector(visual, "Translation", new Vector3D(centre.X - home.X, centre.Y - home.Y, 0));
+        Vector(visual, "Scale", new Vector3D(width / _size.Width, width / _size.Width, 1));
+        if (_keys.Any(k => k.Angle != 0)) Scalar(visual, "RotationAngle", angle * Math.PI / 180);
+        Scalar(visual, "Opacity", _fades[^1].Value);
+        if (_shadow == null || _lifts.Count == 0 || ElementComposition.GetElementVisual(_shadow) is not { } shadow) return;
+        Vector(shadow, "Translation", new Vector3D(9 * _lifts[^1].Value, 20 * _lifts[^1].Value, 0));
+        Scalar(shadow, "Opacity", ShadowStrength * _lifts[^1].Value);
     }
 
     /// <summary>Sets the turn for <paramref name="time"/>.</summary>

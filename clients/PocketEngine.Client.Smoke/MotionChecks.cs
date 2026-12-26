@@ -151,7 +151,8 @@ public static partial class MotionChecks
                     case Cut.Tap:
                         // On End Turn: the tap ends the motion and does not press it.
                         table.Tap(view.Stage!.EndTurnButton);
-                        Require(Ended(), "A tap did not end the motion at once: " + what);
+                        // The cards are put where they end first, and the board is drawn after the frame that shows them there.
+                        table.Until(Ended, 2000, "the end of the motion after a tap: " + what);
                         Require(view.RecentIntents.All(i => i.Kind != IntentKind.EndTurn), "The tap did more than end the motion: " + what);
                         break;
                     case Cut.Resize:

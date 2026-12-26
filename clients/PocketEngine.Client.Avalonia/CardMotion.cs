@@ -56,13 +56,15 @@ internal sealed class CardMotion
     private int _number;
     private DispatcherTimer? _timer;
     private readonly Stopwatch _watch = new();
-    private bool _started, _synchronized;
+    private bool _started, _synchronized, _hurried;
     private long _from;
     private double _preparing;
     /// <summary>A motion played to its end: its steps, when the cards left (a <see cref="Stopwatch"/> timestamp), and how long getting them ready took, in milliseconds. For measuring.</summary>
     public event Action<IEnumerable<MotionKind>, long, double>? Played;
     /// <summary>A motion that was not played, because its pictures or its first frame came too late. For measuring.</summary>
     public event Action<IEnumerable<MotionKind>, string>? Skipped;
+    /// <summary>After a tap, a frame has shown every card where it ends; the board is drawn next. For measuring.</summary>
+    public event Action? Hurried;
     /// <summary>The cards leave. For measuring.</summary>
     public event Action? Left;
 
@@ -70,6 +72,8 @@ internal sealed class CardMotion
     internal Func<Compositor, Task> FirstFrame { get; set; } = compositor => compositor.RequestCompositionBatchCommitAsync().Rendered;
     /// <summary>Whether the cards that came to rest may give way to the table's own; checks hold it back.</summary>
     internal Func<bool> MayRest { get; set; } = () => true;
+    /// <summary>When what was just put on the table has been drawn, or no frame came for it because nothing is shown; checks hold it back.</summary>
+    internal Func<Compositor, Task> BoardDrawn { get; set; } = compositor => Task.WhenAny(compositor.RequestCompositionBatchCommitAsync().Rendered, Task.Delay(Starting));
     /// <summary>What is on its way; for checks.</summary>
     internal MotionScript? Script => _script;
     /// <summary>A frame has shown them, and <see cref="Elapsed"/> goes with what is on screen.</summary>
@@ -85,6 +89,8 @@ internal sealed class CardMotion
     public bool Playing => _next != null;
     /// <summary>The cards have left their places.</summary>
     public bool Moving => Playing && _started;
+    /// <summary>The board is being drawn under cards that came to rest on it: what is said on them is on screen already, and does not fade in again.</summary>
+    public bool Landing { get; private set; }
     /// <summary>How long the motion on screen takes, in milliseconds.</summary>
     public double Length => _script?.Length ?? 0;
     /// <summary>What it shows, and whether a step of a kind is the player's own; for checks.</summary>
@@ -178,7 +184,7 @@ internal sealed class CardMotion
 
     private void Move(MotionScript script, int number)
     {
-        _started = true; _synchronized = false; _preparing = _watch.Elapsed.TotalMilliseconds; Count = (Count.Started + 1, Count.Ended);
+        _started = true; _synchronized = _hurried = false; _preparing = _watch.Elapsed.TotalMilliseconds; Count = (Count.Started + 1, Count.Ended);
         _table.Interaction.ClearReleased(); _table.Interaction.HidePreviewAndParked();
         _watch.Restart(); _from = Stopwatch.GetTimestamp();
         Left?.Invoke();
@@ -215,6 +221,26 @@ internal sealed class CardMotion
         }
     }
 
+    /// <summary>
+    /// The player does not want to wait for it. Every card is put where it ends, which takes the next frame, and the published board is drawn right after that, under
+    /// them: drawing it takes several frames on a phone, more after an attack, and the tap would seem to do nothing meanwhile.
+    /// </summary>
+    public void Hurry()
+    {
+        if (!Moving || _script is not { } script) { Finish(); return; }
+        if (_hurried) return;
+        _hurried = true; int number = ++_number; _timer?.Stop();
+        script.End();
+        _ = LandAsync();
+        async Task LandAsync()
+        {
+            if (Compositor is { } compositor) await BoardDrawn(compositor);
+            if (number != _number) return;
+            Hurried?.Invoke();
+            Finish(rested: true);
+        }
+    }
+
     /// <summary>The motion cannot be shown as it should be: the published board is drawn at once.</summary>
     private void Skip(string why) { Skipped?.Invoke(Kinds, why); Finish(); }
 
@@ -227,9 +253,11 @@ internal sealed class CardMotion
         var script = _script;
         Stop(keep: rested);
         _landed = DisplayStamp.Of(model);
-        _table.View.Render();
+        Landing = rested;
+        try { _table.View.Render(); } finally { Landing = false; }
         // The session waits for this board to be laid out, also when drawing it moved nothing on the table.
         _table.View.InvalidateArrange();
+        _ = BakeAgainAsync(_number);
         if (!rested || script == null) return;
         int number = _number;
         _watch.Restart();
@@ -243,14 +271,24 @@ internal sealed class CardMotion
         }
     }
 
+    /// <summary>
+    /// The cards that can wait are made again once the board is on screen. Each takes the UI thread for up to a tenth of a second on a phone: one that comes first
+    /// holds up the board the player tapped for.
+    /// </summary>
+    private async Task BakeAgainAsync(int number)
+    {
+        if (Compositor is { } compositor) await BoardDrawn(compositor);
+        if (number == _number) PrintedCards.Hold(false);
+    }
+
     /// <summary>Ends the motion without drawing: the table is about to be drawn, or is gone.</summary>
-    public void Stop() => Stop(keep: false);
+    public void Stop() { Stop(keep: false); PrintedCards.Hold(false); }
     private void Stop(bool keep)
     {
         _number++; _timer?.Stop(); _timer = null;
         if (!keep) Layer.Children.Clear();
         if (_next == null) return;
-        _next = null; _started = false; PrintedCards.Hold(false);
+        _next = null; _started = false;
         _script?.Restore(); _script = null; _table.Choice.Held = false;
         // A wait for the opponent counts from here. A short motion can be over before the next look at the clock.
         _table.Feedback.Queue.Waiting(false);

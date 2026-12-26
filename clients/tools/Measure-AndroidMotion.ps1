@@ -8,7 +8,8 @@ param(
     [string]$AdbPath='',
     # cards: one, two and ten cards with each drawing method (A0). moves: each of the owner's described moves, played four times.
     # match: the moves of a real match on the real table (A2). opening: the start of a real match, from the deal to the first draw (A4).
-    [ValidateSet('cards','moves','match','opening')][string]$Workload='cards',
+    # finish: the moves of a real match, each finished on its way as a tap does; how long the published board takes from there (A5).
+    [ValidateSet('cards','moves','match','opening','finish')][string]$Workload='cards',
     [switch]$SkipInstall,
     [ValidateRange(30,600)][int]$InstallSeconds=180
 )
@@ -73,15 +74,39 @@ if($surface -match '[\x00-\x1f"''`$;\\]'){throw 'Unexpected surface name.'}
 $latency="dumpsys SurfaceFlinger --latency '$surface'"
 & $adb -s $device shell "dumpsys SurfaceFlinger --latency-clear '$surface'" | Out-Null
 $frames=New-Object 'Collections.Generic.SortedSet[long]'
-& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}'opening'{'measure-opening'}default{'measure'}}) | Out-Null
+& $adb -s $device shell am start -f 0x20000000 -n $activity --es pocketengine.verify.motion $(switch($Workload){'moves'{'measure-moves'}'match'{'measure-match'}'opening'{'measure-opening'}'finish'{'measure-finish'}default{'measure'}}) | Out-Null
 # SurfaceFlinger keeps the last 128 frames, about two seconds at 60 Hz: read them faster than that.
-WaitFor 'done' $(if($Workload -eq 'match'){600}else{240}) {
+WaitFor 'done' $(if($Workload -in 'match','finish'){600}else{240}) {
     foreach($line in @(& $adb -s $device shell $latency)){
         if($line -match '^\s*(\d+)\s+(\d+)\s+(\d+)\s*$'){
             $present=[long]$Matches[2]
             if($present -gt 0 -and $present -lt [long]::MaxValue){[void]$frames.Add($present)}
         }
     }
+}
+if($Workload -eq 'finish'){
+    # From the tap to the first frame the phone presented with every card where it ends (ShownMs), once the app had drawn the board under them, and once the board had all its pictures.
+    # ToldMs, DrawnMs and FreeMs are parts of that: the table knows what to show, the app has drawn it, and the UI thread is free after it. Bakes: printed cards made by then.
+    # How long the phone takes to tell the app of a touch is not part of it.
+    function Presented([long]$From,$Drawn){
+        if($null -eq $Drawn){return $null}
+        $frame=$frames.GetViewBetween([long]$Drawn,[long]::MaxValue).Min
+        if(-not $frame){return $null}
+        return [Math]::Round(($frame-$From)/1000000.0,1)
+    }
+    $finishes=@(MotionLines | Where-Object Event -eq 'finished' | ForEach-Object {
+        $f=$_.Finish; [pscustomobject]@{Round=$f.Round;Method=$f.Method;ShownMs=(Presented $f.StartNs $f.EndNs);BoardMs=(Presented $f.StartNs $f.BoardNs);PicturesMs=(Presented $f.StartNs $f.PicturesNs);
+            ToldMs=[Math]::Round(($f.ToldNs-$f.StartNs)/1000000.0,1);DrawnMs=[Math]::Round(($f.BoardNs-$f.StartNs)/1000000.0,1);FreeMs=[Math]::Round(($f.FreeNs-$f.StartNs)/1000000.0,1);Bakes=$f.Bakes}
+    })
+    [IO.File]::WriteAllText((Join-Path $artifacts "$Tag.json"),([ordered]@{UTC=[DateTimeOffset]::UtcNow.ToString('o');Tag=$Tag;Workload=$Workload;APK=(Get-FileHash $apk -Algorithm SHA256).Hash.ToLowerInvariant();Model=(Property 'ro.product.model');Finishes=$finishes}|ConvertTo-Json -Depth 6)+"`n",(New-Object Text.UTF8Encoding $false))
+    $finishes | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
+    $kept=@($finishes | Where-Object {$_.Round -gt 1})
+    foreach($part in 'ShownMs','BoardMs','PicturesMs'){
+        $values=@($kept | ForEach-Object {$_.$part} | Where-Object {$null -ne $_})
+        if($values.Count){Write-Output "$part of $($values.Count) moves, round 1 left out: median $(Percentile $values .5), 95% within $(Percentile $values .95), worst $(Percentile $values 1).$(if($part -eq 'ShownMs'){' Target: under 100.'})"}
+    }
+    Write-Output "Results: artifacts/$Tag.json."
+    return
 }
 $runs=@(MotionLines | Where-Object Event -eq 'run' | ForEach-Object {
     $run=$_.Run; $times=@($frames | Where-Object {$_ -ge $run.StartNs -and $_ -le $run.EndNs})

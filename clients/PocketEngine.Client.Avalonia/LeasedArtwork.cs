@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace PocketEngine.Client.Avalonia;
 
@@ -18,7 +19,7 @@ public sealed class LeasedArtwork(ArtworkCache cache, ArtworkSource? source, Fun
     private TopLevel? _topLevel;
     /// <summary><see cref="_image"/> is the picture made for another size, shown until the one for this size is there.</summary>
     private bool _standsIn;
-    private bool _attached, _inViewport = true, _asking;
+    private bool _attached, _inViewport = true, _asking, _travels;
     private int _renewPosted, _renewable;
     private ArtworkAvailability _availability;
     public ArtworkResultKind? LastResult { get; private set; }
@@ -36,6 +37,7 @@ public sealed class LeasedArtwork(ArtworkCache cache, ArtworkSource? source, Fun
     {
         base.OnAttachedToVisualTree(e);
         _attached = true; _inViewport = true;
+        _travels = this.FindAncestorOfType<MotionMover.Frame>() != null;
         _topLevel = TopLevel.GetTopLevel(this);
         if (_topLevel != null) _topLevel.ScalingChanged += ScalingChanged;
         SizeChanged += Resized;
@@ -57,6 +59,9 @@ public sealed class LeasedArtwork(ArtworkCache cache, ArtworkSource? source, Fun
     private void ScalingChanged(object? sender, EventArgs e) => _ = RefreshAsync();
     private void ViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
     {
+        // A card on its way is always looked at. Turned about its upright axis, what the screen shows of it cannot be worked out the usual way: while it is nearly edge
+        // on it counts as out of sight, and until the next layout after that. Its picture would be let go in the middle of the turn that shows it.
+        if (_travels) return;
         bool visible = e.EffectiveViewport.Intersects(new Rect(Bounds.Size));
         if (visible == _inViewport) return;
         _inViewport = visible;

@@ -1,6 +1,6 @@
 # Milestone 7: card animation
 
-**Status:** Accepted by the owner on 2026-12-23. A0 to A4 are Done, A5 is Started.
+**Status:** Done on 2026-12-26. Accepted by the owner on 2026-12-23.
 **Follows:** [Milestone 6: gameplay completeness](milestone-6-gameplay-completeness.md), closed 2026-12-23.
 
 ## Goal
@@ -81,7 +81,7 @@ These phases are Milestone 7's own. They are not the A0–A5 phases of the [cros
 | A2 Single moves | Draw, play, evolve, attach, discard, retreat and switch move on the table | 3–5 days | A0, A1 | Done |
 | A3 Attacks and chains | Attack to next turn plays in order, for both players | 3–4 days | A2 | Done |
 | A4 Match start and settings | Deal, reveal, shuffle, and the motion settings | 2–3 days | A2 | Done |
-| A5 Polish and exit review | The owner's polish list done, targets measured, matches played by the owner | 2–4 days | All | Started |
+| A5 Polish and exit review | The owner's polish list done, targets measured, matches played by the owner | 2–4 days | All | Done |
 
 Effort is focused engineering time including checks, about 14–22 days in total. It is provisional, not a schedule. Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change.
 
@@ -273,12 +273,44 @@ Polish comes first: easing, overlaps, the look of a hit and a Knock Out, and sin
 | Startup on the Moto G Power | 4.39–4.45 s to the start screen | No worse beyond normal variation |
 | Owner playthroughs | – | 3 matches on the phone and 2 on Windows, one with Reduced |
 
-**Started on 2026-12-24** with what the earlier phases left. The owner's polish list and the measurements are still to come.
+**Started on 2026-12-24** with what the earlier phases left. The owner has nothing for the polish list (2026-12-25). `Measure-AndroidMotion.ps1 -Workload finish` is new for the time from a tap to the finished board.
 
-- **Pauses on the phone.** The saved A3 and A4 measurements show where they were. The first deal stopped for 347 and 348 ms at the same moment, about 1.4 s in, in the two runs that followed an install, and not in the one that did not. Two of four Stadium moves stopped for 99 ms as the board's picture of the card first shows. The compositor makes no picture of a control that is not to be seen, so a card's was made in the frame that first showed it. Every card is now drawn once, too small and faint to be seen, before the first one leaves. Whether this ends the pauses is not yet measured. Those of 66 to 100 ms in four other moves have no known cause.
+- **Pauses on the phone.** The saved A3 and A4 measurements show where they were. The first deal stopped for 347 and 348 ms at the same moment, about 1.4 s in, in the two runs that followed an install, and not in the one that did not. Two of four Stadium moves stopped for 99 ms as the board's picture of the card first shows. The compositor makes no picture of a control that is not to be seen, so a card's was made in the frame that first showed it. Every card is now drawn once, too small and faint to be seen, before the first one leaves. Those of 66 to 100 ms in four other moves have no known cause.
 - **Counters.** The number on a deck changes as each card leaves it, in the deal too, and the discard pile's once the cards are there.
 - **HP on a switch.** Both Pokémon keep the look of the place they leave until they cross, and then change to that of the place they go to.
 - **Late pictures.** A card drawn at a new size, such as one put in the tray, shows the art it has at another size until its own is decoded.
+
+**First measurements on the Moto G Power (2026-12-25, build of `b6e425e`).** Five runs of matches and openings and one of taps to finish:
+
+- **Pauses:** the first deal after an install no longer stops, in two runs that followed one. The only two pauses over 50 ms, of 66 and 50 ms, came in one Knock Out attack. No move was skipped.
+- **Frame time:** medians of 16.5 to 16.7 ms. The 95% was within 33.5 ms for every move but one: 33.9 ms for Turn and Draw in one opening of three. `Hit` missed the script's share of frames counted (0.898 against 0.9) in both match runs, with every frame within 18.3 ms.
+- **Startup:** 4.38 s to the start screen, the median of 15 launches, against 4.39–4.45 s.
+- **Attack chain:** 6.9 s for a Knock Out in an attack that also draws cards. An ordinary one takes 5.6 s (A3).
+- **A tap to finish took 288 ms** (median of 50), 559 at worst, against under 100. Printed cards for later were made as soon as the motion was over, before the board was drawn. They now wait for it.
+- **Blank art:** in a screen recording, dealt cards turned face up without their art, for up to 1.3 s. A card that is nearly edge on counted as out of sight, and let its picture go. A card on its way now keeps it.
+
+**With both fixes (build of `fccacdb`, same day):**
+
+- **Blank art:** none in four deals in a recording. The opening and match runs met the target for every move, with no pause over 51 ms and no skipped move.
+- **A tap to finish:** 100 ms (median of 51), 95% within 207 and 356 at worst. The slowest were the Knock Out chains.
+
+The board takes the phone that long to draw, so a tap now first puts every card where it ends, which takes one frame, and the board is drawn under them after it.
+
+**With that (build of `96281cb`, 2026-12-26):** after a tap, every card is where it ends in 42 ms (median of 51), 95% within 93. One took 134 ms, in the longest Knock Out chain. The board under them, which takes the next move, comes at 154 ms (median), 366 for 95% and 436 at worst. In a recording of 16 taps no card blinked, doubled, jumped back or was without its art. The damage on a card went out for about 0.4 s after a tap and came back, because the board faded it in anew. It is now there at once, which is checked on the drawn table only.
+
+### Exit review (2026-12-26)
+
+| Measure | Result | Met |
+| --- | --- | --- |
+| Visible card changes with no motion and no listed reason | 0 in 257,450 plans over all 1,012 released cards (A1). One known gap in what is drawn: the opponent's Lucky Ice Pop goes back to their hand unseen (A4) | Yes, with that gap |
+| Plans that end on a different board or show a hidden card | 0 in the same plans; the check runs on every build | Yes |
+| Frame time on the Moto G Power while cards move | Median 16.5–16.7 ms, 95% within 33.5 ms, with one move at 33.9 ms in one run of the first build | Yes |
+| Longest ordinary attack chain, at Normal speed | 5.6 s; 6.9 s when the attack also draws cards | Yes |
+| Wait after a tap to finish | 42 ms until every card is where it ends (one of 51 took 134 ms); 154 ms until the next move can be made | Yes for what is seen, no for the next move |
+| Startup on the Moto G Power | 4.38 s to the start screen | Yes |
+| Owner playthroughs | All 5 matches played, on the phone and on Windows, Reduced included (2026-12-26, build of `e02c24b`): "they look good" | Yes |
+
+A5 and the milestone are Done. The owner played the matches after being told of both times for a tap to finish. Left as they are: the wait for the next move after a tap, and the opponent's Lucky Ice Pop.
 
 ## Owner decisions
 
