@@ -22,6 +22,11 @@ internal sealed class MotionMover
     private const double Sharpest = 2.5;
     /// <summary>How strong the shadow of a card is that is lifted all the way.</summary>
     private const double ShadowStrength = .34;
+    /// <summary>
+    /// Too faint to be seen, but drawn: under .003 the compositor leaves a control out, and what it has never drawn holds up the frame that first shows it
+    /// (its picture is made then and, the first time after an install, what the phone's graphics need to draw it).
+    /// </summary>
+    internal const double Unseen = .004;
     private readonly record struct Key(double Time, Point Centre, double Width, double Angle, IEasing Easing);
     private readonly record struct Level(double Time, double Value, IEasing Easing);
     private readonly Size _size, _room;
@@ -115,7 +120,7 @@ internal sealed class MotionMover
     /// <returns>What does it at that time.</returns>
     public Action Becomes(double time, Control picture, Func<bool> ready)
     {
-        picture.Width = _size.Width; picture.Height = _size.Height; picture.Margin = new Thickness(Edge); picture.Opacity = 0;
+        picture.Width = _size.Width; picture.Height = _size.Height; picture.Margin = new Thickness(Edge); picture.Opacity = Unseen;
         var before = _becomes.Count > 0 ? _becomes[^1].Picture : Content;
         _becomes.Add((time, picture, ready)); _picture.Children.Add(picture);
         return () => { before.Opacity = 0; picture.Opacity = 1; };
@@ -132,6 +137,9 @@ internal sealed class MotionMover
     {
         if (_keys.Count > 0) _picture.CacheMode = new BitmapCache { RenderAtScale = Math.Clamp(_keys.Max(k => k.Width) / _size.Width, 1, Sharpest) };
     }
+
+    /// <summary>Draws it once, too small and faint to be seen, so that no picture has to be made while cards move.</summary>
+    public void Rehearse() { _seen.RenderTransform = new ScaleTransform(.02, .02); _seen.Opacity = Unseen; }
 
     /// <summary>Hands its way to the compositor.</summary>
     /// <param name="total">How long the whole plan is, in milliseconds.</param>
@@ -153,7 +161,7 @@ internal sealed class MotionMover
             Scalars(shadow, "Opacity", total, lifts.Select(l => (l.Time, ShadowStrength * l.Value, l.Easing)));
         }
         if (_turns.Count > 0) { _turning.RenderTransform = _turn; Turn(0); }
-        _seen.Opacity = 1;
+        _seen.RenderTransform = null; _seen.Opacity = 1;
     }
 
     /// <summary>Sets the turn for <paramref name="time"/>.</summary>

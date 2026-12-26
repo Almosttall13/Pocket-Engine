@@ -55,6 +55,7 @@ internal sealed partial class MotionScript
             var step = plan.Steps[i];
             Write(step, was, i);
             Refresh(step, was);
+            Count(step, was, i);
             was = step.After;
         }
         foreach (var place in _marks.Keys.ToArray()) EndMark(place, double.PositiveInfinity);
@@ -250,7 +251,7 @@ internal sealed partial class MotionScript
     {
         double u = time / 1450, full = Math.Min(Middle.X * 2, Middle.Y * 2 / Aspect) * .94;
         var size = new Size(full, full * Aspect);
-        var face = new CardFace(card, "full", _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, ArtworkPriority.Full) { Opacity = 0 };
+        var face = new CardFace(card, "full", _table.Spanish, _table.TextScale, _table.Artwork, _table.Art(card), Authorized, ArtworkPriority.Full) { Opacity = MotionMover.Unseen };
         var back = new Viewbox { Stretch = Stretch.Fill, Child = CardFace.Back(_table.TextScale) };
         // Its back is seen first, but drawing its face meanwhile would hold up the frames it moves in.
         var mover = Add(new(new Panel { Children = { face, back } }, size) { Lands = card.InstanceId, Ready = () => MotionMover.Drawn(face) });
@@ -288,27 +289,44 @@ internal sealed partial class MotionScript
         _cards[pokemon.InstanceId] = board; _looks[pokemon.InstanceId] = MotionPokemon.Of(pokemon);
     }
 
-    /// <summary>A Pokémon goes to the Active Spot through the air: up, across while it is high, and straight down. The one that was there slides to its place.</summary>
+    /// <summary>
+    /// A Pokémon goes to the Active Spot through the air: up, across while it is high, and straight down. The one that was there slides to its place. The board
+    /// draws a card in another way in the Active Spot than on the Bench, with its HP at another size: each changes from one to the other while it crosses.
+    /// </summary>
     private void Carry(MotionStep step, MotionMove move, double at, double time)
     {
         if (move.Card is not { } card || CardAt(card.Id, step.After) is not { } incoming) return;
         double u = time / 920; Rect from = Spot(move.From), to = Spot(move.To); var above = new Point(0, Above);
+        double leaves = at + 240 * u, crossed = at + 560 * u;
         // The one that makes way is under the one that is carried.
         if (step.Moves.FirstOrDefault(m => m.Energy == null && m.From == move.To && m.To.Kind == MotionPlaceKind.Spot)?.Card is { } other && CardAt(other.Id, step.After) is { } outgoing)
+            foreach (var sliding in Changing(outgoing, at, to, from, leaves, crossed)) sliding.Stay(leaves).To(crossed, from.Center, from.Width);
+        foreach (var carried in Changing(incoming, at, from, to, leaves, crossed))
         {
-            var sliding = OnBoard(outgoing, at, to); sliding.Stay(at + 240 * u); sliding.To(at + 560 * u, from.Center, from.Width);
+            carried.Lift(at, at + 220 * u, 1).To(at + 220 * u, from.Center - above, from.Width * Carried, new CubicEaseOut()).Stay(leaves);
+            carried.To(crossed, to.Center - above, to.Width * 1.3, new SineEaseInOut());
+            carried.Drop(at + 620 * u, at + time, to.Center, to.Width);
         }
-        // It is drawn as large as it is in the Active Spot, so that it is sharp in the air and lands as the picture it becomes.
-        var carried = OnBoard(incoming, at, from, to.Size);
-        carried.Lift(at, at + 220 * u, 1).To(at + 220 * u, from.Center - above, from.Width * Carried, new CubicEaseOut()).Stay(at + 240 * u);
-        carried.To(at + 560 * u, to.Center - above, to.Width * 1.3, new SineEaseInOut());
-        carried.Drop(at + 620 * u, at + time, to.Center, to.Width);
+    }
+    /// <summary>
+    /// A Pokémon that goes from one slot to another: as the first shows it, and over that as the other does, which appears while it is between them. Both have to be
+    /// sent the same way. Only one when an earlier step moved it already.
+    /// </summary>
+    private MotionMover[] Changing(CardPresentation pokemon, double at, Rect from, Rect to, double leaves, double crossed)
+    {
+        if (_cards.ContainsKey(pokemon.InstanceId) || from.Size == to.Size) return [OnBoard(pokemon, at, from)];
+        var first = OnBoard(pokemon, at, from); first.Lands = null;
+        var second = _cards[pokemon.InstanceId] = Board(pokemon, to.Size, pokemon.InstanceId);
+        double middle = (leaves + crossed) / 2, half = (crossed - leaves) / 4;
+        second.Appear(at, from.Center, from.Width, 0).Fade(middle - half, middle + half, 1);
+        first.Fade(middle + half, middle + half + 1, 0);
+        return [first, second];
     }
     /// <summary>A Pokémon in play, as something that can move: the picture an earlier step left, or a new one over it.</summary>
-    private MotionMover OnBoard(CardPresentation pokemon, double at, Rect slot, Size? drawn = null)
+    private MotionMover OnBoard(CardPresentation pokemon, double at, Rect slot)
     {
         if (_cards.TryGetValue(pokemon.InstanceId, out var known)) return known.Stay(at);
-        var mover = _cards[pokemon.InstanceId] = Board(pokemon, drawn ?? slot.Size, pokemon.InstanceId);
+        var mover = _cards[pokemon.InstanceId] = Board(pokemon, slot.Size, pokemon.InstanceId);
         _looks[pokemon.InstanceId] = MotionPokemon.Of(pokemon);
         Leaves(at, pokemon.InstanceId);
         return mover.Appear(at, slot.Center, slot.Width);
@@ -383,6 +401,33 @@ internal sealed partial class MotionScript
         if (own != null) mover.Lands = id; else mover.Fade(at + time * .85, at + time, 0);
         if (move.From.Kind == MotionPlaceKind.Hand && !Theirs(move.From.PlayerId)) HandMoves(at);
         if (own != null) HandMoves(at + time - Glide);
+    }
+
+    // ----- The piles -----
+
+    /// <summary>The number on a pile changes as each card leaves it, and once those that go into it are there.</summary>
+    private void Count(MotionStep step, MotionBoard was, int index)
+    {
+        // A step overlaps the next by a little, which may take cards from the pile again.
+        double end = step.Start + Math.Min(step.Time, Alone(index));
+        foreach (var side in step.After.Sides)
+        {
+            if (was.Side(side.PlayerId) is not { } before) continue;
+            string player = side.PlayerId; int taken = before.DeckCount - side.DeckCount;
+            if (taken < 0) Deck(end, side.DeckCount);
+            for (int i = 0; i < taken; i++) Deck(Math.Min(end, Leaving(step, i, taken)), before.DeckCount - i - 1);
+            int discarded = side.Discard.Length;
+            if (discarded != before.Discard.Length) _cues.Add((end, () => _table.Table.Stage?.ShowDiscard(player, discarded, Theirs(player))));
+            void Deck(double time, int count) => _cues.Add((time, () => _table.Table.Stage?.ShowDeck(player, count)));
+        }
+    }
+    /// <summary>When a card leaves the deck in a step that takes <paramref name="count"/> from it.</summary>
+    private double Leaving(MotionStep step, int index, int count)
+    {
+        if (_reduced) return step.Start;
+        if (step.Kind == MotionKind.Deal) return step.Start + Later(step, index, count);
+        var time = _styles[step.Kind].Of(step.Player != null && Theirs(step.Player));
+        return step.Start + index * time.Each * (step.Time / (double)Math.Max(1, time.For(count)));
     }
 
     // ----- The rest of the hand -----

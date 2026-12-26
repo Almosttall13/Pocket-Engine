@@ -191,9 +191,10 @@ public sealed class BattlefieldStage : Panel
                 for (int i = 0; i < board.Bench.Length; i++)
                     Pokemon(board.PlayerId + ":bench:" + i, board.Bench[i], true, i);
             }
-            WantZone("deck", opponent, board.PlayerId + ":deck", "pile:" + board.DeckCount, () => Pile(SceneText.T(_spanish, "deck"), board.DeckCount, "deck", _textScale));
-            WantZone("discard", opponent, board.PlayerId + ":discard", "pile:" + board.Discard.Length,
-                () => DiscardPile(board.PlayerId, board.Discard.Length, opponent));
+            var (deckKey, drawDeck) = DeckOf(board.DeckCount);
+            WantZone("deck", opponent, board.PlayerId + ":deck", deckKey, drawDeck);
+            var (discardKey, drawDiscard) = DiscardOf(board.PlayerId, board.Discard.Length, opponent);
+            WantZone("discard", opponent, board.PlayerId + ":discard", discardKey, drawDiscard);
             // The Energy Zone orb: this turn's Energy as a large disc and, when the ruleset shows it, next turn's as a small one on its
             // lower right, each in its type's colour and symbol from energy-types.json. Once this turn's Energy is attached the large disc
             // is a grey circle until the next turn starts; the small one stays.
@@ -253,6 +254,8 @@ public sealed class BattlefieldStage : Panel
         LastUpdate = (kept, created);
     }
 
+    private (string Key, Func<Control> Draw) DeckOf(int count) => ("pile:" + count, () => Pile(SceneText.T(_spanish, "deck"), count, "deck", _textScale));
+    private (string Key, Func<Control> Draw) DiscardOf(string player, int count, bool opponent) => ("pile:" + count, () => DiscardPile(player, count, opponent));
     private (string Key, Func<Control> Draw) HudOf(string player, int points, int? target, bool opponent) => ("hud:" + player + ":" + points + "/" + target,
         () => PlayerHudBar.Draw(player, SceneText.T(_spanish, opponent ? "opponent" : "you"), points, target, opponent, _textScale, _spanish));
 
@@ -260,8 +263,24 @@ public sealed class BattlefieldStage : Panel
     internal void ShowPoints(string player, int points, int? target, bool opponent)
     {
         var (key, draw) = HudOf(player, points, target, opponent);
-        if (!opponent) { PlayerHud.Show(key, draw); return; }
-        if (_items.FirstOrDefault(i => i.Id == player + ":hud") is not { } item || item.Key == key) return;
+        if (opponent) Redraw(player + ":hud", key, draw); else PlayerHud.Show(key, draw);
+    }
+    /// <summary>A player's deck shows <paramref name="count"/> cards from now on, for cards that are seen to leave it or go into it.</summary>
+    internal void ShowDeck(string player, int count)
+    {
+        var (key, draw) = DeckOf(count);
+        Redraw(player + ":deck", key, draw);
+    }
+    /// <summary>The same for a discard pile.</summary>
+    internal void ShowDiscard(string player, int count, bool opponent)
+    {
+        var (key, draw) = DiscardOf(player, count, opponent);
+        Redraw(player + ":discard", key, draw);
+    }
+    /// <summary>Draws one item again, in its place in the stacking order. The next publication keeps it when it asks for the same.</summary>
+    private void Redraw(string id, string key, Func<Control> draw)
+    {
+        if (_items.FirstOrDefault(i => !i.Overlay && i.Id == id) is not { } item || item.Key == key) return;
         int at = Children.IndexOf(item.Control);
         item.Key = key; Children[at] = item.Control = draw();
         InvalidateMeasure();

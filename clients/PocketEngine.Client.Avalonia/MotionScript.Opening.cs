@@ -38,11 +38,11 @@ internal sealed partial class MotionScript
     private void Deal(MotionStep step)
     {
         if (step.Time <= 0) return;
-        double travel = step.Time * .45;
+        double travel = Travel(step);
         var own = step.Moves.Where(m => !Theirs(m.To.PlayerId)).ToArray();
         for (int i = 0; i < own.Length; i++)
         {
-            double at = step.Start + Later(i, own.Length); string? id = own[i].Card?.Id;
+            double at = step.Start + Later(step, i, own.Length); string? id = own[i].Card?.Id;
             var home = (id == null ? null : InHand(_to, id)) ?? (Place(own[i].To).Centre, HandWidth, 0);
             var (deck, width) = Place(own[i].From);
             var mover = Find(own[i].Card) is { } card ? TwoSided(HandTile(card), new Size(HandWidth, HandWidth * HandFan.CardAspect), Stretch.Fill, at, travel) : Back(HandWidth);
@@ -54,14 +54,16 @@ internal sealed partial class MotionScript
             var (deck, width) = Place(move.From);
             for (int i = 0; i < move.Count; i++)
             {
-                double at = step.Start + Later(i, move.Count);
+                double at = step.Start + Later(step, i, move.Count);
                 var home = InTheirHand(i, move);
                 var back = Back(home.Width); Dealt(back, i);
                 back.Appear(at, deck, width).To(at + travel, home.Centre, home.Width, new CubicEaseOut(), home.Angle);
             }
         }
-        double Later(int index, int count) => count < 2 ? 0 : index * (step.Time - travel) / (count - 1);
     }
+    /// <summary>How long a card takes from the deck to a hand in the deal, and how long after its start the one with this index leaves.</summary>
+    private static double Travel(MotionStep step) => step.Time * .45;
+    private static double Later(MotionStep step, int index, int count) => count < 2 ? 0 : index * (step.Time - Travel(step)) / (count - 1);
 
     /// <summary>The opponent's opening Pokémon go from their hand to their places, face down.</summary>
     private void LayFaceDown(MotionStep step)
@@ -123,7 +125,7 @@ internal sealed partial class MotionScript
     {
         // Without a shadow: that would lie there as wide as ever while the card is edge on.
         var back = new Viewbox { Stretch = stretch, Child = CardFace.Back(_table.TextScale) };
-        face.Opacity = 0;
+        face.Opacity = MotionMover.Unseen;
         var mover = Add(new(new Panel { Children = { face, back } }, size) { Ready = () => MotionMover.Drawn(face) });
         mover.Turned(at, at + time / 2, 0, 90).Turned(at + time / 2, at + time, -90, 0);
         _cues.Add((at + time / 2, () => { back.Opacity = 0; face.Opacity = 1; }));

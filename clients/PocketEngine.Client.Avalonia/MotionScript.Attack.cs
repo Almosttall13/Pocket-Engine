@@ -209,8 +209,8 @@ internal sealed partial class MotionScript
         if (target is > 0 and <= 10)
             for (int i = 0; i < target; i++)
             {
-                var glow = new Ellipse { Width = 34, Height = 34, Opacity = 0, Fill = new RadialGradientBrush { GradientStops = { new GradientStop(Colors.White, 0), new GradientStop(Color.FromRgb(255, 214, 64), .55), new GradientStop(Color.FromArgb(0, 255, 214, 64), 1) } } };
-                var gold = new Ellipse { Width = 22, Height = 22, Fill = Brushes.Gold, Opacity = i < before.Points ? 1 : 0 };
+                var glow = new Ellipse { Width = 34, Height = 34, Opacity = MotionMover.Unseen, Fill = new RadialGradientBrush { GradientStops = { new GradientStop(Colors.White, 0), new GradientStop(Color.FromRgb(255, 214, 64), .55), new GradientStop(Color.FromArgb(0, 255, 214, 64), 1) } } };
+                var gold = new Ellipse { Width = 22, Height = 22, Fill = Brushes.Gold, Opacity = i < before.Points ? 1 : MotionMover.Unseen };
                 pips.Children.Add(new Grid { Width = 34, Height = 34, Children = { glow, new Ellipse { Width = 24, Height = 24, Stroke = ClientTheme.Brush("pointLine"), StrokeThickness = 2 }, gold } });
                 if (i < before.Points || i >= after.Points) continue;
                 double lit = at + (200 + 370 * (i - before.Points)) * u;
