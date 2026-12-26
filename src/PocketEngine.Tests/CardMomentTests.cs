@@ -129,6 +129,26 @@ public static class CardMomentTests
             Check.Eq("att", moments[4].InstanceId!); Check.Seq(new[] { false }, moments[4].Coins);
         });
 
+        yield return ("recovery coins are shown on the Pokemon they are flipped for, with the condition and whether it ended, and the Battle Log says heads or tails in both languages", () =>
+        {
+            GameEventData[] events =
+            [
+                new PokemonPlayed("A", "mine", "t:Visible"), new PokemonPlayed("B", "theirs", "t:Visible"),
+                new RecoveryCoinsFlipped("A", "mine", "burned", [true], true),
+                new RecoveryCoinsFlipped("B", "theirs", "asleep", [false], false),
+                new RecoveryCoinsFlipped("B", "theirs", "asleep", [true, false], false),
+            ];
+            var shown = HistoryOf(events).Snapshot();
+            Check.Seq(new[] { "mine", "theirs", "theirs" }, shown.Moments.Select(m => m.InstanceId!)); Check.True(shown.Moments.All(m => m.Kind == CardMomentKind.Coins));
+            Check.Eq(PocketEngine.Presentation.StatusCondition.Burned, shown.Moments[0].RecoveryFrom!.Value); Check.True(shown.Moments[0].Recovered); Check.Seq(new[] { true }, shown.Moments[0].Coins);
+            Check.Eq(PocketEngine.Presentation.StatusCondition.Asleep, shown.Moments[2].RecoveryFrom!.Value); Check.False(shown.Moments[2].Recovered); Check.Seq(new[] { true, false }, shown.Moments[2].Coins);
+            Check.Seq(new[] { "mine", "theirs", "theirs" }, shown.Table.Where(e => e.Kind == TableEventKind.Coins).Select(e => e.CardId!));
+            Check.Seq(new[] { "A flipped heads for Visible, which was Burned.", "B flipped tails for Visible, which is still Asleep.", "B flipped 1 heads and 1 tails for Visible, which was Asleep." }, shown.History.TakeLast(3));
+            Check.True(shown.Rows.TakeLast(3).All(r => r.Kind == MatchCueKind.Coin));
+            var spanish = MatchHistory.Localize(shown, new EnglishTextResolver(CultureInfo.GetCultureInfo("es")));
+            Check.Seq(new[] { "A sacó cara por Visible, que estaba Quemado.", "B sacó cruz por Visible, que sigue Dormido.", "B lanzó monedas por Visible, que estaba Dormido: caras 1, cruces 1." }, spanish.History.TakeLast(3));
+        });
+
         yield return ("a Pokemon that avoids the Knockout shows the HP it was left with; an Active Knockout has no Bench number", () =>
         {
             var moments = HistoryOf(

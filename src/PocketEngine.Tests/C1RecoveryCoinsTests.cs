@@ -1,5 +1,6 @@
 using PocketEngine.Actions;
 using PocketEngine.Engine;
+using PocketEngine.Events;
 using PocketEngine.Model;
 using static PocketEngine.Tests.TestRunner;
 
@@ -36,6 +37,32 @@ public static class C1RecoveryCoinsTests
         {
             var a = Sleep("nap", false); Assert.True(a.asleep, "tails"); Assert.Equal(1, a.flipped, "one coin");
             var b = Sleep("nap", true); Assert.True(!b.asleep, "heads"); 
+        });
+        Test("recovery flips: every coin is reported before the Pokemon wakes, for either player's Pokemon and to both players", () =>
+        {
+            foreach (var (owner, coins) in new[] { ("p1", new[] { true, true }), ("p2", new[] { true, false }), ("p2", new[] { false, false }) })
+            {
+                var w = Table();
+                foreach (var p in new[] { "p1", "p2" }) w.S.Player(p).Active = new CardInstance(w.Db.All().First(d => d.Name == "Plain Target").Key, p);
+                var sleeper = w.S.Player(owner).Active!;
+                sleeper.StatusConditions.Add(StatusCondition.Asleep); sleeper.AsleepRecoveryCoins = 2;
+                w.Engine.RebaselineInvariants();
+                foreach (var c in coins) ((ScriptedRng)w.Rng).Coins.Enqueue(c);
+                w.S.ActivePlayerId = "p1"; w.S.Phase = TurnPhase.Action;
+                w.Engine.Act(new EndTurnAction("p1"));
+                bool woke = coins.All(c => c);
+                Assert.Equal(woke, !sleeper.StatusConditions.Contains(StatusCondition.Asleep), "asleep");
+                foreach (var viewer in new[] { "p1", "p2" })
+                {
+                    var seen = w.Events.GetLogFor(viewer).Select(e => e.Data).ToList();
+                    int at = seen.FindIndex(e => e is RecoveryCoinsFlipped);
+                    var flip = (RecoveryCoinsFlipped)seen[at]!;
+                    Assert.Equal((owner, sleeper.InstanceId, "asleep", woke), (flip.PlayerId, flip.InstanceId, flip.Status, flip.Recovered), "the flip");
+                    Assert.True(flip.Results.SequenceEqual(coins), "each coin, in order");
+                    Assert.Equal(woke ? 1 : 0, seen.Skip(at).Count(e => e is StatusCleared { Status: "asleep" }), "recovers after the flip");
+                    Assert.Equal(1, seen.Count(e => e is RecoveryCoinsFlipped), "one flip event");
+                }
+            }
         });
         Test("recoveryCoins: survives save and load", () =>
         {

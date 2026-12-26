@@ -590,6 +590,16 @@ public static class CardFaceChecks
             var numbers = shown.ActionRows[0].GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).Where(t => int.TryParse(t, out _)).ToArray();
             Require(numbers.SequenceEqual(shows == null ? [] : [shows]), $"Damage printed {printed}, now {live}, shows '{string.Join(",", numbers)}', not '{shows}'.");
         }
+        // Damage that is counted shows its figure, with no pill: the engine's 0 is not a change.
+        {
+            var counted = face.Attacks[0] with { PrintedDamage = 0, EffectiveDamage = 0, DamagePer = 110, Cost = [EnergyType.Colorless], EffectiveCost = null };
+            var button = Show(basis with { Face = face with { Attacks = [counted] } }, [new CardActionRow("attack", counted, none)], "counted").ActionRows[0];
+            var figure = button.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "110×");
+            Require(!button.GetVisualDescendants().Any(v => v.Name == "attack_damage_changed"), "Counted damage is not drawn as 110×.");
+            Require(figure.TranslatePoint(new Point(figure.Bounds.Width, 0), button)!.Value.X <= button.Bounds.Width + .5, "110× runs off its plate.");
+            var printed = Printed(basis with { Face = face with { Attacks = [counted] } }, spanish);
+            Require(printed.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "110×"), "The printed card does not show 110×.");
+        }
         // A cost that something in play brought to 0 shows nothing: no number and no pill.
         {
             var free = face.Attacks[0] with { Cost = [EnergyType.Colorless], EffectiveCost = [], PrintedDamage = null, EffectiveDamage = null };

@@ -116,5 +116,36 @@ public static class EffectiveValuesTests
             var oranguru = Place(w2, "p1", "Oranguru Slow", "bench");
             Check.Eq<int?>(null, Attack(Seen(w2, oranguru), "slow").Damage, "no printed damage: nothing to add to");
         });
+
+        yield return ("Counted damage: an attack that prints none shows what it does for each thing it counts (50×), and one that hits a chosen, Benched, every or later target shows nothing", () =>
+        {
+            var w = new World(db => ReviewedCardTests.LoadRealCards(db));
+            w.Put("p1", "Big", "active"); w.Put("p2", "Big", "active");
+            var projector = new BattlefieldProjector(w.Db, World.LoadRuleset());
+            var rows = new Dictionary<string, View.CardRowPresentation>();
+            foreach (var card in w.Db.All().Where(c => c.Pokemon != null && c.SetId != "t"))
+            {
+                w.S.Player("p1").Bench.Clear(); w.S.Player("p1").Bench.Add(new CardInstance(card.Key, "p1")); w.Engine.RebaselineInvariants();
+                var face = projector.Project(new SeatUpdate(w.Engine.ViewFor("p1"), [], 0, null)).Player.Bench.Select(s => s.Pokemon).Single(p => p != null)!.Face!;
+                foreach (var row in face.Attacks) rows[card.Key + " " + row.Id["attack:".Length..]] = row;
+            }
+            // The nine and the seven of issue 113.
+            foreach (var (attack, text) in new[]
+            {
+                ("A1:A1-026 double-horn", "50×"), ("A2:A2-098 double-scratch", "20×"), ("B4:B4-116 slam", "20×"), ("C2:C2-006 double-whip", "30×"), ("C2:C2-028 pin-missile", "40×"),
+                ("C2:C2-042 triple-strike", "10×"), ("C2:C2-019 aqua-burst", "30×"), ("C2:C2-049 poltergeist", "40×"), ("P-C:P-C-011 sweets-overload", "40×"),
+                ("A1:A1-106 thunder-spear", null), ("A1:A1-154 stretch-kick", null), ("C2:C2-013 alluring-fireball", null), ("B2a:B2a-003 flower-trick", null), ("C2:C2-003 petal-blizzard", null),
+                ("C2:C2-047 devilish-hands", null), ("C2:C2-075 dragon-darts", null),
+                // One figure counted twice (both Benches), and an attack that prints its damage and adds to it.
+                ("A4a:A4a-020 crystal-waltz", "20×"),
+            })
+            {
+                Check.Eq<string?>(text, rows[attack].ShownDamageText, attack); Check.Eq<string?>(text, rows[attack].PrintedDamageText, attack); Check.False(rows[attack].DamageChanged, attack);
+            }
+            // Every other attack: a printed number stays as it is, and only an attack without one is counted.
+            foreach (var (attack, row) in rows)
+                Check.True(row.PrintedDamage is > 0 ? row.DamagePer == null && row.PrintedDamageText == row.PrintedDamage.ToString() : row.DamagePer != null || row.PrintedDamageText == null, attack);
+            Check.Eq(34, rows.Values.Count(r => r.DamagePer != null), "attacks whose damage is counted; a new card may add one");
+        });
     }
 }

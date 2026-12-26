@@ -37,7 +37,7 @@ public static class CardEquality
     {
         if (ReferenceEquals(a, b)) return true;
         if (a is null || b is null) return false;
-        return a.Id == b.Id && a.Name == b.Name && a.Text == b.Text && Seq(a.Cost, b.Cost) && a.PrintedDamage == b.PrintedDamage
+        return a.Id == b.Id && a.Name == b.Name && a.Text == b.Text && Seq(a.Cost, b.Cost) && a.PrintedDamage == b.PrintedDamage && a.DamagePer == b.DamagePer
             && (a.EffectiveCost is { } x ? b.EffectiveCost is { } y && Seq(x, y) : b.EffectiveCost is null) && a.EffectiveDamage == b.EffectiveDamage
             && a.FromCardKey == b.FromCardKey && a.FromName == b.FromName;
     }

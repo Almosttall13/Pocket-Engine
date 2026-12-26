@@ -177,9 +177,9 @@ public sealed class CardInspection : Panel
                     var name = Text(SceneText.Name(printed.Name, style.Name * scale), ink);
                     name.Name = "attack_label";
                     var line = OneLine(name); Grid.SetColumn(line, 1); content.Children.Add(line);
-                    if (printed.ShownDamage is { } damage)
+                    if (printed.ShownDamageText is { } damage)
                     {
-                        Control value = Text(SceneText.Number(damage.ToString(CultureInfo.InvariantCulture), style.Damage * scale), printed.DamageChanged ? changedInk : ink);
+                        Control value = Text(SceneText.Number(damage, style.Damage * scale), printed.DamageChanged ? changedInk : ink);
                         if (printed.DamageChanged) value = Changed(value, "attack_damage_changed");
                         value.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(value, 2); content.Children.Add(value);
                     }

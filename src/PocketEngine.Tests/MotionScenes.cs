@@ -18,7 +18,7 @@ internal static class MotionScenes
 {
     public const string Bulbasaur = "A1:A1-001", Pinsir = "A1:A1-026", Charmander = "A1:A1-033", Squirtle = "A1:A1-053", ArticunoEx = "A1:A1-084", Pikachu = "A1:A1-094", Grimer = "A1:A1-174";
 
-    public static IReadOnlyList<string> Names { get; } = ["weakness", "bench-damage", "double-knockout", "coins", "poison", "last-point"];
+    public static IReadOnlyList<string> Names { get; } = ["weakness", "bench-damage", "double-knockout", "coins", "poison", "last-point", "recovery"];
 
     public sealed record Scene(string Name, BattlefieldPresentation Before, BattlefieldPresentation After);
 
@@ -38,8 +38,8 @@ internal static class MotionScenes
             switch (zone) { case "hand": p.Hand.Add(card); break; case "deck": p.Deck.Add(card); break; case "bench": p.Bench.Add(card); break; default: p.Active = card; break; }
             return card;
         }
-        var attacker = Put("A", name switch { "weakness" => Pikachu, "coins" => Pinsir, "poison" => Grimer, "last-point" => Bulbasaur, _ => ArticunoEx }, "active");
-        attacker.AttachedEnergy.AddRange(name switch { "weakness" => ["lightning"], "coins" => ["grass", "grass"], "poison" => ["darkness"], "last-point" => ["grass", "grass"], _ => (string[])["water", "water", "water"] });
+        var attacker = Put("A", name switch { "weakness" or "recovery" => Pikachu, "coins" => Pinsir, "poison" => Grimer, "last-point" => Bulbasaur, _ => ArticunoEx }, "active");
+        attacker.AttachedEnergy.AddRange(name switch { "weakness" or "recovery" => ["lightning"], "coins" => ["grass", "grass"], "poison" => ["darkness"], "last-point" => ["grass", "grass"], _ => (string[])["water", "water", "water"] });
         Put("A", Squirtle, "bench");
         var target = Put("B", name is "weakness" ? Squirtle : name is "bench-damage" or "double-knockout" or "last-point" ? ArticunoEx : Charmander, "active");
         target.AttachedEnergy.Add("fire");
@@ -49,6 +49,8 @@ internal static class MotionScenes
             case "double-knockout": first.Damage = second.Damage = 50; break;
             // Two points at once, which end the match.
             case "last-point": target.Damage = 110; engine.State.Player("A").Points = rules.Win.PointsToWin - 2; break;
+            // At the Checkup each player flips for Burned, and B for Asleep as well.
+            case "recovery": attacker.StatusConditions.Add(Model.StatusCondition.Burned); target.StatusConditions.Add(Model.StatusCondition.Burned); target.StatusConditions.Add(Model.StatusCondition.Asleep); break;
         }
         foreach (string player in new[] { "A", "B" })
         {

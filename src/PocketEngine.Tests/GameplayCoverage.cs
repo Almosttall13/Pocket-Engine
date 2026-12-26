@@ -744,6 +744,7 @@ internal static class EventReader
         if (plain == typeof(bool)) return true;
         if (plain.IsEnum) return Enum.GetValues(plain).GetValue(0);
         if (plain.IsAssignableFrom(typeof(List<string>)) && plain != typeof(object)) return new List<string> { "c-1" };
+        if (plain == typeof(IReadOnlyList<bool>)) return new List<bool> { true };
         if (name == "Cards") return new List<Dictionary<string, string>> { new() { ["instanceId"] = "c-1", ["definitionKey"] = "A1:A1-001" } };
         return null; // the other open-ended payloads (results, selections)
     }

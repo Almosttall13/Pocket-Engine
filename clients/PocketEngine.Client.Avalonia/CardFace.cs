@@ -469,9 +469,9 @@ public sealed class CardFace : Panel
             head.Children.Add(attack.CostChanged ? Changed(cost, "attack_cost_changed", SceneText.T(spanish, "printed-cost") + " " + EnergyList(attack.Cost, spanish)) : cost);
             var name = Add("names", attack.Name, style.Name, style.NameMin, ink, true); name.MaxLines = 2; name.TextTrimming = TextTrimming.CharacterEllipsis;
             Grid.SetColumn(name, 1); head.Children.Add(name);
-            if (attack.ShownDamage is { } damage)
+            if (attack.ShownDamageText is { } damage)
             {
-                Control value = Add("numbers", damage.ToString(CultureInfo.InvariantCulture), style.Damage, style.DamageMin, attack.DamageChanged ? ChangedInk : ink, false);
+                Control value = Add("numbers", damage, style.Damage, style.DamageMin, attack.DamageChanged ? ChangedInk : ink, false);
                 if (attack.DamageChanged)
                     value = Changed(value, "attack_damage_changed", SceneText.T(spanish, "printed-damage") + " " + (attack.PrintedDamage ?? 0).ToString(CultureInfo.InvariantCulture));
                 Grid.SetColumn(value, 2); head.Children.Add(value);
