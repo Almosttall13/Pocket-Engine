@@ -5,13 +5,13 @@ namespace PocketEngine.Client.Core;
 /// <summary>A drop target the stage drew: a Pokémon (<see cref="CardId"/>) or one of the player's empty Bench slots (<see cref="EmptyBench"/>, from 1).</summary>
 public sealed record StageTarget(string? CardId, int? EmptyBench, InputRect Bounds);
 
-/// <summary>A slot a carried candidate can be let go on: a choice's numbered slot, or the opening's Active or a Bench place.</summary>
-public enum PickSlotKind { ChoiceSlot, OpeningActive, OpeningBench, ChoiceRow, OpeningRow }
+/// <summary>A slot a carried candidate can be let go on: a choice's numbered slot, or in the opening the Active Spot, a Bench spot or the hand.</summary>
+public enum PickSlotKind { ChoiceSlot, OpeningActive, OpeningBench, OpeningHand, ChoiceRow }
 
 /// <summary>A registered pick slot and where it is; rows are the whole strip of slots, which catches a drop between two slots.</summary>
 public sealed record PickSlot(PickSlotKind Kind, int Number, InputRect Bounds)
 {
-    public bool IsRow => Kind is PickSlotKind.ChoiceRow or PickSlotKind.OpeningRow;
+    public bool IsRow => Kind is PickSlotKind.ChoiceRow;
 }
 
 /// <summary>
@@ -48,5 +48,16 @@ public static class TableHitTest
             else if (slot.Bounds.Inflate(8).Contains(point)) return slot;
         }
         return row;
+    }
+
+    /// <summary>
+    /// Where a card of the opening placement is let go: the spot the point is on, then the hand, then the nearest spot within <paramref name="expansion"/>.
+    /// </summary>
+    public static PickSlot? OpeningSpotAt(InputPoint point, IReadOnlyCollection<PickSlot> slots, double expansion = 24)
+    {
+        static double Away(InputPoint p, InputRect r) => Math.Max(Math.Max(r.X - p.X, p.X - r.X - r.Width), Math.Max(r.Y - p.Y, p.Y - r.Y - r.Height));
+        var spots = slots.Where(s => s.Kind != PickSlotKind.OpeningHand).ToArray();
+        return spots.FirstOrDefault(s => s.Bounds.Contains(point)) ?? slots.FirstOrDefault(s => s.Kind == PickSlotKind.OpeningHand && s.Bounds.Contains(point))
+            ?? spots.Where(s => s.Bounds.Inflate(expansion).Contains(point)).MinBy(s => Away(point, s.Bounds));
     }
 }

@@ -20,6 +20,7 @@ public static class InteractionModelTests
         yield return ("INT-6 every refusal category retains the current draft and a stale session discards it", Refusals);
         yield return ("INT-9 INT-10 INT-11 duplicate submit/edit/cancel inputs are rejected visibly while one submission is in flight", Submission);
         yield return ("INT-1 INT-8 source and targeting state survive a same-token publication and all modality routes correlate issued offer IDs", Selection);
+        yield return ("Retreat: the Active asks where to, then which Energy pays; only the engine's offers are targets, and nothing is submitted", Retreat);
         yield return ("PRS-4 submission availability follows engine validation rather than local selection or allocation completeness", () =>
         {
             var model = new InteractionModel(); model.Publish(Decision());
@@ -114,6 +115,27 @@ public static class InteractionModelTests
         Check.Eq(draft, model.Draft); Check.True(!model.CanSubmit && model.Validation == null);
         model.Publish(null); Check.Eq("empty", model.Feedback.Key);
         Check.True(!InteractionModel.Allows(InteractionState.Submitting, InteractionEvent.Cancel));
+    }
+
+    private static void Retreat()
+    {
+        ActionPresentation To(string id, string target, params PocketEngine.Presentation.EnergyType[] pays) => new(new(id), "Retreat", "active", null, target, false, null, ActionRole.Retreat) { EnergyToDiscard = [.. pays] };
+        var model = new InteractionModel(); model.Publish(Decision());
+        model.SelectRetreat();
+        Check.True(!model.RetreatTargeting, "the engine offers no retreat");
+        model.Publish(Decision(Token with { DecisionId = 2 }) with { Actions = [.. Decision().Actions, To("r1", "b1", PocketEngine.Presentation.EnergyType.Fire), To("r2", "b1", PocketEngine.Presentation.EnergyType.Water), To("r3", "b2", PocketEngine.Presentation.EnergyType.Fire)] });
+        var token = Token with { DecisionId = 2 };
+        model.SelectSource("hand", true); model.SelectRetreat();
+        Check.True(model.RetreatTargeting && model.RetreatDestinationId == null && model.SelectedHandId == null && model.State == InteractionState.Selecting);
+        Check.Seq(["r1", "r2"], model.RetreatOffers(token, "b1").Select(a => a.Id.Value)); Check.Eq(1, model.RetreatOffers(token, "b2").Length);
+        Check.True(model.RetreatOffers(token, "target").IsEmpty && model.RetreatOffers(token, null).IsEmpty && model.RetreatOffers(Token, "b1").IsEmpty, "another offer's target, no target or an old decision");
+        model.SelectRetreat("target"); Check.True(model.RetreatDestinationId == null, "not a place to retreat to");
+        model.SelectRetreat("b1"); Check.Eq("b1", model.RetreatDestinationId);
+        model.SelectRetreat("b2"); Check.True(model.RetreatDestinationId == "b2" && model.Draft == null && !model.CanSubmit, "another can be chosen, and nothing is drafted");
+        model.Cancel(); Check.True(!model.RetreatTargeting && model.RetreatDestinationId == null, "cancelled");
+        model.SelectRetreat("b1"); model.SetEnergyTargeting(true); Check.True(!model.RetreatTargeting && model.EnergyTargeting, "the Energy instead");
+        model.SelectRetreat("b1"); Check.True(!model.EnergyTargeting); model.SelectSource("hand", true); Check.True(!model.RetreatTargeting, "a card from the hand instead");
+        model.SelectRetreat("b1"); model.Publish(Decision(Token with { DecisionId = 3 })); Check.True(!model.RetreatTargeting && model.RetreatDestinationId == null, "another decision");
     }
 
     private static void Selection()

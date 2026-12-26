@@ -12,9 +12,9 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.Smoke;
 
 /// <summary>
-/// Setup on the table, live (plan step 5): in a new match the AI places first, so its board lies face down with a Ready mark while you
-/// place; you place by tap and by drag; the tray's own menu button keeps Menu, New match and Concede in reach; Ready reveals both boards
-/// under a banner before turn 1. Run at Bench 3 (pocket-v4, mouse, English) and Bench 5 (the contract ruleset from the local content
+/// Setup on the board, live (Milestone 8 B1): in a new match the AI places first, so its board lies face down with a Ready mark while you place. The Basics in the
+/// hand and the empty spots glow; a tap or a drag places a card on its spot, trades two, or takes one back; a card let go elsewhere, Back, the menu, a resize and
+/// the background leave the placement as it was. End Turn reads Start, is off until there is an Active, and reveals both boards under a banner before turn 1. Run at Bench 3 (pocket-v4, mouse, English) and Bench 5 (the contract ruleset from the local content
 /// folder, touch, Spanish at 1.5x text), with no code change between them.
 /// </summary>
 public static class SetupTableChecks
@@ -42,16 +42,19 @@ public static class SetupTableChecks
             try { Directory.Delete(prefs, true); } catch (IOException) { }
         }
         File.WriteAllText("artifacts/setup-table-evidence.json", JsonSerializer.Serialize(new { AiPlacesFirst = true, OpponentFaceDown = true, OpponentReadyMark = true,
-            HiddenCountMatchesHand = true, TapAndDragPlacement = true, TrayMenuReachable = true, RevealBanner = true, BoardsFaceUpAfterReveal = true,
+            HiddenCountMatchesHand = true, TapAndDragPlacement = true, MenuReachable = true, RevealBanner = true, BoardsFaceUpAfterReveal = true,
             Bench3 = true, Bench5 = true, Mouse = true, Touch = true, SpanishLargeText = true }, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine("Setup table: the AI's face-down board and Ready mark show while you place, tap and drag place your board, the tray's menu opens the menu, and Ready reveals both boards under a banner (Bench 3 mouse EN, Bench 5 touch ES 1.5x).");
+        Console.WriteLine("Setup table: the AI's face-down board and Ready mark show while you place, taps and drags place, trade and take back cards on the board, the menu stays in reach, and Start reveals both boards under a banner (Bench 3 mouse EN, Bench 5 touch ES 1.5x).");
     }
+
+    private static IHeadlessTouchPointer? _finger;
 
     private static void Check(PreparedScenes scenes, string playerDeck, string opponentDeck, string ruleset, int bench, bool spanish, double scale, bool touch, string capture)
     {
         long seed = 900;
         var session = new ClientSession(scenes.Catalog!, nextSeed: () => ++seed);
-        var view = new BattlefieldView(scenes, spanish, scale, liveFactory: _ => session);
+        var surface = new ClientHost { MotionPace = 0 };
+        var view = new BattlefieldView(scenes, spanish, scale, liveFactory: _ => session, host: surface);
         var host = new Window { Width = 360, Height = 640, Content = view }; host.Show(); Pump();
         // Deals until the hand holds at least two Basics, so both a tap and a drag can place one.
         for (int deal = 0; ; deal++)
@@ -73,30 +76,66 @@ public static class SetupTableChecks
         var hiddenBench = Enumerable.Range(1, bench).Select(i => Find<Control>("opening_hidden_bench_" + i)).ToArray();
         Require(hiddenBench.All(c => c != null) && Find<Control>("opening_hidden_bench_" + (bench + 1)) == null, "The AI's hidden board does not have " + bench + " Bench places.");
         Require(hiddenBench.Count(c => c is Grid) == opponent.HiddenOpeningCount - 1, "The AI's face-down Bench does not show one back per Benched card.");
-        Require(view.GetVisualDescendants().OfType<Border>().Count(b => b.Name?.StartsWith("opening_slot_bench_", StringComparison.Ordinal) == true) == bench,
-            "The opening tray does not have " + bench + " Bench slots.");
         for (int i = 0; i < 40 && view.CoinBannerShown; i++) Wait(100);
+
+        // Nothing lies over the board, the hand keeps its size, and the Basics and every empty spot glow. Start is off.
+        var start = view.Stage!.EndTurnButton;
+        string[] basics = [.. opening.Candidates.Select(c => c.InstanceId)];
+        Require(start.GetVisualDescendants().OfType<TextBlock>().Single().Text == SceneText.T(spanish, "start") && !start.IsEnabled, "End Turn does not read Start, or is on before an Active is placed.");
+        Require(!view.HandExpanded && view.ChoiceShown == null && Named<Border>("choice_banner") == null && Find<Control>("choice_dim") == null && Named<Button>("choice_eye") == null, "Something of a choice lies over the board during setup.");
+        Require(basics.All(id => HandTile(id).RingVisible) && view.Hand!.Children.OfType<CardTile>().Where(t => !basics.Contains(t.Card.InstanceId)).All(t => !t.RingVisible), "Not the Basics in the hand glow, and only they.");
+        Require(Enumerable.Range(0, bench + 1).All(Glows), "An empty spot does not glow.");
         Save(capture + "-opponent-hidden");
 
-        // The tray's menu button opens the menu over the placement; closing it leaves the placement as it was.
-        Tap(Named<Button>("opening_menu") ?? throw new InvalidOperationException("The opening tray has no menu button."));
-        Until(() => Named<Button>("menu_new-match") != null && Named<Button>("menu_concede") != null);
-        Save(capture + "-menu");
-        view.CloseOverlay(); Pump();
-        Until(() => view.OpeningShown && Named<Button>("submit_opening") != null);
-
-        // Place: a tap puts a Basic in the Active slot, a drag puts another on the Bench.
-        string active = opening.Candidates[0].InstanceId, benched = opening.Candidates[1].InstanceId;
-        HandTile(active).BringIntoView(); Pump();
-        Tap(HandTile(active)); Until(() => Admitted() && session.OpeningDraft?.ActiveId == active && Named<Button>("submit_opening")?.IsEnabled == true);
-        HandTile(benched).BringIntoView(); Pump();
-        Drag(HandTile(benched), Center(Named<Border>("opening_slot_bench_1")!));
-        Until(() => Admitted() && session.OpeningDraft?.BenchIds.Contains(benched) == true);
+        // A tap fills the Active Spot, then the Bench; a tap on a placed card takes it back.
+        string active = basics[0], benched = basics[1];
+        TapHand(active); Placed(active);
+        Require(start.IsEnabled && !Glows(0) && Glows(1) == basics.Length > 1, "Start is off with an Active, or the wrong spots glow.");
+        Require(view.Presentation!.Hand.Cards.Length == 4 && view.Hand!.Children.OfType<CardTile>().All(t => t.Card.InstanceId != active), "The placed card is still in the hand.");
+        Require(view.Stage.TileOf(active) is { RingVisible: false }, "A placed card is still marked.");
+        TapHand(benched); Placed(active, benched);
+        Require(Glows(1) == false && Glows(2) == basics.Length > 2, "The Bench does not fill from its first spot.");
         Save(capture + "-placed");
 
-        // Ready: both boards turn face up under the reveal banner, then turn 1 begins.
+        // A card carried to a spot that is taken trades places with the one there.
+        Drag(BoardPoint(benched), Spot(0)); Placed(benched, active);
+        Drag(BoardPoint(benched), Spot(1)); Placed(active, benched);
+        // Let go near a spot it goes to that spot; on a farther Bench spot it joins the end; between the zones it stays where it was.
+        Drag(BoardPoint(benched), new Point(5, Spot(0).Y - 60)); Placed(active, benched);
+        Drag(BoardPoint(benched), Spot(bench)); Placed(active, benched);
+        // Back while it is carried puts it down, and so does the background.
+        Lift(BoardPoint(benched), Spot(0)); host.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
+        Require(!view.Dragging, "Back does not put down a carried card."); LetGo(Spot(0)); Placed(active, benched);
+        var away = Spot(1); Lift(BoardPoint(active), away); surface.SetSurfaceActive(false); Pump(); LetGo(away); surface.SetSurfaceActive(true); Until(Admitted); Placed(active, benched);
+        start = view.Stage!.EndTurnButton;
+        Require(start.IsEnabled, "Start is off after the background.");
+
+        // Back to the hand: a tap, and a drag. A Bench without an Active is not a start, and the board says what is missing.
+        Tap(BoardPoint(active)); Placed("", benched);
+        var missing = Named<Border>("choice_banner");
+        Require(!start.IsEnabled && Glows(0) && HandTile(active).RingVisible && missing != null
+            && missing.GetVisualDescendants().OfType<TextBlock>().Single().Text == session.ValidationTextIn(spanish), "Without an Active, Start is on or nothing says why it is off.");
+        Require(Enumerable.Range(0, bench + 1).All(i => !Box(missing!).Contains(Spot(i))), "What is missing is said over your own spots.");
+        Save(capture + "-no-active");
+        Drag(BoardPoint(benched), Center(view.Hand!)); Placed("");
+        Require(Named<Border>("choice_banner") == null && view.Presentation!.Hand.Cards.Length == 5, "A card carried back is not in the hand.");
+        // From the hand by a drag: to the second Bench spot, which is the first that is empty, then to the Active Spot, let go a little beside it.
+        Drag(HandPoint(benched), Spot(Math.Min(2, bench))); Placed("", benched);
+        var edge = SpotBox(0); Drag(HandPoint(active), new Point(edge.Right + 12, edge.Center.Y)); Placed(active, benched);
+
+        // The board's menu button opens the menu over the placement; closing it leaves the placement as it was. So does a resize.
+        Tap(Center(view.Stage.MenuButton!));
+        Until(() => Named<Button>("menu_new-match") != null && Named<Button>("menu_concede") != null);
+        Save(capture + "-menu");
+        view.CloseOverlay(); Pump(); Placed(active, benched);
+        host.Width = 800; host.Height = 1280; Pump(); Until(Admitted); Placed(active, benched);
+        Drag(BoardPoint(active), Spot(1)); Placed(benched, active); Drag(BoardPoint(active), Spot(0)); Placed(active, benched);
+        Save(capture + "-tablet");
+        host.Width = 360; host.Height = 640; Pump(); Until(Admitted); Placed(active, benched);
+
+        // Start: both boards turn face up under the reveal banner, then turn 1 begins.
         long revision = view.Presentation!.Revision;
-        Tap(Named<Button>("submit_opening")!);
+        Tap(Center(start));
         Until(() => view.Presentation!.Revision > revision && view.Presentation.Turn.Status == MatchStatusView.InProgress && view.RevealBannerShown);
         var revealed = view.Presentation!;
         Require(view.RevealBannerText == SceneText.T(spanish, "boards-revealed"), "The reveal banner says the wrong thing.");
@@ -110,33 +149,45 @@ public static class SetupTableChecks
         Complete(session.CloseAsync());
 
         bool Admitted() => view.Presentation != null && session.CanAdmit(DisplayStamp.Of(view.Presentation));
-        CardTile HandTile(string id) => view.GetVisualDescendants().OfType<CardTile>().First(t => t.Card.InstanceId == id && t.Name != "parked_card");
-        Point Center(Control control) => control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), host)!.Value;
-        void Tap(Control control)
+        CardTile HandTile(string id) => view.Hand!.Children.OfType<CardTile>().Single(t => t.Card.InstanceId == id);
+        Point HandPoint(string id) => HandTile(id).TranslatePoint(view.Hand!.VisiblePoint(HandTile(id)), host)!.Value;
+        Point BoardPoint(string id) => Center(view.Stage!.TileOf(id) ?? throw new InvalidOperationException(id + " is not on the board."));
+        Rect Box(Control control) => new(control.TranslatePoint(default, host)!.Value, control.Bounds.Size);
+        Point Center(Control control) => Box(control).Center;
+        string SpotId(int spot) => BattlefieldStage.SlotId(view.Presentation!.Player.PlayerId, spot == 0 ? null : spot);
+        Rect SpotBox(int spot) => Box(view.Stage!.ControlIn(SpotId(spot))!);
+        Point Spot(int spot) => SpotBox(spot).Center;
+        bool Glows(int spot) => view.Stage!.ControlIn(SpotId(spot)) is BattlefieldStage.EmptyZone { IsTarget: true };
+        // The session, the board and the hand agree on what is placed.
+        void Placed(string first, params string[] others)
         {
-            var point = Center(control);
+            Until(() => Admitted() && (session.OpeningDraft?.ActiveId ?? "") == first && (session.OpeningDraft?.BenchIds ?? []).SequenceEqual(others));
+            var board = view.Presentation!;
+            Require((board.Player.Active.Pokemon?.InstanceId ?? "") == first && board.Player.Bench.Select(b => b.Pokemon?.InstanceId).SequenceEqual(others.Concat(Enumerable.Repeat<string?>(null, bench - others.Length))),
+                "The board does not show the placement.");
+            Require(board.Hand.Cards.Length + others.Length + (first.Length > 0 ? 1 : 0) == 5 && board.Player.HandCount == board.Hand.Cards.Length, "A card is in the hand and on the board, or in neither.");
+            Require(!view.HandExpanded && !view.Dragging, "The hand opened, or a card is still carried.");
+        }
+        void TapHand(string id) => Tap(HandPoint(id));
+        void Tap(Point point)
+        {
             if (touch) { var finger = host.TouchBegin(point); host.TouchEnd(finger, point); finger.Dispose(); }
             else { host.MouseDown(point, MouseButton.Left); host.MouseUp(point, MouseButton.Left); }
             Pump();
         }
-        void Drag(Control control, Point to)
+        void Drag(Point from, Point to) { Lift(from, to); LetGo(to); Require(!view.Dragging, "Letting go did not end the drag."); }
+        void Lift(Point from, Point to)
         {
-            var from = Center(control);
-            if (touch)
-            {
-                var finger = host.TouchBegin(from); host.TouchMove(finger, new Point(from.X, from.Y - 16)); Pump();
-                Require(view.Dragging, "Pressing and moving a candidate did not pick it up.");
-                host.TouchMove(finger, new Point((from.X + to.X) / 2, (from.Y + to.Y) / 2)); host.TouchMove(finger, to); Pump();
-                host.TouchEnd(finger, to); finger.Dispose(); Pump();
-            }
-            else
-            {
-                host.MouseDown(from, MouseButton.Left); host.MouseMove(new Point(from.X, from.Y - 16)); Pump();
-                Require(view.Dragging, "Pressing and moving a candidate did not pick it up.");
-                host.MouseMove(new Point((from.X + to.X) / 2, (from.Y + to.Y) / 2)); host.MouseMove(to); Pump();
-                host.MouseUp(to, MouseButton.Left); Pump();
-            }
-            Require(!view.Dragging, "Letting go did not end the drag.");
+            var middle = new Point((from.X + to.X) / 2, (from.Y + to.Y) / 2); var first = new Point(from.X, from.Y - 16);
+            if (touch) { _finger = host.TouchBegin(from); host.TouchMove(_finger, first); Pump(); } else { host.MouseDown(from, MouseButton.Left); host.MouseMove(first); Pump(); }
+            Require(view.Dragging, "Pressing and moving a candidate did not pick it up.");
+            if (touch) { host.TouchMove(_finger!, middle); host.TouchMove(_finger!, to); } else { host.MouseMove(middle); host.MouseMove(to); }
+            Pump();
+        }
+        void LetGo(Point at)
+        {
+            if (touch) { host.TouchEnd(_finger!, at); _finger!.Dispose(); _finger = null; } else host.MouseUp(at, MouseButton.Left);
+            Pump();
         }
         void Save(string name)
         {

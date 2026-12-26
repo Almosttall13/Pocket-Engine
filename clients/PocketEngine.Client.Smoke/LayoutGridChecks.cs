@@ -243,6 +243,13 @@ public static class LayoutGridChecks
         // The Energy division has the board's largest question: the card that asks, the count, and its buttons.
         Start("08-energy-division");
         Each("energy division", Redraw, () => [("energy question", Named<Border>("choice_banner")), ("energy buttons", Named<StackPanel>("board_pick_controls"))]);
+        // Retreat asks on the board where to, then which Energy pays.
+        Start("12-retreat-payments");
+        void Retreat(string? to) { Complete(session.SelectRetreatAsync(DisplayStamp.Of(view.Presentation!), to)); Ready(); }
+        void Stay() { Complete(session.CancelTargetAsync()); Ready(); }
+        Each("retreat", () => Retreat(null), () => [("retreat question", Named<Border>("choice_banner")), ("retreat eye", Named<Button>("choice_eye"))], Stay);
+        string benched = view.Presentation!.Decision!.Actions.First(a => a.Role == ActionRole.Retreat).TargetCardId!;
+        Each("retreat payment", () => Retreat(benched), () => [("retreat question", Named<Border>("choice_banner")), ("retreat payments", Named<WrapPanel>("retreat_payments"))], Stay);
         // The cards an effect showed: Hand Scope's, played once and left open. Setting the text size draws the sheet again, as the choices are.
         Start("10-revealed-cards");
         foreach (var (name, pile) in new[] { ("your discard pile", "player_discard"), ("opponent's discard pile", "opponent_discard") })
@@ -253,7 +260,23 @@ public static class LayoutGridChecks
         Each("shown cards", Redraw, () => [("shown cards", Named<Border>("card_sheet"))]);
         while (view.CardSheetShown) Press(Named<Button>("card_sheet_close"));
         Start("00-new-match");
-        Each("opening", Redraw, () => [("opening", Named<Border>("opening_tray"))]);
+        // The opening placement on the board: with every spot it can fill taken, and with a Bench and no Active, which the board says.
+        var candidates = view.Presentation!.Decision!.Opening!.Candidates.Select(c => c.InstanceId).ToArray();
+        string own = view.Presentation.Player.PlayerId;
+        void Opening(string first, params string[] others) { Complete(session.EditOpeningAsync(DisplayStamp.Of(view.Presentation!), new PlaceOpeningIntent(first, [.. others]))); Ready(); }
+        (string, Control)[] Spots(int bench) => [("start", view.Stage!.EndTurnButton), .. Enumerable.Range(0, bench + 1).Select(i =>
+        {
+            var spot = view.Stage.ControlIn(BattlefieldStage.SlotId(own, i == 0 ? null : i))!; var hand = view.Hand!;
+            // Every spot takes a card that is let go on it, so nothing else may lie over it.
+            if (Box(spot, view).Bottom > Box(hand, view).Y + 1) throw new InvalidOperationException(_where + ": the hand covers a spot of the opening placement.");
+            return (i == 0 ? "opening active" : "opening bench " + i.ToString(CultureInfo.InvariantCulture), spot);
+        })];
+        int spots = view.Presentation.Player.Bench.Length;
+        Each("empty opening", Redraw, () => Spots(spots));
+        Opening(candidates[0], [.. candidates.Skip(1).Take(spots)]);
+        Each("opening", Redraw, () => Spots(spots));
+        Opening("", candidates[0]);
+        Each("opening without an Active", Redraw, () => [("opening question", Named<Border>("choice_banner")), .. Spots(spots)]);
         Start("01-card-energy");
         ActionPresentation Play() => view.Presentation!.Decision!.Actions.First(a => a is { Role: ActionRole.PlayTrainer, HandCardId: not null, TargetCardId: null, TargetsEmptyBench: false });
         void Carry()
@@ -327,7 +350,7 @@ public static class LayoutGridChecks
         }
         // The cards and card slots a surface holds have a place too.
         foreach (var held in surface.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible && c.Bounds.Width > 0
-            && (c is CardTile || c is CardFace && !c.GetVisualAncestors().OfType<CardTile>().Any() || c is Border { Name: { } slot } && Regex.IsMatch(slot, "^(choice|opening)_slot_(\\d+|active|bench_\\d+)$"))))
+            && (c is CardTile || c is CardFace && !c.GetVisualAncestors().OfType<CardTile>().Any() || c is Border { Name: { } slot } && Regex.IsMatch(slot, "^choice_slot_\\d+$"))))
             Place(name + (held is Border ? " slot" : " card"), Box(held, view));
         foreach (var text in Texts(surface))
         {

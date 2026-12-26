@@ -181,7 +181,7 @@ public sealed class ClientSession : ISceneSession
     public bool Sending => _sending;
     /// <summary>The match as the scene's state machine reads it.</summary>
     public SceneFacts Facts => SceneFacts.Of(Controller.Presentation, Started, _starting, _sending, Controller.Closing, IsTargeting);
-    public bool IsTargeting => Controller.Interaction.SelectedHandId != null || Controller.Interaction.EnergyTargeting;
+    public bool IsTargeting => Controller.Interaction.SelectedHandId != null || Controller.Interaction.EnergyTargeting || Retreating;
     public string? TargetingCard => Controller.Interaction.SelectedHandId;
     public Task SelectSourceAsync(DisplayStamp stamp, string instance) => Controller.ExecutionContext.InvokeAsync(() =>
     {
@@ -190,9 +190,19 @@ public sealed class ClientSession : ISceneSession
     });
     public Task SelectEnergyAsync(DisplayStamp stamp) => Controller.ExecutionContext.InvokeAsync(() =>
     { if (CanAdmit(stamp)) Controller.Interaction.SetEnergyTargeting(true); return Task.CompletedTask; });
+    /// <summary>The Active is to retreat: the Benched Pokémon it can retreat to are the targets.</summary>
+    public bool Retreating => Controller.Interaction.RetreatTargeting;
+    /// <summary>The Benched Pokémon the Active retreats to, while the player chooses which Energy pays for it.</summary>
+    public string? RetreatDestination => Controller.Interaction.RetreatDestinationId;
+    /// <summary>The ways to pay for the retreat to <see cref="RetreatDestination"/>; empty before one is chosen.</summary>
+    public ImmutableArray<ActionPresentation> RetreatPayments => Targets(RetreatDestination, null);
+    /// <summary>Asks where the Active retreats to, or with a destination, which Energy pays for it. Submits nothing.</summary>
+    public Task SelectRetreatAsync(DisplayStamp stamp, string? destination = null) => Controller.ExecutionContext.InvokeAsync(() =>
+    { if (CanAdmit(stamp)) Controller.Interaction.SelectRetreat(destination); return Task.CompletedTask; });
     public ImmutableArray<ActionPresentation> Targets(string? instance, int? emptyBench)
     {
         var interaction = Controller.Interaction;
+        if (interaction.RetreatTargeting) return Controller.Presentation?.Decision is { } retreat ? interaction.RetreatOffers(retreat.Token, instance) : [];
         return Controller.Presentation?.Decision is { } d
             ? interaction.DropOffers(d.Token, interaction.SelectedHandId, interaction.EnergyTargeting, instance, emptyBench) : [];
     }
@@ -292,6 +302,12 @@ public sealed class ClientSession : ISceneSession
     /// <summary>The opening placement being built (Active and Bench), when the pending decision is the player's setup.</summary>
     public PlaceOpeningIntent? OpeningDraft => Controller.Presentation?.Decision is { Opening: not null } decision && Controller.Interaction.Token == decision.Token
         ? Controller.Interaction.Draft as PlaceOpeningIntent : null;
+    /// <summary>
+    /// The opening placement to show: the one being built, or the one that was sent, until the next publication has it. The draft is over as soon as the engine
+    /// has taken it, and the board that shows it comes after.
+    /// </summary>
+    public PlaceOpeningIntent? OpeningPlacement => OpeningDraft ?? (_sentOpening is { } sent && Controller.Presentation?.Decision is { Opening: not null } decision && decision.Token == sent.Token ? sent.Placement : null);
+    private (DecisionToken Token, PlaceOpeningIntent Placement)? _sentOpening;
     /// <summary>Changes the opening placement through the engine, which validates it (an Active is required, the Bench has a limit).</summary>
     public Task EditOpeningAsync(DisplayStamp stamp, PlaceOpeningIntent draft) => Controller.ExecutionContext.InvokeAsync(async () =>
     {
@@ -304,6 +320,7 @@ public sealed class ClientSession : ISceneSession
     {
         if (!CanAdmit(stamp) || Controller.Presentation?.Decision is not { Opening: not null } decision
             || !Controller.Interaction.CanSubmit || Controller.Interaction.Draft is not PlaceOpeningIntent draft) return false;
+        _sentOpening = (decision.Token, draft);
         _sending = true; Notify();
         try { await Controller.SubmitIntentAsync(decision, draft); return true; }
         finally { _sending = false; Notify(); }

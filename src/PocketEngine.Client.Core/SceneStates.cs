@@ -165,7 +165,7 @@ public static class SceneTransitions
         Add(MatchPhase.Starting, MatchPhase.MyTurn, "a prepared match starts on your turn");
         Add(MatchPhase.Starting, MatchPhase.Choosing, "a prepared match starts on a pending choice");
         Add(MatchPhase.Starting, MatchPhase.Result, "a prepared match is already over");
-        Add(MatchPhase.Opening, MatchPhase.Waiting, "Ready was pressed: the placement is sent");
+        Add(MatchPhase.Opening, MatchPhase.Waiting, "Start was pressed: the placement is sent");
         Add(MatchPhase.Waiting, MatchPhase.Opening, "the placement was refused, or the opponent placed first");
         Add(MatchPhase.Waiting, MatchPhase.MyTurn, "a publication offers you actions");
         Add(MatchPhase.Waiting, MatchPhase.Choosing, "a choice is raised (on either turn)");

@@ -103,7 +103,6 @@ public static class NewMatchChecks
         var saved = NewMatchPreferences.Load();
         Require(saved is { PlayerDeck: "pikachu-ex", OpponentDeck: "honey-gather", OpponentRandom: false }, "The picks were not remembered: " + saved + ".");
         // Back to Random for the next run, by reopening the sheet: the remembered picks are preselected.
-        // The opening tray covers the menu button while you place, so the sheet is opened directly here.
         view.OpenNewMatch(); Until(() => view.NewMatchShown && Named<Button>("newmatch_start") != null && Find<Button>("newmatch_opponent_random") != null);
         Require(Find<Button>("newmatch_player_pikachu-ex")!.Classes.Contains("primary") && Find<Button>("newmatch_opponent_honey-gather")!.Classes.Contains("primary"),
             "The remembered picks are not preselected.");

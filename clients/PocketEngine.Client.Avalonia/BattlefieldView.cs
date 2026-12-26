@@ -196,13 +196,13 @@ public sealed class BattlefieldView : UserControl
     internal void ApplyAdmission(bool admitted)
     {
         if (_table.Session is not { } session || _table.Model is not { } model || Stage is not { } stage) return;
-        stage.UpdateTargetCues((card, empty) => admitted && session.IsTargeting && !session.Targets(card, empty).IsEmpty);
+        stage.UpdateTargetCues((card, empty) => admitted && (session.IsTargeting ? !session.Targets(card, empty).IsEmpty : card == null && _table.Choice.OpeningSpot(empty)));
         _table.Choice.Admitted(admitted);
         _table.Feedback.Position();
         // The phone frame script's End Turn tap: report the targets again once the opening placement is gone and play is laid out.
         if (_targetsReportedInOpening && admitted && model.Decision?.Opening == null && ClientPerf.FramesEnabled) ReportTargets();
     }
-    /// <summary>Diagnostic runs only: where the opening candidates, Ready and End Turn are on the screen (see <see cref="TableRenderer.ReportTargets"/>).</summary>
+    /// <summary>Diagnostic runs only: where the opening candidates, Start and End Turn are on the screen (see <see cref="TableRenderer.ReportTargets"/>).</summary>
     internal void ReportTargets() => _targetsReportedInOpening = _table.Table.ReportTargets();
 
     // ----- Rendering -----
@@ -234,6 +234,8 @@ public sealed class BattlefieldView : UserControl
         var session = _table.Session;
         var model = _preview ?? (session?.Started == true ? session.Project(_table.Spanish) : _table.Spanish ? scenes.Spanish : scenes.English);
         if (model == null) return false;
+        // Cards placed for the opening are on the board as soon as they are placed, and the engine hears of them with Start.
+        if (_preview == null && session?.Started == true) model = OpeningDraft.Placed(model, session.OpeningPlacement);
         // The table shows the board before until the cards have moved to this one; then it is drawn.
         bool fresh = _replaced || _root == null;
         if (_table.Motion.Takes(model, fresh)) return false;

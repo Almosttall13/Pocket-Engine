@@ -68,7 +68,7 @@ internal sealed class TableRenderer(TableContext table)
     {
         if (Stage == null || _hand == null || _handPill == null) return;
         if (newPublication) _handExpanded = false;
-        Stage.Update(model, start: table.Session is { Started: false }, result: ResultSheet.Finished(table, model));
+        Stage.Update(model, start: table.Session is { Started: false } || model.Decision?.Opening != null, result: ResultSheet.Finished(table, model));
         var build = _build;
         bool Authorized() => build.IsLive;
         var current = _hand.Children.OfType<CardTile>().ToDictionary(t => t.Card.InstanceId, StringComparer.Ordinal);
@@ -85,14 +85,15 @@ internal sealed class TableRenderer(TableContext table)
         table.ClearAdmissions(this);
         var stage = Stage;
         table.AddAdmission(this, () => stage.EndTurnButton.IsEnabled = table.Session is { Started: false, Busy: false } || table.Model is { } shown && ResultSheet.Finished(table, shown)
-            || table.Stamp is { } stamp && table.Admits(stamp) && table.Model?.Decision?.Actions.Any(a => a.Role == ActionRole.EndTurn) == true);
+            || table.Stamp is { } stamp && table.Admits(stamp) && (table.Model?.Decision is { Opening: not null } ? table.Session is { OpeningDraft: not null, CanSubmit: true }
+                : table.Model?.Decision?.Actions.Any(a => a.Role == ActionRole.EndTurn) == true));
         if (stage.EnergyButton is { } energy)
             table.AddAdmission(this, () => energy.IsEnabled = table.Stamp is { } stamp && table.Admits(stamp)
                 && table.Model?.Decision?.Actions.Any(a => a.Role == ActionRole.AttachEnergy) == true);
     }
 
     /// <summary>
-    /// End Turn on the publication on screen; before any match, Start opens New match (prepared matches are under Settings > Developer); after one, Result
+    /// End Turn on the publication on screen; in the opening placement, Start sends it; before any match, Start opens New match (prepared matches are under Settings > Developer); after one, Result
     /// opens the results view again.
     /// </summary>
     private void EndTurn()
@@ -101,6 +102,7 @@ internal sealed class TableRenderer(TableContext table)
         if (!session.Started) { table.Overlay.Open(DrawerKind.NewMatch); return; }
         if (table.Model is { } model && ResultSheet.Finished(table, model)) { table.Results.Open(); return; }
         if (table.Stamp is not { } stamp) return;
+        if (table.Model?.Decision?.Opening != null) { table.Run(IntentKind.SubmitOpening, () => session.SubmitOpeningAsync(stamp)); return; }
         var offered = table.Model?.Decision?.Actions.Where(a => a.Role == ActionRole.EndTurn).ToArray() ?? [];
         if (offered.Length == 1) table.Run(IntentKind.EndTurn, () => session.SubmitAsync(stamp, offered[0].Id));
     }
@@ -161,13 +163,9 @@ internal sealed class TableRenderer(TableContext table)
     public TableGeometry? GeometryFor(BattlefieldPresentation model)
     {
         if (_input is not { } input) return null;
-        // The opening placement shows the hand whole, with its pill.
-        bool expanded = model.Decision?.Opening != null;
-        double pill = 0;
-        if (expanded && _handPill is { } shown) { shown.IsVisible = true; shown.Measure(Size.Infinity); pill = shown.DesiredSize.Height; shown.IsVisible = _handExpanded; shown.InvalidateMeasure(); }
         return TableGeometry.Create(PackagedLayout.Default, input with
         {
-            Hand = [.. model.Hand.Cards.Select(c => c.InstanceId)], HandExpanded = expanded, HandPillHeight = pill, OpponentHand = OpponentHandFan.Drawn(model.Opponent.HandCount),
+            Hand = [.. model.Hand.Cards.Select(c => c.InstanceId)], HandExpanded = false, HandPillHeight = 0, OpponentHand = OpponentHandFan.Drawn(model.Opponent.HandCount),
         });
     }
 
@@ -232,9 +230,9 @@ internal sealed class TableRenderer(TableContext table)
     }
 
     /// <summary>
-    /// Diagnostic runs only: where the opening candidates (the visible strip of each in the hand), the opening tray's Ready and End Turn are now, in
+    /// Diagnostic runs only: where the opening candidates (the visible strip of each in the hand), the opening's Start and End Turn are now, in
     /// the screen's physical pixels (<see cref="ClientPerf.ScreenOffset"/>), so the phone frame script taps the right card whatever the deal.
-    /// Returns whether the opening placement was on the table, since End Turn sits lower once play starts and is reported again then.
+    /// Returns whether the opening placement was on the table, since End Turn is reported again once play starts.
     /// </summary>
     public bool ReportTargets()
     {
@@ -251,8 +249,8 @@ internal sealed class TableRenderer(TableContext table)
             foreach (var tile in _hand.Children.OfType<CardTile>().Where(t => ids.Contains(t.Card.InstanceId)))
                 if (At(tile, _hand.VisiblePoint(tile)) is { } point) candidates.Add(point);
         }
-        var ready = table.Choice.ReadyButton is { IsEffectivelyVisible: true } button ? button : null;
-        ClientPerf.Targets(candidates, At(ready), At(Stage?.EndTurnButton));
+        var end = At(Stage?.EndTurnButton); // Start while the opening is placed
+        ClientPerf.Targets(candidates, model.Decision?.Opening != null ? end : null, end);
         return model.Decision?.Opening != null;
     }
 }
