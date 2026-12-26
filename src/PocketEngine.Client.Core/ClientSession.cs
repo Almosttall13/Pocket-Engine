@@ -181,7 +181,7 @@ public sealed class ClientSession : ISceneSession
     public bool Sending => _sending;
     /// <summary>The match as the scene's state machine reads it.</summary>
     public SceneFacts Facts => SceneFacts.Of(Controller.Presentation, Started, _starting, _sending, Controller.Closing, IsTargeting);
-    public bool IsTargeting => Controller.Interaction.SelectedHandId != null || Controller.Interaction.EnergyTargeting;
+    public bool IsTargeting => Controller.Interaction.SelectedHandId != null || Controller.Interaction.EnergyTargeting || Retreating;
     public string? TargetingCard => Controller.Interaction.SelectedHandId;
     public Task SelectSourceAsync(DisplayStamp stamp, string instance) => Controller.ExecutionContext.InvokeAsync(() =>
     {
@@ -190,9 +190,19 @@ public sealed class ClientSession : ISceneSession
     });
     public Task SelectEnergyAsync(DisplayStamp stamp) => Controller.ExecutionContext.InvokeAsync(() =>
     { if (CanAdmit(stamp)) Controller.Interaction.SetEnergyTargeting(true); return Task.CompletedTask; });
+    /// <summary>The Active is to retreat: the Benched Pokémon it can retreat to are the targets.</summary>
+    public bool Retreating => Controller.Interaction.RetreatTargeting;
+    /// <summary>The Benched Pokémon the Active retreats to, while the player chooses which Energy pays for it.</summary>
+    public string? RetreatDestination => Controller.Interaction.RetreatDestinationId;
+    /// <summary>The ways to pay for the retreat to <see cref="RetreatDestination"/>; empty before one is chosen.</summary>
+    public ImmutableArray<ActionPresentation> RetreatPayments => Targets(RetreatDestination, null);
+    /// <summary>Asks where the Active retreats to, or with a destination, which Energy pays for it. Submits nothing.</summary>
+    public Task SelectRetreatAsync(DisplayStamp stamp, string? destination = null) => Controller.ExecutionContext.InvokeAsync(() =>
+    { if (CanAdmit(stamp)) Controller.Interaction.SelectRetreat(destination); return Task.CompletedTask; });
     public ImmutableArray<ActionPresentation> Targets(string? instance, int? emptyBench)
     {
         var interaction = Controller.Interaction;
+        if (interaction.RetreatTargeting) return Controller.Presentation?.Decision is { } retreat ? interaction.RetreatOffers(retreat.Token, instance) : [];
         return Controller.Presentation?.Decision is { } d
             ? interaction.DropOffers(d.Token, interaction.SelectedHandId, interaction.EnergyTargeting, instance, emptyBench) : [];
     }

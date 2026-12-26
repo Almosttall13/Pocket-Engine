@@ -86,7 +86,7 @@ internal sealed class ChoicePresenter
         if (_table.Presentation is not { } model || _table.Scenes == null) return;
         var session = _table.Session;
         string key = string.Join("|", _table.Stamp?.ToString() ?? "preview", _table.Spanish, _table.TextScale, session?.Started, session?.Busy, session?.IsTargeting,
-            session?.TargetingCard, session?.Peeking, session?.CanSubmit, session?.ValidationTextIn(_table.Spanish), _table.Interaction.CarryingPlay,
+            session?.TargetingCard, session?.Retreating, session?.RetreatDestination, session?.Peeking, session?.CanSubmit, session?.ValidationTextIn(_table.Spanish), _table.Interaction.CarryingPlay,
             DraftKey(session));
         if (key == _drawn) return;
         _drawn = key;
@@ -108,7 +108,9 @@ internal sealed class ChoicePresenter
             // A held card that plays on the play zone has nothing to aim at (the zone is the whole prompt), and a play already on its
             // way to the engine needs no prompt either.
             if (_table.Interaction.CarryingPlay || session?.Busy == true) return;
-            AddBanner(_table.T("status-choose-target")); AddEye(false);
+            if (session!.Retreating) AddRetreat(session, DisplayStamp.Of(model));
+            else AddBanner(_table.T("status-choose-target"));
+            AddEye(false);
             return;
         }
         if (!ChoiceDraft.IsSupported(choice))
@@ -228,6 +230,28 @@ internal sealed class ChoicePresenter
         banner.MaxWidth = 560; _banner = banner;
         if (below != null) { below.HorizontalAlignment = HorizontalAlignment.Center; below.VerticalAlignment = VerticalAlignment.Top; Layer.Children.Add(_controls = below); }
         Layer.Children.Add(_banner);
+    }
+
+    /// <summary>A retreat asks where to; once that is chosen and more than one Energy could pay for it, a button for each way to pay, with the board still in view.</summary>
+    private void AddRetreat(ClientSession session, DisplayStamp stamp)
+    {
+        var payments = session.RetreatPayments;
+        if (payments.IsEmpty) { AddBanner(_table.T("retreat-choose-bench")); return; }
+        var ways = new WrapPanel { Name = "retreat_payments", Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, ItemSpacing = 8, LineSpacing = 8 };
+        var token = _table.Token;
+        foreach (var payment in payments)
+        {
+            var icons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+            foreach (var type in payment.EnergyToDiscard) icons.Children.Add(SemanticIcons.Energy(type, 28));
+            var button = new Button { Name = "retreat_payment", Content = icons, MinWidth = 48, MinHeight = 48, Padding = new Thickness(10, 7), CornerRadius = new CornerRadius(24),
+                HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center };
+            button.Classes.Add("pill");
+            global::Avalonia.Automation.AutomationProperties.SetName(button, _table.T("retreat-discard") + " " + string.Join(", ", payment.EnergyToDiscard.Select(type => SceneText.Energy(type, _table.Spanish))));
+            _table.AddAdmission(this, () => button.IsEnabled = _table.Admits(stamp));
+            button.Click += (_, _) => { if (token.IsLive) _table.Run(IntentKind.SubmitOffer, () => session.SubmitAsync(stamp, payment.Id)); };
+            ways.Children.Add(button);
+        }
+        AddBanner(ChoiceSurfaces.Banner(_table.T("retreat-choose-energy"), _table.TextScale), ways);
     }
 
     private void AddSpotlight()
@@ -361,7 +385,7 @@ internal sealed class ChoicePresenter
             if (_table.Session == null) { tile.SetAvailability(false, false, false); continue; }
             bool offered = admitted && _table.Model?.Decision?.Actions.Any(a => a.HandCardId == id || a.SourceCardId == id) == true;
             bool target = admitted && _table.Session.IsTargeting && !_table.Session.Targets(id, null).IsEmpty;
-            tile.SetAvailability(offered, _table.Session.TargetingCard == id, target);
+            tile.SetAvailability(offered, _table.Session.TargetingCard == id || _table.Session.RetreatDestination == id, target);
         }
     }
 

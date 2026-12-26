@@ -8,35 +8,19 @@ namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
 /// The engine's offers as controls in the overlay: an inspected card's action rows (C1) and its other offers, and the chooser that asks which of
-/// several offers to carry out (a retreat's destination, then its payment). Every control submits only an offer of the publication it was
+/// several offers to carry out. Every control submits only an offer of the publication it was
 /// drawn for, and only while that publication is admitted.
 /// </summary>
 internal sealed class OfferActions(TableContext table, OverlayHost overlay)
 {
-    /// <summary>The chooser's content: a retreat asks where to, then (when the engine offers more than one way to pay) which Energy to discard.</summary>
+    /// <summary>The chooser's content: one button for each offer.</summary>
     public StackPanel Chooser(ImmutableArray<ActionPresentation> actions, DisplayStamp stamp)
     {
         var panel = new StackPanel { Spacing = 8, Margin = new Thickness(16) };
         double scale = table.TextScale;
         var token = table.Token;
-        // Each step is this chooser over fewer offers, so a redraw shows the step the player is on.
-        bool retreat = actions.All(a => a.Role == ActionRole.Retreat);
-        var destinations = retreat ? actions.GroupBy(a => a.TargetCardId).ToArray() : [];
-        if (destinations.Length > 1)
-        {
-            panel.Children.Add(SceneText.Name(table.T("retreat-choose-bench"), 18 * scale));
-            foreach (var destination in destinations) panel.Children.Add(DestinationButton([.. destination], stamp, token));
-        }
-        else if (retreat)
-        {
-            panel.Children.Add(SceneText.Name(table.T("retreat-choose-energy"), 18 * scale));
-            foreach (var action in actions) panel.Children.Add(PaymentButton(action, stamp, token));
-        }
-        else
-        {
-            panel.Children.Add(SceneText.Name(table.T("choose-an-action"), 18 * scale));
-            foreach (var action in actions) panel.Children.Add(ActionButton(action, stamp, token));
-        }
+        panel.Children.Add(SceneText.Name(table.T("choose-an-action"), 18 * scale));
+        foreach (var action in actions) panel.Children.Add(ActionButton(action, stamp, token));
         var cancel = new Button { Name = "cancel_offer", Content = SceneText.Prose(table.T("cancel"), 14 * scale), MinHeight = 48 };
         cancel.Click += (_, _) => { if (table.Session is { } session) table.Run(IntentKind.CancelTargeting, session.CancelTargetAsync); overlay.Close(); };
         panel.Children.Add(cancel);
@@ -88,7 +72,7 @@ internal sealed class OfferActions(TableContext table, OverlayHost overlay)
         return rows;
     }
 
-    /// <summary>A usable row submits its one offer, or asks which when several offers perform it (a retreat's destination).</summary>
+    /// <summary>A usable row submits its one offer, or asks which when several offers perform it. Retreat closes the card and asks on the board where to.</summary>
     public void BindRows(CardInspection inspection, SceneToken token)
     {
         if (table.Session == null || table.Stamp is not { } stamp) return;
@@ -100,6 +84,7 @@ internal sealed class OfferActions(TableContext table, OverlayHost overlay)
             {
                 if (!token.IsLive || table.Session is not { } session || !row.Usable || !table.Admits(stamp)) return;
                 if (row.Answer is { } answer) { overlay.Submitted(); table.Choice.Resolve(answer); return; }
+                if (row.Kind == "retreat") { overlay.Close(); table.Run(IntentKind.SelectRetreat, () => session.SelectRetreatAsync(stamp)); return; }
                 if (row.Offers.Length > 1) { overlay.ShowOffers(row.Offers, stamp); return; }
                 overlay.Submitted();
                 table.Run(IntentKind.SubmitOffer, () => session.SubmitAsync(stamp, row.Offers[0].Id));
@@ -122,43 +107,6 @@ internal sealed class OfferActions(TableContext table, OverlayHost overlay)
     private Button ActionButton(ActionPresentation action, DisplayStamp stamp, SceneToken token) =>
         Submitting(ClientTheme.Primary(new Button { Name = "offered_action", Content = SceneText.Prose(action.Label, 14 * table.TextScale), MinHeight = 48,
             HorizontalAlignment = HorizontalAlignment.Stretch }), stamp, token, action.Id);
-
-    /// <summary>One Benched Pokémon a retreat can switch in: it submits its one offer, or goes on to ask which Energy pays for it.</summary>
-    private Button DestinationButton(ImmutableArray<ActionPresentation> offers, DisplayStamp stamp, SceneToken token)
-    {
-        string? id = offers[0].TargetCardId;
-        string name = table.Model?.Player.Bench.Select(slot => slot.Pokemon).FirstOrDefault(p => p?.InstanceId == id)?.Name ?? id ?? "";
-        var button = ClientTheme.Primary(new Button { Name = "retreat_destination", Content = SceneText.Prose(name, 14 * table.TextScale), MinHeight = 48,
-            HorizontalAlignment = HorizontalAlignment.Stretch });
-        table.AddAdmission(overlay, () => button.IsEnabled = table.Admits(stamp));
-        button.Click += (_, _) =>
-        {
-            if (!token.IsLive || table.Session is not { } session) return;
-            if (offers.Length > 1) { overlay.ShowOffers(offers, stamp); return; }
-            overlay.Submitted();
-            table.Run(IntentKind.SubmitOffer, () => session.SubmitAsync(stamp, offers[0].Id));
-        };
-        return button;
-    }
-
-    /// <summary>One way to pay a retreat: the Energy it discards, drawn as icons (or "Free" when it costs nothing).</summary>
-    private Button PaymentButton(ActionPresentation action, DisplayStamp stamp, SceneToken token)
-    {
-        double scale = table.TextScale;
-        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center };
-        string label;
-        if (action.EnergyToDiscard.IsEmpty) { label = table.T("retreat-free"); content.Children.Add(SceneText.Prose(label, 14 * scale)); }
-        else
-        {
-            label = table.T("retreat-discard") + " " + string.Join(", ", action.EnergyToDiscard.Select(type => SceneText.Energy(type, table.Spanish)));
-            content.Children.Add(SceneText.Prose(table.T("retreat-discard"), 14 * scale));
-            foreach (var type in action.EnergyToDiscard) content.Children.Add(SemanticIcons.Energy(type, 22 * scale));
-        }
-        var button = ClientTheme.Primary(new Button { Name = "retreat_payment", Content = content, MinHeight = 48, HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Center });
-        global::Avalonia.Automation.AutomationProperties.SetName(button, label);
-        return Submitting(button, stamp, token, action.Id);
-    }
 
     /// <summary>
     /// Why the engine refuses a printed row right now, in the client's words when it has them for the engine's code and the App's otherwise; null when the

@@ -142,5 +142,17 @@
     "Ruleset": "pocket-v4",
     "BothPublicPreviewsPresent": true,
     "ReplayAndProductionRestoreVerified": true
+  },
+  "12-retreat-payments": {
+    "File": "12-retreat-payments.pocketmatch",
+    "SHA256": "fa6ea367b5fa07c1ddc3cd3bb7794bec111c36df246f798e0a7ecce368c8f380",
+    "Seed": 2,
+    "Step": 20,
+    "Turn": 6,
+    "Human": "Player 1",
+    "Choice": null,
+    "Ruleset": "pocket-v4",
+    "BothPublicPreviewsPresent": true,
+    "ReplayAndProductionRestoreVerified": true
   }
 }

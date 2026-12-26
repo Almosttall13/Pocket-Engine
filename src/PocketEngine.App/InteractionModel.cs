@@ -24,6 +24,10 @@ public sealed class InteractionModel
     public string? SelectedHandId { get; private set; }
     public string? BenchSourceId { get; private set; }
     public bool EnergyTargeting { get; private set; }
+    /// <summary>The Active is to retreat and waits for its Benched Pokémon.</summary>
+    public bool RetreatTargeting { get; private set; }
+    /// <summary>The Benched Pokémon chosen for the retreat while it is still open which Energy pays for it.</summary>
+    public string? RetreatDestinationId { get; private set; }
     public long Generation { get; private set; }
     public bool CanSubmit => Token != null && State != InteractionState.Submitting && Validation?.CanSubmit == true;
     private DecisionPresentation? _decision;
@@ -114,6 +118,7 @@ public sealed class InteractionModel
         if (Token == null || State == InteractionState.Submitting) { Explain("interaction.busy"); return; }
         SelectedSourceId = id;
         SelectedHandId = fromHand ? id : null;
+        RetreatTargeting = false; RetreatDestinationId = null;
         if (!fromBoard)
         {
             EnergyTargeting = false;
@@ -127,7 +132,21 @@ public sealed class InteractionModel
     {
         if (State == InteractionState.Submitting) { Explain("interaction.busy"); return; }
         EnergyTargeting = enabled && Token != null && _decision?.Actions.Any(action => action.Role == ActionRole.AttachEnergy) == true;
-        if (EnergyTargeting) BenchSourceId = null;
+        if (EnergyTargeting) { BenchSourceId = null; RetreatTargeting = false; RetreatDestinationId = null; }
+        Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// The Active is to retreat: to <paramref name="destination"/>, or to a Benched Pokémon still to be chosen. Nothing is selected when the engine offers no such
+    /// retreat, and nothing is submitted here.
+    /// </summary>
+    public void SelectRetreat(string? destination = null)
+    {
+        if (Token == null || State == InteractionState.Submitting) { Explain("interaction.busy"); return; }
+        if (_decision?.Actions.Any(action => action.Role == ActionRole.Retreat && (destination == null || action.TargetCardId == destination)) != true) return;
+        SelectedSourceId = SelectedHandId = BenchSourceId = null; EnergyTargeting = false;
+        RetreatTargeting = true; RetreatDestinationId = destination;
+        if (State == InteractionState.Idle) State = InteractionState.Selecting;
         Changed?.Invoke();
     }
 
@@ -176,6 +195,11 @@ public sealed class InteractionModel
         Token != token || State == InteractionState.Submitting || _decision == null || cardId == null ? []
         : [.. _decision.Actions.Where(action => action.HandCardId == cardId && action.TargetCardId == null && !action.TargetsEmptyBench)];
 
+    /// <summary>The offers that retreat to the Benched Pokémon `targetId`: one for each way to pay.</summary>
+    public ImmutableArray<ActionPresentation> RetreatOffers(DecisionToken token, string? targetId) =>
+        Token != token || State == InteractionState.Submitting || _decision == null || targetId == null ? []
+        : [.. _decision.Actions.Where(action => action.Role == ActionRole.Retreat && action.TargetCardId == targetId)];
+
     private void Reset()
     {
         Generation = checked(Generation + 1);
@@ -184,7 +208,7 @@ public sealed class InteractionModel
         _draftJson = null;
         Validation = null;
         SelectedSourceId = SelectedHandId = BenchSourceId = null;
-        EnergyTargeting = false;
+        EnergyTargeting = RetreatTargeting = false; RetreatDestinationId = null;
         Feedback = MessageRef.Empty;
         State = InteractionState.Idle;
     }

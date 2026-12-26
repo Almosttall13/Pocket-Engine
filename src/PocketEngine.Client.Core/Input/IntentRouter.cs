@@ -74,6 +74,8 @@ public enum IntentKind
 
     /// <summary>Tap the Energy orb: select this turn's Energy.</summary>
     SelectEnergy,
+    /// <summary>The Active's Retreat row: ask on the board which Benched Pokémon takes its place, then, when there is a choice, which Energy pays.</summary>
+    SelectRetreat,
     /// <summary>End Turn (or Start before a match).</summary>
     EndTurn,
     /// <summary>A usable action row or offered action: submit its offer.</summary>

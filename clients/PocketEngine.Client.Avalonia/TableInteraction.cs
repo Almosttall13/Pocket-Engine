@@ -539,6 +539,7 @@ internal sealed class TableInteraction : IIntentFacts
         var offers = session.Targets(card, empty);
         if (offers.Length == 0) await session.CancelTargetAsync();
         else if (offers.Length == 1) await session.SubmitAsync(stamp, offers[0].Id);
-        else if (offers.Length > 1) _table.Overlay.ShowOffers(offers, stamp);
+        else if (session.Retreating) await session.SelectRetreatAsync(stamp, card); // which Energy pays is asked with the board in view
+        else _table.Overlay.ShowOffers(offers, stamp);
     }
 }

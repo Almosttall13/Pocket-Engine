@@ -243,6 +243,13 @@ public static class LayoutGridChecks
         // The Energy division has the board's largest question: the card that asks, the count, and its buttons.
         Start("08-energy-division");
         Each("energy division", Redraw, () => [("energy question", Named<Border>("choice_banner")), ("energy buttons", Named<StackPanel>("board_pick_controls"))]);
+        // Retreat asks on the board where to, then which Energy pays.
+        Start("12-retreat-payments");
+        void Retreat(string? to) { Complete(session.SelectRetreatAsync(DisplayStamp.Of(view.Presentation!), to)); Ready(); }
+        void Stay() { Complete(session.CancelTargetAsync()); Ready(); }
+        Each("retreat", () => Retreat(null), () => [("retreat question", Named<Border>("choice_banner")), ("retreat eye", Named<Button>("choice_eye"))], Stay);
+        string benched = view.Presentation!.Decision!.Actions.First(a => a.Role == ActionRole.Retreat).TargetCardId!;
+        Each("retreat payment", () => Retreat(benched), () => [("retreat question", Named<Border>("choice_banner")), ("retreat payments", Named<WrapPanel>("retreat_payments"))], Stay);
         // The cards an effect showed: Hand Scope's, played once and left open. Setting the text size draws the sheet again, as the choices are.
         Start("10-revealed-cards");
         foreach (var (name, pile) in new[] { ("your discard pile", "player_discard"), ("opponent's discard pile", "opponent_discard") })

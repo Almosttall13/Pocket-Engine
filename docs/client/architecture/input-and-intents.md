@@ -90,7 +90,7 @@ Drops use `TableHitTest` over snapshots of rectangles: the stage's target snapsh
 | 42 | `Drop` | any | play zone, several plays | `ChoosePlay` | Drop hit testing |
 | 43 | `Drop` | any | otherwise | `Park` | Draft: release inside the stage away from an eligible target |
 
-The table's explicit controls (End Turn, the Energy orb's tap, OK, Ready, an action row, the offer chooser, New match's Start, Play again, Concede, a list pill, Yes and No) keep their buttons, so Enter and Space on a focused button work as before; their clicks dispatch the matching intent (`EndTurn`, `SelectEnergy`, `SubmitChoice`, `SubmitOpening`, `SubmitOffer`, `StartMatch`, `Concede`, `EditChoice`, `CancelTargeting`).
+The table's explicit controls (End Turn, the Energy orb's tap, OK, Ready, an action row, the Energy that pays for a retreat, the offer chooser, New match's Start, Play again, Concede, a list pill, Yes and No) keep their buttons, so Enter and Space on a focused button work as before; their clicks dispatch the matching intent (`EndTurn`, `SelectEnergy`, `SelectRetreat`, `SubmitChoice`, `SubmitOpening`, `SubmitOffer`, `StartMatch`, `Concede`, `EditChoice`, `CancelTargeting`).
 
 ## Intents and correlation ids
 

@@ -178,7 +178,7 @@ internal sealed class OverlayHost
         Layer.Children.Clear(); Layer.Children.Add(anchor); Layer.IsVisible = true;
     }
 
-    /// <summary>Asks which of several offers to carry out (a retreat's destination or payment, or several plays of one card).</summary>
+    /// <summary>Asks which of several offers to carry out (several plays of one card, or two targets under one drop).</summary>
     public void ShowOffers(ImmutableArray<ActionPresentation> actions, DisplayStamp stamp, bool? fromInspection = null)
     {
         _table.Interaction.HidePreviewAndParked();
