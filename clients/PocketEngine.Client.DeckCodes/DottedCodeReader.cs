@@ -248,7 +248,7 @@ internal static class DottedCodeReader
         PerspectiveFrame Marks(double right, double down) => PerspectiveFrame.FromMarks((trio.TopLeft.X, trio.TopLeft.Y),
             (trio.TopRight.X, trio.TopRight.Y), (trio.BottomLeft.X, trio.BottomLeft.Y), n, right, down);
         if (dots.Count < 60) return Marks(1, 1);
-        var some = dots.Where((_, k) => k % Math.Max(1, dots.Count / 250) == 0).ToList();
+        var some = dots.Where((_, k) => k % Math.Max(1, dots.Count / 120) == 0).ToList();
         double bestRight = 1, bestDown = 1, best = -1;
         void Search(double centreRight, double centreDown, int steps, double step, List<(double X, double Y)> sample)
         {
@@ -283,6 +283,10 @@ internal static class DottedCodeReader
         return frame;
     }
 
+    // One turn and a quarter of sines: the search asks for a few hundred thousand, which took most of a read on the phone.
+    private const int Turn = 1024;
+    private static readonly double[] Sines = Enumerable.Range(0, Turn * 5 / 4).Select(k => Math.Sin(2 * Math.PI * (k + 0.5) / Turn)).ToArray();
+
     /// <summary>How well the dots sit a whole number of modules apart (0 to 2), and their common distance from whole modules.</summary>
     private static (double Score, double I, double J) Agreement(PerspectiveFrame frame, List<(double X, double Y)> dots, int n)
     {
@@ -292,9 +296,9 @@ internal static class DottedCodeReader
         {
             var (i, j) = frame.ToModule(x, y);
             if (!(i > -1 && j > -1 && i < n && j < n)) continue;
-            var (si, ci) = Math.SinCos(2 * Math.PI * i);
-            var (sj, cj) = Math.SinCos(2 * Math.PI * j);
-            sinI += si; cosI += ci; sinJ += sj; cosJ += cj;
+            // i and j are above -1 here, so adding 1 makes the cast round down.
+            int turnI = (int)((i + 1) * Turn) & (Turn - 1), turnJ = (int)((j + 1) * Turn) & (Turn - 1);
+            sinI += Sines[turnI]; cosI += Sines[turnI + Turn / 4]; sinJ += Sines[turnJ]; cosJ += Sines[turnJ + Turn / 4];
             count++;
         }
         // Dots left outside the code count against the frame, or a frame that holds only a few would win.

@@ -18,6 +18,7 @@ internal sealed class TrialLog(string folder)
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private string? _last;
     private TimeSpan _seen, _lastRead, _lastMissed = TimeSpan.FromSeconds(-10);
+    private TimeSpan _batch;
     private int _tried, _misses, _none, _found, _read;
 
     public int Codes => _codes.Count;
@@ -63,12 +64,38 @@ internal sealed class TrialLog(string folder)
         return true;
     }
 
+    /// <summary>Reads the frames saved by earlier runs again, ten times each: how long a read takes, without anyone holding the phone.</summary>
+    public void Replay()
+    {
+        var times = new List<double>();
+        int read = 0;
+        var files = Directory.GetFiles(folder, "read-*.pgm").Order(StringComparer.Ordinal).ToList();
+        foreach (string file in files)
+        {
+            byte[] bytes = File.ReadAllBytes(file);
+            // The header is this class's own: "P5 side side 255" and a line end.
+            int body = Array.IndexOf(bytes, (byte)'\n') + 1, side = (int)Math.Sqrt(bytes.Length - body);
+            byte[] gray = bytes[body..];
+            for (int k = 0; k < 10; k++)
+            {
+                var watch = Stopwatch.StartNew();
+                bool ok = DeckCodeReader.Read(gray, side, side).Stage == DeckCodeStage.Read;
+                times.Add(watch.Elapsed.TotalMilliseconds);
+                if (ok && k == 0) read++;
+            }
+        }
+        if (times.Count == 0) { Write("replay: no saved frames"); return; }
+        times.Sort();
+        Write(string.Create(CultureInfo.InvariantCulture, $"replay frames={files.Count} read={read} read-ms median={times[times.Count / 2]:0} p95={times[times.Count * 95 / 100]:0} max={times[^1]:0}"));
+    }
+
     private void Summarize()
     {
         _times.Sort();
         Write(string.Create(CultureInfo.InvariantCulture,
-            $"frames={_times.Count} read-ms median={_times[_times.Count / 2]:0} p95={_times[_times.Count * 95 / 100]:0} no-code={_none} not-read={_found} read={_read} codes={_codes.Count}"));
+            $"frames={_times.Count} frame-every-ms={(_clock.Elapsed - _batch).TotalMilliseconds / _times.Count:0} read-ms median={_times[_times.Count / 2]:0} p95={_times[_times.Count * 95 / 100]:0} no-code={_none} not-read={_found} read={_read} codes={_codes.Count}"));
         _times.Clear();
+        _batch = _clock.Elapsed;
         _none = _found = _read = 0;
     }
 

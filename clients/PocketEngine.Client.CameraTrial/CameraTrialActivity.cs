@@ -12,7 +12,7 @@ using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace PocketEngine.Client.CameraTrial;
 
-[Activity(Label = "Camera trial", MainLauncher = true, Exported = true, ScreenOrientation = ScreenOrientation.Portrait,
+[Activity(Name = "org.pocketengine.client.cameratrial.MainActivity", Label = "Camera trial", MainLauncher = true, Exported = true, ScreenOrientation = ScreenOrientation.Portrait,
     Theme = "@android:style/Theme.Black.NoTitleBar")]
 public sealed class CameraTrialActivity : Activity, TextureView.ISurfaceTextureListener
 {
@@ -21,12 +21,16 @@ public sealed class CameraTrialActivity : Activity, TextureView.ISurfaceTextureL
     private View _guide = null!;
     private TrialLog _log = null!;
     private DeckCodeCamera? _camera;
+    // `am start ... --ez replay true`: the saved frames are read and timed first, and the camera waits for that.
+    private Task _replay = Task.CompletedTask;
+    private bool _shown;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
         Window!.AddFlags(WindowManagerFlags.KeepScreenOn);
         _log = new TrialLog(GetExternalFilesDir(null)!.AbsolutePath);
+        if (Intent?.GetBooleanExtra("replay", false) == true) _replay = Task.Run(_log.Replay);
         int width = Resources!.DisplayMetrics!.WidthPixels;
         float dp = Resources.DisplayMetrics.Density;
         var root = new FrameLayout(this);
@@ -57,12 +61,14 @@ public sealed class CameraTrialActivity : Activity, TextureView.ISurfaceTextureL
     protected override void OnResume()
     {
         base.OnResume();
+        _shown = true;
         if (CheckSelfPermission(Android.Manifest.Permission.Camera) == Permission.Granted) Open();
         else RequestPermissions([Android.Manifest.Permission.Camera], 1);
     }
 
     protected override void OnPause()
     {
+        _shown = false;
         _camera?.Dispose();
         _camera = null;
         base.OnPause();
@@ -77,7 +83,8 @@ public sealed class CameraTrialActivity : Activity, TextureView.ISurfaceTextureL
 
     private void Open()
     {
-        if (_camera != null || !_preview.IsAvailable) return;
+        if (!_shown || _camera != null || !_preview.IsAvailable) return;
+        if (!_replay.IsCompleted) { _preview.PostDelayed(Open, 500); return; }
         _camera = new DeckCodeCamera(this, OnFrame, _log.Write, message => RunOnUiThread(() => _status.Text = message));
         _camera.Open(_preview.SurfaceTexture!);
     }

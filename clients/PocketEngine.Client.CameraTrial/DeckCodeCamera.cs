@@ -56,11 +56,10 @@ internal sealed class DeckCodeCamera(Context context, Action<byte[], int> frame,
             var buffer = plane.Buffer!;
             int side = Math.Min(image.Width, image.Height), left = (image.Width - side) / 2, top = (image.Height - side) / 2;
             if (_square.Length != side * side) _square = new byte[side * side];
+            // Straight from the camera's memory: ByteBuffer.Get copies its whole array argument over to Java and back on every call, which took 3 s a frame.
+            nint start = buffer.GetDirectBufferAddress();
             for (int y = 0; y < side; y++)
-            {
-                buffer.Position((top + y) * plane.RowStride + left);
-                buffer.Get(_square, y * side, side);
-            }
+                System.Runtime.InteropServices.Marshal.Copy(start + (top + y) * plane.RowStride + left, _square, y * side, side);
             frame(_square, side);
         }
         finally { image.Close(); }

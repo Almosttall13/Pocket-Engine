@@ -12,8 +12,11 @@
     <AndroidPackageFormats>apk</AndroidPackageFormats>
     <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
     <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
-    <PublishTrimmed>false</PublishTrimmed>
-    <RunAOTCompilation>false</RunAOTCompilation>
+    <!-- Compiled ahead of time, as the game's own release build is, so that the read times are the ones the game would have. -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <RunAOTCompilation>true</RunAOTCompilation>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../PocketEngine.Client.DeckCodes/PocketEngine.Client.DeckCodes.csproj" />

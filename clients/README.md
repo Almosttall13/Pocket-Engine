@@ -52,6 +52,7 @@ The Milestone 7 A0 trial (`MotionTrialHost` in `PocketEngine.Client.ResourceProb
 dotnet build PocketEngine.Client.CameraTrial -c Release
 adb install -r PocketEngine.Client.CameraTrial/bin/Release/net10.0-android/android-arm64/org.pocketengine.client.cameratrial-Signed.apk
 adb pull /sdcard/Android/data/org.pocketengine.client.cameratrial/files artifacts/camera-trial
+adb shell am start -S -n org.pocketengine.client.cameratrial/.MainActivity --ez replay true   # times the saved frames again
 adb uninstall org.pocketengine.client.cameratrial
 ```
 
