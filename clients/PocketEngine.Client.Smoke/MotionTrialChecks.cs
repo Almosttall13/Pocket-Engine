@@ -2,7 +2,10 @@ using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using PocketEngine.Client.Avalonia;
 using PocketEngine.Client.ResourceProbe;
+using ClientApp = PocketEngine.Client.Avalonia.App;
 
 namespace PocketEngine.Client.Smoke;
 
@@ -66,6 +69,29 @@ public static class MotionTrialChecks
         Console.WriteLine("Finished: " + string.Join(", ", trial.Finishes.Select(f => $"{f.Method} {(f.BoardNs - f.StartNs) / 1e6:0}/{(f.EndNs - f.StartNs) / 1e6:0} shown/{(f.PicturesNs - f.StartNs) / 1e6:0} ms (told {(f.ToldNs - f.StartNs) / 1e6:0}, free {(f.FreeNs - f.StartNs) / 1e6:0}, {f.Bakes} bakes)")));
         window.Close(); Pump();
         Console.WriteLine($"Motion trial: {MotionTrialHost.Moves.Count} moves played and measured.");
+    }
+    /// <summary>The Milestone 8 B3 trial: the released cards in one list, at each speed.</summary>
+    public static void RunScroll()
+    {
+        SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Normal));
+        ClientApp.SetSurfaceActive(true);
+        var trial = new MotionTrialHost(TimeSpan.FromMilliseconds(500), rounds: 1);
+        var window = new Window { Width = 360, Height = 760, Content = trial }; window.SetRenderScaling(2); window.Show();
+        Until(() => trial.Ready || trial.Failure != null); Require(trial.Ready, trial.Failure ?? "The trial did not get ready.");
+        var open = trial.BrowseAsync(); Until(() => open.IsCompleted); open.GetAwaiter().GetResult();
+        Require(trial.Failure == null, "Opening the list: " + trial.Failure);
+        CardGrid? grid = null;
+        Until(() => (grid ??= window.GetVisualDescendants().OfType<CardGrid>().SingleOrDefault()) is { DrawnCount: > 0, Unfinished: 0 });
+        Require(grid!.Cards.Count > 1000 && grid.DrawnCount <= 24, $"{grid.DrawnCount} of {grid.Cards.Count} cards are drawn.");
+        Capture(window, "scroll-trial");
+        var measured = trial.MeasureScrollAsync(); var time = Stopwatch.StartNew();
+        while (!measured.IsCompleted) { Pump(); Require(time.Elapsed < TimeSpan.FromSeconds(60), "Measuring the list did not finish."); }
+        measured.GetAwaiter().GetResult();
+        Require(trial.Failure == null, "Measuring the list: " + trial.Failure);
+        Require(trial.Runs.Count == MotionTrialHost.Scrolls.Length && trial.ScrollRuns.Count == trial.Runs.Count, "A speed was not measured.");
+        foreach (var (run, scroll) in trial.Runs.Zip(trial.ScrollRuns))
+            Console.WriteLine($"Scroll: {run.Method}, {scroll.Passed} cards passed, {scroll.Unfinished:P0} unfinished on the way, finished {scroll.FinishedMs:0} ms after, {scroll.PeakBytes / 1048576.0:0.0} MiB, {scroll.Decoded} pictures decoded, {scroll.NewRasters} in new rasters.");
+        window.Close(); Pump();
     }
     private static void Capture(Window window, string id)
     {

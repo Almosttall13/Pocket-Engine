@@ -91,6 +91,8 @@ Drops use `TableHitTest` over snapshots of rectangles: the stage's target snapsh
 
 The table's explicit controls (End Turn, the Energy orb's tap, OK, Start in the opening placement, an action row, the Energy that pays for a retreat, the offer chooser, New match's Start, Play again, Concede, a list pill, Yes and No) keep their buttons, so Enter and Space on a focused button work as before; their clicks dispatch the matching intent (`EndTurn`, `SelectEnergy`, `SelectRetreat`, `SubmitChoice`, `SubmitOpening`, `SubmitOffer`, `StartMatch`, `Concede`, `EditChoice`, `CancelTargeting`).
 
+The card browser works like one of them: its list takes the toolkit's own tap and finds the card under it, because a list of a thousand cards has no control for each, and a tap that stops the moving list opens nothing. Over a card being read lies a backdrop like the overlay's, so a tap beside the card and Back are the same step.
+
 ## Intents and correlation ids
 
 Every session operation the table starts goes through `SceneCoordinator.Dispatch(intent, operation)` (TD-17). Each gets the next correlation id; a failure is recorded by `ClientErrors` with that id and the intent's kind (`ClientErrorRecord.Correlation` and `.Intent`, and `#id Kind` on the `PocketEngine.Error` line), and opens match status while the view is attached. The returned task never fails, so nothing is fire-and-forget any more: the coordinator's `async void RunFlow` and `async void Attached` are gone, and a portable test keeps the client free of `async void`. The machine's own operations (cancelling targeting when the surface pauses, resuming) dispatch as `Lifecycle`. The view keeps the last 64 routed intents (`RecentIntents`) for checks and diagnostics.

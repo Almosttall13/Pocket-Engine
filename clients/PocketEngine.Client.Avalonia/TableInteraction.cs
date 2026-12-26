@@ -323,7 +323,7 @@ internal sealed class TableInteraction : IIntentFacts
     /// <summary>Closes what is on top: a card inspected from the sheet first, then the sheet, then the result, which leaves the final board.</summary>
     private void CloseTop()
     {
-        if (_table.Overlay.Visible) _table.Overlay.Close();
+        if (_table.Overlay.Visible) _table.Overlay.Back();
         else if (_table.Cards.Visible) _table.Cards.Close();
         else _table.Results.LookAtBoard();
     }

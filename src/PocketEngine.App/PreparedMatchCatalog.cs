@@ -325,6 +325,12 @@ public sealed partial class PreparedMatchCatalog
         return cultures.Select(culture => new BattlefieldProjector(_cards, rules, culture).Project(new SeatUpdate(view, [], 0, null)) with { IsReadOnly = true })
             .ToImmutableArray();
     }
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<Task<ImmutableArray<PocketEngine.Presentation.LibraryCard>>>> _library = new(StringComparer.Ordinal);
+    /// <summary>
+    /// Every released card as printed, in <paramref name="culture"/>'s language, for a card browser: over a thousand, so it is made off the caller's thread, once for each language.
+    /// </summary>
+    public Task<ImmutableArray<PocketEngine.Presentation.LibraryCard>> LibraryAsync(CultureInfo culture) =>
+        _library.GetOrAdd(culture.Name, _ => new(() => Task.Run(() => new BattlefieldProjector(_cards, _standard.Value, culture).Library()))).Value;
     private Ruleset DefaultRulesFor(LocalMatchFile file) =>
         file.PeekRulesetId() is { } id && _rulesets.TryGetValue(id, out var rules) ? rules : RulesFor(file);
     private Ruleset RulesFor(LocalMatchFile file)

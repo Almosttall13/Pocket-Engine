@@ -44,6 +44,7 @@ var scenes = SceneResources.LoadFreshAsync(SceneResources.DefaultScenario).GetAw
 if (args.Contains("--resource-workloads-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.ResourceWorkloadChecks.Run(); return; }
 if (args.Contains("--deck-codes-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.DeckCodeChecks.Run(); return; }
 if (args.Contains("--motion-trial-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MotionTrialChecks.Run(); return; }
+if (args.Contains("--scroll-trial-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MotionTrialChecks.RunScroll(); return; }
 if (args.Contains("--motion-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MotionChecks.Run(scenes, args); return; }
 if (args.Contains("--gestures-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.GestureChecks.Run(scenes); return; }
 if (args.Contains("--moments-only", StringComparer.Ordinal)) { PocketEngine.Client.Smoke.MomentChecks.Run(scenes); return; }
@@ -116,6 +117,7 @@ PocketEngine.Client.Smoke.ReconciliationChecks.Run(scenes);
 PocketEngine.Client.Smoke.ChoiceChecks.Run(scenes);
 PocketEngine.Client.Smoke.RevealChecks.Run(scenes);
 PocketEngine.Client.Smoke.NewMatchChecks.Run(scenes);
+PocketEngine.Client.Smoke.CardBrowserChecks.Run(scenes);
 PocketEngine.Client.Smoke.SetupTableChecks.Run();
 PocketEngine.Client.Smoke.RetreatChecks.Run(scenes);
 PocketEngine.Client.Smoke.MatchFlowChecks.Run(scenes);

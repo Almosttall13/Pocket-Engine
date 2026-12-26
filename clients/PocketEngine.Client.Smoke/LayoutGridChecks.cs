@@ -221,6 +221,11 @@ public static class LayoutGridChecks
         Start("02-attack");
         foreach (var (name, item) in new[] { ("menu", null), ("new match", "new-match"), ("concede", "concede"), ("settings", "settings"), ("battle log", "battle-log"), ("empty match history", "match-history") })
             Each(name, () => Menu(item), () => [(name, Sheet())], Close);
+        // The card browser: its list, and its filters with one chosen. A card it opens to read is the inspection above.
+        void Cards() { Menu("cards"); Until(() => view.CardBrowser is { Shown.Count: > 0 }); }
+        Control Browser() => Named<Border>("card_browser_sheet");
+        Each("card browser", Cards, () => [("card browser", Browser())], Close);
+        Each("card filters", () => { Cards(); Press(Named<Button>("cards_filters")); Press(Named<Button>("filter_ex")); }, () => [("card filters", Browser())], Close);
         // A result of every kind, between the decks with the longest names. Then Clear's confirmation, which is a sheet like Concede's.
         var longest = session.Decks.OrderByDescending(d => d.DisplayName.Length).Take(2).Select(d => d.DisplayName).ToArray();
         foreach (var (reason, who) in LayoutEndings.All)
@@ -406,7 +411,7 @@ public static class LayoutGridChecks
         && text.GetVisualAncestors().OfType<Control>().Any(a => a.Name is "hud_bar" || a.Name?.StartsWith("newmatch_", StringComparison.Ordinal) == true && a.Name != "newmatch_start");
 
     /// <summary>A control's name without what it was made for (a deck, a number).</summary>
-    private static string NameOf(Button button) => button.Name == null ? "button" : Regex.Replace(button.Name, "^(newmatch_(?!start)[a-z]+|choice_option|choice_text)_.*$", "$1");
+    private static string NameOf(Button button) => button.Name == null ? "button" : Regex.Replace(button.Name, "^(newmatch_(?!start)[a-z]+|choice_option|choice_text|filter)_.*$", "$1");
 
     private static void Found(IEnumerable<LayoutFault> faults) { foreach (var fault in faults) _found.Add((_size, _where, fault)); }
     private static void Report(string rule, string what, double by, FormattableString detail, bool when = true)
