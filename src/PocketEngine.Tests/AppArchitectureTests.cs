@@ -55,8 +55,10 @@ public static class AppArchitectureTests
                     Check.True(project.Descendants("ProjectReference").All(reference =>
                         (reference.Attribute("Include")?.Value ?? "").Replace('\\', '/') is var include
                         && (include.EndsWith("/PocketEngine.App/PocketEngine.App.csproj", StringComparison.Ordinal)
-                            || include.EndsWith("/PocketEngine.Client.Core/PocketEngine.Client.Core.csproj", StringComparison.Ordinal))),
-                        "shared Scene references App and the client core (APP-13), not engine internals");
+                            || include.EndsWith("/PocketEngine.Client.Core/PocketEngine.Client.Core.csproj", StringComparison.Ordinal)
+                            // Reads and draws QR codes: pixels and text, no engine and no UI.
+                            || include.EndsWith("/PocketEngine.Client.DeckCodes/PocketEngine.Client.DeckCodes.csproj", StringComparison.Ordinal))),
+                        "shared Scene references App, the client core (APP-13) and the deck code reader, not engine internals");
             }
             foreach (string source in projectDirectories.SelectMany(directory => Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories))
                 .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj")))

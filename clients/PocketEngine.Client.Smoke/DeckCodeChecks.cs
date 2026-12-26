@@ -1,7 +1,5 @@
-using System.Runtime.InteropServices;
-using Avalonia;
 using Avalonia.Media.Imaging;
-using Avalonia.Platform;
+using PocketEngine.Client.Avalonia;
 using PocketEngine.Client.DeckCodes;
 
 namespace PocketEngine.Client.Smoke;
@@ -11,7 +9,7 @@ internal static class DeckCodeChecks
 {
     public static void Run()
     {
-        string folder = Path.Combine(ProjectRoot(), "data", "images", "deck-codes");
+        string folder = Folder();
         var files = Directory.GetFiles(folder).Where(f => !f.EndsWith(".svg", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
         if (files.Count < 23) throw new InvalidOperationException($"Only {files.Count} deck code pictures found in {folder}.");
         int dotted = 0;
@@ -19,7 +17,7 @@ internal static class DeckCodeChecks
         {
             var (gray, width, height) = Load(file);
             var straight = DeckCodeReader.Read(gray, width, height);
-            if (straight.Text is not { } text || !DeckCodePayload.TryParse(text, out _))
+            if (straight.Text is not { } text || DeckCode.Parse(text) == null)
                 throw new InvalidOperationException($"{Path.GetFileName(file)} does not read as a deck ({straight.Stage}).");
             if (straight.Dotted) dotted++;
             const int side = 1080;
@@ -27,10 +25,25 @@ internal static class DeckCodeChecks
                 if (DeckCodeReader.Read(Tilted(gray, width, height, side, yaw, roll), side, side).Text != text)
                     throw new InvalidOperationException($"{Path.GetFileName(file)} does not read turned {roll} degrees and seen at {yaw}.");
         }
+        // As the app opens them, the SVGs too.
+        var all = Directory.GetFiles(folder).Order(StringComparer.Ordinal).ToList();
+        foreach (string file in all)
+        {
+            using var picture = File.OpenRead(file);
+            if (DeckCodeHost.ReadAsync(picture).GetAwaiter().GetResult() is not { } text || DeckCode.Parse(text) == null)
+                throw new InvalidOperationException($"The app does not read {Path.GetFileName(file)}.");
+        }
+        foreach (string junk in (string[])["", "not a picture", "<svg></svg>"])
+        {
+            using var picture = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(junk));
+            if (DeckCodeHost.ReadAsync(picture).GetAwaiter().GetResult() != null) throw new InvalidOperationException("A file that is no picture has a code.");
+        }
         if (DeckCodeReader.Read(new byte[400 * 400], 400, 400).Stage != DeckCodeStage.NoMarks) throw new InvalidOperationException("A blank picture has a code.");
-        if (DeckCodePayload.TryParse("https://example.com", out _) || DeckCodePayload.TryParse("", out _)) throw new InvalidOperationException("Text that is no deck parses as one.");
-        Console.WriteLine($"Deck codes: {files.Count} pictures read as decks, straight and at two angles; {dotted} by the dotted-code reader.");
+        Console.WriteLine($"Deck codes: all {all.Count} pictures in the repository read as decks, {files.Count} of them also at two angles; {dotted} by the dotted-code reader.");
     }
+
+    /// <summary>The pictures of codes in the repository.</summary>
+    public static string Folder() => Path.Combine(ProjectRoot(), "data", "images", "deck-codes");
 
     private static string ProjectRoot()
     {
@@ -42,19 +55,7 @@ internal static class DeckCodeChecks
     private static (byte[] Gray, int Width, int Height) Load(string file)
     {
         using var bitmap = new Bitmap(file);
-        int width = bitmap.PixelSize.Width, height = bitmap.PixelSize.Height;
-        bool redFirst = bitmap.Format == PixelFormat.Rgba8888;
-        var pixels = new byte[width * height * 4];
-        var handle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
-        try { bitmap.CopyPixels(new PixelRect(bitmap.PixelSize), handle.AddrOfPinnedObject(), pixels.Length, width * 4); }
-        finally { handle.Free(); }
-        var gray = new byte[width * height];
-        for (int p = 0; p < gray.Length; p++)
-        {
-            int first = pixels[p * 4], green = pixels[p * 4 + 1], third = pixels[p * 4 + 2];
-            gray[p] = (byte)(((redFirst ? first : third) * 77 + green * 150 + (redFirst ? third : first) * 29) >> 8);
-        }
-        return (gray, width, height);
+        return DeckCodeHost.Gray(bitmap);
     }
 
     /// <summary>The picture 700 pixels wide in a dark frame, turned and then seen from the side, by looking up each pixel of the frame.</summary>

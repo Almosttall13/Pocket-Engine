@@ -7,10 +7,10 @@ using Android.OS;
 using Android.Views;
 using Java.Util.Concurrent;
 
-namespace PocketEngine.Client.CameraTrial;
+namespace PocketEngine.Client.Android;
 
 /// <summary>The rear camera: a preview on a surface, and the centre square of each frame in grey, on the camera's own thread.</summary>
-internal sealed class DeckCodeCamera(Context context, Action<byte[], int> frame, Action<string> log, Action<string> failed) : IDisposable
+internal sealed class DeckCodeCamera(Context context, Action<byte[], int> frame, Action failed) : IDisposable
 {
     private readonly CameraManager _manager = (CameraManager)context.GetSystemService(Context.CameraService)!;
     private readonly HandlerThread _thread = new("deck-code-camera");
@@ -20,7 +20,7 @@ internal sealed class DeckCodeCamera(Context context, Action<byte[], int> frame,
     private ImageReader? _reader;
     private Surface? _preview;
     private byte[] _square = [];
-    private bool _closed;
+    private volatile bool _closed;
 
     /// <summary>Opens the camera. The permission has been given. The texture must be shown at 9:16 in portrait.</summary>
     public void Open(SurfaceTexture texture)
@@ -29,15 +29,14 @@ internal sealed class DeckCodeCamera(Context context, Action<byte[], int> frame,
         _handler = new Handler(_thread.Looper!);
         string? id = _manager.GetCameraIdList().FirstOrDefault(c =>
             _manager.GetCameraCharacteristics(c).Get(CameraCharacteristics.LensFacing!) is Java.Lang.Integer facing && facing.IntValue() == (int)LensFacing.Back);
-        if (id == null) { failed("This device has no rear camera."); return; }
+        if (id == null) { failed(); return; }
         var characteristics = _manager.GetCameraCharacteristics(id);
         var map = (StreamConfigurationMap)characteristics.Get(CameraCharacteristics.ScalerStreamConfigurationMap!)!;
         // 16:9 and no larger than 1080p: its centre square gives a version-9 code about 15 pixels a module when it fills the guide.
         var size = map.GetOutputSizes((int)ImageFormatType.Yuv420888)!
             .Where(s => s.Width <= 1920 && s.Width * 9 == s.Height * 16).MaxBy(s => s.Width);
-        if (size == null) { failed("The camera has no 16:9 picture."); return; }
+        if (size == null) { failed(); return; }
         int[] focus = (int[]?)characteristics.Get(CameraCharacteristics.ControlAfAvailableModes!) ?? [];
-        log($"camera {id} {size.Width}x{size.Height} focus modes {string.Join(',', focus)}");
         texture.SetDefaultBufferSize(size.Width, size.Height);
         _preview = new Surface(texture);
         _reader = ImageReader.NewInstance(size.Width, size.Height, ImageFormatType.Yuv420888, 2);
@@ -72,14 +71,18 @@ internal sealed class DeckCodeCamera(Context context, Action<byte[], int> frame,
         request.AddTarget(_preview!);
         request.AddTarget(_reader!.Surface!);
         if (continuousFocus) request.Set(CaptureRequest.ControlAfMode!, Java.Lang.Integer.ValueOf((int)ControlAFMode.ContinuousPicture));
-        var outputs = new List<OutputConfiguration> { new(_preview!), new(_reader.Surface!) };
-        device.CreateCaptureSession(new SessionConfiguration((int)SessionType.Regular, outputs, new HandlerExecutor(_handler!),
-            new SessionCallback(session =>
-            {
-                if (_closed) return;
-                _session = session;
-                session.SetRepeatingRequest(request.Build()!, null, _handler);
-            }, () => failed("The camera would not start."))));
+        var started = new SessionCallback(session =>
+        {
+            if (_closed) return;
+            _session = session;
+            Try(() => session.SetRepeatingRequest(request.Build()!, null, _handler));
+        }, failed);
+        if (OperatingSystem.IsAndroidVersionAtLeast(28))
+            device.CreateCaptureSession(new SessionConfiguration((int)SessionType.Regular, [new(_preview!), new(_reader.Surface!)], new HandlerExecutor(_handler!), started));
+        else
+#pragma warning disable CA1422, CS0618 // The only call before Android 9.
+            device.CreateCaptureSession([_preview!, _reader.Surface!], started, _handler);
+#pragma warning restore CA1422, CS0618
     }
 
     public void Dispose()
@@ -103,17 +106,29 @@ internal sealed class DeckCodeCamera(Context context, Action<byte[], int> frame,
     {
         public override void OnOpened(CameraDevice camera)
         {
-            if (owner._closed) camera.Close(); else owner.Start(camera, continuousFocus);
+            if (owner._closed) camera.Close(); else owner.Try(() => owner.Start(camera, continuousFocus));
         }
-        public override void OnDisconnected(CameraDevice camera) => camera.Close();
+        // Another app took the camera.
+        public override void OnDisconnected(CameraDevice camera) { camera.Close(); owner.Fail(); }
         public override void OnError(CameraDevice camera, CameraError error)
         {
             camera.Close();
-            owner.Fail($"The camera stopped ({error}).");
+            owner.Fail();
         }
     }
 
-    private void Fail(string message) => failed(message);
+    private void Fail() => failed();
+
+    /// <summary>The camera can go away between two calls (another app, a policy): that ends the scan, not the app.</summary>
+    private void Try(Action step)
+    {
+        try { step(); }
+        catch (Java.Lang.Exception error)
+        {
+            global::Android.Util.Log.Warn("PocketEngine", "The camera stopped: " + error.GetType().Name);
+            if (!_closed) failed();
+        }
+    }
 
     private sealed class SessionCallback(Action<CameraCaptureSession> ready, Action refused) : CameraCaptureSession.StateCallback
     {

@@ -341,7 +341,7 @@ internal static class DottedCodeReader
     }
 
     /// <summary>The finder and timing patterns are fixed structure, not deck data, and the game's rounded marks do not sample cleanly: they are redrawn.</summary>
-    private static string? Decode(bool[,] modules)
+    public static string? Decode(bool[,] modules)
     {
         int n = modules.GetLength(0);
         var bits = new BitMatrix(n);

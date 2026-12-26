@@ -21,7 +21,9 @@ internal sealed class DeckEditorPage : Grid
     private readonly TableContext _table;
     private readonly double _scale;
     private readonly Action _done;
-    private readonly Func<bool> _copy, _delete;
+    private readonly Func<bool> _copy, _delete, _shareable;
+    private readonly Action _share;
+    private readonly bool _imported;
     private readonly DeckHeader _header;
     private readonly DeckStrip _strip;
     private readonly TextBlock _empty, _status;
@@ -31,6 +33,7 @@ internal sealed class DeckEditorPage : Grid
     private readonly ScrollViewer _detailsList;
     private readonly Button _detailsButton;
     private TextBox? _name;
+    private Button? _code;
     private Dictionary<string, LibraryCard>? _library;
     private IInputPane? _keyboard;
 
@@ -38,15 +41,19 @@ internal sealed class DeckEditorPage : Grid
     /// <param name="done">Back to the list.</param>
     /// <param name="copy">Copies the deck and opens the copy; false when it could not be saved.</param>
     /// <param name="delete">Deletes the deck and goes back to the list; false when it could not be.</param>
-    public DeckEditorPage(TableContext table, DeckEditor deck, bool details, Action<LibraryCard> read, Action done, Func<bool> copy, Func<bool> delete)
+    /// <param name="shareable">Whether the deck, as it is now, has a code to show.</param>
+    /// <param name="share">Shows it.</param>
+    /// <param name="imported">The deck came from a code: it is there to be kept or not, although nothing has been changed.</param>
+    public DeckEditorPage(TableContext table, DeckEditor deck, bool details, Action<LibraryCard> read, Action done, Func<bool> copy, Func<bool> delete,
+        Func<bool> shareable, Action share, bool imported = false)
     {
-        _table = table; _scale = table.TextScale; Deck = deck; _done = done; _copy = copy; _delete = delete;
+        _table = table; _scale = table.TextScale; Deck = deck; _done = done; _copy = copy; _delete = delete; _shareable = shareable; _share = share; _imported = imported;
         Name = "deck_editor";
         RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto"); RowSpacing = 6;
         _detailsButton = ScreenParts.Button("deck_details", table.T("deck-details"), _scale);
         _detailsButton.Click += (_, _) => ShowDetails(!DetailsShown);
         var close = ScreenParts.Button("deck_done", table.T("done"), _scale);
-        close.Click += (_, _) => { CommitName(); _done(); };
+        close.Click += (_, _) => { Leave(); _done(); };
         _header = new DeckHeader(table, deck.Option, deck.Limits);
         Children.Add(DeckHeader.Of(_header, _detailsButton, close));
 
@@ -92,6 +99,9 @@ internal sealed class DeckEditorPage : Grid
         return _finder.Back();
     }
 
+    /// <summary>The editor is left for the list: a deck from a code is saved even if nothing in it was changed.</summary>
+    public void Leave() { CommitName(); if (_imported) Deck.Keep(); }
+
     // ---- The cards ----
 
     private void CardTapped(LibraryCard card, bool minus)
@@ -114,6 +124,7 @@ internal sealed class DeckEditorPage : Grid
         if (_library is { } library)
             _strip.Show([.. Deck.Contents.Cards.Where(c => c.Count > 0).GroupBy(c => c.Key).Select(same => (DeckHeader.Card(library, same.First()), Deck.Copies(same.Key)))], changed);
         _empty.IsVisible = Deck.Count == 0;
+        if (_code != null) _code.IsEnabled = _shareable();
         _finder.CopiesChanged();
         string[] lines = [.. DeckWords.Problems(_table, Deck.Option, Deck.RulesetId)];
         _status.Text = Deck.SaveFailed ? _table.T("deck-not-saved") : said ?? string.Join(" · ", (lines.Length == 0 ? [_table.T("deck-ready")] : lines).Concat(DeckWords.Warnings(_table, Deck.Option)));
@@ -177,9 +188,13 @@ internal sealed class DeckEditorPage : Grid
         FillEnergy(null);
         body.Children.Add(energy);
 
-        if (Deck.Id != null)
+        if (Deck.Id != null || _imported)
         {
-            var copy = ScreenParts.Button("deck_copy", _table.T("deck-copy"), _scale); copy.HorizontalAlignment = HorizontalAlignment.Stretch; copy.Margin = new Thickness(0, 12, 0, 0);
+            var code = _code = ScreenParts.Button("deck_share", _table.T("deck-share"), _scale); code.HorizontalAlignment = HorizontalAlignment.Stretch; code.Margin = new Thickness(0, 12, 0, 0);
+            code.IsEnabled = _shareable();
+            code.Click += (_, _) => { CommitName(); _name = null; _share(); };
+            body.Children.Add(code);
+            var copy = ScreenParts.Button("deck_copy", _table.T("deck-copy"), _scale); copy.HorizontalAlignment = HorizontalAlignment.Stretch;
             copy.Click += (_, _) => { CommitName(); if (!_copy()) Refresh(said: _table.T("deck-not-saved")); };
             var delete = ClientTheme.Danger(ScreenParts.Button("deck_delete", _table.T("deck-delete"), _scale)); delete.HorizontalAlignment = HorizontalAlignment.Stretch;
             delete.Click += (_, _) => AskDelete();

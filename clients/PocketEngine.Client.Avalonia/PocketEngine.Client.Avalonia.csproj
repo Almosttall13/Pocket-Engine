@@ -9,11 +9,14 @@
     <ProjectReference Include="../../src/PocketEngine.App/PocketEngine.App.csproj" />
     <!-- The no-UI client core (Milestone 4 B1): session adapter, drafts and settings, tested by the portable runner. -->
     <ProjectReference Include="../../src/PocketEngine.Client.Core/PocketEngine.Client.Core.csproj" />
+    <!-- Deck QR codes, read and drawn (Milestone 8 B5). -->
+    <ProjectReference Include="../PocketEngine.Client.DeckCodes/PocketEngine.Client.DeckCodes.csproj" />
     <Using Include="PocketEngine.Client.Core" />
     <AvaloniaResource Include="Assets/**" />
     <AvaloniaResource Include="../../data/cards/**/*.json" Exclude="../../data/cards/review-needed/**;../../data/cards/work-in-progress/**" Link="Assets/Data/Cards/%(RecursiveDir)%(Filename)%(Extension)" />
     <AvaloniaResource Include="../../data/rulesets/*.json" Link="Assets/Data/Rulesets/%(Filename)%(Extension)" />
     <AvaloniaResource Include="../../data/decks/*.json" Link="Assets/Data/Decks/%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../../tools/deck-codes/card-map.json" Link="Assets/Data/DeckCodes/card-map.json" />
     <AvaloniaResource Include="../../data/client-fixtures/*.pocketmatch" Link="Assets/Data/Fixtures/%(Filename)%(Extension)" />
     <AvaloniaResource Include="../../data/images/artwork.json" Link="Assets/Art/artwork.json" />
     <AvaloniaResource Include="../../data/images/assets/asset-status-*.png" Link="Assets/Icons/%(Filename)%(Extension)" />

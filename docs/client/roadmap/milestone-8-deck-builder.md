@@ -62,7 +62,7 @@ The tray goes away. The opponent's cards stay face down until Start, the menu st
 | B2 Decks on the device | Decks are saved, changed and deleted, and appear without a restart | Medium | – | Done ([PR 151](https://github.com/Almosttall13/Pocket-Engine/pull/151)) |
 | B3 Card browser | Phone trial, then search, filters and card reading | Large | – | Done ([PR 149](https://github.com/Almosttall13/Pocket-Engine/pull/149)) |
 | B4 Deck editor | Your decks, the editor, and choosing a deck in New match | Large | B2, B3 | Done ([PR 156](https://github.com/Almosttall13/Pocket-Engine/pull/156)) |
-| B5 QR codes | Camera trial, then scanning, opening pictures and sharing | Large | B2; its screens need B4 | Not started |
+| B5 QR codes | Camera trial, then scanning, opening pictures and sharing | Large | B2; its screens need B4 | Started: camera trial passed ([PR 152](https://github.com/Almosttall13/Pocket-Engine/pull/152)); the screens are built, and the scan in the app is still to be tried on the phone |
 | B6 Exit review | Targets measured, owner playtest | Small | All | Not started |
 
 Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change. B0 to B3 and B5's camera trial can run side by side. If the milestone has to shrink, the stage and set filters go first.

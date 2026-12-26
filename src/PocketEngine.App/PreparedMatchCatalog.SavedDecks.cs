@@ -41,6 +41,9 @@ public sealed partial class PreparedMatchCatalog
         ? new(rules.Deck.Size, rules.Deck.MaxCopiesPerCard, rules.Deck.DeckEnergyTypesMax, [.. EnergyTypes.Producible])
         : throw new ArgumentException("Unknown ruleset '" + rulesetId + "'.", nameof(rulesetId));
 
+    /// <summary>The key of every card this version has.</summary>
+    public IEnumerable<string> CardKeys => _cards.All().Select(c => c.Key);
+
     /// <summary>A line of a deck with one copy of this card.</summary>
     public DeckCard DeckCard(string key) => new(key, _cards.Get(key).Name, 1);
 
