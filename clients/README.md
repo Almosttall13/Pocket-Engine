@@ -56,6 +56,8 @@ adb shell am start -S -n org.pocketengine.client.cameratrial/.MainActivity --ez 
 adb uninstall org.pocketengine.client.cameratrial
 ```
 
+Result on the Moto G Power (2022, Android 12), 2026-12-26: the owner filmed 17 codes shown on a PC screen. The camera read 16, all with the right text and each on the first frame in which the reader found a code; 8 of them were dotted. The first code, the only screenshot from the game, was up before any frame showed a code. Frames came 3.7 s apart because of a slow copy, since fixed. After that fix and a faster reader, the 16 saved frames take a median of 192 ms to read (95% within 355 ms), against 614 ms for the frames of the first run, and frames come 0.52 s apart when no code is in view. Skipping most full-size searches on such frames came later and has not been timed on the phone. No reader besides ZXing.Net and this one is needed.
+
 Generate v4 fixtures from the repository root:
 
 ```powershell

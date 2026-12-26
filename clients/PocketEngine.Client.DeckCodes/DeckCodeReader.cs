@@ -24,13 +24,15 @@ public static class DeckCodeReader
     // Images with a shorter side of at least this are read at half size first: four times less work, and a camera's code still has dots of 5 pixels or more.
     private const int HalvedFrom = 900;
 
-    public static DeckCodeRead Read(byte[] gray, int width, int height)
+    /// <param name="quick">For most frames of a camera: a large image in which half size shows no code is not searched again at full size, which
+    /// takes most of the time and finds only small or distant codes. Leave some frames thorough.</param>
+    public static DeckCodeRead Read(byte[] gray, int width, int height, bool quick = false)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(gray.Length, width * height);
         if (Math.Min(width, height) >= HalvedFrom)
         {
             var half = ReadAt(Halved(gray, width, height), width / 2, height / 2);
-            if (half.Stage == DeckCodeStage.Read) return half;
+            if (half.Stage == DeckCodeStage.Read || (quick && half.Stage == DeckCodeStage.NoMarks)) return half;
         }
         return ReadAt(gray, width, height);
     }

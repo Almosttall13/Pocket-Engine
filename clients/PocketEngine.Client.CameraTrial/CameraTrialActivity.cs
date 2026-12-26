@@ -24,6 +24,7 @@ public sealed class CameraTrialActivity : Activity, TextureView.ISurfaceTextureL
     // `am start ... --ez replay true`: the saved frames are read and timed first, and the camera waits for that.
     private Task _replay = Task.CompletedTask;
     private bool _shown;
+    private int _frames;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -93,7 +94,7 @@ public sealed class CameraTrialActivity : Activity, TextureView.ISurfaceTextureL
     private void OnFrame(byte[] gray, int side)
     {
         var watch = Stopwatch.StartNew();
-        var result = DeckCodeReader.Read(gray, side, side);
+        var result = DeckCodeReader.Read(gray, side, side, quick: _frames++ % 3 != 0);
         bool fresh = _log.Record(result, gray, side, watch.Elapsed.TotalMilliseconds);
         int codes = _log.Codes;
         RunOnUiThread(() =>

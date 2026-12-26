@@ -32,6 +32,7 @@ internal sealed class TrialLog(string folder)
     /// <summary>True when this frame reads a code that the frames just before it did not show.</summary>
     public bool Record(DeckCodeRead result, byte[] gray, int side, double milliseconds)
     {
+        if (_times.Count == 0) _batch = _clock.Elapsed;
         _times.Add(milliseconds);
         if (_times.Count == 50) Summarize();
         switch (result.Stage)
@@ -95,7 +96,6 @@ internal sealed class TrialLog(string folder)
         Write(string.Create(CultureInfo.InvariantCulture,
             $"frames={_times.Count} frame-every-ms={(_clock.Elapsed - _batch).TotalMilliseconds / _times.Count:0} read-ms median={_times[_times.Count / 2]:0} p95={_times[_times.Count * 95 / 100]:0} no-code={_none} not-read={_found} read={_read} codes={_codes.Count}"));
         _times.Clear();
-        _batch = _clock.Elapsed;
         _none = _found = _read = 0;
     }
 
