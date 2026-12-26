@@ -5,7 +5,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -20,8 +19,8 @@ namespace PocketEngine.Client.Avalonia;
 /// </summary>
 internal sealed class CardBrowser : Grid
 {
-    /// <summary>A press this soon after the list last moved stops the list; it does not open the card it landed on.</summary>
-    private static readonly TimeSpan Stopping = TimeSpan.FromMilliseconds(100);
+    /// <summary>A tap this soon after the list last moved was the touch that stopped it, and does not open the card it landed on. A tap takes no longer: held longer, it is no tap.</summary>
+    private static readonly TimeSpan Stopping = TimeSpan.FromMilliseconds(300);
     private readonly TableContext _table;
     private readonly bool _spanish;
     private readonly double _scale;
@@ -35,7 +34,6 @@ internal sealed class CardBrowser : Grid
     private ImmutableArray<LibraryCard> _all = [];
     private CardFacets? _facets;
     private long _moved;
-    private bool _stops;
 
     public CardBrowser(TableContext table, Action close)
     {
@@ -66,8 +64,7 @@ internal sealed class CardBrowser : Grid
         _grid = new CardGrid(table.Artwork, table.Art, _scale);
         _list = new ScrollViewer { Name = "cards_list", Content = _grid, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         _list.ScrollChanged += (_, e) => { if (e.OffsetDelta != default) _moved = Stopwatch.GetTimestamp(); };
-        _list.AddHandler(PointerPressedEvent, (_, _) => _stops = _moved != 0 && Stopwatch.GetElapsedTime(_moved) < Stopping, RoutingStrategies.Tunnel);
-        void Tapped(object? sender, TappedEventArgs e) { if (!_stops && _grid.At(e.GetPosition(_grid)) is { } card) Read(card); }
+        void Tapped(object? sender, TappedEventArgs e) { if ((_moved == 0 || Stopwatch.GetElapsedTime(_moved) > Stopping) && _grid.At(e.GetPosition(_grid)) is { } card) Read(card); }
         _grid.Tapped += Tapped;
         // A second tap soon after the first, as when a card is closed and opened again, comes as this alone.
         _grid.DoubleTapped += Tapped;
@@ -91,7 +88,7 @@ internal sealed class CardBrowser : Grid
         _reader = new Grid { Name = "cards_reader", Background = ClientTheme.Brush("scrim"), IsVisible = false };
         InputTargets.Set(_reader, new InputTarget(TargetKind.Backdrop));
         Children.Add(_reader);
-        AttachedToVisualTree += (_, _) => { if (_all.IsEmpty) Load(); };
+        AttachedToVisualTree += (_, _) => { if (_all.IsEmpty) _ = LoadAsync(); };
     }
 
     public CardFilter Filter { get; private set; } = CardFilter.None;
@@ -113,7 +110,7 @@ internal sealed class CardBrowser : Grid
     }
 
     private bool _loading;
-    private async void Load()
+    private async Task LoadAsync()
     {
         if (_loading) return;
         _loading = true;

@@ -91,7 +91,10 @@ public static class CardBrowserChecks
         Require(!browser.FiltersShown && view.CardBrowser == browser, "Back did not close the filters alone.");
 
         // Reading one, somewhere down the list; Back returns to the same place.
-        list.Offset = new Vector(0, grid.Layout.CellHeight * 20); Pump(); Wait(150);
+        list.Offset = new Vector(0, grid.Layout.CellHeight * 20); Pump();
+        Tap(host, new Point(width / 2, height / 2));
+        Require(browser.Reading == null, "A tap that stops the moving list opened a card.");
+        Wait(400);
         var place = list.Offset;
         var tapped = OnScreen().Skip(grid.Layout.Columns).First();
         var tile = grid.Children[grid.Children.ToList().FindIndex(c => global::Avalonia.Automation.AutomationProperties.GetName(c) == tapped.Card.Face!.Name)];
