@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using PocketEngine.App;
 
 namespace PocketEngine.Client.Core;
@@ -65,6 +66,18 @@ public sealed partial class ClientSession
             return deck.Option;
         }
     }
+
+    /// <summary>A deck as it would be listed if it were saved, with its problems and warnings. Nothing is written.</summary>
+    public DeckOption CheckDeck(DeckContents contents) => _catalog.CheckDeck(contents);
+
+    /// <summary>What a ruleset asks of a deck.</summary>
+    public DeckLimits DeckLimits(string rulesetId) => _catalog.LimitsOf(rulesetId);
+
+    /// <summary>A line of a deck with one copy of this card.</summary>
+    public DeckCard DeckCard(string key) => _catalog.DeckCard(key);
+
+    /// <summary>A card's name in one of the app's languages.</summary>
+    public string CardName(string key, bool spanish) => _catalog.CardName(key, CultureInfo.GetCultureInfo(spanish ? "es" : "en"));
 
     /// <summary>Deletes one of the player's decks, also one whose file is damaged. False when there is none of that id, or its file could not be deleted.</summary>
     public bool DeleteDeck(string id)

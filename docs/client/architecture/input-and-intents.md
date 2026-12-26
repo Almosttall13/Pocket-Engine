@@ -91,7 +91,7 @@ Drops use `TableHitTest` over snapshots of rectangles: the stage's target snapsh
 
 The table's explicit controls (End Turn, the Energy orb's tap, OK, Start in the opening placement, an action row, the Energy that pays for a retreat, the offer chooser, New match's Start, Play again, Concede, a list pill, Yes and No) keep their buttons, so Enter and Space on a focused button work as before; their clicks dispatch the matching intent (`EndTurn`, `SelectEnergy`, `SelectRetreat`, `SubmitChoice`, `SubmitOpening`, `SubmitOffer`, `StartMatch`, `Concede`, `EditChoice`, `CancelTargeting`).
 
-The card browser works like one of them: its list takes the toolkit's own tap and finds the card under it, because a list of a thousand cards has no control for each, and a tap that stops the moving list opens nothing. Over a card being read lies a backdrop like the overlay's, so a tap beside the card and Back are the same step.
+The card browser works like one of them: its list takes the toolkit's own tap and finds the card under it, because a list of a thousand cards has no control for each, and a tap that stops the moving list opens nothing. Over a card being read lies a backdrop like the overlay's, so a tap beside the card and Back are the same step. The deck editor's two lists take taps the same way: the lower left corner of a card the deck holds, 48 dp square, is its minus, the rest of the card adds a copy, and a hold (by finger or mouse) opens it to read.
 
 ## Intents and correlation ids
 

@@ -182,8 +182,11 @@ public sealed partial class PreparedMatchCatalog
         }
         var setup = new PlayerSetup(name, [.. energy], resolved);
         var problems = rulesets.ToImmutableDictionary(p => p.Key, p => SetupValidator.ValidateDeck(p.Value, cards, setup)
-            .Select(problem => new DeckProblem(problem.Code, problem.Message)).ToImmutableArray(), StringComparer.Ordinal);
-        return (new DeckOption(id, name, energy, count, problems), deck);
+            .Select(Problem).ToImmutableArray(), StringComparer.Ordinal);
+        return (new DeckOption(id, name, energy, count, problems) { Warnings = [.. SetupValidator.DeckWarnings(cards, resolved).Select(Problem)] }, deck);
+
+        DeckProblem Problem(SetupProblem problem) => new(problem.Code, problem.Message)
+            { CardKey = problem.CardKey, Cards = problem.CardKey is { } key ? cards.Get(key).Name : "" };
     }
 
     private static DeckOption Unplayable(string id, string name, ImmutableArray<string> energy, int count, DeckProblem problem, IEnumerable<string> rulesetIds) =>

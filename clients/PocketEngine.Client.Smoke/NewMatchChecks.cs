@@ -12,8 +12,8 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.Smoke;
 
 /// <summary>
-/// The New match sheet (plan step 3): the menu opens it; every packaged deck is listed for you and for the AI, whose list starts with Random;
-/// picking by mouse and by touch fills the row; Start deals a live match that opens at your opening placement; the picks are remembered.
+/// The New match sheet (plan step 3): the menu opens it; your deck and the AI's, Random at first, are shown as chosen, and each opens the decks, where every packaged
+/// one is listed and one is picked by mouse and by touch; Start deals a live match that opens at your opening placement; the picks are remembered.
 /// Run in English at 1x and in Spanish at 1.5x text on a 360 x 640 phone, and once on a wide desktop window.
 /// </summary>
 public static class NewMatchChecks
@@ -36,7 +36,7 @@ public static class NewMatchChecks
         finally { NewMatchPreferences.Folder = previous; try { Directory.Delete(folder, true); } catch (IOException) { } }
         File.WriteAllText("artifacts/new-match-evidence.json", JsonSerializer.Serialize(new { MenuOpensSheet = true, EveryDeckListed = true, RandomIsDefault = true,
             MousePick = true, TouchPick = true, StartOpensPlacement = true, CoinBannerBothResults = true, PicksRemembered = true, SavedDecks = true, SpanishLargeText = true, Desktop = true }, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine("New match: the menu opens the deck sheet, every deck is listed for both players with Random first for the AI, mouse and touch picks, Start deals a live match at the opening placement with a first-player banner (both results seen), the picks are remembered, and saved decks head the lists, with the reason when one cannot be played (EN 1x, ES 1.5x, desktop).");
+        Console.WriteLine("New match: the menu opens the sheet, each side's deck opens the decks, which list every one with Random first for the AI, mouse and touch picks, Start deals a live match at the opening placement with a first-player banner (both results seen), the picks are remembered, and saved decks head the list, with the reason when one cannot be played (EN 1x, ES 1.5x, desktop).");
     }
 
     private static void Check(PreparedScenes scenes, bool spanish, double scale, double width, double height, bool touch, string capture)
@@ -53,24 +53,25 @@ public static class NewMatchChecks
         Tap(view.Stage!.MenuButton!);
         Until(() => Named<Button>("menu_new-match") != null);
         Tap(Named<Button>("menu_new-match")!);
-        Until(() => view.NewMatchShown && Named<Button>("newmatch_start") != null && Find<Button>("newmatch_opponent_random") != null);
+        Until(() => view.NewMatchShown && Named<Button>("newmatch_start") != null && Named<Button>("newmatch_opponent") != null);
         var sheet = Named<Border>("new_match_sheet")!;
         Require(sheet.Bounds.Width <= OverlaySurface.NewMatch.MaxWidthIn(width) + 1 && sheet.Bounds.Bottom >= host.Bounds.Height - 30, "The New match sheet is not a bottom sheet of at most its width for this window.");
-        foreach (var deck in decks)
-        {
-            Require(Find<Button>("newmatch_player_" + deck.Id) is { } row && row.IsEnabled == deck.IsPlayableUnder(ruleset), "Your deck list is missing or misstates " + deck.Id + ".");
-            Require(Find<Button>("newmatch_opponent_" + deck.Id) != null, "The opponent's deck list is missing " + deck.Id + ".");
-        }
-        var energy = Find<Button>("newmatch_player_pikachu-ex")!.GetVisualDescendants().OfType<Control>().Any(c => c.Name == "energy_lightning");
-        Require(energy, "A deck row does not show its Energy type.");
-        Require(Find<Button>("newmatch_opponent_random")!.Classes.Contains("primary"), "Random is not the AI's default deck.");
+        Require(Chosen("newmatch_opponent") == SceneText.T(spanish, "random-deck"), "Random is not the AI's default deck.");
         Require(Named<Button>("newmatch_start")!.IsEnabled, "Start is not enabled with a deck picked.");
         Save(host, capture);
+        foreach (string side in new[] { "newmatch_player", "newmatch_opponent" })
+        {
+            Open(side);
+            foreach (var deck in decks)
+                Require(Find<Button>("deck_row_" + deck.Id) is { } row && row.IsEnabled == deck.IsPlayableUnder(ruleset), side + ": the deck list is missing or misstates " + deck.Id + ".");
+            Require(Find<Button>("deck_random")?.Classes.Contains("primary") == (side == "newmatch_opponent" ? true : null), side + ": Random is the AI's alone, and chosen at first.");
+            Tap(Named<Button>("decks_close")!); Until(() => view.NewMatchShown && Named<Button>(side) != null);
+        }
 
-        Pick("newmatch_player_pikachu-ex");
-        Pick("newmatch_opponent_honey-gather");
-        Require(Find<Button>("newmatch_player_pikachu-ex")!.Classes.Contains("primary") && Find<Button>("newmatch_opponent_honey-gather")!.Classes.Contains("primary")
-            && !Find<Button>("newmatch_opponent_random")!.Classes.Contains("primary"), "Picking a deck did not mark it.");
+        Pick("newmatch_player", "pikachu-ex");
+        Pick("newmatch_opponent", "honey-gather");
+        var energy = Find<Button>("newmatch_player")!.GetVisualDescendants().OfType<Control>().Any(c => c.Name == "energy_lightning");
+        Require(energy, "The chosen deck does not show its Energy type.");
         Save(host, capture + "-picked");
         Tap(Named<Button>("newmatch_start")!);
         Until(() => session.Started && !view.NewMatchShown && view.Presentation is { Decision.Opening: not null } && view.OpeningShown);
@@ -105,21 +106,26 @@ public static class NewMatchChecks
         var saved = NewMatchPreferences.Load();
         Require(saved is { PlayerDeck: "pikachu-ex", OpponentDeck: "honey-gather", OpponentRandom: false }, "The picks were not remembered: " + saved + ".");
         // Back to Random for the next run, by reopening the sheet: the remembered picks are preselected.
-        view.OpenNewMatch(); Until(() => view.NewMatchShown && Named<Button>("newmatch_start") != null && Find<Button>("newmatch_opponent_random") != null);
-        Require(Find<Button>("newmatch_player_pikachu-ex")!.Classes.Contains("primary") && Find<Button>("newmatch_opponent_honey-gather")!.Classes.Contains("primary"),
-            "The remembered picks are not preselected.");
-        Pick("newmatch_opponent_random");
+        view.OpenNewMatch(); Until(() => view.NewMatchShown && Named<Button>("newmatch_opponent") != null);
+        Require(Chosen("newmatch_player") == Name("pikachu-ex") && Chosen("newmatch_opponent") == Name("honey-gather"), "The remembered picks are not preselected.");
+        Pick("newmatch_opponent", null);
         Require(NewMatchPreferences.Load().OpponentRandom, "Going back to Random was not remembered.");
         view.CloseOverlay(); Pump();
         host.Close(); Pump();
         Complete(session.CloseAsync());
 
-        void Pick(string name)
+        string Name(string id) => decks.Single(d => d.Id == id).DisplayName;
+        string Chosen(string side) => Find<Button>(side)!.GetVisualDescendants().OfType<TextBlock>().First().Text!;
+        void Open(string side) { Until(() => Named<Button>(side) is { IsArrangeValid: true }); Tap(Named<Button>(side)!); Until(() => Find<Button>("deck_row_pikachu-ex") != null); }
+        void Pick(string side, string? deck)
         {
+            Open(side);
+            string name = deck == null ? "deck_random" : "deck_row_" + deck;
             var row = Find<Button>(name) ?? throw new InvalidOperationException("No row " + name + ".");
             row.BringIntoView(); Pump(); Pump();
             Tap(row);
-            Until(() => Find<Button>(name)?.Classes.Contains("primary") == true);
+            Until(() => view.NewMatchShown && Find<Button>(side) != null);
+            Require(Chosen(side) == (deck == null ? SceneText.T(spanish, "random-deck") : Name(deck)), "Picking a deck did not show it.");
         }
         void Tap(Control control)
         {
@@ -134,7 +140,7 @@ public static class NewMatchChecks
     }
 
     /// <summary>
-    /// The player's own decks (Milestone 8 B2): they head both lists without a restart, a damaged one and one with a missing card say why and cannot be picked, a
+    /// The player's own decks (Milestone 8 B2): they head the list without a restart, a damaged one and one with a missing card say why and cannot be picked, a
     /// deleted one is gone, a match is dealt from one, and Play again goes once its deck is deleted.
     /// </summary>
     private static void CheckSaved(PreparedScenes scenes, bool spanish, double scale, string capture)
@@ -145,8 +151,12 @@ public static class NewMatchChecks
         var host = new Window { Width = 360, Height = 640, Content = view }; host.Show(); Pump();
         Until(() => view.Stage?.MenuButton != null);
         T? Find<T>(string name) where T : Control => view.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name);
-        void Open() { view.CloseOverlay(); Pump(); view.OpenNewMatch(); Until(() => view.NewMatchShown && Find<Button>("newmatch_opponent_random") != null); }
-        string? Reason(string id) => Find<Button>("newmatch_player_" + id)!.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Name == "deck_reason")?.Text;
+        void Open()
+        {
+            view.CloseOverlay(); Pump(); view.OpenNewMatch(); Until(() => view.NewMatchShown && Find<Button>("newmatch_player") != null);
+            Find<Button>("newmatch_player")!.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Until(() => Find<Button>("deck_row_pikachu-ex") != null);
+        }
+        string? Reason(string id) => Find<Button>("deck_row_" + id)!.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Name == "deck_reason")?.Text;
         Open();
         int packaged = session.Decks.Length;
         var pikachu = session.DeckContents("pikachu-ex")!;
@@ -154,11 +164,11 @@ public static class NewMatchChecks
         string missing = session.SaveDeck(pikachu with { Name = "Tomorrow", Cards = pikachu.Cards.SetItem(0, new("ZZ:ZZ-001", "Card Of Tomorrow", 2)) })!.Id;
         string doomed = session.SaveDeck(pikachu with { Name = "Doomed" })!.Id;
         Open();
-        Require(session.Decks.Length == packaged + 3 && Find<Button>("newmatch_player_" + mine) is { IsEnabled: true } && Find<Button>("newmatch_opponent_" + mine) is { IsEnabled: true },
+        Require(session.Decks.Length == packaged + 3 && Find<Button>("deck_row_" + mine) is { IsEnabled: true },
             "A saved deck did not appear in New match without a restart.");
-        Require(Find<Button>("newmatch_player_" + missing) is { IsEnabled: false } && Reason(missing)!.Contains("Card Of Tomorrow", StringComparison.Ordinal), "A deck with a missing card does not name it.");
+        Require(Find<Button>("deck_row_" + missing) is { IsEnabled: false } && Reason(missing)!.Contains("Card Of Tomorrow", StringComparison.Ordinal), "A deck with a missing card does not name it.");
         Require(session.DeleteDeck(doomed), "The deck was not deleted."); Open();
-        Require(Find<Button>("newmatch_player_" + doomed) == null, "A deleted deck is still listed.");
+        Require(Find<Button>("deck_row_" + doomed) == null, "A deleted deck is still listed.");
         host.Close(); Pump(); Complete(session.CloseAsync());
 
         // The next launch, after one file was damaged.
@@ -167,8 +177,8 @@ public static class NewMatchChecks
         view = new BattlefieldView(scenes, spanish, scale, liveFactory: _ => session);
         host = new Window { Width = 360, Height = 640, Content = view }; host.Show(); Pump();
         Until(() => view.Stage?.MenuButton != null); Open();
-        Require(Find<Button>("newmatch_player_broken") is { IsEnabled: false } && Reason("broken") == SceneText.T(spanish, "deck-damaged"), "A damaged deck does not say so.");
-        Require(session.Decks.Take(3).All(d => d.IsSaved) && !session.Decks[3].IsSaved && Find<Button>("newmatch_player_" + mine)!.IsEnabled, "The saved decks are not first after a restart.");
+        Require(Find<Button>("deck_row_broken") is { IsEnabled: false } && Reason("broken") == SceneText.T(spanish, "deck-damaged"), "A damaged deck does not say so.");
+        Require(session.Decks.Take(3).All(d => d.IsSaved) && !session.Decks[3].IsSaved && Find<Button>("deck_row_" + mine)!.IsEnabled, "The saved decks are not first after a restart.");
         Save(host, capture);
         view.CloseOverlay(); Pump();
         Complete(session.StartNewMatchAsync(mine, "honey-gather")); Until(() => view.Presentation?.Decision?.Opening != null);

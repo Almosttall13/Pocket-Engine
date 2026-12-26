@@ -22,7 +22,11 @@ public enum DeckRules
 }
 
 /// <summary>One thing wrong with a game setup, with the stable code a client can switch on.</summary>
-public sealed record SetupProblem(string Code, string Message);
+public sealed record SetupProblem(string Code, string Message)
+{
+    /// <summary>The key of the card the problem is about, so that a client can name it in its own language; null when it is about no one card.</summary>
+    public string? CardKey { get; init; }
+}
 
 /// <summary>
 /// Checks everything StartGame is given BEFORE any state is built, and reports every problem at once (not just the first), so a deck builder
@@ -35,7 +39,7 @@ public static class SetupValidator
     public static List<SetupProblem> Validate(Ruleset ruleset, CardDatabase cards, IReadOnlyList<PlayerSetup>? players, DeckRules rules)
     {
         var problems = new List<SetupProblem>();
-        void Add(string code, string message) => problems.Add(new SetupProblem(code, message));
+        void Add(string code, string message, string? card = null) => problems.Add(new SetupProblem(code, message) { CardKey = card });
 
         if (players == null) { Add("INVALID_PLAYER_COUNT", "No players were given"); return problems; }
         if (players.Count != PlayersPerGame) Add("INVALID_PLAYER_COUNT", $"A game has exactly {PlayersPerGame} players, got {players.Count}");
@@ -58,11 +62,28 @@ public static class SetupValidator
     public static List<SetupProblem> ValidateDeck(Ruleset ruleset, CardDatabase cards, PlayerSetup player, DeckRules rules = DeckRules.Standard)
     {
         var problems = new List<SetupProblem>();
-        ValidatePlayer(player, ruleset, cards, rules, (code, message) => problems.Add(new SetupProblem(code, message)));
+        ValidatePlayer(player, ruleset, cards, rules, (code, message, card) => problems.Add(new SetupProblem(code, message) { CardKey = card }));
         return problems;
     }
 
-    private static void ValidatePlayer(PlayerSetup p, Ruleset ruleset, CardDatabase cards, DeckRules rules, Action<string, string> add)
+    /// <summary>
+    /// What a deck builder points out about a deck that may be played all the same: an evolution with nothing in the deck to evolve from (`NOTHING_TO_EVOLVE_FROM`), once
+    /// for each name. A Stage 2 can also come from its Basic when the deck has a card that skips the Stage 1 (Rare Candy). Entries the database does not know are left out.
+    /// </summary>
+    public static List<SetupProblem> DeckWarnings(CardDatabase cards, IEnumerable<DeckListEntry> deck)
+    {
+        var defs = deck.Where(e => e.Count > 0 && cards.Has(e.Key)).Select(e => cards.Get(e.Key)).ToList();
+        var names = defs.Select(d => d.Name).ToHashSet(StringComparer.Ordinal);
+        bool skips = defs.Any(d => d.Trainer?.Effects.Any(e => e.SkipStage == true) == true);
+        bool CanEvolve(PokemonDefinition mon) => mon.EvolvesFrom is not { } from || names.Contains(from)
+            || skips && mon.Stage == PokemonStage.Stage2 && cards.FindByName(from).Any(middle => middle.Pokemon?.EvolvesFrom is { } basic && names.Contains(basic));
+        return [.. defs.Where(d => d.Pokemon is { } mon && !CanEvolve(mon)).DistinctBy(d => d.Name)
+            .Select(d => new SetupProblem("NOTHING_TO_EVOLVE_FROM", $"The deck has no {d.Pokemon!.EvolvesFrom} for {d.Name} to evolve from") { CardKey = d.Key })];
+    }
+
+    private delegate void AddProblem(string code, string message, string? card = null);
+
+    private static void ValidatePlayer(PlayerSetup p, Ruleset ruleset, CardDatabase cards, DeckRules rules, AddProblem add)
     {
         string who = p.PlayerId;
 
@@ -110,7 +131,7 @@ public static class SetupValidator
         {
             int copies = g.Sum(d => d.Count);
             if (copies > ruleset.Deck.MaxCopiesPerCard)
-                add("TOO_MANY_COPIES", $"{who}'s deck has {copies} cards named '{g.Key}'; the limit is {ruleset.Deck.MaxCopiesPerCard}");
+                add("TOO_MANY_COPIES", $"{who}'s deck has {copies} cards named '{g.Key}'; the limit is {ruleset.Deck.MaxCopiesPerCard}", g.First().Def.Key);
         }
 
         if (!defs.Any(d => d.Def.Pokemon?.Stage == PokemonStage.Basic))
