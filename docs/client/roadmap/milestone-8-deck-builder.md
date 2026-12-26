@@ -58,7 +58,7 @@ The tray goes away. The opponent's cards stay face down until Start, the menu st
 | Phase | Result | Size | Needs | Status |
 | --- | --- | --- | --- | --- |
 | B0 Open issues | [Issue 121](https://github.com/Almosttall13/Pocket-Engine/issues/121) and [issue 113](https://github.com/Almosttall13/Pocket-Engine/issues/113) closed | Small | – | Not started |
-| B1 Setup and Retreat on the board | Both work on the board at every supported size | Medium | – | Not started |
+| B1 Setup and Retreat on the board | Both work on the board at every supported size | Medium | – | Done ([PR 153](https://github.com/Almosttall13/Pocket-Engine/pull/153)) |
 | B2 Decks on the device | Decks are saved, changed and deleted, and appear without a restart | Medium | – | Not started |
 | B3 Card browser | Phone trial, then search, filters and card reading | Large | – | Not started |
 | B4 Deck editor | Your decks, the editor, and choosing a deck in New match | Large | B2, B3 | Not started |
