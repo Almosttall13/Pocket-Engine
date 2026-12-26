@@ -51,8 +51,7 @@ public static class DeckCodeHost
         bytes.Position = 0;
         try
         {
-            using var bitmap = new Bitmap(bytes);
-            return Read(bitmap);
+            return ArtworkCache.ReadOnce(bytes, Read);
         }
         // Avalonia says only this much of a file it cannot decode.
         catch (Exception error) when (error is ArgumentException or InvalidOperationException or NotSupportedException or IOException) { return null; }
@@ -78,41 +77,22 @@ public static class DeckCodeHost
     internal static (byte[] Gray, int Width, int Height) Gray(Bitmap bitmap)
     {
         int width = bitmap.PixelSize.Width, height = bitmap.PixelSize.Height;
-        bool redFirst = bitmap.Format == PixelFormat.Rgba8888;
-        if (!redFirst && bitmap.Format != PixelFormat.Bgra8888) throw new NotSupportedException("Unexpected pixel format " + bitmap.Format + ".");
-        bool opaque = bitmap.AlphaFormat == AlphaFormat.Opaque;
         var pixels = new byte[width * height * 4];
         var pinned = System.Runtime.InteropServices.GCHandle.Alloc(pixels, System.Runtime.InteropServices.GCHandleType.Pinned);
-        try { bitmap.CopyPixels(new global::Avalonia.PixelRect(bitmap.PixelSize), pinned.AddrOfPinnedObject(), pixels.Length, width * 4); }
+        try
+        {
+            // Gray and other formats too are turned into this one.
+            using var target = new LockedFramebuffer(pinned.AddrOfPinnedObject(), bitmap.PixelSize, width * 4, new global::Avalonia.Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul, null);
+            bitmap.CopyPixels(target);
+        }
         finally { pinned.Free(); }
         var gray = new byte[width * height];
         for (int p = 0; p < gray.Length; p++)
         {
-            int first = pixels[p * 4], green = pixels[p * 4 + 1], third = pixels[p * 4 + 2], clear = opaque ? 0 : 255 - pixels[p * 4 + 3];
-            // Decoded pixels are premultiplied, so what is clear is added as white.
-            gray[p] = (byte)Math.Min(255, (((redFirst ? first : third) * 77 + green * 150 + (redFirst ? third : first) * 29) >> 8) + clear);
+            int blue = pixels[p * 4], green = pixels[p * 4 + 1], red = pixels[p * 4 + 2], clear = 255 - pixels[p * 4 + 3];
+            // The pixels are premultiplied, so what is clear is added as white.
+            gray[p] = (byte)Math.Min(255, ((red * 77 + green * 150 + blue * 29) >> 8) + clear);
         }
         return (gray, width, height);
-    }
-
-    /// <summary>The picture of a code, black on white with its quiet zone, a whole number of pixels to a module.</summary>
-    internal static WriteableBitmap Draw(bool[,] modules, int scale)
-    {
-        int size = (modules.GetLength(0) + 2 * DeckCodeWriter.QuietZone) * scale;
-        var picture = new WriteableBitmap(new global::Avalonia.PixelSize(size, size), new global::Avalonia.Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Opaque);
-        using var target = picture.Lock();
-        var row = new int[size];
-        for (int y = 0; y < size; y++)
-        {
-            int j = y / scale - DeckCodeWriter.QuietZone;
-            for (int x = 0; x < size; x++)
-            {
-                int i = x / scale - DeckCodeWriter.QuietZone;
-                bool dark = j >= 0 && i >= 0 && j < modules.GetLength(0) && i < modules.GetLength(1) && modules[j, i];
-                row[x] = unchecked((int)(dark ? 0xFF000000 : 0xFFFFFFFF));
-            }
-            System.Runtime.InteropServices.Marshal.Copy(row, 0, target.Address + y * target.RowBytes, size);
-        }
-        return picture;
     }
 }

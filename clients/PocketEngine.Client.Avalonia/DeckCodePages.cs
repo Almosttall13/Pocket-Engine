@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using PocketEngine.App;
 using PocketEngine.Client.DeckCodes;
 
@@ -106,8 +105,8 @@ internal sealed class DeckCodePage : Grid
         SetColumn(leave, 1);
         Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 6, Children = { name, leave } });
 
-        Picture = DeckCodeHost.Draw(DeckCodeWriter.Modules(code.ToText()), PictureScale);
-        var image = new Image { Name = "deck_code_picture", Source = Picture, Stretch = Stretch.Uniform, MaxWidth = 560, MaxHeight = 560 };
+        var modules = DeckCodeWriter.Modules(code.ToText());
+        var image = new DeckCodePicture(modules) { Name = "deck_code_picture", MaxWidth = 560, MaxHeight = 560 };
         global::Avalonia.Automation.AutomationProperties.SetName(image, table.T("deck-share"));
         SetRow(image, 1); Children.Add(image);
 
@@ -123,9 +122,7 @@ internal sealed class DeckCodePage : Grid
             {
                 await using var file = await DeckCodeHost.SavePicture(window, table.T("deck-code-save"), FileName(deck.DisplayName));
                 if (file == null) return;
-                using var bytes = new MemoryStream();
-                Picture.Save(bytes, PngBitmapEncoderOptions.Default);
-                await file.WriteAsync(bytes.ToArray());
+                await file.WriteAsync(DeckCodeWriter.Png(modules, PictureScale));
                 note.Text = table.T("deck-code-saved");
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException)
@@ -136,7 +133,6 @@ internal sealed class DeckCodePage : Grid
     }
 
     public DeckCode Code { get; }
-    public WriteableBitmap Picture { get; }
 
     /// <summary>The deck's name as a file's name on every platform.</summary>
     private static string FileName(string name)
@@ -144,5 +140,34 @@ internal sealed class DeckCodePage : Grid
         string plain = new([.. name.Select(c => char.IsControl(c) || "\\/:*?\"<>|".Contains(c, StringComparison.Ordinal) ? ' ' : c)]);
         plain = string.Join(' ', plain.Split(' ', StringSplitOptions.RemoveEmptyEntries)).TrimEnd('.');
         return (plain.Length == 0 ? "deck" : plain) + ".png";
+    }
+}
+
+/// <summary>A code drawn as shapes, black on white with its quiet zone, as large as its room allows.</summary>
+internal sealed class DeckCodePicture(bool[,] modules) : Control
+{
+    private readonly int _side = modules.GetLength(0) + 2 * DeckCodeWriter.QuietZone;
+
+    protected override Size MeasureOverride(Size available)
+    {
+        double side = Math.Min(available.Width, available.Height);
+        return double.IsFinite(side) ? new(side, side) : new(_side, _side);
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        double side = Math.Min(Bounds.Width, Bounds.Height), left = (Bounds.Width - side) / 2, top = (Bounds.Height - side) / 2;
+        context.FillRectangle(Brushes.White, new Rect(left, top, side, side));
+        // Edges on whole screen pixels, so that no light line shows between two dark modules.
+        double pixels = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
+        double At(double start, int module) => Math.Round((start + (module + DeckCodeWriter.QuietZone) * side / _side) * pixels) / pixels;
+        for (int y = 0; y < modules.GetLength(0); y++)
+            for (int x = 0; x < modules.GetLength(1); x++)
+            {
+                if (!modules[y, x]) continue;
+                int first = x;
+                while (x + 1 < modules.GetLength(1) && modules[y, x + 1]) x++;
+                context.FillRectangle(Brushes.Black, new Rect(new Point(At(left, first), At(top, y)), new Point(At(left, x + 1), At(top, y + 1))));
+            }
     }
 }

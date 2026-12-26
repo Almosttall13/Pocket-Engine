@@ -49,9 +49,7 @@ public static class DeckCodeScreenChecks
             // Saved at 16 pixels a module, and as a chat app would shrink it.
             foreach (int scale in (int[])[16, 4])
             {
-                using var picture = DeckCodeHost.Draw(modules, scale);
-                using var file = new MemoryStream();
-                picture.Save(file, PngBitmapEncoderOptions.Default); file.Position = 0;
+                using var file = new MemoryStream(DeckCodeWriter.Png(modules, scale));
                 Require(DeckCodeHost.ReadAsync(file).GetAwaiter().GetResult() == text, $"{deck.Id}'s code does not read at {scale} pixels a module.");
             }
             decks++;
@@ -109,7 +107,7 @@ public static class DeckCodeScreenChecks
         // Shown as a code, and saved as a picture that reads as the same deck.
         Bring("deck_share"); Tap("deck_share");
         var shared = screen.Sharing!;
-        Until(() => Named<Image>("deck_code_picture") is { Bounds.Width: > 0 });
+        Until(() => Named<DeckCodePicture>("deck_code_picture") is { Bounds.Width: > 0 });
         Save(host, capture + "-share");
         // As another device's camera would see this screen.
         using (var frame = host.CaptureRenderedFrame()!)
@@ -121,6 +119,7 @@ public static class DeckCodeScreenChecks
         DeckCodeHost.SavePicture = (_, _, name) => { suggested = name; return Task.FromResult<Stream?>(new Kept(bytes => written = bytes)); };
         Tap("deck_code_save"); Until(() => written != null); Pump();
         Require(DeckCodeHost.ReadAsync(new MemoryStream(written!)).GetAwaiter().GetResult() == shared.Code.ToText() && Named<TextBlock>("deck_code_status")!.Text == T("deck-code-saved"), "The saved picture does not read as the deck, or nothing says it was saved.");
+        File.WriteAllBytes("artifacts/" + capture + "-saved.png", written!);
         Require(suggested == T("deck-code-name") + ".png", "The picture is not named after the deck: " + suggested);
         DeckCodeHost.SavePicture = (_, _, _) => throw new UnauthorizedAccessException("the check's own failure");
         Tap("deck_code_save"); Require(Named<TextBlock>("deck_code_status")!.Text == T("deck-code-not-saved"), "A picture that could not be saved does not say so.");
@@ -175,12 +174,7 @@ public static class DeckCodeScreenChecks
         T? Named<T>(string name) where T : Control => view.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name && c.IsEffectivelyVisible);
     }
 
-    private static MemoryStream Drawn(string text)
-    {
-        using var picture = DeckCodeHost.Draw(DeckCodeWriter.Modules(text), 8);
-        var file = new MemoryStream(); picture.Save(file, PngBitmapEncoderOptions.Default); file.Position = 0;
-        return file;
-    }
+    private static MemoryStream Drawn(string text) => new(DeckCodeWriter.Png(DeckCodeWriter.Modules(text), 8));
 
     private static string Sample(string name) => Path.Combine(DeckCodeChecks.Folder(), name);
 

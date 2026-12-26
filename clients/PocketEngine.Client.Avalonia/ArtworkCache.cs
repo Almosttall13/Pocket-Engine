@@ -324,6 +324,16 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
         }
     }
 
+    /// <summary>
+    /// Decodes a picture the player chose, hands it to <paramref name="read"/> and frees it before returning. Nothing shows it or keeps it, so it is no
+    /// entry and is not charged: its size is known only once it is decoded.
+    /// </summary>
+    internal static T ReadOnce<T>(Stream picture, Func<Bitmap, T> read)
+    {
+        using var bitmap = new Bitmap(picture);
+        return read(bitmap);
+    }
+
     // Read dimensions before any codec allocation. Card art is WebP; packaged icons are PNG.
     private static (int Width, int Height) SourceSize(Stream stream)
     {
