@@ -11,7 +11,7 @@ using PocketEngine.Model;
 namespace PocketEngine.App;
 
 /// <summary>App-owned packaged content. Views receive projections and controller commands, never definitions.</summary>
-public sealed class PreparedMatchCatalog
+public sealed partial class PreparedMatchCatalog
 {
     private static readonly Lazy<Task<PreparedReader>> Reader = new(() => Task.Run(PreparedReader.Create));
     /// <summary>Prepares only the content JSON contracts; no files, assets, match or UI is accessed.</summary>
@@ -159,16 +159,26 @@ public sealed class PreparedMatchCatalog
         {
             return (Unplayable(id, id, [], 0, new DeckProblem("DECK_UNREADABLE", error.Message), rulesets.Keys), null);
         }
+        return CheckDeck(id, deck, cards, rulesets);
+    }
+
+    private static (DeckOption, DeckList?) CheckDeck(string id, DeckList deck, CardDatabase cards, ImmutableDictionary<string, Ruleset> rulesets)
+    {
         string name = string.IsNullOrWhiteSpace(deck.DisplayName) ? id : deck.DisplayName;
         ImmutableArray<string> energy = [.. deck.EnergyTypes ?? []];
-        int count = deck.Cards?.Where(c => c != null).Sum(c => Math.Max(0, c.Count)) ?? 0;
+        // A damaged file can hold any number: it must not overflow the sums here and in the engine's checks.
+        long total = deck.Cards?.Where(c => c != null).Sum(c => (long)Math.Max(0, c.Count)) ?? 0;
+        int count = (int)Math.Min(total, int.MaxValue);
+        if (total > int.MaxValue) return (Unplayable(id, name, energy, count, new DeckProblem("DECK_UNREADABLE", $"Deck '{id}' has an impossible number of cards"), rulesets.Keys), null);
         if (deck.Cards == null || deck.Cards.Any(c => c == null) || deck.EnergyTypes == null)
             return (Unplayable(id, name, energy, count, new DeckProblem("DECK_UNREADABLE", $"Deck '{id}' has a missing card or Energy type list"), rulesets.Keys), null);
         List<DeckListEntry> resolved;
         try { resolved = deck.Resolve(cards); }
         catch (InvalidOperationException error)
         {
-            return (Unplayable(id, name, energy, count, new DeckProblem("DECK_UNRESOLVED", error.Message), rulesets.Keys), null);
+            string missing = string.Join(", ", deck.Cards.Where(e => !cards.All().Any(d => d.SetId == e.Set && d.Name == e.Name && (e.Id == null || d.Id == e.Id)))
+                .Select(e => string.IsNullOrWhiteSpace(e.Name) ? e.Id ?? "?" : e.Name).Distinct());
+            return (Unplayable(id, name, energy, count, new DeckProblem("DECK_UNRESOLVED", error.Message) { Cards = missing }, rulesets.Keys), null);
         }
         var setup = new PlayerSetup(name, [.. energy], resolved);
         var problems = rulesets.ToImmutableDictionary(p => p.Key, p => SetupValidator.ValidateDeck(p.Value, cards, setup)
@@ -278,17 +288,19 @@ public sealed class PreparedMatchCatalog
     /// <paramref name="opponentDeckId"/>, under <paramref name="rulesetId"/> (the default when null). The engine then deals, flips the coin and asks each
     /// player for their opening board: the controller's first decision is the human's opening placement. Refused (ArgumentException, nothing started) for an
     /// unknown ruleset or deck, or a deck that cannot be played under the ruleset: a picker offers only decks whose <see cref="DeckOption.IsPlayableUnder"/> holds.
+    /// A deck in <paramref name="saved"/> (the player's own, by id) comes before a packaged one of the same id.
     /// </summary>
     public Task StartAsync(MatchController controller, string playerDeckId, string opponentDeckId, string? rulesetId = null,
-        SeatController opponent = SeatController.Heuristic)
+        SeatController opponent = SeatController.Heuristic, IReadOnlyDictionary<string, SavedDeck>? saved = null)
     {
         ArgumentNullException.ThrowIfNull(controller);
         string id = rulesetId ?? DefaultRulesetId;
         if (!_rulesets.TryGetValue(id, out var rules)) throw new ArgumentException("Unknown ruleset '" + id + "'.", nameof(rulesetId));
         DeckList Playable(string deckId, string parameter)
         {
-            var option = Decks.FirstOrDefault(d => d.Id == deckId) ?? throw new ArgumentException("Unknown deck '" + deckId + "'.", parameter);
-            if (!option.IsPlayableUnder(id) || DeckDefinition(deckId) is not { } deck)
+            var own = saved?.GetValueOrDefault(deckId);
+            var option = own?.Option ?? Decks.FirstOrDefault(d => d.Id == deckId) ?? throw new ArgumentException("Unknown deck '" + deckId + "'.", parameter);
+            if (!option.IsPlayableUnder(id) || (own != null ? own.Definition : DeckDefinition(deckId)) is not { } deck)
                 throw new ArgumentException("Deck '" + deckId + "' cannot be played under " + id + ": "
                     + string.Join("; ", option.Problems.GetValueOrDefault(id, []).Select(p => p.Message)), parameter);
             return deck;

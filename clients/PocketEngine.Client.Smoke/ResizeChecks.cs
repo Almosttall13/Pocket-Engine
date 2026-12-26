@@ -52,16 +52,16 @@ public static class ResizeChecks
         Reopened("Yes and No", () => Named<Border>("confirm_surface"));
         Answer(() => Tap(Named<Button>("confirm_yes")), "Yes");
 
-        // The opening: the placed Active stays placed, and Ready sends it.
+        // The opening: the placed Active stays on its spot, and Start sends it.
         Start("00-new-match");
         string active = view.Presentation!.Decision!.Opening!.Candidates[1].InstanceId;
         Tap(HandTile(active)); Until(() => Admitted() && session.OpeningDraft?.ActiveId == active);
-        Resized("the opening", () => Named<Border>("opening_tray"), () => session.OpeningDraft?.ActiveId == active && view.HandExpanded);
+        Resized("the opening", () => view.Stage!.TileOf(active)!, () => session.OpeningDraft?.ActiveId == active && view.Stage!.EndTurnButton.IsEnabled && new Rect(host.ClientSize).Contains(Box(view.Stage.TileOf(active)!)));
         // Android measures a reopened app's table in a window 1 dp wide before it has its size (L5): the placement is drawn there and survives it.
-        Reopened("the opening", () => Named<Border>("opening_tray"));
+        Reopened("the opening", () => view.Stage!.TileOf(active)!);
         Require(session.OpeningDraft?.ActiveId == active, "The Active placed before the app was reopened is no longer placed.");
         long revision = view.Presentation!.Revision;
-        Tap(Named<Button>("submit_opening")); Until(() => view.Presentation!.Revision > revision && Admitted() && view.Presentation.Decision?.Opening == null);
+        Tap(view.Stage!.EndTurnButton); Until(() => view.Presentation!.Revision > revision && Admitted() && view.Presentation.Decision?.Opening == null);
         Require(view.Presentation!.Player.Active.Pokemon?.InstanceId == active, "The Active placed before the resizes is not the one in play.");
 
         // A hand card held through every size: it stays held, at the size of a hand card, and can still be dropped on a Bench slot.

@@ -25,6 +25,7 @@ public static partial class MotionChecks
             table.Until(() => table.Moving, what: "the deal");
             var before = view.Presentation!;
             Require(view.Motion.Kinds.Contains(MotionKind.Deal), "The deal does not move: " + string.Join(", ", view.Motion.Kinds));
+            Require(view.Motion.Kinds.Contains(MotionKind.Place) && !view.Motion.Own(MotionKind.Place), "The opponent's opening cards are not seen to be placed with the deal.");
             Require(before.Hand.Cards.IsEmpty && before.Player is { HandCount: 0, DeckCount: 20 } && before.Opponent is { HandCount: 0, DeckCount: 20 }, "The deal does not start from full decks.");
             table.NoInput();
             if (frames) table.Film("motion-opening-" + name + "-deal");
@@ -53,11 +54,11 @@ public static partial class MotionChecks
                 if (frames) table.Film("motion-opening-" + name + "-" + i);
                 table.Until(() => { RequirePictures(view, "the reveal, " + name); return !table.Moving || !view.Motion.Kinds.ToHashSet().SetEquals(kinds); });
             }
-            Require(seen.Contains(MotionKind.Place), "The opening cards are not seen to be placed.");
+            Require(!seen.Contains(MotionKind.Place), "The cards you placed on the board are placed again.");
             table.Settle("the reveal"); if (!frames) table.RequireBoard("the reveal, " + name);
         }
 
-        TrayWaits(scenes);
+        PlacedStays(scenes);
         BoardComesFirst(scenes);
         TapPutsCardsDown(scenes);
 
@@ -139,30 +140,31 @@ public static partial class MotionChecks
         Require(view.Motion.Count.Started == 1, "The match is dealt again after a tap.");
     }
 
-    /// <summary>After Ready the opening tray keeps its cards, where they were, until they leave it: they may have to wait for their pictures.</summary>
-    private static void TrayWaits(PreparedScenes scenes)
+    /// <summary>After Start the cards you placed stay on their spots, also while the pictures of what moves are waited for, and none of them moves.</summary>
+    private static void PlacedStays(PreparedScenes scenes)
     {
         using var table = new Table(scenes, 700, pace: 1);
         var view = table.View;
         table.Start(() => table.Session.StartNewMatchAsync("pikachu-ex", "honey-gather", "pocket-v4"));
         table.Until(() => PrintedCards.PendingCount == 0);
-        var layer = view.GetVisualDescendants().OfType<Grid>().Single(g => g.Name == "choice_layer");
-        Rect[] Tray() => [.. layer.Children.Select(c => new Rect(c.TranslatePoint(default, view)!.Value, c.Bounds.Size))];
-        Rect[] before = [];
+        string active = view.Presentation!.Decision!.Opening!.Candidates[0].InstanceId;
+        Rect Place() => view.Stage!.TileOf(active) is { IsEffectivelyVisible: true, Opacity: 1 } tile ? new Rect(tile.TranslatePoint(default, view)!.Value, tile.Bounds.Size)
+            : throw new InvalidOperationException("The Active that was placed is not on its spot.");
+        Rect before = default;
+        void Stays(string when) => Require(Place() == before && view.Hand!.Children.OfType<CardTile>().All(t => t.Card.InstanceId != active) && view.Motion.Script?.MoverOf(active) == null, "The Active that was placed moves " + when + ".");
         try
         {
-            table.PlaceOpening(wait: false, ready: () => { Table.Wait(30); before = Tray(); PrintedCards.Stalled = true; PrintedCards.Clear(); });
-            table.Until(() => view.Moving, what: "the cards from the tray");
+            table.PlaceOpening(wait: false, ready: () => { Table.Wait(30); before = Place(); PrintedCards.Stalled = true; PrintedCards.Clear(); });
+            table.Until(() => { Stays("before the boards turn up"); return view.Moving; }, what: "the reveal");
             Table.Wait(60);
             Require(view.Moving && !view.Motion.Moving, "The cards did not have to wait for their pictures.");
-            Require(layer.Opacity == 1 && before.Length > 0 && Tray().SequenceEqual(before), "The tray does not keep its cards until they leave: " + layer.Opacity + ", " + string.Join("; ", Tray()) + " instead of " + string.Join("; ", before));
-            Require(layer.Children.Count == before.Length && !layer.Children.Single(c => c.Name == "choice_dim").IsVisible, "The dim still leaves out the hand's cards where they were.");
+            Stays("while pictures are waited for");
             PrintedCards.Stalled = false;
-            table.Until(() => view.Motion.Moving || !view.Moving, what: "the cards from the tray");
-            Require(view.Motion.Moving && layer.Opacity == 0, "The tray is still there when its cards have left.");
+            table.Until(() => view.Motion.Moving || !view.Moving, what: "the reveal");
+            Require(view.Motion.Moving, "The boards are not seen to turn up."); Stays("with the reveal");
         }
         finally { PrintedCards.Stalled = false; }
-        table.Settle("the reveal"); table.RequireBoard("the reveal, after waiting for pictures");
+        table.Settle("the reveal"); Require(Place() == before, "The Active is not where it was placed."); table.RequireBoard("the reveal, after waiting for pictures");
     }
 
     /// <summary>Motion and Animation speed in Settings: what the device asks for holds until the player chooses, both change the next move, and both are kept.</summary>

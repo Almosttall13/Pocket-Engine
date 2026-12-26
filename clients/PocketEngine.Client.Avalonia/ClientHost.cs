@@ -49,7 +49,7 @@ public sealed class ClientHost
 
     /// <summary>The process's session, made on first use from the loaded content.</summary>
     public ClientSession SessionFor(PreparedScenes scenes) => Session ??= new ClientSession(scenes.Catalog ?? throw new InvalidOperationException("Prepared content missing."))
-    { AiPacing = App.OpponentPacing, Diagnostics = StartupTrace.Diagnostics, History = ResultHistory.OnDevice() };
+    { AiPacing = App.OpponentPacing, Diagnostics = StartupTrace.Diagnostics, History = ResultHistory.OnDevice(), DeckFiles = SavedDeckFiles.OnDevice() };
 
     /// <summary>
     /// Whether the host's surface is active. Android: false in the background (between pause and resume). Desktop: false only while the

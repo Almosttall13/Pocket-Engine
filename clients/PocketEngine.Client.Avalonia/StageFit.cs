@@ -1,8 +1,8 @@
 namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
-/// The sizes a drawn surface takes from the stage's width (Milestone 5 L4): the slots, candidates, card and answers of an open choice and the
-/// opening's slots. Whoever draws one adds how it is sized; it is sized at once, and again whenever the table is measured at another width, so
+/// The sizes a drawn surface takes from the stage's width (Milestone 5 L4): the slots, candidates, card and answers of an open
+/// choice. Whoever draws one adds how it is sized; it is sized at once, and again whenever the table is measured at another width, so
 /// an open choice follows a window as it is resized with nothing drawn again.
 /// </summary>
 internal sealed class StageFit(TableContext table)

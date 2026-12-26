@@ -132,14 +132,15 @@ internal sealed class ResultSheet
             actions.Children.Add(button);
             return button;
         }
-        // Play again deals the same decks, so only a match started from decks has it.
-        if (session?.LastDecks is { } same)
+        // Play again deals the same decks, so only a match started from decks has it, and only while both can still be played.
+        bool again = session is { CanPlayAgain: true };
+        if (again)
             ClientTheme.Primary(Action("result_play_again", "play-again", () =>
             {
-                if (_table.Session is { Busy: false } live) _table.Run(IntentKind.StartMatch, () => live.StartNewMatchAsync(same.PlayerDeck, same.OpponentDeck, same.RulesetId));
+                if (_table.Session is { Busy: false, CanPlayAgain: true, LastDecks: { } same } live) _table.Run(IntentKind.StartMatch, () => live.StartNewMatchAsync(same.PlayerDeck, same.OpponentDeck, same.RulesetId));
             }));
         var change = Action("result_change_decks", "change-decks", () => _table.Overlay.Open(DrawerKind.NewMatch));
-        if (session?.LastDecks == null) ClientTheme.Primary(change);
+        if (!again) ClientTheme.Primary(change);
         var look = Action("result_look", "result-look", LookAtBoard);
         Action("result_battle_log", "battle-log", () => _table.Overlay.Open(DrawerKind.History));
 

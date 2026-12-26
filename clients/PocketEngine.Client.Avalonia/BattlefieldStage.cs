@@ -81,7 +81,7 @@ public sealed class BattlefieldStage : Panel
     public IEnumerable<CardTile> Tiles => _tiles.Values;
 
     /// <param name="authorized">Whether the stage is still the one on screen; its buttons and artwork requests check it.</param>
-    /// <param name="endTurn">End Turn (Start before a match, Result after one); it reads what is on screen when pressed.</param>
+    /// <param name="endTurn">End Turn (Start before a match and for the opening placement, Result after one); it reads what is on screen when pressed.</param>
     /// <param name="energyTarget">A tap on the player's Energy orb; null for a read-only stage.</param>
     /// <param name="discard">A tap on the discard pile of the player with this id.</param>
     public BattlefieldStage(bool spanish, double textScale, ArtworkCache cache, IReadOnlyDictionary<string, ArtworkSource> art, Func<bool> authorized,
@@ -116,7 +116,7 @@ public sealed class BattlefieldStage : Panel
 
     /// <summary>
     /// Draws <paramref name="model"/>: items whose content is unchanged are kept, the rest are drawn again in place, items that are gone are
-    /// removed. <paramref name="start"/> labels End Turn as Start (before any match) and <paramref name="result"/> as Result (after one).
+    /// removed. <paramref name="start"/> labels End Turn as Start (before any match, and for the opening placement) and <paramref name="result"/> as Result (after one).
     /// </summary>
     public void Update(BattlefieldPresentation model, bool start, bool result = false)
     {
@@ -170,6 +170,7 @@ public sealed class BattlefieldStage : Panel
                     if (TileOf(control) is { } tile) _tiles[id] = tile;
                 }
                 else if (bench && !opponent) { _targets[id] = (null, slot.BenchNumber ?? index + 1); _emptySlots[id] = (EmptyZone)control; }
+                else if (!opponent) _emptySlots[id] = (EmptyZone)control; // nothing is played there; only the opening placement fills it
             }
             if (board.OpeningHidden)
             {
@@ -382,12 +383,14 @@ public sealed class BattlefieldStage : Panel
         InvalidateMeasure();
     }
 
+    /// <summary>Rings the player's empty spots that <paramref name="eligible"/> names: a Bench spot by its number, the Active Spot with neither card nor number.</summary>
     public void UpdateTargetCues(Func<string?, int?, bool> eligible)
     {
         EligibleEmptyTargetCount = 0;
         foreach (var (id, border) in _emptySlots)
         {
-            bool target = eligible(_targets[id].Card, _targets[id].EmptyBench);
+            var (card, number) = _targets.GetValueOrDefault(id);
+            bool target = eligible(card, number);
             if (target) EligibleEmptyTargetCount++;
             if (_emptyEligibility.TryGetValue(id, out bool previous) && previous == target) continue;
             _emptyEligibility[id] = target;

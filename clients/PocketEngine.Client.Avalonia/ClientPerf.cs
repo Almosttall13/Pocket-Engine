@@ -137,7 +137,7 @@ public static class ClientPerf
     public static (int X, int Y) ScreenOffset { get; set; }
     /// <summary>The last reported tap targets, in physical pixels of the screen (the top level's plus <see cref="ScreenOffset"/>; checks).</summary>
     internal static (IReadOnlyList<(int X, int Y)> OpeningCandidates, (int X, int Y)? Ready, (int X, int Y)? EndTurn)? LastTargets { get; private set; }
-    /// <summary>Writes where the opening candidates, the opening tray's Ready and End Turn are, so a phone script needs no fixed coordinates.</summary>
+    /// <summary>Writes where the opening candidates, the opening's Start (as Ready) and End Turn are, so a phone script needs no fixed coordinates.</summary>
     internal static void Targets(IReadOnlyList<(int X, int Y)> candidates, (int X, int Y)? ready, (int X, int Y)? endTurn)
     {
         LastTargets = (candidates, ready, endTurn);

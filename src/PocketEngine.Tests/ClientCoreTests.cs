@@ -329,12 +329,27 @@ public static class ClientCoreTests
         var draft = new OpeningDraft(new PlaceOpeningIntent("a", ["b"]), 2);
         Check.Eq(OpeningPlace.Bench, draft.TapTarget("c"), "with an Active placed, a tap fills the Bench");
         var swapped = draft.Move("b", OpeningPlace.Active)!;
-        Check.True(swapped.ActiveId == "b" && swapped.BenchIds.IsEmpty, "a Bench card made Active leaves the Bench; the old Active goes back to the hand");
+        Check.True(swapped.ActiveId == "b" && swapped.BenchIds.SequenceEqual(["a"]), "a Bench card made Active trades places with the one there");
         var full = new OpeningDraft(new PlaceOpeningIntent("a", ["b", "c"]), 2);
         Check.True(full.Move("d", OpeningPlace.Bench) == null, "a full Bench moves nothing");
         Check.Seq(["c", "b"], full.Move("b", OpeningPlace.Bench)!.BenchIds, "a Bench card dropped on the Bench moves to its end");
         var back = full.Move("a", OpeningPlace.Hand)!;
         Check.True(back.ActiveId == "" && back.BenchIds.SequenceEqual(["b", "c"]), "the Active goes back to the hand");
+        Check.True(full.Move("d", OpeningPlace.Active) is { ActiveId: "d" } fresh && fresh.BenchIds.SequenceEqual(["b", "c"]), "a card from the hand takes the Active Spot, and the one there goes back to the hand");
+        Check.True(full.Move("d", OpeningPlace.Bench, 2) is { ActiveId: "a" } taken && taken.BenchIds.SequenceEqual(["b", "d"]), "or a Bench spot, also of a full Bench");
+        Check.True(full.Move("a", OpeningPlace.Bench, 1) is { ActiveId: "b" } down && down.BenchIds.SequenceEqual(["a", "c"]), "the Active trades places with a Bench card");
+        Check.Seq(["c", "b"], full.Move("b", OpeningPlace.Bench, 2)!.BenchIds, "two Bench cards trade places");
+        var wide = new OpeningDraft(new PlaceOpeningIntent("a", ["b"]), 5);
+        Check.Seq(["b", "c"], wide.Move("c", OpeningPlace.Bench, 4)!.BenchIds, "the Bench fills without gaps");
+        Check.True(wide.Move("a", OpeningPlace.Bench, 3) is { ActiveId: "" } off && off.BenchIds.SequenceEqual(["b", "a"]), "the Active can leave its spot empty");
+        Check.True(wide.Move("a", OpeningPlace.Active) == null && wide.Move("b", OpeningPlace.Bench, 1) == null && wide.Move("b", OpeningPlace.Bench, 3) == null && wide.Move("c", OpeningPlace.Hand) == null, "a card let go where it is does not move");
+        Check.True(wide.HasRoom && !full.HasRoom && new OpeningDraft(new PlaceOpeningIntent("", ["b", "c"]), 2).HasRoom, "room for a tap");
+
+        // The board shows what is placed.
+        var board = OpeningDraft.Placed(model, new PlaceOpeningIntent(first, []));
+        Check.True(board.Player.Active.Pokemon?.InstanceId == first && board.Player.Active.Pokemon.MaxHp > 0 && board.Hand.Cards.All(c => c.InstanceId != first)
+            && board.Hand.Cards.Length == model.Hand.Cards.Length - 1 && board.Player.HandCount == model.Player.HandCount - 1 && DisplayStamp.Of(board) == DisplayStamp.Of(model), "a placed card is on its spot and not in the hand, on the same publication");
+        Check.True(ReferenceEquals(model, OpeningDraft.Placed(model, null)) && ReferenceEquals(model, OpeningDraft.Placed(model, new PlaceOpeningIntent("", []))), "nothing placed: the board as it is");
         Check.True(new OpeningDraft(null, 3) is { Active: "", Bench.IsEmpty: true }, "no draft, nothing placed");
     }
 

@@ -38,16 +38,13 @@ internal sealed partial class MotionScript
     private double _glide = double.PositiveInfinity;
     private int _cue;
     private readonly bool _live = true;
-    /// <summary>Where the opening tray had the cards the player placed, by spot; empty when there was none.</summary>
-    private readonly IReadOnlyDictionary<int, Rect> _tray;
     private readonly bool _reduced;
 
-    /// <param name="tray">The opening tray's slots, for the cards that leave them for the board.</param>
     /// <param name="reduced">Cards fade where they would travel.</param>
     public MotionScript(TableContext table, MotionPlan plan, BattlefieldPresentation shown, BattlefieldPresentation next, TableGeometry from, TableGeometry to, MotionStyles styles,
-        IReadOnlyDictionary<int, Rect> tray, bool reduced)
+        bool reduced)
     {
-        _tray = tray; _reduced = reduced;
+        _reduced = reduced;
         _table = table; _plan = plan; _shown = shown; _next = next; _from = from; _to = to; _styles = styles;
         Length = plan.Length;
         var was = MotionBoard.Of(shown);
@@ -162,7 +159,6 @@ internal sealed partial class MotionScript
     {
         if (!Theirs(move.From.PlayerId) && _table.Interaction.Released is { } released && (move.Card is { } card && released.Card == card.Id || move.Energy != null && released.Card == null && move.From.Kind == MotionPlaceKind.EnergyZone))
             return (released.Centre, released.Width);
-        if (move is { From.Kind: MotionPlaceKind.Hand, To.Kind: MotionPlaceKind.Spot } && !Theirs(move.From.PlayerId) && _tray.TryGetValue(move.To.Spot, out var placed)) return (placed.Center, placed.Width);
         if (move.From.Kind == MotionPlaceKind.Hand && move.Card is { } held && InHand(_from, held.Id) is { } hand) return (hand.Centre, hand.Width);
         return Place(move.From);
     }

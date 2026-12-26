@@ -142,20 +142,15 @@ internal sealed class CardMotion
         _next = model; _size = _measured; _started = false; PrintedCards.Hold(true);
         _table.Feedback.Queue.Waiting(false);
         int number = ++_number;
-        // The tray may have been drawn again since it was last put in its place, with the card that made it ready.
-        if (_table.Choice.OpeningShown) { _table.View.UpdateLayout(); _table.Choice.Position(); _table.View.UpdateLayout(); }
-        var tray = _table.Interaction.OpeningSlots();
-        _table.Choice.Held = tray.Count > 0;
         if (_table.Table.HandExpanded) _table.Table.ExpandHand(false);
         _table.View.UpdateLayout();
         if (number != _number || _table.Table.Geometry is not { } from || _table.Table.GeometryFor(model) is not { } to) { Stop(); return; }
         _table.Table.Prebake(model);
-        var script = _script = new MotionScript(_table, plan, shown, model, from, to, Styles, tray, _table.ReducedMotion);
+        var script = _script = new MotionScript(_table, plan, shown, model, from, to, Styles, _table.ReducedMotion);
         foreach (var mover in script.Movers) Layer.Children.Add(mover.Root);
-        // The choice or the notice that was answered is over. It is drawn again, or not, with the published board. The opening tray holds the cards that are about to
-        // leave it: it stays until they do, or they would be nowhere while their pictures are made (up to a third of a second on the reference phone).
+        // The choice or the notice that was answered is over. It is drawn again, or not, with the published board.
         _table.Feedback.StatusLayer.Opacity = 0;
-        if (tray.Count == 0) _table.Choice.Layer.Opacity = 0;
+        _table.Choice.Layer.Opacity = 0;
         _table.View.ApplyAdmission(false);
         bool deals = plan.Steps.Any(s => s.Kind == MotionKind.Deal);
         if (deals) _table.Session?.DealStarted(model.SessionId);
@@ -289,7 +284,7 @@ internal sealed class CardMotion
         if (!keep) Layer.Children.Clear();
         if (_next == null) return;
         _next = null; _started = false;
-        _script?.Restore(); _script = null; _table.Choice.Held = false;
+        _script?.Restore(); _script = null;
         // A wait for the opponent counts from here. A short motion can be over before the next look at the clock.
         _table.Feedback.Queue.Waiting(false);
         _table.Session?.Underway(TimeSpan.Zero);

@@ -91,6 +91,7 @@ await PrepareQuestion("09-ordering", fighting, choice => choice.Kind == ChoiceKi
 await PrepareReveal();
 var darkness = DeckWith("grimsley");
 await PrepareQuestion("11-ability-coins", darkness, choice => choice is { Kind: ChoiceKind.Confirm, AbilityOffer: not null });                     // Gholdengo: Luxury Coin
+await PrepareRetreat();
 await PrepareTableContract();
 await File.WriteAllTextAsync(Path.Combine(directory, "manifest.json"), JsonSerializer.Serialize(prepared, new JsonSerializerOptions { WriteIndented = true }));
 Console.WriteLine($"Prepared {prepared.Count} pocket-v4 fixtures: replay, production restore, intended human decisions and both public Energy previews verified.");
@@ -344,6 +345,56 @@ async Task PrepareReveal()
     static bool Fits(GameView view, IReadOnlyList<PlayerAction> legal) => view is { PendingChoice: null, ActivePlayerId: "Player 1" }
         && view.Players["Player 1"].Hand is { } hand && legal.OfType<PlayTrainerAction>().Any(play => hand.Any(c => c.InstanceId == play.HandCardInstanceId && c.DefinitionKey == handScope))
         && view.Players["Player 2"].HandCount >= 3 && view.Players.Values.All(p => p.Discard.Count > 0);
+}
+
+
+// A retreat with more than one place to go and more than one way to pay (Milestone 8 B1): Player 1's Active has Energy of two types and at
+// least two Benched Pokémon can take its place, so the client asks both questions on the board.
+async Task PrepareRetreat()
+{
+    const string name = "12-retreat-payments";
+    foreach (string deckId in new[] { "dragapult", "giratina-ex", "hariyama-hala" })
+        for (long seed = 1; seed <= 64; seed++)
+        {
+            var deck = DeckWith(deckId);
+            var engine = new RulesEngine(rules, cards, new EventBus(), new Rng(seed)) { RecordActions = true };
+            engine.StartGame("avalonia-" + name + "-" + seed,
+                [new("Player 1", deck.Energy, deck.Cards), new("Player 2", decks[1].EnergyTypes, decks[1].Resolve(cards))], seed);
+            var driver = new GameDriver(engine, cards, GameDriver.AgentRng(seed));
+            driver.Setup();
+            for (int step = 0; step < 300; step++)
+            {
+                var view = engine.ViewFor("Player 1");
+                if (view.Status != GameStatus.InProgress) break;
+                if (view is { PendingChoice: null, ActivePlayerId: "Player 1" } && engine.RetreatPayments("Player 1").Count >= 2 && Fits(engine.GenerateLegalActions("Player 1"), ways: 1))
+                {
+                    var file = new LocalMatchFile(LocalMatchFile.CurrentVersion, [SeatController.Human, SeatController.Heuristic], null, engine.ExportRecording().ToJson());
+                    string path = Path.Combine(directory, name + ".pocketmatch");
+                    await file.WriteAsync(path);
+                    await using var restored = LocalGameSession.Restore(rules, cards, await LocalMatchFile.ReadAsync(path));
+                    var progress = await restored.AdvanceResultAsync();
+                    var update = await restored.ReadResultAsync("Player 1");
+                    if (!progress.Outcome.Succeeded || progress.Value?.WaitingPlayerId != "Player 1" || !update.Outcome.Succeeded
+                        || update.Value is not { Decision: { } decision } now || !Fits(decision.Request.Legal, ways: 2))
+                        throw new InvalidOperationException("Fixture did not restore with a retreat to pay in two ways: " + name);
+                    if (now.View.Players.Values.Any(player => player.EnergyPreview == null))
+                        throw new InvalidOperationException("Restored fixture lost a public preview: " + name);
+                    prepared[name] = new
+                    {
+                        File = name + ".pocketmatch", SHA256 = Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path))).ToLowerInvariant(),
+                        Seed = seed, Step = step, Turn = view.TurnNumber, Human = "Player 1",
+                        Choice = (string?)null, Ruleset = rules.RulesetId,
+                        BothPublicPreviewsPresent = true, ReplayAndProductionRestoreVerified = true,
+                    };
+                    return;
+                }
+                if (!driver.Step(step)) break;
+            }
+        }
+    throw new InvalidOperationException("Could not record a retreat with two places to go and two ways to pay.");
+
+    static bool Fits(IReadOnlyList<PlayerAction> legal, int ways) => legal.OfType<RetreatAction>().GroupBy(r => r.BenchInstanceId).ToArray() is { Length: >= 2 } places
+        && places.All(p => p.Count() >= ways);
 }
 
 

@@ -35,9 +35,9 @@ It produces `Down`, `Tap`, `Hold`, `HoldEnd`, `HoverEnter`, `Hover`, `HoverEnd`,
 
 ## Targets and hit testing
 
-Nothing is decided by a control's name (TD-10). Whoever creates a control that takes input gives it a typed target: a `CardTile` has a `Kind` (hand card, card in play, parked card, list-pick candidate, a card on the sheet of revealed cards or a discard pile), and other controls carry an `InputTargets.Target` attached value (an empty Bench slot with its number, a placed choice pick with its answer, a placed opening card, the Energy orb, the hand area, the overlay's scrim, the error notice). `InputTargets.Resolve` walks up from the control under the pointer to the first registered target; a button or scroll bar on the way is an explicit control that handles itself; inside the overlay anything else is its content, and only the scrim itself is the backdrop.
+Nothing is decided by a control's name (TD-10). Whoever creates a control that takes input gives it a typed target: a `CardTile` has a `Kind` (hand card, card in play, parked card, list-pick candidate, a card on the sheet of revealed cards or a discard pile), and other controls carry an `InputTargets.Target` attached value (an empty Bench slot with its number, a placed choice pick with its answer, the Energy orb, the hand area, the overlay's scrim, the error notice). `InputTargets.Resolve` walks up from the control under the pointer to the first registered target; a button or scroll bar on the way is an explicit control that handles itself; inside the overlay anything else is its content, and only the scrim itself is the backdrop.
 
-Drops use `TableHitTest` over snapshots of rectangles: the stage's target snapshot (exact eligible hits first, then 24 dp around eligible targets, clipped to the stage; an ineligible target under the point never masks an eligible one, and ties go to the chooser) and the trays' pick-slot registry (a slot within 8 dp, else its row within 24 dp). The trays register their slots as they draw them, typed (`ChoiceSlot`, `OpeningActive`, `OpeningBench` and the rows), so a drop no longer walks the choice layer looking for names.
+Drops use `TableHitTest` over snapshots of rectangles: the stage's target snapshot (exact eligible hits first, then 24 dp around eligible targets, clipped to the stage; an ineligible target under the point never masks an eligible one, and ties go to the chooser) and the trays' pick-slot registry (a slot within 8 dp, else its row within 24 dp). The trays register their slots as they draw them, typed (`ChoiceSlot` and `ChoiceRow`), so a drop no longer walks the choice layer looking for names. In the opening placement the slots are your own spots on the board and the hand (`OpeningActive`, `OpeningBench`, `OpeningHand`): the spot the point is on, then the hand, then the nearest spot within 24 dp.
 
 ## Routing table
 
@@ -65,32 +65,31 @@ Drops use `TableHitTest` over snapshots of rectangles: the stage's target snapsh
 | 17 | `Tap` | `ParkedCard`, `ShownCard` | live | `Inspect` | Read-only or opponent card: tap/click |
 | 18 | `Tap` | `CandidateCard` | live | `PickEntry` | Required engine pending choice |
 | 19 | `Tap` | `ChoiceSlotCard` | live | `ReturnPick` | Choice cardinality |
-| 20 | `Tap` | `OpeningSlotCard` | live | `ReturnOpening` | Required engine pending choice |
-| 21 | `Tap` | `HandCard`, `BoardCard` | not live | `None` | Token/scope change |
-| 22 | `Tap` | `HandCard`, `BoardCard` | no match, or not admitted | `Inspect` | Submission or displayed-state catch-up |
-| 23 | `Tap` | `HandCard`, `BoardCard` | targeting, eligible | `Target` | Parked draft: tap an eligible target |
-| 24 | `Tap` | `HandCard`, `BoardCard` | targeting | `CancelTargeting` | Parked draft: tap outside |
-| 25 | `Tap` | `HandCard`, `BoardCard` | phase Opening, candidate | `PlaceOpening` | Required engine pending choice |
-| 26 | `Tap` | `HandCard`, `BoardCard` | picks on the table, candidate | `PickEntry` | Required engine pending choice |
-| 27 | `Tap` | `HandCard` | playable, needs a target | `SelectSource` | Current own card: tap/click |
-| 28 | `Tap` | `HandCard` | playable | `SelectSourceAndInspect` | Current own card: tap/click |
-| 29 | `Tap` | `HandCard`, `BoardCard` | otherwise | `Inspect` | Read-only or opponent card: tap/click |
-| 30 | `DragStart` | `HandCard` | sideways | `Pan` | Own hand card: drag |
-| 31 | `DragStart` | `HandCard`, `BoardCard`, `CandidateCard` | live, admitted, candidate, picks by slot, not peeking | `CarryPick` | Own hand card: drag |
-| 32 | `DragStart` | `HandCard` | live, admitted, playable | `CarryCard` | Own hand card: drag |
-| 33 | `DragStart` | `EnergyOrb` | Energy attachable | `CarryEnergy` | Own hand card: drag |
-| 34 | `Drop` | any | candidate on a pick slot, admitted | `DropPick` | Draft: release on one unambiguous eligible target |
-| 35 | `Drop` | any | candidate elsewhere | `None` | Draft: release inside the stage away from an eligible target |
-| 36 | `Drop` | any | publication changed | `CancelTargeting` | Token/scope change |
-| 37 | `Drop` | any | outside the stage | `CancelTargeting` | Draft: release outside the stage |
-| 38 | `Drop` | any | one offer | `Submit` | Draft: release on one unambiguous eligible target |
-| 39 | `Drop` | any | several offers | `ChooseOffer` | Drop hit testing |
-| 40 | `Drop` | any | Energy off every target | `CancelTargeting` | Draft: release inside the stage away from an eligible target |
-| 41 | `Drop` | any | play zone, one play | `Play` | Draft: release on one unambiguous eligible target |
-| 42 | `Drop` | any | play zone, several plays | `ChoosePlay` | Drop hit testing |
-| 43 | `Drop` | any | otherwise | `Park` | Draft: release inside the stage away from an eligible target |
+| 20 | `Tap` | `HandCard`, `BoardCard` | not live | `None` | Token/scope change |
+| 21 | `Tap` | `HandCard`, `BoardCard` | no match, or not admitted | `Inspect` | Submission or displayed-state catch-up |
+| 22 | `Tap` | `HandCard`, `BoardCard` | targeting, eligible | `Target` | Parked draft: tap an eligible target |
+| 23 | `Tap` | `HandCard`, `BoardCard` | targeting | `CancelTargeting` | Parked draft: tap outside |
+| 24 | `Tap` | `HandCard`, `BoardCard` | phase Opening, candidate | `PlaceOpening` | Required engine pending choice |
+| 25 | `Tap` | `HandCard`, `BoardCard` | picks on the table, candidate | `PickEntry` | Required engine pending choice |
+| 26 | `Tap` | `HandCard` | playable, needs a target | `SelectSource` | Current own card: tap/click |
+| 27 | `Tap` | `HandCard` | playable | `SelectSourceAndInspect` | Current own card: tap/click |
+| 28 | `Tap` | `HandCard`, `BoardCard` | otherwise | `Inspect` | Read-only or opponent card: tap/click |
+| 29 | `DragStart` | `HandCard` | sideways | `Pan` | Own hand card: drag |
+| 30 | `DragStart` | `HandCard`, `BoardCard`, `CandidateCard` | live, admitted, candidate, picks by slot, not peeking | `CarryPick` | Own hand card: drag |
+| 31 | `DragStart` | `HandCard` | live, admitted, playable | `CarryCard` | Own hand card: drag |
+| 32 | `DragStart` | `EnergyOrb` | Energy attachable | `CarryEnergy` | Own hand card: drag |
+| 33 | `Drop` | any | candidate on a pick slot, admitted | `DropPick` | Draft: release on one unambiguous eligible target |
+| 34 | `Drop` | any | candidate elsewhere | `None` | Draft: release inside the stage away from an eligible target |
+| 35 | `Drop` | any | publication changed | `CancelTargeting` | Token/scope change |
+| 36 | `Drop` | any | outside the stage | `CancelTargeting` | Draft: release outside the stage |
+| 37 | `Drop` | any | one offer | `Submit` | Draft: release on one unambiguous eligible target |
+| 38 | `Drop` | any | several offers | `ChooseOffer` | Drop hit testing |
+| 39 | `Drop` | any | Energy off every target | `CancelTargeting` | Draft: release inside the stage away from an eligible target |
+| 40 | `Drop` | any | play zone, one play | `Play` | Draft: release on one unambiguous eligible target |
+| 41 | `Drop` | any | play zone, several plays | `ChoosePlay` | Drop hit testing |
+| 42 | `Drop` | any | otherwise | `Park` | Draft: release inside the stage away from an eligible target |
 
-The table's explicit controls (End Turn, the Energy orb's tap, OK, Ready, an action row, the offer chooser, New match's Start, Play again, Concede, a list pill, Yes and No) keep their buttons, so Enter and Space on a focused button work as before; their clicks dispatch the matching intent (`EndTurn`, `SelectEnergy`, `SubmitChoice`, `SubmitOpening`, `SubmitOffer`, `StartMatch`, `Concede`, `EditChoice`, `CancelTargeting`).
+The table's explicit controls (End Turn, the Energy orb's tap, OK, Start in the opening placement, an action row, the Energy that pays for a retreat, the offer chooser, New match's Start, Play again, Concede, a list pill, Yes and No) keep their buttons, so Enter and Space on a focused button work as before; their clicks dispatch the matching intent (`EndTurn`, `SelectEnergy`, `SelectRetreat`, `SubmitChoice`, `SubmitOpening`, `SubmitOffer`, `StartMatch`, `Concede`, `EditChoice`, `CancelTargeting`).
 
 The card browser works like one of them: its list takes the toolkit's own tap and finds the card under it, because a list of a thousand cards has no control for each, and a tap that stops the moving list opens nothing. Over a card being read lies a backdrop like the overlay's, so a tap beside the card and Back are the same step.
 
@@ -103,7 +102,7 @@ Every session operation the table starts goes through `SceneCoordinator.Dispatch
 - `CardTile` takes no input: its hold and hover timers, drag threshold, `CanDrag`, `PreferHorizontalScroll`, `DragRequested`, `PreviewRequested`, key handler and the `inspect` callback are gone. `HandFan` no longer watches the mouse; the router's `Highlight` and `Unhover` raise and lower its card.
 - `TableInteraction.cs` (B3's `BattlefieldView.Gestures.cs`, a component of its own since B4) reads no pointer: it routes gestures, carries out intents and draws a carry (ghost, play zone, parked card, preview). `CardTap`, `BindCardGestures`, `BindEnergyDrag`, the drag and release handlers and the view's own pointer handlers went into the recognizer and the routing table.
 - The Bench slots, the choice and opening slot cards, the overlay and the error notice lost their pointer handlers to typed targets.
-- Name-based logic left the scene: the parked card is `TargetKind.ParkedCard`, pick slots are registered, the opening's Ready and the drawer's scroller are fields. Control names stay as the smoke harness's contract.
+- Name-based logic left the scene: the parked card is `TargetKind.ParkedCard`, pick slots are registered, the drawer's scroller is a field. Control names stay as the smoke harness's contract.
 - **Perf scenario:** no gesture binding walks the visual tree any more (the B0 baseline had 128 `bind-gestures` walks over the match). Tree walks over the scripted match fell from about 300 to 156 (`tile-cues` and `eligible-rects` remain, for B4), and `turn-2-energy` now walks twice against a budget of 10.
 
 ## Not changed

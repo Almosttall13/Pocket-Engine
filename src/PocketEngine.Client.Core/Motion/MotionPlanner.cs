@@ -331,10 +331,12 @@ public static class MotionPlanner
             foreach (string id in e.CardIds.Prepend(e.CardId))
             {
                 var card = Card(id);
+                bool there = side.Spots[spot]?.Id == id; // the player put it there, and the table has shown it since
                 side = Put(LeavesHand(side, id), spot, Follow(new(id, card.DefinitionKey ?? "", null, 0, [], [], [], 0)));
-                moves.Add(new(At(MotionPlaceKind.Hand, player), At(MotionPlaceKind.Spot, player, spot++), card));
+                if (!there) moves.Add(new(At(MotionPlaceKind.Hand, player), At(MotionPlaceKind.Spot, player, spot), card));
+                spot++;
             }
-            Step(MotionKind.Place, player, With(side), moves);
+            if (moves.Count > 0) Step(MotionKind.Place, player, With(side), moves); else _now = With(side);
         }
 
         /// <summary>Both boards turn face up: each card of the opponent's where it lies.</summary>
