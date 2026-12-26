@@ -2,6 +2,7 @@ using System.Globalization;
 using PocketEngine.App;
 using PocketEngine.Client.Core;
 using PocketEngine.Model;
+using LibraryCard = PocketEngine.Presentation.LibraryCard;
 
 namespace PocketEngine.Tests;
 
@@ -14,6 +15,7 @@ public static class CardLibraryTests
     {
         yield return ("Card library (M8 B3): every released card is listed once, in both languages, in set and number order", CheckLibrary);
         yield return ("Card library (M8 B3): the grid's cells never overlap or leave the window, and the rows on screen are the ones drawn", CheckGrid);
+        yield return ("Card library (M8 B3): every released card is found by its name and by each of its filters, in both languages", CheckFinding);
     }
 
     private static string[] CardSets()
@@ -25,11 +27,53 @@ public static class CardLibraryTests
             .OrderBy(path => path, StringComparer.Ordinal).Select(File.ReadAllText).ToArray();
     }
 
+    private static PreparedMatchCatalog Catalog(string[] sets) =>
+        PreparedMatchCatalog.Load(sets, File.ReadAllText(Path.Combine(World.RepoRoot(), "data/rulesets/pocket-v4.json")), new Dictionary<string, string>());
+
+    private static void CheckFinding()
+    {
+        var catalog = Catalog(CardSets());
+        foreach (string language in new[] { "en", "es" })
+        {
+            var cards = catalog.LibraryAsync(CultureInfo.GetCultureInfo(language)).GetAwaiter().GetResult();
+            var facets = CardFacets.Of(cards);
+            Check.Eq(cards.Length, CardFilter.None.Apply(cards).Length, "nothing asked, everything listed");
+            // Each choice alone, once: the cards it finds are exactly those that have it, and together the choices of a group leave no card out.
+            HashSet<string> Found(CardFilter filter) => [.. filter.Apply(cards).Select(c => c.Key)];
+            void Group(string name, IEnumerable<(CardFilter Filter, Func<LibraryCard, bool> Has)> choices, Func<LibraryCard, bool> all)
+            {
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var (filter, has) in choices)
+                {
+                    var found = Found(filter);
+                    Check.True(found.Count > 0 && found.SetEquals(cards.Where(has).Select(c => c.Key)), $"{language}: {name}");
+                    seen.UnionWith(found);
+                }
+                Check.True(seen.SetEquals(cards.Where(all).Select(c => c.Key)), $"{language}: {name} leaves a card out");
+            }
+            static bool Pokemon(LibraryCard c) => c.Card.Face!.Kind == CardFacets.Pokemon;
+            Group("kinds", new[] { CardFacets.Pokemon, CardFacets.Trainer }.Select(k => (CardFilter.None with { Kinds = [k] }, (Func<LibraryCard, bool>)(c => c.Card.Face!.Kind == k))), _ => true);
+            Group("types", facets.Types.Select(t => (CardFilter.None with { Types = [t] }, (Func<LibraryCard, bool>)(c => c.Card.Face!.Types.Contains(t)))), Pokemon);
+            Group("stages", facets.PokemonStages.Select(t => (CardFilter.None with { Stages = [t] }, (Func<LibraryCard, bool>)(c => c.Card.Face!.Stage == t))), Pokemon);
+            Group("Trainer kinds", facets.TrainerKinds.Select(t => (CardFilter.None with { Stages = [t] }, (Func<LibraryCard, bool>)(c => c.Card.Face!.Stage == t))), c => !Pokemon(c));
+            Group("sets", facets.Sets.Select(t => (CardFilter.None with { Sets = [t] }, (Func<LibraryCard, bool>)(c => c.SetId == t))), _ => true);
+            var ex = (CardFilter.None with { Ex = true }).Apply(cards);
+            Check.True(ex.Length > 50 && ex.All(c => (c.Card.Face!.Name + " ").Contains(" ex ", StringComparison.Ordinal)), language + ": ex");
+            // Each card by its whole name, and typed as on a phone: small letters, no accents.
+            foreach (var card in cards)
+                foreach (string typed in new[] { card.Card.Face!.Name, CardFilter.Plain(card.Card.Face!.Name) })
+                    Check.True((CardFilter.None with { Text = typed }).Apply(cards).Any(c => c.Key == card.Key), $"{language}: {card.Key} is not found by \"{typed}\"");
+        }
+        var english = catalog.LibraryAsync(CultureInfo.GetCultureInfo("en")).GetAwaiter().GetResult();
+        var narrowed = (CardFilter.None with { Text = "ex CHAR", Types = [PocketEngine.Presentation.EnergyType.Fire], Ex = true }).Apply(english);
+        Check.True(narrowed.Length > 0 && narrowed.All(c => c.Card.Face!.Name.StartsWith("Char", StringComparison.Ordinal) || c.Card.Face!.Name.Contains("Char", StringComparison.Ordinal)), "words in any order, groups together");
+        Check.Eq(0, (CardFilter.None with { Kinds = [CardFacets.Trainer], Types = [PocketEngine.Presentation.EnergyType.Fire] }).Apply(english).Length, "a Trainer has no type");
+    }
+
     private static void CheckLibrary()
     {
-        var sets = CardSets();
-        var catalog = PreparedMatchCatalog.Load(sets, File.ReadAllText(Path.Combine(World.RepoRoot(), "data/rulesets/pocket-v4.json")), new Dictionary<string, string>());
-        var english = catalog.Library(CultureInfo.GetCultureInfo("en")); var spanish = catalog.Library(CultureInfo.GetCultureInfo("es"));
+        var sets = CardSets(); var catalog = Catalog(sets);
+        var english = catalog.LibraryAsync(CultureInfo.GetCultureInfo("en")).GetAwaiter().GetResult(); var spanish = catalog.LibraryAsync(CultureInfo.GetCultureInfo("es")).GetAwaiter().GetResult();
         Check.True(sets.Length > 1000, "the released cards were read");
         Check.Eq(sets.Length, english.Length, "one entry for each card file");
         Check.Eq(english.Length, english.Select(c => c.Key).Distinct(StringComparer.Ordinal).Count(), "no card twice");

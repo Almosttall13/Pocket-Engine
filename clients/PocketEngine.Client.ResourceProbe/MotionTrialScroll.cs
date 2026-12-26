@@ -31,7 +31,7 @@ public sealed partial class MotionTrialHost
 
     private async Task<(CardGrid Grid, ScrollViewer Scroll)> OpenGridAsync(CardGridStyle style, bool withArt = false)
     {
-        if (_library.IsDefault) _library = await Task.Run(() => _scenes!.Catalog!.Library(CultureInfo.GetCultureInfo("en")));
+        if (_library.IsDefault) _library = await _scenes!.Catalog!.LibraryAsync(CultureInfo.GetCultureInfo("en"));
         CloseGrid();
         var grid = new CardGrid(_view!.Artwork, key => _scenes!.Artwork.GetValueOrDefault(key), spanish: false, textScale: 1, style);
         grid.Show(withArt ? [.. _library.Where(c => _scenes!.Artwork.ContainsKey(c.Card.ArtworkKey))] : _library);

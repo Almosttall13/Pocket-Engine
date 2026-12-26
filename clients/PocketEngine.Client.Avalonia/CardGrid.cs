@@ -40,6 +40,8 @@ public sealed class CardGrid : Panel
     {
         _artwork = artwork; _art = art; _spanish = spanish; _textScale = textScale; Style = style;
         Name = "card_grid";
+        // Taps are taken between the cards too, so that a scroll can start there.
+        Background = global::Avalonia.Media.Brushes.Transparent;
         _still = new DispatcherTimer(Rest, DispatcherPriority.Background, (_, _) => PrintNext());
         _still.Stop();
     }
@@ -66,6 +68,14 @@ public sealed class CardGrid : Panel
         Children.Clear(); _tiles.Clear(); _range = default;
         if (_scroll != null) _scroll.Offset = default;
         InvalidateMeasure();
+    }
+
+    /// <summary>The card under a point of the grid, or null.</summary>
+    public LibraryCard? At(Point point)
+    {
+        foreach (var (index, tile) in _tiles)
+            if (tile.Bounds.Contains(point)) return _cards[index];
+        return null;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

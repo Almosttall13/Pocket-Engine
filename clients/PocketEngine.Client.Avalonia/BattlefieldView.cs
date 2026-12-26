@@ -60,6 +60,7 @@ public sealed class BattlefieldView : UserControl
     /// <summary>Where everything on the table is, as last laid out: the snapshot the stage, the hand and the panels draw from.</summary>
     public TableGeometry? Geometry => _root == null ? null : _table.Table.Geometry;
     public CardInspection? Inspection => _table.Overlay.Inspection;
+    internal CardBrowser? CardBrowser => _table.Overlay.Library;
     public BattlefieldPresentation? Presentation => _table.Presentation;
     public ClientSession? Session => _table.Session;
     /// <summary>The scene's lifecycle: surface, match phase and admission (Milestone 4 B2).</summary>
