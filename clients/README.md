@@ -42,6 +42,19 @@ The Milestone 7 A0 trial (`MotionTrialHost` in `PocketEngine.Client.ResourceProb
 ./tools/Measure-AndroidMotion.ps1 -ApkPath artifacts/android-fullaot-android-arm64-motion-trial.apk
 ```
 
+## Deck codes and the camera trial
+
+`PocketEngine.Client.DeckCodes` reads deck QR codes from grey pixels: the game's dotted codes, which ordinary scanners miss, and ordinary ones through [ZXing.Net](https://www.nuget.org/packages/ZXing.Net). It follows [`tools/deck-codes`](../tools/deck-codes/README.md#decoding-and-identity-resolution) and adds perspective, for a screen filmed at an angle. `dotnet run --project PocketEngine.Client.Smoke -c Release -- --deck-codes-only` reads every picture in `data/images/deck-codes` straight and at two angles.
+
+`PocketEngine.Client.CameraTrial` is the Milestone 8 B5 trial: a separate app ("Camera trial", `org.pocketengine.client.cameratrial`) that shows the camera and reads codes from it, so the game and its saves stay as they are. Open `PocketEngine.Client.CameraTrial/deck-codes.html` on the PC, press Space, and hold the phone in front of it. The app writes what it read, and the centre square of some frames, to `Android/data/org.pocketengine.client.cameratrial/files`.
+
+```powershell
+dotnet build PocketEngine.Client.CameraTrial -c Release
+adb install -r PocketEngine.Client.CameraTrial/bin/Release/net10.0-android/android-arm64/org.pocketengine.client.cameratrial-Signed.apk
+adb pull /sdcard/Android/data/org.pocketengine.client.cameratrial/files artifacts/camera-trial
+adb uninstall org.pocketengine.client.cameratrial
+```
+
 Generate v4 fixtures from the repository root:
 
 ```powershell
