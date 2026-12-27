@@ -9,17 +9,13 @@ namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
 /// The cards of the deck being changed, in one row that scrolls sideways: a tap adds a copy, the minus takes one out, and a hold opens the card to read. A finger scrolls
-/// it as any list; a mouse turns its wheel over it or drags it, which the toolkit does not do for a row.
+/// it as any list; a mouse turns its wheel over it, a card a notch, which the toolkit does only for a list that scrolls down.
 /// </summary>
 internal sealed class DeckStrip : ScrollViewer
 {
     /// <summary>A card's width on a phone, and from the large scale's width on.</summary>
     private const double PhoneCard = 72, LargeCard = 96;
-    /// <summary>A mouse that moves this far with its button down drags the row; less is a click.</summary>
-    private const double DragStart = 6;
     private readonly Row _row;
-    private (double X, double Offset)? _pressed;
-    private bool _dragging;
 
     public DeckStrip(TableContext table, Action<LibraryCard, bool> tapped, Action<LibraryCard> held)
     {
@@ -48,45 +44,15 @@ internal sealed class DeckStrip : ScrollViewer
         return base.MeasureOverride(availableSize).WithHeight(_row.CardHeight);
     }
 
-    // ---- The mouse ----
-
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         base.OnPointerWheelChanged(e);
         // A wheel that turns sideways has already scrolled the row.
         if (e.Handled || e.Delta.Y == 0 || Extent.Width <= Viewport.Width) return;
-        ScrollTo(Offset.X - e.Delta.Y * (_row.CardWidth + Row.Gap));
+        double x = Offset.X - e.Delta.Y * (_row.CardWidth + Row.Gap);
+        Offset = new Vector(Math.Clamp(x, 0, Extent.Width - Viewport.Width), 0);
         e.Handled = true;
     }
-
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
-    {
-        base.OnPointerPressed(e);
-        _dragging = false;
-        _pressed = e.Pointer.Type == PointerType.Mouse && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed ? (e.GetPosition(this).X, Offset.X) : null;
-    }
-
-    protected override void OnPointerMoved(PointerEventArgs e)
-    {
-        base.OnPointerMoved(e);
-        if (_pressed is not { } from) return;
-        double way = e.GetPosition(this).X - from.X;
-        if (!_dragging)
-        {
-            if (Math.Abs(way) < DragStart) return;
-            _dragging = true;
-            e.Pointer.Capture(this);
-        }
-        ScrollTo(from.Offset - way);
-        e.Handled = true;
-    }
-
-    protected override void OnPointerReleased(PointerReleasedEventArgs e) { base.OnPointerReleased(e); _pressed = null; _dragging = false; }
-
-    // The card under the mouse loses it to the row as a drag starts, which does not end the drag.
-    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e) { base.OnPointerCaptureLost(e); if (e.Source == this) { _pressed = null; _dragging = false; } }
-
-    private void ScrollTo(double x) => Offset = new Vector(Math.Clamp(x, 0, Math.Max(0, Extent.Width - Viewport.Width)), 0);
 
     private sealed class Row : Panel
     {
