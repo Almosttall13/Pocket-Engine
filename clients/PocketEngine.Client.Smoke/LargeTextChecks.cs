@@ -51,9 +51,8 @@ public static class LargeTextChecks
                 // scale. The live HP badge over it keeps its whole number and stays within the card's sides (larger text may lift it over the top edge).
                 Require(face.Bake != null, id + ": " + card.Name + "'s board card was not baked.");
                 var hp = face.SlotControl("hp") ?? throw new InvalidOperationException(id + ": " + card.Name + " has no HP badge.");
-                var hpText = hp as TextBlock ?? hp.GetVisualDescendants().OfType<TextBlock>().First();
                 var hpBox = Box(hp, face);
-                Require(hp.IsEffectivelyVisible && !Trimmed(hpText) && hpBox.X >= -.5 && hpBox.Right <= face.Bounds.Width + .5,
+                Require(hp.IsEffectivelyVisible && ((HpBadge)hp).DesiredSize.Width <= hp.Bounds.Width + .5 && hpBox.X >= -.5 && hpBox.Right <= face.Bounds.Width + .5,
                     id + ": " + card.Name + "'s HP is cut or runs off the side of its card.");
                 continue;
             }

@@ -90,9 +90,9 @@ internal sealed partial class MotionScript
         string? row = _next.Events.Table.FirstOrDefault(e => step.Events.Contains(e.EventSequence))?.RowId;
         string name = pokemon.Face?.Abilities.FirstOrDefault(a => a.Id == row)?.Name ?? pokemon.Face?.Name ?? pokemon.Name;
         var (plaque, size) = Plaque(name);
-        // In the middle, where the two Active Spots leave room: at the normal text size it covers no card.
+        // In the middle, where the two Active Spots leave room: at the normal text size it covers neither a card nor the HP that rises above it.
         Rect own = Spot(new(MotionPlaceKind.Spot, _next.Player.PlayerId)), theirs = Spot(new(MotionPlaceKind.Spot, _next.Opponent.PlayerId));
-        var centre = new Point(Middle.X, (theirs.Bottom + own.Y) / 2);
+        var centre = new Point(Middle.X, (theirs.Bottom + own.Y - own.Height * .06) / 2);
         if (_reduced) plaque.Appear(at, centre, size.Width, 0).Fade(at, at + 160 * u, 1).Fade(at + 840 * u, at + time, 0);
         else plaque.Appear(at, slot.Center, size.Width * .2, 0).Fade(at, at + 90 * u, 1).To(at + 240 * u, centre, size.Width, new BackEaseOut()).Stay(at + 820 * u)
             .To(at + time, slot.Center, size.Width * .2, new CubicEaseIn()).Fade(at + 920 * u, at + time, 0);
@@ -109,7 +109,7 @@ internal sealed partial class MotionScript
             Children = { new Border { Background = new SolidColorBrush(colors.Color("abilityTag")), CornerRadius = new CornerRadius(4 * Large), Padding = new Thickness(7 * Large, 2 * Large), VerticalAlignment = VerticalAlignment.Center, Child = tag }, said },
         };
         row.Measure(Size.Infinity);
-        double pad = 12 * Large; var size = new Size(Math.Min(row.DesiredSize.Width + 2 * pad + 4, Middle.X * 2 - 24), 48 * Large);
+        double pad = 12 * Large; var size = new Size(Math.Min(row.DesiredSize.Width + 2 * pad + 4, Middle.X * 2 - 24), 43 * Large);
         var mover = Add(new(new Border { Name = "motion_plaque", Background = ClientTheme.Brush("surface"), BorderBrush = Brush.Parse(_styles.Effects.Glow.Color), BorderThickness = new Thickness(2.5),
             CornerRadius = new CornerRadius(size.Height / 2), Padding = new Thickness(pad, 0), Child = Fitted(row) }, size, shadow: true));
         mover.Root.ZIndex = 3;
@@ -150,12 +150,12 @@ internal sealed partial class MotionScript
             if (On(was, id) is not { MaxHp: { } maxBefore } before || On(step.After, id) is not { MaxHp: { } maxAfter } after || before.Damage == after.Damage
                 || !_cards.TryGetValue(id, out var mover) || FaceOf(mover.Shows(step.Start)) is not { } face || face.Card?.Damage != after.Damage) continue;
             int from = Math.Max(0, maxBefore - before.Damage), to = Math.Max(0, maxAfter - after.Damage), steps = _styles.Effects.Count;
-            face.ShowHp(from, before.Damage);
+            face.ShowHp(from, maxBefore);
             for (int i = 1; i <= steps; i++)
             {
                 double share = i / (double)steps;
-                int hp = (int)Math.Round(from + (to - from) * share), damage = (int)Math.Round(before.Damage + (after.Damage - before.Damage) * share);
-                _cues.Add((step.Start + Clear(step, index) * .85 * share, () => face.ShowHp(hp, damage)));
+                int hp = (int)Math.Round(from + (to - from) * share), most = i == steps ? maxAfter : maxBefore;
+                _cues.Add((step.Start + Clear(step, index) * .85 * share, () => face.ShowHp(hp, most)));
             }
         }
     }

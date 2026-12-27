@@ -128,7 +128,7 @@ No card image is stored. Every face, in every tier, is composed at run time by o
 2. **Type symbol.** Drawn from the type's SVG path data in `energy-types.json`, on a disc of its fill colour. The same symbols draw attack costs, Weakness, Retreat, attached Energy and the Energy Zone. The shapes are original to this project.
 3. **Art.** Centred in the art window (cropped to fill the Mini tier); a missing file leaves the type's flat `well` colour, with no placeholder image.
 4. **Text.** Name, HP, stage, Evolves from, ability and attack rows, damage, Weakness bonus (from the ruleset) and Retreat, in the font roles, sized in design units and never below each slot's floor times the user's text scale (a crowded Board or Mini top row may step back to the floor itself, see below).
-5. **Live overlays.** Remaining HP (the badge changes colour when an effect changed the maximum), damage taken, attached Energy straddling the bottom edge (overlapping up to six, then one symbol per type with a count), and markers under HP. Glow and selection stay with the scene.
+5. **Live overlays.** Remaining HP (`HpBadge`: a number on a glow in the Pokémon's type color, red when an effect changed the maximum, over a health bar that shows how much of the HP in play is left), attached Energy straddling the bottom edge (overlapping up to six, then one symbol per type with a count), and markers under HP. Glow and selection stay with the scene.
 
 ### The printed Full Pokémon card
 
