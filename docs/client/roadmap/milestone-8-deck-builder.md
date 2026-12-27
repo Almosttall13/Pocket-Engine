@@ -50,7 +50,7 @@ The tray goes away. The opponent's cards stay face down until Start, the menu st
 
 - **Scan:** the phone's camera, inside the app. A picture or screenshot can be opened on the phone and on Windows. The deck opens in the editor before it is saved.
 - **Share:** a complete deck can be shown as a code and saved as a picture.
-- **Format:** the payload Pokémon TCG Pocket shares ([how it is read](../../../tools/deck-codes/README.md#decoding-and-identity-resolution)). Whether the game accepts codes made here is untested, and the owner can check it.
+- **Format:** the payload Pokémon TCG Pocket shares ([how it is read](../../../tools/deck-codes/README.md#decoding-and-identity-resolution)). The game accepts codes made here: the owner scanned one of Venusaur ex and Exeggutor ex on 2026-12-27, and got that deck.
 - **Left out of a code:** the deck's name, sometimes its Energy types, and the exact artwork. The editor asks for missing Energy. A card that is not released here is named, and the rest is kept as an unfinished deck.
 
 ## Phase status
@@ -62,7 +62,7 @@ The tray goes away. The opponent's cards stay face down until Start, the menu st
 | B2 Decks on the device | Decks are saved, changed and deleted, and appear without a restart | Medium | – | Done ([PR 151](https://github.com/Almosttall13/Pocket-Engine/pull/151)) |
 | B3 Card browser | Phone trial, then search, filters and card reading | Large | – | Done ([PR 149](https://github.com/Almosttall13/Pocket-Engine/pull/149)) |
 | B4 Deck editor | Your decks, the editor, and choosing a deck in New match | Large | B2, B3 | Done ([PR 156](https://github.com/Almosttall13/Pocket-Engine/pull/156)) |
-| B5 QR codes | Camera trial, then scanning, opening pictures and sharing | Large | B2; its screens need B4 | Done 2026-12-27: camera trial ([PR 152](https://github.com/Almosttall13/Pocket-Engine/pull/152)), then the screens ([PR 157](https://github.com/Almosttall13/Pocket-Engine/pull/157)). On the Moto G Power all 18 of the owner's scans opened a deck, half of them within 2.0 s and the slowest in 5.8 s. Not known yet: whether the game accepts a code made by the app |
+| B5 QR codes | Camera trial, then scanning, opening pictures and sharing | Large | B2; its screens need B4 | Done 2026-12-27: camera trial ([PR 152](https://github.com/Almosttall13/Pocket-Engine/pull/152)), then the screens ([PR 157](https://github.com/Almosttall13/Pocket-Engine/pull/157)). On the Moto G Power all 18 of the owner's scans opened a deck, half of them within 2.0 s and the slowest in 5.8 s. Pokémon TCG Pocket accepts a code made by the app |
 | B6 Exit review | Targets measured, owner playtest | Small | All | Not started |
 
 Statuses are Not started, Started and Done. A phase is Done when every success criterion has executed evidence or the owner records a scope change. B0 to B3 and B5's camera trial can run side by side. If the milestone has to shrink, the stage and set filters go first.
