@@ -342,8 +342,8 @@ internal sealed class FeedbackPresenter
             speech.Add(string.Format(CultureInfo.InvariantCulture, _table.T("moment-knockout-said"), knockout.Card?.Face?.Name ?? knockout.Card?.Name ?? ""));
         }
         var pills = new StackPanel { Spacing = 3, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        // One line per kind, so a slot stays readable however much happened to it: the KO stamp, then every hit as one (their total, from the HP before the first to
-        // the HP after the last, labelled as the last), the heals as one, and the latest coins.
+        // One line per kind, so a slot stays readable however much happened to it: the KO stamp, then every hit as one (their total, labelled as the
+        // last), the heals as one, and the latest coins.
         if (moments.LastOrDefault(m => m.Kind == CardMomentKind.Knockout) is { } ko)
         {
             pills.Children.Add(Pill("moment_ko", "knockout", "knockoutInk", _table.T("moment-ko"), 22));
@@ -356,10 +356,10 @@ internal sealed class FeedbackPresenter
         {
             int amount = hits.Sum(m => m.Amount);
             var last = hits[^1];
-            pills.Children.Add(Pill("moment_hit", "hit", "hitInk", "−" + amount.ToString(CultureInfo.InvariantCulture), 20));
-            if (hits[0].HpBefore is int before && last.HpAfter is int after)
-                pills.Children.Add(Pill("moment_hp", "momentNote", "momentNoteInk",
-                    string.Format(CultureInfo.InvariantCulture, _table.T("moment-hp"), before, after), 11, number: false));
+            var number = SceneText.Number("−" + amount.ToString(CultureInfo.InvariantCulture), 22 * _table.TextScale);
+            number.Foreground = ClientTheme.Brush("hitInk"); number.TextTrimming = TextTrimming.None;
+            // The HP it leaves is counted on the card itself.
+            pills.Children.Add(new HitBurst(number, 22 * _table.TextScale) { Name = "moment_hit", HorizontalAlignment = HorizontalAlignment.Center });
             if (HitLabel(last) is { } label) pills.Children.Add(Pill("moment_reason", "momentNote", "momentNoteInk", label, 10, number: false));
             speech.Add(string.Format(CultureInfo.InvariantCulture, _table.T("moment-hit-said"), amount, last.HpAfter?.ToString(CultureInfo.InvariantCulture) ?? "?"));
         }

@@ -13,8 +13,9 @@ namespace PocketEngine.Client.Avalonia;
 /// <param name="ink">The color of the number.</param>
 public sealed class HpBadge(Color glow, Color ink, CardTemplates templates) : Control
 {
-    /// <summary>Sizes as shares of the number's font size: its outline, the glow beside and above the number, how soft it is, and the bar with the room above it.</summary>
-    private const double Outline = .085, Side = .3, Above = .02, Soft = .3, Bar = .26, Gap = .1;
+    /// <summary>Sizes as shares of the number's font size: its outline, the glow beside the number and how soft its edge is, the bar, and
+    /// the empty part of a line of text above and below the digits, which the glow and the bar do without.</summary>
+    private const double Outline = .085, Side = .06, Soft = .1, Bar = .24, Low = .14;
     /// <summary>The bar is never thinner than this, in dp.</summary>
     private const double ThinnestBar = 3;
     private const int GlowLayers = 8;
@@ -47,12 +48,12 @@ public sealed class HpBadge(Color glow, Color ink, CardTemplates templates) : Co
     private double BarHeight => Math.Max(ThinnestBar, _fontSize * Bar);
     /// <summary>The pill that glows, and the bar, in a badge of this size.</summary>
     private (Rect Pill, Rect Bar) Parts(Size size) =>
-        (new(0, 0, size.Width, Math.Max(0, size.Height - BarHeight - _fontSize * Gap)), new(0, size.Height - BarHeight, size.Width, BarHeight));
+        (new(0, 0, size.Width, Math.Max(0, size.Height - BarHeight - _fontSize * .06)), new(0, size.Height - BarHeight, size.Width, BarHeight));
     /// <summary>Where the bar is on the badge; for checks.</summary>
     public Rect BarBounds => Parts(Bounds.Size).Bar;
 
     protected override Size MeasureOverride(Size availableSize) =>
-        new(Number.WidthIncludingTrailingWhitespace + 2 * _fontSize * (Outline + Side), _fontSize * (1 + 2 * Above + Gap) + BarHeight);
+        new(Number.WidthIncludingTrailingWhitespace + 2 * _fontSize * (Outline + Side), _fontSize * (1.06 - 2 * Low + 2 * Outline) + BarHeight);
 
     public override void Render(DrawingContext context)
     {

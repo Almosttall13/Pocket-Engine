@@ -57,6 +57,8 @@
   "playZone": "#8C8FE08C",
   "playZoneLine": "#99D9F7D4",
   "hit": "#D0342C",
+  "hitCore": "#E8582C",
+  "hitLine": "#7E1710",
   "hitInk": "#FFFFFF",
   "heal": "#2E9E5B",
   "healInk": "#FFFFFF",

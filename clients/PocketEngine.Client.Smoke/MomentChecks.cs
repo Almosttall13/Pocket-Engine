@@ -127,14 +127,14 @@ public static class MomentChecks
                 var overlays = view.Stage!.GetVisualDescendants().OfType<Grid>().Where(g => g.Name == "card_moment").ToList();
                 Require(overlays.Count > 0, "A moment is listed but nothing is drawn.");
                 var model = view.Presentation!;
-                string Text(string name) => string.Join(" ", overlays.SelectMany(o => o.GetVisualDescendants()).OfType<Border>().Where(b => b.Name == name)
+                string Text(string name) => string.Join(" ", overlays.SelectMany(o => o.GetVisualDescendants()).OfType<Decorator>().Where(b => b.Name == name)
                     .Select(b => (b.Child as TextBlock)?.Text));
                 switch (moment.Kind)
                 {
                     case CardMomentKind.Hit:
                         Require(moment.HpBefore is int hpBefore && moment.HpAfter is int hpAfter && hpBefore - hpAfter <= moment.Amount && hpAfter >= 0, "A hit has no HP before and after.");
-                        Require(Text("moment_hit").StartsWith("−", StringComparison.Ordinal) && Text("moment_hp").Contains("→", StringComparison.Ordinal),
-                            "The hit on the card does not show its damage and HP.");
+                        Require(Text("moment_hit").StartsWith("−", StringComparison.Ordinal),
+                            "The hit on the card does not show its damage.");
                         break;
                     case CardMomentKind.Knockout:
                         Require(moment.Card != null && moment.Destination != null, "A Knockout lacks its card or destination.");

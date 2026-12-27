@@ -153,7 +153,6 @@
   "moment-heads-letter": "C",
   "moment-heal-said": "Se curó {0} de daño",
   "moment-hit-said": "Recibió {0} de daño, le quedan {1} PS",
-  "moment-hp": "{0} → {1} PS",
   "moment-knockout-said": "{0} quedó Fuera de Combate",
   "moment-ko": "KO",
   "moment-poison": "Veneno",

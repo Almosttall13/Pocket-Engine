@@ -153,7 +153,6 @@
   "moment-heads-letter": "H",
   "moment-heal-said": "Healed {0} damage",
   "moment-hit-said": "Took {0} damage, {1} HP left",
-  "moment-hp": "{0} → {1} HP",
   "moment-knockout-said": "{0} was Knocked Out",
   "moment-ko": "KO",
   "moment-poison": "Poison",

@@ -195,13 +195,13 @@ public static partial class MotionChecks
             }
         }
 
-        // How much of the damage marker's red is on the table.
+        // How much of the damage star's inside is on the table.
         int Marked()
         {
             using var frame = table.Window.CaptureRenderedFrame()!; using var pixels = frame.Lock();
             var now = new byte[pixels.RowBytes * pixels.Size.Height];
             System.Runtime.InteropServices.Marshal.Copy(pixels.Address, now, 0, now.Length);
-            var red = ((global::Avalonia.Media.ISolidColorBrush)ClientTheme.Brush("hit")).Color; int count = 0;
+            var red = ((global::Avalonia.Media.ISolidColorBrush)ClientTheme.Brush("hitCore")).Color; int count = 0;
             bool rgba = pixels.Format == global::Avalonia.Platform.PixelFormat.Rgba8888;
             for (int i = 0; i + 3 < now.Length; i += 4)
                 if (Math.Abs(now[i + (rgba ? 0 : 2)] - red.R) < 8 && Math.Abs(now[i + 1] - red.G) < 8 && Math.Abs(now[i + (rgba ? 2 : 0)] - red.B) < 8) count++;
