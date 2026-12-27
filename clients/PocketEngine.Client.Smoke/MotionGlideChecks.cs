@@ -15,6 +15,8 @@ namespace PocketEngine.Client.Smoke;
 /// </summary>
 public static partial class MotionChecks
 {
+    /// <summary>How many times as long glides take while one is looked at: a machine that builds other things meanwhile can stand still for longer than one takes.</summary>
+    private const double Watched = 6;
     private enum End { Over, Resize, Background, Return, Another }
 
     /// <param name="half">Only the placements in English (0) or Spanish (1), or only the rest (2), so that they can run side by side.</param>
@@ -77,7 +79,7 @@ public static partial class MotionChecks
         Agree(table, what, "");
         Idle(table, what);
         var home = glides.Place(first)!.Value; var spot = glides.Place("zone:" + BattlefieldStage.SlotId(view.Presentation.Player.PlayerId, null))!.Value;
-        table.Host.MotionPace = 2.5;
+        table.Host.MotionPace = Watched;
         Press(table, PointOn(table, first));
         table.Until(() => glides.Gliding.Contains(first), 2000, "the card to set out: " + what);
         Require(glides.Seen(first) is { } seen && Along(seen.Centre, home.Centre, spot.Centre), $"The card is at {glides.Seen(first)?.Centre}, not between its hand {home.Centre} and its spot {spot.Centre}: {what}");
@@ -111,11 +113,15 @@ public static partial class MotionChecks
                 Require(glides.Seen(first) is not { } turned || turned.Centre.Y >= Math.Min(before.Centre.Y, spot.Centre.Y) - 2, "It jumps when it turns round: " + what);
                 break;
             case End.Another:
+                // The hand closes its gap in less time than the card takes to its spot. Until then the second card is seen beside its place, and a tap there is for its neighbour.
+                table.Until(() => !glides.Gliding.Contains(second), 3000, what); Pump();
                 Press(table, PointOn(table, second)); bench = [second];
+                Require(view.RecentIntents[^1].Kind == IntentKind.PlaceOpening && view.RecentIntents[^1].CardId == second, $"A tap on the second card means {view.RecentIntents[^1]}: {what}");
                 Agree(table, what, active, bench);
                 break;
         }
         Agree(table, what, active, bench);
+        if (end != End.Over) view.StopMotion(); // one that is left alone ends by itself; the others have been seen
         Idle(table, what);
         if (compare) { table.Host.MotionPace = 0; table.RequireBoard(what); }
         table.Host.MotionPace = 1;
@@ -133,7 +139,7 @@ public static partial class MotionChecks
     /// <summary>The hand opens and closes, also when it is closed before it was open and when the window changes on the way.</summary>
     private static void Hand(Table table, string what)
     {
-        var view = table.View; var glides = view.Glides; table.Host.MotionPace = 1.5;
+        var view = table.View; var glides = view.Glides; table.Host.MotionPace = Watched;
         string card = view.Hand!.Children.OfType<CardTile>().First().Card.InstanceId;
         var closed = glides.Place(card)!.Value;
         view.ExpandHand(true); view.UpdateLayout();
@@ -168,7 +174,7 @@ public static partial class MotionChecks
     {
         using (var table = new Table(scenes, 900, pace: 0))
         {
-            Deal(table); var view = table.View; table.Host.MotionPace = 1.5;
+            Deal(table); var view = table.View; table.Host.MotionPace = Watched;
             string basic = view.Presentation!.Decision!.Opening!.Candidates[0].InstanceId;
             Carry(table, PointOn(table, basic), new Point(180, 90));
             Back(table, basic, new Point(180, 90), "a Basic let go over the opponent's board"); Agree(table, "a Basic let go elsewhere", ""); Idle(table, "a Basic that is back");
@@ -182,14 +188,14 @@ public static partial class MotionChecks
         }
         using (var table = new Table(scenes, 1, pace: 0))
         {
-            table.Start(() => table.Session.StartAsync("01-card-energy")); var view = table.View; table.Host.MotionPace = 1.5;
+            table.Start(() => table.Session.StartAsync("01-card-energy")); var view = table.View; table.Host.MotionPace = Watched;
             var away = new Point(180, 60); var orb = view.Stage!.EnergyButton!;
             Carry(table, orb.TranslatePoint(new Point(orb.Bounds.Width / 2, orb.Bounds.Height / 2), table.Window)!.Value, away);
             Back(table, "energy", away, "Energy let go over nothing");
             // It is drawn on its way, and not only on its place: what is where it passes is not what is there afterwards.
             var passing = view.Glides.Seen("energy")!.Value.Centre; var under = Around(table, passing); Idle(table, "Energy let go");
             Require(!under.AsSpan().SequenceEqual(Around(table, passing)), "Energy on its way back is not seen at " + passing + ".");
-            table.Host.MotionPace = 0; table.RequireBoard("Energy let go over nothing"); table.Host.MotionPace = 1.5;
+            table.Host.MotionPace = 0; table.RequireBoard("Energy let go over nothing"); table.Host.MotionPace = Watched;
             string card = view.Presentation!.Decision!.Actions.First(a => a.Role == ActionRole.Bench).HandCardId!;
             // Escape while it is held.
             var start = PointOn(table, card);
