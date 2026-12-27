@@ -48,7 +48,8 @@ internal sealed class CardMotion
     private readonly ClientHost _host;
     /// <summary>How many times as long as the data says every motion takes, by the player's setting; 0 for none at all.</summary>
     private double Pace => _host.MotionPace * _table.AnimationPace;
-    private MotionStyles Styles => (_table.ReducedMotion ? Packaged.Value.Reduced() : Packaged.Value).AtPace(Pace);
+    private MotionStyles Styles => StylesFor(_table.ReducedMotion, Pace);
+    internal static MotionStyles StylesFor(bool reduced, double pace) => (reduced ? Packaged.Value.Reduced() : Packaged.Value).AtPace(pace);
     private MotionScript? _script;
     private BattlefieldPresentation? _next;
     private DisplayStamp? _landed;
@@ -140,6 +141,7 @@ internal sealed class CardMotion
     {
         Stop();
         _next = model; _size = _measured; _started = false; PrintedCards.Hold(true);
+        _table.Glides.Stop();
         _table.Feedback.Queue.Waiting(false);
         int number = ++_number;
         if (_table.Table.HandExpanded) _table.Table.ExpandHand(false);

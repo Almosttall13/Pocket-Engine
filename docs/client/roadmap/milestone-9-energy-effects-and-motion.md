@@ -1,6 +1,6 @@
 # Milestone 9: energy effects and motion everywhere
 
-**Status:** Not started. Accepted by the owner on 2026-12-27.
+**Status:** Started. Accepted by the owner on 2026-12-27.
 **Follows:** [Milestone 8: deck builder and match setup](milestone-8-deck-builder.md), closed 2026-12-27.
 
 ## Goal
@@ -51,7 +51,7 @@ The energy effects are the owner's, from the [animation description](milestone-7
 | --- | --- | --- |
 | Coins | Each coin flips in the air and lands on its result, one after another | 0.6 s, plus 0.25 s for each further coin, 2 s at most |
 | Ability | The PokÃ©mon glows, and a banner names the Ability and the PokÃ©mon | 1 s |
-| Turn change | A banner says """Your turn""" or """Opponent's turn""" | 0.7 s |
+| Turn change | A banner says "Your turn" or "Opponent's turn" | 0.7 s |
 | HP | The number counts down or up during the hit or the healing | None |
 | Special Condition | Its marker pops in with a small effect of its own, and fades when it ends | 0.3 s |
 
@@ -75,9 +75,9 @@ The energy effects are the owner's, from the [animation description](milestone-7
 | --- | --- | --- | --- | --- |
 | E0 Phone trial | Bursts, streaks, a glow and a beam run on the Moto G Power, and one way of drawing them is chosen | Small | The phone | Not started |
 | E1 Energy effects | All effects in the first table play in real matches | Large | E0 | Not started |
-| E2 Match moments | Coins, Abilities, turns, HP and conditions | Medium | ""“ | Not started |
-| E3 Setup and hand | Placing, returning, a failed drop and opening the hand | Medium | ""“ | Not started |
-| E4 Menus, decks and results | Cards, sheets, screens, the deck row and the result | Medium | ""“ | Not started |
+| E2 Match moments | Coins, Abilities, turns, HP and conditions | Medium | â€” | Not started |
+| E3 Setup and hand | Placing, returning, a failed drop and opening the hand | Medium | â€” | Built and checked at all 17 sizes in both languages; not yet seen on the phone |
+| E4 Menus, decks and results | Cards, sheets, screens, the deck row and the result | Medium | â€” | Not started |
 | E5 Polish and exit review | The owner's list, then measurements and playtest | Small | All | Not started |
 
 E0, E2 and E3 can start side by side. E4 is best after E3, because both need the same small motion helper. The Ability's glow and the win burst start plain and take their effect from E1. If the milestone has to shrink, E4 goes first.
@@ -106,12 +106,12 @@ E0, E2 and E3 can start side by side. E4 is best after E3, because both need the
 
 | Measure | Now | Target |
 | --- | --- | --- |
-| Frame time on the Moto G Power, effects included | Median 16.5""“16.7 ms, 95% within 33.5 ms, cards only | Median 20 ms or less, 95% within 33.5 ms |
+| Frame time on the Moto G Power, effects included | Median 16.5â€“16.7 ms, 95% within 33.5 ms, cards only | Median 20 ms or less, 95% within 33.5 ms |
 | Ordinary Knock Out attack at Normal speed | 5.6 s | About 6 s, turn banner included |
 | Time until every card is in place after a tap | 42 ms (median) | Under 100 ms |
 | Startup on the Moto G Power | 4.43 s | No worse beyond normal variation |
 | Flashes in any second | Not checked | 3 at most, checked on every build |
-| Owner playtest | ""“ | 3 matches on the phone and 2 on Windows, one with Reduced, and one deck edited on each |
+| Owner playtest | â€” | 3 matches on the phone and 2 on Windows, one with Reduced, and one deck edited on each |
 
 ## Risks
 
