@@ -87,7 +87,7 @@ Confirmed by the owner on 2026-12-24, except the rows marked *assumed*, which st
 
 ## Energy effects, for a later milestone
 
-Milestone 7 leaves room for each and shows the plain version until then.
+Milestone 7 leaves room for each and shows the plain version until then. [Milestone 9: energy effects and motion everywhere](milestone-9-energy-effects-and-motion.md) builds them.
 
 | Where | Effect | Until then |
 | --- | --- | --- |
