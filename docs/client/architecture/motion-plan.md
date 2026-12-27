@@ -43,7 +43,7 @@ In a chain, each card has to look as it did at that moment. Its picture is drawn
 | Moment | How it is drawn |
 | --- | --- |
 | Coins | Each coin is a mover of its own, which flips end over end. It shows a blank side until it lands, exactly where the marker on the card has it, and then its result. The marker with the count takes over when the last one is down. `each` and `most` in `motion.json` space many coins closer |
-| Ability | `AbilityUsed` reaches the table as `TableEventKind.Ability`, with the row of the Ability on the card. The Pokémon glows, and a banner below it, or above it where there is no room, names both. A Stadium's effect has no banner |
+| Ability | `AbilityUsed` reaches the table as `TableEventKind.Ability`, with the row of the Ability on the card. The Pokémon stays in place and glows, light spreads from it twice, and a light plaque with the red Ability tag and the name comes out of the card, below it or above it where there is no room, and goes back in. An attack is the other way round: the card jumps, and a dark banner crosses the table. A Stadium's effect has no plaque |
 | Turn | A banner across the table, blue for the player and dark for the opponent |
 | HP | The number and the damage on the card's new picture are counted in `count` steps (`CardFace.ShowHp`). The published board has the number itself |
 | Special Condition | The card is tinted and glows in the condition's color for a moment, its marker comes in on the new picture, and its parts come off the card (see below). One that ends is a step of its own, `cure`: the marker fades on the old picture first |

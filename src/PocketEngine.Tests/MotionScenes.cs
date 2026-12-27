@@ -18,9 +18,9 @@ internal static class MotionScenes
 {
     public const string Bulbasaur = "A1:A1-001", Pinsir = "A1:A1-026", Charmander = "A1:A1-033", Squirtle = "A1:A1-053", ArticunoEx = "A1:A1-084", Pikachu = "A1:A1-094", Grimer = "A1:A1-174",
         Butterfree = "A1:A1-007", Hypno = "A1:A1-125", MegaMewtwoYEx = "P-C:P-C-002",
-        Pincurchin = "A1:A1-112", Kricketune = "A2:A2-014", Volcarona = "C2:C2-011";
+        Pincurchin = "A1:A1-112", Kricketune = "A2:A2-014", Volcarona = "C2:C2-011", Greninja = "A1:A1-089";
 
-    public static IReadOnlyList<string> Names { get; } = ["weakness", "bench-damage", "double-knockout", "coins", "poison", "last-point", "recovery", "many-coins", "ability-heal", "ability-coin", "burn", "paralysis", "confusion"];
+    public static IReadOnlyList<string> Names { get; } = ["weakness", "bench-damage", "double-knockout", "coins", "poison", "last-point", "recovery", "many-coins", "ability-heal", "ability-coin", "burn", "paralysis", "confusion", "ability-hit"];
 
     public sealed record Scene(string Name, BattlefieldPresentation Before, BattlefieldPresentation After);
 
@@ -41,9 +41,9 @@ internal static class MotionScenes
             return card;
         }
         var attacker = Put("A", name switch { "weakness" or "recovery" => Pikachu, "coins" => Pinsir, "poison" => Grimer, "last-point" => Bulbasaur,
-            "many-coins" => MegaMewtwoYEx, "ability-heal" => Butterfree, "ability-coin" => Hypno, "burn" => Volcarona, "paralysis" => Pincurchin, "confusion" => Kricketune, _ => ArticunoEx }, "active");
+            "many-coins" => MegaMewtwoYEx, "ability-heal" => Butterfree, "ability-coin" => Hypno, "ability-hit" => Greninja, "burn" => Volcarona, "paralysis" => Pincurchin, "confusion" => Kricketune, _ => ArticunoEx }, "active");
         attacker.AttachedEnergy.AddRange(name switch { "weakness" or "recovery" => ["lightning"], "coins" => ["grass", "grass"], "poison" => ["darkness"], "last-point" => ["grass", "grass"],
-            "many-coins" => [.. Enumerable.Repeat("psychic", 8)], "ability-heal" or "ability-coin" => [], "burn" => ["fire", "fire"], "paralysis" => ["lightning", "lightning"], "confusion" => ["grass", "grass"], _ => (string[])["water", "water", "water"] });
+            "many-coins" => [.. Enumerable.Repeat("psychic", 8)], "ability-heal" or "ability-coin" or "ability-hit" => [], "burn" => ["fire", "fire"], "paralysis" => ["lightning", "lightning"], "confusion" => ["grass", "grass"], _ => (string[])["water", "water", "water"] });
         Put("A", Squirtle, "bench");
         var target = Put("B", name is "weakness" ? Squirtle : name is "bench-damage" or "double-knockout" or "last-point" or "many-coins" ? ArticunoEx : Charmander, "active");
         target.AttachedEnergy.Add("fire");
@@ -80,6 +80,8 @@ internal static class MotionScenes
         var before = Publish();
         var actions = engine.GenerateLegalActions("A");
         engine.PerformAction(name.StartsWith("ability", StringComparison.Ordinal) ? actions.OfType<UseAbilityAction>().Last() : actions.OfType<AttackAction>().Last());
+        // Water Shuriken asks for its target after it is used: a Pokémon on the Bench.
+        if (name == "ability-hit") { var asked = engine.State.PendingChoice!; engine.PerformAction(new SubmitChoiceAction("A", ChoiceResponse.ForSelected(asked.ContextId, [asked.Candidates.Single(c => c.Id.EndsWith(second.InstanceId, StringComparison.Ordinal))]))); }
         return new(name, before, Publish());
     }
 }

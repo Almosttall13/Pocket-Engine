@@ -13,7 +13,7 @@ namespace PocketEngine.Client.Smoke;
 /// <summary>
 /// Whole attacks and Abilities on the drawn table (Milestone 7 A3, Milestone 9 E2): Weakness, Bench damage, a double Knock Out, coins, Poison and recovery coins at Checkup and the last point, as each player sees
 /// them. At every moment each card shows the damage it had then, the score and the result wait for their turn, and nothing is told twice. Coins say nothing until they land,
-/// HP is counted from the old number to the new one, and banners name the Ability and whose turn it is. A tap at any point of
+/// HP is counted from the old number to the new one, a plaque names the Ability and a banner says whose turn it is. A tap at any point of
 /// one leaves the published board. With reduced motion the same is told in the same order, and nothing travels.
 /// </summary>
 public static partial class MotionChecks
@@ -159,7 +159,8 @@ public static partial class MotionChecks
                 if (step.Kind == MotionKind.Status) Conditions(script, step, what);
                 if (step.Kind != MotionKind.Ability) continue;
                 var face = new[] { before.Player, before.Opponent }.Single(p => p.PlayerId == step.Player).Active.Pokemon!.Face!;
-                Require(said.Contains(face.Abilities.Single().Name + "|" + face.Name), $"No banner names {face.Abilities.Single().Name}: {what}");
+                var plaque = script.Movers.Where(m => m.Content.Name == "motion_plaque").Select(m => string.Join("|", m.Content.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text)));
+                Require(plaque.Contains(SceneText.T(spanish, "ability") + "|" + face.Abilities.Single().Name), $"No plaque names {face.Abilities.Single().Name}: {what}");
                 Require(script.Movers.Any(m => m.Content.GetVisualDescendants().Any(v => v.Name == "motion_glow")), "The Pokémon does not glow: " + what);
             }
             if (script.Reduced) { Require(!script.Movers.Any(m => m.Content.Name == "motion_coin"), "Coins fly with reduced motion: " + what); return; }

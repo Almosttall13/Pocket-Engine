@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using PocketEngine.Presentation;
@@ -9,12 +10,12 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
-/// The match moments (Milestone 9 E2): coins that flip and land, the banner and glow of an Ability, whose turn it is, and HP that is
+/// The match moments (Milestone 9 E2): coins that flip and land, the glow and plaque of an Ability, whose turn it is, and HP that is
 /// counted. Special Conditions are in MotionScript.Conditions.cs. Colors and amounts come from <see cref="MotionEffects"/>. With reduced motion coins fade in and numbers change at once.
 /// </summary>
 internal sealed partial class MotionScript
 {
-    /// <summary>Room between a card and the banner of its Ability, in dp.</summary>
+    /// <summary>Room between a card and the plaque of its Ability, in dp.</summary>
     private const double BannerGap = 12;
 
     private readonly List<(MotionMover Coin, double Lands)> _flipped = [];
@@ -78,20 +79,50 @@ internal sealed partial class MotionScript
 
     // ----- Abilities and turns -----
 
-    /// <summary>The Pokémon glows while a banner beside it names its Ability and it.</summary>
+    /// <summary>
+    /// The Pokémon stays where it is and glows, light spreads from it, and a plaque with the name of its Ability comes out of it and goes back in. The plaque looks
+    /// like the Ability's row on the printed card, so that it is not taken for an attack, whose card jumps and whose dark banner crosses the table.
+    /// </summary>
     private void Ability(MotionStep step, MotionBoard was, int index)
     {
         if (step.Cards.FirstOrDefault() is not { } id || CardAt(id, was) is not { } pokemon || PlaceOf(was, id) is not { } place) return;
         double at = step.Start, time = Alone(index), u = time / 1000; var slot = Spot(place);
         Glow(slot, _styles.Effects.Glow.Color, at, at + time);
+        if (!_reduced) { Ripple(slot, at, 500 * u); Ripple(slot, at + 220 * u, 500 * u); }
         string? row = _next.Events.Table.FirstOrDefault(e => step.Events.Contains(e.EventSequence))?.RowId;
-        string name = pokemon.Face?.Name ?? pokemon.Name;
-        var ability = pokemon.Face?.Abilities.FirstOrDefault(a => a.Id == row);
-        var (banner, height) = Banner(ability == null ? [Line(name, 26, "hudInk")] : [Line(ability.Name, 26, "hudInk"), Line(name, 14, "hudMuted")], 1);
-        // Below the card, or above it where there is no room, so that the card stays in view.
-        double below = slot.Bottom + BannerGap + height / 2;
-        Through(banner, new Point(Middle.X, below + height / 2 <= Middle.Y * 2 ? below : slot.Y - BannerGap - height / 2), at, 160 * u, at + 840 * u, 0);
+        string name = pokemon.Face?.Abilities.FirstOrDefault(a => a.Id == row)?.Name ?? pokemon.Face?.Name ?? pokemon.Name;
+        var (plaque, size) = Plaque(name);
+        // Below the card, or above it where there is no room, so that the card stays in view; and never off the side of the table.
+        double below = slot.Bottom + BannerGap + size.Height / 2, half = size.Width / 2 + 8;
+        var centre = new Point(half * 2 >= Middle.X * 2 ? Middle.X : Math.Clamp(slot.Center.X, half, Middle.X * 2 - half),
+            below + size.Height / 2 <= Middle.Y * 2 ? below : slot.Y - BannerGap - size.Height / 2);
+        if (_reduced) plaque.Appear(at, centre, size.Width, 0).Fade(at, at + 160 * u, 1).Fade(at + 840 * u, at + time, 0);
+        else plaque.Appear(at, slot.Center, size.Width * .2, 0).Fade(at, at + 90 * u, 1).To(at + 240 * u, centre, size.Width, new BackEaseOut()).Stay(at + 820 * u)
+            .To(at + time, slot.Center, size.Width * .2, new CubicEaseIn()).Fade(at + 920 * u, at + time, 0);
     }
+    /// <summary>The tag and the name in the colors they have on the card.</summary>
+    private (MotionMover Mover, Size Size) Plaque(string name)
+    {
+        var colors = CardTemplates.Default; var red = new SolidColorBrush(colors.Color("ability"));
+        var tag = SceneText.Name(_table.T("ability"), 15 * Large); tag.Foreground = new SolidColorBrush(colors.Color("abilityTagInk")); tag.TextTrimming = TextTrimming.None;
+        var said = SceneText.Name(name, 24 * Large); said.Foreground = red; said.TextTrimming = TextTrimming.None; said.VerticalAlignment = VerticalAlignment.Center;
+        var row = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, Spacing = 8 * Large, VerticalAlignment = VerticalAlignment.Center,
+            Children = { new Border { Background = new SolidColorBrush(colors.Color("abilityTag")), CornerRadius = new CornerRadius(4 * Large), Padding = new Thickness(7 * Large, 2 * Large), VerticalAlignment = VerticalAlignment.Center, Child = tag }, said },
+        };
+        row.Measure(Size.Infinity);
+        double pad = 12 * Large; var size = new Size(Math.Min(row.DesiredSize.Width + 2 * pad + 4, Middle.X * 2 - 24), 48 * Large);
+        var mover = Add(new(new Border { Name = "motion_plaque", Background = ClientTheme.Brush("surface"), BorderBrush = Brush.Parse(_styles.Effects.Glow.Color), BorderThickness = new Thickness(2.5),
+            CornerRadius = new CornerRadius(size.Height / 2), Padding = new Thickness(pad, 0), Child = Fitted(row) }, size, shadow: true));
+        mover.Root.ZIndex = 3;
+        mover.Lift(0, 1, .4);
+        return (mover, size);
+    }
+    /// <summary>The outline of a card spreads from it and is gone.</summary>
+    private void Ripple(Rect slot, double at, double time) =>
+        Add(new(new Border { Name = "motion_ripple", CornerRadius = new CornerRadius(7), BorderThickness = new Thickness(3), BorderBrush = Brush.Parse(_styles.Effects.Glow.Color) }, slot.Size))
+            .Appear(at, slot.Center, slot.Width, 0).Fade(at, at + time * .1, .95).To(at + time, slot.Center, slot.Width * 1.55, new CubicEaseOut()).Fade(at + time * .4, at + time, 0);
 
     /// <summary>Whose turn it is. The first card is drawn while the banner is still there.</summary>
     private void Turn(MotionStep step)

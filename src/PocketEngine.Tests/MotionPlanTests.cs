@@ -136,6 +136,7 @@ public static class MotionPlanTests
                     "burn" => [MotionKind.Attack, MotionKind.Hit, MotionKind.Status, MotionKind.Hit, MotionKind.Coins, MotionKind.Cure, .. next],
                     "many-coins" => [MotionKind.Attack, MotionKind.Coins, MotionKind.Hit, .. knockOut],
                     "ability-heal" => [MotionKind.Ability, MotionKind.Heal],
+                    "ability-hit" => [MotionKind.Ability, MotionKind.Hit],
                     "ability-coin" => [MotionKind.Ability, MotionKind.Coins, MotionKind.Status],
                     "recovery" => [MotionKind.Attack, MotionKind.Hit, MotionKind.Hit, MotionKind.Coins, MotionKind.Cure, MotionKind.Coins, MotionKind.Hit, MotionKind.Coins, .. next],
                     _ => (MotionKind[])[MotionKind.Attack, MotionKind.Hit, .. knockOut],
