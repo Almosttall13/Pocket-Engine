@@ -142,18 +142,16 @@ internal sealed partial class MotionScript
         "M4,16 L18,30 L34,12 L44,26 L60,8 L70,30 L84,20 L96,30 M44,26 L40,38 L50,41",
         "M4,28 L16,14 L28,20 L40,6 L54,30 L64,18 L78,36 L96,14 M64,18 L74,6 L84,8",
     ];
-    /// <summary>An arc of electricity flashes twice on the card or its edge, the second time a little further.</summary>
+    /// <summary>A thin arc of electricity crackles once on the card or its edge, and fades.</summary>
     private void Arc(Rect slot, Color color, int i, double share, double at, double time)
     {
-        string jagged = Jagged[i % Jagged.Length]; var glow = Shape(jagged, null, color, 10); glow.Opacity = .4;
-        var arc = Part(new Size(100, 44), glow, Shape(jagged, null, Mix(color, Color.FromRgb(190, 95, 0), .6), 6), Shape(jagged, null, Mix(color, Colors.White, .8), 2.6));
-        double from = at + time * .8 * share, life = time * .17, wide = slot.Width * (.6 + .35 * Spread(i, .2)), angle = 180 * Spread(i, .1) - 90;
+        string jagged = Jagged[i % Jagged.Length]; var glow = Shape(jagged, null, color, 9); glow.Opacity = .3;
+        var arc = Part(new Size(100, 44), glow, Shape(jagged, null, Mix(color, Color.FromRgb(190, 95, 0), .55), 5.2), Shape(jagged, null, Mix(color, Colors.White, .8), 2.2));
+        double from = at + time * .68 * share, life = time * .26, wide = slot.Width * (.46 + .2 * Spread(i, .2)), angle = 120 * Spread(i, .1) - 60;
         // Every third is on the card itself, the others on its left and right edges.
-        var centre = new Point(slot.X + slot.Width * (i % 3) switch { 0 => .5, 1 => .04, _ => .96 }, slot.Y + slot.Height * (.08 + .84 * Spread(i, .45)));
-        var next = centre + new Point(slot.Width * .07 * (i % 2 == 0 ? 1 : -1), slot.Height * .06);
-        arc.Appear(from, centre, wide, 0, angle).Fade(from, from + life * .08, 1).Fade(from + life * .35, from + life * .45, .1)
-            .Stay(from + life * .45).To(from + life * .5, next, wide * 1.12, MotionMover.Linear, angle + 14)
-            .Fade(from + life * .5, from + life * .58, 1).Stay(from + life).Fade(from + life * .8, from + life, 0);
+        var centre = new Point(slot.X + slot.Width * (i % 3) switch { 0 => .5, 1 => .08, _ => .92 }, slot.Y + slot.Height * (.12 + .76 * Spread(i, .45)));
+        arc.Appear(from, centre, wide, 0, angle).Fade(from, from + life * .15, 1).Fade(from + life * .3, from + life * .42, .5).Fade(from + life * .42, from + life * .55, .95)
+            .To(from + life, centre + new Point(0, -slot.Height * .03), wide * 1.08, MotionMover.Linear, angle + 6).Fade(from + life * .55, from + life, 0);
     }
 
     /// <summary>A bubble rises through the card, wobbling, and pops above it.</summary>
@@ -186,19 +184,16 @@ internal sealed partial class MotionScript
 
     /// <summary>A spiral of two and a half turns in a box of 40 by 40.</summary>
     private static readonly string Coil = "M20,20 L" + string.Join(" L", Enumerable.Range(1, 50).Select(p => FormattableString.Invariant($"{20 + .34 * p * Math.Cos(p * Math.PI / 10):0.##},{20 + .34 * p * Math.Sin(p * Math.PI / 10):0.##}")));
-    /// <summary>A spiral turns about itself and circles away from the middle of the card.</summary>
+    /// <summary>A spiral drifts off the card, straight and in a direction of its own, and spins a little on the way.</summary>
     private void Spiral(Rect slot, Color color, int i, int count, double share, double at, double time)
     {
         var spiral = Part(new Size(40, 40), Shape(Coil, null, Mix(color, Colors.Black, .5), 5.5), Shape(Coil, null, Mix(color, Colors.White, .45), 2.8));
-        double from = at + time * .3 * share, life = time * .68, wide = slot.Width * .4, starts = 2 * Math.PI * i / count;
-        const int steps = 12;
-        for (int s = 0; s <= steps; s++)
-        {
-            double done = s / (double)steps, turn = starts + done * Math.PI * 1.1, far = slot.Width * (.08 + .85 * done);
-            var centre = slot.Center + new Point(far * Math.Cos(turn), far * Math.Sin(turn) * 1.1);
-            if (s == 0) spiral.Appear(from, centre, wide * .35, 0); else spiral.To(from + life * done, centre, wide * (.35 + .65 * Math.Sqrt(done)), MotionMover.Linear, 540 * done);
-        }
-        spiral.Fade(from, from + life * .15, 1).Fade(from + life * .65, from + life, 0);
+        // Each takes its own part of the circle, in no order, so that they scatter to all sides.
+        double direction = 2 * Math.PI * ((i * 3 % count + .4 * Spread(i, .2)) / count), far = slot.Width * (.55 + .4 * Spread(i, .8)), wide = slot.Width * (.26 + .14 * Spread(i, .4));
+        double from = at + time * .3 * share, life = time * (.6 + .1 * Spread(i, .5)), spin = (i % 2 == 0 ? 1 : -1) * (150 + 120 * Spread(i, .6));
+        var start = slot.Center + new Point(slot.Width * .5 * (Spread(i, .1) - .5), slot.Height * .5 * (Spread(i, .65) - .5));
+        spiral.Appear(from, start, wide * .4, 0).Fade(from, from + life * .15, 1)
+            .To(from + life, start + new Point(far * Math.Cos(direction), far * Math.Sin(direction)), wide, new SineEaseOut(), spin).Fade(from + life * .6, from + life, 0);
     }
 
     /// <summary>A flame climbs from the foot of the card and flickers there; those higher up catch later and are behind. Every other one throws a spark.</summary>

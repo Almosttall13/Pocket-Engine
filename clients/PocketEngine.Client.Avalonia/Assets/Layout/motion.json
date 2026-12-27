@@ -22,7 +22,7 @@
       "poisoned":  { "color": "#9A3FD0", "tint": 0.5, "enter": "swell", "parts": "bubbles", "count": 10 },
       "burned":    { "color": "#E5341F", "tint": 0.45, "enter": "flicker", "parts": "flames", "count": 12 },
       "asleep":    { "color": "#3F7BEA", "tint": 0.5, "enter": "rise", "parts": "zs", "count": 6 },
-      "paralyzed": { "color": "#FFD21F", "tint": 0.45, "enter": "jolt", "parts": "arcs", "count": 10 },
+      "paralyzed": { "color": "#FFD21F", "tint": 0.32, "enter": "jolt", "parts": "arcs", "count": 7 },
       "confused":  { "color": "#3FB950", "tint": 0.5, "enter": "spin", "parts": "spirals", "count": 7 }
     }
   },

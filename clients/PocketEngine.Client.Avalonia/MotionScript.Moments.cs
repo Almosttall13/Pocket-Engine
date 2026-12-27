@@ -15,8 +15,6 @@ namespace PocketEngine.Client.Avalonia;
 /// </summary>
 internal sealed partial class MotionScript
 {
-    /// <summary>Room between a card and the plaque of its Ability, in dp.</summary>
-    private const double BannerGap = 12;
 
     private readonly List<(MotionMover Coin, double Lands)> _flipped = [];
     /// <summary>The coins that fly, and when each has landed; for checks.</summary>
@@ -80,7 +78,7 @@ internal sealed partial class MotionScript
     // ----- Abilities and turns -----
 
     /// <summary>
-    /// The Pokémon stays where it is and glows, light spreads from it, and a plaque with the name of its Ability comes out of it and goes back in. The plaque looks
+    /// The Pokémon stays where it is and glows, light spreads from it, and a plaque with the name of its Ability comes out of it to the middle of the table and goes back in. The plaque looks
     /// like the Ability's row on the printed card, so that it is not taken for an attack, whose card jumps and whose dark banner crosses the table.
     /// </summary>
     private void Ability(MotionStep step, MotionBoard was, int index)
@@ -92,10 +90,9 @@ internal sealed partial class MotionScript
         string? row = _next.Events.Table.FirstOrDefault(e => step.Events.Contains(e.EventSequence))?.RowId;
         string name = pokemon.Face?.Abilities.FirstOrDefault(a => a.Id == row)?.Name ?? pokemon.Face?.Name ?? pokemon.Name;
         var (plaque, size) = Plaque(name);
-        // Below the card, or above it where there is no room, so that the card stays in view; and never off the side of the table.
-        double below = slot.Bottom + BannerGap + size.Height / 2, half = size.Width / 2 + 8;
-        var centre = new Point(half * 2 >= Middle.X * 2 ? Middle.X : Math.Clamp(slot.Center.X, half, Middle.X * 2 - half),
-            below + size.Height / 2 <= Middle.Y * 2 ? below : slot.Y - BannerGap - size.Height / 2);
+        // In the middle, where the two Active Spots leave room: at the normal text size it covers no card.
+        Rect own = Spot(new(MotionPlaceKind.Spot, _next.Player.PlayerId)), theirs = Spot(new(MotionPlaceKind.Spot, _next.Opponent.PlayerId));
+        var centre = new Point(Middle.X, (theirs.Bottom + own.Y) / 2);
         if (_reduced) plaque.Appear(at, centre, size.Width, 0).Fade(at, at + 160 * u, 1).Fade(at + 840 * u, at + time, 0);
         else plaque.Appear(at, slot.Center, size.Width * .2, 0).Fade(at, at + 90 * u, 1).To(at + 240 * u, centre, size.Width, new BackEaseOut()).Stay(at + 820 * u)
             .To(at + time, slot.Center, size.Width * .2, new CubicEaseIn()).Fade(at + 920 * u, at + time, 0);

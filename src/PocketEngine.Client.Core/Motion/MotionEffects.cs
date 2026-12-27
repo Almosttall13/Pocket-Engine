@@ -28,7 +28,7 @@ public enum ConditionParts
     Arcs,
     /// <summary>Bubbles that rise through the card and pop above it.</summary>
     Bubbles,
-    /// <summary>Spirals that turn as they circle away.</summary>
+    /// <summary>Spirals that spin a little as they drift off to all sides.</summary>
     Spirals,
     /// <summary>Flames that climb the card, and sparks.</summary>
     Flames,
