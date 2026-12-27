@@ -39,6 +39,17 @@ The Milestone 7 A0 trial (`MotionTrialHost` in `PocketEngine.Client.ResourceProb
 
 For Milestone 9 E0 it also draws the [energy effects](../docs/client/roadmap/milestone-7-animation-spec.md#energy-effects-for-a-later-milestone) in two ways, from the same small pictures: each streak a control of its own that the compositor moves (`Pictures`, "Effects 1" by hand), or all of them painted by one visual on every frame (`Painted`, "Effects 2"). `-Workload effects` repeats each effect while a card crosses the table, as designed and with three times the streaks. `-Workload effect-moves` plays the moves with their effects. `CpuPercent` is the app's processor time as a share of one core; it compares the two ways also on the emulator, where the frame times say nothing about a phone.
 
+**How the energy effects are drawn, so far** (reference emulator, Android 12, 2026-12-27, FullAot build of `7cec3ab2`; two runs of three counted rounds each). The emulator uses the PC's processor and graphics card, so this compares the two ways and does not show that the Moto G Power keeps up. Every row had a median of about 16.7 ms and 95% of frames within 23 ms. The app's processor time, as a share of one core, run 1 / run 2:
+
+| Repeated while a card moves | `Pictures` | `Painted` | `Pictures`, 3 times the streaks | `Painted`, 3 times |
+|---|---|---|---|---|
+| Evolve (41 pieces) | 42 / 44% | 49 / 50% | 51 / 53% | 53 / 54% |
+| Trainer (29) | 42 / 44% | 47 / 47% | 51 / 52% | 50 / 51% |
+| Attack (22) | 33 / 35% | 49 / 50% | 37 / 38% | 51 / 52% |
+| Knock Out (16) | 31 / 34% | 49 / 50% | 35 / 35% | 49 / 52% |
+
+The card alone took 32 / 31%. Inside the real moves, the two ways are within about 6 points of each other. Both look the same. `Pictures` is the likely choice, and the phone decides.
+
 **How the card list is drawn** (Moto G Power, 2026-12-26, FullAot; the target is a median of 20 ms and 95% of frames within 33.5 ms, over two runs of three counted rounds). A slow drag and a fast flick, 95% within:
 
 | Card | Drag | Flick |
