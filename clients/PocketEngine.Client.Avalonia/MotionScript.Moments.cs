@@ -125,7 +125,7 @@ internal sealed partial class MotionScript
     private void Turn(MotionStep step)
     {
         bool theirs = Theirs(step.Player); double u = step.Time / 700.0;
-        var banner = Banner([Line(_table.T(theirs ? "turn-banner-opponent" : "turn-banner-you"), 28, theirs ? "hudInk" : "primaryInk")], 1, theirs ? "hud" : "primary").Mover;
+        var banner = Banner([Line(_table.T(theirs ? "turn-banner-opponent" : "turn-banner-you"), 28, theirs ? "hudInk" : "primaryInk")], 1, theirs ? "opponentTurn" : "primary").Mover;
         Through(banner, Middle, step.Start, 150 * u, step.Start + 550 * u, 0);
     }
 
