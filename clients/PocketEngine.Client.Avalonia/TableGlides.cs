@@ -42,8 +42,9 @@ internal sealed class TableGlides(TableContext table, ClientHost host)
     private Size _size;
     private DisplayStamp? _stamp;
     private bool _expanded;
-    /// <summary>What the hand scrolls in, while its cards may be seen outside of it.</summary>
+    /// <summary>What would cut off something that glides, such as the area the hand scrolls in, until nothing does.</summary>
     private readonly List<Visual> _opened = [];
+    private Control? _raised;
     private int _number;
 
     private double Pace => host.MotionPace * table.AnimationPace;
@@ -162,9 +163,15 @@ internal sealed class TableGlides(TableContext table, ClientHost host)
         MotionMover.Vectors(visual, "Scale", time, [(0, new Vector3D(scale, scale, 1), Easing), (time, new Vector3D(1, 1, 1), Easing)]);
         MotionMover.Scalars(visual, "RotationAngle", time, [(0, turn * Math.PI / 180, Easing), (time, 0, Easing)]);
         // A card comes to the hand from over the board, and a hand that closes starts higher than it has room for.
-        if (control.Parent is HandFan) Unclip();
+        if (control.Parent is HandFan) Unclip(control, table.Table.HandArea);
         // A placed card goes over the spots on its way, and a tap on it there is for the card.
         else if (control.Parent is BattlefieldStage && !key.StartsWith("zone:", StringComparison.Ordinal)) control.ZIndex = 1;
+        // The Energy comes back to its disc, which is deep in a button of the stage's.
+        else if (table.Table.Stage is { } stage && stage.IsVisualAncestorOf(control) && control.Parent is not BattlefieldStage)
+        {
+            Unclip(control, stage);
+            _raised = control.GetVisualAncestors().OfType<Control>().First(c => ReferenceEquals(c.Parent, stage)); _raised.ZIndex = 1;
+        }
         int number = _number;
         DispatcherTimer.RunOnce(() =>
         {
@@ -186,12 +193,18 @@ internal sealed class TableGlides(TableContext table, ClientHost host)
         MotionMover.Scalars(visual, "Opacity", time, [(0, MotionMover.Unseen, MotionMover.Linear), (time, 1, MotionMover.Linear)]);
     }
 
-    private void Unclip()
+    /// <summary>Nothing between <paramref name="control"/> and <paramref name="area"/> cuts it off while it glides.</summary>
+    private void Unclip(Control control, Visual? area)
     {
-        if (table.Table.Hand is not { } hand) return;
-        foreach (var around in hand.GetSelfAndVisualAncestors().TakeWhile(v => !ReferenceEquals(v, table.Table.HandArea)).Where(v => v.ClipToBounds).ToArray()) { around.ClipToBounds = false; _opened.Add(around); }
+        foreach (var around in control.GetVisualAncestors().TakeWhile(v => !ReferenceEquals(v, area)).Where(v => v.ClipToBounds).ToArray()) { around.ClipToBounds = false; _opened.Add(around); }
     }
-    private void Clip() { foreach (var around in _opened) around.ClipToBounds = true; _opened.Clear(); }
+    private void Clip()
+    {
+        foreach (var around in _opened) around.ClipToBounds = true;
+        _opened.Clear();
+        if (_raised != null) _raised.ZIndex = 0;
+        _raised = null;
+    }
 
     /// <summary>A control is seen where it is laid out, whatever moved it before.</summary>
     internal static void Rest(Control control)

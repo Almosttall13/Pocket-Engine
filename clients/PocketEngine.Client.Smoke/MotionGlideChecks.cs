@@ -185,7 +185,10 @@ public static partial class MotionChecks
             table.Start(() => table.Session.StartAsync("01-card-energy")); var view = table.View; table.Host.MotionPace = 1.5;
             var away = new Point(180, 60); var orb = view.Stage!.EnergyButton!;
             Carry(table, orb.TranslatePoint(new Point(orb.Bounds.Width / 2, orb.Bounds.Height / 2), table.Window)!.Value, away);
-            Back(table, "energy", away, "Energy let go over nothing"); Idle(table, "Energy let go");
+            Back(table, "energy", away, "Energy let go over nothing");
+            // It is drawn on its way, and not only on its place: what is where it passes is not what is there afterwards.
+            var passing = view.Glides.Seen("energy")!.Value.Centre; var under = Around(table, passing); Idle(table, "Energy let go");
+            Require(!under.AsSpan().SequenceEqual(Around(table, passing)), "Energy on its way back is not seen at " + passing + ".");
             table.Host.MotionPace = 0; table.RequireBoard("Energy let go over nothing"); table.Host.MotionPace = 1.5;
             string card = view.Presentation!.Decision!.Actions.First(a => a.Role == ActionRole.Bench).HandCardId!;
             // Escape while it is held.
@@ -201,6 +204,14 @@ public static partial class MotionChecks
             Back(table, card, edge, "a card that waited at the edge"); Idle(table, "a card back from the edge");
             table.Host.MotionPace = 0; table.RequireBoard("a card back from the edge");
         }
+    }
+    /// <summary>The picture of the table in the 24 pixels around a point.</summary>
+    private static byte[] Around(Table table, Point at)
+    {
+        Pump(); using var frame = table.Window.CaptureRenderedFrame()!; using var pixels = frame.Lock();
+        var part = new byte[24 * 24 * 4]; int left = Math.Clamp((int)at.X - 12, 0, pixels.Size.Width - 24), top = Math.Clamp((int)at.Y - 12, 0, pixels.Size.Height - 24);
+        for (int row = 0; row < 24; row++) System.Runtime.InteropServices.Marshal.Copy(pixels.Address + (top + row) * pixels.RowBytes + left * 4, part, row * 24 * 4, 24 * 4);
+        return part;
     }
     private static IEnumerable<CardTile> GetVisualTiles(this BattlefieldView view) => global::Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(view).OfType<CardTile>();
     private static void Carry(Table table, Point from, Point to)
