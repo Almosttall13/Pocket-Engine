@@ -406,6 +406,9 @@ public static class InputIntentTests
         yield return new("Energy orb drag", G(GestureKind.DragStart, new InputTarget(TargetKind.EnergyOrb)), f => f.CanAttachEnergy = true, IntentKind.CarryEnergy);
         yield return new("Energy orb drag, nothing to attach", G(GestureKind.DragStart, new InputTarget(TargetKind.EnergyOrb)), Nothing, IntentKind.None);
 
+        yield return new("Deck editor: drag the deck's row", G(GestureKind.DragStart, new InputTarget(TargetKind.CardRow), sideways: true), f => f.OverlayVisible = true, IntentKind.DragRow);
+        yield return new("Deck editor: a tap on the row is its list's", G(GestureKind.Tap, new InputTarget(TargetKind.CardRow)), f => { f.OverlayVisible = true; f.OverlayClosable = true; }, IntentKind.None);
+
         // Drops.
         yield return new("Release on one eligible target", G(GestureKind.Drop, HandCard, Drop(offers: 1)), Nothing, IntentKind.Submit);
         yield return new("Release on several offers: chooser", G(GestureKind.Drop, HandCard, Drop(offers: 2)), Nothing, IntentKind.ChooseOffer);

@@ -9,7 +9,7 @@ namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
 /// The cards of the deck being changed, in one row that scrolls sideways: a tap adds a copy, the minus takes one out, and a hold opens the card to read. A finger scrolls
-/// it as any list; a mouse turns its wheel over it, a card a notch, which the toolkit does only for a list that scrolls down.
+/// it as any list; a mouse turns its wheel over it, a card a notch, or drags it (<see cref="TargetKind.CardRow"/>), which the toolkit does not do for a row.
 /// </summary>
 internal sealed class DeckStrip : ScrollViewer
 {
@@ -23,6 +23,7 @@ internal sealed class DeckStrip : ScrollViewer
         HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden; VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
         Content = _row = new Row(table) { Name = "deck_strip_cards" };
         CardTaps.Watch(_row, this, _row.Hit, tapped, held);
+        InputTargets.Set(this, new InputTarget(TargetKind.CardRow));
     }
 
     protected override Type StyleKeyOverride => typeof(ScrollViewer);

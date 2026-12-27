@@ -26,7 +26,7 @@ internal sealed class DeckEditorPage : Grid
     private readonly bool _imported;
     private readonly DeckHeader _header;
     private readonly DeckStrip _strip;
-    private readonly TextBlock _empty, _status;
+    private readonly TextBlock _empty, _status, _hint;
     private readonly Panel _deck;
     private readonly CardFinder _finder;
     private readonly Grid _details;
@@ -49,7 +49,7 @@ internal sealed class DeckEditorPage : Grid
     {
         _table = table; _scale = table.TextScale; Deck = deck; _done = done; _copy = copy; _delete = delete; _shareable = shareable; _share = share; _imported = imported;
         Name = "deck_editor";
-        RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto"); RowSpacing = 6;
+        RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto,Auto"); RowSpacing = 6;
         _detailsButton = ScreenParts.Button("deck_details", table.T("deck-details"), _scale);
         _detailsButton.Click += (_, _) => ShowDetails(!DetailsShown);
         var close = ScreenParts.Button("deck_done", table.T("done"), _scale);
@@ -72,6 +72,9 @@ internal sealed class DeckEditorPage : Grid
         // Under the cards, so that a line more or less moves none of them.
         _status = SceneText.Prose("", 13 * _scale); _status.Name = "deck_status"; _status.Margin = new Thickness(4, 0);
         SetRow(_status, 3); Children.Add(_status);
+        // Nothing on a card shows that holding opens it, least of all to a mouse.
+        _hint = SceneText.Prose(table.T(OperatingSystem.IsAndroid() ? "deck-hint-touch" : "deck-hint-mouse"), 12 * _scale); _hint.Name = "deck_hint"; _hint.Margin = new Thickness(4, 0);
+        SetRow(_hint, 4); Children.Add(_hint);
 
         _details = new Grid { Name = "deck_details_view", RowDefinitions = new RowDefinitions("*,Auto"), RowSpacing = 6 };
         _detailsList = new ScrollViewer { Name = "deck_details_list", HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
@@ -137,6 +140,7 @@ internal sealed class DeckEditorPage : Grid
     private void Arrange()
     {
         _finder.IsVisible = !DetailsShown;
+        _hint.IsVisible = !DetailsShown && !_finder.FiltersShown && _keyboard?.State != InputPaneState.Open;
         _deck.IsVisible = !DetailsShown && !_finder.FiltersShown && _keyboard?.State != InputPaneState.Open;
     }
 

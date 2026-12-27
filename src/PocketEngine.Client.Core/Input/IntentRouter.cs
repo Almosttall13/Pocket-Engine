@@ -47,6 +47,8 @@ public enum IntentKind
     CarryPick,
     /// <summary>Start carrying this turn's Energy from the orb.</summary>
     CarryEnergy,
+    /// <summary>Drag a row of cards sideways: it follows the pointer until it is let go.</summary>
+    DragRow,
     /// <summary>The carried card or Energy was dropped on one eligible target: submit its one offer.</summary>
     Submit,
     /// <summary>The drop matched several offers: show the chooser.</summary>
@@ -216,6 +218,8 @@ public static class IntentRouter
             IntentKind.CarryPick, "Own hand card: drag", (f, g) => f.Live && f.Admitted && !f.Peeking && f.PicksBySlot && f.IsCandidate(Card(g))),
         Rule(GestureKind.DragStart, Hand, "live, admitted, playable", IntentKind.CarryCard, "Own hand card: drag", (f, g) => f.Live && f.Admitted && f.IsPlayable(Card(g))),
         Rule(GestureKind.DragStart, [TargetKind.EnergyOrb], "Energy attachable", IntentKind.CarryEnergy, "Own hand card: drag", (f, _) => f.CanAttachEnergy),
+
+        Rule(GestureKind.DragStart, [TargetKind.CardRow], "always", IntentKind.DragRow, "Deck editor: drag the deck's row"),
 
         // Drops: the hit tester's findings decide.
         Rule(GestureKind.Drop, Any, "candidate on a pick slot, admitted", IntentKind.DropPick, "Draft: release on one unambiguous eligible target",

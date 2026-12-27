@@ -111,7 +111,7 @@ Measured on main at `aad2301`, which holds every feature phase.
 | Startup on the Moto G Power | 4.43 s to the start screen (median of 15 launches, 4.37–4.53 s), against 4.38 s. The first launch after the install took 6.07 s and is not counted | Yes: 50 ms more, taken as normal variation |
 | Owner playtest | Windows: clear but for one fault, below. The phone is still to do | Not yet |
 
-**Found in the playtest, and fixed:** with a mouse, the deck's row in the editor did not scroll, so on Windows the cards past its edge could not be reached. The wheel now scrolls it. `DeckChecks` turns the wheel over it; before, it moved the row only in code.
+**Found in the playtest, and fixed:** with a mouse, the deck's row in the editor did not scroll, so on Windows the cards past its edge could not be reached. The wheel now scrolls it, and so does dragging it, which the owner tried on Windows and liked. `DeckChecks` does both; before, it moved the row only in code. Nothing said that holding a card opens it to read once the deck had a card in it, so the editor now always says so (the owner's choice over a right-click or a preview under the mouse).
 
 **Still unexplained:** one freeze of at least 5 s after a scan, in an earlier build, while the phone was installing app updates. It has not come back. Slow deck saves are now logged.
 

@@ -61,6 +61,8 @@ public enum TargetKind
     Backdrop,
     /// <summary>Somewhere inside an open overlay that is not one of its controls.</summary>
     OverlayContent,
+    /// <summary>A row of cards that a mouse drags sideways (the deck being changed). A finger scrolls it as the toolkit does, so for touch it is overlay content.</summary>
+    CardRow,
     /// <summary>The error notice.</summary>
     Notice,
     /// <summary>An explicit control (a button, a scroll bar): it handles its own press and click.</summary>

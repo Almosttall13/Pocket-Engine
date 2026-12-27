@@ -78,20 +78,21 @@ Drops use `TableHitTest` over snapshots of rectangles: the stage's target snapsh
 | 30 | `DragStart` | `HandCard`, `BoardCard`, `CandidateCard` | live, admitted, candidate, picks by slot, not peeking | `CarryPick` | Own hand card: drag |
 | 31 | `DragStart` | `HandCard` | live, admitted, playable | `CarryCard` | Own hand card: drag |
 | 32 | `DragStart` | `EnergyOrb` | Energy attachable | `CarryEnergy` | Own hand card: drag |
-| 33 | `Drop` | any | candidate on a pick slot, admitted | `DropPick` | Draft: release on one unambiguous eligible target |
-| 34 | `Drop` | any | candidate elsewhere | `None` | Draft: release inside the stage away from an eligible target |
-| 35 | `Drop` | any | publication changed | `CancelTargeting` | Token/scope change |
-| 36 | `Drop` | any | outside the stage | `CancelTargeting` | Draft: release outside the stage |
-| 37 | `Drop` | any | one offer | `Submit` | Draft: release on one unambiguous eligible target |
-| 38 | `Drop` | any | several offers | `ChooseOffer` | Drop hit testing |
-| 39 | `Drop` | any | Energy off every target | `CancelTargeting` | Draft: release inside the stage away from an eligible target |
-| 40 | `Drop` | any | play zone, one play | `Play` | Draft: release on one unambiguous eligible target |
-| 41 | `Drop` | any | play zone, several plays | `ChoosePlay` | Drop hit testing |
-| 42 | `Drop` | any | otherwise | `Park` | Draft: release inside the stage away from an eligible target |
+| 33 | `DragStart` | `CardRow` | always | `DragRow` | Deck editor: drag the deck's row |
+| 34 | `Drop` | any | candidate on a pick slot, admitted | `DropPick` | Draft: release on one unambiguous eligible target |
+| 35 | `Drop` | any | candidate elsewhere | `None` | Draft: release inside the stage away from an eligible target |
+| 36 | `Drop` | any | publication changed | `CancelTargeting` | Token/scope change |
+| 37 | `Drop` | any | outside the stage | `CancelTargeting` | Draft: release outside the stage |
+| 38 | `Drop` | any | one offer | `Submit` | Draft: release on one unambiguous eligible target |
+| 39 | `Drop` | any | several offers | `ChooseOffer` | Drop hit testing |
+| 40 | `Drop` | any | Energy off every target | `CancelTargeting` | Draft: release inside the stage away from an eligible target |
+| 41 | `Drop` | any | play zone, one play | `Play` | Draft: release on one unambiguous eligible target |
+| 42 | `Drop` | any | play zone, several plays | `ChoosePlay` | Drop hit testing |
+| 43 | `Drop` | any | otherwise | `Park` | Draft: release inside the stage away from an eligible target |
 
 The table's explicit controls (End Turn, the Energy orb's tap, OK, Start in the opening placement, an action row, the Energy that pays for a retreat, the offer chooser, New match's Start, Play again, Concede, a list pill, Yes and No) keep their buttons, so Enter and Space on a focused button work as before; their clicks dispatch the matching intent (`EndTurn`, `SelectEnergy`, `SelectRetreat`, `SubmitChoice`, `SubmitOpening`, `SubmitOffer`, `StartMatch`, `Concede`, `EditChoice`, `CancelTargeting`).
 
-The card browser works like one of them: its list takes the toolkit's own tap and finds the card under it, because a list of a thousand cards has no control for each, and a tap that stops the moving list opens nothing. Over a card being read lies a backdrop like the overlay's, so a tap beside the card and Back are the same step. The deck editor's two lists take taps the same way: the lower left corner of a card the deck holds, 48 dp square, is its minus, the rest of the card adds a copy, and a hold (by finger or mouse) opens it to read.
+The card browser works like one of them: its list takes the toolkit's own tap and finds the card under it, because a list of a thousand cards has no control for each, and a tap that stops the moving list opens nothing. Over a card being read lies a backdrop like the overlay's, so a tap beside the card and Back are the same step. The deck editor's two lists take taps the same way: the lower left corner of a card the deck holds, 48 dp square, is its minus, the rest of the card adds a copy, and a hold (by finger or mouse) opens it to read. A mouse also drags the row of the deck's cards sideways: the row is a target of its own (`CardRow`), and for touch and pen the adapter leaves it to the toolkit's scrolling.
 
 ## Intents and correlation ids
 

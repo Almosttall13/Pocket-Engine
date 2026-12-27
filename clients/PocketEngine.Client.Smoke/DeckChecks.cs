@@ -108,6 +108,7 @@ public static class DeckChecks
         Type("cards_search", "");
         Until(() => grid.Unfinished == 0);
         Require(editor.Deck.Problems.IsEmpty && editor.Status.StartsWith(T("deck-ready"), StringComparison.Ordinal) && editor.Strip.Cards.Count == target.Cards.Length, "The finished deck is not ready to play: " + editor.Status);
+        Require(Named<TextBlock>("deck_hint")?.Text == T("deck-hint-mouse"), "Nothing says that holding a card opens it.");
         Save(host, capture + "-ready");
         var other = grid.Children.OfType<CardThumb>().First(t => t.Copies == 0 && t.Bounds.Y < 20);
         Tap(other, Middle(other, .3));
@@ -121,9 +122,9 @@ public static class DeckChecks
         Require(editor.Deck.Copies(inDeck.Key) == had, "The card taken out could not be put back.");
         editor.Strip.Offset = default; Wait(350);
         Hold(editor.Strip.Cards[0].Tile); Require(screen.Reading != null && editor.Deck.Count == 20, "Holding a card of the deck did not open it alone."); Back();
-        if (!touch) ScrollByWheel();
+        if (!touch) ScrollByMouse();
         // The filters give the deck's row their room, and Back closes them alone.
-        Tap(Named<Button>("cards_filters")!); Require(!editor.Strip.IsEffectivelyVisible && editor.Finder.FiltersShown, "The filters did not open over the deck.");
+        Tap(Named<Button>("cards_filters")!); Require(!editor.Strip.IsEffectivelyVisible && editor.Finder.FiltersShown && Named<TextBlock>("deck_hint") == null, "The filters did not open over the deck.");
         Save(host, capture + "-filters");
         Back(); Require(editor.Strip.IsEffectivelyVisible && screen.Editing == editor, "Back did not close the filters alone.");
         Back(); Require(screen.Editing == null && view.Decks == screen, "Back did not return to the decks.");
@@ -174,8 +175,8 @@ public static class DeckChecks
         host.Close(); Pump();
         Complete(session.CloseAsync());
 
-        // The wheel reaches the row's last card and comes back, and changes nothing in the deck.
-        void ScrollByWheel()
+        // The wheel and a drag reach the row's last card and come back; neither changes the deck or opens a card.
+        void ScrollByMouse()
         {
             var strip = editor.Strip;
             double end = strip.Extent.Width - strip.Viewport.Width;
@@ -189,7 +190,18 @@ public static class DeckChecks
             Require(Math.Abs(strip.Offset.X - end) < 1, "The wheel does not reach the deck's last card.");
             for (int i = 0; i < 30; i++) Wheel(1);
             Require(strip.Offset.X == 0, "The wheel does not come back to the deck's first card.");
-            Require(editor.Deck.Contents == contents, "The wheel changed the deck.");
+            double way = Math.Min(end, 60);
+            Point To(double left) => middle.WithX(middle.X - left);
+            void Press() { host.MouseDown(middle, MouseButton.Left); host.MouseMove(To(10)); host.MouseMove(To(way)); Pump(); Require(Math.Abs(strip.Offset.X - way) < 1, "The deck's row does not follow the mouse that drags it: " + strip.Offset.X + "."); }
+            // Held still in the middle of a drag, the card under the mouse is not opened.
+            Press(); Wait(700); host.MouseUp(To(way), MouseButton.Left); host.MouseMove(middle); Pump();
+            Require(Math.Abs(strip.Offset.X - way) < 1, "The drag of the deck's row did not end with the button.");
+            // Dragged past its start it stays there. Escape ends a drag and leaves the editor open.
+            host.MouseDown(middle, MouseButton.Left); host.MouseMove(To(-10)); host.MouseMove(To(-way * 2)); Pump(); host.MouseUp(To(-way * 2), MouseButton.Left); Pump();
+            Require(strip.Offset.X == 0, "The deck's row does not stop at its first card.");
+            Press(); Back(); host.MouseMove(middle); host.MouseUp(middle, MouseButton.Left); Pump();
+            Require(Math.Abs(strip.Offset.X - way) < 1 && screen.Editing == editor, "Escape did not end the drag alone.");
+            Require(editor.Deck.Contents == contents && screen.Reading == null, "Scrolling the deck's row changed the deck or opened a card.");
             strip.Offset = default; Wait(350);
         }
         string? Reason(string deck) => Named<Button>("deck_row_" + deck)!.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Name == "deck_reason")?.Text;
