@@ -12,14 +12,8 @@ public static class DeckEditorTests
 {
     private static readonly DeckContents Empty = new("New deck", [], []);
     private static readonly Lazy<CardDatabase> Cards = new(() => TestData.Released);
-    private static readonly Lazy<PreparedMatchCatalog> Released = new(() =>
-    {
-        string cards = Path.Combine(World.RepoRoot(), "data/cards");
-        return PreparedMatchCatalog.Load(Directory.GetFiles(cards, "*.json", SearchOption.AllDirectories)
-            .Where(path => Path.GetRelativePath(cards, path).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0] is not (CardDatabase.ReviewNeededFolder or CardDatabase.WorkInProgressFolder))
-            .Order(StringComparer.Ordinal).Select(File.ReadAllText),
-            Directory.GetFiles(Path.Combine(World.RepoRoot(), "data/rulesets"), "*.json").Order(StringComparer.Ordinal).Select(File.ReadAllText), "pocket-v4", new Dictionary<string, string>());
-    });
+    private static readonly Lazy<PreparedMatchCatalog> Released = new(() => PreparedMatchCatalog.Load(TestData.ReleasedCardFiles().Select(File.ReadAllText),
+        Directory.GetFiles(Path.Combine(World.RepoRoot(), "data/rulesets"), "*.json").Order(StringComparer.Ordinal).Select(File.ReadAllText), "pocket-v4", new Dictionary<string, string>()));
     private static ClientSession Session() => new(Released.Value, nextSeed: () => 1) { AiPacing = TimeSpan.Zero };
     private static DeckEditor Editor(ClientSession session, DeckContents? contents = null, string? id = null) => new(session, session.DefaultRulesetId, contents ?? Empty, id);
     private static string Key(string name) => Cards.Value.FindByName(name).OrderBy(c => c.Key, StringComparer.Ordinal).First().Key;

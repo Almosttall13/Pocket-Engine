@@ -96,6 +96,9 @@ public static class SceneResources
         return artwork.ToImmutable();
     }
 
+    /// <summary>Which card each number of a deck code is.</summary>
+    public static DeckCodeCards DeckCodes(PreparedMatchCatalog catalog) => new(Read(new Uri(ResourceRoot + "Data/DeckCodes/card-map.json")), catalog);
+
     private static IEnumerable<Uri> Assets(string folder, string extension) => AssetLoader.GetAssets(new Uri(ResourceRoot + folder), null)
         .Where(uri => uri.AbsolutePath.EndsWith(extension, StringComparison.Ordinal)).OrderBy(uri => uri.AbsoluteUri, StringComparer.Ordinal);
     private static string Read(Uri uri) { using var input = AssetLoader.Open(uri); using var reader = new StreamReader(input); return reader.ReadToEnd(); }

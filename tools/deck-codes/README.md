@@ -4,6 +4,10 @@
 `DeckList` JSON: `deckId`, `displayName`, `energyTypes`, and counted card entries
 with exact `set`, `id`, and `name` values.
 
+The app reads and shows deck codes itself (Decks > From a QR code) with the same
+`card-map.json`; this tool is for adding built-in decks to the repository.
+[`show-codes.html`](show-codes.html) shows sample codes on a screen for a phone to scan.
+
 Requires **Node.js 20+**. Install dependencies once, from the repository root:
 
 ```powershell

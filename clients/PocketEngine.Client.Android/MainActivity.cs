@@ -1,6 +1,7 @@
 using Android.App;
 using Android.Content.PM;
 using Avalonia.Android;
+using PocketEngine.Client.Avalonia;
 
 namespace PocketEngine.Client.Android;
 
@@ -30,6 +31,30 @@ public sealed class MainActivity : AvaloniaMainActivity
             new global::Android.OS.Handler(global::Android.OS.Looper.MainLooper!).PostDelayed(Recreate, 2000);
 #endif
     }
+    // ---- Deck codes (Milestone 8 B5) ----
+
+    private const int ScanRequest = 0x5C4E;
+    private static WeakReference<MainActivity>? _shown;
+    private static TaskCompletionSource<DeckCodeScan>? _scan;
+
+    /// <summary>Opens the camera's screen over the game and gives back what it read.</summary>
+    internal static Task<DeckCodeScan> ScanAsync(DeckCodeScanTexts texts)
+    {
+        if (_shown?.TryGetTarget(out var activity) != true || activity!.PackageManager?.HasSystemFeature(PackageManager.FeatureCameraAny) != true)
+            return Task.FromResult(new DeckCodeScan(null, DeckCodeScanFailure.NoCamera));
+        _scan?.TrySetResult(new(null));
+        _scan = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        activity.StartActivityForResult(DeckScanActivity.Ask(activity, texts), ScanRequest);
+        return _scan.Task;
+    }
+
+    protected override void OnActivityResult(int requestCode, Result resultCode, global::Android.Content.Intent? data)
+    {
+        if (requestCode != ScanRequest) { base.OnActivityResult(requestCode, resultCode, data); return; }
+        _scan?.TrySetResult(DeckScanActivity.Answer(data));
+        _scan = null;
+    }
+
     protected override void OnPause()
     {
         global::Avalonia.Threading.Dispatcher.UIThread.Post(() => global::PocketEngine.Client.Avalonia.App.SetSurfaceActive(false));
@@ -38,6 +63,7 @@ public sealed class MainActivity : AvaloniaMainActivity
     protected override void OnResume()
     {
         base.OnResume();
+        _shown = new(this);
         global::Avalonia.Threading.Dispatcher.UIThread.Post(() => global::PocketEngine.Client.Avalonia.App.SetSurfaceActive(true));
     }
     protected override void OnNewIntent(global::Android.Content.Intent? intent)

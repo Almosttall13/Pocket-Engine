@@ -81,6 +81,9 @@ public sealed class DeckEditor
         return true;
     }
 
+    /// <summary>Gives a deck that came from somewhere else, such as a code, its file without a change. A deck that has one stays as it is.</summary>
+    public void Keep() { if (Id == null) Save(Contents); }
+
     private ImmutableArray<string> KnownEnergy => [.. Contents.EnergyTypes.Where(Limits.EnergyTypes.Contains).Distinct()];
     private int Line(string key) { for (int i = 0; i < Contents.Cards.Length; i++) if (Contents.Cards[i].Key == key) return i; return -1; }
 

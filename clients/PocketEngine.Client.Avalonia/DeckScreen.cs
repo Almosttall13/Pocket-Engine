@@ -32,6 +32,9 @@ internal sealed class DeckScreen : Grid, IOverlayScreen
     private Control? _page;
     private ScrollViewer? _list;
     private Vector _listed;
+    private DeckCodeCards? _codes;
+    /// <summary>Back from the code being shown: to the deck it is of.</summary>
+    private Action? _shared;
 
     public DeckScreen(TableContext table, ClientSession session, string ruleset, DeckRequest? request, Action close)
     {
@@ -48,6 +51,10 @@ internal sealed class DeckScreen : Grid, IOverlayScreen
     public DeckEditorPage? Editing => _page as DeckEditorPage;
     /// <summary>The deck being looked at, or null.</summary>
     public DeckViewPage? Viewing => _page as DeckViewPage;
+    /// <summary>Where a code is scanned or opened, or null.</summary>
+    public DeckImportPage? Importing => _page as DeckImportPage;
+    /// <summary>The code being shown, or null.</summary>
+    public DeckCodePage? Sharing => _page as DeckCodePage;
     public CardInspection? Reading => _reader.Reading;
 
     public bool Fits(TableContext table) => _spanish == table.Spanish && _scale == table.TextScale;
@@ -55,10 +62,14 @@ internal sealed class DeckScreen : Grid, IOverlayScreen
     public bool Back()
     {
         if (_reader.Back() || Editing?.Back() == true) return true;
-        if (Editing == null && Viewing == null) return false;
+        if (Sharing != null) { _shared!(); return true; }
+        if (Editing == null && Viewing == null && Importing == null) return false;
+        Editing?.Leave();
         ShowList();
         return true;
     }
+
+    public void Pause() => Editing?.Pause();
 
     private void Show(Control page)
     {
@@ -98,7 +109,12 @@ internal sealed class DeckScreen : Grid, IOverlayScreen
         var fresh = ScreenParts.Button("deck_new", _table.T("deck-new"), _scale, primary: true);
         fresh.MinHeight = 52; fresh.HorizontalAlignment = HorizontalAlignment.Stretch;
         fresh.Click += (_, _) => Edit(new DeckEditor(_session, _ruleset, new(FreeName(_table.T("deck-new-name")), [], [])), details: true);
-        SetRow(fresh, 2); page.Children.Add(fresh);
+        var scanned = ScreenParts.Button("deck_from_code", _table.T("deck-from-code"), _scale);
+        scanned.MinHeight = 52; scanned.HorizontalAlignment = HorizontalAlignment.Stretch;
+        scanned.Click += (_, _) => Import();
+        SetColumn(scanned, 1);
+        var make = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = 6, Children = { fresh, scanned } };
+        SetRow(make, 2); page.Children.Add(make);
 
         Show(page);
         _list = list;
@@ -140,11 +156,38 @@ internal sealed class DeckScreen : Grid, IOverlayScreen
     {
         var contents = _session.DeckContents(deck.Id);
         if (deck.IsSaved && contents != null) Edit(new DeckEditor(_session, _ruleset, contents, deck.Id));
-        else Show(new DeckViewPage(_table, deck, contents, _ruleset, _reader.Open, () => ShowList(), () => Copy(contents!), () => Delete(deck.Id)));
+        else Show(new DeckViewPage(_table, deck, contents, _ruleset, _reader.Open, () => ShowList(), () => Copy(contents!), () => Delete(deck.Id), CodeOf(deck, contents) is { } code ? () => Share(deck, code, () => Open(deck)) : null));
     }
 
-    private void Edit(DeckEditor editor, bool details = false) =>
-        Show(new DeckEditorPage(_table, editor, details, _reader.Open, () => ShowList(editor.Id), () => Copy(editor.Contents), () => Delete(editor.Id)));
+    private void Edit(DeckEditor editor, bool details = false, bool imported = false) =>
+        Show(new DeckEditorPage(_table, editor, details, _reader.Open, () => ShowList(editor.Id), () => Copy(editor.Contents), () => Delete(editor.Id),
+            () => CodeOf(editor.Option, editor.Contents) != null,
+            () => { if (CodeOf(editor.Option, editor.Contents) is { } code) { editor.Keep(); Share(editor.Option, code, () => Edit(editor, details: true)); } }, imported));
+
+    // ---- Deck codes (Milestone 8 B5) ----
+
+    private DeckCodeCards Codes => _codes ??= SceneResources.DeckCodes(_table.Scenes!.Catalog!);
+
+    /// <summary>The code of a deck that can be played, or null.</summary>
+    private DeckCode? CodeOf(DeckOption deck, DeckContents? contents) => contents != null && deck.IsPlayableUnder(_ruleset) ? Codes.Write(contents) : null;
+
+    private void Share(DeckOption deck, DeckCode code, Action back) { _shared = back; Show(new DeckCodePage(_table, deck, code, back)); }
+
+    private void Import()
+    {
+        DeckImportPage page = null!;
+        page = new(_table, code => { if (Importing == page) Imported(code); }, () => ShowList());
+        Show(page);
+    }
+
+    /// <summary>A deck that was read opens in the editor, on Details when the code left its Energy out. It is saved when the editor is left, or with its first change.</summary>
+    private void Imported(DeckCode code)
+    {
+        long began = System.Diagnostics.Stopwatch.GetTimestamp();
+        var editor = new DeckEditor(_session, _ruleset, Codes.Read(code, FreeName(_table.T("deck-code-name"))));
+        Edit(editor, details: editor.Contents.EnergyTypes.IsEmpty, imported: true);
+        Console.WriteLine($"A deck from a code was opened in {System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds:0} ms.");
+    }
 
     /// <summary>Saves a deck again under a name of its own, and opens it.</summary>
     private bool Copy(DeckContents contents)

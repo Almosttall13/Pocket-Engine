@@ -138,6 +138,9 @@ internal sealed class OverlayHost
         Layer.IsVisible = true;
     }
 
+    /// <summary>The app goes to the background: true when such a screen is open, which stays.</summary>
+    public bool PauseScreen() { _screen?.Pause(); return _screen != null; }
+
     /// <summary>What New match asked the open decks for; null when they were opened from the menu.</summary>
     private DeckRequest? _request;
 

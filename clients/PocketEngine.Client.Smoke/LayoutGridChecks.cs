@@ -242,6 +242,14 @@ public static class LayoutGridChecks
         Each("deck filters", () => { Edit(); Press(Named<Button>("cards_filters")); }, () => [("deck filters", Decks())], Close);
         Each("deck details", Details, () => [("deck details", Decks())], Close);
         Each("deleting a deck", () => { Details(); Press(Named<Button>("deck_delete")); }, () => [("deleting a deck", Decks())], Close);
+        // A deck from a code, with the camera a phone has and its longest answer; and a deck shown as one.
+        DeckCodeHost.Scan = _ => Task.FromResult(new DeckCodeScan(null, DeckCodeScanFailure.NotAllowed));
+        try
+        {
+            Each("deck from a code", () => { Menu("decks"); Press(Named<Button>("deck_from_code")); Press(Named<Button>("deck_scan")); Until(() => view.Decks!.Importing!.Status.Length > 0); }, () => [("deck from a code", Decks())], Close);
+        }
+        finally { DeckCodeHost.Scan = null; }
+        Each("deck as a code", () => { Menu("decks"); Press(view.GetVisualDescendants().OfType<Button>().First(b => b.Name == "deck_row_" + session.Decks.First(d => d.IsPlayableUnder(session.DefaultRulesetId)).Id)); Press(Named<Button>("deck_share")); }, () => [("deck as a code", Decks())], Close);
         session.DeleteDeck(full);
         // A result of every kind, between the decks with the longest names. Then Clear's confirmation, which is a sheet like Concede's.
         var longest = session.Decks.OrderByDescending(d => d.DisplayName.Length).Take(2).Select(d => d.DisplayName).ToArray();

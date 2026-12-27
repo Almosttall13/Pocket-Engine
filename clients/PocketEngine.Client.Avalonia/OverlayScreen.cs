@@ -15,6 +15,8 @@ internal interface IOverlayScreen
     bool Fits(TableContext table);
     /// <summary>One step back inside the screen; false when only the screen itself is left to close.</summary>
     bool Back();
+    /// <summary>The app goes to the background with the screen open. It stays as it is, so whatever is not kept yet is kept now.</summary>
+    void Pause();
 }
 
 /// <summary>What those screens are made of.</summary>

@@ -15,7 +15,8 @@ internal sealed class DeckViewPage : Grid
     /// <param name="contents">What the deck holds; null when its file cannot be read.</param>
     /// <param name="copy">Copies the deck and opens the copy; false when it could not be saved.</param>
     /// <param name="delete">Deletes the deck; false when it could not be.</param>
-    public DeckViewPage(TableContext table, DeckOption deck, DeckContents? contents, string ruleset, Action<LibraryCard> read, Action back, Func<bool> copy, Func<bool> delete)
+    /// <param name="share">Shows the deck's code; null for a deck that has none.</param>
+    public DeckViewPage(TableContext table, DeckOption deck, DeckContents? contents, string ruleset, Action<LibraryCard> read, Action back, Func<bool> copy, Func<bool> delete, Action? share)
     {
         double scale = table.TextScale;
         Name = "deck_view"; Deck = deck;
@@ -44,7 +45,15 @@ internal sealed class DeckViewPage : Grid
             action.Click += (_, _) => { if (!delete()) Say(table.T("deck-not-deleted")); };
         }
         action.MinHeight = 52; action.HorizontalAlignment = HorizontalAlignment.Stretch;
-        SetRow(action, 3); Children.Add(action);
+        var actions = new StackPanel { Spacing = 6, Children = { action } };
+        if (share != null)
+        {
+            var code = ScreenParts.Button("deck_share", table.T("deck-share"), scale);
+            code.HorizontalAlignment = HorizontalAlignment.Stretch;
+            code.Click += (_, _) => share();
+            actions.Children.Insert(0, code);
+        }
+        SetRow(actions, 3); Children.Add(actions);
         void Say(string text) { note.Text = text; note.IsVisible = true; }
     }
 

@@ -23,7 +23,8 @@ internal static class DottedCodeReader
     private readonly record struct Mark(double X, double Y, double Size);
     private readonly record struct Trio(double Score, Mark TopLeft, Mark TopRight, Mark BottomLeft);
 
-    public static string? Read(ReadOnlySpan<byte> gray, int width, int height, out DeckCodeStage stage)
+    /// <param name="until">The stopwatch's time after which nothing more is tried.</param>
+    public static string? Read(ReadOnlySpan<byte> gray, int width, int height, long until, out DeckCodeStage stage)
     {
         stage = DeckCodeStage.NoMarks;
         var integral = Integral(gray, width, height);
@@ -38,6 +39,7 @@ internal static class DottedCodeReader
                 var dots = Dots(integral, width, height, trio);
                 foreach (int n in Sizes(trio))
                 {
+                    if (System.Diagnostics.Stopwatch.GetTimestamp() > until) return null;
                     var frame = Refine(trio, dots, n);
                     if (Decode(Sample(gray, width, height, frame, n)) is { } text) { stage = DeckCodeStage.Read; return text; }
                 }
@@ -341,7 +343,7 @@ internal static class DottedCodeReader
     }
 
     /// <summary>The finder and timing patterns are fixed structure, not deck data, and the game's rounded marks do not sample cleanly: they are redrawn.</summary>
-    private static string? Decode(bool[,] modules)
+    public static string? Decode(bool[,] modules)
     {
         int n = modules.GetLength(0);
         var bits = new BitMatrix(n);
@@ -356,6 +358,6 @@ internal static class DottedCodeReader
                     bits[x, y] = ring is 3 or <= 1;
                 }
         for (int i = 8; i < n - 8; i++) bits[6, i] = bits[i, 6] = i % 2 == 0;
-        return new Decoder().decode(bits, null)?.Text;
+        return DeckCodeReader.Decoded(() => new Decoder().decode(bits, null)?.Text);
     }
 }

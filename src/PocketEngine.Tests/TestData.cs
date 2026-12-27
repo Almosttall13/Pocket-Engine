@@ -21,6 +21,15 @@ internal static class TestData
     /// <summary>The desugared (canonical) form of the released cards. Shared: do not modify.</summary>
     public static CardDatabase Desugared => _desugared.Value;
 
+    /// <summary>The files of the released cards, for a catalog that loads their text.</summary>
+    public static IEnumerable<string> ReleasedCardFiles()
+    {
+        string cards = Path.Combine(World.RepoRoot(), "data/cards");
+        return Directory.GetFiles(cards, "*.json", SearchOption.AllDirectories)
+            .Where(path => Path.GetRelativePath(cards, path).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0] is not (CardDatabase.ReviewNeededFolder or CardDatabase.WorkInProgressFolder))
+            .Order(StringComparer.Ordinal);
+    }
+
     /// <summary>The ordered deck pool used to record the event and arena baselines.</summary>
     internal static IReadOnlyList<DeckList> LoadBaselineDecks() =>
         new[] { "honey-gather", "mega-greninja-ex", "mega-mewtwo-x-ex", "mega-tyranitar-ex", "pikachu-ex", "rabbit-jumping" }

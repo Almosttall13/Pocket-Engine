@@ -324,41 +324,29 @@ public sealed class ArtworkCache(long budgetBytes = 16 * 1024 * 1024, long cache
         }
     }
 
+    /// <summary>
+    /// Decodes a picture the player chose, its longer side no longer than <paramref name="longest"/>, hands it to <paramref name="read"/> and frees it before returning; null
+    /// when it cannot be decoded. Nothing shows it or keeps it, so it is no entry and is not charged: the caller bounds it by its header.
+    /// </summary>
+    internal static string? ReadOnce(Stream picture, PictureHeader header, int longest, Func<Bitmap, string?> read)
+    {
+        Bitmap bitmap;
+        try
+        {
+            int side = Math.Max(header.Width, header.Height);
+            bitmap = side <= longest ? new Bitmap(picture) : Bitmap.DecodeToWidth(picture, Math.Max(1, (int)((long)header.Width * longest / side)), BitmapInterpolationMode.MediumQuality);
+        }
+        // The decoder has no exception of its own for a damaged file or for memory it did not get. Whatever it was, there is no picture.
+        catch (Exception error) when (error is not OutOfMemoryException) { Console.WriteLine("A picture could not be decoded: " + error.GetType().Name); return null; }
+        using (bitmap) return read(bitmap);
+    }
+
     // Read dimensions before any codec allocation. Card art is WebP; packaged icons are PNG.
     private static (int Width, int Height) SourceSize(Stream stream)
     {
-        Span<byte> header = stackalloc byte[30];
-        stream.ReadExactly(header); stream.Position = 0;
-        int w, h;
-        if (header[0] == 0xff && header[1] == 0xd8)
-        {
-            stream.Position = 2; w = h = 0;
-            while (stream.Position < stream.Length)
-            {
-                if (stream.ReadByte() != 0xff) throw new InvalidDataException("Invalid JPEG marker.");
-                int marker; do { marker = stream.ReadByte(); } while (marker == 0xff);
-                if (marker is 0xd9 or 0xda or -1) break;
-                if (marker is >= 0xd0 and <= 0xd8 or 0x01) continue;
-                int length = (stream.ReadByte() << 8) | stream.ReadByte();
-                if (length < 2 || stream.Position + length - 2 > stream.Length) throw new InvalidDataException("Invalid JPEG segment.");
-                if (marker is 0xc0 or 0xc1 or 0xc2)
-                { stream.ReadByte(); h = (stream.ReadByte() << 8) | stream.ReadByte(); w = (stream.ReadByte() << 8) | stream.ReadByte(); break; }
-                stream.Seek(length - 2, SeekOrigin.Current);
-            }
-            stream.Position = 0;
-        }
-        else if (header[..8].SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }))
-        { w = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header.Slice(16, 4)); h = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header.Slice(20, 4)); }
-        else if (!header[..4].SequenceEqual("RIFF"u8) || !header.Slice(8, 4).SequenceEqual("WEBP"u8)) throw new InvalidDataException("Expected PNG or WebP art.");
-        else if (header.Slice(12, 4).SequenceEqual("VP8X"u8))
-        { w = 1 + header[24] + (header[25] << 8) + (header[26] << 16); h = 1 + header[27] + (header[28] << 8) + (header[29] << 16); }
-        else if (header.Slice(12, 4).SequenceEqual("VP8 "u8))
-        { w = (header[26] | header[27] << 8) & 0x3fff; h = (header[28] | header[29] << 8) & 0x3fff; }
-        else if (header.Slice(12, 4).SequenceEqual("VP8L"u8) && header[20] == 0x2f)
-        { w = 1 + header[21] + ((header[22] & 0x3f) << 8); h = 1 + (header[22] >> 6) + (header[23] << 2) + ((header[24] & 0xf) << 10); }
-        else throw new InvalidDataException("Unsupported WebP header.");
-        if (w < 1 || h < 1 || (long)w * h > 4_000_000) throw new InvalidDataException("Art exceeds the source pixel limit.");
-        return (w, h);
+        var header = PictureHeader.Read(stream);
+        if (header.PixelCount > 4_000_000) throw new InvalidDataException("Art exceeds the source pixel limit.");
+        return (header.Width, header.Height);
     }
 
     private ArtworkLease Lease(Entry entry, bool draw = false) { entry.Consumers++; if (draw) entry.DrawConsumers++; entry.Used = ++_clock; return new(this, entry, draw); }
