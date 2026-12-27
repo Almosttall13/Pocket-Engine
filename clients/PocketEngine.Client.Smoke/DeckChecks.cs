@@ -121,6 +121,7 @@ public static class DeckChecks
         Require(editor.Deck.Copies(inDeck.Key) == had, "The card taken out could not be put back.");
         editor.Strip.Offset = default; Wait(350);
         Hold(editor.Strip.Cards[0].Tile); Require(screen.Reading != null && editor.Deck.Count == 20, "Holding a card of the deck did not open it alone."); Back();
+        if (!touch) ScrollByMouse();
         // The filters give the deck's row their room, and Back closes them alone.
         Tap(Named<Button>("cards_filters")!); Require(!editor.Strip.IsEffectivelyVisible && editor.Finder.FiltersShown, "The filters did not open over the deck.");
         Save(host, capture + "-filters");
@@ -173,6 +174,28 @@ public static class DeckChecks
         host.Close(); Pump();
         Complete(session.CloseAsync());
 
+        // The wheel and a drag reach the row's last card and come back, and neither changes the deck.
+        void ScrollByMouse()
+        {
+            var strip = editor.Strip;
+            double end = strip.Extent.Width - strip.Viewport.Width;
+            Require(end > 0, "The finished deck fits its row, so scrolling it is not checked.");
+            var middle = strip.TranslatePoint(new Point(strip.Bounds.Width / 2, strip.Bounds.Height * .3), host)!.Value;
+            void Wheel(double turn) { host.MouseWheel(middle, new Vector(0, turn)); Pump(); }
+            strip.Offset = default; Pump();
+            Wheel(-1); Require(strip.Offset.X > 0, "The wheel does not scroll the deck's row.");
+            for (int i = 0; i < 30; i++) Wheel(-1);
+            Require(Math.Abs(strip.Offset.X - end) < 1, "The wheel does not reach the deck's last card.");
+            for (int i = 0; i < 30; i++) Wheel(1);
+            Require(strip.Offset.X == 0, "The wheel does not come back to the deck's first card.");
+            var contents = editor.Deck.Contents;
+            double way = Math.Min(end, 60);
+            host.MouseDown(middle, MouseButton.Left); host.MouseMove(middle.WithX(middle.X - 10)); host.MouseMove(middle.WithX(middle.X - way)); Pump();
+            Require(Math.Abs(strip.Offset.X - way) < 1, "The deck's row does not follow the mouse that drags it: " + strip.Offset.X + ".");
+            host.MouseUp(middle.WithX(middle.X - way), MouseButton.Left); host.MouseMove(middle); Pump();
+            Require(Math.Abs(strip.Offset.X - way) < 1 && editor.Deck.Contents == contents && screen.Reading == null, "Dragging the deck's row changed the deck, opened a card or did not end.");
+            strip.Offset = default; Wait(350);
+        }
         string? Reason(string deck) => Named<Button>("deck_row_" + deck)!.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Name == "deck_reason")?.Text;
         CardThumb Find(string key, string? search = null)
         {
