@@ -26,7 +26,7 @@ internal sealed class CardMotion
     [
         MotionKind.Shuffle, MotionKind.Deal, MotionKind.Place, MotionKind.Reveal, MotionKind.Draw, MotionKind.Return, MotionKind.Discard, MotionKind.Play, MotionKind.Evolve, MotionKind.Devolve, MotionKind.Tool, MotionKind.Stadium,
         MotionKind.Trainer, MotionKind.Energy, MotionKind.Switch, MotionKind.Promote,
-        MotionKind.Turn, MotionKind.Attack, MotionKind.Ability, MotionKind.Hit, MotionKind.Heal, MotionKind.Status, MotionKind.Coins, MotionKind.Knockout, MotionKind.Point,
+        MotionKind.Turn, MotionKind.Attack, MotionKind.Ability, MotionKind.Hit, MotionKind.Heal, MotionKind.Status, MotionKind.Cure, MotionKind.Coins, MotionKind.Knockout, MotionKind.Point,
     ];
     /// <summary>Steps with nothing to see yet beside the moves: their board changes when the motion ends.</summary>
     private static readonly HashSet<MotionKind> Still = [MotionKind.Settle];

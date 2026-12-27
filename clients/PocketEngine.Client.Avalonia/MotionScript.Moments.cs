@@ -9,15 +9,13 @@ using PocketEngine.Presentation;
 namespace PocketEngine.Client.Avalonia;
 
 /// <summary>
-/// The match moments (Milestone 9 E2): coins that flip and land, the banner and glow of an Ability, whose turn it is, HP that is counted, and the markers of
-/// Special Conditions. Colors and amounts come from <see cref="MotionEffects"/>. With reduced motion coins and markers fade in and numbers change at once.
+/// The match moments (Milestone 9 E2): coins that flip and land, the banner and glow of an Ability, whose turn it is, and HP that is
+/// counted. Special Conditions are in MotionScript.Conditions.cs. Colors and amounts come from <see cref="MotionEffects"/>. With reduced motion coins fade in and numbers change at once.
 /// </summary>
 internal sealed partial class MotionScript
 {
     /// <summary>Room between a card and the banner of its Ability, in dp.</summary>
     private const double BannerGap = 12;
-    /// <summary>The markers of conditions that come in, and when.</summary>
-    private readonly List<(Control Marker, MarkerEntrance Enter, double From, double Until)> _entering = [];
 
     private readonly List<(MotionMover Coin, double Lands)> _flipped = [];
     /// <summary>The coins that fly, and when each has landed; for checks.</summary>
@@ -69,7 +67,7 @@ internal sealed partial class MotionScript
             },
         };
         var result = _table.Feedback.Coin(heads); result.Opacity = MotionMover.Unseen;
-        var coin = Add(new(new Panel { Name = "motion_coin", Children = { result, side } }, new Size(size, size)));
+        var coin = Add(new(new Panel { Name = "motion_coin", Children = { result, side } }, new Size(size, size)) { Tumbles = true });
         coin.Root.ZIndex = 3; _flipped.Add((coin, lands));
         var top = spot - new Point(0, Math.Clamp(spot.Y - size, 0, effect.Height * _table.TextScale));
         coin.Appear(at, spot, size * .5, 0).Fade(at, at + flight * .12, 1).To(at + flight * .45, top, size * 1.7, new CubicEaseOut()).To(lands, spot, size, new CubicEaseIn());
@@ -131,54 +129,6 @@ internal sealed partial class MotionScript
                 int hp = (int)Math.Round(from + (to - from) * share), damage = (int)Math.Round(before.Damage + (after.Damage - before.Damage) * share);
                 _cues.Add((step.Start + Clear(step, index) * .85 * share, () => face.ShowHp(hp, damage)));
             }
-        }
-    }
-
-    // ----- Special Conditions -----
-
-    /// <summary>The conditions a Pokémon gets in a step: each marker comes in in its own way, with a glow in its color.</summary>
-    private void GetsConditions(MotionStep step, MotionPokemon was, MotionPokemon now, CardFace? face)
-    {
-        if (step.Kind != MotionKind.Status || step.Time <= 0) return;
-        foreach (var condition in now.Statuses.Except(was.Statuses))
-        {
-            var effect = _styles.Effects.Conditions[condition];
-            if (PlaceOf(step.After, now.Id) is { } place) Glow(Spot(place), effect.Color, step.Start, step.End);
-            if (face?.ConditionMarker(condition) is not { } marker) continue;
-            marker.Opacity = MotionMover.Unseen;
-            _entering.Add((marker, effect.Enter, step.Start, step.End));
-        }
-    }
-    /// <summary>The markers of conditions that end fade on the picture on the table now.</summary>
-    /// <returns>When the next picture may take its place; null when no condition ends, or another one comes in its place.</returns>
-    private double? EndsConditions(MotionStep step, MotionPokemon was, MotionPokemon now, int index)
-    {
-        if (step.Kind != MotionKind.Status || step.Time <= 0 || now.Statuses.Except(was.Statuses).Any()) return null;
-        double until = step.Start + Clear(step, index);
-        var face = _cards.TryGetValue(now.Id, out var mover) ? FaceOf(mover.Shows(step.Start)) : _table.Table.Stage?.TileOf(now.Id)?.Face;
-        foreach (var condition in was.Statuses.Except(now.Statuses))
-            if (face?.ConditionMarker(condition) is { } marker) _fading.Add((marker, step.Start, until));
-        return until;
-    }
-    private void MoveMarkers(double time)
-    {
-        for (int i = _entering.Count - 1; i >= 0; i--)
-        {
-            var (marker, enter, from, until) = _entering[i];
-            if (time < from) continue;
-            double share = Math.Clamp((time - from) / (until - from), 0, 1), left = 1 - share;
-            marker.Opacity = Math.Min(1, share * 3);
-            if (share >= 1) { marker.RenderTransform = null; _entering.RemoveAt(i); continue; }
-            if (_reduced) continue;
-            double size = Math.Max(1, marker.Bounds.Width), grown = new BackEaseOut().Ease(share), wave = Math.Sin(share * Math.PI * 4) * left;
-            marker.RenderTransform = new MatrixTransform(enter switch
-            {
-                MarkerEntrance.Flicker => Matrix.CreateScale(grown, grown * (1 + .5 * wave)),
-                MarkerEntrance.Rise => Matrix.CreateScale(grown, grown) * Matrix.CreateTranslation(0, size * left),
-                MarkerEntrance.Jolt => Matrix.CreateScale(grown, grown) * Matrix.CreateTranslation(size * .4 * wave, 0),
-                MarkerEntrance.Spin => Matrix.CreateRotation(-2 * Math.PI * left) * Matrix.CreateScale(grown, grown),
-                _ => Matrix.CreateScale(1 + 1.2 * left, 1 + 1.2 * left),
-            });
         }
     }
 }

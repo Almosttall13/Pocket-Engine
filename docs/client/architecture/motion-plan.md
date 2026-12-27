@@ -38,19 +38,25 @@ In a chain, each card has to look as it did at that moment. Its picture is drawn
 
 ### Match moments
 
-`MotionScript.Moments.cs` draws what Milestone 9 E2 added. All of it is in the plan like any other step, so a tap, a resize or the background ends it the same way.
+`MotionScript.Moments.cs` and `MotionScript.Conditions.cs` draw what Milestone 9 E2 added. All of it is in the plan like any other step, so a tap, a resize or the background ends it the same way.
 
 | Moment | How it is drawn |
 | --- | --- |
-| Coins | Each coin is a mover of its own. It shows a blank side until it lands, exactly where the marker on the card has it, and then its result. The marker with the count takes over when the last one is down. `each` and `most` in `motion.json` space many coins closer |
+| Coins | Each coin is a mover of its own, which flips end over end. It shows a blank side until it lands, exactly where the marker on the card has it, and then its result. The marker with the count takes over when the last one is down. `each` and `most` in `motion.json` space many coins closer |
 | Ability | `AbilityUsed` reaches the table as `TableEventKind.Ability`, with the row of the Ability on the card. The Pokémon glows, and a banner below it, or above it where there is no room, names both. A Stadium's effect has no banner |
 | Turn | A banner across the table, blue for the player and dark for the opponent |
 | HP | The number and the damage on the card's new picture are counted in `count` steps (`CardFace.ShowHp`). The published board has the number itself |
-| Special Condition | The marker comes in on the card's new picture in its own way (`conditions`), with a glow in its color. One that ends fades on the old picture first |
+| Special Condition | The card is tinted and glows in the condition's color for a moment, its marker comes in on the new picture, and its parts come off the card (see below). One that ends is a step of its own, `cure`: the marker fades on the old picture first |
 
 - **The start of the match has no turn banner.** "Boards revealed" and "Your first turn" are there instead, and two banners would lie over each other. The planner gives those turns no time.
 - **A coin's result can be read.** When the same card has more to say next, such as at the Checkup, the coins step is up to `rest` longer.
-- **Reduced motion:** coins and markers fade in with their result, the glow and the banners fade in and out in place, and HP changes at once.
+- **The parts of a condition** are small pictures that the compositor moves, at the same places every time. `conditions` in `motion.json` has the color, the strength of the tint, the parts and their number:
+  - Asleep, blue: Zs float up from the card.
+  - Paralyzed, yellow: arcs of electricity flash on the card and its edges.
+  - Poisoned, purple: bubbles rise through the card and pop above it.
+  - Confused, green: spirals turn and circle away.
+  - Burned, red: flames climb the card and throw sparks.
+- **Reduced motion:** a new condition only tints the card. Coins and markers fade in with their result, the glow and the banners fade in and out in place, and HP changes at once.
 
 ### The deal
 

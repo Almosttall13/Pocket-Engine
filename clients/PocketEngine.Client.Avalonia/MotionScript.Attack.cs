@@ -73,7 +73,7 @@ internal sealed partial class MotionScript
     /// </summary>
     private void Refresh(MotionStep step, MotionBoard was, int index)
     {
-        bool now = step.Kind is MotionKind.Hit or MotionKind.Heal or MotionKind.Status or MotionKind.Switch or MotionKind.Promote || step.Time <= 0;
+        bool now = step.Kind is MotionKind.Hit or MotionKind.Heal or MotionKind.Status or MotionKind.Cure or MotionKind.Switch or MotionKind.Promote || step.Time <= 0;
         double at = now ? step.Start : step.End;
         foreach (var side in step.After.Sides)
             foreach (var pokemon in side.Spots.OfType<MotionPokemon>())

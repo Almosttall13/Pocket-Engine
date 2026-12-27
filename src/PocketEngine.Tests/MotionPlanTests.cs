@@ -131,10 +131,13 @@ public static class MotionPlanTests
                     "double-knockout" => [MotionKind.Attack, MotionKind.Hit, .. knockOut, MotionKind.Hit, .. knockOut, .. next],
                     "coins" => [MotionKind.Attack, MotionKind.Coins, MotionKind.Hit, .. next],
                     "poison" => [MotionKind.Attack, MotionKind.Hit, MotionKind.Status, MotionKind.Hit, .. next],
+                    "confusion" => [MotionKind.Attack, MotionKind.Hit, MotionKind.Status, .. next],
+                    "paralysis" => [MotionKind.Attack, MotionKind.Hit, MotionKind.Coins, MotionKind.Status, .. next],
+                    "burn" => [MotionKind.Attack, MotionKind.Hit, MotionKind.Status, MotionKind.Hit, MotionKind.Coins, MotionKind.Cure, .. next],
                     "many-coins" => [MotionKind.Attack, MotionKind.Coins, MotionKind.Hit, .. knockOut],
                     "ability-heal" => [MotionKind.Ability, MotionKind.Heal],
                     "ability-coin" => [MotionKind.Ability, MotionKind.Coins, MotionKind.Status],
-                    "recovery" => [MotionKind.Attack, MotionKind.Hit, MotionKind.Hit, MotionKind.Coins, MotionKind.Status, MotionKind.Coins, MotionKind.Hit, MotionKind.Coins, .. next],
+                    "recovery" => [MotionKind.Attack, MotionKind.Hit, MotionKind.Hit, MotionKind.Coins, MotionKind.Cure, MotionKind.Coins, MotionKind.Hit, MotionKind.Coins, .. next],
                     _ => (MotionKind[])[MotionKind.Attack, MotionKind.Hit, .. knockOut],
                 }, plan.Steps.Select(s => s.Kind).Where(k => k != MotionKind.Settle), name);
                 // The table finds the name of the attack or the Ability on the card by this.
@@ -346,7 +349,7 @@ public static class MotionPlanTests
         Refused(d => d["longestAttack"] = 1);
         // Only what has an attack in it, or what follows from one, may take longer than any other chain.
         Check.Eq(styles.Longest, styles.LongestOf([MotionKind.Trainer, MotionKind.Draw, MotionKind.Discard]));
-        foreach (var kind in new[] { MotionKind.Attack, MotionKind.Knockout, MotionKind.Point }) Check.Eq(styles.LongestAttack, styles.LongestOf([MotionKind.Hit, kind]));
+        foreach (var kind in new[] { MotionKind.Attack, MotionKind.Status, MotionKind.Knockout, MotionKind.Point }) Check.Eq(styles.LongestAttack, styles.LongestOf([MotionKind.Hit, kind]));
         Refused(d => d.AsObject().Remove("reduced"));
         Refused(d => d["reduced"]!["fade"] = 0);
         Refused(d => d["reduced"]!["show"] = 100);
@@ -364,6 +367,9 @@ public static class MotionPlanTests
         Refused(d => d["effects"]!["count"] = 0);
         Refused(d => d["effects"]!["conditions"]!.AsObject().Remove("burned"));
         Refused(d => d["effects"]!["conditions"]!["burned"]!["enter"] = "teleport");
+        Refused(d => d["effects"]!["conditions"]!["burned"]!["parts"] = "snow");
+        Refused(d => d["effects"]!["conditions"]!["burned"]!["tint"] = 1.5);
+        Refused(d => d["effects"]!["conditions"]!["burned"]!["count"] = 0);
         var coins = styles[MotionKind.Coins].Time;
         Check.Seq([coins.First, coins.First + coins.Each, coins.Most, coins.Most], new[] { 1, 2, 9, 40 }.Select(coins.For));
         Refused(d => d["steps"]!["draw"]!["opponent"]!["time"] = -1);

@@ -118,7 +118,7 @@ public static partial class MotionChecks
                     {
                         var shown = script.MoverOf(pokemon.Id, now) is { } mover ? mover.Shows(now).GetSelfAndVisualDescendants().OfType<CardTile>().FirstOrDefault()?.Card : view.Stage!.TileOf(pokemon.Id)?.Card;
                         // What an attack did shows with the hit itself; what a step brings to a card shows when it has arrived.
-                        bool atOnce = step.Kind is MotionKind.Hit or MotionKind.Heal or MotionKind.Status;
+                        bool atOnce = step.Kind is MotionKind.Hit or MotionKind.Heal or MotionKind.Status or MotionKind.Cure;
                         var expected = atOnce ? pokemon : was.Sides.SelectMany(s => s.Spots).FirstOrDefault(p => p?.Id == pokemon.Id) ?? pokemon;
                         if (script.MoverOf(pokemon.Id, now) is { } counts && counts.Shows(now).GetSelfAndVisualDescendants().OfType<CardTile>().FirstOrDefault()?.Face.ShownHp is { } hp && expected.MaxHp is { } max && was.Sides.SelectMany(s => s.Spots).FirstOrDefault(p => p?.Id == pokemon.Id) is { MaxHp: { } maxWas } old)
                         {
@@ -156,6 +156,7 @@ public static partial class MotionChecks
             foreach (var step in script.Plan.Steps)
             {
                 if (step.Kind == MotionKind.Turn) Require(said.Contains(SceneText.T(spanish, step.Player == after.ViewerId ? "turn-banner-you" : "turn-banner-opponent")), "No banner says whose turn it is: " + what);
+                if (step.Kind == MotionKind.Status) Conditions(script, step, what);
                 if (step.Kind != MotionKind.Ability) continue;
                 var face = new[] { before.Player, before.Opponent }.Single(p => p.PlayerId == step.Player).Active.Pokemon!.Face!;
                 Require(said.Contains(face.Abilities.Single().Name + "|" + face.Name), $"No banner names {face.Abilities.Single().Name}: {what}");
@@ -169,6 +170,16 @@ public static partial class MotionChecks
                 (c.Name, At: m.Last.Centre + (c.TranslatePoint(new Point(c.Bounds.Width / 2, c.Bounds.Height / 2), m.Root)!.Value - new Rect(m.Root.Bounds.Size).Center)))).ToArray();
             foreach (var (coin, spot) in coins.Zip(spots))
                 Require(((Panel)coin.Content).Children[0].Name == spot.Name && Math.Abs(coin.Last.Centre.X - spot.At.X) < .6 && Math.Abs(coin.Last.Centre.Y - spot.At.Y) < .6, $"A coin lands at {coin.Last.Centre} and is then at {spot.At}: {what}");
+        }
+
+        // Each new condition tints its card and sends its parts off it, all gone when the step is over. With reduced motion there is only the tint.
+        void Conditions(MotionScript script, MotionStep step, string what)
+        {
+            var during = script.Movers.Where(m => m.Span.From >= step.Start - 1 && m.Span.From < step.End).ToArray();
+            var tints = during.Where(m => m.Content.Name == "condition_tint").ToArray(); var parts = during.Where(m => m.Content.Name == "condition_part").ToArray();
+            Require(tints.Length > 0, "A Special Condition does not tint the card: " + what);
+            Require(script.Reduced ? parts.Length == 0 : parts.Length >= 6, $"{parts.Length} parts come off a card with a new Special Condition: {what}");
+            Require(tints.Concat(parts).All(m => !m.SeenAt(step.End + 1)), "What a Special Condition shows stays after its step: " + what);
         }
 
         // A coin shows its result only once it has landed, and the marker with the count comes after the last one.

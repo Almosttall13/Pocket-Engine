@@ -114,7 +114,7 @@ public static class MotionPlanner
             ImmutableArray<MotionMove> moved = [.. moves ?? []];
             ImmutableArray<string> touched = [.. cards.OfType<string>()];
             // Several of one thing in a row are one step: two cards drawn, damage to the whole Bench. A second hit on the same Pokémon is another.
-            bool joins = kind is MotionKind.Draw or MotionKind.Energy or MotionKind.Discard or MotionKind.Return or MotionKind.Hit or MotionKind.Heal or MotionKind.Status or MotionKind.Shuffle;
+            bool joins = kind is MotionKind.Draw or MotionKind.Energy or MotionKind.Discard or MotionKind.Return or MotionKind.Hit or MotionKind.Heal or MotionKind.Status or MotionKind.Cure or MotionKind.Shuffle;
             if (joins && _steps.Count > 0 && _steps[^1] is { } last && last.Kind == kind && last.Player == player && (kind != MotionKind.Hit || !touched.Any(last.Cards.Contains)))
             {
                 ImmutableArray<MotionMove> all = [.. last.Moves, .. moved];
@@ -309,7 +309,7 @@ public static class MotionPlanner
                 case TableEventKind.Coins: Step(MotionKind.Coins, player, _now, null, e.Count, [e.CardId]); break;
                 case TableEventKind.Ability: Step(MotionKind.Ability, player, _now, null, e.CardId); break;
                 case TableEventKind.StatusApplied: Change(MotionKind.Status, e, e.CardId, p => Follow(p with { Statuses = Applied(p.Statuses, e.Statuses) }, conditions: true)); break;
-                case TableEventKind.StatusRemoved: Change(MotionKind.Status, e, e.CardId, p => p with { Statuses = p.Statuses.RemoveRange(e.Statuses) }); break;
+                case TableEventKind.StatusRemoved: Change(MotionKind.Cure, e, e.CardId, p => p with { Statuses = p.Statuses.RemoveRange(e.Statuses) }); break;
             }
         }
 

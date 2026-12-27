@@ -17,9 +17,10 @@ namespace PocketEngine.Tests;
 internal static class MotionScenes
 {
     public const string Bulbasaur = "A1:A1-001", Pinsir = "A1:A1-026", Charmander = "A1:A1-033", Squirtle = "A1:A1-053", ArticunoEx = "A1:A1-084", Pikachu = "A1:A1-094", Grimer = "A1:A1-174",
-        Butterfree = "A1:A1-007", Hypno = "A1:A1-125", MegaMewtwoYEx = "P-C:P-C-002";
+        Butterfree = "A1:A1-007", Hypno = "A1:A1-125", MegaMewtwoYEx = "P-C:P-C-002",
+        Pincurchin = "A1:A1-112", Kricketune = "A2:A2-014", Volcarona = "C2:C2-011";
 
-    public static IReadOnlyList<string> Names { get; } = ["weakness", "bench-damage", "double-knockout", "coins", "poison", "last-point", "recovery", "many-coins", "ability-heal", "ability-coin"];
+    public static IReadOnlyList<string> Names { get; } = ["weakness", "bench-damage", "double-knockout", "coins", "poison", "last-point", "recovery", "many-coins", "ability-heal", "ability-coin", "burn", "paralysis", "confusion"];
 
     public sealed record Scene(string Name, BattlefieldPresentation Before, BattlefieldPresentation After);
 
@@ -40,9 +41,9 @@ internal static class MotionScenes
             return card;
         }
         var attacker = Put("A", name switch { "weakness" or "recovery" => Pikachu, "coins" => Pinsir, "poison" => Grimer, "last-point" => Bulbasaur,
-            "many-coins" => MegaMewtwoYEx, "ability-heal" => Butterfree, "ability-coin" => Hypno, _ => ArticunoEx }, "active");
+            "many-coins" => MegaMewtwoYEx, "ability-heal" => Butterfree, "ability-coin" => Hypno, "burn" => Volcarona, "paralysis" => Pincurchin, "confusion" => Kricketune, _ => ArticunoEx }, "active");
         attacker.AttachedEnergy.AddRange(name switch { "weakness" or "recovery" => ["lightning"], "coins" => ["grass", "grass"], "poison" => ["darkness"], "last-point" => ["grass", "grass"],
-            "many-coins" => [.. Enumerable.Repeat("psychic", 8)], "ability-heal" or "ability-coin" => [], _ => (string[])["water", "water", "water"] });
+            "many-coins" => [.. Enumerable.Repeat("psychic", 8)], "ability-heal" or "ability-coin" => [], "burn" => ["fire", "fire"], "paralysis" => ["lightning", "lightning"], "confusion" => ["grass", "grass"], _ => (string[])["water", "water", "water"] });
         Put("A", Squirtle, "bench");
         var target = Put("B", name is "weakness" ? Squirtle : name is "bench-damage" or "double-knockout" or "last-point" or "many-coins" ? ArticunoEx : Charmander, "active");
         target.AttachedEnergy.Add("fire");
